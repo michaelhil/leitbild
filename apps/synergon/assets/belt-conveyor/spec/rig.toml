@@ -1,0 +1,99 @@
+# A belt conveyor for broken stone, whose length, slope, belt width and foot a person sets. Its facts are the shared component's (packages/components/src/common/belt-conveyor).
+# The file holds a whole one, as it is stored (params/frame.toml). Each part is a row of equal copies of one piece; simulations/layouts/belt-conveyor.ts says for any
+# setting where each copy stands, and the page and whoever draws a plant of them set the pieces anew (shared/copies.ts).
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the ground under the middle of the tail drum; the belt runs towards +X.
+asset = "belt-conveyor"
+title = "Belt conveyor"
+frame = "Metres, right-handed, Z up. The origin is on the ground under the middle of the tail drum; the belt runs towards +X."
+groups = ["frame", "belt", "ends"]
+whole = ["C_tail_drum", "C_head_drum"]
+
+# from a distance: the same pieces, drawn more plainly (params/light.toml)
+[light]
+groups = ["frame", "belt", "ends"]
+triangles = 22000
+
+[materials]
+frame_steel   = { color = "#a3abae", metallic = 0.35, roughness = 0.55 }     # galvanised or light grey
+roller_steel  = { color = "#6d767c", metallic = 0.55, roughness = 0.4 }
+shaft_steel   = { color = "#c5cbce", metallic = 0.8, roughness = 0.3 }
+drum_steel    = { color = "#8b9296", metallic = 0.6, roughness = 0.42 }
+lagging       = { color = "#33363a", metallic = 0.0, roughness = 0.8 }       # rubber on the drum that drives, so that the belt does not slip
+belt_rubber   = { color = "#3f403e", metallic = 0.0, roughness = 0.9 }       # with the dust of the stone on it
+stone_grey    = { color = "#8f8b85", metallic = 0.0, roughness = 0.95 }
+sheet_steel   = { color = "#7f8b90", metallic = 0.3, roughness = 0.6 }
+cover_sheet   = { color = "#b9c0c0", metallic = 0.4, roughness = 0.5 }
+bearing_paint = { color = "#4f6673", metallic = 0.1, roughness = 0.5 }
+motor_paint   = { color = "#5a7482", metallic = 0.1, roughness = 0.5 }
+guard_yellow  = { color = "#c9a03a", metallic = 0.1, roughness = 0.6 }
+scraper_red   = { color = "#a8503f", metallic = 0.0, roughness = 0.6 }
+cord_red      = { color = "#b5453a", metallic = 0.0, roughness = 0.6 }
+switch_yellow = { color = "#d0aa3c", metallic = 0.0, roughness = 0.55 }
+switch_red    = { color = "#b5382f", metallic = 0.0, roughness = 0.5 }
+
+[nodes]
+C_belt_conveyor = { label = "Belt conveyor", assembly = true }
+C_girder          = { parent = "C_belt_conveyor", group = "frame", label = "Girder sides" }
+C_cross_members   = { parent = "C_belt_conveyor", group = "frame", label = "Cross members" }
+C_rails           = { parent = "C_belt_conveyor", group = "frame", label = "Low rails" }
+C_legs            = { parent = "C_belt_conveyor", group = "frame", label = "Legs" }
+C_trestles        = { parent = "C_belt_conveyor", group = "frame", label = "Trestles" }
+C_cover           = { parent = "C_belt_conveyor", group = "frame", label = "Cover" }
+C_pull_cord       = { parent = "C_belt_conveyor", group = "frame", label = "Pull cord", from = [-40, 15] }
+C_cord_posts      = { parent = "C_belt_conveyor", group = "frame", label = "Posts of the cord" }
+C_cord_switches   = { parent = "C_belt_conveyor", group = "frame", label = "Cord switches" }
+C_belt            = { parent = "C_belt_conveyor", group = "belt", label = "Belt" }
+C_belt_ramps      = { parent = "C_belt_conveyor", group = "belt", label = "Belt, from flat to trough" }
+C_belt_turns      = { parent = "C_belt_conveyor", group = "belt", label = "Belt round the drums" }
+C_belt_return     = { parent = "C_belt_conveyor", group = "belt", label = "Belt on its way back" }
+C_carrying_rollers = { parent = "C_belt_conveyor", group = "belt", label = "Carrying rollers" }
+C_return_rollers  = { parent = "C_belt_conveyor", group = "belt", label = "Return rollers" }
+C_roller_guards   = { parent = "C_belt_conveyor", group = "belt", label = "Roller guards", from = [-50, -10] }
+C_stone           = { parent = "C_belt_conveyor", group = "belt", label = "Stone on the belt", joints = ["J_stone"], tags = ["surroundings"] }
+C_tail_drum       = { parent = "C_belt_conveyor", group = "ends", label = "Tail drum", joints = ["J_tail_drum"], from = [-140, 15] }
+C_head_drum       = { parent = "C_belt_conveyor", group = "ends", label = "Head drum", joints = ["J_head_drum"], from = [-40, -15] }
+C_tail_frame      = { parent = "C_belt_conveyor", group = "ends", label = "Tail frame with tightening screws", from = [-140, 15] }
+C_head_frame      = { parent = "C_belt_conveyor", group = "ends", label = "Head frame", from = [-40, 0] }
+C_feed_hopper     = { parent = "C_belt_conveyor", group = "ends", label = "Feed hopper with skirts", from = [-140, 35] }
+C_hopper_stone    = { parent = "C_belt_conveyor", group = "ends", label = "Stone in the hopper", tags = ["surroundings"] }
+C_head_hood       = { parent = "C_belt_conveyor", group = "ends", label = "Head hood", from = [-40, 15] }
+C_scraper         = { parent = "C_belt_conveyor", group = "ends", label = "Scraper", from = [-30, -25] }
+C_drive           = { parent = "C_belt_conveyor", group = "ends", label = "Motor with gear", from = [140, 20] }
+C_tail_guard      = { parent = "C_belt_conveyor", group = "ends", label = "Tail guard", from = [-140, 15] }
+D_floor = { parent = "C_belt_conveyor", pos = ["0", "0", "0"], label = "Ground under the tail drum" }
+D_feed = { parent = "C_belt_conveyor", pos = ["(feed.funnel[0] + feed.funnel[1]) / 2 * cos(setting.slope) - feed.funnel[3] * sin(setting.slope)", "0", "setting.foot + (feed.funnel[0] + feed.funnel[1]) / 2 * sin(setting.slope) + feed.funnel[3] * cos(setting.slope)"], label = "Where stone gets on (as stored)" }
+D_length = { parent = "C_belt_conveyor", joints = ["J_length"], label = "The length from drum to drum, laid off on the ground" }
+D_slope = { parent = "C_belt_conveyor", joints = ["J_slope"], label = "The slope, about the foot" }
+D_belt_width = { parent = "C_belt_conveyor", joints = ["J_belt_width"], label = "The belt's width, laid off across from the middle" }
+D_foot = { parent = "C_belt_conveyor", joints = ["J_foot_height"], label = "The belt at its foot, over the ground" }
+D_cover = { parent = "C_belt_conveyor", joints = ["J_cover"], label = "Covered or open: one or nought" }
+D_load = { parent = "C_belt_conveyor", joints = ["J_stone_load", "J_load_from", "J_load_to"], label = "Stone on the belt, or none: one or nought; and between which places" }
+
+[joints]
+J_length = { type = "prismatic", axis = [1, 0, 0], lower = "setting.length_limits[0]", upper = "setting.length_limits[1]", neutral = "setting.length", kind = "adjustment", evidence = "assumed", locked = false }
+J_slope = { type = "revolute", axis = [0, -1, 0], lower = "setting.slope_limits[0]", upper = "setting.slope_limits[1]", neutral = "setting.slope", kind = "adjustment", evidence = "assumed", locked = false }
+J_belt_width = { type = "prismatic", axis = [0, 1, 0], lower = "setting.belt_limits[0]", upper = "setting.belt_limits[1]", neutral = "setting.belt", kind = "adjustment", evidence = "assumed", locked = false }
+J_foot_height = { type = "prismatic", axis = [0, 0, 1], lower = "setting.foot_limits[0]", upper = "setting.foot_limits[1]", neutral = "setting.foot", kind = "adjustment", evidence = "assumed", locked = false }
+# stored covered, so that the cover is in the file; shown open, so that the belt is seen
+J_cover = { type = "prismatic", axis = [0, 0, 1], lower = "0", upper = "1", neutral = "1", shown = "0", kind = "adjustment", evidence = "assumed", locked = false }
+J_stone_load = { type = "prismatic", axis = [0, 0, 1], lower = "0", upper = "1", neutral = "1", kind = "adjustment", evidence = "assumed", locked = false }
+# only the run moves these: stone lies from here to there along the belt, counted from where it first can
+J_load_from = { type = "prismatic", axis = [1, 0, 0], lower = "0", upper = "setting.length_limits[1]", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true }
+J_load_to = { type = "prismatic", axis = [1, 0, 0], lower = "0", upper = "setting.length_limits[1]", neutral = "setting.length_limits[1]", kind = "adjustment", evidence = "inferred", locked = true }
+J_stone = { type = "prismatic", axis = [1, 0, 0], pos = ["0", "0", "setting.foot"], rpy = ["0", "-setting.slope", "0"], lower = "0", upper = "stone.run[2]", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true }
+J_tail_drum = { type = "revolute", axis = [0, 1, 0], pos = ["ends.drum[0] * sin(setting.slope)", "0", "setting.foot - ends.drum[0] * cos(setting.slope)"], rpy = ["0", "-setting.slope", "0"], lower = "-pi", upper = "pi", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true }
+J_head_drum = { type = "revolute", axis = [0, 1, 0], pos = ["setting.length * cos(setting.slope) + ends.drum[0] * sin(setting.slope)", "0", "setting.foot + setting.length * sin(setting.slope) - ends.drum[0] * cos(setting.slope)"], rpy = ["0", "-setting.slope", "0"], lower = "-pi", upper = "pi", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true }
+
+[motion]
+J_length = ["D_length"]
+J_slope = ["D_slope"]
+J_foot_height = ["D_foot"]
+J_belt_width = ["D_belt_width"]
+J_cover = ["D_cover"]
+J_stone_load = ["D_load"]
+J_load_from = ["D_load"]
+J_load_to = ["D_load"]
+J_stone = ["C_stone"]
+J_tail_drum = ["C_tail_drum"]
+J_head_drum = ["C_head_drum"]

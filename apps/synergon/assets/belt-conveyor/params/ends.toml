@@ -1,0 +1,40 @@
+# The two ends of the conveyor. Every size is for a belt of 800 mm; what grows with the belt is stretched from there.
+# Sources as in the shared component: [1] a worked example, [2] a maker's handbook page, [3] slopes, [5] a safety authority's training pack. "Own" means engineering judgement with no source behind it.
+[ends]
+length = { value = 1.5, unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: from a drum to the first full trough; the belt goes flat before it bends round a drum." }
+leg = { value = 0.9, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: legs under an end that is low, from its drum." }
+drum = { value = [250, 860, 80, 12, 50], unit = "mm", range = 50, class = "assumed", basis = "standard_default", tier = "layout", evidence = "Own: 500 mm across with the belt on it, from the usual row of drum sizes; 860 wide; a shaft of 80; a shell and end discs of 12, set 50 into the ends." }
+shaft_tail = { value = 540, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: half the tail drum's shaft, through its bearings." }
+shaft_head = { value = 740, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: half the head drum's shaft, through its bearings and the gear." }
+bolts = { value = [6, 0.16, 0.014, 0.012], unit = "1", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own, in metres but for the first: six bolts on the drum's face, on a circle of 160 mm, 14 mm half across, 12 high." }
+faces = { value = 40, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: flat faces round a drum." }
+plate = { value = [10, 60], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: side plates and their flanges." }
+tail_plate = { value = [340, 1560, -120, -400], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: behind the drum, ahead of it, upper and lower edge." }
+head_plate = { value = [[-1560, -120], [300, -120], [300, -400], [-250, -400], [-1560, -780]], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the side plate of the head, tapering from the girder to the drum." }
+take_up = { value = [180, 70, 170, 24, 480], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: bearing housing, the screw that pushes it back, and where that is held." }
+
+[feed]
+skirt = { value = [500, 2200, 300, 110, 360], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: skirts from 0.5 to 2.2 m along, 300 to each side, from just above the belt up." }
+neck = { value = 1430, unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: where the funnel above the skirts ends." }
+funnel = { value = [330, 1470, 680, 900], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the funnel's upper rim." }
+sheet = { value = 8, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+post = { value = 50, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+curtain = { value = [235, 8], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the rubber where the stone leaves the skirts hangs down to here." }
+stone = { value = [0.6, 10, 9, 0.12], unit = "1", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how full the funnel is, points along and across, and how rough in metres." }
+
+[hood]
+clear = { value = 100, unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: least height of the hood over the ground." }
+side = { value = [[330, -720], [760, -720], [760, 300], [560, 480], [-1000, 480], [-1000, -90], [330, -90]], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: outline of the hood's side about the head drum." }
+roof = { value = [1, 4], unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: which edges of that outline the sheet follows." }
+half = { value = 490, unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: half its width." }
+curtain = { value = [235, 8], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the rubber where the stone goes in." }
+
+[scraper]
+blade = { value = [-0.35, 0.09, 0.02, 0.05], unit = "1", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radians below the drum's front; then in metres the blade's height, its thickness and its arm." }
+
+[drive]
+beside = { value = 520, unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own." }
+gear = { value = [420, 230, 520, 60], unit = "mm", range = 60, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the gear's housing, and how far it stands beside the bearing." }
+ribs = { value = 24, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: ribs of the motor." }
+motor = { value = [150, 420, 120], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: about the size of a motor of 15 kW; its half thickness, length, fan cowl." }
+arm = { value = [-900, 30, -330, 60], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the arm from the gear to the frame." }

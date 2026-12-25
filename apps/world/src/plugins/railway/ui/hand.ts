@@ -2,14 +2,14 @@ import { DISTANT_LAMPS, DISTANT_SAYS, distantLamps, MAIN_LAMPS, MAIN_SAYS, mainL
 import type { DriverView } from '../run/views.ts'
 
 /** What a hand asks of a train at its desk or in the picture from the cab: a step of the handle, or one of the buttons. */
-export type Does = 'up' | 'down' | 'brake' | 'awake' | 'emergency' | 'release'
+export type Does = 'up' | 'down' | 'brake' | 'awake' | 'emergency' | 'release' | 'turn'
 /**
  * The buttons that have a key, as the picture draws them too. Space brakes to a stand, as it does in every vehicle of the 3D
  * world: whoever comes from a car and wants to stop must not answer the vigilance device instead. That one has Q, beside
  * the handle's W and S; the emergency brake lies far from all of them.
  */
 export const BUTTONS: ReadonlyArray<{ readonly id: Does; readonly label: string; readonly key: string }> = [
-  { id: 'brake', label: 'Full brake', key: 'Space' }, { id: 'awake', label: 'Awake', key: 'KeyQ' }, { id: 'emergency', label: 'Emergency brake', key: 'Backspace' }, { id: 'release', label: 'Release brake', key: 'KeyR' },
+  { id: 'brake', label: 'Full brake', key: 'Space' }, { id: 'awake', label: 'Awake', key: 'KeyQ' }, { id: 'emergency', label: 'Emergency brake', key: 'Backspace' }, { id: 'release', label: 'Release brake', key: 'KeyR' }, { id: 'turn', label: 'Change ends', key: 'KeyT' },
 ]
 export const MOST = 5, FULL_BRAKE = -5, EMERGENCY = -6
 export const handleSays = (notch: number): string => notch > 0 ? `Power ${notch}` : notch === 0 ? 'Rolling' : notch === EMERGENCY ? 'Emergency brake' : `Brake ${-notch}`
@@ -23,7 +23,7 @@ export const keyOf = (id: Does): string => BUTTONS.find(b => b.id === id)?.key.r
 export const handleAt = (notch: number): number => notch > 0 ? notch / MOST : notch / -EMERGENCY
 /** The horn has a key in the picture only, which is where it is heard. */
 export const HORN = { id: 'horn', label: 'Horn', key: 'KeyH', sounds: 'horn' } as const
-const known: ReadonlySet<unknown> = new Set<Does | 'sound'>(['up', 'down', 'brake', 'awake', 'emergency', 'release', 'sound'])
+const known: ReadonlySet<unknown> = new Set<Does | 'sound'>(['up', 'down', 'brake', 'awake', 'emergency', 'release', 'turn', 'sound'])
 /** What the picture says a hand asks of this train, or that its sound be turned on or off; or nothing. */
 export const askedIn = (said: unknown, train: string): Does | 'sound' | undefined => {
   const word = said as { readonly type?: unknown; readonly body?: unknown; readonly does?: unknown } | null | undefined
@@ -65,8 +65,8 @@ export const holdsTo = ({ stop, lamps }: Pick<DriverView, 'stop' | 'lamps'>): st
 export const arrivedAt = ({ speedKmh, next, timetable }: Pick<DriverView, 'speedKmh' | 'next' | 'timetable'>): boolean =>
   speedKmh === 0 && next !== null && next.km < 0.1 && next.station === timetable.at(-1)?.station
 /** What a train that stands waits for: nothing more at its last station, else the signal, or its driver. */
-export const standingSays = ({ speedKmh, lamps }: Pick<DriverView, 'speedKmh' | 'lamps'>, notch: number, arrived: boolean): string | undefined =>
-  speedKmh !== 0 ? undefined : arrived ? 'The trip is over: you have arrived' : lamps.main === null ? undefined : lamps.main.aspect === 'stop' ? 'The signal is at stop: wait here' : notch <= 0 ? 'The signal is clear: W to go' : undefined
+export const standingSays = ({ speedKmh, lamps, turn }: Pick<DriverView, 'speedKmh' | 'lamps' | 'turn'>, notch: number, arrived: boolean): string | undefined =>
+  speedKmh !== 0 ? undefined : turn !== null && turn.leftS !== null ? `You walk to the other end: ${Math.floor(turn.leftS / 60)}:${String(turn.leftS % 60).padStart(2, '0')}` : arrived ? 'The trip is over: you have arrived' : turn !== null ? `The train goes on the other way from here: ${keyOf('turn')} to change ends` : lamps.main === null ? undefined : lamps.main.aspect === 'stop' ? 'The signal is at stop: wait here' : notch <= 0 ? 'The signal is clear: W to go' : undefined
 /** What the panel of the train protection says in words. */
 export const protectionSays = ({ stop, awake, speedKmh, notch }: Pick<DriverView, 'stop' | 'awake' | 'speedKmh' | 'notch'>): string => {
   const stands = speedKmh === 0, go = notch > 0 ? 'Take the handle out of power: S' : `Let the brake go: ${keyOf('release')}`

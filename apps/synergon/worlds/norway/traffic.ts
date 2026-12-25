@@ -37,8 +37,9 @@ export class Copies {
   }
   /** One picture of them, never more than `most`; `moves`: whether one that moves near the eye was among them, for the sun's shadows. */
   draw(world: World, cars: Iterable<Drawn & { moves: boolean }>) {
-    const eye = world.camera.position, count = [0, 0, 0]; let all = 0;
+    const eye = world.camera.position, count = [0, 0, 0], below = world.country.inTube(eye); let all = 0;
     for (const { body, paint, turned, brakes, x, y, z, yaw, up, moves } of cars) {
+      if (below && world.country.overTube({ x, y, z })) continue;   // on the street over the tunnel one looks from: its underside would come through the vault
       if (!this.sets.length) this.make(world); if (all++ >= this.most) break; const t = this.sets[body]!, k = count[body]!++;
       // the body's own z runs along the car, its nose at the end `bodies` says
       const f = t.geometry.userData.front as number, S = -Math.cos(yaw) * f, C = -Math.sin(yaw) * f; t.setMatrixAt(k, this.m.set(C, 0, -S, x, 0, 1, up * f, y, S, 0, C, z, 0, 0, 0, 1)); t.instanceColor!.setXYZ(k, ...paint as [number, number, number]); (t.geometry.getAttribute("drive") as THREE.InstancedBufferAttribute).setXY(k, turned * f, brakes ? 1 : 0);

@@ -10,6 +10,8 @@ export const COURSE = {
   off: 0.9,
   /** m of a bridge or tunnel from which on its slope is even from end to end; a shorter one is just gone over. */
   even: 300,
+  /** m of ground there should be over the rails of such a tunnel, and how much steeper than even it goes down for that, m a metre. Both decided: no open source has the depths of the tunnels. */
+  cover: 10, dives: 0.01,
 } as const
 
 /** The values nearest to `want`, each as much as its weight, whose bends change least: `third` counts how the bend changes, `second` the bend itself. */
@@ -52,12 +54,16 @@ export const courseOf = (east: Float64Array, north: Float64Array): { readonly ea
 
 /**
  * Heights along it from those of the ground, m. A bank or a ditch beside the track counts less the more it stands out;
- * under a bridge and over a tunnel the ground says nothing. A long tunnel's own heights are not known: its slope is taken
- * to be even from one mouth to the other.
+ * under a bridge and over a tunnel the ground says nothing of where the track lies. A long tunnel's own heights are not
+ * known: its slope is taken to be even from one mouth to the other, but where the ground over it is low it goes down, no
+ * steeper than COURSE.dives more than even, until it lies COURSE.cover under the ground. One that the line ends in has only
+ * the one mouth: it stays as high as that.
  */
-export const heightsOf = (ground: Float64Array, carried: ReadonlyArray<{ readonly from: number; readonly to: number }>, step: number): Float64Array => {
+export const heightsOf = (ground: Float64Array, carried: ReadonlyArray<{ readonly from: number; readonly to: number; readonly under?: boolean }>, step: number): Float64Array => {
   const want = Float64Array.from(ground), least = new Float64Array(ground.length), weight = new Float64Array(ground.length).fill(1)
   for (const { from, to } of carried) for (let i = from; i <= to; i++) { least[i] = 1e-6; weight[i] = 1e-6 }
+  const open = carried.filter(({ from, to }) => from === 0 || to === ground.length - 1)
+  for (const { from, to } of open) { const mouth = from > 0 ? ground[from - 1]! : to < ground.length - 1 ? ground[to + 1]! : Math.min(...ground); for (let i = from; i <= to; i++) { want[i] = mouth; least[i] = 0; weight[i] = 1 } }
   let h: Float64Array = want
   const settle = (): void => {
     for (let round = 0; round < 12; round++) {
@@ -66,11 +72,15 @@ export const heightsOf = (ground: Float64Array, carried: ReadonlyArray<{ readonl
     }
   }
   settle()
-  const long = carried.filter(({ from, to }) => (to - from) * step >= COURSE.even)
+  const long = carried.filter(on => !open.includes(on) && (on.to - on.from) * step >= COURSE.even)
   if (long.length === 0) return h
-  for (const { from, to } of long) {
-    const a = h[Math.max(0, from - 2)]!, b = h[Math.min(h.length - 1, to + 2)]!
-    for (let i = from; i <= to; i++) { want[i] = a + (b - a) * (i - from) / (to - from); weight[i] = 1e-3; least[i] = 1e-3 }
+  for (const { from, to, under } of long) {
+    const a = h[Math.max(0, from - 2)]!, b = h[Math.min(h.length - 1, to + 2)]!, even = (i: number): number => a + (b - a) * (i - from) / (to - from), dive = COURSE.dives * step
+    // How far under even each place should lie, as far as it can be down there by then, for near a mouth nothing lies deep; and on both sides of it the way down and up again.
+    const down = Float64Array.from({ length: to - from + 1 }, (_, k) => { const can = dive * Math.min(k, to - from - k); return under !== true ? 0 : Math.max(0, Math.min(even(from + k) - ground[from + k]! + Math.min(COURSE.cover, can), can)) })
+    for (let k = 1; k < down.length; k++) down[k] = Math.max(down[k]!, down[k - 1]! - dive)
+    for (let k = down.length - 2; k >= 0; k--) down[k] = Math.max(down[k]!, down[k + 1]! - dive)
+    for (let i = from; i <= to; i++) { want[i] = even(i) - down[i - from]!; weight[i] = 1e-3; least[i] = 1e-3 }
   }
   settle(); return h
 }

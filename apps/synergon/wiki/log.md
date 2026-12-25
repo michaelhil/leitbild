@@ -4711,6 +4711,12 @@ All 49 assets were audited against one list of questions, each family by its own
 - The land out to 35 km is made from about 22 coarse height tiles and is in the picture about a second after "go"; houses, trees and roads follow from near to far. Figures: [the land first](79-geo-data/measurements.md#the-land-first-24-december-2026).
 - The hands are given when what lies within 150 m stands: in Oslo after 4.2 s instead of 6.3.
 - [Process](79-geo-data/process.md), [overview](79-geo-data/overview.md) and [the framed page](50-implementation/framed-page.md) say so. On its branch, not released yet.
+## 2026-12-24 · A belt conveyor of any size, and the Halden quarry's crushing plant
+
+- New component `belt-conveyor`: length, slope, belt width, foot height, cover and load are set on its page. One function says where every piece stands (`simulations/layouts/`); the build, the page and the quarry ask the same one.
+- The Halden quarry on the Norway page has its crushing plant: 22 belts, a crusher, four screens, a house, a platform, containers and boulders. Only drawn: the exercise, its walls and its rules are as before.
+- The page's height map is older than the quarry's survey and has no lower floor. What stands down there is left out.
+- See [82-belt-conveyor/overview.md](82-belt-conveyor/overview.md).
 ## 2026-12-24 · The Norway page test keeps the pictures that differ
 
 - Twice on this day, on a busy PC and beside other tests, a few dots differed after a lost and restored graphics context; run alone the test passed each time, also eight times in a row with the PC 62 % busy at the start. The cause is not known.
@@ -4761,3 +4767,16 @@ All 49 assets were audited against one list of questions, each family by its own
 - **Their cards** say where a number is our own estimate and no rule was looked up; the weights per volume follow the new shapes.
 - Somebody who had not built them judged the three from pictures and turned the patrol car down. Of the fourteen points thirteen are mended; the truck's sides stay 1.0 m high, which is our own decision. There was no second judging.
 - Not renewed: the pictures of the three taken on their practice roads and in Norway, which show the look before. Not watched: the steering wheels while driving on the Norway page.
+## 2026-12-24 · No crown of a tree and no car from the street above inside a tunnel
+
+- After Myrdal on the Bergen line a tree filled the snow tunnel: its trunk stood outside, its crown reached in through the wall. Trees and bushes beside a tunnel that lies as low as the ground there keep their crown's breadth away from it now (`worlds/norway/tunnel.ts`, `grownInto`). One on the slope above a tunnel stays. The branch at 258707, 6650516 in Oslo, left over from an earlier repair, is the same case.
+- At Smestad in Oslo the underside of a car on the street above came through the vault. Whoever looks from inside a tunnel is not shown the cars that lie two metres or more over its floor and reach into it (`country.ts`, `overTube`).
+- The sun lit floors and walls deep inside tunnels, such as a whole wall after Myrdal. (The brown patch on the road at Smestad is true: that place is at the tunnel's mouth, and the sun falls in.) The square that the sun's shadow is drawn for lay at the height of the hill above, so the tunnel was partly outside it. For an eye under the ground it lies round the eye now (`world.ts`, `look`).
+## 2026-12-24 · The whole check walks fewer components before a release
+
+- **Links, moves and driving take what a release changes and three unlike components,** and every component after the release (`bun run check --walks --run-on`).
+  In the notes of the whole checks no fault of these rows was found that would have stopped a release: [checks](40-method/checks.md).
+## 2026-12-25 · The few dots that differed in the Norway page test come from the graphics card
+
+- One and the same picture, drawn 350 times inside one step of the page (nothing of the page can change between two), came out twice with 5 and 8 dots off by one step of 255, close together; the other 348 were equal dot for dot (RTX 4090, Chrome on Windows). The lost graphics context has nothing to do with it, nor has the kept scenery.
+- The test (`worlds/norway/check-page.ts`) now takes as "before" what two pictures in a row show, and gives "after" five looks to be the same, dot for dot. No tolerance: a single dot that stays still fails, tried with one.

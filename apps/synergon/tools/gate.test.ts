@@ -131,8 +131,8 @@ describe("the receipt", () => {
     expect(readdirSync(d)).toContain("20261202T180000Z-full-passed.json");
     expect(receiptsFor("t1", d).map((r) => r.result)).toEqual(["passed", "failed"]); expect(receiptsFor(null, d)).toEqual([]); expect(receiptsFor("t1", join(dir, "none"))).toEqual([]);
   });
-  test("--fast, --worlds, --short and an asset's part (--nested) make a partial run, whose receipt never counts; --run-on and --no-wait do not", () => {
-    for (const o of ["--fast", "--worlds", "--short", "--nested"]) expect(partialRun(["--run-on", o])).toBe(true);
+  test("--fast, --worlds, --short, --walks and an asset's part (--nested) make a partial run, whose receipt never counts; --run-on and --no-wait do not", () => {
+    for (const o of ["--fast", "--worlds", "--short", "--walks", "--nested"]) expect(partialRun(["--run-on", o])).toBe(true);
     expect(partialRun(["--short", "--asset", "an-asset"])).toBe(true);
     expect(partialRun([])).toBe(false); expect(partialRun(["--run-on", "--no-wait"])).toBe(false);
   });

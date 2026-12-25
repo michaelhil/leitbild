@@ -150,8 +150,8 @@ export interface CheckReceipt {
   dist: { revision: string; built: string; digest: string } | null;
 }
 /** The options of `bun run check` that make it a partial run, whose receipt never counts for a push to main or a release: the run without
- *  the browser, the world's short check, the short check of a commit on a branch, and an asset's part of a whole run. */
-export const PARTIAL_RUNS = ["--fast", "--worlds", "--short", "--nested"] as const;
+ *  the browser, the world's short check, the short check of a commit on a branch, the walks after a release, and an asset's part of a whole run. */
+export const PARTIAL_RUNS = ["--fast", "--worlds", "--short", "--walks", "--nested"] as const;
 export const partialRun = (args: readonly string[]) => PARTIAL_RUNS.some((o) => args.includes(o));
 export const RECEIPTS = join(ROOT, "work", "check-receipts");
 export function writeReceipt(r: CheckReceipt, dir = RECEIPTS): string {

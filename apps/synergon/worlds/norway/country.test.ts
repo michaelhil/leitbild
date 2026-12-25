@@ -1,5 +1,5 @@
 // Which squares are asked for, of which builder, and in what order (country.ts).
-import { expect, test } from "bun:test"; import * as THREE from "three"; import type { Ask, Opened } from "./builder.ts"; import { Country } from "./country.ts"; import type { Far } from "./far.ts"; import type { Horizon } from "./horizon.ts"; import { RELIEF } from "./facts.ts"; import type { Growth } from "./plants.ts"; import { settings } from "./settings.ts"; import { turnOf, UNSEEN, type Pieces } from "./view.ts"; import { roomFor } from "./world.ts";
+import { expect, test } from "bun:test"; import * as THREE from "three"; import type { Ask, Opened } from "./builder.ts"; import { Country } from "./country.ts"; import type { Far } from "./far.ts"; import type { Horizon } from "./horizon.ts"; import { RELIEF } from "./facts.ts"; import type { Growth } from "./plants.ts"; import { settings } from "./settings.ts"; import { turnOf, UNSEEN, type Pieces } from "./view.ts"; import { wayOf } from "./ways.ts"; import { roomFor } from "./world.ts";
 /** A square as a builder answers, flat and empty. */
 const square = (i: number, j: number) => ({ i, j, bed: { steps: new Float32Array(1), base: 0 }, relief: new Uint8Array(RELIEF * RELIEF * 4), wide: { data: new Uint16Array(4), n: 1, step: 1, x: 0, z: 0 }, water: { pos: new Float32Array(0), idx: new Uint32Array(0) }, streets: [], decks: [], ways: [], count: {}, ms: { fetched: 0, made: 0, planned: 0 } }) as unknown as Opened;
 /** A visit at [east, north] with two builders; `missing`: how soon each builder's next missing piece is needed. */
@@ -20,6 +20,12 @@ test("while somebody looks, a builder makes its missing pieces before a square t
 });
 test("the squares of a place left behind are closed at their own builders, and a builder is free again once it has let go", () => {
   const { c, asked, at } = visit(5500, 7500); at(5500, 7500); at(95500, 7500); expect(asked.slice(2)).toEqual([["close 5/7", 0], [asked[1]![0].replace("open", "close"), 1]]); c.hear({ left: [5, 7] }, 0); at(95500, 7500); expect(asked.at(-1)).toEqual(["open 95/7", 0]); expect(asked).toHaveLength(5);
+});
+test("a car on the street over a shallow tunnel is told from one that drives in it", () => {
+  const { c, at } = visit(5500, 7500); at(5500, 7500); const way = wayOf({ id: 9, kind: "residential", from: 0, long: 60000, surface: "paved", service: "", width: 0, lanes: 0, speed: 0, oneway: 0, layer: -1, bridge: false, tunnel: true, lit: false, round: false, closed: false, line: [20000, 50000, 80000, 50000], heights: [1000, 1000] }, 5, 7);
+  c.hear({ opened: { ...square(5, 7), ways: [way] } }, 0); const [x, z] = c.into(5500, 7500), car = (y: number, aside = 0) => { const p = { x, y, z: z + aside }; return [c.inTube(p), c.overTube(p)]; };
+  expect(car(10)).toEqual([true, false]); expect(car(14.5)).toEqual([true, true]);   // on its floor, and on the street that the vault nearly touches
+  expect(car(18)).toEqual([false, false]); expect(car(14.5, 9)).toEqual([false, false]);   // well over it, and beside it
 });
 test("a file that stays without an answer is named until all have come", () => { const { c } = visit(5500, 7500); c.hear({ vain: "x (gone)" }, 1); expect(c.waits).toBe("x (gone)"); c.hear({ vain: undefined }, 1); expect(c.waits).toBeUndefined(); });
 test("what lies in the picture goes before all that does not, however near", () => { const none = new THREE.Frustum(...[0, 0, 0, 0, 0, 0].map(() => new THREE.Plane(new THREE.Vector3(1, 0, 0), -1e6)) as [THREE.Plane]); expect(turnOf(10, none, 0, 0, 125, 0)).toBe(UNSEEN + 10); expect(turnOf(900, undefined, 0, 0, 125, 0)).toBe(900); });

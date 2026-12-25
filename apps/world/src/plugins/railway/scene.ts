@@ -3,6 +3,7 @@ import type { PluginRole, PluginSceneSupport, PluginSceneThing } from '../../cor
 import type { Lines } from './line/lines.ts'
 import { lonLatAt } from './line/places.ts'
 import { railwayAdapterId, LINE, lineDataOf, lineSettingsSchema, railwayPluginId, TRAIN, trainDataOf, trainSettingsSchema, type LineData, type LineRef, type TrainData } from './model.ts'
+import { faceEachOther } from './run/automatic.ts'
 import { beginsAt } from './run/begins.ts'
 
 /** The roles it plays, with the schema it checks a thing of each with. */
@@ -38,11 +39,12 @@ export const createRailwaySceneSupport = (lines: Lines): PluginSceneSupport => (
     if (own.length > 0 && count !== 1) throw new Error(`a scene with trains has one railway line; this one has ${count}`)
     if (own.length > 0 && sides.length > 0) throw new Error('a scene with sides has no railway: every side would see the same trains, whatever it can see')
     if (own.length === 0) return
-    const { net } = lines.opened(lineDataOf(own.find(object => lineDataOf(object) !== undefined)!)!), stations = new Set(net.line.stations.map(s => s.id)), stand = new Map<string, string>()
+    const { net } = lines.opened(lineDataOf(own.find(object => lineDataOf(object) !== undefined)!)!), stations = new Set(net.stops.map(s => s.id)), stand = new Map<string, string>()
     for (const object of own) {
       const data = trainDataOf(object)
       if (data === undefined) continue
-      for (const stop of data.settings.timetable) if (!stations.has(stop.station)) throw new Error(`${object.id}: the line has no station ${stop.station}`)
+      for (const stop of data.settings.timetable) if (!stations.has(stop.station)) throw new Error(`${object.id}: the line has no station ${stop.station}; it has ${[...stations].join(', ')}`)
+      for (const { from, to } of net.line.turns ?? []) if (data.settings.timetable.some(stop => stop.station === net.track(to).station)) throw new Error(`${object.id}: ${net.track(to).station} is where a train goes on from after it has changed ends; its stop there is called ${net.track(from).station}`)
       if (data.settings.ready[1] < data.settings.ready[0]) throw new Error(`${object.id}: ready names the earliest second first`)
       const { from, comes, ready, driver } = data.settings, moves = data.settings['on-the-way'] !== undefined
       if (moves && (comes > 0 || ready[1] > 0)) throw new Error(`${object.id}: a train on its way is there and runs from the beginning; leave comes and ready out`)
@@ -50,6 +52,8 @@ export const createRailwaySceneSupport = (lines: Lines): PluginSceneSupport => (
       if (comes > 0) continue
       const place = moves ? beginsAt(net, object.id, data.settings).track : from!, other = stand.get(place)
       if (other !== undefined) throw new Error(`${object.id} and ${other} begin on the same track${moves ? ', and between two stations there is room for one' : ''}`)
+      const facing = [...stand].find(([there]) => faceEachOther(net, place, there))
+      if (facing !== undefined) throw new Error(`${object.id} and ${facing[1]} begin where the way to a station and the way back from it, after the train has changed ends, are the same rails: there is room for one`)
       stand.set(place, object.id)
     }
   },
