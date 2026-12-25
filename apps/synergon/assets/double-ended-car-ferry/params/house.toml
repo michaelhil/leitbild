@@ -1,0 +1,73 @@
+# What stands over the cars: the roof with the sun deck, saloon, crew house, technical house, pedestal, funnels, end masts, rails, stairs
+# and a few things of a ferry. Metres; along the ship from amidships, towards end 1; aside, the boat side is plus; heights over the water.
+[roof]
+high = { value = [9.2,9.6], unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Scaled from photographs: the sun deck. Its beams reach down to 7.85 m: 5.2 m clear over the cars." }
+inner = { value = 37, unit = "m", range = 2, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Scaled: inner point of the opening over the cars." }
+arm = { value = [52,3.0], unit = "m", range = 2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Scaled: the sun deck's arms along the sides [their tips, their width]." }
+oval = { value = 8.0, unit = "m", range = 2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Scaled from the builder's small plans: each opening over the cars closes inboard to a rounded point; how long the rounding is, along the ship." }
+curve = { value = 10, unit = "count", fine = true, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: pieces of a quarter of an opening's rounding, and of a rail round a curved end." }
+plate = { value = 0.1, unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the sun deck's covering, drawn as the upper part of the roof; under it the roof is white, as the ceiling over the cars is." }
+rim = { value = [0.02,0.15,0.45,0.15], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Scaled from photographs: the white rim round each opening [proud of the roof's edge, thick, how far it hangs under the roof, how far it stands over the deck]." }
+[beam]
+across = { value = [7.5,16.5,25.5,34.5], unit = "m", range = 1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: deep beams across under the roof, from amidships, at both ends; they stand between the car deck's frames and clear of the deck lamps." }
+size = { value = [0.3,7.85], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: a beam's thickness, and its underside over the water: 5.2 m clear over the car deck." }
+along = { value = [4.0,34.5,0.25,8.4], unit = "m", range = 0.5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a girder along on each side of the middle line [aside, half its length, thick, underside]. It ends in the last beam across." }
+[saloon]
+box = { value = [23,10.35,9.6,13.5], unit = "m", range = 1, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Scaled: a third of the length, flush with the side [half along, half across, from, to up]." }
+wall = { value = 0.15, unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+sag = { value = 1.5, unit = "m", range = 0.5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Seen: the saloon's ends are gently curved in plan. How far the corners stand back from the middle is ours." }
+window = { value = [2.65,2.1,10.5,12.1], unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Scaled from photographs: large windows, 2.1 m wide and one every 2.65 m [apart, wide, sill, head]." }
+bays = { value = [[1,1,3,0,3,1,1],[1,1,1,1,0,2,1,1,1,1,1,1,1,1,1,1],[1,1,3,0,3,1,1],[1,1,1,0,1,1,1,1,1,1,1,0,1,1,1,1]], unit = "1", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after photographs: what each bay holds, wall by wall round the house [end 1 from the funnel side; the boat side from end 1; end 2 from the boat side; the funnel side from end 2]: 0 wall, 1 a window, 2 the white evacuation door, 3 a blue door. The two sides differ, as on the real ships; the pattern is not theirs." }
+panes = { value = 2, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Seen: each large window has two panes, nearly square." }
+[crew]
+box = { value = [18,7.5,13.5,16.6], unit = "m", range = 1, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Scaled: the crew house, set in." }
+sag = { value = 0, unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its ends are straight." }
+window = { value = [2.4,0.9,14.5,15.6], unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Seen: small upright windows [apart, wide, sill, head]; the sizes are ours." }
+bays = { value = [[1,1,0,1,1],[1,1,1,1,0,1,1,1,1,0,1,1,1,1],[1,1,3,1,1],[1,1,1,0,1,1,1,1,1,1,0,1,1,1]], unit = "1", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: what each bay holds, as for the saloon. The stair stands before the middle of end 1; a door is in the middle of end 2." }
+panes = { value = 1, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: one pane a window." }
+[house]
+bar = { value = [0.04,0.2,0.7], unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the white bar between two panes [half its width in metres; from and to in the wall's thickness, as parts of it]." }
+pane = { value = [0.3,0.6], unit = "1", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a pane stands in its opening between these parts of the wall's thickness, from outside." }
+door = { value = [0.5,0.9], unit = "1", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a door's leaf likewise; it stands further in, so that the door reads as a recess." }
+[technical]
+box = { value = [4,4,16.6,19.98], unit = "m", range = 0.5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Scaled: the house and pedestal under the wheelhouse." }
+flare = { value = [4.6,5.3,18.2,0.15], unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Scaled from photographs and the builder's small plan: over the technical house the pedestal widens like a cone to the platform under the wheelhouse, about 8.6 by 10.5 m; ours is a little longer, for a walk round the glass [half along and half across at the top, where it begins to widen, the platform's thickness]." }
+round = { value = 1.0, unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Seen: house and pedestal are smooth, their corners rounded. The radius is ours." }
+corners = { value = 4, unit = "count", fine = true, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: pieces of a rounded corner." }
+[funnel]
+box = { value = [30.8,33.2,-9.3,-7.7,9.6,14.1], unit = "m", range = 0.5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Scaled: one of two small funnels, both on the funnel side." }
+shape = { value = [0.5,0.25,0.45,0.14,0.35,0.35], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Seen: small swept funnels that lean towards amidships, with two pipes on top [the lean, the dark band's height, the corners' radius, a pipe's radius, the pipes from the middle, their height over the band]. No band of colours." }
+taper = { value = 0.85, unit = "1", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the top as a part of the foot." }
+corners = { value = 4, unit = "count", fine = true, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: pieces of a rounded corner; a pipe has twice as many sides." }
+[mast]
+at = { value = 36.5, unit = "m", range = 1, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Seen at about 35.5 m; moved 1 m so that the mast lamps stand a quarter of the length from the stem and half of it apart." }
+high = { value = [9.6,27.0], unit = "m", range = 1, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Seen between 25 and 28 m; set by the lamp plan." }
+round = { value = 0.22, unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+sides = { value = 12, unit = "count", fine = true, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+platform = { value = [19.1,0.1,1.1,0.7], unit = "m", range = 0.5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Seen: a basket platform a third to half way up each end mast. Ours stands clear of the lamps [height, thick, reach towards the end, half its width]." }
+yard = { value = [24.5,1.6,0.06], unit = "m", range = 0.5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a yard across the ship [height, half its length, half its thickness]." }
+scanner = { value = [0.5,0.07,1.4,0.16], unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Seen: a small radar scanner on each end mast's platform; it is drawn still [its post's height and radius, the bar's length, its width and height]." }
+[rail]
+size = { value = [1.1,0.03,2.5], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a rail [height, half the thickness of a post or bar, about this far from post to post]. One bar on top and one half way up; the real rails have more." }
+in = { value = 0.1, unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a rail stands this far inside a deck's edge." }
+sides = { value = 4, unit = "count", fine = true, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: sides of a post or bar." }
+soft = { value = 95, unit = "1", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: posts and bars are shaded as round ones; edges up to this angle, in degrees as the kit takes it, are smoothed." }
+boat = { value = [-32.5,-20.5], unit = "m", range = 0.5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: no rail along the boat side here, where the rescue boat swings out over the side." }
+gaps = { value = [0.6,0.7], unit = "m", range = 0.2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far from a side lamp the saloon roof's rail along the side stops, and half the gap at a stair's head." }
+[stair]
+step = { value = [0.3,0.36,0.2,1.0], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: an outside stair [rise, about; going; thickness under the steps; width]." }
+at = { value = [[22.98,0,9.6,13.5,1],[18,0,13.5,16.6,0],[4.5,0,16.6,19.98,0]], unit = "m", range = 0.5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Seen: a stair on the middle line at each end, from the sun deck to the crew deck. The two further up are ours [head along the ship, aside, from, to up; 1: the same at end 2]. Each comes down towards end 1." }
+[raft]
+at = { value = [[38.5,9.45,9.6],[40.5,9.45,9.6],[42.5,9.45,9.6],[38.5,-9.45,9.6],[40.5,-9.45,9.6],[42.5,-9.45,9.6],[3.6,9.3,13.5],[5.6,9.3,13.5],[3.6,-9.3,13.5],[5.6,-9.3,13.5]], unit = "m", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Seen: white raft canisters on stands at the sun deck's rail, and on cradles at the edge of the crew deck near amidships on both sides. Here a row of three on each arm and a pair on each side of the crew deck, at both ends [along, aside, the deck they stand on]; how many is ours." }
+drum = { value = [0.35,1.3,0.25], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own sizes of a raft's drum [radius, length, the cradle's height under it]." }
+sides = { value = 12, unit = "count", fine = true, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: sides of a drum and of a ventilator." }
+[bench]
+at = { value = [[30.5,-3.6],[30.5,0],[30.5,3.6],[33.5,-3.6],[33.5,0],[33.5,3.6]], unit = "m", range = 1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Seen: six picnic tables on the sun deck at each end. Here six plain benches, at both ends [along, aside]; they stay clear of the rescue boat's way." }
+size = { value = [2.4,0.45,0.45,0.06], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a bench [long, wide, high, the thickness of its seat and legs]." }
+[vent]
+at = { value = [[12,5,16.6],[12,-5,16.6],[-12,5,16.6],[-12,-5,16.6],[28.5,-8.5,9.6],[-28.5,-8.5,9.6]], unit = "m", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: ventilators on the crew house's roof and beside each funnel [along, aside, the deck they stand on]." }
+size = { value = [0.25,0.8,0.4,0.2], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a ventilator [its stem's radius and height, its cap's radius and height]." }
+[winch]
+box = { value = [34.0,35.6,7.0,8.6,9.6,10.5], unit = "m", range = 1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Seen: a mooring winch in a dark housing on the sun deck beyond the saloon. Drawn as its housing; the one at end 2 stands on the other side." }
+[chock]
+box = { value = [[-30.5,-30.2,8.2,9.8,9.6,10.2],[-27.4,-27.1,8.2,9.8,9.6,10.2]], unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: two chocks under the stowed rescue boat; their tops are at its keel." }

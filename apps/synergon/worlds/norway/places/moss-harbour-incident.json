@@ -1,0 +1,11 @@
+{
+  "format": "scene/1",
+  "id": "moss-harbour-incident",
+  "label": "Moss harbour: a box across the port road",
+  "place": {"lon":10.65592,"lat":59.42908},
+  "conditions": {},
+  "parts": {
+    "fallen-box": {"is":"freight-container-40","label":"Box fallen across the port road","at":{"lon":10.6577556,"lat":59.4273487,"turn":14},"set":{"colours":["#8a3f2c"]}},
+    "stacker-boom-up": {"is":"reach-stacker","label":"Reach stacker standing with its boom up","at":{"lon":10.6578933,"lat":59.4272409,"turn":0},"set":{"J_boom":0.9599,"J_telescope":4}}
+  }
+}

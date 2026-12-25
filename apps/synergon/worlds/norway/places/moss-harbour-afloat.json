@@ -1,0 +1,13 @@
+{
+  "format": "scene/1",
+  "id": "moss-harbour-afloat",
+  "label": "Moss harbour: the ships at the quays",
+  "place": {"lon":10.65592,"lat":59.42908},
+  "conditions": {},
+  "parts": {
+    "gantry-crane": {"is":"quay-gantry-crane","label":"Gantry crane, boom down over the ship","at":{"lon":10.6571657,"lat":59.4268277,"turn":171.5},"set":{"J_boom":0,"lit":["obstacle"]}},
+    "feeder": {"is":"container-feeder-ship","label":"Container feeder at the quay","at":{"lon":10.6568054,"lat":59.4269849,"turn":-98.5}},
+    "ferry": {"is":"double-ended-car-ferry","label":"Car ferry at the inner berth","at":{"lon":10.6535733,"lat":59.4294463,"turn":75},"set":{"J_gate_1":1.5707,"J_flap_1":1.5707}},
+    "berth-inner": {"is":"ferry-berth","label":"Inner ferry berth, its bridge on the ferry","at":{"pos":[-110.14,126.87,0],"turn":75,"frame":"D_road"},"set":{"J_bridge":0.0035}}
+  }
+}

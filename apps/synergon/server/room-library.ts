@@ -70,6 +70,14 @@ export const editions = [
   { asset: "lead-coolant-pump", version: "1" },
   { asset: "safety-injection-accumulator", version: "1" },
   { asset: "electric-regional-train", version: "1" },
+  { asset: "ferry-berth", version: "1" },
+  { asset: "ferry-berth-right", version: "1" },
+  { asset: "charging-tower", version: "1" },
+  { asset: "berthing-dolphin", version: "1" },
+  { asset: "guide-wall", version: "1" },
+  { asset: "toll-gantry", version: "1" },
+  { asset: "ticket-roof", version: "1" },
+  { asset: "double-ended-car-ferry", version: "1" },
   { asset: "freight-container-40", version: "1" },
   { asset: "freight-container-20", version: "1" },
   { asset: "reach-stacker", version: "1" },
@@ -80,11 +88,6 @@ export const editions = [
   { asset: "quay-gantry-crane", version: "1" },
   { asset: "portal-slewing-crane", version: "1" },
   { asset: "mobile-harbour-crane", version: "1" },
-  { asset: "charging-tower", version: "1" },
-  { asset: "berthing-dolphin", version: "1" },
-  { asset: "guide-wall", version: "1" },
-  { asset: "toll-gantry", version: "1" },
-  { asset: "ticket-roof", version: "1" },
 ] as const;
 /** The one asset a part check is about (tools/check.ts --asset names it for its own tools), or a few with commas between (the Norway page's lab), and the
  *  editions a run builds: those assets', and without any all of them. */

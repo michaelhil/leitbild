@@ -1,0 +1,60 @@
+# The hull: its outer form, the shell, the sides over the car deck, the plates and walls inside, the stem's nose and the skegs.
+# Metres. Along the ship a place is told from amidships and holds for both ends. Heights are over the design waterline (draught 4.5 m).
+# Across, a half is told. The form is our own: no drawing with a scale was found. It is fitted to a fullness of about 0.39 (a smaller
+# double-ended ferry publishes 0.36; that such ferries lie between 0.30 and 0.40 is our own band) and to a waterplane that sinks about 1 cm for every 21 t.
+
+[ship]
+length = { value = 142.9, unit = "m", range = 0.2, fact = "length", class = "document", basis = "user", tier = "critical", evidence = "The component's fact." }
+
+[form]
+stations = { value = [[0,-4.5,3.2,1.0,10.35],[25,-4.5,3.0,1.0,10.35],[40,-4.2,2.2,1.0,10.35],[50,-3.0,1.7,1.0,10.35],[56.5,-1.25,1.6,1.0,10.25],[64,-1.25,1.5,1.0,9.2],[67,-0.6,1.2,1.5,8.3],[69.6,0.0,0.9,2.0,7.2],[70.2,0.1,0.6,1.5,6.3],[71.45,0.2,0.1,1.0,0.3]], unit = "m", range = 0.5, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own form [from amidships, keel, half the flat of the bottom, height where the side is full, half the breadth there]: a slim body under a wide flare that is full at the lower ledge, the keel rising to a flat over each thruster, the ends undercut to a narrow stem. Photographs give the outline over the water; under it nothing is published." }
+round = { value = 1.35, unit = "1", range = 0.2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how hollow the flank is between the flat and the full side. 1 is straight." }
+columns = { value = [0,12.5,25,34,40,44,50,53.5,55,56.5,60,61.2,62.6,64,65,66,67,67.9,68.8,69.6], unit = "m", fine = true, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: where the shell has its lines across, from amidships. The thruster's opening lies between two of them." }
+flank = { value = [0,0.1,0.25,0.45,0.7,1], unit = "1", fine = true, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the shell's lines along the flank, as shares from the flat to the top of the bottom paint." }
+flat = { value = [1,0.39,0,-0.39,-1], unit = "1", fine = true, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: its lines along the flat, as shares of its half. The thruster's opening lies between the two beside the middle." }
+side = { value = [0,0.35,0.7,1], unit = "1", fine = true, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: its lines from the bottom paint to where the side is full." }
+
+[shell]
+thick = { value = 0.25, unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: drawn far thicker than plate, so that the cut shows it; it stands for plate and frames." }
+paint = { value = -0.2, unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Top of the bottom paint, 4.3 m over the keel in photographs." }
+least = { value = 0.3, unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where the keel rises, the bottom paint keeps this height over it." }
+
+[side]
+top = { value = [[0,9.6],[52,9.6],[54.5,8.8],[57,7.0],[59.5,5.1],[62,4.2],[69.6,4.2]], unit = "m", range = 0.5, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Scaled from photographs: the side's top at the sun deck, its fall in an S to the low bulwark of the end [from amidships, height]." }
+
+[deck]
+long = { value = 139.2, unit = "m", range = 0.1, fact = "car-deck-length", class = "document", basis = "user", tier = "critical", evidence = "The component's fact. Its ends are the back walls of the landing shelves, where the berth's bridge stops." }
+high = { value = 2.65, unit = "m", range = 0.05, fact = "car-deck-height", class = "document", basis = "user", tier = "critical", evidence = "The component's fact: depth to the car deck less the design draught." }
+plate = { value = 0.4, unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the car deck with its beams, as one plate." }
+
+[tank]
+top = { value = -1.5, unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the floor the machines stand on." }
+plate = { value = 0.2, unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+ends = { value = 53.5, unit = "m", range = 1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: it ends where the keel has risen to it." }
+
+[walls]
+at = { value = [34,44,55,66], unit = "m", range = 2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: cross walls that bound the battery room, the engine room and the thruster room of each end. The real subdivision is not published." }
+thick = { value = 0.15, unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+
+[opening]
+along = { value = [60,61.2], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the opening in the bottom that the thruster's leg passes, from amidships." }
+
+[nose]
+rings = { value = [[0,2.05],[0.55,2.05],[0.56,1.0],[1.2,1.0],[1.85,1.0]], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, to the berth's standard: the shelf the berth's bridge lies on, 0.55 m long and 0.6 m under the car deck (beyond it the berth asks for 1.25 m under the car deck: the nose is 1.65 m under it), then the stem's nose, nowhere higher than 1.0 m [beyond the car deck's end, top]. Its last place is drawn at half the length over all." }
+wall = { value = [0.25,0.6], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the beam under the car deck's end that is the shelf's back wall [thick, high]." }
+
+[skeg]
+at = { value = [40,44,50,53.5,55,56.5], unit = "m", range = 1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a fin on the middle line under the rising keel, inboard of each thruster." }
+foot = { value = [[40,-4.4],[50,-4.4],[56.5,-1.35]], unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its lower edge." }
+thick = { value = 0.5, unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+
+[ports]
+at = { value = [10.5,19.5,31.5,40.5], unit = "m", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Freeing ports, seen in photographs as small dark slots along the side at the car deck; how many and where are ours. Middle of each from amidships, towards both ends." }
+size = { value = [1.5,2.85,3.2], unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own [long, lower edge, upper edge over the water]." }
+lid = { value = [0.05,0.1], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a dark lid in each port [how far it stands in from the side's face, thick]." }
+
+[ledge]
+ends = { value = [50,69.6], unit = "m", range = 1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "How far each ledge runs from amidships: the lower one as far as the side is flat at its height, the upper one to the car deck's end." }
+high = { value = [1.0,2.65], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Scaled from photographs: the two rubbing ledges along the side." }
+last = { value = 0.2, unit = "1", range = 0.2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how proud and how high a ledge still is at its ends, as a part of the whole: it runs out into the side." }
+size = { value = [0.15,0.3], unit = "m", range = 0.03, class = "document", basis = "user", tier = "layout", evidence = "Proud of the moulded side by half of 21.0 less 20.7 m; its height is ours." }

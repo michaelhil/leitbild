@@ -1,0 +1,25 @@
+# The car deck: paint, the lines and marks on it, the frames inside the sides, the stair casing on the funnel side.
+[paint]
+high = { value = 0.02, unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: paint and lines are thin plates on the deck." }
+[frame]
+deep = { value = 0.45, unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: frames inside the shell; 19.3 m stay clear between them." }
+ribs = { value = [3.0,48,0.2], unit = "m", range = 0.5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Scaled from photographs of the boat side's wall: upright frames inside the white sides, only where the side is high [apart, the last one from amidships, thick]." }
+free = { value = [-6.3,-1.6], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: no frame here on either side, where the charging hatches slide along the shell [from, to along the ship]." }
+stringer = { value = [5.2,0.2,0.3], unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: one girder along each side, under the hatches [underside over the water, high, deep]." }
+[casing]
+box = { value = [-30,30,-9.65,-7.95,2.65,7.85], unit = "m", range = 0.5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Scaled from photographs: the slim stair casing along the funnel side." }
+round = { value = 0.6, unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its ends are rounded, so that cars pass them." }
+corners = { value = 4, unit = "count", fine = true, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: pieces of a rounded corner." }
+doors = { value = [-21,21], unit = "m", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: two doors to the stairs, in the wall that faces the cars [along the ship]." }
+door = { value = [0.45,2.1,0.08,0.04], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a door [half its width, height, how deep it is set in, the leaf's thickness]." }
+[lane]
+wide = { value = 2.5, unit = "m", range = 0.2, fact = "lane-width", class = "assumed", basis = "by_eye", tier = "critical", evidence = "The component's fact, which is our own: lane widths are not published." }
+middles = { value = [8.35,5.85,3.35,0.85,-1.65,-4.15,-6.65], unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: seven lanes, four on the boat side of the solid line and three on the funnel side, as the deck's marks in photographs; the line lies 0.4 m to the funnel side of the middle." }
+half = { value = [58,58,68,68,68,68,58], unit = "m", range = 2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half of each lane's length. The four in the middle run through the 12 m ends; the others begin where the deck is wide." }
+solid = { value = 4, unit = "count", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Seen: one line is solid from end to end, the others are broken. It lies between this lane and the next." }
+line = { value = [0.12,0.2,0.01,4.0,4.0], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a line's width, the solid line's width, the thickness of a mark's plate, a dash and the gap after it." }
+stop = { value = [66,0.3], unit = "m", range = 1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Seen: white stop marks near the ends; here one line across the lanes that run through [from amidships, wide]." }
+[hazard]
+edge = { value = [0.35,0.4,6.0], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Scaled from photographs: the yellow edge across each end, just inboard of the drop flap [clear of the flap, wide, half across]." }
+[walk]
+strip = { value = [52,0.6,0.05], unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Scaled from photographs: blue walk strips in line with the stair casing and along it [how far from amidships, width beside the casing, clear of the frames]." }

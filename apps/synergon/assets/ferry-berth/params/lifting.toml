@@ -1,0 +1,39 @@
+# Towers, cylinders, safety beam and stay. The standard does not draw them; its building model [2] shows them for orientation, and the handbook [3] says how they are set
+# for a place. Metres in the berth's frame; heights from the deck's level (levels.quay) unless a record says "over the sea".
+
+[stops]
+down = { value = 4.98, unit = "deg", range = 0.1, fact = "slope-down", class = "document", tier = "critical", evidence = "The component's fact: the lowest working position, just over the safety beam." }
+up = { value = 7, unit = "deg", fact = "slope-up", class = "document", tier = "critical", evidence = "The component's fact: the rules' limit." }
+
+[tower]
+at = { value = [6.027, 7.3215], unit = "m", range = 0.005, class = "document", tier = "critical", evidence = "[2] A tower's middle: towards land, and from the centreline; the component's facts tower-gap and tower-ahead." }
+tube = { value = [0.4065, 2.1, 2.5, 0.305, 6.11], unit = "m", range = 0.005, class = "document", tier = "critical", evidence = "[2] Radius below, where the cone begins and ends, radius above, where the cap begins; the component's fact tower-diameter." }
+cap = { value = [0.354, 6.26], unit = "m", range = 0.005, fact = ["", "tower-top"], class = "document", tier = "critical", evidence = "[2] The cap: radius, top." }
+toe = { value = -7.0, unit = "m", range = 1.5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, over the sea: drawn down to just under the dredged bottom (the component's fact depth); how deep a tower is driven is each place's." }
+corners = { value = 24, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Corners of a tower's tube." }
+arms = { value = [[5.907, 5.927, 6.325, 7.59, 5.51, 6.01], [6.127, 6.147, 6.325, 7.59, 5.51, 6.01]], unit = "m", range = 0.01, class = "document", tier = "critical", evidence = "[2] Two plates through the tower's head that reach in over the bridge's edge and carry the cylinder (left tower; the right is its mirror)." }
+hanger = { value = [[5.927, 6.127, 6.425, 6.455, 5.3, 5.76], [5.927, 6.127, 6.565, 6.595, 5.3, 5.76]], unit = "m", range = 0.01, class = "document", tier = "layout", evidence = "[2] Two cheeks between the arms that hold the upper pin; the cylinder's tongue hangs between them." }
+pin = { value = [6.027, 5.4, 0.039, 6.385, 6.635], unit = "m", range = 0.005, fact = ["", "pin-height", "", "", ""], class = "document", tier = "critical", evidence = "[2] Upper pin: where, how high, radius, from and to across." }
+guide = { value = [5.727, 6.327, 6.85, 6.915, -2.3, 1.63], unit = "m", range = 0.01, class = "document", tier = "critical", evidence = "[2] The plate on a tower's inner side that the lifting beam's slide shoe runs on, 15 mm from it. The shoe stays on it at both of this berth's stops." }
+
+[cylinder]
+across = { value = 6.51, unit = "m", range = 0.005, class = "document", tier = "critical", evidence = "[2] A cylinder from the centreline; twice it is the component's fact pin-gap." }
+barrel = { value = [0.105, 0.2, 3.7], unit = "m", range = 0.02, class = "assumed", basis = "standard_default", tier = "layout", evidence = "[4] gives a bore of 180 mm; with a wall of 15 the barrel is 210 across. [2] Its top is 0.2 m under the upper pin; how far down it reaches is own, so that the rod's eye stays clear of it at the upper stop." }
+head = { value = [0.125, 0.16, 0.04, 0.09], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "The caps at the barrel's ends are own [radius, height]; the tongue over it by [2]: a plate of 80 mm [half its thickness, its radius about the pin]." }
+rod = { value = [0.04, 3.5], unit = "m", range = 0.05, class = "document", tier = "critical", evidence = "[4] Rod of 80 mm: radius; its length from the lower pin own, so that its piston stays in the barrel at both stops." }
+eye = { value = [0.07, 0.025, 0.12], unit = "m", range = 0.01, class = "document", tier = "layout", evidence = "[2] The rod's eye: radius, half its thickness, how far the rod's shoulder is over the pin." }
+closed = { value = 3.74, unit = "m", range = 0.02, class = "assumed", basis = "standard_default", tier = "critical", evidence = "[3] Pin to pin with the rod in: the stroke and a length the maker gives; [4] table 1 has 425 to 460 mm, and 440 mm is taken." }
+stroke = { value = 3.3, unit = "m", fact = "stroke", class = "document", tier = "critical", evidence = "The component's fact." }
+corners = { value = 16, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Corners of barrel and rod." }
+
+[safety]
+beam = { value = [0.55, 0.3, 0.015, 0.029], unit = "m", range = 0.002, class = "document", tier = "critical", evidence = "[2] The rolled section: depth, flange, web, flange's thickness." }
+at = { value = 5.583, unit = "m", range = 0.01, class = "document", tier = "critical", evidence = "[2] Its middle, seaward of the lifting beam's." }
+top = { value = 0.185, unit = "m", range = 0.05, fact = "safety-beam-top", class = "document", tier = "critical", evidence = "The component's fact, over the sea." }
+half = { value = 7.75, unit = "m", range = 0.02, class = "document", tier = "layout", evidence = "[2] Half its length: it runs past both towers' middles." }
+
+[stay]
+run = { value = [[6.027, -7.3215, -1.5], [17.32, -6.95, -1.5]], unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "[3] names a steel tube from the outer tower to the abutment; where it meets them is own [towards land, across, height]." }
+tube = { value = 0.162, unit = "m", range = 0.04, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius." }
+shoe = { value = [17.3, 17.427, -7.3, -6.6, -1.85, -1.15], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the plate it ends in, on the abutment's front." }
+tie = { value = [5.8, 6.25, 7.6, 7.9, -0.5, -0.1], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "[3] The inner tower is held by the side quay, directly or by a steel beam; its size is own." }
