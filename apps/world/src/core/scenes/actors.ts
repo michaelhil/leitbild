@@ -11,6 +11,8 @@ export interface Actor {
   readonly displayName?: string
   /** In a role scene, controller when any held role is controller-class, else operator. */
   readonly role: ActorRole
+  /** The call itself says that a person makes it. Absent for an agent, the scene, and a caller that says nothing, whose role is an operator's all the same. */
+  readonly person?: true
   /** The scene roles this actor holds; present only in a scene that declares roles. */
   readonly roleIds?: ReadonlyArray<string>
 }

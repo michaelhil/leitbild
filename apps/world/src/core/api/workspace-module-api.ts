@@ -687,12 +687,16 @@ const startedProcedureRun = async (registry: SceneRegistry, runtime: ApiSceneRun
 }
 
 /**
- * The commands an AI caller does not learn of (D-88, D13): those a Capability withholds from agents (an injected
- * fault, as its plugin judges the payload), by command id over the whole journal. None for people.
+ * The commands an AI caller does not learn of (D-88, D13): those of a Capability for persons only, and those a
+ * Capability withholds from agents (an injected fault, as its plugin judges the payload), by command id over the whole
+ * journal. None for people.
  */
 const withheldCommands = (registry: SceneRegistry, runtime: ApiSceneRuntime, invocation: ApiInvocation): ReadonlySet<string> => {
   if (invocation.access.actor.kind !== 'ai') return new Set()
-  const withheld = new Map(registry.installedCapabilities.flatMap(({ capability }) => capability.withheldFromAgents === undefined ? [] : [[capability.id, capability.withheldFromAgents] as const]))
+  const withheld = new Map(registry.installedCapabilities.flatMap(({ capability }) => {
+    const judged = capability.audience === 'persons' ? () => true : capability.withheldFromAgents
+    return judged === undefined ? [] : [[capability.id, judged] as const]
+  }))
   return new Set(runtime.events().flatMap(event => event.type === 'command.issued' && withheld.get(event.command.kind)?.(event.command.payload) === true ? [event.command.id] : []))
 }
 
@@ -1528,14 +1532,17 @@ const invokeCapability = async (
       return json({ result: workspaceCapability.output.parse(result) })
     }
 
-    const descriptor = runtimeCapabilityDescriptorsFor(registry).find(candidate => candidate.id === capabilityId)
-    if (!descriptor) return apiError(404, 'capability_not_found', 'Capability not found')
+    // One for persons only stands in no list; the scene refuses it to everybody else.
+    const forPersons = registry.installedCapabilities.find(({ capability }) => capability.id === capabilityId && capability.audience === 'persons')
+    if (forPersons === undefined && !runtimeCapabilityDescriptorsFor(registry).some(candidate => candidate.id === capabilityId)) return apiError(404, 'capability_not_found', 'Capability not found')
     const sceneId = requireSceneResource(invocation)
     const runtime = await registry.load(sceneId)
-    if (!runtime.capabilities().capabilities.some(candidate => candidate.id === capabilityId)) {
+    const { capabilities, runtimes } = runtime.capabilities()
+    if (forPersons === undefined ? !capabilities.some(candidate => candidate.id === capabilityId) : !runtimes.some(active => active.id === forPersons.runtimeId)) {
       return apiError(409, 'capability_not_active', `Capability is not active in this scene: ${capabilityId}`)
     }
-    const actor = buildSceneActorForAccess(invocation.access)
+    const caller = buildSceneActorForAccess(invocation.access)
+    const actor = invocation.access.actor.kind === 'human' ? { ...caller, person: true as const } : caller
     const transitionRequest = capabilityId === procedureRunTransitionCommandKind ? procedureTransitionInputSchema.parse(invocation.input) : undefined
     const transitionPayload = transitionRequest === undefined ? undefined : (() => {
       const { nextDetail: _nextDetail, ...canonical } = transitionRequest
