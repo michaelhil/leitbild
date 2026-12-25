@@ -1,0 +1,6 @@
+# Handrails. Metres.
+[handrail]
+size = { value = [1.1, 0.55, 0.05, 1.6], unit = "m", class = "document", tier = "layout", evidence = "Height of a handrail in EN 13586 and EN ISO 14122: 1.1 m, with a rail half way; and own: a bar's thickness, distance of the posts." }
+inset = { value = 0.04, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far inside a deck's edge they stand." }
+gap = { value = [0.75, 0.6], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the opening in the platform's front for the cylinder, from the middle line; length of the rail between tower and cab platform." }
+ladder = { value = 0.32, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the opening at the head of the ladder, to each side." }

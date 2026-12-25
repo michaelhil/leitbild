@@ -1,0 +1,87 @@
+# A small rail-mounted ship-to-shore container crane: one box girder hung through a trestle of four box legs, and a boom that folds up. Its facts are the shared component's
+# (packages/components/src/common/quay-gantry-crane); a size that is drawn too names its fact (`fact` in params/). Fictional in name: it bears no maker's mark.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on top of the rails, midway between them and midway between the legs; X points to the water, Y along the quay.
+# What moves: the boom with its stays (J_boom). The crane's travel, its trolley and its hoist do not: trolley, cab and spreader are drawn parked between the legs.
+# Each of the two forestays is two links a side. The upper link hangs from the apex and the lower link from the boom; the angles they take as the boom rises are the table
+# `stays.fold` (made by a scratch program from the lengths below, so that their common pin meets), and the light version folds by the same table.
+
+asset = "quay-gantry-crane"
+title = "Quay gantry crane"
+frame = "Metres, right-handed, Z up. The origin is on top of the rails, midway between them and between the legs; X points to the water, Y along the quay."
+groups = ["trestle", "boom", "running", "houses", "trolley", "access", "rails", "lamps"]
+stage = { min = [-37.0, -13.2, -0.1], max = [49.0, 13.2, 73.5] }
+
+# The light version for a distance (generator/light.ts): all but the handrails, with rounder things drawn coarser and without treads, wall ribs and bars. The page of
+# Norway shows it from 40 m to the horizon, so it keeps stairs, reel and cable loops.
+[light]
+groups = ["trestle", "boom", "running", "houses", "trolley", "access", "rails", "lamps"]
+materials = { glass_clear = "glass_dark" }
+triangles = 18000
+
+[materials]
+steel_pale  = { color = "#cdd1ce", metallic = 0.0, roughness = 0.55 }   # legs, beams, tubes
+boom_yellow = { color = "#dfa923", metallic = 0.0, roughness = 0.45 }   # the make's yellow: girder, boom, stays
+house_dark  = { color = "#4b5358", metallic = 0.1, roughness = 0.60 }   # houses, lift car, reel's frame
+rail_orange = { color = "#d4692c", metallic = 0.0, roughness = 0.55 }   # bogies, spreader, handrails
+steel_dark  = { color = "#3d4144", metallic = 0.4, roughness = 0.60 }   # wheels, sheaves, ropes, cable, pins
+grating     = { color = "#8d9290", metallic = 0.5, roughness = 0.70 }   # decks, landings, treads
+cab_light   = { color = "#bfbab0", metallic = 0.0, roughness = 0.60 }   # the cab's frame and inside
+glass_clear = { color = "#1f2c2e", metallic = 0.0, roughness = 0.08, opacity = 0.18 }
+glass_dark  = { color = "#3c474c", metallic = 0.0, roughness = 0.20 }   # the windows of the light version, not seen through
+lamp_red    = { color = "#8e1512", metallic = 0.0, roughness = 0.25 }   # dark until it is lit
+
+[nodes]
+C_quay_gantry_crane = { label = "Quay gantry crane", assembly = true }
+D_floor = { parent = "C_quay_gantry_crane", label = "On top of the rails, midway between them and between the legs; x to the water" }
+D_rail_waterside = { parent = "C_quay_gantry_crane", label = "Top of the waterside rail; x to the water", pos = ["rail.gauge / 2", "0", "0"] }
+D_rail_landside = { parent = "C_quay_gantry_crane", label = "Top of the landside rail; x to the water", pos = ["-rail.gauge / 2", "0", "0"] }
+C_trestle = { parent = "C_quay_gantry_crane", group = "trestle", label = "Trestle: legs, beams, ties and tubes" }
+C_girder = { parent = "C_quay_gantry_crane", group = "trestle", label = "Girder" }
+C_boom = { parent = "C_girder", group = "boom", label = "Boom", joints = ["J_boom"] }
+C_upper_stay = { parent = "C_trestle", group = "boom", label = "Forestays, upper links", assembly = true }
+C_upper_stay_outer = { parent = "C_upper_stay", group = "boom", label = "Outer forestay, upper links", joints = ["J_upper_stay_outer"] }
+C_upper_stay_inner = { parent = "C_upper_stay", group = "boom", label = "Inner forestay, upper links", joints = ["J_upper_stay_inner"] }
+C_lower_stay = { parent = "C_boom", group = "boom", label = "Forestays, lower links", assembly = true }
+C_lower_stay_outer = { parent = "C_lower_stay", group = "boom", label = "Outer forestay, lower links", joints = ["J_lower_stay_outer"] }
+C_lower_stay_inner = { parent = "C_lower_stay", group = "boom", label = "Inner forestay, lower links", joints = ["J_lower_stay_inner"] }
+C_bogie_set = { parent = "C_quay_gantry_crane", group = "running", label = "Bogie sets", assembly = true }
+C_bogie_set_waterside_left = { parent = "C_bogie_set", group = "running", label = "Bogie set, waterside, left", pos = ["rail.gauge / 2", "legs.across", "0"] }
+C_bogie_set_waterside_right = { parent = "C_bogie_set", group = "running", label = "Bogie set, waterside, right", pos = ["rail.gauge / 2", "-legs.across", "0"] }
+C_bogie_set_landside_left = { parent = "C_bogie_set", group = "running", label = "Bogie set, landside, left", pos = ["-rail.gauge / 2", "legs.across", "0"] }
+C_bogie_set_landside_right = { parent = "C_bogie_set", group = "running", label = "Bogie set, landside, right", pos = ["-rail.gauge / 2", "-legs.across", "0"] }
+C_machinery_house = { parent = "C_girder", group = "houses", label = "Machinery house" }
+C_electrical_houses = { parent = "C_girder", group = "houses", label = "Electrical houses" }
+C_service_frame = { parent = "C_girder", group = "houses", label = "Service hoist frame over the machinery house" }
+C_trolley = { parent = "C_girder", group = "trolley", label = "Trolley, parked" }
+C_operator_cab = { parent = "C_trolley", group = "trolley", label = "Operator's cab", pos = ["cab.at[0]", "cab.at[1]", "cab.at[2]"] }
+C_spreader = { parent = "C_trolley", group = "trolley", label = "Headblock and spreader", pos = ["spreader.at[0]", "spreader.at[1]", "spreader.at[2]"] }
+C_hoist_ropes = { parent = "C_trolley", group = "trolley", label = "Hoist ropes" }
+C_stairs = { parent = "C_quay_gantry_crane", group = "access", label = "Stair tower" }
+C_walkways = { parent = "C_quay_gantry_crane", group = "access", label = "Walkways" }
+C_boom_walkway = { parent = "C_boom", group = "access", label = "Boom walkway" }
+C_lift = { parent = "C_quay_gantry_crane", group = "access", label = "Lift on the landside leg" }
+C_cable_reel = { parent = "C_quay_gantry_crane", group = "access", label = "Cable reel" }
+C_festoon = { parent = "C_girder", group = "access", label = "Cable loops to the trolley" }
+C_rear_platform = { parent = "C_girder", group = "access", label = "Rear platform" }
+C_handrails = { parent = "C_quay_gantry_crane", group = "rails", label = "Handrails" }
+C_boom_handrails = { parent = "C_boom", group = "rails", label = "Boom handrails" }
+C_obstacle_light_apex = { parent = "C_trestle", group = "lamps", label = "Obstacle light at the apex (red)", lit = "#ff2414", lamp = "obstacle" }
+C_obstacle_light_boom = { parent = "C_boom", group = "lamps", label = "Obstacle light at the boom's tip (red)", lit = "#ff2414", lamp = "obstacle" }
+D_eye_cab = { parent = "C_operator_cab", label = "Eye of the crane driver, seated and leaning forward; x the way they look, down at the load", pos = ["cab.eye[0]", "cab.eye[1]", "cab.eye[2]"], rpy = ["0", "cab.down", "0"], view = { label = "Crane driver", across = "cab.across", high = ["cab.high[0]", "cab.high[1]"], head = true } }
+D_hook = { parent = "C_spreader", label = "Under the spreader, where a container's roof hangs; x to the water, z up" }
+D_top = { parent = "C_trestle", label = "Top of the apex light, the highest point with the boom down", pos = ["lamps.apex[0]", "lamps.apex[1]", "lamps.apex[2] + lamps.size[1]"] }
+
+[joints]
+J_boom = { type = "revolute", axis = [0, -1, 0], pos = ["hinge.at[0]", "0", "hinge.at[1]"], lower = "0", upper = "hinge.up", neutral = "0", kind = "adjustment", evidence = "inferred", locked = false, says = ["Down, over the ship", "Up, clear of the ships"] }
+J_upper_stay_outer = { type = "revolute", axis = [0, -1, 0], pos = ["stays.apex[0][0]", "0", "stays.apex[0][1]"], lower = "stays.fold[23][1]", upper = "0", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_boom", points = [["stays.fold[0][0]", "stays.fold[0][1]"], ["stays.fold[1][0]", "stays.fold[1][1]"], ["stays.fold[2][0]", "stays.fold[2][1]"], ["stays.fold[3][0]", "stays.fold[3][1]"], ["stays.fold[4][0]", "stays.fold[4][1]"], ["stays.fold[5][0]", "stays.fold[5][1]"], ["stays.fold[6][0]", "stays.fold[6][1]"], ["stays.fold[7][0]", "stays.fold[7][1]"], ["stays.fold[8][0]", "stays.fold[8][1]"], ["stays.fold[9][0]", "stays.fold[9][1]"], ["stays.fold[10][0]", "stays.fold[10][1]"], ["stays.fold[11][0]", "stays.fold[11][1]"], ["stays.fold[12][0]", "stays.fold[12][1]"], ["stays.fold[13][0]", "stays.fold[13][1]"], ["stays.fold[14][0]", "stays.fold[14][1]"], ["stays.fold[15][0]", "stays.fold[15][1]"], ["stays.fold[16][0]", "stays.fold[16][1]"], ["stays.fold[17][0]", "stays.fold[17][1]"], ["stays.fold[18][0]", "stays.fold[18][1]"], ["stays.fold[19][0]", "stays.fold[19][1]"], ["stays.fold[20][0]", "stays.fold[20][1]"], ["stays.fold[21][0]", "stays.fold[21][1]"], ["stays.fold[22][0]", "stays.fold[22][1]"], ["stays.fold[23][0]", "stays.fold[23][1]"]] } }
+J_lower_stay_outer = { type = "revolute", axis = [0, -1, 0], pos = ["stays.anchor[0][0]", "0", "stays.anchor[0][1]"], lower = "0", upper = "stays.fold[23][2]", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_boom", points = [["stays.fold[0][0]", "stays.fold[0][2]"], ["stays.fold[1][0]", "stays.fold[1][2]"], ["stays.fold[2][0]", "stays.fold[2][2]"], ["stays.fold[3][0]", "stays.fold[3][2]"], ["stays.fold[4][0]", "stays.fold[4][2]"], ["stays.fold[5][0]", "stays.fold[5][2]"], ["stays.fold[6][0]", "stays.fold[6][2]"], ["stays.fold[7][0]", "stays.fold[7][2]"], ["stays.fold[8][0]", "stays.fold[8][2]"], ["stays.fold[9][0]", "stays.fold[9][2]"], ["stays.fold[10][0]", "stays.fold[10][2]"], ["stays.fold[11][0]", "stays.fold[11][2]"], ["stays.fold[12][0]", "stays.fold[12][2]"], ["stays.fold[13][0]", "stays.fold[13][2]"], ["stays.fold[14][0]", "stays.fold[14][2]"], ["stays.fold[15][0]", "stays.fold[15][2]"], ["stays.fold[16][0]", "stays.fold[16][2]"], ["stays.fold[17][0]", "stays.fold[17][2]"], ["stays.fold[18][0]", "stays.fold[18][2]"], ["stays.fold[19][0]", "stays.fold[19][2]"], ["stays.fold[20][0]", "stays.fold[20][2]"], ["stays.fold[21][0]", "stays.fold[21][2]"], ["stays.fold[22][0]", "stays.fold[22][2]"], ["stays.fold[23][0]", "stays.fold[23][2]"]] } }
+J_upper_stay_inner = { type = "revolute", axis = [0, -1, 0], pos = ["stays.apex[1][0]", "0", "stays.apex[1][1]"], lower = "stays.fold[23][3]", upper = "0", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_boom", points = [["stays.fold[0][0]", "stays.fold[0][3]"], ["stays.fold[1][0]", "stays.fold[1][3]"], ["stays.fold[2][0]", "stays.fold[2][3]"], ["stays.fold[3][0]", "stays.fold[3][3]"], ["stays.fold[4][0]", "stays.fold[4][3]"], ["stays.fold[5][0]", "stays.fold[5][3]"], ["stays.fold[6][0]", "stays.fold[6][3]"], ["stays.fold[7][0]", "stays.fold[7][3]"], ["stays.fold[8][0]", "stays.fold[8][3]"], ["stays.fold[9][0]", "stays.fold[9][3]"], ["stays.fold[10][0]", "stays.fold[10][3]"], ["stays.fold[11][0]", "stays.fold[11][3]"], ["stays.fold[12][0]", "stays.fold[12][3]"], ["stays.fold[13][0]", "stays.fold[13][3]"], ["stays.fold[14][0]", "stays.fold[14][3]"], ["stays.fold[15][0]", "stays.fold[15][3]"], ["stays.fold[16][0]", "stays.fold[16][3]"], ["stays.fold[17][0]", "stays.fold[17][3]"], ["stays.fold[18][0]", "stays.fold[18][3]"], ["stays.fold[19][0]", "stays.fold[19][3]"], ["stays.fold[20][0]", "stays.fold[20][3]"], ["stays.fold[21][0]", "stays.fold[21][3]"], ["stays.fold[22][0]", "stays.fold[22][3]"], ["stays.fold[23][0]", "stays.fold[23][3]"]] } }
+J_lower_stay_inner = { type = "revolute", axis = [0, -1, 0], pos = ["stays.anchor[1][0]", "0", "stays.anchor[1][1]"], lower = "0", upper = "stays.fold[23][4]", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_boom", points = [["stays.fold[0][0]", "stays.fold[0][4]"], ["stays.fold[1][0]", "stays.fold[1][4]"], ["stays.fold[2][0]", "stays.fold[2][4]"], ["stays.fold[3][0]", "stays.fold[3][4]"], ["stays.fold[4][0]", "stays.fold[4][4]"], ["stays.fold[5][0]", "stays.fold[5][4]"], ["stays.fold[6][0]", "stays.fold[6][4]"], ["stays.fold[7][0]", "stays.fold[7][4]"], ["stays.fold[8][0]", "stays.fold[8][4]"], ["stays.fold[9][0]", "stays.fold[9][4]"], ["stays.fold[10][0]", "stays.fold[10][4]"], ["stays.fold[11][0]", "stays.fold[11][4]"], ["stays.fold[12][0]", "stays.fold[12][4]"], ["stays.fold[13][0]", "stays.fold[13][4]"], ["stays.fold[14][0]", "stays.fold[14][4]"], ["stays.fold[15][0]", "stays.fold[15][4]"], ["stays.fold[16][0]", "stays.fold[16][4]"], ["stays.fold[17][0]", "stays.fold[17][4]"], ["stays.fold[18][0]", "stays.fold[18][4]"], ["stays.fold[19][0]", "stays.fold[19][4]"], ["stays.fold[20][0]", "stays.fold[20][4]"], ["stays.fold[21][0]", "stays.fold[21][4]"], ["stays.fold[22][0]", "stays.fold[22][4]"], ["stays.fold[23][0]", "stays.fold[23][4]"]] } }
+
+[motion]
+J_boom = ["C_boom", "C_lower_stay", "C_lower_stay_outer", "C_lower_stay_inner", "C_boom_walkway", "C_boom_handrails", "C_obstacle_light_boom"]
+J_upper_stay_outer = ["C_upper_stay_outer"]
+J_upper_stay_inner = ["C_upper_stay_inner"]
+J_lower_stay_outer = ["C_lower_stay_outer"]
+J_lower_stay_inner = ["C_lower_stay_inner"]

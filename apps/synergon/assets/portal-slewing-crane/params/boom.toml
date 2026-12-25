@@ -1,0 +1,16 @@
+# The boom, told from its foot and level; J_boom raises it.
+[boom]
+foot = { value = [2.0, 13.3], unit = "m", range = 0.5, class = "photo", tier = "critical", evidence = "[4] scaled: the boom's foot in front of the house: X, Z." }
+length = { value = 27.0, unit = "m", range = 3, fact = "boom-length", class = "photo", tier = "critical", evidence = "[4] scaled: from the foot to the hoist's sheave; it gives a reach of 26 m. The class reaches 32 to 36 m and lifts 20 t at 25 m [2] [3]." }
+chords = { value = [[0.55, 0.5], [-0.55, 0.5], [-0.55, -0.5], [0.55, -0.5]], unit = "m", range = 0.15, class = "photo", tier = "layout", evidence = "[4]: four chords, in their order round the boom where it is widest: across, up." }
+shape = { value = [[0.04, 1.45, 0.3], [0.25, 1.0, 1.0], [0.68, 1.0, 1.0], [0.965, 0.6, 0.55]], unit = "1", class = "photo", tier = "layout", evidence = "[4]: along its length (a share of it), how wide and how deep it is as shares of the widest." }
+bays = { value = 22, unit = "count", class = "photo", tier = "cosmetic", evidence = "[4]: how many bays the lattice has." }
+bar = { value = [0.07, 0.035], unit = "m", class = "photo", tier = "layout", evidence = "[4]: radius of a chord and of a cross bar." }
+foot_eye = { value = [0.86, 0.10, 0.24, 0.16], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the plates at its foot: middle from the middle line, thickness, radius at the eye, half their depth." }
+pin = { value = [0.09, 0.10], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the foot's pins: radius; thickness of the deck's plates that hold them." }
+gap = { value = 0.004, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: play of a pin in its eye." }
+head = { value = [25.9, 27.35, 0.36, 0.05, -0.38, 0.95], unit = "m", class = "photo", tier = "cosmetic", evidence = "[4]: the two cheeks of its head: from and to along the boom, half their distance over all, thickness, from and to." }
+light = { value = [0.15, 0.40, 0.05, 0.05], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the narrow arm that carries the light out from the head's upper end, so that it is the highest thing at every angle of the boom: how far back it begins on the cheeks, how far it stands out, half its width, thickness." }
+sheave = { value = [0.32, 0.09, 0.17], unit = "m", class = "photo", tier = "cosmetic", evidence = "[4]: a sheave: radius, thickness, from the middle line." }
+[fine]
+eye = { value = 16, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Sides of an eye." }

@@ -1,0 +1,74 @@
+# A small harbour crane on a rail portal: four bent legs on two rails, a turning house with the driver's cab, a lattice boom held by ropes from a frame on the house. Its facts
+# are the shared component's (packages/components/src/common/portal-slewing-crane); a size that is drawn too names its fact (`fact` in params/). Fictional in name: it bears no
+# maker's mark. The mobile harbour crane is built by the same source files (src/) with its own numbers.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on top of the rails, on the axis it turns about; X points to the water, Y along the quay.
+# What moves: everything above the ring (J_slew) and the boom (J_boom). The crane's travel and its hoist do not. Ropes and hook follow the boom by the table `luff.table`
+# (made by a scratch program from the points they hang between); the hook always hangs straight down.
+
+asset = "portal-slewing-crane"
+title = "Portal slewing crane"
+frame = "Metres, right-handed, Z up. The origin is on top of the rails, on the axis the crane turns about; X points to the water, Y along the quay."
+groups = ["portal", "running", "upper", "boom", "ropes", "cab", "rails", "lamps"]
+stage = { min = [-7.5, -7.6, -0.1], max = [16.0, 7.6, 40.5] }
+
+# The light version for a distance (generator/light.ts): all but handrails and ladders, with rounder things drawn coarser. The page of Norway shows it from 40 m.
+[light]
+groups = ["portal", "running", "upper", "boom", "ropes", "cab", "rails", "lamps"]
+materials = { glass_clear = "glass_dark" }
+triangles = 9000
+
+[materials]
+steel_pale  = { color = "#cdd1ce", metallic = 0.0, roughness = 0.55 }   # portal, deck, frame
+boom_yellow = { color = "#dfa923", metallic = 0.0, roughness = 0.45 }   # the make's yellow
+paint_house = { color = "#ffffff", metallic = 0.0, roughness = 0.60 }   # the house: white, so that a place's colour comes out as it is written
+house_dark  = { color = "#4b5358", metallic = 0.1, roughness = 0.60 }   # chair and desk in the cab
+rail_orange = { color = "#d4692c", metallic = 0.0, roughness = 0.55 }   # bogies, counterweight, hook block, handrails
+steel_dark  = { color = "#3d4144", metallic = 0.4, roughness = 0.60 }   # wheels, ring, sheaves, ropes, windows
+grating     = { color = "#8d9290", metallic = 0.5, roughness = 0.70 }
+cab_light   = { color = "#bfbab0", metallic = 0.0, roughness = 0.60 }
+glass_clear = { color = "#1f2c2e", metallic = 0.0, roughness = 0.08, opacity = 0.18 }
+glass_dark  = { color = "#3c474c", metallic = 0.0, roughness = 0.20 }   # the windows of the light version, not seen through
+lamp_red    = { color = "#8e1512", metallic = 0.0, roughness = 0.25 }   # dark until it is lit
+
+[nodes]
+C_portal_slewing_crane = { label = "Portal slewing crane", assembly = true }
+D_floor = { parent = "C_portal_slewing_crane", label = "On top of the rails, on the axis it turns about; x to the water" }
+D_rail_waterside = { parent = "C_portal_slewing_crane", label = "Top of the waterside rail; x to the water", pos = ["rail.gauge / 2", "0", "0"] }
+D_rail_landside = { parent = "C_portal_slewing_crane", label = "Top of the landside rail; x to the water", pos = ["-rail.gauge / 2", "0", "0"] }
+C_portal = { parent = "C_portal_slewing_crane", group = "portal", label = "Portal" }
+C_bogie_set = { parent = "C_portal_slewing_crane", group = "running", label = "Bogie sets", assembly = true }
+C_bogie_set_waterside_left = { parent = "C_bogie_set", group = "running", label = "Bogie set, waterside, left", pos = ["rail.gauge / 2", "legs.across", "0"] }
+C_bogie_set_waterside_right = { parent = "C_bogie_set", group = "running", label = "Bogie set, waterside, right", pos = ["rail.gauge / 2", "-legs.across", "0"] }
+C_bogie_set_landside_left = { parent = "C_bogie_set", group = "running", label = "Bogie set, landside, left", pos = ["-rail.gauge / 2", "legs.across", "0"] }
+C_bogie_set_landside_right = { parent = "C_bogie_set", group = "running", label = "Bogie set, landside, right", pos = ["-rail.gauge / 2", "-legs.across", "0"] }
+C_ladder = { parent = "C_portal_slewing_crane", group = "rails", label = "Ladders" }
+C_platform_rails = { parent = "C_portal_slewing_crane", group = "rails", label = "Handrail of the platform" }
+C_house = { parent = "C_portal_slewing_crane", group = "upper", label = "House on its deck", joints = ["J_slew"] }
+C_counterweight = { parent = "C_house", group = "upper", label = "Counterweight" }
+C_frame = { parent = "C_house", group = "upper", label = "Rope frame" }
+C_roof_rails = { parent = "C_house", group = "rails", label = "Handrail of the roof" }
+C_operator_cab = { parent = "C_house", group = "cab", label = "Driver's cab", pos = ["cab.at[0]", "cab.at[1]", "cab.at[2]"] }
+C_boom = { parent = "C_house", group = "boom", label = "Boom", joints = ["J_boom"] }
+C_rope_falls = { parent = "C_frame", group = "ropes", label = "Boom ropes at the frame", joints = ["J_rope_falls"] }
+C_rope_pendants = { parent = "C_boom", group = "ropes", label = "Boom ropes at the head", joints = ["J_rope_pendants"] }
+C_hook = { parent = "C_boom", group = "ropes", label = "Hook block on its ropes", joints = ["J_hook"] }
+C_obstacle_light_apex = { parent = "C_frame", group = "lamps", label = "Obstacle light on the frame (red)", lit = "#ff2414", lamp = "obstacle" }
+C_obstacle_light_boom = { parent = "C_boom", group = "lamps", label = "Obstacle light on the boom's head (red)", lit = "#ff2414", lamp = "obstacle" }
+D_eye_cab = { parent = "C_operator_cab", label = "Eye of the crane driver, seated; x the way they look, z up", pos = ["cab.eye[0]", "cab.eye[1]", "cab.eye[2]"], view = { label = "Crane driver", across = "cab.across", high = ["cab.high[0]", "cab.high[1]"], head = true } }
+D_top = { parent = "C_frame", label = "Top of the light on the frame, the highest point that does not luff", pos = ["lamps.apex[0]", "lamps.apex[1]", "lamps.apex[2] + lamps.size[1]"] }
+D_boom_head = { parent = "C_boom", label = "The hoist's sheave at the boom's head", pos = ["boom.length", "0", "0"] }
+
+[joints]
+J_slew = { type = "revolute", axis = [0, 0, 1], lower = "-slew.turn", upper = "slew.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Turned to the land, by the right", "Turned to the land, by the left"] }
+J_boom = { type = "revolute", axis = [0, -1, 0], pos = ["boom.foot[0]", "0", "boom.foot[1]"], lower = "luff.table[0][0]", upper = "luff.table[11][0]", neutral = "luff.table[8][0]", kind = "adjustment", evidence = "seen", locked = false, says = ["Farthest out", "Luffed in"] }
+J_rope_falls = { type = "revolute", axis = [0, -1, 0], pos = ["ropes.frame[0]", "0", "ropes.frame[1]"], lower = "luff.table[0][1]", upper = "luff.table[11][1]", neutral = "luff.table[8][1]", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_boom", points = [["luff.table[0][0]", "luff.table[0][1]"], ["luff.table[1][0]", "luff.table[1][1]"], ["luff.table[2][0]", "luff.table[2][1]"], ["luff.table[3][0]", "luff.table[3][1]"], ["luff.table[4][0]", "luff.table[4][1]"], ["luff.table[5][0]", "luff.table[5][1]"], ["luff.table[6][0]", "luff.table[6][1]"], ["luff.table[7][0]", "luff.table[7][1]"], ["luff.table[8][0]", "luff.table[8][1]"], ["luff.table[9][0]", "luff.table[9][1]"], ["luff.table[10][0]", "luff.table[10][1]"], ["luff.table[11][0]", "luff.table[11][1]"]] } }
+J_rope_pendants = { type = "revolute", axis = [0, -1, 0], pos = ["ropes.head[0]", "0", "ropes.head[1]"], lower = "luff.table[3][2]", upper = "luff.table[11][2]", neutral = "luff.table[8][2]", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_boom", points = [["luff.table[0][0]", "luff.table[0][2]"], ["luff.table[1][0]", "luff.table[1][2]"], ["luff.table[2][0]", "luff.table[2][2]"], ["luff.table[3][0]", "luff.table[3][2]"], ["luff.table[4][0]", "luff.table[4][2]"], ["luff.table[5][0]", "luff.table[5][2]"], ["luff.table[6][0]", "luff.table[6][2]"], ["luff.table[7][0]", "luff.table[7][2]"], ["luff.table[8][0]", "luff.table[8][2]"], ["luff.table[9][0]", "luff.table[9][2]"], ["luff.table[10][0]", "luff.table[10][2]"], ["luff.table[11][0]", "luff.table[11][2]"]] } }
+J_hook = { type = "revolute", axis = [0, -1, 0], pos = ["boom.length", "0", "0"], lower = "-luff.table[11][0]", upper = "-luff.table[0][0]", neutral = "-luff.table[8][0]", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_boom", points = [["luff.table[0][0]", "-luff.table[0][0]"], ["luff.table[11][0]", "-luff.table[11][0]"]] } }
+
+[motion]
+J_slew = ["C_house", "C_counterweight", "C_frame", "C_roof_rails", "C_operator_cab", "C_boom", "C_rope_falls", "C_rope_pendants", "C_hook", "C_obstacle_light_apex", "C_obstacle_light_boom", "D_eye_cab", "D_top", "D_boom_head"]
+J_boom = ["C_boom", "C_rope_pendants", "C_hook", "C_obstacle_light_boom", "D_boom_head"]
+J_rope_falls = ["C_rope_falls"]
+J_rope_pendants = ["C_rope_pendants"]
+J_hook = ["C_hook"]
