@@ -1361,7 +1361,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SceneRegistry, Response
       kind: 'query',
       scope: { kind: 'resource', resourceType: 'world.scene' },
       title: 'Read Simulation Changes',
-      description: 'Reads a bounded page of committed changes after a known simulation sequence so an Agent can stay current without re-reading the whole World. An AI caller does not read a command that injects a fault, nor its result: withheld counts them.',
+      description: 'Reads a bounded page of committed changes after a known simulation sequence so an Agent can stay current without re-reading the whole World. An AI caller does not read a command that injects a fault or is for persons only, nor its result: withheld counts them.',
       risk: 'read',
       idempotent: true,
       inputSchema: z.toJSONSchema(readChangesInputSchema, { io: 'input' }),
