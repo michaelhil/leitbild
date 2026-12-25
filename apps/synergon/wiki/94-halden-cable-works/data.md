@@ -2,7 +2,7 @@
 title: "Halden cable works: data and sources"
 tldr: The measured positions, heights and turns behind the cable works' files, how each was measured, the sources with their licences, and what was checked.
 status: living
-updated: 2026-12-24
+updated: 2026-12-25
 order: 3
 tags: [ports, halden, cable-works, data, sources, licences]
 ---
@@ -39,7 +39,7 @@ Height is the roof's median over the lowest ground within 6 m of the outline, ex
 
 | Way | What | Height in the file, m | Note |
 |---|---|---|---|
-| 1289792193 | New building | 17 | Parts are 12 m, others 20 to 25 m |
+| 1289792193 | New building | 18.8 | 17 m above its yard; 1.8 m more because the page stands it on its older terrain at +2.2. Parts are 12 m, others 20 to 25 m |
 | 1020777088 | Main hall | 9.1 | Parts to 15.7 m |
 | 614506129 | North hall | 10.2 | A cable guide on it reaches 30 m |
 | 614506130 | Orange hall | 33.5 | Its southern front is about 12 m |
@@ -61,6 +61,8 @@ The other ten are small and lie between 5 and 15 m.
 | Thing | From | To | Note |
 |---|---|---|---|
 | Quay front | 159.8, -187.1 | 124.9, -228.4 | 53 m, bearing 041 degrees, deck about +3 |
+| Quay deck | six corners round the front | | 2.95 m; the surface model has 2.92 to 3.01 m over the middle half of its 660 m2 |
+| Filled yard | 34 corners: west shore, small turntables, foot of the road's bank, newer tower, south side of the new hall | | 3.9 m; the surface model over the open ground, goods and machines included, has a lower quarter of 3.83 and a median of 3.97 m |
 | Gate line | -123.1, 89.1 | | End of way 4875553, start of way 360142528 |
 | Cable way, west | -155, 88 | -75, 68 | Top +15 to +18 |
 | Cable way to the office | -96, 52 | -42, 89.5, then 46, 89.8 | Top +14 to +19 |
@@ -88,4 +90,11 @@ A program laid the outline of every part on the map and the surface model, a spo
 - no two parts meet, except fence runs at their corners;
 - no post of a cable way stands within 3 m of a road's middle, in a building or in another part.
 
-It used the sizes the components' sessions had announced, not finished models. How the parts stand on the page's own ground and water still has to be checked when the reader draws them.
+It used the sizes the components' sessions had announced, not finished models.
+
+On 25 December 2026 the page itself was looked at, with the components as they stood on their own branches:
+
+- all 33 parts of `base` and `afloat` and the 5 vehicles are drawn and stand on the page's ground, the pontoon floats, and the page reports no error;
+- the car was driven with the page's own keys from the public road through the gate to the quay and to the foot of the newer tower. The page lets a car pass through walls, so its track was laid on the map afterwards: with 1.0 m to each side of its middle it touched no building, fence, gate leaf, turntable or post of a cable way.
+
+Not checked: the works seen from 2 km out on the water and from Halden harbour, and what the place costs a small machine.
