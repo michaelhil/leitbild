@@ -2,7 +2,7 @@
 title: Summary
 tldr: Synergon supports work environment layout, design and evaluation, in scenes (one file each, with an edit token) that people and AI agents play and edit together in sessions, and shows a library of components, each with its facts, its model and the work done on it. Its first example is a photo-estimated remote operator’s station with an adjustable rig and a seated person.
 status: living
-updated: 2026-12-21
+updated: 2026-12-24
 tags: [overview, summary, results]
 ---
 
@@ -12,7 +12,7 @@ tags: [overview, summary, results]
 
 **Geo data for anywhere in Norway** (2026-12-17): how open national data would be merged into one map-data archive (`facts`) beside one set of ground heights, so that scenery for any spot in Norway can be built on the fly in the visitor's browser. It covers the sources, sizes, architecture, data types, process, principles, the proofs so far and ideas for later. Designed and partly proven; not built. [Geo data: start here](../79-geo-data/overview.md)
 
-**The component library** (live since 2026-12-13): `/components/` shows every component on a page of its own, with its facts and how each is known. The first machine, a reactor coolant pump shared with Leitbild, can be cut open and taken apart, has a maintenance job with a briefing, says who can see and reach the work, and runs in a small simulation; every view has a link. The second, a Norwegian emergency ambulance shared with Leitbild (live since 2026-12-15), carries its equipment as parts and has the job of changing an oxygen cylinder. To make another, use the Skill `making-components`. [The component page](../50-implementation/component-page.md), [D-84](../20-decisions/decision-log.md#d-84)
+**The component library** (live since 2026-12-13): `/components/` shows every component on a page of its own, with its facts and how each is known. Its gallery has a picture of every component that has a 3-D model of its own, under headings by kind: the machines of a power plant (pumps, valves, vessels, a diesel generator, switchgear and a battery) and a pump of a lead-cooled plant; an [ambulance](../74-ambulance/overview.md), a [fire engine](../72-fire-engine/overview.md) and a [patrol car](../71-patrol-car/overview.md); a [wheel loader](../77-wheel-loader/overview.md) and a [tipper truck](../73-tipper-truck/overview.md); a [regional train](../81-regional-train/overview.md); [drones and ground vehicles that nobody sits in](../78-drones/overview.md); and the things of a workplace (desks, a chair, displays, cabling equipment and the reference rig). Many of the machines can be cut open and taken apart, have a maintenance job with a briefing, say who can see and reach the work, and run in a small simulation; every view has a link. The first was a reactor coolant pump shared with Leitbild, the second a Norwegian emergency ambulance (2026-12-15), which carries its equipment as parts. To make another, use the Skill `making-components`. [The component page](../50-implementation/component-page.md), [D-84](../20-decisions/decision-log.md#d-84)
 
 **The rig lab** (live since 2026-12-11): a whole room with four rig stations, modelled from photographs and built by a script of scene commands. [The rig lab](../76-rig-lab/overview.md)
 
@@ -24,7 +24,7 @@ tags: [overview, summary, results]
 
 **Campaign, release E** (2026-12-03), the last: every stored scene is on the current format and builds, so the code that read the retired room database and scene format /1 is gone, and so is the safety copy of the project folders. [Log](../log.md), [the campaign's results](../70-results/performance-campaign.md)
 
-**Campaign, release D** (2026-12-03): a first visit to the demo shows the room after 0.6 s instead of 9.5 s (M2, nothing cached), the people complete and in their final pose from about 6 s on, and the view never stands still for more than about half a second. Another desk or light no longer builds programs. [A first visit](../50-implementation/timeline-and-performance.md#a-first-visit-2026-12-03), [D-75](../20-decisions/decision-log.md#d-75)
+**Campaign, release D** (2026-12-03): a first visit to the demo shows the room after 0.6 s instead of 9.5 s (the project's laptop, nothing cached), the people complete and in their final pose from about 6 s on, and the view never stands still for more than about half a second. Another desk or light no longer builds programs. [A first visit](../50-implementation/timeline-and-performance.md#a-first-visit-2026-12-03), [D-75](../20-decisions/decision-log.md#d-75)
 
 **Campaign, release C** (2026-12-03): the single-station product is deleted, and its report of reach and clearance is the scene command `person.report`. [D-74](../20-decisions/decision-log.md#d-74)
 
@@ -36,7 +36,7 @@ tags: [overview, summary, results]
 
 **Brighter demo** (2026-12-02): the task chairs' and desks' fabric, the desks' dark edges and the rigs' upholstery and platforms are lighter, and the lighting view (where a demo opens) has more fill and a third more ceiling light, so that things are easy to identify in a demo ([D-71](../20-decisions/decision-log.md#d-71)). [The light in the 3D view](../50-implementation/lighting.md#brighter-for-demos-2026-12-02)
 
-**Game controller** (2026-12-02): an Xbox controller steers the scene's floor plan, 3D view and operator's eye on Windows and macOS (by cable or Bluetooth) in the usual browsers: the sticks move, turn and look, the triggers zoom, and the buttons fit the view, step through the named views, switch the operator's eye and the floor plan, and show the controls. [Scene editor](../50-implementation/room-layout.md#game-controller)
+**Game controller** (2026-12-02): a game controller steers the scene's floor plan, 3D view and operator's eye on Windows and macOS (by cable or Bluetooth) in the usual browsers: the sticks move, turn and look, the triggers zoom, and the buttons fit the view, step through the named views, switch the operator's eye and the floor plan, and show the controls. [Scene editor](../50-implementation/room-layout.md#game-controller)
 
 **Control-room demo** (live since 2026-12-01): the demo scene is a concept control room, laid out by the supervisor's clock as the owner asked and approved from a layout drawing. A room can now have any outline: this one has eight walls, a 2.4 m double door in the middle of the rear wall and no window. In it stand a 7.2 m video wall, a supervisor desk with a tilted display in its top, two operator desks, two rigs, a briefing display, three task chairs and seven people, with cabling and one deliberate problem to fix. The video wall, the supervisor desk and the task chair are new concept assets: every size is invented or assumed, and no independent reviewer has looked at them. Since a second release on 2026-12-01 a person can be seated in the task chair, and the demo's supervisor and an operator at each operator desk sit, seven people in all ([a person seated in a task chair](../50-implementation/seated-in-a-chair.md)); in the first release of that day the chair was furniture and they stood. The former demo stays as the template `small`. [The control-room demo](../50-implementation/control-room-demo.md)
 
@@ -56,7 +56,7 @@ Synergon is a tool for the layout, design and evaluation of work environments. I
 ## TL;DR
 
 - **Asked:** can a credible, adjustable 3D model of a real teleoperation rig be built from photos alone, with a reusable method for later assets; then a full test implementation with a browser viewer, a wiki and a deployment.
-- **Built:** a model of Rig B with 46 parts that have shape, 20 joints and 14 reference points, generated from 305 parameter records by code; 28,070 triangles, 0.72 MB; a browser viewer to turn, hide and adjust every part; 20 automatic checks; an Agent Skill for the next asset.
+- **Built** (by 2026-11-23): a model of Rig B with 46 parts that have shape, 20 joints and 14 reference points, generated from 305 parameter records by code; 28,070 triangles, 0.72 MB; a browser viewer to turn, hide and adjust every part (deleted on 2026-12-02: scenes and the component page show the model now); 20 automatic checks; an Agent Skill for the next asset. The model's counts of today are on its [model card](../70-results/rig-b-model-card.md); what has been built since is in the entries above.
 - **Shown:** an independent reviewer that never saw the builders' notes accepted the model after two rounds (41 of 46 parts accepted, 5 with minor fixes, none rejected); the three small fixes it required were then made. Every joint moves to both limits without tearing or collision.
 - **Not shown:** that the sizes are right. They are photo estimates with stated ranges, unchecked against any tape. All three of the owner's remembered figures conflict with the photos, and the seat's five adjustments are assumed, not seen.
 - **Platform step 1** (2026-11-24): Claude Code can move parts and steer a browser's view through `bun run rig`; every open viewer shows each change at once with who made it and an Undo; one small server keeps the shared scene, the same program on the laptop and on mightwork.ai. Built and checked on the branch `platform-step1-main`; live on mightwork.ai since 2026-11-24 (host setup and merge with the owner's yes; the two-browser check on the live site passed). The manikin followed on 2026-11-25.
@@ -75,7 +75,7 @@ can be measured again, moved and assessed later. After approving the plan, the o
 test implementation: a rotatable, zoomable, high-quality model in a browser with every component
 switchable, a separate ruthless reviewer that "will not accept a micky-mouse version", a complete wiki,
 a private GitHub repository and deployment to the owner's server. The owner's words are on
-[The owner's requests](../10-request/original-request.md); the 69 requirements derived from them are on
+[The owner's requests](../10-request/original-request.md); the requirements derived from them are on
 [Requirements](../10-request/requirements.md).
 
 ## What exists now
@@ -88,8 +88,9 @@ a private GitHub repository and deployment to the owner's server. The owner's wo
 
 | Deliverable | What it is | Where |
 |---|---|---|
-| The asset | one model file (GLB) and one description file (JSON) with the component tree, joints and their limits, reference frames, and every parameter with its source, class and range | built from `assets/rig-b/`; [asset contract](../40-method/asset-contract.md) |
-| The source | 305 parameter records, a spec of the tree, one code module per component group; a real measurement replaces an estimate with no code change | `assets/rig-b/params/`, `spec/`, `src/` |
+| The first asset, Rig B | one model file (GLB) and one description file (JSON) with the tree of parts, joints and their limits, reference frames, and every parameter with its source, class and range | built from `assets/rig-b/`; [asset contract](../40-method/asset-contract.md) |
+| Its source | parameter records (each a number with its source, class and range), a spec of the tree, one code module per group of parts; a real measurement replaces an estimate with no code change | `assets/rig-b/params/`, `spec/`, `src/` |
+| The component library | every component on a page of its own, with its facts, its model, its jobs and its simulation; a gallery of all that have a model | [the component page](../50-implementation/component-page.md) |
 | The scene viewer | scenes in 3D and as a plan, edited by people and agents together | [scene editor](../50-implementation/room-layout.md) |
 | The asset renderer | the page and tools that make every image of a single asset the agents judge | [asset renderer](../50-implementation/asset-renderer.md) |
 | The checks | checks on every build, unit and server tests, browser checks of the scene page | [checks](../40-method/checks.md) |
@@ -108,13 +109,16 @@ a private GitHub repository and deployment to the owner's server. The owner's wo
 | Is it modular? | **Yes.** 53 named nodes for parts and assemblies, in five groups; any part or group can be hidden, shown alone or addressed by name | *tested*: coverage and naming checks, the browser checks |
 | Is it parametric? | **Yes.** Every size is a parameter record; the build refuses a record without source, class, range and evidence; a value in `measured.toml` overrides an estimate without code changes | *tested* |
 | Is it articulated? | **Yes.** 20 joints: seat (5), armrests (2), joysticks (4), touchscreen (2), monitor (3), pedals (3), pedal tray (1); each moves exactly the parts it should, and nothing tears or collides at the limits | *tested* (motion check) and *judgment* of the round-2 reviewer with its own collision scripts |
-| Can it be viewed in a browser? | **Yes**, at 60 fps on the build machine, with a link that reproduces any view | *tested* on one Apple M2, headless; other devices *not verified* |
+| Can it be viewed in a browser? | **Yes.** A scene shows the rig among other things, and the component page shows it alone (`/components/#rig-b`), where every view has a link. The first viewer, deleted on 2026-12-02, ran at 60 fps on the build machine | the frame rate *tested* on the project's laptop on 2026-11-23, headless; other devices *not verified* |
 | Are the sizes right? | **Not known.** They are photo estimates with ranges: two-view lengths typically ±1 cm (±0.6–3 cm), single-view typically ±2 cm (±0.5–6 cm), the rest assumed. Scale closes within 0–2 % against purchased parts. Depth along the main photos' line of sight cannot be checked at all | *measured* where stated; **not verified** against a tape |
 | Do the owner's figures hold? | **No, all three conflict with the photos:** platform 1.50 × 1.41 m, not 1.5 × 1.5; seat back top 1.28 m above the deck (1.48 above the floor), not 1.4; 1.2 m fits headrest to screen, not eye to screen (about 0.89–1.05 m). The model follows the photos and keeps the owner's figures on record | *measured* on two rigs; a tape must settle it ([measurement results](../50-implementation/measurement-results.md#the-owners-three-figures)) |
-| Are the adjustments real? | **Partly.** Joystick, pedal and touchscreen motion is seen in photos; armrest and monitor motion is inferred; the five seat adjustments and the pedal tray are **assumed** (usable, marked "assumed range") | recorded per joint in the description file |
+| Are the adjustments real? | **Partly.** Joystick, pedal and touchscreen motion is seen in photos; armrest and monitor motion is inferred; the five seat adjustments and the pedal tray are **assumed** (usable; a script must pass `allowAssumed`) | recorded per joint in the description file |
 | Is it ready for ergonomic evaluation? | **Not yet.** Viewing distance, reach and posture results depend on the unchecked sizes and on the assumed seat ranges | *judgment*; see the [goal assessment](../70-results/goal-assessment.md) |
 
-The numbers below are those of the final, published build (SHA-256 `0b6d8248b63f…`).
+The numbers below are those of the build of 2026-11-23 (SHA-256 `0b6d8248b63f…`), the first that was
+published, and of that day's run. The model has been built again since, without a change of shape:
+its counts of today are on the [model card](../70-results/rig-b-model-card.md), and the checks of
+today on the [checks page](../40-method/checks.md).
 
 ## The numbers that matter
 
@@ -134,7 +138,7 @@ The numbers below are those of the final, published build (SHA-256 `0b6d8248b63f
 | Round 3 and the second documentation pass | 4 agent runs (after a usage-limit interruption stopped seven agents), 96 agent-minutes, 1.67 M tokens | same |
 | All reported agent runs | 34 runs, 834 agent-minutes (13.9 h of agent work), 11.1 M tokens, in about 7.5 h elapsed from first request to deployment | same |
 
-All figures come from one Apple M2 machine and one run of the project on 2026-11-23.
+All figures come from the project's laptop and one run of the project on 2026-11-23.
 
 ## Where to look next
 
@@ -147,19 +151,19 @@ All figures come from one Apple M2 machine and one run of the project on 2026-11
 | What was learned | [Lessons learned](../60-lessons/lessons-learned.md), [Failures and fixes](../60-lessons/failures-and-fixes.md), [Patterns](../60-lessons/patterns.md), [Ideas](../60-lessons/ideas.md) |
 | The result and its critique | [Model card](../70-results/rig-b-model-card.md), [Goal assessment](../70-results/goal-assessment.md) |
 | What to do next | [Next steps](../90-next/next-steps.md); the most useful single action is a tape measurement of the ten values listed in [measurement results](../50-implementation/measurement-results.md#the-most-useful-tape-measurements) |
-| To continue the work as an agent | `CLAUDE.md` at the repository root, then [Skills and agents](../80-reference/skills-and-agents.md) and the [tool reference](../80-reference/tools.md) |
+| To continue the work as an agent | `CLAUDE.md` in Synergon's folder (`apps/synergon` of the house's repository) and `AGENTS.md` at the repository's root, then [Skills and agents](../80-reference/skills-and-agents.md) and the [tool reference](../80-reference/tools.md) |
 
 ## Current status
 
-As of 2026-12-14; a row with an earlier date holds since then:
+As of 2026-12-24; a row with a date holds since that date:
 
 | Item | Status |
 |---|---|
-| Model | round 3 done: the three fixes required by the round-2 reviewer and a joint-limit bug; all checks pass; spot-checked by the coordinator |
-| Wiki | 79 pages and the generated index; lint without errors; published with every release |
-| Skills | the photograph Skill is 0.2.0, used for a second object, the [operator desk](../75-operator-desk/overview.md), though without sealed tape values; `making-components` is new (2026-12-14), and nothing has been made by following it yet |
+| Model of Rig B | round 3 done on 2026-11-23: the three fixes required by the round-2 reviewer and a joint-limit bug; spot-checked by the coordinator. Built again since, with more reference points and lighter colours and no change of shape ([model card](../70-results/rig-b-model-card.md)) |
+| Wiki | its pages and the generated index; lint without errors; published with every release |
+| Skills | the photograph Skill is 0.2.0, used for a second object, the [operator desk](../75-operator-desk/overview.md), though without sealed tape values; `making-components` (2026-12-14) has been the brief for the plant machines made since 2026-12-15 |
 | Tape measurements, seat make and model, which adjustments exist | requested, not received |
-| GitHub repository | <https://github.com/michaelhil/synergon> (renamed on 2026-11-25; GitHub keeps a redirect from the earlier address); **public**, as GitHub reports it since its creation on 2026-11-23, although the request and [D-33](../20-decisions/decision-log.md#d-33) said private: the owner decides |
+| Repository | since 2026-12-21 Synergon is the folder `apps/synergon` of the house's repository on GitHub, beside Leitbild; its instructions for agents are `apps/synergon/CLAUDE.md`. From 2026-11-23 to that day it had a repository of its own, which was public although the request and [D-33](../20-decisions/decision-log.md#d-33) said private |
 | Public site | <https://synergon.mightwork.ai/>, live since 2026-11-25 (first release `998bd07` from this Mac, then `2f12241` from GitHub); since 2026-11-27 it serves only scenes of the room editor (the single-station workspaces such as the Playground are retired; since 2026-12-21 scenes and sessions in place of workspaces and projects); the earlier address answers 404; releases are made by hand with `bun run deploy` since 2026-11-28, a push deploys nothing ([D-62](../20-decisions/decision-log.md#d-62)) |
 | Public wiki | <https://synergon.mightwork.ai/wiki/>, live since 2026-11-25 |
 | Platform step 1 (agent control) | live on the public site since 2026-11-24 (commit `ff90f30`): the server's health check reports the deployed revision, the checks on the host after the release passed, and the two-browser check on the live site passed and left the public scene as it found it. |
@@ -167,5 +171,5 @@ As of 2026-12-14; a row with an earlier date holds since then:
 | Scenes and sessions | since 2026-12-21 in place of Workspace → Project → Scene (2026-11-27 to 2026-12-21), the same on both installations; the earlier single-station workspaces (2026-11-25 to 2026-11-27, [D-57](../20-decisions/decision-log.md#d-57)) are retired ([scenes and sessions](../50-implementation/scenes-and-sessions.md)) |
 | Live screen content | released ([live screen content](../50-implementation/live-screen-content.md)) |
 | Demo scene | a control room with eight walls, live on the public site since 2026-12-01: *Open demo* gives a session of it (the example); the template `small` gives the earlier small room (8 × 6 m, two stations, four people) ([the control-room demo](../50-implementation/control-room-demo.md)) |
-| Concept assets | video wall, supervisor desk, task chair (live since 2026-12-01): built without photographs, every size invented or assumed, each passes its asset check, **no independent review** |
+| The library's assets | from photographs: the reference rig, the [operator desk](../75-operator-desk/overview.md) and the furniture of the [rig lab](../76-rig-lab/overview.md). From published documents: the plant machines, the vehicles, the train and the unmanned machines (their pages are linked in "The component library" above). Concept assets, built without photographs, every size invented or assumed: the video wall, the supervisor desk and the task chair (live since 2026-12-01, each passes its asset check, **no independent review** when they went live); the room's displays, the sit-stand desk and the cabling equipment began the same way |
 | Manikin | live since 2026-11-25 (the dressed operator), after the designer's pass and the owner's local preview ([D-44](../20-decisions/decision-log.md#d-44), [the person in the viewer](../50-implementation/person-in-viewer.md)) |

@@ -1,4 +1,4 @@
-# Bookcase: tall white open shelving unit. Blockout-plus; one group. Frame: metres, Z up, X toward the open front,
+# Bookcase: tall white open shelving unit with loose shelves. One group. Frame: metres, Z up, X toward the open front,
 # Y to the left looking at the front, origin on the floor at the centre of the footprint.
 
 asset = "bookcase"
@@ -11,11 +11,14 @@ min = [-0.7, -0.7, -0.05]
 max = [0.7, 0.7, 2.1]
 
 [budget]
-triangles = 1000
+triangles = 5000
 primitives = 8
 
 [materials]
-board_white = { color = "#ebebe8", roughness = 0.55, note = "white melamine board" }
+board_white = { color = "#c4c1b9", roughness = 0.55, note = "white melamine board, drawn below white so that its lit faces keep an edge against a light page" }
+back_panel  = { color = "#a5a299", roughness = 0.75, note = "back panel: white-faced hardboard, duller than the boards and drawn a step darker so that it reads as another part" }
+pin_metal   = { color = "#9a9c9f", metallic = 0.6, roughness = 0.4, note = "nickel-plated steel: the shelf pins" }
+hole_dark   = { color = "#7a766e", roughness = 0.9, note = "the spare pin holes in the sides: the board's core seen in a drilled hole" }
 
 [nodes.C_bookcase]
 label = "Bookcase"
@@ -28,7 +31,7 @@ label = "Floor anchor: on the floor at the centre of the footprint; x toward the
 [nodes.C_carcass]
 parent = "C_bookcase"
 group = "carcass"
-label = "Carcass: two sides, top, bottom board, plinth, back and the loose shelves"
+label = "Carcass: two sides, top, bottom board, plinth, back and the loose shelves on their pins"
 tags = ["structure", "floor"]
 
 [symmetry]

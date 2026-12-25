@@ -28,8 +28,8 @@ close = { value = 1, unit = "count", class = "assumed", basis = "convention", ti
 turn = { value = 180, unit = "deg", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a wheel turns on and on; the joint takes half a turn each way." }
 
 [steer]
-front = { value = [-34.7, 48.2], unit = "deg", range = 2, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "From the turning circle and the wheelbase in the component's facts: the left front wheel in the tightest turn to the right, where it is the outer one, and to the left. The right one is its mirror." }
-hand = { value = 9, unit = "1", range = 9, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how much further the steering wheel turns than the front wheel." }
+angle = { value = 40, unit = "deg", range = 2, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "From the turning circle, wheelbase and track in the component's facts (16 m, 4.5 m, 2.1 m): how far a wheel in the middle between the two front ones would turn at most. Each wheel turns on its own circle about one point on the line about which the vehicle turns: the inner one 46.2 degrees, the outer one 35.1." }
+ratio = { value = 20, unit = "1", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own estimate: turns of the steering wheel to one of the front wheels; four and a half turns from one end to the other." }
 
 [lean]
 height = { value = 0.475, unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the line about which all that stands on the springs leans: at the axles." }
@@ -45,10 +45,11 @@ bumper = { value = [[-2.32, -2.2, -1.2, 1.2, 0.48, 0.64]], unit = "m", range = 0
 tank = { value = [2.68, 3.6, 0.56, 1.14, 0.46, 0.92], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: fuel on the left; on the right a box of the same size for the batteries." }
 guards = { value = [0.572, 0.586, 0.7, 1.22], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: mudguards over the rear wheels [inner and outer radius, from and to on the left]." }
 guard_turn = { value = [8, 172], unit = "deg", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from where to where each goes round its wheel." }
-guard_steps = { value = 12, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: pieces along a mudguard." }
+guard_steps = { value = 24, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: pieces along a mudguard." }
+flaps = { value = [[3.828, 3.84, 0.95, 1.255, 0.2, 0.52], [-0.58, -0.568, 0.7, 1.22, 0.2, 0.56]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: mud flaps behind the front wheels and behind the rear ones, from the end of each mudguard down." }
 edge = { value = 0.012, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: chamfer of the larger pieces." }
 
 [rear_camera]
 at = { value = [-2.23, 0, 2.47], unit = "m", range = 0.05, label = "Place of the rear camera", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: over the rear hatch, in the middle." }
 down = { value = 38, unit = "deg", range = 10, label = "Rear camera: how far it looks down", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: so that the bumper and the ground far behind are both in the picture." }
-high = { value = 88, unit = "deg", range = 20, label = "Picture of the rear camera, up and down", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+high = { value = 88, unit = "deg", range = 20, label = "Picture of the rear camera, up and down", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: wide enough for the whole yard behind." }

@@ -5,6 +5,7 @@ import { type Field, block, cut, join, rod, slab, solidOf, within } from "../../
 import { TAU, aim, around, bends, pipe, turned } from "../../../generator/skin.ts";
 import { FRONT, Y, Z, alongX, any, band, bothSides, drum, lathe, roundX, screwHoles, screws, turnX, upper } from "./lib/shapes.ts";
 import { caps, housings } from "./lib/bearings.ts";
+import { bar, gusset, holdDown, neckFlange } from "../../../generator/machine-dress.ts";
 
 const nums = (c: Ctx, key: string) => c.arr(key) as number[], pairs = (c: Ctx, key: string) => c.arr(key) as unknown as Vec2[], points = (c: Ctx, key: string) => c.arr(key) as unknown as Vec3[];
 /** Where the impellers stand along the shaft. */
@@ -58,13 +59,22 @@ export const components: GroupModule["components"] = {
   },
   C_return_line(c) {
     const k = c.kit, [ro, ri] = nums(c, "return.pipe") as Vec2, path = points(c, "return.path"), [bo, bi] = nums(c, "return.branch") as Vec2, seg = nums(c, "fits.facets")[2]!, [a, b] = path as [Vec3, Vec3], r = c.p("return.bend"), x1 = nums(c, "cooler.at")[3]!, up = b[2] + r * 2, thin: Vec3[] = [[a[0] - ro, a[1], up], [x1 + r * 2, a[1], up], [x1 + r * 2, a[1], b[2]], [x1, a[1], b[2]]];      // to the cooler's end
-    return k.part("pipe_steel", pipe(k, bends(path, r), ro, ri, seg), pipe(k, bends(thin, r / 2), bo, bi, seg / 2));
+    const [fr, ft, neck, hub, pitch, hole] = nums(c, "return.flange") as [number, number, number, number, number, number], e = c.arr("fits.edge")[0] as number;
+    // the drawn piece ends in a flange round the pipe, its face level with the pipe's end
+    const end = aim(k, neckFlange(k, { bore: ro - e / 2, pipe: ro, hub, rim: fr, thick: ft, neck, edge: e, holes: { count: c.p("return.flange_bolts"), pitch, radius: hole } }), path[2]!, [1, 0, 0]);
+    return k.part("pipe_steel", pipe(k, bends(path, r), ro, ri, seg), pipe(k, bends(thin, r / 2), bo, bi, seg / 2), end);
   },
   C_baseplate(c) {
-    const k = c.kit, floor = c.p("frame.floor"), [x0, x1, y, w, z0, z1] = nums(c, "frame.beams") as [number, number, number, number, number, number], [tie, leg] = nums(c, "frame.widths") as Vec2, xt = c.p("wheel.at"), [px, py, ph, pw, ptop] = nums(c, "frame.posts") as [number, number, number, number, number], [sw, sy] = nums(c, "frame.pump_stands") as Vec2, foot = nums(c, "pump.feet_size")[1]!, [g0, g1, gy, gz] = nums(c, "frame.guard_stand") as [number, number, number, number], [cell, fine] = nums(c, "frame.cell") as Vec2, e = c.arr("fits.edge")[0] as number, deep = z1 - (c.arr("fits.edge")[2] as number);
-    const f = join(0, ...[-1, 1].map((s) => block([x0, s * y - w, z0], [x1, s * y + w, z1], e)), ...nums(c, "frame.ties").map((x) => block([x - tie, -y, z0], [x + tie, y, z1], e)), ...nums(c, "frame.legs").flatMap((x) => [-1, 1].map((s) => block([x - leg, s * y - leg, floor], [x + leg, s * y + leg, z0 + e]))),
-      ...[-1, 1].flatMap((a) => [-1, 1].map((b) => block([xt + a * px - ph, b * py - pw, deep], [xt + a * px + ph, b * py + pw, ptop]))), ...pairs(c, "pump.feet").map(([a, b]) => block([(a + b) / 2 - sw, -sy, deep], [(a + b) / 2 + sw, sy, foot])), block([g0, -gy, deep], [g1, gy, gz]));
+    const k = c.kit, floor = c.p("frame.floor"), [x0, x1, y, w, z0, z1] = nums(c, "frame.beams") as [number, number, number, number, number, number], [tie, leg] = nums(c, "frame.widths") as Vec2, xt = c.p("wheel.at"), [px, py, ph, pw, ptop] = nums(c, "frame.posts") as [number, number, number, number, number], [sw, sy] = nums(c, "frame.pump_stands") as Vec2, foot = nums(c, "pump.feet_size")[1]!, [g0, g1, gy, gz] = nums(c, "frame.guard_stand") as [number, number, number, number], e = c.arr("fits.edge")[0] as number, deep = z1 - (c.arr("fits.edge")[2] as number);
+    const r = c.p("frame.corner"), [out, thick] = nums(c, "frame.foot") as Vec2, [flats, stud] = nums(c, "frame.anchor") as Vec2, [gw, gh, gt] = nums(c, "frame.gusset") as [number, number, number], feet = nums(c, "frame.legs");
+    // two beams of hollow section and beams across between them; each foot on a plate that two bolts hold down
+    const beams = [-1, 1].map((s) => bar(k, [x0, s * y - w, z0], [x1, s * y + w, z1], 0, r)), ties = nums(c, "frame.ties").map((x) => bar(k, [x - tie, -y + w, z0 + e], [x + tie, y - w, z1 - e], 1, r));
+    const legs = feet.flatMap((x) => [-1, 1].flatMap((s) => [bar(k, [x - leg, s * y - leg, floor + thick], [x + leg, s * y + leg, z0 + e], 2, r), bar(k, [x - leg - out, s * y - leg, floor], [x + leg + out, s * y + leg, floor + thick], 2, r / 2)]));
+    const bolts = feet.flatMap((x) => [-1, 1].flatMap((s) => [-1, 1].map((d) => k.translate(holdDown(k, flats, stud), [x + d * (leg + out / 2), s * y, floor + thick]))));
+    // four posts under the turbine, each with a gusset on the side away from the wheel; the stands under the pump and under the guard
+    const posts = [-1, 1].flatMap((a) => [-1, 1].flatMap((b) => [bar(k, [xt + a * px - ph, b * py - pw, deep], [xt + a * px + ph, b * py + pw, ptop], 2, r / 2), k.translate(gusset(k, a * gw, gh, gt), [xt + a * (px + ph), b * py, z1])]));
+    const stands = [...pairs(c, "pump.feet").map(([a, b]) => bar(k, [(a + b) / 2 - sw, -sy, deep], [(a + b) / 2 + sw, sy, foot], 2, r / 2)), bar(k, [g0, -gy, deep], [g1, gy, gz], 2, r / 2)];
     const [tr, tf, tt] = nums(c, "frame.trip_post") as [number, number, number], seg = nums(c, "fits.facets")[2]!;
-    return k.part("frame_paint", solidOf(k, f, { min: [x0, -y - leg - w, floor], max: [x1, y + leg + w, ptop], cell, fine }), aim(k, turned(k, [[0, 0], [tf, 0], [tf, tt], [tr, tt], [tr, nums(c, "trip.pad")[1]! - floor], [0, nums(c, "trip.pad")[1]! - floor]], seg), [c.p("trip.at"), 0, floor], Z));
+    return [k.part("frame_paint", ...beams, ...ties, ...legs, ...posts, ...stands, aim(k, turned(k, [[0, 0], [tf, 0], [tf, tt], [tr, tt], [tr, nums(c, "trip.pad")[1]! - floor], [0, nums(c, "trip.pad")[1]! - floor]], seg), [c.p("trip.at"), 0, floor], Z)), k.part("fastener", ...bolts)];
   },
 };

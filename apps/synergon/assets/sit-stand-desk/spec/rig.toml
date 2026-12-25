@@ -1,6 +1,8 @@
-# Sit-stand desk: a generic electrically height-adjustable office desk (black frame, white worktop). Blockout-plus.
+# Sit-stand desk: a generic electrically height-adjustable office desk on two lifting columns of two stages (dark steel frame,
+# laminate worktop, white or dark by edition). Not a product.
 # Frame: metres, Z up, X forward (from the user toward the far edge), Y to the user's left. Origin on the floor under the
-# centre of the worktop. The worktop with the inner column stages and the crossbar rides on J_desk_height; feet and outer stages stand.
+# centre of the worktop. The worktop with the inner column stages, the crossbar and the frame under the top rides on J_desk_height;
+# feet and outer stages stand.
 
 asset = "sit-stand-desk"
 title = "Sit-stand desk"
@@ -13,15 +15,16 @@ max = [1.1, 1.1, 1.45]
 
 [budget]
 triangles = 3000
-primitives = 16
+primitives = 10
 
 [clearance]
 min = 0.02
 
 [materials]
-frame_black = { color = "#232426", roughness = 0.55, note = "black powder-coated steel: feet, columns, crossbar" }
-top_white   = { color = "#e9e9e6", roughness = 0.5, note = "white laminate worktop" }
-top_dark    = { color = "#2c2d30", roughness = 0.5, note = "dark laminate worktop (edition by top.dark)" }
+frame_black = { color = "#5c6067", roughness = 0.5, note = "black powder-coated steel, drawn as the anthracite of the library's other desks so that its parts can be told apart: feet, columns, crossbar, the arms under the top, the cable tray; also the two keys of the hand control" }
+cap_dark    = { color = "#3a3c40", roughness = 0.7, note = "black plastic, drawn as charcoal: foot caps and glides, the collars of the columns, the control box, the hand control" }
+top_white   = { color = "#c6c6c2", roughness = 0.5, note = "white laminate worktop, drawn below white so that its lit face keeps an edge against a light page" }
+top_dark    = { color = "#34363b", roughness = 0.6, note = "dark laminate worktop (the edition with top.dark = 1), a step darker than the frame so that the two are not one shape" }
 
 [nodes.C_desk]
 label = "Sit-stand desk"
@@ -74,6 +77,14 @@ label = "Crossbar between the columns, under the worktop"
 pos = ["crossbar.x", "0", "top.height - top.thickness"]
 tags = ["structure"]
 
+# Origin under the centre of the worktop, at its underside; everything hangs down from it.
+[nodes.C_top_frame]
+parent = "C_desk_carriage"
+group = "frame"
+label = "Frame under the worktop: an arm at each column head, the control box of the drive, the cable tray, and the hand control with its two keys"
+pos = ["0", "0", "top.height - top.thickness"]
+tags = ["structure"]
+
 # Top frame: centre of the user-side edge, on the surface; +x away from the user.
 [nodes.C_desk_top]
 parent = "C_desk_carriage"
@@ -104,8 +115,8 @@ evidence = "assumed"
 locked = false
 
 [motion]
-J_desk_height = ["C_desk_carriage", "C_column_*", "C_crossbar", "C_desk_top", "D_desk_front_edge", "D_desk_surface"]
+J_desk_height = ["C_desk_carriage", "C_column_*", "C_crossbar", "C_top_frame", "C_desk_top", "D_desk_front_edge", "D_desk_surface"]
 
 [symmetry]
-single = ["C_crossbar", "C_desk_top"]
+single = ["C_crossbar", "C_top_frame", "C_desk_top"]
 free = []

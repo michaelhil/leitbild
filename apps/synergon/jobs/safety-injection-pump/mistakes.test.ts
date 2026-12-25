@@ -19,15 +19,16 @@ const move = (j: Job, id: string, before: string) => { const [x] = j.steps.splic
 const say = (j: Job, id: string, was: string, is: string) => { const x = s(j, id); if (!x.say.includes(was)) throw new Error(`the step "${id}" no longer says "${was}"`); x.say = x.say.replace(was, is); };
 
 const SEEN: [string, (j: Job) => void, RegExp][] = [
-  ["the pump taken away without a word to the control room", (j) => { delete s(j, "off").hold; }, /"Control room has given this pump free, and the other one stands ready", and no step or hold/],
+  ["the pump taken away without a word to the control room", (j) => { delete s(j, "off").hold; }, /"Control room has released this pump, and the other one stands ready", and no step or hold/],
   ["the pump never switched off", (j) => drop(j, "off"), /"Breaker of the motor open, locked and tagged", and no step or hold/],
   ["the barrel not emptied", (j) => drop(j, "empty"), /"Barrel empty, vent and drain open and dry", and no step or hold/],
   ["the start switch not tried", (j) => { s(j, "empty").then!.pop(); }, /"Motor checked dead: start switch turned, and nothing moves", and no step or hold/],
   ["the bearing drawn off with the coupling still on", (j) => move(j, "bearing", "coupling"), /cannot come off with the coupling half on the pump's shaft still on/],
-  ["the inside drawn out before the bolts are off", (j) => move(j, "draw-out", "bolts"), /the inner casing, lower half cannot come off with the bolt of the outer cover with its nut still on/],
+  ["the inside drawn out before the bolts are off", (j) => move(j, "draw-out", "bolts"), /the inner casing, lower half cannot come off with the bolts of the outer cover, with their nuts still on/],
   ["560 kg lifted by hand", (j) => { delete s(j, "draw-out").lift; }, /can weigh \d+ kg, and the step does not say what lifts it/],
   ["a crane that carries too little", (j) => { j.gear!.crane!.carries = 500; }, /more than the 500 kg/],
-  ["nobody but the mechanics looks inside and at the nut", (j) => { delete s(j, "put-in").hold; }, /"Locknut of the new shaft locked, seen by a second person", and no step or hold/],
+  ["nobody but the fitters looks inside and at the nut", (j) => { delete s(j, "put-in").hold; }, /"Locknut of the new shaft locked, seen by a second person", and no step or hold/],
+  ["the guard left off the coupling", (j) => drop(j, "guard-on"), /at the end: still off: coupling guard/],
   ["the pump not vented", (j) => { s(j, "fill").then!.shift(); }, /"Pump filled, and vented until no more gas comes"/],
   ["the return line left shut", (j) => { delete s(j, "fill").set; }, /J_return does not stand where it stood before the work/],
   ["nobody looks at the return valve itself", (j) => { s(j, "fill").then!.pop(); }, /"Return line open, seen at the valve itself"/],
@@ -39,7 +40,9 @@ const MISSED: [string, (j: Job) => void][] = [
   ["the slings not moved when the inside is half out", (j) => say(j, "draw-out", "move the slings so that it hangs level on two, and only then draw", "and draw")],
   ["the test ended when the lamp is on and the pressure is right", (j) => say(j, "test", "Lay a hand on it every minute", "Look at the lamp every minute")],
   ["the shaft measured at one end", (j) => say(j, "bearing-on", "at each end", "at one end")],
-  ["the nut looked at by the mechanic who locked it", (j) => { s(j, "put-in").hold!.by = "the mechanic"; }],
+  ["the nut looked at by the fitter who locked it", (j) => { s(j, "put-in").hold!.by = "the fitter"; }],
+  ["the guard set before the pump is vented, so that nobody can turn the shaft", (j) => move(j, "guard-on", "fill")],
+  ["the oil of the outer bearing forgotten", (j) => say(j, "bearing-on", "connect the oil pipes of both bearings and fill both with fresh oil", "connect the oil pipes and fill in fresh oil")],
 ];
 const spoilt = (spoil: (j: Job) => void) => { const j = structuredClone(job); spoil(j); return faults(j, card); };
 test("the job itself has no fault", () => expect(faults(job, card)).toEqual([]));

@@ -38,10 +38,10 @@ sources = { value = [
 ], label = "Sources" }
 # how big it is
 shaft-height = { value = "750 mm", unit = "mm", range = 50, label = "Shaft above the floor", class = "decided", evidence = "Own: a good height to work at." }
-mass = { value = "3230 kg", unit = "kg", range = 400, label = "Mass of all that is shown, without water", class = "computed", evidence = "The parts listed here added up." }
+mass = { value = "3250 kg", unit = "kg", range = 400, label = "Mass of all that is shown, without water", class = "computed", evidence = "The parts listed here added up." }
 cartridge-mass = { value = "560 kg", unit = "kg", range = 80, label = "What is drawn out in one piece", class = "computed", evidence = "Outer cover, both halves of the inner casing, the rotor and the outer bearing." }
 stages = { value = 11, unit = "count", label = "Impellers", class = "decided", evidence = "Own sum: what the pressure needs at this speed. Published for such pumps: ten and more ([8])." }
-impeller-diameter = { value = "216 mm", unit = "mm", range = 10, label = "Impellers across", class = "computed", evidence = "Own sum, see the top of this file." }
+impeller-diameter = { value = "216 mm", unit = "mm", range = 10, label = "Impellers across", class = "computed", evidence = "Own sum from the pressure each impeller adds and the speed: 216 mm at 3,577 rpm are 40.5 m/s at the rim, and each of the eleven then adds 97 m without flow, 0.58 of what that speed could give." }
 # what it does
 shutoff-rise = { value = "10.48 MPa", unit = "MPa", range = 0.1, label = "Pressure it adds when nothing flows", class = "document", evidence = "[1] Table 5.2-6: 1,520 psi." }
 rated-flow = { value = "26.7 kg/s", unit = "kg/s", range = 0.2, label = "Rated flow", class = "document", evidence = "[1] Table 5.2-6: 425 gallons a minute, 96.5 m³ an hour." }
@@ -122,7 +122,7 @@ removable = false
 
 [types.cover-bolts]
 is = "machine-part"
-label = "Bolt of the outer cover with its nut"
+label = "Bolts of the outer cover, with their nuts"
 [types.cover-bolts.properties]
 function = { value = "Sixteen of them hold the outer cover against 1.1 MN, the weight of a hundred tonnes and more. This is the only joint that is undone for a repair of the inside." }
 material = "Alloy steel"
@@ -179,7 +179,7 @@ off-first = ["outlet-cover"]
 is = "machine-part"
 label = "Rotor: shaft with eleven impellers"
 [types.rotor.properties]
-function = { value = "Each impeller takes the water in at its middle and throws it out at its rim. The thick piece behind the last one, the balance drum, takes most of the push that the pressure puts on the shaft. Between impeller and casing there are only some tenths of a millimetre: when the water boils away, nothing cools or carries the shaft any more, and it rubs." }
+function = { value = "Each impeller takes the water in at its middle and throws it out at its rim. The thick piece behind the last one, the balance drum, takes most of the push that the pressure puts on the shaft. The little water that gets past the drum is led back to the inlet through a small pipe, the balance line, which is not drawn. Between impeller and casing there are only some tenths of a millimetre: when the water boils away, nothing cools or carries the shaft any more, and it rubs." }
 material = "Stainless steel"
 mass = { value = "100 kg", unit = "kg", range = 15, class = "computed", evidence = "From the sizes drawn." }
 removable = true
@@ -189,7 +189,7 @@ off-first = ["inner-casing-upper", "outlet-cover", "bearing-outer-end"]
 is = "machine-part"
 label = "Bearing and shaft seal at the motor's end"
 [types.bearing-drive-end.properties]
-function = { value = "Carries the shaft on a film of oil. The seal in front of it keeps the water in where the shaft comes out of the barrel." }
+function = { value = "Carries the shaft on a film of oil. The seal in front of it keeps the water in where the shaft comes out of the barrel. Its small oil pipes are not drawn." }
 material = "Cast iron housing, bronze shell"
 mass = { value = "43 kg", unit = "kg", range = 8, class = "computed", evidence = "From the sizes drawn." }
 removable = true
@@ -234,7 +234,7 @@ function = { value = "Keeps hands and clothes away from the coupling, which turn
 material = "Steel sheet"
 mass = { value = "8.6 kg", unit = "kg", range = 2, class = "computed", evidence = "From the sizes drawn." }
 removable = true
-before-lifting = { value = ["Control room has given this pump free, and the other one stands ready", "Breaker of the motor open, locked and tagged", "Motor checked dead: start switch turned, and nothing moves"] }
+before-lifting = { value = ["Control room has released this pump, and the other one stands ready", "Breaker of the motor open, locked and tagged", "Motor checked dead: start switch turned, and nothing moves"] }
 
 [types.coupling-spacer]
 is = "machine-part"
@@ -289,7 +289,7 @@ label = "Pipe from the tank"
 [types.suction-pipe.properties]
 function = { value = "Brings the water from the large tank outside. The beads show how much comes." }
 material = "Stainless steel"
-mass = { value = "15 kg", unit = "kg", range = 3, class = "computed", evidence = "From the sizes drawn; it is cut off at the top." }
+mass = { value = "33 kg", unit = "kg", range = 6, class = "computed", evidence = "From the sizes drawn, with its flange; it is cut off there." }
 removable = false
 [types.outlet-pipe]
 is = "machine-part"
@@ -297,7 +297,7 @@ label = "Pipe to the reactor, with the return line"
 [types.outlet-pipe.properties]
 function = { value = "The upright pipe leads to the reactor. The thin one that branches off is the return line to the tank. In a real plant it is longer, and there are valves in it for both pumps together: shut one of them, and both pumps are shut in ([4])." }
 material = "Stainless steel"
-mass = { value = "23 kg", unit = "kg", range = 5, class = "computed", evidence = "From the sizes drawn; the pipes are cut off." }
+mass = { value = "56 kg", unit = "kg", range = 11, class = "computed", evidence = "From the sizes drawn, with the flanges; the pipes are cut off there." }
 removable = false
 [types.check-valve]
 is = "machine-part"

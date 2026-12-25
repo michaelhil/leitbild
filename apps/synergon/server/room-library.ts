@@ -70,6 +70,7 @@ export const editions = [
   { asset: "lead-coolant-pump", version: "1" },
   { asset: "safety-injection-accumulator", version: "1" },
   { asset: "electric-regional-train", version: "1" },
+  { asset: "belt-conveyor", version: "1" },
   { asset: "ferry-berth", version: "1" },
   { asset: "ferry-berth-right", version: "1" },
   { asset: "charging-tower", version: "1" },

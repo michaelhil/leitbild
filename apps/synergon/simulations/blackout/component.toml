@@ -8,7 +8,7 @@ evidence = "Own engineering judgement; read from no source."
 
 [properties]
 # the acid itself
-voltage-by-strength = { unit = "V", label = "Voltage without a load, by the strength of the acid", class = "document", evidence = "[1] supplement p. 2, equation 1, after H. Bode: five factors, each for one more power of the logarithm (base 10) of the acid's molality. Below 0.1 mol/kg the curve is carried on straight, which is own.", value = [1.922, 0.148, 0.064, 0.074, 0.034] }
+voltage-by-strength = { unit = "V", label = "Voltage without a load, by the strength of the acid", class = "document", evidence = "[1] supplement p. 2, equation 1, which it takes from an earlier book on lead-acid batteries: five factors, each for one more power of the logarithm (base 10) of the acid's molality. Below 0.1 mol/kg the curve is carried on straight, which is our own choice.", value = [1.922, 0.148, 0.064, 0.074, 0.034] }
 mass-fraction = { unit = "1", label = "Sulphuric acid at 25 °C: share of the mass", class = "document", evidence = "[2], points at 298.15 K; 0 is water.", value = [0, 0.0966, 0.1365, 0.1920, 0.2409, 0.3072, 0.3648] }
 density = { unit = "kg/m3", label = "Sulphuric acid at 25 °C: density", class = "document", evidence = "[2], measured to about 1.5 %, rounded to 0.1.", value = [997.0, 1060.2, 1090.4, 1131.7, 1169.5, 1223.6, 1269.6] }
 # where the acid is
@@ -19,7 +19,7 @@ exchange-plates = { value = "0.0073 kg/s", unit = "kg/s", range = 0.002, label =
 exchange-around = { value = "0.000212 kg/s", unit = "kg/s", range = 0.0001, label = "Exchange between the acid beside the plates and that over and under them", class = "computed", evidence = "Fitted together with the one above." }
 acid-share-of-loss = { value = "0.289 1", unit = "1", range = 0.1, label = "Share of the lost voltage that is lost in the acid of the pores", class = "computed", evidence = "Fitted together with the two above. This share grows as that acid thins, in proportion, which is an assumption." }
 sources = { value = [
-  "[1] A. Aitio and D. Howey, Predicting battery end of life from solar off-grid system field data using machine learning, 2021, with supplement, https://arxiv.org/pdf/2107.13856, read",
-  "[2] L. Oca, J. M. Campillo-Robles and M. M. Bou-Ali, Review and analysis of thermophysical properties of a sulfuric acid-water electrolyte, 2018, its data at the US institute of standards, https://trc.nist.gov/ThermoML/10.1021/acs.jced.8b00466.html, read",
+  "[1] Predicting battery end of life from solar off-grid system field data using machine learning, a research paper with supplement, 2021, https://arxiv.org/pdf/2107.13856, read",
+  "[2] Review and analysis of thermophysical properties of a sulfuric acid-water electrolyte, a journal paper, 2018, its data at the US institute of standards, https://trc.nist.gov/ThermoML/10.1021/acs.jced.8b00466.html, read",
   "[3] Data sheet of the cell type, SE1077, 2023, https://www.stryten.com/wp-content/uploads/2023/05/Stryten-E-Series-NCN-Product-Brochure.pdf, read",
 ], label = "Sources" }

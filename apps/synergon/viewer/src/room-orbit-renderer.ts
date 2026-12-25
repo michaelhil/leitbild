@@ -19,7 +19,7 @@ import { insideRoom, outlineOutside, roomChords, ROOM_RULES, shapeRuns, wallRunO
 import type { SceneView } from "../../shared/scene-view.ts";
 import { inRoomFrame, type RoomView } from "../../shared/scene-reader.ts";
 import { roomPoint, type RoomPoint, type RoomRelease } from "../../shared/room.ts";
-import { freeFloor } from "../../shared/room-geometry.ts";
+import { freeFloor, outline } from "../../shared/room-geometry.ts";
 import type { CameraPreset, OrbitCamera, RoomViewLink } from "./room-camera-state.ts";
 import type { Drawing, RoomViewCallbacks } from "./room-plan-renderer.ts";
 import { roomDirectGrab } from "./room-direct-grab.ts";
@@ -647,7 +647,7 @@ export class RoomOrbit {
     const row = d.scene.assets.find(i => i.id === d.selected), rel = d.releases.find(r => r.id === row?.release);
     clearObjects(this.overlay);
     if (!d.focused && row && rel) {
-      const {min,max} = rel.footprint;
+      const {min,max} = outline(row,rel);
       const footprint = [[min[0],min[1]],[max[0],min[1]],[max[0],max[1]],[min[0],max[1]],[min[0],min[1]]];
       this.overlay.add(line(footprint.map(([x,y]) => world(roomPoint(row,[x,y,.016]))),0x13705f));
     }
@@ -879,7 +879,7 @@ export class RoomOrbit {
       // Provide a usable starting frame while this release streams in. Its exact mesh supplies the final fit.
       if(bounds.isEmpty()) {
         const rel=this.drawing.releases.find(r=>r.id===focus.release);
-        const radius=rel?Math.max(.15,...rel.footprint.min.map(Math.abs),...rel.footprint.max.map(Math.abs)):1;
+        const box=rel && outline(focus,rel), radius=box?Math.max(.15,...box.min.map(Math.abs),...box.max.map(Math.abs)):1;
         bounds.set(world([focus.x-radius,focus.y+radius,0]),world([focus.x+radius,focus.y-radius,radius*2]));
       }
     } else {

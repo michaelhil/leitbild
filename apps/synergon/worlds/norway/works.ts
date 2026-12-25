@@ -4,25 +4,28 @@
 import * as THREE from "three"; import { ask } from "../../packages/ground/ask.ts"; import { anchorAt, type Anchor, fromGrid, toGrid, wayToGrid } from "../../packages/ground/anchor.ts"; import { Link, type Lying } from "../../packages/place/link.ts"; import type { Shown } from "../../packages/place/messages.ts";
 import { ARROW } from "../../packages/bar/input.ts"; import { known } from "../../packages/bar/words.ts"; import type { Control, Reading } from "../../shared/simulation.ts"; import { Falling } from "../../packages/place/chips.ts"; import type { Bare, Ground, Ring, Sheet } from "../../packages/place/ground.ts"; import { SIDE } from "./facts.ts"; import { Crushed, Stone } from "./stone.ts"; import { Chase } from "./chase.ts"; import { Goal } from "./goal.ts"; import { LOOK } from "./ride.ts"; import { tipSays, type Tip } from "./tip.ts"; import { vehicle, type Vehicle } from "./vehicle.ts"; import type { Hands, Look, Spot, Way } from "./visit.ts"; import type { World } from "./world.ts";
 import type { WorkedPlace } from "../../packages/place/files.ts"; import { national } from "../../packages/ground/frame.ts"; import type { Earth } from "@shared/components"; import type { Spotted, Worked } from "./register.ts";
+import { Plant, type PlantFile } from "./plant.ts"; import { noises, PlantSound } from "./plant-sound.ts";
 
 /** Where its hard floor is to be had, and the program that runs it (ws or a path of this site); without a program it is scenery alone. */ export interface Site { heights: string; line?: string }
 /** m from its middle: there one joins it, and beyond the second one leaves it, unless one sits in a machine. */ const NEAR = 450, GONE = 900; /** m of ground about its outline that is drawn as its own. */ const ABOUT = 20;
+/** m: a vehicle that sees the plant this far off can still stop. */ const REACH = 70;
 /** ms until somebody who wants a machine is told that nobody answers. */ const WAITS = 8000;
 const word = () => crypto.randomUUID().slice(0, 8), kept = (key: string, first: () => string) => { const v = sessionStorage.getItem(key) ?? first(); sessionStorage.setItem(key, v); return v; };
 
 type Joints = Readonly<Record<string, { by: string; times: number }>>; interface Drawn { car: Vehicle; joints: Joints }
 export class Works {
   readonly name: string; readonly others: readonly string[]; readonly town: string; readonly credit: string; readonly note: string; readonly called: string; readonly machines: Worked["machines"]; readonly above: Worked["above"]; private readonly arrives: Spotted; private readonly gate: Spotted;
-  private readonly earth: Earth; private readonly file: Ground; /** Its edge, in its own metres. */ private readonly outline: Ring;
+  private readonly earth: Earth; private readonly file: Ground; private readonly machinery: WorkedPlace["plant"]; /** Its edge, in its own metres. */ private readonly outline: Ring;
   private readonly anchor: Anchor; /** On the national grid: where one arrives on foot, with both machines and the heap in sight; and its own point, which its frame is laid on. */ readonly spot: [number, number]; private readonly origin: [number, number];
   /** On the national grid: west, south, east, north. */ private readonly box: readonly [number, number, number, number];
   /** For the builders. */ readonly bare: Bare;
   /** The place's own frame in the scene: x its x, z its -y, heights over its origin. */ private readonly root = new THREE.Group(); private readonly cars = new THREE.Group(); private readonly drawn = new Map<string, Drawn>(); private readonly stones = new Map<string, Stone>(); private turn = 0; private readonly swing: number;
+  /** Its plant, if it has one, seen from farther than one joins; and the sound of that, once somebody has a switch for it. */ private plant?: Plant; private loud?: PlantSound; get sound() { return this.machinery && (this.loud ??= new PlantSound(noises(this.machinery))); }
   /** Where its machines are in this picture. */ now: Readonly<Record<string, Shown>> = {}; link?: Link;
   private crushed?: Crushed; private stuff?: THREE.Material; private falling?: Falling; /** The heap as it lies in the file, until somebody says how it is. */ private heap?: Map<string, Lying>; private begun = false; private sign?: Goal;
-  constructor(readonly id: string, { entry, scene, ground }: WorkedPlace, private readonly site: Site, /** The one an invitation names. */ private readonly asked?: string, /** What the others read of this visitor. */ private readonly who = "Another visitor", /** Where stone is to be tipped, if somebody has set a task here. */ private readonly tip?: Tip) {
+  constructor(readonly id: string, { entry, scene, ground, plant }: WorkedPlace, private readonly site: Site, /** The one an invitation names. */ private readonly asked?: string, /** What the others read of this visitor. */ private readonly who = "Another visitor", /** Where stone is to be tipped, if somebody has set a task here. */ private readonly tip?: Tip) {
     const { works } = entry; this.name = entry.name; this.others = works.others; this.town = works.town; this.credit = ground.credit; this.note = works.note; this.called = works.called; this.machines = works.machines; this.above = works.above; this.arrives = works.arrives; this.gate = works.gate;
-    this.earth = scene.place!; this.file = ground; this.anchor = anchorAt(this.earth.lon, this.earth.lat); this.origin = [this.anchor.east, this.anchor.north]; this.outline = entry.outline.map((p) => fromGrid(this.anchor, ...national(...p))); this.spot = this.grid(...this.arrives.at);
+    this.earth = scene.place!; this.file = ground; this.machinery = plant; this.anchor = anchorAt(this.earth.lon, this.earth.lat); this.origin = [this.anchor.east, this.anchor.north]; this.outline = entry.outline.map((p) => fromGrid(this.anchor, ...national(...p))); this.spot = this.grid(...this.arrives.at);
     const xs = this.outline.map((p) => p[0]), ys = this.outline.map((p) => p[1]), [e, n] = this.origin; this.box = [e + Math.min(...xs) - ABOUT, n + Math.min(...ys) - ABOUT, e + Math.max(...xs) + ABOUT, n + Math.max(...ys) + ABOUT];
     const [de, dn] = wayToGrid(this.anchor, 0, 0, 1, 0); this.swing = Math.atan2(dn, de); this.bare = { earth: this.earth, heights: site.heights }; this.root.add(this.cars); this.cars.visible = false;
   }
@@ -51,12 +54,22 @@ export class Works {
   step(world: World, dt: number, at: Spot) {
     const off = this.off(at.east, at.north), had = this.link, [x, z] = world.country.into(...this.origin); this.root.position.set(x, this.earth.up ?? 0, z); this.root.rotation.y = this.swing; this.root.visible = off < GONE; this.root.updateMatrixWorld(); this.crushed?.put(x, z, this.swing);   // its ground is seen from much farther than one joins it
     if (this.tip) (this.sign ??= new Goal()).step(world, off < GONE ? [at.east, at.north] : undefined, this.tip.at, tipSays(this.tip, had?.seat ? [at.east, at.north] : undefined));
+    if (this.machinery) { if (off < GONE) this.works(world, dt, off < NEAR, this.machinery); else this.loud?.hear(); }
     if (off > (had ? GONE : NEAR) && !had?.seat) { if (had) this.leave(); return; } if (!this.begun) this.begin(world);
     const link = this.join(), w = link?.whole; if (w && link!.turn !== this.turn) this.anew(world, link!); let moved = false; const lies = w ? link!.lies : this.heap; if (w) this.now = link!.now();
     for (const [id, m] of Object.entries(this.now)) { const d = this.drawn.get(id); if (!d) continue; const { at } = m; d.car.pose(Object.fromEntries(Object.entries(d.joints).map(([j, { by, times }]) => [j, (m.shows[by] ?? 0) * times]))); d.car.put([at.x, at.z, -at.y], at.yaw, -at.pitch, at.roll); moved = true; }
     for (const [id, l] of lies ?? []) { let s = this.stones.get(id); const { on, at } = l.head, holds = on ? this.drawn.get(on.machine)?.car.part(on.node)[0] : this.root; if (!holds) continue; if (!s) { this.stones.set(id, s = new Stone(l, !!on || l.head.long * l.head.cell < 20, this.stuff ??= this.floor.loose())); holds.add(s.root); moved = true; } moved = s.show() || moved; lay(s.root, at, !!on); }
     this.falling!.follow(w ? link!.falls : [], dt); if (moved) world.moved = true;
   }
+  /** Its plant, on the country's ground as it is drawn. It begins when the first picture stands: before, its programs would hold up those of the country. */
+  private works(world: World, dt: number, near: boolean, file: PlantFile) {
+    if (!this.plant) { if (world.pieces.unseen) return; const p = this.plant = new Plant(file, (o) => world.compile(o)); this.root.add(p.root); world.scene.add(this.root); world.solid = (e, n) => this.solid(p, e, n); p.load().catch((e: Error) => console.warn(`the plant of this ${this.called} could not be loaded: ` + e.message)); }
+    const eye = this.root.worldToLocal(world.camera.position.clone()), at = new THREE.Vector3(), up = this.earth.up ?? 0;
+    if (this.plant.step(dt, [eye.x, -eye.z, eye.y], (x, y) => { const p = this.root.localToWorld(at.set(x, 0, -y)), h = world.country.height(p.x, p.z); return h === undefined ? undefined : h - up; })) world.moved = true;
+    const d = world.camera.getWorldDirection(at).applyAxisAngle(world.scene.up, -this.swing); if (near && this.plant.root.visible) this.loud?.hear([eye.x, -eye.z, eye.y], [d.x, -d.z]); else this.loud?.hear();
+  }
+  /** What of the plant is within reach of a vehicle there: nothing before it is shown. */
+  private solid({ solid, root }: Plant, east: number, north: number): [number, number][] { if (!root.visible) return []; const [x, y] = fromGrid(this.anchor, east, north); return solid.filter(([a, b]) => Math.abs(a - x) < REACH && Math.abs(b - y) < REACH).map(([a, b]) => this.grid(a, b)); }
   private begin(world: World) {
     this.begun = true; this.falling = new Falling(); this.root.add(this.falling.mesh); world.scene.add(this.root); world.lies = (x, z) => this.high(x, z);
     void ask(this.site.heights).then(({ status, bytes }) => { if (status === 200) this.heap = new Map([["heap", heaped(this.file, (JSON.parse(new TextDecoder().decode(bytes)) as { hard: Sheet }).hard)]]); });

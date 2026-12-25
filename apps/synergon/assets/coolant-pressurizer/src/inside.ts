@@ -3,7 +3,7 @@
 import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
-import { type Window, arcBlock, casing } from "../../../generator/lattice.ts";
+import { type Window, arcBlock, casing, lattice } from "../../../generator/lattice.ts";
 import { Skin, TAU, around, polar, ringOf, turned } from "../../../generator/skin.ts";
 import { AROUND, NECK, type Place, ROD, SMALL, chosen, heaterFace, heaterPlaces, level, walls } from "./lib/head.ts";
 
@@ -69,7 +69,11 @@ export const components: GroupModule["components"] = {
     return c.kit.part("spray_steel", turned(c.kit, [[ri!, high!], [ri!, opens!], [Ri!, shoulder! - t], [Ri!, low!], [Ro!, low!], [Ro!, shoulder!], [ro!, opens! + t], [ro!, under!], [collar, under! + (collar - ro!)], [collar, high!]], NECK));
   },
   // ---- water and steam: colour on the rear half of the wall, so that the cut shows it. The round bottom, always full, is left bare: the heaters stand there.
-  C_steam(c) { return c.kit.part("steam_pale", sheet(c, 0, 0, c.p("shell.straight"))); },
+  /** Up the straight wall and over the round top, as far as the spray's pipe: steam fills the vessel to its highest point. */
+  C_steam(c) {
+    const [r, t] = c.arr("water.sheet") as Vec2, [R, near] = c.arr("water.dome") as Vec2, a = c.p("water.ends"), H = c.p("shell.straight"), n = SMALL * 2, m = SMALL / 2, last = Math.acos(near / R), line: Vec2[] = [[r, 0], [r, H], ...Array.from({ length: m }, (_, i): Vec2 => { const q = last * (i + 1) / m; return [R * Math.cos(q), H + R * Math.sin(q)]; })];
+    return c.kit.part("steam_pale", lattice(n, line.length - 1, (i, j, s) => { const [q, z] = line[j]!, d = s ? 0 : t, up = Math.max(0, z - H) / R; return polar(q - d * Math.sqrt(1 - up * up), a + (Math.PI - 2 * a) * i / n, z - d * up); }));
+  },
   C_water_1: wet(1), C_water_2: wet(2), C_water_3: wet(3), C_water_4: wet(4), C_water_5: wet(5), C_water_6: wet(6),
   C_drops_1: drops(1), C_drops_2: drops(2), C_drops_3: drops(3), C_drops_4: drops(4), C_drops_5: drops(5),
   C_bubbles_1: bubbles(1), C_bubbles_2: bubbles(2), C_bubbles_3: bubbles(3),

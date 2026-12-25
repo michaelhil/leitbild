@@ -22,12 +22,17 @@ export class Country {
   /** The tunnels that are drawn, each with its box in whole centimetres and its tube's half width and height in metres (./tunnel.ts). */
   private tubes: { w: Way; box: [number, number, number, number]; half: number; top: number }[] = [];
   /** Whether a point of the scene lies inside a drawn tunnel's tube: between its walls and its ends, from half a metre under its floor to half a metre over its vault. */
-  inTube(p: { x: number; y: number; z: number }) {
+  inTube(p: { x: number; y: number; z: number }) { return this.inRoom(p) !== undefined; }
+  /** Whether something at a point of the scene, inside a tube by its place, lies over it: two metres over the floor or more, as a car on a street does that a shallow tunnel runs under. From inside it is not to be seen. */
+  overTube(p: { x: number; y: number; z: number }) { return (this.inRoom(p) ?? 0) > 2; }
+  /** Metres over the floor of the tube a point lies in; of two, the one whose floor is nearer: what drives in a tunnel is in that one. */
+  private inRoom(p: { x: number; y: number; z: number }): number | undefined {
+    let over: number | undefined;
     const [e, n] = this.out(p.x, p.z), E = e * 100, N = n * 100;
     for (const { w, box, half, top } of this.tubes) { if (E < box[0] || E > box[1] || N < box[2] || N > box[3]) continue; const l = w.line; let run = 0;
       for (let k = 2; k < l.length; k += 2) { const ax = l[k - 2]!, ay = l[k - 1]!, dx = l[k]! - ax, dy = l[k + 1]! - ay, len = Math.hypot(dx, dy), u = len ? ((E - ax) * dx + (N - ay) * dy) / (len * len) : -1;
-        if (u >= 0 && u <= 1 && Math.abs((E - ax) * dy - (N - ay) * dx) / len <= half * 100) { const f = wayHeight(w, (run + u * len) / 100, undefined, this.under); if (f !== undefined && p.y > f - .5 && p.y < f + top + .5) return true; } run += len; } }
-    return false;
+        if (u >= 0 && u <= 1 && Math.abs((E - ax) * dy - (N - ay) * dx) / len <= half * 100) { const f = wayHeight(w, (run + u * len) / 100, undefined, this.under); if (f !== undefined && p.y > f - .5 && p.y < f + top + .5) over = Math.min(over ?? Infinity, p.y - f); } run += len; } }
+    return over;
   }
   /** `middle`: the square whose middle is the scene's. */
   constructor(private readonly scene: THREE.Scene, private readonly ask: (m: Ask, by: number) => void, private readonly pieces: Pieces, private readonly growth: Growth, private readonly wet: THREE.Material, private middle: [number, number], crew: number, /** For a test: every square lies this part of one aside. */ private readonly aside = 0) { this.making = Array.from({ length: crew }, () => undefined); }

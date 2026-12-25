@@ -2,7 +2,7 @@
 title: The asset renderer
 tldr: The page and the tools that make every picture of a single asset - contact sheets, groups, colour-coded parts, photo comparisons, joint limits - in headless Chromium, with the lighting it uses and why, and the one pose function it shares with the generator. A tool, not part of the release.
 status: living
-updated: 2026-12-02
+updated: 2026-12-24
 tags: [renderer, tools, implementation, typescript]
 ---
 
@@ -59,7 +59,7 @@ leather, anti-glare screens).
 
 | Limit | Status |
 |---|---|
-| Frame rate and exposure were measured only in headless Chromium on one Apple M2, capped at 60 fps | not verified on other devices ([I-15](../60-lessons/ideas.md#i-15)) |
+| Frame rate and exposure were measured only in headless Chromium on one laptop, capped at 60 fps | not verified on other devices ([I-15](../60-lessons/ideas.md#i-15)) |
 | The eye points do not move with the backrest's recline: they are placed for the photographed recline (`assets/rig-b/params/seat.toml`), so reclining the backrest does not move `view=operator` | open; a change to the asset (the eye riding with the torso line) |
 | A hard shadow edge from the seat back falls across the cushion and can be misread as a facet | round-2 finding N7, open |
 | Photo views (`cam=`) work only on the machine with the private camera file | by design |

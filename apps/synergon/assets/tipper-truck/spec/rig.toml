@@ -11,9 +11,9 @@
 asset = "tipper-truck"
 title = "Tipper truck"
 frame = "Metres, right-handed, Z up. The origin is on the ground under the middle between the two driven axles; X points forward, Y to the driver's left."
-groups = ["chassis", "under", "cab", "body", "lamps"]
+groups = ["chassis", "under", "cab", "inside", "body", "lamps"]
 stage = { min = [-4.8, -1.8, -0.1], max = [5.9, 1.8, 7.0] }
-budget = { equal_once = true, primitives = 45 }   # the plan's limit; the usual one is 80
+budget = { equal_once = true, primitives = 52 }   # steering wheel, tail lamps, beacons and blank number plates are parts of their own; the usual limit is 80
 
 # The light version, for a truck seen from a distance: the same frames and joints, no engine and axles, fewer materials (params/light.toml).
 [light]
@@ -37,7 +37,9 @@ screen_dark = { color = "#10161b", metallic = 0.0, roughness = 0.25 }
 glass_dark  = { color = "#3c474c", metallic = 0.0, roughness = 0.20 }   # the windows of the light version, not seen through
 lamp_red    = { color = "#8e1512", metallic = 0.0, roughness = 0.25 }
 lamp_clear  = { color = "#e4e9ec", metallic = 0.2, roughness = 0.15 }
-lamp_amber  = { color = "#c97a12", metallic = 0.0, roughness = 0.25, emissive = "#ff9d1e" }
+lamp_amber  = { color = "#c97a12", metallic = 0.0, roughness = 0.25 }
+
+plate_white = { color = "#dfe1de", metallic = 0.0, roughness = 0.50 }   # number plates, left blank
 
 [nodes]
 C_tipper_truck = { label = "Tipper truck", assembly = true }
@@ -45,8 +47,10 @@ D_floor = { parent = "C_tipper_truck", label = "Ground under the middle between 
 # ---- what leans on the springs: frame, cab, body
 C_frame = { parent = "C_tipper_truck", group = "chassis", label = "Frame", joints = ["J_lean"] }
 C_engine = { parent = "C_frame", group = "under", label = "Engine and gearbox", pos = ["0","0","-lean.height"], from = [30,-20] }
+C_number_plates = { parent = "C_frame", group = "chassis", label = "Number plates, blank", pos = ["0","0","-lean.height"] }
 C_fuel_tank = { parent = "C_frame", group = "chassis", label = "Fuel tank", pos = ["0","0","-lean.height"], from = [60,5] }
 C_cab = { parent = "C_frame", group = "cab", label = "Cab", pos = ["0","0","-lean.height"], from = [30,12] }
+C_steering_wheel = { parent = "C_cab", group = "inside", label = "Steering wheel", joints = ["J_steering_wheel"], from = [-150,40] }
 S_main_screen = { parent = "C_cab", group = "cab", label = "Picture of the screen", pos = ["screen.main[0]","screen.main[1]","screen.main[2]"], rpy = ["0","0","-screen.turn"] }
 D_eye_seated = { parent = "C_cab", label = "Eye of the driver, seated; x the way they look, z up", pos = ["eye.place[0]","eye.place[1]","eye.place[2]"], rpy = ["0","eye.down","0"], view = { label = "Cab", across = "eye.across", high = ["eye.high[0]", "eye.high[1]"], look = true } }
 D_camera_rear = { parent = "C_frame", label = "What the rear camera looks from; x the way it looks, z up", pos = ["rear_camera.at[0]","rear_camera.at[1]","rear_camera.at[2] - lean.height"], rpy = ["0","rear_camera.down","pi"], view = { label = "Rear", high = "rear_camera.high", mirror = true, look = true } }
@@ -59,8 +63,11 @@ C_tipping_cylinder_tube_3 = { parent = "C_tipping_cylinder_tube_2", group = "bod
 C_tipping_cylinder_tube_4 = { parent = "C_tipping_cylinder_tube_3", group = "body", label = "Tipping cylinder, tube 4", joints = ["J_tube_4"] }
 # lit: the colour a lamp glows in when it is switched on, lamp: the word that switches it on
 C_lamp_head = { parent = "C_frame", group = "lamps", label = "Headlamps", pos = ["0","0","-lean.height"], lit = "#ffffff", lamp = "head", from = [10,5] }
+C_lamp_tail = { parent = "C_frame", group = "lamps", label = "Tail lamps", pos = ["0","0","-lean.height"], lit = "#a01208", lamp = "head", from = [170,5] }
 C_lamp_brake = { parent = "C_frame", group = "lamps", label = "Brake lamps", pos = ["0","0","-lean.height"], lit = "#ff2010", lamp = "brake", from = [170,5] }
 C_lamp_reverse = { parent = "C_frame", group = "lamps", label = "Reversing lamps", pos = ["0","0","-lean.height"], lit = "#ffffff", lamp = "reverse", from = [170,5] }
+# the word for the beacons is this truck's own: whoever drives it lights them while the body is up
+C_lamp_beacon = { parent = "C_cab", group = "lamps", label = "Beacons on the roof", lit = "#ff9400", lamp = "beacon", from = [-30,25] }
 C_lamp_indicator_left = { parent = "C_frame", group = "lamps", label = "Indicators, left", pos = ["0","0","-lean.height"], lit = "#ff9400", lamp = "left", from = [60,5] }
 C_lamp_indicator_right = { parent = "C_frame", group = "lamps", label = "Indicators, right", pos = ["0","0","-lean.height"], lit = "#ff9400", lamp = "right", from = [-60,5] }
 # ---- what stays on the ground: axles and wheels
@@ -79,7 +86,7 @@ C_wheel_last_right = { parent = "C_wheel", group = "chassis", label = "Last whee
 
 [joints]
 # what a run moves: it steers, tips, leans, and lifts its last axle. signal: a drive on the roads moves the joint by this word
-J_steer_front_left = { type = "revolute", axis = [0,0,1], pos = ["axles.front","axles.track / 2","axles.height"], lower = "steer.front[0]", upper = "steer.front[1]", neutral = "0", kind = "adjustment", evidence = "inferred", locked = false, says = ["Right", "Left"], signal = "steer" }
+J_steering_wheel = { type = "revolute", axis = [0,0,1], pos = ["inside.wheel[0]","inside.wheel[1]","inside.wheel[2]"], rpy = ["0","-inside.wheel_lean","0"], lower = "-steer.ratio * steer.angle", upper = "steer.ratio * steer.angle", neutral = "0", kind = "control", evidence = "seen", locked = false, says = ["Right", "Left"], signal = "steer" }
 J_steer_last_left = { type = "revolute", axis = [0,0,1], pos = ["0","0","0"], lower = "steer.last[0]", upper = "steer.last[1]", neutral = "0", kind = "adjustment", evidence = "inferred", locked = false, says = ["Left", "Right"], signal = "steer-last" }
 J_tip = { type = "revolute", axis = [0,-1,0], pos = ["tip.hinge[0]","0","tip.hinge[1] - lean.height"], lower = "0", upper = "tip.most", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Down", "Up"], signal = "tip" }
 J_last_axle = { type = "prismatic", axis = [0,0,1], pos = ["axles.last","0","axles.height"], lower = "0", upper = "steer.lift", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Down", "Lifted"], signal = "lift-axle" }
@@ -87,7 +94,9 @@ J_lean = { type = "revolute", axis = [1,0,0], pos = ["0","0","lean.height"], low
 J_wheel_left = { type = "revolute", axis = [0,1,0], pos = ["axles.driven","axles.rear_track / 2","axles.height"], lower = "-wheel.turn", upper = "wheel.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
 J_wheel_right = { type = "revolute", axis = [0,1,0], pos = ["axles.driven","-axles.rear_track / 2","axles.height"], lower = "-wheel.turn", upper = "wheel.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
 # and what follows one of them
-J_steer_front_right = { type = "revolute", axis = [0,0,1], pos = ["axles.front","-axles.track / 2","axles.height"], lower = "-1.1 * steer.front[1]", upper = "1.1 * steer.front[1]", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_steer_front_left", points = [["1 * steer.front[0]","atan(axles.front * tan(1 * steer.front[0]) / (axles.front + axles.track * tan(1 * steer.front[0])))"],["0.75 * steer.front[0]","atan(axles.front * tan(0.75 * steer.front[0]) / (axles.front + axles.track * tan(0.75 * steer.front[0])))"],["0.5 * steer.front[0]","atan(axles.front * tan(0.5 * steer.front[0]) / (axles.front + axles.track * tan(0.5 * steer.front[0])))"],["0.25 * steer.front[0]","atan(axles.front * tan(0.25 * steer.front[0]) / (axles.front + axles.track * tan(0.25 * steer.front[0])))"],["0","atan(axles.front * tan(0) / (axles.front + axles.track * tan(0)))"],["0.25 * steer.front[1]","atan(axles.front * tan(0.25 * steer.front[1]) / (axles.front + axles.track * tan(0.25 * steer.front[1])))"],["0.5 * steer.front[1]","atan(axles.front * tan(0.5 * steer.front[1]) / (axles.front + axles.track * tan(0.5 * steer.front[1])))"],["0.75 * steer.front[1]","atan(axles.front * tan(0.75 * steer.front[1]) / (axles.front + axles.track * tan(0.75 * steer.front[1])))"],["1 * steer.front[1]","atan(axles.front * tan(1 * steer.front[1]) / (axles.front + axles.track * tan(1 * steer.front[1])))"]] } }
+# the front wheels, each on its own circle about one point on the line about which the vehicle turns
+J_steer_front_left = { type = "revolute", axis = [0,0,1], pos = ["axles.front","axles.track / 2","axles.height"], lower = "atan(axles.front / (axles.front / tan(-1 * steer.angle) - axles.track / 2))", upper = "atan(axles.front / (axles.front / tan(1 * steer.angle) - axles.track / 2))", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_steering_wheel", points = [["-1 * steer.ratio * steer.angle","atan(axles.front / (axles.front / tan(-1 * steer.angle) - axles.track / 2))"],["-0.75 * steer.ratio * steer.angle","atan(axles.front / (axles.front / tan(-0.75 * steer.angle) - axles.track / 2))"],["-0.5 * steer.ratio * steer.angle","atan(axles.front / (axles.front / tan(-0.5 * steer.angle) - axles.track / 2))"],["-0.25 * steer.ratio * steer.angle","atan(axles.front / (axles.front / tan(-0.25 * steer.angle) - axles.track / 2))"],["0","0"],["0.25 * steer.ratio * steer.angle","atan(axles.front / (axles.front / tan(0.25 * steer.angle) - axles.track / 2))"],["0.5 * steer.ratio * steer.angle","atan(axles.front / (axles.front / tan(0.5 * steer.angle) - axles.track / 2))"],["0.75 * steer.ratio * steer.angle","atan(axles.front / (axles.front / tan(0.75 * steer.angle) - axles.track / 2))"],["1 * steer.ratio * steer.angle","atan(axles.front / (axles.front / tan(1 * steer.angle) - axles.track / 2))"]] } }
+J_steer_front_right = { type = "revolute", axis = [0,0,1], pos = ["axles.front","-axles.track / 2","axles.height"], lower = "atan(axles.front / (axles.front / tan(-1 * steer.angle) + axles.track / 2))", upper = "atan(axles.front / (axles.front / tan(1 * steer.angle) + axles.track / 2))", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_steering_wheel", points = [["-1 * steer.ratio * steer.angle","atan(axles.front / (axles.front / tan(-1 * steer.angle) + axles.track / 2))"],["-0.75 * steer.ratio * steer.angle","atan(axles.front / (axles.front / tan(-0.75 * steer.angle) + axles.track / 2))"],["-0.5 * steer.ratio * steer.angle","atan(axles.front / (axles.front / tan(-0.5 * steer.angle) + axles.track / 2))"],["-0.25 * steer.ratio * steer.angle","atan(axles.front / (axles.front / tan(-0.25 * steer.angle) + axles.track / 2))"],["0","0"],["0.25 * steer.ratio * steer.angle","atan(axles.front / (axles.front / tan(0.25 * steer.angle) + axles.track / 2))"],["0.5 * steer.ratio * steer.angle","atan(axles.front / (axles.front / tan(0.5 * steer.angle) + axles.track / 2))"],["0.75 * steer.ratio * steer.angle","atan(axles.front / (axles.front / tan(0.75 * steer.angle) + axles.track / 2))"],["1 * steer.ratio * steer.angle","atan(axles.front / (axles.front / tan(1 * steer.angle) + axles.track / 2))"]] } }
 J_steer_last_right = { type = "revolute", axis = [0,0,1], pos = ["0","0","0"], lower = "1.1 * steer.last[0]", upper = "-1.1 * steer.last[0]", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_steer_last_left", points = [["1 * steer.last[0]","atan(-axles.last * tan(1 * steer.last[0]) / (-axles.last - axles.track * tan(1 * steer.last[0])))"],["0.75 * steer.last[0]","atan(-axles.last * tan(0.75 * steer.last[0]) / (-axles.last - axles.track * tan(0.75 * steer.last[0])))"],["0.5 * steer.last[0]","atan(-axles.last * tan(0.5 * steer.last[0]) / (-axles.last - axles.track * tan(0.5 * steer.last[0])))"],["0.25 * steer.last[0]","atan(-axles.last * tan(0.25 * steer.last[0]) / (-axles.last - axles.track * tan(0.25 * steer.last[0])))"],["0","atan(-axles.last * tan(0) / (-axles.last - axles.track * tan(0)))"],["0.25 * steer.last[1]","atan(-axles.last * tan(0.25 * steer.last[1]) / (-axles.last - axles.track * tan(0.25 * steer.last[1])))"],["0.5 * steer.last[1]","atan(-axles.last * tan(0.5 * steer.last[1]) / (-axles.last - axles.track * tan(0.5 * steer.last[1])))"],["0.75 * steer.last[1]","atan(-axles.last * tan(0.75 * steer.last[1]) / (-axles.last - axles.track * tan(0.75 * steer.last[1])))"],["1 * steer.last[1]","atan(-axles.last * tan(1 * steer.last[1]) / (-axles.last - axles.track * tan(1 * steer.last[1])))"]] } }
 J_wheel_front_left = { type = "revolute", axis = [0,1,0], pos = ["0","0","0"], lower = "-wheel.turn", upper = "wheel.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_wheel_left", points = [["-wheel.turn","-wheel.turn"],["wheel.turn","wheel.turn"]] } }
 J_wheel_driven_2_left = { type = "revolute", axis = [0,1,0], pos = ["-axles.driven","axles.rear_track / 2","axles.height"], lower = "-wheel.turn", upper = "wheel.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_wheel_left", points = [["-wheel.turn","-wheel.turn"],["wheel.turn","wheel.turn"]] } }
@@ -105,7 +114,8 @@ J_tube_3 = { type = "prismatic", axis = [0,0,1], pos = ["0","0","0"], lower = "0
 J_tube_4 = { type = "prismatic", axis = [0,0,1], pos = ["0","0","0"], lower = "0", upper = "cylinder.out[10]", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_tip", points = [["cylinder.at[0]","cylinder.out[0]"],["cylinder.at[1]","cylinder.out[1]"],["cylinder.at[2]","cylinder.out[2]"],["cylinder.at[3]","cylinder.out[3]"],["cylinder.at[4]","cylinder.out[4]"],["cylinder.at[5]","cylinder.out[5]"],["cylinder.at[6]","cylinder.out[6]"],["cylinder.at[7]","cylinder.out[7]"],["cylinder.at[8]","cylinder.out[8]"],["cylinder.at[9]","cylinder.out[9]"],["cylinder.at[10]","cylinder.out[10]"]] } }
 
 [motion]
-J_lean = ["C_frame","C_engine","C_fuel_tank","C_cab","S_main_screen","D_eye_seated","D_camera_rear","C_lamp_head","C_lamp_brake","C_lamp_reverse","C_lamp_indicator_left","C_lamp_indicator_right","C_tipper_body","C_tailgate","C_tipping_cylinder","C_tipping_cylinder_tube_1","C_tipping_cylinder_tube_2","C_tipping_cylinder_tube_3","C_tipping_cylinder_tube_4"]
+J_lean = ["C_frame","C_engine","C_fuel_tank","C_number_plates","C_cab","C_steering_wheel","S_main_screen","D_eye_seated","D_camera_rear","C_lamp_head","C_lamp_tail","C_lamp_beacon","C_lamp_brake","C_lamp_reverse","C_lamp_indicator_left","C_lamp_indicator_right","C_tipper_body","C_tailgate","C_tipping_cylinder","C_tipping_cylinder_tube_1","C_tipping_cylinder_tube_2","C_tipping_cylinder_tube_3","C_tipping_cylinder_tube_4"]
+J_steering_wheel = ["C_steering_wheel"]
 J_tip = ["C_tipper_body","C_tailgate"]
 J_tailgate = ["C_tailgate"]
 J_cylinder = ["C_tipping_cylinder","C_tipping_cylinder_tube_1","C_tipping_cylinder_tube_2","C_tipping_cylinder_tube_3","C_tipping_cylinder_tube_4"]

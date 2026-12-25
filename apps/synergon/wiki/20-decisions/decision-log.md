@@ -2,7 +2,7 @@
 title: Decision log
 tldr: 84 decisions, D-01 to D-84, each with context, alternatives, reason, who decided, status and consequences, from the approved plan (D-01 to D-20) to the component library shared with Leitbild (D-79 and D-80, 2026-12-09) and the things both apps describe once (D-84, 2026-12-12).
 status: living
-updated: 2026-12-21
+updated: 2026-12-24
 tags: [decisions, log, platform]
 ---
 
@@ -447,6 +447,7 @@ project's working files.
 - **What:** `look` takes `eye` (a person by `stature_cm`, by `sitting_eye_height_cm`, or one of the model's three persons) and `camera` (`at` and `look_at` as model-frame metres or as point names with an offset, and `fov`). An eye height is found on the line through the model's eye points (the torso line), so it moves with the seat like them; a stature becomes a sitting eye height through a new assumed parameter, `seat.eye_height_per_stature` (0.455 ± 0.012), and the reply says so. On the public sandbox a browser can **Follow** an agent from its activity line (`POST api/follow`): that agent's views without a code then reach it, and it may answer the agent's pictures, which are marked as from a following browser.
 - **Alternatives:** asking for the browser's code every time (kept, as the way for a verified picture; rejected as the only way: the owner wants to see the change without hunting for the code); sending views to every page on the public sandbox (rejected: a stranger's agent would steer everyone's camera).
 - **Consequences:** anyone can follow any agent, since the trace shows callers' ids, so a picture from a following browser is not proof of what the owner sees. Only a browser named by its code gives that. The eye points still do not follow the backrest's recline.
+- **Later (written 2026-12-24).** `look` was a command of the single-station product ([D-48](#d-48)), which [D-74](#d-74) deleted on 2026-12-03 with its commands. No code takes `stature_cm`, `sitting_eye_height_cm` or `look_at` today, and there is no `api/follow` (searched in `server/`, `shared/`, `viewer/` and `tools/`). The parameter `seat.eye_height_per_stature` is still in `assets/rig-b/params/seat.toml`; nothing reads it, and its record says so.
 
 <a id="d-55"></a>
 ### D-55 — A consent question in the browser when an agent asks for a view; the choice is stored

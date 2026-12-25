@@ -117,7 +117,7 @@ Planned for links such as `?place=Halden&traffic=busy&roads=wet`, which open a s
 | `walls` | walls of the map that are of steel, each by a point on it (within 3 m of its line): its height above the ground, m, and its colour. A wall that the map has in pieces needs a point on each |
 | `sets` | the files: `base` always stands; `afloat` (what lies at the quay) and `incident` (an exercise's state) are shown only where they are asked for |
 | `awaits` | components its files name that the library does not have yet. The check refuses one that is missing and not listed, and one that is listed and has arrived |
-| `works` | only of a place that people work in together (today the Halden quarry): the files of its loose ground and its hard floor, where one arrives, its machines and what is said of it near it. Its `base` is then drawn as the program that runs it says ([how](../50-implementation/deployment.md#the-halden-quarry-in-the-norway-page)) |
+| `works` | only of a place that people work in together (today the Halden quarry): the files of its loose ground and its hard floor, and of the plant that stands in it where there is one, where one arrives, its machines and what is said of it near it. Its `base` is then drawn as the program that runs it says ([how](../50-implementation/deployment.md#the-halden-quarry-in-the-norway-page)) |
 
 **How a part is placed:**
 

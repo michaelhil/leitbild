@@ -35,7 +35,7 @@ export function componentCard({item,release,part,edit,apply,beginGesture,close,p
   const member=release.members.find(m=>m.id===part);
   const title=(member?.label || item.label).replace(/:\s*lit area$/i,"");
   const card=componentPanel(title==="Active screen" ? "Screen" : title,item,part,close,pop,dock);
-  const joints = release.joints.filter(j=>member?.controls?.includes(j.id) && (!j.locked || j.assumed));
+  const joints = release.joints.filter(j=>member?.controls?.includes(j.id) && !j.setting && (!j.locked || j.assumed));
   if (screen) card.append(screen);
   if (!joints.length) {
     card.append(...(screen ? [] : [h("p","rm-help","This part is fixed to its object.")]),action("Object placement",placement,"axis"));

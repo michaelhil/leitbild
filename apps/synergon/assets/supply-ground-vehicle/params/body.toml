@@ -83,7 +83,7 @@ at = { value = [0.10, 0.22, 0.268], unit = "m", range = 0.05, class = "assumed",
 
 [deck]
 ends = { value = [1.34, -1.36], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, after pictures: the edge runs in one straight line from end to end." }
-rim = { value = [0.03, 0.08, 0.02], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own [width, height, cut of the corners]. Its underside stays 6 to 7 cm above the tyres: that dark slit makes the weight believable." }
+rim = { value = [0.03, 0.08, 0.02], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own [width, height, cut of the corners]. Its underside stays 6 cm above the tyres: that dark slit makes the weight believable." }
 plate = { value = 8, unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "layout", evidence = "Own." }
 front = { value = 0.84, unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: where the bare plate to load on begins." }
 panels = { value = 3, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: lengthwise panels side by side." }

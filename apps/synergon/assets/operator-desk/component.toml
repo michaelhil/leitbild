@@ -1,1 +1,10 @@
 roles = ["desk", "operator"]
+
+# What the thing is: the sentence its card on the component page opens with.
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Our own description of the model; read from no source."
+
+[properties]
+function = { value = "A control-room desk for one operator, with its screens, a rear wall and a canopy. Modelled from phone photographs of one desk and a phone's measuring app; no size was taken with a tape, and how far it rises is assumed.", label = "What it does" }

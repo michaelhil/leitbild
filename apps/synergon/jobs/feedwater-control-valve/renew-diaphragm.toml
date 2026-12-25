@@ -1,66 +1,77 @@
-# Renew the rubber diaphragm in the drive of the feedwater control valve and prove that the stem obeys. Written for understanding and planning.
+# Renew the rubber diaphragm in the actuator of the feedwater control valve and prove that the stem obeys. Written for understanding and planning.
 # Checked against the valve's facts (shared/job.ts) and its 3-D model (tools/ways.ts).
-job = "Renew the diaphragm of the drive"
-about = "The rubber under the air ages, so it is renewed in an outage, before it tears. The valve itself stays shut and closed: only the drive on top of it is opened. Two things can hurt somebody here. The air pushes on the lid with tonnes, and the spring pushes with tonnes too, also when the air is gone. So both are let off first. Two things decided how long such a diaphragm held in a real plant: how tightly its bolts clamped it, and that nobody smears anything on the joint. At the end the demand on the screen is compared with the stem at the valve, for only there one sees what the valve does."
-basis = "The order of taking the drive apart, dry bolts and their torque in rounds are from a maker's manual for somewhat smaller drives of the same kind ([7] in the sources of the valve, pages 9 and 10). That loose bolts and sealant led to a tear is from an event report ([3]). Ours, and read in no source: what is shut and locked, the test with soap water, the five places, the people and the hours. A plant has its own written steps for all of it."
-note = "Fictional valve, its sizes and weights our own. No maintenance planner has read this job yet. For understanding and planning, not for carrying out work."
-start = ["Reactor shut down, and other pumps bring the steam generator its water", "New diaphragm on site, of the same type as the old one"]
+job = "Renew the diaphragm of the actuator"
+about = "The rubber under the air ages, so it is renewed in an outage, before it tears. The valve itself stays shut and is not opened: only the actuator on top of it is. Three things can hurt somebody here. The air pushes on the upper half of the casing with tonnes, and the spring pushes with tonnes too, also when the air is gone. So both are let off first. And in service the line under the actuator carries water of 227 °C: nobody goes up to the valve before body and pipe are measured. Two things decided how long such a diaphragm held in a real plant: how tightly its bolts clamped it, and that nobody smears anything on the joint. At the end the demand on the screen is compared with the stem at the valve, for only there one sees what the valve does."
+basis = "Published: the order of taking the actuator apart, dry bolts and their torque in rounds, in a maker's manual for somewhat smaller actuators of the same kind ([7] in the sources of the valve, pages 9 and 10); that loose bolts and sealant led to a tear, in an event report ([3], pages 2 and 3). Ours, and read in no source: what is shut and locked, the ten minutes at the drain, the limit of 50 °C and where it is measured, the work platform and its height, the spanners, the test with soap water, the five places, the two readings of the air, the people and the hours. A plant has its own written steps for all of it."
+note = "Fictional valve, its sizes and weights our own. No maintenance planner has read this job yet. For understanding and planning, not for carrying out work. Not drawn: the work platform, the thermometer, the spanners and the torque wrench; and the pictures show the spring pressed and its nut in place in every step, also where the text lets it off."
+start = ["Reactor shut down, and other pumps bring the steam generator its water", "New diaphragm on site, of the same type as the old one", "A work platform at the valve, on both sides of the pipe: its deck 0.9 m above the floor, level with the top of the pipe, with a rail on the sides away from the valve and steps up to it; for two people with their tools (ours, assumed)"]
 set = { J_stem = "0 mm" }
 
 [[step]]
 id = "isolate"
 do = "Take the pressure off the line"
-say = "Stop the feedwater pumps, shut the isolation valve of this line, and lock and tag both. Then open the drain of the piece that is shut off, see it run dry, and leave it open: water that is shut in, or leaks back from the hot steam generator, keeps its pressure. The valve is not opened, but its spring will be let off in a moment. Then nothing holds the plug down any more, and water in the line could lift it."
+say = "Stop the feedwater pumps, shut the isolation valve of this line, which stands between this valve and the steam generator, and lock and tag both. With the pumps stopped nothing presses from their side. Then open the drain of the piece that is shut off, see it run dry and stay dry for ten minutes (the ten minutes are ours), and leave it open: water that is shut in, or leaks back from the hot steam generator, keeps its pressure. The valve is not opened, but its spring will be let off in a moment. Then nothing holds the plug down any more, and water in the line could lift it."
 show = ["feedwater-pipe", "valve-body"]
 then = ["Feedwater pumps stopped, locked and tagged", "Shut-off piece of the line drained, its drain left open and tagged"]
-hold = { ask = "Has a second operator seen the isolation valve shut, and pulled at its lock?", by = "the second operator", then = ["Isolation valve of this line shut, locked and tagged"] }
+hold = { ask = "Has a second operator seen the isolation valve shut and pulled at its lock, and has the drain stayed dry for ten minutes?", by = "the second operator", then = ["Isolation valve of this line shut, locked and tagged"] }
 wrong = "The valve is shut, so the line is left under pressure. With the spring let off, the valve opens by itself."
 who = ["1 operator", "1 second operator who checks"]
 hours = [0.5, 1]
 
 [[step]]
+id = "measure"
+do = "Measure how hot the valve is"
+say = "In service the water in this line has 227 °C, and a line that has stood still for hours can still burn a hand or a knee. Before anybody goes up to the valve, measure the body, the bonnet and the pipe on both sides from the floor, with a contact thermometer. None may be hotter than 50 °C (our own limit, assumed; a plant has its own). If one is, the work waits. The body, level with the deck of the platform, is the hottest part; the actuator above the yoke is the coolest."
+show = ["valve-body", "feedwater-pipe", "bonnet"]
+hold = { ask = "Have you measured the body, the bonnet and the pipe on both sides, and is none of them hotter than 50 °C?", by = "the fitter who measured", then = ["Body, bonnet and pipe measured, none hotter than 50 °C"] }
+facts = ["water-temperature"]
+wrong = "The reactor has been shut down since the morning, so the line is taken for cold. Nobody measures, and a knee rests on the bonnet."
+who = ["1 operator", "1 fitter"]
+hours = [0.25, 0.5]
+
+[[step]]
 id = "air-off"
 do = "Shut the air off and let it out"
-say = "Shut the air at the plant's side of the positioner, open its drain, and lock and tag it. Both gauges have to go to zero, the one of the air that comes and the one of the air at the diaphragm. If the second stays up, air is still shut in under the diaphragm."
+say = "Stand on the floor at the positioner: its two gauges are 1.4 m above it. Shut the air at the plant's side of the positioner, open its drain, and lock and tag it. Both gauges have to go to zero, the one of the air that comes and the one of the air at the diaphragm. If the second stays up, air is still shut in under the diaphragm."
 show = ["positioner", "air-line"]
 then = ["Air shut off, vented, locked and tagged"]
 facts = ["air-supply"]
 wrong = "Only the first gauge is read. The air under the diaphragm is what lifts the lid."
-who = ["1 operator", "1 mechanic"]
+who = ["1 operator", "1 fitter"]
 hours = [0.25, 0.5]
 
 [[step]]
 id = "spring-off"
 do = "Let the spring off and count the turns"
-say = "Even with the valve shut the spring pushes with 16 kN, as much as 1.6 tonnes weigh. Turn the big nut under it back until the spring is loose, and count the turns. Write the number on the tag: the same number goes back on later. Now the rod can be moved by hand."
+say = "Work from the platform, kneeling: the big nut under the spring is 0.6 m above the deck. Even with the valve shut the spring pushes with 16 kN, as much as 1.6 tonnes weigh. Turn the nut back with an open spanner of 80 mm (the nut as drawn) until the spring is loose, and count the turns. Write the number on the tag: the same number goes back on later. Now the rod can be moved by hand."
 show = ["actuator-spring", "actuator-rod"]
 cut = true
 then = ["Spring relieved, its turns counted"]
 facts = ["spring-shut", "spring-open"]
 wrong = "Nobody counts. The spring comes back softer than it was: the valve no longer shuts tightly, and the demand and the stem no longer agree."
-who = ["2 mechanics"]
+who = ["2 fitters"]
 hours = [0.5, 1]
 
 [[step]]
 id = "bolts-off"
 do = "Undo the bolts of the casing"
-say = "The bolts are 2 m above the floor: work from a platform, not from the pipe. Loosen all twenty crosswise by half a turn before the first one comes out. If the lid follows the bolts upwards, stop: something still pushes under it."
+say = "The bolts are 2 m above the floor and so 1.1 m above the deck of the platform: work from there, one of you on each side, never from the pipe. Loosen all twenty crosswise by half a turn with a 19 mm ring spanner (the heads as drawn) before the first one comes out. If the upper half of the casing follows the bolts upwards, stop: something still pushes under it."
 off = ["casing-bolts"]
-hold = { ask = "Do both gauges stand at zero, and is the drain of the air open?", by = "a second mechanic, who looks at the gauges himself", then = ["Gauge of the casing at zero, its vent open"] }
-critical = "These bolts hold the lid down. With the air still in, it is pushed up with more than three tonnes."
+hold = { ask = "Do both gauges stand at zero, and is the drain of the air open?", by = "a second fitter, who reads both gauges with their own eyes", then = ["Gauges at zero, the drain of the air open"] }
+critical = "These bolts hold the upper half of the casing down. With the air still in, it is pushed up with more than three tonnes."
 facts = ["casing-torque"]
 wrong = "One bolt after the other is taken out. The last ones hold everything, and shear off."
-who = ["2 mechanics"]
+who = ["2 fitters"]
 hours = [0.5, 1]
 
 [[step]]
 id = "open-up"
-do = "Lift off the lid and take the diaphragm out"
-say = "Two people lift the lid straight up, 20 kg, and put it down on wood. Undo the screw in the middle, lift the upper plate off, and take the old diaphragm out in one piece. Do not cut it: the way it is worn tells what went wrong."
+do = "Lift off the upper half and take the diaphragm out"
+say = "Two people lift the upper half straight up, 20 kg, one on each side of the valve, and put it down on wood on the deck. Undo the screw in the middle with a 36 mm spanner (as drawn), lift the upper plate off, 12 kg, and take the old diaphragm out in one piece. Do not cut it: the way it is worn tells what went wrong."
 off = ["upper-casing", "diaphragm-plate", "diaphragm"]
-hold = { ask = "Does one of you stand on each side, and are all fingers out of the joint?", by = "the mechanic who counts for the lift", then = ["Two people hold the casing, fingers out of the joint"] }
+hold = { ask = "Does one of you stand on each side, and are all fingers out of the joint?", by = "the fitter who counts for the lift", then = ["Two people hold the upper half of the casing, fingers out of the joint"] }
 facts = ["diaphragm-area"]
-who = ["2 mechanics"]
+who = ["2 fitters"]
 hours = [0.5, 1]
 
 [[step]]
@@ -70,28 +81,28 @@ say = "Hold the old rubber against a lamp and look at the bolt holes. Long holes
 show = ["lower-casing"]
 then = ["Faces of both casings clean and dry, without sealant"]
 wrong = "Somebody means well and puts sealant on the joint. In 1992 this was one of the reasons why a diaphragm tore at full power."
-who = ["2 mechanics"]
+who = ["2 fitters"]
 hours = [0.5, 1.5]
 
 [[step]]
 id = "close-up"
-do = "Put in the new diaphragm and close the lid"
-say = "Lay the new diaphragm on the rod, its holes over the holes of the rim, without a fold. Put the upper plate on and tighten its screw. Set the lid on, straight down, as it stood before."
+do = "Put in the new diaphragm and close the casing"
+say = "Lay the new diaphragm on the rod, its holes over the holes of the rim, without a fold. Put the upper plate on and tighten its screw. Set the upper half on, straight down, as it stood before."
 on = ["diaphragm", "diaphragm-plate", "upper-casing"]
 hold = { ask = "Is it the right type, is it young enough, and have you bent it and seen no crack?", by = "a second person who has not done the work", then = ["New diaphragm checked for type, age and cracks"] }
 wrong = "The new one has lain on a shelf for years. It looks new, and it is hard."
-who = ["2 mechanics", "1 second person who checks"]
+who = ["2 fitters", "1 second person who checks"]
 hours = [0.5, 1]
 
 [[step]]
 id = "bolts-on"
 do = "Tighten the bolts in rounds"
-say = "A second person reads the setting of the torque wrench. The bolts stay dry. First four of them, a quarter of the way round from each other, to half the torque, then all others crosswise. Then the same again to the full torque, and once more round. Then stop: more torque crushes the rubber, and less lets it slip."
+say = "A second person reads the setting of the torque wrench: 27 N·m. It carries a 19 mm socket. The bolts stay dry. First four of them, a quarter of the way round from each other, to half the torque, then all others crosswise. Then the same again to the full torque, and once more round. Then stop: more torque crushes the rubber, and less lets it slip."
 on = ["casing-bolts"]
 then = ["Casing bolts tightened crosswise to their torque"]
 facts = ["casing-torque"]
-wrong = "They are pulled down by feel. Five bolts too loose were enough: the diaphragm tore, and a reactor at full power had to be shut down."
-who = ["2 mechanics", "1 second person who checks"]
+wrong = "They are pulled down by feel. Bolts too loose were enough: the diaphragm tore out of five of its holes, and a reactor at full power had to be shut down."
+who = ["2 fitters", "1 second person who checks"]
 hours = [0.5, 1]
 
 [[step]]
@@ -103,32 +114,32 @@ cut = true
 then = ["Spring set back by the counted turns"]
 ends = ["Spring relieved, its turns counted"]
 facts = ["spring-shut"]
-who = ["2 mechanics"]
+who = ["2 fitters"]
 hours = [0.25, 0.5]
 
 [[step]]
 id = "air-on"
 do = "Let the air in and look for leaks"
-say = "Take the locks off and let the air in slowly. Brush soap water round the rim and over the fittings, and hold a wet finger at the vent on top. Bubbles at the rim mean a loose joint; air at the vent means a hole in the diaphragm."
+say = "Shut the drain of the air, take the lock and the tag off and let the air in slowly. Brush soap water round the rim and over the fittings, and hold a wet finger at the vent on top of the upper half. Bubbles at the rim mean a loose joint; air at the vent means a hole in the diaphragm."
 show = ["upper-casing", "air-line"]
 then = ["No air leaks at the casing, shown with soap water"]
-ends = ["Air shut off, vented, locked and tagged", "Gauge of the casing at zero, its vent open"]
+ends = ["Air shut off, vented, locked and tagged", "Gauges at zero, the drain of the air open"]
 facts = ["air-shut", "air-open", "air-supply"]
 wrong = "The gauge holds, so nobody looks. The positioner hides a small leak by giving more air."
-who = ["2 mechanics"]
+who = ["2 fitters"]
 hours = [0.25, 0.5]
 
 [[step]]
 id = "stroke"
 do = "Compare the demand with the stem"
-say = "The control room asks for 0, 25, 50, 75 and 100 %, and back again. At each place somebody at the valve reads the pointer and says the number. The two have to agree, and the stem has to move evenly, without a jump. Here it stands at 75 %."
+say = "The control room asks for 0, 25, 50, 75 and 100 %, and back again. At each place somebody at the valve reads the pointer and says the number. The two have to agree, and the stem has to move evenly, without a jump. The pointer is read from the floor, 1.3 to 1.5 m above it. At 0 and at 100 % also read the gauge of the air at the diaphragm: about 0.09 MPa when the stem leaves the lowest mark, about 0.19 MPa at the top. Other numbers mean that the spring is not set as it was. Here it stands at 75 %."
 set = { J_stem = "75 mm" }
 cut = true
 show = ["stem-connector"]
 then = ["Stem follows the demand, compared at the valve at five places"]
-facts = ["travel", "travel-time"]
+facts = ["travel", "travel-time", "air-shut", "air-open"]
 wrong = "Somebody reads the demand on the screen and writes it down as the position. This is the mistake this valve teaches."
-who = ["1 operator", "1 mechanic at the valve", "1 instrument technician"]
+who = ["1 operator", "1 fitter at the valve", "1 instrument technician"]
 hours = [0.5, 1.5]
 
 [[step]]
@@ -140,15 +151,15 @@ cut = true
 show = ["stem-connector", "actuator-spring"]
 then = ["Valve shut by its spring alone, and timed"]
 facts = ["close-time"]
-who = ["1 operator", "1 mechanic at the valve"]
+who = ["1 operator", "1 fitter at the valve"]
 hours = [0.25, 0.5]
 
 [[step]]
 id = "hand-back"
 do = "Hand the valve back"
-say = "Shut the drain. Take the locks off the pumps, and then off the isolation valve. Write down the torque, the turns of the spring, the five places and the time. At the next start, somebody looks at the pointer once more when the valve takes over from the small one beside it."
+say = "Shut the drain of the line. Take the locks off the pumps, and then off the isolation valve. Write down the torque, the turns of the spring, the five places, the two readings of the air and the time. The platform is taken away last. At the next start, somebody looks at the pointer once more when the valve takes over from the small one beside it."
 needs = ["before-running"]
-hold = { ask = "Are all tools, tags and people gone from the valve, and is every sentence of the list signed?", by = "the shift supervisor", then = ["Tools, tags and people gone from the valve"] }
+hold = { ask = "Are all tools, tags and people gone from the valve, and is every line of the list signed?", by = "the shift supervisor", then = ["Tools, tags and people gone from the valve"] }
 critical = "From here on this valve holds the level again."
 ends = ["Shut-off piece of the line drained, its drain left open and tagged", "Feedwater pumps stopped, locked and tagged", "Isolation valve of this line shut, locked and tagged"]
 show = ["yoke"]

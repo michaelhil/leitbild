@@ -1,8 +1,8 @@
 ---
 title: The control-room demo
 tldr: The demo is a concept control room in a room with eight walls - a video wall, a supervisor desk, two operator desks, two rigs and cabling with one deliberate problem. Live since 2026-12-01; since a second release that day it has seven people, three of them seated in task chairs at the desks. Every size of the room and the three new assets is invented or assumed.
-status: draft
-updated: 2026-12-21
+status: living
+updated: 2026-12-24
 tags: [implementation, demo, room, assets, cabling, assessment]
 ---
 
@@ -19,7 +19,9 @@ tags: [implementation, demo, room, assets, cabling, assessment]
 - **New in the platform:** a room can have any outline ([scene editor](room-layout.md#rooms-of-any-outline)). Three new
   concept assets: the video wall, the supervisor desk and the task chair.
 - **Honest limits:** nothing here was measured on a real room. Every size of the room and of the three new assets is
-  *invented* or *assumed*. No independent reviewer has looked at the three assets.
+  *invented* or *assumed*. No independent reviewer had looked at the three assets when they went live.
+- **A word on names.** "The wall display" on this page is the video wall, whose id in the scene is `wall-display`. The
+  library's asset that is called Wall display, a television on a wall, does not stand in this room.
 - **Seated at the desks** (a second release on 2026-12-01): the supervisor and an operator at each operator desk sit
   in task chairs ([a person seated in a task chair](seated-in-a-chair.md)). In the first release of that day the demo
   had six people: the supervisor and the operator of desk B stood and the chairs were furniture. This page describes
@@ -41,7 +43,7 @@ right, at 4 o'clock, facing forward. First a layout drawing, then, once approved
 ## The layout drawing
 
 ![Floor plan to scale of the proposed control room: an eight-sided room with the wall display at the top, the supervisor desk in the middle, two operator desks at 10 and 2 o'clock, two rigs at 4 o'clock, the double door at the bottom, and a side panel listing the proposal](../img/control-room/layout-drawing.jpg)
-*The layout drawing shown to the owner, to scale, head of the room at the top. Look at the clock around the supervisor desk and the shaded wedge of the supervisor's view of the wall display. The side panel is the proposal as it stood then; its last line, a task chair "so people can sit at desks", was not built.*
+*The layout drawing shown to the owner, to scale, head of the room at the top. Look at the clock around the supervisor desk and the shaded wedge of the supervisor's view of the wall display. The side panel is the proposal as it stood then; its last line, a task chair "so people can sit at desks", was left out of the first release and built in the second, the same day.*
 
 The owner answered: "Approve, build it".
 
@@ -57,7 +59,7 @@ The owner answered: "Approve, build it".
 *The demo as someone walking in through the entrance sees it (lighting view, eye height 1.7 m, headless Chromium, 2026-12-01). Look at how the supervisor sees the whole wall display between the two operator desks, and at the operator desks' canopies, which stand as high as a person.*
 
 ![Operator C, a woman in a cap and a blue jacket, seated in a task chair at operator desk B with both hands at its keyboard, looking at the screens in front of her](../img/control-room/demo-desk-b.jpg)
-*Operator C seated at operator desk B, her hands at the desk's keyboard (daylight). Look at the forearms laid over the worktop: the keyboard lies far onto a desk that is high for a seated person.*
+*Operator C seated at operator desk B, her hands at the desk's keyboard (daylight, 2026-12-01; the desk's and the chair's fabric are lighter since 2026-12-02). Look at the forearms laid over the worktop: the keyboard lies far onto a desk that is high for a seated person.*
 
 | The room | Value | How it is known |
 |---|---|---|
@@ -76,7 +78,7 @@ Twelve o'clock is the direction from the supervisor desk toward the head wall.
 
 | Object | Id in the scene | Where |
 |---|---|---|
-| Wall display (the [video wall](#the-video-wall)) | `wall-display` | 12 o'clock, centred on the head wall |
+| [Video wall](#the-video-wall) (the wall display of this page) | `wall-display` | 12 o'clock, centred on the head wall |
 | [Supervisor desk](#the-supervisor-desk) | `supervisor-desk` | the centre of the clock, at 6.6 m east and 5.2 m north, facing the wall display; 0.04 m above its lowest height (worktop 0.78 m) for the tall supervisor seated at it (first release: raised 0.36 m for a standing supervisor) |
 | Operator desk A and B (the [operator desk built from photos](../75-operator-desk/overview.md)) | `desk-a`, `desk-b` | 10 and 2 o'clock, each 4.5 m from the supervisor desk (centre to centre), each turned 15° inward |
 | Station A and B (Rig B) | `station-a`, `station-b` | the pair at 4 o'clock, 4.5 m away, side by side, facing forward |
@@ -153,8 +155,10 @@ limits). The two seats were the rigs. The rigs' findings are the same in both:
 | Wall display, distance against its size (no nearer than half its larger dimension) | far inside the limit for both seats |
 | Each rig's own main monitor, distance (at least 500 mm) | no checked eye outside: 849 to 870 mm |
 
-The check lists as *not assessed*: the four standing people (it looks at seated viewers only), the three desks (a desk
-has no seated viewer of its own), and what of the wall display is hidden behind a viewer's own monitor.
+The check lists as *not assessed* the two standing people (it looks at seated viewers only) and what of the wall
+display is hidden behind a viewer's own monitor. In the first release, with four people standing, it also listed the
+three desks: a desk without a chair at it has no seated viewer. This list was not read again from a run for this page;
+a test holds that the three desks are no longer on it (`server/control-room.test.ts`).
 
 ## What the layout drawing's sight-line estimate says
 
@@ -176,9 +180,10 @@ drawing and left as they are.
 
 Each was built by its own builder agent from one common brief, without photographs. **Every size is invented or
 assumed; none is measured.** Each passed its own asset check (0 failures, 0 warnings, as the builders reported). **No
-independent reviewer has reviewed any of them**, and no person other than the coordinator, looking at the contact
-sheets, has judged them. Compare the [operator desk](../75-operator-desk/overview.md), which was built from photos and
-went through independent reviews.
+independent reviewer had reviewed any of them when they went live**, and nobody but the coordinator (the lead agent),
+looking at the contact sheets, had judged them. Compare the [operator desk](../75-operator-desk/overview.md), which was
+built from photos and went through independent reviews. In the tables below, "draw primitives" are the pieces a model is
+drawn in ([glossary](../00-overview/glossary.md)); the sizes and counts are those of today's builds.
 
 ### The video wall
 
@@ -190,13 +195,16 @@ went through independent reviews.
 
 | | |
 |---|---|
-| What | a seamless LED video wall, `video-wall@1`, kind *display*, variant *wall* |
+| What | a seamless LED video wall, `video-wall`, kind *display*, hung on a wall (variant *wall*) |
 | Active surface `S_screen` | 7.20 × 2.025 m (32:9); lower edge 1.25 m above the floor at neutral, centre 2.26 m |
 | Footprint | 0.14 m deep, 7.26 m wide; from 1.22 m to 3.31 m above the floor |
 | Joint | `J_mount_height`: slides −0.25 to +0.35 m (*assumed*) |
 | Ports | `D_port_power` (power inlet, 2200 W ± 800: about 150 W per m² on 14.6 m², *assumed*); `D_port_video` (HDMI in) |
-| Size of the model | 2,298 triangles, 5 draw primitives, 0.08 MB |
-| Numbers behind it | 32: 25 invented, 7 assumed |
+| Size of the model | 2,450 triangles, 5 draw primitives, 0.09 MB |
+| Numbers behind it | 35: 28 invented, 7 assumed |
+
+Since 2026-12-24 the trim frame is one band with rounded corners, and a dark hairline is drawn where the faces of two cabinets meet (twelve columns, three rows). A real wall of this kind shows no joint from a seat. The lines are drawn 2 mm wide,
+wider than real, so that the wall reads as made of cabinets from close by; their record says so. The lit surface, the outer size, the ports and the joint are as before. The contact sheet above shows the model before that change.
 
 Its built-in picture (`screen_wall`, 2048 × 576 px) is new: a mimic of a pressurised-water plant's loops, turbine and
 switchyard, with trend strips and alarm tiles. To carry it, a spec's own material may now name a built-in picture
@@ -205,11 +213,11 @@ switchyard, with trend strips and alarm tiles. To carry it, a spec's own materia
 ### The supervisor desk
 
 ![Contact sheet of the supervisor desk: a wide curved worktop on a leg frame with one long display lying in the top, tilted up at its far edge, a keyboard in front of it](../img/control-room/supervisor-desk-sheet.jpg)
-*The supervisor desk's contact sheet. Look at the side views: the display lies in the top and rises toward its far edge, carried by a hinge and arms with no stay behind it.*
+*The supervisor desk's contact sheet (picture of 2026-12-01; the modesty panel and the legs are lighter since 2026-12-02). Look at the side views: the display lies in the top and rises toward its far edge, carried by a hinge and arms with no stay behind it.*
 
 | | |
 |---|---|
-| What | a wide, low sit-stand console with one large display lying in the top, tilted toward the user; `supervisor-desk@1`, kind *desk* |
+| What | a wide, low sit-stand console with one large display lying in the top, tilted toward the user; `supervisor-desk`, kind *desk* |
 | Worktop | about 2.70 × 1.00 m, a gentle arc |
 | Footprint | 1.09 m deep, 2.70 m wide; 1.00 m high at neutral (the display's far edge is 0.26 m above the worktop) |
 | Display surface `S_display` | 2.00 × 0.56 m; it shows the same plant-overview picture |
@@ -226,16 +234,16 @@ carried by its hinge and four arms with no rear stay (the builder's own note).
 ### The task chair
 
 ![Contact sheet of the task chair: a five-star base with castors, a gas lift, a dark blue seat and high backrest, a headrest and two armrests](../img/control-room/task-chair-sheet.jpg)
-*The task chair's contact sheet (the chair since the second release of 2026-12-01: its cushion is 55 mm shorter than in the first). The scale bar is 0.5 m.*
+*The task chair's contact sheet (the chair of the second release of 2026-12-01: its cushion is 55 mm shorter than in the first). The upholstery and the armrest pads are lighter since 2026-12-02, and the footer in the picture gives the counts of that day's build. The scale bar is 0.5 m.*
 
 | | |
 |---|---|
-| What | a 24-hour control-room chair: five-star base with castors, gas lift, seat, high backrest, headrest, two armrests; `task-chair@1`, kind *furniture* |
+| What | a 24-hour control-room chair: five-star base with castors, gas lift, seat, high backrest, headrest, two armrests; `task-chair`, kind *furniture* |
 | Footprint | 0.78 m deep, 0.72 m wide; 1.27 m high |
 | Joints (*assumed*) | `J_seat_swivel`: ±180°; `J_seat_height`: cushion top 0.42 to 0.54 m, 0.47 m at neutral; `J_back_recline`: 0 to 20° |
 | Reference points a seated person is bound to | `D_seat_ref` (with the cushion's measured top line), `D_seat_front`, `D_armrest_L`, `D_armrest_R`, `D_backrest_ref`, `D_floor` |
 | Screens, ports | none |
-| Size of the model | 24,422 triangles, 22 draw primitives, 0.50 MB |
+| Size of the model | 24,406 triangles, 22 draw primitives, 0.50 MB |
 | Numbers behind it | 149: 120 invented, 29 assumed (the first release's chair: 145) |
 
 *Furniture* is a new kind of asset: its first role is `furniture` ([asset contract](../40-method/asset-contract.md#1-files-of-an-asset)). The viewer lists it under "Furniture" with
@@ -257,13 +265,13 @@ still run on the small room ([D-66](../20-decisions/decision-log.md#d-66)).
 
 ## What it costs to draw
 
-*Measured* on one Apple M2 in headless Chromium at 1600 × 1000, each frame drawn in full with its shadow maps and read
+*Measured* on the project's laptop in headless Chromium at 1600 × 1000, each frame drawn in full with its shadow maps and read
 back (the worst case: a camera that only moves keeps the shadow maps), median of 12 frames, 2026-12-01:
 
 | Scene | Lighting view | Daylight |
 |---|---|---|
 | The small room (4 people) | 19.9 ms | 17.1 ms |
-| The control room (6 people) | 23 to 25 ms | 20 ms |
+| The control room of the first release (6 people; not measured again with seven) | 23 to 25 ms | 20 ms |
 
 The control room costs about a fifth more per frame. Its 4 × 3 grid of ceiling lights costs nothing measurable against
 3 × 2 (24 to 27 ms). Other machines and browsers are *not verified*. Loading the asset library at a server's start takes
@@ -275,10 +283,10 @@ about 2 s longer with the three new assets (their builds: 0.4 to 0.7 s each).
   set with `room.set`, by an agent or on the command line.
 - **Live content on the supervisor desk's tilted display.**
 - **An independent review** of the three new assets.
-- **A new shared example on the public site.** Done on 21 December 2026: the store `scene-5` begins empty, so the public
-  server makes the control room as its example at its first start.
 
-Built since this list was first written: **people seated at the desks**. The approved drawing said the task chair was
+Built since this list was first written: **a new shared example on the public site** (21 December 2026: the store
+`scene-5` begins empty, so the public server makes the control room as its example at its first start) and
+**people seated at the desks**. The approved drawing said the task chair was
 needed "so people can sit at desks"; the first release of 2026-12-01 left that out
 ([D-67](../20-decisions/decision-log.md#d-67)), the second has it
 ([a person seated in a task chair](seated-in-a-chair.md), [D-69](../20-decisions/decision-log.md#d-69)).

@@ -124,6 +124,8 @@ export const ROOM_PEOPLE_MAX = 8;
 export interface RoomRef { part: string; member: string }
 export type RoomPoint = [number, number, number];
 export interface RoomMember { id: string; label: string; controls?: string[]; kind?: "datum" | "part" | "joint" }
+/** How a setting of a whole model is offered: in steps of `step` metres or degrees, or as named choices with their values. */
+export interface Setting { step?: number; choices?: [string, number][] }
 export interface RoomJoint {
   id: string; label?: string; type: JointType; lower: number; upper: number;
   neutral: JointValue; locked?: boolean; assumed?: boolean;
@@ -134,6 +136,8 @@ export interface RoomJoint {
   /** As in the description file (shared/manifest.ts): what moves it, the words for its two ends, and where the component's own page
    *  first shows it when that is not where it is stored. */
   follows?: Follows; says?: [string, string]; shown?: number;
+  /** It is a setting of the whole model (simulations/layouts/index.ts). */
+  setting?: Setting;
 }
 /** A connection point of a release (a D_ datum with a port, shared/manifest.ts ManifestPort); its position is the datum's. */
 export interface RoomPort { id: string; label: string; class: string; dir: "in" | "out" | "both"; wiring: "cord" | "fixed" | "both";
@@ -144,8 +148,8 @@ export const KINDS = ["station", "display", "desk", "equipment", "furniture"] as
 export const hasRole = (release: Pick<RoomRelease, "roles">, role: string) => !!release.roles?.includes(role);
 /** What Synergon reads of an asset beside its roles: its component.toml's [carried.synergon] table. display-centre: the
  *  member a reading of its display is bound to (shared/assessment.ts); located-by: the parameter records that locate an end
- *  of a sight line, "eye" for the seated eye and a screen's id for that screen (server/assess.ts). */
-export interface RoomCarried { "display-centre"?: string; "located-by"?: Record<string, readonly string[]> }
+ *  of a sight line, "eye" for the seated eye and a screen's id for that screen (server/assess.ts); carries: the asset of the boxes it carries (packages/place/cargo.ts). */
+export interface RoomCarried { carries?: string; "display-centre"?: string; "located-by"?: Record<string, readonly string[]> }
 export interface RoomRelease {
   /** kind: the release's first role. variant: "wall" or "freestanding", from the roles wall-mounted and freestanding. roles:
    *  all its asset's roles, in order; carried: what Synergon reads of its asset beside them. */

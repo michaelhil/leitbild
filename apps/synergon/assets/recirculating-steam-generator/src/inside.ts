@@ -2,8 +2,8 @@
 import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
-import { bar, hollow, lattice, pipe as tube, web } from "../../../generator/lattice.ts";
-import { TAU, around, bends, pierced, pipe, polar, turned } from "../../../generator/skin.ts";
+import { arcBlock, bar, hollow, lattice, pipe as tube, web } from "../../../generator/lattice.ts";
+import { TAU, around, bends, pierced, pipe, polar, ringOf, turned } from "../../../generator/skin.ts";
 import { AROUND, ROD, SMALL, TUBE } from "./lib/ball.ts";
 
 /** Halves of the bundle: behind the cut the stand-in body begins after the rows that are drawn one by one, before it at the cut. */
@@ -20,7 +20,7 @@ function rows(c: Ctx) {
   return Array.from({ length: c.p("tubes.drawn") }, (_, i) => { const y = p * (i + 0.5), most = Math.sqrt(R * R - y * y); return { y, radii: Array.from({ length: Math.floor((most - first) / p) + 1 }, (_, j) => first + j * p) }; });
 }
 /** Where the leaking tube of the job ends: on the hot and on the cold side, just below the tube sheet. */
-function leaking(c: Ctx): Vec3[] { const { y, radii } = rows(c)[0]!, R = radii[c.p("leak.which")]!; return [-R, R].map((x) => [x, y, -c.p("sheet.thick") - c.p("fits.gap")]); }
+export function leaking(c: Ctx): Vec3[] { const { y, radii } = rows(c)[0]!, R = radii[c.p("leak.which")]!; return [-R, R].map((x) => [x, y, -c.p("sheet.thick") - c.p("fits.gap")]); }
 /** All the other tubes as one body in pieces between the plates, ribbed like the rows it stands for. */
 function others(c: Ctx, x: number): Mesh[] {
   const k = c.kit, R = c.p("tubes.farthest"), rib = c.p("tubes.ribs"), from = lane(c), n = SMALL * 2, g = c.p("fits.gap"), top = c.p("tubes.straight"), [, t] = c.arr("plates.size") as Vec2, plates = c.arr("plates.heights") as number[];
@@ -60,8 +60,8 @@ export const components: GroupModule["components"] = {
     const bent = rows(c).flatMap(({ y, radii }) => radii.map((R) => tube(Array.from({ length: steps + 1 }, (_, i): Vec3 => { const a = Math.PI * i / steps; return [-R * Math.cos(a), y, top + g + R * Math.sin(a)]; }), r, 0, TUBE)));
     return [k.part("tube_hot", ...legs(-1), ...others(c, -1)), k.part("tube_bend", ...bent, ...otherBends(c)), k.part("tube_cold", ...legs(1), ...others(c, 1))];
   },
-  /** Its two ends below the tube sheet; the rest of it is drawn with the bundle. */
-  C_leaking_tube(c) { const l = c.p("leak.end"), ring = pipe(c.kit, [[0, 0, -l], [0, 0, 0]], c.p("tubes.across") / 2, c.p("leak.bore") / 2, SMALL); return c.kit.part("mark_orange", ...leaking(c).map((p) => c.kit.translate(ring, p))); },
+  /** Its two ends: whole below the tube sheet, and inside it, in the openings drawn there, the back half only, so that the plug in it is seen. The rest of it is drawn with the bundle. */
+  C_leaking_tube(c) { const l = c.p("leak.end"), ro = c.p("tubes.across") / 2, ri = c.p("leak.bore") / 2, high = (c.arr("leak.window") as number[])[3]!, ring = c.kit.merge(ringOf(c.kit, ri, ro, -l, 0, SMALL), arcBlock(ri, ro, 0, high, 0, Math.PI, SMALL / 2)); return c.kit.part("mark_orange", ...leaking(c).map((p) => c.kit.translate(ring, p))); },
   /** In place; its joint takes them down. */
   C_plugs(c) {
     const [r, deep, rim, high] = c.arr("leak.plug") as number[], l = c.p("leak.end") + c.p("fits.gap") / 2, one = turned(c.kit, [[0, -l - high!], [rim!, -l - high!], [rim!, -l], [r!, -l], [r!, deep! - l], [0, deep! - l]], SMALL);
@@ -89,7 +89,9 @@ export const components: GroupModule["components"] = {
     const k = c.kit, [R, z, t] = c.arr("dryers.deck") as Vec3, [x0, x1, half] = c.arr("dryers.banks") as Vec3, [roof, tr] = c.arr("dryers.roof") as Vec2, n = c.p("dryers.vanes"), folds = c.p("dryers.folds"), [thin, deep] = c.arr("dryers.vane") as Vec2, tall = roof - z - t;
     const line = (y: number) => Array.from({ length: folds + 1 }, (_, i): Vec2 => [x0 + (x1 - x0) * i / folds, y + (i % 2 ? deep : -deep) / 2]), vane = k.extrude([...line(-thin / 2), ...line(thin / 2).reverse()], tall);
     const bank = Array.from({ length: n }, (_, j) => k.translate(vane, [0, half * (2 * (j + 0.5) / n - 1), z + t])), ends = [-1, 1].map((s) => k.translate(k.box(2 * x1, thin, tall), [0, s * (half - thin / 2), z + t]));
-    return k.part("dryer_steel", k.translate(pierced(k, ringAt([0, 0], R, AROUND), [[[-x0, -half + deep], [x0, -half + deep], [x0, half - deep], [-x0, half - deep]]], t), [0, 0, z]), ...bank, ...bank.map((m) => k.rotate(m, [0, 0, 1], Math.PI)), ...ends, k.translate(k.box(2 * x1, 2 * half, tr), [0, 0, roof]));
+    // between the banks each end plate is seen: flat bars stiffen it
+    const [wide, out] = c.arr("dryers.bars") as Vec2, nb = c.p("dryers.bar_count"), bars = [-1, 1].flatMap((s) => Array.from({ length: nb }, (_, i) => k.translate(k.box(2 * x0 - deep, out, wide), [0, s * (half - thin - out / 2), z + t + tall * (i + 1) / (nb + 1) - wide / 2])));
+    return [k.part("plate_steel", ...ends, ...bars), k.part("dryer_steel", k.translate(pierced(k, ringAt([0, 0], R, AROUND), [[[-x0, -half + deep], [x0, -half + deep], [x0, half - deep], [-x0, half - deep]]], t), [0, 0, z]), ...bank, ...bank.map((m) => k.rotate(m, [0, 0, 1], Math.PI)), k.translate(k.box(2 * x1, 2 * half, tr), [0, 0, roof]))];
   },
   C_feed_ring(c) {
     const k = c.kit, R = c.p("feed_ring.radius"), [ro, ri] = c.arr("feed_ring.pipe") as Vec2, z = c.p("feed_nozzle.height"), n = c.p("feed_ring.outlets"), [ao, ai, rise, over, down] = c.arr("feed_ring.outlet") as number[], [, , , , end] = c.arr("feed_nozzle.shape") as number[];

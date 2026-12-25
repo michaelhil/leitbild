@@ -30,7 +30,7 @@ export const components: GroupModule["components"] = {
     const back = outer.filter(([, y]) => y > y0).sort((p, q) => Math.atan2(q[1], q[0]) - Math.atan2(p[1], p[0])), shelf: Vec2[] = [...arc, [-side, y0], ...back, [side, y0]];
     const [a, wide, q0, q1] = c.arr("pads.size") as [number, number, number, number], half = wide / a / 2, pad = arcBlock(a, a + c.p("pads.thick"), q0, q1, -half, half, SMALL), [rd, z0, z1] = c.arr("foot.disc") as Vec3, [rc, pitch] = c.arr("foot.columns") as Vec2;
     return k.part("inner_steel", barrel(c), plate(k, grid, r, s0, s1, FINE), plate(k, grid, r, p0, p1, FINE), wall(k, inner, outer, b0, b1), ...(c.arr("baffle.formers") as number[]).flatMap((z) => [0, TAU / 2].map((a) => k.translate(k.rotate(k.extrude(shelf, t), [0, 0, 1], a), [0, 0, z]))),
-      around(k, pad, c.p("pads.count"), TAU / SMALL), k.translate(k.cylinder(rd, z1 - z0, { segments: FINE / 2 }), [0, 0, z0]), around(k, k.translate(bar(rc, s0 - z1, SMALL), [pitch, 0, z1]), SMALL, TAU / SMALL / 2));
+      around(k, pad, c.p("pads.count"), TAU / SMALL), k.translate(k.cylinder(rd, z1 - z0, { segments: FINE / 2 }), [0, 0, z0]), around(k, k.translate(bar(rc, s0 - z1, SMALL), [pitch, 0, z1]), SMALL));
   },
   /** All in one piece, as it is lifted: the plate on the barrel's flange, the plate on the fuel, columns between them, and a square tube for each cluster. */
   C_upper_internals(c) {

@@ -2,7 +2,8 @@
 // What a reader sees of components, side by side: each whole, cut open, taken apart and close up, photographed on the component page
 // itself, in its own light, from its own addresses. One sheet a component, and one of them all (default work/renders/components/).
 // The close view is of the part named after the component, with the rest faded, or else of its middle. With --jobs also a sheet a job, every
-// step in order: a step whose part stands behind another is seen at once there (the part's `from` in the spec turns the camera).
+// step in order: a step whose part stands behind another is seen at once there (the part's `from` in the spec turns the camera). A job that is driven
+// (it has a `begin`) opens its yard, and its steps have no addresses: one picture of the yard as it opens stands for them, and a line says so.
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
@@ -17,16 +18,17 @@ const args = process.argv.slice(2), jobs = args.includes("--jobs") && !!args.spl
 const temp = mkdtempSync(join(tmpdir(), "synergon-sheet-")), service = await serveRoom({ port: 0, dataDir: temp }), site = service.url.origin + "/components/", browser = await Browser.launch();
 type Tile = { src: string; label: string };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-/** The page at an address, once it is ready, its person has come and two pictures running are the same; the model alone. */
+/** The page at an address, once it is ready, its person has come and two pictures running are the same; the model alone. Where the page shows a yard
+ *  instead (a job that is driven), there is no view of the model alone and its canvas is hidden: the yard is the picture, with the line over it. */
 async function picture(at: At, file: string): Promise<number[]> {
   const p = await browser.page("about:blank"); await p.viewport(1320, 900);
   await p.call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
   await p.call("Page.navigate", { url: site + hrefOf(at) });
-  await p.waitFor("document.querySelector('.cp-stage')?.dataset.state === 'ready' && (!window.__components.view.asked || window.__components.view.someone?.object()?.visible)", "the page at " + hrefOf(at), 60_000);
-  const { x, y, width, height } = await p.evaluate("(() => { document.head.append(Object.assign(document.createElement('style'), { textContent: 'body * { visibility: hidden } .cp-stage, .cp-canvas, .cp-canvas * { visibility: visible }' })); return document.querySelector('.cp-canvas').getBoundingClientRect().toJSON(); })()");
+  await p.waitFor("document.querySelector('.cp-stage')?.dataset.state === 'ready' && (!window.__components.view?.asked || window.__components.view.someone?.object()?.visible)", "the page at " + hrefOf(at), 60_000);
+  const { x, y, width, height } = await p.evaluate("(() => { const yard = document.querySelector('.cp-stage > .dr'); if (!yard) document.head.append(Object.assign(document.createElement('style'), { textContent: 'body * { visibility: hidden } .cp-stage, .cp-canvas, .cp-canvas * { visibility: visible }' })); return (yard ?? document.querySelector('.cp-canvas')).getBoundingClientRect().toJSON(); })()");
   const shot = async () => (await p.call("Page.captureScreenshot", { format: "png", clip: { x, y, width, height, scale: 1 } })).data as string;
   let now = await shot(); for (let last = "", i = 0; now !== last && i < 40; i++) { await sleep(100); last = now; now = await shot(); }
-  await Bun.write(file, Buffer.from(now, "base64")); const eye = await p.evaluate("window.__components.view.eye()") as number[]; await p.close(); return eye;
+  await Bun.write(file, Buffer.from(now, "base64")); const eye = await p.evaluate("window.__components.view?.eye() ?? []") as number[]; await p.close(); return eye;
 }
 async function sheet(file: string, title: string, tileWidth: number, tiles: Tile[]) {
   const p = await browser.page(pathToFileURL(join(import.meta.dir, "pages", "sheet.html")) + "#" + encodeURIComponent(JSON.stringify({ title, cols: 4, tileWidth, tiles }))); await p.waitFor("window.sheetReady", "the sheet page");
@@ -45,7 +47,9 @@ try {
     await take("close up", part ? { part } : { view: [round!.toFixed(1), up!.toFixed(1), .5, .5, .5, (wide! / 3).toFixed(4)].join() });
     await sheet(join(out, own + ".png"), card.label, 600, tiles);
     if (jobs) for (const job of card.jobs ?? []) {
-      const steps: Tile[] = []; for (const [i, s] of job.steps.entries()) { const file = join(out, "tiles", `${id}-${job.id}-${s.id}.png`); await picture({ id, job: job.id, step: s.id }, file); steps.push({ src: String(pathToFileURL(file)), label: `${i + 1}. ${s.do}` }); }
+      const steps: Tile[] = [], tile = (name: string) => join(out, "tiles", `${id}-${job.id}-${name}.png`);
+      if (job.begin) { await picture({ id, job: job.id }, tile("begin")); steps.push({ src: String(pathToFileURL(tile("begin"))), label: `As it opens. ${job.about}` }); console.log(`${id}, "${job.label}": it is driven in its yard, where a step has no address of its own; one picture of the yard as it opens stands for its ${job.steps.length} steps`); }
+      else for (const [i, s] of job.steps.entries()) { const file = tile(s.id); await picture({ id, job: job.id, step: s.id }, file); steps.push({ src: String(pathToFileURL(file)), label: `${i + 1}. ${s.do}` }); }
       await sheet(join(out, `${id}-${job.id}.png`), `${card.label}: ${job.label}`, 450, steps);
     }
     all.push(...tiles.map((t) => ({ ...t, label: `${card.label}, ${t.label}` })), ...Array.from({ length: 4 - tiles.length }, () => ({ src: "", label: "" })));

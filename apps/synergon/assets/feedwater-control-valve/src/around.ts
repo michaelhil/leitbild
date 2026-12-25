@@ -31,7 +31,7 @@ const pointer = (material: string, column: number, way: 1 | -1) => (c: Ctx) => {
 
 export const components: GroupModule["components"] = {
   C_feedwater_pipe(c) {
-    const k = c.kit, [od, id] = c.arr("pipe.size") as Vec2, stub = c.p("pipe.stub"), half = c.p("valve.length") / 2, gap = c.p("valve.gap"), [, step] = c.arr("arrows.at") as Vec2, [long, high, thick] = c.arr("arrows.size") as Vec3, room = gap * 4, all = (c.p("arrows.count") - 1) * step + long + room * 2;
+    const k = c.kit, od = c.p("pipe.size"), id = c.p("pipe.bore"), stub = c.p("pipe.stub"), half = c.p("valve.length") / 2, gap = c.p("valve.gap"), [, step] = c.arr("arrows.at") as Vec2, [long, high, thick] = c.arr("arrows.size") as Vec3, room = gap * 4, all = (c.p("arrows.count") - 1) * step + long + room * 2;
     // in its wall, behind the cut, hollows in which the arrows wait
     const hollows = starts(c).map((x) => inward(k.translate(k.box(all, thick + room, high + room * 2), [x - room + all / 2, c.p("arrows.wall"), -high / 2 - room])));
     return k.part("pipe_steel", ...[-half - stub, half + gap].map((x) => along(k, ringOf(k, id / 2, od / 2, 0, stub - gap, BIG), x)), ...hollows);

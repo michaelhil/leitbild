@@ -30,4 +30,7 @@ slats = 1
 draw = 0
 
 [ladder]
-rungs = [8, 0.016]
+rungs = [6, 0.016]
+
+[plates]
+pieces = 1

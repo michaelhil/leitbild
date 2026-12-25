@@ -49,6 +49,7 @@ const MISSED: [string, (j: Job) => void][] = [
   ["the cocks opened without telling anybody", (j) => { delete s(j, "cocks-open").hold; s(j, "cocks-open").then = ["Indicator cocks open"]; }],
   ["the spare's bench test inside the job, after the old injector is out", (j) => { j.start = j.start.filter((x) => !x.startsWith("Spare injector tested")); j.steps.splice(at(j, "seat") + 1, 0, { id: "bench", do: "Test the new injector on the bench", say: "On the test bench." }); }],
   ["the breaker closed before the engine is started", (j) => { s(j, "test-run").say = "Close the breaker and switch the excitation on; start the set by hand."; }],
+  ["the excitation never switched on again: the set starts and makes no voltage", (j) => { const x = s(j, "test-run"), on = "Switch the excitation on again. "; if (!x.say.includes(on)) throw new Error("test-run does not switch the excitation on any more"); x.say = x.say.replace(on, ""); }],
   ["started dry and cold, without priming", (j) => { s(j, "test-run").say = s(j, "test-run").say.replace(/Switch on the oil priming pump[^.]*\. /, ""); }],
   ["the racks worked by reaching across the running row", (j) => { s(j, "find").say = "Reach across to the pumps in the V and lift each rack by hand."; }],
   ["a hand on the running pipe to find the bad injector", (j) => { s(j, "find").say = "Feel the pipes while it runs: the bad one does not pulse."; }],

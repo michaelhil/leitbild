@@ -1,10 +1,10 @@
 # Open the relief valve in an outage, renew what wears inside, close it and prove it. Written for understanding and planning.
 # Checked against the valve's facts (shared/job.ts) and its 3-D model (tools/ways.ts).
 job = "Renew the inside of the relief valve"
-about = "In an outage the relief valve is opened on its line, its disc, its small pilot valve (the pilot) and its gasket are renewed, its seat is cleaned, and it is closed and tested. The block valve is shut and locked for it. Yet one shut valve is not what keeps the people safe: the reactor is cold and its pressurizer stands open to air, so that nothing presses against the block valve at all. The other end of the line needs the same care: nitrogen from the relief tank can come back up the tailpipe, and nobody smells it. And what comes out of the valve is contaminated, so radiation protection stands beside it as long as it is open. The test at the end shows once more what this valve teaches: the lamp says open, and the main disc has not moved."
-basis = "The electrical checks, the stroke without steam, the looking for foreign bodies and the warning against stroking it often are from a published evaluation of how such valves are tested ([12] in the sources of the valve, pages 4 to 6). The order of taking apart follows from how the valve is built. Ours, and read in no source: which valves and breakers are locked, the tools, the torque, the people and the hours. A plant has its own written steps for all of it."
-note = "Fictional valve, its outside sizes and weights our own. No maintenance planner has read this job yet. For understanding and planning, not for carrying out work."
-start = ["Reactor shut down and cold", "Pressurizer open to air, seen at its vent", "New disc with its rings, new pilot and new gasket on site, checked against the old numbers"]
+about = "In an outage the relief valve is opened on its line, its disc, its small pilot valve (the pilot) and its gasket are renewed, its seat is cleaned, and it is closed and tested. The block valve is shut and locked for it. Yet one shut valve is not what keeps the people safe: the reactor is cold and its pressurizer stands open to air, so that nothing presses against the block valve at all. The other end of the line needs the same care: nitrogen from the relief tank can come back up the tailpipe, and nobody smells it. So the tank is vented, and an oxygen meter hangs at the open valve. And what comes out of the valve is contaminated, so a radiation protection technician stands beside it as long as it is open. The test at the end shows once more what this valve teaches: the lamp says open, and the main disc has not moved."
+basis = "Published: the electrical checks, the stroke without steam, the looking for foreign bodies and the warning against stroking it often, in an evaluation of how such valves are tested ([12] in the sources of the valve, pages 4 to 6). Ours, and read in no source: the order of taking apart, which follows from how the valve is built; which valves and breakers are locked, the venting of the relief tank and the oxygen meter, the eye bolts, the tools, the torque, the people and the hours. A plant has its own written steps for all of it."
+note = "Fictional valve, its outside sizes and weights our own. No maintenance planner has read this job yet. For understanding and planning, not for carrying out work. Not drawn: the platform, the relief tank with its vent and its gauge, the oxygen meter, and the two threaded holes in the bonnet with their eye bolts."
+start = ["Reactor shut down and cold", "Pressurizer open to air, seen at its vent", "New disc with its rings, new pilot and new gasket on site, checked against the old numbers", "The platform under the line, its deck 1.1 m below the middle of the pipe: the bonnet nuts are 1.24 m above it, the top of the coil 1.5 m"]
 set = { J_block = "74 mm", J_pilot = "0 mm" }
 
 [things.cover]
@@ -14,20 +14,20 @@ over = "relief-bonnet"
 [[step]]
 id = "shut-block"
 do = "Shut the block valve from the control room"
-say = "Run it with its motor, not by hand: this is also a test of the valve that has to help when the relief valve sticks. It should take about 10 s. Its light has to change, and somebody at the valve has to see its stem go down."
+say = "Run it with its motor, not by hand: this is also a test of the valve that has to help when the relief valve sticks. It should take about 10 s. Its lamp in the control room has to change, and somebody at the valve has to see its stem go down."
 set = { J_block = "0 mm" }
 cut = true
 show = ["block-wedge"]
 then = ["Block valve shut by its motor"]
 facts = ["block-time", "block-stroke"]
 wrong = "The valve is shut by its hand wheel because that is quicker, and nobody finds out that its motor has failed."
-who = ["1 operator", "1 mechanic"]
+who = ["1 operator", "1 fitter"]
 hours = [0.25, 0.5]
 
 [[step]]
 id = "lock"
 do = "Lock both valves and the nitrogen"
-say = "Open the breaker of the block valve, lock it and hang a tag on it. Do the same with the supply of the coil. Then shut the relief tank off from its nitrogen and vent it. Nitrogen has no smell, and it comes up the tailpipe to where people bend over the open valve."
+say = "Open the breaker of the block valve, lock it and hang a tag on it. Do the same with the supply of the coil. Then shut the relief tank off from its nitrogen, lock and tag that valve, and open the vent of the tank until its gauge stands at zero; the vent stays open. Nitrogen has no smell, and it comes up the tailpipe to where people bend over the open valve."
 show = ["block-actuator", "coil", "tailpipe"]
 then = ["Breaker of the block valve open, locked and tagged", "Power of the coil off, locked and tagged", "Nitrogen of the relief tank shut off from the tailpipe"]
 wrong = "The nitrogen is forgotten: the only danger here that nobody sees, hears or smells."
@@ -37,88 +37,88 @@ hours = [0.5, 1]
 [[step]]
 id = "coil-off"
 do = "Take off the coil"
-say = "Take the cable off at its box and tape its ends. Loosen the nut on top and lift the coil straight up off the tube, 20 kg. The tube stays: it holds pressure, and no plunger can be seen from outside."
+say = "Take the cable off at its box and tape its ends. Loosen the nut on top, 1.5 m above the platform. Two of you lift the coil straight up off the tube, 20 kg, by a good 0.2 m until it is free, and set it down on the platform. The tube stays: it holds pressure, and no plunger can be seen from outside."
 off = ["coil"]
-hold = { ask = "Has the electrician measured at the terminals that they are dead, and marked the cable?", by = "the electrician", then = ["Checked dead at the terminals", "Cable marked and off"] }
+hold = { ask = "Have you measured at the terminals that they are dead, with a tester tried before and after, and marked the cable?", by = "the electrician", then = ["Checked dead at the terminals", "Cable marked and off"] }
 facts = ["coil-voltage"]
 wrong = "The mark is missing, and the coil gets its power the wrong way round or not at all."
-who = ["1 electrician", "1 mechanic"]
+who = ["1 electrician", "1 fitter"]
 hours = [0.5, 1]
 
 [[step]]
 id = "nuts-off"
 do = "Undo the bonnet nuts"
-say = "Radiation protection has measured the dose rate round the valve and says what to wear and for how long. Then take the cap off the small drain between the two valves, a bag under it. Water may come, and it is contaminated; then nothing more. Air at the drain and no hiss means that nothing presses on the bonnet. Then loosen the eight nuts crosswise, a quarter turn at a time, and stand beside the joint, not over it. When all are loose, knock the bonnet lightly to see that it is free, and only then run them off."
+say = "The radiation protection technician has measured the dose rate round the valve and says what to wear and for how long. A fitter hangs an oxygen meter with an alarm at the bonnet, at the height of the faces that will bend over it; it stays until the bonnet is back on. Then take the cap off the small drain between the two valves, a bag under it. Water may come, and it is contaminated; then nothing more. Air at the drain and no hiss means that nothing presses on the bonnet. Then loosen the eight nuts crosswise, a quarter turn at a time, and stand beside the joint, not over it. When all are loose, knock the bonnet lightly to see that it is free, and only then run them off."
 off = ["bonnet-studs"]
 show = ["inlet-pipe"]
-hold = { ask = "Has the drain been open for ten minutes, and does nothing come out any more?", by = "the shift supervisor", then = ["Line between the two valves empty, shown at its drain"] }
+hold = { ask = "Does the gauge of the relief tank stand at zero with its vent open, and does the oxygen meter at the valve read as it does in fresh air? Has the drain been open for ten minutes, and does nothing come out any more?", by = "the shift supervisor", then = ["Relief tank without pressure, its vent open; air at the valve measured", "Line between the two valves empty, shown at its drain"] }
 critical = "These nuts are all that holds the bonnet down. In service the steam pushes it up with 140 kN, as much as fourteen tonnes weigh. Behind one leaking block valve, a little pressure is enough to throw it."
 wrong = "Somebody trusts the shut block valve and does not open the drain."
 facts = ["stud-torque", "block-bore"]
-who = ["2 mechanics", "1 radiation protection technician", "1 shift supervisor"]
+who = ["2 fitters", "1 radiation protection technician", "1 shift supervisor"]
 hours = [0.5, 1]
 
 [[step]]
 id = "open-up"
 do = "Lift the bonnet and take the inside out"
-say = "From here on the inside lies open, and the reactor's water has contaminated it: suits, gloves and masks as radiation protection says, its air sampler running and foil on the platform. Two mechanics take the bonnet, 20 kg, by two eye bolts in its holes and lift it straight up together, 0.4 m, until the pilot is clear of it: the pilot stays standing in the disc. Then take out by hand, one after the other, the pilot, the light spring, the disc with its piston, and the old gasket. Put the cover on at once and wire it. Every part is measured and goes into a bag of its own. Lay them out in order: which one was dirty tells why a valve stuck."
+say = "From here on the inside lies open, and the reactor's water has contaminated it: suits, gloves and masks as the radiation protection technician says, their air sampler running and foil on the platform. The oxygen meter stays at the open body: if it gives its alarm, everybody steps back and the work stops. Two fitters take the bonnet, 20 kg, by two eye bolts screwed into the threaded holes in its top, each rated for more than the whole weight, and lift it straight up together, 0.4 m, until the pilot is clear of it: the pilot stays standing in the disc. Then take out by hand, one after the other, the pilot, the light spring, the disc with its piston, and the old gasket. Put the cover on at once and wire it. Every part is measured and goes into a bag of its own. Lay them out in order: which one was dirty tells why a valve stuck."
 off = ["relief-bonnet", "pilot", "main-spring", "main-disc", "bonnet-gasket"]
 on = ["cover"]
-hold = { ask = "Is nobody's head over the bonnet, and are all fingers out of the joint?", by = "the mechanic who counts for the lift", then = ["Nobody over the bonnet, hands clear of the joint"] }
+hold = { ask = "Is nobody's head over the bonnet, and are all fingers out of the joint?", by = "the fitter who counts for the lift", then = ["Nobody over the bonnet, hands clear of the joint"] }
 critical = "From here until the bonnet is back the body stands open. What falls in lies on the seat, or in the tailpipe, and no one may see it."
 wrong = "The bonnet is pulled up at a slant and bends the pilot's rod: then it sticks for good."
 facts = ["pilot-stroke", "lift"]
-who = ["2 mechanics", "1 radiation protection technician"]
+who = ["2 fitters", "1 radiation protection technician"]
 hours = [0.5, 1]
 
 [[step]]
 id = "seat"
 do = "Clean the body and look at the seat"
-say = "Lift the cover only as long as you work under it, with every tool tied on. Radiation protection stays: lapping makes dust, and hands and face are close to it. Vacuum the body with a cleaner that has a fine filter and look at the seat with a lamp and a mirror. A thin bright line across it is where steam has leaked: lap it out with a flat plate and fine paste, and wash every trace of the paste away. Measure the small holes of the new disc with pin gauges: 1.19 and 3.18 mm. If the hole that fills the chamber is blocked, the valve does not shut."
+say = "Lift the cover only as long as you work under it, with every tool tied on. The radiation protection technician stays: lapping makes dust, and hands and face are close to it. Vacuum the body with a cleaner that has a fine filter and look at the seat with a lamp and a mirror. A thin bright line across it is where steam has leaked: lap it out with a flat plate and fine paste, and wash every trace of the paste away. Measure the small holes of the new disc with pin gauges: 1.19 and 3.18 mm. If the hole that fills the chamber is blocked, the valve does not shut."
 show = ["relief-body"]
 cut = true
 facts = ["feed-hole", "pilot-hole", "bore"]
 wrong = "Paste is left in the body. The first steam carries it into the small holes."
-who = ["2 mechanics", "1 radiation protection technician"]
+who = ["2 fitters", "1 radiation protection technician"]
 hours = [2, 6]
 
 [[step]]
 id = "close-up"
 do = "Put the new inside in and the bonnet on"
-say = "Take the cover off. Put in the new gasket and the new disc, turn the disc once by hand on its seat, and set the spring and the pilot into it. Lower the bonnet by its two eye bolts, straight down: the pilot goes up into its tube first, then the piston with its rings goes into its bore. Push the rings together with a slit sleeve. If it does not go down by its own weight, lift it again. When it is shut, radiation protection wipes and measures the outside, the tools and the people before anybody leaves."
+say = "Take the cover off. Put in the new gasket and the new disc, turn the disc once by hand on its seat, and set the spring and the pilot into it. Lower the bonnet by its two eye bolts, straight down: the pilot goes up into its tube first, then the piston with its rings goes into its bore. Push the rings together with a slit sleeve. If it does not go down by its own weight, lift it again. When it is shut, the radiation protection technician wipes and measures the outside, the tools and the people before anybody leaves."
 off = ["cover"]
 on = ["bonnet-gasket", "main-disc", "main-spring", "pilot", "relief-bonnet"]
 hold = { ask = "Have you looked at the seat and into the body with a lamp yourself, counted the tools, and let the pilot slide through its tube?", by = "a second person who has not done the work", then = ["Seat and body clean, seen with a lamp by a second person", "Pilot slides in its tube by its own weight"] }
 critical = "This is the last look inside. A chip under the pilot's tip holds the valve open the next time it opens."
 wrong = "A ring of the piston is pinched and broken. The disc moves stiffly, and the valve shuts late or not at all."
-who = ["2 mechanics", "1 radiation protection technician", "1 second person who checks"]
+who = ["2 fitters", "1 radiation protection technician", "1 second person who checks"]
 hours = [1, 2]
 
 [[step]]
 id = "nuts-on"
 do = "Tighten the bonnet nuts"
-say = "Grease the threads. Tighten the eight nuts crosswise in three rounds, a third, two thirds and the full torque, and go round once more at the full torque. Then measure the gap round the joint: it has to be the same everywhere. Put the cap back on the drain."
+say = "Grease the threads. Tighten the eight nuts crosswise with a torque wrench and a 36 mm socket (the nuts as drawn) in three rounds, a third, two thirds and the full torque, and go round once more at the full torque. Then measure the gap round the joint: it has to be the same everywhere. Put the cap back on the drain."
 on = ["bonnet-studs"]
 then = ["Bonnet nuts tightened crosswise in three rounds"]
 facts = ["stud-torque"]
 wrong = "One side is pulled down first. The joint leaks, and hot steam cuts a groove in it that no nut can close."
-who = ["2 mechanics"]
+who = ["2 fitters"]
 hours = [0.5, 1]
 
 [[step]]
 id = "coil-on"
 do = "Put the coil back and measure it"
-say = "Slide the coil down over the tube, tighten its nut and connect the cable as marked. Then measure the resistance of the winding and its insulation, and the contacts of its relay: under 1 ohm when closed, over 1 megohm when open. Write the numbers beside those of last time."
+say = "Two of you slide the coil down over the tube, tighten its nut and connect the cable as marked. Then measure the resistance of the winding and its insulation, and the contacts of its relay: under 1 ohm when closed, over 1 megohm when open. Write the numbers beside those of last time."
 on = ["coil"]
 then = ["Coil and cable measured"]
 facts = ["coil-contacts", "coil-voltage"]
-who = ["1 electrician", "1 mechanic"]
+who = ["1 electrician", "1 fitter"]
 hours = [0.5, 1.5]
 
 [[step]]
 id = "stroke"
 do = "Give the coil its power, once"
-say = "Everybody leaves the valve and its cable, and the two locks come off. Switch the coil on from the control room, once. A click is heard at the valve, and the lamp says open. Now look at the drawing: only the pilot has gone up. The main disc still lies on its seat, for there is no steam to lift it. So this test proves the circuit, the coil and the pilot, and nothing about the disc. Do not repeat it for fun: without steam the pilot falls hard, and at one plant this was blamed for damage."
+say = "Everybody leaves the valve and its cable, and the two locks come off. Switch the coil on from the control room, once. A click is heard at the valve, and the lamp says open. The picture shows it: only the pilot has gone up. The main disc still lies on its seat, for there is no steam to lift it. So this test proves the circuit, the coil and the pilot, and nothing about the disc. Do not repeat it without need: without steam the pilot falls hard, and at one plant this was blamed for damage."
 set = { J_pilot = "18 mm" }
 cut = true
 show = ["pilot", "coil"]
@@ -150,15 +150,15 @@ show = ["block-wedge"]
 then = ["Block valve opened by its motor and timed"]
 ends = ["Block valve shut by its motor", "Line between the two valves empty, shown at its drain"]
 facts = ["block-time", "block-thrust", "block-thrust-limit"]
-who = ["1 operator", "1 mechanic"]
+who = ["1 operator", "1 fitter"]
 hours = [0.25, 0.5]
 
 [[step]]
 id = "hand-back"
 do = "Hand the line back"
-say = "Open the nitrogen to the relief tank again and let the operators close the vent of the pressurizer. One thing is still open, and it is written into the log: nobody has seen this valve open on steam. That is done on a test stand with steam, before the valve is built in, or as the plant allows on the way up. While the plant heats up, watch the tailpipe. If it gets warm by itself, the seat leaks."
+say = "Shut the vent of the relief tank, take the lock off its nitrogen and open it again, and let the operators close the vent of the pressurizer. One thing is still open, and it is written into the log: nobody has seen this valve open on steam. That is done on a test stand with steam, before the valve is built in, or as the plant allows on the way up. While the plant heats up, watch the tailpipe. If it gets warm by itself, the seat leaks."
 needs = ["before-running"]
-hold = { ask = "Are all tools, tags and people gone from the valve, and is every sentence of the list signed?", by = "the shift supervisor", then = ["Tools, tags and people gone from the valve"] }
+hold = { ask = "Are all tools, tags and people gone from the valve, and is every line of the list signed?", by = "the shift supervisor", then = ["Tools, tags and people gone from the valve"] }
 critical = "With the vent shut the pressurizer can take pressure again, and this joint is part of what holds it."
 ends = ["Nitrogen of the relief tank shut off from the tailpipe", "Pressurizer open to air, seen at its vent"]
 show = ["relief-bonnet", "tailpipe"]

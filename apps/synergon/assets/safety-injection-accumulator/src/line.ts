@@ -3,8 +3,11 @@
 import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Part } from "../../../generator/kit.ts";
 import { type Vec2, type Vec3, mul } from "../../../generator/math.ts";
-import { type Corner, aim, bends, pipe, ringOf } from "../../../generator/skin.ts";
+import { type Corner, TAU, aim, bends, bolts, hex, pipe, pierced, polar, ringOf } from "../../../generator/skin.ts";
 import { type Field, behind, block, both, cut, join, rod, solidOf, spun, turnedBy, within } from "../../../generator/field.ts";
+import { gland, weldBead } from "../../../generator/machine-dress.ts";
+import { handWheel } from "../../../generator/valve-dress.ts";
+import { saddle, weldEnd } from "../../../generator/vessel-dress.ts";
 import { HAND, SMALL, X, Z, along, flanged, half, lathe, studHoles, studs } from "./lib/shapes.ts";
 
 type Four = [number, number, number, number]; type Five = [number, number, number, number, number]; type Six = [number, number, number, number, number, number];
@@ -21,10 +24,11 @@ function checkBody(c: Ctx): Part[] {
   const f = cut(outside, 0, rod([-L * 2, 0, 0], [L * 2, 0, 0], id / 2), rod([s0, 0, 0], [far, 0, 0], rx / 2, e), rod([s0, 0, 0], [s1, 0, 0], so / 2 + gap), rod([dx, 0, 0], [dx, 0, f1 * 2], rz / 2), block([px - sw, -sy, pz - pr - gap], [px + sw, sy, f1 * 2]), shifted);
   return [k.part("cast_steel", solidOf(k, f, { min: [-L, -fd / 2, -run / 2], max: [L, fd / 2, f1], cell, fine, crease: 40 })), k.part("hard_facing", along(k, ringOf(k, si / 2, so / 2, gap, s1 - s0, HAND, e / 2), s0))];
 }
-/** Shut, and drawn about the pin it swings on, which lifts out with it. */
-function flap(c: Ctx): Part {
-  const k = c.kit, { gap, e } = look(c), [d, x0, x1] = c.arr("check.disc") as Vec3, [a0, a1, wide, r] = c.arr("check.arm") as Four, [px, pz, pr, long] = c.arr("check.pin") as Four, disc = along(k, k.cylinder(d / 2, x1 - x0, { segments: HAND, bevel: e }), x0), arm = k.translate(k.box(a1 - a0, wide, pz + r * 2, { bevel: e }), [(a0 + a1) / 2, 0, -r]), pin = (s: number) => aim(k, k.cylinder(pr, long - wide / 2 - gap, { segments: SMALL }), [px, s * (wide / 2 + gap / 2), pz], [0, s, 0]);
-  return k.part("flap_steel", k.translate(k.merge(disc, arm, pin(1), pin(-1)), [-px, 0, -pz]));
+/** Shut, and drawn about the pin it swings on, which goes through its arm and lifts out with it. A stud with a nut holds the flap to the foot of the arm. */
+function flap(c: Ctx): Part[] {
+  const k = c.kit, { gap, e } = look(c), [d, x0, x1] = c.arr("check.disc") as Vec3, [a0, a1, wide, r] = c.arr("check.arm") as Four, [px, pz, pr, long] = c.arr("check.pin") as Four, [rs, flats, high, foot, step] = c.arr("check.hold") as Five, af = a0 + foot, disc = along(k, k.cylinder(d / 2, x1 - x0, { segments: HAND, bevel: e }), x0), eye = Array.from({ length: SMALL }, (_, i): Vec2 => { const [x, z] = polar(pr + gap / 2, i / SMALL * TAU, 0); return [px + x, pz + z]; }), arm = k.translate(k.rotate(pierced(k, [[a0, -r], [af, -r], [af, step], [a1, step + a1 - af], [a1, pz + r], [a0, pz + r]], [eye], wide, e / 2), X, Math.PI / 2), [0, wide / 2, 0]);
+  const stud = along(k, k.cylinder(rs, af - x1 + high + e * 2, { segments: SMALL, bevel: e / 2 }), x1 - e), nut = along(k, hex(k, flats, high), af), pin = aim(k, k.cylinder(pr, long * 2, { segments: SMALL }), [px, -long, pz], [0, 1, 0]), at = (m: Parameters<typeof k.translate>[0]) => k.translate(m, [-px, 0, -pz]);
+  return [k.part("flap_steel", at(k.merge(disc, arm))), k.part("bright_steel", at(k.merge(pin, stud, nut)))];
 }
 const gasket = (c: Ctx) => { const k = c.kit, g = c.p("line.gap"), [gi, go, t] = c.arr("check.gasket") as Vec3, f1 = c.arr("check.flange")[2]!; return k.part("gasket", k.translate(ringOf(k, gi / 2, go / 2, f1 + g, f1 + t, HAND), [c.arr("check.body")[4]!, 0, 0])); };
 /** Underside of the cover, on its gasket. */
@@ -41,7 +45,10 @@ export const components: GroupModule["components"] = {
   C_outlet_pipe(c) {
     const k = c.kit, { gap } = look(c), [od, id] = c.arr("line.pipe") as Vec2, below = c.p("line.below"), top = c.arr("shell.outlet")[1]! + below - gap, bend = c.p("line.bend"), b = c.p("block.at"), bl = c.p("block.length") / 2, [c1, c2] = c.arr("check.at") as Vec2, cl = c.p("check.length") / 2, end = c.p("loop.at") - c.arr("loop.pipe")[0]! / 2 - c.arr("loop.neck")[0]!;
     const straight = (from: number, to: number) => along(k, ringOf(k, id / 2, od / 2, gap, to - from - gap, HAND), from);
-    return k.part("stainless", pipe(k, bends([[0, 0, top], [0, 0, 0], [b - bl - gap, 0, 0]], bend, SMALL), od / 2, id / 2, HAND), straight(b + bl, c1 - cl), straight(c1 + cl, c2 - cl), straight(c2 + cl, end - gap));
+    // a weld at each end of a piece, beside the joint: on the pipe, not in its neighbour
+    const [wide, proud] = c.arr("line.weld") as Vec2, bead = weldBead(k, od / 2, wide, proud, HAND), inset = wide / 2 + gap, joints = [b - bl - gap - inset, b + bl + inset + gap, c1 - cl - inset, c1 + cl + inset + gap, c2 - cl - inset, c2 + cl + inset + gap, end - gap - inset].map((x) => along(k, bead, x));
+    const [at, long, thick] = c.arr("line.rest") as Vec3, rest = k.translate(k.rotate(saddle(k, { r: od / 2, half: c.p("line.rest_half"), wide: long, floor: -(c.p("ground.below") - below) + gap, thick, gap: gap / 2, seg: SMALL }), Z, Math.PI / 2), [at, 0, 0]);
+    return [k.part("stainless", pipe(k, bends([[0, 0, top], [0, 0, 0], [b - bl - gap, 0, 0]], bend, SMALL), od / 2, id / 2, HAND), straight(b + bl, c1 - cl), straight(c1 + cl, c2 - cl), straight(c2 + cl, end - gap), k.translate(bead, [0, 0, top - inset]), ...joints), k.part("skirt_paint", rest)];
   },
   C_test_connections(c) {
     const k = c.kit, { gap, e } = look(c), [r, deep, cap, high] = c.arr("tests.size") as Four, od = c.arr("line.pipe")[0]! / 2, from = od;
@@ -70,7 +77,10 @@ export const components: GroupModule["components"] = {
     const k = c.kit, { cell, fine, e, soft, fillet, gap } = look(c), foot = c.arr("block.yoke") as Six, [hd, h0, h1] = c.arr("drive.house") as Vec3, [td, t1] = c.arr("drive.top") as Vec2, [cd, cz, bore] = c.arr("drive.cover") as Vec3, [md, mx, mz] = c.arr("drive.motor") as Vec3, [bw, by, b0, b1] = c.arr("drive.box") as Four;
     const house = cut(join(fillet, rod([0, 0, foot[4] + gap], [0, 0, h1], foot[5] / 2, e), rod([0, 0, h0], [0, 0, h1], hd / 2, soft), rod([0, 0, h0], [0, 0, t1], td / 2, soft), block([-bw / 2, 0, b0], [bw / 2, by, b1], soft), rod([0, 0, mz], [mx, 0, mz], md / 2, soft)), 0, rod([0, 0, 0], [0, 0, t1 * 2], bore / 2));
     const tube = lathe(k, [[0, cz - e * 2], [bore / 2, cz - e * 2], [bore / 2, t1 + gap], [cd / 2, t1 + gap], [cd / 2, cz, soft], [0, cz]], SMALL * 2);
-    return k.part("drive_paint", solidOf(k, house, { min: [-hd / 2, -hd / 2, foot[4]], max: [mx, by, t1], cell, fine, crease: 40 }), tube);
+    // the hand wheel on the side of the tank, the bolts of the cover on top, two glands at the back of the box
+    const [r, bar, dish, hub, high, grip] = c.arr("drive.wheel") as Six, [rs, far] = c.arr("drive.shaft") as Vec2, hand = handWheel(k, { r, bar, dish, hub, high, bore: rs / 3, spokes: 4, grip }), left = (m: Parameters<typeof k.merge>[0], x: number) => aim(k, k.merge(m), [x, 0, mz], [-1, 0, 0]), boss = left(k.merge(k.cylinder(rs, far - hd / 2 + fillet, { segments: SMALL * 2, bevel: e }), k.cylinder(rs / 3, far - hd / 2 + fillet + high + e, { segments: SMALL })), -hd / 2 + fillet);
+    const [pitch, flats, tall] = c.arr("drive.bolts") as Vec3, [across, long, apart] = c.arr("drive.gland") as Vec3, glands = [-1, 1].map((s) => aim(k, gland(k, across, long), [s * apart, by - gap, (b0 + b1) / 2], [0, 1, 0]));
+    return [k.part("drive_paint", solidOf(k, house, { min: [-hd / 2, -hd / 2, foot[4]], max: [mx, by, t1], cell, fine, crease: 40 }), tube, boss, left(hand.body, -far - e)), k.part("fastener", left(hand.small, -far - e), k.translate(bolts(k, c.p("drive.bolt_count"), pitch, 0, flats, tall), [0, 0, h1 - gap]), ...glands)];
   },
 
   C_check_body: checkBody, C_check_disc: flap, C_check_gasket: gasket, C_check_cover: cover, C_check_studs: nuts,
@@ -79,8 +89,10 @@ export const components: GroupModule["components"] = {
 
   /** A pipe across the picture, with the neck where the line comes in. */
   C_cold_leg(c) {
-    const k = c.kit, { cell, fine, fillet } = look(c), [od, id, long] = c.arr("loop.pipe") as Vec3, [out, r] = c.arr("loop.neck") as Vec2, x0 = -od / 2 - out, y = (r: number, l: number) => rod([0, -l, 0], [0, l, 0], r);
-    return k.part("loop_steel", solidOf(k, cut(join(fillet, y(od / 2, long), rod([x0, 0, 0], [0, 0, 0], r)), 0, y(id / 2, long * 2), rod([-od, 0, 0], [0, 0, 0], c.arr("line.pipe")[1]! / 2)), { min: [x0, -long, -od / 2], max: [od / 2, long, od / 2], cell: cell * 2, fine, crease: 40 }));
+    const k = c.kit, { cell, fine, fillet, gap } = look(c), [od, id, whole] = c.arr("loop.pipe") as Vec3, [out, r] = c.arr("loop.neck") as Vec2, [prep, land] = c.arr("loop.ends") as Vec2, long = whole - prep, x0 = -od / 2 - out, y = (r: number, l: number) => rod([0, -l, 0], [0, l, 0], r);
+    // each end as a welder finds it, and the two saddles it rests on
+    const end = weldEnd(k, { bore: id / 2, pipe: od / 2, long: prep, land, slope: c.p("loop.slope"), seg: HAND * 2 }), [far, wide, thick] = c.arr("loop.saddles") as Vec3, rest = saddle(k, { r: od / 2, half: c.p("line.rest_half"), wide, floor: -(c.p("ground.below") - c.p("line.below")) + gap, thick, gap, seg: SMALL });
+    return [k.part("skirt_paint", ...[-far, far].map((q) => k.translate(rest, [0, q, 0]))), k.part("loop_steel", ...[-1, 1].map((s) => aim(k, end, [0, s * long, 0], [0, s, 0])), solidOf(k, cut(join(fillet, y(od / 2, long), rod([x0, 0, 0], [0, 0, 0], r)), 0, y(id / 2, long * 2), rod([-od, 0, 0], [0, 0, 0], c.arr("line.pipe")[1]! / 2)), { min: [x0, -long, -od / 2], max: [od / 2, long, od / 2], cell: cell * 2, fine, crease: 40 }))];
   },
   C_loop_water(c) { const k = c.kit, g = c.p("line.gap") * 4, [, id, long] = c.arr("loop.pipe") as Vec3, back = c.arr("water.inset")[1]!; return k.part("water_hot", k.translate(k.rotate(k.cylinder(id / 2 - g, long - back, { segments: HAND }), X, -Math.PI / 2), [c.p("loop.at"), back, 0])); },
   /** Behind the beads, in the pipe and through the isolation valve; the rooms of the check valves stay free for the flaps. */

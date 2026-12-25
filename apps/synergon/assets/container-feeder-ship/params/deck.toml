@@ -19,6 +19,6 @@ s = { value = [126.3, 128.5, 131.5, 134.5, 137, 138.8, 140.1], unit = "m", range
 rise = { value = [2.8, 2.85, 2.5, 2.15, 1.77, 1.33, 0.4], unit = "m", range = 0.4, class = "photo", tier = "layout", evidence = "Measured on the side view [1]: its top about 8 m above the main deck, 10.2 m above the waterline, falling to the stem head [height above the deck's edge]." }
 full = { value = 3, unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how square its section is; a photograph shows a rounded shoulder [1]." }
 inset = { value = 0.06, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: it stands just inside the shell." }
-steps = { value = 8, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: pieces of its section." }
+steps = { value = 14, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: pieces of its section." }
 ports = { value = [[129.0, 8.2], [133.0, 8.8]], unit = "m", range = 0.6, class = "photo", tier = "cosmetic", evidence = "A photograph of a ship of the type [1]: two mooring ports a side [from the transom, height]." }
 port = { value = [1.1, 0.6, 0.06], unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a mooring port [length, height, how far it stands out]." }

@@ -1,8 +1,8 @@
 ---
 title: Several people in a scene
 tldr: A scene holds several people, each seated at a station, seated in a task chair or standing on the floor with aims (look at, point at), addressed by id in the person.* commands, undone one by one and carried in saved and exported scenes (as things of the scene, in the one form of every program). The small room (the demo until 2026-12-01) starts with four; the control-room demo has seven.
-status: draft
-updated: 2026-12-21
+status: living
+updated: 2026-12-24
 tags: [manikin, viewer, commands, scene-format, performance]
 ---
 
@@ -29,12 +29,20 @@ tags: [manikin, viewer, commands, scene-format, performance]
 - **Measured, not drawn only:** the server poses a standing person with the same solver as the page
   (`viewer/src/person/standing.ts`), so `person.measure` gives a standing person's eye as well as a seated one's.
 - **Alive:** near enough to see it, people breathe, blink and move their eyes ([the people move](#the-people-move)).
-- **Reviewed:** the designer passed all four at working distance in the small room's default lighting view (L4−); close
-  views are still open ([the review](#the-visual-review)).
+- **Reviewed:** the designer passed all four at working distance in the small room's default lighting view (L4−: a
+  little under level 4 of the designer's scale, a current game character seen from 1.5 to 4 m,
+  [manikin approaches](../40-method/manikin-approaches.md)); close views are still open ([the review](#the-visual-review)).
+
+The TL;DR is for every reader. From here on the page is the record of whoever built the code that poses and draws the
+people, in the words of that work, and is meant for whoever changes it.
 
 ## The scene format
 
-`synergon-room/2` replaces the one `person` (`{host, state}` or `null`) of `synergon-room/1` with `people`:
+**Today:** a stored scene holds each person as a thing of the scene, in the one form every program reads (since
+2026-12-16, [scenes and sessions](scenes-and-sessions.md)), and names what draws the person in its settings
+(`drawn_by`). **From 2026-11-29 until then** people were stored as below; this part is the record of that step.
+
+`synergon-room/2` replaced the one `person` (`{host, state}` or `null`) of `synergon-room/1` with `people`:
 
 ```json
 "people": [
@@ -59,9 +67,8 @@ tags: [manikin, viewer, commands, scene-format, performance]
   named versions or project files, [scenes and sessions](scenes-and-sessions.md).) Scenes of format /1 (one
   `person`) were converted on every way in until 2026-12-02, and the stored ones were written as /2 by that day's housekeeping;
   an exported project file with such a scene needs a release before that day.
-- **Honest refusal.** An installation from before several people refuses a /2 scene: a stored one as `unsupported_format`,
-  an imported one as `newer_format` (the field `people` is one it does not know). The project file format stayed
-  `synergon-project/1` then; step 5 makes it `synergon-project/2`.
+- **Honest refusal.** Until 2026-12-21 an installation from before several people refused a /2 scene, stored or
+  imported, by name. Project files and their format are gone since that day.
 - The component that draws a standing person (or one in a task chair) is named in the person's settings (`drawn_by`), like
   an asset's; since 2026-12-16 it is read with the library of today, as every thing of a scene is, and a package carries no
   build of it.
@@ -164,7 +171,7 @@ room_whole_px`), measured in **device pixels a metre covers at the sharp pixel r
 - **The exchange is not seen.** The whole textures are fetched, transcoded in workers and sent to the graphics chip over several frames; then
   they take the old ones' places in the materials in one step. No material is made anew, so no shader is. With a mouse wheel from the
   whole room to a face in one and a half seconds the exchange came at 537 to 571 px/m, 70 to 130 ms after the 500, and no frame took longer
-  than the others (*tested*, 2026-12-02, headless Chrome, M2).
+  than the others (*tested*, 2026-12-02, headless Chrome, the project's laptop).
 - **A person placed into a view closer than 660 px/m** (a link to a close-up) is shown only with its whole textures; on a line too slow for them it
   comes from the half-size ones after 8 s rather than not at all (`room_whole_wait`).
 - **When idle** after the first full picture, the top parts' files are fetched into the browser's cache, two at a time at low priority, by the
@@ -176,9 +183,9 @@ their way; in the whole-room view it is `full` at once. (Until 2026-12-02: the f
 
 ### What it saves
 
-Measured (*tested*, 2026-12-02, on an M2 on mains power, headless Chrome, 1,600 × 1,000 at pixel ratio 2, the demo with its seven people,
+Measured (*tested*, 2026-12-02, on the project's laptop on mains power, headless Chrome, 1,600 × 1,000 at pixel ratio 2, the demo with its seven people,
 live screens off, people still, a local server; the build before and after served side by side, three pairs in turn, a fresh browser for each
-run; another session's checks ran between the pairs, load 3.6 to 4.9; every run is in `work/b/ab3.json`, not committed):
+run; another session's checks ran between the pairs, load 3.6 to 4.9; the file of the runs was a working file and is not kept):
 
 | | Before | After |
 |---|---|---|
@@ -202,7 +209,7 @@ A frame costs what it did: the same triangles are skinned and drawn (475 draw ca
 than from run to run. Shaders were already compiled on this Mac in every run: a first visit ever is not in these numbers. With the men's package whole after a close look the
 graphics chip held 160 MB of textures and the browser 1,072 MB (one run, on battery).
 
-**Pictures:** the campaign's 15 fixed views and 12 more (three tones, a woman's face, the clay figure, two operators' eyes, a selection, part
+**Pictures:** the campaign's 15 fixed views and 12 more (three tones, a woman's face, the grey clay figure that was removed from the manikin on 2026-12-19, two operators' eyes, a selection, part
 colours, pixel ratio 1, a moving frame) differ from the build before by at most one level in any pixel. (In the last run the floor plan's slanting lines were smoothed differently, in 0.003 % of the
 pixels, in both builds alike: the browser's own drawing of the plan varies between runs.) **Values:** 42 `person.measure` answers and two viewing
 checks of the demo, as it is and with every person's sex and tone changed: 4,642 numbers, none different.
@@ -227,14 +234,14 @@ grip opens nothing, and a run of the solver starts with no opening. In a scene a
 
 **What changed** (*tested*): those four joints, 16° less open each. The skin of the other six people is the same at every point; hands at the rigs, of the standing people and of the other desk
 operators, in both lights: not one pixel different; 23,728 numbers of `person.measure`, `person.report` and the viewing check, for the demo and seven other sets of bodies: none different; 240 stills of
-the asset viewer's moving scripts: none different. A fresh designer agent, shown three unlabelled versions, passed the new one, called release D's first pose stiff and vetoed the one after five rounds.
+the moving scripts of the asset viewer's page for one person (removed on 2026-12-19): none different. A fresh designer agent, shown three unlabelled versions, passed the new one, called release D's first pose stiff and vetoed the one after five rounds.
 The pass covers the finger, not the hands as a whole, which are still below the benchmark.
 
 **Left as it is, and known:**
 
 - The stand-in joystick also pushed resting **palms** aside; fixed on the same day: [resting palms](seated-in-a-chair.md#resting-palms-2026-12-03).
 - At a rig, a hand resting on the armrest while the joystick leans as far as it goes toward it: the middle fingertip lies 7 to 15 mm in the lever. It used to open in steps of 8°.
-- The moving scripts' hands between grip and touchscreen use an allowance recorded from the grips held before. No scene uses these scripts.
+- The moving scripts' hands between grip and touchscreen use an allowance recorded from the grips held before. No scene uses these scripts, and since the page for one person was removed on 2026-12-19 no page runs them.
 - The designer's next point, the fingers at the rig's joysticks: done on the same day, [hands on the joysticks](person-in-viewer.md#hands-on-the-joysticks-in-a-room-2026-12-03).
 
 Found beside it and fixed: the packages' hand poses lay in one table of the module, filled whenever any person's solver was made. A man whose hands were fitted again later (a
@@ -270,7 +277,7 @@ explicitly, swings by 18 cm once a step is longer than about 90 ms (live steps a
 model, which works in world azimuths, sent the eyes the long way round (68°) for a person who faces the half-turn
 (now unwrapped).
 
-**Measured** (*tested*, 2026-12-02, M2, headless, the demo in the lighting view, 1470 × 790 at DPR 2, live screens off, other work
+**Measured** (*tested*, 2026-12-02, the project's laptop, headless, the demo in the lighting view, 1470 × 790 at DPR 2, live screens off, other work
 on the machine): chest 3 mm, head 10 to 19 mm, feet 0; blinks nearly all drawn fully closed, in about 7 pictures each.
 A render for moving people takes 25 to 80 ms on the graphics chip (1 to 5 m away; less when it is busy and so clocked up) and is asked for 8 to 11 times a second. Frame pace at rest and while
 dragging the view, with motion and without, 2 runs each:
@@ -284,7 +291,7 @@ dragging the view, with motion and without, 2 runs each:
 So Safari's engine lets each such render hold up a frame; Chrome and Firefox do not. What the page shows (parts, shadows up to
 half a second old) differs from a whole render of the same pose in under 0.01 % of the pixels by more than 8 levels.
 
-**Not measured:** live screens on beside moving people; an iPhone or iPad; Windows; battery use. The designer has not looked at the motion.
+**Not measured:** live screens on beside moving people; a phone or tablet; Windows; battery use. The designer has not looked at the motion.
 
 ## Checks
 
@@ -314,7 +321,7 @@ half a second old) differs from a whole render of the same pose in under 0.01 % 
 ## Performance
 
 Orbiting the furnished demo with all nine live screens, headless Chrome, 1470 × 790, DPR 2, local server, the same scene
-(one Leitbild run), on AC power (`work/people/perf/`, not committed):
+(one Leitbild run), on AC power (the runs are with the agents' working files: the untracked `work/` folder of the checkout the project had before 21 December 2026, on the project's computer; not in the repository):
 
 | | lighting view (the demo's default) | daylight |
 |---|---|---|
@@ -360,7 +367,7 @@ none of which changes the picture:
 6. **A person's material is wrapped once** (`personShader`): rebuilding the materials when the whole textures arrive
    stacked a second wrapper on the glTF materials kept as they are (shoes, glasses), and relinked them.
 
-On this Mac (headless, 960 × 720, each run with fresh shader text so no cache helps; `work/winload/`, not committed), the
+On this Mac (headless, 960 × 720, each run with fresh shader text so no cache helps; the runs' files were working files and are not kept), the
 furnished demo before and after: all four placed in Chrome 1.8–1.9 s and 1.8–2.0 s, Chrome without parallel shader
 builds (as Firefox) 2.2–3.8 s and 2.0–3.6 s, Firefox 6.2–6.9 s and 6.0–6.1 s, WebKit 6.9–8.8 s and 7.8–8.2 s; 44–50
 programs instead of 48–54, 4.1–4.7 MB of shader text instead of 4.7–5.4. The pictures (the owner's viewpoint and six
@@ -397,8 +404,8 @@ ahead, at once; the others load after it is shown, one at a time.
 
 ## The visual review
 
-Five rounds by an independent designer (`work/people/REVIEW-P1..P5.md`, packets `work/people/packet-r1..r5/`, not
-committed). Rounds 1–3 fixed the standing pose (the body turned toward the point, the hand at eye height, relaxed hanging
+Five rounds by an independent designer (the five reports and their packets of pictures are with the agents' working
+files: the untracked `work/` folder of the checkout the project had before 21 December 2026, on the project's computer; not in the repository). Rounds 1–3 fixed the standing pose (the body turned toward the point, the hand at eye height, relaxed hanging
 arms, the head leading the eyes) and found the shared eye uniforms; rounds 4–5 the lighting view. **Round 5: in the demo's
 default lighting view at working distance (1.5–4 m) all four people pass at L4−**; the stripes and the red skin are gone
 at 1× and 2×. Cleared for the owner, in the lighting view: `W4b`, `W4`, `W1` (the standing pair) and `S1`, `S3` (the

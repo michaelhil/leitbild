@@ -11,7 +11,7 @@ ribs = { value = [0.19, 0.35], unit = "m", range = 0.02, class = "assumed", basi
 # where the arms are held: a plate on the shell's side with two ears. What joins it to the frame inside the shell is not drawn.
 [hinge]
 plate = { value = [0.14, 0.008, 0.09], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own [length, thickness, height]." }
-ear = { value = [0.04, 0.008], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own [radius about the pin, thickness]. The rear arms fold under the front ears with 4 mm to spare." }
+ear = { value = [0.04, 0.008], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own [radius about the pin, thickness]. A rear arm, 70 mm lower, would pass under a front ear with 4 mm to spare; no arm folds that far." }
 head = { value = [0.012, 0.003], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the pin's flat heads [radius, height]." }
 
 # heads of screws, all that one sees of them

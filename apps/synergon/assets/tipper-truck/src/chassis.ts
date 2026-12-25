@@ -3,7 +3,7 @@ import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh, Part } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { around, turned } from "../../../generator/skin.ts";
-import { across, ahead, arc, block, blocks, from, pair, six, wide } from "./lib/plain.ts";
+import { across, ahead, arc, block, blocks, from, numberPlates, pair, six, wide } from "../../../generator/lorry-cab.ts";
 
 type Vec4 = readonly [number, number, number, number];
 type Vec5 = readonly [number, number, number, number, number];
@@ -26,6 +26,7 @@ export const components: GroupModule["components"] = {
     return [k.part("frame_dark", ...from(k, up, [...pair(k, ...["rails", "subframe", "hinge", "bar_arms"].map((s) => block(k, six(c, `frame.${s}`))), ...guards, ...blocks(c, "frame.flaps"), ...blocks(c, "frame.dark_pair"), block(k, six(c, "cylinder.cradle"))), ...beams, ...blocks(c, "frame.dark_one", e), ...bottles, block(k, six(c, "frame.bar"), e), block(k, six(c, "frame.box"), e)])),
       k.part("rim_grey", ...from(k, up, pair(k, ...blocks(c, "frame.rails_side", thin))))];
   },
+  C_number_plates: (c) => { const p = numberPlates(c); return [c.kit.part("frame_dark", ...p.holders), c.kit.part("plate_white", ...p.fields)]; },
   C_fuel_tank(c) {
     const k = c.kit, [a, b, right, left, low, high] = six(c, "tank.block"), q = c.p("tank.corner"), [first, second, broad, out] = c.arr("tank.straps") as unknown as Vec4, [x, y, r, tall] = c.arr("tank.cap") as unknown as Vec4;
     // drawn across and up, pushed ahead: its long edges are round

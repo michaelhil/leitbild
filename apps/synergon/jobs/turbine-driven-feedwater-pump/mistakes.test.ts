@@ -36,6 +36,8 @@ const SEEN: [string, (j: Job) => void, RegExp][] = [
 ];
 const MISSED: [string, (j: Job) => void][] = [
   ["the wheel turned the wrong way", (j) => say(j, "open", "anticlockwise", "clockwise")],
+  ["a bar on the hand wheel when the disc does not come", (j) => say(j, "open", "Do not force it, and never put a bar on the wheel.", "Put a bar on the wheel.")],
+  ["the wheel turned from the floor, 2.16 m up", (j) => say(j, "gauge", "Climb onto the platform beside the valve, 0.8 m high, as the trip-and-throttle valve of this library has it.", "Reach up for it.")],
   ["the valve opened in one go", (j) => say(j, "open", "a little at a time, and wait each time", "all the way, and wait")],
   ["the pump held below the pressure of the generators", (j) => say(j, "hold", "more than the highest generator", "less than the highest generator")],
 ];

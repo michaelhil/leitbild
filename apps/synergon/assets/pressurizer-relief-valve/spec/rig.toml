@@ -21,19 +21,22 @@ stage = { min = [-1.2, -0.5, -1.15], max = [0.7, 0.5, 1.0] }
 [materials]
 forged_steel   = { color = "#a9adae", metallic = 0.7, roughness = 0.42 }    # body and bonnet of the relief valve: machined stainless forgings
 cast_steel     = { color = "#8d9394", metallic = 0.55, roughness = 0.58 }   # block valve
-stainless      = { color = "#c2c6c8", metallic = 0.75, roughness = 0.4 }    # pipes and their flanges
-hard_facing    = { color = "#e0dccf", metallic = 0.85, roughness = 0.22 }   # what seals: main disc, wedge, seats
+stainless      = { color = "#b4b9bb", metallic = 0.65, roughness = 0.48 }    # pipes and their flanges
+hard_facing    = { color = "#d0ccc0", metallic = 0.75, roughness = 0.36 }   # what seals: main disc, wedge, seats
 ring_steel     = { color = "#8f989f", metallic = 0.8, roughness = 0.3 }     # seat ring, piston rings
-bright_steel   = { color = "#d3d7d9", metallic = 0.92, roughness = 0.2 }    # rod of the pilot, stem, gland, clamps
+bright_steel   = { color = "#c3c8ca", metallic = 0.85, roughness = 0.34 }    # rod of the pilot, stem, gland, clamps
 magnet_iron    = { color = "#6f7f8f", metallic = 0.75, roughness = 0.34 }   # plunger
 spring_steel   = { color = "#5f6a78", metallic = 0.75, roughness = 0.34 }
 brass          = { color = "#b39a62", metallic = 0.75, roughness = 0.42 }   # plug with the hole that fills the chamber
 copper         = { color = "#a9603a", metallic = 0.7, roughness = 0.45 }    # winding
-coil_paint     = { color = "#4f6373", metallic = 0.05, roughness = 0.55 }
+coil_paint     = { color = "#5a6870", metallic = 0.05, roughness = 0.55 }
 drive_paint    = { color = "#6d7d85", metallic = 0.0, roughness = 0.6 }
-fastener       = { color = "#4c5054", metallic = 0.6, roughness = 0.48 }
+motor_paint    = { color = "#647379", metallic = 0.0, roughness = 0.6 }
+wheel_paint    = { color = "#3d4245", metallic = 0.0, roughness = 0.6 }
+lever_paint    = { color = "#8a4b3f", metallic = 0.0, roughness = 0.6 }
+fastener       = { color = "#8f9294", metallic = 0.75, roughness = 0.42 }
 gasket         = { color = "#303234", metallic = 0.2, roughness = 0.6 }
-sensor         = { color = "#d08a2e", metallic = 0.1, roughness = 0.5 }     # the two that tell the truth: one colour, seen from afar
+sensor         = { color = "#b0793f", metallic = 0.1, roughness = 0.56 }     # the two that tell the truth: one colour, seen from afar
 steam          = { color = "#eef4f7", metallic = 0.0, roughness = 0.35 }
 lamp_face      = { color = "#2b3033", metallic = 0.0, roughness = 0.5 }     # the lamp, off
 lamp_light     = { color = "#ffd23f", metallic = 0.0, roughness = 0.6, emissive = "#d9a400" }
@@ -67,22 +70,22 @@ assembly = true
 [nodes.C_spring_1]
 parent = "C_main_spring"
 group = "relief"
-label = "Main spring, lowest turns"
+label = "Main spring, piece 1 from below"
 joints = ["J_spring_1"]
 [nodes.C_spring_2]
 parent = "C_main_spring"
 group = "relief"
-label = "Main spring, second piece"
+label = "Main spring, piece 2 from below"
 joints = ["J_spring_2"]
 [nodes.C_spring_3]
 parent = "C_main_spring"
 group = "relief"
-label = "Main spring, third piece"
+label = "Main spring, piece 3 from below"
 joints = ["J_spring_3"]
 [nodes.C_spring_4]
 parent = "C_main_spring"
 group = "relief"
-label = "Main spring, highest turns"
+label = "Main spring, piece 4 from below"
 [nodes.C_pilot]
 parent = "C_pressurizer_relief_valve"
 pos = ["relief.at", "0", "0"]
@@ -123,7 +126,7 @@ joints = ["J_lamp_box"]
 [nodes.C_lamp_light]
 parent = "C_lamp"
 group = "relief"
-label = "Its light"
+label = "Light of the lamp"
 tags = ["surroundings"]
 joints = ["J_lamp"]
 

@@ -23,7 +23,7 @@ function value(words: Words, f: Fact | undefined, n: Need): number | readonly nu
 export function simulationValues(sim: Simulation, card: ComponentCard, own: readonly Fact[], words: Words): Values {
   const out: Record<string, number | readonly number[]> = {}, wrong: string[] = [];
   for (const [k, n] of Object.entries(sim.needs)) {
-    const at = n.fact.lastIndexOf("/"), among = n.own ? own : at < 0 ? card.facts : card.parts.find((p) => p.id === n.fact.slice(0, at))?.facts ?? [], v = value(words, among.find((f) => f.name === n.fact.slice(at + 1)), n);
+    const at = n.fact.lastIndexOf("/"), among = n.own ? own : at < 0 ? card.facts : n.fact.startsWith("carries/") ? card.carries?.facts ?? [] : card.parts.find((p) => p.id === n.fact.slice(0, at))?.facts ?? [], v = value(words, among.find((f) => f.name === n.fact.slice(at + 1)), n);
     if (typeof v === "string") wrong.push(v); else out[k] = v;
   }
   if (wrong.length) throw new Error(`${card.id}: the simulation "${sim.label}" cannot run:\n  ${wrong.join("\n  ")}`);

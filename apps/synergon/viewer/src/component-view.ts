@@ -11,12 +11,14 @@ import { place } from "../../shared/reach.ts";
 import type { JointValue } from "../../shared/pose.ts";
 import { cutColour, shades, type Face } from "./component-cut.ts";
 import { upright } from "./component-upright.ts";
+import type { SettingRows } from "./setting-rows.ts";
 import type { RoomPerson, RoomRelease } from "../../shared/room.ts";
-import { disposeRoomAsset, loadRoomAsset, PlacedAsset, type RoomAsset } from "./room-assets-renderer.ts";
+import { disposeRoomAsset, loadRoomAsset, PlacedAsset, type RoomAsset } from "./room-assets-renderer.ts"; import { type BoxModel, Cargo, fullDeck, partOf as boxPart, PLAIN as PLAIN_BOXES } from "../../packages/place/cargo.ts";
 import { LIGHTING } from "./room-lighting-params.ts";
 import type { RoomAvatar } from "./room-person-renderer.ts";
 import type { HeadsetHost, HeadsetMode, HeadsetStart } from "./headset.ts";
 
+/** A layer no camera looks at: what is on it is not drawn, and can still be picked. */ const UNSEEN = 5;
 /** The component in a headset (headset.ts). The wearer starts on the floor on the side the model is seen from, as far
  *  from its middle as its half size and `clear` metres more, and at least its half size times `fit` (so that all of it
  *  comes into sight); in virtual reality the floor reaches `reach` metres and turns from its own colour into the plain sky's
@@ -34,7 +36,7 @@ export type Axis = "x" | "y" | "z";
 export type Out = Readonly<Record<string, number>>;
 /** node ids are the model's. rest: what is drawn of everything but the chosen part. cut: where the plane stands between the model's
  *  two ends along a model axis (0 to 1), and which side of it is taken away. out: how far parts are on their way out, 0 to 1;
- *  a model is cut or taken apart, not both; whole: parts the cut goes round, as a drawing leaves a shaft. lit: the parts it is about, faint: drawn as an
+ *  a model is cut or taken apart, not both: in a cut only what a step of a job moves is out; whole: parts the cut goes round, as a drawing leaves a shaft. lit: the parts it is about, faint: drawn as an
  *  outline only, marks: those past a limit, 1 to watch and 2 to act on. covers: a lid where each of these
  *  parts was, water: those of them that are water, wide: how wide it is where the opening is narrower than the part. tubes: a see-through tube over a part, or round one that is out. */
 export interface Look {
@@ -60,6 +62,8 @@ export function outSide(ways: readonly ManifestWay[], usual: Side): Side {
   const all = Math.hypot(x, z), [east, , south] = usual; return all < ways.length * .4 || (x * east + z * south) / all / Math.hypot(east, south) > .25 ? usual : [x / all, .53, z / all];
 }
 export const sideAt = (azimuth: number, elevation: number): Side => { const a = degToRad(azimuth), e = degToRad(clamp(elevation, -89.99, 89.99)); return [Math.cos(e) * Math.cos(a), Math.sin(e), -Math.cos(e) * Math.sin(a)]; };
+/** Of average height, m. */
+const TALL = 1.63;
 /** Where a standing person is: somebody of so much height, wherever the arms are. */
 const standing = (x: number, y: number, z: number, height: number) => new THREE.Box3(new THREE.Vector3(x - .32, y, z - .32), new THREE.Vector3(x + .32, y + height + .06, z + .32));
 /** Water from its coldest to its hottest (Simulation.warmth). */
@@ -158,6 +162,8 @@ export class ComponentView {
   /** The key light with what it is aimed at: it goes with the model a headset's wearer has moved, so that the model keeps its shadows. */
   private readonly lamp = new THREE.Group();
   private asset?: RoomAsset; placed?: PlacedAsset;
+  /** The real boxes of a ship that carries some, and the plain ones of its own model, which stand in for them wherever parts are cut, faded, hidden or taken away, and are picked in their place. */
+  private cargo?: Cargo; private plainBoxes: THREE.Mesh[] = [];
   private readonly own = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
   private readonly built = new Map<THREE.Mesh, THREE.Box3>();        // where each stood before anything moved
   private readonly stood = new Map<THREE.Mesh, THREE.Matrix4>();
@@ -166,6 +172,8 @@ export class ComponentView {
   /** Where a joint stands that a picture does not name: where the page shows it (`shown`), when that is not where it is stored. */
   private shown: Record<string, JointValue> = {};
   private look: Look = PLAIN; private over?: string;
+  /** A model with settings of its own: what sets its parts anew. */
+  private rows?: SettingRows;
   /** How the model is taken apart, and where each of its moving parts is drawn at rest. */
   private ways: readonly ManifestWay[] = []; private readonly rest = new Map<string, { o: THREE.Object3D; at: THREE.Vector3; turn: THREE.Quaternion }>();
   private run?: { start: number; ms: number; each: (t: number) => void };
@@ -249,7 +257,7 @@ export class ComponentView {
   private hit(e: PointerEvent): string | undefined { const first = this.struck(e); return first && this.partOf(String(first.object.userData.roomMember)); }
   private struck(e: PointerEvent): THREE.Intersection<THREE.Mesh> | undefined {
     const r = this.renderer.domElement.getBoundingClientRect(), ray = new THREE.Raycaster();
-    ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), this.camera);
+    ray.layers.enable(UNSEEN); ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), this.camera);
     const solid = (this.placed?.parts ?? []).filter((m) => m.visible && m.material !== this.fade);
     const sides = solid.map((m) => [m.material].flat().map((x) => x.side));
     if (this.look.cut) for (const m of solid) for (const x of [m.material].flat()) x.side = THREE.DoubleSide;
@@ -259,11 +267,12 @@ export class ComponentView {
   }
 
   /** `root`: only this node of the model and what is under it, stood upright if it leans there, so that a cut runs along its own axis. `side`: where it is seen from first. */
-  async show(release: RoomRelease, current: () => boolean, root?: string, side: Side = START, ways: readonly ManifestWay[] = []): Promise<boolean> {
-    this.halt(); const asset = await loadRoomAsset(release);
+  async show(release: RoomRelease, current: () => boolean, root?: string, side: Side = START, ways: readonly ManifestWay[] = [], box?: Promise<BoxModel | undefined>): Promise<boolean> {
+    this.halt(); const [asset, boxes] = await Promise.all([loadRoomAsset(release), box]);
     if (!current()) { disposeRoomAsset(asset); return false; }
     this.clear(); this.asset = asset;
     const p = this.placed = new PlacedAsset(asset, release, "component");
+    if (boxes && !root) { this.cargo = new Cargo(boxes); this.cargo.carry(fullDeck(asset.manifest.parameters)); this.plainBoxes = p.parts.filter((m) => PLAIN_BOXES.test(m.userData.roomMember)); p.model.add(this.cargo.root); }
     // the area lights of lit screens are for a room; here they would only cost
     for (const l of p.screenLights) l.removeFromParent();
     this.footing.add(p.holder); this.carried.add(this.footing); p.holder.updateMatrixWorld(true);
@@ -273,12 +282,24 @@ export class ComponentView {
     const own = root && p.objects.get(root); if (own) { this.footing.quaternion.copy(upright(own.getWorldQuaternion(new THREE.Quaternion()))); this.footing.updateMatrixWorld(true); }
     const kept = new Set<THREE.Object3D>(); if (root) p.objects.get(root)?.traverse((o) => { kept.add(o); });
     for (const m of p.parts) { if (root && !kept.has(m)) { m.visible = false; continue; } this.own.set(m, m.material); for (const x of [m.material].flat()) { x.clippingPlanes = this.planes; x.clipShadows = true; } }
-    this.box.makeEmpty(); for (const m of this.own.keys()) { const b = new THREE.Box3().expandByObject(m); this.built.set(m, b); this.stood.set(m, m.matrixWorld.clone()); this.box.union(b); }
+    if (!root) this.rows = p.rows;
+    this.measure(this.own.keys());
     // each joint from end to end (and on its way as often as it turns by an eighth, once round at most) with the others as drawn, then all at either end together, then as drawn again
-    const joints = root ? [] : release.joints.filter((j) => !j.locked && typeof j.neutral === "number"); this.room = joints.length ? this.box.clone() : undefined;
-    this.shown = Object.fromEntries(joints.flatMap((j) => j.shown !== undefined ? [[j.id, j.shown]] : []));
+    const free = root ? [] : release.joints.filter((j) => !j.locked && typeof j.neutral === "number"), joints = free.filter((j) => !j.setting); this.room = joints.length ? this.box.clone() : undefined;
+    this.shown = Object.fromEntries(free.flatMap((j) => j.shown !== undefined ? [[j.id, j.shown]] : [])); if (this.rows) this.posed({});
     const poses = joints.flatMap((j) => { const way = j.type === "revolute" ? Math.min(j.upper - j.lower, 2 * Math.PI) : j.upper - j.lower, n = j.type === "revolute" ? Math.ceil(way / (Math.PI / 4)) : 1; return Array.from({ length: n + 1 }, (_, i) => ({ [j.id]: j.lower + way * i / n })); });
     if (this.room) for (const pose of [...poses, ...(["lower", "upper"] as const).map((end) => Object.fromEntries(joints.map((j) => [j.id, j[end]]))), this.shown]) { p.apply({ x: 0, y: 0, yaw: 0, pose } as Parameters<PlacedAsset["apply"]>[0], false); p.holder.updateMatrixWorld(true); for (const m of this.own.keys()) this.room.expandByObject(m); }
+    this.sized(root);
+    this.first = side; this.fit(undefined, side);
+    return true;
+  }
+  /** Where these meshes stand, and with them the model's own box. */
+  private measure(meshes: Iterable<THREE.Mesh>) {
+    for (const m of meshes) { this.built.set(m, new THREE.Box3().expandByObject(m)); this.stood.set(m, m.matrixWorld.clone()); }
+    this.box.makeEmpty(); for (const b of this.built.values()) this.box.union(b);
+  }
+  /** Camera, light, shadow and floor for a model of this size. */
+  private sized(root?: string) {
     const s = this.box.getBoundingSphere(new THREE.Sphere()), k = this.key, cam = k.shadow.camera;
     this.camera.near = s.radius / 60; this.camera.far = Math.max(1, s.radius) * 40; this.camera.updateProjectionMatrix();
     this.radius = s.radius; this.limits();
@@ -287,10 +308,16 @@ export class ComponentView {
     k.shadow.normalBias = s.radius * .004; k.shadow.bias = -.0004;
     this.ground = (root ? this.box.min.y : Math.max(this.box.min.y, 0)) - s.radius * .0005;
     this.floor.position.set(s.center.x, this.ground, s.center.z); this.floor.scale.setScalar(s.radius * 6);
-    this.first = side; this.fit(undefined, side);
-    return true;
+  }
+  /** The model's settings: its parts are set anew, and it has another size. Whether any was. */
+  private laid(at: Record<string, JointValue>): boolean {
+    const changed = this.rows?.set(at as Record<string, number>); if (!changed?.length) return false;
+    for (const m of changed) { CLOSED.set(m.geometry, true); const twin = this.twins.get(m); if (twin) twin.geometry = m.geometry; }
+    this.measure(changed); this.shaded = undefined; this.sized(); this.keepBeside(); return true;
   }
   private clear() {
+    this.cargo?.dispose(); delete this.cargo; this.plainBoxes = [];
+    this.rows?.dispose(); this.rows = undefined;
     this.placed?.holder.removeFromParent(); this.footing.quaternion.identity();
     this.uncap(); this.own.clear(); this.warmth.clear(); this.twins.clear(); this.built.clear(); this.stood.clear(); this.shaded = undefined; this.rest.clear(); this.ways = []; this.run = this.move = this.seen = this.framed = this.kept = this.space = undefined; this.settled(); this.placed = undefined; this.over = undefined; this.look = PLAIN; this.cover(); this.atWork(); this.asked = false; { const o = this.someone?.object(); if (o) o.visible = false; }
     if (this.asset) disposeRoomAsset(this.asset); this.asset = undefined; this.draw();
@@ -410,7 +437,7 @@ export class ComponentView {
     this.placed?.holder.updateMatrixWorld(true);
   }
   /** What a run moves (moveParts). */
-  pose(joints: Readonly<Record<string, number>>, angles: Readonly<Record<string, number>>) { const p = this.placed, was = p?.shift; if (p) moveParts(p, joints, Object.fromEntries(Object.entries(angles).flatMap(([n, a]) => turned(p, n).map((x) => [x, a])))); if (p?.shift !== was) this.paint(); else this.draw(); }
+  pose(joints: Readonly<Record<string, number>>, angles: Readonly<Record<string, number>>) { const p = this.placed, anew = this.laid({ ...this.shown, ...joints }), was = p?.shift; if (p) moveParts(p, joints, Object.fromEntries(Object.entries(angles).flatMap(([n, a]) => turned(p, n).map((x) => [x, a])))); if (p?.shift !== was) this.paint(); else { if (anew) this.cap(); this.draw(); } }
   /** A change before the eyes: `each` hears how much of it is done, 0 to 1, and shows it. At once for who wants no movement. */
   play(ms: number, each: (t: number) => void) {
     if (still() || ms <= 0 || !this.placed) { this.run = undefined; each(1); return; }
@@ -427,13 +454,13 @@ export class ComponentView {
     this.asked = on; this.space = undefined; this.atWork(work); const ask = ++this.asks;
     if (!on) { const o = this.someone?.object(); if (o) o.visible = false; this.draw(); return true; }
     if (!from || !this.placed) return false;
-    const [east, , south] = this.first, left = new THREE.Vector3(-south, 0, east).normalize(), { min, max } = this.box, beside = { x: (left.x < 0 ? min : max).x + left.x * .5, z: (left.z < 0 ? min : max).z + left.z * .5 };
+    const [east, , south] = this.first, beside = this.beside(); this.came = work ? undefined : beside;
     const { x, y, turn } = work ? place(work.work, work.k) : { x: 0, y: 0, turn: 0 };
     const look = work && [0, 1, 2].map((k) => work.points.reduce((a, p) => a + p.at[k]!, 0) / work.points.length - (k === 2 ? work.feet : 0)) as [number, number, number] | undefined;
     const who: RoomPerson = work ? { id: "work", label: "Person", stand: { x: x + TOES * Math.cos(turn), y: y + TOES * Math.sin(turn), heading: THREE.MathUtils.radToDeg(turn) + 180, release: from.id }, state: { sex: work.sex, tone: "medium", glasses: false, headset: false, preset: null, body: work.shape, posture: "standing" } } : { id: "scale", label: "Person", stand: { x: beside.x, y: -beside.z, heading: THREE.MathUtils.radToDeg(Math.atan2(-south, east)) + 19, release: from.id },
       state: { sex: "female", tone: "medium", glasses: false, headset: false, preset: null, body: {}, posture: "standing" } };
     // the place is taken before anybody stands there, so that nothing moves when they come
-    this.space = work ? standing(this.sight.position.x + who.stand!.x, this.sight.position.y + work.feet, this.sight.position.z - who.stand!.y, (work.shape.stature ?? 1700) / 1000) : standing(beside.x, this.floor.position.y, beside.z, 1.63);
+    this.space = work ? standing(this.sight.position.x + who.stand!.x, this.sight.position.y + work.feet, this.sight.position.z - who.stand!.y, (work.shape.stature ?? 1700) / 1000) : standing(beside.x, this.floor.position.y, beside.z, TALL);
     if (work?.work.stand) { for (const { at } of work.points) this.space.expandByPoint(new THREE.Vector3(at[0], at[2], -at[1]).add(this.sight.position)); this.space.expandByScalar(.15); }
     const { RoomAvatar } = await import("./room-person-renderer.ts"), model = this.placed, current = () => this.asked && this.placed === model && this.asks === ask;
     if (!current()) return false;
@@ -444,9 +471,14 @@ export class ComponentView {
     if (!this.met) { await this.renderer.compileAsync(this.people, this.camera, this.scene).catch(() => {}); if (!current()) return false; this.met = this.people.visible = true; }
     if (work && a.eyes) this.sightlines(work, [a.eyes[0], a.eyes[1], a.eyes[2] + work.feet]);
     const cam = this.key.shadow.camera; a.setKey(this.key.color, this.key.intensity, false, { half: (cam.right - cam.left) / 2, range: cam.far - cam.near });
-    if (work) this.people.position.copy(this.sight.position).y += work.feet; else this.people.position.set(0, this.floor.position.y, 0); this.people.updateMatrixWorld(true); this.draw();
+    if (work) this.people.position.copy(this.sight.position).y += work.feet; else this.keepBeside(); this.people.updateMatrixWorld(true); this.draw();
     await a.completeTextures().catch(() => {}); this.draw(); return true;
   }
+  /** Where somebody stands beside the model, and where that was when they were asked for. */
+  private beside() { const [east, , south] = this.first, left = new THREE.Vector3(-south, 0, east).normalize(), { min, max } = this.box; return { x: (left.x < 0 ? min : max).x + left.x * .5, z: (left.z < 0 ? min : max).z + left.z * .5 }; }
+  private came?: { x: number; z: number };
+  /** Whoever stands beside the model goes with its end when a setting gives it another size. */
+  private keepBeside() { const { came } = this; if (!came || !this.space) return; const { x, z } = this.beside(), y = this.floor.position.y; this.space = standing(x, y, z, TALL); this.people.position.set(x - came.x, y, z - came.z); }
   /** The platform or floor somebody works from, the opening they work through, if any, with how far it is above the platform, and the points they look for:
    *  a green dot in sight, a red ring hidden, drawn over everything, for most are inside. */
   private atWork(w?: AtWork) {
@@ -496,11 +528,11 @@ export class ComponentView {
     const [lo, hi] = this.ends(a), [first, last] = this.ends(a, b.isEmpty() ? this.box : b), zero = -first / (last - first), at = a !== "z" && zero > .2 && zero < .8 ? 0 : (first + last) / 2; return { axis: a, away, at: (at - lo) / (hi - lo) };
   }
   /** Its joints somewhere else at once; nothing is drawn. */
-  posed(pose: Look["pose"]) { this.placed!.apply({ x: 0, y: 0, yaw: 0, pose: { ...this.shown, ...pose } } as Parameters<PlacedAsset["apply"]>[0], false); this.placed!.holder.updateMatrixWorld(true); }
+  posed(pose: Look["pose"]) { this.placed!.apply({ x: 0, y: 0, yaw: 0, pose: { ...this.shown, ...pose } } as Parameters<PlacedAsset["apply"]>[0], false); this.placed!.holder.updateMatrixWorld(true); this.laid({ ...this.shown, ...pose }); }
   /** The camera square to a cut; a level one from steeply above (or below), on the side of `from` or of where it stands now. */
-  face(cut: NonNullable<Look["cut"]>, node?: string, from?: Side, poses?: readonly Look["pose"][]) {
+  face(cut: NonNullable<Look["cut"]>, node?: string, from?: Side, poses?: readonly Look["pose"][], outs?: readonly Out[]) {
     const [east, , south] = from ?? this.side(), flat = .45 / (Math.hypot(east, south) || 1), k = cut.away;
-    this.fit(node, cut.axis === "x" ? [k, .06, 0] : cut.axis === "y" ? [0, .06, -k] : [east * flat, k, south * flat], undefined, poses);
+    this.fit(node, cut.axis === "x" ? [k, .06, 0] : cut.axis === "y" ? [0, .06, -k] : [east * flat, k, south * flat], outs, poses);
   }
   /** The two ends of a box, the model's without one, along one of the model's axes. */
   private ends(a: Axis, { min, max } = this.box): [number, number] { return a === "x" ? [min.x, max.x] : a === "y" ? [-max.z, -min.z] : [min.y, max.y]; }
@@ -532,15 +564,25 @@ export class ComponentView {
       for (const x of [own].flat()) Object.assign(x, chosen?.has(m) || subject.has(m) ? { stencilWrite: true, stencilRef: CHOSEN, stencilWriteMask: CHOSEN, stencilZPass: THREE.ReplaceStencilOp } : { stencilWrite: false });
       const lit = (chosen?.has(m) && rest === "shown") || subject.has(m) || marked.has(m) ? .8 : over?.has(m) ? .35 : 0, hue = subject.has(m) ? ACCENT : marked.get(m) ?? ACCENT;
       // what moves stays whole, unless it lies wholly in what the cut takes away: then it goes too, and does not stand in front of the cut
-      const kept = round.has(m) && this.planes.every((p) => { const b = this.built.get(m), n = p.normal; return !b || p.distanceToPoint(new THREE.Vector3(n.x > 0 ? b.max.x : b.min.x, n.y > 0 ? b.max.y : b.min.y, n.z > 0 ? b.max.z : b.min.z)) > 0; });
+      const kept = round.has(m) && this.reached(this.built.get(m));
       m.userData.lit = lit; m.userData.hue = hue; m.userData.whole = kept;
       for (const x of [own].flat()) { x.clippingPlanes = kept ? null : this.planes; x.side = (x.userData.side ??= x.side) as THREE.Side; }      // a cut may turn it (cap)
       for (const x of [own].flat()) if (x instanceof THREE.MeshStandardMaterial) {
         x.userData.plain ??= x.color.clone(); x.color.copy(this.warmth.get(m) ?? x.userData.plain as THREE.Color).lerp(hue, lit);
       }
     }
+    this.boxes();
+    // so does a lid: over an opening that the cut takes away it would hang in the air, inside what the cut opens
+    for (const o of this.lids.children as THREE.Mesh[]) { o.geometry.computeBoundingBox(); o.visible = this.reached(o.geometry.boundingBox!.clone().translate(o.position)); }
     this.cap(); this.draw();
   }
+  /** The real boxes are drawn while nothing is done to their parts but lighting them up; else the plain ones are. */
+  private boxes() {
+    const { cargo, plainBoxes: all } = this; if (!cargo) return; const own = !this.planes.length && !this.look.out?.C_boxes_lower && !this.look.out?.C_boxes_upper && all.every((m) => m.visible && m.material === this.own.get(m));
+    cargo.root.visible = own; for (const m of all) m.layers.set(own ? UNSEEN : 0); if (own) { const lit = new Map(all.map((m) => [m.userData.roomMember as string, m.userData.lit as number])), of = boxPart(this.asset!.manifest.parameters); cargo.light((b) => lit.get(of(b)) ?? 0, ACCENT); }
+  }
+  /** Whether any of a box is on the side of the cut that stays; without a cut, always. */
+  private reached(b?: THREE.Box3) { return !b || this.planes.every((p) => { const n = p.normal; return p.distanceToPoint(new THREE.Vector3(n.x > 0 ? b.max.x : b.min.x, n.y > 0 ? b.max.y : b.min.y, n.z > 0 ? b.max.z : b.min.z)) > 0; }); }
 
   private warmth = new Map<THREE.Mesh, THREE.Color>();
   /** Draws places of the model as warm as they are, 0 to 1, and what is not named as it was made. Only colours change, a cut face's too, so it can follow a run. */
@@ -666,7 +708,7 @@ export class ComponentView {
   private render(now = performance.now()) {
     const [target, position] = this.goal(), c = this.camera, way = c.quaternion.clone(), t = this.move ? clamp((now - this.move.start) / TURN_MS, 0, 1) : 1, k = 1 - (1 - t) ** 3; if (t === 1) this.move = undefined;
     const at: [THREE.Vector3, THREE.Vector3] = this.move ? [this.move.from[0].clone().lerp(target, k), this.move.from[1].clone().lerp(position, k)] : [target, position];
-    if (this.move) { c.position.copy(at[1]); c.lookAt(at[0]); } this.renderer.shadowMap.needsUpdate = true; this.renderer.render(this.scene, c); c.position.copy(position); c.quaternion.copy(way); if (this.placed) this.seen = at;
+    if (this.move) { c.position.copy(at[1]); c.lookAt(at[0]); } this.cargo?.look(c.position); this.renderer.shadowMap.needsUpdate = true; this.renderer.render(this.scene, c); c.position.copy(position); c.quaternion.copy(way); if (this.placed) this.seen = at;
     this.host.dataset.drawn = String(Number(this.host.dataset.drawn ?? 0) + 1);
   }
   draw() { this.frame ||= requestAnimationFrame((now) => {
@@ -722,6 +764,7 @@ export class ComponentView {
     held.decompose(c.position, c.quaternion, c.scale);
     this.lamp.position.copy(aim).applyMatrix4(held).sub(aim);
     if (this.planes.length) this.plane.applyMatrix4(held);
+    this.cargo?.look(new THREE.Vector3().setFromMatrixPosition(camera.matrixWorld));
     try { this.renderer.render(this.scene, camera); }
     finally { c.position.set(0, 0, 0); c.quaternion.identity(); c.scale.set(1, 1, 1); c.updateMatrixWorld(true); this.lamp.position.set(0, 0, 0); this.plane.copy(plane); }
   }

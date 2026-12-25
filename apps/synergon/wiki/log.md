@@ -3015,7 +3015,7 @@ the public site in workspace Michael, project RemoteRig; the default demo room i
 ## 2026-12-11 · Rig lab and links released (b3f226d, 0e28a09), seen on the public site
 
 - b3f226d (the rig lab, rebased onto 3922c62 after a refused push) and 0e28a09 (links) are live. The room was made on the
-  public site in workspace Michael › project RemoteRig › scene Rig lab by the scene script; the public site's 10 writes a
+  public site in the owner's workspace, as the scene Rig lab, by the scene script; the public site's 10 writes a
   second stopped the script at step 10, and the rest was sent paced into the same scene. The default demo room is unchanged.
 - Live look: the workspace's, the project's and the scene's links each open the Rig lab; an unknown id answers 404; the
   workspace menu's "Copy link to this workspace" showed the address in a selected field where the browser refused the
@@ -4611,6 +4611,18 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - **A lid in a job may be narrower than its part** (`wide`): the slide over the lead pump's opening lies inside the seal, and the step that lays in a new seal shows it.
 - **The lead pump was looked at by somebody who had not built it.** Its cables are now measured dead before they are touched, its flask has a weight and a crane that carries it, and what no source gives is no longer laid to one. Its page says that LFR-01 is not open to visitors yet.
 
+## 2026-12-24 · The component library, looked at as a whole: the first mends
+
+All 49 assets were audited against one list of questions, each family by its own auditors from pictures and files, with one auditor for looks and one for words across all of them. What was wrong or inconsistent is mended in this order; the plant components of 23 December, the fire engine and the patrol car follow.
+
+- **The cards.** A part's label is cut into a name and a sentence only where both come out whole: eleven parts no longer show a sentence with half a bracket. A part's own card no longer says "Not known" for what its machine states for it. Years, m/s², m/s³, J/(kg·K) and l/100 km are written as people write them. The eleven room items and Rig B open with what the thing is.
+- **Eight room items are drawn as products:** floor box, distribution board, equipment cabinet, the two displays and the video wall (two shared builders, `generator/enclosure.ts` and `generator/flat-panel.ts`; no asset imports another's source), the sit-stand desk (a frame under its top, two-stage columns, a hand control) and the bookcase (back panel, plinth, shelves on pins). Sizes, ports, joints and screens are as they were. Wall display edition 3 offers mounting heights that fit under its room's ceiling. Somebody who had not built them judged them from pictures: all eight stand beside the operator desk; cut open, the three enclosures are still solid.
+- **Sizes say how they were got.** Records classed as read from a document that were scaled from a drawing or set by eye are classed so: 42 of the reactor coolant pump, 12 of the gate valve, 83 of the switchgear cubicle, 80 of the wheel loader. No value changed, and no shape.
+- **Jobs of the older plant components.** The safety valve's gags are proved off after the test, counted by someone who did not fit them. The strainer's job names the platform it needs and locks the pump. The service water pump's gland is set with a warning beside the turning shaft. The switchgear's circuit is not made live before its insulation is measured. The heat exchanger's spool piece, test pump and locks are undone. Every job says what lifts each part and with what rating, and what its pictures do not draw. No person's name stands in a card, a job or a run.
+- **Rig B's card** no longer shows an eye height, an eye-to-display distance and a stop-button size the model does not have; the owner's 1.20 m is kept as `layout.head_to_display_user` with what it fits. Its spec states its frame. Same shape, 317 records.
+- **Unmanned machines.** The inspection quadcopter and the heavy lifter fold with their blades laid along the arms, and both have a clearance table; the lifter's arms fold 54 degrees, as far as its pods pass each other (1.00 x 2.17 x 0.95 m), and it draws 98 parts where 80 is the rule, which waits for the owner's word. The first-person drone's battery lead runs behind the battery, 28 mm from the nearest blade. The supply vehicle's tyres stand on the floor.
+- **Wheel loader.** Headlamps, indicators, tail and brake lamps can be switched (91 draws where the owner had granted 87: waits for the owner's word); its beacon and work lamps wait for a word of the library. Its seven lessons have a mistakes test. The sheet maker photographs a driven lesson's yard instead of waiting out.
+- **Words.** The wiki was brought up to today (64 pages, stale counts dated or taken from the description files); the asset contract says what is true of ranges, editions and the description file; the component skill and the package's guide name the package's place, the short-check rule and a house style for sources, units, roles and a job's basis.
 ## 2026-12-24 · Tracks and fences over a shallow tunnel stay outside it
 
 - **Where a tunnel lies so shallow that its tube comes up through the ground, the map's tracks and fences on that ground no longer lie across it inside.** They go with the ground they lie on (`crossed`, `worlds/norway/tunnel.ts`): seen from outside, not from inside a tube, and not at all where the ground is opened at a mouth. Seen on the train's way out of Oslo S.
@@ -4699,6 +4711,13 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - The land out to 35 km is made from about 22 coarse height tiles and is in the picture about a second after "go"; houses, trees and roads follow from near to far. Figures: [the land first](79-geo-data/measurements.md#the-land-first-24-december-2026).
 - The hands are given when what lies within 150 m stands: in Oslo after 4.2 s instead of 6.3.
 - [Process](79-geo-data/process.md), [overview](79-geo-data/overview.md) and [the framed page](50-implementation/framed-page.md) say so. On its branch, not released yet.
+## 2026-12-24 · A belt conveyor of any size, and the Halden quarry's crushing plant
+
+- New component `belt-conveyor`: length, slope, belt width, foot height, cover and load are set on its page. One function says where every piece stands (`simulations/layouts/`); the build, the page and the quarry ask the same one.
+- The Halden quarry on the Norway page has its crushing plant: 22 belts, a crusher, four screens, a house, a platform, containers and boulders. Only drawn: the exercise, its walls and its rules are as before.
+- The page's height map is older than the quarry's survey and has no lower floor. What stands down there is left out.
+- See [82-belt-conveyor/overview.md](82-belt-conveyor/overview.md).
+- [Process](79-geo-data/process.md), [overview](79-geo-data/overview.md) and [the framed page](50-implementation/framed-page.md) say so. Released on 25 December, 01:09 UTC.
 ## 2026-12-24 · The Norway page test keeps the pictures that differ
 
 - Twice on this day, on a busy PC and beside other tests, a few dots differed after a lost and restored graphics context; run alone the test passed each time, also eight times in a row with the PC 62 % busy at the start. The cause is not known.
@@ -4708,6 +4727,16 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - **The handle and the speed needle of the rear cab move as those of the front do:** both ends have the signals `handle` and `speed` (`assets/electric-regional-train/spec/rig.toml`), so the page of Norway, which sets every joint of a signal, moves both desks, and the component's own page offers the two as sliders. The rear cab's screens stay dark.
 - **On its card** the weight of an end car says that its 44 seats are the mean of car 1's 46 and car 5's 42; the driver's eye is the cab's floor at 1.18 m and 1.27 m to the eye, which is the 2.45 m that is drawn; the two speedometers are named without their axes; and what is drawn says that the step under a door stays in.
 
+## 2026-12-25 · Ten plant components look built, and their cards and jobs agree with them
+
+- **Ten components of 23 December redrawn in detail, none in size:** the safety injection pump, the turbine-driven feedwater pump, the control rod drive, the feedwater control valve, the main steam isolation valve, the pressurizer relief valve, the reactor vessel, the steam generator, the pressurizer and the safety injection accumulator. Pipes end in flanges or weld ends, frames stand on bolts, motors have feet, ribs and terminal boxes, vessels have seams, pads, trunnions and bolt chairs. No node id, port or joint is gone, and no outer size changed by more than 4 mm.
+- **Three shared builders** carry this: `generator/machine-dress.ts`, `valve-dress.ts` and `vessel-dress.ts`. Every size and count is an argument, and no machine is named in them.
+- **What turns on a shaft follows it** in the safety injection pump. The isolation valve has 20 studs round its cylinder, where 12 would have been too few. Two valves have work places (`[work]`).
+- **Cards and jobs:** part names and sentences come out whole, sources stand where the reader finds them, people are named by their work, and a job says what it does not draw. Two pipes of the safety injection pump weigh 33 and 56 kg with their flanges, all that is shown 3,250 kg.
+- **A lid goes with the half that the cut takes away** (`viewer/src/component-view.ts`). In the steam generator's job the shielding doors of two manways hung in the opened head, and looked like the covers of the pipe openings that the step speaks of.
+- **A job shows what it takes out, also in a cut** (`viewer/src/component-job.ts`). In twelve steps of three jobs, such as drawing a heater out of the pressurizer, the part stayed in its place because the model was cut open. Now it moves, whole while it is out, and what rides on it is lit with it.
+- **After an independent review:** the relief valve's motor drive has a true inside, the reactor vessel stands on supports in its pit, the trip valve's stem reaches its hand wheel, the injection pump's guard covers the coupling, the steam generator's plugs sit in the ends of the tubes, and loose pipe ends have flanges.
+- **Left as it is:** the steam generator is the plainest of the vessels, because its lagging is not drawn. The rod drive is drawn to 1.2 m of its height. A step about a part that already lies beside the machine does not show that part.
 ## 2026-12-24 · The guides name the answer a refused undo really gives
 
 - An undo that later edits stand on answers `undo_unavailable` and names the edit to undo first. The guide for agents, the skill and [Remote commands](80-reference/remote-commands.md) still named `id_taken`, which no code gives any more.
@@ -4763,11 +4792,61 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - The 60 pictures were renamed, none drawn again. For each the shape was read from the very model it shows and held against this Mac's own build: no difference, also for the 16 models whose files differ.
 - The test also runs on GitHub's Linux machine again, where it was left out.
 
-## 2026-12-25 · The ferry docks with its own thrusters
+## 2026-12-25 · The lead pump, on top of its light version
 
-- **A vessel that states its thrusters comes into and leaves a berth by them** (`packages/sea/src/vessel/dock.ts`): a second law with three motions, ahead, sideways and turning, for calm water. The car ferry does so in Leitbild. A vessel that does not state them is still only guided there.
-- **The ferry states three facts more**: the pull of each thruster at rest, 250 kN by our own sum, how far each sits from the middle, and 15 seconds from full ahead to full astern. The practice water reads the last too, so the ferry answers its thrust handle there faster than before.
-- **The hull is tested against both harbours again**, now with the thrusters: it strikes nothing there and back.
+- **The lead pump has the seams of its column and two lifting eyes on its motor** (`assets/lead-coolant-pump/src/outside.ts`); its light version leaves both out and stays at 8,532 triangles. What sits on the shaft now follows it, so the wheel, the sleeve, the flywheel and the rotor turn together wherever the shaft is turned. Parts that are drawn only to show where the pump hangs say so by name.
+- **Its job** has a step more: a glove tent full of argon stands over the opening before the old seal is taken away. The flask has a hoist and a scale of its own, and the job says who frees the pump and what lifts each part. What rests on no published source is called our own.
+- **The gallery pictures** of every model changed since 24 December are made anew, each with its shape file beside it ([checks](40-method/checks.md#whether-a-gallery-picture-is-of-this-model), C-141).
+## 2026-12-25 · Fire engine, tipper truck and patrol car look built
+
+- **The two lorries share one cab builder** (`generator/lorry-cab.ts`), and all three share number plates, mirrors, round lamps and dials (`generator/road-fittings.ts`). Five files in which the lorries' cabs stood twice are gone.
+- **Seen from the seat** there are dials with scales and hands under a hood, a dashboard closed to the windscreen, and a steering wheel that turns with the front wheels. **Seen from outside:** lamps with glass and rims, grilles with louvres, side marker lamps, blank number plates, steps, seals and wipers; the patrol car has an engine, gearbox and radiator in its cut.
+- **The runs of the two lorries tell the steering** as the patrol car's does (`steer`, a share of its end), and the truck's beacons turn while its body is up. How the vehicles drive did not change.
+- **Their cards** say where a number is our own estimate and no rule was looked up; the weights per volume follow the new shapes.
+- Somebody who had not built them judged the three from pictures and turned the patrol car down. Of the fourteen points thirteen are mended; the truck's sides stay 1.0 m high, which is our own decision. There was no second judging.
+- Not renewed: the pictures of the three taken on their practice roads and in Norway, which show the look before. Not watched: the steering wheels while driving on the Norway page.
+## 2026-12-24 · No crown of a tree and no car from the street above inside a tunnel
+
+- After Myrdal on the Bergen line a tree filled the snow tunnel: its trunk stood outside, its crown reached in through the wall. Trees and bushes beside a tunnel that lies as low as the ground there keep their crown's breadth away from it now (`worlds/norway/tunnel.ts`, `grownInto`). One on the slope above a tunnel stays. The branch at 258707, 6650516 in Oslo, left over from an earlier repair, is the same case.
+- At Smestad in Oslo the underside of a car on the street above came through the vault. Whoever looks from inside a tunnel is not shown the cars that lie two metres or more over its floor and reach into it (`country.ts`, `overTube`).
+- The sun lit floors and walls deep inside tunnels, such as a whole wall after Myrdal. (The brown patch on the road at Smestad is true: that place is at the tunnel's mouth, and the sun falls in.) The square that the sun's shadow is drawn for lay at the height of the hill above, so the tunnel was partly outside it. For an eye under the ground it lies round the eye now (`world.ts`, `look`).
+## 2026-12-24 · The whole check walks fewer components before a release
+
+- **Links, moves and driving take what a release changes and three unlike components,** and every component after the release (`bun run check --walks --run-on`).
+  In the notes of the whole checks no fault of these rows was found that would have stopped a release: [checks](40-method/checks.md).
+## 2026-12-25 · The few dots that differed in the Norway page test come from the graphics card
+
+- One and the same picture, drawn 350 times inside one step of the page (nothing of the page can change between two), came out twice with 5 and 8 dots off by one step of 255, close together; the other 348 were equal dot for dot (RTX 4090, Chrome on Windows). The lost graphics context has nothing to do with it, nor has the kept scenery.
+- The test (`worlds/norway/check-page.ts`) now takes as "before" what two pictures in a row show, and gives "after" five looks to be the same, dot for dot. No tolerance: a single dot that stays still fails, tried with one.
+## 2026-12-25 · Windows and trees near the visitor are lighter for the graphics card
+
+- The glass of a window draws its own sash and bars, and its woodwork casts no shadow; near trees cast the shadow of their boughs alone: [process](79-geo-data/process.md#5-at-the-visitor). Measured on a quiet computer: a moving picture 10 to 16 % cheaper in Oslo and 4 to 7 % in Lillehammer against the 20 % aimed for; soft edges for the leaves tried and left out, as they cost more than they showed; a fifth to a quarter less memory for shapes in the towns; the first picture of Lillehammer half a second sooner: [measurements](79-geo-data/measurements.md#windows-and-trees-near-the-visitor-25-december-2026).
+- The far land no longer shows through ground that stood before it came (seen in the Halden quarry on a computer with few cores). This repair is released since 25 December, about 02:07 UTC.
+## 2026-12-25 · A run says on a phone, too, what to watch
+
+- The introduction of a component's run was hidden on a phone; it now stands there in two lines, and a touch opens the rest (`viewer/component.css`, `viewer/src/component-run.ts`). Seen at 375 x 812 with 28 of the 29 components that have a run.
+- Whoever stands beside a model goes with its end when a setting gives it another size; before, the picture opened by its address stood 2 mm off. A label keeps its capitals ("°C"), and a run no longer says "0 of them estimates".
+## 2026-12-25 · The Halden quarry has its lower floor, and its plant stops vehicles and is heard
+
+- The ground of the whole quarry now comes from the survey of 2026, so the lower floor is there with its crusher, its screen and six belts. The exercise's floor, walls and rules are as before.
+- Two machines whose kind was unclear are read from their shape and their belts: one is drawn as a crusher, the other as a screen on tracks that a loader fills.
+- A visitor's vehicle stops before machines, belts and trestles. The plant is heard within 450 m; the button Sound and the key M switch it.
+## 2026-12-25 · Each conveyor in a scene has its own length, slope and width
+
+- A scene keeps the settings of a model whose size is set, for each placement, with its other joint settings; no new field. It was refused before.
+- The 3D view, the plan, picking, free places and doorway clearance go by the size that is set. While the length of a 60 m conveyor is dragged, a picture takes 20 to 30 ms in the plan and 100 to 140 ms in 3D (this PC, busy with other work).
+- See [82-belt-conveyor/overview.md](82-belt-conveyor/overview.md).
+
+## 2026-12-25 · The car above the tunnel at Smestad is seen to be hidden, and the railway file of the whole country is out
+
+- Seen on the live page at 258706, 6652228 in Oslo: with a car on the street 5.5 m over the tunnel's floor, nothing shows inside. With the repair (`country.ts`, `overTube`) switched off in the browser for one picture, a corner of that car came through the vault. One car at one place; until now only the test had shown it.
+- `norway-railway-20261008-whole/` lies beside the map since 25 December and is what Leitbild reads: [the map data](50-implementation/deployment.md#the-map-data-of-the-norway-page).
+
+## 2026-12-25 · Whoever comes back to a ride sees the land, not the open sky
+
+- A browser asks a hidden tab for no pictures, so the page built nothing while a train rode on. After 40 s at 157 km/h it came back 1.7 km further: the first pictures showed rails, or nothing, in the open sky, for up to half a second on this PC with the map beside it. It was first seen on 24 December in the tunnel after Finse and taken for a tunnel whose walls come late; a ride that begins in that tunnel has its walls in the first picture, on one processor core too.
+- After more than a second without a picture the page now waits until what is near the eye stands, as after a go: the last picture stays, and over it "Building the place from the map …" (`worlds/norway/back.ts`). Seen at Finse in a page whose pictures were stopped by script for 40 s, not with a real hidden tab.
+
 ## 2026-12-25 · Four harbours and works stand in Norway
 
 - **Four special places more in the Norway page:** [Horten harbour](91-horten-harbour/overview.md), [Moss harbour](92-moss-harbour/overview.md), [Halden harbour](93-halden-harbour/overview.md) and the [Halden cable works](94-halden-cable-works/overview.md). Each is one entry and its scene files in `worlds/norway/places/`. The quarry at Halden stands there in the same way, and no program names a place.
@@ -4781,3 +4860,22 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - **Lamps and trees keep off the railway.** A street lamp is not set on a mapped track any more, and a tree stands as far from it as its boughs reach. The rule is the page's own, for the whole country (`worlds/norway/squares.ts`).
 - **A place can tell of a steel wall** that the map has: how high it is, and its colour (`walls`). [Moss harbour](92-moss-harbour/overview.md) does so for the rusty wall beside the railway, 3.1 m high by the survey.
 - **The orange hall** of the [cable plant](97-cable-plant/components.md) has the orange roof edge on its annex and the level joint in its west side.
+
+## 2026-12-25 · The container feeder carries real containers
+
+- **The container feeder carries the library's own containers**, up to 264 on deck, drawn as finely as the eye can tell, on its page, on its Run tab and in Norway. Each has its own weight; the ship floats, leans, rolls and gathers way by them, and the load is chosen on the Run tab. The ship itself has got stairs, winches, anchors, framed side openings and draught figures. [The ship](84-container-feeder-ship/overview.md), [the vessel run](50-implementation/vessel-run.md).
+- **The page of Norway shows a vessel where Leitbild says it is** (`worlds/norway/floating.ts`), when it stands in a frame: on the water, pointing as told, and seen from the wheelhouse, from behind or from the shore (`eye.from: "shore"`). The messages are in [the framed page](50-implementation/framed-page.md).
+- **A vessel that goes back stern first is seen from its other end.** Leitbild says which end leads (`astern`); the page does not guess it from the movement, because it could not while the clock is paused.
+- **It is seen from as far off as its size asks**, 150 times its length, as the fixed things already are. The simpler model of a long vehicle is now measured from its side and not from its middle.
+- **A vessel without a model of its own is not drawn.** A car without one still is, as the usual car.
+
+## 2026-12-25 · The harbours and the quarry's plant in one country
+
+- **The crushing plant is a file of the quarry's entry in the register** (`plant` under `works`). The code of a place that people work in names no place any more, and draws a plant only where the entry has one.
+- **A component's page follows both**: a setting that gives the model another size, and a state in which other parts are there.
+
+## 2026-12-25 · The ferry docks with its own thrusters
+
+- **A vessel that states its thrusters comes into and leaves a berth by them** (`packages/sea/src/vessel/dock.ts`): a second law with three motions, ahead, sideways and turning, for calm water. The car ferry does so in Leitbild. A vessel that does not state them is still only guided there.
+- **The ferry states three facts more**: the pull of each thruster at rest, 250 kN by our own sum, how far each sits from the middle, and 15 seconds from full ahead to full astern. The practice water reads the last too, so the ferry answers its thrust handle there faster than before.
+- **The hull is tested against both harbours again**, now with the thrusters: it strikes nothing there and back.

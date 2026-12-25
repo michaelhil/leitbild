@@ -8,7 +8,7 @@ Read the section of the step you start.
   its child parts. A part split in two (coupling halves) is an assembly node with two child parts. Overlapping shells count twice. The
   message prints whole kilograms, so a small part reads "0".
 - A sentence in two parts' lists makes the two lists one order: word them apart ("Nobody under the spring"). Moving where a sentence
-  ends can mean rewording it in `packages/components`.
+  ends can mean rewording it in `H/packages/components`.
 - A component used more than once inside another (column sections) is named by its path on the card.
 - A label that begins with "The" reads "the the …" in the check's sentences.
 

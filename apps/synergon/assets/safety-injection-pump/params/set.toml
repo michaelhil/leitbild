@@ -8,7 +8,10 @@ spacer = { value = [-1149, -1130, -920, -900, 48, 56, 85], unit = "mm", range = 
 motor_half = { value = [-1235, -1171, -1150, 62, 85], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the half on the motor's shaft." }
 bolts = { value = [72, 13, 7], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: bolts of the spacer: radius of the circle, across the flats, height." }
 bolt_count = { value = 8, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
-guard = { value = [-1240, -806, 143, 140, -199], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the hood over the coupling, from and to, its half width outside and inside, its lower edge." }
+guard = { value = [-1240, -770, 143, 140, -199], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the hood over the coupling, from before the motor's half to 30 mm over the bearing housing, so that neither a hub nor the shaft between is bare; its half width outside and inside, its lower edge." }
+guard_end = { value = 118, unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the hood's end at the pump is a plate round the bearing housing, open downwards so that the hood lifts off: half the width of that opening, 8 mm more than the housing." }
+guard_feet = { value = 40, unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far each foot of the hood is turned out." }
+guard_slots = { value = [23, 4, 24, 3], unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the hood is slotted sheet, so that the coupling is seen while it turns: strips and rows of slots along the shaft, how many places a slot with its bridge takes, how many places lie over the arch, and how many times as wide as a slot a strip is: the slots are narrow, about 10 mm, so that no finger passes." }
 
 [motor]
 x = { value = [-2240, -1290], unit = "mm", range = 80, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the housing, from and to." }
@@ -16,12 +19,22 @@ r = { value = [290, 271, 25], unit = "mm", range = 15, class = "assumed", basis 
 stator = { value = [-2030, -1500, 158, 270], unit = "mm", range = 40, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: iron of the stator, from and to, bore and outside (radius)." }
 winding = { value = [80, 170, 225], unit = "mm", range = 15, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far the winding stands out at each end, and its two radii." }
 rotor = { value = [-2030, -1500, 155.5, 60, 45], unit = "mm", range = 40, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: iron of the rotor, from and to, its radius, the shaft in it and the shaft in its bearings." }
-cowl = { value = [-2400, -2241, 284, 279], unit = "mm", range = 30, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: hood of the fan, from and to, outside and inside." }
+cowl = { value = [-2400, -2180, 284, 279], unit = "mm", range = 30, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: hood of the fan, from and to (it ends on the rim of the end shield), outside and inside." }
+grille = { value = [3, 60], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the grille in the end of the hood: its sheet, and the radius of its closed middle." }
+grille_cells = { value = [64, 9, 4], unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: places round the grille, rings and gaps from the middle outwards, and every which place carries a spoke." }
+fan = { value = [-2370, -2310, 70, 250, 6], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the fan on the end of the shaft, under the hood: from and to, its hub and the tips of its blades (radius), a blade thick." }
+fan_blades = { value = 9, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+shield = { value = [70, 20, 12, 120], unit = "mm", range = 15, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: an end shield: how long, its rim, how far the rim steps in from the frame, and the hub of its bearing (radius)." }
+eye = { value = [14, 40, 30], unit = "mm", range = 8, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the lifting eye on top: its bar across, its hole across, and the boss it stands on. The motor is not lifted in the job here." }
 fins = { value = [22, 7], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: ribs of the housing, high and thick." }
 fin_count = { value = 32, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
-box = { value = [-1950, -1650, -430, -40, 200], unit = "mm", range = 40, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: box of its cables, on the front: along the shaft from and to, how far out, low and high." }
+box = { value = [-1950, -1650, -430, -40, 200], unit = "mm", range = 40, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its terminal box, on the front: along the shaft from and to, how far out, low and high." }
+box_parts = { value = [12, 10, 40, 36], unit = "mm", range = 8, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the lid of the terminal box, the rounding of its corners (its flange and screws follow it), and a cable gland across and long." }
+glands = { value = 3, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: glands under the box, one for each phase; they are plugged, the cables are not drawn." }
 feet = { value = [160, 285, -312, -180], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its feet: from the middle, to, underside, top." }
 feet_x = { value = [[-2150, -2000], [-1530, -1380]], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the two pairs, along the shaft." }
+foot = { value = [20, 12], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a foot is cast: its plate, and its web and gussets, thick." }
+hold_down = { value = [30, 34], unit = "mm", range = 6, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the bolt that holds a foot down: its nut across the flats, and how high nut, washer and stud end stand." }
 
 [frame]
 beam = { value = [-2400, 560, 226, 340, 110], unit = "mm", range = 40, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: two beams along the set, from and to, their inner and outer side from the middle, their height." }
@@ -29,6 +42,13 @@ across = { value = [-2400, -1850, -1080, -340, 460], unit = "mm", range = 40, cl
 wide = { value = 100, unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how wide those are." }
 pump_feet = { value = [226, 330, -31], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: posts under the feet of the barrel, from the middle, to, and their top." }
 guard_post = { value = [-1080, -980, -200], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: what the hood stands on, from and to, its top." }
+guard_seat = { value = [190, 10, 60], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the plate the hood's feet stand on, from the middle and thick, and how wide each of the two posts under it is." }
+corner = { value = 12, unit = "mm", range = 4, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the rounded edge of the hollow sections the frame is welded from." }
+cap = { value = [8, 12], unit = "mm", range = 4, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the plate on each post, how far it stands over and how thick. Under the barrel's feet it stays clear of the barrel." }
+gusset = { value = [70, 110, 10], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a gusset before and behind each post: along the beam, up, thick." }
+feet = { value = [-2300, -1700, -1180, -160, 460], unit = "mm", range = 60, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where a foot plate stands out of each beam, along the shaft; clear of the legs of the board." }
+foot = { value = [120, 50, 15], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a foot plate: long, how far it stands out of the beam, thick. No farther out than the board behind the motor." }
+anchor = { value = [24, 30], unit = "mm", range = 6, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: an anchor bolt in a foot plate: its nut across the flats, and how high it stands." }
 
 [pipes]
 suction = { value = [84.1, 77, 860], unit = "mm", range = 1, class = "assumed", basis = "standard_default", tier = "layout", evidence = "6 inch pipe with a wall of 7.1 mm (radius outside and inside), and how high it is drawn." }
@@ -36,6 +56,12 @@ outlet = { value = [57.1, 48.5, 1150], unit = "mm", range = 1, class = "assumed"
 back = { value = [24.1, 19, 1040], unit = "mm", range = 1, class = "assumed", basis = "standard_default", tier = "layout", evidence = "1 1/2 inch pipe with a wall of 5.1 mm: the return line, and as far as it is drawn along the shaft." }
 back_at = { value = 480, unit = "mm", range = 30, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: height of the return line above the shaft." }
 tee = { value = [400, 560, 72, 44, 100], unit = "mm", range = 15, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the piece from which it branches off, from and to in height, thick, the branch, and how far that reaches." }
+suction_flange = { value = [159, 37, 60, 103, 135, 11], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the flange the pipe from the tank ends in, of the kind that is welded on by its neck: its radius, thick, the neck long, the neck's radius at the disc, the circle of its bolt holes (radius), a hole (radius). The size such a flange has on a 6 inch pipe at low pressure, not taken from a table." }
+suction_bolts = { value = 12, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+outlet_flange = { value = [155, 54, 70, 81, 120.5, 17.5], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the same at the end of the pipe to the reactor. Thick and with few large bolts, as a flange for 12 MPa on a 4 inch pipe is; not taken from a table." }
+outlet_bolts = { value = 8, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+back_flange = { value = [90, 32, 50, 35, 62, 14.5], unit = "mm", range = 8, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the same at the end of the return line; not taken from a table." }
+back_bolts = { value = 4, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
 
 [check]
 z = { value = [600, 640, 672, 690, 800, 830, 860], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the check valve in the pipe to the reactor: lower end, end of the taper, neck, seat, top of the room, end of the taper, upper end." }

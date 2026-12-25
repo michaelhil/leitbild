@@ -2,7 +2,7 @@
 title: The pipeline, end to end
 tldr: How eleven phone photos became a parametric, articulated 3D asset and a browser viewer; each stage with its inputs, outputs, command, who does it and how long it took on this machine.
 status: living
-updated: 2026-11-23
+updated: 2026-12-24
 tags: [method, pipeline, performance]
 ---
 
@@ -11,8 +11,8 @@ tags: [method, pipeline, performance]
 ## TL;DR
 
 - Nothing is extracted from pixels. Photos are **measured** (cameras solved, points triangulated), the numbers go into **parameter files**, and **code** turns parameters into geometry.
-- The compiled asset is two files: a `.glb` model and a JSON **description file** (the manifest; see the [glossary](../00-overview/glossary.md)). Source of truth is `assets/rig-b/params/*.toml`, `assets/rig-b/spec/rig.toml` and `assets/rig-b/src/*.ts`.
-- The inner loop is fast: build 0.13 s, all checks 4 s, a six-view contact sheet 1.4 s (*measured*, one Apple M2 machine). The slow parts are agent work: measuring 48 min, modelling 27–41 min per component group, an independent review 27 min.
+- The compiled asset is two files: a `.glb` model and a JSON **description file** (the manifest; see the [glossary](../00-overview/glossary.md)). Source of truth is `assets/<asset>/params/*.toml`, `assets/<asset>/spec/rig.toml` and `assets/<asset>/src/*.ts`; this page follows the reference rig, `assets/rig-b/`.
+- The inner loop is fast: build 0.13 s, all the checks of that day 4 s, a six-view contact sheet 1.4 s (*measured* on 2026-11-23 on the project's laptop; one asset's checks take about 30 s today and the whole check about 30 minutes, [tool reference](../80-reference/tools.md)). The slow parts are agent work: measuring 48 min, modelling 27–41 min per component group, an independent review 27 min.
 - Every render an agent looks at comes from the same viewer page a person uses, driven headless.
 - An independent reviewer that never sees the builders' notes decides whether the model is credible; scripts decide everything numeric.
 
@@ -69,7 +69,7 @@ tags: [method, pipeline, performance]
 ## Stages
 
 Durations are from the project's timeline file (470 timed lines, 2026-11-23, 17:15–19:50 UTC) and from
-the agent harness. They come from **one Apple M2 machine** and one run; treat them as indications.
+the agent harness. They come from **one machine, the project's laptop,** and one run; treat them as indications.
 "Agent" durations are wall-clock for one agent, including its reading time.
 
 | # | Stage | Inputs | Outputs | Command or tool | Who | Duration (*measured*) |

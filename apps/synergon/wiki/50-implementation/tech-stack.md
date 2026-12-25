@@ -2,7 +2,7 @@
 title: Tech stack as built
 tldr: Bun and TypeScript, with three.js the only library that reaches the browser; Python reads the model file independently; headless Chromium makes every render. Since platform step 1 a small Bun server with no added package holds the shared scene (commands over HTTP, changes as server-sent events). Six pinned npm packages, all MIT or Apache-2.0; no Blender or photogrammetry.
 status: living
-updated: 2026-11-24
+updated: 2026-12-24
 tags: [stack, implementation, dependencies, repository, server]
 ---
 
@@ -17,7 +17,7 @@ tags: [stack, implementation, dependencies, repository, server]
 - The **measurement** used numpy, Pillow, OpenCV, SciPy and pycolmap in a throwaway Python environment outside the repository. The values it produced live in the parameter files; the scripts do not.
 - **Not used, on purpose:** Blender, automatic photogrammetry, segmentation models, a CAD kernel, a UI framework. Reasons and the tests behind them are in [Options considered](../20-decisions/options-considered.md).
 
-Versions are those on the build machine (one Apple M2, macOS) on 2026-11-23; the server's parts were
+Versions are those on the build machine (the project's laptop, macOS) on 2026-11-23; the server's parts were
 added on 2026-11-24. Decisions:
 [D-01](../20-decisions/decision-log.md#d-01) to [D-05](../20-decisions/decision-log.md#d-05),
 [D-13](../20-decisions/decision-log.md#d-13), [D-29](../20-decisions/decision-log.md#d-29).
@@ -79,12 +79,21 @@ stylesheets, the model files of the scene's assets and the person packages. No C
 
 ## Repository layout
 
+Paths are from Synergon's folder, `apps/synergon` of the house's repository. Every asset has the same four
+folders; the examples in the first four rows are the reference rig's.
+
 | Path | Holds | Committed |
 |---|---|---|
-| `assets/rig-b/params/` | every number of the asset as a parameter record: `devices.toml` (makers' data), one file per group, optional `measured.toml` (read last; overrides) | yes |
-| `assets/rig-b/spec/rig.toml` | the component tree, mount frames, joints, reference frames, the expected-motion and left/right tables | yes |
-| `assets/rig-b/src/` | one module per group (`platform.ts`, `seat.ts`, `pods.ts`, `stand.ts`, `pedals.ts`) and group helpers in `lib/` | yes |
-| `assets/rig-b/build/` | the built model file and description file | no (rebuilt in 0.2 s) |
+| `assets/<asset>/params/` (for example `assets/rig-b/params/`) | every number of the asset as a parameter record: `devices.toml` (makers' data), one file per group, optional `measured.toml` (read last; overrides) | yes |
+| `assets/<asset>/spec/rig.toml` | the component tree, mount frames, joints, reference frames, the expected-motion and left/right tables | yes |
+| `assets/<asset>/src/` | one module per group (for the rig `platform.ts`, `seat.ts`, `pods.ts`, `stand.ts`, `pedals.ts`) and group helpers in `lib/` | yes |
+| `assets/<asset>/build/` | the built model file and description file | no (rebuilt from source; the rig in well under a second) |
+| `assets/<asset>/component.toml`, `assets/library.toml` | what the asset is in the library: its roles, its label, its card; and the library's list of assets with their headings ([asset contract](../40-method/asset-contract.md)) | yes |
+| `jobs/<component>/` | a component's jobs and lessons, one file each ([the component page](component-page.md)) | yes |
+| `simulations/` | the small simulations ("runs") of components, one folder each, and what several share (the practice road, the practice place, the table of all runs) | yes |
+| `worlds/norway/` | the Norway page: a country to walk, drive and fly in ([geo data](../79-geo-data/overview.md)) | yes |
+| `packages/` | Synergon's own packages: `bar` (the control bar of whatever is driven), `ground`, `place` (a place several people work in). The packages shared with Leitbild are the house's, two folders up (`../../packages/components`, `street`, `map`) | yes |
+| `scenes/` | scene scripts: a room written as command steps (`scenes/README.md`) | yes |
 | `generator/` | parameter loader, expression evaluator, geometry kit and faceted cage, assembler, GLB writer, materials, generated screen images, build command, kit tests, developer note | yes |
 | `shared/` | code used by the generator, the viewer and the server: the pose function, the description-file types, math, plain-language words, kinematics, the command schemas, rooms, cabling, people | yes |
 | `server/` | the scene server and its tests | yes |
@@ -113,7 +122,7 @@ The owner asked for open source only and "as few dependencies or external softwa
 | Layer | What is needed | Count |
 |---|---|---|
 | In the browser | three.js | 1 library |
-| To build and check the asset | Bun; three.js; the glTF validator; Python 3 standard library; a Chromium binary for the browser checks | 1 runtime, 2 npm packages, 1 system Python, 1 browser binary |
+| To build and check an asset | Bun; three.js; the glTF validator; Python 3 standard library; a Chromium binary for the browser checks | 1 runtime, 2 npm packages, 1 system Python, 1 browser binary |
 | To develop | TypeScript, two type-definition packages, marked | 4 npm packages (13 more installed with them) |
 | To measure from photos (once per asset, outside the repository) | numpy, Pillow, OpenCV, SciPy, pycolmap | 5 PyPI packages in a throwaway environment |
 | To run the server (step 1) | Bun only; Node's built-in modules as Bun provides them | 0 packages |
@@ -141,11 +150,11 @@ which the project uses but does not install.
 | Weakness | Consequence | Status |
 |---|---|---|
 | The measurement scripts and the dimension table are not in the repository (they are in `work/`) | re-measuring after new photos means re-implementing the scripts from the [method page](../40-method/measuring-from-photos.md); the values and their evidence are in the parameter files | open |
-| The geometry kit is hand-written | its correctness rests on 5 known-answer tests and the checks; no solid-modelling kernel stands behind it | accepted |
+| The geometry kit is hand-written | its correctness rests on known-answer tests and the checks; no solid-modelling kernel stands behind it | accepted |
 | Chromium comes from a cache that another tool installed | a fresh machine needs a Chromium binary (`SYNERGON_CHROME`) before it can render or run the browser checks | open |
-| Only `build` takes `--asset`; `check`, `render`, `serve` and `dist` assume the first asset's id | a second asset needs those tools generalised | open (noted in the Skill) |
+| Only `build` takes `--asset`; `check`, `render`, `serve` and `dist` assume the first asset's id | a second asset needs those tools generalised | closed for `check`, `render` and `serve`, which take `--asset <id>` ([tool reference](../80-reference/tools.md)) |
 | Parameter files and the spec are shared between parallel agents | one agent's syntax error stops another agent's build; about ten such failures in two rounds | open; the remedy is one working copy per agent |
-| Frame rate and exposure measured only in headless Chromium on one Apple M2 | no data for weaker laptops or phones | [I-15](../60-lessons/ideas.md#i-15) |
+| Frame rate and exposure measured only in headless Chromium on one laptop | no data for weaker laptops or phones | [I-15](../60-lessons/ideas.md#i-15) |
 | Two Python versions (3.11 and 3.13) were used by two agents | harmless for the throwaway environments; the committed reader needs only the standard library | accepted |
 | Transitive type-definition packages (nine) | install size only; nothing ships | accepted |
 | The Caddy file and the server's systemd unit cannot be tried on the laptop (no Caddy, no systemd on macOS) | they are validated only on the host, by the setup script (`caddy validate`, `systemd-analyze verify`, `--probe`) | accepted; done on the host on 2026-11-24 ([the setup script](server-and-host-setup.md#the-setup-script-and-the-host-checks)) |

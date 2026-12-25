@@ -78,7 +78,7 @@ export const describe = (net: CountryNetwork, found: Found): TrainWay => {
   for (let k = speeds.length - 2; k > 0; k--) {
     const [from, kmh] = speeds[k]!, before = speeds[k - 1]![1], [to, after] = speeds[k + 1]!
     if (kmh !== undefined || before === undefined || before !== after || to - from > RULE.sameSpeedM) continue
-    assumed.unshift({ from, to }); speeds.splice(k, 2)
+    assumed.unshift({ from, to }); speeds.splice(k, 2); k--   // the one before is known, and may be the last one now
   }
   const shape: [number, number, number][] = []
   for (const leg of on) {
@@ -116,7 +116,7 @@ export const describe = (net: CountryNetwork, found: Found): TrainWay => {
   for (const turn of turns) warn('turn', `The train must turn round at ${turn.station}: it goes on the other way from there.`, [{ from: turn.at, to: turn.at }])
   const slow = where(leg => speedOn(net, leg.piece, leg.back) === undefined).filter(s => !assumed.some(a => s.from >= a.from - 0.5 && s.to <= a.to + 0.5))
   if (total(assumed) >= WORTH) warn('assumed', `No speed is known for ${far(total(assumed))} of the way, and the one before and after, the same on both sides, is taken there: ${longest(assumed)}.`, assumed, total(assumed))
-  if (total(slow) >= WORTH) warn('speed', `No speed is known for ${far(total(slow))} of the way; the longest stretches are ${longest(slow)}.`, slow, total(slow))
+  if (total(slow) >= WORTH) warn('speed', `No speed is known for ${far(total(slow))} of the way, where trains keep to ${RULE.unknownKmh} km/h; the longest stretches are ${longest(slow)}.`, slow, total(slow))
   const directed = (leg: typeof on[number]): boolean => leg.way.prefers === 'forward' || leg.way.prefers === 'backward'
   const against = where(leg => directed(leg) && net.wrong[leg.piece * 2 + (leg.back ? 1 : 0)] === 1).filter(s => s.to - s.from >= PARTING)
   if (against.length > 0) warn('against', `${far(total(against))} of the way run against the direction the map gives the track: ${longest(against)}.`, against, total(against))
@@ -166,6 +166,39 @@ const tight = (shape: TrainWay['shape'], turns: ReadonlyArray<number>): Stretch[
   }
   return found
 }
+/** m of rails past the place where a train changes ends that are looked at for it to stand on. */
+const BEYOND = 300
+/** The rails straight on from where a leg ends, its own piece first. */
+const onwards = (net: CountryNetwork, last: Leg): Leg[] => {
+  const legs: Leg[] = [], seen = new Set<number>(); let { piece, back, to: from } = last, left: number = BEYOND
+  for (;;) {
+    const { a, b, lengthM } = net.pieces[piece]!, room = back ? from : lengthM - from, run = Math.min(room, left)
+    legs.push({ piece, back, from, to: back ? from - run : from + run, turned: false }); seen.add(piece); left -= run
+    if (left <= 0) return legs
+    const out = [piece, back ? 0 : 1] as const, joint = back ? a : b
+    const next = net.joints[joint]!.ends.filter(end => !seen.has(end[0]) && leads(net, joint, out, end) === 'yes').sort((x, y) => Number(isSiding(net, x[0])) - Number(isSiding(net, y[0])) || net.bend(out, x) - net.bend(out, y) || x[0] - y[0])[0]
+    if (next === undefined) return legs
+    piece = next[0]; back = next[1] === 1; from = back ? net.pieces[piece]!.lengthM : 0
+  }
+}
+/**
+ * A way cut where the train turns round, each part with the rails past that place too: the train comes in over them on the
+ * one part and leaves over them on the next. `beyond`: m of them at the part's end, and at its beginning.
+ */
+export interface Part { readonly way: TrainWay; readonly beyond: { readonly begins: number; readonly ends: number } }
+export const partsOf = (net: CountryNetwork, way: TrainWay): ReadonlyArray<Part> => {
+  if (way.turns.length === 0) return [{ way, beyond: { begins: 0, ends: 0 } }]
+  const parts: Leg[][] = [[]], beyond: number[] = [0]
+  for (const leg of way.legs) {
+    const on = parts.at(-1)!
+    if (!leg.turned) { on.push(leg); continue }
+    const last = on.pop()!, rest = onwards(net, last)
+    on.push({ ...last, to: rest[0]!.to }, ...rest.slice(1))
+    beyond.push(rest.reduce((sum, { from, to }) => sum + Math.abs(to - from), 0))
+    parts.push([...rest.slice(1).reverse().map(l => ({ piece: l.piece, back: !l.back, from: l.to, to: l.from, turned: false })), { ...leg, from: rest[0]!.to, turned: false }])
+  }
+  return parts.map((legs, k) => ({ way: describe(net, { legs, cost: 0 }), beyond: { begins: beyond[k]!, ends: beyond[k + 1] ?? 0 } }))
+}
 const byPiece = new WeakMap<CountryNetwork, Map<number, { station: Station; spot: Spot }[]>>()
 const stationsByPiece = (net: CountryNetwork): Map<number, { station: Station; spot: Spot }[]> => {
   const had = byPiece.get(net)
@@ -175,18 +208,33 @@ const stationsByPiece = (net: CountryNetwork): Map<number, { station: Station; s
   byPiece.set(net, all); return all
 }
 
-/** Everything that can be reached over the rails, turning wherever one likes. */
+/** Everything that can be reached over rails of the same kind, turning wherever one likes: no train goes from a narrow gauge on to the ordinary one. */
 const joined = (net: CountryNetwork, from: ReadonlyArray<Spot>): Set<number> => {
-  const seen = new Set(from.map(spot => spot.piece)), open = [...seen]
-  for (let k = open.pop(); k !== undefined; k = open.pop()) for (const joint of [net.pieces[k]!.a, net.pieces[k]!.b]) for (const [next] of net.joints[joint]!.ends) if (!seen.has(next)) { seen.add(next); open.push(next) }
+  const seen = new Set(from.map(spot => spot.piece)), open = [...seen], kind = (piece: number): string => net.pieces[piece]!.way.kind
+  for (let k = open.pop(); k !== undefined; k = open.pop()) for (const joint of [net.pieces[k]!.a, net.pieces[k]!.b]) for (const [next] of net.joints[joint]!.ends) if (!seen.has(next) && kind(next) === kind(k)) { seen.add(next); open.push(next) }
   return seen
+}
+const longOf = (net: CountryNetwork, on: ReadonlySet<number>, is: (piece: number) => boolean = () => true): number => [...on].reduce((sum, k) => sum + (is(k) ? net.pieces[k]!.lengthM : 0), 0)
+/** The gauge most of it has, in mm, where the map gives one. */
+const gaugeOf = (net: CountryNetwork, on: ReadonlySet<number>): number | undefined => {
+  const by = new Map<number, number>()
+  for (const k of on) { const { way, lengthM } = net.pieces[k]!; if (way.gauge !== undefined) by.set(way.gauge, (by.get(way.gauge) ?? 0) + lengthM) }
+  return [...by].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0]
 }
 const whyNot = (net: CountryNetwork, from: Station, to: Station, a: ReadonlyArray<Spot>, b: ReadonlyArray<Spot>): string => {
   const one = joined(net, a)
   if (b.some(spot => one.has(spot.piece))) return `There are rails from ${from.name} to ${to.name}, but a train would have to turn round where there is no station.`
   const other = joined(net, b), loose = (on: Set<number>) => net.joints.filter(joint => joint.ends.length === 1 && on.has(joint.ends[0]![0]) && net.pieces[joint.ends[0]![0]]!.main), ends = loose(other); let gap = Infinity
   for (const p of loose(one)) for (const q of ends) gap = Math.min(gap, Math.hypot(...step(p.lon, p.lat, q.lon, q.lat)))
-  return `The rails at ${from.name} and those at ${to.name} do not join in the map${gap < 1_000 ? `; at the nearest there are ${far(gap)} between their ends` : ''}.`
+  // The shorter of the two is the one that stands apart, and is told of: where else it goes, and what sort of line it is.
+  const [apart, at, rest] = longOf(net, one) < longOf(net, other) ? [one, from, other] as const : [other, to, one] as const, long = longOf(net, apart)
+  const names = [...new Set(net.stations.filter(s => s.name !== undefined && s.name !== at.name && (s.kind === 'station' || s.kind === 'halt') && s.spots.some(spot => apart.has(spot.piece))).sort((x, y) => Number(x.kind === 'halt') - Number(y.kind === 'halt') || x.id - y.id).map(s => s.name!))]
+  const gauge = gaugeOf(net, apart), usual = gaugeOf(net, rest), told = [
+    ...(names.length === 0 ? [] : [`with ${list(names.length > 4 ? [...names.slice(0, 3), `${names.length - 3} more`] : names)}`]),
+    ...(gauge === undefined || usual === undefined || gauge === usual ? [] : [`its rails ${gauge} mm apart and not ${usual}`]),
+    ...(longOf(net, apart, k => net.pieces[k]!.way.use === 'tourism') > long / 2 ? ['kept for visitors'] : []),
+  ]
+  return `The rails at ${from.name} and those at ${to.name} do not join in the map${gap < 1_000 ? `; at the nearest there are ${far(gap)} between their ends` : ''}. ${at.name} is on a line of its own, ${far(long)} of track${told.length === 0 ? '' : `, ${told.join(', ')}`}.`
 }
 /** The tracks of a station a train can stand on: its main tracks, or if it has none, what there is. */
 const tracksOf = (net: CountryNetwork, station: Station): ReadonlyArray<Spot> => { const main = station.spots.filter(spot => net.pieces[spot.piece]!.main); return main.length > 0 ? main : station.spots }
@@ -201,15 +249,22 @@ export const findWays = (net: CountryNetwork, from: Station, to: Station): WayAn
   if (a.length === 0 || b.length === 0) return { is: 'none', why: `No track is known at ${(a.length === 0 ? from : to).name}.` }
   const asked = ([['only', false], ['only', true], ['rather', false], ['rather', true], ['any', false]] as const).flatMap(([passengers, turns]) => search(net, a, b, { passengers, turns }) ?? [])
   if (asked.length === 0) return { is: 'none', why: whyNot(net, from, to, a, b) }
-  /** Seconds as the driver has them, sidings and wrong tracks counted by the rule, and what a link for freight trains puts a way behind. */
+  /** Whether it takes a link for freight trains. */
+  const link = ({ legs }: Found): boolean => stretches(measure(net, legs).filter(leg => passengersOn(net, leg.piece) !== 'yes').map(leg => ({ from: leg.start, to: leg.start + leg.lengthM }))).some(s => s.to - s.from >= RULE.linkM)
+  const runs = (leg: Leg): number => (leg.turned ? RULE.turnS : 0) + Math.abs(leg.to - leg.from) * 3.6 / (speedOn(net, leg.piece, leg.back) ?? RULE.unknownKmh)
+  /** Seconds as the driver has them, and with sidings and wrong tracks counted by the rule. */
+  const seconds = ({ legs }: Found): number => legs.reduce((sum, leg) => sum + runs(leg), 0)
   const price = ({ legs }: Found): number => legs.reduce((sum, leg) => {
     const run = leg.piece * 2 + (leg.back ? 1 : 0)
     return sum + (leg.turned ? RULE.turnS : 0) + Math.abs(leg.to - leg.from) * 3.6 / (speedOn(net, leg.piece, leg.back) ?? RULE.unknownKmh) * (isSiding(net, leg.piece) ? RULE.siding : 1) * (1 + (RULE.wrongSide - 1) * net.wrong[run]!)
-  }, stretches(measure(net, legs).filter(leg => passengersOn(net, leg.piece) !== 'yes').map(leg => ({ from: leg.start, to: leg.start + leg.lengthM }))).some(s => s.to - s.from >= RULE.linkM) ? RULE.passengersFirstS : 0)
+  }, 0)
+  const [own, linked] = [false, true].map(is => asked.filter(found => link(found) === is).sort((x, y) => price(x) - price(y))) as [Found[], Found[]]
+  const ownFirst = own.length === 0 || linked.length === 0 || seconds(own[0]!) <= seconds(linked[0]!) + RULE.passengersFirstS
   const ways: { found: Found; way: TrainWay }[] = []
-  for (const found of [...asked].sort((x, y) => price(x) - price(y))) {
+  for (const found of ownFirst ? [...own, ...linked] : [...linked, ...own]) {
     const pieces = new Map(found.legs.map(leg => [leg.piece, Math.abs(leg.to - leg.from)])), way = describe(net, found), first = ways[0]
-    if (ways.some(({ found: had, way: known }) => had.legs.reduce((sum, leg) => sum + (pieces.has(leg.piece) ? Math.abs(leg.to - leg.from) : 0), 0) >= SAME * Math.min(known.lengthM, way.lengthM))) continue
+    // One on which the train need not turn is another way, however much of a long one is the same.
+    if (ways.some(({ found: had, way: known }) => (known.turns.length === 0 || way.turns.length > 0) && had.legs.reduce((sum, leg) => sum + (pieces.has(leg.piece) ? Math.abs(leg.to - leg.from) : 0), 0) >= SAME * Math.min(known.lengthM, way.lengthM))) continue
     if (first === undefined) { ways.push({ found, way }); continue }
     if (way.runningS > LONGER * first.way.runningS) continue
     const here = new Set(way.stations.map(s => s.name)), missed = first.way.stations.filter(s => s.kind === 'station' && !here.has(s.name)), told = [...new Set([...first.way.turns.map(turn => turn.station), ...missed.map(s => s.name)])].filter(name => !here.has(name))

@@ -2,7 +2,7 @@
 title: "Operator desk: a second object built from photos"
 tldr: A control-room desk with five screens was turned into a 3D model with named, movable parts from 15 phone photos and 21 measuring-app screenshots in one evening. It is recognisable and good enough for room layout; its sizes are unverified (probably within 2–4 %) and its motions are assumed. Ten tape readings would change that.
 status: living
-updated: 2026-12-01
+updated: 2026-12-24
 order: 1
 tags: [operator-desk, results, feasibility, images]
 ---
@@ -12,7 +12,7 @@ tags: [operator-desk, results, feasibility, images]
 ## TL;DR
 
 - A control-room desk (curved top, five screens, rear wall, canopy) was modelled from **15 phone photos and 21 screenshots of a phone's measuring app**, all taken in eleven minutes. The work took one AI modeller about three hours, plus about 80 minutes of independent review and audit.
-- The result is a **recognisable model divided into 30 named parts** with 6 screen surfaces. Three independent reviewers each accepted it "with minor fixes", and a fourth, checking the last fixes, accepted it outright.
+- The result is a **recognisable model divided into named parts** and screen surfaces (30 parts when it was reviewed; the count of today is in the [table below](#what-was-modelled)). Three independent reviewers each accepted it "with minor fixes", and a fourth, checking the last fixes, accepted it outright.
 - **Sizes are unverified.** Nobody has held a tape against the desk. They are probably within 2–4 %; the overall width is 2.41 m ± 0.07 m. Six in ten of the model's numbers are assumed or invented, and each one says so.
 - **Verdict: feasible** for placing the desk in a room and for a first look at sight lines. **Not yet** for anything that depends on how far the top rises or how far a screen tilts: both are assumed. Since 2026-12-01 the model can be raised to a standing height (top at up to 1.22 m), with the whole upper console rising together: an assumed mechanism, [described below](#raised-to-a-standing-height).
 - The most valuable thing in the photo set was **a metre rule lying on the desktop**. The phone's measuring app was only good to about ±3 cm, and worse on dark glossy screens.
@@ -24,39 +24,41 @@ covered, and nothing identifies the site, the desk's maker or any person.
 
 ## The result
 
-![The finished model seen from the front left: curved two-tone desktop, three small screens, keyboard unit, two large screens, canopy](../img/operator-desk/final-three-quarter.jpg)
-*The finished model (build efa3d875): 11,138 triangles, 30 parts, 6 screen surfaces. Screens are blank on purpose.*
+![The model of 27 November 2026 seen from the front left: curved two-tone desktop, three small screens, keyboard unit, two large screens, canopy](../img/operator-desk/final-three-quarter.jpg)
+*The model as reviewed on 27 November 2026 (build efa3d875): 11,138 triangles, 30 parts, 6 screen surfaces, the screens blank. Since then the model has gained lamps, cable ports and the lifting columns of the rear wall; its fabric is lighter and its screens show pictures. This picture and the two below were not taken again.*
 
 ![Photograph of the desk from the front right with all screens masked](../img/operator-desk/photos/photo-05.jpg)
 ![The model rendered through the same camera position as the photograph](../img/operator-desk/reviewed-photo-camera.jpg)
-*Left: one of the photographs (masked). Right: the model seen from the same spot with the same lens. This photo was held back during measuring, so it is a fair test: the model agrees with it to about 5 cm.*
+*Left: one of the photographs (masked). Right: the model of 27 November seen from the same spot with the same lens. This photo was held back during measuring, so it is a fair test: the model agrees with it to about 5 cm.*
 
-![Six views of the finished model: front, rear, left, right, top and a perspective view, each with a half-metre scale bar](../img/operator-desk/final-sheet.jpg)
-*The finished model from six sides, with a 0.5 m scale bar in each view.*
+![Six views of the model of 27 November 2026: front, rear, left, right, top and a perspective view, each with a half-metre scale bar](../img/operator-desk/final-sheet.jpg)
+*The model of 27 November from six sides, with a 0.5 m scale bar in each view. The footer in the picture gives the counts of that build.*
 
-The desk is now one of the objects that can be placed in a room in the Synergon room editor, next to
-the two operator stations built earlier.
+The desk can be placed in a room in Synergon's scene editor, like every asset of the library. The two
+pictures below show it in the small demo room of November 2026, beside two copies of the reference
+station (Rig B).
 
 ![Floor plan of an 8 by 6 metre room with two operator stations and the operator desk against the right wall](../img/operator-desk/room-plan.png)
 ![The same room in a 3D view, the operator desk in the near corner seen from behind](../img/operator-desk/room-3d.png)
-*The desk placed in the default 8 × 6 m room: floor plan and 3D view (local build at the time of writing).*
+*The desk placed in the small 8 × 6 m demo room of November 2026: floor plan and 3D view (local build at the time of writing).*
 
 ## What was modelled
 
 A workstation for one operator: a curved desktop with a wood centre and grey wings, standing on two
-legs with fabric end screens; a shelf with three small screens; a keyboard unit with its own touch
-panel, and a mouse; a rear wall with fabric fields and an open base for equipment; two large screens
-hung on the wall; and a canopy with a light strip, two spotlights and a fan plate.
+legs with fabric end screens; a shelf with three small displays; a keyboard unit with its own touch
+panel, and a mouse; a rear wall with fabric fields and an open base for equipment; two large displays
+hung on the wall; and a canopy with a light strip, two spotlights and a fan grille. (These pages also
+say "screen" for a display; an "end screen" is a fabric wing at the end of the desk.)
 
 | | |
 |---|---|
-| Overall size | 2.41 m wide (± 0.07), 1.17 m deep, 1.98 m high: **unverified** |
+| Overall size | 2.41 m wide (± 0.07), 1.18 m deep, 1.98 m high: **unverified** |
 | Desk height as photographed | 0.77 m (± 0.03) |
 | Parts | 31 named parts in 5 groups, plus 6 screen surfaces (30 as reviewed; the wall's two lifting columns were added on 2026-12-01 as one part) |
-| Motions | 6: desk height and the tilt of each of the five screens. All assumed. Desk height: up to 0.45 m above the photographed height, the rear wall with canopy and large screens rising with the top; locked for scripts unless they ask for an assumed adjustment |
-| Reference points | 13, for example the centre of each screen, the front edge of the desktop, an assumed seated and standing eye position |
-| Numbers behind the model | 130. From photos: 52. Assumed: 62. Invented (parts never seen): 16. From a tape: 0 |
-| File | one 0.42 MB file in the open glTF format, with a description file listing every part and number |
+| Motions | 6: desk height and the tilt of each of the five displays. Every range is assumed; of the small displays' tilt the mechanism is seen, in one position. Desk height: up to 0.45 m above the photographed height, the rear wall with canopy and large screens rising with the top; locked for scripts unless they ask for an assumed adjustment |
+| Reference points | 15, for example the centre of each screen, the front edge of the desktop, an assumed seated and standing eye position, the two cable ports |
+| Numbers behind the model | 141. From photos: 52. Assumed: 68. Invented (parts never seen): 21. From a tape: 0 |
+| File | one 0.47 MB file in the open glTF format (11,422 triangles), with a description file listing every part and number |
 
 Not modelled, on purpose: cables, what the screens show, logos, single keys.
 
@@ -75,10 +77,10 @@ that **the whole upper console rises with the top** ([D-70](../20-decisions/deci
 - **Reviewed twice.** A first independent reviewer rejected the raised rear wall: its side boards and columns hung in the air. The base was then given the boards' lower lengths, the column sleeves and a top member. A second, fresh reviewer accepted it "with minor fixes" and named three conditions: a screen post that would pass through the base's front panel when the lift starts (fixed: the base is now 10 cm deep, inside its range, and the post's foot ends under the post; 9 mm clear over the first 8 cm of travel, by script), the raised heights written into the model's description (done), and a look at the lift being moved in the viewer (made on the public site at the release, see the [log](../log.md)). The fixes were checked by the coordinator, not by a third reviewer. Left as they are: the leg columns are plain slabs with 19 cm still in the leg at full height, and the joint in the side boards shows as a fine line ([D-70](../20-decisions/decision-log.md#d-70)).
 
 ![The operator desk model raised by 35 centimetres: desktop, small screens, rear wall, large screens and canopy have risen together; the legs and the wall's base stand on the floor](../img/operator-desk/standup-three-quarter.jpg)
-*The model raised by 35 cm, top at 1.12 m. Legs and equipment base stay on the floor; dark lifting columns show between them and the raised parts.*
+*The model raised by 35 cm, top at 1.12 m (picture of 1 December 2026, a day before the fabric was made lighter). Legs and equipment base stay on the floor; dark lifting columns show between them and the raised parts.*
 
 ![The raised operator desk model from behind: the wall's fabric fields and the upper side boards have risen, two dark columns join them to the open base, which stands on the floor](../img/operator-desk/standup-rear.jpg)
-*From behind at the full 45 cm. The base stays on the floor with the lower ends of the side boards; two assumed columns carry the wall out of sleeves in the base.*
+*From behind at the full 45 cm (picture of 1 December 2026). The base stays on the floor with the lower ends of the side boards; two assumed columns carry the wall out of sleeves in the base.*
 
 ## Is this a feasible approach?
 

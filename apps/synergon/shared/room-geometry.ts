@@ -1,3 +1,4 @@
+import { LAYOUTS } from "../simulations/layouts/index.ts";
 import { roomPoint, type AssetPlace, type RoomPerson, type RoomRelease } from "./room.ts";
 import { clean, type RoomWall, type XY } from "./room-shape.ts";
 /** A doorway: its id, its wall, and from…to along the wall from its first corner (a ShapeOpening is one). */
@@ -11,8 +12,13 @@ const SIDES = ["min-y", "max-x", "max-y", "min-x"];
 const side = (p: Footprint, i: number) => p.id + "/footprint." + SIDES[i];
 const EPS = 1e-10;
 
+/** The box round a placed thing on the floor, from its floor anchor: its release's, or for a model whose size is set (simulations/layouts/) that of its own settings. */
+export function outline({ pose = {} }: Partial<Pick<AssetPlace, "pose">>, release: Pick<RoomRelease, "asset" | "joints" | "footprint">): RoomRelease["footprint"] {
+  const laid = LAYOUTS[release.asset];
+  return laid ? laid.outline(Object.fromEntries(release.joints.filter(j => j.setting).map(j => [j.id, Number(pose[j.id] ?? j.neutral)]))) : release.footprint;
+}
 export function footprint(asset: AssetPlace, release: RoomRelease): Footprint {
-  const { min, max } = release.footprint;
+  const { min, max } = outline(asset, release);
   const local: XY[] = [[min[0], min[1]], [max[0], min[1]], [max[0], max[1]], [min[0], max[1]]];
   return { id: asset.id, vertices: local.map(([x, y]) => {
     const world = roomPoint(asset, [x, y, 0]);

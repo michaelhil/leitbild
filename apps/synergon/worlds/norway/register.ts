@@ -22,7 +22,7 @@ export interface Entry {
 /** A spot in a place's own metres, and which way one looks there, rad from north to the east. */
 export interface Spotted { at: readonly [number, number]; turn: number }
 export interface Worked {
-  /** Its files in ./places: its loose ground and walls, and its hard floor. */ ground: string; heights: string; /** One word for such a place, in what the page says of it. */ called: string; /** Its other names, the town it belongs to, and what is said of it near it. */ others: readonly string[]; town: string; note: string;
+  /** Its files in ./places: its loose ground and walls, and its hard floor. */ ground: string; heights: string; /** And the plant that stands in it (./plant.ts), where there is one. */ plant?: string; /** One word for such a place, in what the page says of it. */ called: string; /** Its other names, the town it belongs to, and what is said of it near it. */ others: readonly string[]; town: string; note: string;
   /** Where one arrives, with everything in sight; and by car, on the public road. */ arrives: Spotted; gate: Spotted; /** The look from the air: how far it is tilted, rad, and m over the ground. */ above: Spotted & { tilt: number; high: number };
   /** The machines one can sit in, by their names in its file, and what the page's button says. */ machines: Readonly<Record<string, string>>;
 }

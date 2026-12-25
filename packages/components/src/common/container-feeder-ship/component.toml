@@ -44,6 +44,34 @@ block-coefficient = { value = "0.62 1", range = 0.03, label = "Block coefficient
 gross-tonnage = { value = "7852 1", label = "Gross tonnage", class = "document", evidence = "[3] The pilot card. The builder's sheet gives 7,950 for the type [1]." }
 capacity = { value = "788 count", label = "Places for twenty-foot units", class = "document", evidence = "[1] 206 in the holds and 582 on deck; 90 sockets for refrigerated ones. Places, not a load: 788 units of 14 t would weigh more than the ship can carry. The drawn boxes are forty-foot ones, 8 ft 6 in high: with higher boxes the bridge sees less." }
 boxes-on-deck = { value = "264 count", label = "Forty-foot boxes drawn on a full deck", class = "document", evidence = "[1] As many forty-foot places as the sheet names on deck: seven bays, six tiers aft down to three forward." }
+# what the load does to it: where its boxes stand, what weighs what, and what the hull displaces. Lists have one entry a bay, a tank or a draught; places are told ahead of amidships and above the keel
+deck-bays-ahead = { value = [-47.60, -32.85, -19.16, 0.99, 14.68, 34.54, 48.23], unit = "m", range = 0.5, label = "Bays on deck: the middle of each, ahead of amidships", class = "photo", evidence = "Measured on the sheet's side view [1], from aft forward: seven bays of forty-foot boxes." }
+deck-bays-up = { value = [11.73, 11.73, 11.73, 11.73, 11.73, 14.63, 14.63], unit = "m", range = 0.3, label = "Bays on deck: what the lowest boxes stand on, above the keel", class = "photo", evidence = "Measured on the side view [1]." }
+deck-bays-rows = { value = [8, 8, 8, 8, 8, 8, 6], unit = "count", label = "Bays on deck: boxes side by side", class = "photo", evidence = "[1] The deck plan." }
+deck-bays-tiers = { value = [6, 6, 6, 5, 5, 3, 3], unit = "count", label = "Bays on deck: boxes one on another when the deck is full", class = "photo", evidence = "[1] The side view: stepped down forward so that the bridge sees over them." }
+deck-bays-half = { value = [3, 3, 3, 3, 2, 2, 1], unit = "count", label = "Bays on deck: boxes one on another when the deck is half full", class = "assumed", evidence = "Own: 132 boxes, the lower tiers of the full deck." }
+deck-bays-fewer = { value = [0, 0, 0, 0, 0, 0, 1], unit = "count", label = "Bays on deck: how many tiers fewer the outer rows have", class = "photo", evidence = "[1] The foremost bay narrows upward." }
+hold-bays-ahead = { value = [-32.85, -19.16, 0.99, 14.68, 34.54, 48.23], unit = "m", range = 1, label = "Bays in the holds: the middle of each, ahead of amidships", class = "assumed", evidence = "Own: under the bays on deck, two to a hold; the sheet shows three holds [1]." }
+hold-bays-up = { value = [1.4, 1.4, 1.4, 1.4, 2.0, 3.5], unit = "m", range = 0.3, label = "Bays in the holds: the floor, above the keel", class = "assumed", evidence = "Own: a double bottom of 1.4 m, higher where the hull narrows forward." }
+hold-bays-rows = { value = [7, 7, 7, 7, 5, 3], unit = "count", label = "Bays in the holds: boxes side by side", class = "assumed", evidence = "Own split of the 97 forty-foot places the sheet gives for the holds [1]." }
+hold-bays-tiers = { value = [3, 3, 3, 3, 2, 1], unit = "count", label = "Bays in the holds: boxes one on another", class = "assumed", evidence = "Own split of the same 97 places; between the floor and the covers there is room for three." }
+row-gap = { value = "0.08 m", range = 0.04, label = "Between two rows of boxes", class = "assumed", evidence = "Own: as the twist locks' fittings leave it." }
+stack-limit = { value = "100 t", range = 20, label = "What a stack on deck may weigh, at most", class = "assumed", evidence = "The covers of ships like it carry 80 to 100 t a stack of forty-foot boxes." }
+empty-ship-ahead = { value = "-11 m", range = 2, label = "Middle of the empty ship's weight, ahead of amidships", class = "assumed", evidence = "Own: house, engine and funnel stand right aft. No document states it." }
+empty-ship-up = { value = "8.2 m", range = 0.7, label = "Middle of the empty ship's weight, above the keel", class = "assumed", evidence = "Own: some nine tenths of the depth to the main deck, as for ships with a high house. No document states it." }
+stores = { value = "700 t", range = 300, label = "Fuel, water, stores and crew on an ordinary voyage", class = "assumed", evidence = "Own: about two thirds of the 974 m3 of fuel and the 74 m3 of water its tanks hold [1]." }
+stores-ahead = { value = "-20 m", range = 10, label = "Middle of the stores, ahead of amidships", class = "assumed", evidence = "Own: the tanks lie before the engine room." }
+stores-up = { value = "4 m", range = 1.5, label = "Middle of the stores, above the keel", class = "assumed", evidence = "Own." }
+ballast-tanks = { value = [600, 900, 900, 700, 900, 713], unit = "t", label = "Ballast tanks: what each holds, from the fore peak aft, then the side tanks", class = "assumed", evidence = "Together the 4,598 m3 of the sheet [1] in sea water; the split is our own." }
+ballast-tanks-ahead = { value = [60, 38, 10, -25, 30, -15], unit = "m", range = 5, label = "Ballast tanks: the middle of each, ahead of amidships", class = "assumed", evidence = "Own split." }
+ballast-tanks-up = { value = [4.5, 0.9, 0.8, 0.8, 5, 5], unit = "m", range = 1, label = "Ballast tanks: the middle of each, above the keel", class = "assumed", evidence = "Own split: fore peak, three in the double bottom, two along the sides." }
+stiffness-least = { value = "0.8 m", range = 0.2, label = "Metacentric height the officers keep at least", class = "assumed", evidence = "[12] The lashings of a feeder of 134 m were laid out for 0.8 m; it sailed with 0.94 to 1.88 m." }
+table-draught = { value = [2.5, 3.5, 4.5, 5.5, 6.5, 7.33, 8.2], unit = "m", label = "Table of the hull: draughts", class = "computed", evidence = "Summed over the lines of the drawn hull, in sea water of 1,025 kg/m3; so are the five lists that follow." }
+table-displacement = { value = [3266, 5005, 6909, 8985, 11240, 13249, 15437], unit = "t", label = "Table of the hull: what it displaces at each draught", class = "computed", evidence = "The drawn hull. At the design draught 0.4 % less than the displacement stated above." }
+table-metacentre = { value = [16.6, 13.27, 11.7, 11.04, 10.78, 10.55, 10.32], unit = "m", label = "Table of the hull: metacentre above the keel", class = "computed", evidence = "The drawn hull." }
+table-metacentre-along = { value = [295.54, 248.45, 227.22, 219.84, 219.44, 217.7, 198.36], unit = "m", label = "Table of the hull: metacentre above the keel, lengthwise", class = "computed", evidence = "The drawn hull." }
+table-buoyancy = { value = [6.55, 5.36, 4.02, 2.48, 0.7, -0.91, -2.43], unit = "m", label = "Table of the hull: middle of the water it displaces, ahead of amidships", class = "computed", evidence = "The drawn hull." }
+table-flotation = { value = [4.27, 1.92, -0.96, -4.42, -8.3, -11.25, -11.5], unit = "m", label = "Table of the hull: middle of the waterline, ahead of amidships", class = "computed", evidence = "The drawn hull." }
 crew = { value = "15 count", label = "Crew", class = "document", evidence = "[1] Fifteen persons, page 1." }
 # what drives and steers
 power = { value = "8400 kW", label = "Engine power", class = "document", evidence = "[3] The pilot card: one diesel engine of 8,400 kW through a gearbox. The builder's sheet offers the type with 6,000 kW at 750 rpm for 17 knots, too [1]." }
@@ -83,6 +111,7 @@ sources = { value = [
   "[9] Brochure of a kindred feeder of 134 m with its displacement, https://mmred.no/images/Dina_Trader_Brochure-2022.pdf, read",
   "[10] Pilot transfer arrangements, resolution A.1045(27), https://wwwcdn.imo.org/localresources/en/KnowledgeCentre/IndexofIMOResolutions/Documents/A%20-%20Assembly/1045(27).pdf, read",
   "[11] View from the navigation bridge, circular MSC.1/Circ.1350/Rev.1, https://www.traficom.fi/files/media/regulation/22703-MSC_1-Circ_1350_rev_1_-_Tulkinta_SOLAS_V_22_1_6_Rev_1.pdf, read",
+  "[12] Investigation of a collapsed stack of containers on a feeder of 134 m, pages 14 to 16 and 25, https://assets.publishing.service.gov.uk/media/547c7032e5274a429000007d/AnnabellaReport.pdf, read",
 ], label = "Sources" }
 
 [carried.synergon]   # the heading it stands under

@@ -22,8 +22,8 @@ evidence = "Own engineering judgement; read from no source."
 [properties]
 function = { value = "Shuts the big steam pipe between a steam generator and the turbine within seconds, without a pump or mains power: only a little current from a battery has to open a dump valve. That matters when a steam pipe breaks: the steam rushes out, takes heat with it, and cools the reactor far too fast. Shutting the valve ends that. There is one in the steam line of each steam generator. With its actuator it is as tall as a giraffe. This one is for a pressurized water reactor with four loops and 3,400 MW of heat.", label = "What it does" }
 how-it-shuts = { value = "Above the piston on top stands compressed nitrogen: that is the stored energy. Oil under the piston holds it up, and with it the gate. To shut, the oil only has to be let out: two dump valves do that, each with its own power supply and its own wires from the protection system (train A and train B). One of them is enough. To open again, a pump presses the oil back in, which takes minutes.", label = "How it shuts" }
-lamp-warning = { value = "Two switches report where the gate is, one near each end of its way. Each puts out a lamp: \"open\" goes out when the gate is fully shut, \"shut\" goes out when it is fully open. In between both are lit, and nobody can see from them whether the gate is one tenth or nine tenths down. In 2012 two such valves of another kind did not shut in a test. Their lamps said \"in between\"; a person at the valves saw that they stood almost fully open. They shut by themselves one and four and a half hours later ([1]).", label = "What the lamps do not say" }
-test-warning = { value = "While the plant runs, the valve is only tested part of the way, about a tenth: shut all the way, it would stop the plant. That test shows that the gate moves. It does not show that the valve can shut: with the gate nearly open no steam presses on it, so even weak gas passes the test. The full way is tested in an outage, about every 18 months, and then without the full stream of steam.", label = "What the test does not say" }
+lamp-warning = { value = "Two switches report where the gate is, one near each end of its way. Each puts out a lamp: \"open\" goes out when the gate is fully shut, \"shut\" goes out when it is fully open. In between both are lit, and nobody can see from them whether the gate is one tenth or nine tenths down. In 2012 two such valves of another kind did not shut in a test. Their lamps said \"in between\"; a person at the valves saw that they stood almost fully open. They shut by themselves one and four and a half hours later ([1]).", label = "What the lamps do not say", class = "document", evidence = "[1] for the two valves of 2012: what their lamps said, what a person at the valves saw, and when they shut. How two switches put out the two lamps is our own choice for this valve." }
+test-warning = { value = "While the plant runs, the valve is only tested part of the way, about a tenth: shut all the way, it would stop the plant. That test shows that the gate moves. It does not show that the valve can shut: with the gate nearly open no steam presses on it, so even weak gas passes the test. The full way is tested in an outage, about every 18 months, and then without the full stream of steam.", label = "What the test does not say", class = "document", evidence = "[1] and [3] for the tenth of the way. That weak gas passes this test follows from the forces of this valve, our own sum. The 18 months are from no source of this list." }
 sources = { value = [
   "[1] Report of the US regulator on isolation valves that did not shut in a test in 2012, https://www.nrc.gov/docs/ML1219/ML12194A281.pdf, read",
   "[2] Patent on a gas and oil actuator for isolation gate valves, 1978, https://patents.google.com/patent/US4103863A/en, read",
@@ -33,6 +33,7 @@ sources = { value = [
   "[6] Paper of a public laboratory on the friction of gate valves under load, https://www.osti.gov/servlets/purl/6843252, read",
   "[7] News of the delivery of isolation valves for another, larger plant, https://turbomachinerymag.com/view/chinese-nuclear-power-plant-acquires-flowserve-msiv, read",
   "[8] Patent on a hydraulic actuator for such valves, 1977, https://patents.google.com/patent/US4065094A/en, read",
+  "[9] Conference paper on computer predictions of steam line breaks in a model steam generator, https://www.osti.gov/servlets/purl/10106485, read",
 ], label = "Sources" }
 # how big it is
 height = { value = "5.5 m", unit = "m", range = 0.1, label = "Height of all that is shown", class = "computed", evidence = "From the sizes drawn, which are mostly our own. A published valve for a larger plant is over 6.1 m tall ([7])." }
@@ -54,7 +55,7 @@ switch-distance = { value = "38 mm", unit = "mm", range = 15, label = "How far f
 slow-end = { value = "50 mm", unit = "mm", range = 10, label = "Last part of the way, which it goes more slowly", class = "document", evidence = "[2] 2 inches for a 30 inch valve, so that it does not slam." }
 # the gas, the oil and what they have to overcome
 gas-pressure = { value = "17.2 MPa", unit = "MPa", range = 1, label = "Gas above the piston, valve open, absolute", class = "document", evidence = "[2] About 2,500 psi, for a smaller valve." }
-gas-pressure-shut = { value = "9.05 MPa", unit = "MPa", range = 0.6, label = "The same charge, valve shut, at rest", class = "computed", evidence = "The gas then has 0.475 m³ instead of 0.25. At this pressure it is filled in." }
+gas-pressure-shut = { value = "9.05 MPa", unit = "MPa", range = 0.6, label = "The same charge, valve shut, at rest", class = "computed", evidence = "The gas then has 475 l instead of 250. At this pressure it is filled in." }
 gas-room = { value = "250 l", unit = "l", range = 10, label = "Room for the gas, valve open", class = "decided", evidence = "Own: so that the push still shuts the gate against the full pressure at the end of its way." }
 oil-pressure = { value = "17.8 MPa", unit = "MPa", range = 1, label = "Oil under the piston that holds the valve open", class = "computed", evidence = "The push of the gas over the ring round the stem. 2,750 psi, 19 MPa, in [2]." }
 oil-volume = { value = "213 l", unit = "l", range = 10, label = "Oil that has to leave to shut the valve", class = "computed", evidence = "The ring under the piston times its way." }
@@ -76,6 +77,7 @@ over-before-running = { value = ["Steam pipe without pressure, shown at an open 
 seat-leakage = { label = "Steam it may leak when shut" }
 gas-leak-rate = { label = "Gas a sound actuator loses in a year" }
 close-force = { unit = "kN", label = "Push on the pipe when it shuts against a full stream" }
+dump-bolt-torque = { unit = "N.m", label = "Torque of the four bolts that hold a dump valve" }
 
 # what it is in Leitbild's reference plant (packages/components/GUIDE.md, "What a component is in the plant")
 [carried.leitbild]
@@ -305,8 +307,8 @@ cylinder = { is = "./cylinder" }
 cylinder-cover = { is = "./cylinder-cover" }
 piston = { is = "./piston" }
 gas-gauge = { is = "./gas-gauge" }
-dump-valve-a = { is = "./dump-valve" }
-dump-valve-b = { is = "./dump-valve" }
+dump-valve-a = { is = "./dump-valve", label = "Dump valve of train A" }
+dump-valve-b = { is = "./dump-valve", label = "Dump valve of train B" }
 oil-unit = { is = "./oil-unit" }
 position-switches = { is = "./position-switches" }
 terminal-box = { is = "./terminal-box" }

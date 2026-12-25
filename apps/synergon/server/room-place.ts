@@ -8,21 +8,23 @@ import type { RoomPart } from "../shared/scene.ts";
 import type { SceneView } from "../shared/scene-view.ts";
 import { inRoomFrame, type RoomView } from "../shared/scene-reader.ts";
 
-const plan = (p: { x: number; y: number; yaw: number }, release: RoomRelease): XY[] => footprint(p as AssetPlace, release).vertices;
+/** Where one stands; `pose`: a model whose size is set is as large as that says. */
+type Place = { x: number; y: number; yaw: number; pose?: AssetPlace["pose"] };
+const plan = (p: Place, release: RoomRelease): XY[] => footprint(p as AssetPlace, release).vertices;
 const edges = (p: XY[]) => p.map((a, i) => [a, p[(i + 1) % p.length]!] as const);
 const cross = (a: XY, b: XY, c: XY) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
 /** Is a point in a convex outline (either turning sense)? */
 const within = (p: XY, shape: XY[]) => { const s = edges(shape).map(([a, b]) => cross(a, b, p)); return s.every(v => v >= 0) || s.every(v => v <= 0); };
 
 /** True when no part of the footprint is in the room (one that only touches or straddles a wall is not outside). */
-export function outsideRoom(room: Pick<RoomPart, "width" | "depth" | "outline">, placed: { x: number; y: number; yaw: number }, release: RoomRelease): boolean {
+export function outsideRoom(room: Pick<RoomPart, "width" | "depth" | "outline">, placed: Place, release: RoomRelease): boolean {
   const shape = plan(placed, release), outline = roomOutline(room);
   if (shape.some(([x, y]) => insideRoom(room, x, y)) || outline.some(p => within(p, shape))) return false;
   return !edges(shape).some(([a, b]) => edges(outline).some(([c, d]) => cross(a, b, c) * cross(a, b, d) < 0 && cross(c, d, a) * cross(c, d, b) < 0));
 }
 /** True when no part of the footprint (placed in the scene's metres) is in any room: each room judges it in its own frame. */
-export const outsideRooms = (rooms: readonly Pick<RoomView, "pose" | "room">[], placed: { x: number; y: number; yaw: number }, release: RoomRelease) =>
-  rooms.every(r => outsideRoom(r.room, inRoomFrame(r, placed.x, placed.y, placed.yaw), release));
+export const outsideRooms = (rooms: readonly Pick<RoomView, "pose" | "room">[], placed: Place, release: RoomRelease) =>
+  rooms.every(r => outsideRoom(r.room, { ...inRoomFrame(r, placed.x, placed.y, placed.yaw), pose: placed.pose }, release));
 /** Where a room added beyond a wall of another stands (room.add): its wall `side` (counter-clockwise from its first corner)
  *  lies on the wall's outer face and runs the other way, so the two sides meet; it is as long as the wall and `depth` deep,
  *  turned as its neighbour when the wall runs along the neighbour's sides (else its first wall is the shared one). `wall` is
@@ -67,7 +69,7 @@ const GAP = 0.15, DOOR = 0.9, PERSON = 0.3;
 /** A free place for a new asset: the one nearest the room's middle where its footprint is inside the room, GAP clear of
  *  every other, off the standing people and not before any door. A given x, y or yaw is kept. An asset that hangs on a
  *  wall goes to a wall without an opening there, its back to it. Null: the room has no such place. */
-export function freePlace(scene: Pick<SceneView, "room" | "walls" | "openings" | "assets" | "people">, catalog: RoomCatalog, release: RoomRelease, given: { x?: number; y?: number; yaw?: number }): { x: number; y: number; yaw: number } | null {
+export function freePlace(scene: Pick<SceneView, "room" | "walls" | "openings" | "assets" | "people">, catalog: RoomCatalog, release: RoomRelease, given: Partial<Place>): { x: number; y: number; yaw: number } | null {
   // the first room's floor (it stands at the scene's origin); a scene without a room has none
   if (!scene.room) return null;
   const { room } = scene, taken: XY[][] = scene.assets.flatMap(i => { const r = catalog.releases.find(x => x.id === i.release); return r ? [plan(i, r)] : []; });
@@ -78,7 +80,7 @@ export function freePlace(scene: Pick<SceneView, "room" | "walls" | "openings" |
     return [door.a, door.b, inward(door.b), inward(door.a)] as XY[];
   });
   const fits = (p: { x: number; y: number; yaw: number }) => {
-    const shape = plan(p, release);
+    const shape = plan({ ...p, pose: given.pose }, release);
     if (!shape.every(([x, y]) => insideRoom(room, x, y, 1e-6)) || approaches.some(approach => near(shape, approach, 0))) return false;
     // a room that turns inwards: a wall may cut a footprint whose corners are all inside
     if (edges(shape).some(([a, b]) => edges(roomOutline(room)).some(([c, d]) => cross(a, b, c) * cross(a, b, d) < -1e-9 && cross(c, d, a) * cross(c, d, b) < -1e-9))) return false;
@@ -103,7 +105,7 @@ export function freePlace(scene: Pick<SceneView, "room" | "walls" | "openings" |
     return null;
   }
   // a grid of at most about 60 × 60 places, the nearest to the middle of the room first
-  const yaw = given.yaw ?? 0, step = Math.max(0.1, room.width / 60, room.depth / 60), shape = plan({ x: 0, y: 0, yaw }, release);
+  const yaw = given.yaw ?? 0, step = Math.max(0.1, room.width / 60, room.depth / 60), shape = plan({ x: 0, y: 0, yaw, pose: given.pose }, release);
   const [cx, cy] = [0, 1].map(k => (Math.min(...shape.map(p => p[k]!)) + Math.max(...shape.map(p => p[k]!))) / 2) as XY;   // the footprint's middle from its floor anchor
   const line = (fixed: number | undefined, size: number, offset: number) => fixed !== undefined ? [fixed] :
     Array.from({ length: Math.floor(size / step) + 1 }, (_, i) => round(size / 2 - offset + (i % 2 ? -1 : 1) * Math.ceil(i / 2) * step));

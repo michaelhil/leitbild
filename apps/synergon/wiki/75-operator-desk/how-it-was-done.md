@@ -2,7 +2,7 @@
 title: "How the desk was modelled, step by step"
 tldr: The desk went from photos to a finished model in twelve steps - look at every photo, set the scale from a metre rule, measure by crossing sight lines, list the parts, build everything as plain boxes, have a stranger review it, shape it, review again, and audit the method. Each step is shown with its picture, and so is every correction made on the way.
 status: living
-updated: 2026-12-01
+updated: 2026-12-24
 order: 2
 tags: [operator-desk, method, modelling, review, images]
 ---
@@ -13,7 +13,7 @@ tags: [operator-desk, method, modelling, review, images]
 
 - **Goal:** a model of the desk that can be placed in a room, measured, and recognised by people who know it, with every part named and every number traceable to where it came from.
 - **Way of working:** measure before modelling; build the whole object as plain boxes first; shape it only after a stranger has checked the boxes; the builder never marks its own work.
-- **Three rounds:** a simple model of 4,308 triangles, a shaped one of 11,650, a final one of 11,138. A fresh reviewer after each; then two auditors who had taken no part.
+- **Three rounds** on 26 and 27 November 2026: a simple model of 4,308 triangles, a shaped one of 11,650, and the one that ended the evening, of 11,138. A fresh reviewer after each; then two auditors who had taken no part.
 - **Corrections on the way** were mostly about depth: a panel under the top sat 30 cm from where it was first put, and the base of the rear wall turned out a third as deep as first drawn.
 - The same method had been used once before, on a seated operator station. Five things had to change for the desk; they are listed below and are now part of the written method.
 
@@ -34,8 +34,8 @@ What the model is for:
 - a picture that people who know the desk accept as that desk.
 
 Level of detail: every part a person would name. No cables, no screen content, no logos, no single
-keys. A ceiling of 60,000 triangles (the small flat faces a 3D model is made of); the result uses
-11,138.
+keys. A ceiling of 60,000 triangles (the small flat faces a 3D model is made of); the model of that
+night used 11,138, and later additions have brought it a little higher ([overview](overview.md#what-was-modelled)).
 
 ## The way of working
 
@@ -190,12 +190,12 @@ the record claimed more than it had tested. The details are on the
 that had been changed only to make a check pass was put back; the desk-height motion was locked; and
 the written method was updated.
 
-![The finished model from behind: blue and grey fabric fields, open base with two equipment boxes, the backs of the screens](../img/operator-desk/final-rear.jpg)
-![The finished model from the assumed seated eye position: three small screens below two large ones, keyboard unit in front](../img/operator-desk/final-operators-eye.jpg)
-*The finished model from behind, and from the assumed seated eye position.*
+![The model of 27 November 2026 from behind: blue and grey fabric fields, open base with two equipment boxes, the backs of the screens](../img/operator-desk/final-rear.jpg)
+![The model of 27 November 2026 from the assumed seated eye position: three small screens below two large ones, keyboard unit in front](../img/operator-desk/final-operators-eye.jpg)
+*The model at the end of the build this page records (27 November 2026), from behind and from the assumed seated eye position. The lifting columns of the rear wall and the lighter fabric came later and are not in these pictures.*
 
-![The finished model with small coloured axes drawn at each reference point: screen centres, keyboard, desktop edge, floor anchor](../img/operator-desk/final-frames.jpg)
-*The reference points other software can measure from: one per screen centre, the keyboard, the desktop's front edge, the floor anchor.*
+![The model of 27 November 2026 with small coloured axes drawn at each reference point: screen centres, keyboard, desktop edge, floor anchor](../img/operator-desk/final-frames.jpg)
+*The reference points other software can measure from, as of 27 November 2026: one per screen centre, the keyboard, the desktop's front edge, the floor anchor, the eye references. The two cable ports were added later.*
 
 ## The same view through all three rounds
 
@@ -219,7 +219,7 @@ fresh photo of the whole desk to judge against. Next time two photos are held ba
 | Simple first model | 45 | 22:00 | 4,308 | all checks pass; review 1: accept with minor fixes, 6 findings |
 | Shaped model with texture layer | 29 | 23:10 | 11,650 | review 2: accept with minor fixes, 8 findings |
 | Fixes, drills, model card | 30 | 23:45 | 11,802 | review 3: accept with minor fixes, 5 findings |
-| Audits answered, method updated | 45 | 00:02 | 11,138 | final build efa3d875. **These last fixes have not been seen by a reviewer** |
+| Audits answered, method updated | 45 | 00:02 | 11,138 | the build that ended the night, efa3d875. A fourth fresh reviewer accepted these last fixes afterwards ([review and lessons](review-and-lessons.md)) |
 
 The minutes are the modeller's own log and are approximate; by the times on the files the last stage
 was nearer 20–30 minutes. About three hours of modelling in all. The reviewers and auditors ran in

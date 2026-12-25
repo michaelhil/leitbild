@@ -2,7 +2,7 @@
 import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
-import { across, ahead, block, blocks, pair, six } from "./lib/plain.ts";
+import { across, ahead, block, blocks, pair, six } from "../../../generator/lorry-cab.ts";
 
 type Vec4 = readonly [number, number, number, number];
 type Vec5 = readonly [number, number, number, number, number];

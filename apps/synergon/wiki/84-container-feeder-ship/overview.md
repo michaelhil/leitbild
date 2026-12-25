@@ -1,8 +1,8 @@
 ---
 title: "Container feeder ship: the large ship in the fairway"
-tldr: The Grovberg FRAKT 140, a fictional container feeder of 140 m, is a component made to be seen from 200 m to 5 km and met by other vessels; sizes and pilot-card speeds come from documents of a real type, its turning and stopping are taken over from another ship and marked as assumed.
+tldr: The Grovberg FRAKT 140, a fictional container feeder of 140 m, is a component made to be met by other vessels and seen from the quay to 5 km; it carries the library's own containers, each with its weight, and floats, leans and rolls by them; sizes and pilot-card speeds come from documents of a real type, its turning and stopping are taken over from another ship and marked as assumed.
 status: draft
-updated: 2026-12-24
+updated: 2026-12-25
 order: 1
 tags: [ship, component, maritime, vessel]
 ---
@@ -14,15 +14,43 @@ tags: [ship, component, maritime, vessel]
 - **What:** the Grovberg FRAKT 140: 140.64 m long, 21.8 m wide, 7.33 m deep in the water, 9,300 t of cargo and stores, 8,400 kW, 18 knots.
   Make and model are fictional; the sizes are those of a real type.
 - **For:** the ship an automatic ferry meets in a fairway, and the ship of a port call. It is seen from outside far more than from inside.
-- **Not yet:** it does not sail. The model has a rudder and a propeller that turn; the law of motion is later work.
+- **It sails** on its page's Run tab, by the [vessel run](../50-implementation/vessel-run.md): empty, half full, full, or full and heavy to one side.
+- **What it carries** is the library's forty-foot container, the component `freight-container-40`, up to 264 on deck and 97 in the holds, each with its own weight.
 - **Know this before you use its figures:** nobody publishes a turning or a stopping trial of this type. Ours are assumed, from another design.
-- **Light:** 12,500 triangles in 47 draws, 0.55 MB; the version for a distance 8,400 in 39, 0.40 MB. The limits are 150,000, 80 and 4 MB.
+- **Light:** the ship is 26,500 triangles in 52 draws, 1.22 MB; the version for a distance 8,400 in 40, 0.41 MB. The limits are 150,000, 80 and 4 MB.
 
 ![The ship from ahead with a full deck](../img/container-feeder-ship/loaded.jpg)
-*With a full deck: 264 forty-foot boxes. The red is under water when the ship sails; the picture has no sea.*
+*With a full deck: 264 forty-foot boxes, here the plain ones of the ship's own model. The red is under water when the ship sails; the picture has no sea.*
 
 ![The same ship from 5 km, enlarged](../img/container-feeder-ship/far.jpg)
 *From 5 km, through a long lens. Hull, stepped stacks, white house and forecastle still tell what it is and which way it heads.*
+
+## What it carries
+
+![The ship at the quay in Moss with real containers](../img/container-feeder-ship/moss.jpg)
+*In Moss harbour on the Norway page: the containers on deck are the same component as those in the yard behind.*
+
+A page that shows the ship takes the container from the library and draws it as finely as the eye can tell (`packages/place/cargo.ts`):
+
+| Box is | It is drawn as | Triangles |
+|---|---|---|
+| nearer than 24 m | the container's full model | 7,912 |
+| nearer than 130 m | its light version | 614 |
+| farther | a plain box of its size and colour | 12 |
+| shut in by its neighbours | its two ends only, 158 of the 264 | |
+
+All boxes of one kind go to the graphics card in one draw for each material. Measured on the Mac with the M2 chip, on the ship's own page, middle of the frames:
+
+| Seen from | Boxes drawn | One picture takes | with plain boxes | with every box in full |
+|---|---|---|---|---|
+| far | 264 plain | 2.1 ms | 1.7 | 7.2 |
+| the length of the ship | 21 light, 243 plain | 2.0 ms | 2.4 | 9.3 |
+| beside it | 264 light | 2.6 ms | 2.2 | 8.5 |
+| at the boxes | 49 full, 215 light | 2.0 ms | 1.7 | 9.7 |
+
+Half a millisecond either way is the measurement's own spread. Where the container cannot be loaded, and on the pictures of the catalogue, the ship's own plain boxes stay.
+On the Norway page the deck is always full and the ship lies upright on its loaded waterline. What the weights do is told in the
+[vessel run](../50-implementation/vessel-run.md#a-ship-that-carries-boxes).
 
 ## How it is built
 
@@ -31,6 +59,7 @@ tags: [ship, component, maritime, vessel]
 | Hull | The drawn hull holds the water of 13,300 t; block coefficient 0.62 | sizes *documented*; the lines are our own, *checked* against the displacement |
 | Boxes | Two parts that share no box: the lower tiers alone are a half-full deck, both together a full one, neither an empty one | places and tiers *measured* on the published side view |
 | House and bridge | A slim tower right aft. The eye at the conning place is 22.8 m above the water | *measured* on the side view, to about a metre |
+| Fittings | Framed openings along the side, stairs and doors on the house, winches with drums, anchors, life rafts, draught figures every 0.2 m | *own drawing*, only as fine as is needed beside the ship; lashing bridges are left out, as no source shows them on it |
 | Rudder | 35 degrees each way at sea speed, 60 at slow speed | 60 *documented* for a ship of the type, 35 *assumed* |
 | Propeller | One, of controllable pitch: it turns one way at one speed, and the pitch gives ahead, stop and astern | *documented* |
 | Lamps | Two masthead lights, sidelights, sternlight, anchor lights, two red lights (not under command), deck lights | heights *checked* against the collision regulations |
@@ -39,7 +68,7 @@ The hull is drawn solid: holds, engine room and tanks are not drawn. Places are 
 the eye at the conning place and on both wings, and the waterline in ballast.
 
 ![The ship with an empty deck](../img/container-feeder-ship/empty.jpg)
-*An empty deck. In truth the ship then rides about 2.5 m higher, on the waterline marked as `D_waterline_ballast`.*
+*An empty deck, with the sockets the boxes stand in. In truth the ship then rides about 2.5 m higher; on the Run tab it does.*
 
 ## How it behaves
 
@@ -64,7 +93,7 @@ and green therefore show above the forward white light.
 
 ## Open
 
-- Loaded, half loaded and empty are ready as parts; what switches them is a rule for all components that is still to come. Until then the deck is full.
 - The lamps glow as lenses. A lamp that is seen as a point of light from 5 km is not made.
 - The light version keeps all colours of the boxes and so most of its draws.
-- Mooring winches, the lifeboat's ramp and the bulb are plain shapes. A deck officer has not looked at the ship.
+- A deck officer has not looked at the ship or at how it is loaded. Twenty-foot boxes, refrigerated ones and dangerous goods are not told apart.
+- The Norway page does not load, unload or lean the ship.

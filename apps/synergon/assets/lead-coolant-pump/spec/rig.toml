@@ -12,9 +12,15 @@
 asset = "lead-coolant-pump"
 title = "Lead pump"
 frame = "Metres, right-handed, Z up. The origin is on the shaft, at the top of the vessel's lid; the steam generator stands towards -X."
-groups = ["pump", "head", "around"]
+groups = ["pump", "head", "outside", "around"]
 stage = { min = [-1.9, -0.5, -5.4], max = [2.8, 1.0, 1.7] }
 whole = ["C_shaft", "C_impeller", "C_flywheel", "C_beads_generator", "C_beads_duct", "C_beads_pump", "C_outlet_lead"]
+
+# A light version for a scene with many pumps (the reactor building of LFR-01): what is seen from outside, five parts.
+[light]
+groups = ["outside"]
+materials = { box_paint = "motor_paint" }
+triangles = 8532
 
 [materials]
 column_steel   = { color = "#9aa2a6", metallic = 0.6, roughness = 0.42 }
@@ -23,23 +29,23 @@ wheel_steel    = { color = "#c9a24a", metallic = 0.75, roughness = 0.32 }     # 
 shaft_steel    = { color = "#ced3d6", metallic = 0.85, roughness = 0.25 }
 carbide        = { color = "#2f3438", metallic = 0.3, roughness = 0.3 }       # silicon carbide
 stand_paint    = { color = "#6d7f88", metallic = 0.05, roughness = 0.55 }
-casing_paint   = { color = "#d3a83a", metallic = 0.0, roughness = 0.55 }      # guard over what turns
-motor_paint    = { color = "#4b6472", metallic = 0.05, roughness = 0.55 }
+casing_paint   = { color = "#c9a23a", metallic = 0.0, roughness = 0.55 }      # guard over what turns
+motor_paint    = { color = "#7a8b92", metallic = 0.0, roughness = 0.55 }
 box_paint      = { color = "#7a8890", metallic = 0.0, roughness = 0.6 }
 seal_steel     = { color = "#8da0ab", metallic = 0.6, roughness = 0.4 }
 seal_ring      = { color = "#3b3f44", metallic = 0.1, roughness = 0.5 }
 bearing_steel  = { color = "#b9c0c4", metallic = 0.85, roughness = 0.28 }
-housing_paint  = { color = "#56707c", metallic = 0.05, roughness = 0.55 }
+housing_paint  = { color = "#6f8794", metallic = 0.0, roughness = 0.5 }
 clutch_steel   = { color = "#7b8790", metallic = 0.75, roughness = 0.35 }
-roller_red     = { color = "#c2543c", metallic = 0.2, roughness = 0.4 }       # what holds the shaft: one colour, seen from afar
+roller_red     = { color = "#a9523f", metallic = 0.2, roughness = 0.5 }       # what holds the shaft: one colour, seen from afar
 flywheel_steel = { color = "#8b949a", metallic = 0.7, roughness = 0.38 }
-mark_white     = { color = "#f4f4ee", metallic = 0.0, roughness = 0.6 }
-fastener       = { color = "#4c5054", metallic = 0.6, roughness = 0.48 }
+mark_white     = { color = "#e4e5e0", metallic = 0.0, roughness = 0.6 }
+fastener       = { color = "#8f9294", metallic = 0.75, roughness = 0.42 }
 gasket         = { color = "#303234", metallic = 0.2, roughness = 0.6 }
 copper         = { color = "#a9603a", metallic = 0.7, roughness = 0.45 }
 stator_iron    = { color = "#5c666d", metallic = 0.5, roughness = 0.55 }
 rotor_iron     = { color = "#7d888f", metallic = 0.65, roughness = 0.4 }
-gas_pipe       = { color = "#c2c6c8", metallic = 0.75, roughness = 0.4 }
+gas_pipe       = { color = "#b9c2c9", metallic = 0.75, roughness = 0.35 }
 vessel_steel   = { color = "#83898c", metallic = 0.35, roughness = 0.6 }
 lid_steel      = { color = "#a0a5a4", metallic = 0.3, roughness = 0.6 }
 shield_steel   = { color = "#b9bdbd", metallic = 0.7, roughness = 0.35 }
@@ -47,13 +53,13 @@ generator_steel = { color = "#8c9499", metallic = 0.4, roughness = 0.55 }
 tube_steel     = { color = "#b7a68f", metallic = 0.5, roughness = 0.45 }
 lead_cold      = { color = "#6f8398", metallic = 0.4, roughness = 0.3 }
 lead_warm      = { color = "#94867f", metallic = 0.4, roughness = 0.3 }
-lead_hot       = { color = "#b5705a", metallic = 0.4, roughness = 0.3 }
-bead           = { color = "#e0701c", metallic = 0.0, roughness = 0.4 }
-board_paint    = { color = "#f3f3ee", metallic = 0.0, roughness = 0.6 }
+lead_hot       = { color = "#a5766a", metallic = 0.4, roughness = 0.3 }
+bead           = { color = "#c8743a", metallic = 0.0, roughness = 0.45 }
+board_paint    = { color = "#e4e5e0", metallic = 0.0, roughness = 0.6 }
 back_red       = { color = "#efcfc6", metallic = 0.0, roughness = 0.6 }
 ink            = { color = "#23282b", metallic = 0.0, roughness = 0.6 }
-pointer_this   = { color = "#e0701c", metallic = 0.0, roughness = 0.5 }       # as the beads: the lead of this pump
-pointer_core   = { color = "#1f5f9c", metallic = 0.0, roughness = 0.5 }
+pointer_this   = { color = "#c8743a", metallic = 0.0, roughness = 0.5 }       # as the beads: the lead of this pump
+pointer_core   = { color = "#3f6f94", metallic = 0.0, roughness = 0.5 }
 pointer_others = { color = "#6b7378", metallic = 0.0, roughness = 0.5 }
 
 [nodes]
@@ -61,11 +67,11 @@ C_lead_coolant_pump = { label = "Lead pump", assembly = true }
 D_floor = { parent = "C_lead_coolant_pump", label = "Top of the vessel's lid", pos = ["0", "0", "0"] }
 
 # ---- in the lead
-C_column = { parent = "C_lead_coolant_pump", group = "pump", label = "Column with the head of the pump" }
+C_column = { parent = "C_lead_coolant_pump", group = "outside", label = "Column with the head of the pump" }
 D_lead_in = { parent = "C_column", label = "Lead from the steam generator: window in the column", pos = ["-column.r[0]", "0", "(column.window[0] + column.window[1]) / 2"], rpy = ["0", "-pi / 2", "0"] }
 C_shaft = { parent = "C_lead_coolant_pump", group = "pump", label = "Shaft", joints = ["J_shaft"] }
 C_impeller = { parent = "C_lead_coolant_pump", group = "pump", label = "Pump wheel", joints = ["J_impeller"], from = [-60, 20] }
-C_bowl = { parent = "C_lead_coolant_pump", group = "pump", label = "Bowl with the fixed vanes" }
+C_bowl = { parent = "C_lead_coolant_pump", group = "outside", label = "Bowl with the fixed vanes" }
 D_lead_out = { parent = "C_bowl", label = "Lead to the cold pool: end of the pump", pos = ["0", "0", "bowl.outer[0][1]"], rpy = ["pi", "0", "0"] }
 C_lead_bearing = { parent = "C_bowl", group = "pump", label = "Bearing in the lead: fixed ring" }
 C_lead_bearing_sleeve = { parent = "C_lead_coolant_pump", group = "pump", label = "Bearing in the lead: sleeve on the shaft", joints = ["J_sleeve"] }
@@ -75,38 +81,39 @@ C_head_gasket = { parent = "C_lead_coolant_pump", group = "head", label = "Metal
 C_head_bolts = { parent = "C_lead_coolant_pump", group = "head", label = "Bolts of the head" }
 C_gas_seal = { parent = "C_lead_coolant_pump", group = "head", label = "Shaft seal for the argon" }
 D_argon = { parent = "C_gas_seal", label = "Argon for the seal: end of the pipe", pos = ["gas_seal.pipe[3] * cos(gas_seal.pipe_at)", "gas_seal.pipe[3] * sin(gas_seal.pipe_at)", "gas_seal.pipe[2]"], rpy = ["0", "pi / 2", "gas_seal.pipe_at"] }
-C_bearing_stand = { parent = "C_lead_coolant_pump", group = "head", label = "Bearing stand" }
+C_bearing_stand = { parent = "C_lead_coolant_pump", group = "outside", label = "Bearing stand" }
 C_top_bearing = { parent = "C_bearing_stand", group = "head", label = "Top bearing" }
 C_clutch_ring = { parent = "C_bearing_stand", group = "head", label = "One-way clutch: fixed ring" }
 C_clutch_rollers = { parent = "C_lead_coolant_pump", group = "head", label = "One-way clutch: rollers", joints = ["J_rollers"] }
 C_flywheel = { parent = "C_lead_coolant_pump", group = "head", label = "Flywheel", joints = ["J_flywheel"] }
-C_flywheel_casing = { parent = "C_lead_coolant_pump", group = "head", label = "Hood of the flywheel" }
-C_motor = { parent = "C_lead_coolant_pump", group = "head", label = "Motor, housing and winding" }
-D_motor_power = { parent = "C_motor", label = "Power of the motor: its cable box", pos = ["motor.box[1] * cos(motor.box_at)", "motor.box[1] * sin(motor.box_at)", "(motor.box[3] + motor.box[4]) / 2"], rpy = ["0", "pi / 2", "motor.box_at"] }
+C_flywheel_casing = { parent = "C_lead_coolant_pump", group = "outside", label = "Hood of the flywheel" }
+C_motor = { parent = "C_lead_coolant_pump", group = "outside", label = "Motor: housing with two lifting eyes, and the winding in it" }
+D_motor_power = { parent = "C_motor", label = "Power of the motor: its terminal box", pos = ["motor.box[1] * cos(motor.box_at)", "motor.box[1] * sin(motor.box_at)", "(motor.box[3] + motor.box[4]) / 2"], rpy = ["0", "pi / 2", "motor.box_at"] }
 C_motor_rotor = { parent = "C_motor", group = "head", label = "Rotor of the motor", joints = ["J_motor_rotor"] }
 
 # ---- what stands round it, drawn behind the cut; no part of the pump
-C_vessel = { parent = "C_lead_coolant_pump", group = "around", label = "Slice of the reactor vessel (not a part)", tags = ["surroundings"] }
-C_lid = { parent = "C_lead_coolant_pump", group = "around", label = "Lid of the vessel (not a part)", tags = ["surroundings"] }
-C_steam_generator = { parent = "C_lead_coolant_pump", group = "around", label = "Steam generator that gives it its lead (not a part)", tags = ["surroundings"] }
-C_cold_lead = { parent = "C_lead_coolant_pump", group = "around", label = "Cold lead, 420 °C", tags = ["surroundings"] }
+C_vessel = { parent = "C_lead_coolant_pump", group = "around", label = "Slice of the reactor vessel: drawn to show where the pump hangs; not a part of the pump", tags = ["surroundings"] }
+C_lid = { parent = "C_lead_coolant_pump", group = "around", label = "Lid of the vessel: drawn to show what the pump hangs from; not a part of the pump", tags = ["surroundings"] }
+C_steam_generator = { parent = "C_lead_coolant_pump", group = "around", label = "Steam generator: gives the pump its lead; drawn to show where that comes from; not a part of the pump", tags = ["surroundings"] }
+C_cold_lead = { parent = "C_lead_coolant_pump", group = "around", label = "Cold lead: the pool at 420 °C that the pump presses its lead into; not a part of the pump", tags = ["surroundings"] }
 C_hot_lead = { parent = "C_lead_coolant_pump", group = "around", label = "Lead in the steam generator: comes in at 550 °C, leaves at 420", tags = ["surroundings"] }
-C_beads_generator = { parent = "C_lead_coolant_pump", group = "around", label = "Beads that run with the lead: in the steam generator", tags = ["surroundings"], joints = ["J_beads_generator"] }
-C_beads_duct = { parent = "C_lead_coolant_pump", group = "around", label = "Beads that run with the lead: to the pump", tags = ["surroundings"], joints = ["J_beads_duct"] }
+C_beads_generator = { parent = "C_lead_coolant_pump", group = "around", label = "Beads in the steam generator: they run with the lead and stand still when it stands; not a part of the pump", tags = ["surroundings"], joints = ["J_beads_generator"] }
+C_beads_duct = { parent = "C_lead_coolant_pump", group = "around", label = "Beads in the duct to the pump: they run with the lead and stand still when it stands; not a part of the pump", tags = ["surroundings"], joints = ["J_beads_duct"] }
 C_column_lead = { parent = "C_column", group = "around", label = "Lead in the column", tags = ["surroundings"] }
-C_outlet_lead = { parent = "C_bowl", group = "around", label = "Lead that leaves the pump, shown as beads", tags = ["surroundings"], joints = ["J_beads_out"] }
-C_beads_pump = { parent = "C_column_lead", group = "around", label = "Beads that run with the lead: in the pump", tags = ["surroundings"], joints = ["J_beads_pump"] }
-C_board = { parent = "C_lead_coolant_pump", group = "around", label = "Board (not a part): flow of the lead in per cent of full flow; below nought it runs backwards", tags = ["surroundings"] }
-C_pointer_this = { parent = "C_board", group = "around", label = "Pointer: lead through this pump", tags = ["surroundings"], joints = ["J_pointer_this"] }
-C_pointer_core = { parent = "C_board", group = "around", label = "Pointer: lead through the core", tags = ["surroundings"], joints = ["J_pointer_core"] }
-C_pointer_others = { parent = "C_board", group = "around", label = "Pointer: lead through each of the other pumps", tags = ["surroundings"], joints = ["J_pointer_others"] }
+C_outlet_lead = { parent = "C_bowl", group = "around", label = "Lead that leaves the pump: shown as beads; not a part of the pump", tags = ["surroundings"], joints = ["J_beads_out"] }
+C_beads_pump = { parent = "C_column_lead", group = "around", label = "Beads in the pump: they run with the lead and stand still when it stands; not a part of the pump", tags = ["surroundings"], joints = ["J_beads_pump"] }
+C_board = { parent = "C_lead_coolant_pump", group = "around", label = "Board: shows the flow of the lead in per cent of full flow, below nought it runs backwards; not a part of the pump", tags = ["surroundings"] }
+C_pointer_this = { parent = "C_board", group = "around", label = "Pointer of this pump: the lead through this pump, in per cent of its full flow", tags = ["surroundings"], joints = ["J_pointer_this"] }
+C_pointer_core = { parent = "C_board", group = "around", label = "Pointer of the core: the lead through the core, in per cent of its full flow", tags = ["surroundings"], joints = ["J_pointer_core"] }
+C_pointer_others = { parent = "C_board", group = "around", label = "Pointer of the other pumps: the lead through each of the seven others, in per cent of its full flow", tags = ["surroundings"], joints = ["J_pointer_others"] }
 
 [joints]
+# What sits on the shaft follows it: the wheel, the sleeve of the bearing in the lead, the flywheel and the rotor of the motor.
 J_shaft = { type = "revolute", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "-pi", upper = "pi", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true }
-J_impeller = { type = "revolute", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "-pi", upper = "pi", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true }
-J_sleeve = { type = "revolute", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "-pi", upper = "pi", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true }
-J_flywheel = { type = "revolute", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "-pi", upper = "pi", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true }
-J_motor_rotor = { type = "revolute", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "-pi", upper = "pi", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true }
+J_impeller = { type = "revolute", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "-pi", upper = "pi", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_shaft", points = [["-pi","-pi"],["pi","pi"]] } }
+J_sleeve = { type = "revolute", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "-pi", upper = "pi", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_shaft", points = [["-pi","-pi"],["pi","pi"]] } }
+J_flywheel = { type = "revolute", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "-pi", upper = "pi", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_shaft", points = [["-pi","-pi"],["pi","pi"]] } }
+J_motor_rotor = { type = "revolute", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "-pi", upper = "pi", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_shaft", points = [["-pi","-pi"],["pi","pi"]] } }
 J_rollers = { type = "revolute", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "-clutch.shift", upper = "0", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true }
 J_beads_generator = { type = "prismatic", axis = [0, 0, -1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "beads.step", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
 J_beads_duct = { type = "prismatic", axis = [1, 0, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "beads.step", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }

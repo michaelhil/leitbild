@@ -22,7 +22,7 @@
 [roles.power-distribution]  # the room's power distribution
 [roles.floor-outlet]        # a box in the floor with sockets, fed from under the floor
 # What it plays in a world: a vehicle of the road, which the street engine drives (packages/street) and the Norway page offers a visitor to
-# drive (worlds/norway/vehicle.ts, the first that states it). Its model's frame and joints say the rest.
+# drive (worlds/norway/vehicle.ts: every asset that states it, the usual one first). Its model's frame and joints say the rest.
 [roles.road-vehicle]
 # What it plays in a world: a vessel on water. Its origin and D_floor lie on its design waterline; the vessel run moves it.
 [roles.vessel]

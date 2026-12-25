@@ -8,7 +8,7 @@ high = { value = 2.76, unit = "m", range = 0.05, class = "assumed", basis = "by_
 sheet = { value = 0.04, unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: thickness of a side." }
 roof = { value = 0.04, unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: thickness of the roof." }
 arch = { value = [0.66, 0.635, 1], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the opening over the rear wheels [radius; inner radius of its lip; how far in it reaches, on the left]." }
-arch_steps = { value = 14, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: pieces round it." }
+arch_steps = { value = 32, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: pieces round it." }
 shutters = { value = [[0.73, 2.18, 0.89, 2.39], [-0.66, 0.66, 1.25, 2.39], [-2.12, -0.74, 0.89, 2.39]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: three on each side [from, to ahead; from, to up]." }
 deep = { value = [0.034, 0.075], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far behind the side a shutter's face and its back lie." }
 slats = { value = 30, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: slats of a shutter." }
@@ -26,6 +26,9 @@ box = { value = [-1.9, 1.3, 0.3, 1.08, 2.8, 3.06], unit = "m", range = 0.05, cla
 text_field = { value = [-0.92, 0.92, 2.46, 2.69], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the field with the words over the rear hatch." }
 rails = { value = [[[0.016, 0.04], [-2.18, 0.7, 0.95], [-2.25, 0.7, 0.95], [-2.25, 0.7, 2.3], [-2.18, 0.7, 2.3]]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a rail on each side of the hatch." }
 camera = { value = [-2.225, -2.18, -0.05, 0.05, 2.41, 2.45], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the rear camera's housing." }
+reflectors = { value = [[-2.18, 0.93, 0.79, 0.04, 0.012]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", range = 0.05, evidence = "Own: a round red reflector on each side of the tail, beside the tail lamps, below 0.9 m [ahead, aside, up, radius, thickness]." }
+lamp_back = { value = [[-2.188, -2.179, 1.018, 1.222, 0.718, 1.222], [-2.188, -2.179, 1.08, 1.26, 2.705, 2.768]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", range = 0.05, evidence = "Own: the dark ground on which the lamps at the tail stand, so that a red lamp is seen on the red body [from, to ahead, aside, up]." }
+hatch_seal = { value = [[-2.186, -2.179, 0.62, 0.65, 0.67, 2.395], [-2.186, -2.179, -0.65, -0.62, 0.67, 2.395], [-2.186, -2.179, -0.62, 0.62, 0.67, 0.705], [-2.186, -2.179, -0.62, 0.62, 2.365, 2.395]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the dark rubber round the rear hatch, seen 15 to 20 mm wide." }
 edge = { value = 0.012, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: chamfer." }
 
 [words]
@@ -53,3 +56,10 @@ rails = { value = [-2.05, 2.35, 0.025, 0.07], unit = "m", range = 0.05, class = 
 at = { value = [[-1.02, 2.87], [-0.55, 2.87], [-0.98, 2.96], [-0.59, 2.96]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its four rails, in two parts one on the other [aside, foot]." }
 rungs = { value = [15, 0.016], unit = "1", range = 0.01, class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: rungs of each part [how many, radius]." }
 feet = { value = [[-1.8, -1.72, -1.05, -0.5, 2.8, 2.87], [1.9, 1.98, -1.05, -0.5, 2.8, 2.87]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: what it lies on." }
+
+[plates]
+size = { value = [0.52, 0.11], unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "layout", evidence = "The usual long number plate of a car or a lorry in Europe [wide, high]; left blank." }
+holder = { value = [0.008, 0.008, 0.002], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the dark holder is seen round it, rounding of its corners, how far the plate stands out of the holder." }
+pieces = { value = 3, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: pieces of a rounded corner." }
+front = { value = [5.9345, 0.425, 0.042], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", range = 0.05, evidence = "Own: on the lower edge of the bumper, upright [back of the holder ahead, middle up, thickness of the holder]." }
+rear = { value = [-2.314, 0.56, 0.007], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", range = 0.05, evidence = "Own: on the step behind [the same]." }

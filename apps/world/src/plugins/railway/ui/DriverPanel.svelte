@@ -59,6 +59,7 @@
           <button type="button" disabled={!mine} onclick={() => does('brake')}>Full brake <kbd>{keyOf('brake')}</kbd></button>
           <button type="button" disabled={!mine} onclick={() => does('awake')}>Awake <kbd>{keyOf('awake')}</kbd></button>
           <button type="button" disabled={!mine || !forced} onclick={() => tell('brake.release')}>Let the forced brake go <kbd>{keyOf('release')}</kbd></button>
+          {#if view.turn !== null}<button type="button" disabled={!mine || view.turn.leftS !== null} onclick={() => does('turn')}>Change ends <kbd>{keyOf('turn')}</kbd></button>{/if}
           <button type="button" class="emergency" disabled={!mine} onclick={() => put(EMERGENCY)}>Emergency brake <kbd>{keyOf('emergency')}</kbd></button>
         </div>
       </div>

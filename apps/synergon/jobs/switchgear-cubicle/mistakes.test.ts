@@ -22,7 +22,7 @@ const SEEN: [string, (j: Job) => void, RegExp][] = [
   ["the breaker wound back without having been switched off", (j) => drop(j, "switch-off"), /rack-out: it needs "Breaker switched off/],
   ["nobody looks at the sign of the breaker", (j) => drop(j, "sign-open"), /rack-out: it needs "Breaker open, seen on its sign"/],
   ["switched off after it was wound back", (j) => move(j, "switch-off", "lock-crank"), /rack-out: it needs "Breaker switched off/],
-  ["the door not looked at before winding", (j) => unsay(j, "rack-out", "Door shut"), /rack-out: it needs "Door shut"/],
+  ["the door not looked at before winding", (j) => unsay(j, "rack-out", "Breaker door shut"), /rack-out: it needs "Breaker door shut"/],
   ["the lamps never seen alight", (j) => { s(j, "switch-off").hold!.then = ["Breaker switched off from the control room, its control switch blocked and tagged, its control supply left on"]; }, /earth: it needs "Lamps seen alight before switching off"/],
   ["earthed with the breaker still in", (j) => drop(j, "rack-out"), /earth: it needs "Breaker in the test position, or out"/],
   ["nobody asked before the earthing switch is closed", (j) => { delete s(j, "earth").hold; }, /earth: this step is critical, and nobody is asked before it/],
@@ -37,7 +37,8 @@ const SEEN: [string, (j: Job) => void, RegExp][] = [
   ["the tag off the control switch before the breaker is in", (j) => move(j, "hand-back", "rack-in"), /nobody has said yet: "Breaker in the service position"/],
   ["the lock off the crank hole with the cable still earthed", (j) => move(j, "crank-on-again", "unearth"), /ends before "Earthing switch closed, locked and tagged"/],
   ["the breaker left in test at the end", (j) => { delete s(j, "rack-in").set; }, /at the end: J_breaker does not stand where it stood/],
-  ["the sign read once, before the breaker could have been closed again", (j) => { s(j, "lock-crank").ends = ["Breaker open, seen on its sign"]; s(j, "rack-in").hold!.then = ["Door shut"]; }, /rack-in: it needs "Breaker open, seen on its sign"/],
+  ["the sign read once, before the breaker could have been closed again", (j) => { s(j, "lock-crank").ends = ["Breaker open, seen on its sign"]; s(j, "rack-in").hold!.then = ["Breaker door shut"]; }, /rack-in: it needs "Breaker open, seen on its sign"/],
+  ["live again with the insulation of cable and motor never measured", (j) => drop(j, "insulation"), /nobody has said yet: "Insulation of cable and motor measured with the earthing switch open"/],
   ["one person alone", (j) => { for (const x of j.steps) x.who = ["1 electrician"]; }, /rack-out: this step is critical, and it does not name at least two people/],
 ];
 const MISSED: [string, (j: Job) => void][] = [
@@ -58,7 +59,7 @@ test("the door of the breaker stays shut all the time, and while the cable room 
 test("the numbers in its sentences are the component's facts", () => {
   const fact = (n: string) => card.facts.find((f) => f.name === n)!.value as number & number[], out = s(job, "rack-out"), back = s(job, "rack-in");
   for (const x of [out, back]) expect(x.say).toContain(`about ${fact("crank-turns")} turns`);
-  expect(out.wrong).toContain(`more than ${fact("crank-torque-limit")} newton metres`); expect(job.about).toContain(`${fact("breaker-stops")[1]} mm`); expect(out.set!.J_breaker! * 1000).toBeCloseTo(fact("breaker-stops")[1]!, 6);
+  expect(out.wrong).toContain(`more than ${fact("crank-torque-limit")} N·m`); expect(job.about).toContain(`${fact("breaker-stops")[1]} mm`); expect(out.set!.J_breaker! * 1000).toBeCloseTo(fact("breaker-stops")[1]!, 6);
   expect(job.about).toContain(`${fact("system-voltage")} kV`); expect(s(job, "switch-off").say).toContain(`${Math.round(job.set!.J_contacts! * 1000)} mm`);
 });
 describe("mistakes it sees", () => { for (const [name, spoil, says] of SEEN) test(name, () => expect(spoilt(spoil).join("\n")).toMatch(says)); });
