@@ -6,9 +6,9 @@ import type { Kit, Mesh } from "../../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../../generator/math.ts";
 
 /** One list per quantity, one entry per station. `s` is measured from the transom, forward. */
-export interface Lines { s: number[]; wl: number[]; edge: number[]; keel: number[]; full: number[]; deck: number[]; flare: number[]; mid: number }
+export interface Lines { s: number[]; wl: number[]; edge: number[]; keel: number[]; full: number[]; deck: number[]; flare: number[]; mid: number; /** In how many flat pieces the side above water is drawn. */ steps: number }
 export const LISTS = ["s", "wl", "edge", "keel", "full", "deck", "flare"] as const;
-export const lines = (c: Ctx): Lines => ({ ...Object.fromEntries(LISTS.map((n) => [n, c.arr(`lines.${n}`) as number[]])), mid: c.p("hull.length") / 2 } as unknown as Lines);
+export const lines = (c: Ctx): Lines => ({ ...Object.fromEntries(LISTS.map((n) => [n, c.arr(`lines.${n}`) as number[]])), mid: c.p("hull.length") / 2, steps: (c.arr("hull.steps") as number[])[1] } as unknown as Lines);
 
 /** A section: half-breadth at the waterline (or at its lowest place, where that is above water), at the deck's edge, its lowest place, how full it is, the deck's height, its flare. */
 export interface Section { s: number; wl: number; edge: number; keel: number; full: number; deck: number; flare: number }
@@ -29,7 +29,11 @@ export function breadth(q: Section, z: number): number {
   const u = q.deck > low(q) ? (z - low(q)) / (q.deck - low(q)) : 1;
   return q.wl + (q.edge - q.wl) * Math.pow(u, q.flare);
 }
-export const breadthAt = (l: Lines, s: number, z: number) => breadth(sectionAt(l, s), z);
+/** The breadth of the ship as it is drawn: above water its side is flat from step to step, and stands a little outside a hollow flare. What is laid on the side lies on that. */
+export function breadthAt(l: Lines, s: number, z: number): number {
+  const q = sectionAt(l, s), from = low(q), high = q.deck - from; if (z <= from || z >= q.deck || high <= 0) return breadth(q, z);
+  const u = (z - from) / high * l.steps, i = Math.min(Math.floor(u), l.steps - 1), at = (j: number) => breadth(q, from + high * j / l.steps); return at(i) + (at(i + 1) - at(i)) * (u - i);
+}
 /** A place on the ship's port side, in the ship's frame, and how far the side leans outward there. */
 export const onSide = (l: Lines, s: number, z: number): Vec3 => [s - l.mid, breadthAt(l, s, z), z];
 
