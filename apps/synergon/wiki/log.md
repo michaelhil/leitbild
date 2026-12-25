@@ -4718,3 +4718,8 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - Where one square of 1 km, with the 100 m round it, holds more than 1,310 m of height, the page ended with "The map stopped loading", the released page too. Seen in Romsdal (square 123/6947, 287 to 1,610 m, beside Trollstigen).
 - The ground is held in steps of 2 cm in 16 bits, which reach no further. Such a square now holds the same steps in 32 bits (`worlds/norway/make.ts`): nothing is coarser or cut off, and it meets its neighbours as before. Kept scenery holds it too.
 - Ten squares that span less, eight of them beside it or one further and two in Oslo, are the same to the last bit. There the page was opened, driven, walked and flown in the drive lab.
+
+## 2026-12-25 · Windows and trees near the visitor are lighter for the graphics card (branch, not released)
+
+- The glass of a window draws its own sash and bars, and its woodwork casts no shadow; near trees cast the shadow of their boughs alone, and leaves have soft edges: [process](79-geo-data/process.md#5-at-the-visitor). Figures follow when they are measured on a quiet computer.
+- The far land no longer shows through ground that stood before it came (seen in the Halden quarry on a computer with few cores).
