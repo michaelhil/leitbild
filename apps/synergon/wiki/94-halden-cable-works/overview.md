@@ -66,7 +66,5 @@ All 24 halls and offices are on the map with their outline but nearly all withou
 - **A strip of grass** crosses the yard south of the two eastern turntables, where the page's ground has none of the paving.
 - **The exercise shows no fire.** There is no smoke, no hose and nobody on foot; at the main hall one sees one fire engine in the lane.
 - **The gate is only as wide as the road:** its northern post stands at the kerb. The lane by the main hall is hardly wider than the fire engine, whose right wheels stand on the kerb.
-- **The hall west of that lane** has a foot that hangs a little over the ground at its south-east corner, and a street lamp west of the gate stands on the ends of the siding's sleepers. The page draws both.
-- **Trees at the railway.** The page keeps a trunk clear of the track, not its boughs: two spruces north-east of the gate reach over the rails.
 - **From far away.** Beyond 1 km the page draws the place's larger parts, up to 4 km off, but none of the page's own halls and neither deck. From the water 2 km out one sees the two towers with the orange hall between them. From Halden harbour, 2.6 km off, the towers' upper parts show beside the headland.
 - Three smaller round things in the south-west, drums and yard goods, and the car park are not placed.
