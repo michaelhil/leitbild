@@ -21,9 +21,17 @@ test('a line drawn with corners gets bends, and none leaves the map by more than
 })
 test('a long tunnel goes evenly from mouth to mouth, whatever hill is over it; a short bridge is gone straight over', () => {
   // 2 km rising 10 per thousand, 6 km under a hill to a place 80 m higher, 2 km level; a valley of 100 m with a bridge
-  const ground = list(2_001, i => i < 400 ? i * 0.05 : i <= 1_600 ? 20 + 200 * Math.sin((i - 400) / 1_200 * Math.PI) : 100), rough = ground.map((v, i) => v + (i % 7 === 0 ? 0.4 : 0) - (i > 100 && i < 121 ? 15 : 0))
-  const h = heightsOf(rough, [{ from: 100, to: 121 }, { from: 400, to: 1_600 }], 5)
+  const ground = list(2_001, i => i < 400 ? i * 0.05 : i <= 1_600 ? 20 + (i - 400) / 15 + 200 * Math.sin((i - 400) / 1_200 * Math.PI) : 100), rough = ground.map((v, i) => v + (i % 7 === 0 ? 0.4 : 0) - (i > 100 && i < 121 ? 15 : 0))
+  const h = heightsOf(rough, [{ from: 100, to: 121 }, { from: 400, to: 1_600, under: true }], 5)
   expect(Math.abs(h[110]! - 5.5)).toBeLessThan(0.5); expect(Math.abs(h[1_000]! - 60)).toBeLessThan(1)
   for (let i = 401; i <= 1_600; i++) { const inside = i > 500 && i < 1_450; expect((h[i]! - h[i - 1]!) / 5).toBeWithin(inside ? 0.0128 : 0, inside ? 0.0139 : 0.016) }
   expect(jolt(h) / 5).toBeLessThan(0.002)
+})
+test('where the ground over a long tunnel is low, the tunnel goes down until it lies deep enough, as steeply as a train can take; a bridge does not', () => {
+  // 10 km from 20 m to 60 m: level at 20 m for the first three, a hill, and a lake at 30 m in the sixth
+  const ground = list(2_401, i => i < 200 ? 20 : i > 2_200 ? 60 : i < 800 ? 20 : i > 1_400 && i < 1_500 ? 30 : 250), h = heightsOf(ground, [{ from: 200, to: 2_200, under: true }], 5), over = (i: number): number => ground[i]! - h[i]!
+  expect(over(600)).toBeWithin(9, 12); expect(over(750)).toBeWithin(9, 12); expect(over(1_450)).toBeWithin(9, 20)
+  for (let i = 201; i <= 2_200; i++) { const slope = (h[i]! - h[i - 1]!) / 5; expect(slope).toBeWithin(-0.0075, 0.015) }
+  expect(Math.abs(h[200]! - 20)).toBeLessThan(0.3); expect(Math.abs(h[2_200]! - 60)).toBeLessThan(0.3); expect(jolt(h) / 5).toBeLessThan(0.002)
+  const bridge = heightsOf(ground, [{ from: 200, to: 2_200 }], 5); expect(Math.abs(bridge[600]! - 28)).toBeLessThan(0.3)
 })

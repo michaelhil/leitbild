@@ -1,4 +1,4 @@
-// bun run check [--fast] [--worlds] [--short [--asset <id>]] [--build <name>] [--asset <id>]
+// bun run check [--fast] [--worlds] [--short [--asset <id>]] [--walks] [--build <name>] [--asset <id>]
 // --asset <id> checks a further asset (assets/<id>/): the asset's own checks only (types, kit, parameters, build, determinism,
 // independent reader, names, coverage, left/right, geometry, validator, motion, poses, budget, banned words, literals, and the
 // two browser checks). The platform's checks (server, people, deploy, scene pages) belong to the default run.
@@ -15,6 +15,8 @@
 // that walk every component only the first component that check would take (its own --first). Left out: the 32 further assets, the setup
 // script, dist/ and what reads it, and the scene page's browser checks. Each --asset <id> adds the row of that asset (its whole part of the gate,
 // as in a whole run); --asset may be given more than once. A partial run like --worlds: its receipt never counts for a release or a push to main.
+// The three browser checks that walk every component take in a whole run only those this release changes and three unlike ones (tools/walked.ts).
+// --walks: all of them, every component: the run after a release. Its receipt never counts for one.
 // --no-wait: say who runs a check on this Mac and exit (75) instead of waiting for it.
 // --run-on: run every row even after a failure, and report every failure in one run (a release train's check: if two changes
 // broke something, one run shows both). Without it the run stops at its first failure and its receipt names the rows not run.
@@ -49,14 +51,16 @@ import { python3, WINDOWS } from "./unix.ts";
 import { distDigest, endTools, holdLock, inOrder, lastSeconds, partialRun, powerSource, runRows, runTool, sleepsSince, stayAwake, versions, writeReceipt, type CheckReceipt, type Ran, type Row } from "./gate.ts";
 import { placeOf, sourceTree, uncommitted } from "./source.ts";
 import { findChrome } from "./render.ts";
+import { changedSinceLive, keepWalks, walked } from "./walked.ts";
 
 const args = process.argv.slice(2), opt = (n: string) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
 // --short keeps the first asset as the run's own: each of its --asset options names a further asset whose row is added (`added`)
-const fast = args.includes("--fast"), short = args.includes("--short"), buildFolder = opt("--build") ?? process.env.SYNERGON_BUILD_DIR, asset = (short ? undefined : opt("--asset")) ?? "rig-b", own = asset !== "rig-b", added = short ? [...new Set(args.flatMap((a, i) => a === "--asset" ? [args[i + 1] ?? ""] : []))] : [];
+// (--walks is run as --short is, with its own list of rows)
+const walks = args.includes("--walks"), fast = args.includes("--fast"), short = args.includes("--short") || walks, buildFolder = opt("--build") ?? process.env.SYNERGON_BUILD_DIR, asset = (short ? undefined : opt("--asset")) ?? "rig-b", own = asset !== "rig-b", added = short ? [...new Set(args.flatMap((a, i) => a === "--asset" ? [args[i + 1] ?? ""] : []))] : [];
 // --nested: this run is one asset's part of the default gate (the caller has done the type check, kit tests and word scan)
 const nested = args.includes("--nested"), runOn = args.includes("--run-on"), worlds = args.includes("--worlds");
 if (worlds && (own || buildFolder || nested)) { console.error("--worlds is a run of its own: not with --asset, --build or --nested"); process.exit(2); }
-if (short && (fast || buildFolder || nested || worlds)) { console.error("--short is a run of its own: not with --fast, --build, --nested or --worlds"); process.exit(2); }
+if (short && (fast || buildFolder || nested || worlds)) { console.error("--short and --walks are runs of their own: not with --fast, --build, --nested or --worlds"); process.exit(2); }
 for (const a of added) if (!a || a.startsWith("--") || a === asset || !existsSync(join(ROOT, "assets", a, "spec", "rig.toml"))) { console.error(`--short --asset <id> adds the row of a further asset (assets/<id>/spec/rig.toml); ${a && !a.startsWith("--") ? a : "a missing value"} is not one${a === asset ? " (the first asset is in every run)" : ""}`); process.exit(2); }
 /** The rows of --worlds, by name. */
 const WORLDS = ["types", "shared", "components", "banned words", "ground", "norway", "norway page (built alone)"];
@@ -71,7 +75,7 @@ const FIRST: Record<string, number> = { "component links": 28, "component move":
 const CLOCK = ["live screen content", "shader programs", "component drive"];
 /** The rows of --short, by name (and `asset <id>` for --asset <id>). Every unit suite and every row under about 25 s that needs neither dist/
  *  nor the scene page; of the browser checks the first asset's own and the three above, on one component each. */
-const SHORT = ["editions", "types", "kit tests", "server options", "shared", "tools", "drive sound", "jobs", "simulations", "server", "public server", "ground", "norway", "viewer", "norway page (built alone)", "components", "banned words",
+const SHORT = walks ? ["editions", ...Object.keys(FIRST)] : ["editions", "types", "kit tests", "server options", "shared", "tools", "drive sound", "jobs", "simulations", "server", "public server", "ground", "norway", "viewer", "norway page (built alone)", "components", "banned words",
   "releases", "wiki lint", "run-time parameters", "manikin packages", "generated files", "projection self-test", ...Object.keys(FIRST).map((n) => n + SAMPLED)];
 // read by server/room-library.ts when it is first imported: set before anything can import it (only that asset's editions)
 // (an asset's part of the default gate, --nested, keeps what its caller set)
@@ -85,13 +89,14 @@ const here = new AsyncLocalStorage<{ row: string; at: number }>(), run = { row: 
 /** The rows ended before their end because another failed: what they still say is about the ending, not about the files. */
 const cut = new Set<string>();
 let failures = 0, warnings = 0, lock: Awaited<ReturnType<typeof holdLock>> | null = null, editionsDir = "";
-const results: CheckReceipt["checks"] = [];
+const results: CheckReceipt["checks"] = [], found: string[] = [];
 const report = (ok: boolean | "warn", name: string, summary: string, details: string[] = []) => {
   const by = here.getStore() ?? run; if (cut.has(by.row)) return;
   if (ok === false) failures++; if (ok === "warn") warnings++;
   results.push({ name, result: ok === true ? "ok" : ok === "warn" ? "warn" : "FAIL", summary, seconds: Math.round((performance.now() - by.at) / 10) / 100 }); by.at = performance.now();
   lock?.note(`after '${name}'`);
   console.log(`${ok === true ? "ok  " : ok === "warn" ? "warn" : "FAIL"} ${name}: ${summary}`);
+  if (ok === false) found.push(`${name}: ${summary}`, ...details.slice(0, 15).map((d) => "  " + d.trim()));
   for (const d of details.slice(0, 15)) console.log("       " + d);
   if (details.length > 15) console.log(`       … and ${details.length - 15} more`);
 };
@@ -152,10 +157,11 @@ function finish(result?: "aborted"): never {
     r.treeAtEnd = sourceTree("now"); r.result = result ?? (failures ? "failed" : "passed"); r.finished = new Date(end).toISOString(); r.seconds = Math.round((end - Date.parse(r.started)) / 100) / 10;
     if (r.treeAtEnd !== r.tree) console.log("files changed while the check ran: its receipt is not good for a release");
     console.log(`receipt: ${relative(ROOT, writeReceipt(r))}`);
+    if (walks) keepWalks({ commit: r.commit, finished: r.finished, result: r.result, failed: found });
   }
   if (notRun.length) console.log(`stopped at the first failure: ${notRun.length} row(s) did not run (${notRun.join(", ")}). Fix it and run again, or run every row with --run-on`);
   console.log(`${result ? "CHECK STOPPED" : failures ? "CHECK FAILED" : "all checks passed"}: ${failures} failure(s), ${warnings} warning(s), ${seconds.toFixed(1)} s`);
-  timeline(failures || result ? "check failed" : "check", seconds, `${failures} failures, ${warnings} warnings${fast ? ", fast" : ""}${worlds ? ", worlds" : ""}${short ? `, short${added.length ? ` with asset ${added.join(", ")}` : ""}` : ""}${buildFolder ? `, build folder ${buildFolder}` : ""}${own ? `, asset ${asset}` : ""}${result ? ", stopped" : ""}`);
+  timeline(failures || result ? "check failed" : "check", seconds, `${failures} failures, ${warnings} warnings${fast ? ", fast" : ""}${worlds ? ", worlds" : ""}${walks ? ", walks" : short ? `, short${added.length ? ` with asset ${added.join(", ")}` : ""}` : ""}${buildFolder ? `, build folder ${buildFolder}` : ""}${own ? `, asset ${asset}` : ""}${result ? ", stopped" : ""}`);
   process.exit(failures || result ? 1 : 0);
 }
 for (const [s, n] of [["SIGHUP", 1], ["SIGINT", 2], ["SIGTERM", 15]] as const) process.on(s, () => { endTools(); console.log(`stopped by ${s}`); process.exitCode = 128 + n; finish("aborted"); });
@@ -678,6 +684,9 @@ if (!fast && !own) for (const [name, cmd, summary, estimate] of [
     report(r.ok, name, (summary.exec(r.out)?.[0] ?? "no summary") + " (tools/deploy-tests/, local stand-ins, no SSH)", r.ok ? [] : why(r, r.out.split("\n").filter((l) => l.includes("FAIL"))));
   }
 });
+// what a whole run's three walks take: null, and so every component, when what all share has changed or it cannot be told what is live
+const since = complete ? changedSinceLive() : null, some = since && walked(since);
+if (some) console.log(`the component walks take ${some.join(", ")}; every component after the release: bun run check --walks --run-on`);
 // the browser checks of the platform, each with its seconds in the receipt of 19 December 2026; each serves the room from the run's
 // editions (the Norway page, which opens dist/, is further up)
 if (!fast && !own) for (const [name, script, estimate, also] of [
@@ -701,7 +710,7 @@ if (!fast && !own) for (const [name, script, estimate, also] of [
   ["component move", "component-move-check.ts", 102],
   ["component drive", "component-drive-check.ts", 147],
   ["headset", "headset-check.ts", 19],
-] as [string, string, number, string?][]) { const one = short && name in FIRST, shown = one ? name + SAMPLED : name; row(shown, { needs: ["editions", ...(also ? [also] : [])], estimate: one ? FIRST[name]! : estimate, lane: !one && CLOCK.includes(name) ? "alone" : "browser" }, browser(shown, script, one ? ["--first"] : [])); }
+] as [string, string, number, string?][]) { const one = short && !walks && name in FIRST, few = some && name in FIRST ? some : null, shown = one ? name + SAMPLED : few ? name + " (changed and three unlike)" : name; row(shown, { needs: ["editions", ...(also ? [also] : [])], estimate: one ? FIRST[name]! : estimate, lane: !one && CLOCK.includes(name) ? "alone" : "browser" }, browser(shown, script, one ? ["--first"] : few ? [few.join(",")] : [])); }
 
 // ---- 16. every further asset (assets/<id>/spec/rig.toml): its own checks, as part of the default gate ---------------------
 // (its estimate, for an asset no receipt has yet, is about the mean of the 32 rows on 19 December 2026; it reads the run's editions)

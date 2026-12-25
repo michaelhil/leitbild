@@ -110,7 +110,7 @@ Mapterhorn's ground compared with Kartverket's 1 m ground, on land under 30° sl
 
 ## The ambulance as the car (N10, 18 December)
 
-The visitor drives the library's road vehicle, the first component that states the role `road-vehicle`: today the ambulance. The page reads its
+As built on 18 December: the visitor drives the library's road vehicle, the first component that states the role `road-vehicle`: then the ambulance. (Today the page offers every release with that role and drives the one asked for, else the ambulance, `worlds/norway/vehicle.ts`.) The page reads its
 model, its joints and its card from the library and nothing of it by name: the street engine plays it as long as its facts say (5.932 m) and as
 fast as the road allows, keeping its body (2.02 m, the card's `width`) 0.2 m inside the road's edge; its wheels turn and steer by its own joints, and
 its lamps light as the engine's row says (one bit each for brake, reverse, left, right, blue and head; the indicators blink 1.5 times a
@@ -415,6 +415,27 @@ The page before (ce8a8d06b) and with the land first, by car, nothing kept in the
 - **Coarse first for everything was tried and left out:** everything stood 34 % later in Lom and 69 % later in Hjerkinn, as each piece fades over the one before.
 - **Tall parts on the far land** (25 December): the page opened in the air over the water at Halden, 2.7 km from a works with two towers, 27 of its 32 parts in the picture or none. Two runs each after a first one: first picture after 3.3 and 3.3 s with them, 2.8 and 3.3 without; settled after 12.1 and 12.2 s against 10.2 and 11.3 (the first runs, left out: 9.5 with, 11.0 without). 4 MB more of the page's memory, 2.7 MB of models fetched, 60 pictures a second either way.
 - **What this does not say:** how an office computer without a graphics card of its own does, or a slow line: the coarse tiles are about 2.5 MB a place.
+
+## Windows and trees near the visitor (25 December 2026)
+
+The page before (755ffc952) and with the lighter windows and trees, each place opened afresh for each version, 1280 × 800, on a quiet PC with its small built-in graphics (*measured*, one run each). The middle of three readings, milliseconds for one picture; while one moves, the sun's shadow is drawn anew in every second picture, so a moving picture costs about the mean of the two columns.
+
+| Place | A picture | With the shadow drawn anew | Moving | Shapes in memory |
+|---|---|---|---|---|
+| Oslo, by car | 35.0 → 32.9 | 50.4 → 44.0 | 10 % less | 394 → 309 MB |
+| Oslo, on foot | 32.4 → 29.9 | 49.8 → 39.3 | 16 % less | 443 → 331 MB |
+| Lillehammer, by car | 39.1 → 37.3 | 52.0 → 47.8 | 7 % less | 224 → 172 MB |
+| Lillehammer, on foot | 39.5 → 38.7 | 48.7 → 46.2 | 4 % less | 197 → 155 MB |
+| Lom, by car | 56.7 → 55.8 | 67.3 → 66.1 | 2 % less | 75 → 67 MB |
+| Hjerkinn, by car | 55.3 → 54.3 | 60.0 → 59.2 | 2 % less | 39 → 39 MB |
+
+- **Less than aimed for.** The aim was 20 % in the two towns, standing and moving.
+- **How sure:** the same page differs from run to run, Oslo by car 32 and 35 ms, Hjerkinn 44 and 55. Gains of 2 % are within that.
+- **Each part alone,** switched off and on in one picture with the shadow drawn anew: that near trees cast only their boughs saves 3.1 ms of 47 in Oslo, 0.8 in Lillehammer and 0.4 in Lom; that the woodwork of windows casts nothing 1.5, 0.7 and 0.3.
+- **Soft edges for the leaves were tried and left out:** they cost 1.4 to 2.7 ms a picture (3 to 8 %) in Oslo, Lillehammer and Lom, took back all that a standing picture had gained, and in pictures from the driver's seat only the nearest tree in Oslo looked a little softer.
+- **What a picture in Oslo is spent on**, each part taken away and put back, with the soft edges still in: plants 26 %, buildings and other solid things 16 %, ground 14 %, far land 2 %.
+- **The start** (`lab/time.ts --against`, heights from this PC, the strong graphics card, middle of three runs, with the soft edges still in): in Lillehammer the first picture comes after 2.9 s instead of 3.4 and everything stands after 6.0 instead of 6.4; with two builders, as on a computer with 4 cores, 2.6 instead of 3.0 and 8.0 instead of 8.3. Oslo, Lom and Hjerkinn are the same within 5 %.
+- **What this does not say:** how an office computer does. The built-in graphics stand in for its card, but the cores here are faster, also with two builders.
 
 ## Not measured yet
 

@@ -1,8 +1,8 @@
 ---
 title: "Drones and ground robots: how it was done"
 tldr: From the request to eight plain shapes that fly in one long day, by one coordinating agent, a handful of writers and fresh readers who attacked the plan, the facts and the flight. What each step was for, what it found, and what is left.
-status: draft
-updated: 2026-12-16
+status: stable
+updated: 2026-12-24
 order: 3
 tags: [drones, process, agents]
 ---
@@ -53,7 +53,7 @@ On 2026-12-16, after the release, one fresh reviewer saw forty pictures from nea
 |---|---|---|
 | Supply carrier | Loads like bare blue blocks, a deck like marble, even brown mud | Cartons with tape and labels, scratches along the way loads are pushed, bars of the tyres rubbed bare, spatter from below |
 | Scout | Flat discs for windows in smooth blocks: a toy's face | Windows sunk in dark face plates, screws, cover joints; the flipper stands 6 mm off the track instead of 2 |
-| Survey aircraft | A nose like an egg with a ball pushed into it | One flowing line through the same sections, a collar in the body's colour; feet where the tail sits on the booms |
+| Surveillance aircraft | A nose like an egg with a ball pushed into it | One flowing line through the same sections, a collar in the body's colour; feet where the tail sits on the booms |
 | Long-endurance aircraft | Hatches drawn as if with a marker, a two-coloured hood, chequered tyres | Hairlines in the body's picture, half the difference in colour, one even film of dust |
 
 The four that passed were mended too: a canvas sack and a tank that shows its level on the lifter, dark covers and a scuffed label on the first-person drone, a patchy smear on the cage, a cardboard parcel for the quadcopter. Each machine passed its own checks after that. **The reviewer has not seen the mended machines;** they were judged by the agent that mended them.

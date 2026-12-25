@@ -31,9 +31,9 @@ sources = { value = [
   "[5] Installation, operation and maintenance manual of cast steel valves with bolted bonnet, 2018, https://cranecpe.com/wp-content/uploads/CPE-PACIFIC-CSV-IOM-EN-LT-2018_23_10.pdf, read",
   "[6] Motor-operated valves course manual, section 2.3.2, training centre of the US regulator, 2010, https://www.nrc.gov/docs/ML1134/ML11346A631.pdf, read",
   "[7] The same course, procedures for taking apart, https://www.nrc.gov/docs/ML1134/ML11346A630.pdf, read",
-  "[8] Al-Qaisi, torque people can give at valve hand wheels, doctoral thesis, 2013, https://repository.lsu.edu/gradschool_dissertations/46, extract",
-  "[9] Hutchinson, effort of opening gate valves by hand, thesis, 2012, https://repository.lsu.edu/gradschool_theses/2086, extract",
-  "[10] Al-Qaisi, Aghazadeh, Ikuma, Determination of forces required to open valves, conference AHFE 2014, https://openaccess-api.cms-conferences.org/articles/download/978-1-4951-2105-0_12, read",
+  "[8] Doctoral thesis on the torque people can give at valve hand wheels, 2013, https://repository.lsu.edu/gradschool_dissertations/46, extract",
+  "[9] Thesis on the effort of opening gate valves by hand, 2012, https://repository.lsu.edu/gradschool_theses/2086, extract",
+  "[10] Conference paper on the forces required to open valves by hand, with measured pulls of people at hand wheels, 2014, https://openaccess-api.cms-conferences.org/articles/download/978-1-4951-2105-0_12, read",
 ], label = "Sources" }
 # how big it is
 length = { value = "787 mm", unit = "mm", label = "Length in the pipe, end to end", class = "document", evidence = "[1] p. 9, table: 31.00 inches, the same for flanged and welded ends; [2] gives the same." }
@@ -57,7 +57,7 @@ stem-friction = { value = 0.15, allowed = [0.10, 0.20], label = "Friction in the
 seat-friction = { value = 0.50, allowed = [0.40, 0.60], label = "Friction of the wedge on its seats", class = "document", evidence = "[4] PDF p. 4: 0.4 measured in hot water near boiling, 0.5 in colder water." }
 seat-diameter = { value = "260 mm", unit = "mm", range = 5, label = "Middle of the seat rings, diameter", class = "computed", evidence = "The opening and a seat 12 mm wide." }
 packing-force = { value = "10 kN", unit = "kN", range = 5, label = "Friction of the packing", evidence = "Usual allowance for a stem this size; it changes every time the gland is tightened." }
-thrust-needed = { value = "160 kN", unit = "kN", range = 30, label = "Push needed to shut it against full difference", class = "computed", evidence = "139 wedge + 11 stem + 10 packing, see the top of this file." }
+thrust-needed = { value = "160 kN", unit = "kN", range = 30, label = "Push needed to shut it against full difference", class = "computed", evidence = "Wedge 139 kN: 5.0 MPa on the 0.0530 m² inside the seats is 265 kN, times 0.525 for a friction of 0.5 on seats that lean 5 degrees. Water pushing the stem out 11 kN, packing 10 kN." }
 torque-needed = { value = "968 N.m", range = 220, label = "Torque at the stem nut for that push", class = "computed", evidence = "160 kN × 6.03 mm at thread friction 0.15; 751 at 0.10 and 1,186 at 0.20." }
 stroke-time = { value = "51 s", range = 5, label = "Time to open or shut by motor", class = "computed", evidence = "21.6 turns at 25.4 rpm." }
 # by hand
@@ -72,7 +72,7 @@ hand-wheel-above-floor = { value = "1408 mm", unit = "mm", allowed = [1398, 2248
 # putting it together
 stud-torque = { value = "1071 N.m", allowed = [712, 1424], label = "Torque for the bonnet studs", class = "document", evidence = "[5] p. 26: studs of 1.25 inches, steel B7, lubricated: 712, 1,071 and 1,424 N.m (525, 790 and 1,050 ft-lb) for three stresses in the stud. That the studs are 1.25 inches is our choice." }
 # the whole
-before-running = { value = ["Nobody's hand at the wheel, safety tags cleared", "Packing gland tightened evenly, no drips", "Stem threads clean and greased", "Stem clamp off", "Actuator's switches set and its cover on", "Stroked once by motor and timed"], label = "Before it runs again, in this order" }
+before-running = { value = ["Nobody's hand at the wheel, safety tags cleared", "Gland dry, no drips", "Stem clean and greased, no clamp on it", "Cover of the switches on", "Stroked once by motor and timed"], label = "Before it runs again, in this order" }
 over-before-running = { value = ["Pipe section shut off, drained and vented", "Stem clamped", "Actuator locked off"], label = "Must be over before it runs again, in this order" }
 before-opening-by-hand = { value = ["Breaker of the motor opened, locked and tagged", "Pipe behind the valve ready for water", "Control room told that water starts to flow"], label = "Before people pull it off its seats by hand, in this order" }
 # asked for, and found in no open source

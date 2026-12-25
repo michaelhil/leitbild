@@ -48,6 +48,7 @@ const MISSED: [string, (j: Job) => void][] = [
   ["no rigger at the lifts of the sections, though it is the rigger who is asked", (j) => { for (const id of SECTIONS) s(j, id).who = ["1 fitter", "1 crane driver"]; }],
   ["the pump left hanging on the hook while the joint below is opened, not let down into the clamp", (j) => reword(j, "top-shaft-off", "raise the pump 0.9 m, clamp right under the first section's upper flange and let it down again", "raise the pump 0.9 m and hold it there on the hook")],
   ["the impellers not raised off their seats, and signed as raised", (j) => reword(j, "couple", " Through the window turn the adjusting nut up until the impellers stand at the maker's height above their seats, and lock it.", "")],
+  ["the gland set by one fitter alone, gloves on, beside the turning shaft", (j) => { reword(j, "packing", "no gloves, no rag in the hand,", "gloves on,"); reword(j, "packing", " A second fitter stands at the pump's stop button, in sight of the first, and does nothing else.", ""); s(j, "packing").who = ["1 fitter"]; }],
   ["the gland tightened until it stops dripping", (j) => reword(j, "packing", "It must leak: at least 6 litres an hour, a thin steady trickle into the cup, which drains through the leak-off pipe.", "Tighten it until it no longer drips.")],
 ];
 const spoilt = (spoil: (j: Job) => void) => { const j = structuredClone(job); spoil(j); return faults(j, card); };

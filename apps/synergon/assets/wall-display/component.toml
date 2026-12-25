@@ -4,3 +4,12 @@ roles = ["display", "wall-mounted"]
 # (the assessment, shared/assessment.ts).
 [carried.synergon]
 display-centre = "D_screen_center"
+
+# What the thing is: the sentence its card on the component page opens with.
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Our own description of the model; read from no source."
+
+[properties]
+function = { value = "A large display hung on a wall, for a picture the whole room sees. The first two editions are concepts of ours; the third has the outer size of a set photographed on a wall of the rig lab.", label = "What it does" }

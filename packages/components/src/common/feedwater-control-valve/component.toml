@@ -17,7 +17,7 @@ class = "assumed"
 evidence = "Own engineering judgement; read from no source."
 
 [properties]
-function = { value = "Lets more or less water into one steam generator, so that the level in it stays where it should. Compressed air lifts the valve, a spring shuts it. With its drive it is about as tall as a grown man. This one is for a pressurized water reactor with four loops and 3,400 MW of heat, which has four of them.", label = "What it does" }
+function = { value = "Lets more or less water into one steam generator, so that the level in it stays where it should. Compressed air lifts the valve, a spring shuts it. With its actuator, the drive on top, it is about as tall as a grown man. This one is for a pressurized water reactor with four loops and 3,400 MW of heat, which has four of them.", label = "What it does" }
 how-it-moves = { value = "The control system sends a demand: so much open. The positioner on the valve compares it with where the stem really stands, and lets air in under a rubber diaphragm, or out. More air lifts the diaphragm, the stem and the plug against a strong spring. Without air the spring shuts the valve.", label = "How it is moved" }
 demand-warning = { value = "The demand is an order, not the valve. If the air is lost, the level falls and the control system asks for more: the demand on the screen climbs to 100 % while the valve is shutting. In 2020 a crew at full power saw the same, there because the positioner had failed. By hand it asked for more, and got nothing. Two minutes after the alarm the reactor shut itself down. Look at the measured position, and at the water that flows.", label = "What the demand does not say", class = "document", evidence = "[4] pages 2 and 3." }
 torn-diaphragm = { value = "In 1992 the diaphragm of such a valve tore out of five of its bolt holes, at full power. For ten minutes the valve stood partly open, and somebody at the valve heard the air. Then it shut at once. The bolts had held the rubber too loosely, and somebody had smeared sealant on the joint.", label = "What a torn diaphragm did", class = "document", evidence = "[3] pages 2 and 3." }
@@ -36,10 +36,10 @@ sources = { value = [
 ], label = "Sources" }
 # how big it is
 pipe-size = { value = "355.6 mm", unit = "mm", label = "Feedwater pipe, outside", class = "document", evidence = "[1] and [2]: a 14 inch valve in a 14 inch line. That is 355.6 mm in the pipe standard. The valve that tore in 1992 has 16 inches ([3])." }
-length = { value = "1029 mm", unit = "mm", range = 30, label = "Length of the body, end to end", class = "decided", evidence = "40.5 inches, from memory of the standard for globe valves of this size and pressure class; not read." }
-height = { value = "1.47 m", range = 0.15, label = "Top of the drive above the middle of the pipe", class = "decided", evidence = "Own: added up from bonnet, yoke, spring and casing." }
+length = { value = "1029 mm", unit = "mm", range = 30, label = "Length of the body, end to end", class = "decided", evidence = "40.5 inches: the usual length in the standard for globe valves of this size and pressure class, as remembered; not looked up." }
+height = { value = "1.47 m", range = 0.15, label = "Top of the actuator above the middle of the pipe", class = "decided", evidence = "Own: added up from bonnet, yoke, spring and casing." }
 pipe-above-floor = { value = "700 mm", unit = "mm", allowed = [600, 1000], label = "Middle of the pipe above the floor", class = "decided", evidence = "Own. The bolts of the casing are then 2 m up, and a work platform is needed." }
-mass = { value = "1126 kg", range = 250, unit = "kg", label = "Mass of all that is shown", class = "computed", evidence = "The parts listed here added up. A maker's valve of 16 inches with flanges and thicker walls has about 2,680 kg without its drive (seen in a search extract only)." }
+mass = { value = "1126 kg", range = 250, unit = "kg", label = "Mass of all that is shown", class = "computed", evidence = "The parts listed here added up. A maker's valve of 16 inches with flanges and thicker walls is said to have about 2,680 kg without its actuator. Not read in the document itself; known only from a line of it in a search result." }
 # what it does at full power
 rated-flow = { value = "475.5 kg/s", unit = "kg/s", range = 3, label = "Feedwater at full power", class = "decided", evidence = "As the steam that leaves the steam generator of this library, and as the plant simulation." }
 water-temperature = { value = "500 K", range = 1, label = "Feedwater at full power, temperature", class = "decided", evidence = "227 °C, as the plant simulation and the steam generator of this library." }
@@ -54,9 +54,9 @@ control-gain = { value = 3, range = 1, label = "Control: percent more open for e
 control-deadband = { value = "0.5 %", unit = "%", label = "Control: error of the level it lets pass", class = "decided", evidence = "As the plant simulation." }
 control-lag = { value = "6 s", range = 3, label = "Control: time its demand takes to follow", class = "decided", evidence = "As the plant simulation. It counts to 63 %." }
 control-least = { value = "5 %", unit = "%", label = "Control: least opening it asks for", class = "decided", evidence = "As the plant simulation." }
-# the drive
+# the actuator
 travel = { value = "100 mm", unit = "mm", range = 10, label = "Travel of the stem, from shut to fully open", class = "decided", evidence = "Own; the windows of the cage are as high." }
-window-width = { value = "72 mm", unit = "mm", range = 8, label = "Width of each of the four windows in the cage", class = "computed", evidence = "What lets the flow through at 75 % travel with the pressure lost above. See the top of this file." }
+window-width = { value = "72 mm", unit = "mm", range = 8, label = "Width of each of the four windows in the cage", class = "computed", evidence = "What lets the flow through at 75 % travel with the pressure lost above: 0.7 MPa drives water of 832 kg/m³ at 41 m/s; 475.5 kg/s are 0.571 m³/s and need 0.0139 m² at 75 % travel, 0.0186 m² at full travel. Four windows of 72 by 100 mm have 0.0288 m², of which 0.65 counts: usual for a globe valve." }
 diaphragm-area = { value = "0.1761 m2", range = 0.002, label = "Area on which the air pushes", class = "document", evidence = "[8] 273 square inches, the smaller of the two large sizes." }
 spring-shut = { value = "16 kN", unit = "kN", range = 3, label = "Push of the spring, valve shut", class = "decided", evidence = "Own: enough against the water on the stem and the grip of the packing." }
 spring-open = { value = "34 kN", unit = "kN", range = 5, label = "Push of the spring, valve fully open", class = "decided", evidence = "Own: a spring that fits the yoke." }
@@ -64,7 +64,7 @@ air-shut = { value = "0.091 MPa(g)", unit = "MPa(g)", range = 0.02, label = "Air
 air-open = { value = "0.193 MPa(g)", unit = "MPa(g)", range = 0.03, label = "Air under the diaphragm when it is fully open, gauge", class = "computed", evidence = "Spring over area." }
 air-supply = { value = "0.35 MPa(g)", unit = "MPa(g)", allowed = [0.25, 0.4], label = "Air from the plant, behind its regulator, gauge", evidence = "Own choice: well above what full travel needs." }
 travel-time = { value = "20 s", range = 10, label = "Time from shut to open in normal control", class = "document", evidence = "[6] Section on the main feedwater control valves: 20 s opening or closing. A two-loop plant." }
-close-time = { value = "7 s", allowed = [5, 15], label = "Longest time to shut when the air is let off", class = "document", evidence = "[5] A limit, raised from 5 s because 5 were hard to meet. Another four-loop plant has 15 s (search extract)." }
+close-time = { value = "7 s", allowed = [5, 15], label = "Longest time to shut when the air is let off", class = "document", evidence = "[5] A limit, raised from 5 s because 5 were hard to meet. Another four-loop plant is said to have 15 s; that was not read in a document, only in a line of a search result." }
 # putting it together
 casing-torque = { value = "27 N.m", range = 3, label = "Torque of the casing bolts, dry", class = "document", evidence = "[7] page 10, for somewhat smaller sizes: 20 pound-feet, in rounds, crosswise, never more. After its tear the maker had one 16 inch valve tightened to 40 ([3])." }
 # what the run is compared with
@@ -187,12 +187,12 @@ off-first = ["yoke"]
 holds-pressure = true
 before-lifting = { value = ["Feedwater pumps stopped, locked and tagged", "Isolation valve of this line shut, locked and tagged"] }
 
-# ---- the drive
+# ---- the actuator
 [types.yoke]
 is = "machine-part"
 label = "Yoke with the housing of the spring"
 [types.yoke.properties]
-function = { value = "Carries the drive. Through its window one sees the stem: the only place where the valve itself shows how far it is open." }
+function = { value = "Carries the actuator. Through its window one sees the stem: the only place where the valve itself shows how far it is open." }
 material = "Cast steel"
 mass = { value = "90 kg", range = 20, class = "computed", evidence = "From the sizes drawn." }
 removable = true
@@ -209,7 +209,7 @@ removable = false
 
 [types.actuator-rod]
 is = "machine-part"
-label = "Rod of the drive with its lower plate and spring seat"
+label = "Rod of the actuator with its lower plate and spring seat"
 [types.actuator-rod.properties]
 function = { value = "The air pushes on the lower plate, the spring on the seat below. A nut under the seat sets the spring." }
 material = "Steel"
@@ -220,7 +220,7 @@ removable = false
 is = "machine-part"
 label = "Clamp that joins the two stems, with pointer and arm"
 [types.stem-connector.properties]
-function = { value = "Joins the stem of the valve to the rod of the drive. Its pointer shows the true opening on the scale of the yoke; its arm tells it to the positioner." }
+function = { value = "Joins the stem of the valve to the rod of the actuator. Its pointer shows the true opening on the scale of the yoke; its arm tells it to the positioner." }
 material = "Steel"
 mass = { value = "4 kg", range = 1.5, class = "computed", evidence = "From the sizes drawn." }
 removable = true
@@ -261,12 +261,12 @@ off-first = ["upper-casing"]
 is = "machine-part"
 label = "Upper half of the diaphragm casing"
 [types.upper-casing.properties]
-function = { value = "Lid over the diaphragm. It holds no pressure: a vent in it is open to the room. Air that comes out there has come through the diaphragm." }
+function = { value = "Covers the diaphragm from above. It holds no pressure: a vent in it is open to the room. Air that comes out there has come through the diaphragm." }
 material = "Steel plate"
 mass = { value = "20 kg", range = 4, class = "computed", evidence = "From the sizes drawn." }
 removable = true
 off-first = ["casing-bolts"]
-before-lifting = { value = ["Two people hold the casing, fingers out of the joint"] }
+before-lifting = { value = ["Two people hold the upper half of the casing, fingers out of the joint"] }
 
 [types.casing-bolts]
 is = "machine-part"
@@ -278,7 +278,7 @@ mass = { value = "0.06 kg", range = 0.03, class = "computed", evidence = "One bo
 count = "20 count"
 removable = true
 holds-pressure = true
-before-lifting = { value = ["Shut-off piece of the line drained, its drain left open and tagged", "Air shut off, vented, locked and tagged", "Spring relieved, its turns counted", "Gauge of the casing at zero, its vent open"] }
+before-lifting = { value = ["Shut-off piece of the line drained, its drain left open and tagged", "Body, bonnet and pipe measured, none hotter than 50 °C", "Air shut off, vented, locked and tagged", "Spring relieved, its turns counted", "Gauges at zero, the drain of the air open"] }
 
 [types.positioner]
 is = "machine-part"

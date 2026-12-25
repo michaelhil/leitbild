@@ -1,4 +1,4 @@
-// Arms, motors, propellers and the lamps at the arms' ends. Each is drawn once in its own frame, x pointing out along the arm, and stands in the machine by its joints.
+// Arms, motors, propellers with their two blades, and the lamps at the arms' ends. Each is drawn once in its own frame, x pointing out along the arm, and stands in the machine by its joints.
 // In front the motor stands on its arm; behind it hangs under it, which is the same drawing turned over. Pairs of numbers are [front, rear].
 import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh, Part } from "../../../generator/kit.ts";
@@ -8,7 +8,7 @@ import { aim, ringOf } from "../../../generator/skin.ts";
 import { type Five, type Four, ahead } from "./lib/plain.ts";
 
 const BLACK = "rotor_black";
-const left = (c: Ctx) => c.id.endsWith("left"), front = (c: Ctx) => c.id.includes("front"), own = (c: Ctx, key: string) => (c.arr(key) as Vec2)[front(c) ? 0 : 1];
+const left = (c: Ctx) => c.id.includes("left"), front = (c: Ctx) => c.id.includes("front"), own = (c: Ctx, key: string) => (c.arr(key) as Vec2)[front(c) ? 0 : 1];
 /** Up from the arm to the motor is up in front and down behind. */
 const stand = (c: Ctx, ...up: Mesh[]): Mesh[] => front(c) ? up : up.map((m) => c.kit.rotate(m, [1, 0, 0], Math.PI));
 
@@ -36,14 +36,18 @@ const seat = (c: Ctx): Part[] => { const { still, copper } = engine(c); return [
 /** What turns: the rim with its fine rings and its bright edge, the spoked top, the hub and the shaft. */
 const bell = (c: Ctx): Part[] => { const { bell: turning, edge } = engine(c); return [c.kit.part(BLACK, ...turning), c.kit.part("bare_alu", ...edge)]; };
 
-/** Two blades with what holds them, the disc at nought. Under an arm the blades are the same, for the air goes down there too; only their clamp is turned over. */
+/** What holds the two blades, the disc at nought: under an arm it is turned over. The blades are parts of their own, each on its pin. */
 function rotor(c: Ctx): Part[] {
-  const k = c.kit, list = (key: string) => c.arr("rotor." + key) as number[], bolt = c.p("rotor.bolt"), reach = c.p("rotor.diameter") / 2 - bolt, [chord, thick, behind] = ["chord", "thick", "behind"].map(list) as [number[], number[], number[]];
+  const k = c.kit, bolt = c.p("rotor.bolt"), [half, plate, under, over] = c.arr("clamp.plates") as Four, [nut, top, shaft] = c.arr("clamp.nut") as Vec3, low = c.p("rotor.plane") - (c.arr("motor.foot") as Vec3)[0] - (c.arr("motor.bell") as Five)[1];
+  const hub = clamp(k, { blades: (c.arr("rotor.off") as number[]).length, bolt, half, plate, under, over, head: c.arr("clamp.head") as Vec2, nut: [nut, top], shaft: [shaft, low], corners: c.p("clamp.corners") });
+  return [k.part(BLACK, ...stand(c, ...hub))];
+}
+/** One blade from its pin outward, x along it, the disc at nought. Under an arm the blades are the same, for the air goes down there too. */
+function blade(c: Ctx): Part[] {
+  const k = c.kit, list = (key: string) => c.arr("rotor." + key) as number[], reach = c.p("rotor.diameter") / 2 - c.p("rotor.bolt"), [chord, thick, behind] = ["chord", "thick", "behind"].map(list) as [number[], number[], number[]];
   const way = left(c) === front(c) ? 1 : -1, stations = list("out").map((s, i): Station => [s * reach, chord[i]!, thick[i]!, behind[i]!]);
-  const { blades, tips } = propeller(k, { stations, pitch: list("pitch"), bolt, off: list("off"), hang: c.p("rotor.hang"), tip: c.p("rotor.tip"), way, points: c.p("rotor.points"), soft: c.p("rotor.soft") });
-  const [half, plate, under, over] = c.arr("clamp.plates") as Four, [nut, top, shaft] = c.arr("clamp.nut") as Vec3, low = c.p("rotor.plane") - (c.arr("motor.foot") as Vec3)[0] - (c.arr("motor.bell") as Five)[1];
-  const hub = clamp(k, { blades: blades.length, bolt, half, plate, under, over, head: c.arr("clamp.head") as Vec2, nut: [nut, top], shaft: [shaft, low], corners: c.p("clamp.corners") });
-  return [k.part(BLACK, ...blades, ...stand(c, ...hub)), k.part("blade_yellow", ...tips)];
+  const { blades, tips } = propeller(k, { stations, pitch: list("pitch"), bolt: 0, off: [0], hang: c.p("rotor.hang"), tip: c.p("rotor.tip"), way, points: c.p("rotor.points"), soft: c.p("rotor.soft") });
+  return [k.part(BLACK, ...blades), k.part("blade_yellow", ...tips)];
 }
 
 /** A small window on the outer side of the motor's seat: red on the left, green on the right, white behind. */
@@ -53,4 +57,4 @@ function lamp(c: Ctx): Part {
 }
 
 const four = ["front_left", "front_right", "rear_left", "rear_right"];
-export const components: GroupModule["components"] = Object.fromEntries(four.flatMap((at) => [["C_arm_" + at, arm], ["C_motor_" + at, seat], ["C_bell_" + at, bell], ["C_rotor_" + at, rotor], ["C_lamp_" + at, lamp]]));
+export const components: GroupModule["components"] = Object.fromEntries(four.flatMap((at) => [["C_arm_" + at, arm], ["C_motor_" + at, seat], ["C_bell_" + at, bell], ["C_rotor_" + at, rotor], ["C_blade_" + at + "_1", blade], ["C_blade_" + at + "_2", blade], ["C_lamp_" + at, lamp]]));

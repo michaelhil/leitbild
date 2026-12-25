@@ -116,6 +116,8 @@ height tile is asked for twice. Of a tunnel only the two ends are asked; whoever
    - drawing squares at three distances: 3.3–5.3 s;
    - in all about 5–8 s (*measured*, P2, on a shared Mac).
    - **A lost connection** never ends a visit: a file without an answer is asked for again for as long as the page is open, every few seconds, and the page says which (`packages/ground/ask.ts`). Only a wrong answer ends it.
+   - **A window near the visitor** (`town.ts` `fill`, `look.ts` `pane`): its glass is one flat piece on which the graphics card draws sash and bars; only the boards round it, the sill and the recess are shapes, and they cast no shadow.
+   - **A tree near the visitor** (`plants.ts`) shows boughs and twigs, but only its boughs cast the shadow, as they do for a tree farther off.
 4. **Ahead in time:** every tile was ready at least 46 s before its edge at 80 km/h, and 16.7 s at 200 km/h (*measured*, P7). That was with tiles served from this Mac, light tiles (mostly z12 ground, no plants, traffic or people) and memory unlimited. Held to a laptop's memory budget, 16–18 tiles a run arrived 1.3–1.7 s late.
 5. **Letting go:** a built tile stays in memory during the visit. It goes once it is behind and beyond 1,000 m. A memory budget per device is the safety net, letting the furthest-behind go first, with a 5 s look-ahead. Turning back rebuilds a tile in 3–5 s, unless the browser has kept it:
    - **Kept in the visitor's browser** (since 24 December 2026; `worlds/norway/kept.ts`, `store.ts`): every square and piece a builder finishes goes into the browser's Cache store as it was made, with what the square was made into before its plan, so that a new piece of a kept square costs the plan (0.2–0.5 s), not the square (1.2–3.2 s).
@@ -156,7 +158,7 @@ height tile is asked for twice. Of a tunnel only the two ends are asked; whoever
 - **Looks are judged blind:** a fresh reviewer gets pairs in random order and writes a verdict before the key is opened. The key stays sealed until then.
 - **Hold-outs:** places the rules were never tuned on, sealed out of the builders' sight.
 - **Every team has a member asking "could this be simpler?"**
-- **Heavy jobs** go through the Mac's gate (`work/wheel-loader/slot.ts`), at most two at once.
+- **Heavy jobs** go through the Mac's gate, at most two at once. The gate is a script, `slot.ts`, in the untracked `work/wheel-loader/` folder of the checkout the project had before 21 December 2026; it is not in the repository and has nothing to do with the wheel loader but the folder it was written in.
 
 ## 10. Trying a change in the page: the drive lab
 

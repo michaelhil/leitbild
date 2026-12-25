@@ -9,10 +9,16 @@ size = { value = [-3.0, 5.3, 2.7, 0.25], unit = "m", range = 0.5, class = "assum
 height = { value = -3.3, unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: top of the platform under the manways, 1.4 m below their middle." }
 size = { value = [1.7, -1.3, -2.6, 0.05], unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half its length, its edge near the vessel and its far edge, and its thickness." }
 post = { value = 0.06, unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: side of its posts." }
+grating = { value = [18, 7], unit = "count", range = 4, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: openings of its grating along and across; the real ones are far finer." }
+bearing = { value = [0.03, 0.1], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how wide a bar of the grating is, and how high the frame round it." }
+foot = { value = [0.16, 0.012], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the plate under a post: side and thickness." }
 
 [pipes]
 stub = { value = [0.7, 0.45], unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how much of the reactor's pipes and of the feedwater pipe is drawn." }
 walls = { value = [0.07, 0.03], unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: their walls." }
+land = { value = 8, unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the pieces end ready for welding: the flat land left at the bore." }
+slope = { value = 37.5, unit = "deg", range = 7.5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far such an end is sloped back." }
+weld = { value = [28, 5], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the weld bead where a piece begins at its nozzle: wide, and how far it stands out." }
 
 [scale]
 length = { value = 14, unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "critical", evidence = "Own choice, the same as gauge-length of the run (simulations/swell-and-shrink)." }
@@ -28,7 +34,7 @@ digit = { value = [0.5, 0.26, 0.06, 0.08], unit = "m", range = 0.05, class = "as
 pointer = { value = [0.7, 0.5, 0.07], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: length, height and thickness of the pointer." }
 
 [water]
-span = { value = 3.66, unit = "m", fact = "narrow-range-span", range = 0.1, class = "document", tier = "critical", evidence = "[1]" }
+span = { value = 3.66, unit = "m", fact = "narrow-range-span", range = 0.1, class = "document", tier = "critical", evidence = "[1] From the lower to the upper tap of the narrow range." }
 bottom = { value = 9.27, unit = "m", fact = "narrow-range-bottom", range = 0.2, class = "assumed", basis = "convention", tier = "critical", evidence = "Computed by the shared component from the published normal level." }
 usual = { value = 0.6, unit = "1", range = 0.05, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: where the surface stands while nothing runs, just clear of the outlets of the feed ring. In service it is kept at 0.55." }
 lowest = { value = 0.2, unit = "1", range = 0.02, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: down to here the surface is drawn; below it only the pointer goes on." }

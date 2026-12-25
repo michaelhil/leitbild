@@ -2,7 +2,7 @@
 title: The person in the viewer
 tldr: The designer-passed manikin runs in the product viewer as its own script, after the rig is ready; in a room the operator is drawn first from half-size textures and completed a quarter of a second later (cold 2.6 → 1.8 s at 48 Mbit/s). Its shader changes are confined to its materials; it idles at 30 frames a second only in a live view.
 status: draft
-updated: 2026-12-03
+updated: 2026-12-24
 tags: [viewer, manikin, implementation, rendering, performance]
 ---
 
@@ -14,7 +14,7 @@ tags: [viewer, manikin, implementation, rendering, performance]
 - **The rig is unchanged.** No three.js shader chunk is changed for everyone; each person material patches its own shader. With the person loaded but not shown, the rig's 16 standard pictures (8 views in perspective and orthographic, a posed and selected rig) are identical to those of `main`: 0 of 20.7 million pixels differ.
 - **Loading:** the page is ready in 0.21 to 0.25 s, with 748 kB of scripts before ready (budget 800 kB, test T10); the person's own script (250 kB) and the default package (about 10 MB: geometry, KTX2 textures, shape files) come after, with the line "Loading the person…", and the person shows about 0.6 s after the rig on this machine (test T10b).
 - **Drawing:** the page still draws only on change. The person breathes, shifts and blinks only while shown in a live view, at most 30 frames a second; a still view (`ui=0`, scripts, the render tool) draws nothing and its pictures repeat exactly (test T44b).
-- **Cost:** about 10 to 15 ms a frame at 1600 × 1000 on the M2 with the person idling (the rig alone 3 to 4 ms); its pose takes 0.4 ms of that, the rest is the GPU (skinning in the colour and shadow passes, the soft-shadow filter).
+- **Cost:** about 10 to 15 ms a frame at 1600 × 1000 on the project's laptop with the person idling (the rig alone 3 to 4 ms); its pose takes 0.4 ms of that, the rest is the GPU (skinning in the colour and shadow passes, the soft-shadow filter).
 - **Several people** (2026-11-29): a room draws every person of its scene, seated or standing, with the standing solver; [several people in a scene](several-people.md).
 - **The page for one person is gone** (2026-12-19): `?person=1` in the asset renderer, its script interface and the review packet tool were used by nothing any more; they are in git at 90616467. What is told below of the rig's page, its loading and its frame cost was measured on it in November 2026; the fixes live on in the modules scenes use.
 - **Not yet:** ambient occlusion on the person, the eye light, the designer's look in the product scene (phase 5). The scene viewer's operator controls and credits are on [several people](several-people.md).
@@ -32,6 +32,11 @@ tags: [viewer, manikin, implementation, rendering, performance]
 | `params.ts`, `toml.d.ts` | the run-time numbers | new |
 | `types.ts` | the interface with the rig binding | new |
 | `rig-binding.ts` | targets, placement and contact planes from the rig's own points | MV-rig's |
+| `chair-binding.ts` | the same for a person seated in a plain chair, any asset with the role `seat` ([seated in a chair](seated-in-a-chair.md)) | new (2026-12-01) |
+| `standing.ts` | the standing person: head and chest turned to a look target, an arm pointing ([several people](several-people.md)) | new (2026-11-29) |
+| `body-fit.ts` | the body's collision capsules for any shape, from the shape weights alone, for browser and server | new |
+| `family.ts` | what the people of one package share: a page reads and prepares a package once, however many people are drawn from it | new (2026-12-02) |
+| `on-need.ts` | helpers that live only while something needs them, such as the decoders of the people's files | new |
 
 Scenes draw people through `viewer/src/room-person-renderer.ts` and `avatar.ts`; three's KTX2 transcoder is served at `libs/basis/`.
 
@@ -67,7 +72,7 @@ projection plus a posed rig with a selection: **16 pictures, 20,736,000 pixels, 
 
 ## Loading and drawing
 
-| | Measured (M2, local server) | Budget |
+| | Measured (the project's laptop, local server) | Budget |
 |---|---|---|
 | Page ready | 0.21–0.25 s | ≤ 1 s (T10) |
 | Scripts before ready | 748 kB in 2 files (was 745 kB in 1) | ≤ 800 kB (T10) |
@@ -97,7 +102,7 @@ The person's pose update (solver, drivers, contact rows, eyes) is 0.4 ms of a fr
 
 ## Run-time numbers
 
-Every number the person code uses is a record of `assets/manikin/params/runtime-person.toml` (471 records: value, unit, range, class, tier,
+Every number the person code uses is a record of `assets/manikin/params/runtime-person.toml` (each with value, unit, range, class, tier and
 evidence), read through `params.ts`; the bundle carries only the values and refuses an incomplete record, and `bun run check` validates every
 `runtime*.toml` (MV-rig's `runtime-rig.toml` too). What stays in the code is arithmetic (halves, unit vectors, epsilons, indices) and the
 eye model's own method constants.
@@ -200,7 +205,7 @@ loading code named in the table lies in `viewer/src/person/family.ts` now (`Fami
 `data-operator-detail` on the room's stage was `first` while the operator was drawn from the first parts and `full` once
 whole ([what it says now](several-people.md#textures-on-need)); `tools/startup-measure.ts` reports the second as `full`.
 
-Measured on the M2 (headed Chrome, 1600 × 1000, DPR 2) against a local server compressing as production does, throttled to
+Measured on the project's laptop (headed Chrome, 1600 × 1000, DPR 2) against a local server compressing as production does, throttled to
 45 ms and 48 Mbit/s as measured to production, the default scene's operator (P50 man, glasses and headset), median of 5
 (`work/live-surfaces/perf/operator/`, not committed):
 

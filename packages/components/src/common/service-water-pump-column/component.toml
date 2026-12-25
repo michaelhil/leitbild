@@ -31,7 +31,7 @@ off-first = { label = "Must be off first" }
 before-lifting = { label = "Before it is lifted" }
 before-refitting = { label = "Before it goes back" }
 # asked for, and not public
-joint-bolt-torque = { unit = "N.m", label = "Tightening torque of the joint bolts" }
+joint-bolt-torque = { unit = "N.m", label = "Tightening torque of the joint studs" }
 bearing-life = { unit = "h", label = "How long a rubber bearing lasts" }
 sources = { value = [
   "[1] Type series booklet of vertical turbine pumps, revision 02, 2015, 71 pages, https://www.motralec.com/public/fichiers/docs/Ksb-B-PUMP-English.pdf, read",

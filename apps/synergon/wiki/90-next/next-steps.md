@@ -2,7 +2,7 @@
 title: Next steps
 tldr: What is still to do and by whom, each entry checked against the log on 2026-12-19; first a tape session on the reference rig, then a test of the reviewer with planted errors and the photograph Skill on a second object.
 status: living
-updated: 2026-12-19
+updated: 2026-12-24
 tags: [next-steps, planning, open-questions]
 ---
 
@@ -36,12 +36,12 @@ one run.
 |---|---|---|---|---|---|
 | 1 | [Tape session and the owner's answers](#the-tape-session-and-the-owners-questions) | owner or client; agents prepare and enter | S for agents; 30–40 min on site | the only route to "sizes verified"; settles the three conflicting figures | [I-04](../60-lessons/ideas.md#i-04), [I-13](../60-lessons/ideas.md#i-13) |
 | 2 | [Planted-error test of the reviewer](#test-the-reviewer-with-planted-errors) | agents | S per variant, about 6 variants | gives the review a stated detection threshold | [I-01](../60-lessons/ideas.md#i-01), [I-20](../60-lessons/ideas.md#i-20) |
-| 3 | [Skill trial on a second object](#the-skill-on-a-second-different-object) with sealed tape values | owner (object, photos, tape); agents (build) | L | the only test of reuse; the condition for Skill 1.0 | [I-05](../60-lessons/ideas.md#i-05), [I-02](../60-lessons/ideas.md#i-02), [I-07](../60-lessons/ideas.md#i-07) |
+| 3 | [Skill trial on a second object](#the-skill-on-a-second-different-object) with sealed tape values | owner (object, photos, tape); agents (build) | L | the only test of reuse under sealed tape values; the condition for Skill 1.0 | [I-05](../60-lessons/ideas.md#i-05), [I-02](../60-lessons/ideas.md#i-02), [I-07](../60-lessons/ideas.md#i-07) |
 | 4 | [The control room's leftovers](#the-control-rooms-leftovers) | agents | M | three assets nobody independent has looked at | — |
-| 5 | [Small fixes of the rig](#small-fixes-of-the-rig) | agents | S–M each | closes known gaps before more is built on the asset | [I-03](../60-lessons/ideas.md#i-03), [I-18](../60-lessons/ideas.md#i-18), [I-23](../60-lessons/ideas.md#i-23) |
+| 5 | [Small fixes of the rig](#small-fixes-of-the-rig) | agents | S–M each | closes known gaps before more is built on the reference rig | [I-03](../60-lessons/ideas.md#i-03), [I-18](../60-lessons/ideas.md#i-18), [I-23](../60-lessons/ideas.md#i-23) |
 | 6 | [Other rig configurations as overlays](#other-rig-configurations-as-overlays) | agents; owner chooses which | M each | the same seat and pods appear in a van and a control room | [I-08](../60-lessons/ideas.md#i-08) |
 | 7 | [What the assessment still lacks](#what-the-assessment-still-lacks) | owner (questions, standards); agents (build) | L | the owner's purpose; its numbers need steps 1 and 2 | [I-10](../60-lessons/ideas.md#i-10), [I-19](../60-lessons/ideas.md#i-19) |
-| 8 | [What the simulator still lacks](#what-the-simulator-still-lacks) | agents; owner or client provides hardware | M | the training use; the asset is prepared for it | [I-11](../60-lessons/ideas.md#i-11) |
+| 8 | [What the simulator still lacks](#what-the-simulator-still-lacks) | agents; owner or client provides hardware | M | the training use; the reference rig is prepared for it | [I-11](../60-lessons/ideas.md#i-11) |
 
 Steps 2, 3 and 4 do not depend on step 1 and can run in parallel with it.
 
@@ -86,14 +86,14 @@ ranges; otherwise "ranges too narrow" or "unverified".
 **Agents, about six variants of size S** ([I-01](../60-lessons/ideas.md#i-01)). Build copies of the
 model each with one known error (a part 1, 2, 5 or 10 cm out of place; one wrong shape; one clean copy),
 give each to a fresh reviewer with the standard brief, and report detection per error size and false
-alarms on the clean copy. The build takes 0.2 s, so the cost is reviewer time (18–27 minutes per review
+alarms on the clean copy. The rig's build takes well under a second, so the cost is reviewer time (18–27 minutes per review
 in this run). If affordable, run one of the reviews with an agent of another model family or with a
 person who knows the rig ([I-20](../60-lessons/ideas.md#i-20)), because builders and reviewers here
 share a family.
 
 ## The Skill on a second, different object
 
-A second object, a control-room desk, was built on 2026-11-26/27, though not under the sealed-tape rules below: see [Operator desk](../75-operator-desk/overview.md).
+Later objects were built by the method, none under the sealed-tape rules below: a control-room desk on 2026-11-26/27 ([operator desk](../75-operator-desk/overview.md)), a room from two photographs ([rig lab](../76-rig-lab/overview.md)) and a machine from documents and photographs ([wheel loader](../77-wheel-loader/overview.md)).
 
 **Owner and agents, size L** ([I-05](../60-lessons/ideas.md#i-05)). The condition for Skill 1.0,
 from its changelog ([skills and agents](../80-reference/skills-and-agents.md#the-photograph-skills-version-and-what-makes-it-10)):
@@ -127,13 +127,13 @@ written acceptance specification and about forty points clicked by the owner and
 
 | Item | Source |
 |---|---|
-| The clearance sweep for the reference rig too: `tools/clearance.ts` is part of the check only for a spec with `[clearance]` (the three desks and the task chair have one) | [I-03](../60-lessons/ideas.md#i-03) |
+| The clearance sweep for the reference rig too: `tools/clearance.ts` is part of the check only for a spec with `[clearance]` (the three desks, the task chair, the inspection quadcopter and the heavy-lift multirotor have one) | [I-03](../60-lessons/ideas.md#i-03) |
 | Automate the before-and-after report for tape values | [model card](../70-results/rig-b-model-card.md#updating-the-model-when-tape-measurements-arrive) |
 | Run the three re-adjustment drills (enter a measured value, swap a device record, change a range) | [I-18](../60-lessons/ideas.md#i-18) |
 | The reviewer's remaining minor findings: blade end and tray tail (N4), lip pinch (N6), hard shadow on the cushion (N7), pedal-face convention in the labels (N8) | [model card, known deviations](../70-results/rig-b-model-card.md#known-deviations) |
 | Look up the makers' sheets still missing (touchscreen outer size, joystick pivot height, pedal travel) | [I-13](../60-lessons/ideas.md#i-13) |
 | Look up the anthropometric source of the rig's own eye points; make them follow the recline | [I-14](../60-lessons/ideas.md#i-14) |
-| Mark the 13 parameter records read by nothing, so that the check warns only about real leftovers | [I-23](../60-lessons/ideas.md#i-23) |
+| Mark the 11 parameter records read by nothing, so that the check warns only about real leftovers | [I-23](../60-lessons/ideas.md#i-23) |
 | Correct "rear left" to "rear right" for photos 2511 and 2530 in the photo descriptions file | [F-27](../60-lessons/failures-and-fixes.md#f-27) |
 | Enforce in the loader what is now convention: assumed joints locked, rounding by class | [filling gaps](../40-method/filling-gaps.md#what-keeps-invented-values-from-looking-measured) |
 

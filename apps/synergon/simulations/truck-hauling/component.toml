@@ -16,8 +16,8 @@ idle-speed = { value = "600 rpm", range = 80, label = "Engine speed at idle", ev
 shift-speed = { value = "1700 rpm", range = 200, label = "Engine speed at which the gearbox changes up", evidence = "Own estimate." }
 shift-time = { value = "0.4 s", range = 0.2, label = "Time without push while it changes up", evidence = "Own estimate for a gearbox that changes by itself." }
 push-builds = { value = "0.4 s", range = 0.2, label = "Time in which the push has built up to two thirds", evidence = "Own estimate, as for the wheel loader: shafts and tyres wind up first." }
-brake = { value = "5.8 m/s2", allowed = [5, 7], label = "What the brakes take off the speed of the full truck, each second", evidence = "Own estimate: 5 is the least the law asks of a new one. The same force acts on the empty truck, where the grip gives out first." }
-brake-builds = { value = "0.35 s", range = 0.15, label = "Time in which the air brakes come on", evidence = "Own estimate; the law allows 0.6." }
+brake = { value = "5.8 m/s2", allowed = [5, 7], label = "What the brakes take off the speed of the full truck, each second", evidence = "Own estimate, a little above 5, which is taken as the least the law asks of a new one; the rule itself is not looked up. The same force acts on the empty truck, where the grip gives out first." }
+brake-builds = { value = "0.35 s", range = 0.15, label = "Time in which the air brakes come on", evidence = "Own estimate, below 0.6, which is taken as what the law allows; the rule itself is not looked up." }
 engine-brake-share = { value = 0.13, range = 0.03, label = "Engine brake: at most this share of the truck's full weight", evidence = "Own estimate: enough for a slope of 12 %. Slower than a walk it hardly brakes." }
 rolling = { value = 0.011, allowed = [0.008, 0.015], label = "Rolling resistance on the hard ground, as a share of the weight", evidence = "Usual for truck tyres on a firm road." }
 rolling-loose = { value = 0.025, allowed = [0.02, 0.05], label = "Rolling resistance on loose stone", evidence = "As for the wheel loader on crushed stone." }
@@ -31,14 +31,14 @@ steer-rate = { value = "20 deg", unit = "deg", range = 5, label = "Turn of the f
 chassis-middle = { value = "0.8 m", range = 0.15, label = "Middle of the weight above the ground, truck without its body", evidence = "Own estimate." }
 body-middle = { value = "0.3 m", range = 0.1, label = "Middle of the empty body's weight above its floor", evidence = "Own estimate." }
 half-base = { value = "1 m", range = 0.05, label = "From the middle to the line about which it falls over", evidence = "Own estimate: the middle of the outer tyres, a little less because they bend." }
-lean-moment = { value = "26 kN.m", allowed = [17, 35], label = "Moment that makes it lean by one degree on its springs, tyres and frame", class = "computed", evidence = "Set so that with its body up and a full load that hangs it falls at 8 to 17 degrees of side slope, as the yardstick wants; that is 1,500 kNm for a radian. No maker publishes it." }
+lean-moment = { value = "26 kN.m", allowed = [17, 35], label = "Moment that makes it lean by one degree on its springs, tyres and frame", class = "computed", evidence = "Set so that with its body up and a full load that hangs it falls at 8 to 17 degrees of side slope: our own yardstick for such a truck; that is 1,500 kNm for a radian. No maker publishes it." }
 # last axle
 lift-below = { value = "3000 kg", range = 1000, label = "Load below which the last axle is lifted by itself", evidence = "Own estimate; the maker has an automatic, but not its limit in the open sheet." }
 lift-time = { value = "4 s", range = 2, label = "Time to lift or lower the last axle", evidence = "Own estimate." }
 # stone
-gravel-density = { value = "1600 kg/m3", allowed = [1500, 1700], label = "A cubic metre of gravel, loose", evidence = "As in the wheel loader's yard." }
-repose = { value = "36 deg", allowed = [30, 40], label = "Slope at which gravel comes to rest", evidence = "As in the wheel loader's yard, where its source is named." }
-repose-more = { value = "4 deg", range = 2, label = "How much steeper it stands before it lets go", evidence = "As in the wheel loader's yard." }
+gravel-density = { value = "1600 kg/m3", allowed = [1500, 1700], label = "A cubic metre of gravel, loose", evidence = "Own estimate; the same as the gravel the wheel loader digs." }
+repose = { value = "36 deg", allowed = [30, 40], label = "Slope at which gravel comes to rest", evidence = "Own estimate, between about 30 for crushed stone and 40 for gravel; the same as for the wheel loader." }
+repose-more = { value = "4 deg", range = 2, label = "How much steeper it stands before it lets go", evidence = "Own estimate; the same as for the wheel loader." }
 damp-density = { value = "1900 kg/m3", range = 100, label = "A cubic metre of damp gravel with much fine sand", evidence = "Own estimate." }
 damp-repose = { value = "42 deg", range = 4, label = "Slope at which it comes to rest", evidence = "Own estimate: damp fines hold together." }
 damp-lets-go = { value = "47 deg", range = 5, label = "Angle of the body at which it lets go of the steel, all at once", evidence = "Own estimate. Some loads never do." }
@@ -49,7 +49,7 @@ gate-opens = { value = "6 deg", range = 3, label = "Angle of the body at which t
 driver-speed = { value = "25 km/h", allowed = [10, 40], label = "Speed the driver aims at, straight on", class = "decided", evidence = "Our choice for a yard." }
 driver-speed-back = { value = "7 km/h", allowed = [4, 12], label = "In reverse", class = "decided", evidence = "Our choice." }
 driver-speed-raised = { value = "2 km/h", allowed = [1, 5], label = "With the body raised", class = "decided", evidence = "Our choice: a slow walk, as a driver creeps forward while the load runs out." }
-driver-bend = { value = "1 m/s2", allowed = [0.5, 2], label = "How hard he lets a bend push sideways", class = "decided", evidence = "Our choice: a fifth of what tips the full truck." }
+driver-bend = { value = "1 m/s2", allowed = [0.5, 2], label = "How hard the driver lets a bend push sideways", class = "decided", evidence = "Our choice: a fifth of what tips the full truck." }
 # the yard
 heap-height = { value = "2 m", range = 0.5, label = "Height of the loose heap, where it leans on the wall", class = "decided", evidence = "Our yard." }
-climb = { value = "10 %", unit = "%", label = "Slope of the road over the hill", class = "decided", evidence = "Our yard: what guidance names as the most for a haul road." }
+climb = { value = "10 %", unit = "%", label = "Slope of the road over the hill", class = "decided", evidence = "Our yard: about the most that is usual for a haul road; not looked up." }

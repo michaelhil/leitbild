@@ -23,6 +23,8 @@ export interface Country {
   readonly distantM: number
   /** m a platform stands over the top of the rails, and from the middle of the track to its edge. published: 0.76 for new ones, which the map does not say of any; the edge is decided, a hand clear of the widest train */
   readonly platform: { readonly upM: number; readonly asideM: number }
+  /** What it takes to change ends: s to close one cab and make the other ready, and m/s the driver walks along the train. Both decided. */
+  readonly changesEnds: { readonly readyS: number; readonly walksMps: number }
   readonly trainStop: {
     /** m/s², the curve it holds a train to. decided */
     readonly curve: number
@@ -41,6 +43,7 @@ export const norway: Country = {
   id: 'norway', pointsS: 6, crossingClosesS: 25, crossingOpensS: 8, cancelS: 90,
   safetyS: sectionM => sectionM > 600 ? 80 : 70,
   divergingKmh: 40, stopsBeforeM: 20, sightM: 600, distantM: 1_300, platform: { upM: 0.76, asideM: 1.7 },
+  changesEnds: { readyS: 90, walksMps: 1.2 },
   trainStop: { curve: 0.9, warnS: 5, creepKmh: 30, overKmh: 10 },
   awake: { quietS: 60, warnS: 5 },
 }

@@ -69,7 +69,7 @@ range-empty = { value = "28 km", unit = "km", label = "Farthest it flies, no loa
 range-loaded = { value = "16 km", unit = "km", label = "Farthest it flies, full load", class = "document", evidence = "[1] One way, at 15 m/s, with 30 kg." }
 # sizes and drive
 motor-spacing = { value = [1.5, 1.65], unit = "m", label = "Between the motors, lengthwise and across", class = "decided", evidence = "A little squarer than the real one, whose outer sizes [1] leave 1.43 and 1.71 m." }
-size-folded = { value = [1.13, 0.83, 0.95], unit = "m", label = "Folded: length, width, height", class = "computed", evidence = "Four arms of 0.74 m folded beside the body; the width is that of the skids. The real one 1.12 x 0.76 x 1.03 m [1]." }
+size-folded = { value = [1.0, 2.17, 0.95], unit = "m", label = "Folded: length, width, height, without a load", class = "computed", evidence = "Taken from the model as drawn: the four arms of 0.74 m folded 54 degrees, the blades laid along them. The pods of a side then stand next to each other out beside the body, and the width is over them; the arms as drawn cannot pass each other to lie along the body. The real one folds to 1.12 x 0.76 x 1.03 m [1]." }
 mass-without-batteries = { value = "42.5 kg", label = "Weight without batteries", class = "document", evidence = "[1] As stated there." }
 rotor-power = { value = "4 kW", label = "Power of each of the eight motors, at most", class = "document", evidence = "[1] As stated for one motor." }
 battery-size = { value = [316, 152, 279], unit = "mm", label = "A battery: length, width, height", class = "document", evidence = "[1] As stated." }
@@ -216,7 +216,7 @@ removable = false
 is = "machine-part"
 label = "Satellite aerial"
 [types.satellite-aerial.properties]
-function = { value = "A flat plate on the lid, only with the dark dress. Carries the link over a satellite when the place lies behind a hill." }
+function = { value = "A flat plate that lies on the lid only with the dark dress; with the light dress, as drawn, it is laid beside the machine. Carries the link over a satellite when the place lies behind a hill." }
 material = "Plastic and aluminium"
 mass = { value = "1.1 kg", range = 0.2, class = "decided", evidence = "A small one on the market, 299 x 259 x 39 mm, weighs 1.1 kg [10]; seen in a search extract only." }
 density = { value = "470 kg/m3", class = "computed", evidence = "1.1 kg over the 2.3 l its closed shape holds as drawn; really it is hollow." }

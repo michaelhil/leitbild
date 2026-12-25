@@ -152,7 +152,7 @@ export const createRailwayRuntimeAdapter = (lines: Lines): PluginRuntimeAdapter 
         const r = need(), input = railwayCapabilities.find(c => c.id === query.capabilityId)?.input.parse(query.input) as { readonly train?: string; readonly holder?: string; readonly after?: number }, { paused } = clock.read()
         if (query.capabilityId === 'world.railway.line') return lineView(r.railway)
         if (query.capabilityId === 'world.railway.dispatcher') return { ...r.dispatcher(paused, input.holder), began: config.scene.world.startsAt }
-        if (query.capabilityId === 'world.railway.driver') return { ...r.driver(input.train!, paused, input.holder), began: config.scene.world.startsAt, stations: Object.fromEntries(r.railway.net.line.stations.map(s => [s.id, s.label])) }
+        if (query.capabilityId === 'world.railway.driver') return { ...r.driver(input.train!, paused, input.holder), began: config.scene.world.startsAt, stations: Object.fromEntries(r.railway.net.stops.map(s => [s.id, s.label])) }
         if (query.capabilityId === 'world.railway.track') return trackView(r.railway.net, inUse!.shape, norway)
         if (query.capabilityId === 'world.railway.sight') return sightView(r.railway, inUse!.shape, input.train!, paused)
         if (query.capabilityId === 'world.railway.record') return { entries: r.record(input.after ?? 0) }

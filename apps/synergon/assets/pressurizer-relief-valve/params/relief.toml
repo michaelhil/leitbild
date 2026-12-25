@@ -28,9 +28,11 @@ heights = { value = [-22, -15, 2, 52], unit = "mm", range = 3, class = "assumed"
 face = { value = 48, unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the disc where it lies on the seat, a little wider than the bore." }
 cup = { value = 40, unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: inside of the cup; its wall takes the rings." }
 rings = { value = [27, 37, 47, 2.6, 3], unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: heights of the three rings, how high and how deep each is. They stay inside the cylinder at every place of the disc." }
-lift = { value = 14, unit = "mm", fact = "lift", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "As the facts say: from the chamber of the tested valve ([1] p. 55)." }
-feed = { value = [1.19, 6, 8], unit = "mm", fact = ["feed-hole", "", ""], class = "document", tier = "critical", evidence = "[1] p. 55: 0.047 inch. The plug it is drilled in, across, and its height are own: under the cylinder while the valve is shut, inside it when the valve is open." }
-drain = { value = [3.18, 8, -8], unit = "mm", fact = ["pilot-hole", "", ""], class = "document", tier = "critical", evidence = "[1] p. 55: 0.125 inch. Wider below, from the last height down: own." }
+lift = { value = 14, unit = "mm", fact = "lift", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "As the facts say: from the chamber of the tested valve ([1] page 55)." }
+feed = { value = 1.19, unit = "mm", fact = "feed-hole", class = "document", tier = "critical", evidence = "[1] page 55: 0.047 inch." }
+feed_plug = { value = [6, 8], unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the plug it is drilled in, across, and its height: under the cylinder while the valve is shut, inside it when the valve is open." }
+drain = { value = 3.18, unit = "mm", fact = "pilot-hole", class = "document", tier = "critical", evidence = "[1] page 55: 0.125 inch." }
+drain_below = { value = [8, -8], unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how wide it is below, and from what height down." }
 cell = { value = [1.2, 0.08], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how finely the disc is found, and how far a flat triangle may stand off it." }
 
 [spring]
@@ -41,7 +43,7 @@ shares = { value = [1, 0.67, 0.33, 0], unit = "ratio", class = "assumed", basis 
 [bonnet]
 flange = { value = [230, 70, 120], unit = "mm", range = 8, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: across, from and to." }
 cylinder = { value = [80, 14], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outside of the cylinder in which the piston slides, and its lower end." }
-ceiling = { value = 120, unit = "mm", range = 4, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Own sum: 68 above the rim of the cup, so that the chamber has the 213 cm³ of the tested valve ([1] p. 55): 63 in the cup and 173 above it, less 23 for the spring and the pilot's rod." }
+ceiling = { value = 120, unit = "mm", range = 4, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Own sum: 68 above the rim of the cup, so that the chamber has the 213 cm³ of the tested valve ([1] page 55): 63 in the cup and 173 above it, less 23 for the spring and the pilot's rod." }
 neck = { value = [100, 185], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: above the flange, across and to." }
 tube = { value = [40, 27, 414], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the closed tube, outside, inside and to its top. The top of the whole valve, with the nut of the coil on it." }
 studs = { value = [22, 184, 40, 150], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: thick, the circle they stand on, their lower and their upper end. Eight of them hold twice what the steam pushes." }
@@ -57,6 +59,9 @@ stroke = { value = 18, unit = "mm", fact = "pilot-stroke", class = "assumed", ba
 [coil]
 housing = { value = [140, 215, 396, 10], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: across, from, to, and the wall." }
 winding = { value = [52, 116, 238, 380], unit = "mm", range = 6, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: inside, outside, from and to; round the upper end of the plunger, which it pulls up." }
+bands = { value = [150, 12], unit = "mm", range = 4, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the rims of its two ends, across and high." }
+plate = { value = [74, 46, 1.5, 300], unit = "mm", range = 4, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the nameplate on its front: wide, high, thick, and the height of its middle." }
+cable = { value = [24, 20, 12, 50], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the gland at the end of its box, across and high; the start of the cable, across and long." }
 nut = { value = [55, 14], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the nut on the tube that holds the coil, across its flats and high." }
 box = { value = [68, 150, 70, 250, 330], unit = "mm", range = 8, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the box of its cable, from and to outwards, wide, from and to in height." }
 

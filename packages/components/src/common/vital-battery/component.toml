@@ -31,7 +31,7 @@ function = { value = "Keeps instruments, controls and breakers alive when every 
 length = { value = "3.75 m", range = 0.1, label = "Length of a rack", class = "computed", evidence = "15 cells of 235 mm ([2] p. 2) with 9.5 mm between them ([5] p. 4) are 3.66 m; the rails under and beside them end with the rails across the two ends." }
 depth = { value = "1.11 m", range = 0.08, label = "Depth of a rack", class = "computed", evidence = "Two rows of cells 368 mm wide ([2] p. 2) between three uprights, laid out after the drawings in [5] p. 6 and 24; no maker's drawing with sizes was found." }
 height = { value = "1.07 m", range = 0.08, label = "Height to the top of the back posts", class = "decided", evidence = "Below the usual limit of 1.2 m from the floor to the top of the upper jars ([6] p. 11)." }
-aisle = { value = "1.2 m", range = 0.2, label = "Aisle between the racks", class = "decided", evidence = "Own choice: a lifting truck must turn in it. No published least width was found." }
+aisle = { value = "1.2 m", range = 0.2, label = "Aisle between the racks", class = "decided", evidence = "Our own choice. Whether a lifting truck that carries a cell stands and turns in it is not checked against any truck. No published least width was found." }
 mass = { value = "9.2 t", range = 0.3, unit = "t", label = "Mass, both racks with cells", class = "computed", evidence = "60 cells of 137 kg ([2] p. 2), two racks and the copper." }
 # what it gives
 cells = { value = "60 count", label = "Cells, one after the other", class = "document", evidence = "[3] p. 6: 60 cells, as typically used in nuclear power plants." }
@@ -40,9 +40,9 @@ float-voltage = { value = "135 V", range = 1.5, label = "Voltage while kept char
 end-voltage = { value = "105 V", label = "Voltage at which it counts as empty", class = "computed", evidence = "60 times 1.75 V, where the published tests stop ([1] p. 5)." }
 rated-charge = { value = "1496 A.h", label = "Charge it gives in 8 hours", class = "document", evidence = "[2] p. 2 and [1] p. 1; measured 1,490 ([1] p. 14). In a row the charge is that of one cell." }
 rated-current = { value = "187 A", label = "Current for 8 hours", class = "document", evidence = "[2] p. 3 and [1] p. 5." }
-energy = { value = "173 kWh", range = 5, label = "Energy it gives in 8 hours", class = "computed", evidence = "1,490 A.h at a mean of 1.93 V in each of 60 cells; the mean is our own estimate for this current." }
-energy-slow = { value = "232 kWh", range = 7, label = "Energy it gives in 48 hours", class = "computed", evidence = "1,984 A.h ([1] p. 14) at the mean voltage of the measured curve ([1] p. 16). The slower, the more it gives." }
-load-current = { value = [112, 38], unit = "A", label = "Load in a blackout, before and after loads are switched off", class = "document", evidence = "[1] p. 9 and 52, run 14: the loads of one pressurised-water plant, scaled to this size of cell." }
+energy = { value = "173 kWh", range = 5, label = "Energy it gives in 8 hours", class = "computed", evidence = "1,490 Ah at a mean of 1.93 V in each of 60 cells; the mean is our own estimate for this current." }
+energy-slow = { value = "232 kWh", range = 7, label = "Energy it gives in 48 hours", class = "computed", evidence = "1,984 Ah ([1] p. 14) at the mean voltage of the measured curve ([1] p. 16). The slower, the more it gives." }
+load-current = { value = [112, 38], unit = "A", label = "Load in a blackout, before and after loads are switched off", class = "document", evidence = "[1] p. 9 and 52, run 14: the loads of one pressurized water reactor, scaled to this size of cell." }
 load-time = { value = [0, 2], unit = "h", label = "When each of these loads begins", class = "document", evidence = "[1] p. 9 and 52." }
 blackout-time = { value = "47.7 h", unit = "h", range = 1.5, label = "How long it lasts then", class = "document", evidence = "[1] p. 52, measured on a new battery at 25 °C; 42 to 45 h were expected. The plant these loads come from planned with 29 h ([1] p. 35)." }
 blackout-time-planned = { value = "29 h", unit = "h", label = "How long the plant these loads come from planned it to last", class = "document", evidence = "[1] p. 35: the plant's own sizing by IEEE 485 with these loads, ageing 1.25, 60 °F (16 °C), 1.78 V a cell." }
@@ -58,7 +58,7 @@ reach-back-posts = { value = [0.73, 0.90], unit = "m", label = "Reach to the nea
 voltage-between-rows = { value = [4, 62], unit = "V", label = "Voltage between a front cell and the back cell behind it, from one end of the rack to the other", class = "computed", evidence = "2 to 30 cells of 2.06 V lie between them, also when the battery is switched off." }
 pull-on-spanner = { value = "93 N", range = 20, unit = "N", label = "Pull on the torque wrench", class = "assumed", evidence = "An assumed 14 N·m on an insulated wrench of 150 mm; no source for the torque was found." }
 push-on-cell = { value = "400 N", range = 150, unit = "N", label = "Push to slide a cell on its rails", class = "computed", evidence = "1,344 N of weight, with friction of 0.3 on greased plastic, which is assumed. Pushed at the corners, where the jar is stiff." }
-before-running = { value = ["Joints tight and their resistance measured", "Whole battery measured, no cell reversed", "Voltage of the battery matches the supply's", "Charged until the current is steady, every cell's voltage read"], label = "Before it is switched on again, in this order" }
+before-running = { value = ["Bolted contacts tight and their resistance measured", "Whole battery measured, no cell reversed", "Voltage of the battery matches the supply's", "Charged until the current is steady, every cell's voltage read"], label = "Before it is switched on again, in this order" }
 over-before-running = { value = ["Front posts under boards", "Battery switch open and locked", "Another battery carries the loads"], label = "Must be over before it is in service again, in this order" }
 # asked for, and not public
 rack-mass-published = { unit = "kg", label = "Mass of such a rack, from its maker" }
@@ -68,7 +68,7 @@ sources = { value = [
   "[1] Testing to evaluate extended battery operation in nuclear power plants, NUREG/CR-7188, 2015, https://www.nrc.gov/docs/ML1514/ML15148A418.pdf, read",
   "[2] Data sheet of the tested cell type, SE1077, 2023, https://www.stryten.com/wp-content/uploads/2023/05/Stryten-E-Series-NCN-Product-Brochure.pdf, read",
   "[3] The same tests as a conference paper, 2014, https://www.vertiv.com/48dd8b/globalassets/documents/battcon-static-assets/2014/testing-to-evaluate-extended-battery-operation-in-nuclear-power-plants.pdf, read",
-  "[4] C. Ashton, Proper single-cell/module replacement and bypass procedures, 2013, https://www.vertiv.com/48dce9/globalassets/documents/battcon-static-assets/2013/proper-singlecell-module-replacement-and-bypass-procedures.pdf, read",
+  "[4] Proper single-cell/module replacement and bypass procedures, a conference paper, 2013, https://www.vertiv.com/48dce9/globalassets/documents/battcon-static-assets/2013/proper-singlecell-module-replacement-and-bypass-procedures.pdf, read",
   "[5] Instructions for assembling racks for nuclear plants, US-GNRACK-IM-001, 2004, https://enersys.com/493c0d/globalassets/documents/product-documentation/powersafe/gn/amer/us_gnrack_im_001_0404.pdf, read",
   "[6] Guide specification for flooded lead-acid storage batteries, DOE-SPEC-3018-96, https://www.energy.gov/documents/doe-spec-3018-96pdf, read",
   "[7] Storage battery maintenance and principles, FIST 3-6, US Bureau of Reclamation, 2020, https://www.usbr.gov/power/data/fist/fist3_6/fist3-6.pdf, read",
@@ -117,7 +117,7 @@ density = { value = "4030 kg/m3", class = "computed", evidence = "A mean of lead
 is = "machine-part"
 label = "Connectors of the cell"
 [types.cell-connectors.properties]
-function = { value = "Join the cell to its two neighbours: at each joint two bars, one on each face of the four posts. A poor joint gets hot under load." }
+function = { value = "Join the cell to its two neighbours. A connector is a flat copper bar; at each of the two joints two of them clamp the four posts between them, eight bolted contacts in all. A poor contact gets hot under load." }
 material = { value = "Copper, plated with lead", class = "document", evidence = "[2] p. 2." }
 count = "4 count"
 mass = { value = "0.57 kg", range = 0.1, class = "computed", evidence = "A bar of 400 x 25 x 6.4 mm over four posts; its size is assumed." }
@@ -131,7 +131,7 @@ before-refitting = { value = ["Contact faces clean and greased", "No voltage acr
 is = "machine-part"
 label = "The other connectors"
 [types.other-connectors.properties]
-function = { value = "Two bars at each of 54 joints along the rows, one on each face of the four posts. Their voltage stays when the battery is switched off." }
+function = { value = "Two connectors at each of 54 joints along the rows, one on each face of the four posts. Their voltage stays when the battery is switched off." }
 material = { value = "Copper, plated with lead", class = "document", evidence = "[2] p. 2." }
 count = { value = "108 count", class = "computed", evidence = "Four rows of 15 cells have 56 joints; two of them belong to the cell to be replaced." }
 mass = { value = "0.57 kg", range = 0.1, class = "computed", evidence = "A bar of 400 x 25 x 6.4 mm over four posts; its size is assumed." }

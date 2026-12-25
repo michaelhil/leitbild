@@ -1,71 +1,72 @@
 # What carries the current in the cubicle, and what holds it: bus bars, branches, sleeves with their contacts, transformers, earthing switch,
-# insulators, cables. Millimetres, in the terms of params/room.toml: across, depth, height.
+# insulators, cables. Millimetres, in the terms of params/room.toml: across, depth, height. "[1]" to "[4]" are the documents in the list of sources
+# of the component's facts.
 
 [power]
-phases = { value = [-210, 0, 210], unit = "mm", range = 1, class = "document", tier = "critical", evidence = "A maker's breaker catalogue, the document [1] of the breaker's facts, p. 65: 210 from pole to pole; Guide p. 1/10 gives the same for a cubicle 800 wide." }
-sleeve_heights = { value = [1000, 1310], unit = "mm", range = 5, class = "document", tier = "critical", evidence = "The same catalogue, p. 65: arms at 280 and 590 above the truck, which stands at 720." }
-cable_depths = { value = [514, 694], unit = "mm", range = 5, class = "document", tier = "layout", evidence = "Guide p. 8/4: cables 180 apart, up to three a phase, the first 514 deep; two are drawn." }
+phases = { value = [-210, 0, 210], unit = "mm", range = 1, class = "document", tier = "critical", evidence = "[4] p. 65: 210 from pole to pole; [1] p. 1/10 gives the same for a cubicle 800 wide." }
+sleeve_heights = { value = [1000, 1310], unit = "mm", range = 5, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "A sum: the arms at 280 and 590 above the truck ([4] p. 65), and the truck's underside at 720, which rests on a rail height scaled from [1] p. 1/11." }
+cable_depths = { value = [514, 694], unit = "mm", range = 5, class = "document", tier = "layout", evidence = "[1] p. 8/4: cables 180 apart, up to three a phase, the first 514 deep; two are drawn." }
 cable_radius = { value = 18, unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "layout", evidence = "Convention: one core of 240 mm2 for 12 kV is about 36 round." }
 cable_offset = { value = 18.5, unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the middle of the cable lies so far before its tab, so that the lug lies flat on it." }
 
 [bars]
-section = { value = [80, 10, 2], unit = "mm", range = 1, class = "document", tier = "critical", evidence = "Guide p. 1/5: 80 x 10 for 1,250 A; the broken edge is own." }
-bus = { value = [[1950, 860], [1750, 860], [1550, 860]], unit = "mm", range = 30, class = "document", tier = "layout", evidence = "Guide p. 1/6: three flat bars one above the other; heights and depth of their middles own." }
-bus_half = { value = 400, unit = "mm", range = 1, class = "document", tier = "layout", evidence = "They run through the whole width, from cubicle to cubicle." }
-back = { value = [1000, 930, 1113], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "The way of the branches after Guide p. 1/6; places own: depth of the middle of the upright runs, of the ends of the sleeves, and of the bars on the transformers." }
+section = { value = [80, 10, 2], unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "critical", evidence = "[1] p. 1/5: 80 x 10 for 1,250 A. The broken edge is our own." }
+bus = { value = [[1950, 860], [1750, 860], [1550, 860]], unit = "mm", range = 30, class = "assumed", basis = "by_eye", tier = "layout", evidence = "[1] p. 1/6 shows three flat bars one above the other. The heights and the depth of their middles are our own, by eye." }
+bus_half = { value = 400, unit = "mm", range = 1, class = "document", tier = "layout", evidence = "[1] p. 1/11: half of the cubicle's width of 800; the bars run through the whole width, from cubicle to cubicle." }
+back = { value = [1000, 930, 1113], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "The way of the branches after [1] p. 1/6; places own: depth of the middle of the upright runs, of the ends of the sleeves, and of the bars on the transformers." }
 pad = { value = [96, 12, 44], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the plate by which a branch is bolted to its contact: high, thick, distance of its bolts." }
 bend = { value = 14, unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Convention: copper bar 10 thick is bent round at least its own thickness." }
 wrap = { value = [2.5, 50, 1350], unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the upper branches pass the bars in front at 95 of air and are drawn covered with shrunk-on plastic: how thick, how far it stays from the joint, down to which height." }
 lower_end = { value = 768, unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the lower branch ends on the upper terminal of the transformer, whose middle is at 808." }
-cable_bar = { value = [692, 510, 496], unit = "mm", range = 10, class = "document", tier = "layout", evidence = "Guide p. 8/4: from the lower terminal of the transformer down and forward over the cable ends; upper end, height of the level run, depth of its front end." }
-tab = { value = [40, 10, 440, 465], unit = "mm", fact = ["", "", "", "cable-height"], range = 5, class = "document", tier = "critical", evidence = "Guide p. 8/4: holes for the cables at 465; tabs 40 wide, down to 440, own." }
-tab_depths = { value = [514, 694], unit = "mm", range = 5, class = "document", tier = "layout", evidence = "Guide p. 8/4: 180 apart; a tab for each of the two cables drawn, none for the third." }
+cable_bar = { value = [692, 510, 496], unit = "mm", range = 10, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled from [1] p. 8/4: from the lower terminal of the transformer down and forward over the cable ends: upper end, height of the level run, depth of its front end." }
+tab = { value = [40, 10, 440, 465], unit = "mm", fact = ["", "", "", "cable-height"], range = 5, class = "assumed", basis = "by_eye", tier = "critical", evidence = "[1] p. 8/4: holes for the cables at 465. The tabs, 40 wide, down to 440, are our own." }
+tab_depths = { value = [514, 694], unit = "mm", range = 5, class = "document", tier = "layout", evidence = "[1] p. 8/4: the first 514 deep, 180 apart; a tab for each of the two cables drawn, none for the third." }
 bolt = { value = [19, 8, 11, 3], unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Convention: bolts M12, 19 over the flats, head, how far the thread stands out behind with its nut, washer." }
-earth = { value = [30, 8, 394, 300, 60], unit = "mm", range = 5, class = "document", tier = "layout", evidence = "Guide p. 1/5: earth bar 30 x 8; half its length, depth and height of its lower edge own." }
+earth = { value = [30, 8, 394, 300, 60], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "[1] p. 1/5: earth bar 30 x 8. Half its length, depth and height of its lower edge are our own, by eye." }
 earth_feet = { value = [30, 3, 40], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Convention: the earth bar stands on two angle feet bolted to the floor, at its two bolts: wide, sheet, how far the foot reaches back." }
-earth_contact = { value = [40, 10, 648, 975], unit = "mm", range = 10, class = "document", tier = "layout", evidence = "Guide p. 1/6 and 8/4: flat contacts that hang from the lower branches; width, thickness, lower end, depth of the middle own." }
+earth_contact = { value = [40, 10, 648, 975], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "[1] p. 1/6 and 8/4 show flat contacts that hang from the lower branches. Width, thickness, lower end and depth of the middle are our own, by eye." }
 
 [sleeve]
 outer = { value = [85, 70, 210, 12], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, so that the arm of the breaker, 122 round over its springs, goes in with air round it: radius outside, inside, length from the wall of the breaker room, thickness at the closed end." }
 flange = { value = [196, 10, 20, 78], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: square flange behind the wall: width, thickness, corner radius, its bolts from the middle." }
-ribs = { value = [93, 5, 30], unit = "mm", range = 5, class = "document", tier = "cosmetic", evidence = "Guide p. 1/6: resin sleeves with ribs round them; radius, thickness and distance own." }
-contact = { value = [39.5, 138, 188, 30, 4], unit = "mm", range = 2, class = "document", tier = "critical", evidence = "The breaker manual [4] of the facts, p. 65: the fixed contact is 79 round; where it begins and ends behind the wall, the copper behind it and its broken edge are own." }
+ribs = { value = [93, 5, 30], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "[1] p. 1/6 shows resin sleeves with ribs round them. Radius, thickness and distance are our own, by eye." }
+contact = { value = [39.5, 138, 188, 30, 4], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "critical", evidence = "[4] p. 65: the fixed contact is 79 round. Where it begins and ends behind the wall, the copper behind it and its broken edge are our own, by eye." }
 
 [post]
-radius = { value = [24, 32, 11, 18], unit = "mm", range = 8, class = "document", tier = "cosmetic", evidence = "Guide p. 1/2: ribbed red posts from the floor of the breaker room down to the cable bars; radius of the core, of the ribs, half their thickness at the core, radius of the metal ends by eye." }
+radius = { value = [24, 32, 11, 18], unit = "mm", range = 8, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "[1] p. 1/2 shows ribbed red posts from the floor of the breaker room down to the cable bars. Judged from it by eye: radius of the core, of the ribs, half their thickness at the core, radius of the metal ends." }
 place = { value = [604, 6, 14], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: depth, height of the metal plate on top, height of a metal end." }
 rib_count = { value = 7, unit = "count", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
-bushing = { value = [376, 394, 752, 968, 1472, 2028, 14], unit = "mm", range = 15, class = "document", tier = "cosmetic", evidence = "Guide p. 1/2 and 1/7: the plate through which the bus bars go on to the next cubicle: across, depth, height, corner radius by eye." }
+bushing = { value = [376, 394, 752, 968, 1472, 2028, 14], unit = "mm", range = 15, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "[1] p. 1/2 and 1/7 show the plate through which the bus bars go on to the next cubicle. Judged from them by eye: across, depth, height, corner radius." }
 bushing_ring = { value = [62, 26, 12, 9], unit = "mm", range = 8, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the ring round each bar: half its length, half its height, how thick, how far it stands out." }
 
 [transformer]
-size = { value = [184, 335, 220], unit = "mm", range = 5, class = "document", tier = "critical", evidence = "Guide p. 7/3, type a: wide, high, deep." }
-place = { value = [1338, 547], unit = "mm", range = 10, class = "document", tier = "layout", evidence = "Guide p. 8/4: on the back wall, its axis at 732 scaled; its back and its lower edge follow." }
-terminals = { value = [655, 808, 64, 14], unit = "mm", range = 10, class = "document", tier = "critical", evidence = "Guide p. 7/3: the two main terminals; heights as placed here; width of the raised resin round them and how far the block lies behind them own." }
-shape = { value = [14, 9, 40, 16], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own, after the pictures on Guide p. 1/2 and 7/3: broken edge of the block, deep and high of the grooves between the terminals, foot plate thickness." }
+size = { value = [184, 335, 220], unit = "mm", range = 5, class = "document", tier = "critical", evidence = "[1] p. 7/3, type a: wide, high, deep." }
+place = { value = [1338, 547], unit = "mm", range = 10, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled from [1] p. 8/4: on the back wall, its axis at 732; its back and its lower edge follow." }
+terminals = { value = [655, 808, 64, 14], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "critical", evidence = "[1] p. 7/3 shows the two main terminals. Their heights are as placed here; the width of the raised resin round them and how far the block lies behind them are our own, by eye." }
+shape = { value = [14, 9, 40, 16], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own, after the pictures on [1] p. 1/2 and 7/3: broken edge of the block, deep and high of the grooves between the terminals, foot plate thickness." }
 small_box = { value = [42, 60, 18, 66], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the plastic cover over the small terminals, on top of the block, away from the bars: wide, long, how far it stands up, its middle's distance from the back." }
 loop = { value = [40, 14, 1232, 22], unit = "mm", range = 15, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Convention for a transformer with one turn: a copper bar in the resin goes from one terminal to the other and passes through the rings: wide, thick, depth of its upright run, radius of its bends." }
 ring = { value = [34, 76, 46, 10, 6], unit = "mm", range = 15, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Convention: two iron rings, one for measuring and one for protection, each with its winding: radius inside and outside, high, distance between them, thickness of the winding." }
 plate = { value = [58, 34, 862], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: rating plate, blank: wide, high, height of its middle." }
 
 [earthing]
-shaft = { value = [15, 336, 780, 636], unit = "mm", range = 10, class = "document", tier = "critical", evidence = "Guide p. 8/4, scaled: depth and height, here level with the shaft of the lever; radius and half its length own." }
+shaft = { value = [15, 336, 780, 636], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Scaled from [1] p. 8/4: depth and height, here level with the shaft of the lever. Radius and half its length are our own, by eye." }
 blade = { value = [200, 30, 6, 10.4], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, so that a pair of blades closes on the contact: long from the shaft's axis, wide, thick, distance between the two of a pair." }
 open_at = { value = 95, unit = "deg", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: open, the blades stand nearly upright, measured from level backwards." }
 stroke = { value = 85, unit = "deg", range = 5, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: from open to earthed, down onto the contacts that hang from the lower branches." }
-lever_turn = { value = 180, unit = "deg", range = 5, class = "document", tier = "critical", evidence = "The cubicle manual [2] of the facts, p. 33: half a turn of the lever, clockwise to earth." }
+lever_turn = { value = 180, unit = "deg", range = 5, class = "document", tier = "critical", evidence = "[2] p. 33: half a turn of the lever, clockwise to earth." }
 hub = { value = [23, 46], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the block on the shaft that holds a pair of blades: radius, long." }
 bearing = { value = [316, 24, 26, 6], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: bearings of the shaft: their places across, radius, long, sheet of the bracket that hangs from the wall of the breaker room." }
-spring = { value = [23, 2.5, 246, 46], unit = "mm", range = 8, class = "document", tier = "cosmetic", evidence = "The cubicle manual [2] of the facts, p. 33: a spring snaps it shut; drawn as a coil round the shaft: radius, wire, from and length along the shaft own." }
+spring = { value = [23, 2.5, 246, 46], unit = "mm", range = 8, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "[2] p. 33: a spring snaps it shut. It is drawn as a coil round the shaft; radius, wire, from and length along the shaft are our own, by eye." }
 spring_turns = { value = 7, unit = "count", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
-drive = { value = [10, 365, 636, 45, 756, 14], unit = "mm", range = 10, class = "document", tier = "critical", evidence = "The front drawing on Guide p. 1/11: across and height of the hole for the lever; radius, the two ends in depth and the square for the lever own." }
+drive = { value = [10, 365, 636, 45, 756, 14], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Scaled from the front drawing in [1] p. 1/11: across and height of the hole for the lever. Radius, the two ends in depth and the square for the lever are our own, by eye." }
 gear = { value = [26, 13, 2.4], unit = "mm", range = 8, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the pair of bevel wheels at a right angle: radius at the back, at the front, height of a tooth." }
 gear_teeth = { value = 14, unit = "count", range = 4, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
-slide = { value = [17, 25, 2, 20.5], unit = "mm", range = 5, class = "document", tier = "layout", evidence = "The cubicle manual [2] of the facts, p. 33: a slide is pressed down before the lever goes on; half its width, high, thick and how far it goes down own." }
+slide = { value = [17, 25, 2, 20.5], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "[2] p. 33: a slide is pressed down before the lever goes on. Half its width, high, thick and how far it goes down are our own, by eye." }
 slide_down_at = { value = 2, unit = "deg", range = 1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the slide is down before the blades begin to move." }
 
 [cables]
-ends = { value = [200, 398, 25, 12], unit = "mm", range = 15, class = "document", tier = "cosmetic", evidence = "Guide p. 1/2: grey cable, then a red shrunk-on end, then the lug; heights where the red part begins and ends, its radius, and how long it tapers by eye." }
+ends = { value = [200, 398, 25, 12], unit = "mm", range = 15, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "[1] p. 1/2 shows grey cable, then a red shrunk-on end, then the lug. Judged from it by eye: heights where the red part begins and ends, its radius, and how long it tapers." }
 core = { value = 9, unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Convention: the stranded conductor of 240 mm2 is about 18 round." }
 lug = { value = [36, 7, 13, 490], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Convention: pressed lug for 240 mm2, one bolt: width and thickness of the palm, radius of the barrel, upper end." }
 screen = { value = [4, 192, 40], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Convention: the screen of each cable is earthed by a lead of tinned copper braid to the earth bar: radius, height where it leaves, radius of its bends." }

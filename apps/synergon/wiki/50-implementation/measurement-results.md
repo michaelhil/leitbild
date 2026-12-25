@@ -2,7 +2,7 @@
 title: Measurement results
 tldr: What the photos gave for Rig B - the scale closes within 0-2 % against purchased parts, five cameras were solved, 118 dimensions were recorded with a class and a range, and all three of the owner's figures conflict with the photos. Nothing here has been checked against a tape measure.
 status: living
-updated: 2026-11-23
+updated: 2026-12-24
 tags: [measurement, results, uncertainty, cameras]
 ---
 
@@ -13,7 +13,7 @@ tags: [measurement, results, uncertainty, cameras]
 - **Scale:** the deck's side-to-side width was set to the owner's 1.50 m. Purchased parts then measure 1.003 (soundbar), 1.00 (pedal pitch) and 1.02 (monitor) of their makers' sizes (*measured*).
 - **Cameras:** the three photos of Rig B were solved together on the platform deck (edge traces 0.18–0.90 px rms); two photos of other rigs were solved from the deck outline; three photos could not be solved.
 - **The owner's three figures all conflict with the photos:** the deck is 1.41 m front to back, not 1.5; the seat back top is 1.28 m above the deck (1.48 m above the floor), not 1.4; 1.2 m fits headrest to screen, not eye to screen. The model follows the photos and asks for a tape.
-- **118 dimension records:** 26 two-view, 60 single-view, 20 assumed (11 by eye, 9 from another rig), 3 owner, 2 vendor, 7 recorded gaps. In the model this became 303 parameter records, 198 of them assumed or invented.
+- **118 dimension records:** 26 two-view, 60 single-view, 20 assumed (11 by eye, 9 from another rig), 3 owner, 2 from makers' documents, 7 recorded gaps. In the model of round 2 this became 303 parameter records, 198 of them assumed or invented (today's counts: [Rig B's model card](../70-results/rig-b-model-card.md)).
 - **Not checkable from these photos:** depth along the rear-right line of sight. A 50 mm error there moves a point 0–2 px, against about 35 px sideways. The whole seat back, both armrest pads and the monitor's distance are in that blind direction.
 
 This page gives the **results**. The procedure that produced them, with its terms, is in
@@ -134,7 +134,8 @@ verticals agree with the platform-solved camera to 0.8 and 1.5 px. The ceiling c
 
 1. The geometry follows the photo values, which two rigs and the outline overlays support.
 2. The owner's figures stay in the parameter files as records of class `measured`
-   (`platform.deck_width_y`, `seat.back_top_height_user`, `layout.eye_to_display`). The first is the
+   (`platform.deck_width_y`, `seat.back_top_height_user`, `layout.head_to_display_user`; the last was
+   named `layout.eye_to_display` until 2026-12-24). The first is the
    scale unit; the other two are read by no geometry and appear in the build's "read by nothing"
    warning, on purpose.
 3. Each conflicting record says so in its evidence text, and the conflict is listed for the owner.
@@ -155,7 +156,7 @@ different point; a seat raised or more upright when measured; a monitor further 
 | assumed | by eye | 11 | proportion judged in a photo; no range claimed |
 | assumed | cross-instance | 9 | measured on another rig of the same product |
 | measured | owner | 3 | the owner's figures |
-| vendor | — | 2 | makers' data |
+| document (then called `vendor`) | — | 2 | makers' data |
 | none | — | 7 | a real gap, recorded with a reason and no value |
 
 By tier: 30 critical, 60 layout, 28 cosmetic.
@@ -165,7 +166,7 @@ By tier: 30 critical, 60 layout, 28 cosmetic.
 | Class | Critical | Layout | Cosmetic | All |
 |---|---|---|---|---|
 | measured | 3 | 0 | 0 | 3 |
-| vendor | 6 | 12 | 4 | 22 |
+| document | 6 | 12 | 4 | 22 |
 | photo | 22 | 34 | 24 | 80 |
 | assumed | 2 | 50 | 125 | 177 |
 | invented | 0 | 0 | 21 | 21 |
@@ -173,9 +174,9 @@ By tier: 30 critical, 60 layout, 28 cosmetic.
 
 Of the 33 critical values, 31 rest on the owner, a maker or a photo measurement; 2 are assumed.
 Components take the least certain class among the non-cosmetic values they read: 20 components are
-`photo`, 30 `assumed`, 2 `vendor` (description file, round 2). The round-3 build (`0b6d8248b63f`)
+`photo`, 30 `assumed`, 2 `document` (description file, round 2). The round-3 build (`0b6d8248b63f`)
 has 305 records: two more assumed, cosmetic-tier values for the fixes; component classes unchanged.
-Confirmed against the published build: 305 records (measured 3, vendor 22, photo 80, assumed 179, invented 21).
+Confirmed against the build published on 2026-11-23: 305 records (measured 3, document 22, photo 80, assumed 179, invented 21). Records were added since; today's counts are on [Rig B's model card](../70-results/rig-b-model-card.md).
 
 ## Biggest gaps
 
@@ -236,7 +237,7 @@ table and corrected the parameter records, each with the evidence written in the
 | Stand column depth (front to back) | 0.15–0.19 | **0.22 at the foot, 0.245 at the head** (±0.02) | the table used a sight line at 40° to the X axis; the ray from the solved camera is at 24°; silhouettes of both columns compared with the projected section in photo 2530 |
 | Monitor width | 1.195 compared as if it were the arc | **1.195 is the chord** (the straight width makers list); along the 1800R curve that is 1.218 m of arc, leaving 10 mm of bezel beside a 1.197 m active arc | maker's data re-read; photo fit of the chord 1.19–1.20 |
 | Touchscreen | 15.6-inch unit (0.387 × 0.244 housing) | **13.3-inch unit**: housing height 0.205 and active height 0.1655 triangulated; active width 0.294 from the 16:9 shape; housing width 0.33 by proportion (a free fit prefers 0.36–0.39: width and turn cannot be separated in these photos) | two-view corners; the 0.84 ratio; [D-34](../20-decisions/decision-log.md#d-34) |
-| Emergency stop | head about 0.03 across on a 0.04 collar, about 0.045 tall | **0.029 ± 0.006 tall, head 0.037 across** | head height compared with its own width in photo 2530, corrected for the viewing angle (0.020–0.025); head width from two readings, 0.033 and 0.037 (the round-1 reviewer suggested 38–40 mm). The maker's catalogue size of 30 mm stays as an unused record |
+| Emergency stop | head about 0.03 across on a 0.04 collar, about 0.045 tall | **0.029 ± 0.006 tall, head 0.037 across** | head height compared with its own width in photo 2530, corrected for the viewing angle (0.020–0.025); head width from two readings, 0.033 and 0.037 (the round-1 reviewer suggested 38–40 mm). A typical catalogue size of about 30 mm stood as an unused record until 2026-12-24. It was no maker's figure: the make of the button is not known and no sheet of it was read. The figure is now told in the evidence of `pods.estop_head_radius` |
 | Pod top plates | left 0.510 ± 0.015, right 0.527 ± 0.010 above the deck at the front screws | **0.519 on both sides** | the pods are built as mirror images; the **17 mm difference** is kept visible in the record, not averaged away silently |
 | Platform white band | 0.15 ± 0.04 (one steep pick) | **0.105 ± 0.01** | brightness read along vertical lines through the solved cameras, in 1 cm steps, in two photos; agrees with the round-1 reviewer's hint |
 | Deck panel joints | not measured | outlines ± 0.02 | the modeller's own rays on the deck plane |

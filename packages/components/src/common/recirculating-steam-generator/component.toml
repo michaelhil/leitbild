@@ -9,26 +9,26 @@ class = "assumed"
 evidence = "Own engineering judgement; read from no source."
 
 [properties]
-function = { value = "Boils water with the heat of the reactor, and keeps the two waters apart. It is about as tall as a seven-storey house. The reactor's water flows inside thousands of thin tubes; other water boils outside them, and its steam drives the turbine. This one is for a pressurized water reactor with four loops and 3,400 MW of heat, which has four.", label = "What it does" }
+function = { value = "Boils water with the heat of the reactor, and keeps the two waters apart. It is about as tall as a house of seven storeys. The reactor's water flows inside thousands of thin tubes; other water boils outside them, and its steam drives the turbine. This one is for a pressurized water reactor with four loops and 3,400 MW of heat, which has four.", label = "What it does" }
 level-warning = { value = "The level can tell the opposite of the truth for a minute. When the turbine takes more steam, the pressure falls, more bubbles form between the tubes and push water out: the level rises, though there is less water. Cold feedwater makes bubbles vanish: the level falls, though there is more. Crews have been misled by this, mostly at low power, and have cut the feedwater when it was needed.", label = "What the level does not say", class = "document", evidence = "[13] And the training manual [1], pages 3.2-14 to 3.2-16." }
-leak-meaning = { value = "A hole in a tube lets the reactor's water into the steam, because its pressure is more than twice as high. That water carries radioactivity out of the building, past the containment. So the tubes are inspected, a worn one is plugged at both ends, and after a break the crew brings the pressure of the loop down to that of the steam.", label = "What a leaking tube means" }
+leak-meaning = { value = "A hole in a tube lets the reactor's water into the steam, because its pressure is more than twice as high. That water carries radioactivity out of the building, past the tight building round the reactor. So the tubes are inspected, a worn one is plugged at both ends, and after a break the crew brings the pressure of the loop down to that of the steam.", label = "What a leaking tube means" }
 # how big it is
 height = { value = "20.62 m", range = 0.1, label = "Height, without supports", class = "document", evidence = "[2] 67 feet 8 inches." }
 upper-diameter = { value = "4.477 m", range = 0.02, label = "Width of the upper part, outside", class = "document", evidence = "[2] 176.25 inches." }
 lower-diameter = { value = "3.44 m", range = 0.02, label = "Width of the lower part, outside", class = "document", evidence = "[2] 135.42 inches; 3.29 m inside [3]." }
-mass = { value = "280 t", range = 30, unit = "t", label = "Mass, empty and dry, without supports", class = "decided", evidence = "The parts listed here add up to 275 t; pipes, brackets and welds are not listed. Published units of this height weigh 312 and 327 t (seen in search extracts only), and a larger one 330 [15]." }
+mass = { value = "280 t", range = 30, unit = "t", label = "Mass of what is listed here, empty and dry, without supports", class = "decided", evidence = "The parts listed here add up to 275 t; pipes, brackets and welds are not listed and make it about 280 t. A real unit of this height is heavier: 312 and 327 t are published (neither was read in the document itself: both are known only from a line of it in a search result), and 330 t for a larger one [15]." }
 # heat, at full power
 heat = { value = "855 MW", range = 15, label = "Heat it passes at full power", class = "computed", evidence = "What it takes to turn the stated feedwater into the stated steam: 475.5 kg/s × 1,797 kJ/kg. Published: 868 MW [2]." }
 coolant-flow = { value = "4250 kg/s", allowed = [3900, 4900], label = "Water of the reactor through the tubes", class = "decided", evidence = "As the plant simulation; published 3,950 to 4,010 [2]." }
 coolant-in = { value = "600 K", range = 2, label = "Reactor's water in, at full power", class = "computed", evidence = "327 °C, from the heat and the flow. Published 326 °C, twice: at the same steam pressure [3], and for a plant of the same power [6]. The plant simulation has 323." }
 coolant-out = { value = "565 K", range = 2, label = "Reactor's water out, at full power", class = "computed", evidence = "292 °C, from the heat and the flow. Published 292.5 °C for a plant of the same power, with 4,310 kg/s in each loop [6]. The plant simulation has 288, only 3 K warmer than the steam at 6.9 MPa: published tubes of this surface cannot cool the water that far." }
-coolant-pressure = { value = "15.5 MPa", range = 0.1, label = "Pressure of the reactor's water, absolute", class = "decided", evidence = "As the plant simulation; published 2,250 psi, absolute." }
+coolant-pressure = { value = "15.5 MPa", range = 0.1, label = "Pressure of the reactor's water, absolute", class = "decided", evidence = "As the plant simulation; published 2,250 psi, absolute (its source was not noted)." }
 coolant-volume = { value = "27.4 m3", range = 0.3, label = "Reactor's water inside", class = "document", evidence = "[2] 966 cubic feet." }
 heat-transfer = { value = "8560 W/(m2.K)", allowed = [7500, 9500], label = "Heat through each square metre of tube, for each kelvin of difference", class = "computed", evidence = "From the stated heat, surface and temperatures." }
 # steam and feedwater
 steam-flow = { value = "475.5 kg/s", range = 3, label = "Steam at full power", class = "decided", evidence = "As the plant simulation; published 3.76 to 3.78 million pounds an hour, 474 to 476 kg/s [2]." }
 steam-pressure = { value = "6.9 MPa", allowed = [5.4, 7.0], label = "Steam pressure at full power, absolute", class = "decided", evidence = "As the plant simulation; published 5.4 to 6.0 [2] and 6.98 [3]." }
-steam-pressure-no-load = { value = "7.6 MPa", range = 0.1, label = "Steam pressure with the reactor hot and no load, absolute", class = "decided", evidence = "As the plant simulation; published 1,092 psi gauge, 7.6 absolute. It is higher because no heat flows: steam and reactor water are equally hot." }
+steam-pressure-no-load = { value = "7.6 MPa", range = 0.1, label = "Steam pressure with the reactor hot and no load, absolute", class = "decided", evidence = "As the plant simulation; published 1,092 psi gauge, 7.6 absolute (its source was not noted). It is higher because no heat flows: steam and reactor water are equally hot." }
 feedwater-temperature = { value = "500 K", range = 1, label = "Feedwater at full power", class = "decided", evidence = "227 °C, as the plant simulation; published 432.8 °F, 223 °C [2]." }
 recirculation-ratio = { value = 4.2, allowed = [3.2, 5.2], label = "How often the water goes round before it has all become steam", class = "decided", evidence = "As the plant simulation; published 3.25 [16], 3.7 [15] and 5.2 [13]. At 10 % power 33.5 [13]." }
 water-mass = { value = "45 t", unit = "t", range = 3, label = "Water inside at full power", class = "document", evidence = "[2] 59.5 m³, 44 t, in a generator of the same duty by another maker; 47.6 t in one of an older kind [16]. The plant simulation counts 100 t, but uses it as a measure of height: at the usual level it holds about 40 t." }
@@ -37,13 +37,13 @@ steam-room = { value = "160 m3", range = 14, label = "Room for water and steam",
 # the level, as the control room reads it
 level = { value = "55 %", unit = "%", allowed = [44, 66], label = "Level kept in service", class = "decided", evidence = "As the plant simulation; one published plant kept 43 to 56 % [5]." }
 level-trip = { value = "20 %", unit = "%", range = 1, label = "Level at which the reactor is shut down and auxiliary feedwater starts", class = "decided", evidence = "As the plant simulation. Below this the tubes would soon no longer be covered well enough to take the reactor's heat." }
-level-high = { value = "82 %", unit = "%", range = 1, label = "Level at which feedwater is cut off and the turbine stopped", class = "decided", evidence = "As the plant simulation; published 82.4 %. Above this the separators drown, and water would go to the turbine with the steam." }
+level-high = { value = "82 %", unit = "%", range = 1, label = "Level at which feedwater is cut off and the turbine stopped", class = "decided", evidence = "As the plant simulation; published 82.4 % (its source was not noted). Above this the separators drown, and water would go to the turbine with the steam." }
 narrow-range-bottom = { value = "9.27 m", range = 0.2, label = "Height of 0 % on the level scale, above the tube sheet", class = "computed", evidence = "Set so that 55 % is the published normal water level, 37 feet above the tube sheet [17]. The tubes end 0.5 m below it." }
 narrow-range-span = { value = "3.66 m", range = 0.1, label = "Height from 0 to 100 % on the level scale", class = "document", evidence = "[1] The upper 12 feet. The wide range goes from the tube sheet to the same top: 0 % narrow is 72 % wide." }
 auxiliary-flow = { value = "27.6 kg/s", range = 1, label = "Auxiliary feedwater into one generator", class = "decided", evidence = "As the plant simulation: 110.4 kg/s for four." }
 auxiliary-temperature = { value = "311 K", range = 10, label = "Auxiliary feedwater, temperature", class = "decided", evidence = "38 °C, as the plant simulation: it comes from a tank, not through the heaters." }
-relief-opens = { value = "7.86 MPa", range = 0.05, label = "Relief valve to the open air opens, absolute", class = "decided", evidence = "As the plant simulation; published 1,125 psi, gauge." }
-safety-opens = { value = "8.27 MPa", range = 0.08, label = "First safety valve opens, absolute", class = "decided", evidence = "As the plant simulation; published 1,185 psi, gauge, the design pressure." }
+relief-opens = { value = "7.86 MPa", range = 0.05, label = "Relief valve to the open air opens, absolute", class = "decided", evidence = "As the plant simulation; published 1,125 psi, gauge (its source was not noted)." }
+safety-opens = { value = "8.27 MPa", range = 0.08, label = "First safety valve opens, absolute", class = "decided", evidence = "As the plant simulation; published 1,185 psi, gauge, the design pressure [1]." }
 design-pressure = { value = "8.17 MPa(g)", unit = "MPa(g)", range = 0.02, label = "Design pressure of the steam side, gauge", class = "document", evidence = "[1] 1,185 psi." }
 design-pressure-coolant = { value = "17.13 MPa(g)", unit = "MPa(g)", range = 0.02, label = "Design pressure of the reactor side, gauge", class = "document", evidence = "[1] 2,485 psi." }
 # the tubes
@@ -73,7 +73,7 @@ sources = { value = [
   "[3] Study of the flow in a steam generator in three dimensions, sections 3 and 4, https://www.osti.gov/servlets/purl/6576598, read",
   "[4] Safety report of a larger four-loop plant, section 5.4, https://www.nrc.gov/docs/ML2214/ML22140A080.pdf, read",
   "[5] Startup test report of a four-loop plant, 1976, tables C-1 to C-9, https://www.nrc.gov/docs/ML1002/ML100271789.pdf, read",
-  "[6] Computer study of a four-loop plant, table 3, https://www.osti.gov/servlets/purl/6980402, read",
+  "[6] Computer study of a four-loop plant, tables 3 and 8, https://www.osti.gov/servlets/purl/6980402, read",
   "[7] Report on the studs of manways, table 4.1, https://www.nrc.gov/docs/ML2009/ML20099K307.pdf, read",
   "[8] Patent on handling a manway cover, https://patents.google.com/patent/US4865513A/en, read",
   "[9] Patent on plugging a tube, https://patents.google.com/patent/US4369662A/en, read",
@@ -85,6 +85,7 @@ sources = { value = [
   "[15] Open book chapter on steam generators, table 1, https://www.intechopen.com/chapters/53747, read",
   "[16] Description of a computer model of a plant, page 4-2, https://www.nrc.gov/docs/ML0119/ML011970414.pdf, read",
   "[17] Letter on a test programme for steam generators, page 13, https://www.nrc.gov/docs/ML2002/ML20024D433.pdf, read",
+  "[18] Notice of the US regulator on broken studs of a steam generator's manway, 1982, https://www.nrc.gov/reading-rm/doc-collections/gen-comm/info-notices/1982/in82006, extract",
 ], label = "Sources" }
 # asked for, and not public
 tubes-plugged-now = { unit = "count", label = "Tubes plugged so far" }
@@ -93,7 +94,7 @@ tubes-plugged-now = { unit = "count", label = "Tubes plugged so far" }
 [carried.leitbild]
 plant = ["sgA", "sgB", "sgC", "sgD"]
 name = "Steam generators A to D, one in each loop"
-note = "The simulated one lets the reactor's water out at 287.8 °C, 3 K above its steam: tubes with the published surface cannot cool it that far, and a computer study of a plant of this power has 292.5. It takes it in at 323.3 °C; published are 326. It holds 15.5 t of steam, which would need some 430 m³; there are 160, for about 3 t."
+note = "The steam generator of the plant simulation lets the reactor's water out at 287.8 °C, 3 K above its steam: tubes with the published surface cannot cool it that far, and a computer study of a plant of this power has 292.5 [6]. It takes it in at 323.3 °C; published are 326. It holds 15.5 t of steam, which would need some 430 m³; the whole shell has 160 m³, and the room above the water holds about 3 t."
 [carried.leitbild.values]
 coolant-in = { plant = 596.5, key = "initialPrimaryInletTemperatureC", less = -273.15 }
 coolant-out = { plant = 560.95, key = "initialPrimaryOutletTemperatureC", less = -273.15 }
@@ -263,7 +264,7 @@ label = "Hot-side manway: studs"
 [types.hot-manway-studs.properties]
 function = { value = "Press the cover on its gasket. Stretched, not turned to a torque, so that all pull the same. Leaking water with boric acid has eaten such studs: each one is looked at." }
 material = "Alloy steel"
-count = { value = "20 count", evidence = "[7] And the same in a notice of the regulator.", class = "document" }
+count = { value = "20 count", evidence = "[7] And the same in a notice of the regulator [18].", class = "document" }
 mass = { value = "4 kg", range = 1.5, class = "computed", evidence = "From their size, 38 mm and some 0.4 m long, with the nut." }
 removable = true
 before-lifting = { value = ["Reactor shut down and cold", "Coolant pump of this loop locked off", "Water may go down, the reactor is cooled in another way", "Loop without pressure, drained below the tube sheet", "Steam and feedwater valves of this generator shut and locked", "Vent path out of the reactor vessel open", "Dose measured, time for each person set", "Pressure, water and locks looked at again today"] }
@@ -298,7 +299,7 @@ label = "Cold-side manway: studs"
 [types.cold-manway-studs.properties]
 function = { value = "Press the cover on its gasket. Stretched, not turned to a torque, so that all pull the same. Leaking water with boric acid has eaten such studs: each one is looked at." }
 material = "Alloy steel"
-count = { value = "20 count", evidence = "[7] And the same in a notice of the regulator.", class = "document" }
+count = { value = "20 count", evidence = "[7] And the same in a notice of the regulator [18].", class = "document" }
 mass = { value = "4 kg", range = 1.5, class = "computed", evidence = "From their size, 38 mm and some 0.4 m long, with the nut." }
 removable = true
 off-first = ["hot-manway-insert"]

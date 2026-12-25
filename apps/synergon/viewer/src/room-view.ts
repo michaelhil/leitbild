@@ -168,6 +168,7 @@ export function mountRoomView(host: HTMLElement, callbacks: RoomViewCallbacks, o
   function applyPose(model:PlacedAsset,asset:AssetPlace) {
     const values=posePreview?.part===asset.id ? posePreview.values : undefined;
     const posed=values ? {...asset,pose:{...asset.pose,...values}} : asset;
+    model.size(posed.pose);
     model.apply(posed,mode==="plan");
     return posed;
   }

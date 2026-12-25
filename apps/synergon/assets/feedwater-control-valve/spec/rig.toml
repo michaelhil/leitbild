@@ -19,28 +19,28 @@ stage = { min = [-0.85, -0.45, -0.75], max = [1.15, 0.45, 1.6] }
 cast_steel       = { color = "#8d9394", metallic = 0.55, roughness = 0.58 }   # body
 forged_steel     = { color = "#a9adae", metallic = 0.7, roughness = 0.42 }    # bonnet
 pipe_steel       = { color = "#7f868a", metallic = 0.5, roughness = 0.55 }
-hard_facing      = { color = "#e0dccf", metallic = 0.85, roughness = 0.22 }   # seat ring
+hard_facing      = { color = "#d0ccc0", metallic = 0.75, roughness = 0.36 }   # seat ring
 cage_steel       = { color = "#b39a62", metallic = 0.7, roughness = 0.4 }     # another colour than plug and body, so that a cut tells them apart
-plug_steel       = { color = "#c2c6c8", metallic = 0.8, roughness = 0.28 }
-bright_steel     = { color = "#d3d7d9", metallic = 0.92, roughness = 0.2 }    # stem, rod, plates of the diaphragm, gland
+plug_steel       = { color = "#bcc1c3", metallic = 0.75, roughness = 0.38 }
+bright_steel     = { color = "#c3c8ca", metallic = 0.85, roughness = 0.34 }    # stem, rod, plates of the diaphragm, gland
 clamp_steel      = { color = "#5c6b78", metallic = 0.6, roughness = 0.4 }
-spring_steel     = { color = "#3f7f6a", metallic = 0.3, roughness = 0.45 }    # painted
-drive_paint      = { color = "#7d8f86", metallic = 0.0, roughness = 0.6 }     # yoke
-casing_paint     = { color = "#93a59b", metallic = 0.0, roughness = 0.55 }
-positioner_paint = { color = "#4f6373", metallic = 0.05, roughness = 0.55 }
+spring_steel     = { color = "#5f7a70", metallic = 0.3, roughness = 0.45 }    # painted
+drive_paint      = { color = "#6f8794", metallic = 0.0, roughness = 0.6 }     # yoke
+casing_paint     = { color = "#87979f", metallic = 0.0, roughness = 0.55 }
+positioner_paint = { color = "#5a6870", metallic = 0.05, roughness = 0.55 }
 rubber           = { color = "#23262a", metallic = 0.0, roughness = 0.8 }
-fastener         = { color = "#4c5054", metallic = 0.6, roughness = 0.48 }
+fastener         = { color = "#8f9294", metallic = 0.75, roughness = 0.42 }
 gasket           = { color = "#303234", metallic = 0.2, roughness = 0.6 }
-scale_plate      = { color = "#eceae2", metallic = 0.0, roughness = 0.6 }
+scale_plate      = { color = "#dfe0db", metallic = 0.0, roughness = 0.6 }
 scale_mark       = { color = "#22262a", metallic = 0.0, roughness = 0.6 }
-pointer_red      = { color = "#c2413a", metallic = 0.0, roughness = 0.5 }     # the stem, at the valve and on the board: one colour
-demand_orange    = { color = "#e39a2d", metallic = 0.0, roughness = 0.5 }
-water_blue       = { color = "#3f8fd0", metallic = 0.0, roughness = 0.4 }
-air_yellow       = { color = "#e8d25a", metallic = 0.0, roughness = 0.5 }
+pointer_red      = { color = "#b0524a", metallic = 0.0, roughness = 0.5 }     # the stem, at the valve and on the board: one colour
+demand_orange    = { color = "#c8913f", metallic = 0.0, roughness = 0.5 }
+water_blue       = { color = "#5b8cab", metallic = 0.0, roughness = 0.5 }
+air_yellow       = { color = "#c9b45f", metallic = 0.0, roughness = 0.5 }
 board_dark       = { color = "#2b3238", metallic = 0.0, roughness = 0.7 }
 board_post       = { color = "#6b747a", metallic = 0.2, roughness = 0.6 }
 board_line       = { color = "#d9dee0", metallic = 0.0, roughness = 0.6 }
-trip_red         = { color = "#e0473d", metallic = 0.0, roughness = 0.5 }
+trip_red         = { color = "#b8483f", metallic = 0.0, roughness = 0.5 }
 
 [nodes.C_feedwater_control_valve]
 label = "Feedwater control valve"
@@ -123,7 +123,7 @@ label = "Spring, piece 6 from below"
 [nodes.C_actuator_rod]
 parent = "C_yoke"
 group = "drive"
-label = "Rod of the drive with its lower plate and spring seat"
+label = "Rod of the actuator with its lower plate and spring seat"
 joints = ["J_rod"]
 [nodes.C_lower_casing]
 parent = "C_yoke"
@@ -235,7 +235,7 @@ joints = ["J_air"]
 [nodes.C_board]
 parent = "C_feedwater_control_valve"
 group = "around"
-label = "Board with level, demand and stem on one scale: what the control room sees, and what the valve does (not a part)"
+label = "Board with level, demand and stem on one scale (not a part)"
 tags = ["surroundings"]
 [nodes.C_level_arrow]
 parent = "C_board"
@@ -468,7 +468,7 @@ pos = ["0", "0", "0"]
 rpy = ["0", "0", "0"]
 lower = "0"
 upper = "board.scale"
-neutral = "board.scale * 0.55"
+neutral = "board.level"
 kind = "adjustment"
 evidence = "assumed"
 locked = true
@@ -552,5 +552,20 @@ node = "C_positioner"
 label = "Gauges of the positioner"
 things = "gauges"
 points = [["positioner.gauges[3]", "positioner.box[2] - positioner.gauges[1]", "positioner.gauges[2]"], ["positioner.gauges[4]", "positioner.box[2] - positioner.gauges[1]", "positioner.gauges[2]"]]
-stand = ["positioner.gauges[3]", "-body.top[0] - 0.3", "-pipe.floor"]
+stand = ["positioner.gauges[3]", "-body.top[0] - people.away[0]", "-pipe.floor"]
 on = "floor"
+# from the deck of a work platform, which is not drawn
+[work.casing_bolts]
+node = "C_casing_bolts"
+label = "Bolts of the casing, on the side of the platform"
+things = "bolts"
+points = [["casing.bolts[1] / 2 * cos((12 + 1 / 2) * 2 * pi / casing.bolt_count)", "casing.bolts[1] / 2 * sin((12 + 1 / 2) * 2 * pi / casing.bolt_count)", "casing.heights[2] + diaphragm.sheet / 2 + casing.flange[1] + casing.bolts[3]"], ["casing.bolts[1] / 2 * cos((14 + 1 / 2) * 2 * pi / casing.bolt_count)", "casing.bolts[1] / 2 * sin((14 + 1 / 2) * 2 * pi / casing.bolt_count)", "casing.heights[2] + diaphragm.sheet / 2 + casing.flange[1] + casing.bolts[3]"], ["casing.bolts[1] / 2 * cos((15 + 1 / 2) * 2 * pi / casing.bolt_count)", "casing.bolts[1] / 2 * sin((15 + 1 / 2) * 2 * pi / casing.bolt_count)", "casing.heights[2] + diaphragm.sheet / 2 + casing.flange[1] + casing.bolts[3]"], ["casing.bolts[1] / 2 * cos((17 + 1 / 2) * 2 * pi / casing.bolt_count)", "casing.bolts[1] / 2 * sin((17 + 1 / 2) * 2 * pi / casing.bolt_count)", "casing.heights[2] + diaphragm.sheet / 2 + casing.flange[1] + casing.bolts[3]"]]
+stand = ["0", "-body.top[0] - people.away[1]", "people.deck - pipe.floor"]
+on = "platform"
+[work.spring_nut]
+node = "C_actuator_rod"
+label = "Nut that sets the spring"
+things = "places on it"
+points = [["0", "-rod.nut[0] / 2", "(rod.nut[1] + yoke.barrel[2]) / 2"], ["rod.nut[0] / 2", "0", "(rod.nut[1] + yoke.barrel[2]) / 2"]]
+stand = ["0", "-body.top[0] - people.away[1]", "people.deck - pipe.floor"]
+on = "platform"

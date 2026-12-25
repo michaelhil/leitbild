@@ -22,13 +22,13 @@ former = { value = 35, unit = "mm", range = 10, class = "assumed", basis = "by_e
 open = { value = 60, unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: they stop so far from the cut, so that the water beside the fuel is seen. Real ones go all round and have holes." }
 
 [pads]
-count = { value = 4, unit = "count", range = 0, class = "document", tier = "layout", evidence = "[1]" }
+count = { value = 4, unit = "count", range = 0, class = "document", tier = "layout", evidence = "[1] The number it states." }
 size = { value = [1.9365, 1.22, -3.7, 0.03], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "layout", evidence = "Own places; 48 inches wide and 147 inches high [1]. Inner radius, width, lower and upper end." }
 thick = { value = 70, unit = "mm", range = 3, class = "document", tier = "layout", evidence = "[1] 2.7 to 2.8 inches." }
 
 [foot]
 disc = { value = [0.9, -5.8, -5.75], unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius, lower and upper face of the plate that would catch the core just above the bottom." }
-columns = { value = [0.05, 0.75], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of a column over it, and of the circle they stand on." }
+columns = { value = [0.05, 0.75], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of a column over it, and of the circle they stand on. Two of the eight stand in the cut, so that it is seen what carries the plate." }
 
 [upper]
 support = { value = [2.185, 3.752, 3.879], unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "layout", evidence = "Own height, on the barrel's flange; 172 inches wide and 5 inches thick [1]." }

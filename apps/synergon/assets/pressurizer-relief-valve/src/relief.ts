@@ -4,6 +4,7 @@ import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { type Corner, Skin, TAU, aim, polar, ringOf } from "../../../generator/skin.ts";
 import { type Field, block, cut, join, rod, solidOf, spun, turnedBy } from "../../../generator/field.ts";
+import { roundPlate } from "../../../generator/valve-dress.ts";
 import { BIG, HAND, SMALL, X, Y, boltHoles, circled, flanged, lathe, nut } from "./lib/shapes.ts";
 
 type Four = [number, number, number, number]; type Five = [number, number, number, number, number]; type Six = [number, number, number, number, number, number];
@@ -38,7 +39,7 @@ export const components: GroupModule["components"] = {
   },
 
   C_main_disc(c) {
-    const k = c.kit, { e, gap } = look(c), r = c.p("disc.piston") / 2 - gap, [z0, z1, floor, rim] = c.arr("disc.heights") as Four, face = c.p("disc.face") / 2, cup = c.p("disc.cup") / 2, [r1, r2, r3, high, deep] = c.arr("disc.rings") as Five, [feed, plug, fz] = c.arr("disc.feed") as Vec3, [drain, below, dz] = c.arr("disc.drain") as Vec3, [cell, fine] = c.arr("disc.cell") as Vec2;
+    const k = c.kit, { e, gap } = look(c), r = c.p("disc.piston") / 2 - gap, [z0, z1, floor, rim] = c.arr("disc.heights") as Four, face = c.p("disc.face") / 2, cup = c.p("disc.cup") / 2, [r1, r2, r3, high, deep] = c.arr("disc.rings") as Five, feed = c.p("disc.feed"), [plug, fz] = c.arr("disc.feed_plug") as Vec2, drain = c.p("disc.drain"), [below, dz] = c.arr("disc.drain_below") as Vec2, [cell, fine] = c.arr("disc.cell") as Vec2;
     const out = spun([[0, z0 + gap], [face, z0 + gap], [face, z1], [r, z1 + (r - face)], [r, rim], [cup, rim], [cup, floor], [0, floor]]);
     const grooves = [r1, r2, r3].map((z) => spun([[r - deep, z], [r * 2, z], [r * 2, z + high], [r - deep, z + high]]));
     const f = cut(out, 0, ...grooves, rod([0, 0, z0 * 2], [0, 0, rim], drain / 2), rod([0, 0, z0 * 2], [0, 0, dz], below / 2), rod([-r * 2, 0, fz], [0, 0, fz], plug / 2 + gap / 2));
@@ -64,15 +65,16 @@ export const components: GroupModule["components"] = {
   },
 
   C_pilot(c) {
-    const { e, gap } = look(c), [d, z0] = c.arr("pilot.rod") as Vec2, [pd, p0, p1] = c.arr("pilot.plunger") as Vec3, hole = c.arr("disc.drain")[0]! / 2, r = d / 2, tip = z0 + gap - hole, k = c.kit;
+    const { e, gap } = look(c), [d, z0] = c.arr("pilot.rod") as Vec2, [pd, p0, p1] = c.arr("pilot.plunger") as Vec3, hole = c.p("disc.drain") / 2, r = d / 2, tip = z0 + gap - hole, k = c.kit;
     return [k.part("bright_steel", lathe(k, [[0, tip], [r, tip + r], [r, p0 - gap], [0, p0 - gap]], HAND)), k.part("magnet_iron", lathe(k, [[0, p0], [pd / 2, p0, e], [pd / 2, p1, e], [0, p1]], HAND))];
   },
 
   C_coil(c) {
-    const k = c.kit, { cell, fine, e, soft, gap } = look(c), [d, z0, z1, wall] = c.arr("coil.housing") as Four, [wi, wo, w0, w1] = c.arr("coil.winding") as Four, [flats, h] = c.arr("coil.nut") as Vec2, [x0, x1, wide, b0, b1] = c.arr("coil.box") as Five, tube = c.arr("bonnet.tube")[0]! / 2 + gap;
-    const shell = lathe(k, [[tube, z0, e], [d / 2, z0, soft], [d / 2, z1, soft], [tube, z1, e], [tube, z1 - wall], [d / 2 - wall, z1 - wall], [d / 2 - wall, z0 + wall], [tube, z0 + wall]], BIG), winding = lathe(k, [[wi / 2, w0, e], [wo / 2, w0, e], [wo / 2, w1, e], [wi / 2, w1, e]], BIG);
+    const k = c.kit, { cell, fine, e, soft, gap } = look(c), [d, z0, z1, wall] = c.arr("coil.housing") as Four, [wi, wo, w0, w1] = c.arr("coil.winding") as Four, [flats, h] = c.arr("coil.nut") as Vec2, [x0, x1, wide, b0, b1] = c.arr("coil.box") as Five, tube = c.arr("bonnet.tube")[0]! / 2 + gap, [bd, bh] = c.arr("coil.bands") as Vec2, [pw, ph, pt, pz] = c.arr("coil.plate") as Four, name = roundPlate(k, d / 2 + gap, -TAU / 4, pw, ph, pt, 3), [gd, gh, wd, wl] = c.arr("coil.cable") as Four, mid = (b0 + b1) / 2;
+    const shell = lathe(k, [[tube, z0, e], [bd / 2, z0, e], [bd / 2, z0 + bh, e], [d / 2, z0 + bh], [d / 2, z1 - bh], [bd / 2, z1 - bh, e], [bd / 2, z1, e], [tube, z1, e], [tube, z1 - wall], [d / 2 - wall, z1 - wall], [d / 2 - wall, z0 + wall], [tube, z0 + wall]], BIG), winding = lathe(k, [[wi / 2, w0, e], [wo / 2, w0, e], [wo / 2, w1, e], [wi / 2, w1, e]], BIG);
     const [lx, lz, lr, , y0, y1] = c.arr("lamp.can") as Six, room = c.p("lamp.room"), box = cut(block([x0, -wide / 2, b0], [x1, wide / 2, b1], soft), 0, rod([0, 0, 0], [0, 0, z1 * 2], d / 2 + gap), rod([lx, y0 - room, lz], [lx, y1 + room, lz], lr + room));
-    return [k.part("coil_paint", shell, solidOf(k, box, { min: [x0, -wide / 2, b0], max: [x1, wide / 2, b1], cell, fine, crease: 40 })), k.part("copper", winding), k.part("fastener", k.translate(nut(k, flats, h, tube), [0, 0, z1 + gap]))];
+    return [k.part("coil_paint", shell, solidOf(k, box, { min: [x0, -wide / 2, b0], max: [x1, wide / 2, b1], cell, fine, crease: 40 })), k.part("copper", winding), k.part("fastener", k.translate(nut(k, flats, h, tube), [0, 0, z1 + gap]), aim(k, k.cylinder(gd / 2, gh, { segments: SMALL, bevel: e }), [x1 + gap, 0, mid], X)),
+      k.part("stainless", k.translate(name.body, [0, 0, pz])), k.part("gasket", k.translate(name.small, [0, 0, pz]), aim(k, k.cylinder(wd / 2, wl, { segments: SMALL, bevel: e }), [x1 + gap + gh, 0, mid], X))];
   },
   // The light stands in the lamp's flat box, out of sight, and comes out before its face when the coil has power.
   C_lamp(c) {

@@ -39,6 +39,12 @@ export function zone(list: Tube[], x: number, z: number, y: number, front = 0): 
       const s = t.run[k - 1]! + u * (t.run[k]! - t.run[k - 1]!), f = floorAt(t, s), at = fromMouth(t, s) <= MOUTH; if (y > f + (at ? .05 : -.3) && y < f + crown(t.half) + .3) { if (at) return 1; found = 2; } } }
   return found;
 }
+/** Whether a tree or a bush that stands at x, z on ground of height `y`, so high and its leaves so far to each side, reaches into the room of a tube: one beside a tunnel that lies as low as the ground there, such as a snow shed, does with its crown. */
+export const grownInto = (list: Tube[], x: number, z: number, y: number, high: number, wide: number): boolean => list.some((t) => {
+  if (x < t.box[0] - wide || x > t.box[1] + wide || z < t.box[2] - wide || z > t.box[3] + wide) return false;
+  for (let k = 1; k < t.line.length; k++) { const a = t.line[k - 1]!, b = t.line[k]!, dx = b[0] - a[0], dz = b[1] - a[1], u = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1)));
+    if (Math.hypot(x - a[0] - u * dx, z - a[1] - u * dz) > t.half + .3 + wide) continue; const f = floorAt(t, t.run[k - 1]! + u * (t.run[k]! - t.run[k - 1]!)); if (y < f + crown(t.half) + .3 && y + high > f) return true; }
+  return false; });
 /** Room that is opened at a mouth: a body with flat sides, each as a, b, c, d with a·x + b·y + c·z + d over 0 inside, the first two across the way, the fifth its floor; which of those two stands before a mouth; and what it reaches over on the ground. */
 export interface Opening { sides: [number, number, number, number][]; before: [boolean, boolean]; box: [number, number, number, number] }
 /** The openings of a place's tubes, piece by piece from `front` metres before each mouth, where its collar stands, to `past` metres beyond the 30: the ground is cut along them (`outside`). At a bend two pieces meet at half its angle. */

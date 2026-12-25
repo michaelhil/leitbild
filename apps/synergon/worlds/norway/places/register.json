@@ -174,7 +174,7 @@
       "clears": ["growth"],
       "houses": [],
       "sets": {"base":"halden-quarry.json"},
-      "works": {"ground":"halden-quarry-ground.json","heights":"halden-quarry-heights.json","called":"quarry","others":["Quarry, Halden","Halden steinbrudd"],"town":"Halden","note":"In development. A wheel loader and a truck stand here: drive one, and invite others into the same quarry with a link.","arrives":{"at":[-14,14],"turn":1.2},"gate":{"at":[-241,-101],"turn":2.7},"above":{"at":[18,-12],"turn":0,"tilt":-0.95,"high":42},"machines":{"loader":"Loader","truck":"Truck"}}
+      "works": {"ground":"halden-quarry-ground.json","heights":"halden-quarry-heights.json","plant":"halden-quarry-plant.json","called":"quarry","others":["Quarry, Halden","Halden steinbrudd"],"town":"Halden","note":"In development. A wheel loader and a truck stand here: drive one, and invite others into the same quarry with a link.","arrives":{"at":[-14,14],"turn":1.2},"gate":{"at":[-241,-101],"turn":2.7},"above":{"at":[18,-12],"turn":0,"tilt":-0.95,"high":42},"machines":{"loader":"Loader","truck":"Truck"}}
     },
     "horten-harbour": {
       "name": "Horten harbour",

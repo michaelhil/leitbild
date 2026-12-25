@@ -2,8 +2,8 @@
 # facts (shared/job.ts) and its 3-D model (tools/ways.ts).
 job = "Plug one leaking tube"
 about = "One tube out of 5,626 leaks. It cannot be changed: it is shut with a plug at both ends and stays where it is. The work itself takes minutes. What takes days is to get there safely, for the ends of the tubes lie in the head, where the reactor's water leaves radioactive rust. Everything is planned so that people are near it as briefly as possible."
-basis = "What the sources give: how strongly the studs are stretched (https://www.nrc.gov/docs/ML2009/ML20099K307.pdf), how a cover of up to 270 kg is held and swung aside (https://patents.google.com/patent/US4865513A/en), how a plug is pushed in and spread (https://patents.google.com/patent/US4369662A/en) and what a plug has to hold (https://www.nrc.gov/docs/ML2012/ML20126B806.pdf), and the radiation such a job was planned with (https://www.nrc.gov/docs/ML0508/ML050880077.pdf). Why the hot side is never shut without a vent: a report on a plant where it nearly was (https://www.nrc.gov/docs/ML0510/ML051050045.pdf). Why the studs are looked at: six of twenty broke when they were loosened (https://www.nrc.gov/reading-rm/doc-collections/gen-comm/info-notices/1982/in82006). The order as a whole, the tools, the people and the hours are our own estimates."
-note = "Fictional steam generator. No maintenance planner has read this job yet. For understanding and planning, not for carrying out work."
+basis = "Published: how strongly the studs are stretched ([7] in the sources of the steam generator, table 4.1), how a cover of up to 270 kg is held and swung aside ([8]), how a plug is pushed in and spread ([9]) and what a plug has to hold ([14], section 5.1), the radiation such a job was planned with ([10]), why the hot side is never shut without a vent: a plant where it nearly was ([11]), and why the studs are looked at: six of twenty broke when they were loosened ([18]). Ours, and read in no source: the order as a whole, the tools, the people and the hours. A plant has its own written steps for all of it."
+note = "Fictional steam generator. No maintenance planner has read this job yet. For understanding and planning, not for carrying out work. Not drawn: the swinging arm and where it is bolted to a cover, so that in steps 5 and 8 the cover hangs free beside its opening; the tent, the lead mats, the fan and its hoses, the tensioner, the machine arm, and the covers of the pipe openings as they come folded through the manway."
 start = ["Reactor shut down and cold", "Control room knows from the samples which steam generator leaks", "Everybody who will open it or reach in has practised on a full-size copy"]
 
 # both sides are drained, and the level is nobody's business now: the water, its beads and the large scale are drawn only for the run
@@ -36,7 +36,7 @@ id = "locks"
 do = "Lock off the coolant pump of this loop"
 say = "Open the breaker of the pump, lock it, and hang a tag with a name on it. Then try to start the pump: nothing may happen. A pump that starts would push water into the head while somebody reaches into it."
 show = ["channel-head"]
-hold = { ask = "Has somebody seen the open breaker and the lock with his own eyes, and has the try to start it done nothing?", by = "the control room", then = ["Coolant pump of this loop locked off"] }
+hold = { ask = "Has somebody seen the open breaker and the lock with their own eyes, and has the try to start it done nothing?", by = "the control room", then = ["Coolant pump of this loop locked off"] }
 wrong = "The breaker of the neighbour loop is locked. The four look the same."
 who = ["1 electrician", "1 operator"]
 hours = [1, 2]
@@ -50,56 +50,56 @@ cut = true
 hold = { ask = "Is the pump still locked, is the reactor cooled in another way, and may the water go down so far?", by = "the control room", then = ["Water may go down, the reactor is cooled in another way"] }
 critical = "The same water cools the reactor. Too low, and the pump that cools it sucks air."
 wrong = "One level gauge is not enough. A thin hose with a bubble in it shows a level that is not there."
-who = ["2 operators", "1 mechanic"]
+who = ["2 operators", "1 fitter"]
 hours = [8, 24]
 
 [[step]]
 id = "set-up"
 do = "Lock the steam side, open the vent path, measure the dose"
 hold = { ask = "Are the pressure at nothing and the water below the tube sheet, each proved in two ways, and who has seen it?", by = "the control room", then = ["Loop without pressure, drained below the tube sheet"] }
-say = "Shut the steam and feedwater valves of this generator and lock them. Open a way for steam out at the top of the reactor vessel, and keep it open to the end: if the cooling of the reactor fails, steam must get out there and not push the water out through our manway. Put a tent round both manways, with a fan that draws its air through a filter. Hang lead mats on the head. Then measure the radiation at every place where somebody will stand or reach, and write beside each how many minutes he may stay."
+say = "Shut the steam and feedwater valves of this generator and lock them. Then open a vent on the steam side and see that nothing comes out of it: that is the proof that they hold. Open a way for steam out at the top of the reactor vessel, and keep it open to the end: if the cooling of the reactor fails, steam must get out there and not push the water out through the open manway. Put a tent round both manways, with a fan that draws its air through a filter. Hang lead mats on the head. Then measure the radiation at every place where somebody will stand or reach, and write beside each how many minutes they may stay."
 show = ["hot-manway-cover", "cold-manway-cover"]
 facts = ["dose"]
 then = ["Steam and feedwater valves of this generator shut and locked", "Vent path out of the reactor vessel open", "Dose measured, time for each person set"]
 wrong = "The dose is measured in front of the shut cover. Behind it, it is many times more: measure again when it is open."
-who = ["3 mechanics", "2 radiation protection", "1 operator"]
+who = ["3 fitters", "2 radiation protection technician", "1 operator"]
 hours = [8, 16]
 
 [[step]]
 id = "hot-studs-off"
 do = "Hot side: take the cover on the arm, then take out the studs"
-say = "Set the arm on the cover first, so that it carries it. Let the tensioner stretch the studs in turn and run the nuts back; nobody stands in line with a stretched stud. Two studs that face each other stay to the last. Look at each stud: white crusts of boric acid mean that it has leaked here, and that the stud may be cracked."
+say = "Bolt the arm to the outer face of the cover first, so that it carries it. Let the tensioner stretch the studs in turn and run the nuts back; nobody stands in line with a stretched stud. Two studs that face each other stay to the last. Look at each stud: white crusts of boric acid mean that it has leaked here, and that the stud may be cracked."
 off = ["hot-manway-studs"]
-hold = { ask = "Is the pressure at nothing and the water below the tube sheet, both proved in two ways and looked at again today, and are all locks still on?", by = "the control room and radiation protection", then = ["Pressure, water and locks looked at again today"] }
+hold = { ask = "Is the pressure at nothing and the water below the tube sheet, both proved in two ways and looked at again today, and are all locks still on?", by = "the control room and the radiation protection technician", then = ["Pressure, water and locks looked at again today"] }
 critical = "The studs are all that holds the cover. Under pressure it would fly off; with water behind it the head would empty over the crew."
-wrong = "All studs out before the arm carries the cover: 270 kg fall on the person under it."
+wrong = "All studs out before the arm carries the cover: up to 270 kg fall on the person under it."
 facts = ["dose"]
-who = ["2 mechanics", "1 operator", "1 radiation protection"]
+who = ["2 fitters", "1 operator", "1 radiation protection technician"]
 hours = [2, 5]
 
 [[step]]
 id = "hot-cover-off"
 do = "Hot side: swing the cover aside"
-say = "Draw the cover straight out along its slant until it is clear, then swing it away on the arm and tie it down. The thin plate with the gasket is still in the opening: it holds back the dust, but not the radiation. Whoever is not needed goes behind the shield now."
+say = "Draw the cover straight out along its slant until it is clear, then swing it away on the arm and tie it down. The thin plate with the gasket is still in the opening: it holds back the dust, but not the radiation. Whoever is not needed goes behind the shield now. (In the picture the cover hangs free beside its opening: the arm that holds it is not drawn.)"
 off = ["hot-manway-cover"]
 lift = "arm"
-hold = { ask = "Does the arm carry the cover, is the last stud out, does the fan draw air into the tent, and has everybody his mask on?", by = "radiation protection", then = ["Hot-side cover held by the arm, filtered air and masks on"] }
+hold = { ask = "Does the arm carry the cover, is the last stud out, does the fan draw air into the tent, and does everybody have their mask on?", by = "the radiation protection technician", then = ["Hot-side cover held by the arm, filtered air and masks on"] }
 critical = "The heavy steel was also the shield. From here on every minute in front of the opening counts."
 wrong = "The cover knocks on the edge of the opening. A scratch on that face leaks for years."
-who = ["2 mechanics", "1 radiation protection"]
+who = ["2 fitters", "1 radiation protection technician"]
 hours = [0.5, 1.5]
 
 [[step]]
 id = "hot-open"
 do = "Hot side: take out the plate and put the shielding door on"
-say = "Two hands, a few seconds: pull the plate out, put it in the bag that is held open, close the bag. Swing the shielding door over the opening at once. It is thick, it has a small hatch for tools and a hose that draws air out of the head, so that air always goes in and no dust comes out. Then radiation protection measures again, through the hatch, and corrects the minutes."
+say = "Two hands, a few seconds: pull the plate out, put it in the bag that is held open, close the bag. Swing the shielding door over the opening at once. It is thick, it has a small hatch for tools and a hose that draws air out of the head, so that air always goes in and no dust comes out. Then the radiation protection technician measures again, through the hatch, and corrects the minutes."
 off = ["hot-manway-insert"]
 on = ["hot-door"]
 facts = ["dose"]
-hold = { ask = "Does the hose at the door draw air, is the door ready to swing, does each man know his minutes, and does somebody call them out?", by = "radiation protection", then = ["Air drawn out of the hot side, the minutes of each person counted"] }
+hold = { ask = "Does the hose at the door draw air, is the door ready to swing, does each person know their minutes, and does somebody call them out?", by = "the radiation protection technician", then = ["Air drawn out of the hot side, the minutes of each person counted"] }
 critical = "The head is open. It is the strongest radiation of the whole job, and what falls in now can reach the reactor."
 wrong = "The plate slips and falls into the head. Somebody would have to go in after it."
-who = ["2 mechanics", "2 radiation protection"]
+who = ["2 fitters", "2 radiation protection technician"]
 hours = [0.2, 1]
 
 [[step]]
@@ -107,10 +107,10 @@ id = "cold-studs-off"
 do = "Cold side: take the cover on the arm, then take out the studs"
 say = "The same again on the other side, with the hot side behind its door. The hot side is open first on purpose: so the hot side can never build up a pressure that would push water out at the cold side."
 off = ["cold-manway-studs"]
-hold = { ask = "Is the hot side open to the vent, is the water still below the tube sheet, and has everybody here minutes left?", by = "the control room and radiation protection", then = ["Hot side open to the vent, water still below the tube sheet"] }
+hold = { ask = "Is the hot side open to the vent, is the water still below the tube sheet, and has everybody here minutes left?", by = "the control room and the radiation protection technician", then = ["Hot side open to the vent, water still below the tube sheet"] }
 critical = "A second opening. The two sides of the head hang together only through the tubes: that the hot side is empty is no proof for this one."
 wrong = "The crew of the hot side goes on because it knows how. Its minutes are used up: a fresh crew takes over."
-who = ["2 mechanics", "1 operator", "1 radiation protection"]
+who = ["2 fitters", "1 operator", "1 radiation protection technician"]
 hours = [2, 5]
 
 [[step]]
@@ -119,10 +119,10 @@ do = "Cold side: swing the cover aside"
 say = "Straight out along its slant, then aside on the arm, and tied down. Whoever is not needed is behind the shield."
 off = ["cold-manway-cover"]
 lift = "arm"
-hold = { ask = "Does the arm carry the cover, is the last stud out, and has everybody his mask on?", by = "radiation protection", then = ["Cold-side cover held by the arm, filtered air and masks on"] }
+hold = { ask = "Does the arm carry the cover, is the last stud out, and does everybody have their mask on?", by = "the radiation protection technician", then = ["Cold-side cover held by the arm, filtered air and masks on"] }
 critical = "The steel that shielded this side is gone."
 wrong = "The cover is swung towards the crew at the other manway."
-who = ["2 mechanics", "1 radiation protection"]
+who = ["2 fitters", "1 radiation protection technician"]
 hours = [0.5, 1.5]
 
 [[step]]
@@ -131,10 +131,10 @@ do = "Cold side: take out the plate and put the shielding door on"
 say = "As on the hot side: plate out and into its bag, door on, hose on, and measure again."
 off = ["cold-manway-insert"]
 on = ["cold-door"]
-hold = { ask = "Does the hose at this door draw air, is the door ready to swing, and does each man know his minutes?", by = "radiation protection", then = ["Air drawn out of the cold side, the minutes of each person counted"] }
+hold = { ask = "Does the hose at this door draw air, is the door ready to swing, and does each person know their minutes?", by = "the radiation protection technician", then = ["Air drawn out of the cold side, the minutes of each person counted"] }
 critical = "Now the whole head is open, on both sides of the divider plate."
 wrong = "Both hoses hang on one fan, and it is too weak for two openings: dust comes out at one of them."
-who = ["2 mechanics", "2 radiation protection"]
+who = ["2 fitters", "2 radiation protection technician"]
 hours = [0.2, 1]
 
 [[step]]
@@ -145,21 +145,21 @@ on = ["cold-pipe-cover", "hot-pipe-cover"]
 show = ["channel-head"]
 cut = true
 facts = ["coolant-in-bore", "coolant-out-bore", "dose"]
-hold = { ask = "Is the vent path at the top of the reactor vessel open, has somebody seen it today, and will it stay open as long as the hot side is shut?", by = "the control room and radiation protection", then = ["Vent path out of the reactor vessel open"] }
+hold = { ask = "Is the vent path at the top of the reactor vessel open, has somebody seen it today, and will it stay open as long as the hot side is shut?", by = "the control room and the radiation protection technician", then = ["Vent path out of the reactor vessel open"] }
 critical = "Hot side shut and no vent: if the reactor's cooling stops, steam pushes the water out of the reactor."
 wrong = "Hot side first, because its manway was open first."
-who = ["4 mechanics", "2 radiation protection", "1 operator"]
+who = ["4 fitters", "2 radiation protection technician", "1 operator"]
 hours = [2, 6]
 
 [[step]]
 id = "find"
 do = "Find the leaking tube, twice"
-say = "Put water under a little pressure on the steam side, and look at the underside of the tube sheet with a camera: the end that drips is the one. Then bolt a small machine arm to the tube sheet. It pushes a probe through that tube from end to end, which shows where the wall is thin, and through its eight neighbours. One person counts row and number from the divider plate, a second from the outer edge. They write their numbers down apart, and only then compare. Mark both ends. In the picture they are drawn much longer than they are, and the plugs wait below them."
+say = "Put water under a little pressure on the steam side, and look at the underside of the tube sheet with a camera: the end that drips is the one. Let that pressure off again as soon as the end is found: nobody plugs a tube with water pressing through it. Then bolt a small machine arm to the tube sheet. It pushes a probe through that tube from end to end, which shows where the wall is thin, and through its eight neighbours. One person counts row and number from the divider plate, a second from the outer edge. They write their numbers down apart, and only then compare. Mark both ends. The cut shows both ends in small openings drawn in the tube sheet; the plugs wait below them."
 show = ["leaking_tube"]
 cut = true
 facts = ["tube-count", "tube-pitch", "tube-wall"]
 wrong = "On the cold side the picture is the other way round, like a glove turned inside out. Row 12 from the left is there row 12 from the right."
-who = ["2 inspectors", "1 mechanic", "1 radiation protection"]
+who = ["2 inspectors", "1 fitter", "1 radiation protection technician"]
 hours = [6, 16]
 
 [[step]]
@@ -173,7 +173,7 @@ facts = ["tube-diameter", "tube-break-flow", "plugged-allowed"]
 hold = { ask = "Do both written numbers, the camera and the marks name the same tube, on the hot side and on the cold side?", by = "a second inspector and the engineer", then = ["Leaking tube named twice, the same on both sides"] }
 critical = "A plug cannot simply be taken back. A good tube plugged by mistake is lost, and the leaking one still leaks."
 wrong = "The two ends plugged belong to two different tubes. Two good halves are lost, and the leak is still there."
-who = ["2 mechanics", "2 inspectors", "1 engineer", "1 radiation protection"]
+who = ["2 fitters", "2 inspectors", "1 engineer", "1 radiation protection technician"]
 hours = [2, 6]
 
 [[step]]
@@ -184,11 +184,11 @@ off = ["hot-pipe-cover", "cold-pipe-cover"]
 show = ["channel-head"]
 cut = true
 facts = ["dose"]
-hold = { ask = "Has the second person accepted the curve of both plugs, is the water in the loop lowered again below the openings, and is nothing left lying on the covers?", by = "the engineer, the control room and radiation protection", then = ["Plugs in both ends of the tube, each checked"] }
+hold = { ask = "Has the second person accepted the curve of both plugs, is the water in the loop lowered again below the openings, and is nothing left lying on the covers?", by = "the engineer, the control room and the radiation protection technician", then = ["Plugs in both ends of the tube, each checked"] }
 critical = "Above a cover there may be tools, below it is the way to the reactor."
 then = ["Covers of the pipe openings out, the hot side first"]
 wrong = "The water behind a cover still stands high. It comes out into the head and through the manway."
-who = ["4 mechanics", "2 radiation protection", "1 operator"]
+who = ["4 fitters", "2 radiation protection technician", "1 operator"]
 hours = [2, 6]
 
 [[step]]
@@ -198,7 +198,7 @@ say = "Hold everything that came out against the list of what went in: each tool
 show = ["divider-plate", "channel-head"]
 cut = true
 wrong = "One bolt is missing and everybody is tired. In service it flies about in the head and hammers on the ends of the tubes."
-who = ["1 mechanic", "1 inspector", "1 radiation protection"]
+who = ["1 fitter", "1 inspector", "1 radiation protection technician"]
 hours = [1, 3]
 
 [[step]]
@@ -209,10 +209,10 @@ off = ["cold-door"]
 on = ["cold-manway-insert", "cold-manway-cover", "cold-manway-studs"]
 lift = "arm"
 facts = ["manway-stud-tension"]
-hold = { ask = "Is the list complete, has somebody looked at the film, is the gasket new, and does each man know his minutes?", by = "the inspector and radiation protection", then = ["Tools and parts counted, none missing"] }
+hold = { ask = "Is the list complete, has somebody looked at the film, is the gasket new, and does each person know their minutes?", by = "the inspector and the radiation protection technician", then = ["Tools and parts counted, none missing"] }
 critical = "With the door off, the crew stands in front of the open head again."
 wrong = "The old gasket goes in again. It has been pressed flat and leaks when it is hot."
-who = ["3 mechanics", "1 inspector", "1 radiation protection"]
+who = ["3 fitters", "1 inspector", "1 radiation protection technician"]
 hours = [3, 7]
 
 [[step]]
@@ -223,18 +223,18 @@ off = ["hot-door"]
 on = ["hot-manway-insert", "hot-manway-cover", "hot-manway-studs"]
 lift = "arm"
 facts = ["manway-stud-tension", "manway-bore"]
-hold = { ask = "Is the cold side shut, is everybody and everything out of this side too, is the gasket new, and does each man know his minutes?", by = "the inspector and radiation protection", then = ["Cold side shut, nothing left in the head"] }
+hold = { ask = "Is the cold side shut, is everybody and everything out of this side too, is the gasket new, and does each person know their minutes?", by = "the inspector and the radiation protection technician", then = ["Cold side shut, nothing left in the head"] }
 critical = "After this nobody looks into the head for a year or more."
 then = ["Both lower manways shut, their studs stretched to the right pull"]
-wrong = "Pulled down on one side first, the cover sits askew. It looks tight, and leaks at 155 bar."
-who = ["3 mechanics", "1 inspector", "1 radiation protection"]
+wrong = "Pulled down on one side first, the cover sits askew. It looks tight, and leaks at 15.5 MPa."
+who = ["3 fitters", "1 inspector", "1 radiation protection technician"]
 hours = [3, 7]
 
 [[step]]
 id = "map"
 do = "Write the plugged tube into the tube map"
 say = "Enter row and number, both ends, the day, the kind of plug, and what the probe showed. Count together how many are plugged: too many, and the steam generator passes too little heat. Add up what dose each person has got, and hold it against the plan. The next crew learns from the difference."
-show = ["tube-bundle"]
+show = ["leaking_tube"]
 cut = true
 facts = ["plugged-allowed", "dose"]
 then = ["Plugged tube written into the tube map"]
@@ -245,14 +245,14 @@ hours = [2, 4]
 [[step]]
 id = "fill"
 do = "Fill the loop and let the air out"
-say = "Take down the tent, the arm and the mats. Then let the water rise slowly, with the air going out at the highest points, until water without bubbles comes. Air stays caught in the bends of the tubes, the highest point of all; it only goes later, when the pump runs for a short time. Watch both manways while the water rises. Then shut the vent path."
+say = "Take down the tent, the arm and the mats. Shut the drain of the head that was opened in step 2. Then let the water rise slowly, with the air going out at the highest points, until water without bubbles comes. Air stays caught in the bends of the tubes, the highest point of all; it only goes later, when the pump runs for a short time. Watch both manways while the water rises. Then shut the vent path."
 show = ["hot-manway-cover", "cold-manway-cover"]
-hold = { ask = "Do the measured studs show the right pull on both sides, and is everybody away from under the head?", by = "the inspector and the control room", then = ["Both lower manways shut, their studs stretched to the right pull"] }
+hold = { ask = "Do the measured studs show the right pull on both sides, is the drain of the head shut again, seen by somebody on the spot, and is everybody away from under the head?", by = "the inspector and the control room", then = ["Both lower manways shut, their studs stretched to the right pull"] }
 critical = "The water comes back behind the two covers, for the first time since they were open."
 then = ["Loop filled and vented"]
 ends = ["Vent path out of the reactor vessel open", "Loop without pressure, drained below the tube sheet"]
 wrong = "The vent path is shut before the loop is full. A bubble of air stays at the top of the reactor vessel."
-who = ["2 operators", "2 mechanics"]
+who = ["2 operators", "2 fitters"]
 hours = [8, 16]
 
 [[step]]
@@ -262,17 +262,17 @@ say = "Raise the pressure in steps, by the control room's rules for this tempera
 show = ["hot-manway-cover", "cold-manway-cover"]
 facts = ["coolant-pressure"]
 wrong = "A small leak is pulled tight under pressure. Studs are never touched while there is pressure behind the cover."
-who = ["2 operators", "1 inspector", "1 radiation protection"]
+who = ["2 operators", "1 inspector", "1 radiation protection technician"]
 hours = [8, 24]
 
 [[step]]
 id = "unlock"
 do = "Take the locks off and give it back to the control room"
-say = "Open the steam and feedwater valves again, then take the lock off the pump. Whoever hung a lock takes it off himself. Tell the control room which tube was plugged and why, and what to watch: the radiation in the steam of this generator is measured more often in the first weeks."
+say = "Open the steam and feedwater valves again, then take the lock off the pump. Whoever hung a lock takes it off themselves. Tell the control room which tube was plugged and why, and what to watch: the radiation in the steam of this generator is measured more often in the first weeks."
 show = ["steam-dome"]
-hold = { ask = "Is everybody out, are the manways dry under pressure, and is everybody whose name is on a lock here to take his own off?", by = "the inspector and the control room", then = ["Manways tight under pressure"] }
+hold = { ask = "Is everybody out, are the manways dry under pressure, and is everybody whose name is on a lock here to take their own off?", by = "the inspector and the control room", then = ["Manways tight under pressure"] }
 critical = "From now on the pump and the valves can move again."
 ends = ["Steam and feedwater valves of this generator shut and locked", "Coolant pump of this loop locked off"]
-wrong = "A lock is cut off because its owner has gone home. He may still be inside."
+wrong = "A lock is cut off because its owner has gone home. They may still be inside."
 who = ["2 operators", "1 electrician"]
 hours = [1, 3]

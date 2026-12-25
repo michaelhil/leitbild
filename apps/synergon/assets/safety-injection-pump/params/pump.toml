@@ -13,6 +13,7 @@ outlet = { value = [380, 78, 48.5], unit = "mm", range = 5, class = "assumed", b
 nozzle_top = { value = 330, unit = "mm", range = 30, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the pipes are welded on, above the shaft." }
 lugs = { value = [[-400, -280], [230, 350]], unit = "mm", range = 30, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the two pairs of feet at the height of the shaft, from and to." }
 lug = { value = [330, -30, 25], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a foot: how far out, its underside, its top. At the height of the shaft, so that a hot barrel does not lift the shaft ([10])." }
+weld = { value = 8, unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the seam round each foot where it is welded to the barrel: the leg of the fillet." }
 
 [cover]
 r = { value = [60, 184.5, 290, 150], unit = "mm", range = 15, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: hole for the shaft, the part that sits in the barrel, flange, and the raised middle." }

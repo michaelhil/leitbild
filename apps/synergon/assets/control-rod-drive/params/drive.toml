@@ -5,13 +5,15 @@
 back = { value = 0.6, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: everything round the rod is drawn as its back half, and begins this far behind the axis, so that a cut through the axis does not run in its faces." }
 gap = { value = 0.3, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: play between parts that touch or slide in truth, so that they are seen as two." }
 edge = { value = 1.5, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a broken edge." }
+broken = { value = 12, unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: where a length of the upper tube, of the indicator's sleeve and of the rod is left out, each end is drawn broken off in a smooth wave, as a drawing breaks a shaft: from trough to crest." }
+waves = { value = 1, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: waves of such an end round the half that is drawn: one, so that it reads as the S of a drawing's break." }
 
 [head]
 plate = { value = [420, 190, -120, -60, 62], unit = "mm", range = 40, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the piece of the reactor's head it stands on: long, how far back, from and to in height, and how far to the front. In reality it is thicker and curved." }
 
 [housing]
 bore = { value = [60, 150], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: hole of the neck and of the housing, across." }
-outside = { value = [102, 184.6], unit = "mm", range = 1, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Neck: 4 inches, from memory of such a neck. Housing: just under the hole of the coil stack, published as 185.5 when hot ([3])." }
+outside = { value = [102, 184.6], unit = "mm", range = 1, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Neck: 102 mm, our own choice for a neck of 4 inches. Housing: just under the hole of the coil stack, published as 185.5 when hot ([3])." }
 ledge = { value = [230, -25], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the ledge the coil stack stands on, across, and its lower face; its upper one is at nought." }
 levels = { value = [-120, 8, 815, 860, 890], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: lower end of the neck, floor of the housing, where its wall begins to narrow, where it is as narrow as the upper tube, and its top." }
 
@@ -23,11 +25,12 @@ levels = { value = [890, 1012, 1052, 1190, 22], unit = "mm", range = 20, class =
 across = { value = [44, 34], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "1 3/4 inches, as the reactor vessel of this library draws it; the bottom of the grooves is our own, deeper than in reality." }
 pitch = { value = 15.875, unit = "mm", fact = "step", class = "document", tier = "critical", evidence = "[1] 5/8 inch." }
 flat = { value = [2.9, 2.975], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the flat between two grooves and the bottom of a groove; the sides lean by 45 degrees ([1])." }
-levels = { value = [-110, 1032], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: how much of it is drawn." }
+levels = { value = [-110, 1012], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: how much of it is drawn: from inside the neck up to where the upper tube is broken off. The rod is broken off there too; its real end stands higher, in the length that is left out." }
+mark = { value = [400, 32, 3, 568], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the mark round the rod that shows how far out it is: its lower edge above the ledge when the rod is all the way in, above the hinges of the movable latches, so that it never passes a tooth; how high it is, two steps; how far it stands off the rod, inside the poles' hole of 54 mm, so that a cut shows it too; and how far it rides while the rod goes its whole way: up to under the break." }
 
 [stack]
-square = { value = [272, 12], unit = "mm", fact = ["stack-width", ""], class = "document", tier = "critical", evidence = "[1] 10.718 inches; the rounding of the corners is our own." }
-hole = { value = 185.5, unit = "mm", fact = "stack-bore", class = "document", tier = "critical", evidence = "[3] 7.303 inches." }
+square = { value = [272, 12], unit = "mm", fact = ["stack-width", ""], range = 0.25, class = "document", tier = "critical", evidence = "[1] 10.718 inches, 272.24 mm, drawn as 272; the range is that rounding, the source gives none. The rounding of the corners is our own." }
+hole = { value = 185.5, unit = "mm", fact = "stack-bore", range = 0.13, class = "document", tier = "critical", evidence = "[3] 7.303 inches, to five thousandths of an inch: the range, as the facts have it." }
 top = { value = 800, unit = "mm", range = 150, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: no source gives the height." }
 rooms = { value = [50, 230, 310, 490, 570, 750], unit = "mm", range = 40, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from and to of the three coils: stationary, movable, lift. Their order is published ([1])." }
 winding = { value = [193, 199, 244, 3], unit = "mm", range = 6, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: bobbin inside, winding inside and outside, across; and the play round it." }
@@ -43,6 +46,7 @@ pitch = { value = 95.25, unit = "mm", fact = "indicator-spacing", class = "docum
 
 [cables]
 plug = { value = [34, 30, 14], unit = "mm", range = 4, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a connector, across and high, and the cable, across." }
+gland = { value = [22, 12], unit = "mm", range = 4, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the nut of the gland through which each cable enters its connector: across the flats, and high." }
 coil_way = { value = [-215, 90, 50], unit = "mm", range = 40, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the cable of the coils: where it ends (x), how far it goes up over its connector, and the rounding of the bend." }
 signal = { value = [75.4, 40, 25, 20], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the connector of the indicator, behind its upper coil: how far back it stands from the axis, how long, how far its cable goes on, and the rounding of its bend." }
 

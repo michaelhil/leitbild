@@ -2,7 +2,7 @@
 title: The clean-up and performance campaign of December 2026
 tldr: What four releases on 2 and 3 December 2026 changed, measured against the code they started from; where the 10 to 20 times the owner asked for was reached and where not; what was never tested; and the decisions left to the owner.
 status: living
-updated: 2026-12-03
+updated: 2026-12-24
 tags: [results, performance, measurement, review]
 ---
 
@@ -17,7 +17,7 @@ tags: [results, performance, measurement, review]
 
 ## Measured
 
-The code the campaign started from (`0a719a8`) against the live release D (`f862ee9`), served from the same Mac (M2, mains), in turn, on the control-room demo, live content off,
+The code the campaign started from (`0a719a8`) against the live release D (`f862ee9`), served from the same Mac (the project's laptop, mains), in turn, on the control-room demo, live content off,
 1600 × 1000 at pixel ratio 2. The Mac was busy with its own indexing in both (load about 20). Scripts under `work/campaign/final/` (not committed).
 
 | | before | after | |

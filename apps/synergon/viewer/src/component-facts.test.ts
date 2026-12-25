@@ -20,7 +20,7 @@ test("units read as people write them", () => {
 test("every unit of the library's table has a sign a person reads", () => {
   const units = Object.keys(Bun.TOML.parse(readFileSync(join(COMMON, "..", "units.toml"), "utf8")));
   expect(units.length).toBeGreaterThan(50); expect(units.filter((u) => /[a-z)]\d|\.|\b1\/|^Ohm|^count|^dK/.test(quantity({ value: 3, unit: u })!.replace(/^[-\d,.]+/, "")))).toEqual([]);
-  expect([["m2", "3 m²"], ["W/(m2.K)", "3 W/(m²·K)"], ["Ohm", "3 Ω"], ["A.h", "3 Ah"], ["bar(g)", "3 bar(g)"], ["MVA", "3 MVA"], ["ms", "3 ms"]].filter(([unit, read]) => quantity({ value: 3, unit: unit! }) !== read)).toEqual([]);
+  expect([["m2", "3 m²"], ["W/(m2.K)", "3 W/(m²·K)"], ["Ohm", "3 Ω"], ["A.h", "3 Ah"], ["bar(g)", "3 bar(g)"], ["MVA", "3 MVA"], ["ms", "3 ms"], ["y", "3 years"], ["m/s2", "3 m/s²"], ["m/s3", "3 m/s³"], ["J/(kg.K)", "3 J/(kg·K)"], ["kN/(km/h)2", "3 kN/(km/h)²"], ["l/100km", "3 l/100 km"]].filter(([unit, read]) => quantity({ value: 3, unit: unit! }) !== read)).toEqual([]);
 });
 test("a range in kelvin is a difference, not a temperature", () => {
   expect(spread({ name: "t", label: "T", value: 561, unit: "K", range: 5 })).toEqual(["Give or take 5 °C."]);

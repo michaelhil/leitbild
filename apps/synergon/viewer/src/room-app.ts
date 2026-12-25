@@ -1161,7 +1161,7 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
     const joints = release.joints.filter(j => !j.locked || j.assumed);
     if (joints.length) {
       const joint = joints.find(j => j.id === chosenJoints.get(item.id)) ?? joints[0];
-      const picker = select('Adjustment', joints.map(j => ({ value: j.id, label: j.label || j.id })), joint.id);
+      const picker = select('Adjustment', joints.map(j => ({ value: j.id, label: jointWords(j) })), joint.id);
       picker.onchange = () => { chosenJoints.set(item.id, picker.value); expanded.add(prefix + 'joints'); renderPanel(); };
       controls.append(details(prefix + 'joints', 'Adjustments', [field('Joint', picker), jointForm(item, joint)], String(joints.length)));
     }
@@ -1479,25 +1479,31 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
   stage.addEventListener('pointermove', e => { const r = stage.getBoundingClientRect(); pointer = [e.clientX - r.left, e.clientY - r.top]; pressed = e.buttons !== 0; placeHint(); });
   stage.addEventListener('pointerleave', () => { hint.hidden = true; });
   content.onChange(placeHint);
+  /** A setting of the whole model belongs to no part of it, so its words name none. */
+  const jointWords = ({ id, label = id, setting }: RoomJoint) => { const words = setting ? label.replace(/^Other: /, '') : label; return words[0]!.toUpperCase() + words.slice(1); };
   function jointForm(item: AssetPlace, joint: RoomJoint) {
     const value = item.pose[joint.id] ?? joint.neutral, angular = joint.type !== 'prismatic';
     const units = angular ? '°' : 'm', scale = angular ? 180 / Math.PI : 1;
-    const axes = joint.type === 'ball' ? ['Roll', 'Pitch', 'Yaw'] : [angular ? 'Angle' : 'Position'];
+    const axes = joint.type === 'ball' ? ['Roll', 'Pitch', 'Yaw'] : [joint.setting ? jointWords(joint) : angular ? 'Angle' : 'Position'];
     const values = Array.isArray(value) ? value : [value];
     const offsets = Array.isArray(joint.neutral) ? joint.neutral : [0];
-    const form=h('div','rm-slider-list');
-    axes.forEach((label,index)=>{
+    const form=h('div','rm-slider-list'), {choices,step}=joint.setting ?? {};
+    if (choices) {
+      const pick=select(jointWords(joint),choices.map(([label,v])=>({value:String(v),label})),String(value));
+      pick.onchange=()=>void write('pose.set',{part:item.id,member:joint.id,value:Number(pick.value)},shownAt).then(ok=>{ if (!ok) pick.value=String(value); });
+      form.append(field('Setting',pick));
+    } else axes.forEach((label,index)=>{
       const low=(joint.lower+offsets[index])*scale,high=(joint.upper+offsets[index])*scale;
       const next=(n:number)=>Array.isArray(value)?value.map((v,i)=>index===i?n/scale:v):n/scale;
       form.append(sceneSlider({key:String(index),label,unit:units,value:values[index]*scale,low,high,min:low,max:high,
-        step:Math.min(angular ? .1 : .001,(high-low)/200||1)},item.id+'/joint/'+joint.id,
+        step:step ?? Math.min(angular ? .1 : .001,(high-low)/200||1)},item.id+'/joint/'+joint.id,
         n=>write('pose.set',{part:item.id,member:joint.id,...(joint.locked && joint.assumed?{allowAssumed:true}:{}),value:next(n)},shownAt),
         (draft,n)=>{draft.assets.find(i=>i.id===item.id)!.pose[joint.id]=next(n);},
         n=>view.previewPose(item.id,{[joint.id]:next(n)})));
     });
     const reset = action('Restore neutral position', () => void write('pose.set', { part: item.id, member: joint.id, value: null }), undefined, 'rm-text-action');
     reset.disabled = !(joint.id in item.pose);
-    return h('div', 'rm-joint-controls', form, h('p', 'rm-help', (joint.type === 'ball' ? 'From neutral ' : 'Range ') + displayNumber(joint.lower * scale, 2) + ' to ' + displayNumber(joint.upper * scale, 2) + (angular ? '' : ' ') + units), reset);
+    return h('div', 'rm-joint-controls', form, choices ? '' : h('p', 'rm-help', (joint.type === 'ball' ? 'From neutral ' : 'Range ') + displayNumber(joint.lower * scale, 2) + ' to ' + displayNumber(joint.upper * scale, 2) + (angular ? '' : ' ') + units), reset);
   }
   /** Every door of every room, once (a door between two rooms as the room that draws its wall has it), as measure.clearance
    *  measures them. */

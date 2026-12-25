@@ -9,10 +9,10 @@ class = "assumed"
 evidence = "Own engineering judgement; read from no source."
 
 [properties]
-function = { value = "Holds the fuel, in which atoms split and make heat, and the water that carries this heat away. The water comes in at the side, runs down outside the core barrel, turns at the bottom, rises through the fuel and leaves at the side, about 35 °C hotter. It is as tall as a four-storey house. This one is for a pressurized water reactor of 3,400 MW of heat with four loops: four rings of pipe, each with a pump, that lead the hot water to a steam generator and back.", label = "What it does" }
+function = { value = "Holds the fuel, in which atoms split and make heat, and the water that carries this heat away. The water comes in at the side, runs down outside the core barrel, turns at the bottom, rises through the fuel and leaves at the side, about 35 °C hotter. It is as tall as a house of four storeys. This one is for a pressurized water reactor of 3,400 MW of heat with four loops: four rings of pipe, each with a pump, that lead the hot water to a steam generator and back.", label = "What it does" }
 heat-warning = { value = "The control rods end the chain reaction within seconds. They do not end the heat: the pieces of the split atoms go on decaying. An hour later that is still more than one per cent of full power, some 45 MW here, and the rods cannot change it. So the fuel needs water, and something that carries the heat away, for as long as it lies there [2].", label = "What the rods do not stop", class = "document", evidence = "[2] Fuel under water is cooled all the time, also during refuelling; the size of the heat is what the plant simulation's core makes, and the run here shows it." }
 # how big it is
-height = { value = "12.9 m", range = 0.5, label = "Height, from the bottom to the top of its head, without nozzles", class = "document", evidence = "[3] 13.4 m in [1], which counts more. Drawn 13.0 m." }
+height = { value = "12.9 m", range = 0.5, label = "Height, from the bottom to the top of its head, without nozzles", class = "document", evidence = "[3] The 13.4 m in [1] take in more than bottom and head; what more was not noted. As drawn: 13.0 m." }
 inside-diameter = { value = "4.394 m", range = 0.01, label = "Width inside", class = "document", evidence = "[1] 173 inches." }
 wall-thickness = { value = "216 mm", unit = "mm", range = 3, label = "Wall beside the fuel", class = "document", evidence = "[1] 8.5 inches; the same in [3]." }
 head-thickness = { value = "165 mm", unit = "mm", range = 5, label = "Wall of its head", class = "document", evidence = "[1] 6.5 inches." }
@@ -21,14 +21,14 @@ inlet-bore = { value = "691 mm", unit = "mm", range = 5, label = "Opening of an 
 outlet-bore = { value = "732 mm", unit = "mm", range = 5, label = "Opening of an outlet nozzle", class = "document", evidence = "[1] 28.8 inches." }
 mass = { value = "410 t", unit = "t", range = 45, label = "Mass of vessel, head and studs, empty", class = "document", evidence = "[3] About 410 t. What is drawn here comes to about 370 t: lugs, supports and the thicker places of a real one are left out." }
 # the reactor
-thermal-power = { value = "3400 MW", range = 15, label = "Heat at full power", class = "decided", evidence = "As the plant simulation's core; published four-loop plants have 3,250 [4] to 3,411 MW." }
+thermal-power = { value = "3400 MW", range = 15, label = "Heat at full power", class = "decided", evidence = "As the plant simulation's core; published four-loop plants have 3,250 [4] to 3,411 MW (the source of the larger figure was not noted)." }
 operating-pressure = { value = "15.5 MPa", range = 0.1, label = "Pressure in service, absolute", class = "decided", evidence = "As the plant simulation; published: 15.51 MPa [4]." }
 design-pressure = { value = "17.13 MPa(g)", unit = "MPa(g)", range = 0.1, label = "Design pressure, gauge", class = "document", evidence = "[1] 2,485 psi, gauge." }
 inlet-temperature = { value = "561 K", range = 6, label = "Water that comes in, at full power", class = "decided", evidence = "288 °C, as the plant simulation's cold legs." }
-shutdown-temperature = { value = "565 K", range = 2, label = "Water after a shutdown, while the plant is kept hot", class = "decided", evidence = "292 °C, as the plant simulation holds it without load." }
+shutdown-temperature = { value = "565 K", range = 2, label = "Water after a shutdown, while the plant is kept hot", class = "decided", evidence = "291.7 °C, as the plant simulation holds it without load." }
 coolant-flow = { value = "17000 kg/s", range = 600, label = "Water through the vessel, all four pumps running", class = "decided", evidence = "As the plant simulation; published: 17,010 kg/s [4]." }
 core-bypass = { value = "6.5 %", unit = "%", range = 1.5, label = "Share of the water that goes past the fuel", class = "document", evidence = "[1] Round the nozzles, through the guide tubes in the fuel, behind the wall round it, and into the head. The plant simulation has 5 %." }
-core-flow-area = { value = "4.8 m2", unit = "m2", range = 0.2, label = "Room for water between the rods of the fuel, seen from above", class = "computed", evidence = "From 193 squares of 0.215 m, less the rods and the guide tubes in them. A published test facility that copied a plant like this gives 4.9 m²." }
+core-flow-area = { value = "4.8 m2", unit = "m2", range = 0.2, label = "Room for water between the rods of the fuel, seen from above", class = "computed", evidence = "From 193 squares of 0.215 m, less the rods and the guide tubes in them. A test facility that copied a plant like this is published with 4.9 m² (its source was not noted)." }
 # the fuel
 fuel-assemblies = { value = "193 count", label = "Fuel assemblies", class = "document", evidence = "[1] The number it states." }
 rods-per-assembly = { value = "264 count", label = "Fuel rods in an assembly", class = "document", evidence = "[1] In a square of 17 by 17 places; 24 more take the control rods and one an instrument." }
@@ -46,7 +46,7 @@ rod-fall-time = { value = "2.7 s", unit = "s", allowed = [1.5, 3], label = "Time
 nozzle-height = { value = "1.85 m", range = 0.15, label = "Middle of the nozzles, above the top of the fuel's heated length", class = "computed", evidence = "Own layout, from the published height and core. With the loops empty, water stands about this high." }
 full-height = { value = "3.6 m", range = 0.15, label = "Highest level drawn, above the top of the fuel's heated length", class = "computed", evidence = "Own layout: just below the plate under the head. In service the vessel is full to the top; the rest is not drawn." }
 # opening it
-stud-tension = { value = "6300 kN", unit = "kN", allowed = [5500, 7000], label = "Pull each stud is stretched to", class = "computed", evidence = "The design pressure on a circle 4.4 m wide lifts the head with 260 MN, 4.8 MN for each of 54 studs; a third more, so that the rings stay pressed." }
+stud-tension = { value = "6300 kN", unit = "kN", allowed = [5500, 7000], label = "Pull each stud is stretched to", class = "computed", evidence = "The design pressure on a circle 4.4 m wide lifts the head with 260 MN, 4.8 MN for each of 54 studs; about 30 % more, so that the rings stay pressed." }
 water-over-fuel = { value = "2.9 m", range = 0.1, label = "Least water over an assembly while it is moved", class = "document", evidence = "[2] 9.5 feet. Water stops the radiation: at its surface less than 25 µSv an hour is allowed." }
 waiting-time = { value = "100 h", unit = "h", label = "Time after the shutdown before fuel is moved", class = "document", evidence = "[2] 100 hours." }
 # lists the work is held to
@@ -58,6 +58,8 @@ sources = { value = [
   "[3] A maker's page on its reactor vessels and pumps, https://www.mhi.com/products/energy/reactor_coolant_pump.html, read",
   "[4] Calculation of a four-loop plant that loses all its power, draft report for the US regulator, tables 4.1 and 4.2, https://www.nrc.gov/docs/ML0916/ML091660110.pdf, read",
   "[5] US rule on emergency cooling, 10 CFR 50.46, https://www.ecfr.gov/current/title-10/chapter-I/part-50/subject-group-ECFRdf2af20f8a72d91/section-50.46, extract",
+  "[6] Report on tests with 336 heated rods, https://www.osti.gov/servlets/purl/6613354, read",
+  "[7] Tables of the properties of uranium dioxide, 1982, https://www.osti.gov/servlets/purl/7086620, read",
 ], label = "Sources" }
 # asked for, and not public
 head-lift-mass = { unit = "t", label = "What the crane of a real plant lifts with the head" }
@@ -102,7 +104,7 @@ removable = true
 off-first = ["head-cables", "head-studs"]
 holds-pressure = true
 leaves-open = true
-before-lifting = { value = ["Water lowered to just below the flange", "Gap round the vessel sealed, drains shut", "Crane and lifting frame tested under load"] }
+before-lifting = { value = ["Water lowered to just below the flange", "Gap round the vessel sealed, drains shut", "Crane and lifting frame tested under load", "Enough water with boron ready, everybody out who is not needed"] }
 before-refitting = { value = ["Seats clean, new sealing rings in"] }
 
 [types.head-gaskets]
@@ -111,7 +113,7 @@ label = "Sealing rings"
 [types.head-gaskets.properties]
 function = { value = "Two metal rings, one inside the other, between head and vessel. A thin pipe from the gap between them tells when the inner one leaks. New each time the vessel is closed." }
 material = "Metal tube, plated with silver"
-count = { value = "2 count", evidence = "[1]" }
+count = { value = "2 count", class = "document", evidence = "[1] The number it states." }
 mass = { value = "5 kg", range = 2, class = "computed", evidence = "From the sizes drawn." }
 density = { value = "4500 kg/m3", range = 1000, evidence = "Hollow tubes, drawn solid." }
 removable = false
@@ -122,7 +124,7 @@ label = "Head studs with their nuts"
 [types.head-studs.properties]
 function = { value = "Press the head on its two sealing rings. They are stretched by oil pressure, three at a time and in two steps, and the nuts are then only run down by hand." }
 material = "Alloy steel"
-count = { value = "54 count", evidence = "[1] Of 178 mm, 7 inches." }
+count = { value = "54 count", class = "document", evidence = "[1] Of 178 mm, 7 inches." }
 mass = { value = "325 kg", range = 40, class = "computed", evidence = "From the sizes drawn, with its nut." }
 removable = true
 off-first = ["head-cables"]
@@ -137,7 +139,7 @@ material = "Copper, steel"
 mass = { value = "800 kg", range = 300 }
 density = { value = "930 kg/m3", range = 300, evidence = "Cables with air between them." }
 removable = true
-before-lifting = { value = ["Rod drives locked off"] }
+before-lifting = { value = ["Rod drives locked off", "Cables of the drives tested dead at their plugs"] }
 
 [types.drives]
 is = "machine-part"
@@ -145,7 +147,7 @@ label = "Control rod drives"
 [types.drives.properties]
 function = { value = "Each lifts one cluster of rods in small steps and holds it with a magnet. Without current the magnet lets go, and the rods fall by their own weight. Only their outline is drawn, and shorter than they are." }
 material = "Stainless steel, coils of copper"
-count = { value = "53 count", evidence = "[1] One for each cluster." }
+count = { value = "53 count", class = "document", evidence = "[1] One for each cluster." }
 mass = { value = "600 kg", class = "computed", evidence = "Own sum of the parts of the control rod drive of this library, without its rod; drawn here shorter and lighter." }
 removable = false
 
@@ -158,7 +160,7 @@ material = "Stainless steel"
 mass = { value = "32500 kg", range = 6000, class = "computed", evidence = "From the sizes drawn." }
 removable = true
 off-first = ["closure-head"]
-before-lifting = { value = ["Water raised over the open vessel", "Every drive shaft let go of its rods, proved by weighing"] }
+before-lifting = { value = ["Water raised over the open vessel", "Every drive shaft let go of its rods, proved by weighing", "Water at its full height, neutrons counted"] }
 before-refitting = { value = ["Every assembly in its right place, seen by camera", "Nothing left inside, seen by camera"] }
 
 [types.core-barrel]
@@ -200,7 +202,7 @@ label = "Control rod clusters"
 [types.control-rods.properties]
 function = { value = "Take up neutrons, so that fewer atoms split. All fall together at a shutdown. A cluster has 24 thin rods on one spider; at the cut four of them are drawn, elsewhere one stands for all." }
 material = "Silver, indium and cadmium in steel tubes"
-count = { value = "53 count", evidence = "[1]" }
+count = { value = "53 count", class = "document", evidence = "[1] The number it states." }
 mass = { value = "71 kg", class = "document", evidence = "[1] 157 pounds. What is drawn is less, because most of the rods are left out." }
 removable = false
 
@@ -210,7 +212,7 @@ label = "Drive shafts"
 [types.drive-shafts.properties]
 function = { value = "Join the clusters to their drives. Before the upper internals are lifted each is let go of its cluster: the shafts leave, the rods stay in the fuel. Drawn shorter than they are." }
 material = "Stainless steel"
-count = { value = "53 count", evidence = "[1]" }
+count = { value = "53 count", class = "document", evidence = "[1] The number it states." }
 mass = { value = "52 kg", range = 12, class = "computed", evidence = "From the sizes drawn." }
 removable = false
 

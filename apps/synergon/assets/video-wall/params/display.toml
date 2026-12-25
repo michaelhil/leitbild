@@ -1,27 +1,30 @@
 # Video wall: every number of the asset, authored in metres. A concept asset for the control-room demo: there are no
 # photographs and no measured product. "invented" = nominal concept geometry; "assumed" = a typical figure of such products.
 
-# The active area: one seamless surface, 32:9 (two 16:9 fields side by side).
+# The active area: one surface, 32:9 (two 16:9 fields side by side).
 [screen]
-width = { value = 7.2, unit = "m", class = "invented", tier = "critical", evidence = "Nominal concept geometry for the control-room demo: the wall display of the approved layout drawing (7.2 m wide, across 86 % of the head wall)." }
+width = { value = 7.2, unit = "m", class = "invented", tier = "critical", evidence = "Nominal concept geometry for the control-room demo: the wall display of the demo's room layout, 7.2 m wide, across 86 % of the head wall." }
 height = { value = 2.025, unit = "m", class = "invented", tier = "critical", evidence = "Nominal concept geometry for the control-room demo: 32:9 at 7.2 m width (two 16:9 fields of 3.6 x 2.025 m)." }
-lower_edge = { value = 1.25, unit = "m", range = 0.15, class = "invented", tier = "critical", evidence = "Nominal concept geometry for the control-room demo: lower edge of the active area above the floor at the neutral mounting height, clear of the desks' displays for a seated viewer further back." }
+lower_edge = { value = 1.25, unit = "m", class = "invented", tier = "critical", evidence = "Nominal concept geometry for the control-room demo: lower edge of the active area above the floor at the neutral mounting height, above the supervisor desk's display (at most 1.21 m) for the seated supervisor. How much lower or higher the wall may hang is the mounting height's own range (mount.min_lift, mount.max_lift)." }
 lift = { value = 0.0015, unit = "m", class = "invented", tier = "cosmetic", evidence = "Drawing allowance: the lit sheet stands this far in front of the cabinets' faces so the two never share a plane." }
 
 # The LED cabinets behind the active area.
 [cabinet]
 depth = { value = 0.08, unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "layout", evidence = "Typical depth of a front-service fine-pitch LED cabinet with its power supply and receiving card (about 60 to 100 mm)." }
 columns = { value = 12, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Twelve columns of 0.60 m: the common 600 mm module width of 16:9 fine-pitch LED cabinets (600 x 337.5 mm)." }
-rows = { value = 3, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Three rows of 0.675 m: cabinets two 337.5 mm modules high. Seen only as fine seams on the cabinets' edges behind the trim; the active surface is seamless." }
-seam = { value = 0.002, unit = "m", class = "invented", tier = "cosmetic", evidence = "Nominal concept geometry: the joint drawn between two cabinet bodies (the LED faces themselves butt without a visible joint)." }
+rows = { value = 3, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Three rows of 0.675 m: cabinets two 337.5 mm modules high. Seen as fine joints on the lit face and on the cabinets' edges behind the trim." }
+seam = { value = 0.002, unit = "m", class = "invented", tier = "cosmetic", evidence = "Nominal concept geometry: the joint drawn between two cabinet bodies, behind the lit face." }
+face_joint = { value = 0.002, unit = "m", class = "invented", tier = "cosmetic", evidence = "Width of the dark line drawn where the faces of two cabinets meet. On a real wall of this kind the faces butt within a few tenths of a millimetre and the joint is seen only from close by, as a hairline; it is drawn 2 mm wide so that the wall reads as made of cabinets in a close view. From across the room it is not seen, as on a real wall." }
+face_joint_proud = { value = 0.0008, unit = "m", class = "invented", tier = "cosmetic", evidence = "Drawing allowance: the joint lines stand this far in front of the lit sheet, so that the two never share a plane; they stay behind the trim's front." }
 bevel = { value = 0.002, unit = "m", class = "invented", tier = "cosmetic", evidence = "Nominal concept geometry: edge break of a die-cast cabinet body." }
 
 # The slim surround.
 [trim]
-width = { value = 0.03, unit = "m", range = 0.01, class = "invented", tier = "layout", evidence = "Nominal concept geometry for the control-room demo: a slim trim frame round the active area (about 30 mm)." }
+width = { value = 0.03, unit = "m", class = "invented", tier = "layout", evidence = "Nominal concept geometry for the control-room demo: a slim trim frame round the active area (about 30 mm)." }
+corner = { value = 0.012, unit = "m", class = "invented", tier = "cosmetic", evidence = "Nominal concept geometry: radius of the trim frame's outer corners seen from the front." }
 depth = { value = 0.045, unit = "m", class = "invented", tier = "cosmetic", evidence = "Nominal concept geometry: how far the trim profile wraps back over the cabinets' edges; the rear of the cabinets and the mounting stay visible behind it from the side and from above." }
 proud = { value = 0.003, unit = "m", class = "invented", tier = "cosmetic", evidence = "Nominal concept geometry: the trim's front face stands this far in front of the LED faces and protects their edges." }
-bevel = { value = 0.003, unit = "m", class = "invented", tier = "cosmetic", evidence = "Nominal concept geometry: edge break of the anodised trim profile; it also draws the mitre joints at the four corners." }
+bevel = { value = 0.003, unit = "m", class = "invented", tier = "cosmetic", evidence = "Nominal concept geometry: edge break of the anodised trim profile." }
 
 # The mounting: wall rails on the wall, uprights on the rails, the cabinets hooked onto the uprights.
 [mount]

@@ -19,8 +19,9 @@ export const worded = (name: string) => {
   const s = name.split(".").at(-1)!.replace(/^[JCDS]_/, "").replace(/([a-z\d])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").toLowerCase().trim();
   return s.charAt(0).toUpperCase() + s.slice(1);
 };
-/** A part's name and what its maker wrote after it: "Headrest (leans with the back)", "Gas lift: the upper sleeve". */
-const named = (label: string) => { const m = /^([^(:]{3,}?)\s*[:(]\s*(.+?)\)?$/s.exec(label) ?? (label.length > 40 ? /^([^,]{8,40}),\s*(.+)$/s.exec(label) : null); return m ? { label: m[1]!, about: m[2]!.charAt(0).toUpperCase() + m[2]!.slice(1) + "." } : { label }; };
+/** A part's name and what its maker wrote after it: "Headrest (leans with the back)", "Gas lift: the upper sleeve". Cut only where both come out whole: after a colon what
+ *  follows holds whole brackets or none, and a bracket is the one that ends the label. "Base (aluminium) with its hub" has no such place and stays the name. */
+const named = (label: string) => { const m = /^([^(:]{3,}?)\s*(?::\s*((?:[^()]|\([^()]*\))+)|\(([^()]+)\))$/s.exec(label) ?? (label.length > 40 ? /^([^,()]{8,40}),\s*([^()]+)$/s.exec(label) : null), about = m?.[2] ?? m?.[3]; return about ? { label: m![1]!, about: about.charAt(0).toUpperCase() + about.slice(1) + "." } : { label }; };
 /** What it does, as the library states it, is the sentence under the name and no row of the list. */
 const told = (facts: Fact[]): { about?: string; facts: Fact[] } => { const f = facts.find((x) => x.name === "function"); return { ...(typeof f?.value === "string" ? { about: f.value } : {}), facts: facts.filter((x) => x !== f) }; };
 /** Several alike: the mass is stated for one, what they weigh together is worked out here. */
@@ -80,7 +81,10 @@ export function card(lib: Library, id: string, from?: string, edition?: BuiltEdi
       if ("from" in x && x.from) p.from = x.from; uses.set(p.id, x.params); for (const k of x.params) used.add(k);
     }
   }
-  const paths = new Set(m?.ways?.map((w) => w.param)), all = facts(lib, c, (n) => joints.has(n.split(".")[0]!) || paths.has(n)), by = new Map(all.map((f) => [f.name, f]));
+  // what it leaves open and a machine states for it as its part (what must be off before it there) is no gap in its own facts: it stands on that machine's card, under this part
+  const built = [...lib.comps.values()].flatMap((x) => [x, ...Object.values(x.types)]).flatMap((x) => Object.values(assembly(lib, x).parts).flatMap((p) => typeOf(lib, x, p) ?? [])).filter((t) => lineage(lib, t).includes(c));
+  const theirs = (n: string) => resolve(lib, c, n).status === "unset" && built.some((t) => resolve(lib, t, n).status !== "unset");
+  const paths = new Set(m?.ways?.map((w) => w.param)), all = facts(lib, c, (n) => joints.has(n.split(".")[0]!) || paths.has(n) || theirs(n)), by = new Map(all.map((f) => [f.name, f]));
   for (const p of parts) for (const k of uses.get(p.id) ?? []) { const f = by.get(k); if (f) p.facts.push(f); }
   const datums = new Map(m?.datums.map((d) => [d.id, d]));
   const ports: CardPort[] = Object.entries(b.ports).map(([name, p]) => {

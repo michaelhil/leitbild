@@ -2,7 +2,7 @@
 title: Manikin approaches
 tldr: Which body and character libraries were weighed for a seated ergonomic manikin that looks like a game character, follows the ANSUR II survey, bends like a game rig and runs in a browser. Commercial ones, MetaHuman included, are referenced only. The choice is the open MakeHuman mesh with a survey-fitted shape space and a game-style rig; both styles have passed the designer: the abstract style at level 3, the dressed style at level 4 minus at working distance; neither is MetaHuman quality.
 status: living
-updated: 2026-11-25
+updated: 2026-12-24
 tags: [manikin, avatar, libraries, licences, decisions, rigging, anthropometry]
 ---
 
@@ -14,7 +14,7 @@ tags: [manikin, avatar, libraries, licences, decisions, rigging, anthropometry]
 - **Commercial options are referenced, never used.** MetaHuman is the quality benchmark, and its licence now allows other engines, but its parametric body stays inside Unreal Engine (a browser gets one fixed body per export), its look depends on Unreal's renderer, it needs an Epic account, and its content stays under Epic's terms.
 - **The choice:** the MakeHuman production mesh (CC0), one topology for every body; a shape space fitted to 512 survey people that reproduces stature with a mean error under 3 mm and weight within 1.4 kg on 5,556 people it never saw; a game-style rig of 102 joints (twist and helper joints, 8 influences, dual-quaternion skinning, a seat contact deformer); two styles on that one body.
 - **Excluded by licence:** SMPL, SMPL-X, MANO and their relatives (non-commercial research only), and the SMPL-X option inside Anny.
-- **Where it stands (2026-11-25):** the abstract clay figure passed the designer's review at level 3, the Unreal-mannequin class, explicitly **not** MetaHuman quality; the dressed operator passed on 2026-11-25 at L4− at 1.5–4 m and L3 for the head at 1.2 m, one level under MetaHuman at working distance and two in a head close-up; nothing is public until the owner approves it. The dressed operator has been live since 2026-11-25; the clay figure was taken out on 2026-12-19.
+- **Where it stands (2026-11-25):** the abstract clay figure passed the designer's review at level 3, the Unreal-mannequin class, explicitly **not** MetaHuman quality; the dressed operator passed on 2026-11-25 at L4− at 1.5–4 m and L3 for the head at 1.2 m, one level under MetaHuman at working distance and two in a head close-up. The dressed operator has been live since 2026-11-25; the clay figure was taken out on 2026-12-19.
 
 ## The problem
 
@@ -23,7 +23,7 @@ tags: [manikin, avatar, libraries, licences, decisions, rigging, anthropometry]
 | Credible to look at | "gaming-industry standard", with "a metahuman / UnrealEngine quality character" as the benchmark (the owner's words); nothing toy-like or embarrassing in front of customers | an independent designer agent against a fixed quality ladder and a fixed shot list ([below](#the-bar-a-designer-with-a-veto)) |
 | Anatomically and dimensionally valid | any person of the US Army [ANSUR II](https://www.openlab.psu.edu/ansur2/) survey (6,068 people, 93 dimensions each) reproducible: thin to heavy, short to tall, long arms on a short person, with the skeleton following the body | the mesh measured with virtual tapes against survey people it was not fitted to |
 | Rigged for working postures | seated with hands on grips and feet on pedals, reaching, turning the head; no collapsing joints, twist artefacts, pinched shoulders or skin passing through skin | a range-of-motion test of 39 poses on several body sizes, in numbers and in pictures |
-| Runs in a browser | three.js; at least 60 frames per second at 1600 × 1000 on the project's laptop (Apple M2); body sliders that respond at once | measured by the packet renderer |
+| Runs in a browser | three.js; at least 60 frames per second at 1600 × 1000 on the project's laptop; body sliders that respond at once | measured by the packet renderer |
 
 Constraints: open licences only (CC0, CC-BY with credit, Apache-2.0, MIT, BSD; GPL only for build tools whose
 output is not GPL); nothing bought; no accounts; the site may be public; the work is built and checked by AI
@@ -226,7 +226,7 @@ moves a joint or changes a body measurement, apart from the declared sole height
 | Idea | a designed figure in one satin material, with no skin, hair or seeing eyes, so nothing can look uncanny; the head's direction shows the line of sight | a realistic adult in plain workwear, kept out of the uncanny valley by a cap, a headset, safety glasses and small areas of skin |
 | Body and head | eye sockets closed over blank sculpted eyeballs; nostrils, mouth, navel, nipples and genital detail filled in; feet built on a shoe last with a sole; one subdivision level on head and hands; the surface stays within 3 mm of the body on all 37 dimensions over the whole shape range (*measured*) | textured skin on head, neck and hands only; eyeballs with lids, a tear line, blink and gaze; brows; short hair under the cap |
 | Clothes | none | separate garments from the MakeHuman packs (work shirt and trousers CC-BY 4.0, cap and safety glasses CC0), bound to the body so they follow every shape; the body hidden under cloth pixel by pixel; trainers; four colourways |
-| Cost | 112,574 triangles, 4 draw calls, no textures, 12.7 MB; at least 62 frames per second (median 90) at 1600 × 1000 on the M2, measured under load (*measured*) | 109,329 (man) and 111,114 (woman) triangles, 11 and 12 draw calls, 106 and 113 MB of textures, 18.9 and 19.2 MB files, within limits of 120,000, 12, 128 MB and 20 MB; median 66 (man) and 63 (woman) frames per second, slowest runs 53 and 54, at 1600 × 1000 on the M2 (*measured*, see below) |
+| Cost | 112,574 triangles, 4 draw calls, no textures, 12.7 MB; at least 62 frames per second (median 90) at 1600 × 1000 on the project's laptop, measured under load (*measured*) | 109,329 (man) and 111,114 (woman) triangles, 11 and 12 draw calls, 106 and 113 MB of textures, 18.9 and 19.2 MB files, within limits of 120,000, 12, 128 MB and 20 MB; median 66 (man) and 63 (woman) frames per second, slowest runs 53 and 54, at 1600 × 1000 on the M2 (*measured*, see below) |
 
 ### The bar: a designer with a veto
 
@@ -252,7 +252,7 @@ moves a joint or changes a body measurement, apart from the declared sole height
 ## Recommendations
 
 1. **Keep the open route:** the shared MakeHuman mesh, the survey shape space and the game-style rig. Adopt no commercial library; MetaHuman and Manny and Quinn stay benchmarks, linked, never downloaded.
-2. **The owner decides first:** show the passed abstract style to the owner with the designer's captions. Only after approval bring it into the Synergon viewer, then the public site, and then add its pictures to this page.
+2. **The owner decides first:** show the passed abstract style to the owner with the designer's captions. Only after approval bring it into the Synergon viewer, then the public site, and then add its pictures to this page. (Done for the dressed operator, which is in the product since 2026-11-25; the abstract clay figure was taken out on 2026-12-19.)
 3. **The dressed style:** show it to the owner with the designer's captions alongside the abstract style. Next-round items, none a condition: standing high-knee poses (hip 90–130°) still show a full trouser thigh; faces read about twenty against a brief of 35–45; a faint seam on the near cheek in close-ups.
 4. **Measurement validity:** correct the torso section shape (waist, buttock) with a sculpted target or test another base body; check the men's shoulder height; compare seated shapes with an independent reference (UMTRI HumanShape if its terms allow) and with tape measurements of real people.
 5. **Licence hygiene:** never any SMPL-family file; a licence record for every asset; credit CC-BY garment authors where the viewer credits assets; skip any asset whose own files disagree with its pack licence.
@@ -265,13 +265,15 @@ moves a joint or changes a body measurement, apart from the declared sole height
 - **The dressed operator passed on 2026-11-25,** after four vetoes. Two faults needed a change of method, not polish: the women's hair (pack hair cards fitted under the cap became one opaque sculpted bun made for the cap) and the seated trousers (an offline cloth drape on the seated pose, applied as correctives driven by hip and knee flexion). It reaches L4− at 1.5–4 m and L3 for the head at 1.2 m: a competent game character at working distance, one level under MetaHuman there and two in a head close-up. It is within its budget and skins with the same 8 influences as the body.
 - **Frame rate:** measured on the project laptop while macOS indexing kept the load average at 17–18 all night with nothing of the project's running: median 66 and 63 frames per second for the dressed man and woman, 90 for the clay figure, slowest runs 53, 54 and 64. The owner ruled this the machine's normal quiet state; on a lighter-loaded machine the figures can only be higher.
 - **Measurements:** the body reproduces survey people to a few millimetres in lengths and about 1 kg in weight, but torso girths read 2–3 cm short and men's shoulder height 3 cm high. Seated, each body sinks 40–62 mm into the cushion by design, because sitting height is taken from the survey less 20 mm of cushion: where looks and measurement conflict, the measurement wins. Nothing has been compared with real people or with an independent seated model.
-- **Not yet in the product:** the proof is in a separate lab viewer. The live viewer and the public site show no manikin, by the owner's decision of 2026-11-24, and this wiki shows no picture of it until the owner approves.
+- **In the product since 25 November 2026:** the dressed operator is seated in the rig, in task chairs and standing, several to a scene ([the person in the viewer](../50-implementation/person-in-viewer.md), [several people](../50-implementation/several-people.md), [three people in Rig B](../70-results/people-in-rig-b.md)). Until that day the proof was in a separate lab viewer and nothing was public, by the owner's decision of 2026-11-24.
 - **MetaHuman** remains the benchmark that sets the bar, not a library this project builds on.
 
 ## Pictures to add once the owner approves
 
-All four pictures exist in the project's private working files and have passed the designer. They stay out of
-this wiki until the owner approves showing the manikin.
+Written on 2026-11-25: four pictures existed in the project's private working files and had passed the designer, and
+were to stay out of this wiki until the owner approved showing the manikin. The dressed operator is public since that
+day; these four pictures were never added here. A picture of the people in the product is on the
+[control-room demo](../50-implementation/control-room-demo.md).
 
 > **Picture pending the owner's approval:** the size range standing, abstract style: short woman (1523 mm, 58 kg), median man (1756 mm, 86 kg), tall heavy man (1869 mm, 115 kg).
 

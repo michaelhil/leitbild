@@ -2,8 +2,8 @@
 # vessel's facts (shared/job.ts) and its 3-D model (tools/ways.ts).
 job = "Take off the head and lift one fuel assembly"
 about = "The reactor is shut down and cold. Its head comes off, the inner parts above the fuel are lifted out, and one fuel assembly is taken up, looked at and put back. Water does two things here: it carries the heat of the fuel away, and it stands between the fuel and the people. So the vessel is opened and the water raised at the same time."
-basis = "The order follows a training manual of the US regulator on fuel handling (https://www.nrc.gov/docs/ML1122/ML11223A338.pdf): cool down and prove enough boron, lower the water to just below the flange, take off cables, air ducts and studs, seal the gap round the vessel, lift the head and raise the water with it, let go of the drive shafts, lift the upper internals in one piece, and move fuel only under water, hung upright from the fuel crane and not before 100 hours after the shutdown. Studs, sealing rings and rods are as in the same manual, section 3.1. The questions before each step, the crews and the hours are our own judgement."
-note = "Fictional vessel. No maintenance planner has read this job yet. For understanding and planning, not for carrying out work."
+basis = "Published: the order ([2] in the sources of the vessel): cool down and prove enough boron, lower the water to just below the flange, take off cables, air ducts and studs, seal the gap round the vessel, lift the head and raise the water with it, let go of the drive shafts, lift the upper internals in one piece, and move fuel only under water, hung upright from the fuel crane and not before 100 hours after the shutdown; studs, sealing rings and rods ([1], section 3.1). Ours, and read in no source: the questions before each step, the tests for voltage, the gear and what it carries, the weight of the head as drawn, the crews and the hours. A plant has its own written steps for all of it."
+note = "Fictional vessel. No maintenance planner has read this job yet. For understanding and planning, not for carrying out work. The pictures leave the water out: seven metres of it stand over the open vessel and are drawn as a thin blue disc on the flange, and the upper internals and the fuel assembly, which never leave that water, are shown in their places in the opened vessel and not on their way. Not drawn either: the floor round the pit on which the head is set down, the cranes, the lifting frame and the three lugs of the head, the tensioners, the bridge over the water, the seal of the gap and the shield over the drives."
 start = ["Reactor shut down, all control rods in, and cooling runs", "Crew named, and each trained for its step"]
 through = ["pit"]
 
@@ -18,7 +18,7 @@ label = "Fuel crane over the water"
 carries = "1500 kg"
 
 [things.cavity-water]
-label = "Seven metres of water with boron over the open vessel"
+label = "Seven metres of water with boron over the open vessel (drawn as a thin disc)"
 over = "closure-head"
 is = "water"
 
@@ -36,49 +36,50 @@ hours = [1, 2]
 [[step]]
 id = "cables-off"
 do = "Take the cables and the vent pipe off the drives"
-say = "Take the shield over the drives away first; it is not drawn. Mark every plug, pull it, and close it with a cap. Unscrew the vent pipe when nothing comes out of it any more. Lift the tray with its bundle over to the side."
+say = "Take the shield over the drives away first; it is not drawn. Before any plug is touched, an electrician tests its cable for voltage right at the plug, with a tester that is tried on a live point before and after: a lock that somebody saw proves the lock, not the cable. Then mark every plug, pull it, and close it with a cap. Unscrew the vent pipe when nothing comes out of it any more. Lift the tray with its bundle over to the side."
 off = ["head-cables"]
 lift = "polar"
+hold = { ask = "Has every cable been tested for voltage at its plug, with a tester tried on a live point before and after, and was each one dead?", by = "a second electrician", then = ["Cables of the drives tested dead at their plugs"] }
 wrong = "Two plugs changed round: later one rod moves, and the control room sees another."
-who = ["3 electricians", "1 crane driver", "1 radiation protection"]
+who = ["3 electricians", "1 crane driver", "1 radiation protection technician"]
 hours = [6, 12]
 
 [[step]]
 id = "studs-off"
 do = "Stretch the studs, run the nuts back and take them out"
-say = "Set three stretching tools a third of the circle apart. They pull the studs longer by oil pressure, so that the nuts turn by hand. Do it in two rounds, all studs a little and then all of them quite: let go at one side first, the head would tilt. Nobody stands over a stretched stud. Lift each stud out, number it, clean it, and close its hole with a plug. Leave three long guide pins in three holes: they lead the head."
+say = "Set three tensioners a third of the circle apart. They pull the studs longer by oil pressure, so that the nuts turn by hand. Do it in two rounds, all studs a little and then all of them quite: let go at one side first, the head would tilt. Nobody stands over a stretched stud. Lift each stud out, number it, clean it, and close its hole with a plug. Leave three long guide pins in three holes: they lead the head."
 off = ["head-studs"]
 lift = "tensioner"
 facts = ["stud-tension"]
-hold = { ask = "Is the water below 60 °C, is the vent open with nothing coming out of it, do two samples show enough boron, and is the area measured and closed off?", by = "the control room, the chemist and radiation protection", then = ["Water cooler than 60 °C and no pressure, proved at an open vent", "Enough boron in the water, proved by two samples", "Radiation measured, area closed off"] }
+hold = { ask = "Is the water below 60 °C, is the vent open with nothing coming out of it, do two samples show enough boron, and is the area measured and closed off?", by = "the control room, the chemistry technician and the radiation protection technician", then = ["Water cooler than 60 °C and no pressure, proved at an open vent", "Enough boron in the water, proved by two samples", "Radiation measured, area closed off"] }
 critical = "The studs are all that holds the head down."
-wrong = "A gauge made for 170 bar does not show the little pressure that still lifts a stud out of its hole. The open vent does."
-who = ["6 mechanics", "1 operator", "1 radiation protection"]
+wrong = "A gauge made for 17 MPa does not show the little pressure that still lifts a stud out of its hole. The open vent does."
+who = ["6 fitters", "1 operator", "1 radiation protection technician"]
 hours = [10, 20]
 
 [[step]]
 id = "ready"
 do = "Get the room above the vessel ready for water"
-say = "Lower the water in the vessel to just below the flange, no further: the cooling draws from the pipes at the nozzles, and with too little water over them it sucks in air. Lay the sealing ring over the gap between vessel and concrete. Shut the drains. Pull the instruments back out of the fuel, down into their tubes. Hang the lifting frame on the crane and try it with a weight."
+say = "Lower the water in the vessel to just below the flange, no further: the cooling draws from the pipes at the nozzles, and with too little water over them it sucks in air. Lay the seal over the gap between vessel and concrete. Shut the drains. Pull the instruments back out of the fuel, down into their tubes. Hang the lifting frame on the crane and try it with a weight."
 show = ["vessel", "closure-head"]
 facts = ["nozzle-height"]
 then = ["Water lowered to just below the flange", "Gap round the vessel sealed, drains shut", "Crane and lifting frame tested under load"]
 wrong = "The water is lowered too far, and the cooling stops by itself. With the loops, the pipes to the steam generators, this empty, the water boils within minutes, not hours."
-who = ["4 mechanics", "2 operators", "1 crane driver"]
+who = ["4 fitters", "2 operators", "1 crane driver"]
 hours = [8, 16]
 
 [[step]]
 id = "head-off"
 do = "Lift the head and raise the water with it"
-say = "Lift the head about 30 cm and stop. Look all round: does it hang level, does nothing hold it, do the rods stay down? Then lift on slowly and let water with boron in at the same time, so that its surface follows just below the head. With its 53 drives it weighs about 100 t. Set it down on its stand, behind a shield: its inside gives off radiation."
+say = "Lift the head about 30 cm and stop. Look all round: does it hang level, does nothing hold it, do the rods stay down? Then lift on slowly and let water with boron in at the same time, so that its surface follows just below the head. The lifting frame takes the head at its three lugs, which are not drawn. As drawn, the head with its 53 drives weighs about 100 t (68 t, and 53 times 600 kg); a real head with its frame, shield and ducts is heavier, and that weight is not public. Set it down on its stand, behind a shield: its inside gives off radiation."
 off = ["closure-head"]
 on = ["cavity-water"]
 lift = "polar"
 then = ["Water raised over the open vessel"]
-hold = { ask = "Is the gap sealed and are the drains shut, is there enough water with boron ready, and is everybody out who is not needed?", by = "the person in charge of the lift and the control room", then = ["Shut down for at least 100 hours"] }
+hold = { ask = "Is the gap sealed and are the drains shut, is there enough water with boron ready, and is everybody out who is not needed?", by = "the person in charge of the lift and the control room", then = ["Enough water with boron ready, everybody out who is not needed"] }
 critical = "The vessel is open from here on, and the head hangs over the fuel. Nothing else is lifted over it."
 wrong = "A drive shaft jams in its nozzle and goes up with the head, and its rods with it. That is why the lift stops after 30 cm, and why the neutrons are counted all the time."
-who = ["1 crane driver", "4 mechanics", "2 operators", "1 radiation protection"]
+who = ["1 crane driver", "4 fitters", "2 operators", "1 radiation protection technician"]
 hours = [6, 12]
 
 [[step]]
@@ -89,39 +90,43 @@ show = ["drive-shafts"]
 cut = true
 then = ["Every drive shaft let go of its rods, proved by weighing"]
 wrong = "A shaft that still holds takes its rods out of the fuel when the upper internals are lifted."
-who = ["3 mechanics", "1 operator"]
+who = ["3 fitters", "1 operator"]
 hours = [8, 16]
 
 [[step]]
 id = "internals-off"
 do = "Lift the upper internals out"
-say = "Lead the lifting frame down on the guide pins and bolt it on, from above, through the water. Lift slowly, straight up, and watch the scale. Set the internals down on their stand under water. The shafts go with them. The rods stay in the fuel."
+say = "Lead the lifting frame down on the guide pins and bolt it on, from above, through the water. Lift slowly, straight up, and watch the scale. Set the internals down on their stand under water: they never leave it. The shafts go with them. The rods stay in the fuel. The picture shows them in their place, not on their way."
 off = ["upper-internals"]
 lift = "polar"
-hold = { ask = "Do all 53 weights show a shaft without rods, does the water stand at its full height, and are the neutrons counted?", by = "the control room and a second person", then = ["Cooling runs and is watched all the time"] }
+cut = true
+hold = { ask = "Do all 53 weights show a shaft without rods, does the water stand at its full height, and are the neutrons counted?", by = "the control room and a second person", then = ["Water at its full height, neutrons counted"] }
 critical = "What comes up has stood beside the fuel for years. Without water over it nobody could stay in the building."
 wrong = "It touches the wall on its way up. The scale shows it first: stop at once."
-who = ["1 crane driver", "3 mechanics", "1 operator", "1 radiation protection"]
+who = ["1 crane driver", "3 fitters", "1 operator", "1 radiation protection technician"]
 hours = [6, 12]
 
 [[step]]
 id = "fuel-out"
 do = "Lift one fuel assembly"
-say = "Find its place by letter and number, and let a second person read it out. Lower the gripper on its upper end and let it lock. The crane lifts only when the lock is home and the scale shows one assembly, about 670 kg. Lift it slowly, upright, into the tube of the crane. At its highest it still has 2.9 m of water over it: the crane stops there by itself."
+say = "Find its place by letter and number, and let a second person read it out. Lower the gripper on its upper end and let it lock. The crane lifts only when the lock is home and the scale shows one assembly, about 670 kg. Lift it slowly, upright, into the tube of the crane. At its highest it still has 2.9 m of water over it: the crane stops there by itself. The picture shows the assembly in its place, marked, and not on its way: no water is drawn to lift it in."
 off = ["fuel-assembly"]
 lift = "fuel-crane"
+cut = true
+whole = ["fuel-assembly"]
 facts = ["water-over-fuel", "waiting-time", "fuel-assemblies"]
-hold = { ask = "Do the map, the display of the crane and the second reader name the same place, and does somebody listen to the count of neutrons?", by = "the person in charge of the fuel", then = ["Neutrons counted, heard on the spot"] }
+hold = { ask = "Is it more than 100 hours since the shutdown, by the log, and does the cooling run, with somebody who watches it? Do the map, the display of the crane and the second reader name the same place, and does somebody listen to the count of neutrons?", by = "the person in charge of the fuel and the control room", then = ["Shut down for at least 100 hours", "Cooling runs and is watched all the time", "Neutrons counted, heard on the spot"] }
 critical = "Lifted out of the water it would kill the people beside it within a short time. The water and the crane's stop keep it from that."
 wrong = "It sticks to its neighbour and is pulled harder. The thin grids bend, or a rod breaks and lets its gas out."
-who = ["1 crane driver", "1 person in charge of the fuel", "1 operator", "1 radiation protection"]
+who = ["1 crane driver", "1 person in charge of the fuel", "1 operator", "1 radiation protection technician"]
 hours = [1, 2]
 
 [[step]]
 id = "look"
 do = "Look at it under water"
-say = "Lead a camera round the assembly from top to bottom: rods straight, grids whole, nothing caught between them. Read its number. Look into the empty place, too. Meanwhile it goes on making heat, about as much as a few electric heaters do: the water round it carries that away."
+say = "Lead a camera round the assembly from top to bottom: rods straight, grids whole, nothing caught between them. Read its number. Look into the empty place, too. Meanwhile it goes on making heat: some tens of kilowatts, for the whole core still makes several megawatts four days after the shutdown (our own estimate from the usual curves of decay heat, not a published figure for this fuel). The water round it carries that away."
 show = ["fuel"]
+cut = true
 wrong = "A piece of wire no longer than a finger, caught in a grid, can rub through a rod within a year."
 who = ["2 inspectors", "1 crane driver"]
 hours = [1, 3]
@@ -132,6 +137,8 @@ do = "Put the assembly back"
 say = "Go back to the same place and let two people read it out again. Lower it slowly; the last part of the way goes between the neighbours with a millimetre of play. When the scale shows nothing any more, look at the height: only an assembly that is right down has its upper end level with the others. Then open the gripper."
 on = ["fuel-assembly"]
 lift = "fuel-crane"
+cut = true
+whole = ["fuel-assembly"]
 hold = { ask = "Is this the assembly that belongs here, turned the right way, and is the place empty?", by = "the person in charge of the fuel", then = ["Its place found, and read out twice"] }
 critical = "Fuel in the wrong place can make one part of the core hotter than was reckoned."
 wrong = "The gripper is opened while the assembly still hangs on a grid. It falls the rest of the way."
@@ -144,10 +151,11 @@ do = "Look for lost things, and set the upper internals back"
 say = "Lead the camera over the whole core, along every edge. Then lower the internals on the guide pins. For the last hand's breadth go very slowly: 193 assemblies have to meet their pins, and 53 shafts their rods."
 on = ["upper-internals"]
 lift = "polar"
+cut = true
 hold = { ask = "Is everything on the list of tools back, and has the camera shown every assembly's number in its place, and nothing between them?", by = "a second person", then = ["Every assembly in its right place, seen by camera", "Nothing left inside, seen by camera"] }
 critical = "After this nobody looks at the fuel until the next opening."
 wrong = "One assembly stands a little proud, and the weight of the internals bends its upper end."
-who = ["1 crane driver", "3 mechanics", "1 operator", "1 radiation protection"]
+who = ["1 crane driver", "3 fitters", "1 operator", "1 radiation protection technician"]
 hours = [6, 12]
 
 [[step]]
@@ -158,42 +166,42 @@ show = ["drive-shafts", "control-rods"]
 cut = true
 then = ["Every drive joined to its rods again, proved by weighing"]
 wrong = "A shaft that is not joined goes up and down, and the control room believes the rods do."
-who = ["3 mechanics", "1 operator"]
+who = ["3 fitters", "1 operator"]
 hours = [8, 16]
 
 [[step]]
 id = "head-on"
 do = "Lower the water, and the head on the vessel"
-say = "Bring the head over the vessel and lower it on the guide pins, while the water sinks with it. Stop when the water stands just below the flange. Wipe both seats dry, look at them under a strong light, and see that two new rings hang in the head. Then set it down. Never use the old rings again: they have been pressed flat."
+say = "Bring the head over the vessel and lower it on the guide pins, while the water sinks with it: it is pumped back to the tank it came from, and the drains of the room are opened for the rest. Stop when the water stands just below the flange. Wipe both seats dry, look at them under a strong light, and see that two new rings hang in the head. Then set it down. Never use the old rings again: they have been pressed flat."
 off = ["cavity-water"]
 on = ["closure-head"]
 lift = "polar"
-ends = ["Water raised over the open vessel"]
+ends = ["Water raised over the open vessel", "Gap round the vessel sealed, drains shut"]
 hold = { ask = "Are both seats clean and without a scratch, are two new rings in, and does the cooling run steadily with the water this low?", by = "the inspector and the control room", then = ["Seats clean, new sealing rings in"] }
 critical = "The water over the fuel is let off, and the head hangs over it."
-wrong = "A hair across the seat leaks at 155 bar."
-who = ["1 crane driver", "4 mechanics", "1 inspector", "2 operators", "1 radiation protection"]
+wrong = "A hair across the seat leaks at 15.5 MPa."
+who = ["1 crane driver", "4 fitters", "1 inspector", "2 operators", "1 radiation protection technician"]
 hours = [8, 16]
 
 [[step]]
 id = "studs-on"
 do = "Put the studs in and stretch them"
-say = "Take the plugs out of the holes, set all 54 studs, and run the nuts down by hand. Stretch them in two steps, three at a time and a third of the circle apart, and turn each nut down before the pull is let off. Measure how much longer each stud has become: that is the proof of its pull."
+say = "Take the plugs out of the holes and count them. Set the studs and run the nuts down by hand; when the first of them stand, take the three guide pins out, count them, and set the last three studs in their holes: 54 in all. Stretch them in two steps, three at a time and a third of the circle apart, and turn each nut down before the pull is let off. Measure how much longer each stud has become: that is the proof of its pull."
 on = ["head-studs"]
 lift = "tensioner"
 facts = ["stud-tension"]
 wrong = "All pull at one side first: the head sits askew, and the rings leak when it is hot."
-who = ["6 mechanics", "1 inspector"]
+who = ["6 fitters", "1 inspector"]
 hours = [12, 24]
 
 [[step]]
 id = "cables-on"
 do = "Put the cables and the vent pipe back"
-say = "Set the tray back, plug in every cable by its mark, and screw the vent pipe on with a new seal. Take the sealing ring and the lifting frame away, and put the shield back over the drives."
+say = "Set the tray back, plug in every cable by its mark, and screw the vent pipe on with a new seal. Take the seal of the gap and the lifting frame away, and put the shield back over the drives. From below, push the instruments up into the fuel again, each as far as its mark."
 on = ["head-cables"]
 lift = "polar"
 wrong = "The vent pipe is forgotten. Gas gathers in the top of the head, where nobody sees it."
-who = ["3 electricians", "2 mechanics", "1 crane driver"]
+who = ["3 electricians", "2 fitters", "1 crane driver"]
 hours = [8, 16]
 
 [[step]]
@@ -204,7 +212,7 @@ show = ["closure-head", "head-gaskets"]
 cut = true
 then = ["Vessel tight under pressure, proved between its two rings"]
 ends = ["Water cooler than 60 °C and no pressure, proved at an open vent"]
-hold = { ask = "Do the measured lengths show the right pull on every stud, is everybody away, and is the pressure for this temperature there in writing?", by = "the engineer and the control room", then = ["Studs stretched to the right pull, in two steps"] }
+hold = { ask = "Do the measured lengths show the right pull on every stud, are the three guide pins and the plugs of the stud holes counted back, are the instruments in the fuel again, is everybody away, and is the pressure for this temperature there in writing?", by = "the engineer and the control room", then = ["Studs stretched to the right pull, in two steps"] }
 critical = "The vessel is under pressure for the first time since it was open."
 wrong = "The steel of a vessel is brittle when it is cold. Too much pressure at too low a temperature can break it."
 who = ["2 operators", "1 inspector", "1 engineer"]
@@ -221,5 +229,5 @@ ends = ["Rod drives locked off"]
 hold = { ask = "Is there enough boron in the water with every rod out, and has everybody left the vessel?", by = "the control room", then = ["Enough boron in the water, proved by two samples"] }
 critical = "From here on a rod can move again."
 wrong = "A tool that is missing now may lie in the vessel, and the vessel is shut."
-who = ["2 operators", "1 electrician", "2 mechanics"]
+who = ["2 operators", "1 electrician", "2 fitters"]
 hours = [6, 12]

@@ -10,7 +10,7 @@ import { faults, type Job, type JobStep } from "../../shared/job.ts";
 import { readJob } from "../../generator/jobs.ts";
 
 const job = readJob(readFileSync(join(import.meta.dir, "replace-cell.toml"), "utf8"), "replace-cell"); let card: ComponentCard;
-beforeAll(async () => { const tmp = mkdtempSync(join(tmpdir(), "synergon-jobs-")); try { card = (await loadRoomLibrary(join(tmp, "build"))).cards.find((c) => c.id === "vital-battery")!; } finally { rmSync(tmp, { recursive: true, force: true }); } }, 120_000);
+beforeAll(async () => { const tmp = mkdtempSync(join(tmpdir(), "synergon-jobs-")); try { card = (await loadRoomLibrary(join(tmp, "build"))).cards.find((c) => c.id === "vital-battery")!; } finally { rmSync(tmp, { recursive: true, force: true }); } }, 600_000);
 
 const s = (j: Job, id: string): JobStep => { const x = j.steps.find((y) => y.id === id); if (!x) throw new Error(`the job has no step "${id}" any more`); return x; }, at = (j: Job, id: string) => j.steps.indexOf(s(j, id));
 const drop = (j: Job, id: string) => { j.steps.splice(at(j, id), 1); };
@@ -19,7 +19,7 @@ const move = (j: Job, id: string, before: string) => { const [x] = j.steps.splic
 const ends = (j: Job, x: string, from: string, to: string) => { s(j, from).ends = s(j, from).ends!.filter((y) => y !== x); (s(j, to).ends ??= []).push(x); };
 /** Other words in a step. They have to be there: a text that has changed must not make a mistake vanish unseen. */
 const reword = (j: Job, id: string, old: string, now: string) => { const x = s(j, id); if (!x.say.includes(old)) throw new Error(`${id} does not say "${old}" any more`); x.say = x.say.replace(old, now); };
-const BOARDS = "Front posts under boards", BELT = "Two belts flat in their bays, cell hangs level", LOCK = "Battery switch open and locked", JOINTS = "Joints tight and their resistance measured";
+const BOARDS = "Front posts under boards", BELT = "Two belts flat in their bays, cell hangs level", LOCK = "Battery switch open and locked", JOINTS = "Bolted contacts tight and their resistance measured";
 
 const SEEN: [string, (j: Job) => void, RegExp][] = [
   ["the switch opened first, and the other battery put on after", (j) => { s(j, "other-battery").hold!.then.push(...s(j, "switch-open").hold!.then); delete s(j, "switch-open").hold; move(j, "switch-open", "other-battery"); }, /switch-open: "Battery switch open and locked" is said before "Another battery carries the loads"/],

@@ -77,7 +77,7 @@ export const components: GroupModule["components"] = {
   },
   C_cold_lead(c) {
     const [cold] = c.arr("lead.levels") as Vec3, g = c.p("lead.gap"), [ri, , low] = c.arr("vessel.wall") as Vec3, [ro] = c.arr("column.r") as Vec2, [shell] = c.arr("generator.shell") as Vec2,     t = c.p("lead.sheet");
-    return c.kit.part("lead_cold", rim(c, ri - g - t, ri - g, low + g, cold - t - g), plate(c, slice(c, ri - g, shell + g, ro + g), cold - t, t));
+    return c.kit.part("lead_cold", rim(c, ri - g - t, ri - g, low + g, cold - t - g), plate(c, slice(c, ri - g, shell + g, ro + c.p("lead.well")), cold - t, t));
   },
   C_column_lead(c) {
     const [, , level] = c.arr("lead.levels") as Vec3, g = c.p("lead.gap"), bore = (c.arr("column.r") as Vec2)[1], shaft = (c.arr("shaft.tube") as Vec2)[0];

@@ -1,12 +1,31 @@
 ---
 title: Critique
-tldr: An honest list of what is weak in the result - the model (sizes never taped, depth seen from one viewpoint, borrowed left side, assumed adjustments and pivots), the method (no planted-error test of the reviewer, no human gates, one object and one run, builders and reviewers of one model family, scale resting on one spoken figure), the viewer, the documentation and the process.
-status: living
-updated: 2026-11-23
+tldr: The critique of the first run, of Rig B, written on 23 November 2026, with what has changed since: what was weak in the model (sizes never taped, depth seen from one viewpoint, a borrowed left side, assumed adjustments and pivots), in the method (no planted-error test of the reviewer, no human gates, one object and one run, the scale resting on one spoken figure), and in the viewer, the documentation and the process.
+status: stable
+updated: 2026-12-24
 tags: [results, critique, limitations, review]
 ---
 
 # Critique
+
+**This is the critique of the first run, as written on 23 November 2026, when Rig B was the only asset.** Its counts,
+its "not yet" and its "the asset" are that day's. Changed since:
+
+- **The Skill was tried again.** It built a second object, the [operator desk](../75-operator-desk/overview.md)
+  (27 November; the Skill is at 0.2.0 since), a room, the [rig lab](../76-rig-lab/overview.md), and with documents a
+  machine, the [wheel loader](../77-wheel-loader/overview.md). It was never tried against sealed tape values, which is
+  its own condition for 1.0 ([next steps](../90-next/next-steps.md)). This answers "the Skill is untested" and
+  "one object, one run" below in part.
+- **People exist.** People are seated in the rig since 25 November 2026 and have eye points of their own
+  ([people in Rig B](people-in-rig-b.md)); the viewing check exists since 1 December. The rig's own `D_eye_*` points
+  are still placeholders and do not follow the recline (row 9 of the model).
+- **Collisions are checked by script for other assets, not for the rig.** A product that comes apart and a spec with a
+  `[clearance]` table have their checks ([checks](../40-method/checks.md#not-checked-by-any-script)); the reference
+  rig's spec has neither (row 8 of the method).
+- **The counts have moved.** Today's are on [Rig B's model card](rig-b-model-card.md). A whole check takes about 30
+  minutes, not seconds, because it now checks the whole library and the platform.
+- **Not changed:** no part of the rig has been taped; the reviewer was never tested with planted errors; no person who
+  knows the rig has judged its likeness.
 
 ## TL;DR
 
@@ -28,7 +47,7 @@ What holds up is at the [end of the page](#what-holds-up).
 
 | # | Weakness | Evidence | What it means | What would remove it |
 |---|---|---|---|---|
-| 1 | **Sizes unchecked against a tape** | 305 parameter records: 3 measured (the owner's spoken figures), 22 vendor, 80 photo, 179 assumed, 21 invented. Scale closure against purchased parts 0–2 % (*measured*), but no rig dimension has been taped | Any number read off the model is an estimate with a range. The plan's own honest figure was about ±10 % in plan and ±8–12 cm in height | Tape the ten values listed on [measurement results](../50-implementation/measurement-results.md#the-most-useful-tape-measurements); score the estimates ([I-04](../60-lessons/ideas.md#i-04)) |
+| 1 | **Sizes unchecked against a tape** | 305 parameter records: 3 measured (the owner's spoken figures), 22 document (then called `vendor`), 80 photo, 179 assumed, 21 invented. Scale closure against purchased parts 0–2 % (*measured*), but no rig dimension has been taped | Any number read off the model is an estimate with a range. The plan's own honest figure was about ±10 % in plan and ±8–12 cm in height | Tape the ten values listed on [measurement results](../50-implementation/measurement-results.md#the-most-useful-tape-measurements); score the estimates ([I-04](../60-lessons/ideas.md#i-04)) |
 | 2 | **Depth seen from one viewpoint only** | Photos 2511 and 2530 stand 0.26 m apart and look along the same diagonal; a 50 mm error along that line moves a point 0–2 pixels (against about 35 sideways) (*calculated*). Only photo 2532 pins depth, and it does not see the seat back, the armrest pads' rear or the monitor's distance (±0.04 m) | A good photo overlay proves nothing about how far back the seat sits or how far away the monitor is. The round-1 reviewer: "I cannot bound the error" | A side photo of the reference rig; tape values; a person clicking hold-out points ([I-02](../60-lessons/ideas.md#i-02)) |
 | 3 | **Left side of Rig B's seat borrowed** | No Rig B photo shows the left side, the backrest front or the cushion's rear. 42 records are borrowed from Rigs A, C1 and C2, among them the critical `seat.backrest_surface_x_at_cushion` (−0.59 ± 0.04 m), which defines the live seat reference | The reference rig is "composite, configuration B" and matches no single station exactly; Rig C1's back is reclined about 4° more than Rig B's, so borrowed shapes may carry another rig's settings | One photo of Rig B from the left and one of the backrest front |
 | 4 | **Assumed adjustments** | All five seat motions and the pedal tray are `assumed` (no photo shows any of them operated); their ranges and those of the monitor tilt and pan, the touchscreen balls and the pedals are typical values (`standard_default`) | The owner's own example, reach against seat position, cannot be answered. The joysticks ride with the seat, so hand reach would not change anyway; distances to pedals, screens and touchscreen would | Ask the maker or the client which adjustments exist and how far they go |
@@ -49,7 +68,7 @@ screws, cables, stitching, text). That was decided ([D-16](../20-decisions/decis
 |---|---|---|---|---|
 | 1 | **The reviewer was never tested with planted errors** | The plan required that the reviewer's clean reports count only after it found errors of known size in prepared models. Not done | Its detection threshold is unknown. It found a faceted cushion and a tearing joystick boot; whether it would find a seat 6 cm too far back is not known. The plan itself says an AI model's eye cannot be trusted with sizes or differences under roughly 10 % | [I-01](../60-lessons/ideas.md#i-01): about six variants with errors of 1–10 cm and one clean copy |
 | 2 | **No human gates, hold-out clicks or separately written acceptance specification** | The owner asked for a fully autonomous run ([D-22](../20-decisions/decision-log.md#d-22)); the coordinator's build contract defined the checks, the tree and the budgets; "finished" meant the reviewer's verdict plus the coordinator's checks | The draft-2 reviewers called the planned process "self-certifying"; version 3's answers to that were not used. The result supports "structure and looks reviewed independently", not "sizes verified" | [I-02](../60-lessons/ideas.md#i-02): an acceptance author, about 40 owner clicks, a fixed tolerance |
-| 3 | **One object, one run** | One asset, built once, on one Apple M2, on one day | No spread: times, token counts and quality could differ on a rerun; what generalises is *judgment* | Rerun on a second object ([I-05](../60-lessons/ideas.md#i-05)) |
+| 3 | **One object, one run** | One asset, built once, on one laptop, on one day | No spread: times, token counts and quality could differ on a rerun; what generalises is *judgment* | Rerun on a second object ([I-05](../60-lessons/ideas.md#i-05)) |
 | 4 | **Builders and reviewers from the same model family** | All modellers, both reviewers, the UX reviewers and the coordinator are agents of one model family | Blind spots they share are not excluded; independence came from fresh context and own tools, not from a different kind of judge | A reviewer from another family, or a person who knows the rig ([I-20](../60-lessons/ideas.md#i-20)) |
 | 5 | **The Skill has not been tried on a second object** | Version 0.1.0 was distilled after the build; the agents ran from prose briefs, and its three agent definitions were not used as files ([skills and agents](../80-reference/skills-and-agents.md)) | Whether a fresh agent can follow it to a good result is untested; by the plan's own rule it is not 1.0 | [I-05](../60-lessons/ideas.md#i-05) with sealed tape values |
 | 6 | **The measurement closure rests on the owner's 1.5 m** | The deck's side-to-side width is the one scale input, a spoken figure. Whether it means the deck or the outer size was decided about 60 : 40 for the deck; if wrong, every photo-derived length is 2 % off (15 mm on the shelf height). The other two figures the owner gave conflict with the photos | The closure against the soundbar (1.003), pedal pitch (1.00) and monitor (1.02) is the only independent support of the scale, and it cannot detect an error of 2 % | Tape the deck on both sides and outside the rim |
@@ -62,7 +81,7 @@ screws, cables, stitching, text). That was decided ([D-16](../20-decisions/decis
 
 | Rough edge | How known |
 |---|---|
-| Frame rate and exposure measured only in headless Chromium on one Apple M2, capped at 60 fps; weak GPUs and phones untested | *not verified* ([I-15](../60-lessons/ideas.md#i-15)) |
+| Frame rate and exposure measured only in headless Chromium on one laptop, capped at 60 fps; weak GPUs and phones untested | *not verified* ([I-15](../60-lessons/ideas.md#i-15)) |
 | A hard shadow edge from the seat back falls across the cushion (N7) | open |
 | Photo-matched views work only where the private camera file is | by design |
 

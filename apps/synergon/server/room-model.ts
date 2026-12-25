@@ -448,6 +448,8 @@ function problem(r: RoomRelease, id: string, value: JointValue): string | null {
   if (j.locked && !j.assumed) return "locked joint";
   if (j.type === "ball" ? !Array.isArray(value) || value.length !== 3 || !value.every(Number.isFinite) : !Number.isFinite(value))
     return "expected " + (j.type === "ball" ? "three finite angles" : "a finite number");
+  const choices = j.setting?.choices;
+  if (choices && !choices.some(([, v]) => v === value)) return "one of " + choices.map(([name, v]) => v + " (" + name + ")").join(", ");
   return limitViolation({ ...j, axis: null }, value);
 }
 export function validateAsset(scene: Pick<SceneView, "people">, catalog: RoomCatalog, i: AssetPlace) {
@@ -1830,13 +1832,14 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
       throw invalid("Set allowAssumed to use this modeled adjustment.");
     let label: string;
     try { label = cleanName(a.label, r.label); } catch (e) { throw invalid(String(e)); }
-    const now = dv(), spot = a.x !== undefined && a.y !== undefined ? { x: a.x, y: a.y, yaw: a.yaw ?? 0 } : freePlace(now, catalog, r, { x: a.x, y: a.y, yaw: a.yaw });
+    const now = dv(), pose: AssetPlace["pose"] = {};
+    for (const [name, val] of Object.entries(a.pose ?? {})) pose[memberOf(r, name, true)] = val;
+    validateAsset(now, catalog, { id, label, release: r.id, x: 0, y: 0, yaw: 0, pose });
+    const spot = a.x !== undefined && a.y !== undefined ? { x: a.x, y: a.y, yaw: a.yaw ?? 0 } : freePlace(now, catalog, r, { x: a.x, y: a.y, yaw: a.yaw, pose });
     if (!spot) throw new RoomError("no_free_place", freeFloor(now) + " for " + label + (a.x !== undefined ? " at x " + a.x : a.y !== undefined ? " at y " + a.y : "") + ".",
       "Give x and y to place it all the same, move or remove something, or enlarge the room with room.set.");
-    const item: AssetPlace = { id, label, release: r.id, ...spot, pose: {} };
+    const item: AssetPlace = { id, label, release: r.id, ...spot, pose };
     refuseOutside(now.rooms, item, r);
-    for (const [name, val] of Object.entries(a.pose ?? {})) item.pose[memberOf(r, name, true)] = val;
-    validateAsset(now, catalog, item);
     draft.arranged.parts[id] = assetThing(use.release, label, { pos: [item.x, item.y, 0], turn: item.yaw, frame: FLOOR }, item.pose);
     checkTree(draft, catalog);
     result = { part: bare(dv().byId.get(id)!), build: r.id };
@@ -1957,6 +1960,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
       if (why) throw beyondLimit(r, id, value, i.pose[id]) ?? invalid(id + ": " + why);
       i.pose[id] = value;
     }
+    if (Object.keys(changes).some(m => r.joints.find(j => j.id === memberOf(r, m, true))?.setting)) refuseOutside(scene.rooms, i, r);
     setPose(spotOf(draft.arranged, i.id)!.thing, i.pose);
     validatePeople(dv(), catalog);
     result = { part: i };

@@ -1,8 +1,8 @@
 ---
 title: Three people in Rig B
-tldr: The package's three presets (P5 woman, P50 man, P95 man) seated in the real rig, with a heavier test body beside them: the 0.47 m seat is too deep for the P5 woman and the pedals 12 cm beyond her feet as photographed, the P95 man's hips meet the armrest pods, every grip is in reach, and the monitor's top edge stands 10 to 24 cm above every eye; the sizes are photo estimates.
+tldr: Three of the packages' presets (P5 woman, P50 man, P95 man) seated in the real rig, with a heavier test body beside them: the 0.47 m seat is too deep for the P5 woman and the pedals 12 cm beyond her feet as photographed, the P95 man's hips meet the armrest pods, every grip is in reach, and the monitor's top edge stands 10 to 24 cm above every eye; the sizes are photo estimates.
 status: living
-updated: 2026-11-25
+updated: 2026-12-24
 tags: [results, manikin, ergonomics, seat, reach, sight]
 ---
 
@@ -10,7 +10,7 @@ tags: [results, manikin, ergonomics, seat, reach, sight]
 
 ## TL;DR
 
-- **What was done:** the manikin's seated operator was bound to Rig B's own points (seat cushion, front edge, backrest, armrest pads, grip handles, heel rest, pedal faces, both screens) instead of the lab's stand-in rig. Seated: the package's three presets, **P5 woman** (1.525 m, 58.3 kg), **P50 man** (1.756 m, 85.5 kg) and **P95 man** (1.870 m, 96.6 kg), and beside them, kept apart, a **tall heavy test body** (1.869 m, 115 kg; the lab's M95H test person, not a preset).
+- **What was done:** the manikin's seated operator was bound to Rig B's own points (seat cushion, front edge, backrest, armrest pads, grip handles, heel rest, pedal faces, both screens) instead of the lab's stand-in rig. Seated: three of the packages' presets, **P5 woman** (1.525 m, 58.3 kg), **P50 man** (1.756 m, 85.5 kg) and **P95 man** (1.870 m, 96.6 kg), and beside them, kept apart, a **tall heavy test body** (1.869 m, 115 kg; the lab's test body `M95H`, kept in the men's package as a preset for the worst case).
 - **P5 woman:** with her back on the backrest the seat's front edge lies 102 mm beyond her knee crease (24 mm by a survey estimate), and her feet fall 116 mm short of the pedals with the seat and the pedal tray as photographed. With the seat fully forward and the tray fully back (both assumed ranges) she reaches them.
 - **P95 man:** his thighs and hips meet the armrest pods' inner sides by 16 to 17 mm (the body's collision capsules against the parts' boxes; the survey's hip breadth leaves 49 mm each side). The heavier test body meets them by 26 to 27 mm. The P50 man has 2 to 3 mm. The joystick bases sit 12 mm beyond the pods' inner edges, above the plates: a thigh does not reach them past the pod.
 - **Reach:** every grip is within reach for all (73 to 84 % of the arm's length); while gripping, the forearm lies 13 mm (P95 man) to 68 mm (P5 woman) above the armrest pad.
@@ -57,9 +57,9 @@ the P95 man.
 All at the rig's photographed pose, back on the backrest, hands on the grips, feet on their home pedals. Clearance:
 positive = a gap, negative = an overlap. *Measured* on the model with the person's skeleton and collision capsules:
 the lab's baked ones where the body is a baked person (the P5 woman and P50 man presets are the lab's F05 and M50
-bodies), otherwise derived from the body's shape (see below). The last column is a test body, not a preset.
+bodies), otherwise derived from the body's shape (see below). The last column is the lab's test body `M95H`, not one of the three.
 
-| | P5 woman (preset) | P50 man (preset) | P95 man (preset) | Tall heavy test body (not a preset) |
+| | P5 woman (preset) | P50 man (preset) | P95 man (preset) | Tall heavy test body (`M95H`) |
 |---|---|---|---|---|
 | Body | 1.525 m, 58.3 kg (the lab's F05 body) | 1.756 m, 85.5 kg (the lab's M50 body) | 1.870 m, 96.6 kg | 1.869 m, 115 kg (the lab's M95H body) |
 | Capsules used | baked | baked | derived | baked |
@@ -148,5 +148,5 @@ where its thumb stick stands.
 | Pod and joystick clearance | the parts' bounding boxes (tilted with the plate) and the body's round collision capsules, baked or derived | an upper bound on any overlap; the survey hip breadth is the cross-check; the armrest pads are measured as the boxes they are |
 | Eye and screens | the survey-true seat rule, the monitor centre (*photo*, x ±0.04) | eye height *tested*; screen distances depend on the monitor's x |
 
-The rig's model card lists the seven reference points added for the person ([model card](rig-b-model-card.md#reference-frames)).
+The rig's model card lists the nine reference points added for the person ([model card](rig-b-model-card.md#reference-frames)).
 The numbers come from `rigBinding(...).report` and change with every rig adjustment and every body.

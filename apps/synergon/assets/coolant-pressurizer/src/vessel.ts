@@ -4,6 +4,7 @@ import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { type Window, arcBlock, casing } from "../../../generator/lattice.ts";
+import { boltChairs, girths, lagPanel, seams, trunnion, wallPad } from "../../../generator/vessel-dress.ts";
 import { Skin, TAU, around, bolts, eyePlate, hex, rounded, ringOf, turned } from "../../../generator/skin.ts";
 import { AROUND, NECK, type Place, ROD, SMALL, type Strip, ball, chosen, edgeOf, heaterFace, heaterPlaces, middleOf, neck, round, strip, walls } from "./lib/head.ts";
 
@@ -47,7 +48,11 @@ export const components: GroupModule["components"] = {
     const high = c.p("top.end"), nozzles = small(c).map((a) => neck(k, { at: [top.pitch * Math.cos(a), top.pitch * Math.sin(a)], bore, out, weld, sunk, ball: up.out, sign: 1, line: [[out, high - 2 * weld], [rw, high], [bore, high]], sides: NECK }));
     const [rf, zf] = c.arr("manway.flange") as Vec2, [mid, proud, half] = c.arr("manway.gasket") as Vec3, e = c.p("fits.edge"), man = c.p("manway.bore") / 2, [circle, stud, deep] = c.arr("manway.stud") as number[];
     const hatch = neck(k, { at: [-top.pitch, 0], bore: man, out: rf, weld, sunk, ball: up.out, sign: 1, sides: NECK / 3 * 4, line: [[rf, zf - e], [rf - e, zf], [mid + half, zf], [mid + half, zf + proud], [mid - half, zf + proud], [mid - half, zf], [man, zf]], studs: { count: c.p("manway.studs"), pitch: circle!, radius: (stud! + c.p("fits.gap")) / Math.cos(Math.PI / 10), depth: deep! } });
-    return k.part("vessel_steel", body, ...sleeves, ...nozzles, hatch);
+    // the welds round and along the barrel, the pads of the level taps, two trunnions to lift it by
+    const [wide, stands] = c.arr("dress.bead") as Vec2, courses = c.arr("dress.courses") as number[], welds = k.merge(girths(k, courses.map((h): Vec2 => [Rs, h]), wide, stands, AROUND), seams(k, Rs, (c.arr("dress.seams") as number[]).map((a, i) => [a, courses[i]!, courses[i + 1]!] as const), wide, stands));
+    const [tr, long, lip, rim] = c.arr("dress.trunnion") as number[], [padR, padT] = c.arr("dress.trunnion_pad") as Vec2, zt = c.p("dress.trunnion_up"), lifts = (c.arr("dress.trunnion_turns") as number[]).flatMap((a) => [wallPad(k, { wall: Rs, turn: a, z: zt, r0: tr! - e, r1: padR, thick: padT, edge: padT / 3, sunk, seg: NECK }), k.translate(k.rotate(k.translate(trunnion(k, { r: tr!, long: long!, lip: lip!, rim: rim!, edge: e, sunk, seg: NECK }), [Rs, 0, 0]), [0, 0, 1], a), [0, 0, zt])]);
+    const [tapR, tapT] = c.arr("dress.tap_pad") as Vec2, taps = (c.arr("level.taps") as Vec2).map((h) => wallPad(k, { wall: Rs, turn: c.p("level.angle"), z: h, r0: (c.arr("level.pipe") as Vec2)[0] + 3 * c.p("fits.gap"), r1: tapR, thick: tapT, edge: tapT / 3, sunk, seg: SMALL }));
+    return k.part("vessel_steel", body, ...sleeves, ...nozzles, hatch, welds, ...lifts, ...taps);
   },
   C_heater_sleeve(c) { return c.kit.part("vessel_steel", sleeve(c, heaterPlaces(c).find(chosen(c))!, c.p("fits.gap") / 2)); },
   C_manway_cover(c) {
@@ -67,22 +72,24 @@ export const components: GroupModule["components"] = {
     const at = Array.from({ length: n }, (_, i) => (i + .5) / n * TAU), shell = casing(AROUND, 1, [[Ri, zf! - e], [Ri, zu! + e]], [[Ro, zf! - e], [Ro, zu! + e]], at.map((m): Window => [m, half, low, high]));
     // the anchors stand outside the shell; round each opening a welded frame
     const frames = at.flatMap((m) => ([[m - half - frame, m + half + frame, high, high + rim], [m - half - frame, m + half + frame, low - rim, low], [m - half - frame, m - half, low, high], [m + half, m + half + frame, low, high]] as const).map(([a0, a1, z0, z1]) => arcBlock(Ri - into, Ro + far, z0, z1, a0, a1, a1 - a0 > frame * 2 ? 10 : 1)));
-    const body = k.merge(shell, ...frames, ringOf(k, Fi, Fo, 0, zf!, AROUND, e, { count, pitch: pitch!, radius: radius!, sides: 10 }), ringOf(k, Ti, To, zu!, zt!, AROUND, e));
-    return k.part("skirt_paint", k.translate(k.merge(body, bolts(k, count, pitch!, zf!, flats!, tall!)), [0, 0, foot!]));
+    const [out, up, plate, apart] = c.arr("skirt.chair") as number[], { chairs, bolts: held } = boltChairs(k, { n: count, start: TAU / count / 2, r: Ro, out: out!, high: up!, thick: plate!, apart: apart!, at: pitch!, flats: flats!, nut: tall!, sunk: (Ro - Ri) / 3 });
+    const body = k.merge(shell, ...frames, k.rotate(ringOf(k, Fi, Fo, 0, zf!, AROUND, e, { count, pitch: pitch!, radius: radius!, sides: 10 }), [0, 0, 1], TAU / count / 2), ringOf(k, Ti, To, zu!, zt!, AROUND, e), k.translate(chairs, [0, 0, zf!]));
+    return [k.part("skirt_paint", k.translate(body, [0, 0, foot!])), k.part("stud_steel", k.translate(held, [0, 0, foot! + zf!]))];
   },
   C_support_ring(c) {
     const k = c.kit, [side, t, hole] = c.arr("ring.size") as Vec3, [w, off] = c.arr("ring.pillar") as Vec2, e = c.p("ring.edge"), top = (c.arr("skirt.heights") as number[])[0]!, floor = -c.p("floor.below"), h = side / 2;
     // the outline in short pieces, so that the triangles of the plate stay well shaped
     const corner = (i: number) => ([[h, -h], [h, h], [-h, h], [-h, -h]] as Vec2[])[i % 4]!, outline = Array.from({ length: 32 }, (_, i): Vec2 => { const a = corner(Math.floor(i / 8)), b = corner(Math.floor(i / 8) + 1), u = i % 8 / 8; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; });
-    const pillar = k.box(w, w, top - t - floor, { bevel: e });
-    return k.part("concrete", k.translate(eyePlate(k, outline, [0, 0], hole, t, NECK, e), [0, 0, top - t]), ...([[1, 1], [1, -1], [-1, 1], [-1, -1]] as Vec2[]).map(([x, y]) => k.translate(pillar, [x * off, y * off, floor])));
+    const pillar = k.box(w, w, top - t - floor, { bevel: e }), [wb, down] = c.arr("ring.beam") as Vec2, beam = k.box(2 * off, wb, down + e, { bevel: e }), zb = top - t - down;
+    const beams = [1, -1].flatMap((s) => [k.translate(beam, [0, s * off, zb]), k.translate(k.rotate(beam, [0, 0, 1], TAU / 4), [s * off, 0, zb])]);
+    return k.part("concrete", k.translate(eyePlate(k, outline, [0, 0], hole, t, NECK, e), [0, 0, top - t]), ...beams, ...([[1, 1], [1, -1], [-1, 1], [-1, -1]] as Vec2[]).map(([x, y]) => k.translate(pillar, [x * off, y * off, floor])));
   },
   C_insulation(c) {
-    const k = c.kit, [r0, r1] = c.arr("insulation.radii") as Vec2, [a0, a1] = c.arr("insulation.angles") as Vec2, n = c.p("insulation.tiers"), [z0, z1] = c.arr("insulation.heights") as Vec2, gap = c.p("insulation.joint"), [w, h, t] = c.arr("insulation.latch") as Vec3, tall = (z1 - z0) / n, boxes: Mesh[] = [], latches: Mesh[] = [];
+    const k = c.kit, [r0, r1] = c.arr("insulation.radii") as Vec2, [a0, a1] = c.arr("insulation.angles") as Vec2, n = c.p("insulation.tiers"), [z0, z1] = c.arr("insulation.heights") as Vec2, gap = c.p("insulation.joint"), [w, h, t] = c.arr("insulation.latch") as Vec3, [rim, proud] = c.arr("insulation.frame") as Vec2, tall = (z1 - z0) / n, boxes: Mesh[] = [], latches: Mesh[] = [];
     for (let i = 0; i < n; i++) {
-      boxes.push(arcBlock(r0, r1, z0 + i * tall, z0 + (i + 1) * tall - gap, a0, a1, SMALL));
-      // three latches bridge each joint, half sunk into the sheet
-      if (i) for (const u of [1, 3, 5]) latches.push(k.rotate(k.translate(k.box(2 * t, w, h, { bevel: t / 4 }), [r1, 0, z0 + i * tall - gap / 2 - h / 2]), [0, 0, 1], a0 + (a1 - a0) * u / 6));
+      boxes.push(lagPanel(k, { r0, r1, a0, a1, z0: z0 + i * tall, z1: z0 + (i + 1) * tall - gap, rim, proud, beads: c.p("insulation.ridges"), n: SMALL }));
+      // three latches bridge each joint, half sunk into the sheet: the plate, the hook across it, and the lever that pulls it shut
+      if (i) for (const u of [1, 3, 5]) latches.push(k.rotate(k.translate(k.merge(k.box(2 * t, w, h, { bevel: t / 4 }), k.translate(k.box(t, w * 3 / 2, t, { bevel: t / 4 }), [t, 0, h * 3 / 4]), k.translate(k.box(t, w / 3, h / 2, { bevel: t / 4 }), [t, 0, h / 4])), [r1, 0, z0 + i * tall - gap / 2 - h / 2]), [0, 0, 1], a0 + (a1 - a0) * u / 6));
     }
     return [k.part("bright_sheet", ...boxes), k.part("latch_steel", ...latches)];
   },

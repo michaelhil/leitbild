@@ -33,5 +33,6 @@ export const SIMULATIONS: Readonly<Record<string, { name: string; load(): Promis
   "double-ended-car-ferry": { name: "vessel-run", load: async () => ({ simulation: (await import("./vessel-run/model.ts")).vesselRun({ states: ["service-speed"] }) }) },
   "container-feeder-ship": { name: "vessel-run", load: async () => ({ simulation: (await import("./vessel-run/model.ts")).vesselRun({ states: ["service-speed", "stopping-distance", "stopping-speed", "reversal-time", "tactical-diameter"], carries: true }) }) },
   "safety-injection-accumulator": { name: "water-then-gas", load: () => import("./water-then-gas/model.ts") },
+  "belt-conveyor": { name: "belt-running", load: () => import("./belt-running/model.ts") },
   "lead-coolant-pump": { name: "one-pump-stops", load: () => import("./one-pump-stops/model.ts") },
 };

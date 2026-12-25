@@ -1,75 +1,38 @@
-// The cabling layer's distribution elements: a flush floor box, a wall-mounted distribution board and a local equipment
-// cabinet. One module for the three assets (each spec names only its own components; the other two assets re-export this).
-// Frames: Z up, the floor at z = 0. Wall-mounted and wall-standing products face -X with their back face on x = 0.
+// Floor box, group "equipment": the body under the floor, the lid in its frame with a piece of floor covering laid in it, and the cord
+// outlet with its brush. Frame: Z up, the floor's surface at z = 0, the origin at the centre of the lid.
 import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
-import type { Mesh } from "../../../generator/kit.ts";
+import { about, band, bars, boss, holed, inner, plate, up } from "../../../generator/enclosure.ts";
 
-/** A box of size [x, y, z] whose x runs from `x0` toward -x (a product standing against a wall at x = 0), centred on `y`,
- *  from height `z`. */
-const backed = (c: Ctx, size: number[], x0: number, y: number, z: number, bevel: number): Mesh =>
-  c.kit.translate(c.kit.box(size[0], size[1], size[2], { bevel }), [x0 - size[0] / 2, y, z]);
+const box = (c: Ctx) => (key: string) => c.p("box." + key);
+/** The lid's outline, and the height of the dark pan under the inlay (the inlay's underside). */
+const lid = (c: Ctx) => { const p = box(c), size = p("lid_size"); return { rect: about(0, 0, size, size), pan: p("lid_proud") - p("inlay_thickness") }; };
+/** The cord outlet's opening in the lid: across Y, along X. */
+const outlet = (c: Ctx) => { const [sx, sy] = c.arr("box.flap") as number[]; return about(0, c.p("ports.flap_x"), sy!, sx!); };
 
 export const components: GroupModule["components"] = {
-  // ---------------------------------------------------------------------------------------------------- floor box
-  // Body under the floor: the box that the floor tile's cut-out takes, below the lid.
+  // Body under the floor: a sheet-steel tub with a collar that lies in the floor tile's cut-out, and knock-outs for conduits in its sides.
   C_box_body(c) {
-    const p = (k: string) => c.p("box." + k), s = p("body_size"), d = p("body_depth");
-    return c.kit.part("metal_dark", c.kit.translate(c.kit.box(s, s, d, { bevel: p("bevel") }), [0, 0, -p("lid_thickness") - d]));
+    const k = c.kit, p = box(c), s = p("body_size"), top = -p("lid_thickness"), [collar, rise] = c.arr("box.collar") as number[], [radius, proud] = c.arr("box.knockout") as number[], each = p("knockout_count"), sides = p("round_sides");
+    const tub = up(plate(about(0, 0, s, s), p("body_corner"), top - p("body_depth"), top - rise!, p("body_bevel")));
+    const rim = up(plate(about(0, 0, collar!, collar!), p("body_corner"), top - rise!, top, p("bevel")));
+    const middle = top - rise! - (p("body_depth") - rise!) / 2;
+    const side = k.merge(Array.from({ length: each }, (_, i) => boss(((2 * i + 1) / (2 * each) - 1 / 2) * s, middle, s / 2, s / 2 + proud!, radius!, sides, proud! / 3)));
+    return k.part("box_zinc", tub, rim, [0, 1, 2, 3].map((q) => k.rotate(side, [0, 0, 1], (q * Math.PI) / 2)));
   },
-  // Lid plate flush with the floor and the trim frame round it, standing a few millimetres proud.
+  // The frame that stands a few millimetres proud of the floor, and the lid inside it: a steel edge, the floor covering laid in, a
+  // hand hole with its bar. The dark pan under the inlay shows in the joint between frame and lid and in the hand hole.
   C_box_lid(c) {
-    const k = c.kit, p = (key: string) => c.p("box." + key), L = p("lid_size"), w = p("trim_width"), t = p("lid_thickness"), h = p("trim_height"), b = p("bevel");
-    // the plate stands a little proud of the floor, so its face never shares the floor's plane (no flicker between the two)
-    const plate = k.translate(k.box(L - 2 * w, L - 2 * w, t), [0, 0, p("lid_proud") - t]);
-    const side = (sx: number, sy: number, x: number, y: number) => k.translate(k.box(sx, sy, t + h, { bevel: b }), [x, y, -t]);
-    const trim = [side(L, w, 0, (L - w) / 2), side(L, w, 0, -(L - w) / 2), side(w, L - 2 * w, (L - w) / 2, 0), side(w, L - 2 * w, -(L - w) / 2, 0)];
-    return [k.part("panel_dark", plate), k.part("metal_bright", trim)];
+    const k = c.kit, p = box(c), { rect, pan } = lid(c), w = p("trim_width"), t = p("lid_thickness"), proud = p("lid_proud"), [joint, edge] = c.arr("box.joint") as number[], [hx, length, width] = c.arr("box.handle") as number[];
+    const hand = about(0, hx!, length!, width!), field = inner(rect, w + joint! + edge!);
+    const frame = up(band(rect, p("corner"), w, -t, p("trim_height"), p("bevel")));
+    const steel = up(band(inner(rect, w + joint!), 0, edge!, pan, proud, 0, 0)), bar = up(plate(about(0, hx!, length!, width! / 3), 0, pan, proud - (proud - pan) / 3, 0, 0));
+    const inlay = up(holed(field, 0, [{ rect: outlet(c) }, { rect: hand, corner: width! / 2 }], pan, proud));
+    return [k.part("metal_bright", frame, steel, bar), k.part("inlay_grey", inlay), k.part("panel_dark", up(plate(inner(rect, w), 0, -t, pan, 0, 0)))];
   },
-  // Brush strip in the lid where the cords come up.
+  // Cord outlet in the lid: a metal surround and the brush the cords come up through.
   C_box_flap(c) {
-    const [sx, sy] = c.arr("box.flap") as number[];
-    return c.kit.part("rubber_black", c.kit.translate(c.kit.box(sx, sy, c.p("box.trim_height")), [c.p("ports.flap_x"), 0, 0]));
-  },
-
-  // ---------------------------------------------------------------------------------------------------- distribution board
-  C_board_body(c) {
-    const p = (k: string) => c.p("board." + k);
-    return c.kit.part("enclosure_grey", backed(c, [p("depth"), p("width"), p("height")], 0, 0, p("bottom"), p("bevel")));
-  },
-  // Door on the front face with the window over the breaker row and the latch.
-  C_board_door(c) {
-    const k = c.kit, p = (key: string) => c.p("board." + key), inset = p("door_inset"), t = p("door_thickness"), x0 = -p("depth");
-    const door = backed(c, [t, p("width") - 2 * inset, p("height") - 2 * inset], x0, 0, p("bottom") + inset, p("bevel"));
-    const [ww, wh, wz] = c.arr("board.window") as number[], lift = p("glass_lift");
-    const glass = backed(c, [t + 2 * lift, ww, wh], x0 + lift, 0, p("bottom") + wz, 0);
-    const [ld, lw, lh, ly, lz] = c.arr("board.latch") as number[];
-    const latch = backed(c, [ld, lw, lh], x0 - t, ly, p("bottom") + lz, p("bevel"));
-    return [k.part("enclosure_grey", door), k.part("glass_black", glass), k.part("plastic_black", latch)];
-  },
-  // Cable trunking from the board's underside down to the floor, flat on the wall: the fixed cables run in it.
-  C_board_trunking(c) {
-    const [d, w] = c.arr("board.trunking") as number[];
-    return c.kit.part("enclosure_grey", backed(c, [d, w, c.p("board.bottom")], 0, 0, 0, c.p("board.bevel")));
-  },
-
-  // ---------------------------------------------------------------------------------------------------- equipment cabinet
-  C_rack_plinth(c) {
-    const p = (k: string) => c.p("rack." + k), i = p("plinth_inset");
-    return c.kit.part("metal_dark", backed(c, [p("depth") - 2 * i, p("width") - 2 * i, p("plinth_height")], -i, 0, 0, p("bevel")));
-  },
-  // Carcass with the sound-insulated side, top and rear panels; the door is in front of it.
-  C_rack_body(c) {
-    const p = (k: string) => c.p("rack." + k);
-    return c.kit.part("panel_dark", backed(c, [p("depth") - p("door_thickness"), p("width"), p("height") - p("plinth_height")], 0, 0, p("plinth_height"), p("bevel")));
-  },
-  // Solid front door with the air inlet grille near its top and the handle.
-  C_rack_door(c) {
-    const k = c.kit, p = (key: string) => c.p("rack." + key), gap = p("door_gap"), t = p("door_thickness"), x0 = -p("depth") + t, z0 = p("plinth_height");
-    const door = backed(c, [t, p("width") - 2 * gap, p("height") - z0 - 2 * gap], x0, 0, z0 + gap, p("bevel"));
-    const [gw, gh, gz] = c.arr("rack.grille") as number[], lift = p("grille_lift");
-    const grille = backed(c, [lift, gw, gh], x0 - t, 0, z0 + gz, 0);
-    const [hd, hw, hh, hy, hz] = c.arr("rack.handle") as number[];
-    const handle = backed(c, [hd, hw, hh], x0 - t, hy, z0 + hz, p("bevel"));
-    return [k.part("plastic_black", door), k.part("metal_dark", grille), k.part("metal_bright", handle)];
+    const k = c.kit, p = box(c), { pan } = lid(c), rect = outlet(c), surround = p("brush_surround"), field = inner(rect, surround), proud = p("lid_proud");
+    const brush = [up(plate(field, 0, pan, (pan + proud) / 2, 0, 0)), up(bars(field, p("brush_ribs"), p("brush_share"), pan, proud, { upright: true }))];
+    return [k.part("metal_bright", up(band(rect, 0, surround, pan, p("trim_height"), p("bevel") / 2, 0))), k.part("rubber_black", brush)];
   },
 };

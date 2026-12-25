@@ -2,7 +2,7 @@
 title: Ideas and improvements not yet done
 tldr: Twenty-four ideas (I-01 to I-24) that came up during the work and were not carried out, each with the reason it matters and a rough size. The first five close gaps in the evidence for the method; the rest extend the asset, the checks and the viewer.
 status: living
-updated: 2026-11-23
+updated: 2026-12-24
 tags: [lessons, ideas, backlog]
 ---
 
@@ -137,7 +137,7 @@ tags: [lessons, ideas, backlog]
 <a id="i-23"></a>
 ### I-23 — The 11 parameters that nothing reads
 
-- **Why.** Every check run warns about them. Some are deliberate records (the owner's 1.4 m and 1.2 m); others are makers' values the model does not use (monitor arm lift and reach, the catalogue size of the emergency stop).
+- **Why.** Every check run warns about them. Some are deliberate records (the owner's 1.4 m and 1.2 m); others are makers' values the model does not use (monitor arm lift and reach). The eleven of today are listed in the description file (`parameters_unused`); two unread guesses, an eye height and a catalogue size of the emergency stop, were deleted on 2026-12-24.
 - **What.** Mark deliberate records as such so the warning lists only real leftovers.
 - **Size.** S.
 
@@ -183,7 +183,7 @@ tags: [lessons, ideas, backlog]
 <a id="i-15"></a>
 ### I-15 — Frame rate and exposure on other devices
 
-- **Why.** All figures come from one Apple M2 and a headless browser capped at 60 frames per second. Touch input was not driven. A weak integrated GPU and a phone were not tested.
+- **Why.** All figures come from one laptop and a headless browser capped at 60 frames per second. Touch input was not driven. A weak integrated GPU and a phone were not tested.
 - **Size.** S.
 
 <a id="i-21"></a>

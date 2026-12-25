@@ -41,7 +41,7 @@ count = { value = 10, unit = "count", fact = "clutch-rollers", class = "assumed"
 shift = { value = 9, unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from free to gripping, drawn much larger than it is." }
 
 [flywheel]
-disc = { value = [340, 650, 720], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: 11.6 kg m2. With the shaft, the wheel and the rotor of the motor, 10.3 together, that is the 22 kg m2 of LFR-01." }
+disc = { value = [650, 720], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: from and to in height; its radius is half the diameter in the next line. 11.6 kg m2. With the shaft, the wheel and the rotor of the motor, 10.3 together, that is the 22 kg m2 of LFR-01." }
 diameter = { value = 680, unit = "mm", fact = "flywheel-diameter", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts say." }
 hub = { value = [55.3, 105, 630, 784], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: bore, radius, from, to; its upper end is one half of the coupling." }
 mark = { value = [120, 332, 26, 1.2], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a white stripe painted on it, so that one sees whether it turns: from, to, how wide, how thick." }
@@ -62,5 +62,7 @@ stator = { value = [235.5, 160, 960, 1420], unit = "mm", range = 10, class = "as
 ends = { value = [225, 172, 48], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: heads of the copper winding: outside, inside, how far they stand out." }
 rotor = { value = [157, 970, 1410, 47.5], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: iron core that turns: radius, from, to; radius of its shaft." }
 shaft = { value = [786, 1580, 105, 850], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from, to; the other half of the coupling: radius, and as high as this." }
-box = { value = [250, 420, 260, 1080, 1320], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: cable box: from, to, how wide, from which height, to which." }
+box = { value = [250, 420, 260, 1080, 1320], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: terminal box: from, to, how wide, from which height, to which." }
 box_at = { value = 60, unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: away from the cut." }
+eyes = { value = [14, 40, 20, 1485], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the two lifting eyes on the housing, by which the motor is lifted off: the bar across, the hole across, the boss each stands on, and their height: above the ribs, under the upper end shield." }
+eyes_at = { value = [135, 315], unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: opposite each other, between two ribs and away from the terminal box." }

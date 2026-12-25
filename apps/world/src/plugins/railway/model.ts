@@ -45,7 +45,7 @@ export const trainSettingsSchema = z.object({
   comes: seconds.default(0).describe('Seconds after the beginning at which it comes onto the line'),
   driver: z.enum(['hand', 'automatic']).default('automatic').describe('automatic: it drives itself until a person takes its seat. hand: it stands and waits for a person to take its seat. To put somebody straight into the train, add &surface=ride:<part> (rides along) or &surface=drive:<part> (sits down to drive) to the scene link'),
   ready: z.tuple([seconds, seconds]).default([0, 0]).describe('Earliest and latest second at which it is ready to leave; when exactly is drawn anew for each run'),
-  timetable: z.array(timetableStopSchema).max(40).default([]).describe('The stations on its way, in order: when it is due there, and where it stops. The last one is where its run ends; without a timetable it runs to the end of the line'),
+  timetable: z.array(timetableStopSchema).max(200).default([]).describe('The stations on its way, in order: when it is due there, and where it stops. The last one is where its run ends; without a timetable it runs to the end of the line'),
 }).strict()
 export type TrainSettings = z.infer<typeof trainSettingsSchema>
 

@@ -11,7 +11,7 @@ crew-mass = { value = "200 kg", allowed = [0, 320], label = "Weight of the crew 
 # pull and brakes
 drive-share = { value = 0.85, range = 0.03, label = "Share of the engine's work that gears and axles pass on", evidence = "Usual for an automatic gearbox and four driven wheels." }
 turning-mass = { value = 0.05, range = 0.02, label = "Weight that wheels and engine seem to add, because they have to be spun up, as a share of the car's", evidence = "Usual for a car in its middle gears." }
-pull-most = { value = "12 kN", range = 2, label = "Push at the wheels in the lowest gear, at most", evidence = "Own estimate; set with the two above so that it reaches 100 km/h in the time its fact sheet gives." }
+pull-most = { value = "12 kN", range = 2, label = "Push at the wheels in the lowest gear, at most", evidence = "Own estimate; set with the share of the work and the turning mass so that it reaches 100 km/h in the 10.5 s of its card." }
 push-builds = { value = "0.25 s", range = 0.1, label = "Time in which the push has built up to two thirds", evidence = "Own estimate for a diesel with an automatic gearbox." }
 reverse-speed = { value = "25 km/h", range = 8, label = "Fastest in reverse", evidence = "Own estimate." }
 engine-holds = { value = "0.6 m/s2", unit = "m/s2", range = 0.2, label = "What the engine takes off the speed each second with the foot off", evidence = "Own estimate." }
@@ -21,7 +21,7 @@ brake-in-bend = { value = 0.8, allowed = [0.7, 0.9], label = "Share of the grip 
 rolling = { value = 0.012, allowed = [0.009, 0.015], label = "Rolling resistance as a share of the weight", evidence = "Usual for winter tyres on asphalt." }
 wet = { value = 0.65, allowed = [0.5, 0.75], label = "Grip on a wet road, as a share of that on a dry one", evidence = "Own estimate, usual for asphalt with good tyres; standing water takes more." }
 reaction = { value = "1 s", allowed = [0.7, 2], label = "From seeing it to the foot on the brake", evidence = "Usual assumption; tired or busy with the radio it is longer." }
-at-once = { value = "6 m", allowed = [3, 10], label = "Way in which a car must be able to stop to count as stopping at once", class = "decided", evidence = "Our choice for the stop line, the driver's second included. The rule names no number." }
+at-once = { value = "6 m", allowed = [3, 10], label = "Way in which a car must be able to stop to count as stopping at once", class = "decided", evidence = "Our choice for the stop line: the driver's second and the braking together, enough from about 15 km/h. The rule names no number." }
 # steering
 steer-rate = { value = "60 deg", unit = "deg", range = 20, label = "Turn of the front wheels in a second when it hardly rolls; the faster it drives, the calmer the hands", evidence = "Own estimate: a little over a second from the middle to the end." }
 answers = { value = "0.12 s", range = 0.05, label = "Time in which the car has followed its front wheels to two thirds", evidence = "Own estimate." }

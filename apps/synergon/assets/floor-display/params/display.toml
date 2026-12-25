@@ -1,22 +1,43 @@
-# Nominal dimensions for the demonstration asset, authored in metres.
-[display]
-width = { value = 1.22, unit = "m", class = "invented", tier = "layout", evidence = "Nominal room-layout concept geometry." }
-height = { value = 0.704, unit = "m", class = "invented", tier = "layout", evidence = "Nominal room-layout concept geometry." }
-thickness = { value = 0.054, unit = "m", class = "invented", tier = "layout", evidence = "Nominal room-layout concept geometry." }
-centre = { value = 1.52, unit = "m", class = "invented", tier = "layout", evidence = "Nominal room-layout concept geometry." }
-standoff = { value = 0.092, unit = "m", class = "invented", tier = "layout", evidence = "Nominal room-layout concept geometry." }
-border = { value = 0.019, unit = "m", class = "invented", tier = "layout", evidence = "Nominal room-layout concept geometry." }
-glass_lift = { value = 0.0007, unit = "m", class = "invented", tier = "layout", evidence = "Nominal room-layout concept geometry." }
-bevel = { value = 0.006, unit = "m", class = "invented", tier = "layout", evidence = "Nominal room-layout concept geometry." }
-base_depth = { value = 0.7, unit = "m", class = "invented", tier = "layout", evidence = "Nominal room-layout concept geometry." }
-base_width = { value = 0.86, unit = "m", class = "invented", tier = "layout", evidence = "Nominal room-layout concept geometry." }
-base_height = { value = 0.05, unit = "m", class = "invented", tier = "layout", evidence = "Nominal room-layout concept geometry." }
-post_depth = { value = 0.075, unit = "m", class = "invented", tier = "layout", evidence = "Nominal room-layout concept geometry." }
-post_width = { value = 0.095, unit = "m", class = "invented", tier = "layout", evidence = "Nominal room-layout concept geometry." }
+# Freestanding display: sizes of a flat set on a floor stand, of no particular make, in metres. A concept product: "assumed" = the
+# usual size of such products; "invented" = chosen for the drawing.
 
-# Ports (the cords run down inside the post and leave it at its foot).
+[display]
+width = { value = 1.22, unit = "m", range = 0.03, class = "assumed", basis = "standard_default", tier = "critical", evidence = "Outer width of the set: about that of a set of the 55-inch class. With the border it gives the lit area's width, which the viewing check reads." }
+height = { value = 0.704, unit = "m", range = 0.02, class = "assumed", basis = "standard_default", tier = "critical", evidence = "Outer height of the set: about that of a set of the 55-inch class. With the border it gives the lit area's height, which the viewing check reads." }
+centre = { value = 1.52, unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "critical", evidence = "Height of the screen's middle above the floor: about eye height for people who stand round the display (1.5 to 1.7 m). The viewing check reads it." }
+standoff = { value = 0.092, unit = "m", class = "invented", tier = "cosmetic", evidence = "From the column's axis forward to the set's middle plane; chosen so that the head fits between column and set." }
+thickness = { value = 0.054, unit = "m", range = 0.015, class = "assumed", basis = "convention", tier = "layout", evidence = "Thickness of the set at its bulge: large flat sets are 50 to 80 mm thick there." }
+edge = { value = 0.03, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Thickness of the set at its edge; the rest of its thickness is the rear shell's bulge. Large flat sets are 25 to 35 mm thick at the edge." }
+border = { value = 0.019, unit = "m", range = 0.008, class = "assumed", basis = "convention", tier = "layout", evidence = "From the housing's edge to the lit area, the same on all four sides: a narrow border of a professional set (10 to 25 mm). It gives the lit area's size." }
+corner = { value = 0.008, unit = "m", class = "invented", tier = "cosmetic", evidence = "Corner radius of the housing seen from the front; chosen for the drawing." }
+bevel = { value = 0.004, unit = "m", class = "invented", tier = "cosmetic", evidence = "Edge break of the housing, the stand and the bracket; drawing device." }
+lip = { value = 0.0012, unit = "m", class = "invented", tier = "cosmetic", evidence = "How far the bezel stands in front of the face the lit area lies on; chosen for the drawing, so that the lit area is set in." }
+mark = { value = [0.05, 0.005, 0.0006], unit = "m", class = "invented", tier = "cosmetic", evidence = "The small plain plate in the middle of the lower border, where a set carries its mark and its light [width, height, how far it stands out]; drawn plain, a step lighter than the bezel, so that the face reads as a set's and not as a picture frame." }
+bezel_depth = { value = 0.014, unit = "m", class = "invented", tier = "cosmetic", evidence = "Depth of the bezel, front to back; behind it the rear shell begins. Chosen for the drawing." }
+bulge = { value = [0.075, 0.03, 0.03], unit = "m", class = "invented", tier = "cosmetic", evidence = "The rear shell's bulge [set in from the housing's edge, its sides slope in by this more, its corner radius]; chosen for the drawing, so that the connection panel lies on its rear face." }
+vent = { value = [0.025, 0.045], unit = "m", class = "invented", tier = "cosmetic", evidence = "Band of vent ribs along the top of the bulge's rear face [below the bulge's upper edge, height of the band]; chosen for the drawing." }
+vent_ribs = { value = 6, unit = "count", class = "invented", tier = "cosmetic", evidence = "Vent ribs drawn; chosen for the drawing." }
+vent_share = { value = 0.4, unit = "ratio", class = "invented", tier = "cosmetic", evidence = "Share of its pitch a vent rib fills; drawing device." }
+vent_proud = { value = 0.0015, unit = "m", class = "invented", tier = "cosmetic", evidence = "How far a vent rib stands out of the rear shell; chosen for the drawing." }
+glass_lift = { value = 0.0007, unit = "m", class = "invented", tier = "cosmetic", evidence = "Drawing device: the lit sheet lies this far in front of the housing's face, so that the two never share a plane." }
+round_sides = { value = 12, unit = "count", class = "invented", tier = "cosmetic", evidence = "Corners a round part (foot, bolt head) is drawn with; drawing device." }
+base_depth = { value = 0.7, unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "layout", evidence = "Depth of the stand's base plate: stands for sets of this size have a base 0.6 to 0.8 m deep, so that the set cannot tip." }
+base_width = { value = 0.86, unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "layout", evidence = "Width of the stand's base plate, about two thirds of the set's width." }
+base_height = { value = 0.05, unit = "m", class = "invented", tier = "layout", evidence = "Top of the base plate above the floor, its feet included; chosen for the drawing. The cords leave the column a little above it." }
+base_corner = { value = 0.06, unit = "m", class = "invented", tier = "cosmetic", evidence = "Corner radius of the base plate seen from above; chosen for the drawing." }
+base_chamfer = { value = 0.012, unit = "m", class = "invented", tier = "cosmetic", evidence = "How far the base plate's upper rim is cut back, so that nobody stumbles over a square edge; chosen for the drawing." }
+foot = { value = [0.022, 0.012, 0.07], unit = "m", class = "invented", tier = "cosmetic", evidence = "The base plate's four feet [radius, height, set in from the plate's edges]; chosen for the drawing." }
+post_depth = { value = 0.075, unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Depth of the stand's column, front to back: columns of display stands are about 75 by 95 mm. The cords leave its rear face." }
+post_width = { value = 0.095, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Width of the stand's column: columns of display stands are about 75 by 95 mm." }
+post_corner = { value = 0.012, unit = "m", class = "invented", tier = "cosmetic", evidence = "Corner radius of the column's section; chosen for the drawing." }
+channel = { value = [0.06, 0.012, 0.002], unit = "m", class = "invented", tier = "cosmetic", evidence = "The channel for the cords down the column's rear [width, depth, how far its cover strip lies below the rear face]; chosen for the drawing. It is open at the foot, where the two ports are." }
+head = { value = [0.3, 0.3, 0.006], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "The plate that holds the set on the column [width, height, thickness]: mounting plates for sets of this size are 0.3 to 0.4 m square." }
+head_neck = { value = 0.06, unit = "m", class = "invented", tier = "cosmetic", evidence = "The block between the column and the mounting plate is this much smaller than the plate all round; chosen for the drawing." }
+head_bolts = { value = [0.2, 0.008, 0.003], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "The four bolts of the mounting plate [distance between them across and up, radius of a head, height of a head]: a hole pattern of 200 mm is one of the usual ones." }
+
+# Ports (the cords run down inside the column and leave it at its foot).
 [ports]
-power_y = { value = -0.025, unit = "m", class = "invented", tier = "layout", evidence = "Where the power cord leaves the post's rear face: its one half." }
-video_y = { value = 0.025, unit = "m", class = "invented", tier = "layout", evidence = "Where the video cord leaves the post's rear face: its other half." }
-height = { value = 0.05, unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Cable outlet of a display stand's post, just above its base plate." }
+power_y = { value = -0.025, unit = "m", class = "invented", tier = "layout", evidence = "Where the power cord leaves the column's rear face: its one half." }
+video_y = { value = 0.025, unit = "m", class = "invented", tier = "layout", evidence = "Where the video cord leaves the column's rear face: its other half." }
+height = { value = 0.05, unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Cable outlet of a display stand's column, just above its base plate." }
 power_load = { value = 120, unit = "W", label = "Power drawn", range = 60, class = "assumed", basis = "standard_default", tier = "layout", evidence = "Typical nameplate power of a professional display of 55 to 65 inches at normal brightness (about 90 to 180 W)." }

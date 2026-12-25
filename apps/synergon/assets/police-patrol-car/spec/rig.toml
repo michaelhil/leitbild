@@ -19,7 +19,7 @@ materials = { glass_clear = "glass_dark" }
 triangles = 13500
 
 [materials]
-paint_white  = { color = "#eef0ef", metallic = 0.0, roughness = 0.30 }
+paint_white  = { color = "#dcdfdf", metallic = 0.0, roughness = 0.27 }   # white, dark enough that its forms are seen in full light
 band_blue    = { color = "#143a86", metallic = 0.0, roughness = 0.40 }   # our own blue: band and letters
 trim_dark    = { color = "#2b2e31", metallic = 0.0, roughness = 0.65 }   # what guards the wheel arches and sills, grille, mirrors
 under_dark   = { color = "#26282a", metallic = 0.1, roughness = 0.85 }   # under the car, wheel houses

@@ -2,7 +2,7 @@
 title: Deployment
 tldr: A release is made by hand from a clean checkout of the commit to release; a push to GitHub runs the quick checks and deploys nothing. One whole bun run check on the clean commit builds the viewer, model, wiki and server into one release and leaves a receipt; bun run deploy ships against that receipt without checking again, uploads it through a restricted account, switches the site atomically, checks it over HTTPS at synergon.mightwork.ai and switches back on failure. The host's one-time setup, its service and the cutover from the earlier address are on a page of their own.
 status: living
-updated: 2026-12-22
+updated: 2026-12-24
 tags: [deployment, implementation, wiki, viewer, server]
 ---
 
@@ -218,7 +218,7 @@ stored in the repository.
 `bun run deploy --dry-run` runs steps 1 and 2 for real (about a minute, no check) and prints the probe of step 3 and the
 commands and checks of steps 4 to 7 without running them. **`bun run deploy --prepared`** runs only steps 3 to 8, after
 the same reading of the receipt as in step 2. The retired GitHub workflow used the pair so that the deploy key was on disk only
-for the network part. Measured on 2026-11-23 on the build machine (one Apple M2): a dry run takes about 17 s, of
+for the network part. Measured on 2026-11-23 on the build machine (the project's laptop): a dry run takes about 17 s, of
 which the documentation images take 10 s, `check` 4.5 s and `dist` with its browser test 1.5 s. The same
 pipeline was run end to end against a stand-in server on the build machine (a local folder reached
 through a substitute for `ssh`, and a local web server): three deployments, pruning and an automatic switch back after a deliberately failed check all behaved as
@@ -364,7 +364,7 @@ new bake. The page reads where it lies from `worlds/norway/public.json`, and tak
    both.
 4. The old folder goes by hand, once nobody can have a page open that reads it. Free disk while two lie side by side: 4.5 GB.
 
-**The railway file** (prepared 24 December 2026, not published) lies beside it in a folder of its own, `/srv/synergon/data/maps/norway-railway-20261008/`: `rails.json` (5.3 MB) and `rail-heights.json` (78 KB). No page of Synergon reads it;
+**The railway file** lies beside it in a folder of its own for each edition: `/srv/synergon/data/maps/norway-railway-20261008/` (24 December 2026: heights from Oslo S to Halden only) and `norway-railway-20261008-whole/` (since 25 December 2026: heights of the whole country; Leitbild reads this one). In each are `rails.json` (5.3 MB, the same in both) and `rail-heights.json` (78 KB and 3.0 MB). No page of Synergon reads it;
 Leitbild's server does, once after each start, on the first trip somebody asks for. So it is there before the Leitbild that asks for it, and it is taken away only after that Leitbild has gone. Like every edition it is never changed: more
 heights are a new folder, and a Leitbild release that names it. Without it Leitbild refuses a scene with a trip, with the file's name and the answer it got, and everything else runs as before.
 

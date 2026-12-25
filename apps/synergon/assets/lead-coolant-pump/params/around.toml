@@ -25,6 +25,7 @@ duct = { value = [10, 9], unit = "mm", class = "assumed", basis = "by_eye", tier
 [lead]
 levels = { value = [-1400, -2100, -2490], unit = "mm", range = 30, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout at full flow: cold lead 4.60, hot lead 3.90, lead behind the steam generator 3.51 m above the middle of the fuel." }
 gap = { value = 1.5, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the drawn lead keeps off the steel by so much." }
+well = { value = 4, unit = "mm", range = 1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the drawn surface of the cold lead keeps off the pump's column by so much, more than off other steel: the column's welded seams stand 2.5 mm proud and pass it when the pump is lifted out." }
 sheet = { value = 12, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: outside the pump the lead is only a colour on the wall behind it, so thick, and a surface where it ends." }
 behind = { value = 4, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the drawn lead begins so far behind the cut, so that the beads do not run into it." }
 well_end = { value = -4048, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the lead in the column is drawn down to here." }

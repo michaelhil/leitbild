@@ -1,12 +1,27 @@
 ---
 title: Goal assessment
-tldr: Of the first 69 requirements, 55 are met, 11 partly, none not met and 3 not yet done (GitHub and the production wiki). The run shows a credible, modular, parametric, articulated model built from casual photos by AI agents, with honest provenance; it does not show that the sizes are right or that the Skill transfers to another object.
-status: living
-updated: 2026-11-25
+tldr: The assessment of the first run, written on 25 November 2026, with what has changed since. Of the first 69 requirements 55 were met, 11 partly and 3 not yet. The run showed a credible, modular, parametric, articulated model built from casual photos by AI agents, with honest provenance; it did not show that the sizes are right or that the Skill transfers to another object.
+status: stable
+updated: 2026-12-24
 tags: [results, assessment, requirements]
 ---
 
 # Goal assessment
+
+**As assessed on 25 November 2026, when Rig B was the only asset.** The verdicts, the counts and every "not yet"
+below are that day's. Changed since:
+
+- **The three "not yet" are done:** the project is on GitHub, and the wiki is on the production server
+  ([deployment](../50-implementation/deployment.md)).
+- **The Skill was used again:** for a second asset, the [operator desk](../75-operator-desk/overview.md), on 27
+  November (it is at 0.2.0 since), then for a room and a machine. Not yet against sealed tape values
+  ([next steps](../90-next/next-steps.md)).
+- **People, a viewing check, live screens and driving by game controller exist** ([summary](../00-overview/summary.md)).
+  What is left of "later use" is on [next steps](../90-next/next-steps.md): above all the station's own joysticks and
+  pedals moved by real ones.
+- **The first viewer, with its 16 controls and 53 acceptance checks, was removed on 2 December 2026.** Rows that
+  judge it judge a page that no longer exists.
+- **The counts have moved.** Today's are on [Rig B's model card](rig-b-model-card.md).
 
 ## TL;DR
 

@@ -37,7 +37,7 @@ sources = { value = [
 full-height = { value = "4.75 m", range = 0.4, label = "Height of a real one above the reactor's head", class = "assumed", evidence = "Not published in what we read. It has to hold the travel of 3.62 m above its latches; the reactor vessel of this library says some 3 m more than the 1.75 it draws." }
 stack-width = { value = "272 mm", unit = "mm", label = "Coil stack, across its square", class = "document", evidence = "[1] 10.718 inches." }
 stack-bore = { value = "185.5 mm", unit = "mm", range = 0.13, label = "Hole of a cold coil stack", class = "document", evidence = "[3] 7.303 inches." }
-housing-width = { value = "185.5 mm", unit = "mm", label = "Latch housing, outside, at its widest and hottest", class = "document", evidence = "[3] 7.302 inches: a hair less than the hole of the cold stack. So a cold stack does not go over a hot housing." }
+housing-width = { value = "185.5 mm", unit = "mm", label = "Latch housing, outside, at its widest and hottest", class = "document", evidence = "[3] 7.302 inches, 185.47 mm: 0.025 mm less than the hole of the cold stack, which has 7.303 inches, 185.50 mm. Both are shown here to a tenth of a millimetre, so they look alike. So a cold stack does not go over a hot housing." }
 drive-pitch = { value = "304 mm", unit = "mm", label = "From one drive to its nearest neighbour", class = "computed", evidence = "The squares of the fuel are 215 mm wide, and the nearest clusters touch at the corners. Between two coil stacks 32 mm are left for the cooling air." }
 drives = { value = "53 count", label = "Drives on the reactor", class = "document", evidence = "[3] One for each cluster; as in the reactor vessel of this library." }
 # how the rod moves
@@ -68,10 +68,10 @@ indicator-spacing = { value = "95.25 mm", unit = "mm", label = "Coils of the pos
 indicator-error = { value = "4 count", label = "Steps by which the indicator may be wrong", class = "document", evidence = "[8] With both of its groups of coils at work." }
 difference-alarm = { value = "12 count", label = "Difference between counter and indicator that gives the alarm, in steps", class = "document", evidence = "[8] In the text on its alarms." }
 # the whole
-before-running = { value = ["New coil stack down on its ledge all round", "Resistance of the three coils measured through the whole cable", "Nobody on the reactor's head"], label = "Before the drive gets current again, in this order" }
+before-running = { value = ["New coil stack down on its ledge all round", "Resistance of the three coils measured through the whole cable", "Nobody on the platform over the drives or on the reactor's head"], label = "Before the drive gets current again, in this order" }
 over-before-running = { value = ["Fuses of this drive out", "Trip breakers open, locked and tagged"], label = "Must be over before it steps again, in this order" }
 before-startup = { value = ["Counter and indicator agree after ten steps", "Cold fall timed: under 2.7 s", "Fall, currents and resistances compared with last time"], label = "Before the drive is handed back, in this order" }
-before-stepping = { value = ["The reactor stays shut down with this rod all the way out, confirmed by the specialist"], label = "Before this rod is moved out" }
+before-stepping = { value = ["The reactor stays shut down with this rod all the way out, confirmed by the reactor engineer"], label = "Before this rod is moved out" }
 # asked for, and found in no open source
 order-times = { label = "When each coil gets its order within the 780 ms" }
 real-mass = { unit = "kg", label = "Weight of a real drive and of its coil stack" }
@@ -107,7 +107,7 @@ before-lifting = { value = ["Every rod on the bottom, read on the position indic
 is = "machine-part"
 label = "Coils of the position indicator"
 [types.indicator-stack.properties]
-function = { value = "Feel through the steel tube how far up the drive rod reaches. One coil stands for six steps. A real one has 42 coils on 4 m; two pieces of it are drawn." }
+function = { value = "Feel through the steel tube how far up the drive rod reaches. One coil stands for six steps. A real one has 42 coils on 4 m, three more than the 39 that the way of the rod needs; two pieces of it are drawn." }
 material = "Copper coils on a tube of stainless steel"
 mass = { value = "100 kg", class = "computed", evidence = "Own sum: 42 coils and 4 m of tube, whole, of the sizes drawn here." }
 removable = true

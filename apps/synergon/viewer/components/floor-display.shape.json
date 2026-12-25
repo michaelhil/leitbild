@@ -1,6 +1,8 @@
 {"parts":{
-"C_mount panel_dark":[1.5453,0,0,0.025,0.1231,0.2436,0.0016,0,0,0],
-"C_mount metal_dark":[0.58151,-0.0033,0,0.8654,0.0022,0.0027,0.4992,0,0,-0.0047],
-"C_panel plastic_black":[2.8314,-0.092,0,1.62,0.0013,0.3865,0.1317,0,0,0],
+"C_mount stand_graphite":[1.7041,0.0041,0,0.1546,0.0762,0.1523,0.2627,0,0,0.0067],
+"C_mount stand_silver":[0.80229,-0.0145,0,1.089,0.0023,0.0053,0.5329,0,0,-0.0143],
+"C_mount rubber_black":[0.016193,0,0,0.006,0.153,0.3604,0,0,0,0],
+"C_panel bezel_dark":[2.6723,-0.112,0,1.62,0.0001,0.3809,0.1263,0,0,0],
+"C_panel shell_grey":[2.7627,-0.0883,0,1.6258,0.0006,0.3793,0.1274,0,0,0.0003],
 "S_screen screen_process":[1.2159,-0.1197,0,1.62,0,0.3706,0.1167,0,0,0]},
-"materials":{"panel_dark":"8073cbc2f180","metal_dark":"b5ae3af12112","plastic_black":"af2be40be40b","screen_process":"08f2f61969ca"}}
+"materials":{"stand_graphite":"223dec528fef","stand_silver":"2c144975e937","rubber_black":"7eeb8ee75bce","bezel_dark":"28e10dacb662","shell_grey":"04e4aecf247c","screen_process":"08f2f61969ca"}}
