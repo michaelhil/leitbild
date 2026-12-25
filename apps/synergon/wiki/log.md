@@ -4698,7 +4698,7 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 
 - The land out to 35 km is made from about 22 coarse height tiles and is in the picture about a second after "go"; houses, trees and roads follow from near to far. Figures: [the land first](79-geo-data/measurements.md#the-land-first-24-december-2026).
 - The hands are given when what lies within 150 m stands: in Oslo after 4.2 s instead of 6.3.
-- [Process](79-geo-data/process.md), [overview](79-geo-data/overview.md) and [the framed page](50-implementation/framed-page.md) say so. On its branch, not released yet.
+- [Process](79-geo-data/process.md), [overview](79-geo-data/overview.md) and [the framed page](50-implementation/framed-page.md) say so. Released on 25 December, 01:09 UTC.
 ## 2026-12-24 · The Norway page test keeps the pictures that differ
 
 - Twice on this day, on a busy PC and beside other tests, a few dots differed after a lost and restored graphics context; run alone the test passed each time, also eight times in a row with the PC 62 % busy at the start. The cause is not known.
