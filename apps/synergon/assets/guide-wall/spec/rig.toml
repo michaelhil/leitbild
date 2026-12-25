@@ -1,0 +1,33 @@
+# One length of the wall that leads a ferry into its berth. Its facts are the shared component's (packages/components/src/common/guide-wall); a size that is drawn too names its fact
+# (`fact` in params/). A wall is as many of these as it takes, each placed where the one before it ends (D_next).
+#
+# Frame: metres, radians, right-handed, Z up. The origin is at mean sea level at the length's seaward end, on the middle of its 6.0 m; X points along the wall towards land; Y to the
+# left of somebody who looks to land, where the ship lies. Everything below zero is under water: piles and fender legs reach down to a dredged bottom.
+
+asset = "guide-wall"
+title = "Guide wall"
+frame = "Metres, right-handed, Z up. The origin is at mean sea level at the seaward end, on the middle of the 6.0 m; X points along the wall towards land, Y to the left, where the ship lies."
+groups = ["wall"]
+stage = { min = [-0.3, -3.6, -7.6], max = [13.4, 3.4, 4.8] }
+
+[light]
+groups = ["wall"]
+triangles = 1800
+
+[materials]
+concrete      = { color = "#b4b1a8", metallic = 0.0, roughness = 0.90 }
+zinc_grey     = { color = "#9aa0a3", metallic = 0.5, roughness = 0.55 }   # hot-dip galvanised steel
+pile_steel    = { color = "#5b5249", metallic = 0.3, roughness = 0.80 }   # steel piles, weathered
+signal_yellow = { color = "#e0a81c", metallic = 0.0, roughness = 0.55 }   # kerbs, bollard, ladder
+
+[nodes]
+C_guide_wall = { label = "Guide wall, one length", assembly = true }
+D_floor = { parent = "C_guide_wall", label = "Mean sea level at the seaward end, on the middle of the wall" }
+D_next = { parent = "C_guide_wall", label = "Where the next length begins", pos = ["deck.long","0","0"] }
+D_fender_line = { parent = "C_guide_wall", label = "The fenders' face, at mean sea level", pos = ["0","panel.face","0"] }
+C_piles = { parent = "C_guide_wall", group = "wall", label = "Piles", from = [120, -5] }
+C_deck = { parent = "C_guide_wall", group = "wall", label = "Deck", from = [120, 25] }
+C_fender_panels = { parent = "C_guide_wall", group = "wall", label = "Fender panels", from = [120, 10] }
+C_bollard = { parent = "C_guide_wall", group = "wall", label = "Bollard", from = [120, 25] }
+C_railing = { parent = "C_guide_wall", group = "wall", label = "Railing", from = [-60, 20] }
+C_rescue_ladder = { parent = "C_guide_wall", group = "wall", label = "Rescue ladder", from = [120, 5] }

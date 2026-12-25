@@ -70,7 +70,9 @@ export const editions = [
   { asset: "lead-coolant-pump", version: "1" },
   { asset: "safety-injection-accumulator", version: "1" },
   { asset: "electric-regional-train", version: "1" },
+  { asset: "charging-tower", version: "1" },
   { asset: "berthing-dolphin", version: "1" },
+  { asset: "guide-wall", version: "1" },
   { asset: "toll-gantry", version: "1" },
   { asset: "ticket-roof", version: "1" },
 ] as const;
