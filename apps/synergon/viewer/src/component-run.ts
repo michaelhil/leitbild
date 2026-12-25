@@ -132,8 +132,9 @@ export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: 
   drawSettings(); drawBar(); draw(); frame = requestAnimationFrame((t) => { last = t; tick(t); });
   // a machine that is steered stands in a yard of its own; the code for that is fetched only now
   const ready = steered ? import("./drive-stage.ts").then((m) => m.openDrive({ stage: page.stage!, bar: [play, time], again: sim.starts.filter((s) => !page.lesson || s.id === page.lesson.job.begin).map((s) => startButton(s)), lesson: page.lesson, release: page.release!, sim, joints, turns: turning.map(({ by, parts }) => ({ by, nodes: parts.flatMap((id) => card.parts.find((p) => p.id === id)?.node ?? []) })), eye: shown.eye, usual: () => usual, anew: () => anew(), run: () => run, choose, play: go, seen: (eye) => page.note({ eye }) })).then((d) => { if (gone) { d.stop(); return; } drive = d; d.show(0, false); }) : undefined;
+  const about = h("p", "cp-about", sim.about); about.onclick = () => about.classList.toggle("cp-whole");
   return {
-    head: [h("p", "cp-about", sim.about)], body: [settings, notes, rows, h("h2", "cp-head2", "What to bear in mind"), h("ul", "cp-misses", ...sim.misses.map((x) => h("li", null, x))), fold], note: sim.note,
+    head: [about], body: [settings, notes, rows, h("h2", "cp-head2", "What to bear in mind"), h("ul", "cp-misses", ...sim.misses.map((x) => h("li", null, x))), fold], note: sim.note,
     bar: steered ? [] : [play, paces, time], ...(ready ? { ready } : {}), ...(spins || scale ? { aside: h("p", "cp-aside", ...(spins ? [`What turns is shown ${SLOWER} times slower`] : []), ...(scale ? [h("span", "cp-warmth", `${scale.what}: ${told({ unit: scale.unit, digits: 0 }, scale.from)}`, h("i", null), told({ unit: scale.unit, digits: 0 }, scale.to))] : [])) } : {}), stand() { stand(pointed); warm(pointed); }, stop() { gone = true; cancelAnimationFrame(frame); drive?.stop(); for (const t of turning) t.angle = 0; page.move({}, angles()); page.light([]); page.mark({}); if (scale) page.warm({}); },
   };
 }
