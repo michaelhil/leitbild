@@ -164,8 +164,11 @@ export interface SimulationCapability {
   readonly output: z.ZodType
   readonly schedulable?: boolean
   /** `system`: called only by World core for a caller it admits (a plugin's observation Capabilities);
-   * never on the public path or in the AI catalog. */
-  readonly audience?: 'system'
+   * never on the public path or in the AI catalog.
+   * `persons`: what the scene's AI agents are not to learn of or do (an instructor's fault, D-88). World answers it only
+   * where the call itself says that a person makes it (Actor.person): an agent, a service and a caller that says nothing
+   * are refused before the plugin is asked, and it stands in no list of what can be called. A scene's own event may give such a command. */
+  readonly audience?: 'system' | 'persons'
   /** What a successful result publishes for other Modules to present (contracts resources.ts):
    * `embedded-view` where the result carries an embedded view publication in `view`. */
   readonly publishes?: ReadonlyArray<CapabilityPublication>

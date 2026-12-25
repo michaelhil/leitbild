@@ -1528,14 +1528,17 @@ const invokeCapability = async (
       return json({ result: workspaceCapability.output.parse(result) })
     }
 
-    const descriptor = runtimeCapabilityDescriptorsFor(registry).find(candidate => candidate.id === capabilityId)
-    if (!descriptor) return apiError(404, 'capability_not_found', 'Capability not found')
+    // One for persons only stands in no list; the scene refuses it to everybody else.
+    const forPersons = registry.installedCapabilities.find(({ capability }) => capability.id === capabilityId && capability.audience === 'persons')
+    if (forPersons === undefined && !runtimeCapabilityDescriptorsFor(registry).some(candidate => candidate.id === capabilityId)) return apiError(404, 'capability_not_found', 'Capability not found')
     const sceneId = requireSceneResource(invocation)
     const runtime = await registry.load(sceneId)
-    if (!runtime.capabilities().capabilities.some(candidate => candidate.id === capabilityId)) {
+    const { capabilities, runtimes } = runtime.capabilities()
+    if (forPersons === undefined ? !capabilities.some(candidate => candidate.id === capabilityId) : !runtimes.some(active => active.id === forPersons.runtimeId)) {
       return apiError(409, 'capability_not_active', `Capability is not active in this scene: ${capabilityId}`)
     }
-    const actor = buildSceneActorForAccess(invocation.access)
+    const caller = buildSceneActorForAccess(invocation.access)
+    const actor = invocation.access.actor.kind === 'human' ? { ...caller, person: true as const } : caller
     const transitionRequest = capabilityId === procedureRunTransitionCommandKind ? procedureTransitionInputSchema.parse(invocation.input) : undefined
     const transitionPayload = transitionRequest === undefined ? undefined : (() => {
       const { nextDetail: _nextDetail, ...canonical } = transitionRequest

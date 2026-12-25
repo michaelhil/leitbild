@@ -1,5 +1,6 @@
 import { rawObjectReadPolicy } from '../plugins/inspection.ts'
 import { audienceVisibleTo } from '../model/audience.ts'
+import { rejectCapabilityToOthers } from '../../simulation/capability-rejection.ts'
 import { createQueryReadPolicy, type QueryReadPolicy } from '../../simulation/query-read-policy.ts'
 import type { WorkspaceId } from '@leitbild/contracts'
 import { randomUUID } from 'node:crypto'
@@ -628,6 +629,8 @@ export const createSceneRuntime = async (config: {
         try {
           const active = runtimeCapabilities.get(binding.capabilityId)
           if (!active || active.capability.kind !== 'query') throw new Error(`Observation requires an active read-only capability: ${binding.capabilityId}`)
+          // What a run observes, everybody reads in it.
+          if (active.capability.audience === 'persons') rejectCapabilityToOthers(binding.capabilityId)
           const input = active.capability.input.parse({ ...binding.input, targetObjectId: run.scope.plantId })
           const targets = active.capability.inspectObjectIds?.(input) ?? []
           if (!targets.includes(objectIdSchema.parse(run.scope.plantId)) || targets.some(target => target !== run.scope.plantId)) {
@@ -1395,6 +1398,7 @@ export const createSceneRuntime = async (config: {
   // admitted by World core; the viewer stamp follows in
   // invokeCapabilityThroughRuntime.
   const admit = (actor: Actor, capabilityId: string): void => {
+    if (runtimeCapabilities.get(capabilityId)?.capability.audience === 'persons' && actor.person !== true) rejectCapabilityToOthers(capabilityId)
     assertSceneCapabilityAllowed(sceneRoles, actor, capabilityId)
     // Deny by default: a side view reaches only Capabilities of role-aware
     // plugins, which answer within its picture. World's own operations and any
