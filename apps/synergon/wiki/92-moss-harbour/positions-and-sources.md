@@ -29,6 +29,7 @@ How the place looks and what the sets are: [Moss harbour](overview.md).
 | Zoning | [Planning paper of 2020](https://www.moss.kommune.no/_f/ic11ccc5a-000e-4c08-a6df-2c49230f7e70/planinitiativ-moss-havn302414.pdf) | Read, nothing copied | Stacks at most five high, 16 m; size of the bulk store |
 | Port's own pages | [Cranes](https://www.moss-havn.no/nyheter/kranene-hos-moss-havn), [electrification](https://www.moss-havn.no/elektrifisering-i-moss-havn) | Read, nothing copied | Which cranes there are; that a charging tower was built in 2021 |
 | Picture 1 | [The yard from the air, September 2022](https://cdn.prod.website-files.com/601cfbf1f24194147652f3e6/640740130e5a6cec8a720c4c_Moss%20Havn%20-%20Aktivitet%20%20i%20Containerhavn%20sept%202022%20Drone-0221.jpg) | All rights reserved: looked at, never copied or traced | The mobile crane stood on the small pier, its boom raised |
+| Picture 2 | [The harbour from the air, 5 May 2020](https://commons.wikimedia.org/wiki/File:Moss_Havn_-_Mai_2020-0366.jpg) | CC BY-SA 4.0, by Trygvesorli: looked at, nothing copied or measured | Berths, quay and rows lie as here; mooring points; concrete blocks along the tracks; a tall housing at the outer berth |
 | Street picture | [Street View at the main gate, July 2018](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=59.43060,10.65745&heading=150) | All rights reserved: looked at, nothing copied, no position taken | That there is a fence at the gate, of which kind; the crane's boom parked up |
 
 The quay register is left out: its record says one licence and its data another, so nothing here is copied from it.
@@ -193,10 +194,11 @@ With the components themselves, the same day:
 | Do the ferry and the bridge meet? | Yes: the flap lies on the bridge, and the way from the car deck over the bridge to the road is level to within 0.2 m |
 | Does a box, a pole or a wire of the page touch another? | No. Every box keeps 0.5 m from the line of poles along the port road |
 | Is anything of the page's own in the way? | No longer. The page built a small pier with a boat at the outer dolphin, since the map has the dolphins as a pier. The entry takes it out by a point on it. The page keeps one straight piece of a pier that is drawn as an area, so the point is the middle of that piece, not of the map's outline |
-| What is seen from 2 km out on the water? | Both cranes, the boxes and the ferry. The quays and the berths are not made out |
-| What does it cost to draw? | From the water at 200 m, the set `afloat` without the container ship: 463 draw calls, 1.9 million triangles, 60 pictures a second on an Apple M2 |
+| How does the container ship lie? | On its waterline, along the quay under the crane's boom. Its boxes reach about 20 m above the water; the spreader is parked 25 m above the quay, between the crane's legs |
+| What is seen from 2 km out on the water? | Both cranes, the boxes and the ships. The quays and the berths are not made out |
+| What does it cost to draw? | From the water at 200 m, the set `afloat` with both ships: 480 draw calls, 1.9 million triangles, 60 pictures a second on an Apple M2 |
 
-*Not verified yet:* the container ship; the other views beside published pictures.
+*Not verified yet:* the views from the road and from a train beside published pictures: no open picture of either was found.
 
 **Beside picture 1** (the yard from the air, September 2022; looked at on 25 December 2026, nothing measured in it):
 
@@ -206,5 +208,14 @@ With the components themselves, the same day:
 | The mobile crane on the small pier, its boom raised | The yard is much fuller there, most of all in the south and along the shore. The set shows the day of the survey |
 | Long rows of boxes beside the railway | A steel wall, brown with rust, stands along the land side of the tracks. The page draws a low grey one |
 
+**Beside picture 2** (the harbour from the air, May 2020; the page seen from the same spot, its height guessed):
+
+| Same | Not the same |
+|---|---|
+| Pier, container quay, small pier and shore; both ferry berths, with the guide wall and the two dolphins between them | A chimney stands behind the railway; the page has none |
+| A container ship at the quay, bow south, under the one gantry crane | The mobile crane stood north of the container quay that day |
+| Boxes in long rows by the tracks, a single row along the shore | The shore is a bank of broken rock; the page draws mostly grass |
+| | South of the quay lie two mooring points, no boats. The page's decks and boats there are taken out |
+
 The steel wall is on the map (way 1220577297, metal, 721 m). By the survey its top is about 3 m above the ground beside the tracks, 4 m or more in places. It belongs to the railway, not to
-this place, so it is not in the files. The picture does not show whether a fence stands on the port's side.
+this place, so it is no part in the files; the place's entry tells the map's wall its height and colour. The picture does not show whether a fence stands on the port's side.

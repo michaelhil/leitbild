@@ -1,0 +1,161 @@
+# The newer extrusion tower of a works for sea cables: a plain square shaft of concrete with a raised head along one side, cast in 69 days in 2022. Fictional in name; its sizes, its faces
+# and its place are those of the newer tower at the cable works at Halden, from open maps, the laser map and photographs.
+# It is here as a landmark: seen from the fjord and the town at up to several kilometres, and close by from the works' own roads.
+#
+# Does the value set fit together? (own arithmetic)
+#   height      published as 152.89 m, without saying from where. The laser map has the main roof at +141.7 m over the sea and the highest things at +152 m, on ground at
+#               +4.4 m; the plan allows +155 m. So 152.89 m is a level over the sea, and the tower stands 148.5 m over its ground, its roof 137.3 m.
+#   concrete    6,930 m³ at 2,450 kg/m³ are 16,980 t; published: 17,000 to 17,500 t. Over 137 m that is 50 m³ for a metre of height.
+#   casting     148 m in 69 days are 2.1 m a day; published: about 2.5 m.
+#   lamps       one level at the top, one at 68.5 m: 70 m to the roof's corners, where the rule allows 75 m.
+label = "Cable tower, 153 m"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own judgement, read from no source. The works publishes little of its towers; places on the faces are read off photographs."
+
+[properties]
+function = { value = "The newer of two towers in which a works puts the insulation on high-voltage cables for the sea. A cable that hangs straight down while the plastic sets stays round, with the conductor in its middle; hence the height.", label = "What it does" }
+make = { value = "Grovberg", label = "Make", class = "decided", evidence = "A fictional make and model that stands in for the real ones." }
+model = { value = "TÅRN 153", label = "Model", class = "decided", evidence = "Tårn is Norwegian for tower; 153 is the level of its top over the sea, in metres. A fictional make and model that stands in for the real ones." }
+not-drawn = { value = ["Floors, lifts, pipes and machines inside", "The halls round the foot", "Signs"], label = "Left out", class = "decided", evidence = "It is seen from outside, and its place brings the halls." }
+top-level = { value = "152.89 m", label = "Its top, over the sea; published as its height", class = "document", evidence = "[1] It does not say from where it is measured. Our own reading: from the sea, by [2] and the plan's limit of +155 m [3]." }
+height = { value = "148.5 m", range = 1, label = "Height over its ground, to the lamp on its head", class = "computed", evidence = "The top's level less the ground's." }
+roof-height = { value = "137.4 m", range = 0.6, label = "Height of the main roof over the ground", class = "document", evidence = "[2] +141.7 m on ground at +4.4 m. The plan's text says 138 m [3]." }
+head-depth = { value = "5.6 m", range = 0.4, label = "Depth of the raised head; it runs over the whole width", class = "document", evidence = "[2] 5.5 to 6 m in a grid of 1 m, along the side that bears 208 degrees; its end is seen in [9]." }
+side = { value = "19.9 m", range = 0.2, label = "Side of its square plan", class = "document", evidence = "[4] The outline on the open map, measured." }
+ground-level = { value = "4.4 m", range = 0.2, label = "Ground at its foot, over the sea", class = "document", evidence = "[2] The terrain model." }
+built = { value = "2022: cast in 69 days, day and night, about 2.5 m a day", label = "Built", class = "document", evidence = "[5] The report on its casting." }
+concrete-volume = { value = "6930 m3", label = "Concrete in it", class = "document", evidence = "[6] A talk's slides, seen in a search extract only." }
+concrete-mass = { value = "17000 t", range = 500, label = "Weight of its concrete", class = "document", evidence = "[5] 17,000 to 17,500 t, and 900 t of steel in it." }
+lights = { value = "Steady red on the top and at half height, on all four sides.", label = "Obstacle light", class = "decided", evidence = "The rule for 100 to 150 m: steady red on the top, and red between, at most 75 m apart, four to a level on a square thing [7]. From 150 m on it asks for flashing white. Which lamps it really has was not found." }
+lamp-level = { value = "68.5 m", label = "Height of its lower red lamps (our own)", evidence = "Half height, as the rule asks [7]." }
+hall-height = { value = "10 to 26 m", label = "Roofs of the building round its foot, over the ground", class = "document", evidence = "[2] It stands in a notch of the new factory building." }
+process = { value = ["The conductor is drawn up to the top", "It turns over a wheel and comes down through a tube", "Hot plastic is pressed round it", "Under pressure and heat the plastic sets, and the cable cools on its way to the foot"], label = "What happens inside", class = "document", evidence = "[8] the same process at another works, planned." }
+sources = { value = [
+  "[1] The works on its new factory, https://www.nexans.com/press-releases/nexans-finalizes-expansion-of-world-class-subsea-cable-facility-in-norway-to-address-global-demand/, read",
+  "[2] The mapping authority's height data through its open services: laser surface model and terrain model, https://hoydedata.no, read",
+  "[3] The town's landscape analysis for the works' plan, 2021, https://www.halden.kommune.no/_f/ic1f72162-dc04-4824-9d2d-118beddd46a9/00723887_b_landskapsanalyse.pdf, read",
+  "[4] OpenStreetMap (ODbL), way 1289792192, https://www.openstreetmap.org/way/1289792192, read",
+  "[5] The broadcaster on the 69 days, https://www.nrk.no/osloogviken/slik-har-de-laget-norges-hoyeste-bygg-pa-69-dager-1.16036875, read",
+  "[6] A talk on its casting, https://betong.net/wp-content/uploads/Foredrag-F.-Skattun-13.okt_.-22.pdf, extract",
+  "[7] The Norwegian rule on marking obstacles to flying, sections 15 and 16, https://lovdata.no/dokument/SF/forskrift/2014-07-15-980, read",
+  "[8] The environmental report of a planned works of the same kind, https://www.aquora.co.uk/files/uploads/EIA-Report-Chapter-2-Project-Description.pdf, read",
+  "[9] A free photograph of it when new, looked at, https://commons.wikimedia.org/wiki/File:Nexans_Halden_01.jpg, read",
+], label = "Sources" }
+
+[carried.synergon]   # the heading it stands under
+group = "Cable works"
+
+[parts]
+shaft = { is = "./shaft" }
+roof = { is = "./roof" }
+roof-rail = { is = "./roof-rail" }
+head = { is = "./head" }
+head-rail = { is = "./head-rail" }
+windows = { is = "./windows" }
+door = { is = "./door" }
+louvre = { is = "./louvre" }
+stair = { is = "./stair" }
+stair-landings = { is = "./stair-landings" }
+light-seats = { is = "./light-seats" }
+obstacle-light = { is = "./obstacle-light" }
+
+[types.shaft]
+is = "machine-part"
+label = "Shaft"
+[types.shaft.properties]
+function = { value = "Carries everything, and holds the tubes in which the cables hang. Cast without a stop, about two metres a day: the bands across it are the days." }
+material = "Reinforced concrete"
+removable = false
+
+[types.roof]
+is = "machine-part"
+label = "Roof"
+[types.roof.properties]
+function = { value = "A flat roof." }
+material = "Concrete, roofing felt"
+removable = false
+
+[types.roof-rail]
+is = "machine-part"
+label = "Roof rail"
+[types.roof-rail.properties]
+function = { value = "Keeps people on the roof from its edge." }
+material = "Galvanised steel"
+removable = false
+
+[types.head]
+is = "machine-part"
+label = "Raised head"
+[types.head.properties]
+function = { value = "Along one side the tower goes on about 10 m over its roof, for lift and stair." }
+material = "Reinforced concrete"
+removable = false
+
+[types.head-rail]
+is = "machine-part"
+label = "Rail on the head"
+[types.head-rail.properties]
+function = { value = "Keeps people from the head's edge." }
+material = "Galvanised steel"
+removable = false
+
+[types.windows]
+is = "machine-part"
+label = "Windows"
+[types.windows.properties]
+function = { value = "Small windows, one above the other, where people work or pass inside." }
+material = "Glass in a metal frame"
+removable = false
+
+[types.door]
+is = "machine-part"
+label = "Door at the foot"
+[types.door.properties]
+function = { value = "The way in from the ground. The halls round the foot hide most of it." }
+material = "Steel"
+removable = false
+
+[types.louvre]
+is = "machine-part"
+label = "Louvres"
+[types.louvre.properties]
+function = { value = "Let air in and out." }
+material = "Metal"
+count = "2 count"
+removable = false
+
+[types.stair]
+is = "machine-part"
+label = "Outside stair"
+[types.stair.properties]
+function = { value = "The way out in an emergency, and up to the roof on foot: a spiral stair on the outside from the ground to the roof." }
+material = "Galvanised steel"
+removable = false
+
+[types.stair-landings]
+is = "machine-part"
+label = "Landings and doors of the stair"
+[types.stair-landings.properties]
+function = { value = "Where the stair is reached from inside: a floor and a sheet of steel before a door." }
+material = "Galvanised steel"
+removable = false
+
+[types.light-seats]
+is = "machine-part"
+label = "Seats of the obstacle light"
+[types.light-seats.properties]
+function = { value = "Posts and brackets that hold the red lamps clear of roof and wall." }
+material = "Galvanised steel"
+removable = false
+
+[types.obstacle-light]
+is = "machine-part"
+label = "Obstacle light"
+[types.obstacle-light.properties]
+function = { value = "Warns aircraft at night. All its lamps are lit together." }
+material = "Red glass"
+count = "8 count"
+removable = false

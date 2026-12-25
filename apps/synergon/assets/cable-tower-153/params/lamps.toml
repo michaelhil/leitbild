@@ -1,0 +1,8 @@
+# The obstacle light. What this tower really carries is not known. Steady red on the top and at half height is the rule's way for 100 to 150 m over the ground; from 150 m on it asks for flashing white.
+[lights]
+lens = { value = [0.2, 0.4, 0.12], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: a lens's radius and height, and its post." }
+top = { value = [[9.35, -9.35, 148.1], [-9.35, -9.35, 148.1], [9.35, 9.35, 138.7], [-9.35, 9.35, 138.7]], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: one at each corner, two of them on the head." }
+foot = { value = [147.0, 147.0, 137.4, 137.4], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "What each of them stands on." }
+side = { value = [[0.0, 0.0, 68.5], [1.0, 0.0, 68.5], [2.0, 0.0, 68.5], [3.0, 0.0, 68.5]], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: [face, across, height]: one on each face at half height, as the rule asks over 75 m." }
+arm = { value = 0.55, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far a bracket stands out of the wall." }
+round = { value = 16, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Facets round a lens." }

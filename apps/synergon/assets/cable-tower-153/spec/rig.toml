@@ -1,0 +1,46 @@
+# The newer of the two cable towers at Halden, 19.9 m square; it is published as 152.89 m, which is its level over the sea: it stands 148.5 m over its ground.
+# Its facts are the shared component's (packages/components/src/common/cable-tower-153). Fictional in name: it bears no mark and no word.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the ground under the middle of the plan; X points out of the face with the door.
+# Faces are counted counter-clockwise: +X the door, +Y the stair, -X the louvres; the raised head runs along the whole -Y side. In its place +X bears 118 degrees. The hall round its foot is the site's.
+# Drawn by the functions of assets/cable-tower-122. Hollow: walls and a roof, no floors. No [ways] and no clearance: nothing of it moves or comes off.
+
+asset = "cable-tower-153"
+title = "Cable tower, 153 m"
+frame = "Metres, right-handed, Z up. The origin is on the ground under the middle of the plan; X points out of the face with the door."
+groups = ["shaft", "fittings", "lamps"]
+stage = { min = [-13, -13, 0], max = [13, 13, 150] }
+
+# The light version, the one that people see: the page of Norway shows it from 40 m on. Every part is in it; steps, posts and window frames are coarser.
+[light]
+groups = ["shaft", "fittings", "lamps"]
+triangles = 14000
+
+[materials]
+concrete      = { color = "#bab6ad", metallic = 0.0, roughness = 0.92, texture = "concrete.png", tile = 24, gain = 0.6000 }   # own program: bands of a day's work, lines of the form, water streaks
+roof_felt     = { color = "#4b4d4f", metallic = 0.0, roughness = 0.95 }
+cladding_grey = { color = "#a9b0b4", metallic = 0.3, roughness = 0.50 }
+steel_grey    = { color = "#6f777c", metallic = 0.5, roughness = 0.55 }   # galvanised: stair, rails, mast
+frame_light   = { color = "#c9ced0", metallic = 0.2, roughness = 0.50 }
+door_grey     = { color = "#59646c", metallic = 0.2, roughness = 0.50 }
+glass_dark    = { color = "#22282d", metallic = 0.0, roughness = 0.15 }
+lamp_red      = { color = "#8c1a1c", metallic = 0.0, roughness = 0.20 }   # dark until it is lit
+
+[nodes]
+C_cable_tower_153 = { label = "Cable tower, 153 m", assembly = true }
+D_floor = { parent = "C_cable_tower_153", label = "On the ground, under the middle of the plan" }
+D_top = { parent = "C_cable_tower_153", label = "Middle of the roof", pos = ["0", "0", "shaft.roof"] }
+D_door = { parent = "C_cable_tower_153", label = "The door's sill; z out of the wall", pos = ["shaft.side / 2", "door.size[0]", "0"], rpy = ["0", "pi / 2", "0"] }
+C_shaft = { parent = "C_cable_tower_153", group = "shaft", label = "Shaft" }
+C_roof = { parent = "C_cable_tower_153", group = "shaft", label = "Roof" }
+C_roof_rail = { parent = "C_roof", group = "shaft", label = "Roof rail" }
+C_head = { parent = "C_roof", group = "shaft", label = "Raised head" }
+C_head_rail = { parent = "C_head", group = "shaft", label = "Rail on the head" }
+C_windows = { parent = "C_cable_tower_153", group = "fittings", label = "Windows" }
+C_door = { parent = "C_cable_tower_153", group = "fittings", label = "Door at the foot" }
+C_louvre = { parent = "C_cable_tower_153", group = "fittings", label = "Louvres" }
+C_stair = { parent = "C_cable_tower_153", group = "fittings", label = "Outside stair" }
+C_stair_landings = { parent = "C_stair", group = "fittings", label = "Landings and doors of the stair" }
+C_light_seats = { parent = "C_cable_tower_153", group = "lamps", label = "Seats of the obstacle light" }
+# lit: the colour a lamp glows in when it is switched on, lamp: the word that switches it on
+C_obstacle_light = { parent = "C_cable_tower_153", group = "lamps", label = "Obstacle light (red)", lit = "#ff2214", lamp = "obstacle" }

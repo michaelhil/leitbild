@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import type { OperationalObject } from '../../../core/model/index.ts'
 import { minMapWidthPx, minRideWidthPx, rideLayoutFor, panelBottomClearancePx } from './dispatch-layout.ts'
-import { carRideMessage, createPlaceTeller, RIDE_ORIGIN, rideMessage, restMessage, rideWordOf, type HandPlace } from './ride-along.ts'
+import { carRideMessage, createPlaceTeller, placesMessage, RIDE_ORIGIN, rideMessage, restMessage, rideWordOf, type HandPlace } from './ride-along.ts'
 
 const unit = (spatial: object): OperationalObject => ({ id: 'a1', kind: 'mobile_entity', label: 'A1', pluginData: { type: 'unit', side: 'blue', load: { crate: 2 } }, spatial: { frame: { kind: 'wgs84' }, ...spatial } }) as unknown as OperationalObject
 const position = { point: { type: 'Point', coordinates: [11.4, 59.1] }, observedAt: '2026-12-22T10:00:00.000Z', speedMps: 14 }
@@ -28,6 +28,9 @@ describe('What the ride tells the framed page', () => {
     expect(rideMessage(unit({}), false)).toBeNull()
   })
   test('that nobody looks is one word alone', () => { expect(restMessage).toEqual({ type: 'rest' }) })
+  test('which sets of the special places the scene shows, by their names', () => {
+    expect(placesMessage(['moss-harbour/afloat', 'moss-harbour/incident'])).toEqual({ type: 'places', sets: ['moss-harbour/afloat', 'moss-harbour/incident'] })
+  })
   test('only the frame itself, at Synergon\'s address, is heard', () => {
     const frame = {}
     const said = { origin: RIDE_ORIGIN, source: frame, data: { type: 'ready' } }

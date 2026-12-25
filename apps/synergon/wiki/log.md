@@ -2,7 +2,7 @@
 title: Project log
 tldr: The dated, append-only record of the project - from the owner's first request through planning, plan approval, implementation, the owner's mid-run requests, the model reviews, the viewer redesign, the usage-limit interruption and recovery, to the final fixes. Newest entries at the bottom; append, never rewrite.
 status: living
-updated: 2026-12-22
+updated: 2026-12-25
 tags: [meta, log, history]
 ---
 
@@ -4768,3 +4768,16 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - **A vessel that states its thrusters comes into and leaves a berth by them** (`packages/sea/src/vessel/dock.ts`): a second law with three motions, ahead, sideways and turning, for calm water. The car ferry does so in Leitbild. A vessel that does not state them is still only guided there.
 - **The ferry states three facts more**: the pull of each thruster at rest, 250 kN by our own sum, how far each sits from the middle, and 15 seconds from full ahead to full astern. The practice water reads the last too, so the ferry answers its thrust handle there faster than before.
 - **The hull is tested against both harbours again**, now with the thrusters: it strikes nothing there and back.
+## 2026-12-25 · Four harbours and works stand in Norway
+
+- **Four special places more in the Norway page:** [Horten harbour](91-horten-harbour/overview.md), [Moss harbour](92-moss-harbour/overview.md), [Halden harbour](93-halden-harbour/overview.md) and the [Halden cable works](94-halden-cable-works/overview.md). Each is one entry and its scene files in `worlds/norway/places/`. The quarry at Halden stands there in the same way, and no program names a place.
+- **What an entry can say** ([special places](79-geo-data/data-types.md)): what stands there; what lies afloat and what an exercise adds, shown only when asked for; houses that are gone or look otherwise; quays and pits; piers of the map that are not there.
+- **Tall parts are seen from kilometres away,** on the coarse land beyond the detailed squares, and no chance traffic drives up to a place's gate.
+- **Twenty-three components more,** for the [container yard](95-container-yard/overview.md), the [quay cranes](96-harbour-cranes/overview.md), the [cable plant](97-cable-plant/components.md) and the [ferry shore](98-ferry-shore/overview.md).
+- **Not there yet:** the page does not read which part is seen in which state (`seen`), so no yacht stands at a place. Horten harbour and Halden harbour have no exercise of their own.
+
+## 2026-12-25 · Four small faults mended at the new places
+
+- **Lamps and trees keep off the railway.** A street lamp is not set on a mapped track any more, and a tree stands as far from it as its boughs reach. The rule is the page's own, for the whole country (`worlds/norway/squares.ts`).
+- **A place can tell of a steel wall** that the map has: how high it is, and its colour (`walls`). [Moss harbour](92-moss-harbour/overview.md) does so for the rusty wall beside the railway, 3.1 m high by the survey.
+- **The orange hall** of the [cable plant](97-cable-plant/components.md) has the orange roof edge on its annex and the level joint in its west side.

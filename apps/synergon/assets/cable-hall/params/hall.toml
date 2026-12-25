@@ -1,0 +1,37 @@
+# The hall's three bodies and what is seen on them. "Map" and "survey": the component's facts. "West picture": the photograph on the cover of the town's landscape analysis;
+# "aerial picture": the one from the south-east in the town's plan. Both are small, so what is read off them is an estimate.
+[main]
+length = { value = 56.4, unit = "m", range = 0.5, fact = "length", class = "document", tier = "critical", evidence = "The component's fact." }
+width = { value = 31.3, unit = "m", range = 0.3, fact = "width", class = "document", tier = "critical", evidence = "The component's fact." }
+roof = { value = 33.4, unit = "m", range = 0.4, fact = "height", class = "document", tier = "critical", evidence = "The component's fact." }
+foot = { value = -2.0, unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: how far all walls go down under the floor. The yard to the south lies 0.7 m lower than the floor." }
+depths = { value = [0.15, 0.10, 0.45], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far behind the outline lie the orange sheet, the white panels and the dark wall; the slim white steel stands on the outline." }
+felt = { value = [0.05, 0.3], unit = "m", class = "invented", tier = "cosmetic", evidence = "Own: how thick a roof's grey top is drawn, and how far inside the edge it ends." }
+[front]
+length = { value = 20.5, unit = "m", range = 0.5, fact = "front-length", class = "document", tier = "critical", evidence = "The component's fact." }
+width = { value = 31.4, unit = "m", range = 0.3, fact = "front-width", class = "document", tier = "critical", evidence = "The component's fact." }
+roof = { value = 10.7, unit = "m", range = 0.4, fact = "front-height", class = "document", tier = "critical", evidence = "The component's fact." }
+aside = { value = 0.45, unit = "m", range = 0.3, class = "document", tier = "layout", evidence = "Map: its middle line lies 0.45 m further west than the tall hall's." }
+band = { value = [1.5, 0.1], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Aerial picture: the orange edge of its roof, about 1.5 m high; how far it stands out is our own." }
+[annex]
+length = { value = 25.7, unit = "m", range = 0.5, fact = "annex-length", class = "document", tier = "critical", evidence = "The component's fact." }
+width = { value = 12.7, unit = "m", range = 0.3, fact = "annex-width", class = "document", tier = "critical", evidence = "The component's fact." }
+roof = { value = 11.5, unit = "m", range = 0.4, fact = "annex-height", class = "document", tier = "critical", evidence = "The component's fact." }
+band = { value = [1.5, 0.1], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "By eye, estimate: a satellite view shows an orange edge to its roof on the north and west sides; its height and how far it stands out are taken from the low front, and the south side is taken to be alike." }
+along = { value = 5.35, unit = "m", range = 0.4, class = "document", tier = "layout", evidence = "Map: its middle lies 5.35 m further north than the tall hall's." }
+[bays]
+long = { value = 11, unit = "count", fact = "bays-long", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The component's fact." }
+short = { value = 6, unit = "count", fact = "bays-short", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The component's fact." }
+band = { value = 3.8, unit = "m", range = 0.4, fact = "band-height", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The component's fact." }
+joint = { value = 1.0, unit = "m", range = 0.4, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Both pictures: the dark joint between two white panels, a seventh to a quarter of a bay." }
+plinth = { value = 1.5, unit = "m", range = 0.7, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Aerial picture: a dark strip under the white panels of the east side." }
+split = { value = 0.2, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Aerial picture: one level joint half way up the panels that are seen on the south side. By eye, estimate: a satellite view shows one about half way up on the west side too. Its width is our own." }
+[bracing]
+fields = { value = 7, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "West picture: a field is 4.2 to 4.5 m high; two are seen, the rest is taken to go on alike." }
+size = { value = [0.25, 0.07], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the width of a white post, and half the thickness of a diagonal." }
+[openings]
+windows = { value = [6.0, 1.2, 4.7, 7.7], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Aerial picture: six small windows close under the orange edge: how many, their side, how far apart, their sill." }
+gate = { value = [-38.0, 4.5, 4.5], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Aerial picture: a dark gate in the east side of the low front, with a grey field over it up to the orange edge: its middle along the hall, its width, its height." }
+proud = { value = 0.04, unit = "m", class = "invented", tier = "cosmetic", evidence = "How far windows and gate stand out of the wall, so that they are seen from afar." }
+[fine]
+brace = { value = 4, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Facets round a diagonal." }

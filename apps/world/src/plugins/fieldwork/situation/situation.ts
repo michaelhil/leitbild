@@ -344,6 +344,7 @@ export const readSituation = (input: {
       })) }),
       ...(config.scriptedAdvice === true ? { scriptedAdvice: true as const } : {}),
       ...(config.needsHidden === true ? { needsHidden: true as const } : {}),
+      ...(config.placeSets === undefined ? {} : { placeSets: config.placeSets }),
     },
   }
 }
