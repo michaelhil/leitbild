@@ -68,7 +68,7 @@ The other ten are small and lie between 5 and 15 m.
 | Cable way to the office | -96, 52 | -42, 89.5, then 46, 89.8 | Top +14 to +19 |
 | Cable way, east | 112, 47.9 | 244, 47.9 | Top +13 to +18 |
 
-A run of cable way or fence is a whole number of the component's pieces, so its end may be off by up to half a piece (6 m and 1.5 m). The first run to the office is moved 1.6 m along its line, so that no post stands on the works road.
+A run of cable way is a whole number of the component's pieces, so its end may be off by up to half a piece (6 m). A run of fence is a whole number of bays of 2.52 m that share their posts, and begins at the last post of the run before; so no corner of it is off by more than half a bay (1.3 m), and there is no hole between runs. The first run to the office is moved 1.6 m along its line, so that no post stands on the works road.
 
 ## 4. Documents
 
@@ -87,14 +87,28 @@ A program laid the outline of every part on the map and the surface model, a spo
 
 - no standing part has a spot in the water; the pontoon has none on land;
 - no standing part of `base` lies in a mapped building that is still drawn, on a road or on a rail (cable ways pass over them);
-- no two parts meet, except fence runs at their corners;
+- no two parts meet, except fence runs, which share a post where they meet;
 - no post of a cable way stands within 3 m of a road's middle, in a building or in another part.
 
-It used the sizes the components' sessions had announced, not finished models.
+It used the sizes the components' pages give.
 
-On 25 December 2026 the page itself was looked at, with the components as they stood on their own branches:
+On 25 December 2026 the page itself was looked at, with every component in the library:
 
 - all 33 parts of `base` and `afloat` and the 5 vehicles are drawn and stand on the page's ground, the pontoon floats, and the page reports no error;
-- the car was driven with the page's own keys from the public road through the gate to the quay and to the foot of the newer tower. The page lets a car pass through walls, so its track was laid on the map afterwards: with 1.0 m to each side of its middle it touched no building, fence, gate leaf, turntable or post of a cable way.
+- the car was driven with the page's own keys from the public road through the gate to the quay and to the foot of the newer tower. The page lets a car pass through walls, so its track was laid on the map afterwards: with 1.0 m to each side of its middle it touched no building, fence, gate leaf, turntable or post of a cable way;
+- from a car parked on the public road before the gate, no other car came into view for 75 s, and the gate stood open and free;
+- both towers are seen from the water 2 km south-east of the works and from Halden harbour.
 
-Not checked: the works seen from 2 km out on the water and from Halden harbour, and what the place costs a small machine.
+## 6. What it costs
+
+Measured once on 25 December 2026 on an Apple M2 at 1280 x 800, the same view without the place and with it (`base`):
+
+| View | Draws, without / with | Triangles, without / with | Pictures a second |
+|---|---|---|---|
+| On the public road, 130 m before the gate | 270 / 342 | 2.14 / 2.19 million | about 60 both |
+| In the air over the quay | 237 / 364 | 1.87 / 2.00 million | 60 both |
+
+- **Opening the page at the public road,** two runs each: the first picture after 4.8 and 5.2 s with the place, 3.2 and 5.2 s without; everything in its place after 15.3 and 15.1 s with, 11.2 and 15.3 s without. The runs differ among themselves as much as the two do.
+- **To download:** the place's files are 7.3 kB and its entry in the register 4.6 kB. The nine components it uses are 3.5 MB in their light form, which is drawn from 40 m on, and 7.0 MB more in full for whoever goes near all of them.
+
+Not checked: a small or old machine, and a telephone.
