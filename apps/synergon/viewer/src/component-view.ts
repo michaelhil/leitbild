@@ -61,6 +61,8 @@ export function outSide(ways: readonly ManifestWay[], usual: Side): Side {
   const all = Math.hypot(x, z), [east, , south] = usual; return all < ways.length * .4 || (x * east + z * south) / all / Math.hypot(east, south) > .25 ? usual : [x / all, .53, z / all];
 }
 export const sideAt = (azimuth: number, elevation: number): Side => { const a = degToRad(azimuth), e = degToRad(clamp(elevation, -89.99, 89.99)); return [Math.cos(e) * Math.cos(a), Math.sin(e), -Math.cos(e) * Math.sin(a)]; };
+/** Of average height, m. */
+const TALL = 1.63;
 /** Where a standing person is: somebody of so much height, wherever the arms are. */
 const standing = (x: number, y: number, z: number, height: number) => new THREE.Box3(new THREE.Vector3(x - .32, y, z - .32), new THREE.Vector3(x + .32, y + height + .06, z + .32));
 /** Water from its coldest to its hottest (Simulation.warmth). */
@@ -307,7 +309,7 @@ export class ComponentView {
   private laid(at: Record<string, JointValue>): boolean {
     const changed = this.rows?.set(at as Record<string, number>); if (!changed?.length) return false;
     for (const m of changed) { CLOSED.set(m.geometry, true); const twin = this.twins.get(m); if (twin) twin.geometry = m.geometry; }
-    this.measure(changed); this.shaded = undefined; this.sized(); return true;
+    this.measure(changed); this.shaded = undefined; this.sized(); this.keepBeside(); return true;
   }
   private clear() {
     this.rows?.dispose(); this.rows = undefined;
@@ -447,13 +449,13 @@ export class ComponentView {
     this.asked = on; this.space = undefined; this.atWork(work); const ask = ++this.asks;
     if (!on) { const o = this.someone?.object(); if (o) o.visible = false; this.draw(); return true; }
     if (!from || !this.placed) return false;
-    const [east, , south] = this.first, left = new THREE.Vector3(-south, 0, east).normalize(), { min, max } = this.box, beside = { x: (left.x < 0 ? min : max).x + left.x * .5, z: (left.z < 0 ? min : max).z + left.z * .5 };
+    const [east, , south] = this.first, beside = this.beside(); this.came = work ? undefined : beside;
     const { x, y, turn } = work ? place(work.work, work.k) : { x: 0, y: 0, turn: 0 };
     const look = work && [0, 1, 2].map((k) => work.points.reduce((a, p) => a + p.at[k]!, 0) / work.points.length - (k === 2 ? work.feet : 0)) as [number, number, number] | undefined;
     const who: RoomPerson = work ? { id: "work", label: "Person", stand: { x: x + TOES * Math.cos(turn), y: y + TOES * Math.sin(turn), heading: THREE.MathUtils.radToDeg(turn) + 180, release: from.id }, state: { sex: work.sex, tone: "medium", glasses: false, headset: false, preset: null, body: work.shape, posture: "standing" } } : { id: "scale", label: "Person", stand: { x: beside.x, y: -beside.z, heading: THREE.MathUtils.radToDeg(Math.atan2(-south, east)) + 19, release: from.id },
       state: { sex: "female", tone: "medium", glasses: false, headset: false, preset: null, body: {}, posture: "standing" } };
     // the place is taken before anybody stands there, so that nothing moves when they come
-    this.space = work ? standing(this.sight.position.x + who.stand!.x, this.sight.position.y + work.feet, this.sight.position.z - who.stand!.y, (work.shape.stature ?? 1700) / 1000) : standing(beside.x, this.floor.position.y, beside.z, 1.63);
+    this.space = work ? standing(this.sight.position.x + who.stand!.x, this.sight.position.y + work.feet, this.sight.position.z - who.stand!.y, (work.shape.stature ?? 1700) / 1000) : standing(beside.x, this.floor.position.y, beside.z, TALL);
     if (work?.work.stand) { for (const { at } of work.points) this.space.expandByPoint(new THREE.Vector3(at[0], at[2], -at[1]).add(this.sight.position)); this.space.expandByScalar(.15); }
     const { RoomAvatar } = await import("./room-person-renderer.ts"), model = this.placed, current = () => this.asked && this.placed === model && this.asks === ask;
     if (!current()) return false;
@@ -464,9 +466,14 @@ export class ComponentView {
     if (!this.met) { await this.renderer.compileAsync(this.people, this.camera, this.scene).catch(() => {}); if (!current()) return false; this.met = this.people.visible = true; }
     if (work && a.eyes) this.sightlines(work, [a.eyes[0], a.eyes[1], a.eyes[2] + work.feet]);
     const cam = this.key.shadow.camera; a.setKey(this.key.color, this.key.intensity, false, { half: (cam.right - cam.left) / 2, range: cam.far - cam.near });
-    if (work) this.people.position.copy(this.sight.position).y += work.feet; else this.people.position.set(0, this.floor.position.y, 0); this.people.updateMatrixWorld(true); this.draw();
+    if (work) this.people.position.copy(this.sight.position).y += work.feet; else this.keepBeside(); this.people.updateMatrixWorld(true); this.draw();
     await a.completeTextures().catch(() => {}); this.draw(); return true;
   }
+  /** Where somebody stands beside the model, and where that was when they were asked for. */
+  private beside() { const [east, , south] = this.first, left = new THREE.Vector3(-south, 0, east).normalize(), { min, max } = this.box; return { x: (left.x < 0 ? min : max).x + left.x * .5, z: (left.z < 0 ? min : max).z + left.z * .5 }; }
+  private came?: { x: number; z: number };
+  /** Whoever stands beside the model goes with its end when a setting gives it another size. */
+  private keepBeside() { const { came } = this; if (!came || !this.space) return; const { x, z } = this.beside(), y = this.floor.position.y; this.space = standing(x, y, z, TALL); this.people.position.set(x - came.x, y, z - came.z); }
   /** The platform or floor somebody works from, the opening they work through, if any, with how far it is above the platform, and the points they look for:
    *  a green dot in sight, a red ring hidden, drawn over everything, for most are inside. */
   private atWork(w?: AtWork) {
