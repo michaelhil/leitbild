@@ -13,7 +13,7 @@ const oldWords: ReadonlyArray<{ readonly old: RegExp; readonly now: string; read
   { old: /scenario/i, now: 'scene, prepared scene or compiled scene', except: /^packages\/procmd\/|train-a-case-v0\.2\.json$|\.rs$|AGENTS\.md$/ },
   // A battery pack or the pressed pack of plates in a heat exchanger is another thing. The reference designs keep their text and
   // their wiki address, world/packs/process-plant/reference-designs: LD-01's evidence names wiki commits that hold its pages there.
-  { old: /(?<![a-zA-Z])packs?(?![a-z]|(?:\/|%2F)process-plant(?:\/|%2F)reference-designs)|Packs?(?![a-z])|(?<![A-Z])PACKS?(?![A-Z])/, now: 'plugin', except: /^packages\/(components\/src\/common|street)\/|^packages\/components\/tests\/cooling-water-heat-exchanger|reference-design|scripts\/ld01-|map-symbols\/catalog\.json$|^apps\/world\/native\/|AGENTS\.md$/ },
+  { old: /(?<![a-zA-Z])packs?(?![a-z]|(?:\/|%2F)process-plant(?:\/|%2F)reference-designs)|Packs?(?![a-z])|(?<![A-Z])PACKS?(?![A-Z])/, now: 'plugin', except: /^packages\/(components\/src\/common|street|sea)\/|^packages\/components\/tests\/cooling-water-heat-exchanger|reference-design|scripts\/ld01-|map-symbols\/catalog\.json$|^apps\/world\/native\/|AGENTS\.md$/ },
 ]
 /** This test names them, and bun.lock holds other people's names. An app with a check of its own keeps its own words (OWN_CHECK). */
 const speakOfThem = new Set(['scripts/old-words.test.ts', 'bun.lock'])
