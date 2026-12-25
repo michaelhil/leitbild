@@ -1,0 +1,49 @@
+# The gantry. Metres in its frame: the way the cars drive, to their left, up from the road.
+# Where its legs stand and how high the beam lies is read from an open height survey of one real gantry [3], a point every metre, so good to about half a metre. How it is built was
+# looked at in street pictures of the same place and judged by eye. No drawing was found.
+
+[lattice]
+half = { value = 0.2, unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "By eye: a square lattice about 0.4 m across, the same for beam, cross beams and legs; half of it." }
+chord = { value = 0.024, unit = "m", range = 0.008, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "By eye: radius of the four tubes at its corners." }
+lacing = { value = 0.012, unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "By eye: radius of the thin bars that run to and fro between them." }
+pitch = { value = 0.4, unit = "m", range = 0.15, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "By eye: a bar crosses a side about every 0.4 m." }
+corners = { value = 10, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Corners of a corner tube and of other round things." }
+thin_corners = { value = 6, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Corners of a thin bar." }
+
+[beam]
+end = { value = 9.3, unit = "m", range = 0.5, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: it reaches 0.1 m past the legs." }
+levels = { value = [5.9, 6.3], unit = "m", range = 0.4, fact = ["clear-height", "height"], class = "assumed", basis = "by_eye", tier = "critical", evidence = "[3] The survey's points along the beam lie 5.5 to 6.6 m over the road [underside, top]." }
+lengths = { value = 7, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "By eye: bolted together from pieces of about 3 m; seven keep the joints clear of what lies on the beam." }
+joint = { value = [0.036, 0.06], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "By eye: a sleeve on each corner tube where two pieces meet: radius, half its length." }
+seats = { value = [[-0.22, 0.22, 8.82, 9.18, 5.88, 5.9]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "By eye: a black plate between the beam and the cross beam it lies on; its partner is mirrored." }
+
+[legs]
+line = { value = 9.0, unit = "m", range = 0.7, class = "assumed", basis = "by_eye", tier = "critical", evidence = "[3] The two lines of legs stand about 18 m apart in the survey: half of it." }
+along = { value = [1.3, 1.5], unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "By eye: a cross beam about 3 m long lies on two legs: a leg's middle, the cross beam's end." }
+cap = { value = 0.02, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a plate on top of each leg." }
+
+[feet]
+plate = { value = [0.5, 0.03], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a square plate, its thickness." }
+bolts = { value = [0.215, 0.015, 0.05], unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: four bolts a plate: how far from its middle, radius, height." }
+bolt_corners = { value = 6, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Six flats." }
+
+[reader]
+box = { value = [0.44, 0.6, 0.09], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "By eye: small flat units lie on the beam; that these are the readers is our reading of them. Along the road, across it, thick." }
+at = { value = [-5.4, 0, 5.4], unit = "m", range = 0.8, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: one over the middle of each lane. The map draws the three lanes' middles 5.4 and 6.2 m apart [1]." }
+bevel = { value = 0.01, unit = "m", range = 0.005, class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: rounding of a box." }
+
+[camera]
+at = { value = [-8.1, -2.7, 2.7, 8.1], unit = "m", range = 1.0, class = "assumed", basis = "by_eye", tier = "layout", evidence = "By eye: four, spread evenly over the beam; so one stands to either side of each lane." }
+arm = { value = [0.03, 1.0], unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "By eye: each on a thin tube about 2 m long that lies across the beam, along the road: radius, half its length." }
+body = { value = [0.34, 0.14, 0.13], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: length, width, height of a camera's housing." }
+over = { value = 0.07, unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from the tube's top to the housing's underside." }
+stand = { value = 0.03, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half the width of the foot it stands on." }
+lean = { value = -20, unit = "deg", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: they look down at number plates." }
+hood = { value = [0.08, 0.008], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a rain hood: how far it stands out in front, its thickness." }
+eye = { value = [0.045, 0.012, 0.065], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the lens, how far it stands out, how high in the housing." }
+rear = { value = [0.2, 0.16, 0.12], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "By eye: a small unit at the tube's other end; what it does was not found. Along the road, across it, high." }
+
+[cabinet]
+body = { value = [[-0.7, -0.2, -9.15, -8.85, 0.1, 1.3]], unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "By eye: a small cabinet beside one leg. Which leg, and its size, are own." }
+base = { value = [[-0.67, -0.23, -9.12, -8.88, 0, 0.1]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the foot it stands on." }
+pole = { value = [0.2, -9.0, 0.03, 3.5], unit = "m", range = 0.5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "By eye: a thin pole beside it: where along the road and across it, radius, height." }

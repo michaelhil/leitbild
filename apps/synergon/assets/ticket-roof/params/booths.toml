@@ -1,0 +1,16 @@
+# The booths, each told from its middle, on the island. Metres. All own but the outline, which is the ferry landing's.
+
+[booth]
+along = { value = 0, unit = "m", range = 1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: in the middle of its island." }
+half = { value = [1.2, 0.6], unit = "m", range = 0.1, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The landing's booths, 2.4 by 1.2 m: half of each. It leaves 0.65 m of the island on either side; an American guide asks for 0.3 m [4]." }
+levels = { value = [0.95, 2.1, 2.5], unit = "m", range = 0.1, fact = ["", "", "booth-height"], class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the windows' sill and head; the top is the component's fact." }
+wall = { value = [0.06, 0.05], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a post, a wall." }
+roof = { value = [0.08, 0.1], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far its roof reaches over, its thickness." }
+posts = { value = [-0.35, 0.45], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the posts to either side of the sliding window." }
+glass = { value = [0.008, 0.02], unit = "m", range = 0.005, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a pane's thickness, how far it lies behind the outside." }
+door = { value = 0.76, unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the door's opening, at the landward end." }
+leaf = { value = [0.07, 0.04, 0.005, 0.055], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the leaf's frame, its thickness, the gap round it, its foot over the island." }
+handle = { value = [0.025, 0.14, 1.0, 0.04], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width, height, how high it sits, how far it stands out." }
+counters = { value = [[-0.32, 0.42, 0.6, 0.8, 0.92, 0.95], [-0.32, 0.42, -0.8, -0.6, 0.92, 0.95]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a counter outside each sliding window." }
+desk = { value = [[-1.1, 0.4, -0.52, -0.2, 0.72, 0.76], [-1.1, -0.75, -0.2, 0.52, 0.72, 0.76], [-1.1, -1.06, -0.52, 0.52, 0.05, 0.72]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a desk round two sides." }
+screens = { value = [[-0.98, -0.95, -0.15, 0.3, 0.85, 1.12], [-0.98, -0.88, 0.05, 0.1, 0.76, 0.85]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a screen on its foot." }

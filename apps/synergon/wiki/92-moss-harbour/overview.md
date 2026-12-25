@@ -2,7 +2,7 @@
 title: Moss harbour
 tldr: One of the special places of the Norway page - the ferry quay with two berths and the container port south of it, placed from the open map and the open height survey. What stands there, what the three sets show, what is measured and what is assumed.
 status: living
-updated: 2026-12-24
+updated: 2026-12-25
 tags: [norway, places, harbour, containers, ferry]
 ---
 
@@ -13,8 +13,8 @@ tags: [norway, places, harbour, containers, ferry]
 - **One place, id `moss-harbour`:** the ferry quay in the north-west and the container port south of it, 0.9 km from end to end, on the Norway page.
 - **Placed from open data only:** OpenStreetMap for the plan, the mapping authority's 1 m height survey for the crane, the stacks and the heights. Every part and its source: [positions and sources](positions-and-sources.md).
 - **Three sets:** `base` always; `afloat` (a container ship and a ferry at their quays) and `incident` (a box across the port road, a stacker with its boom up) when asked for.
-- **Checked:** no standing part lies in the water, on a road or in another; quays, pier and pits were seen on the page on 25 December 2026. How the cranes, boxes, berths and ships look there is *not verified*: those components are not in this branch yet.
-- **Not as in reality:** both ferry berths have their side quay on the wrong side, the yard's fence is assumed, and stacks are as on one unknown day.
+- **Checked:** no standing part lies in the water, on a road or in another; quays, cranes, boxes, fence, berths and the ferry were seen on the page on 25 December 2026. *Not verified:* the container ship, whose component is not here yet, and the view from 2 km out.
+- **Not as in reality:** the inner ferry berth has its side quay on the wrong side, the yard's fence is assumed, and stacks are as on one unknown day.
 
 ## What is there
 
@@ -38,7 +38,7 @@ The large shed on the ferry quay, the warehouse north of it and all other houses
 | Set | Address | Shows |
 |---|---|---|
 | `base` | always | Everything that stands there. The gantry crane has its boom up (80 degrees), as a crane without a ship has; so it stood in a street picture of July 2018 |
-| `afloat` | `?sets=moss-harbour/afloat` | A container feeder of 140 m along the quay with its bow to the south, and a car ferry in the inner berth. The gantry crane stands in place of the one in `base`, with its boom down over the ship. The outer berth stays free |
+| `afloat` | `?sets=moss-harbour/afloat` | A container feeder of 140 m along the quay with its bow to the south, and a car ferry in the inner berth, its gate up and its flap down on the bridge. The gantry crane and the inner berth stand in place of those in `base`: the crane with its boom down over the ship, the berth with its bridge on the ferry. The outer berth stays free |
 | `incident` | `?sets=moss-harbour/incident` | One forty-foot box lying across the road through the yard at the north end of the quay, and beside it a reach stacker with its boom at 55 degrees and run out 4 m |
 
 A crane that works a ship has its boom down, one without a ship has it up. So the crane is in two files under one name: a part of `incident` goes
@@ -73,9 +73,12 @@ In both survey and set the ship lies bow south and the ferry in the inner berth:
   bridge's front. The small mapped house that is probably the real tower is 5 m to the north. The outer berth is free in all sets, so the arm is in.
 - **Small houses on the pier.** Three stand on the map where the side quay and the tower now are. They are left out.
 - **Highest stacks.** The zoning plan allows five boxes. On the day of the survey no stack was higher than four, so none is here.
+- **Five blocks** beside the port road stand up to 1.15 m further from it than the survey has them: the page sets a row of poles with wires along such a road, and boxes reached into it.
+- **Holes in the fence.** Its bays stand 0.10 m apart at each post, since a row is laid by the bay's outer size. The rule for rows is being changed.
 - **Colours** of the boxes are drawn by chance from five. The survey has no colours.
 - **The new electric crane** that the port has announced for 2026 is not here: no open source shows it.
 - **The gates and the fence.** In July 2018 the two main gates were folding ones, and the fence beside them was plain mesh on a low concrete wall, with no barbed wire to be seen. The library's gate slides, and its fence stands on the ground and has barbed wire.
+- **Pool beside the ferry queue.** Between the footpath and the guest quay by the canal the page shows open water. It is left so: the survey has the bank there falling from 2.3 m to below 0.7 m, and the quay as a deck at about 1.05 m with no ground under it.
 - **The roof** at the ferry entry is the library's, 16 x 22 m; the real one is 18 x 26 m with a cut corner.
 - **Step at the berths.** The bridge's own drawing has its quay at 2.20 m; the real abutments lie at 2.87 and 2.88 m. The berth is set to meet the road, so its side quay lies at 2.87 m, 0.67 m above the pier's deck beside it.
 

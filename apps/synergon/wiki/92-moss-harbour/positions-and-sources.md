@@ -2,7 +2,7 @@
 title: Moss harbour, positions and sources
 tldr: Every part placed at Moss harbour with its position, the source it was read from and how sure that is; the open sources with their licences; how the height survey was read; and what the check compares.
 status: living
-updated: 2026-12-24
+updated: 2026-12-25
 tags: [norway, places, harbour, sources, licences]
 ---
 
@@ -93,7 +93,7 @@ lies at 2.4 to 2.9 m: a fault of the ground layer under houses at a quay's edge.
 | Gantry crane | 59.42683, 10.65717 | 171.5 | Survey, see above. Quay face about 3 m in front of the waterside legs | high |
 | Mobile harbour crane | 59.42502, 10.65667 | 171.5 | Picture 1 for the pier; the middle of the pier on the map | medium |
 | Container feeder (`afloat`) | 59.42698, 10.65681 | -98.5 | Survey: a ship of about 145 to 150 m lay there, bow south. Placed 1 m off the quay | medium |
-| Car ferry (`afloat`) | 59.42945, 10.65357 | 75 | Survey: a ferry lay in the inner berth. Placed so that its shelf is at the bridge's nose | high |
+| Car ferry (`afloat`) | 59.42945, 10.65357 | 75 | Survey: a ferry lay in the inner berth. Placed so that its shelf is at the bridge's nose. Its gate to the land is up, its flap lies on the bridge, and the bridge is tipped up by 0.2 degrees to lie on the ship | high |
 
 ## Yard
 
@@ -103,7 +103,7 @@ lies at 2.4 to 2.9 m: a fault of the ground layer under houses at a quay's edge.
 | Main gate, out | 59.43049, 10.65773 | -50.5 | Map, moved 0.4 m so that the two gates' posts stand beside each other | place high, leaf assumed |
 | Gate to the ferry quay | 59.43015, 10.65591 | -4.5 | Map; shut. Its leaf runs to the north, since water lies to the south | place high, leaf assumed |
 | North gate | 59.43122, 10.65517 | -90 | Map; shut, in the mapped wire fence | place high, leaf assumed |
-| Fence, seven runs, 735 m | 59.42403, 10.65854 to 59.43056, 10.65790 | along the edge | The line is the port's edge on the map, 0.3 to 0.8 m inside; that a fence stands there is assumed | assumed |
+| Fence, seven runs, 734 m | 59.42403, 10.65854 to 59.43056, 10.65790 | along the edge | The line is the port's edge on the map, 0.3 to 0.8 m inside; that a fence stands there is assumed | assumed |
 | Fence, main gate to the house at the warehouse, 22 m | 59.43040, 10.65744 to 59.43054, 10.65717 | along the line | Seen by eye in the street picture; the line is an estimate between the mapped gate and the mapped house | estimate |
 | Light mast | 59.42447, 10.65738 | - | Survey: 19 m over the ground, one reading wide | high |
 | Two reach stackers | 59.42707, 10.65788; 59.42584, 10.65798 | 0, 100 | Free ground between blocks | assumed |
@@ -111,7 +111,7 @@ lies at 2.4 to 2.9 m: a fault of the ground layer under houses at a quay's edge.
 
 ### The blocks of boxes
 
-All from the survey. The boxes stand with their long side to the north, give or take 9 degrees. "High" is the highest stack; others in a
+All from the survey; five blocks (`rail-north-4`, `-6`, `-7`, `rail-south-2`, `-3`) stand 0.15 to 1.15 m further west than there, clear of the poles that the page sets by rule along the port road. The boxes stand with their long side to the north, give or take 9 degrees. "High" is the highest stack; others in a
 block are one or two lower. "Filled" is the share of places that hold a stack.
 
 | Block | Middle | Size, m | Box | High | Filled |
@@ -121,8 +121,8 @@ block are one or two lower. "Filled" is the share of places that hold a stack.
 | `rail-north-3` | 59.42816, 10.65821 | 12.3 x 8 | 40 ft | 4 | 100 % |
 | `rail-north-4` | 59.42803, 10.65819 | 12.3 x 10.8 | 40 ft | 4 | 100 % |
 | `rail-north-5` | 59.42793, 10.65819 | 6.2 x 10.8 | 20 ft | 4 | 100 % |
-| `rail-north-6` | 59.42782, 10.65819 | 12.3 x 13.5 | 40 ft | 4 | 100 % |
-| `rail-north-7` | 59.42769, 10.65819 | 12.3 x 13.5 | 40 ft | 3 | 100 % |
+| `rail-north-6` | 59.42782, 10.65817 | 12.3 x 13.5 | 40 ft | 4 | 100 % |
+| `rail-north-7` | 59.42769, 10.65818 | 12.3 x 13.5 | 40 ft | 3 | 100 % |
 | `rail-north-8` | 59.42751, 10.65813 | 15.2 x 19 | 20 ft | 4 | 95 % |
 | `rail-north-9` | 59.42723, 10.65816 | 28.6 x 16.2 | 40 ft | 4 | 75 % |
 | `rail-north-10` | 59.42686, 10.65812 | 43.7 x 16.2 | 40 ft | 4 | 95 % |
@@ -139,8 +139,8 @@ block are one or two lower. "Filled" is the share of places that hold a stack.
 | `middle-6` | 59.42407, 10.65750 | 18.4 x 24.4 | 20 ft | 4 | 95 % |
 | `middle-7` | 59.42401, 10.65785 | 12.3 x 13.5 | 40 ft | 4 | 90 % |
 | `rail-south-1` | 59.42539, 10.65822 | 43.3 x 5.3 | 40 ft | 2 | 75 % |
-| `rail-south-3` | 59.42455, 10.65835 | 28.6 x 5.3 | 40 ft | 2 | 85 % |
-| `rail-south-2` | 59.42427, 10.65830 | 12.3 x 10.8 | 40 ft | 4 | 100 % |
+| `rail-south-3` | 59.42455, 10.65833 | 28.6 x 5.3 | 40 ft | 2 | 85 % |
+| `rail-south-2` | 59.42427, 10.65828 | 12.3 x 10.8 | 40 ft | 4 | 100 % |
 | `shore-1` | 59.42839, 10.65788 | 42.3 x 2.5 | 40 ft | 2 | 90 % |
 | `shore-4` | 59.42802, 10.65777 | 27.3 x 5.3 | 40 ft | 2 | 95 % |
 | `shore-5` | 59.42768, 10.65774 | 12.3 x 2.5 | 40 ft | 1 | 100 % |
@@ -185,4 +185,14 @@ On the page itself, 25 December 2026, with a small model of today at the corners
 | Do the parts that stand in the sea have water under them? | Yes: dolphins, ships and the tower's quay wholly, the berths and the guide wall but for their landward ends |
 | Do quays, pier and pits look as told? | Yes, seen on 25 December 2026 from ten places |
 
-*Not verified yet:* pictures with the components, and beside published ones. The components are not in this branch.
+With the components themselves, the same day:
+
+| Question | Answer |
+|---|---|
+| Does every part stand on the ground the page draws? | Yes, every part and block on land to the centimetre, read at one point of each. The two berths stand by the end of their road, so there the road meets the bridge. The guide wall and the dolphins stand at the national zero, the ferry on the drawn water |
+| Do the ferry and the bridge meet? | Yes: the flap lies on the bridge, and the way from the car deck over the bridge to the road is level to within 0.2 m |
+| Does a box, a pole or a wire of the page touch another? | No. Every box keeps 0.5 m from the line of poles along the port road |
+| Is anything of the page's own in the way? | Under the two dolphins lies a small pier with leisure boats, since the map has the dolphins as a pier. An entry cannot take it out |
+| What does it cost to draw? | From the water at 200 m, the set `afloat` without the container ship: 463 draw calls, 1.9 million triangles, 60 pictures a second on an Apple M2 |
+
+*Not verified yet:* the container ship; the view from 2 km out, where the page does not draw such parts yet; pictures beside published ones.

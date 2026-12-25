@@ -1,0 +1,257 @@
+# A double-ended car and passenger ferry of 143 m for a sheltered crossing of half an hour: battery-electric, with a thruster under each end, and alike at both ends, so
+# that it never turns round. It is like the newest ferries of the busiest Norwegian crossing, and is none of them: fictional in name, colours and marks. Its sizes, what it
+# carries, its thrusters, battery and charging are those of real ones, whose pages are the sources; what no page gives is our own estimate and says so. Nothing is published
+# of what is under the water, of its weight, or of how it turns and stops. For understanding, planning and practice; nobody learns to handle a ferry from it alone.
+#
+# It has no bow. Its ends are end 1 and end 2; "port" and "starboard" are said only of the ship sailing towards end 1. What is fixed is also named by what stands there: the
+# boat side (the rescue boat, port) and the funnel side. Heights are told over the water at the design draught of 4.5 m, lengths along the ship from amidships.
+#
+# Does the value set fit together? (own arithmetic)
+#   car deck    7.15 m deep to the car deck less 4.5 m of draught: 2.65 m over the water. The berth's bridges take 1.70 to 2.80 m.
+#   lanes       seven of 2.5 m are 17.5 m, between frames 19.3 m apart less a stair casing of 1.7 m. Four lanes of 136 m and three of 116 m are 892 m: 4.46 m for each of 200 cars.
+#   lorries     24 with trailers of 19 m stand in four rows of six in the middle 12 m, 114 m of the 136.
+#   water       the drawn form pushes away 4,839 m³ at 4.5 m: 4,960 t of sea water, 0.39 of the block of 133.6 × 20.7 × 4.5 m. A ferry of 111 m publishes 0.36.
+#   weight      4,960 t less the 1,350 t it may carry leaves 3,610 t for the empty ship. The parts and what is beside them add up to it; the hull is what is left.
+#   load        200 cars of 1.5 t are 300 t, 24 lorries of 40 t are 960 t, 600 people 48 t: not all at once. 1,350 t sink it 0.70 m by the drawn form, whose waterplane grows from 1,660 to 2,086 m² on the way (17 to 21.4 t for each cm).
+#   power       two thrusters of 2,250 kW are 4,500 kW. A crossing of 10.5 km in 30 minutes is 11.3 knots on the whole way; 13.5 knots leave 5 minutes for leaving and arriving.
+#   battery     4,300 kWh. Charged at 7.2 MW for 10 minutes it takes 1,200 kWh; a crossing is said to use about 1,000.
+#   propeller   2.6 m across, its middle 3.1 m under the water: the lower tip 0.1 m over the keel line, the upper one 0.55 m under the hull.
+label = "Double-ended car ferry"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own judgement, read from no source. No page gives the weight of the ship or of any part of it; ours are set so that together they give the weight that the drawn form carries."
+
+[properties]
+function = { value = "Carries cars, lorries and people across a sheltered strait, half an hour each way, all day. Cars drive on at one end and off at the other. It runs on its battery, charged at the quay while it loads.", label = "What it does" }
+make = { value = "Grovberg", label = "Make", class = "decided", evidence = "A fictional make and model that stands in for the real ones." }
+model = { value = "SUND 140", label = "Model", class = "decided", evidence = "Sund is Norwegian for a strait. 140 is its length in metres, rounded. A fictional make and model that stands in for the real ones." }
+drawn = { value = "The outline over the water, the decks, the houses and the masts by the sizes of real ones, scaled from photographs. What is under the water, the walls inside the hull, the places of the lamps and all that is in the wheelhouse are our own. Machines inside are plain bodies. Colours and marks are our own, and it bears no name.", label = "What is drawn", class = "decided", evidence = "Own choice." }
+# what people look up first
+length = { value = "142.9 m", unit = "m", label = "Length over all", class = "document", evidence = "[1] Of a sister of 2016. The electric one is printed with 143.24 m [9] [10], and with 143 and 144 m [3] [2]." }
+length-between-perpendiculars = { value = "133.6 m", label = "Length that counts in sums of the hull", class = "document", evidence = "[13] One page has 137.2 m [4]." }
+width = { value = "20.7 m", unit = "m", label = "Breadth of the hull", class = "document", evidence = "[1] [3] Moulded: without plate and ledges." }
+width-over-ledges = { value = "21 m", label = "Breadth over the rubbing ledges", class = "document", evidence = "[4] As printed there." }
+depth = { value = "7.15 m", label = "From the keel to the car deck", class = "document", evidence = "[1] [3] [5] Moulded depth to the main deck, which is the car deck." }
+draught = { value = "4.5 m", unit = "m", label = "Draught it is designed for", class = "document", evidence = "[5] About 4.5 m in summer. A ferry register has 4.62 m for the electric one. Empty, the drawn form floats at about 3.8 m." }
+deepest-draught = { value = "5 m", label = "Deepest draught the hull is built for", class = "document", evidence = "[1] [3]" }
+car-deck-height = { value = "2.65 m", unit = "m", label = "Car deck over the water, at 4.5 m draught", class = "computed", evidence = "Own sum: 7.15 m less 4.5 m. Empty, it lies about 0.7 m higher, at 3.35 m." }
+air-draught = { value = "29.5 m", unit = "m", range = 1.5, label = "Top of the highest mast over the water, at 4.5 m draught", class = "assumed", evidence = "Scaled from a photograph [11]. No page gives it. Empty, it stands about 0.6 m higher." }
+gross-tonnage = { value = 7911, label = "Gross tonnage, a measure of all its closed rooms", class = "document", evidence = "[3] [10] 7,865 and 7,870 are also printed." }
+deadweight = { value = "1350 t", label = "What it may carry: cars, people, stores", class = "document", evidence = "[3] [10] [13] The builder's sheet has 1,780 t beside the deepest draught [1]. That the 1,350 t belong to the draught of 4.5 m is our assumption." }
+displacement = { value = "4960000 kg", unit = "kg", range = 600000, label = "Weight of the water it pushes away at 4.5 m draught", class = "computed", evidence = "Own sum over the form as it is drawn, which is our own: 4,839 m³ of sea water of 1,025 kg/m³. Not published." }
+mass = { value = "3610 t", range = 600, label = "Weight of the empty ship", class = "computed", evidence = "Own sum: what it pushes away less what it may carry. Not published. A press report of nearly 2,000 t is not used: no hull of this size is that light." }
+fullness = { value = 0.39, range = 0.04, label = "Share of its block of length, breadth and draught that the hull fills", class = "computed", evidence = "Own sum over the drawn form. A double-ended ferry of 111 m publishes 0.36 [12]; that such ferries lie between 0.30 and 0.40 is our own band." }
+waterplane = { value = "2086 m2", range = 150, label = "Area of the waterline", class = "computed", evidence = "Own sum over the drawn form at this draught: 21.4 t sink it 1 cm." }
+# what it carries
+cars = { value = "200 count", label = "Cars", class = "document", evidence = "[2] [3] [9] The builder's sheet has 202 [1]." }
+lorries = { value = "24 count", label = "Lorries with trailers, in place of the cars", class = "document", evidence = "[4] [10] The builder's sheet has at least 18 [1]." }
+people = { value = "600 count", label = "People", class = "document", evidence = "[1] [2] [3]" }
+evacuation = { value = "900 count", label = "People its escape chutes and rafts take", class = "document", evidence = "[9] As printed there." }
+car-deck-length = { value = "139.2 m", unit = "m", label = "Car deck length", class = "document", evidence = "[1] As printed there." }
+clear-height = { value = "5 m", label = "Clear height over the car deck", class = "document", evidence = "[4] [13] The sign over the end says so too [14]." }
+drive-on-width = { value = "12 m", label = "Width of the way on and off at each end", class = "document", evidence = "[4] [13]" }
+lanes = { value = "7 count", label = "Lanes", class = "document", evidence = "[13] The marks on the deck in photographs agree: four on one side of a solid line and three on the other [6]." }
+lane-width = { value = "2.5 m", unit = "m", range = 0.2, label = "Width of a lane", class = "assumed", evidence = "Own: not published. Seven such lanes fit between the frames beside a stair casing." }
+lane-length = { value = "892 m", range = 30, label = "Length of all lanes together", class = "computed", evidence = "Own sum: four lanes of 136 m and three of 116 m. 4.46 m for each of 200 cars." }
+axle-load = { value = "15 t", label = "Heaviest axle", class = "document", evidence = "[14] The sign on the ship, read from a photograph." }
+# what drives it
+thrusters = { value = "2 count", label = "Thrusters, one under each end on the middle line", class = "document", evidence = "[1] [2] Each turns all the way round under the hull. Its propeller pulls, ahead of the leg [7], and its blades turn on the hub [1]." }
+thruster-power = { value = "2250 kW", label = "Power of each thruster's motor", class = "document", evidence = "[1] [2]" }
+power = { value = "4500 kW", unit = "kW", label = "Power of both together", class = "computed", evidence = "Own sum." }
+propeller-diameter = { value = "2.6 m", range = 0.3, label = "Propeller, across", class = "assumed", evidence = "Own: this ship's is not published. The maker allows 2.3 to 2.8 m for this size of thruster [7]." }
+steering-rate = { value = "2 rpm", range = 0.5, label = "How fast a thruster turns round", class = "assumed", evidence = "Own: 12 degrees a second is usual for thrusters of this size. This ship's is not published." }
+battery = { value = "4300 kWh", label = "Battery", class = "document", evidence = "[9] [10] 4,000 kWh and more than 4,000 are also printed [2] [3]." }
+battery-mass = { value = "48 t", label = "Weight of the battery", class = "document", evidence = "[15] As printed there." }
+charging-power = { value = "7.2 MW", label = "Charging at the quay, at most", class = "document", evidence = "[9] Through a hatch in either side, by the plug of a tower on the quay that connects by itself in 15 seconds [8]. The tower's maker and one page give 9 MW [8] [2]." }
+charging-time = { value = "10 min", range = 3, label = "Connected at each call", class = "document", evidence = "[15] 10 to 13 minutes." }
+generator-sets = { value = "4 count", label = "Diesel generator sets in reserve, two at each end", class = "document", evidence = "[2] [3] [9] That two stand at each end is read from one page [2]." }
+generator-power = { value = "1100 kW", label = "Power of each generator set", class = "document", evidence = "[2] As printed there." }
+service-speed = { value = "25 km/h", unit = "km/h", label = "Speed in service (13.5 knots)", class = "document", evidence = "[1] Of the sisters." }
+top-speed = { value = "27.8 km/h", unit = "km/h", range = 3, label = "Top speed (15 knots)", class = "decided", evidence = "[9] has up to 15 knots for the electric one and calls it service speed; for a sister [1] has more than 18. That 15 is the most this one makes is our choice." }
+crossing = { value = "10.5 km", range = 0.4, label = "The crossing it is built for", class = "decided", evidence = "10, 10.5 and 10.8 km are printed; [16] has 10.8." }
+crossing-time = { value = "30 min", label = "Time for the crossing", class = "document", evidence = "[16] About half an hour." }
+# how it handles: nothing is published for a ship of this class. The nearest: a ferry of 65 m with the same kind of thrusters stops from 13 knots in 70 to 120 m
+tactical-diameter = { label = "Tactical diameter: how far to the side it has come when it has turned half round, at service speed with both thrusters hard over", unit = "m" }
+track-reach = { label = "Track reach: the way it runs on in a full stop from service speed", unit = "m" }
+# the wheelhouse
+steering-places = { value = "2 count", label = "Steering places, back to back; the one that looks ahead is used", class = "document", evidence = "[6] A photograph of a sister's wheelhouse. Which hand holds which thruster's lever is our own, borrowed from a smaller ferry." }
+eye-height = { value = "21.6 m", unit = "m", range = 0.5, label = "Eye of a seated officer over the water, at 4.5 m draught", class = "assumed", evidence = "Own: 1.5 m over a wheelhouse floor scaled from a photograph [11]. No page gives it." }
+rescue-boat-length = { value = "6.15 m", label = "Rescue boat", class = "document", evidence = "[1] One, under a davit with one arm, on the saloon's deck [6]." }
+mass-beside-parts = { value = "350 t", label = "Not among the parts: cables, pipes, lining, furniture, escape chutes and rafts, anchors, paint, water and oil on board", class = "assumed", evidence = "Own estimate, a tenth of the empty ship." }
+sources = { value = [
+  "[1] Builder's one-page fact sheet of a sister ship of 2016, https://www.cemreshipyard.com/uploads/project/file/nb46-bastoe-vi-64.pdf, read",
+  "[2] Trade press on the electric ship, 2021, https://batomtaler.skipsrevyen.no/mf-basto-electric/mf-basto-electric/1094625, extract",
+  "[3] Trade magazine on the electric ship, 2021, https://maritimt.com/nb/batomtaler/basto-electric-022021, extract",
+  "[4] Trade press on the two sisters of 2016 and 2017, https://batomtaler.skipsrevyen.no/basto-iv-og-basto-vi/basto-iv-og-basto-vi/1098814, extract",
+  "[5] Designer's page of the design, https://www.multi-maritime.no/mm139fd, extract",
+  "[6] Builder's page of the electric ship, with photographs and small plans, https://sefine.com.tr/projects/project_detail/20, extract",
+  "[7] Maker's fact sheet of the thruster type, https://www.kongsbergmaritime.com/contentassets/e65e71bfc91f4031bc2e86cb256fefe1/fact-sheet_azipull_1709-26.pdf, read",
+  "[8] Slides of the charging tower's maker, 2021, pages 22 and 23, https://www.transportevents.com/presentations/Aktau2021/Stemmann-Technik_IlyaMilimukha.pdf, read",
+  "[9] Trade article on the electric crossing, https://www.rivieramm.com/news-content-hub/news-content-hub/bastoslash-electric-a-milestone-for-sustainable-shipping-65049, extract",
+  "[10] Norwegian encyclopaedia page on the electric ship, https://no.wikipedia.org/wiki/MF_%C2%ABBast%C3%B8_Electric%C2%BB, extract",
+  "[11] Photograph of the electric ship from the side, https://commons.wikimedia.org/wiki/File:Bast%C3%B8Electric.jpg, read",
+  "[12] Study of how a Norwegian double-ended ferry of 111 m turns and stops, https://www.transnav.eu/files/Manoeuvring_Study_–_Norwegian_DoubleEnded_Ferry,1095.pdf, read",
+  "[13] German encyclopaedia page on the design, https://de.wikipedia.org/wiki/MM139FD, extract",
+  "[14] Photograph of the electric ship's end, with its signs, https://commons.wikimedia.org/wiki/File:Bast%C3%B8_Electric.jpg, read",
+  "[15] French boating magazine on the electric ship and its battery, 2023, https://www.actunautique.com/2023/02/le-plus-grand-ferry-electrique-du-monde-et-ses-48-tonnes-de-batteries.html, extract",
+  "[16] Norwegian encyclopaedia page on the crossing, https://no.wikipedia.org/wiki/Fergesambandet_Horten–Moss, extract",
+], label = "Sources" }
+
+[carried.synergon]   # the heading it stands under
+group = "Maritime"
+
+[types.hull]
+is = "machine-part"
+label = "Hull"
+[types.hull.properties]
+function = { value = "Floats the ship and holds the car deck. Slim under the water and wide over it; the keel rises to a flat over each thruster. At each end a shelf under the car deck takes the berth's bridge. Inside: battery rooms, engine rooms and thruster rooms." }
+material = "Steel"
+mass = { value = "2200.9 t", range = 600, evidence = "What is left of the empty ship when the other parts and what is beside them are taken off. No weight of such a hull was found: whether this one is right nobody can tell from it." }
+density = { value = "848 kg/m3", class = "computed", evidence = "2,201 t over the 2,596 m³ its plain shapes hold: what is not drawn is weighed with them." }
+removable = false
+
+[types.machinery]
+is = "machine-part"
+label = "Machinery inside the hull"
+[types.machinery.properties]
+function = { value = "Two battery rooms, four diesel generator sets in reserve, and over each thruster its steering gear and its standing motor of 2,250 kW. Drawn as plain bodies; cables, boards and coolers are not drawn." }
+material = "Steel, copper, battery cells"
+mass = { value = "160 t", range = 50, evidence = "Own sum: battery 48 t [15] with racks 60, four generator sets of 15, two motors of 8, steering gear, boards and transformers 24." }
+density = { value = "659 kg/m3", class = "computed", evidence = "160 t over the 243 m³ its plain shapes hold: what is not drawn is weighed with them." }
+removable = false
+
+[types.car-deck]
+is = "machine-part"
+label = "Car deck"
+[types.car-deck.properties]
+function = { value = "Seven lanes from end to end, open to the sky at both ends and roofed over the middle half. A solid line parts the lanes of the two sides. The slim casing on the funnel side holds the stairs up to the saloon." }
+material = "Steel, paint"
+mass = { value = "60 t", range = 20, evidence = "Own estimate: the stair casing, the linings of the sides and the paint. The deck's plate and beams are weighed with the hull." }
+density = { value = "95 kg/m3", class = "computed", evidence = "60 t over the 631 m³ its plain shapes hold: what is not drawn is weighed with them." }
+removable = false
+
+[types.superstructure]
+is = "machine-part"
+label = "Sun deck, saloon and crew house"
+[types.superstructure.properties]
+function = { value = "A roof over the middle of the car deck, 5 m clear over the cars, that carries the saloon for 600 people, the sun deck round it, the crew's house over it, two small funnels and the two masts for the lamps." }
+material = "Steel, glass"
+mass = { value = "700 t", range = 200, evidence = "Own estimate: about 2,300 m² of deck and 1,400 m² of walls of steel, with beams, at 0.15 t for each square metre are 555 t; the rest, 145 t, is insulation, linings, glass, stairs, masts and what stands on the decks." }
+density = { value = "524 kg/m3", class = "computed", evidence = "700 t over the 1,335 m³ its plain shapes hold: what is not drawn is weighed with them." }
+removable = false
+
+[types.wheelhouse]
+is = "machine-part"
+label = "Wheelhouse"
+[types.wheelhouse.properties]
+function = { value = "Stands on a pedestal over the middle of the ship, glass all round, so that the officer sees over both ends; the ship's own side is hidden by the houses below. On its roof the mast with the radar's scanner and the lamps that serve both directions." }
+material = "Steel, glass"
+mass = { value = "35 t", range = 12, evidence = "Own estimate." }
+density = { value = "1054 kg/m3", class = "computed", evidence = "35 t over the 33.2 m³ its plain shapes hold: what is not drawn is weighed with them." }
+removable = false
+
+[types.steering-places]
+is = "machine-part"
+label = "Steering places"
+[types.steering-places.properties]
+function = { value = "Two places back to back, one looking to each end, two chairs each. The officer steers from the one that looks ahead: a lever for each thruster under each hand, turned to point the thrust and tilted to set it. All four levers show where the thrust goes in the ship's own directions." }
+material = "Steel, plastics"
+mass = { value = "5 t", range = 2, evidence = "Own estimate: desks, chairs, screens." }
+density = { value = "401 kg/m3", class = "computed", evidence = "5 t over the 12.5 m³ its plain shapes hold: what is not drawn is weighed with them." }
+removable = false
+
+[types.thruster]
+is = "machine-part"
+label = "Thruster"
+[types.thruster.properties]
+function = { value = "Turns all the way round under the hull and pushes the ship any way: both steer and both drive, so the ship needs no rudder and sails either way. Its propeller pulls, ahead of the leg." }
+material = "Cast steel"
+mass = { value = "19 t", range = 6, evidence = "[7] gives about 31 t for the type with its motor, which is weighed with the machinery (8 t); less the propeller of 4 t, which is a part of its own. This ship's is not published." }
+density = { value = "5064 kg/m3", class = "computed", evidence = "19 t over the 3.75 m³ its plain shapes hold: what is not drawn is weighed with them." }
+removable = true
+off-first = []
+before-lifting = ["The ship is in a dry dock", "The thruster's motor is isolated and locked"]
+
+[types.propeller]
+is = "machine-part"
+label = "Propeller"
+[types.propeller.properties]
+function = { value = "Four blades that turn on the hub: their angle sets the thrust, ahead or astern, while the motor keeps turning. Drawn at one angle." }
+material = "Bronze"
+mass = { value = "4 t", range = 1.5, evidence = "Own estimate for a propeller of 2.6 m with blades that turn." }
+density = { value = "6321 kg/m3", class = "computed", evidence = "4 t over the 0.63 m³ its plain shapes hold: what is not drawn is weighed with them." }
+removable = false
+
+[types.gate]
+is = "machine-part"
+label = "End gate"
+[types.gate.properties]
+function = { value = "A beam across the end on two arms. Lowered, it closes the car deck at sea. Raised, it lies flat overhead and cars drive under it." }
+material = "Steel"
+mass = { value = "18 t", range = 6, evidence = "Own estimate." }
+density = { value = "555 kg/m3", class = "computed", evidence = "18 t over the 32.5 m³ its plain shapes hold: what is not drawn is weighed with them." }
+removable = false
+
+[types.drop-flap]
+is = "machine-part"
+label = "Drop flap"
+[types.drop-flap.properties]
+function = { value = "A flap as wide as the way on, hinged at the car deck's end. At sea it stands up. At the berth it is lowered onto the bridge, after the gate is up, and cars drive over it." }
+material = "Steel"
+mass = { value = "6 t", range = 2, evidence = "Own estimate: 18 m² of plate with stiffeners." }
+density = { value = "7479 kg/m3", class = "computed", evidence = "6 t over the 0.8 m³ its plain shapes hold: what is not drawn is weighed with them." }
+removable = false
+
+[types.davit]
+is = "machine-part"
+label = "Davit of the rescue boat"
+[types.davit.properties]
+function = { value = "A post with one arm that lifts the rescue boat off its cradle, swings it out over the side and lowers it to the water." }
+material = "Steel"
+mass = { value = "2.5 t", range = 1, evidence = "Own estimate, after makers' sheets for davits of boats of this size." }
+density = { value = "2262 kg/m3", class = "computed", evidence = "2.5 t over the 1.11 m³ its plain shapes hold: what is not drawn is weighed with them." }
+removable = false
+
+[types.rescue-boat]
+is = "machine-part"
+label = "Rescue boat"
+[types.rescue-boat.properties]
+function = { value = "A fast open boat of 6.15 m for fetching somebody out of the water. One, on the saloon's deck." }
+material = "Aluminium, rubber"
+mass = { value = "1.4 t", range = 0.4, evidence = "Own estimate with engine and gear, without people." }
+density = { value = "211 kg/m3", class = "computed", evidence = "1.4 t over the 6.65 m³ its plain shapes hold: what is not drawn is weighed with them." }
+removable = true
+off-first = []
+before-lifting = ["The boat's hook is on the davit's wire", "Nobody stands under the boat or between it and the rail"]
+
+[types.charging-hatch]
+is = "machine-part"
+label = "Charging hatch"
+[types.charging-hatch.properties]
+function = { value = "A hatch in the side, between the car deck and the sun deck, that slides open at the quay. The quay's tower reaches in with its plug; the socket is behind the hatch. One in each side, so that the ship charges whichever way it lies." }
+material = "Steel"
+mass = { value = "0.6 t", range = 0.3, evidence = "Own estimate." }
+density = { value = "1488 kg/m3", class = "computed", evidence = "0.6 t over the 0.4 m³ its plain shapes hold: what is not drawn is weighed with them." }
+removable = false
+
+[parts]
+hull = { is = "./hull", label = "Hull" }
+machinery = { is = "./machinery", label = "Machinery inside the hull" }
+car-deck = { is = "./car-deck", label = "Car deck" }
+superstructure = { is = "./superstructure", label = "Sun deck, saloon and crew house" }
+wheelhouse = { is = "./wheelhouse", label = "Wheelhouse" }
+bridge = { is = "./steering-places", label = "Steering places" }
+thruster-1 = { is = "./thruster", label = "Thruster 1, under end 1" }
+thruster-2 = { is = "./thruster", label = "Thruster 2, under end 2" }
+propeller-1 = { is = "./propeller", label = "Propeller of thruster 1" }
+propeller-2 = { is = "./propeller", label = "Propeller of thruster 2" }
+gate-1 = { is = "./gate", label = "Gate of end 1" }
+gate-2 = { is = "./gate", label = "Gate of end 2" }
+flap-1 = { is = "./drop-flap", label = "Drop flap of end 1" }
+flap-2 = { is = "./drop-flap", label = "Drop flap of end 2" }
+davit = { is = "./davit", label = "Davit of the rescue boat" }
+rescue-boat = { is = "./rescue-boat", label = "Rescue boat" }
+charging-hatch-port = { is = "./charging-hatch", label = "Charging hatch, boat side" }
+charging-hatch-starboard = { is = "./charging-hatch", label = "Charging hatch, funnel side" }

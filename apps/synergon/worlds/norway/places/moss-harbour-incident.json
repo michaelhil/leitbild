@@ -6,6 +6,6 @@
   "conditions": {},
   "parts": {
     "fallen-box": {"is":"freight-container-40","label":"Box fallen across the port road","at":{"lon":10.6577556,"lat":59.4273487,"turn":14},"set":{"colours":["#8a3f2c"]}},
-    "stacker-boom-up": {"is":"reach-stacker","label":"Reach stacker standing with its boom up","at":{"lon":10.6578933,"lat":59.4272409,"turn":0},"set":{"J_boom":0.96,"J_telescope":4}}
+    "stacker-boom-up": {"is":"reach-stacker","label":"Reach stacker standing with its boom up","at":{"lon":10.6578933,"lat":59.4272409,"turn":0},"set":{"J_boom":0.9599,"J_telescope":4}}
   }
 }

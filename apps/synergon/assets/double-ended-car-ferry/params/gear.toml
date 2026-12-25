@@ -1,0 +1,22 @@
+# The rescue boat under its davit, and the charging hatches.
+[davit]
+at = { value = [-25,9.0,9.6], unit = "m", range = 1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Scaled from a photograph from above: on the sun deck, boat side, at the saloon's end towards end 2." }
+post = { value = [0.25,3.6], unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half across and height." }
+arm = { value = [3.8,0.3], unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: reach and thickness. The reach lets the boat pass its post while it swings out and stays in line with the ship." }
+root = { value = [0.5,0.4,0.2], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the arm at the post [height, how far it reaches behind the post] and the post's half across at its top." }
+winch = { value = [0.5,0.4,0.4,1.0], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the winch on the post [along, across, high, over the deck]." }
+most = { value = 90, unit = "deg", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: it slews the boat out over the side. That it slews is seen; how far is ours." }
+sides = { value = 12, unit = "count", fine = true, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+[boat]
+size = { value = [6.15,2.3,1.1], unit = "m", range = 0.1, class = "document", basis = "user", tier = "layout", evidence = "6.15 m long by its maker's sheet for the sisters; breadth and height are ours." }
+hang = { value = 3.0, unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its keel under the arm." }
+hull = { value = [[-0.5,0.82,0],[-0.2,1,0],[0.15,0.96,0.04],[0.36,0.7,0.2],[0.455,0.2,0.5]], unit = "1", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the boat's hull from stern to bow [share of its length from the middle, share of its half across, keel's rise as a share of its height]." }
+tube = { value = [0.22,0.6,10], unit = "1", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the air-filled tube round it [half across in metres, its height as a share of the boat's, its sides]." }
+desk = { value = [0.9,0.7,0.25,-0.3], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the steering desk [along, across, over the tube, from the middle], and the engine is half as big at the stern." }
+[hatch]
+along = { value = [-6.05,-3.95], unit = "m", range = 1, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Scaled from the builder's tour: 2.1 m wide, 4 to 6 m from amidships towards end 2." }
+high = { value = [6.8,9.2], unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Scaled against the painted draught marks." }
+thick = { value = 0.08, unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+socket = { value = [0.05,0.28,0.2,0.04], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the cabinet behind the hatch, hung under the sun deck, with a pair of sockets [clear of the hatch, deep, half across a socket, how proud it is]. What the real socket looks like is not published." }
+sides = { value = 20, unit = "count", fine = true, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a socket's sides." }
+slide = { value = 2.1, unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: it slides its own width along the side, behind the shell." }

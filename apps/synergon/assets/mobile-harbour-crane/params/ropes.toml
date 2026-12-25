@@ -1,0 +1,13 @@
+# The hoist ropes from the tower's head to the boom's, the hook, and the table by which they and the cylinder follow the boom. Places on the boom are told from its foot, level.
+[ropes]
+frame = { value = [0.2, 29.4], unit = "m", range = 1.5, class = "photo", tier = "critical", evidence = "[2], pictures: the front sheaves on the tower's head: X, Z." }
+head = { value = [45.6, 0.9], unit = "m", class = "photo", tier = "layout", evidence = "[2], pictures: the upper sheaves at the boom's head: along the boom and over its middle." }
+wire = { value = [0.018, 0.53, 22.3], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radius of a rope; where a set begins and ends, from its sheave's middle. The way between the sheaves is 32.9 to 43.7 m." }
+lane = { value = [0.25, 0.32], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from the middle line to the ropes from the tower and to those from the boom's head, which lie side by side." }
+[hook]
+block = { value = [7.0, 0.95, 0.75, 1.5], unit = "m", class = "photo", tier = "layout", evidence = "[2], pictures: the hook block: how far it hangs under the sheave, along X, across, high." }
+bow = { value = [0.34, 0.10], unit = "m", class = "photo", tier = "cosmetic", evidence = "[2], pictures: the hook: radius of its bow, thickness." }
+[luff]
+table = { value = [[22, 5.935, 163.935, 53.654, -148.346], [25, 8.953, 163.953, 55.184, -149.816], [30, 14.095, 164.095, 57.732, -152.268], [35, 19.389, 164.389, 60.276, -154.724], [40, 24.845, 164.845, 62.818, -157.182], [45, 30.472, 165.472, 65.358, -159.642], [50, 36.28, 166.28, 67.896, -162.104], [55, 42.272, 167.272, 70.433, -164.567], [60, 48.452, 168.452, 72.968, -167.032], [65, 54.818, 169.818, 75.502, -169.498], [70, 61.362, 171.362, 78.035, -171.965], [75, 68.069, 173.069, 80.567, -174.433], [79, 73.539, 174.539, 82.593, -176.407]], unit = "deg", class = "assumed", basis = "convention", tier = "critical", evidence = "Own sum from the points above: boom above level, ropes from the tower above level, ropes from the head against the boom, barrel above level, rod against the boom. 23 degrees is a reach of 44 m, 79 one of 10.5; 60 is how it is parked." }
+[fine]
+bow = { value = 10, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Pieces of the hook's bow." }

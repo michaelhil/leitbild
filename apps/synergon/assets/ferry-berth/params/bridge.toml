@@ -1,0 +1,88 @@
+# The bridge, by the standard's drawings [1] and building model [2] (the component's sources). Metres in the berth's frame with the bridge level:
+# towards land from the tip of the nose, to the left of the centreline. Heights are told from the top of the girders, which is the quay's level (levels.quay); below it is less. The deck's plate lies on the girders, so the surface
+# one drives on is the plate's thickness higher; the abutment's top and the road's start are at the quay's level.
+
+[levels]
+quay = { value = 2.2, unit = "m", range = 0.15, fact = "quay-level", class = "document", tier = "critical", evidence = "The component's fact: over mean sea level, where the berth's origin is." }
+
+[bridge]
+reach = { value = 18.092, unit = "m", range = 0.005, fact = "bearing-to-nose", class = "document", tier = "critical", evidence = "The component's fact: where the bearing axis is." }
+axis = { value = -0.928, unit = "m", range = 0.005, class = "document", tier = "critical", evidence = "[2] The middle of the half-round bearing bars; the component's fact bearing-depth, as a height." }
+half = { value = 6.0, unit = "m", range = 0.005, label = "Half the deck's width", class = "document", tier = "critical", evidence = "[1] Half the deck's width; the outer girders stand under its edges." }
+gap = { value = 3.0, unit = "m", range = 0.005, fact = "girder-gap", class = "document", tier = "critical", evidence = "The component's fact." }
+girders = { value = 5, unit = "count", class = "document", tier = "critical", evidence = "[1] Five main girders, the middle one on the centreline." }
+girder = { value = [0.89, 0.3, 0.016, 0.03], unit = "m", range = 0.002, fact = ["girder-depth", "", "", ""], class = "document", tier = "critical", evidence = "[1] The rolled section: depth, flange, web, flange's thickness." }
+girder_span = { value = [1.41, 18.217], unit = "m", range = 0.005, class = "document", tier = "critical", evidence = "[2] A girder from its front end plate to its rear one." }
+front_plate = { value = [1.37, 1.41, -0.15, 0.15, -0.87, -0.02], unit = "m", range = 0.005, class = "document", tier = "layout", evidence = "[2] The plate on a girder's front end, bolted to the front beam [across: about the girder's middle]." }
+stiffeners = { value = [3.4, 5.827, 6.127, 8.9, 11.6, 14.3, 17.0, 17.95], unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: plates between a girder's flanges; those at the lifting beam and the bearing by [2], the others spread." }
+stiffener = { value = 0.014, unit = "m", class = "document", tier = "cosmetic", evidence = "[2] Thickness of such a plate." }
+bearing = { value = [0.1, 0.14, 0.385, 6.215], unit = "m", range = 0.005, class = "document", tier = "layout", evidence = "[2] Half-round bars under the girders' ends: radius, half the length of an inner one, half the length of an outer one and where its middle is." }
+deck = { value = [1.37, 18.217, 0.014], unit = "m", range = 0.005, class = "document", tier = "critical", evidence = "[1] [2] Plate deck from the front beam to the girders' rear ends; its thickness. Its top is the running surface. The plates themselves are 16,807 mm long [1]; the 40 mm to the rear cross beam are drawn as deck." }
+deck_seam = { value = 0.01, unit = "m", class = "document", tier = "cosmetic", evidence = "[2] Between the four panels, over the inner girders." }
+trough = { value = [[-0.15, -0.014], [0.15, -0.014], [0.075, -0.23], [-0.075, -0.23]], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "[2] gives the depth of the folded stiffeners under the plate; their widths are own [towards land, up]." }
+troughs = { value = [1.75, 17.9], unit = "m", range = 0.1, class = "document", tier = "layout", evidence = "[2] The stiffeners of a panel, across the bridge between the girders: first, last." }
+trough_count = { value = 29, unit = "count", class = "document", tier = "layout", evidence = "[2] 29 stiffeners a panel." }
+trough_ends = { value = 0.175, unit = "m", range = 0.02, class = "document", tier = "layout", evidence = "[2] How far from a girder's middle a stiffener ends." }
+rear_plate = { value = [18.217, 18.277, -6.4, 6.4, -0.875, -0.036], unit = "m", range = 0.005, class = "document", tier = "critical", evidence = "[2] Rear cross beam: the girders' end plates and the plate across them; the apron's hinge rod lies on its top." }
+fender_seats = { value = [18.277, 18.302, -0.4, 0.4, -0.915, -0.115], unit = "m", range = 0.005, class = "document", tier = "layout", evidence = "[2] The plate a rubber fender bears on, behind each girder [across: about the girder's middle]." }
+apron = { value = [18.232, 19.232, 0.03, 0.005, 6.15], unit = "m", range = 0.005, class = "document", tier = "critical", evidence = "[1] [2] Hinged plate of 1,000 by 30 mm: from its seaward edge, 15 mm behind the deck's end and 30 mm before its hinge rod, to its tail; its thickness, half the seam between its four pieces, half its width." }
+apron_hinge = { value = [18.262, -0.026, 0.01], unit = "m", range = 0.003, class = "document", tier = "critical", evidence = "[2] The hinge rod: where, how high, its radius." }
+apron_rests = { value = -0.016, unit = "m", range = 0.003, class = "document", tier = "critical", evidence = "[2] Underside of the apron with the bridge level: its top is the deck's." }
+edge = { value = 0.004, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: chamfer of cut plate and square tube." }
+round = { value = 16, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Corners of a round bar." }
+close = { value = 1, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "1: what is seen from close is drawn (stiffeners, the bars in the slot, the railing posts' plates)." }
+
+[nose]
+tube = { value = [0.254, -0.254, 0.254, 6.15], unit = "m", range = 0.003, class = "document", tier = "critical", evidence = "[1] Nose: a tube of 508 mm: its middle towards land, its middle's height, its radius, half its length." }
+corners = { value = 32, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Corners of the nose tube." }
+box = { value = [[0.254, 0.014], [0.96, 0.014], [0.96, -0.26], [1.33, -0.26], [1.33, 0.014], [1.37, 0.014], [1.37, -0.87], [0.93, -0.87], [0.68, -0.4], [0.4, -0.4]], unit = "m", range = 0.01, class = "document", tier = "critical", evidence = "[1] Drawing FB, section A: top plate to the slot, the slot down to under its bars (how far under is own), back plate, bottom, sloping underside, and in under the tube [towards land, up]." }
+slot = { value = [0.96, 1.33, -0.26], unit = "m", range = 0.01, class = "document", tier = "critical", evidence = "[1] The slot for the ferry's hook: from, to (the component's fact slot), and down to under its bars." }
+covers = { value = [0.15, 0.04, 0.02], unit = "m", range = 0.005, class = "document", tier = "layout", evidence = "[2] Over each girder's line the slot is bridged for 300 mm: half that width. At the edge girders by a flush plate of 40 mm; at the inner ones by a plate of 20 mm at the bars' level, so that the slot stays open for the hook there." }
+bars = { value = [[0.985, 1.045], [1.085, 1.145], [1.185, 1.245]], unit = "m", range = 0.01, class = "document", tier = "layout", evidence = "[1] Detail 1: three angle bars across the slot [from, to towards land]." }
+bar_high = { value = [-0.24, -0.18], unit = "m", range = 0.01, class = "document", tier = "layout", evidence = "[2] Their heights; their tops are the component's fact slot-floor under the deck." }
+switch = { value = [1.0, 1.16, 4.9, 5.507, -0.18, -0.03], unit = "m", range = 0.05, class = "document", tier = "cosmetic", evidence = "[1] A rocker switch in the slot, 607 by 160 mm, on the side quay's side: it tells that the hook is in." }
+wear = { value = [0.08, -0.478, 0.03], unit = "m", range = 0.01, class = "document", tier = "layout", evidence = "[2] Round bar of 60 mm under the nose, which slides on the ferry's shelf: where, how high, radius." }
+ends = { value = [0.02, 0.48, 0.2], unit = "m", range = 0.01, class = "document", tier = "cosmetic", evidence = "[2] Plates that close the tube's ends: thickness, height, width." }
+
+[beam]
+at = { value = 5.977, unit = "m", range = 0.005, class = "document", tier = "critical", evidence = "[1] The lifting beam's middle: 12,115 mm from the bearings (the component's fact lifting-beam-out), told from the nose." }
+section = { value = [0.59, 0.3, 0.013, 0.025], unit = "m", range = 0.002, class = "document", tier = "critical", evidence = "[1] The rolled section: depth, flange, web, flange's thickness." }
+half = { value = 6.565, unit = "m", range = 0.005, class = "document", tier = "critical", evidence = "[2] Half its length; the component's fact lifting-beam-length." }
+lugs = { value = [[5.817, 6.277, 6.425, 6.455, -1.165, 0.24], [5.664, 6.289, 6.565, 6.595, -1.47, 0.24]], unit = "m", range = 0.01, class = "document", tier = "critical", evidence = "[2] Two plates at an end, which stand up beside the edge girder and hold the cylinder's lower pin: the inner, the outer (left; the right is its mirror)." }
+shoe = { value = [[5.827, 6.127, 6.15, 6.425, -0.34, 0], [5.675, 6.279, 6.455, 6.77, -0.25, 0], [5.642, 6.312, 6.77, 6.795, -0.26, 0.01], [5.664, 6.289, 6.795, 6.835, -0.238, -0.013]], unit = "m", range = 0.01, class = "document", tier = "critical", evidence = "[2] What the lugs carry at the deck's level: a box to the edge girder, a box outwards, its end plate and on it the slide shoe, which runs on the tower's guide plate." }
+pin = { value = [5.977, 0.13, 0.04, 6.425, 6.595], unit = "m", range = 0.005, fact = ["", "eye-height", "", "", ""], class = "document", tier = "critical", evidence = "[2] Lower pin of a cylinder: where, how high over the deck, its radius, from and to across." }
+
+[railing]
+posts = { value = [2.182, 17.677], unit = "m", range = 0.05, class = "document", tier = "layout", evidence = "[2] The posts of a side: first, last." }
+post_count = { value = 10, unit = "count", class = "document", tier = "layout", evidence = "[2] Ten posts a side." }
+post = { value = [6.16, 6.26, -0.845, 1.01, 0.1], unit = "m", range = 0.005, class = "document", tier = "layout", evidence = "[2] A post of square tube outside the edge girder: from, to across, from, to in height, its width along the bridge." }
+rails = { value = [0.15, 0.56, 0.97], unit = "m", range = 0.05, class = "document", tier = "layout", evidence = "[1] Three rails; top and bottom by [2], the middle one own." }
+rail = { value = [1.7, 18.687, 6.13, 0.03], unit = "m", range = 0.01, class = "document", tier = "layout", evidence = "[2] A rail: from, to, where across, its radius." }
+bracket = { value = [0.02, 6.15, 6.26, -0.86, -0.4], unit = "m", range = 0.02, class = "document", tier = "cosmetic", evidence = "[2] The plate that holds a post to the girder: thickness, from, to across, from, to in height." }
+
+[walkway]
+side = { value = 1, unit = "count", class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: 1 puts the walkway on the left, the side quay's side; the drawing lets it stand on either [1]." }
+at = { value = 4.665, unit = "m", range = 0.01, class = "document", tier = "critical", evidence = "[2] Middle of the walkway's railing from the centreline, as the model has it: the walkway of 1.4 m lies between it and the edge railing." }
+base = { value = [2.03, 17.9, 0.07, 0.014, 0.154], unit = "m", range = 0.01, class = "document", tier = "layout", evidence = "[1] [2] A square tube on the deck that the railing stands on, painted signal yellow as the long end posts are: from, to, half its width, from, to in height." }
+posts = { value = [2.3, 17.63, 0.038, 0.93], unit = "m", range = 0.05, class = "document", tier = "layout", evidence = "[2] Round posts: first, last, radius, top." }
+post_count = { value = 12, unit = "count", class = "document", tier = "layout", evidence = "[2] Twelve posts." }
+top = { value = [0.97, 0.03], unit = "m", range = 0.02, class = "document", tier = "layout", evidence = "[2] The top rail: height, radius." }
+mesh = { value = [0.35, 0.915, 0.004], unit = "m", range = 0.02, class = "document", tier = "layout", evidence = "[1] Panels of welded mesh, 35 mm: from, to in height; drawn as one thin sheet." }
+ends = { value = [2.0, 0.045], unit = "m", range = 0.05, class = "document", tier = "layout", evidence = "[1] The end posts are 2 m high: height, radius." }
+
+[fender]
+cone = { value = [[0, 0], [0.4, 0], [0.4, 0.025], [0.33, 0.045], [0.245, 0.375], [0.245, 0.475], [0.2, 0.475], [0.2, 0.55], [0, 0.55]], unit = "m", range = 0.02, class = "document", tier = "critical", evidence = "[1] Drawing FEN, [2]: a rubber cone of 800 mm at its foot and 500 mm high, with a spacer of polyethylene, 550 mm from its seat on the bridge to the abutment's wall [radius, out from the seat]." }
+at = { value = [18.302, -0.515], unit = "m", range = 0.01, class = "document", tier = "critical", evidence = "[2] The seats the cones are bolted to, and their middle's height; one behind each girder." }
+give = { value = 0.075, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Worked out from the bearing axis and the cones' place: so far their faces would stand in the abutment's wall at the upper stop. The rubber is squeezed; it is drawn as the cones sinking into their seats." }
+corners = { value = 24, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Corners of a cone." }
+
+[apron_table]
+at = { value = [-4.98, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7], unit = "deg", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Slopes of the bridge, from the lowest working position to the upper stop." }
+turn = { value = [6.159, 4.979, 3.759, 2.523, 1.271, 0, -1.28, -2.579, -3.894, -5.224, -6.569, -7.93, -9.305], unit = "deg", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Worked out from the bearing axis, the hinge rod and the fixed plate, which slopes: how far the apron turns on its hinge at each of them, so that its tail lies on the plate (down is plus). The tail's top stays 5 to 26 mm over the road." }
+
+[gate]
+at = { value = [1.75, 5.98], unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "[1] Two roll gates belong to a bridge; where they stand is not drawn. Own: a hinge post inside each edge railing's seaward end, the gate parked along the railing." }
+size = { value = [3.318, 0.25, 1.0, 0.025], unit = "m", range = 0.05, class = "document", tier = "layout", evidence = "[1] Drawing RUP: rails of 3,318 mm; its lower and upper rail over the deck and their radius as drawn there." }
+bars = { value = [0.25, 0.008], unit = "m", range = 0.03, class = "document", tier = "cosmetic", evidence = "[1] Upright bars: how far apart, radius." }
+post = { value = [0.045, 1.1], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "[1] shows a hinge post of square tube; drawn round: radius, height." }
+wheel = { value = [0.1, 0.05], unit = "m", range = 0.02, class = "document", tier = "cosmetic", evidence = "[1] A wheel under the free end: radius, width." }

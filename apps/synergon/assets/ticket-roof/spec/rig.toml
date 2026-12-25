@@ -1,0 +1,47 @@
+# The roof over the ticket point at the head of a car ferry's waiting lanes, with the two islands and booths under it. Its facts are the shared component's
+# (packages/components/src/common/ticket-roof); a size that is drawn too names its fact (`fact` in params/). Its outline, passages and islands are those of the ferry landing that is
+# laid out around this library's ferry berth.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the road under the middle of the roof; X points along the passages towards land, so that cars for the ferry drive to -X;
+# Y to the left of somebody who looks to land. The passages are not alike: the wide one lies at -Y.
+
+asset = "ticket-roof"
+title = "Ticket roof"
+frame = "Metres, right-handed, Z up. The origin is on the road under the middle of the roof; X points along the passages towards land, Y to the left."
+groups = ["roof", "booths"]
+stage = { min = [-8.3, -11.3, 0], max = [8.3, 11.3, 5.8] }
+
+[light]
+groups = ["roof", "booths"]
+materials = { glass_clear = "glass_flat" }
+triangles = 3000
+
+[materials]
+paint         = { color = "#656c71", metallic = 0.1, roughness = 0.50 }   # the roof's edge and the booths; a site may give it its own colour
+zinc_grey     = { color = "#9aa0a3", metallic = 0.5, roughness = 0.55 }   # hot-dip galvanised steel
+concrete      = { color = "#b4b1a8", metallic = 0.0, roughness = 0.90 }   # the islands' kerb
+deck_paving   = { color = "#8f8d86", metallic = 0.0, roughness = 0.95 }
+wall_grey     = { color = "#d6d5cf", metallic = 0.0, roughness = 0.65 }   # the ceiling's boards, the booths' head
+roof_dark     = { color = "#2b2d30", metallic = 0.1, roughness = 0.70 }
+signal_yellow = { color = "#e0a81c", metallic = 0.0, roughness = 0.55 }
+glass_clear   = { color = "#a9bcc2", metallic = 0.0, roughness = 0.10, opacity = 0.30 }
+glass_flat    = { color = "#5d6d73", metallic = 0.0, roughness = 0.20 }   # the light version's glass: seen from afar, nothing shows through it
+lamp_clear    = { color = "#e4e9ec", metallic = 0.2, roughness = 0.15 }
+
+[nodes]
+C_ticket_roof = { label = "Ticket roof", assembly = true }
+D_floor = { parent = "C_ticket_roof", label = "On the road under the middle of the roof" }
+D_passage_1 = { parent = "C_ticket_roof", label = "Middle of the wide passage, on the road", pos = ["0","passages.at[0]","0"] }
+D_passage_2 = { parent = "C_ticket_roof", label = "Middle of the passage between the islands, on the road", pos = ["0","passages.at[1]","0"] }
+D_passage_3 = { parent = "C_ticket_roof", label = "Middle of the outer passage on the left, on the road", pos = ["0","passages.at[2]","0"] }
+C_roof = { parent = "C_ticket_roof", group = "roof", label = "Roof", from = [40, 20] }
+C_columns = { parent = "C_ticket_roof", group = "roof", label = "Columns", from = [40, 5] }
+C_islands = { parent = "C_ticket_roof", group = "roof", label = "Islands", from = [40, 20] }
+C_island_posts = { parent = "C_islands", group = "roof", label = "Island posts", from = [40, 10] }
+# lit: the colour the lamps glow in when they are switched on, lamp: the word that switches them on
+C_ceiling_lamps = { parent = "C_roof", group = "roof", label = "Ceiling lamps", from = [40, -15], lit = "#fff1d0", lamp = "flood" }
+C_booths = { parent = "C_ticket_roof", group = "booths", label = "Booths", from = [50, 8] }
+C_booth_glass = { parent = "C_booths", group = "booths", label = "Booth windows", from = [50, 8] }
+C_booth_doors = { parent = "C_booths", group = "booths", label = "Booth doors", from = [20, 8] }
+C_booth_counters = { parent = "C_booths", group = "booths", label = "Counters", from = [60, 5] }
+C_booth_desks = { parent = "C_booths", group = "booths", label = "Desks", from = [50, 25] }

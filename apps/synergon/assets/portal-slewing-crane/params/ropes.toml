@@ -1,0 +1,13 @@
+# The ropes that hold the boom, the hook, and the table by which they follow it. Places on the boom are told from its foot, with the boom level.
+[ropes]
+frame = { value = [-1.0, 22.4], unit = "m", range = 1.5, class = "photo", tier = "critical", evidence = "[4] scaled: the sheaves on the frame's top: X, Z." }
+head = { value = [26.7, 0.6], unit = "m", class = "photo", tier = "layout", evidence = "[4]: the sheaves at the boom's head which these ropes hold: along the boom and over its middle." }
+wire = { value = [0.014, 0.34, 13.9], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radius of a rope; where a set begins and ends, from its sheave's middle. The way between the sheaves is 18.8 to 26.9 m." }
+lane = { value = [0.17, 0.23], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from the middle line to the ropes from the frame and to those from the head, which lie side by side." }
+[hook]
+block = { value = [5.0, 0.55, 0.28, 0.8], unit = "m", class = "photo", tier = "layout", evidence = "[4]: the hook block: how far it hangs under the sheave, along X, across, high." }
+bow = { value = [0.2, 0.05], unit = "m", class = "photo", tier = "cosmetic", evidence = "[4]: the hook: radius of its bow, thickness." }
+[luff]
+table = { value = [[26, 6.707, 160.707], [30, 10.465, 160.465], [35, 15.292, 160.292], [40, 20.276, 160.276], [45, 25.435, 160.435], [50, 30.787, 160.787], [55, 36.348, 161.348], [60, 42.138, 162.138], [65, 48.171, 163.171], [70, 54.462, 164.462], [75, 61.017, 166.017], [79, 66.454, 167.454]], unit = "deg", class = "assumed", basis = "convention", tier = "critical", evidence = "Own sum from the points above: boom above level, ropes from the frame above level, ropes from the head against the boom. 26 degrees is a reach of 26.3 m, 79 one of 7.2 m; 65 is how it is parked." }
+[fine]
+bow = { value = 10, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Pieces of the hook's bow." }

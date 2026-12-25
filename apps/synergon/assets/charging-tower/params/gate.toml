@@ -1,0 +1,22 @@
+# The gate towards the ship, the lamps and the position sensors. Metres in the tower's frame.
+# A gate that rolls up is published [4]. It is drawn here as three leaves that slide up behind one another, because a sheet that winds up cannot be told in parts that move as one.
+
+[gate]
+leaves = { value = 3, unit = "count", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, see above; the space over the opening takes one leaf's height." }
+half = { value = 0.78, unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half a leaf's width, the guides stand 5 mm outside it." }
+sheet = { value = [0.03, 0.012, 0.06], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a leaf's thickness, the depth of its ribs, how far it laps over the one above." }
+ribs = { value = 18, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", fine = true, evidence = "Own: ribs of a leaf, one every 0.1 m." }
+planes = { value = [0.89, 0.84, 0.79], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the faces of the three leaves lie, the upper one outermost, so that rain runs off." }
+guides = { value = [0.74, 0.92, 0.785, 0.86], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the guides at the opening's sides [from, to; from, to across]." }
+top = { value = 10.75, unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the guides reach up as far as the open leaves." }
+foot = { value = [0.05, 0.12], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a rubber seal under the lowest leaf, and a yellow edge over it." }
+clear = { value = 0.35, unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: how far the arm has come when the gate is open. The plug's tip is then at 0.70 m, before the first leaf." }
+corners = { value = 16, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Corners of a sensor's eye." }
+
+[lamps]
+strips = { value = [[0.56, 0.72, 1.52, 1.535, 3.4, 9.6], [0.56, 0.72, -1.535, -1.52, 3.4, 9.6], [1.02, 1.035, 1.0, 1.16, 3.4, 9.6], [1.02, 1.035, -1.16, -1.0, 3.4, 9.6]], unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "[2] The maker's picture of a newer tower has an upright strip of light on its side. Here one stands on either side and two beside the gate, so that ship and quay both see them." }
+channels = { value = [[0.53, 0.75, 1.5, 1.52, 3.36, 9.64], [0.53, 0.75, -1.52, -1.5, 3.36, 9.64], [1.0, 1.02, 0.97, 1.19, 3.36, 9.64], [1.0, 1.02, -1.19, -0.97, 3.36, 9.64]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the dark channels the strips lie in." }
+
+[sensors]
+bodies = { value = [[1.0, 1.14, 0.42, 0.58, 8.95, 9.1], [1.0, 1.14, -0.58, -0.42, 8.95, 9.1]], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "[1] Sensors find the socket's place; where they sit and how they look is own." }
+eye = { value = [0.045, 0.015, 0.075], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: an eye's radius, how far it stands out, how high in its body." }
