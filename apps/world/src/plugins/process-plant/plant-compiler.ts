@@ -13,6 +13,7 @@ import {
 } from './graph/index.ts'
 import { compilePlantGraph } from './graph/compiler.ts'
 import { processPlantComponentRegistry } from './graph/component-registry.ts'
+import { nativeUnitComponentRegistry } from './graph/native-unit-component-definitions.ts'
 import { assertProcessPlantVariableValueValid } from './runtime/variable-validation.ts'
 import { processPlantIcConfigSchema, type ProcessPlantProtectionConfig } from './runtime/ic/control-protection-model.ts'
 import { assertProcessPlantIcAnnunciatorEquipmentValid, assertProcessPlantIcOperatingModesValid, assertProcessPlantIcSafetyFunctionsValid } from './runtime/ic/control-protection-validation.ts'
@@ -26,7 +27,7 @@ import {
   resolveProcessPlantOperatingPoint,
 } from './plant-definitions.ts'
 import { assertPrimaryLoopTopologyValid } from './graph/index.ts'
-import { runsOnNativeEngine } from './engine/port.ts'
+import { processPlantEngineKindFor, runsOnNativeEngine } from './engine/port.ts'
 import { assertDirectedFluidDeliveryValid } from './runtime/directed-fluid-delivery.ts'
 
 export interface ProcessPlantInitialVariableValue {
@@ -91,8 +92,8 @@ export interface ResolvedProcessPlantDefinition {
   readonly valueOverrides?: Readonly<Record<string, unknown>>
   readonly automationForGraph: (graph: CompiledPlantGraph) => ProcessPlantProtectionConfig
   readonly validateGraph?: (graph: CompiledPlantGraph) => void
-  /** The component kinds the graph is made of; this plugin's own where none is given. */
-  readonly componentRegistry?: ComponentRegistry
+  /** The component kinds the graph is made of. A graph with another kind is refused, never read with another plant's. */
+  readonly componentRegistry: ComponentRegistry
   /** For a Plant its own plugin calculates: its values at the operating point, one for each variable of the graph. */
   readonly operatingPointValues?: (graph: CompiledPlantGraph) => ReadonlyMap<VariablePath, ProcessVariableValue>
 }
@@ -181,7 +182,7 @@ export const compileResolvedProcessPlant = (
     definition.parameterOverrides as Record<string, unknown> | undefined,
   )
   const sourceDigest = processPlantSourceDigest(graph)
-  const compiledGraph = compiledGraphFor(graph, sourceDigest, definition.componentRegistry ?? processPlantComponentRegistry)
+  const compiledGraph = compiledGraphFor(graph, sourceDigest, definition.componentRegistry)
   // What calculates the Plant's model decides whether the TS library's defaults are part of it.
   const modelDigest = processPlantModelDigest(sourceDigest, compiledGraph, definition.operatingPointValues !== undefined ? 'own' : runsOnNativeEngine(definition.modelRef) ? 'native' : 'ts')
   const ownCalculation = definition.operatingPointValues === undefined ? undefined : ownCalculationOf(compiledGraph, definition.operatingPointValues(compiledGraph))
@@ -212,6 +213,10 @@ export const compileResolvedProcessPlant = (
   }
 }
 
+/** The component kinds a Plant Model of this plugin is made of: the native unit's are its own. */
+export const processPlantKindsOf = (modelRef: string): ComponentRegistry =>
+  processPlantEngineKindFor(modelRef) === 'native' ? nativeUnitComponentRegistry : processPlantComponentRegistry
+
 export const compileProcessPlant = (
   definition: ProcessPlantDefinition,
 ): CompiledProcessPlant => {
@@ -226,6 +231,7 @@ export const compileProcessPlant = (
     modelRef: definition.model.ref,
     operatingPointRef: definition.operatingPoint.ref,
     automationRef: definition.automation.ref,
+    componentRegistry: processPlantKindsOf(definition.model.ref),
     graph,
     parameterOverrides: operatingPoint.parameterOverrides,
     valueOverrides: operatingPoint.valueOverrides,

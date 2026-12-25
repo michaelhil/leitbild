@@ -12,6 +12,7 @@ import { processPlantReadRecord, readRecordFullText, readRecordText } from '../s
 import { helperCalls, pluginSourceScan, renamedHelperUses, unseenDefaults } from '../src/plugins/process-plant/read-record-scan.ts'
 import { kindDefault, kindDefaultsOf } from '../src/plugins/process-plant/runtime/kind-defaults.ts'
 import { compileResolvedProcessPlant } from '../src/plugins/process-plant/plant-compiler.ts'
+import { nativeUnitComponentRegistry } from '../src/plugins/process-plant/graph/native-unit-component-definitions.ts'
 import { createPwrReferencePlantDefinition } from '../src/plugins/process-plant/plant-definitions.ts'
 import { componentBehaviorDefinitions, componentInitialReconciliationDefinitions } from '../src/plugins/process-plant/runtime/behaviors/index.ts'
 import { componentInitialValueDefinitions } from '../src/plugins/process-plant/runtime/component-initial-values.ts'
@@ -438,7 +439,7 @@ describe('an LD-01 Plant in the plant library', () => {
     expect(composite).toContain(`artifact-sha256 = "${manifest}"`)
     expect(record.plant.graph.components.every(component => kindDefaultsOf(String(component.kind)).size === 0)).toBe(true)
     const reversed = (value: unknown): unknown => Array.isArray(value) ? value.map(reversed) : value !== null && typeof value === 'object' ? Object.fromEntries(Object.entries(value).reverse().map(([key, inner]) => [key, reversed(inner)])) : value
-    const again = compileResolvedProcessPlant({ id: record.plant.id, modelRef: record.plant.modelRef, operatingPointRef: record.plant.operatingPointRef, automationRef: record.plant.automationRef, graph: reversed(record.plant.sourceGraph) as never, automationForGraph: () => record.plant.automation })
+    const again = compileResolvedProcessPlant({ componentRegistry: nativeUnitComponentRegistry, id: record.plant.id, modelRef: record.plant.modelRef, operatingPointRef: record.plant.operatingPointRef, automationRef: record.plant.automationRef, graph: reversed(record.plant.sourceGraph) as never, automationForGraph: () => record.plant.automation })
     expect(again.modelDigest).toBe(record.plant.modelDigest)
     expect(() => processPlantReadRecord({ ...ld01, operatingPoint: { ...ld01.operatingPoint, parameterOverrides: { PROTECTION: { x: 1 } } } })).toThrow('takes no overrides')
     expect(() => processPlantReadRecord({ ...ld01, model: { ...ld01.model, parameters: { loopCount: 4 } } })).toThrow('takes no parameters')

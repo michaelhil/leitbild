@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { compileProcessPlant, compileResolvedProcessPlant, createProcessPlantRuntime, createPwrReferencePlantDefinition, type VariablePath } from '../src/plugins/process-plant/index.ts'
+import { compileProcessPlant, compileResolvedProcessPlant, processPlantComponentRegistry, createProcessPlantRuntime, createPwrReferencePlantDefinition, type VariablePath } from '../src/plugins/process-plant/index.ts'
 import { initialComponentValueFor } from '../src/plugins/process-plant/runtime/component-behaviors.ts'
 import { createProcessPlantVariableTable } from '../src/plugins/process-plant/runtime/variable-table.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
@@ -9,6 +9,7 @@ const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'initi
 const target = 'turbineBypassValve.controllerSetpoint' as VariablePath
 
 const changedTarget = (setpoint: number) => compileResolvedProcessPlant({
+  componentRegistry: processPlantComponentRegistry,
   id: 'changed-initial-target', modelRef: 'test.model', operatingPointRef: 'test.point', automationRef: 'test.automation',
   graph: { ...plant.sourceGraph, components: plant.sourceGraph.components.map(component => String(component.id) !== 'turbineBypassValve' ? component : {
     ...component, parameters: { ...(component.parameters as object), controller: { ...(component.parameters as { controller: object }).controller, setpoint } },
@@ -52,6 +53,7 @@ describe('declared physical domains also apply to initialized runtime values', (
 
   test('a deliberately manual valve is valid only when its removed controller has no dangling variable overrides', () => {
     const compile = (removeOverrides: boolean) => compileResolvedProcessPlant({
+      componentRegistry: processPlantComponentRegistry,
       id: 'static-valve', modelRef: 'test.model', operatingPointRef: 'test.point', automationRef: 'test.automation',
       graph: { ...plant.sourceGraph,
         publishedVariables: removeOverrides ? plant.sourceGraph.publishedVariables.filter(path => path !== 'turbineBypassValve.controllerAutomatic' && path !== 'turbineBypassValve.controllerSetpoint') : plant.sourceGraph.publishedVariables,

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { compileProcessPlant, compileResolvedProcessPlant, createProcessPlantRuntime, createPwrReferencePlantDefinition } from '../src/plugins/process-plant/index.ts'
+import { compileProcessPlant, compileResolvedProcessPlant, processPlantComponentRegistry, createProcessPlantRuntime, createPwrReferencePlantDefinition } from '../src/plugins/process-plant/index.ts'
 import type { ProcessPlantIcStatusTreeNode, ProcessPlantRuntime } from '../src/plugins/process-plant/runtime/index.ts'
 import { processPlantAutomationDigest } from '../src/plugins/process-plant/evidence-frame.ts'
 import { evaluateSafetyFunction } from '../src/plugins/process-plant/safety-functions.ts'
@@ -61,7 +61,7 @@ describe('current high-pressure heat-sink guidance', () => {
     // Since then the unit buses have their load shed rules.
     expect(processPlantAutomationDigest({ ...priorAutomation, rules: priorAutomation.rules.filter(rule => !/^unit-bus-[ab]-load-shed$/.test(rule.id)) })).toBe('5133700f61244983d58c8b2a41ee2157f055640ae1127b0365880d35ad7e8398')
     expect(processPlantAutomationDigest(plant.automation)).not.toBe(processPlantAutomationDigest(priorAutomation))
-    const prior = compileResolvedProcessPlant({ id: plant.id, modelRef: plant.modelRef, operatingPointRef: plant.operatingPointRef,
+    const prior = compileResolvedProcessPlant({ componentRegistry: processPlantComponentRegistry, id: plant.id, modelRef: plant.modelRef, operatingPointRef: plant.operatingPointRef,
       automationRef: plant.automationRef, graph: plant.sourceGraph, automationForGraph: () => priorAutomation })
     expect(prior.modelDigest).toBe(plant.modelDigest)
     expect(prior.sourceGraph).toEqual(plant.sourceGraph)

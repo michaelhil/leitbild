@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { component, connect, plantGraphSpecSchema, compileResolvedProcessPlant, compileProcessPlant, createPwrReferencePlantDefinition, createProcessPlantRuntime, createProcessPlantProtectionRunner, createProcessPlantRampRunner, answerProcessPlantQuery, commandsForProcessPlantAction, type VariablePath } from '../src/plugins/process-plant/index.ts'
+import { component, connect, plantGraphSpecSchema, compileResolvedProcessPlant, processPlantComponentRegistry, compileProcessPlant, createPwrReferencePlantDefinition, createProcessPlantRuntime, createProcessPlantProtectionRunner, createProcessPlantRampRunner, answerProcessPlantQuery, commandsForProcessPlantAction, type VariablePath } from '../src/plugins/process-plant/index.ts'
 import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/plugins/process-plant/runtime-instance.ts'
 import { processPlantSignalQuality } from '../src/plugins/process-plant/signals.ts'
 import { evaluateProcessPlantProcedureCondition, type ProcessPlantProcedureCondition } from '../src/plugins/process-plant/condition-evidence.ts'
@@ -22,7 +22,7 @@ const create = () => {
     connections: [...base.sourceGraph.connections.filter(edge => !['deltaTChannelA.power', 'deltaTChannelC.power'].includes(edge.to)),
       ...['A', 'C'].map(loop => connect(`channel-feed-${loop}`, `channelSupply${loop}.outlet`, `deltaTChannel${loop}.power`, { connectionKind: 'electricalPower' }))],
   })
-  const plant = compileResolvedProcessPlant({ id: base.id, modelRef: 'test.instrument-power', operatingPointRef: base.operatingPointRef, automationRef: base.automationRef, graph, automationForGraph: () => base.automation })
+  const plant = compileResolvedProcessPlant({ componentRegistry: processPlantComponentRegistry, id: base.id, modelRef: 'test.instrument-power', operatingPointRef: base.operatingPointRef, automationRef: base.automationRef, graph, automationForGraph: () => base.automation })
   const runtime = createProcessPlantRuntime({ system: plant })
   const instance: ProcessPlantRuntimeInstance = { plant, runtime, ramps: createProcessPlantRampRunner({ runtime }), performance: createProcessPlantRuntimePerformance(), protection: createProcessPlantProtectionRunner({ system: plant, protection: plant.automation }) }
   const set = (p: string, value: boolean | number) => runtime.writeCommand({ type: 'setVariable', path: path(p), value })

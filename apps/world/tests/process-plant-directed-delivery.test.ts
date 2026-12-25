@@ -20,7 +20,7 @@ const tank = (id: string, temperature: number, solute: number, capacity: number,
 const pump = (id: string, flow: number) => component(id, 'centrifugalPump', id, { nominalFlowKgPerS: flow, nominalHeadPa: 800_000, initialRunning: true })
 const valve = (id: string, initialPositionFraction: number) => component(id, 'processValve', id, { valveMode: 'isolation', initialPositionFraction, strokeOpenTimeS: 1, strokeCloseTimeS: 1 })
 const header = (id: string) => component(id, 'processHeader', id, { distributionMode: 'directedDelivery', initialTemperatureC: 25 })
-const compile = (graph: PlantGraphSpec) => compileResolvedProcessPlant({ id: 'directed-test', modelRef: 'test.model', operatingPointRef: 'test.point', automationRef: 'test.automation', graph, automationForGraph: () => ({ operatingModes: [], annunciatorSystems: [], firstOutGroups: [], safetyFunctions: [], rules: [] }) })
+const compile = (graph: PlantGraphSpec) => compileResolvedProcessPlant({ componentRegistry: processPlantComponentRegistry, id: 'directed-test', modelRef: 'test.model', operatingPointRef: 'test.point', automationRef: 'test.automation', graph, automationForGraph: () => ({ operatingModes: [], annunciatorSystems: [], firstOutGroups: [], safetyFunctions: [], rules: [] }) })
 const runtimeFor = (graph: PlantGraphSpec) => createProcessPlantRuntime({ system: compile(graph) })
 const number = (runtime: ReturnType<typeof runtimeFor>, value: string) => Number(runtime.readVariable(path(value)))
 const write = (runtime: ReturnType<typeof runtimeFor>, value: string, setting: number | boolean) => runtime.writeCommand({ type: 'setVariable', path: path(value), value: setting })
@@ -207,7 +207,7 @@ test('actual serial pumps bootstrap from zero delivery in either component order
     siPiggybackValveA: { initialPositionFraction: 1 }, siRwstSuctionValveA: { initialPositionFraction: 0 },
   } }))
   for (const reverse of [false, true]) {
-    const system = reverse ? compileResolvedProcessPlant({ id: base.id, modelRef: base.modelRef, operatingPointRef: base.operatingPointRef, automationRef: base.automationRef, graph: { ...base.sourceGraph, components: [...base.sourceGraph.components].reverse() }, automationForGraph: () => base.automation }) : base
+    const system = reverse ? compileResolvedProcessPlant({ componentRegistry: processPlantComponentRegistry, id: base.id, modelRef: base.modelRef, operatingPointRef: base.operatingPointRef, automationRef: base.automationRef, graph: { ...base.sourceGraph, components: [...base.sourceGraph.components].reverse() }, automationForGraph: () => base.automation }) : base
     const runtime = createProcessPlantRuntime({ system })
     expect(number(runtime, 'rhrPumpA.flowKgPerS')).toBe(0)
     expect(number(runtime, 'safetyInjectionPumpA.flowKgPerS')).toBe(0)
@@ -222,7 +222,7 @@ test('actual serial pumps bootstrap from zero delivery in either component order
     write(runtime, 'rhrSumpSuctionValveA.positionFraction', 1); advance(runtime, 10)
     expect(number(runtime, 'safetyInjectionPumpA.flowKgPerS')).toBeGreaterThan(0)
   }
-  const blocked = compileResolvedProcessPlant({ id: base.id, modelRef: base.modelRef, operatingPointRef: base.operatingPointRef, automationRef: base.automationRef, graph: base.sourceGraph, valueOverrides: { 'pressurizer.pressureMPa': 20, 'rhrPumpA.running': true, 'safetyInjectionPumpA.running': true }, automationForGraph: () => base.automation })
+  const blocked = compileResolvedProcessPlant({ componentRegistry: processPlantComponentRegistry, id: base.id, modelRef: base.modelRef, operatingPointRef: base.operatingPointRef, automationRef: base.automationRef, graph: base.sourceGraph, valueOverrides: { 'pressurizer.pressureMPa': 20, 'rhrPumpA.running': true, 'safetyInjectionPumpA.running': true }, automationForGraph: () => base.automation })
   const runtime = createProcessPlantRuntime({ system: blocked })
   expect(number(runtime, 'rhrPumpA.flowKgPerS')).toBe(0)
   expect(number(runtime, 'safetyInjectionPumpA.flowKgPerS')).toBe(0)

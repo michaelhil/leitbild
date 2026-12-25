@@ -3,6 +3,7 @@ import { chmod, mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { compileResolvedProcessPlant } from '../src/plugins/process-plant/plant-compiler.ts'
+import { nativeUnitComponentRegistry } from '../src/plugins/process-plant/graph/native-unit-component-definitions.ts'
 import { ld01UnitAdvanceLimitS } from '../src/plugins/process-plant/engine/child.ts'
 import { connectNativeProcessPlantEngine, nativeProcessPlantCheckpointSchema, type NativeEngineFailure } from '../src/plugins/process-plant/engine/native-engine.ts'
 import { processPlantRuntimeStateSchema } from '../src/plugins/process-plant/sim/runtime-state.ts'
@@ -17,6 +18,7 @@ const cleanups: Array<() => Promise<void>> = []
 afterAll(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup() })
 
 const plant = compileResolvedProcessPlant({
+  componentRegistry: nativeUnitComponentRegistry,
   id: 'ld01-test',
   modelRef: 'process-plant.ld01',
   operatingPointRef: 'process-plant.ld01.s3-settled',
@@ -308,6 +310,7 @@ describe('the LD-01 native engine', () => {
   })
 
   const governedPlant = compileResolvedProcessPlant({
+    componentRegistry: nativeUnitComponentRegistry,
     id: 'ld01-governed',
     modelRef: 'process-plant.ld01',
     operatingPointRef: 'process-plant.ld01.s3-settled',

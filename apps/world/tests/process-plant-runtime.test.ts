@@ -60,6 +60,7 @@ const compileTestSystem = (definition: {
   readonly parameters?: Readonly<Record<string, unknown>>
   readonly initialState?: Readonly<Record<string, unknown>>
 }) => compileResolvedProcessPlant({
+  componentRegistry: processPlantComponentRegistry,
   id: definition.id,
   modelRef: 'test.model',
   operatingPointRef: 'test.operating-point',

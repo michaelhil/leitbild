@@ -3,6 +3,7 @@ import {
   commandsForProcessPlantAction,
   compileProcessPlant,
   compileResolvedProcessPlant,
+  processPlantComponentRegistry,
   createPwrReferencePlantDefinition,
   resolveProcessPlantAutomation,
   resolveProcessPlantModel,
@@ -238,6 +239,7 @@ const publishedAlso = (declarations: Readonly<Record<string, { readonly tagId?: 
     }),
   }
   return compileResolvedProcessPlant({
+    componentRegistry: processPlantComponentRegistry,
     id: definition.id,
     modelRef: definition.model.ref,
     operatingPointRef: definition.operatingPoint.ref,
