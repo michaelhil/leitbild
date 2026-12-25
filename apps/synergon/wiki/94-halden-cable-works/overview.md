@@ -11,7 +11,7 @@ tags: [ports, halden, cable-works, places, norway, cable-tower, turntable]
 
 ## TL;DR
 
-- **What makes it this place:** two square concrete towers, 122 m and about 148 m above the ground, 325 m apart, that rise straight out of factory halls beside the fjord; one bright orange hall; yellow turntables; a quay where cable is loaded.
+- **What makes it this place:** two square concrete towers, 122 m and about 148 m above the ground, 325 m apart, that rise straight out of factory halls beside the fjord; one tall hall in an orange frame; yellow turntables; a quay where cable is loaded.
 - **What it is made of:** the page draws the ground, water, roads, tracks and buildings as everywhere else. The place adds library components and says how 30 mapped buildings differ. No picture or model of the works is baked in.
 - **Where the positions are:** only in the place's files in `worlds/norway/places/`: `halden-cable-works.json` (always there), `halden-cable-works-afloat.json` (a pontoon at the quay), `halden-cable-works-incident.json` (the exercise), and the entry in `register.json`.
 - **Assumed:** the line of the fence, the gate as built, and the pontoon at the quay on any given day.
@@ -27,6 +27,7 @@ Positions are metres east and north of 11.3275 E, 59.1180 N. "Map" is OpenStreet
 |---|---|---|---|
 | Older tower, red light | `cable-tower-122` | Map outline (way 448386782); height agrees with the surface model | **Measured** |
 | Newer tower, red light | `cable-tower-153` | Map outline (way 1289792192) | Position **measured**; the light is **assumed**, as a tower of this height must carry one |
+| Orange and white hall by the quay | `cable-hall` | Map outline (way 614506130), heights from the surface model, floor 4.5 m over the sea | Position and size **measured**; its looks judged by eye from two photographs, the north side **assumed** |
 | Turntable by the newer tower | `cable-turntable` | Map outline (way 1020776914), 38.5 m across; turned so that its loading tower stands where the surface model shows a high structure | **Measured** |
 | Turntable by the older tower | `cable-turntable` | Map outline (way 1020776920), 36 m; turned the same way | Position **measured**, size 2 m too large |
 | Turntable at the east shore | `cable-turntable` | Map outline (way 1020776921). It is 32 m across; the component is 38 m, so it is set 5 m further south to keep clear of the cable way | Size 6 m too large, turn **assumed** |
@@ -41,7 +42,7 @@ The gate and the barrier stand open so that one can drive from the public road t
 
 ## 2. Buildings
 
-All 24 halls and offices are on the map with their outline but nearly all without a height. The place gives each its height from the surface model and a colour judged by eye from photographs. Six mapped outlines are taken away: the two towers and three turntables, where a component stands, and the round outline west of the office (way 1020776916), where the surface model shows only rings on the ground.
+All 24 halls and offices are on the map with their outline but nearly all without a height. The place gives 23 of them a height from the surface model and a colour judged by eye from photographs. Seven mapped outlines are taken away: the two towers, three turntables and the orange hall, where a component stands, and the round outline west of the office (way 1020776916), where the surface model shows only rings on the ground.
 
 - **The orange hall** is way 614506130, by the quay, 33 m high. An earlier note took it for the hall north of it (way 1020777089, 27 m, white). An aerial photograph and one from the marina in the west show which is which: seen from the west the order is tower, white hall, orange hall, round-ended south hall, and only this reading gives it.
 - **The round-ended south hall** (way 614506135) and **the roofed turntable** beside it (way 614506134, a low cone) close the works towards the fjord.
@@ -56,7 +57,6 @@ All 24 halls and offices are on the map with their outline but nearly all withou
 ## 4. What is missing or not right
 
 - **Half of the big hall in the east.** The map has only its northern part (way 614506138). The round outline of the turntable that now lies under its southern part (way 1020776922) is drawn as high as the hall and stands in for it. A place cannot add a building.
-- **The orange hall.** It is really an orange frame with white panels between, and a low white front of about 12 m. The map has one outline for both, and a place tells one height and one colour for a building, so the page draws a solid orange block 33 m high. Of all the faults this one is seen first; only a hall modelled as a component would mend it.
 - **A new building beside the public road**, 330 m west of the gate, is not on the map.
 - **Two arched cable guides** on a roof near the office, about 30 m above the ground: part of the outline from the road. No component exists.
 - **The ships.** A cable-laying ship with its own turntable is the usual sight at the quay. No component exists.
@@ -68,5 +68,5 @@ All 24 halls and offices are on the map with their outline but nearly all withou
 - **The gate is only as wide as the road:** its northern post stands at the kerb. The lane by the main hall is hardly wider than the fire engine, whose right wheels stand on the kerb.
 - **The hall west of that lane** has a foot that hangs a little over the ground at its south-east corner, and a street lamp west of the gate stands on the ends of the siding's sleepers. The page draws both.
 - **Trees at the railway.** The page keeps a trunk clear of the track, not its boughs: two spruces north-east of the gate reach over the rails.
-- **From far away.** Beyond 1 km the page draws the place's larger parts, up to 4 km off, but none of the halls and neither deck. From the water 2 km out the two towers stand by themselves, and the orange hall is missing. From Halden harbour, 2.6 km off, the towers' upper parts show beside the headland.
+- **From far away.** Beyond 1 km the page draws the place's larger parts, up to 4 km off, but none of the page's own halls and neither deck. From the water 2 km out one sees the two towers with the orange hall between them. From Halden harbour, 2.6 km off, the towers' upper parts show beside the headland.
 - Three smaller round things in the south-west, drums and yard goods, and the car park are not placed.
