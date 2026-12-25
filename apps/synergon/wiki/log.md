@@ -4779,6 +4779,19 @@ All 49 assets were audited against one list of questions, each family by its own
 - **All six stand under one heading in the gallery,** "Ships and harbours". The names of the makers in their sources are in the name scan.
 - **Large models leave the way they are taken apart out:** the tools for it put a point every 30 mm on every surface and take 20 GB on a ship.
 
+## 2026-12-25 · A ferry sails from Horten to Moss in Leitbild
+
+- **A vessel can sail a route from berth to berth** (`packages/sea/src/vessel/passage.ts`), there and back. Leitbild's plugin Maritime sails the car ferry by it, 33 minutes each way. The Norway page does not show it yet: its ferries still lie at their berths.
+- **The last four lengths into a berth and the first two out are guided**: a drawn curve moves the vessel there. Nothing about docking can be learnt from that part.
+- **The hull is tested against both harbours** (`worlds/norway/crossing.test.ts`): it strikes no fender, wall or dolphin at any step, there and back. In Moss's inner berth it has about half a metre to spare.
+- **The practice water's pilot closes with a line by the same rule** as the ferry (`onto`).
+
+## 2026-12-25 · Riding along with the ferry in the 3D country
+
+- **The page of Norway shows a vessel where Leitbild says it is** (`worlds/norway/floating.ts`), when it stands in a frame: on the water, pointing as told, and seen from the wheelhouse, from behind or from the shore (`eye.from: "shore"`). The messages are in [the framed page](50-implementation/framed-page.md).
+- **A vessel that goes back stern first is seen from its other end.** Leitbild says which end leads (`astern`); the page does not guess it from the movement, because it could not while the clock is paused.
+- **It is seen from as far off as its size asks**, 150 times its length, as the fixed things already are. The simpler model of a long vehicle is now measured from its side and not from its middle.
+- **A vessel without a model of its own is not drawn.** A car without one still is, as the usual car.
 ## 2026-12-25 · A gallery picture is held against the model's shape, not its file
 
 - The test of the gallery's pictures was red on whichever computer had not made them: a Mac and the Windows PC build the same sources into files that differ in the last digit, and the picture's name was the digest of that file.
@@ -4863,15 +4876,16 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
 - **Tall parts are seen from kilometres away,** on the coarse land beyond the detailed squares, and no chance traffic drives up to a place's gate.
 - **Twenty-three components more,** for the [container yard](95-container-yard/overview.md), the [quay cranes](96-harbour-cranes/overview.md), the [cable plant](97-cable-plant/components.md) and the [ferry shore](98-ferry-shore/overview.md).
 - **Not there yet:** the page does not read which part is seen in which state (`seen`), so no yacht stands at a place. Horten harbour and Halden harbour have no exercise of their own.
-## 2026-12-25 · A ferry sails from Horten to Moss in Leitbild
 
-- **A vessel can sail a route from berth to berth** (`packages/sea/src/vessel/passage.ts`), there and back. Leitbild's plugin Maritime sails the car ferry by it, 33 minutes each way. The Norway page does not show it yet: its ferries still lie at their berths.
-- **The last four lengths into a berth and the first two out are guided**: a drawn curve moves the vessel there. Nothing about docking can be learnt from that part.
-- **The hull is tested against both harbours** (`worlds/norway/crossing.test.ts`): it strikes no fender, wall or dolphin at any step, there and back. In Moss's inner berth it has about half a metre to spare.
-- **The practice water's pilot closes with a line by the same rule** as the ferry (`onto`).
+## 2026-12-25 · Four small faults mended at the new places
 
-## 2026-12-25 · Riding along with the ferry in the 3D country
+- **Lamps and trees keep off the railway.** A street lamp is not set on a mapped track any more, and a tree stands as far from it as its boughs reach. The rule is the page's own, for the whole country (`worlds/norway/squares.ts`).
+- **A place can tell of a steel wall** that the map has: how high it is, and its colour (`walls`). [Moss harbour](92-moss-harbour/overview.md) does so for the rusty wall beside the railway, 3.1 m high by the survey.
+- **The orange hall** of the [cable plant](97-cable-plant/components.md) has the orange roof edge on its annex and the level joint in its west side.
 
+## 2026-12-25 · The container feeder carries real containers
+
+- **The container feeder carries the library's own containers**, up to 264 on deck, drawn as finely as the eye can tell, on its page, on its Run tab and in Norway. Each has its own weight; the ship floats, leans, rolls and gathers way by them, and the load is chosen on the Run tab. The ship itself has got stairs, winches, anchors, framed side openings and draught figures. [The ship](84-container-feeder-ship/overview.md), [the vessel run](50-implementation/vessel-run.md).
 - **The page of Norway shows a vessel where Leitbild says it is** (`worlds/norway/floating.ts`), when it stands in a frame: on the water, pointing as told, and seen from the wheelhouse, from behind or from the shore (`eye.from: "shore"`). The messages are in [the framed page](50-implementation/framed-page.md).
 - **A vessel that goes back stern first is seen from its other end.** Leitbild says which end leads (`astern`); the page does not guess it from the movement, because it could not while the clock is paused.
 - **It is seen from as far off as its size asks**, 150 times its length, as the fixed things already are. The simpler model of a long vehicle is now measured from its side and not from its middle.

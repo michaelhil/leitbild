@@ -51,6 +51,8 @@ export interface World {
   things: readonly { id: string; is: string; at: Place; boxes: readonly { at: readonly [number, number, number]; size: readonly [number, number, number] }[] }[];
   falling: readonly { from: readonly [number, number, number]; to: readonly [number, number, number]; floor: number; rate: number }[];
 }
+/** Boxes a vessel carries where they are seen: the middle of the underside of each in the frame of its model, metres, its place, and its colour by its number in the box's own list. */
+export type Aboard = readonly { readonly at: readonly [number, number, number]; readonly bay: number; readonly row: number; readonly tier: number; readonly colour: number }[];
 /** A number, or the least and most it can be where nobody knows it better. */
 export type Read = Readonly<Record<string, number | readonly [number, number]>>;
 /** What happened at `t` seconds, or came to be so and why. `grave`: 1 asks for attention, 2 for action. `over`: when it stopped being so, which is `t` for what only happened. */
@@ -76,6 +78,8 @@ export interface Run {
   boxes?(): readonly { x: number; y: number; yaw: number; a: number; b: number; lo: number; hi: number }[];
   /** The lamps that are switched on, by the signal words of the model's parts (head, brake, reverse, left, right, blue). Which of them flash, shared/lamps.ts knows. */
   lamps?(): readonly string[];
+  /** The boxes on board, of what carries some: the same list until they change. */
+  aboard?(): Aboard;
 }
 export interface Simulation {
   label: string; about: string;

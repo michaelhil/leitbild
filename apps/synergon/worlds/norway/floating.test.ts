@@ -3,7 +3,7 @@ import { national } from "../../packages/ground/frame.ts";
 
 const AT = [10.57, 59.41] as const, [E, N] = national(...AT), M = 1 / 111_400;   // degrees of latitude in a metre
 /** A ship of 100 m the same at both ends, its middle 5 m ahead of its origin, that keeps where it was put. */
-const ship = (back = true) => { const put = { at: [0, 0, 0], yaw: 0 }; return { put, car: { length: 100, mid: 5, eye: [2, -1, 20], ...(back ? { back: [-3, 1.5, 22] } : {}), put(at: number[], yaw: number) { Object.assign(put, { at, yaw }); }, at: ([x, y, z]: number[]) => [x, z, -y!] } as unknown as Vehicle }; };
+const ship = (back = true) => { const put = { at: [0, 0, 0], yaw: 0 }; return { put, car: { length: 100, mid: 5, look: () => false, eye: [2, -1, 20], ...(back ? { back: [-3, 1.5, 22] } : {}), put(at: number[], yaw: number) { Object.assign(put, { at, yaw }); }, at: ([x, y, z]: number[]) => [x, z, -y!] } as unknown as Vehicle }; };
 const world = (sea: number | null = .4) => ({ camera: { position: { x: 0, y: 0, z: 0 } }, country: { into: (e: number, n: number) => [e - E, N - n], height: () => sea === null ? undefined : -20, surface: () => sea ?? undefined, horizon: { under: () => -3 } } }) as unknown as World;
 const sails = (metres: number, heading: number, words = 8, astern = false) => { const f = new Floating(), s = ship(); f.car = s.car; for (let k = 0; k < words; k++) f.hear({ id: "a", at: [AT[0], AT[1] + k * metres * M], when: k * 1000, heading, floats: true, astern }); return { f, s }; };
 

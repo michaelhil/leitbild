@@ -31,7 +31,7 @@ export const SIMULATIONS: Readonly<Record<string, { name: string; load(): Promis
   "open-motor-boat": { name: "vessel-run", load: async () => ({ simulation: (await import("./vessel-run/model.ts")).vesselRun({ states: ["service-speed", "turning-circle"], screws: ["propeller"] }) }) },
   "cruising-sailing-yacht": { name: "vessel-run", load: async () => ({ simulation: (await import("./vessel-run/model.ts")).vesselRun({ states: ["service-speed"], sails: true }) }) },
   "double-ended-car-ferry": { name: "vessel-run", load: async () => ({ simulation: (await import("./vessel-run/model.ts")).vesselRun({ states: ["service-speed"] }) }) },
-  "container-feeder-ship": { name: "vessel-run", load: async () => ({ simulation: (await import("./vessel-run/model.ts")).vesselRun({ states: ["service-speed", "stopping-distance", "stopping-speed", "reversal-time", "tactical-diameter"] }) }) },
+  "container-feeder-ship": { name: "vessel-run", load: async () => ({ simulation: (await import("./vessel-run/model.ts")).vesselRun({ states: ["service-speed", "stopping-distance", "stopping-speed", "reversal-time", "tactical-diameter"], carries: true }) }) },
   "safety-injection-accumulator": { name: "water-then-gas", load: () => import("./water-then-gas/model.ts") },
   "belt-conveyor": { name: "belt-running", load: () => import("./belt-running/model.ts") },
   "containment-building": { name: "cooled-by-air", load: () => import("./cooled-by-air/model.ts") },

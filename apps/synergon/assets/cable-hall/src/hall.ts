@@ -12,13 +12,13 @@ const felt = (c: Ctx, x: Vec2, y: Vec2, roof: number) => { const [thick, inside]
 const front = (c: Ctx): { x: Vec2; y: Vec2 } => { const end = -c.p("main.length") / 2; return { x: [end - c.p("front.length"), end], y: about(c.p("front.aside"), c.p("front.width")) }; };
 const annex = (c: Ctx): { x: Vec2; y: Vec2 } => { const side = c.p("main.width") / 2; return { x: about(c.p("annex.along"), c.p("annex.length")), y: [side, side + c.p("annex.width")] }; };
 
-/** One side of the tall hall: how long it is, its bays, and a block on it from `a` to `b` along the side, from `out` to `into` metres behind the outline. */
-interface Side { long: number; bays: number; end: boolean; at: (a: number, depth: number, z: number) => Vec3; put: (a: Vec2, depth: Vec2, z: Vec2) => Mesh; hidden: (a: Vec2) => number }
+/** One side of the tall hall: how long it is, its bays, the height of the level joint in its panels if it has one, and a block on it from `a` to `b` along the side, from `out` to `into` metres behind the outline. */
+interface Side { long: number; bays: number; joint?: number; at: (a: number, depth: number, z: number) => Vec3; put: (a: Vec2, depth: Vec2, z: Vec2) => Mesh; hidden: (a: Vec2) => number }
 const sides = (c: Ctx): Side[] => {
-  const L = c.p("main.length"), W = c.p("main.width"), foot = c.p("main.foot"), low = annex(c).x;
+  const L = c.p("main.length"), W = c.p("main.width"), foot = c.p("main.foot"), low = annex(c).x, top = c.p("main.roof") - c.p("bays.band"), half = (from: number) => (from + top) / 2;
   return ([[1, 0], [-1, 0], [0, 1], [0, -1]] as Vec2[]).map(([sx, sy]) => {
-    const half = (sx ? L : W) / 2, s = sx || sy, span = ([o, i]: Vec2): Vec2 => (s > 0 ? [half - i, half - o] : [o - half, i - half]);
-    return { long: sx ? W : L, bays: c.p(sx ? "bays.short" : "bays.long"), end: sx < 0, at: (a, d, z) => (sx ? [s * (half - d), a, z] : [a, s * (half - d), z]), put: (a, d, z) => (sx ? block(c, span(d), a, z) : block(c, a, span(d), z)),
+    const out = (sx ? L : W) / 2, s = sx || sy, span = ([o, i]: Vec2): Vec2 => (s > 0 ? [out - i, out - o] : [o - out, i - out]);
+    return { long: sx ? W : L, bays: c.p(sx ? "bays.short" : "bays.long"), joint: sx < 0 ? half(c.p("front.roof")) : sy > 0 ? half(c.p("bays.plinth")) : undefined, at: (a, d, z) => (sx ? [s * (out - d), a, z] : [a, s * (out - d), z]), put: (a, d, z) => (sx ? block(c, span(d), a, z) : block(c, a, span(d), z)),
       // what a lower neighbour hides of this stretch: up to its roof
       hidden: ([a, b]) => (sx < 0 ? c.p("front.roof") : sy > 0 && a >= low[0] && b <= low[1] ? c.p("annex.roof") : foot) };
   });
@@ -33,8 +33,8 @@ export const components: GroupModule["components"] = {
   C_panels: (c) => {
     const [, face, wall] = c.arr("main.depths") as Vec3, top = c.p("main.roof") - c.p("bays.band"), gap = c.p("bays.joint"), split = c.p("bays.split");
     return c.kit.part("sheet_white", ...sides(c).flatMap((s) => { const bay = s.long / s.bays; return Array.from({ length: s.bays - 2 }, (_, i): Mesh[] => {
-      const a: Vec2 = [-s.long / 2 + (i + 1) * bay + gap / 2, -s.long / 2 + (i + 2) * bay - gap / 2], from = Math.max(c.p("bays.plinth"), s.hidden(a)), mid = (from + top) / 2;
-      return (s.end ? [[from, mid - split / 2], [mid + split / 2, top]] as Vec2[] : [[from, top] as Vec2]).map((z) => s.put(a, [face, wall], z)); }).flat(); }));
+      const a: Vec2 = [-s.long / 2 + (i + 1) * bay + gap / 2, -s.long / 2 + (i + 2) * bay - gap / 2], from = Math.max(c.p("bays.plinth"), s.hidden(a));
+      return (s.joint ? [[from, s.joint - split / 2], [s.joint + split / 2, top]] as Vec2[] : [[from, top] as Vec2]).map((z) => s.put(a, [face, wall], z)); }).flat(); }));
   },
   // the band all round and the four corners, one bay each way
   C_orange_bays: (c) => {
@@ -65,5 +65,8 @@ export const components: GroupModule["components"] = {
     return [c.kit.part("glass_dark", ...Array.from({ length: n! }, (_, i) => block(c, [x[0] - out, x[0]], about((y[0] + y[1]) / 2 + (i - (n! - 1) / 2) * apart!, side!), [sill!, sill! + side!]))),
       c.kit.part("gate_dark", block(c, about(mid, wide), face, [0, high])), c.kit.part("wall_dark", block(c, about(mid, wide), face, [high, edge]))];
   },
-  C_annex: (c) => { const { x, y } = annex(c), roof = c.p("annex.roof"), thick = (c.arr("main.felt") as Vec2)[0]; return [c.kit.part("sheet_white", block(c, x, y, [c.p("main.foot"), roof - thick])), c.kit.part("roof_grey", felt(c, x, y, roof))]; },
+  C_annex: (c) => {
+    const { x, y } = annex(c), roof = c.p("annex.roof"), [high, out] = c.arr("annex.band") as Vec2, thick = (c.arr("main.felt") as Vec2)[0];
+    return [c.kit.part("sheet_white", block(c, x, y, [c.p("main.foot"), roof - high])), c.kit.part("sheet_orange", block(c, [x[0] - out, x[1] + out], [y[0], y[1] + out], [roof - high, roof - thick])), c.kit.part("roof_grey", felt(c, x, y, roof))];
+  },
 };

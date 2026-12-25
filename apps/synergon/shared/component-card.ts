@@ -28,6 +28,8 @@ export interface ComponentCard {
    *  of its own and is this node of another's; only that node and what is under it are drawn. */
   release?: string; root?: string; size?: [number, number, number];
   facts: Fact[]; parts: CardPart[]; ports: CardPort[];
+  /** The component it carries many of, which is no part of it (a ship's container), with its facts. */
+  carries?: { id: string; facts: Fact[] };
   /** How its model is taken apart: one part a step, in this order. */
   ways?: ManifestWay[];
   /** Parts its cut goes round, left whole as a drawing leaves a shaft: nodes. */

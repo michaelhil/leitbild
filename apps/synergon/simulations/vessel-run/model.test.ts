@@ -3,16 +3,16 @@
 // is put through what the drive check asks of the first component of every steered simulation, for more kinds of vessel than that check drives.
 import { describe, expect, test } from "bun:test";
 import { COMMON, read } from "@shared/components";
-import { FACTS, headingOf, KNOT, MISSES, OPEN, SAILS, turnTo } from "@leitbild/sea";
+import { FACTS, headingOf, KNOT, MISSES, OPEN, PATTERN, SAILS, TURN, turnTo } from "@leitbild/sea"; import { readFileSync } from "node:fs";
 import type { ComponentCard } from "../../shared/component-card.ts";
-import { facts } from "../../generator/component-cards.ts";
+import { card, facts } from "../../generator/component-cards.ts";
 import { simulationValues } from "../../generator/simulations.ts";
 import { SIMULATIONS } from "../index.ts";
 import { WATER } from "../practice-water.ts";
 import { controls, open, vesselRun, type Vessel } from "./model.ts";
 import { pilot } from "./pilot.ts";
 
-const lib = read([import.meta.dir + "/..", COMMON]), own = facts(lib, lib.comps.get("vessel-run")!);
+const lib = read([import.meta.dir + "/..", import.meta.dir + "/../../assets", COMMON]), own = facts(lib, lib.comps.get("vessel-run")!);
 /** A vessel that is only what a fact sheet says, each fact in the unit its sheet would use, a table's figures with commas between them; the run's own facts come from its file, as at a build. */
 const vessel = (row: Vessel, sheet: Record<string, string>) => {
   const stated = Object.entries(sheet).map(([name, text]) => { const [value, unit] = text.split(" "), all = value!.split(",").map(Number); return { name, label: name, value: all.length > 1 ? all : all[0]!, unit: unit! }; });
@@ -45,8 +45,8 @@ describe("the exercise, sailed by orders alone", () => {
   });
   const table = Object.entries(SIMULATIONS).filter(([, s]) => s.name === "vessel-run"); test("the table has a vessel", () => { expect(table.length).toBeGreaterThan(0); });
   for (const [id, { load }] of table) test(`so does the ${id} of the library, by the facts of its own sheet`, async () => {
-    const { needs } = (await load()).simulation, row: Vessel = { states: (Object.keys(OPEN) as (keyof typeof OPEN)[]).filter((k) => k in needs), ...(Object.keys(SAILS).every((k) => k in needs) ? { sails: true } : {}) };
-    const values = simulationValues(vesselRun(row), { id, facts: facts(lib, lib.comps.get(id)!), parts: [] } as unknown as ComponentCard, own, lib.words), m = begin({ row, values }), { least } = sailed(m);
+    const { needs } = (await load()).simulation, row: Vessel = { states: (Object.keys(OPEN) as (keyof typeof OPEN)[]).filter((k) => k in needs), ...(Object.keys(SAILS).every((k) => k in needs) ? { sails: true } : {}), ...("ballast-tanks" in needs ? { carries: true } : {}) };
+    const values = simulationValues(vesselRun(row), card(lib, id), own, lib.words), m = begin({ row, values }), { least } = sailed(m);
     expect(said(m, "The last mark is rounded")).toBe(1); expect(said(m, "Alongside: stopped")).toBe(1); expect(now(m).touches).toBe(0); expect(least).toBeGreaterThan(0);
   });
   test("a leg is ten lengths at least, and longer for what turns wide or stops late; marks and quay keep their places in legs", () => {
@@ -139,4 +139,32 @@ describe("under sail", () => {
     const head = begin(yacht); head.state.m = { ...head.state.m, heading: WATER.wind.from }; head.run.set({ sails: "set" }); expect(Math.abs(go(head, {}, 40).knots!)).toBeLessThan(.05);
   });
   test("a vessel without sails has no such switch, and is told why not if it is asked", () => { expect(vesselRun({ states: [] }).settings.map((s) => s.id)).toEqual(["steers"]); const m = begin(STAND_IN); expect(m.run.cannot("sails", "set")).toBe("No sails"); m.run.set({ sails: "set" }); expect(m.run.settings).toEqual({ steers: "hand" }); expect(() => begin(STAND_IN, "harbour")).toThrow("has no start"); });
+});
+
+describe("a ship that carries boxes", () => {
+  const row: Vessel = { states: ["service-speed", "stopping-distance", "stopping-speed", "reversal-time", "tactical-diameter"], carries: true }, id = "container-feeder-ship", ship = { row, values: simulationValues(vesselRun(row), card(lib, id), own, lib.words) }, at = (load: string) => { const m = begin(ship); m.run.set({ load }); return m; }, V = ship.values as Record<string, number>;
+  test("it begins with a full deck and says what is on board; every place on deck has its box, those in the holds are not shown", () => { const m = begin(ship); expect(m.run.settings.load).toBe("full"); expect(said(m, "361 boxes")).toBe(1); expect(m.run.aboard!().length).toBe(264); expect(at("half").run.aboard!().length).toBe(132); expect(at("empty").run.aboard!().length).toBe(0); });
+  test("the more it carries the deeper it lies, the less stiffly it stands and the slower it rolls", () => {
+    const [empty, half, full] = ["empty", "half", "full"].map((l) => now(at(l))); for (const [a, b] of [[empty!, half!], [half!, full!]]) { expect(b!.weight).toBeGreaterThan(a!.weight!); expect(b!.fore! + b!.aft!).toBeGreaterThan(a!.fore! + a!.aft!); expect(b!.stiff).toBeLessThan(a!.stiff!); expect(b!.roll).toBeGreaterThan(a!.roll!); }
+    expect(empty!.fore! / 2 + empty!.aft! / 2).toBeCloseTo(4.8, 0); expect(full!.fore! / 2 + full!.aft! / 2).toBeWithin(6.5, 7.4); expect(full!.stiff).toBeWithin(.8, 2); for (const s of [empty!, half!, full!]) { expect(Math.abs(s.heel!)).toBeLessThan(.3); expect(s.aft! - s.fore!).toBeWithin(-.1, 1.4); expect(s.weight! * 1000).toBeLessThanOrEqual(V.displacement!); }
+  });
+  test("the same boxes stowed heavy to port lay it over to port, and it is drawn so: lower, trimmed and leaning", () => { const m = at("aside"); go(m, {}, 200); expect(now(m).cargo).toBeCloseTo(now(at("full")).cargo!, 6); expect(now(m).heel).toBeWithin(-8, -2); const p = m.run.place!(); expect(p.roll * 180 / Math.PI).toBeCloseTo(now(m).heel!, 1); expect(p.z).toBeCloseTo(7.33 - (now(m).fore! + now(m).aft!) / 2, 1); expect(Math.sign(p.pitch)).toBe(Math.sign(now(m).fore! - now(m).aft!)); });
+  test("light it is quicker off the mark and faster in the end; the load changes only while it lies still", () => {
+    const [light, full] = ["empty", "full"].map((l) => { const m = at(l); go(m, { ahead: 1 }, 60); return m; }); expect(now(light!).knots).toBeGreaterThan(now(full!).knots!); expect(light!.run.cannot("load", "full")).toBe("Stop first"); light!.run.set({ load: "full" }); expect(light!.run.settings.load).toBe("empty"); expect(said(light!, "only while the ship lies still")).toBe(1);
+    go(light!, {}, 1500); go(full!, {}, 1500); expect(now(light!).knots).toBeCloseTo(19, 0); expect(now(full!).knots).toBeWithin(18, 18.6);
+  });
+  test("a hard turn to starboard lays it over to port, and then it comes upright again", () => { const m = at("full"); go(m, { ahead: 1 }, 400); go(m, { steer: -1 }, 60); const heel = now(m).heel!; expect(heel).toBeWithin(-15, -1); go(m, {}, 400); expect(Math.abs(now(m).heel!)).toBeLessThan(.4); });
+  test("what was kept goes on as if nothing had been", () => { const m = at("half"); go(m, { ahead: 1, steer: 1 }, 40); const on = open(row, ship.values, "open", JSON.parse(JSON.stringify(m.state))); for (const x of [m, on]) go(x, { ahead: 1 }, 9); expect(on.run.place!()).toEqual(m.run.place!()); expect(on.run.read()).toEqual(m.run.read()); });
+  test("the plain boxes of its model stand where the run has the real ones, in the same colours", () => {
+    const { cargo, hull } = Object.fromEntries(["cargo", "hull"].map((k) => [k, Bun.TOML.parse(readFileSync(`${import.meta.dir}/../../assets/${id}/params/${k}.toml`, "utf8"))])) as Record<string, Record<string, Record<string, { value: unknown }>>>, c = cargo!.cargo!, length = hull!.hull!.length!.value as number, l = (k: string) => ship.values[k] as readonly number[];
+    (c.bays!.value as number[][]).forEach(([s, base, rows, fewer], i) => { expect(l("deck-bays-ahead")[i]).toBeCloseTo(s! + V["carries/length"]! / 2 - length / 2, 1); expect(l("deck-bays-up")[i]).toBeCloseTo(base! + V.draught!, 6); expect(l("deck-bays-rows")[i]).toBe(rows!); expect(l("deck-bays-fewer")[i]).toBe(fewer!); }); expect(c.full!.value).toEqual(l("deck-bays-tiers")); expect(c.part!.value).toEqual(l("deck-bays-half")); expect(c.gap!.value).toBe(V["row-gap"]!); expect(c.box!.value).toEqual([V["carries/length"]!, V["carries/width"]!, V["carries/height"]!]); expect(c.pattern!.value).toEqual([...PATTERN]); expect(c.turn!.value).toEqual([...TURN]);
+  });
+  test("the table it floats by is that of the hull as it is drawn", async () => {
+    const { breadth, sectionAt } = await import("../../assets/container-feeder-ship/src/lib/lines.ts"), told = Bun.TOML.parse(readFileSync(`${import.meta.dir}/../../assets/${id}/params/hull.toml`, "utf8")) as unknown as { lines: Record<string, { value: number[] }>; hull: Record<string, { value: number }> }, lines = Object.fromEntries(Object.entries(told.lines).map(([k, v]) => [k, v.value])) as never, T = told.hull.draught!.value, long = told.hull.length!.value, l = (k: string) => ship.values[k] as readonly number[];
+    l("table-draught").forEach((draught, i) => {
+      let volume = 0, ahead = 0, up = 0, across = 0; const ds = 1, n = Math.round(draught / .1), dz = draught / n;
+      for (let s = ds / 2; s < long; s += ds) { const q = sectionAt(lines, s), wide = q.keel < draught - T ? breadth(q, draught - T - 1e-6) : 0; across += 2 / 3 * wide ** 3 * ds; for (let k = 0; k < n; k++) { const z = (k + .5) * dz, piece = 2 * breadth(q, z - T) * ds * dz; volume += piece; ahead += piece * (s - long / 2); up += piece * z; } }
+      expect(volume * 1025 / l("table-displacement")[i]!).toBeCloseTo(1, 1.7); expect(ahead / volume).toBeCloseTo(l("table-buoyancy")[i]!, 0); expect((up + across) / volume).toBeCloseTo(l("table-metacentre")[i]!, 0.5);
+    });
+  });
 });

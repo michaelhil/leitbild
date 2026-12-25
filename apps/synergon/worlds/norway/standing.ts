@@ -6,7 +6,7 @@
 import * as THREE from "three"; import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js"; import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Scene } from "@shared/components"; import { behind, things } from "@shared/components/scene"; import { compose, type Pose } from "@shared/components/place";
 import { anchorAt, toGrid, wayToGrid } from "../../packages/ground/anchor.ts"; import { ask } from "../../packages/ground/ask.ts"; import { national } from "../../packages/ground/frame.ts";
-import { LAMP_ON } from "../../shared/lamps.ts"; import { limitViolation, poseFromRest, withFollowers, type Follows, type JointKinematics, type JointValue } from "../../shared/pose.ts";
+import { boxOr, Cargo, cleared, fullDeck, type BoxModel } from "../../packages/place/cargo.ts"; import { LAMP_ON } from "../../shared/lamps.ts"; import { limitViolation, poseFromRest, withFollowers, type Follows, type JointKinematics, type JointValue } from "../../shared/pose.ts";
 import { laid, picked, type Block, type Box } from "./blocks.ts"; import type { Country } from "./country.ts"; import { LIGHT_FROM } from "./lighter.ts"; import { edge, PLACES, SEEN, SETS, shows, type Entry, type Register, type SetName } from "./register.ts";
 
 /** m the eye goes before what is near and far is told apart again; m beyond its reach at which a place is let go; m from a part at which its full model is asked for. */ const STRIDE = 2, SLACK = 300, AHEAD = 160;
@@ -15,8 +15,8 @@ import { laid, picked, type Block, type Box } from "./blocks.ts"; import type { 
 /** From the far land to the ground of a square and back a part moves by no more than this in one picture: radians as the eye sees it (a tenth of a pixel), and metres. */ const EASES = 1e-4, LEAST = .02;
 /** ms between two looks at whether the ground under a part has come. */ const LOOKS = 400;
 
-interface Release { id: string; asset: string; roles?: readonly string[]; modelUrl: string; lightUrl?: string; manifestUrl: string; footprint: { min: [number, number]; max: [number, number] }; height?: number; anchor: readonly number[] }
-interface Manifest { joints: (JointKinematics & { id: string; follows?: Follows })[]; datums: { id: string; origin: number[]; x_axis: number[] }[]; components: { id: string; lamp?: string; lit?: string }[] }
+interface Release { id: string; asset: string; roles?: readonly string[]; modelUrl: string; lightUrl?: string; manifestUrl: string; footprint: { min: [number, number]; max: [number, number] }; height?: number; anchor: readonly number[]; carried?: { carries?: string } }
+interface Manifest { joints: (JointKinematics & { id: string; follows?: Follows })[]; datums: { id: string; origin: number[]; x_axis: number[] }[]; components: { id: string; lamp?: string; lit?: string }[]; parameters?: Readonly<Record<string, { value: unknown }>> }
 /** What is drawn of a model in one pose: one mesh for each of its materials. */ type Shape = readonly { shape: THREE.BufferGeometry; look: THREE.Material; painted: boolean }[];
 /** One statement of a file, read. */
 export interface Part { id: string; is: string; /** On the national grid, by the frame it is placed by. */ e: number; n: number; /** Rad about the vertical, from the grid's east. */ yaw: number; /** m over what it stands on, or `sea`: over the sea. */ up: number; sea: boolean;
@@ -42,7 +42,11 @@ export function standingNow<T extends { readonly part: Pick<Part, "by"> }>(parts
 /** A model of a component, full or light, in each pose it is asked for; and what the library says of it. */
 class Model {
   private readonly raw = new Map<boolean, Promise<THREE.Object3D>>(); private readonly made = new Map<string, Promise<Shape>>(); private said?: Promise<Manifest>;
-  constructor(readonly release: Release) {}
+  private box?: Promise<BoxModel | undefined>;
+  constructor(readonly release: Release, private readonly all: readonly Release[] = []) {}
+  /** The box it carries, of a ship that carries some. */ private get boxes() { return this.box ??= Promise.resolve(boxOr(this.release, this.all)); }
+  /** The boxes on its deck: each ship has its own, drawn from the same shapes. */
+  async cargo(): Promise<Cargo | undefined> { const box = await this.boxes; if (!box) return undefined; const c = new Cargo(box); c.carry(fullDeck((await this.manifest).parameters!)); return c; }
   get manifest() { return this.said ??= json<Manifest>(this.release.manifestUrl); }
   /** Where its frame lies in its own metres, and which way that looks: the point on the floor it is placed by, unless another is named. */
   async frame(name?: string): Promise<{ at: readonly number[]; turn: number }> { if (!name) return { at: this.release.anchor, turn: 0 }; const d = (await this.manifest).datums.find((d) => d.id === name); if (!d) throw new Error(`${this.release.asset} has no frame ${name}`); return { at: d.origin, turn: Math.atan2(d.x_axis[1]!, d.x_axis[0]!) }; }
@@ -53,6 +57,7 @@ class Model {
   private async make(light: boolean, joints: Record<string, JointValue>, lit: ReadonlySet<string>) {
     let raw = this.raw.get(light); if (!raw) this.raw.set(light, raw = file(light ? this.release.lightUrl! : this.release.modelUrl).then((b) => new GLTFLoader().parseAsync(b, "")).then((g) => g.scene));
     const [manifest, root] = [await this.manifest, (await raw).clone()], nodes = new Map<string, THREE.Object3D[]>(), burns = new Map(manifest.components.filter((c) => c.lamp && c.lit && lit.has(c.lamp)).map((c) => [c.id, c.lit!]));
+    if (await this.boxes) cleared(root);
     root.traverse((o) => { const id = (o.userData.id as string | undefined) ?? o.name; if (id) (nodes.get(id) ?? nodes.set(id, []).get(id)!).push(o); });
     for (const [id, v] of Object.entries(joints)) { const j = manifest.joints.find((j) => j.id === id), why = j ? limitViolation(j, v) : "it has no such joint"; if (why) throw new Error(`${id}: ${why}`); }
     const all = withFollowers(manifest.joints, joints); for (const j of manifest.joints) { const v = all[j.id]; if (v === undefined) continue; for (const o of nodes.get(j.id) ?? []) { const t = poseFromRest({ t: o.position.toArray() as [number, number, number], q: o.quaternion.toArray() as [number, number, number, number] }, j, v); o.position.set(...t.t); o.quaternion.set(...t.q); } }
@@ -76,13 +81,13 @@ const file = async (url: string) => { const { status, bytes } = await ask(url); 
 /** One unit of a part: where its middle stands on the national grid, and over what it stands. */ interface Unit { e: number; n: number; /** m over what is under it. */ up: number; colour?: THREE.Color; /** Of its foot above the sea, while there is ground. */ y?: number; /** Where it is on its way to. */ to?: number; /** Read from the ground of a square, and not from the far land. */ sure?: boolean }
 /** A part in the picture: the full and the light model, each as often as units show it now. */
 export class Shown {
-  readonly root = new THREE.Group(); units: Unit[] = []; /** m, its largest measure; m about its middle that all of it lies in; m from its middle to its edge on the ground, of one unit. */ size = 0; round = 0; half = 0; off?: { at: readonly number[]; turn: number }; model?: Model; floats = false; private readonly drawn: { full?: THREE.InstancedMesh[]; light?: THREE.InstancedMesh[] } = {}; private readonly asked = new Set<boolean>(); private seen?: THREE.Vector3; private high = 0; begun = false; failed = false; private dirty = true; /** Whether what is under it has been asked for yet. */ looked = false;
+  readonly root = new THREE.Group(); units: Unit[] = []; /** m, its largest measure; m about its middle that all of it lies in; m from its middle to its edge on the ground, of one unit. */ size = 0; round = 0; half = 0; off?: { at: readonly number[]; turn: number }; model?: Model; floats = false; private readonly drawn: { full?: THREE.InstancedMesh[]; light?: THREE.InstancedMesh[] } = {}; private readonly asked = new Set<boolean>(); private seen?: THREE.Vector3; private high = 0; begun = false; failed = false; private dirty = true; /** Whether what is under it has been asked for yet. */ looked = false; /** The boxes of a ship that carries some; whether they have been asked for; whether the part is out of the picture. */ private cargo?: Cargo; private loads = false; private left = false;
   /** `on`: what it stands on, where it belongs to another part. */ constructor(readonly part: Part, readonly on?: Shown) { this.root.visible = false; }
   /** What it is, once the library has said: its measures, and where each unit of it stands. */
   async begin(model: Model) {
     const { part } = this, { footprint: { min, max }, height = 0, roles } = model.release, block = part.set.block as Block | undefined, colours = part.set.colours as string[] | undefined, box: Box = { min, max, high: height }; this.off = await model.frame(part.frame); this.floats = !!roles?.includes("vessel");
     const s = Math.sin(part.yaw), c = Math.cos(part.yaw), seed = block?.seed ?? 0; this.units = (block ? laid(box, block) : [{ x: 0, y: 0, z: 0, k: 0 }]).map(({ x, y, z, k }) => ({ e: part.e + x * c - y * s, n: part.n + x * s + y * c, up: part.up + z, ...(colours?.length ? { colour: new THREE.Color(block ? picked(colours, seed, k) : colours[0]) } : {}) }));
-    if (!this.units.length) throw new Error("not one unit fits into its block"); const wide = Math.max(max[0] - min[0], max[1] - min[1]); this.size = block ? Math.max(block.long, block.wide, height * block.tiers) : Math.max(wide, height); this.round = this.size + wide; this.half = wide / 2; this.model = model;
+    if (!this.units.length) throw new Error("not one unit fits into its block"); if (this.units.length > 1 && model.release.carried?.carries) throw new Error("a ship that carries boxes stands by itself, not in a block"); const wide = Math.max(max[0] - min[0], max[1] - min[1]); this.size = block ? Math.max(block.long, block.wide, height * block.tiers) : Math.max(wide, height); this.round = this.size + wide; this.half = wide / 2; this.model = model;
   }
   /** Reads what is under each unit: the ground of a square, or while none is drawn the far land. Where there is neither it does not stand: it would hang in the sky. */
   ground(country: Country, eye: THREE.Vector3) {
@@ -98,11 +103,13 @@ export class Shown {
   /** Whether everything that is to be seen of it now is there, and at rest. */ get whole() { return this.failed || !this.asked.size && !this.units.some((u) => u.to !== undefined); }
   /** Asks for the models that are to be seen, and puts each unit into the one that fits its distance. Returns whether anything in the picture changed. */
   step(eye: THREE.Vector3, country: Country, near: number, came: (o: THREE.Object3D) => void): boolean {
-    const m = this.model!; if (m.release.lightUrl) this.want(true, came); if (!m.release.lightUrl || near < AHEAD) this.want(false, came); this.ease(near); if (!this.dirty && this.seen && this.seen.distanceToSquared(eye) < STRIDE * STRIDE) return false; (this.seen ??= new THREE.Vector3()).copy(eye);
+    const m = this.model!; if (m.release.carried?.carries && !this.loads) { this.loads = true; m.cargo().then((c) => { if (!c || this.left) return; came(c.root); this.cargo = c; this.root.add(c.root); this.dirty = true; }, (e: Error) => console.warn(`${this.part.id} is drawn without its boxes: ${e.message}`)); }
+    if (m.release.lightUrl) this.want(true, came); if (!m.release.lightUrl || near < AHEAD) this.want(false, came); this.ease(near); if (!this.dirty && this.seen && this.seen.distanceToSquared(eye) < STRIDE * STRIDE) return false; (this.seen ??= new THREE.Vector3()).copy(eye);
     const { full, light } = this.drawn; if (!full && !light) return false; const { part, off } = this, turn = part.yaw - off!.turn, q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), turn), one = new THREE.Vector3(1, 1, 1), at = new THREE.Vector3(), back = new THREE.Vector3(off!.at[0]!, off!.at[2]!, -off!.at[1]!).applyQuaternion(q), mat = new THREE.Matrix4(), [X, Z] = country.into(part.e, part.n), count = [0, 0]; let low = Infinity, high = -Infinity;
     for (const u of this.units) {
       if (u.y === undefined) continue; at.set(u.e - part.e, u.y, part.n - u.n); low = Math.min(low, u.y); high = Math.max(high, u.y); const close = !light || !!full && Math.hypot(at.x + X - eye.x, u.y - eye.y, at.z + Z - eye.z) < LIGHT_FROM + m.release.footprint.max[0], to = close ? full! : light!, k = count[close ? 0 : 1]!++;
-      mat.compose(at.sub(back), q, one); for (const o of to) { o.setMatrixAt(k, mat); if (u.colour && o.instanceColor) o.setColorAt(k, u.colour); }
+      mat.compose(at.sub(back), q, one); if (this.cargo) { const { root } = this.cargo; root.position.copy(at); root.quaternion.copy(q); root.updateWorldMatrix(true, false); this.cargo.look(eye); }
+      for (const o of to) { o.setMatrixAt(k, mat); if (u.colour && o.instanceColor) o.setColorAt(k, u.colour); }
     }
     const ball = new THREE.Sphere(new THREE.Vector3(0, (low + high) / 2, 0), this.round + (high - low) / 2); [full, light].forEach((all, i) => { for (const o of all ?? []) { o.count = count[i]!; o.visible = o.count > 0; o.boundingSphere = ball; o.instanceMatrix.needsUpdate = true; if (o.instanceColor) o.instanceColor.needsUpdate = true; } }); this.dirty = false; return true;
   }
@@ -113,7 +120,7 @@ export class Shown {
     }, (e: Error) => { this.failed = true; console.warn(`${this.part.id} is not drawn: ${e.message}`); }).finally(() => this.asked.delete(light));
   }
   /** Out of the picture; the shapes stay, for the next that shows them. */
-  gone() { this.root.removeFromParent(); for (const o of [...this.drawn.full ?? [], ...this.drawn.light ?? []]) o.dispose(); }
+  gone() { this.left = true; this.cargo?.dispose(); this.root.removeFromParent(); for (const o of [...this.drawn.full ?? [], ...this.drawn.light ?? []]) o.dispose(); }
 }
 
 interface Near { parts: Map<SetName, Shown[] | "coming"> }
@@ -146,6 +153,6 @@ export class Standing {
     near.parts.set(set, "coming"); void json<Scene>(this.files.sets?.[name] ?? `places/${name}`).then((scene) => { if (near.parts.get(set) !== "coming") return; const all: Shown[] = []; for (const p of partsOf(scene)) all.push(new Shown(p, all.find((s) => s.part.id === p.by))); near.parts.set(set, all); for (const s of all) this.scene.add(s.root); }).catch((e: Error) => { near.parts.set(set, []); console.warn(`${entry.name}: ${e.message}`); });
   }
   private async begin(s: Shown) {
-    try { const m = (await (this.library ??= json<{ releases?: Release[] }>("/api/catalog").then((c) => { const by = new Map<string, Model>(); for (const r of c.releases ?? []) if (!by.has(r.asset)) by.set(r.asset, new Model(r)); return by; }))).get(s.part.is); if (m) return await s.begin(m); s.failed = true; if (!this.missing.has(s.part.is)) { this.missing.add(s.part.is); console.warn(`The library has no component "${s.part.is}": it is not drawn.`); } } catch (e) { s.failed = true; console.warn(`${s.part.id} is not drawn: ${(e as Error).message}`); }
+    try { const m = (await (this.library ??= json<{ releases?: Release[] }>("/api/catalog").then((c) => { const by = new Map<string, Model>(); for (const r of c.releases ?? []) if (!by.has(r.asset)) by.set(r.asset, new Model(r, c.releases)); return by; }))).get(s.part.is); if (m) return await s.begin(m); s.failed = true; if (!this.missing.has(s.part.is)) { this.missing.add(s.part.is); console.warn(`The library has no component "${s.part.is}": it is not drawn.`); } } catch (e) { s.failed = true; console.warn(`${s.part.id} is not drawn: ${(e as Error).message}`); }
   }
 }

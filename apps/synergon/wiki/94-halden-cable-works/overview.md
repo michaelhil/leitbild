@@ -27,7 +27,7 @@ Positions are metres east and north of 11.3275 E, 59.1180 N. "Map" is OpenStreet
 |---|---|---|---|
 | Older tower, red light | `cable-tower-122` | Map outline (way 448386782); height agrees with the surface model | **Measured** |
 | Newer tower, red light | `cable-tower-153` | Map outline (way 1289792192) | Position **measured**; the light is **assumed**, as a tower of this height must carry one |
-| Orange and white hall by the quay | `cable-hall` | Map outline (way 614506130), heights from the surface model, floor 4.5 m over the sea | Position and size **measured**; its looks judged by eye from two photographs, the north side **assumed** |
+| Orange and white hall by the quay | `cable-hall` | Map outline (way 614506130), heights from the surface model, floor 4.5 m over the sea | Position and size **measured**; its looks judged by eye from two photographs and a satellite view, the lower part of the north side **assumed** |
 | Turntable by the newer tower | `cable-turntable` | Map outline (way 1020776914), 38.5 m across; turned so that its loading tower stands where the surface model shows a high structure | **Measured** |
 | Turntable by the older tower | `cable-turntable` | Map outline (way 1020776920), 36 m; turned the same way | Position **measured**, size 2 m too large |
 | Turntable at the east shore | `cable-turntable` | Map outline (way 1020776921). It is 32 m across; the component is 38 m, so it is set 5 m further south to keep clear of the cable way | Size 6 m too large, turn **assumed** |
@@ -66,7 +66,5 @@ All 24 halls and offices are on the map with their outline but nearly all withou
 - **A strip of grass** crosses the yard south of the two eastern turntables, where the page's ground has none of the paving.
 - **The exercise shows no fire.** There is no smoke, no hose and nobody on foot; at the main hall one sees one fire engine in the lane.
 - **The gate is only as wide as the road:** its northern post stands at the kerb. The lane by the main hall is hardly wider than the fire engine, whose right wheels stand on the kerb.
-- **The hall west of that lane** has a foot that hangs a little over the ground at its south-east corner, and a street lamp west of the gate stands on the ends of the siding's sleepers. The page draws both.
-- **Trees at the railway.** The page keeps a trunk clear of the track, not its boughs: two spruces north-east of the gate reach over the rails.
 - **From far away.** Beyond 1 km the page draws the place's larger parts, up to 4 km off, but none of the page's own halls and neither deck. From the water 2 km out one sees the two towers with the orange hall between them. From Halden harbour, 2.6 km off, the towers' upper parts show beside the headland.
 - Three smaller round things in the south-west, drums and yard goods, and the car park are not placed.
