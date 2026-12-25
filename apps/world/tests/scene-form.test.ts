@@ -27,7 +27,7 @@ const app = worldForm.answers
 const PLANT = 'pwr'
 
 describe('every prepared scene', () => {
-  test('there are sixteen', () => expect(files).toHaveLength(16))
+  test('there are seventeen', () => expect(files).toHaveLength(17))
   for (const f of files) {
     test(`${f}: a scene without faults`, () => {
       const file = read(f), { arranged: scene } = file

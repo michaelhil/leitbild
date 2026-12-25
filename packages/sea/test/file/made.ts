@@ -1,5 +1,5 @@
 // A small sea made by hand, for the tests of the form: a square island in a bay, with a lane either side of a separation line.
-import { CELL, cellAt, cornerOf, noCell, packCell, rowsText, squeeze, type At, type Cell, type Edition, type Rows, type Run } from "../../src/file/index.ts";
+import { CELL, cellAt, cornerOf, noCell, cellBytes, rowsText, squeeze, type At, type Cell, type Edition, type Rows, type Run } from "../../src/file/index.ts";
 import type { Read } from "../../src/file/index.ts";
 
 export const KEY = cellAt([105_000_000, 594_000_000]), O = cornerOf(KEY);
@@ -28,7 +28,7 @@ export function madeRows(): Rows {
 const hex = async (b: Uint8Array) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", b as unknown as ArrayBuffer))].map((v) => v.toString(16).padStart(2, "0")).join("");
 /** An edition in memory: its three files, and a `read` over them. `change` may spoil it first. */
 export async function madeEdition(change: (files: Record<string, Uint8Array>, edition: Edition) => void | Promise<void> = () => {}): Promise<{ read: Read; files: Record<string, Uint8Array> }> {
-  const cell = await packCell(madeCell()), rows = await squeeze(rowsText(madeRows(), [[KEY, cell.length]]));
+  const cell = await cellBytes(madeCell()), rows = await squeeze(rowsText(madeRows(), [[KEY, cell.length]]));
   const edition: Edition = { made: "2026-12-24T18:00:00.000Z", trial: true, form: 1, notice: { no: "Ikke for navigasjon.", en: "Not for navigation." }, licence: "made for a test", sources: [{ name: "made", publisher: "nobody", page: "", licence: "none", licenceLink: "", credit: "made by hand", day: "2026-12-24", changed: "nothing", record: "" }],
     files: { "sea.rows": { bytes: rows.length, sha256: await hex(rows) }, "sea.cells": { bytes: cell.length, sha256: await hex(cell) } } };
   const files: Record<string, Uint8Array> = { "sea.rows": rows, "sea.cells": cell }; await change(files, edition); files["edition.json"] = new TextEncoder().encode(JSON.stringify(edition));

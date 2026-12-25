@@ -94,5 +94,6 @@ test("the law at the berth: straight ahead it is the law of open water; the wate
 
 test("a vessel states all three facts of its thrusters or none, and they sit within its length", () => {
   expect(figures({ ...stated, draught: undefined, "thruster-pull": undefined, "thruster-place": undefined }).thrusters).toBeUndefined();
+  expect(figures({ ...stated, "thruster-pull": undefined, "thruster-place": undefined }).thrusters).toBeUndefined();
   expect(() => figures({ ...stated, draught: undefined })).toThrow("all of them"); expect(() => figures({ ...stated, "thruster-place": 80 })).toThrow("no further from its middle"); expect(() => figures({ ...stated, "thruster-pull": 0 })).toThrow("above nought");
 });

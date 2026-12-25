@@ -11,7 +11,7 @@ Each part lives in a folder of its own under `src/` and adds one export line to 
   (`apps/synergon/worlds/norway/bake/sea.ts`) and is **not for navigation**; whatever shows it shows `sea.edition.notice` and the
   sources' credits.
   - `form.ts` is the one description of the form: the types, the cells' numbering, and what each kind means and does not mean.
-    `pack.ts` is the one writer and `read.ts` the one reader; `measure.ts` is the measuring on the sphere they share.
+    `bytes.ts` is the one writer and `read.ts` the one reader; `measure.ts` is the measuring on the sphere they share.
   - The caller brings `read(file, from?, to?)`, which returns bytes: `openSea(read)` once, `loadCell(read, sea, key)` for each cell
     of 0.1° × 0.1° it needs (`cellAt`, `cellsOf`), then `under(sea, cell, at)`, `levels(sea, at)`, `seen(mark, from)`,
     `flowAt(lane, at)`, `near(rows, at, within)`. Positions are `[longitude, latitude]` in ten-millionths of a degree (`stepsOf`).
@@ -48,7 +48,7 @@ By hand: `motion = step(figures, motion, { thrust, helm })`. By orders: `motion 
 |---|---|---|
 | `length` (over all), `width`, `displacement`, `top-speed`, `power` (what brings it to that speed) | m, m, kg, m/s, W | refused: nothing sails without them |
 | `service-speed` | m/s | top speed |
-| `draught`, `thruster-pull` (each, at rest, any way), `thruster-place` (how far each of the two sits from the middle) | m, N, m | none of the three: it is only guided at its berths; some of them: refused |
+| `draught`, `thruster-pull` (each, at rest, any way), `thruster-place` (how far each of the two sits from the middle) | m, N, m | no pull and no place: it is only guided at its berths; with either, all three are needed |
 | `stopping-distance` (the crash stop, full astern), `stopping-speed` | m, m/s | full astern pulls as hard as full ahead; a stated distance without its speed is taken from service speed |
 | `reversal-time` (full ahead to full astern) | s | the time it sails two lengths at top speed |
 | `helm-time` (hard over to hard over) | s | the same |
@@ -56,7 +56,7 @@ By hand: `motion = step(figures, motion, { thrust, helm })`. By orders: `motion 
 | `wind-speed`, `angle-close-hauled`, `speed-close-hauled`, `speed-wind-abeam`, `speed-wind-astern` | m/s, degrees, m/s | its speed table, one figure for each wind, weakest first; all five or none: without them it does not sail |
 
 A stated stopping distance and a stated tactical diameter are sailed as stated: the figure behind each is found by sailing the trial
-with the law itself. `draught` is not read: this law knows no shallow water.
+with the law itself. `draught` is read only for docking: this law knows no shallow water.
 
 ### What it is, and what it is not
 

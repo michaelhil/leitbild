@@ -31,7 +31,7 @@ Both data files are JSON, squeezed with `deflate-raw` as the map's squares are. 
 so two makings can be compared by their hashes; the time of making stands in `edition.json` only.
 
 **The form is described once**, in `packages/sea/src/file/form.ts`: the types, the cells' numbering and what each kind means and
-does not mean. The same folder holds the one writer (`pack.ts`) and the one reader (`read.ts`); the making script imports them.
+does not mean. The same folder holds the one writer (`bytes.ts`) and the one reader (`read.ts`); the making script imports them.
 There is no second description anywhere, and a reader refuses another form with a sentence.
 
 **Positions** are longitude and latitude (ETRS89) in ten-millionths of a degree, whole numbers, everywhere. The sources' points on

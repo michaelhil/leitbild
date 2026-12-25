@@ -79,7 +79,7 @@ if (import.meta.main) {
     // rings in a stated order, so that a cell's bytes do not hang on the order of the source's rows
     const inOrder = (l: Ring[]) => l.sort((p, q) => { let d = p[1]! - q[1]! || p[0]! - q[0]! || p.length - q.length; for (let k = 2; !d && k < p.length; k++) d = p[k]! - q[k]!; return d; }); for (const name of seaFile.AREAS) inOrder(cell[name]); for (const d of depth.values()) inOrder(d.rings); for (const r of quality.values()) inOrder(r);
     cell.depth = [...depth.values()].sort((a, b) => a.least - b.least || a.most - b.most); cell.quality = [...quality].sort((a, b) => a[0] - b[0]).map(([z, r]) => ({ zone: ZONES[z]!, rings: r })); const at = (a: { at: seaFile.At }, b: { at: seaFile.At }) => a.at[1] - b.at[1] || a.at[0] - b.at[0]; cell.shoals.sort((a, b) => at(a, b) || a.depth - b.depth); cell.islets.sort(at);
-    const b = await seaFile.packCell(cell); cellsFile.write(b); hash.update(b); index.push([key, b.length]); bytes += b.length; if (b.length > heaviest.bytes) heaviest = { key, bytes: b.length }; if (index.length % 64 === 0) await cellsFile.flush(); }
+    const b = await seaFile.cellBytes(cell); cellsFile.write(b); hash.update(b); index.push([key, b.length]); bytes += b.length; if (b.length > heaviest.bytes) heaviest = { key, bytes: b.length }; if (index.length % 64 === 0) await cellsFile.flush(); }
   await cellsFile.end(); const cellsHash = hash.digest("hex"); lap(`${index.length} cells, ${(bytes / 1e6).toFixed(1)} MB`);
 
   // ---- the national rows

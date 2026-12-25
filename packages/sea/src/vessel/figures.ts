@@ -103,8 +103,9 @@ export const figures = (stated: Stated): Figures => {
   return { ...f, thrusters };
 };
 const thrustersOf = (stated: Stated): Thrusters | undefined => {
-  const { draught, length, displacement } = stated, pull = stated["thruster-pull"], at = stated["thruster-place"], said = [draught, pull, at].filter((v) => v !== undefined).length;
-  if (said === 0) return undefined;
+  const { draught, length, displacement } = stated, pull = stated["thruster-pull"], at = stated["thruster-place"];
+  // a draught alone says nothing of thrusters: a ship that carries states it too
+  if (pull === undefined && at === undefined) return undefined;
   if (draught === undefined || pull === undefined || at === undefined) throw new Error(`A vessel that docks with its thrusters states ${Object.keys(THRUSTERS).join(", ")}: all of them`);
   if (at > length / 2) throw new Error("A vessel's thrusters sit no further from its middle than its ends");
   return { pull: pull / displacement, at, water: Math.PI / 2 * SEA * draught ** 2 * length / displacement, side: SEA * HOLD * draught / 2 / displacement };

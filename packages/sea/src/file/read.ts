@@ -2,7 +2,7 @@
 // NOT FOR NAVIGATION: `sea.edition.notice` is to be shown, always in view, on every picture made of this data, with the sources' credit lines.
 import { CELL, FORM, UNIT, cellAt, noCell, type Area, type At, type Cell, type Edition, type Lane, type Levels, type Mark, type Rows, type Ruled, type Scheme } from "./form.ts";
 import { along, bearing, boxOf, inArc, inside } from "./measure.ts";
-import { rowsOf, unpackCell, unsqueeze } from "./pack.ts";
+import { rowsOf, cellOf, unsqueeze } from "./bytes.ts";
 
 /** Hands out a file of the edition, or the bytes `from` up to `to` of it: exactly those, or it throws. Retrying is the caller's. */
 export type Read = (file: string, from?: number, to?: number) => Promise<Uint8Array>;
@@ -28,7 +28,7 @@ export async function openSea(read: Read): Promise<Sea> {
 /** A cell by its number (cellAt, cellsOf). Where the file has none (open sea beyond the chart, another country, deep inland), an empty
  * one: the file says nothing there. */
 export async function loadCell(read: Read, sea: Sea, key: number): Promise<Cell> {
-  const at = sea.cells.get(key); if (!at) return noCell(key); const b = await read("sea.cells", at[0], at[1]); if (b.length !== at[1] - at[0]) throw new Error(`sea file: cell ${key} came as ${b.length} bytes of ${at[1] - at[0]}`); return unpackCell(b, key);
+  const at = sea.cells.get(key); if (!at) return noCell(key); const b = await read("sea.cells", at[0], at[1]); if (b.length !== at[1] - at[0]) throw new Error(`sea file: cell ${key} came as ${b.length} bytes of ${at[1] - at[0]}`); return cellOf(b, key);
 }
 
 /** What the file says at a position. `is`: land; dries (or under 0.5 m at chart zero); water, with the chart's depth band; unsurveyed;

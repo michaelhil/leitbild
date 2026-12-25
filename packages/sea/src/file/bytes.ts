@@ -1,4 +1,4 @@
-// How the form of ./form.ts lies in bytes, both ways: the making script packs, a reader unpacks. A run is stored as steps: its first
+// How the form of ./form.ts lies in bytes, both ways: the making script writes them, a reader takes them apart. A run is stored as steps: its first
 // point from a corner, then every point from the one before; a cell's corner is its own south-west, the national rows' is 0, 0.
 // Whatever is not as described is refused with a sentence: nothing is guessed, skipped or read "as well as it goes".
 import { AREAS, LISTS, cornerOf, type At, type Cell, type Rows, type Run } from "./form.ts";
@@ -16,12 +16,12 @@ export const run = (s: unknown, from: At, what: string): Run => { const l = list
 const runs = (l: unknown, from: At, what: string) => list(l, what).map((r) => run(r, from, what));
 
 const CELL_KEYS = ["key", ...AREAS, "depth", "quality", "shoals", "islets"];
-export function packCell(c: Cell): Promise<Uint8Array> {
+export function cellBytes(c: Cell): Promise<Uint8Array> {
   const o = cornerOf(c.key), many = (l: Run[]) => l.map((r) => steps(r, o));
   return squeeze(JSON.stringify({ key: c.key, land: many(c.land), dries: many(c.dries), unsurveyed: many(c.unsurveyed), danger: many(c.danger), fairway: many(c.fairway), depth: c.depth.map((d) => [d.least, d.most, ...many(d.rings)]), quality: c.quality.map((q) => [q.zone, ...many(q.rings)]),
     shoals: c.shoals.flatMap((s) => [s.at[0] - o[0], s.at[1] - o[1], s.depth]), islets: c.islets.flatMap((s) => [s.at[0] - o[0], s.at[1] - o[1]]) }));
 }
-export async function unpackCell(b: Uint8Array, key: number): Promise<Cell> {
+export async function cellOf(b: Uint8Array, key: number): Promise<Cell> {
   const what = `cell ${key}`, c = keys(JSON.parse(await unsqueeze(b)), CELL_KEYS, what); if (c.key !== key) throw new Error(`sea file: cell ${key} holds cell ${String(c.key)}`); const o = cornerOf(key);
   const shoals = list(c.shoals, what + " shoals"), islets = list(c.islets, what + " islets"); if (shoals.length % 3 || islets.length % 2) throw new Error(`sea file: ${what} has points cut short`);
   return { key, land: runs(c.land, o, what), dries: runs(c.dries, o, what), unsurveyed: runs(c.unsurveyed, o, what), danger: runs(c.danger, o, what), fairway: runs(c.fairway, o, what),
