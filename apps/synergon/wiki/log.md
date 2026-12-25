@@ -4721,5 +4721,5 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 
 ## 2026-12-25 · Windows and trees near the visitor are lighter for the graphics card (branch, not released)
 
-- The glass of a window draws its own sash and bars, and its woodwork casts no shadow; near trees cast the shadow of their boughs alone, and leaves have soft edges: [process](79-geo-data/process.md#5-at-the-visitor). Figures follow when they are measured on a quiet computer.
+- The glass of a window draws its own sash and bars, and its woodwork casts no shadow; near trees cast the shadow of their boughs alone: [process](79-geo-data/process.md#5-at-the-visitor). Measured on a quiet computer: a moving picture 10 to 16 % cheaper in Oslo and 4 to 7 % in Lillehammer against the 20 % aimed for; soft edges for the leaves tried and left out, as they cost more than they showed; a fifth to a quarter less memory for shapes in the towns; the first picture of Lillehammer half a second sooner: [measurements](79-geo-data/measurements.md#windows-and-trees-near-the-visitor-25-december-2026).
 - The far land no longer shows through ground that stood before it came (seen in the Halden quarry on a computer with few cores). This repair is released since 25 December, about 02:07 UTC.
