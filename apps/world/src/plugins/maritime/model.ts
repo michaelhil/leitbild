@@ -18,6 +18,10 @@ const routePointSchema = z.object({
 }).strict()
 export const vesselSettingsSchema = z.object({
   length: z.number().positive(), width: z.number().positive(), displacement: z.number().positive(), 'top-speed': z.number().positive(), 'service-speed': z.number().positive(), power: z.number().positive(),
+  'reversal-time': z.number().positive().optional().describe('Seconds from full ahead to full astern; left out, a rule by its length stands in'),
+  draught: z.number().positive().optional(),
+  'thruster-pull': z.number().positive().optional().describe('kN of each of its two thrusters at rest, any way. With the draught and the place of the thrusters it docks by them; without all three it is only guided at its berths'),
+  'thruster-place': z.number().positive().optional().describe('Metres from its middle to the thruster ahead and to the one astern'),
   'described-by': z.string().regex(/^[a-z0-9-]{1,60}$/).optional().describe('The shared component that shows it in the 3D view'),
   route: z.array(routePointSchema).min(2).max(100).describe('Its way over the water, from the berth where it lies when the scene begins, with its bow pointing out, to a berth at the end. The first point after a berth, and the last before one, lies on the berth\'s own line, at least four of the vessel\'s lengths out'),
 }).strict()
@@ -26,13 +30,14 @@ export type VesselSettings = z.infer<typeof vesselSettingsSchema>
 /** A vessel as the law sails it, on a flat sheet about the first point of its route. */
 export interface Sailing { readonly f: Figures; readonly origin: LonLat; readonly route: Route }
 export const sailingOf = (s: VesselSettings): Sailing => {
-  const f = figures({ length: s.length, width: s.width, displacement: s.displacement, 'top-speed': s['top-speed'] / 3.6, 'service-speed': s['service-speed'] / 3.6, power: s.power * 1_000 })
+  const f = figures({ length: s.length, width: s.width, displacement: s.displacement, 'top-speed': s['top-speed'] / 3.6, 'service-speed': s['service-speed'] / 3.6, power: s.power * 1_000,
+    'reversal-time': s['reversal-time'], draught: s.draught, 'thruster-pull': s['thruster-pull'] === undefined ? undefined : s['thruster-pull'] * 1_000, 'thruster-place': s['thruster-place'] })
   const [lon, lat] = s.route[0]!.at, origin = { lon, lat }
   return { f, origin, route: routeOf(origin, s.route, s['service-speed'] / 3.6) }
 }
 export const placeOf = ({ origin }: Sailing, at: { readonly east: number; readonly north: number }): LonLat => fromLocal(origin, at)
 
-const DOES = ['lies', 'guided-out', 'sails', 'guided-in', 'stopped', 'hand'] as const
+const DOES = ['lies', 'guided-out', 'sails', 'guided-in', 'undocks', 'docks', 'stopped', 'hand'] as const
 export const vesselDataSchema = z.object({
   type: z.literal('vessel'), settings: vesselSettingsSchema,
   now: z.object({

@@ -20,22 +20,22 @@ test('the ferry sails from Horten to Moss and back, half an hour each way, and s
   const r = await openSession(things), said: string[] = []
   expect(await r.vessels()).toMatchObject([{ id: 'ferry', does: 'lies', berth: 'Horten', knots: 0, heading: 149.3, leaves: '2026-06-15T08:02:00.000Z' }])
   await r.advance(121)
-  expect((await r.vessels())[0]).toMatchObject({ does: 'guided-out', berth: 'Horten', guided: true })
+  expect((await r.vessels())[0]).toMatchObject({ does: 'undocks', berth: 'Horten', guided: false })
   await r.advance(12 * 60)
   const half = (await r.vessels())[0]!
   expect(half).toMatchObject({ does: 'sails', berth: 'Moss', guided: false }); expect(half.knots).toBeCloseTo(13.5, 0)
   await r.advance(22 * 60 - 1)
   const moss = (await r.vessels())[0]!
-  expect(moss).toMatchObject({ does: 'lies', berth: 'Moss', knots: 0, heading: 15 }); expect(metres(moss.at, MOSS)).toBeLessThan(0.05)
+  expect(moss).toMatchObject({ does: 'lies', berth: 'Moss', knots: 0, heading: 15 }); expect(metres(moss.at, MOSS)).toBeLessThan(0.08)
   await r.advance(35 * 60)
   const home = (await r.vessels())[0]!
   expect(metres(home.at, HORTEN)).toBeLessThan(400); expect(home.berth).toBe('Horten')
   for (const event of r.events) if (event.type === 'object.upserted' && event.history === 'record') said.push(event.object.operational.status)
-  expect(said.slice(0, 7)).toEqual(['guided-out', 'sails', 'guided-in', 'lies', 'guided-out', 'sails', 'guided-in'])
+  expect(said.slice(0, 7)).toEqual(['undocks', 'sails', 'docks', 'lies', 'undocks', 'sails', 'docks'])
   await r.runtime.close()
 })
 
-test('kept half way and opened again, in open water, guided or at a berth, it goes on step for step', async () => {
+test('kept half way and opened again, in open water, docking or at a berth, it goes on step for step', async () => {
   for (const seconds of [60, 200, 1_000, 1_850]) {
     const one = await openSession(things)
     await one.advance(seconds); await one.runtime.checkpoint!()
@@ -77,7 +77,7 @@ test('paused, copied or closed in the very second it comes to its berth, the map
   const now = { ...r.clock.read(), paused: true, currentTime: new Date(Date.parse(BEGIN) + at * 1_000).toISOString() as IsoTimestamp }
   r.clock.set(now); await Bun.sleep(150); await r.runtime.setClock(now)
   const last = r.events.at(-1)!
-  expect(last.type === 'object.upserted' && last.object.operational.status).toBe('lies'); expect(records(r)).toEqual(['guided-out', 'sails', 'guided-in', 'lies'])
+  expect(last.type === 'object.upserted' && last.object.operational.status).toBe('lies'); expect(records(r)).toEqual(['undocks', 'sails', 'docks', 'lies'])
   await r.runtime.close()
 })
 
@@ -90,13 +90,13 @@ test('after a server died, the record says each change once: none twice that it 
   expect(records(has)).toEqual(['sails']); await has.runtime.close()
   // it was saved before, and lacks it
   const lacks = await openSession(things, { state, at, objects: before }); await lacks.runtime.setClock(lacks.clock.read()); await lacks.advance(250)
-  expect(records(lacks)).toEqual(['guided-out', 'sails']); await lacks.runtime.close()
+  expect(records(lacks)).toEqual(['undocks', 'sails']); await lacks.runtime.close()
 })
 
-test('its object carries the place, the way it has left and the time to the next berth, and the page says when it is guided', async () => {
+test('its object carries the place, the way it has left and the time to the next berth, and the page says when it leaves', async () => {
   const r = await openSession(things), show = maritimePluginView.presentation.presentObject, now = async () => (await r.objects())[0]!
   expect((await now()).spatial.route).toBeUndefined(); expect(show(await now()).summary).toBe('lies at Horten')
-  await r.advance(150); expect(show(await now())).toMatchObject({ summary: 'leaves Horten, guided', status: { label: 'guided' }, mapLabel: 'Ferry · guided' })
+  await r.advance(150); expect(show(await now())).toMatchObject({ summary: 'leaves Horten', status: { label: 'leaving' }, mapLabel: 'Ferry' })
   await r.advance(850)
   const out = await now(), route = out.spatial.route!
   expect(route.planned!.coordinates[0]).toEqual(HORTEN as never); expect(route.progress!.segmentIndex).toBeGreaterThan(0); expect(show(out).glance![1]).toMatch(/^13\.\d kn on 08\d°, there in \d+ min$/)
@@ -120,10 +120,18 @@ test('a state that is not of these vessels is refused, and so is a scene restore
   await r.runtime.close()
 })
 
+test('a vessel that does not state its thrusters is only guided at its berths, and the page and the query say so', async () => {
+  const without = things.map(thing => { const { settings, ...data } = structuredClone(thing.pluginData) as unknown as { settings: Record<string, unknown> }; for (const fact of ['draught', 'thruster-pull', 'thruster-place']) delete settings[fact]; return { ...thing, pluginData: { ...data, settings } } as unknown as OperationalObject })
+  const r = await openSession(without); await r.advance(150)
+  expect((await r.vessels())[0]).toMatchObject({ does: 'guided-out', guided: true })
+  expect(maritimePluginView.presentation.presentObject((await r.objects())[0]!)).toMatchObject({ summary: 'leaves Horten, guided', status: { label: 'guided' }, mapLabel: 'Ferry · guided' })
+  await r.runtime.close()
+})
+
 test('a route that cannot be sailed is refused in words when the scene is made', async () => {
   const ferry = scene.arranged.parts['ferry']!, route = (ferry.set as { route: { at: number[] }[] }).route
   const made = (points: object[]) => compile({ ...scene, arranged: { ...scene.arranged, parts: { ferry: { ...ferry, set: { route: points } } } } } as GivenScene as typeof scene)
-  await expect(made([route[0]!, { at: [10.4901, 59.4105] }, ...route.slice(2)])).rejects.toThrow('inside the guided stretch')
+  await expect(made([route[0]!, { at: [10.4901, 59.4105] }, ...route.slice(2)])).rejects.toThrow('too near for it to come in')
   await expect(made(route.slice(1))).rejects.toThrow('begins and ends at a berth')
   await expect(made([...route.slice(0, -1), { ...route.at(-1)!, berth: { ...(route.at(-1) as unknown as { berth: object }).berth, name: 'Horten' } }])).rejects.toThrow('a name of its own')
 })
@@ -137,7 +145,7 @@ test('told to wait it lies at its berth, and leaves when a person or an agent sa
   expect(waits).toMatchObject({ does: 'lies', waits: 'berth' }); expect(waits).not.toHaveProperty('leaves')
   expect(await r.order('vessel.order', { order: 'leave' }, 'ai')).toBeUndefined()
   await r.advance(1)
-  expect((await r.vessels())[0]).toMatchObject({ does: 'guided-out' })
+  expect((await r.vessels())[0]).toMatchObject({ does: 'undocks' })
   expect(await r.order('vessel.order', { order: 'leave' }, 'system')).toContain('on its way already')
   expect(await r.order('vessel.order', { order: 'hold' })).toContain('Nobody is known')
   expect(await r.order('vessel.order', { vessel: 'nemo', order: 'hold' }, 'ai')).toContain('no vessel nemo')

@@ -1,6 +1,6 @@
 // The vessels of a scene: each sails its route by the sea package's law (@leitbild/sea, passage.ts), ten steps to a second of scene time. They are
 // objects of the scene, told about once a second for the map, and written into its record whenever what one does changes.
-import { begins, berthOf, giveBack, hold, KNOT, leave, MISSES, ONLY_GUIDED, orderedOf, sailOn, steer, STEP, takeOver, toGo, type Voyage } from '@leitbild/sea'
+import { begins, berthOf, giveBack, hold, KNOT, leave, MISSES, ONLY_GUIDED, DOCK_MISSES, orderedOf, sailOn, steer, STEP, takeOver, toGo, type Voyage } from '@leitbild/sea'
 import { geoJsonLineStringSchema, geoPointFromLonLat, meters, nowIso, type IsoTimestamp, type OperationalObject } from '../../core/model/index.ts'
 import type { CommandOrigin, PluginRuntimeAdapter, PluginRuntimeEvent, PluginRuntimeEventHandler } from '../../simulation/protocol.ts'
 import { createSceneStepper } from '../../simulation/scene-stepper.ts'
@@ -153,7 +153,7 @@ export const createMaritimeRuntimeAdapter = (): PluginRuntimeAdapter => ({
               assumed: sailing.f.assumed,
             }
           }),
-          guided: ONLY_GUIDED, leavesOut: MISSES,
+          leavesOut: { onOpenWater: MISSES, whereItDocks: DOCK_MISSES, whereItIsGuided: ONLY_GUIDED },
         }
       },
       observeCommittedEvents: async () => {},

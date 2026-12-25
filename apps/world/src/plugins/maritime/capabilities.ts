@@ -28,7 +28,7 @@ const command = (order: MaritimeOrder, title: string, description: string, sched
 export const maritimeCapabilities: ReadonlyArray<SimulationCapability> = [
   defineSimulationQueryCapability({
     id: MARITIME_VESSELS, title: 'Read where the vessels are and what they do',
-    description: 'Every vessel with its place, heading, speed, what it does now, its next berth and when it is there; whether it is told to wait, who has taken it over and the course and speed they have ordered; whether it is guided, when a drawn curve moves it and no law; and what the law that sails it leaves out.',
+    description: 'Every vessel with its place, heading, speed, what it does now, its next berth and when it is there; whether it is told to wait, who has taken it over and the course and speed they have ordered; whether it is guided, when a drawn curve moves it and no law; and what the laws that sail and dock it leave out.',
     input: z.object({ holder }).strict(), output: z.record(z.string(), z.unknown()), searchTerms,
   }),
   command('vessel.order', 'Tell a vessel to leave or to wait', 'leave: go from its berth now, or sail on where it was told to wait. hold: wait until it is told to leave, at the berth where it lies or is being brought in, else on the water as soon as it can stand; too near a berth to stand before it, it goes in and waits there. Refused while somebody has taken the vessel over.', true),

@@ -2,10 +2,10 @@
   "id": "horten-moss-ferry",
   "schemaVersion": 1,
   "title": "Horten to Moss · A ferry that sails itself",
-  "description": "A car ferry crosses the Oslofjord between Horten and Moss by itself, 33 minutes each way, and never turns round. It follows the route real ferries take on the chart and crosses the two lanes of the big ships. On open water it moves as a ship of its size and power does. Near the berths it is only guided: a drawn curve moves it, and the page says so. The berths lie where the real ones lie; the ferry and its timetable are invented, and it stands two minutes at each berth. There are no cars, no other ships and no wind yet.",
+  "description": "A car ferry crosses the Oslofjord between Horten and Moss by itself, 34 minutes each way, and never turns round. It follows the route real ferries take on the chart and crosses the two lanes of the big ships. On open water it moves as a ship of its size and power does. At the berths its two thrusters bring it in and out. The berths lie where the real ones lie; the ferry and its timetable are invented, and it stands two minutes at each berth. There are no cars, no other ships, and no wind, which is what makes a real docking hard.",
   "objectives": [
     "Follow the ferry from Horten to Moss and back.",
-    "Notice where it sails by itself and where it is only guided. The guided part says nothing about docking.",
+    "Watch it dock in Moss with its own thrusters.",
     "Tell it to wait, take it over on open water, and give it back.",
     "Ask the Assistant what the model of its motion leaves out."
   ],
@@ -51,7 +51,7 @@
   "guide": {
     "id": "guide:ferry",
     "title": "Watch a ferry cross by itself",
-    "description": "For one person. The ferry leaves two minutes after the scene begins and is in Moss 33 minutes later; the scene's clock can run faster.",
+    "description": "For one person. The ferry leaves two minutes after the scene begins and is in Moss 34 minutes later; the scene's clock can run faster.",
     "startPaused": true,
     "steps": [
       {
@@ -82,9 +82,9 @@
         }
       },
       {
-        "id": "guided",
+        "id": "berth",
         "title": "Into the berth",
-        "instruction": "About 570 metres before Moss its status turns to guided: from there a drawn curve lays it in the berth and nothing pushes it. Nothing about docking can be learnt from that part.",
+        "instruction": "About 570 metres before Moss its status turns to docking. Its thrusters, one under each end, line it up, slow it down and stop it just clear of the fenders. The water is calm and there is no wind, so a real docking is harder than this one.",
         "effects": [],
         "completion": {
           "kind": "acknowledge"
@@ -104,7 +104,7 @@
   "initialObjects": [
     [
       "ferry",
-      "caf0eab5190593881f86e252b2a3ce262bc5e4c0adacf286369f21a4d3c5da74"
+      "9f2f47d5822470895721e534ddc02596eb5ef6fb70d0d03d81b5b26b8cb09cbc"
     ]
   ]
 }

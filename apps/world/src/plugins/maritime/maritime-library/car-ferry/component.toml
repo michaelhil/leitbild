@@ -19,4 +19,8 @@ displacement = { property = "displacement", label = "Weight of the water it push
 top-speed = { property = "top-speed", label = "Top speed" }
 service-speed = { property = "service-speed", label = "Speed in service" }
 power = { property = "power", label = "Power of its propulsion together" }
+reversal-time = { property = "reversal-time", label = "From full ahead to full astern" }
+draught = { property = "draught", label = "How deep it lies in the water" }
+thruster-pull = { property = "thruster-pull", label = "Pull of each of its two thrusters at rest, any way" }
+thruster-place = { property = "thruster-place", label = "Thrusters from the middle, ahead and astern" }
 described-by = { property = "described-by", holds = "component", label = "Which shared component shows it" }

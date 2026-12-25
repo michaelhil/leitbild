@@ -9,7 +9,7 @@ test('only the buttons that would do something are offered', () => {
   expect(labels(now('lies'))).toEqual(['leave: Leave now', 'hold: Hold']); expect(labels(now('lies', 'berth'))).toEqual(['leave: Leave now'])
   expect(labels(now('sails'))).toEqual(['hold: Hold']); expect(labels(now('sails', 'here'))).toEqual(['leave: Sail on']); expect(labels(now('sails', 'berth'))).toEqual(['leave: Cancel hold'])
   expect(labels(now('guided-out', 'here'))).toEqual(['leave: Cancel hold']); expect(labels(now('hand'))).toEqual([]); expect(labels(now('stopped'))).toEqual([])
-  expect((['lies', 'guided-out', 'sails', 'guided-in', 'stopped', 'hand'] as const).filter(does => canBeTaken(now(does)))).toEqual(['sails', 'stopped'])
+  expect((['lies', 'guided-out', 'sails', 'guided-in', 'undocks', 'docks', 'stopped', 'hand'] as const).filter(does => canBeTaken(now(does)))).toEqual(['sails', 'stopped'])
 })
 test('a step goes to the next whole one, round north, and between nothing and the top speed', () => {
   expect([stepped(83.4, 5, 1), stepped(83.4, 5, -1), stepped(85, 5, 1), stepped(85, 5, -1), stepped(13.5, 1, 1), stepped(13.5, 1, -1)]).toEqual([85, 80, 90, 80, 14, 13])
