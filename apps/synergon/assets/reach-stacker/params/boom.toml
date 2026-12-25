@@ -1,0 +1,41 @@
+# What moves. Places on the boom are told from its rear pin with the boom level: along it, over it. Those on the spreader are told from the pin it hangs on.
+# "Scaled" means read off one maker's side view of this class, to about 50 mm.
+[boom]
+pivot = { value = [-6.55, 3.6], unit = "m", class = "assumed", basis = "by_eye", tier = "critical", evidence = "Scaled: the rear pin, from the front axle and over the ground." }
+angle = { value = 60, unit = "deg", fact = "boom-angle", class = "document", tier = "critical", evidence = "The component's fact. From level to its steepest." }
+stroke = { value = 7.0, unit = "m", fact = "telescope", class = "document", tier = "critical", evidence = "The component's fact. How far the inner boom comes out." }
+outer = { value = [-0.75, 8.65, 0.425, 0.18, 0.97], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Scaled: from, to, half as wide, underside, top; with its collars the top lies at the stated 4.6 m." }
+plate = { value = 20, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+collar = { value = [4.2, 0.14, 0.03], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: where the second collar sits, how long and thick both are." }
+root = { value = [[-0.32, -0.2], [0.32, -0.2], [1.1, 0.4], [1.1, 0.7], [-0.7, 0.7], [-0.7, 0.4]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: outline of the plates that hold the rear pin." }
+ear = { value = [[2.3, 0.3], [3.2, 0.3], [3.05, 1.0], [2.42, 1.0]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: outline of the plates round the lift cylinders' pin." }
+pin = { value = [0.1, 0.48], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the rear pin's radius and half its length, from tower to tower; its heads belong to the frame." }
+inner = { value = [0.6, 9.3, 0.385, 0.23, 0.91], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the inner boom pushed in: from, to, half as wide, underside, top. Right out, 1 m of it stays inside." }
+nose = { value = [[8.75, 0.25], [9.05, -0.85], [9.6, -0.85], [9.95, -0.15], [9.7, 0.25], [9.3, 0.91], [8.75, 0.91]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Outline of the head: its front 3.4 m ahead of the axle scaled, the rest by eye; right up and out its highest corner lies at the stated 18.2 m." }
+head = { value = [9.35, -0.7], unit = "m", class = "assumed", basis = "by_eye", tier = "critical", evidence = "The pin on which the spreader hangs. Along: so that the load hangs at the stated 1.965 m from the tyres' face, which is also where the side view has it. Its height scaled." }
+head_pin = { value = [0.09, 0.42], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: its radius and half its length, between the two sides of the spreader's fork, which bears its heads." }
+[lift]
+lower = { value = [-1.4, 1.86], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Scaled: the cylinders' lower pin, from the front axle and over the ground." }
+upper = { value = [2.72, 0.86], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Scaled: the cylinders' upper pin, on the boom." }
+rest_angle = { label = "Lift cylinders at rest: how steep", value = 2.3225, unit = "rad", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own sum from the pins, boom level; the build puts it right to the last digit." }
+rest_length = { label = "Lift cylinders at rest: how long", value = 3.559, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own sum from the pins, boom level." }
+barrel = { value = [0.14, 3.2, 0.85], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius, length from the lower pin, distance from the middle." }
+bore = { value = [0.1, 0.15], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radius of the hole in which the rod slides; where it begins, from the lower pin." }
+rod = { value = [0.095, 3.38], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radius, length from the upper pin. With the boom right up 0.17 m of it stay in the barrel." }
+eye = { value = [0.12, 0.35], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radius of the cylinders' eyes with their pins, half the length of the lower ones, between the frame's plates." }
+eye_out = { value = [0.395, 0.14], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far the rods' eyes reach from the rod's middle: inward to the boom's plates, outward." }
+pin_head = { value = [90, 30], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radius and thickness of the upper pins' heads, outside the rods' eyes." }
+[spreader]
+level = { value = -1.7, unit = "m", class = "assumed", basis = "by_eye", tier = "critical", evidence = "Scaled: the underside of its corners below the pin; 1.2 m over the ground with the boom level." }
+fork = { value = [0.08, 0.16, 0.6], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the fork that hangs on the pin: thickness, half its length, how far down." }
+fork_at = { value = 0.42, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: its inner faces from the middle." }
+turntable = { value = [0.55, 0.22], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radius, height." }
+frame = { value = [0.95, 2.2, 0.5], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: half as long as the main frame, half as wide, high." }
+beam = { value = [0.68, 0.3, 0.34], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the two beams that slide out: from the middle, wide, high." }
+end = { value = [1.2, 0.3, 0.6], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The end beams: half the scaled 2.4 m, wide, high (own)." }
+reach = { value = 6.096, unit = "m", class = "document", tier = "critical", evidence = "Half the length of the forty-foot box it is set to." }
+lock = { value = [0.055, 0.11], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a twist lock's radius and length." }
+lock_at = { value = [1.13, 5.9925], unit = "m", class = "document", tier = "critical", evidence = "Half the distances between the corner fittings' holes of a forty-foot box, 2.26 m and 11.985 m." }
+fork_pin = { value = [0.09, 0.06], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radius and thickness of the pin's heads outside the fork." }
+[fine]
+round = { value = 20, unit = "count", fine = true, class = "invented", tier = "cosmetic", evidence = "Corners round pins, cylinders, turntable." }

@@ -1,0 +1,29 @@
+# Sizes a buyer or a guide states name their fact in the component (packages/components/src/common/guard-booth); the others are our own.
+[lane]
+width = { value = 4, unit = "m", fact = "lane-width", class = "assumed", basis = "convention", tier = "critical", evidence = "The component's fact. The lane the arm shuts." }
+[island]
+size = { value = [6, 2.4, 0.15], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: along the lane, across, kerb height." }
+corner = { value = 300, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+edge = { value = 20, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+[booth]
+size = { value = [2.44, 1.83, 2.31], unit = "m", fact = ["booth-length", "booth-width", "booth-height"], class = "document", tier = "layout", evidence = "The component's fact. Along the lane, across, high to under the roof." }
+at = { value = [-1.72, 0.3], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: its middle, before the arm, so that the driver who waits there is at the window; how far behind the kerb." }
+sill = { value = 0.95, unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: height of the sills." }
+band = { value = 0.25, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: over the windows." }
+post = { value = 100, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+wall = { value = 60, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+glass = { value = 10, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+edge = { value = 10, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+roof = { value = [180, 120], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far it reaches over the walls; how thick." }
+door = { value = [914, 2032, 20], unit = "mm", class = "document", tier = "cosmetic", evidence = "One maker's booth: 3 ft wide, 6 ft 8 in high; how far it stands out of the wall is our own." }
+[barrier]
+housing = { value = [315, 360, 915], unit = "mm", fact = ["housing-length", "housing-width", "housing-height"], class = "document", tier = "layout", evidence = "The component's fact. Along the lane, across, high." }
+back = { value = 100, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: behind the kerb." }
+beside = { value = 215, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the housing's middle before the arm's line." }
+pivot = { value = [280, 810], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the arm's pivot: behind the kerb, over the island." }
+arm = { value = 4.5, unit = "m", fact = "arm-length", class = "assumed", basis = "convention", tier = "critical", evidence = "The component's fact. Length of the arm." }
+arm_section = { value = [60, 100], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: thick, high." }
+stripes = { value = 9, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: white and red bands in turn, half a metre each." }
+shaft = { value = [45, 57], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: half the thickness of the shaft that turns the arm; from the arm's middle to the housing." }
+[fine]
+round = { value = 6, unit = "count", fine = true, class = "invented", tier = "cosmetic", evidence = "Steps round the island's corners." }

@@ -1,0 +1,108 @@
+# A reach stacker of the 45 t class: four driven wheels in front, two steered ones behind, a cab under a boom that reaches forward over the front axle and holds a
+# forty-foot box by its four corners. It is posed by two joints, boom and telescope; the spreader stays level by itself. It does not drive and its spreader keeps its length.
+# Its facts are the shared component's (packages/components/src/common/reach-stacker); a size that is drawn too names its fact (`fact` in params/).
+#
+# Frame: metres, right-handed, Z up. The origin is on the ground under the middle of the front axle; X points ahead, to the box it carries, Y to the driver's left.
+# Lengths behind the front axle are negative. Makers tell the reach from the front tyres' face, 0.835 m ahead of the axle.
+
+asset = "reach-stacker"
+title = "Reach stacker"
+frame = "Metres, right-handed, Z up. The origin is on the ground under the middle of the front axle; X points ahead, to the box it carries, Y to the driver's left."
+groups = ["machine", "boom"]
+stage = { min = [-8.4, -6.5, -0.2], max = [11.5, 6.5, 19.5] }
+
+[light]
+groups = ["machine", "boom"]
+materials = { glass_tint = "machine_dark", rod_bright = "cab_grey" }
+triangles = 3000
+
+[materials]
+machine_paint   = { color = "#b5472a", metallic = 0.1, roughness = 0.55 }
+machine_dark    = { color = "#2f3335", metallic = 0.2, roughness = 0.75 }
+boom_dark       = { color = "#474d51", metallic = 0.1, roughness = 0.60 }
+spreader_yellow = { color = "#d9a21b", metallic = 0.1, roughness = 0.55 }
+tyre_black      = { color = "#1c1d1e", metallic = 0.0, roughness = 0.95 }
+rim_grey        = { color = "#8d9396", metallic = 0.3, roughness = 0.60 }
+cab_grey        = { color = "#8a9094", metallic = 0.1, roughness = 0.60 }
+glass_tint      = { color = "#22313a", metallic = 0.0, roughness = 0.08, opacity = 0.25 }
+rod_bright      = { color = "#c8cdd0", metallic = 0.9, roughness = 0.25 }
+
+[nodes]
+C_reach_stacker = { label = "Reach stacker", assembly = true }
+D_floor = { parent = "C_reach_stacker", label = "The ground under the middle of the front axle" }
+C_frame = { parent = "C_reach_stacker", group = "machine", label = "Frame with counterweight and boom towers", from = [140, 15] }
+C_wheels = { parent = "C_reach_stacker", group = "machine", label = "Wheels", from = [55, 8] }
+C_cab = { parent = "C_reach_stacker", group = "machine", label = "Cab", from = [50, 12] }
+D_eye_driver = { parent = "C_cab", label = "Eye of the driver, seated; x the way they look, z up", pos = ["cab.eye[0]", "0", "cab.eye[1]"], view = { label = "Cab", across = "cab.across", high = ["cab.tall[0]", "cab.tall[1]"], head = true } }
+C_boom = { parent = "C_reach_stacker", group = "boom", label = "Outer boom", joints = ["J_boom"], from = [60, 15] }
+C_lift_pins = { parent = "C_boom", group = "boom", label = "Upper pins of the lift cylinders", from = [50, 10], pos = ["lift.upper[0]", "0", "lift.upper[1]"] }
+C_inner_boom = { parent = "C_boom", group = "boom", label = "Inner boom", joints = ["J_telescope"], from = [40, 15] }
+C_spreader = { parent = "C_inner_boom", group = "boom", label = "Spreader", joints = ["J_level"], from = [35, 25] }
+D_load = { parent = "C_spreader", label = "Under the spreader's corners, in its middle: the top of the box it holds", pos = ["0", "0", "spreader.level"] }
+C_lift_cylinders = { parent = "C_reach_stacker", group = "boom", label = "Lift cylinders", joints = ["J_lift_barrel"], from = [50, 10] }
+C_lift_rods = { parent = "C_lift_cylinders", group = "boom", label = "Rods of the lift cylinders", joints = ["J_lift_rod"], from = [50, 10] }
+
+[joints]
+# ---- what somebody sets
+# With the telescope in, a box on the spreader stands on the ground at 9 degrees: the boom goes lower only without one, or farther out.
+[joints.J_boom]
+type = "revolute"
+axis = [0, -1, 0]
+pos = ["boom.pivot[0]", "0", "boom.pivot[1]"]
+lower = "0"
+upper = "boom.angle"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = false
+says = ["Down", "Up"]
+[joints.J_telescope]
+type = "prismatic"
+axis = [1, 0, 0]
+lower = "0"
+upper = "boom.stroke"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = false
+says = ["In", "Out"]
+# ---- what follows: the spreader hangs level, the two lift cylinders keep between their pins
+[joints.J_level]
+type = "revolute"
+axis = [0, 1, 0]
+pos = ["boom.head[0]", "0", "boom.head[1]"]
+lower = "0"
+upper = "boom.angle"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_boom", points = [["0", "0"], ["boom.angle", "boom.angle"]] }
+[joints.J_lift_barrel]
+type = "revolute"
+axis = [0, -1, 0]
+pos = ["lift.lower[0]", "0", "lift.lower[1]"]
+neutral = "lift.rest_angle"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+[joints.J_lift_rod]
+type = "prismatic"
+axis = [1, 0, 0]
+neutral = "lift.rest_length"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+
+# the rods' own origin is their eye; both are parts, since the light version keeps no reference frames
+[loops.lift]
+leaders = ["J_boom"]
+moves = ["J_lift_barrel", "J_lift_rod"]
+pins = [["C_lift_rods", "C_lift_pins"]]
+
+[motion]
+J_boom = ["C_boom", "C_inner_boom", "C_spreader", "C_lift_pins", "D_load"]
+J_telescope = ["C_inner_boom", "C_spreader", "D_load"]
+J_level = ["C_spreader", "D_load"]
+J_lift_barrel = ["C_lift_cylinders", "C_lift_rods"]
+J_lift_rod = ["C_lift_rods"]

@@ -1,0 +1,11 @@
+# The door end. Heights and places on a leaf are told from its lower edge, places across from the middle of the box.
+[door]
+leaf = { value = [70, 45, 12, 90], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the leaf behind the plane of the fittings, its thickness, the gaps round it, its frame's width." }
+panel = { value = [36, 400, 192, 68], unit = "mm", basis = "cross_instance", class = "assumed", tier = "cosmetic", evidence = "Five level ribs a leaf; depth, inner flat and slope as stated for doors, the pitch is what divides the leaf in five." }
+bar = { value = [17, 40], unit = "mm", class = "assumed", basis = "convention", tier = "critical", evidence = "A locking bar: its radius, half of a stated 34 mm tube, and its middle ahead of the leaf (own)." }
+bars_at = { value = [0.28, 0.9], unit = "m", class = "assumed", basis = "convention", tier = "critical", evidence = "Two bars a leaf, as stated; where they stand, from the middle of the box, is our own." }
+keeper = { value = [10, 90, 60], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far a bar reaches past the leaf at each end, short of the rail that its cam turns into; a guide's width and height." }
+guides_at = { value = [0.02, 0.33, 0.66, 0.98], unit = "1", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: where the guides sit, as shares of the leaf's height." }
+handle = { value = [420, 40, 10, 950], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: length, height and thickness of a bar's handle, and how high it lies." }
+hinge = { value = [70, 120, 25], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a hinge's width, height and how far it stands out." }
+hinges = { value = 4, unit = "count", class = "document", tier = "cosmetic", evidence = "Four hinges a leaf." }

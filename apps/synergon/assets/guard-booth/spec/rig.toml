@@ -1,0 +1,49 @@
+# A guard booth on a kerbed island beside one lane, with a barrier whose arm lifts. What one passes at the gate of a port.
+# Its facts are the shared component's (packages/components/src/common/guard-booth); a size that is drawn too names its fact (`fact` in params/).
+#
+# Frame: metres, right-handed, Z up. The origin is on the ground in the middle of the lane, on the arm's line; X points the way the lane's traffic drives, island,
+# booth and barrier stand on +Y, on the driver's side.
+
+asset = "guard-booth"
+title = "Guard booth with barrier"
+frame = "Metres, right-handed, Z up. The origin is on the ground in the middle of the lane, on the arm's line; X points the way the traffic drives, the booth stands on +Y."
+groups = ["booth"]
+stage = { min = [-3.4, -2.8, -0.1], max = [3.4, 4.8, 6.0] }
+
+[light]
+groups = ["booth"]
+triangles = 1000
+
+[materials]
+kerb_concrete = { color = "#a5a49e", metallic = 0.0, roughness = 0.95 }
+wall_light    = { color = "#cfd2d0", metallic = 0.0, roughness = 0.70 }
+window_dark   = { color = "#26323a", metallic = 0.1, roughness = 0.15 }
+roof_dark     = { color = "#4a4f52", metallic = 0.1, roughness = 0.75 }
+barrier_grey  = { color = "#6f777b", metallic = 0.2, roughness = 0.60 }
+arm_white     = { color = "#eceeec", metallic = 0.0, roughness = 0.50 }
+arm_red       = { color = "#b3261e", metallic = 0.0, roughness = 0.50 }
+
+[nodes]
+C_guard_booth = { label = "Guard booth with barrier", assembly = true }
+D_floor = { parent = "C_guard_booth", label = "The ground in the middle of the lane, on the arm's line" }
+C_island = { parent = "C_guard_booth", group = "booth", label = "Island", from = [-60, 25] }
+C_booth = { parent = "C_guard_booth", group = "booth", label = "Booth", from = [-60, 12] }
+C_windows = { parent = "C_guard_booth", group = "booth", label = "Windows", from = [-60, 12] }
+C_roof = { parent = "C_guard_booth", group = "booth", label = "Roof", from = [-60, 30] }
+C_barrier = { parent = "C_guard_booth", group = "booth", label = "Barrier housing", from = [-120, 15] }
+C_arm = { parent = "C_guard_booth", group = "booth", label = "Barrier arm", joints = ["J_arm"], from = [-120, 15] }
+
+[joints.J_arm]
+type = "revolute"
+axis = [-1, 0, 0]
+pos = ["0", "lane.width / 2 + barrier.pivot[0]", "island.size[2] + barrier.pivot[1]"]
+lower = "0"
+upper = "pi / 2"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = false
+says = ["Down", "Up"]
+
+[motion]
+J_arm = ["C_arm"]

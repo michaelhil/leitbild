@@ -1,0 +1,4 @@
+# The floor.
+[floor]
+member = { value = [60, 122, 305], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a cross member as a full bar: wide, high, from middle to middle." }
+board = { value = 28, unit = "mm", class = "document", tier = "cosmetic", evidence = "Plywood." }

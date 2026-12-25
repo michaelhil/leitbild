@@ -1,0 +1,21 @@
+# Sizes a buyer or a guide states name their fact in the component (packages/components/src/common/security-fence); the others are our own.
+[bay]
+pitch = { value = 2.52, unit = "m", fact = "pitch", class = "document", tier = "critical", evidence = "The component's fact. From post to post." }
+[post]
+size = { value = [60, 80], unit = "mm", fact = ["post-width", "post-depth"], class = "document", tier = "layout", evidence = "The component's fact. A post, along and across the fence." }
+foot = { value = 200, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: foot plate, square." }
+edge = { value = 4, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: broken edges." }
+[mesh]
+height = { value = 2.4, unit = "m", fact = "mesh-height", class = "document", tier = "critical", evidence = "The component's fact. Height of the mesh." }
+ground_gap = { value = 50, unit = "mm", fact = "ground-gap", class = "document", tier = "layout", evidence = "The component's fact. Gap under the mesh." }
+wire = { value = 3.5, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: half a wire's thickness, more than a real one's, for there are fewer." }
+uprights = { value = 50, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: from upright to upright; a real close mesh has 12.5 to 76 mm and hides a third of what lies behind it, this one a sixth." }
+crossbars = { value = 200, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: from cross wire to cross wire." }
+[arm]
+reach = { value = [305, 305], unit = "mm", fact = ["arm-out", ""], class = "document", tier = "layout", evidence = "The component's fact. The arm leans out by 45 degrees: out, up." }
+thick = { value = 30, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+wire = { value = 4, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: half a barbed wire's thickness with its barbs." }
+wires = { value = 3, unit = "count", fact = "barbed-wires", class = "document", tier = "layout", evidence = "The component's fact. Barbed wires." }
+last = { value = 0.95, unit = "1", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: where the last wire lies, as a share of the arm." }
+[fine]
+veil = { value = 0, unit = "count", fine = true, class = "invented", tier = "cosmetic", evidence = "1: the mesh is one thin sheet instead of single wires." }
