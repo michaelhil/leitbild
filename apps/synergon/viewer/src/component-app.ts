@@ -321,7 +321,7 @@ export async function startComponentApp() {
   }
   /** What it is in one of Leitbild's plants: which of its parts, and the numbers both state: those that differ side by side, the others by name. */
   function inPlant(plant: NonNullable<ComponentCard["plants"]>[number], facts: ComponentCard["facts"]): Node[] {
-    const both = plant.values.flatMap((v) => { const f = facts.find((x) => x.name === v.fact); return f ? [{ ...v, f }] : []; }), same = both.filter((v) => !v.why).map((v) => v.f.label.toLowerCase());
+    const both = plant.values.flatMap((v) => { const f = facts.find((x) => x.name === v.fact); return f ? [{ ...v, f }] : []; }), same = both.filter((v) => !v.why).map((v) => v.f.label.replace(/^[A-Z](?![A-Z0-9])/, (x) => x.toLowerCase()));
     const rows = both.filter((v) => v.why).map(({ f, plant, why }) => h("section", null, h("p", "cp-pair", h("span", "cp-name", f.label), h("span", "cp-value", quantity({ value: plant, unit: f.unit }) ?? "")), h("p", "cp-fine", `Here ${quantity(f)}. ${why}`)));
     if (same.length) rows.push(h("p", "cp-fine", `The same in both, within 3 %: ${same.join("; ")}.`));
     return [h("h2", "cp-head2", `In Leitbild’s plant${plant.title ? ` ${plant.title}` : ""}`), h("div", "cp-plant", ...[plant.name, plant.note].filter((x) => x).map((x) => h("p", "cp-about", x!)), ...rows)];
