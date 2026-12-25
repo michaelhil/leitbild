@@ -108,7 +108,9 @@ const wide = availableParallelism() >= 8;
 // In a partial run three processes a suite, each keeping what it has loaded from file to file, as one process does. Every one of them loads the
 // whole library: the server suite holds 5.6 GB then, the kit tests 6.7 GB. A whole run would gain nothing by it: with one process a suite all
 // suites end before the browser rows do (20 December 2026).
-const bunTest = (...paths: string[]) => runTool(["bun", "test", `--timeout=${TEST_MS}`, ...(wide && !complete ? ["--parallel=3", "--no-isolate"] : []), ...paths], { limitMs: TOOL_MS });
+// The server suite of 83 editions takes 490 s in one process with the Mac to itself, and was stopped at 600 s beside the other rows (25 December 2026).
+const SUITE_MS = 1_200_000;
+const bunTest = (...paths: string[]) => runTool(["bun", "test", `--timeout=${TEST_MS}`, ...(wide && !complete ? ["--parallel=3", "--no-isolate"] : []), ...paths], { limitMs: complete ? SUITE_MS : TOOL_MS });
 const lines = (r: Ran) => r.out.split("\n").filter((l) => l.trim());
 /** What to print for a tool that failed: what hung first, if anything did. */
 const why = (r: Ran, rest: string[]) => [...(r.hung ? [r.hung] : []), ...rest];
