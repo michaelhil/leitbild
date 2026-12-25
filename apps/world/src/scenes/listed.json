@@ -48,6 +48,14 @@
     ]
   },
   {
+    "preparedId": "ports-emergency",
+    "summary": "A fire at a cable works in Halden, a train to stop and a fallen container at Moss harbour: command the units from the map, or drive an ambulance yourself in 3D.",
+    "tags": [
+      "Emergency exercise",
+      "3D, 45 min"
+    ]
+  },
+  {
     "preparedId": "halden-cold-leg-recirculation",
     "summary": "Transfer the PWR’s ECCS source from RWST to the sump through cooled RHR and same-train SI piggyback paths, with actual cold-leg delivery and a continuing-duty handoff.",
     "tags": [

@@ -30,6 +30,7 @@ describe('the views a screen may show of each shipped scene', () => {
       ['two-trains-one-track', 'Two trains, one track · Sarpsborg to Halden'],
       ['halden-quarry', 'Halden quarry'],
       ['horten-moss-ferry', 'Horten to Moss · A ferry that sails itself'],
+      ['ports-emergency', 'Emergency at the ports'],
       ['halden-cold-leg-recirculation', 'Halden: cold-leg recirculation'],
     ])
     // The views other sites' scenes already store keep their ids and surfaces.

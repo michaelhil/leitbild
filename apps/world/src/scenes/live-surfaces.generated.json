@@ -244,6 +244,22 @@
     ]
   },
   {
+    "scene": "ports-emergency",
+    "label": "Emergency at the ports",
+    "views": [
+      {
+        "id": "dashboard",
+        "label": "Dashboard",
+        "surface": "display:dashboard"
+      },
+      {
+        "id": "map",
+        "label": "Map",
+        "surface": "map:scene"
+      }
+    ]
+  },
+  {
     "scene": "halden-cold-leg-recirculation",
     "label": "Halden: cold-leg recirculation",
     "views": [

@@ -193,6 +193,7 @@ describe('World featured scenes', () => {
       'two-trains-one-track',
       'halden-quarry',
       'horten-moss-ferry',
+      'ports-emergency',
       'halden-cold-leg-recirculation',
     ] as never)
     for (const listed of builtinFeaturedSceneDefinitions.listed) {
