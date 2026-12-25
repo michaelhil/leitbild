@@ -1,0 +1,28 @@
+# What stands still. Metres; X to the water, Y along the quay (the carrier lies along it), Z above the ground. Sizes are those of the class's data sheet [2].
+[carrier]
+frame = { value = [1.5, 8.6, 1.25, 2.15], unit = "m", range = 0.5, class = "photo", tier = "layout", evidence = "[2]: the long frame: half its width, half its length, from and to. About 17.2 m long when it drives." }
+column = { value = [1.75, 3.15], unit = "m", range = 0.3, class = "photo", tier = "layout", evidence = "[2], pictures: the round column under the ring: radius, top." }
+ring = { value = [1.95, 3.5], unit = "m", range = 0.3, class = "photo", tier = "layout", evidence = "[2], pictures: the slewing ring: radius, top." }
+cab = { value = [0.1, 1.5, -8.5, -7.6, 3.7], unit = "m", class = "document", tier = "cosmetic", evidence = "[2]: a second cab on the carrier, for driving; own: from and to along X, along Y, top." }
+generator = { value = [-1.5, 1.5, 4.5, 8.3, 3.3], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a low engine house at the other end, the same; the tail passes over it." }
+panes = { value = [0.1, 0.65, 1.4], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the driving cab's windows: how far inside its edges, foot and top above the frame." }
+[axle]
+at = { value = [-3.4, -1.7, 0.0, 1.7, 3.4], unit = "m", range = 0.4, class = "document", tier = "layout", evidence = "[2]: five axles, all steered, two driven; own: their places." }
+wheel = { value = [0.66, 0.36, 0.3, 0.70], unit = "m", range = 0.06, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: a tyre's radius and width, the hub's radius, height of the axle. The stabilisers have lifted the tyres just off the ground." }
+lanes = { value = [2.0, 2.46], unit = "m", range = 0.3, class = "photo", tier = "layout", evidence = "[2], pictures: the twin tyres: from the middle line." }
+block = { value = [0.35, 0.5, 0.18], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: what hangs an axle's half under the frame: along X, along Y, how far under the axle." }
+[stabiliser]
+box = { value = [4.3, 6.0, 1.0, 1.15, 2.2], unit = "m", range = 0.3, class = "document", tier = "layout", evidence = "[2]: beams across in the shape of an H; 8.7 m wide when it drives. Half their length, from the middle along Y, width, from and to." }
+arm = { value = [6.6, 0.72, 1.3, 2.05], unit = "m", class = "photo", tier = "layout", evidence = "[2], pictures: the beams that slide out of them: how far, width, from and to." }
+at = { value = [6.25, 6.0], unit = "m", range = 0.2, class = "document", tier = "critical", evidence = "[2]: propping base 12.5 by 12.0 m: half of each." }
+jack = { value = [0.17, 0.25], unit = "m", class = "photo", tier = "cosmetic", evidence = "[2], pictures: radius of a jack's rod and of its sleeve." }
+pad = { value = [1.3, 5.5, 0.45, 0.16], unit = "m", range = 0.2, class = "document", tier = "layout", evidence = "[3]: a like crane's pads are 5.5 by 1.3 m; own: height, thickness of the plate." }
+step = { value = 0.8, unit = "1", class = "photo", tier = "cosmetic", evidence = "[2], pictures: the ribs on a pad stop short of its edge: their length as a share of the pad's." }
+[ladder]
+size = { value = [0.5, 0.06, 0.3], unit = "m", class = "document", tier = "cosmetic", evidence = "EN ISO 14122-4: about 0.5 m wide, rungs 0.3 m apart; and own: thickness of a side bar." }
+at = { value = [1.56, -5.0, 0.5, 2.95], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the ladder at the carrier's side: X, Y, from and to." }
+[fine]
+round = { value = 14, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Sides of a tube or a sheave." }
+small = { value = 7, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Sides of a thin rod or a small pin." }
+wheel = { value = 28, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Sides of a tyre, of the column and of the ring." }
+detail = { value = 1, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "1 draws what is too small to be seen from afar (cross bars of the boom, wall panels, the cab's inside), 0 leaves it out." }
