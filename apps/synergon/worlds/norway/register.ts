@@ -5,6 +5,7 @@ import { national } from "../../packages/ground/frame.ts"; import { ENDS_A, ENDS
 import register from "./places/register.json";
 
 type LonLat = readonly [lon: number, lat: number];
+/** What stands or floats is seen from so many times its largest measure (./standing.ts, ./floating.ts). */ export const SEEN = 150;
 /** What of a place is shown: always `base`; `afloat` (what lies at its quay) and `incident` (an exercise's state) only where they are asked for. */
 export const SETS = ["base", "afloat", "incident"] as const; export type SetName = typeof SETS[number];
 /** One building of the map, told by a point inside its outline: gone, or with another height (m to its top), roof, kind or colour of its walls. */

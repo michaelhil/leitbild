@@ -7,9 +7,8 @@ import * as THREE from "three"; import { GLTFLoader } from "three/addons/loaders
 import type { Scene } from "@shared/components"; import { behind, things } from "@shared/components/scene"; import { compose, type Pose } from "@shared/components/place";
 import { anchorAt, toGrid, wayToGrid } from "../../packages/ground/anchor.ts"; import { ask } from "../../packages/ground/ask.ts"; import { national } from "../../packages/ground/frame.ts";
 import { LAMP_ON } from "../../shared/lamps.ts"; import { limitViolation, poseFromRest, withFollowers, type Follows, type JointKinematics, type JointValue } from "../../shared/pose.ts";
-import { laid, picked, type Block, type Box } from "./blocks.ts"; import type { Country } from "./country.ts"; import { LIGHT_FROM } from "./lighter.ts"; import { edge, PLACES, SETS, shows, type Entry, type Register, type SetName } from "./register.ts";
+import { laid, picked, type Block, type Box } from "./blocks.ts"; import type { Country } from "./country.ts"; import { LIGHT_FROM } from "./lighter.ts"; import { edge, PLACES, SEEN, SETS, shows, type Entry, type Register, type SetName } from "./register.ts";
 
-/** A part is seen from so many times its largest measure. */ const SEEN = 150;
 /** m the eye goes before what is near and far is told apart again; m beyond its reach at which a place is let go; m from a part at which its full model is asked for. */ const STRIDE = 2, SLACK = 300, AHEAD = 160;
 /** m a deck may lie over the ground or the water under a part that stands on it: a pier's or a quay's edge, not a road bridge's. */ const PIER = 4;
 /** m: what is nearer than this and has not stood yet waits for the ground of a square, which is on its way. */ const FROM = 800;

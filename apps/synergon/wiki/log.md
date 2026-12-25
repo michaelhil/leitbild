@@ -4748,3 +4748,10 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - **The last four lengths into a berth and the first two out are guided**: a drawn curve moves the vessel there. Nothing about docking can be learnt from that part.
 - **The hull is tested against both harbours** (`worlds/norway/crossing.test.ts`): it strikes no fender, wall or dolphin at any step, there and back. In Moss's inner berth it has about half a metre to spare.
 - **The practice water's pilot closes with a line by the same rule** as the ferry (`onto`).
+
+## 2026-12-25 · Riding along with the ferry in the 3D country
+
+- **The page of Norway shows a vessel where Leitbild says it is** (`worlds/norway/floating.ts`), when it stands in a frame: on the water, pointing as told, and seen from the wheelhouse, from behind or from the shore (`eye.from: "shore"`). The messages are in [the framed page](50-implementation/framed-page.md).
+- **A vessel that goes back stern first is seen from its other end.** Leitbild says which end leads (`astern`); the page does not guess it from the movement, because it could not while the clock is paused.
+- **It is seen from as far off as its size asks**, 150 times its length, as the fixed things already are. The simpler model of a long vehicle is now measured from its side and not from its middle.
+- **A vessel without a model of its own is not drawn.** A car without one still is, as the usual car.

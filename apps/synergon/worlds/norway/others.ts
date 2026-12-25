@@ -1,6 +1,6 @@
 // Every vehicle the page round this one tells of (./framed.ts): each stands or goes where it is (./moving.ts), with its own model, and one of them may be sat in
 // (./ride.ts). All are drawn at one moment, a little late (LATE), so that the next place, one a second, has always come.
-import { Moving, Roads, type Seen } from "./moving.ts"; import { settings } from "./settings.ts"; import type { Flat, Place } from "./track.ts"; import type { World } from "./world.ts";
+import { Floating } from "./floating.ts"; import { Moving, Roads, type Seen } from "./moving.ts"; import type { Flat, Place } from "./track.ts"; import type { World } from "./world.ts";
 
 /** ms behind the teller: a second to the next place, a second that `Track.gently` looks ahead, and half a second for the line. With less the picture jerks at every place. */
 export const LATE = 2500;
@@ -16,7 +16,7 @@ export class Others {
   /** All the vehicles there are now; one that is not named any more is gone. */
   hear(places: readonly Place[], now = clock()) {
     if (places.length) this.word(Math.max(...places.map((p) => p.when)), now);
-    for (const p of places) { let one = this.all.get(p.id); if (!one) this.all.set(p.id, one = { at: new Moving() }); one.at.hear(p); }
+    for (const p of places) { let one = this.all.get(p.id); if (!one) this.all.set(p.id, one = { at: p.floats ? new Floating() : new Moving() }); one.at.hear(p); }
     const named = new Set(places.map((p) => p.id)); for (const [id, { at }] of this.all) if (!named.has(id) && id !== this.seat) { at.car?.root.removeFromParent(); this.all.delete(id); }
   }
   /** Nobody looks and nobody is sat in: all of them are told of anew when somebody does. */
@@ -40,9 +40,9 @@ export class Others {
     if (!this.late.length) return; const t = this.time(), eye = world.camera.position, c = world.country;
     for (const [id, { at }] of this.all) {
       if (this.byHand && id === this.seat) { world.moved = true; continue; }
-      const [x, z] = c.into(...at.spot(t)), far = Math.hypot(x - eye.x, z - eye.z), shown = id === this.seat || far < settings.reach && c.height(x, z) !== undefined;
+      const [x, z] = c.into(...at.spot(t)), far = Math.hypot(x - eye.x, z - eye.z), shown = id === this.seat || at.near(world, x, z, far);
       if (at.car) at.car.root.visible = shown; if (!shown) { at.anew(); continue; } if (!at.car?.root.parent) { void this.join(world, id); continue; }
-      if (at.step(world, dt, t, cars) && far < SHADOW) world.moved = true;
+      if (at.step(world, dt, t, cars) && far < SHADOW + at.car.length / 2) world.moved = true;
     }
   }
 }
