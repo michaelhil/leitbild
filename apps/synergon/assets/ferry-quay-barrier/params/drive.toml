@@ -1,0 +1,73 @@
+# What is inside the box: the stand with its two bearings, the gear motor on its shelf, the gear segment, the lever with its plates, the limit switches, the crank.
+# Millimetres as in params/box.toml. Sources as in the shared component: [1] names a gear motor on a stand with a counterweight and two sets of limit switches;
+# how they are arranged is our own, drawn the way barriers of this size are built ([6] to [9]).
+
+[shaft]
+d = { value = 60, unit = "mm", range = 5, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "As the facts say: steel, 60 mm." }
+half = { value = 400, unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from the middle of the box to each end." }
+cams = { value = [-180, -78, 45, 62, 14, 36], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the two cams of the limit switches: from and to along the shaft, half across, as far out as the nose, how wide the nose is, and how thick a cam is." }
+
+[stand]
+base = { value = [-360, 120, -270, 270, 10], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its base plate on the foundation, inside the box's rim: from and to along the box, from and to across, thick." }
+upright = { value = [80, 190, 270, -75], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the post under each bearing, a hollow square section: wide, from and to across the box, and its top." }
+wall = { value = 5, unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the wall of the hollow sections the stand is welded from." }
+beam = { value = -850, unit = "mm", range = 30, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: top of the hollow beam that ties the two posts, below where the plates swing." }
+bearing_foot = { value = [92, 77, 24, 14], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a bearing's foot: half as long; its two bolts: from the shaft's middle, across, high." }
+cap = { value = 12, unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the plate welded on top of each post, as long as the bearing's foot: thick. The foot's bolts go through it into nuts underneath." }
+bearing = { value = [65, 30], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a bearing: half across, and its foot high." }
+shelf = { value = [-350, -40, 170, 310, -137, -125], unit = "mm", range = 15, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the shelf of the gear motor, a plate, from one corner to the other." }
+post = { value = [-350, -310, 220, 270], unit = "mm", range = 15, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the post under the shelf's far end, a hollow section: from and to along the box, from and to across." }
+anchors = { value = [-250, 90, 240, 24, 18], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the nuts of its four anchors: where along the box, how far to either side, across, high." }
+rib = { value = [60, 90, 200, 8], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a rib before and behind each post's foot: along the box, high, where across, thick." }
+stop = { value = [48, 68, 78, -330, -290], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a stop on the post of the cover's side, before the hanging lever: from and to along the box, from where across, from and to up. The lever meets it 1.4 degrees past upright, where the plates still have 10 mm to the front wall, and long before the pinion runs off the segment at 15. Downwards the arm is stopped by its leg on the road." }
+
+[gear]
+unit = { value = [-330, -128, 178, 292, -113, 115], unit = "mm", range = 15, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the worm gear unit, from one corner to the other." }
+edge = { value = 10, unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the cast housing's edges are broken; the smaller parts' edges follow from it." }
+foot = { value = [-345, -95, 172, 308, -125, -111], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the foot plate it stands on, from one corner to the other." }
+boss = { value = [55, 8, 6], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the bolted covers of its output shaft: half across, thick on the pinion's side, thick on the other." }
+bolt = { value = [10, 5], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the bolts of its covers and of the flange: across, high; those of the foot are half as large again." }
+flange = { value = [69, 11], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the flanges between gear unit and motor: half across, and how thick each is." }
+fins = { value = 28, unit = "count", range = 8, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the motor's cooling ribs: how many would go round if none were left out under the terminal box." }
+fin = { value = [3, 8], unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: one of them: thick, tall." }
+grille = { value = [16, 50], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the dark ring that stands for the cowl's grille: half across inside and outside." }
+lid = { value = [2, 6, 11, 14, 250, 24], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the terminal box's lid: how far it laps over, high; and its cable gland: half across, long, where across the box and up." }
+pinion = { value = [30, 125, 165], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: its pinion: half across where it rolls, from and to along its shaft. A sixth of the gear segment: six turns to one." }
+pinion_teeth = { value = 12, unit = "count", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: 12 teeth against 72 on a whole wheel of the segment's size." }
+tooth = { value = [0.25, 7], unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far a tooth's tip stays inside the circle the wheels roll on (they are drawn half a millimetre apart, not in mesh), and how deep a tooth is." }
+stub = { value = 20, unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half across the shaft the pinion sits on." }
+motor = { value = [60, -580, 235, -55], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the motor behind the gear unit: half across, where it ends, and where its axis lies across the box and up." }
+cowl = { value = [64, 50], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the fan's cowl at its end: half across, long." }
+terminal = { value = [-500, -410, 195, 275, -12, 45], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its terminal box, from one corner to the other." }
+square = { value = [14, 20], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the square the crank goes on: across, long." }
+
+[segment]
+pitch = { value = 180, unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: half across where it rolls on the pinion: six times the pinion." }
+teeth = { value = 72, unit = "count", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: teeth a whole wheel of this size would have." }
+span = { value = [75, 195], unit = "deg", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from where to where it reaches round the shaft with the arm down, counted from the arm's side upwards: a third of a wheel, so that the pinion behind the shaft stays on it through the quarter turn." }
+y = { value = [130, 160], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from and to along the shaft." }
+hub = { value = 55, unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half across its hub." }
+
+[lever]
+radius = { value = 0.5, unit = "m", fact = "lever-radius", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "As the facts say: from the shaft to the middle of the plates." }
+bar = { value = [75, 95, 40, 560], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its flat bar: from and to along the shaft, half as high, and how far it reaches from the shaft." }
+hub = { value = [65, 70, 100], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its hub: half across, from and to along the shaft." }
+pin_end = { value = 45, unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far the pin stands out past the last plate, for a nut and a lock nut." }
+pin = { value = 40, unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the pin the plates hang on, across. With all six on, it bends under about 20 MPa." }
+
+[plates]
+size = { value = [300, 30], unit = "mm", range = 5, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "As the facts say: steel plate, 300 x 300 x 30 mm, 21 kg." }
+count = { value = 6, unit = "count", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "As the facts say." }
+nut = { value = [60, 22, 12], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the nut that holds them on the pin and the lock nut on it: across, and how thick each is." }
+
+[switch]
+block = { value = [-35, 35, -185, -73, -167, -85], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the four switches in one case under the cams, from one corner to the other." }
+gland = { value = [9, 13, -130, -126], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its cable gland: half across, long, where across the box and up." }
+plunger = { value = [7, 0.5, 9], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a switch's plunger: half across, how far below the cam's nose it is drawn (pressed, and a hair away so that the two do not run into one another), and how far to either side of the cam's middle: the main and the emergency switch stand side by side under one nose." }
+
+[crank]
+y = { value = -312, unit = "mm", range = 4, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where it hangs, just inside the door." }
+stem = { value = [-620, -560, -260, 10], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its stem: where along the box, from and to up, half across." }
+socket = { value = [15, 10.2, 30], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the socket at the stem's end that goes over the square of the motor: half across outside and inside, long." }
+grip = { value = [-500, -150, 14], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its grip: where along the box, how far up, half across. It points away from the socket, so that it stays outside the wall while the crank turns." }
+hook = { value = [-560, -530, 12, 4, 8, 1.5], unit = "mm", range = 4, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the peg on the door that its arm rests on: from and to along the box, thick, the lip before the arm: thick, high, and the play drawn between arm and peg." }
