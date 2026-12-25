@@ -1,0 +1,63 @@
+{
+  "format": "scene/1",
+  "id": "halden-harbour",
+  "label": "Halden harbour",
+  "about": "The cargo harbour with its cable reels, fence, gate and light masts.",
+  "place": {"lon": 11.3745, "lat": 59.1178},
+  "conditions": {},
+  "parts": {
+    "reel-1": {"is": "cable-reel", "label": "Cable reel on the outer quay", "at": {"pos": [-75.5, -43.4, 0], "turn": 61}},
+    "reels-spur": {
+      "is": "cable-reel",
+      "label": "Cable reels along the spur",
+      "at": {"pos": [-43.1, 32.7, 0], "turn": 22.7},
+      "set": {"block": {"long": 70.5, "wide": 6.2, "tiers": 1, "fill": 1, "seed": 1, "gap": [3, 0]}}
+    },
+    "fence-road": {
+      "is": "security-fence",
+      "label": "Fence along the road",
+      "at": {"pos": [28.3, 24.2, 0], "turn": 202.7},
+      "set": {"block": {"long": 194.2, "wide": 0.8, "tiers": 1, "fill": 1, "seed": 1}}
+    },
+    "fence-gate-north": {
+      "is": "security-fence",
+      "label": "Fence north of the gate",
+      "at": {"pos": [123.5, 49.5, 0], "turn": 112.7},
+      "set": {"block": {"long": 27.9, "wide": 0.8, "tiers": 1, "fill": 1, "seed": 1}}
+    },
+    "fence-gate-south": {
+      "is": "security-fence",
+      "label": "Fence south of the gate",
+      "at": {"pos": [134.6, 22.9, 0], "turn": 112.7},
+      "set": {"block": {"long": 17.8, "wide": 0.8, "tiers": 1, "fill": 1, "seed": 1}}
+    },
+    "fence-bend-1": {
+      "is": "security-fence",
+      "label": "Fence at the bend, 1",
+      "at": {"pos": [-70.3, -15.7, 0], "turn": 194.8},
+      "set": {"block": {"long": 17.8, "wide": 0.8, "tiers": 1, "fill": 1, "seed": 1}}
+    },
+    "fence-bend-2": {
+      "is": "security-fence",
+      "label": "Fence at the bend, 2",
+      "at": {"pos": [-83.2, -16.7, 0], "turn": 162.8},
+      "set": {"block": {"long": 7.8, "wide": 0.8, "tiers": 1, "fill": 1, "seed": 1}}
+    },
+    "fence-bend-3": {
+      "is": "security-fence",
+      "label": "Fence at the bend, 3",
+      "at": {"pos": [-97.6, -9.4, 0], "turn": 149.4},
+      "set": {"block": {"long": 22.9, "wide": 0.8, "tiers": 1, "fill": 1, "seed": 1}}
+    },
+    "fence-bend-4": {
+      "is": "security-fence",
+      "label": "Fence at the bend, 4",
+      "at": {"pos": [-119.2, 5.1, 0], "turn": 143.5},
+      "set": {"block": {"long": 27.9, "wide": 0.8, "tiers": 1, "fill": 1, "seed": 1}}
+    },
+    "gate": {"is": "sliding-gate", "label": "Quay gate, open", "at": {"pos": [129.3, 33.9, 0], "turn": 202.7}, "set": {"J_gate": 6}},
+    "mast-1": {"is": "yard-light-mast", "label": "Light mast 1", "at": {"pos": [-150, 60, 0], "turn": 0}},
+    "mast-2": {"is": "yard-light-mast", "label": "Light mast 2", "at": {"pos": [40, 98, 0], "turn": 0}},
+    "mast-3": {"is": "yard-light-mast", "label": "Light mast 3", "at": {"pos": [38.8, -2, 0], "turn": 0}}
+  }
+}
