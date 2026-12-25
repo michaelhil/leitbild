@@ -30,7 +30,7 @@ export interface Opened {
   version: number;
   notice?: string;
 }
-/** Open it; go to the other site; or say why there is nothing to open (`gone`: a scene neither site holds). */
+/** Open it; go to the other site; or say why there is nothing to open (`gone`: a scene neither site holds, by both sites' own word). */
 export type Outcome = { open: Opened } | { go: string } | { say: string; text: string; gone?: string };
 export interface Page {
   fetch(url: string, init?: RequestInit): Promise<Response>;
@@ -74,7 +74,10 @@ export async function openAddress(page: Page): Promise<Outcome> {
     if (code !== "scene_not_found") throw new Error((answer.json as Refused | null)?.error?.message || "The server could not open this scene.");
     const other = await page.otherSite();
     const there = await get(other + "/api/scenes/" + encodeURIComponent(scene)).catch(() => null);
-    if (there && (there.status === 200 || (there.json as Refused | null)?.error?.code === "not_sent")) return { go: other + "/" + whole };
+    const said = (there?.json as Refused | null)?.error?.code;
+    if (there && (there.status === 200 || said === "not_sent")) return { go: other + "/" + whole };
+    // Only that site's own "no such scene" says so. No answer, or any other, leaves it open: the scene is not forgotten.
+    if (said !== "scene_not_found") return { say: "The other site could not be reached.", text: "This site does not hold scene " + scene + ", and " + new URL(other).host + " gave no answer about it, so it cannot be told whether the scene is there. Open the link again in a little while." };
     return { say: "There is no such scene.", text: "Neither this site nor " + new URL(other).host + " holds scene " + scene + ". Its link may be mistyped.", gone: scene };
   }
   const opened = (a: SessionAnswer, notice?: string): Outcome => ({ open: { id: a.session, scene, session: a.session, version: a.from.version, ...(notice ? { notice } : {}) } });

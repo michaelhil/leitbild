@@ -92,7 +92,7 @@ export interface AuditShunt {
 
 export interface AuditGraph {
   readonly modelId: string
-  readonly modelKind: 'grid-model-v1' | 'grid-model-v2'
+  readonly modelKind: 'grid-model-v2'
   /**
    * True when each station voltage level is its own bus (v2). False when a station is one bus at
    * its highest voltage with every line attached (v1); voltage levels are then read from branches.

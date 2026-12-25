@@ -21,7 +21,8 @@ export const leitbildTree = async (root: string, commit: string): Promise<string
   const dir = await mkdtemp(join(tmpdir(), 'leitbild-tree-')), env = { GIT_INDEX_FILE: join(dir, 'index') }
   try {
     await run(root, env, 'read-tree', commit)
-    await run(root, env, 'rm', '-r', '-q', '--cached', '--ignore-unmatch', '--', ...OWN_CHECK)
+    // -f: this index is a file of its own, and without it git refuses a commit whose files the folder has since changed.
+    await run(root, env, 'rm', '-r', '-q', '-f', '--cached', '--ignore-unmatch', '--', ...OWN_CHECK)
     return await run(root, env, 'write-tree')
   } finally { await rm(dir, { recursive: true, force: true }) }
 }

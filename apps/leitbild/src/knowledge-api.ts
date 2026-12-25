@@ -3,6 +3,9 @@ import { z } from 'zod'
 import { isProcedureMarkdown } from '@leitbild/procmd'
 import { resolve } from 'node:path'
 import { readProductSource } from '@leitbild/knowledge/source'
+import { jsonError } from './errors.ts'
+
+const pathMissing = (): Response => jsonError(400, 'invalid_request', 'path is required')
 
 const deployedCodeSource = async (): Promise<string | undefined> => {
   const file = Bun.file(resolve(import.meta.dir, '../../../DEPLOYMENT.json'))
@@ -21,13 +24,15 @@ export const knowledgeResponse = async (request: Request, load: () => Promise<Kn
   try {
     if (url.pathname === '/api/knowledge/source') {
       const path = url.searchParams.get('path')
-      if (!path) return Response.json({ error: 'path is required' }, { status: 400 })
+      if (!path) return pathMissing()
       return Response.json(await readProductSource(path, resolve(import.meta.dir, '../../..')))
     }
-    const knowledge = await load()
+    // A publication that cannot be read is a fault of the server; the page asked for may well be there.
+    const knowledge = await load().catch(error => { console.error('Wiki publication cannot be read', error); return null })
+    if (knowledge === null) return jsonError(503, 'knowledge_unavailable', 'The wiki cannot be read just now', true)
     if (url.pathname === '/api/knowledge/image') {
       const path = url.searchParams.get('path')
-      if (!path) return Response.json({ error: 'path is required' }, { status: 400 })
+      if (!path) return pathMissing()
       const revision = url.searchParams.get('revision') ?? undefined
       const image = knowledge.image(path, revision)
       return new Response(Buffer.from(image.base64, 'base64'), { headers: {
@@ -43,7 +48,7 @@ export const knowledgeResponse = async (request: Request, load: () => Promise<Kn
     }
     if (url.pathname === '/api/knowledge/read') {
       const path = url.searchParams.get('path')
-      if (!path) return Response.json({ error: 'path is required' }, { status: 400 })
+      if (!path) return pathMissing()
       const revision = url.searchParams.get('revision')
       const section = url.searchParams.get('section')
       const document = knowledge.read(path, { ...(revision ? { revision } : {}), ...(section ? { section } : {}) })
@@ -52,9 +57,9 @@ export const knowledgeResponse = async (request: Request, load: () => Promise<Kn
         ...(isProcedureMarkdown(document.content) ? { procedures: knowledge.procedureReferences(path) } : {}),
       })
     }
-    return Response.json({ error: 'Unknown knowledge route' }, { status: 404 })
+    return jsonError(404, 'route_not_found', 'Unknown knowledge route')
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Knowledge unavailable'
-    return Response.json({ error: message }, { status: error instanceof z.ZodError ? 400 : message.includes('publication is unavailable') ? 503 : 404 })
+    if (error instanceof z.ZodError) return jsonError(400, 'invalid_request', error.message)
+    return jsonError(404, 'knowledge_not_found', error instanceof Error ? error.message : String(error))
   }
 }

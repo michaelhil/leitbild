@@ -17,16 +17,40 @@ tags: [harbour, place, norway, ferry]
 - **Where it stands:** checked against open data on 2026-12-24 and drawn on the page on 2026-12-25, with components that are partly still on their own branches. An agent that had not built it compared the pictures with photographs: it reads as Horten, and nothing floats or sinks. What is missing or simplified is listed below.
 - **Not for:** navigation, mooring, or any decision about the real port.
 
+## How it looks
+
+Drawn by the Norway page on 2026-12-25.
+
+![Horten from the north-east, high up: the cargo pier with one crane and a short row of red boxes in front, the two ferry berths and a ferry behind, the town on the right](../img/horten-harbour/whole.jpg)
+
+*The whole harbour from the north-east. The cargo pier lies in front, the ferry berths behind it.*
+
+![A road runs under a light steel portal and then under a wide flat roof with two ticket booths; the sea lies on the right](../img/horten-harbour/road.jpg)
+
+*The way in: the toll portal, then the roof of the ticket point. The ferry's waiting lanes lie beyond.*
+
+![A white double-ended car ferry at its berth, seen across the water, the town on a low hill behind](../img/horten-harbour/ferry.jpg)
+
+*The ferry at the south berth, from the water at about 200 m.*
+
+![A ferry bridge between two steel towers, a quay on piles with fenders on its right, a white machine house, and low buildings behind](../img/horten-harbour/north-berth.jpg)
+
+*The north berth without a ferry. Its quay lies on the right, seen towards land.*
+
+![An open concrete pier with a white and yellow crane on four legs and four stacks of red boxes; ferry, green tower and town behind](../img/horten-harbour/cargo-pier.jpg)
+
+*The cargo pier. The real one is seldom so empty.*
+
 ## What is there
 
 | Part | What a visitor should see | Component |
 |---|---|---|
-| North ferry berth | A bridge pointing east, along a finger pier with a tower | `ferry-berth` |
+| North ferry berth | A bridge pointing east, its quay on the right against a finger pier with a tower | `ferry-berth-right` |
 | South ferry berth | A second bridge, pointing south-east along a pier with the terminal building | `ferry-berth` |
 | Charging tower | A slim tower on the south berth's quay | `charging-tower` |
 | Toll | One portal over three of the four lanes in from the main road | `toll-gantry` |
 | Ticket point | A roof over the lanes, just behind the portal | `ticket-roof` |
-| Cargo pier | One slewing crane on rails near the north-east edge, open deck, sheds on land behind it | `portal-slewing-crane` |
+| Cargo pier | One slewing crane near the north-east edge (its rails are not drawn), open deck, sheds on land behind it | `portal-slewing-crane` |
 | Boxes | One row of 20-foot boxes, four long and up to two high | `freight-container-20` |
 | A ferry (only when asked for) | A double-ended car ferry with its end at the south berth | `double-ended-car-ferry` |
 
@@ -50,17 +74,16 @@ The place has two sets: `base`, what always stands there, and `afloat`, the ferr
 
 ## What is left out, or not as it is
 
-- **The north berth is the wrong way round.** The berth component has its long quay on the left, seen towards land. At the north berth the real pier is on the right. The component stands there as it is, so a quay is drawn on the south side that is not there. It is 110 m long, the most visible part of that berth from the air and from the water, and reaches farther out than the real pier; its inner end crosses the strip of water between the two landings. A right-handed berth would be a second component; it has been asked for.
+- **The north berth's quay is too long.** The component's quay is 110 m; the real pier ends about 28 m sooner and there is no such quay beyond it. It also covers the southern 2 to 4 m of the mapped pier and stands 2 to 4 m farther into the basin. Towards the sea the pier behind it lies lower, by up to 0.3 m, so there is a step between the two decks.
 - **The toll is simplified.** The map has four toll points side by side, 20 m from first to last, and the height survey shows one line of about 25 m. So the real one is probably a single portal over four lanes. Nobody has seen it in a picture. The component spans three lanes; the fourth, on the right, is left without.
 - **The crane on wheels is missing.** No component of its size exists; the mobile crane built for Moss is of the 100 t class, far too large.
 - **One hall is missing.** A new hall of about 50 × 30 m stands at the root of the cargo pier (10.49252, 59.41477). The open map lacks it, its height is not known, and a place cannot add a building.
 - **One shed is taken away.** The map still has a shed of 2,500 m² on the pier's deck. A photograph of 2019 shows it; the national height data and the national map do not.
 - **The pier's cargo is not drawn.** The port ships steel, project cargo and bulk, and photographs show stacks, a crane on wheels and vehicles on the deck. Here the deck is empty but for the crane and one row of boxes, so it looks larger and barer than it is.
 - **Guide jetty and canopy:** the short jetty south of the north bridge and the canopy by the terminal are not drawn.
-- **Quay faces are plain.** Every quay here is a smooth concrete wall. The real cargo pier has a worn edge with a close row of tyres as fenders, and at the ferry landings the decks stand on piles.
+- **Quay faces are plain.** The cargo pier, the landings and the finger pier are smooth concrete walls; only the two berths' own quays stand on piles. The real cargo pier has a worn edge with a close row of tyres as fenders, and at the ferry landings the decks stand on piles.
 - **Light, fences and gates** are not placed. The tall light masts behind the cargo pier are missed most: in photographs they stand out from far off. Fences are mapped only along the streets.
 
 ## Next
 
-- Give the north berth its quay on the right side, when the mirrored berth is in the library.
-- From 200 m, rock still shows through the finger pier's wall in three places. From close by the wall is whole. It comes from how the page draws ground far off, not from this place's files.
+- Take the components off the waiting list in the place's entry as they reach the library.

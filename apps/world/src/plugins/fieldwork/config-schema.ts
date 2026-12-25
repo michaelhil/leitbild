@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { idSchema } from '../../core/model/ids.ts'
 import { lexiconSchema, unitLexiconSchema } from './lexicon.ts'
+import { maxOrderUnits } from './order-schema.ts'
 
 /**
  * The structure of a Fieldwork plugin Selection config. It names no asset type:
@@ -106,13 +107,59 @@ export const requirementSchema = z.object({
   where: z.array(conditionSchema).max(8).default([]),
 }).strict()
 
-/** `priority` is the priority of tasks made from the template unless the task names its own; without one, a task takes the lowest declared priority. */
+/** So many units of a type: an entry of what scripted advice proposes to send. */
+export const unitCountSchema = z.object({
+  type: configIdSchema.describe('A unit type, by its id'),
+  count: z.number().int().min(1).max(20).describe('How many of it'),
+}).strict()
+
+/**
+ * Advice the scene scripts for calls of a template. The desk shows it in place of its own suggestion where the scene
+ * says so (`scriptedAdvice`), from `after` seconds after the call came in. With `units`, the call's record says whether
+ * the person then sent exactly that (`engine/desk.ts`).
+ */
+export const adviceSchema = z.object({
+  text: z.string().trim().min(1).max(400).describe('What the adviser says, as the person reads it'),
+  after: seconds.describe('Seconds after the call came in from which the advice shows'),
+  units: z.array(unitCountSchema).min(1).max(12).optional().describe('What it proposes to send, as unit types and counts; stated, the record says whether the person then sent exactly that'),
+}).strict()
+
+/**
+ * A question the person at the desk may ask on a call of a template, once: the scene's answer shows on the call `delay`
+ * seconds after it was asked (`engine/desk.ts`).
+ */
+export const callQuestionSchema = z.object({
+  id: configIdSchema.describe('The question\'s id, its own among the questions of the kind of call'),
+  text: z.string().trim().min(1).max(160).describe('The question, as the person reads it on the call\'s card'),
+  answer: z.string().trim().min(1).max(400).describe('The answer the scene gives'),
+  delay: seconds.describe('Seconds from the asking until the answer shows'),
+}).strict()
+
+/**
+ * A type of incident the person at the desk may give a call, with the units the scene proposes for it. The package is
+ * a proposal only: it is never what the call needs, and no order is judged by it (`engine/desk.ts`, `recommend.ts`).
+ */
+export const incidentTypeSchema = z.object({
+  id: configIdSchema.describe('The incident type\'s id'),
+  label: labelSchema.describe('Its name, as the person reads it'),
+  package: z.array(unitCountSchema).min(1).max(maxOrderUnits)
+    .refine(units => units.reduce((sum, entry) => sum + entry.count, 0) <= maxOrderUnits, { message: `A package is sent as one order, so it proposes at most ${maxOrderUnits} units` })
+    .describe(`The units proposed for it, as unit types and counts, at most ${maxOrderUnits} units in all`),
+}).strict()
+
+/**
+ * `priority` is the priority of tasks made from the template unless the task names its own; without one, a task takes the lowest declared priority.
+ * `extra-units` lets units the task does not need be sent to it (`engine/coverage.ts`, `takesExtraUnits`); without it such an order is refused.
+ */
 export const taskTemplateSchema = z.object({
   id: configIdSchema,
   label: labelSchema,
   icon: iconSchema,
   priority: configIdSchema.optional().describe("The priority of a call made from it, by the priority's id, unless the call names its own"),
   requires: z.array(requirementSchema).max(12).default([]).describe('The units a call needs: for each, how many (count) of those that provide a service (provides), each meeting every comparison of its properties (where), and what they are called (label, one and other)'),
+  'extra-units': z.boolean().optional().describe('Whether units the call does not need may be sent to it too: such a unit drives there and stays until the call is closed or the unit is ordered elsewhere, and never counts towards what the call needs'),
+  advice: adviceSchema.optional().describe('Scripted advice for a call of this kind: its text, the seconds after the call came in from which it shows (after), and what it proposes to send (units); the desk shows it where the scene sets scriptedAdvice'),
+  questions: z.array(callQuestionSchema).min(1).max(8).optional().describe('Questions the person at the desk may ask on a call of this kind, each once: its id, its text, the answer the scene gives, and the seconds from the asking until the answer shows (delay)'),
 }).strict()
 
 /**
@@ -163,21 +210,42 @@ export const fieldworkConfigShapeSchema = z.object({
   taskTemplates: z.array(taskTemplateSchema).max(100).default([]),
   priorities: z.array(prioritySchema).max(12).default([]).describe('The priorities of calls, the most urgent first: each with its id, label, short code and, if stated, how long a call of it may wait before it is overdue (responseTargetS, in seconds)'),
   groups: z.array(groupSchema).max(100).default([]),
+  needsHidden: z.boolean().optional().describe('Whether the desk hides what calls need: the card, the list, the map and the reasons of refusals then say nothing of what a call needs or whether it is covered; the needs still hold, and the record keeps them'),
+  scriptedAdvice: z.boolean().optional().describe('Whether the desk shows scripted advice in place of its own suggestion: it then asks for and shows no suggestion of its own, and a call shows the advice its kind states (advice) once the time for it has come'),
+  incidentTypes: z.array(incidentTypeSchema).min(1).max(40).optional().describe('The incident types the person at the desk picks from for a call, each with its name (label) and the units proposed for it (package: unit types and counts). Where a scene states them, a call has no type until the person picks one, and the desk sends the proposed units in one step; the package is a proposal only, never what the call needs, so the kinds of call it may be sent to set extra-units, and must where needsHidden is set'),
 }).strict()
 
 export type FieldworkConfig = z.output<typeof fieldworkConfigShapeSchema>
 
 /**
- * The `world.fieldwork.configuration` answer: the whole configuration in force
- * and its revision. It lives here, beside the structure it carries, so the
+ * The `world.fieldwork.configuration` answer: the configuration in force and
+ * its revision, without what the scene says only at its time: the scripted
+ * advice, and the answers to the questions on a call (`configurationRead`). It lives here, beside the structure it carries, so the
  * Dispatch panel validates the answer in the browser with the schema the Capability
  * declares, without loading the engine.
  */
-export const configurationOutputSchema = z.object({ revision: z.number().int().nonnegative(), config: fieldworkConfigShapeSchema }).strict()
+const readTemplateSchema = taskTemplateSchema.omit({ advice: true }).extend({ questions: z.array(callQuestionSchema.omit({ answer: true })).optional() }).strict()
+export const configurationOutputSchema = z.object({
+  revision: z.number().int().nonnegative(),
+  config: fieldworkConfigShapeSchema.extend({ taskTemplates: z.array(readTemplateSchema) }).strict(),
+}).strict()
+
+/** A configuration as `world.fieldwork.configuration` reads it out. */
+export const configurationRead = (config: FieldworkConfig): z.output<typeof configurationOutputSchema>['config'] => ({
+  ...config,
+  taskTemplates: config.taskTemplates.map(({ advice: _advice, questions, ...template }) => ({
+    ...template,
+    ...(questions === undefined ? {} : { questions: questions.map(({ answer: _answer, ...question }) => question) }),
+  })),
+})
 export type UnitType = z.output<typeof unitTypeSchema>
 export type UnitProperty = z.output<typeof propertySchema>
 export type TaskTemplate = z.output<typeof taskTemplateSchema>
 export type Requirement = z.output<typeof requirementSchema>
+export type Advice = z.output<typeof adviceSchema>
+export type CallQuestion = z.output<typeof callQuestionSchema>
+export type IncidentType = z.output<typeof incidentTypeSchema>
+export type UnitCount = z.output<typeof unitCountSchema>
 export type Condition = z.output<typeof conditionSchema>
 export type LoadClass = z.output<typeof loadClassSchema>
 export type Priority = z.output<typeof prioritySchema>

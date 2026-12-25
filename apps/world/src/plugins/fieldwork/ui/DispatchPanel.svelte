@@ -9,7 +9,7 @@
   import type { Stop, UnitOrderInput } from '../order-schema.ts'
   import type { Situation, SituationCall, UnitOptions } from '../situation/schema.ts'
   import { dispatchMapCover, panelBottomClearancePx, panelEdgeGapPx, panelLayoutFor, panelTopClearancePx, rideLayoutFor, sheetOpen, shownClearOfPanel } from './dispatch-layout.ts'
-  import { dispatchWords } from './dispatch-words.ts'
+  import { dispatchWords, markRideWords } from './dispatch-words.ts'
   import { createIconCache, runFieldworkClient, situationIconIds, type CommandOutcome } from './fieldwork-client.ts'
   import {
     cardFor,
@@ -55,7 +55,8 @@
   import OverviewLists from './OverviewLists.svelte'
   import RideAlong from './RideAlong.svelte'
   import RideCar from './RideCar.svelte'
-  import { markOf, type HandPlace } from './ride-along.ts'
+  import RideFrame from './RideFrame.svelte'
+  import { isPerson, markOf, type HandPlace, type RideLink } from './ride-along.ts'
   import SelectionCard from './SelectionCard.svelte'
 
   // Map clicks, the unit grid, and keyboard-accessible target rows share the same selection rules.
@@ -130,6 +131,13 @@
   const riddenRow = $derived(ridingId === null ? undefined : situation?.units.find(unit => unit.id === ridingId))
   const panelCover = $derived(dispatchMapCover(layout, panelSize, open))
   const rideLayout = $derived(ridden === undefined && riddenCarId === null ? null : rideLayoutFor({ width: surfaceWidth, height: surfaceHeight }, panelCover))
+  /** Whose ride the frame beside the map shows; null while there is none. */
+  const rideLabel = $derived.by(() => {
+    if (ridden !== undefined) return riddenRow === undefined ? null : `${dispatchWords.rideAlong}: ${ridden.label}`
+    if (riddenCarId === null || props.movingMarks === null) return null
+    const words = markRideWords(isPerson(riddenCarId))
+    return `${words.along}: ${props.movingMarks.labels[riddenCarId] ?? words.name}`
+  })
   /** What the panel and the ride hide of the map. */
   const mapCover = $derived(rideLayout?.cover ?? panelCover)
   const elapsedS = $derived.by(() => {
@@ -191,6 +199,9 @@
       receipts = withReceipts(receipts, receiptsFromSituation(situation, next, Date.now()))
       situation = next
       problem = null
+      const wanted = pinWanted, shown = selection.selection
+      pinWanted = null
+      if (wanted !== null && next.features.scriptedAdvice !== true && shown.kind === 'call' && shown.callId === wanted) void pin(wanted)
       icons.request([...situationIconIds(next), ...contactRows(props.objects, null, null).map(row => row.icon)])
     } catch (error) {
       if (!disposed && read === situationRead) problem = `${dispatchWords.readFailed}: ${messageOf(error)}`
@@ -212,6 +223,8 @@
     }
   }
 
+  /** A call opened before the first situation was read: whether the desk suggests is known only then. */
+  let pinWanted: string | null = null
   let pinRead = 0
   /** Pins the call's proposal; asked again (Refresh), the old answer stays, greyed, until the new one arrives. */
   const pin = async (callId: string): Promise<void> => {
@@ -253,7 +266,9 @@
         return
       case 'recommend':
         opened = new Set([...opened, effect.callId])
-        void pin(effect.callId)
+        // Where the scene scripts advice, the desk asks for no suggestion of its own.
+        if (situation === null) pinWanted = effect.callId
+        else if (situation.features.scriptedAdvice !== true) void pin(effect.callId)
         return
       case 'submit': {
         const unitId = effect.input.units[0]!
@@ -302,6 +317,19 @@
 
   const order = (input: UnitOrderInput): void => {
     void command(async () => await client.order(input), { unitIds: input.units, target: input.stops.map(stopLabel).join(' → '), undoable: true })
+  }
+
+  /** Sends the units the call's incident type proposes: the desk picks them, and the order is given as any other; where some are not free, it says which. */
+  const sendProposed = async (callId: string): Promise<void> => {
+    say(null)
+    try {
+      const answer = await client.package(callId)
+      if (disposed) return
+      if (answer.order === null) say(answer.refusal)
+      else order(answer.order)
+    } catch (error) {
+      if (!disposed) say(messageOf(error))
+    }
   }
 
   /** Takes back a command's order of each unit it named, in turn; the engine's refusal stops there and leaves that unit card's Undo disabled with it. */
@@ -497,6 +525,21 @@
     })
   })
 
+  // Scripted advice the open card shows for the first time: the call's record keeps when (`task.advice.shown`). Reported
+  // once for each call: a report that is refused is said, and not sent again while this panel lives.
+  const adviceReported = new Set<string>()
+  $effect(() => {
+    const shown = card
+    if (!open || shown === null || shown.kind !== 'call' || shown.advice === null || !shown.advice.unreported) return
+    untrack(() => {
+      if (adviceReported.has(shown.id)) return
+      adviceReported.add(shown.id)
+      void outcomeOf(async () => await client.adviceShown(shown.id)).then(outcome => {
+        if (!outcome.ok && !disposed) say(outcome.text)
+      })
+    })
+  })
+
   // The selected call's row as last seen, so its card says who served it once it closed.
   $effect(() => {
     const shown = selection.selection
@@ -615,6 +658,9 @@
               askClose={act((callId: string) => { confirming = callId })}
               cancelClose={act(() => { confirming = null })}
               closeTask={act((taskId: string) => { confirming = null; void command(async () => await client.closeTask(taskId), null) })}
+              ask={act((taskId: string, question: string) => { void command(async () => await client.ask(taskId, question), null) })}
+              setType={act((taskId: string, type: string) => { void command(async () => await client.setType(taskId, type), null) })}
+              sendProposed={act((callId: string) => { void sendProposed(callId) })}
               setSite={act((siteId: string, accepting: boolean) => { void command(async () => await client.setSite(siteId, accepting), null) })}
             />
           {:else}
@@ -643,35 +689,37 @@
   {/if}
 </section>
 
-{#if ridden !== undefined && rideLayout !== null && riddenRow !== undefined}
-  {#key ridden.id}
-    <RideAlong
-      unit={ridden}
-      flies={riddenRow.travels === 'direct'}
-      model={riddenRow.describedBy}
-      marks={props.movingMarks}
-      layout={rideLayout}
-      commands={riddenRow.commandedBy === null}
-      waits={still}
-      halt={(unitId: string, halted: boolean, byHand?: true) => outcomeOf(async () => await client.halt(unitId, halted, byHand))}
-      place={(unitId: string, place: HandPlace) => outcomeOf(async () => await client.place(unitId, geoPointFromLonLat(place.at[0], place.at[1]), place.speedMps))}
-      close={() => { ridingId = null }}
-    />
-  {/key}
-{/if}
-
-{#if riddenCarId !== null && ridden === undefined && rideLayout !== null && props.movingMarks !== null}
-  {#key riddenCarId}
-    <RideCar
-      markId={riddenCarId}
-      marks={props.movingMarks}
-      units={props.objects.filter(object => object.lifecycle === 'active' && situation?.units.some(unit => unit.id === object.id && unit.travels !== 'direct'))}
-      modelOf={(unitId: string) => situation?.units.find(unit => unit.id === unitId)?.describedBy}
-      layout={rideLayout}
-      close={leaveCar}
-    />
-  {/key}
-{/if}
+<!-- One frame for all rides: only its head is made anew for another. -->
+<RideFrame layout={rideLabel === null ? null : rideLayout} label={rideLabel ?? ''} header={rideHeader} />
+{#snippet rideHeader(link: RideLink)}
+  {#if ridden !== undefined && riddenRow !== undefined}
+    {#key ridden.id}
+      <RideAlong
+        {link}
+        unit={ridden}
+        flies={riddenRow.travels === 'direct'}
+        model={riddenRow.describedBy}
+        marks={props.movingMarks}
+        commands={riddenRow.commandedBy === null}
+        waits={still}
+        halt={(unitId: string, halted: boolean, byHand?: true) => outcomeOf(async () => await client.halt(unitId, halted, byHand))}
+        place={(unitId: string, place: HandPlace) => outcomeOf(async () => await client.place(unitId, geoPointFromLonLat(place.at[0], place.at[1]), place.speedMps))}
+        close={() => { ridingId = null }}
+      />
+    {/key}
+  {:else if riddenCarId !== null && ridden === undefined && props.movingMarks !== null}
+    {#key riddenCarId}
+      <RideCar
+        {link}
+        markId={riddenCarId}
+        marks={props.movingMarks}
+        units={props.objects.filter(object => object.lifecycle === 'active' && situation?.units.some(unit => unit.id === object.id && unit.travels !== 'direct'))}
+        modelOf={(unitId: string) => situation?.units.find(unit => unit.id === unitId)?.describedBy}
+        close={leaveCar}
+      />
+    {/key}
+  {/if}
+{/snippet}
 
 {#if decision !== undefined}
   <DispatchDecision title={decisionTitle} text={decisionText} actions={decisionActions} cancel={() => send({ kind: 'decide', choice: 'cancel' })} />

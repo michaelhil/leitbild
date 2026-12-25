@@ -6,7 +6,7 @@
   "place": { "lon": 10.48938, "lat": 59.412143 },
   "conditions": {},
   "parts": {
-    "berth-north": { "is": "ferry-berth", "label": "Ferry berth, north", "at": { "pos": [-19.52, -0.02, 0], "turn": 180, "frame": "D_road" } },
+    "berth-north": { "is": "ferry-berth-right", "label": "Ferry berth, north", "at": { "pos": [-19.52, -0.02, 0], "turn": 180, "frame": "D_road" } },
     "berth-south": {
       "is": "ferry-berth",
       "label": "Ferry berth, south",

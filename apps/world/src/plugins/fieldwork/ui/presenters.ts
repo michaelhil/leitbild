@@ -103,7 +103,7 @@ export const fieldworkRecordSchema = z.discriminatedUnion('type', [
     /** Present on a receiving site only. */
     accepting: z.boolean().optional(),
   }).loose(),
-  z.object({ type: z.literal('task'), presentation: presentationSchema }).loose(),
+  z.object({ type: z.literal('task'), presentation: presentationSchema.extend({ needsHidden: z.literal(true).optional(), untyped: z.literal(true).optional() }).strict() }).loose(),
   z.object({
     type: z.literal('track'),
     tier: z.enum(trackTiers),
@@ -209,7 +209,9 @@ export interface UnitCardView {
 
 const taskStopLabels = (unit: SituationUnit): ReadonlyArray<string> => unit.plan.filter(stop => 'taskId' in stop.target).map(stop => stop.label)
 const loadLabels = (unit: SituationUnit): ReadonlyArray<string> => unit.carry?.load.filter(entry => entry.count > 0).map(entry => entry.label) ?? []
-const dueText = (unit: SituationUnit, elapsedS: number): string | null => unit.phaseDueInS === null ? null : clockText(unit.phaseDueInS - elapsedS)
+/** What is left of the unit's phase. Where needs are hidden, a unit on task shows none: only one the call needs has an end there, so its time would tell of the need. */
+const dueText = (situation: Situation, unit: SituationUnit, elapsedS: number): string | null =>
+  unit.phaseDueInS === null || (needsHidden(situation) && unit.phase === 'on-task') ? null : clockText(unit.phaseDueInS - elapsedS)
 export const jobText = (job: CurrentJob): string => `${job.label} · ${job.code}`
 
 /** The engine's refusal to take back a unit's command, kept against that command: the card's Undo shows it until the unit's last order changes. */
@@ -265,7 +267,7 @@ export const unitCard = (situation: Situation, unit: SituationUnit, options: Uni
     icon: unit.icon,
     title: [unit.label, unit.typeLabel].join(' · '),
     describedBy: unit.describedBy,
-    status: { word: unit.status.word, tone: unit.status.tone, due: dueText(unit, elapsedS) },
+    status: { word: unit.status.word, tone: unit.status.tone, due: dueText(situation, unit, elapsedS) },
     readOnly,
     stopped: unit.stopped,
     rideable: unit.travels !== null && destroyed === null,
@@ -278,7 +280,7 @@ export const unitCard = (situation: Situation, unit: SituationUnit, options: Uni
       text: `${verbText(stop.verb, words)} ${stop.label}`,
       removeLabel: `Remove ${words.stop.toLowerCase()} ${index + 1}: ${verbText(stop.verb, words)} ${stop.label}`,
       eta: (unit.stopped || stop.state === 'queued') && stop.eta?.kind === 'unavailable' ? null
-        : stop.eta === null ? (index === 0 ? dueText(unit, elapsedS) : null) : etaText(stop.eta, elapsedS),
+        : stop.eta === null ? (index === 0 ? dueText(situation, unit, elapsedS) : null) : etaText(stop.eta, elapsedS),
       active: stop.state === 'active',
       by: stop.by.isViewer ? null : `by ${stop.by.label}`,
     })),
@@ -401,6 +403,22 @@ export interface CallCardView {
   readonly overdue: string | null
   readonly needs: ReadonlyArray<{ readonly text: string; readonly met: boolean }>
   readonly proposal: ProposalView
+  /**
+   * Where the scene scripts advice in place of the desk's suggestion: the advice for this call once the scene has said
+   * it (`text` null until then), and whether the panel has yet to report showing it. Null where the desk suggests
+   * itself; otherwise the command block is not drawn and no proposal is asked for.
+   */
+  readonly advice: { readonly text: string | null; readonly unreported: boolean } | null
+  /**
+   * The questions that can be asked on the call. One not yet asked is a button (`times` null); one asked says when,
+   * and when its answer came, in scene time; `answer` is null until it has.
+   */
+  readonly questions: ReadonlyArray<{ readonly id: string; readonly text: string; readonly times: string | null; readonly answer: string | null }>
+  /**
+   * Where the scene states incident types: the types to pick from, the one this call has (null until a person picks
+   * one), and the units that type proposes, "2 × Crew · 1 × Kite". Null where the scene states none.
+   */
+  readonly incident: { readonly types: ReadonlyArray<{ readonly id: string; readonly label: string }>; readonly picked: string | null; readonly proposed: string | null } | null
   /** The proposed carriers' Deliver-to chips, directly under the command block: shown from pinning, live once the carrier is on the call. */
   readonly deliverTo: ReadonlyArray<DeliverToView>
   /** Per need: other free units, each a labelled order ("Dispatch E3 · 9 min"). */
@@ -422,6 +440,30 @@ export interface ClosedCallView {
   readonly text: string
 }
 
+/** A scene time as the surface's own clock prints it (`ui/world-clock.ts`): "08:02:10 UTC". */
+const sceneClock = (at: string): string => `${at.slice(11, 19)} UTC`
+
+/** A call's questions for its card: asked or not, and the answer once it has come. */
+const questionViews = (call: SituationCall): CallCardView['questions'] => (call.questions ?? []).map(question => ({
+  id: question.id,
+  text: question.text,
+  times: question.askedAt === undefined ? null
+    : `${dispatchWords.asked} ${sceneClock(question.askedAt)} · ${question.answer === undefined ? dispatchWords.waitingForAnswer : `${dispatchWords.answered} ${sceneClock(question.answer.at)}`}`,
+  answer: question.answer?.text ?? null,
+}))
+
+/** A call's incident type for its card: the scene's types, the picked one and what it proposes. */
+const incidentView = (situation: Situation, call: SituationCall): CallCardView['incident'] => {
+  const types = situation.features.incidentTypes
+  if (types === undefined) return null
+  const picked = types.find(type => type.id === call.incidentType)
+  return {
+    types: types.map(type => ({ id: type.id, label: type.label })),
+    picked: picked?.id ?? null,
+    proposed: picked === undefined ? null : picked.package.map(entry => `${entry.count} × ${entry.label}`).join(' · '),
+  }
+}
+
 /** A need, "1 crate 0/1 · 1 planned": met by current stops, and whether it is once later stops come up. */
 const needText = (need: SituationCall['needs'][number]): { readonly text: string; readonly met: boolean; readonly metOncePlanned: boolean } => {
   const later = need.planned > 0 ? ` · ${need.planned} ${dispatchWords.planned}` : ''
@@ -436,8 +478,16 @@ type Cover = 'covered' | 'planned' | null
 const coverOf = (needs: ReadonlyArray<ReturnType<typeof needText>>): Cover =>
   needs.every(need => need.met) ? 'covered' : needs.every(need => need.metOncePlanned) ? 'planned' : null
 
-/** No proposal: every need is covered, or will be by later stops, else no free unit can help. */
+/** Whether the scene hides what calls need: the surface then shows no need, no cover and no state or reason that tells of either. */
+const needsHidden = (situation: Situation): boolean => situation.features.needsHidden === true
+
+/** The states of a call the surface shows: where needs are hidden, not the one that tells whether a free unit could still help. */
+const shownStates = (situation: Situation, call: SituationCall): string[] =>
+  call.states.filter(state => !(needsHidden(situation) && state.code === 'no_free_unit')).map(state => state.text)
+
+/** No proposal: every need is covered, or will be by later stops, else no free unit can help; where needs are hidden, only that there is none. */
 const proposalView = (situation: Situation, pinned: PinnedProposal | null, cover: Cover): ProposalView => {
+  const hidden = needsHidden(situation)
   const { words } = situation
   const proposal = pinned?.answer.proposal ?? null
   const kept = proposal === null || pinned === null ? [] : proposal.units.filter(unit => !pinned.dropped.has(unit.unitId))
@@ -449,14 +499,14 @@ const proposalView = (situation: Situation, pinned: PinnedProposal | null, cover
     ? dispatchWords.loading
     : pinned.refreshing
       ? dispatchWords.refreshing
-      : proposal === null ? (cover === 'covered' ? dispatchWords.covered : cover === 'planned' ? dispatchWords.plannedCover : dispatchWords.noFreeUnit) : stale ?? (kept.length === 0 ? dispatchWords.noUnitChosen : null)
+      : proposal === null ? (hidden ? dispatchWords.noSuggestion : cover === 'covered' ? dispatchWords.covered : cover === 'planned' ? dispatchWords.plannedCover : dispatchWords.noFreeUnit) : stale ?? (kept.length === 0 ? dispatchWords.noUnitChosen : null)
   const refreshable = pinned !== null && !pinned.refreshing && (proposal === null || stale !== null)
   return {
     button: button(label, reason),
     refresh: button(dispatchWords.refresh, refreshable ? null : dispatchWords.suggestionHolds),
     units: proposal === null || pinned === null ? [] : proposal.units.map(unit => ({ unitId: unit.unitId, label: unit.label, eta: etaText(unit.eta), dropped: pinned.dropped.has(unit.unitId) })),
-    covers: proposal === null ? null : `covers ${proposal.covers.covered} of ${proposal.covers.needed}`,
-    remainder: proposal === null || proposal.remainder.length === 0 ? null : `still needs ${joined(proposal.remainder)}`,
+    covers: proposal === null || hidden ? null : `covers ${proposal.covers.covered} of ${proposal.covers.needed}`,
+    remainder: proposal === null || hidden || proposal.remainder.length === 0 ? null : `still needs ${joined(proposal.remainder)}`,
     order: reason === null && proposal !== null && pinned !== null ? { ...proposal.order, units: proposal.order.units.filter(id => !pinned.dropped.has(id)) } : null,
     stale: stale !== null,
     waiting,
@@ -473,7 +523,12 @@ export const callCard = (situation: Situation, call: SituationCall, pinned: Pinn
   const stoppedIds = new Set(situation.units.filter(unit => unit.stopped).map(unit => unit.id))
   const frees = call.assigned.map(unit => unit.label)
   const live = answer !== null && !answer.refreshing
+  const hidden = needsHidden(situation)
   const needs = call.needs.map(needText)
+  const others = answer === null ? [] : answer.answer.alternatives.filter(entry => entry.units.length > 0).map(entry => ({
+    heading: `Other: ${entry.need.label}`,
+    units: entry.units.map(unit => ({ unitId: unit.unitId, text: `${words.send} ${unit.label} · ${etaText(unit.eta)}`, order: unit.order })),
+  }))
   return {
     kind: 'call',
     id: call.id,
@@ -484,8 +539,11 @@ export const callCard = (situation: Situation, call: SituationCall, pinned: Pinn
     isNew: isNewCall(call, opened),
     waiting: `${dispatchWords.waiting} ${clockText(waitedS)}`,
     overdue: target === undefined ? null : waitedS < target ? `overdue in ${clockText(target - waitedS)}` : `${dispatchWords.overdue} by ${clockText(waitedS - target)}`,
-    needs: needs.map(({ text, met }) => ({ text, met })),
+    needs: hidden ? [] : needs.map(({ text, met }) => ({ text, met })),
     proposal: proposalView(situation, answer, coverOf(needs)),
+    advice: situation.features.scriptedAdvice !== true ? null : { text: call.advice?.text ?? null, unreported: call.advice?.shown === false },
+    questions: questionViews(call),
+    incident: incidentView(situation, call),
     deliverTo: answer === null ? [] : answer.answer.deliverTo.map(entry => {
       const enabled = live && assignedIds.has(entry.unitId)
       const carrier = situation.units.find(unit => unit.id === entry.unitId)
@@ -502,11 +560,9 @@ export const callCard = (situation: Situation, call: SituationCall, pinned: Pinn
         })),
       }
     }),
-    alternatives: answer === null ? [] : answer.answer.alternatives.filter(entry => entry.units.length > 0).map(entry => ({
-      heading: `Other: ${entry.need.label}`,
-      units: entry.units.map(unit => ({ unitId: unit.unitId, text: `${words.send} ${unit.label} · ${etaText(unit.eta)}`, order: unit.order })),
-    })),
-    whyNot: answer === null ? [] : answer.answer.whyNot.map(entry => ({ label: entry.label, reasons: entry.reasons.join('; ') })),
+    // Where needs are hidden, the other units stand in one list under no need's name, each once, and none says why it was not proposed.
+    alternatives: !hidden || others.length === 0 ? others : [{ heading: dispatchWords.otherUnits, units: others.flatMap(entry => entry.units).filter((unit, index, all) => all.findIndex(other => other.unitId === unit.unitId) === index) }],
+    whyNot: answer === null || hidden ? [] : answer.answer.whyNot.map(entry => ({ label: entry.label, reasons: entry.reasons.join('; ') })),
     assigned: call.assigned.map(unit => ({
       unitId: unit.unitId,
       text: [unit.label, unit.status.word, ...(unit.eta === null || stoppedIds.has(unit.unitId) ? [] : [etaText(unit.eta, elapsedS)!]), `by ${unit.by.label}`].join(' · '),
@@ -520,7 +576,7 @@ export const callCard = (situation: Situation, call: SituationCall, pinned: Pinn
       label: frees.length === 0 ? words.close : `${words.close} (frees ${joined(frees)})`,
       confirm: frees.length === 0 ? dispatchWords.confirm : `${dispatchWords.confirm}: frees ${joined(frees)}`,
     },
-    states: call.states.map(state => state.text),
+    states: shownStates(situation, call),
   }
 }
 
@@ -689,9 +745,11 @@ export const countsLine = (situation: Situation, elapsedS: number): string => {
 export const edgeTabText = (situation: Situation): string =>
   `${situation.words.calls} ${situation.calls.length} · ${situation.counts.freeUnits} ${dispatchWords.free}`
 
-const callRow = (call: SituationCall, opened: ReadonlySet<string>, selectedId: string | null, elapsedS: number): CallRowView => {
-  const needs = call.needs.map(needText)
-  const covered = call.states.length === 0 && needs.every(need => need.met)
+const callRow = (situation: Situation, call: SituationCall, opened: ReadonlySet<string>, selectedId: string | null, elapsedS: number): CallRowView => {
+  // Where needs are hidden, a row names none and never shows as covered.
+  const hidden = needsHidden(situation)
+  const needs = hidden ? [] : call.needs.map(needText)
+  const covered = !hidden && call.states.length === 0 && needs.every(need => need.met)
   const completedWork = call.needs.some(need => need.kind === 'requirement' && need.completed > 0)
   return {
     id: call.id,
@@ -703,7 +761,7 @@ const callRow = (call: SituationCall, opened: ReadonlySet<string>, selectedId: s
     assigned: call.assigned.length === 0 ? null : joined(call.assigned.map(unit => unit.label)),
     isNew: isNewCall(call, opened) && !(covered && completedWork),
     overdue: call.overdue === true,
-    states: call.states.map(state => state.text),
+    states: shownStates(situation, call),
     progress: covered ? call.assigned.length > 0 ? 'active' : completedWork ? 'covered' : null : null,
     selected: call.id === selectedId,
   }
@@ -753,7 +811,7 @@ export const overview = (situation: Situation, selection: Selection, opened: Rea
   const selectedId = selectedObjectOf(selection)
   return {
     counts: countsLine(situation, elapsedS),
-    calls: { heading: words.calls, empty: situation.calls.length === 0 ? words.noCalls : null, rows: situation.calls.map(call => callRow(call, opened, selectedId, elapsedS)) },
+    calls: { heading: words.calls, empty: situation.calls.length === 0 ? words.noCalls : null, rows: situation.calls.map(call => callRow(situation, call, opened, selectedId, elapsedS)) },
     units: { heading: words.units, empty: situation.units.length === 0 ? words.noUnits : null, groups: unitGroups(situation, selectedId, elapsedS) },
     sites: features.hasSites ? { heading: words.sites, rows: situation.sites.map(site => siteRow(site, selectedId)) } : null,
     columns: { carry: features.hasCarry },

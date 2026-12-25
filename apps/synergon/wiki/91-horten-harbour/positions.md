@@ -2,7 +2,7 @@
 title: "Horten harbour: where everything stands, and why"
 tldr: The source of every part placed in Horten harbour, how sure it is, what was assumed, and the licences of the data. Positions themselves live only in the place's files.
 status: draft
-updated: 2026-12-24
+updated: 2026-12-25
 order: 2
 tags: [harbour, place, norway, sources]
 ---
@@ -68,7 +68,7 @@ Three of the map's buildings are taken away:
 | Quay | Level | Why |
 |---|---|---|
 | Cargo pier, on its four mapped corners | 2.3 m | Measured: 2.30 and 2.33 m along its two long sides |
-| Finger pier, on the map's own outline, in one with the north landing | 2.62 m at the landing, falling evenly to 2.3 m at its end | Measured: 2.3 m. The fall only takes up the landing's chosen level |
+| Finger pier behind the berth's own quay, on the map's outline, in one with the north landing | 2.62 m at the landing, falling evenly to 2.3 m at its end | Measured: 2.3 m. The fall only takes up the landing's chosen level |
 | Both ferry landings and the south pier | 2.62 m | **Chosen.** The berth's road lies 2.20 m over its own zero and the page's sea stands at 0.42 m, so at this level ferry and bridge meet. Measured are 3.1 m at the hinges, 2.7 m on the road 15 m back and 2.3 m on the pier |
 
 - Under each bridge, and under the berth component's own quay on piles, the files say water. Without that the page draws ground and road there: the ground model holds the real south bridge as ground about 3 m high, and the mapped roads run on to the bridges' ends.
@@ -83,7 +83,7 @@ On 2026-12-24 a script laid each part's footprint over the open data, at 13 poin
 |---|---|
 | Is there ground over 1 m under every part that stands on land? | Yes, at all points |
 | Is there no ground under the ferry? | None at any point |
-| Do parts stand in each other, or in a mapped building? | Only the south berth's side quay under the mapped terminal, and the charging tower on that quay, where it belongs |
+| Do parts stand in each other, or in a mapped building? | Only where they should or must: the south berth's side quay lies under the mapped terminal, the charging tower stands on that quay, and the front 1.2 m of the green tower stands on the north berth's quay |
 | Is each file a valid scene, and are all missing components listed? | Yes |
 
 On 2026-12-25 the page itself was asked, with all seven standing parts and the ferry drawn:
@@ -92,8 +92,8 @@ On 2026-12-25 the page itself was asked, with all seven standing parts and the f
 |---|---|
 | What does each part stand on? | The two berths at 2.64 m, the toll portal at 2.71 m, the ticket roof at 2.62 m, the crane and the boxes at 2.30 m. The ferry floats at 0.42 m |
 | Does the ferry meet its bridge, and the road both bridges? | Yes, in height and in line |
-| What does the place cost? | At one fixed view over the water: 61 draw calls more (345, not 284) and 70,426 triangles more (6 %). Two runs with the parts and two without opened equally fast, within the scatter between runs |
-| How much is loaded? | 4.0 MB of models in full or 2.5 MB in their light versions, and under 2 kB of scene files |
+| What does the place cost? | At one fixed view over the water: 61 draw calls more (346, not 285) and 63,000 to 70,000 triangles more (4 % of 1.59 million). Two runs with the parts and two without opened equally fast, within the scatter between runs: first picture after 2.7 to 2.9 s, everything in place after 11.0 to 11.9 s, on a busy machine |
+| How much is loaded? | 4.9 MB of models in full or 3.0 MB in their light versions, eight components, and under 2 kB of scene files |
 
 The narrow wedge of water between the two landings is in the map's own shoreline.
 

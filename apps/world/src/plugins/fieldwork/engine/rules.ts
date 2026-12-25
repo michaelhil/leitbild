@@ -14,6 +14,8 @@ export const committedPhases: ReadonlyArray<UnitRecord['phase']> = ['mobilizing'
 export const divertablePhases: ReadonlyArray<UnitRecord['phase']> = ['mobilizing', 'en-route']
 
 export const isMoving = (unit: UnitRecord): boolean => movingPhases.includes(unit.phase)
+/** Standing by: at its task with no work there, so its time on task has no end. Only a task that takes extra units holds such a unit. */
+export const isStandingBy = (unit: UnitRecord): boolean => unit.phase === 'on-task' && unit.phaseDueMs === undefined
 export const isDestroyed = (unit: UnitRecord): boolean => unit.integrity === 'destroyed'
 export const hasLoad = (unit: UnitRecord): boolean => total(unit.load) > 0
 export const isSite = (catalog: Catalog, unit: UnitRecord): boolean => hasCapability(unitTypeOf(catalog, unit), 'receiving')

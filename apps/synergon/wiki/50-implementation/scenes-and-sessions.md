@@ -2,7 +2,7 @@
 title: Scenes and sessions
 tldr: A scene is one file under an id with an edit token; a session is one playing copy of one version of it. Synergon and Leitbild answer the same requests at the same paths (the contract in the Leitbild wiki). Workspaces, projects, named versions and transfers are gone; scene-5 replaces scene-4.
 status: living
-updated: 2026-12-22
+updated: 2026-12-24
 tags: [implementation, server, viewer, scenes, sessions]
 ---
 
@@ -19,7 +19,7 @@ tags: [implementation, server, viewer, scenes, sessions]
 
 ## In the viewer
 
-- **Page addresses.** `/` is the homepage. `/?scene=S` starts a session of S once the tab is visible, and the address becomes `/?scene=S&session=R`; `/?scene=S&session=R` joins that session. A session that has lapsed gives a fresh one, with "That session had ended; this is a fresh one." A scene this site does not hold is forwarded to the other site (`otherSite` of `GET /api/health`, leitbild.app) when that site has it; otherwise the page says "There is no such scene." A scene nothing has been sent to says "Nothing has been sent to this scene yet."
+- **Page addresses.** `/` is the homepage. `/?scene=S` starts a session of S once the tab is visible, and the address becomes `/?scene=S&session=R`; `/?scene=S&session=R` joins that session. A session that has lapsed gives a fresh one, with "That session had ended; this is a fresh one." A scene this site does not hold is forwarded to the other site (`otherSite` of `GET /api/health`, leitbild.app) when that site has it. When that site says it has no such scene either, the page says "There is no such scene." and the scene leaves My scenes; when that site gives no answer about it (it is down, or answers anything else), the page says "The other site could not be reached." and the scene stays in My scenes. A scene nothing has been sent to says "Nothing has been sent to this scene yet."
 - **The edit link.** `/?scene=S#edit=T` opens the scene itself. The page takes the token out of the address bar and keeps it in the tab (`sessionStorage`), so a reload keeps editing; every write sends it as `Edit-Token`. A refusal (403 `edit_token`) says that the change was not kept and offers the scene link for a session of one's own. The server never receives the fragment.
 - **My scenes** replaces the Workspace › Project › Scene menus: the scenes this browser opened, each a link to the session it last showed (at most 12). In the editor its trigger reads the name and version (and "editing" at the edit link), and the menu copies the scene link.
 - **Open demo** is the scene link of the example. Each click gives a fresh session, so the example never changes; it opens in the lighting view.

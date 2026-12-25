@@ -343,6 +343,10 @@ export const createServer = (config: ServerConfig): { readonly stop: () => Promi
     hostname: bindHost,
     // An error nobody answered for is logged; Bun's own page would show its text and where it arose to whoever asked.
     development: false,
+    error(err) {
+      console.error('World request failed:', err)
+      return withSecurityHeaders(apiError(500, 'internal_error', 'World could not answer; its log says why'), '/', null)
+    },
     async fetch(req, serverApi) {
       const url = new URL(req.url)
       const secure = (response: Response): Response => withSecurityHeaders(response, url.pathname, req.headers.get('origin'))

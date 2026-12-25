@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { z } from 'zod'
 import {
   RESERVED_WORKSPACE,
   accessContextSchema,
@@ -26,6 +27,7 @@ const createModule = (moduleId: ModuleId) => {
     available: boolean
     manifestRequests: number
     invokeFailure?: { readonly status: number; readonly code: string; readonly message: string }
+    invokeReply?: () => Response
     invokeDelayMs?: number
     catalogueReply?: (kind: string, workspaceId: string) => Response
     featured: unknown
@@ -108,6 +110,7 @@ const createModule = (moduleId: ModuleId) => {
         }] : [])] })
       }
       if (new RegExp(`^/internal/${moduleId}/workspaces/[^/]+/capabilities/[^/]+/invoke$`).test(url.pathname)) {
+        if (state.invokeReply) return state.invokeReply()
         if (state.invokeFailure) {
           return Response.json({ error: {
             code: state.invokeFailure.code,
@@ -371,6 +374,41 @@ describe('Leitbild Workspace Host', () => {
     store.close()
   })
 
+  test('a Module\'s faulty answer is the Module\'s failure, in its own words as far as they fit, never the caller\'s invalid request', async () => {
+    const { modules, host, store } = createFixture()
+    try {
+      const workspace = await host.ensureReserved()
+      const world = modules.find(item => item.registration.moduleId === 'world')!
+      const resources = await host.resources(workspace.id)
+      /** What the Host makes of the Module's answer; an error the server would answer as the caller's `invalid_request` shows as that. */
+      const answered = async (reply: () => Response) => {
+        world.state.invokeReply = reply
+        return await host.invoke(workspace.id, capabilityIdSchema.parse('world.scene.read'), { resource: resources.resources[0]!.ref, input: {} },
+          accessContextSchema.parse({ workspaceId: workspace.id, requestId: newRequestId(), actor: { kind: 'ai', id: 'agent:test' } }))
+          .then(() => ({ code: 'no error', status: 200, message: '', retryable: false }), (error: unknown) => {
+            if (error instanceof z.ZodError) return { code: 'invalid_request', status: 400, message: error.message, retryable: false }
+            const { code, status, message, retryable } = error as { readonly code: string; readonly status: number; readonly message: string; readonly retryable: boolean }
+            return { code, status, message, retryable }
+          })
+      }
+      const long = `The scene cannot be read: ${'a fault, '.repeat(400)}and that is all.`
+      // A valid error with a long message: kept, cut to what the envelope admits.
+      const cut = await answered(() => Response.json({ error: { code: 'scene_failed', message: long } }, { status: 409 }))
+      expect(cut.message.length).toBe(2_048)
+      expect(cut.message.startsWith('The scene cannot be read: a fault,')).toBe(true)
+      expect(cut).toMatchObject({ code: 'scene_failed', status: 409, retryable: false })
+      // An error that is not a valid platform error (a code the contract does not admit, a word too many): the Module's failure, in its words.
+      expect(await answered(() => Response.json({ error: { code: 'EACCES', message: 'The disk refused the write', where: 'store' } }, { status: 500 })))
+        .toMatchObject({ code: 'capability_invocation_failed', status: 500, retryable: true, message: 'The disk refused the write' })
+      // No words at all: the Host's own sentence, still a Module failure.
+      expect(await answered(() => new Response('Internal Server Error', { status: 500 })))
+        .toMatchObject({ code: 'capability_invocation_failed', status: 500, message: 'Module Capability invocation returned HTTP 500' })
+      // A 200 that does not fit the result's shape, however long the reason: the Module broke its contract.
+      const broke = await answered(() => Response.json(Object.fromEntries(Array.from({ length: 60 }, (_, index) => [`unknown-word-number-${index}-of-an-answer-nobody-asked-for`, index]))))
+      expect(broke).toMatchObject({ code: 'module_contract_invalid', status: 502, retryable: false })
+      expect(broke.message.length).toBeLessThanOrEqual(2_048)
+    } finally { store.close() }
+  })
 
   test('aggregates every Module\'s featured Definitions without any Workspace', async () => {
     const { modules, host, store } = createFixture()

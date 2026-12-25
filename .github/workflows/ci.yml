@@ -11,9 +11,11 @@ on:
 permissions:
   contents: read
 
+# A run on main goes on to its end: a release may stand on it (scripts/receipt.ts). Each commit there has a group of its own:
+# in a shared one GitHub drops a run that still waits as soon as the next push comes.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   operating-equations:
@@ -48,21 +50,26 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run check apps/world
       - run: bun run test apps/world
-      - run: bun run build:world
-  platform:
+  # Every app and package but World, found and never listed, so that a new one cannot be forgotten. A release looks for this name.
+  rest:
+    name: everything but World
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
-      - run: bun run check:boundaries && bun run check packages/contracts packages/map packages/module-runtime packages/procmd packages/knowledge packages/integration-tests apps/agents apps/leitbild
-      - run: bun run test --run-on scripts packages/contracts packages/map packages/module-runtime packages/procmd packages/knowledge packages/integration-tests apps/agents apps/leitbild
-      - run: bun run build:agents
+      - name: Find the folders
+        run: |
+          shopt -s extglob
+          echo "FOLDERS=$(echo packages/* apps/!(world|synergon))" >> "$GITHUB_ENV"
+      - run: bun run check:boundaries && bun run check $FOLDERS
+      - run: bun run test --run-on scripts $FOLDERS
+      - run: bun run build
   validate:
-    needs: [operating-equations, world, platform]
+    needs: [operating-equations, world, rest]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 1
@@ -71,8 +78,8 @@ jobs:
         env:
           OPERATING_RESULT: ${{ needs.operating-equations.result }}
           WORLD_RESULT: ${{ needs.world.result }}
-          PLATFORM_RESULT: ${{ needs.platform.result }}
+          REST_RESULT: ${{ needs.rest.result }}
         run: |
           test "$OPERATING_RESULT" = success
           test "$WORLD_RESULT" = success
-          test "$PLATFORM_RESULT" = success
+          test "$REST_RESULT" = success

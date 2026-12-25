@@ -23,7 +23,7 @@ tags: [geo-data, overview, norway, scenery]
   - the ground matches the survey it was made from;
   - the browsers tried work out exactly the same heights;
   - new land is ready in time (on this Mac, with limits);
-  - real mountains show out to the horizon.
+  - real mountains show out to the horizon, 35 km off, and are the first thing a visitor sees, about a second after "go".
 - **Not good enough yet:**
   - how places look;
   - telling a town from a village or a cabin area, outside the places the rules were tuned on;
