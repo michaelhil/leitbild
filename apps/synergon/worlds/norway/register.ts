@@ -13,7 +13,7 @@ export interface Change { at: LonLat; gone?: true; height?: number; roof?: Exclu
 export type Patch = { is: "quay"; ring: readonly LonLat[]; up: number | readonly [number, number] } | { is: "water"; ring: readonly LonLat[] };
 export interface Entry {
   name: string; /** A ring, not closed. */ outline: readonly LonLat[]; /** m from the outline's box within which the place is shown. */ reach: number;
-  /** What the generator leaves out inside the outline. */ clears: readonly ("growth")[]; houses: readonly Change[]; ground?: readonly Patch[];
+  /** What the generator leaves out inside the outline. */ clears: readonly ("growth")[]; houses: readonly Change[]; ground?: readonly Patch[]; /** Piers of the map that are not there, each by a point on it; no small boat lies at them either. */ piers?: readonly LonLat[];
   /** Its files in ./places. */ sets: Readonly<Partial<Record<SetName, string>>>; /** Components its files name that the library does not have yet: for the check alone (./places.test.ts). */ awaits?: readonly string[];
   /** Of a place that people work in together (./works.ts, packages/place): its base is drawn as the program that runs it says, not as it stands in the file. */ works?: Worked;
 }
@@ -65,17 +65,20 @@ function cut(r: RoadFact, pits: readonly ArrayLike<number>[]): RoadFact[] {
   }
   close(true); return any ? out : [r];
 }
-/** The facts of a square with the buildings and the ground its places change. `missed`: told of a change in this square whose point lies in no building of the map. */
-export function changer(places: Register = PLACES, missed = (place: string, at: LonLat) => console.warn(`${place}: no building of the map stands at ${at.join(", ")}.`)) {
-  const all = Object.entries(places).flatMap(([id, p]) => p.houses.map((c) => { const [e, n] = national(...c.at); return { id, c, e, n }; })), patches = Object.values(places).flatMap((p) => (p.ground ?? []).map((g) => ({ told: g.is === "quay" ? { up: typeof g.up === "number" ? [g.up, g.up] as const : g.up } : g.is, ...edge(g.ring) })));
+/** The facts of a square with the buildings and the ground its places change. `missed`: told of a change in this square whose point lies in no building of the map, or on no pier of it. */
+export function changer(places: Register = PLACES, missed = (place: string, at: LonLat, what: "building" | "pier") => console.warn(`${place}: no ${what} of the map stands at ${at.join(", ")}.`)) {
+  const all = Object.entries(places).flatMap(([id, p]) => p.houses.map((c) => { const [e, n] = national(...c.at); return { id, c, e, n }; })), off = Object.entries(places).flatMap(([id, p]) => (p.piers ?? []).map((at) => ({ id, at, p: national(...at) }))), patches = Object.values(places).flatMap((p) => (p.ground ?? []).map((g) => ({ told: g.is === "quay" ? { up: typeof g.up === "number" ? [g.up, g.up] as const : g.up } : g.is, ...edge(g.ring) })));
   return (f: Facts): Facts => {
     // a building over the edge is told by both its squares, and is long at most; its own outline says whether it is meant
     const E = f.i * SIDE, N = f.j * SIDE, near = all.filter(({ e, n }) => e > E - HALO - 500 && e < E + SIDE + HALO + 500 && n > N - HALO - 500 && n < N + SIDE + HALO + 500), here = patches.filter(({ box: [w, s, x, y] }) => x > E - HALO && w < E + SIDE + HALO && y > N - HALO && s < N + SIDE + HALO);
+    // a pier too is whole in every square it touches; a point on it, or beside its line by no more than a person's aim is out
+    const gone = new Set<unknown>(), decks = off.length ? f.decks.filter((d) => { if (d.kind !== "pier") return true; const by = off.filter(({ p: [e, n] }) => { const x = (e - E) * 100, y = (n - N) * 100, l = d.line, reach = Math.max(300, d.width * 50); for (let k = 2; k < l.length; k += 2) { const ax = l[k - 2]!, ay = l[k - 1]!, dx = l[k]! - ax, dy = l[k + 1]! - ay, u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); if (Math.hypot(ax + dx * u - x, ay + dy * u - y) <= reach) return true; } return false; }); for (const o of by) gone.add(o); return !by.length; }) : f.decks;
+    for (const o of off) if (!gone.has(o) && Math.floor(o.p[0] / SIDE) === f.i && Math.floor(o.p[1] / SIDE) === f.j) missed(o.id, o.at, "pier");
     // a stretch of road is whole in every square it touches, and is cut in every one of them, however far off the sea is dug in
     const of = (ring: readonly number[]) => ring.map((v, k) => Math.round((v - (k % 2 ? N : E)) * 100)), pits = patches.filter((p) => p.told === "water").map((p) => of(p.ring)), roads = pits.length ? f.roads.flatMap((r) => cut(r, pits)) : f.roads;
-    if (!near.length && !here.length && roads.every((r, k) => r === f.roads[k])) return f; const areas = [...f.areas, ...here.map(({ told, ring }): AreaFact => ({ kind: told === "water" ? "water" : "industrial", broad: false, large: false, key: 0, turn: 0, told, rings: [of(ring)] }))];
+    if (!near.length && !here.length && decks.length === f.decks.length && roads.every((r, k) => r === f.roads[k])) return f; const areas = [...f.areas, ...here.map(({ told, ring }): AreaFact => ({ kind: told === "water" ? "water" : "industrial", broad: false, large: false, key: 0, turn: 0, told, rings: [of(ring)] }))];
     const found = new Set<Change>(), houses = f.houses.flatMap((h): HouseFact[] => { const by = near.find(({ e, n }) => holds(h.ring, (e - E) * 100, (n - N) * 100)); if (!by) return [h]; found.add(by.c); return by.c.gone ? [] : [altered(h, by.c)]; });
-    for (const { id, c, e, n } of near) if (!found.has(c) && e >= E && e < E + SIDE && n >= N && n < N + SIDE) missed(id, c.at); return { ...f, houses, areas, roads };
+    for (const { id, c, e, n } of near) if (!found.has(c) && e >= E && e < E + SIDE && n >= N && n < N + SIDE) missed(id, c.at, "building"); return { ...f, houses, areas, roads, decks };
   };
 }
 /** What is told goes over what the map and the register of buildings know. */
