@@ -1,0 +1,19 @@
+# The reel. Its first four numbers are the reel; the rest is how it is built. Settled by three free photographs of the reel that stood on the quay at Halden in 2012, scaled by mapped quay lines; links in the component's facts.
+[reel]
+flange = { value = 9.2, unit = "m", range = 0.3, fact = "flange-diameter", class = "document", tier = "critical", evidence = "The component's fact: the common size of a large offshore reel." }
+between = { value = 4.6, unit = "m", range = 0.2, fact = "winding-width", class = "photo", tier = "critical", evidence = "The component's fact." }
+barrel = { value = 4.2, unit = "m", range = 0.25, fact = "barrel-diameter", class = "photo", tier = "critical", evidence = "The component's fact." }
+axis = { value = 5.0, unit = "m", range = 0.2, fact = "axis-height", class = "photo", tier = "critical", evidence = "The component's fact." }
+thick = { value = 0.37, unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a flange's thickness, such that the reel is 5.4 m wide over all." }
+wall = { value = 0.03, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the plate of barrel and hub." }
+[rim]
+size = { value = [0.5, 0.03], unit = "m", range = 0.1, class = "photo", tier = "layout", evidence = "The settled measure of the reel on the quay at Halden, from three free photographs of 2012: a flat rim 0.5 m deep; the bevel on its edges is our own." }
+[hub]
+radii = { value = [1.35, 1.05], unit = "m", range = 0.1, class = "photo", tier = "layout", evidence = "The settled measure of the reel on the quay at Halden, from three free photographs of 2012: hub ring 2.7 m, open bore 2.1 m across." }
+[spokes]
+size = { value = [18.0, 0.2, 0.05, 0.75], unit = "m", class = "photo", tier = "layout", evidence = "The settled measure of the reel on the quay at Halden, from three free photographs of 2012: 18 spokes, counted, about 0.2 m wide; how far they stay inside the flange's faces and the length of the webs between their feet are our own." }
+[barrel]
+battens = { value = [36.0, 0.10, 0.04], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how many battens lie on the barrel, their width and height." }
+[fine]
+round = { value = 96, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Facets round the rim, the hub and the barrel." }
+arc = { value = 10, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Pieces of a saddle's round." }
