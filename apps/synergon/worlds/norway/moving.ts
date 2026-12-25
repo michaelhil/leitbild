@@ -2,7 +2,7 @@
 // put there, wheels, steering and rotors with it. Nobody is steered here and nothing goes back. ./others.ts keeps one for every vehicle told of; ./ride.ts sits in one.
 // The way told is the middle line of another copy of the roads, of another day than this map's; so on the ground the vehicle goes in the right-hand lane
 // of this map's nearest road that runs the same way, and where there is none, on the line told. In the air it goes along the line told, over the ground.
-import { seated } from "./drive.ts"; import type { Spot } from "./visit.ts"; import { national } from "../../packages/ground/frame.ts"; import { Track, type Flat, type Place } from "./track.ts"; import { vehicle, type Vehicle } from "./vehicle.ts"; import { WIDE, type Way } from "./ways.ts"; import type { World } from "./world.ts";
+import type { Seen as Look } from "./chase.ts"; import { seated } from "./drive.ts"; import { settings } from "./settings.ts"; import type { Spot } from "./visit.ts"; import { national } from "../../packages/ground/frame.ts"; import { Track, type Flat, type Place } from "./track.ts"; import { vehicle, type Vehicle } from "./vehicle.ts"; import { WIDE, type Way } from "./ways.ts"; import type { World } from "./world.ts";
 
 /** m: how far from the line told a road of this map may lie to be the one it means; and how far ahead and behind the path is evened out, so that a corner of the map's line becomes a bend. */
 const NEAR = 14, SPREAD = 8; /** m: a vehicle that stands beside the road and is on no way is drawn at the roadside if one is this near (a station is a point on the map, often inside a house). */ const PARKED = 120;
@@ -43,7 +43,7 @@ export const passes = ({ x, z, yaw }: Seen, cars: Iterable<Seen>) => { const cos
 export class Moving {
   /** m: how far left of its lane it is, passing cars that have pulled over. */ private left = 0;
   /** Its model, once that has come. */ car?: Vehicle; /** Which way it points, rad: 0 east, to the left. */ yaw?: number; at: Spot = { east: 0, north: 0, turn: 0 };
-  private track = new Track(); /** Where it is going, if anywhere. */ to?: Flat; /** Left where somebody has driven it by hand, until it is on a way again. */ private kept = false; flies = false; private model?: string; private asked?: Promise<Vehicle | undefined>; private feet?: number; private up?: number; private level = 0; private wheel = 0; private was?: { d: number; t: number; yaw: number };
+  private track = new Track(); /** Where it is going, if anywhere. */ to?: Flat; /** On the water (./floating.ts). */ readonly floats: boolean = false; /** Left where somebody has driven it by hand, until it is on a way again. */ private kept = false; flies = false; protected model?: string; private asked?: Promise<Vehicle | undefined>; private feet?: number; private up?: number; private level = 0; private wheel = 0; private was?: { d: number; t: number; yaw: number };
   /** At every whole metre along its way: the point in its lane, or on the line told, and the road; after how many turnings. */ private readonly found = new Map<number, { at: Flat; road?: On }>(); private foundFor = 0;
   /** The world's roads: those of a new world are given with `into`. */ private roads!: Roads;
   /** A place it was at. */
@@ -57,8 +57,13 @@ export class Moving {
   get high() { return this.up ?? 0; }
   /** It stays as it is now, where somebody has left it: its middle, and its height over the ground in the air. What was told of it before no longer counts. */
   keep(at: Spot, high = 0) { const m = this.flies ? 0 : this.car?.mid ?? 0; this.kept = true; this.track = new Track(); this.foundFor = 0; this.found.clear(); this.anew(); this.yaw = Math.PI / 2 - at.turn; this.at = { east: at.east - Math.sin(at.turn) * m, north: at.north - Math.cos(at.turn) * m, turn: at.turn }; this.up = high; }
+  /** What the camera follows (./chase.ts), once its model has come. */
+  get seen(): Look | undefined { return this.car; }
+  /** Whether it is drawn at `x`, `z` in the scene, `far` m from the eye: within the reach of the squares, where one stands. */
+  near(world: World, x: number, z: number, far: number): boolean { return far < settings.reach && world.country.height(x, z) !== undefined; }
   /** Asks for its model; the same one however often. */
-  load() { return this.asked ??= vehicle(this.model).then((v) => (this.car = v)); }
+  load() { return this.asked ??= this.fetch().then((v) => (this.car = v)); }
+  protected fetch(): Promise<Vehicle | undefined> { return vehicle(this.model); }
   /** Begins in a world, as if it had not been seen before. */
   into(roads: Roads) { this.roads = roads; this.anew(); this.yaw = this.up = undefined; this.wheel = 0; this.found.clear(); }
   /** What was known of its last picture no longer holds: it was not drawn for a while, or was put elsewhere. */

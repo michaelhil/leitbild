@@ -13,10 +13,10 @@ export class Ride implements Way {
   constructor(private readonly others: Others, private readonly chase: Chase) {}
   private get vehicle() { return this.others.of(this.others.seat!)!; }
   get at() { return this.vehicle.middle; }
-  eye() { return this.chase.eye(); }
+  eye() { return this.chase.eye(this.vehicle.floats ? "At the helm" : undefined); }
   view() { this.chase.view(); }
-  zoom(to?: number) { const { car } = this.vehicle; return car && this.chase.zoom(car, to); }
+  zoom(to?: number) { const { seen } = this.vehicle; return seen && this.chase.zoom(seen, to); }
   going() { void this.vehicle.load(); }
   async begin(world: World) { if (!await this.others.join(world, this.others.seat!)) throw new Error("The library offers no vehicle to show."); world.nearest = .2; }
-  step(world: World, dt: number, h: Hands): Look { const { car, yaw = 0 } = this.vehicle; return { ...this.chase.step(world, dt, car!, yaw, h), note: this.note }; }
+  step(world: World, dt: number, h: Hands): Look { const { seen, yaw = 0 } = this.vehicle; return { ...this.chase.step(world, dt, seen!, yaw, h), note: this.note }; }
 }

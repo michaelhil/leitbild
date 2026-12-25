@@ -86,7 +86,7 @@ test('all seven owner selections survive discovered schema, preview, making a sc
     const reads = [
       ['weather', 'world.weather.describe', {}], ['situation-monitor', 'world.situation-monitor.status', {}],
       ['fieldwork', 'world.fieldwork.configuration', {}], ['process-plant', 'world.process-plant.plants.list', {}],
-      ['electric-grid', 'world.electric-grid.catalog.list', {}], ['railway', 'world.railway.line', {}], ['physical-layout', 'world.scene.read-object', { objectId: layout.id }],
+      ['electric-grid', 'world.electric-grid.catalog.list', {}], ['railway', 'world.railway.line', {}], ['maritime', 'world.maritime.vessels', {}], ['physical-layout', 'world.scene.read-object', { objectId: layout.id }],
       ['shared-place', 'world.shared-place.view', {}],
     ] as const
     for (const [plugin, capabilityId, input] of reads) for (const actor of ['human', 'ai'] as const) {

@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { SITE_PATIENCE_MS, siteWord } from './site-frame.ts'
+  import { COMPONENT_SITE } from '../core/external-screens.ts'
+  import { SITE_PATIENCE_MS, siteWord, type SitePage } from './site-frame.ts'
   import { runOnMount } from './svelte-lifecycle.svelte.ts'
 
   /** A page of Synergon's in a frame, with what stands there until it says it listens. */
@@ -10,6 +11,8 @@
     readonly unavailable: string
     /** Escape was pressed in it, with nothing of its own left to undo. */
     readonly onleave?: () => void
+    /** The page listens, for the first time or after it loaded again: from now on it can be told things. */
+    readonly onready?: (page: SitePage) => void
   }
   const props: Props = $props()
 
@@ -20,7 +23,9 @@
     const hear = (event: MessageEvent): void => {
       const word = siteWord(event, frame?.contentWindow)
       if (word === 'leave') props.onleave?.()
-      if (word === 'ready') phase = 'ready'
+      if (word !== 'ready') return
+      phase = 'ready'
+      props.onready?.({ tell: message => { frame?.contentWindow?.postMessage(message, COMPONENT_SITE) }, focus: () => { frame?.focus() } })
     }
     window.addEventListener('message', hear)
     const patience = window.setTimeout(() => { if (phase === 'opening') phase = 'late' }, SITE_PATIENCE_MS)

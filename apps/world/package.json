@@ -34,6 +34,7 @@
   "dependencies": {
     "@leitbild/knowledge": "workspace:*",
     "@leitbild/procmd": "workspace:*",
+    "@leitbild/sea": "workspace:*",
     "@leitbild/street": "workspace:*",
     "@shared/components": "workspace:*",
     "@shared/map": "workspace:*",
