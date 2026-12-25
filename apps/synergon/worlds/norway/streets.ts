@@ -1,21 +1,23 @@
 // The roads of the squares about a visitor, as the street engine takes them (Leitbild's package, packages/street in the house), read once for whoever
 // has cars drive on them: the visitor's own (./drive.ts), and those about somebody who walks or flies (`Among`, below).
-import { addRoads, network, street, type Box, type Parcel, type Stepper, type Stretch } from "@leitbild/street"; import { now, span } from "./trace.ts"; import { ALONE, DRIVEN, ENDS_A, ENDS_B, SIDE, YIELD_A, YIELD_B } from "./facts.ts"; import { overNet, Packs } from "./packs.ts"; import { changer } from "./register.ts"; import type { Place } from "./along.ts"; import type { Folk } from "./folk.ts"; import { Cars, PER_KM } from "./traffic.ts"; import type { Spot } from "./visit.ts"; import { walled, walledWay } from "./walled.ts"; import { wayOf, type Way } from "./ways.ts"; import type { World } from "./world.ts";
+import { addRoads, network, street, type Box, type Parcel, type Stepper, type Stretch } from "@leitbild/street"; import { now, span } from "./trace.ts"; import { ALONE, DRIVEN, ENDS_A, ENDS_B, SIDE, YIELD_A, YIELD_B } from "./facts.ts"; import { overNet, Packs } from "./packs.ts"; import { atPlace, changer } from "./register.ts"; import type { Place } from "./along.ts"; import type { Folk } from "./folk.ts"; import { Cars, PER_KM } from "./traffic.ts"; import type { Spot } from "./visit.ts"; import { walled, walledWay } from "./walled.ts"; import { wayOf, type Way } from "./ways.ts"; import type { World } from "./world.ts";
 
 /** Metres round the start whose junctions the engine begins with, and milliseconds a picture it is given for more of them while nobody looks yet. */
 export const BEGIN = 250, FILL_MS = 16;
 /** The same while somebody looks: after this many no further part is begun, and a part takes about one (measured in Oslo, three junctions each). */
 export const SEEN_MS = 2;
 const TICK = street.step, CM = SIDE * 100;
+const PLACE = atPlace();
 /** A square's roads as the engine takes them: every road ordinary cars may use and traffic keeps, whole, in the order of id and `from`; the
- *  nodes that lie in the square (south-west edges in, north-east edges out), named by their whole centimetres; lines in metres of the grid. */
-export function parcelOf(i: number, j: number, ways: readonly Way[]): Parcel {
+ *  nodes that lie in the square (south-west edges in, north-east edges out), named by their whole centimetres; lines in metres of the grid.
+ *  A road that only ends, and ends at a special place, is quiet on the way there: a car that came by chance would turn round across the gate. */
+export function parcelOf(i: number, j: number, ways: readonly Way[], place = PLACE): Parcel {
   const roads: Stretch[] = [], nodes = new Set<string>(), mine = (e: number, n: number) => Math.floor(e / CM) === i && Math.floor(n / CM) === j;
   for (const w of ways) {
     const s = w.street ?? 0, l = w.line, m = l.length; if (w.closed || s & ALONE || m < 4 || !DRIVEN.test(w.kind)) continue; const a = `${l[0]},${l[1]}`, b = `${l[m - 2]},${l[m - 1]}`, line: [number, number][] = [];
     for (let k = 0; k < m; k += 2) line.push([l[k]! / 100, l[k + 1]! / 100]);
     roads.push({ id: [w.id, w.from], a, b, line, kind: w.kind, ...(w.speed ? { speed: w.speed } : {}), oneway: w.oneway, round: w.round, level: w.bridge ? Math.max(1, w.layer) : w.tunnel ? Math.min(-1, w.layer) : 0,
-      signs: [s & YIELD_B ? "give_way" : undefined, s & YIELD_A ? "give_way" : undefined], ends: [!!(s & ENDS_B), !!(s & ENDS_A)] });
+      signs: [s & YIELD_B ? "give_way" : undefined, s & YIELD_A ? "give_way" : undefined], ends: [!!(s & ENDS_B), !!(s & ENDS_A)], ...(place ? { quiet: [!!(s & ENDS_B) && place(...line.at(-1)!), !!(s & ENDS_A) && place(...line[0]!)] as const } : {}) });
     if (mine(l[0]!, l[1]!)) nodes.add(a); if (mine(l[m - 2]!, l[m - 1]!)) nodes.add(b);
   }
   roads.sort((p, q) => p.id[0]! - q.id[0]! || p.id[1]! - q.id[1]!); return { roads, nodes: [...nodes] };

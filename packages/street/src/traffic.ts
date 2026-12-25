@@ -263,14 +263,14 @@ export function traffic(setup: TrafficSetup): Traffic {
    *  everybody else out for as long as it stands). */
   const idle = (c: Car) => driven(c) && !c.goal && c.set === undefined && c.levers.go <= 0 && c.v < 0.05;
   // ---- a vehicle's way: pieces added as it goes, from its route, or chosen by chance (more likely onto bigger roads, a service road
-  // only when there is nothing else, sharply back only where nothing else leads on, never onto a closed road)
+  // only when there is nothing else, sharply back only where nothing else leads on, onto a quiet road not even then, never onto a closed road)
   const choose = (c: Car, from: Piece): number | undefined => {
     if (c.route.length) { const nx = c.route[0]!; if (!from.next.includes(nx)) { c.route = []; return undefined; } c.route.shift(); return nx; }
     if (c.unit && !driven(c)) return undefined;
     if (from.kind === "turn") return from.next[0]!;
     if (driven(c)) { const x = ownWay(exitsOpen(c, from.id), rankOf(R.edges[from.edge]!)); if (!x) return undefined; c.route = x.pieces.slice(1); return x.pieces[0]!; }
     const ways = closed.size ? from.next.filter((t) => !W.shut(t, closed, W.road(c.path[0]!))) : from.next; if (!ways.length) return undefined;
-    const w = ways.map((t) => { const into = R.edges[P[t]!.to]!; return Math.abs(P[t]!.bend) > BACK ? 1e-6 : into.minor ? 0.02 : (1 + rankOf(into)) ** 2; });
+    const w = ways.map((t) => { const into = R.edges[P[t]!.to]!; return into.quiet ? 1e-9 : Math.abs(P[t]!.bend) > BACK ? 1e-6 : into.minor ? 0.02 : (1 + rankOf(into)) ** 2; });
     return ways[pick(w, draw(seed, 1, c.n, c.chose++))]!;
   };
   /** A lane whose end has a road on that has no lane yet: one of its nodes has not come. */
@@ -392,7 +392,7 @@ export function traffic(setup: TrafficSetup): Traffic {
   };
   /** A lane a car of the background traffic may be born on: not a service road, room for one. */
   const bornOn = (p: Piece) => p.kind === "lane" && p.len > 12 && !R.edges[p.edge]!.minor;
-  const lanes = P.filter(bornOn), weights = lanes.map((p) => p.len * (1 + rankOf(R.edges[p.edge]!)));
+  const lanes = P.filter((p) => bornOn(p) && !R.edges[p.edge]!.quiet), weights = lanes.map((p) => p.len * (1 + rankOf(R.edges[p.edge]!)));
   for (let n = 0; n < setup.cars && setup.kept === undefined && lanes.length; n++)
     for (let tryN = 0; tryN < 60; tryN++) {
       const p = lanes[pick(weights, draw(seed, 0, n, tryN, 0))]!, m = HALF + 1 + draw(seed, 0, n, tryN, 1) * (p.len - 2 * HALF - 2);
@@ -422,7 +422,7 @@ export function traffic(setup: TrafficSetup): Traffic {
     const ridden = new Set(eyes.map((g) => g.rides));
     let have = 0; for (const c of [...cars]) { if (c.unit) continue; if (out(c) > LEAVES || c.blocked === WAITING && aside(c)) remove(c); else if (c.still > STOOD && aside(c) && !ridden.has(c.id)) { cleared++; remove(c); } else have++; }
     if (steps % Math.round(LIFTS / TICK) === 0) { let long: Car | undefined; for (const c of cars) if (!c.unit && c.still > LOCKS && !ridden.has(c.id) && (!long || c.still > long.still)) long = c; if (long) { lifted++; have--; remove(long); } }
-    const within = stretches.filter((s) => out(s) <= 0 && !closed.has(R.edges[s.p.edge]!.piece)), due = Math.min(most, perM * within.reduce((l, s) => l + s.w, 0)), first = have === 0;
+    const within = stretches.filter((s) => out(s) <= 0 && !closed.has(R.edges[s.p.edge]!.piece) && !R.edges[s.p.edge]!.quiet), due = Math.min(most, perM * within.reduce((l, s) => l + s.w, 0)), first = have === 0;
     const open = first ? within : within.filter(aside), ws = open.map((s) => s.w); if (!open.length) return;
     for (let k = 0; have + 0.5 < due && k < (first ? 4 * due : BIRTHS); k++) {
       const s = open[pick(ws, draw(seed, 2, steps, k, 0))]!, m = s.from + draw(seed, 2, steps, k, 1) * s.len;

@@ -1,5 +1,6 @@
 // What stands in the special places (./register.ts): the parts of their files (scene/1, packages/components), each a component of the server's library, drawn as its
 // build made it. A part stands on the ground the page draws, or floats on its water, and is posed by its file; one statement can lay a whole block of the same thing.
+// Where no square is drawn it stands on the far land (./horizon.ts), so that what is tall enough to be seen from there is a landmark; its size alone says how far that is.
 // Nothing of it is on the way of the first picture: a place's files are asked for when the eye comes within its reach, a model when a part of it is to be seen, and each
 // part appears when its model has come. A component that the library does not have is not drawn, and that is said.
 import * as THREE from "three"; import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js"; import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -11,6 +12,8 @@ import { laid, picked, type Block, type Box } from "./blocks.ts"; import type { 
 /** A part is seen from so many times its largest measure. */ const SEEN = 150;
 /** m the eye goes before what is near and far is told apart again; m beyond its reach at which a place is let go; m from a part at which its full model is asked for. */ const STRIDE = 2, SLACK = 300, AHEAD = 160;
 /** m a deck may lie over the ground or the water under a part that stands on it: a pier's or a quay's edge, not a road bridge's. */ const PIER = 4;
+/** m: what is nearer than this and has not stood yet waits for the ground of a square, which is on its way. */ const FROM = 800;
+/** From the far land to the ground of a square and back a part moves by no more than this in one picture: radians as the eye sees it (a tenth of a pixel), and metres. */ const EASES = 1e-4, LEAST = .02;
 /** ms between two looks at whether the ground under a part has come. */ const LOOKS = 400;
 
 interface Release { id: string; asset: string; roles?: readonly string[]; modelUrl: string; lightUrl?: string; manifestUrl: string; footprint: { min: [number, number]; max: [number, number] }; height?: number; anchor: readonly number[] }
@@ -71,29 +74,32 @@ function melted(root: THREE.Object3D, burns: (o: THREE.Object3D) => string | und
 const shining = (look: THREE.MeshStandardMaterial, lit: string) => { const m = look.clone(); m.color.setRGB(0, 0, 0); m.emissive = new THREE.Color(lit); m.emissiveIntensity = LAMP_ON; return m; };
 const file = async (url: string) => { const { status, bytes } = await ask(url); if (status !== 200) throw new Error(`${url}: answer ${status}`); return bytes.buffer as ArrayBuffer; }, json = async <T>(url: string) => JSON.parse(new TextDecoder().decode(await file(url))) as T;
 
-/** One unit of a part: where its middle stands on the national grid, and over what it stands. */ interface Unit { e: number; n: number; /** m over what is under it. */ up: number; colour?: THREE.Color; /** Of its foot above the sea, while the ground there is drawn. */ y?: number }
+/** One unit of a part: where its middle stands on the national grid, and over what it stands. */ interface Unit { e: number; n: number; /** m over what is under it. */ up: number; colour?: THREE.Color; /** Of its foot above the sea, while there is ground. */ y?: number; /** Where it is on its way to. */ to?: number; /** Read from the ground of a square, and not from the far land. */ sure?: boolean }
 /** A part in the picture: the full and the light model, each as often as units show it now. */
-class Shown {
-  readonly root = new THREE.Group(); units: Unit[] = []; /** m, its largest measure; m about its middle that all of it lies in. */ size = 0; round = 0; off?: { at: readonly number[]; turn: number }; model?: Model; floats = false; private readonly drawn: { full?: THREE.InstancedMesh[]; light?: THREE.InstancedMesh[] } = {}; private readonly asked = new Set<boolean>(); private seen?: THREE.Vector3; private high = 0; begun = false; failed = false; private dirty = true; /** Whether what is under it has been asked for yet. */ looked = false;
+export class Shown {
+  readonly root = new THREE.Group(); units: Unit[] = []; /** m, its largest measure; m about its middle that all of it lies in; m from its middle to its edge on the ground, of one unit. */ size = 0; round = 0; half = 0; off?: { at: readonly number[]; turn: number }; model?: Model; floats = false; private readonly drawn: { full?: THREE.InstancedMesh[]; light?: THREE.InstancedMesh[] } = {}; private readonly asked = new Set<boolean>(); private seen?: THREE.Vector3; private high = 0; begun = false; failed = false; private dirty = true; /** Whether what is under it has been asked for yet. */ looked = false;
   /** `on`: what it stands on, where it belongs to another part. */ constructor(readonly part: Part, readonly on?: Shown) { this.root.visible = false; }
   /** What it is, once the library has said: its measures, and where each unit of it stands. */
   async begin(model: Model) {
     const { part } = this, { footprint: { min, max }, height = 0, roles } = model.release, block = part.set.block as Block | undefined, colours = part.set.colours as string[] | undefined, box: Box = { min, max, high: height }; this.off = await model.frame(part.frame); this.floats = !!roles?.includes("vessel");
     const s = Math.sin(part.yaw), c = Math.cos(part.yaw), seed = block?.seed ?? 0; this.units = (block ? laid(box, block) : [{ x: 0, y: 0, z: 0, k: 0 }]).map(({ x, y, z, k }) => ({ e: part.e + x * c - y * s, n: part.n + x * s + y * c, up: part.up + z, ...(colours?.length ? { colour: new THREE.Color(block ? picked(colours, seed, k) : colours[0]) } : {}) }));
-    if (!this.units.length) throw new Error("not one unit fits into its block"); const wide = Math.max(max[0] - min[0], max[1] - min[1]); this.size = block ? Math.max(block.long, block.wide, height * block.tiers) : Math.max(wide, height); this.round = this.size + wide; this.model = model;
+    if (!this.units.length) throw new Error("not one unit fits into its block"); const wide = Math.max(max[0] - min[0], max[1] - min[1]); this.size = block ? Math.max(block.long, block.wide, height * block.tiers) : Math.max(wide, height); this.round = this.size + wide; this.half = wide / 2; this.model = model;
   }
-  /** Reads what is under each unit. One where the page draws no ground does not stand there: it would hang in the sky. */
-  ground(country: Country) {
-    this.looked = true; const { part } = this, floats = (this.on ?? this).floats, own = part.by === part.id && !part.sea, under = (e: number, n: number) => { const [x, z] = country.into(e, n), h = country.height(x, z), sea = country.surface(x, z); return h === undefined ? undefined : floats ? sea ?? h : country.stand(x, z, Math.max(h, sea ?? h) + PIER - 1)!; }; let one: number | undefined, read = false;
-    for (const u of this.units) { const there = country.height(...country.into(u.e, u.n)) !== undefined; if (there && u.y !== undefined) continue; if (there && !own && !read) { read = true; one = part.sea ? 0 : under(...part.foot); } const g = there ? own ? under(u.e, u.n) : one : undefined, y = g === undefined ? undefined : g + u.up; if (y !== u.y) { u.y = y; this.dirty = true; } }
+  /** Reads what is under each unit: the ground of a square, or while none is drawn the far land. Where there is neither it does not stand: it would hang in the sky. */
+  ground(country: Country, eye: THREE.Vector3) {
+    this.looked = true; const { part } = this, floats = (this.on ?? this).floats, own = part.by === part.id && !part.sea, under = (e: number, n: number) => { const [x, z] = country.into(e, n), h = country.height(x, z), sea = country.surface(x, z); return h === undefined ? undefined : floats ? sea ?? h : country.stand(x, z, Math.max(h, sea ?? h) + PIER - 1)!; }, land = (e: number, n: number) => country.horizon?.under(e, n, (this.on ?? this).half, eye); let one: number | undefined, sure = false, read = false;
+    for (const u of this.units) { const [x, z] = country.into(u.e, u.n), there = country.height(x, z) !== undefined; if (there && u.sure) continue; if (!there && u.y === undefined && Math.hypot(x - eye.x, z - eye.z) < FROM) continue;
+      if (!own && !read) { read = true; one = !there ? undefined : part.sea ? 0 : under(...part.foot); sure = one !== undefined; if (one === undefined && (one = land(...part.foot)) !== undefined && part.sea) one = 0; } const g = !own ? one : there ? under(u.e, u.n) : land(u.e, u.n), y = g === undefined ? undefined : g + u.up; u.sure = there && (own || sure); if (y === undefined || u.y === undefined) { if (y !== u.y) { u.y = y; this.dirty = true; } delete u.to; } else if (Math.abs(y - (u.to ?? u.y)) > .05) u.to = y; }
   }
   get stands() { return this.units.some((u) => u.y !== undefined); }
+  /** One picture nearer to the ground it has got, seen from `near` m. */
+  ease(near: number) { for (const u of this.units) if (u.to !== undefined) { const d = u.to - u.y!, most = Math.max(near * EASES, LEAST); if (Math.abs(d) <= most) { u.y = u.to; delete u.to; } else u.y! += Math.sign(d) * most; this.dirty = true; } }
   /** m from the eye to what is nearest of it. */
   far(eye: THREE.Vector3, country: Country) { const [x, z] = country.into(this.part.e, this.part.n); return Math.max(0, Math.hypot(x - eye.x, (this.units.find((u) => u.y !== undefined)?.y ?? eye.y) - eye.y, z - eye.z) - this.round); }
-  /** Whether everything that is to be seen of it now is there. */ get whole() { return this.failed || !this.asked.size; }
+  /** Whether everything that is to be seen of it now is there, and at rest. */ get whole() { return this.failed || !this.asked.size && !this.units.some((u) => u.to !== undefined); }
   /** Asks for the models that are to be seen, and puts each unit into the one that fits its distance. Returns whether anything in the picture changed. */
   step(eye: THREE.Vector3, country: Country, near: number, came: (o: THREE.Object3D) => void): boolean {
-    const m = this.model!; if (m.release.lightUrl) this.want(true, came); if (!m.release.lightUrl || near < AHEAD) this.want(false, came); if (!this.dirty && this.seen && this.seen.distanceToSquared(eye) < STRIDE * STRIDE) return false; (this.seen ??= new THREE.Vector3()).copy(eye);
+    const m = this.model!; if (m.release.lightUrl) this.want(true, came); if (!m.release.lightUrl || near < AHEAD) this.want(false, came); this.ease(near); if (!this.dirty && this.seen && this.seen.distanceToSquared(eye) < STRIDE * STRIDE) return false; (this.seen ??= new THREE.Vector3()).copy(eye);
     const { full, light } = this.drawn; if (!full && !light) return false; const { part, off } = this, turn = part.yaw - off!.turn, q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), turn), one = new THREE.Vector3(1, 1, 1), at = new THREE.Vector3(), back = new THREE.Vector3(off!.at[0]!, off!.at[2]!, -off!.at[1]!).applyQuaternion(q), mat = new THREE.Matrix4(), [X, Z] = country.into(part.e, part.n), count = [0, 0]; let low = Infinity, high = -Infinity;
     for (const u of this.units) {
       if (u.y === undefined) continue; at.set(u.e - part.e, u.y, part.n - u.n); low = Math.min(low, u.y); high = Math.max(high, u.y); const close = !light || !!full && Math.hypot(at.x + X - eye.x, u.y - eye.y, at.z + Z - eye.z) < LIGHT_FROM + m.release.footprint.max[0], to = close ? full! : light!, k = count[close ? 0 : 1]!++;
@@ -134,7 +140,7 @@ export class Standing {
   private one(s: Shown, eye: THREE.Vector3, look: boolean): boolean {
     if (s.failed) return false; if (!s.begun) { s.begun = true; void this.begin(s); } if (!s.model || s.on && !s.on.model && !s.on.failed) return true;
     const far = s.far(eye, this.country); if (far > s.size * SEEN) { if (s.root.visible) { s.root.visible = false; this.changed = true; } return false; }
-    if (look || !s.looked) s.ground(this.country); if (!s.stands) { if (s.root.visible) { s.root.visible = false; this.changed = true; } return false; } const [x, z] = this.country.into(s.part.e, s.part.n); s.root.position.set(x, 0, z); if (!s.root.visible) { s.root.visible = true; this.changed = true; } if (s.step(eye, this.country, far, this.compile)) this.changed = true; return !s.whole;
+    if (look || !s.looked) s.ground(this.country, eye); if (!s.stands) { if (s.root.visible) { s.root.visible = false; this.changed = true; } return false; } const [x, z] = this.country.into(s.part.e, s.part.n); s.root.position.set(x, 0, z); if (!s.root.visible) { s.root.visible = true; this.changed = true; } if (s.step(eye, this.country, far, this.compile)) this.changed = true; return !s.whole;
   }
   private leave(p: { near?: Near }) { for (const l of p.near!.parts.values()) if (l !== "coming") for (const s of l) s.gone(); delete p.near; this.changed = true; }
   private open(near: Near, entry: Entry, set: SetName, name: string) {

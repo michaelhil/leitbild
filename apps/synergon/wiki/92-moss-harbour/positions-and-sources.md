@@ -103,8 +103,8 @@ lies at 2.4 to 2.9 m: a fault of the ground layer under houses at a quay's edge.
 | Main gate, out | 59.43049, 10.65773 | -50.5 | Map, moved 0.4 m so that the two gates' posts stand beside each other | place high, leaf assumed |
 | Gate to the ferry quay | 59.43015, 10.65591 | -4.5 | Map; shut. Its leaf runs to the north, since water lies to the south | place high, leaf assumed |
 | North gate | 59.43122, 10.65517 | -90 | Map; shut, in the mapped wire fence | place high, leaf assumed |
-| Fence, seven runs, 734 m | 59.42403, 10.65854 to 59.43056, 10.65790 | along the edge | The line is the port's edge on the map, 0.3 to 0.8 m inside; that a fence stands there is assumed | assumed |
-| Fence, main gate to the house at the warehouse, 22 m | 59.43040, 10.65744 to 59.43054, 10.65717 | along the line | Seen by eye in the street picture; the line is an estimate between the mapped gate and the mapped house | estimate |
+| Fence, seven runs, 733 m | 59.42403, 10.65854 to 59.43056, 10.65790 | along the edge | The line is the port's edge on the map, 0.3 to 0.8 m inside; that a fence stands there is assumed | assumed |
+| Fence, main gate to the house at the warehouse, 23 m | 59.43040, 10.65744 to 59.43054, 10.65717 | along the line | Seen by eye in the street picture; the line is an estimate between the mapped gate and the mapped house | estimate |
 | Light mast | 59.42447, 10.65738 | - | Survey: 19 m over the ground, one reading wide | high |
 | Two reach stackers | 59.42707, 10.65788; 59.42584, 10.65798 | 0, 100 | Free ground between blocks | assumed |
 | Fallen box, stacker with boom up (`incident`) | 59.42735, 10.65776; 59.42724, 10.65789 | 14, 0 | Invented. The box lies across the mapped road through the yard | invented |
@@ -192,7 +192,19 @@ With the components themselves, the same day:
 | Does every part stand on the ground the page draws? | Yes, every part and block on land to the centimetre, read at one point of each. The two berths stand by the end of their road, so there the road meets the bridge. The guide wall and the dolphins stand at the national zero, the ferry on the drawn water |
 | Do the ferry and the bridge meet? | Yes: the flap lies on the bridge, and the way from the car deck over the bridge to the road is level to within 0.2 m |
 | Does a box, a pole or a wire of the page touch another? | No. Every box keeps 0.5 m from the line of poles along the port road |
-| Is anything of the page's own in the way? | Under the two dolphins lies a small pier with leisure boats, since the map has the dolphins as a pier. An entry cannot take it out |
+| Is anything of the page's own in the way? | No longer. The page built a small pier with a boat at the outer dolphin, since the map has the dolphins as a pier. The entry takes it out by a point on it. The page keeps one straight piece of a pier that is drawn as an area, so the point is the middle of that piece, not of the map's outline |
+| What is seen from 2 km out on the water? | Both cranes, the boxes and the ferry. The quays and the berths are not made out |
 | What does it cost to draw? | From the water at 200 m, the set `afloat` without the container ship: 463 draw calls, 1.9 million triangles, 60 pictures a second on an Apple M2 |
 
-*Not verified yet:* the container ship; the view from 2 km out, where the page does not draw such parts yet; pictures beside published ones.
+*Not verified yet:* the container ship; the other views beside published pictures.
+
+**Beside picture 1** (the yard from the air, September 2022; looked at on 25 December 2026, nothing measured in it):
+
+| Same | Not the same |
+|---|---|
+| One gantry crane at the container quay, a ship along the quay with its bow south | The cranes are light blue there; the library's are white, yellow and red |
+| The mobile crane on the small pier, its boom raised | The yard is much fuller there, most of all in the south and along the shore. The set shows the day of the survey |
+| Long rows of boxes beside the railway | A steel wall, brown with rust, stands along the land side of the tracks. The page draws a low grey one |
+
+The steel wall is on the map (way 1220577297, metal, 721 m). By the survey its top is about 3 m above the ground beside the tracks, 4 m or more in places. It belongs to the railway, not to
+this place, so it is not in the files. The picture does not show whether a fence stands on the port's side.

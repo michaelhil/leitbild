@@ -47,6 +47,7 @@
         {"is":"water","ring":[[10.6537959,59.429497],[10.6539102,59.4294814],[10.654077,59.4297982],[10.6540258,59.4298051],[10.654227,59.4301869],[10.6541638,59.4301955]]}
       ],
       "sets": {"base":"moss-harbour.json","afloat":"moss-harbour-afloat.json","incident":"moss-harbour-incident.json"},
+      "piers": [[10.6536651,59.4290443]],
       "awaits": ["container-feeder-ship"]
     }
   }

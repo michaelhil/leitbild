@@ -63,13 +63,13 @@
     "gate-north": {"is":"sliding-gate","label":"North gate","at":{"lon":10.6551681,"lat":59.4312196,"turn":-90}},
     "barrier-1": {"is":"guard-booth","label":"Lift gate of the ferry quay","at":{"lon":10.6546383,"lat":59.4302296,"turn":88}},
     "barrier-2": {"is":"guard-booth","at":{"lon":10.6550374,"lat":59.4302197,"turn":-94}},
-    "fence-8": {"is":"security-fence","at":{"lon":10.6573079,"lat":59.4304731,"turn":134.4},"set":{"block":{"long":21.01,"wide":0.6,"tiers":1,"fill":1,"seed":1}}},
-    "fence-1": {"is":"security-fence","at":{"lon":10.6585265,"lat":59.4246726,"turn":90.8},"set":{"block":{"long":144.15,"wide":0.6,"tiers":1,"fill":1,"seed":1}},"label":"Fence along the railway"},
-    "fence-2": {"is":"security-fence","at":{"lon":10.6584753,"lat":59.4264733,"turn":90.8},"set":{"block":{"long":256.81,"wide":0.6,"tiers":1,"fill":1,"seed":1}}},
-    "fence-3": {"is":"security-fence","at":{"lon":10.6584258,"lat":59.4282722,"turn":90.8},"set":{"block":{"long":144.15,"wide":0.6,"tiers":1,"fill":1,"seed":1}}},
-    "fence-4": {"is":"security-fence","at":{"lon":10.6583967,"lat":59.4292644,"turn":91},"set":{"block":{"long":78.65,"wide":0.6,"tiers":1,"fill":1,"seed":1}}},
-    "fence-5": {"is":"security-fence","at":{"lon":10.6583375,"lat":59.4297935,"turn":97.6},"set":{"block":{"long":39.35,"wide":0.6,"tiers":1,"fill":1,"seed":1}}},
-    "fence-6": {"is":"security-fence","at":{"lon":10.6581936,"lat":59.4301784,"turn":103.4},"set":{"block":{"long":47.21,"wide":0.6,"tiers":1,"fill":1,"seed":1}}},
-    "fence-7": {"is":"security-fence","at":{"lon":10.6579975,"lat":59.4304726,"turn":119.9},"set":{"block":{"long":23.63,"wide":0.6,"tiers":1,"fill":1,"seed":1}}}
+    "fence-8": {"is":"security-fence","at":{"lon":10.6573079,"lat":59.4304731,"turn":134.4},"set":{"block":{"long":22.83,"wide":0.6,"tiers":1,"fill":1,"seed":1,"gap":[-0.1,0]}}},
+    "fence-1": {"is":"security-fence","at":{"lon":10.6585265,"lat":59.4246726,"turn":90.8},"set":{"block":{"long":143.79,"wide":0.6,"tiers":1,"fill":1,"seed":1,"gap":[-0.1,0]}},"label":"Fence along the railway"},
+    "fence-2": {"is":"security-fence","at":{"lon":10.6584753,"lat":59.4264733,"turn":90.8},"set":{"block":{"long":257.19,"wide":0.6,"tiers":1,"fill":1,"seed":1,"gap":[-0.1,0]}}},
+    "fence-3": {"is":"security-fence","at":{"lon":10.6584258,"lat":59.4282722,"turn":90.8},"set":{"block":{"long":143.79,"wide":0.6,"tiers":1,"fill":1,"seed":1,"gap":[-0.1,0]}}},
+    "fence-4": {"is":"security-fence","at":{"lon":10.6583967,"lat":59.4292644,"turn":91},"set":{"block":{"long":78.27,"wide":0.6,"tiers":1,"fill":1,"seed":1,"gap":[-0.1,0]}}},
+    "fence-5": {"is":"security-fence","at":{"lon":10.6583375,"lat":59.4297935,"turn":97.6},"set":{"block":{"long":40.47,"wide":0.6,"tiers":1,"fill":1,"seed":1,"gap":[-0.1,0]}}},
+    "fence-6": {"is":"security-fence","at":{"lon":10.6581936,"lat":59.4301784,"turn":103.4},"set":{"block":{"long":48.03,"wide":0.6,"tiers":1,"fill":1,"seed":1,"gap":[-0.1,0]}}},
+    "fence-7": {"is":"security-fence","at":{"lon":10.6579975,"lat":59.4304726,"turn":119.9},"set":{"block":{"long":22.83,"wide":0.6,"tiers":1,"fill":1,"seed":1,"gap":[-0.1,0]}}}
   }
 }

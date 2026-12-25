@@ -2,7 +2,7 @@
 title: Geo data sizes, speeds and proofs
 tldr: The numbers behind the Norway scenery data, as of 19 December 2026. About 9–10 GB downloaded, about 3.4 GB served as planned (the national edition of facts 2.245 GB in form 5, after 2.86 GB in form 4) and 2–9 MB a minute per visitor (estimates), with every proof listed against the bar written before its result.
 status: living
-updated: 2026-12-24
+updated: 2026-12-25
 order: 7
 tags: [geo-data, measurements, proofs, sizes]
 ---
@@ -413,6 +413,7 @@ The page before (ce8a8d06b) and with the land first, by car, nothing kept in the
 - **A second visit,** scenery kept: the hands after 2.7 s instead of 4.5 in Lillehammer (one run each), straight in the seat. A key pressed as the eye begins to come down puts it there at once.
 - **A height service that refuses** the coarse tiles: the page opens as before. One that never answers: the hands after 4.9 s in Lillehammer; before the far land was held to three tiles at a time it was 28 s, as its open questions held all of the browser's connections. With 80 ms a tile, three at a time bring the land after 1.6 s and six after 1.4 s; the hands are given at the same time.
 - **Coarse first for everything was tried and left out:** everything stood 34 % later in Lom and 69 % later in Hjerkinn, as each piece fades over the one before.
+- **Tall parts on the far land** (25 December): the page opened in the air over the water at Halden, 2.7 km from a works with two towers, 27 of its 32 parts in the picture or none. Two runs each after a first one: first picture after 3.3 and 3.3 s with them, 2.8 and 3.3 without; settled after 12.1 and 12.2 s against 10.2 and 11.3 (the first runs, left out: 9.5 with, 11.0 without). 4 MB more of the page's memory, 2.7 MB of models fetched, 60 pictures a second either way.
 - **What this does not say:** how an office computer without a graphics card of its own does, or a slow line: the coarse tiles are about 2.5 MB a place.
 
 ## Not measured yet

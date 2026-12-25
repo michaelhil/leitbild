@@ -13,7 +13,7 @@ tags: [norway, places, harbour, containers, ferry]
 - **One place, id `moss-harbour`:** the ferry quay in the north-west and the container port south of it, 0.9 km from end to end, on the Norway page.
 - **Placed from open data only:** OpenStreetMap for the plan, the mapping authority's 1 m height survey for the crane, the stacks and the heights. Every part and its source: [positions and sources](positions-and-sources.md).
 - **Three sets:** `base` always; `afloat` (a container ship and a ferry at their quays) and `incident` (a box across the port road, a stacker with its boom up) when asked for.
-- **Checked:** no standing part lies in the water, on a road or in another; quays, cranes, boxes, fence, berths and the ferry were seen on the page on 25 December 2026. *Not verified:* the container ship, whose component is not here yet, and the view from 2 km out.
+- **Checked:** no standing part lies in the water, on a road or in another; quays, cranes, boxes, fence, berths and the ferry were seen on the page on 25 December 2026. The cranes, the boxes and the ferry are seen from 2 km out too. *Not verified:* the container ship, whose component is not here yet.
 - **Not as in reality:** the inner ferry berth has its side quay on the wrong side, the yard's fence is assumed, and stacks are as on one unknown day.
 
 ## What is there
@@ -65,7 +65,7 @@ In both survey and set the ship lies bow south and the ferry in the inner berth:
 
 ## What differs from the real harbour, on purpose
 
-- **Dolphins.** They stand up to 1.2 m from where the map has them, so that their fenders and the guide wall's make one line for a ferry to lie on.
+- **Dolphins.** The map has them and their walkway as one pier. The page would build a piece of it at the outer dolphin, with small boats, so the place's entry takes it out (`piers`). They stand up to 1.2 m from where the map has them, so that their fenders and the guide wall's make one line for a ferry to lie on.
 - **Side quays.** Both real berths have their quay on the right as one drives ashore. The outer one has it there here too: the library's right-handed berth, whose side
   quay takes the outer 6 m of the pier. The inner one has the left-handed berth, so a side quay in the water on its west side that the real one does not have. Its real quay is the
   guide wall with the two dolphins, and a right-handed side quay of 110 m would stand inside them.
@@ -74,7 +74,7 @@ In both survey and set the ship lies bow south and the ferry in the inner berth:
 - **Small houses on the pier.** Three stand on the map where the side quay and the tower now are. They are left out.
 - **Highest stacks.** The zoning plan allows five boxes. On the day of the survey no stack was higher than four, so none is here.
 - **Five blocks** beside the port road stand up to 1.15 m further from it than the survey has them: the page sets a row of poles with wires along such a road, and boxes reached into it.
-- **Holes in the fence.** Its bays stand 0.10 m apart at each post, since a row is laid by the bay's outer size. The rule for rows is being changed.
+- **The steel wall along the railway.** On the land side of the tracks stands a rusty steel wall about 3 m high. The page draws it low and grey, since it knows only that a wall is there.
 - **Colours** of the boxes are drawn by chance from five. The survey has no colours.
 - **The new electric crane** that the port has announced for 2026 is not here: no open source shows it.
 - **The gates and the fence.** In July 2018 the two main gates were folding ones, and the fence beside them was plain mesh on a low concrete wall, with no barbed wire to be seen. The library's gate slides, and its fence stands on the ground and has barbed wire.

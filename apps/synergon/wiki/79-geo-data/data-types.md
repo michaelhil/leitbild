@@ -2,7 +2,7 @@
 title: Geo data types and formats
 tldr: The kinds of data the Norway scenery would use and how each would be stored, as designed in December 2026. `facts` is one archive of map things with their source ids, the ground is height tiles in lossless WebP, the class field is one byte per 100 m cell, and a special place is one entry in a register plus its scene files.
 status: living
-updated: 2026-12-24
+updated: 2026-12-25
 order: 4
 tags: [geo-data, data-model, formats]
 ---
@@ -109,10 +109,11 @@ Planned for links such as `?place=Halden&traffic=busy&roads=wet`, which open a s
 |---|---|
 | `name` | what a person reads |
 | `outline` | the place's own ground: a ring of longitudes and latitudes, not closed |
-| `reach` | metres from the outline within which the place's files are asked for, 4,000 at most; a part is drawn only where the page draws the ground under it |
+| `reach` | metres from the outline within which the place's files are asked for, 4,000 at most |
 | `clears` | what the generator leaves out inside the outline. Today one word: `growth` |
 | `houses` | the buildings of the map that differ here, each found by a point inside it: its height, roof, kind or wall colour, or that it is gone; its walls go down to the ground however tall it is, where a building of the map has twelve storeys at most |
 | `ground` | rings of ground that differs: a `quay` is a deck `up` m above the sea (NN2000), or sloping evenly from `up[0]` at its ring's first corner to `up[1]` at its second, with a straight wall and coping along its ring wherever water lies against it; no small boat is moored within 8 m of that wall; `water` is the sea, dug in where the survey or a road says otherwise (the pit under a ferry berth's bridge) |
+| `piers` | piers of the map that are not there, each by a point on it (within 3 m of its line). The small boats at it go too |
 | `sets` | the files: `base` always stands; `afloat` (what lies at the quay) and `incident` (an exercise's state) are shown only where they are asked for |
 | `awaits` | components its files name that the library does not have yet. The check refuses one that is missing and not listed, and one that is listed and has arrived |
 | `works` | only of a place that people work in together (today the Halden quarry): the files of its loose ground and its hard floor, where one arrives, its machines and what is said of it near it. Its `base` is then drawn as the program that runs it says ([how](../50-implementation/deployment.md#the-halden-quarry-in-the-norway-page)) |
@@ -125,12 +126,16 @@ Planned for links such as `?place=Halden&traffic=busy&roads=wet`, which open a s
 
 **The same name in two sets:** a part of `afloat` or `incident` stands in place of the part of that name in `base`, with all that belongs to it: a crane whose boom is down while its ship lies there.
 
-**A block is one statement,** never a list: `{ "long": 80, "wide": 13, "tiers": 3, "fill": 0.8, "seed": 11 }` is a yard of boxes. The page lays it, the same on every computer (`worlds/norway/blocks.ts`).
+**Cars at its gate:** a road that only ends, and ends in a place or within 30 m of it, is *quiet*. No car of the page's traffic drives there by chance, as far back as nothing but service roads leads on beside it, since one that turned round would stand across the gate. A visitor drives there as anywhere.
+
+**A block is one statement,** never a list: `{ "long": 80, "wide": 13, "tiers": 3, "fill": 0.8, "seed": 11 }` is a yard of boxes. `gap` says the metres between them along and across; along it may be down to −0.25, for a fence whose bays share a post. The page lays it, the same on every computer (`worlds/norway/blocks.ts`).
 
 **How it is drawn** (`worlds/norway/standing.ts`):
 
 - Each part appears when its model has come; the first picture waits for none.
-- It is seen from 150 times its largest measure. Beyond the squares that stand, its ground is read from coarse height tiles.
+- It is seen from 150 times its largest measure, and nothing else says how far: a tower of 150 m as far as the place reaches, a machine of 6 m from 900 m.
+- Beyond the squares (about 1 km from the eye) it stands on [the far land](process.md#5-at-the-visitor), its foot a little under the lowest place there. So towers, cranes and ships are landmarks. A part with a height of its own keeps that. When its square comes, it moves to the true ground by a tenth of a pixel a picture. What is nearer than 800 m waits for its square.
+- **What stays out beyond the squares:** the map's buildings, quays and sheds, also those a place changes.
 - Nearer than about 40 m a unit is drawn by its full model, farther by its light one. A model that stands is one mesh for each of its materials, and a block draws all its units with them.
 - A component that the library does not have is not drawn, and the browser's console says so.
 
