@@ -4734,3 +4734,7 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 
 - **Links, moves and driving take what a release changes and three unlike components,** and every component after the release (`bun run check --walks --run-on`).
   In the notes of the whole checks no fault of these rows was found that would have stopped a release: [checks](40-method/checks.md).
+## 2026-12-25 · The few dots that differed in the Norway page test come from the graphics card
+
+- One and the same picture, drawn 350 times inside one step of the page (nothing of the page can change between two), came out twice with 5 and 8 dots off by one step of 255, close together; the other 348 were equal dot for dot (RTX 4090, Chrome on Windows). The lost graphics context has nothing to do with it, nor has the kept scenery.
+- The test (`worlds/norway/check-page.ts`) now takes as "before" what two pictures in a row show, and gives "after" five looks to be the same, dot for dot. No tolerance: a single dot that stays still fails, tried with one.
