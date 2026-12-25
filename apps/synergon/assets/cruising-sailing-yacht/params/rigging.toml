@@ -1,0 +1,22 @@
+# The wires that hold the mast, the tube that rolls the headsail, and the mainsheet. Places as in rig.toml.
+
+[stays]
+wire = { value = 0.004, unit = "m", class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "Own: radius of the wires. 7 to 8 mm wire holds rigs of this size." }
+fore = { value = [4.88, 1.5], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Sail plan: the forestay's foot: ahead of the middle of the hull, above the water. 0.3 m behind the stem." }
+lean = { value = 19.12, unit = "deg", range = 0.5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Worked out: the forestay leans aft by this from upright, from its foot to the front of the mast 15 m above the water." }
+long = { value = 14.29, unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Worked out: the forestay's length between those two points." }
+back = { value = [-0.985, 0.12, 4.2, 1.22], unit = "1", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Sail plan: the backstay ends on the stern here (a share of half the hull's length), and leaves the mast's top this many metres behind its middle line. Own: it forks 4.2 m above the water, and its legs end on the side decks, 1.22 m from the middle, because the stern is open between them." }
+chain = { value = [[0.18, 1.49], [0.3, 1.3]], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Drawing, deck plan: where the shrouds end on the side deck, port side: the upper and middle ones, and the lower one. The drawing has the lower one 0.2 m further in." }
+foil = { value = [0.019, 0.25], unit = "m", class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "Own: radius of the tube round the forestay that the headsail is rolled on, and how far from each end of the stay it ends. Its drum is under the deck." }
+turns = { value = 23.2, unit = "1", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: turns of the tube that roll the whole headsail up: its foot of 4.6 m, 0.2 m a turn, on a roll that grows from 5 to 10 cm across. Not a whole number, so that rolled can be told from set by the tube too." }
+
+[sheet]
+foot = { value = [-4.0, 1.03, 0.03], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Drawing, deck plan: the mainsheet's lower block stands between the wheels: ahead of the middle of the hull. Own: its height above the water, on a post on the cockpit sole, so that the sheet clears the benches with the boom right out, and half the post's thickness." }
+part = { value = [1.72, 0.012], unit = "m", class = "invented", tier = "cosmetic", evidence = "The sheet is drawn as three rods that slide in one another: length and radius of each. Three of 1.72 m reach from 1.72 m with the boom amidships to 5.13 m with the boom right out." }
+turn = { value = [0,4,8,12,17.5,23,29.5,36.5,45,55,66], unit = "deg", class = "invented", tier = "cosmetic", evidence = "The boom's angles for which the sheet's pose is written below, closer together near the middle, where the sheet swings fastest." }
+side = { value = [0,0.17286,0.33494,0.4789,0.64273,0.76976,0.88189,0.96885,1.04196,1.09751,1.13324], unit = "rad", class = "invented", tier = "cosmetic", evidence = "Worked out from the places of the block, the mast and the boom: how far the sheet leans to the boom's side at each of those angles." }
+fore = { value = [0.13897,0.14277,0.15369,0.17052,0.20076,0.23644,0.2828,0.3357,0.40225,0.4823,0.57141], unit = "rad", class = "invented", tier = "cosmetic", evidence = "Likewise: how far it leans forward." }
+out = { value = [0.00665,0.03422,0.11431,0.24015,0.47195,0.75247,1.12407,1.55239,2.09052,2.72754,3.41356], unit = "m", class = "invented", tier = "cosmetic", evidence = "Likewise: how far its upper rod is out. Between the angles its end is at most 13 mm off the boom's eye." }
+block = { value = [0.1, 0.055, 0.035], unit = "m", class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "Own: the block at each end of the sheet: its length, width and thickness." }
+lean = { value = [1.4, 1.2], unit = "rad", class = "invented", tier = "cosmetic", evidence = "How far the sheet may lean to a side and forward." }
+reach = { value = 3.7, unit = "m", class = "invented", tier = "cosmetic", evidence = "How far the upper rod can slide out of the lower one." }

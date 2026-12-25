@@ -4,7 +4,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RectAreaLightUniformsLib } from "three/addons/lights/RectAreaLightUniformsLib.js";
 import { nodesFromGlb, type KNode } from "../../shared/kinematics.ts";
 import type { Manifest } from "../../shared/manifest.ts";
-import { poseFromRest, withFollowers, type JointValue, type Trs } from "../../shared/pose.ts";
+import { poseFromRest, unseen, withFollowers, type JointValue, type Trs } from "../../shared/pose.ts";
 import type { AssetPlace, RoomLighting, RoomRelease } from "../../shared/room.ts";
 import { LIGHTING } from "./room-lighting-params.ts";
 import { patchLightChunks } from "./light-chunks.ts";
@@ -176,6 +176,11 @@ export class PlacedAsset {
   /** Lamp surfaces (materials named light_*) whose glow follows a lamp colour set in the scene's lighting. */
   private readonly lampGlow: THREE.MeshStandardMaterial[] = [];
   readonly rest = new Map<string, Trs>();
+  /** The parts that are not there in the pose it stands in (the manifest's `seen`, shared/pose.ts unseen). Their meshes are off three's layer 0,
+   *  which the camera, a raycaster and the shadows all ask for: not drawn, not picked, no shadow, and `visible` stays what a page or a user made it. */
+  private gone = new Set<string>();
+  /** Counts up whenever other parts are there than before: a page that keeps more than the meshes by a part's state looks again then. */
+  shift = 0;
   planParts: PlanPart[] = [];
   private poseKey?: string;
   private planKey?: string;
@@ -217,6 +222,17 @@ export class PlacedAsset {
       const o = this.objects.get(j.id);
       if (o) this.rest.set(j.id, { t: o.position.toArray(), q: o.quaternion.toArray() });
     }
+    this.see({});
+  }
+
+  /** Whether a mesh's part is there in the pose it stands in. */
+  there(mesh: THREE.Object3D) { return !this.gone.has(mesh.userData.roomMember); }
+  private see(values: Record<string, JointValue>) {
+    const { components, surfaces, joints } = this.asset.manifest;
+    const now = unseen([...components ?? [], ...surfaces ?? []], joints ?? [], values);
+    if (now.size !== this.gone.size || [...now].some(id => !this.gone.has(id))) this.shift++;
+    this.gone = now;
+    for (const mesh of this.parts) if (this.there(mesh)) mesh.layers.enable(0); else mesh.layers.disable(0);
   }
 
   apply(i: AssetPlace,project=true) {
@@ -242,12 +258,13 @@ export class PlacedAsset {
       o.position.fromArray(trs.t);
       o.quaternion.fromArray(trs.q);
     }
+    this.see(values);
   }
 
   private plan(): PlanPart[] {
     this.holder.updateWorldMatrix(true, true);
     const inverse = this.holder.matrixWorld.clone().invert(), mat = new THREE.Matrix4();
-    return this.parts.map(mesh => {
+    return this.parts.filter(mesh => this.there(mesh)).map(mesh => {
       mat.multiplyMatrices(inverse, mesh.matrixWorld);
       const cached=this.projections.get(mesh);
       if (cached?.matrix.equals(mat)) return cached.part;

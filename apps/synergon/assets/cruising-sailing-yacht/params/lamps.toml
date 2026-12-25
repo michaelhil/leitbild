@@ -1,0 +1,14 @@
+# The five navigation lamps, each drawn as its lens alone, and the two places for people.
+
+[lamps]
+lens = { value = [0.03, 0.05], unit = "m", class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "Own: radius and height of a lens." }
+side = { value = [0.9, 0.04, 0.07], unit = "1", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the sidelights hang on the bow rail: where along the boat (a share of half the hull's length), how far outside the rail and below its top in metres. Each is seen from right ahead to 22.5 degrees behind the beam on its own side." }
+stern = { value = 0.07, unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the stern light hangs this far below the top of the stern rail, at the end of its port half beside the way through." }
+mast = { value = [6.5, 0.11], unit = "m", range = 0.5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the mast light: above the water, and ahead of the mast's middle line. Near the lower spreaders, as on most yachts; the rule asks only that it be 1 m above the sidelights." }
+anchor = { value = 0.02, unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the anchor light stands on the mast's top, raised by this much." }
+
+[eye]
+at = { value = [-4.72, -0.7, 1.98], unit = "m", range = 0.05, fact = ["", "", "eye-height"], label = "Eye of a helm of middle size, seated", class = "assumed", basis = "convention", tier = "critical", evidence = "Own: seated on the stern bench behind the starboard wheel, 0.75 m above the seat." }
+across = { value = 90, unit = "deg", label = "Picture from the helm, from side to side", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: wheel, windscreen, mast and the water ahead are in it." }
+high = { value = [50, 64], unit = "deg", label = "Picture from the helm, lowest and highest angle up and down", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how high that picture is at least and at most." }
+seats = { value = [[-4.72, -0.7, 1.23], [-2.9, 0.75, 1.23]], unit = "m", range = 0.1, label = "Seats of the helm and the crew", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the middle of the two seats: the helm's on the stern bench, the crew's on the port bench." }
