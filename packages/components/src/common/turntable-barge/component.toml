@@ -1,0 +1,292 @@
+# A flat barge of the 300 by 90 foot class that carries a turntable for sea cable, as cable goes along the coast or waits at the works' quay. No engine: it is towed. Fictional in name.
+#
+# Does the value set fit together? (own arithmetic, work of 24 December 2026)
+#   it floats       bare 2,457 t; the table's steel and its tower about 500 t, power unit, winch and stores 100 t; the coil as drawn 1,520 m3 at 2.7 t: 4,100 t. Together 7,160 t.
+#                   The drawn hull pushes aside 7,190 t at 3.1 m of draught (sea water 1.025), and 11,660 t at 4.84 m, where the class's sheet says 2,457 + 9,019 = 11,476 t.
+label = "Turntable barge"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own judgement, read from no source."
+
+[properties]
+function = { value = "Carries sea cable where no cable ship is needed: from the works to a store, or out to a ship. A tug tows it; at the quay it lies on lines.", label = "What it does" }
+make = { value = "Grovberg", label = "Make", class = "decided", evidence = "A fictional make and model that stands in for the real ones." }
+model = { value = "LEKTER 91", label = "Model", class = "decided", evidence = "Lekter is Norwegian for barge; 91 is its length in metres. A fictional make and model that stands in for the real ones." }
+not-drawn = { value = ["Tow lines and moorings", "Hoses and cables on deck", "Load marks and signs"], label = "Left out", class = "decided", evidence = "It is seen from the shore and from passing boats." }
+length = { value = "91.44 m", label = "Length", class = "document", evidence = "[1] 300 ft." }
+width = { value = "27.43 m", label = "Beam", class = "document", evidence = "[1] 90 ft." }
+hull-depth = { value = "6.1 m", label = "Depth of the hull, bottom to deck", class = "document", evidence = "[1] 20 ft." }
+draught = { value = "3.1 m", range = 0.15, label = "Draught with table and cable as drawn", class = "computed", evidence = "What it weighs over what the drawn hull pushes aside." }
+draught-loaded = { value = "4.84 m", label = "Greatest draught", class = "document", evidence = "[1] From the data sheet." }
+air-draught = { value = "15.8 m", range = 1, label = "Height over the water, to the crane's top (our own drawing)", class = "computed", evidence = "The deck 3 m over the water, the table's tower and crane on it." }
+displacement = { value = "7160 t", range = 300, label = "Displacement as drawn", class = "computed", evidence = "Bare barge, table, power unit and winch, and the coil: see the top of this file." }
+bare-mass = { value = "2457 t", label = "Weight of the bare barge", class = "document", evidence = "[1] From the data sheet." }
+deadweight = { value = "9019 t", label = "What it may carry", class = "document", evidence = "[1] From the data sheet." }
+towing-speed = { value = "13 km/h", unit = "km/h", range = 4, label = "Speed under tow (our own estimate)", evidence = "About 7 knots, usual for a tug with a flat barge." }
+table-diameter = { value = "23 m", range = 0.6, label = "Table, across", class = "document", evidence = "[2] A published size for 5,000 t." }
+cable-aboard = { value = "4100 t", range = 900, label = "The coil as drawn", class = "computed", evidence = "Its volume, 1,520 m3, at 2.7 t a cubic metre." }
+lights = { value = "Red and green sidelights at the bow, a white sternlight.", label = "Lights at night", class = "document", evidence = "[3] Rule 24 e, a vessel that is towed." }
+sources = { value = [
+  "[1] A barge's data sheet, https://www.jjuc.no/wp-content/uploads/UR901-Data-Sheet.pdf, read",
+  "[2] A trade paper on a hirer's turntable, https://offshorewind.biz/2012/06/22/uk-blue-offshore-finalises-turntable-i-construction, extract",
+  "[3] The collision regulations, https://ecolregs.com/index.php?option=com_k2&view=item&layout=item&id=32&Itemid=396&lang=en, read",
+], label = "Sources" }
+
+[carried.synergon]   # the heading it stands under
+group = "Cable works"
+
+[parts]
+hull = { is = "./hull" }
+skegs = { is = "./skegs" }
+bollards = { is = "./bollards" }
+fenders = { is = "./fenders" }
+towing-brackets = { is = "./towing-brackets" }
+manholes = { is = "./manholes" }
+side-rails = { is = "./side-rails" }
+power-unit = { is = "./power-unit" }
+anchor-winch = { is = "./anchor-winch" }
+turntable = { is = "./turntable" }
+foundation = { is = "./foundation" }
+wheels = { is = "./wheels" }
+drives = { is = "./drives" }
+deck = { is = "./deck" }
+basket = { is = "./basket" }
+core = { is = "./core" }
+cable = { is = "./cable" }
+loading-tower = { is = "./loading-tower" }
+ladder = { is = "./ladder" }
+cabin = { is = "./cabin" }
+puller = { is = "./puller" }
+loading-arm = { is = "./loading-arm" }
+cable-run = { is = "./cable-run" }
+crane = { is = "./crane" }
+light-posts = { is = "./light-posts" }
+sidelight-port = { is = "./sidelight-port" }
+sidelight-starboard = { is = "./sidelight-starboard" }
+sternlight = { is = "./sternlight" }
+
+[types.hull]
+is = "machine-part"
+label = "Hull"
+[types.hull.properties]
+function = { value = "A steel box with bulkheads inside. Both ends rise from the bottom, so that it can be towed." }
+material = "Steel"
+removable = false
+
+[types.skegs]
+is = "machine-part"
+label = "Skegs"
+[types.skegs.properties]
+function = { value = "Two fins aft that keep it straight behind the tug." }
+material = "Steel"
+removable = false
+
+[types.bollards]
+is = "machine-part"
+label = "Bollards"
+[types.bollards.properties]
+function = { value = "For its moorings." }
+material = "Steel"
+removable = false
+
+[types.fenders]
+is = "machine-part"
+label = "Fenders"
+[types.fenders.properties]
+function = { value = "Old tyres between hull and quay." }
+material = "Rubber"
+removable = false
+
+[types.towing-brackets]
+is = "machine-part"
+label = "Towing brackets"
+[types.towing-brackets.properties]
+function = { value = "Hold the two legs of the tow, each with a guide before it." }
+material = "Steel"
+removable = false
+
+[types.manholes]
+is = "machine-part"
+label = "Manholes"
+[types.manholes.properties]
+function = { value = "The way into the tanks." }
+material = "Steel"
+removable = false
+
+[types.side-rails]
+is = "machine-part"
+label = "Side rails"
+[types.side-rails.properties]
+function = { value = "Posts and wires along both sides." }
+material = "Galvanised steel"
+removable = false
+
+[types.power-unit]
+is = "machine-part"
+label = "Power unit"
+[types.power-unit.properties]
+function = { value = "A generator and pumps in a box, for table, puller and winch." }
+material = "Metal sheet"
+removable = false
+
+[types.anchor-winch]
+is = "machine-part"
+label = "Anchor winch"
+[types.anchor-winch.properties]
+function = { value = "Holds the emergency anchor's wire." }
+material = "Steel"
+removable = false
+
+[types.turntable]
+is = "machine-part"
+label = "Turntable"
+[types.turntable.properties]
+function = { value = "The table with its tower, on deck." }
+material = "Steel"
+removable = false
+
+[types.foundation]
+is = "machine-part"
+label = "Foundation"
+[types.foundation.properties]
+function = { value = "A ring on the barge's deck under each ring of wheels." }
+material = "Concrete"
+removable = false
+
+[types.wheels]
+is = "machine-part"
+label = "Wheels"
+[types.wheels.properties]
+function = { value = "Carry the deck and what lies on it." }
+material = "Steel"
+removable = false
+
+[types.drives]
+is = "machine-part"
+label = "Drives"
+[types.drives.properties]
+function = { value = "Two motors opposite each other turn the table through a toothed ring." }
+material = "Steel"
+removable = false
+
+[types.deck]
+is = "machine-part"
+label = "Deck"
+[types.deck.properties]
+function = { value = "The floor that turns." }
+material = "Steel"
+removable = false
+
+[types.basket]
+is = "machine-part"
+label = "Basket wall"
+[types.basket.properties]
+function = { value = "Keeps the coil in. Posts with rails between them: the wall is open, and the cable is seen from outside." }
+material = "Painted steel"
+removable = false
+
+[types.core]
+is = "machine-part"
+label = "Core and column"
+[types.core.properties]
+function = { value = "The cable is laid round it. Its radius is the tightest turn the cable may take. The column carries wires and signals to the deck." }
+material = "Painted steel"
+removable = false
+
+[types.cable]
+is = "machine-part"
+label = "Coiled cable"
+[types.cable.properties]
+function = { value = "Laid turn beside turn, layer on layer." }
+material = "Cable with an outer jacket of plastic"
+removable = false
+
+[types.loading-tower]
+is = "machine-part"
+label = "Loading tower"
+[types.loading-tower.properties]
+function = { value = "Stands still beside the table and carries arm, puller and cabin." }
+material = "Painted steel"
+removable = false
+
+[types.ladder]
+is = "machine-part"
+label = "Ladder"
+[types.ladder.properties]
+function = { value = "The way up." }
+material = "Galvanised steel"
+removable = false
+
+[types.cabin]
+is = "machine-part"
+label = "Operator's cabin"
+[types.cabin.properties]
+function = { value = "From here one sees into the basket, and sets the pace of table and puller." }
+material = "Metal sheet, glass"
+removable = false
+
+[types.puller]
+is = "machine-part"
+label = "Puller"
+[types.puller.properties]
+function = { value = "Two belts hold the cable between them and draw it in or pay it out." }
+material = "Steel, rubber"
+removable = false
+
+[types.loading-arm]
+is = "machine-part"
+label = "Loading arm"
+[types.loading-arm.properties]
+function = { value = "Leads the cable over the wall and down to the coil, in a curve no tighter than it bears." }
+material = "Painted steel"
+removable = false
+
+[types.cable-run]
+is = "machine-part"
+label = "Cable on its way in"
+[types.cable-run.properties]
+function = { value = "The end between the works and the coil." }
+material = "Cable with an outer jacket of plastic"
+removable = false
+
+[types.crane]
+is = "machine-part"
+label = "Crane"
+[types.crane.properties]
+function = { value = "Lifts tools and the cable's end." }
+material = "Painted steel"
+removable = false
+
+[types.light-posts]
+is = "machine-part"
+label = "Posts of the lights"
+[types.light-posts.properties]
+function = { value = "Hold sidelights and sternlight." }
+material = "Galvanised steel"
+removable = false
+
+[types.sidelight-port]
+is = "machine-part"
+label = "Sidelight, port"
+[types.sidelight-port.properties]
+function = { value = "Red, seen from ahead and from port." }
+material = "Coloured glass"
+removable = false
+
+[types.sidelight-starboard]
+is = "machine-part"
+label = "Sidelight, starboard"
+[types.sidelight-starboard.properties]
+function = { value = "Green, seen from ahead and from starboard." }
+material = "Coloured glass"
+removable = false
+
+[types.sternlight]
+is = "machine-part"
+label = "Sternlight"
+[types.sternlight.properties]
+function = { value = "White, seen from astern." }
+material = "Glass"
+removable = false

@@ -1,0 +1,73 @@
+# One piece of a way of rollers on which a works for sea cables leads cable from its halls to turntables and ship, over the heads of the traffic. Fictional in name.
+# Pieces lie end to end; each stands on its own portal.
+label = "Cable way on rollers, 12 m"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own judgement, read from no source."
+
+[properties]
+function = { value = "Carries cable from hall to turntable, or from turntable to ship. The cable is drawn over rollers at walking pace or slower; somebody can walk beside it.", label = "What it does" }
+make = { value = "Grovberg", label = "Make", class = "decided", evidence = "A fictional make and model that stands in for the real ones." }
+model = { value = "RULLEBANE", label = "Model", class = "decided", evidence = "Rullebane is Norwegian for a way of rollers. A fictional make and model that stands in for the real ones." }
+not-drawn = { value = ["The motors that draw the cable", "Bends and slopes", "Stairs up to it"], label = "Left out", class = "decided", evidence = "It is the plain straight piece." }
+length = { value = "12 m", range = 1.5, label = "Length of a piece (our own)", evidence = "At another works a post stands every 12 to 15 m, by eye." }
+width = { value = "3 m", range = 0.5, label = "Width", class = "document", evidence = "[1] The east cable way of the works at Halden." }
+run-height = { value = "8.5 m", range = 0.5, label = "Height of the cable over the ground", class = "document", evidence = "[1] 8 to 9 m." }
+clear-height = { value = "7.35 m", range = 0.5, label = "Free height under it (our own drawing)", class = "computed", evidence = "Under the portal's beam. A lorry is 4.0 to 4.5 m high; a planned works of the kind asks for 8 m [2]." }
+pace = { value = "1 km/h", unit = "km/h", label = "Pace of the cable", class = "document", evidence = "[2] About so." }
+sources = { value = [
+  "[1] The mapping authority's height data through its open services: laser surface model and terrain model, https://hoydedata.no, read",
+  "[2] The environmental report of a planned works of the same kind, https://www.aquora.co.uk/files/uploads/EIA-Report-Chapter-2-Project-Description.pdf, read",
+], label = "Sources" }
+
+[carried.synergon]   # the heading it stands under
+group = "Cable works"
+
+[parts]
+portal = { is = "./portal" }
+sides = { is = "./sides" }
+rollers = { is = "./rollers" }
+walkway = { is = "./walkway" }
+cable = { is = "./cable" }
+
+[types.portal]
+is = "machine-part"
+label = "Portal"
+[types.portal.properties]
+function = { value = "Carries the piece, and leaves the ground free for lorries." }
+material = "Galvanised steel"
+removable = false
+
+[types.sides]
+is = "machine-part"
+label = "Lattice sides"
+[types.sides.properties]
+function = { value = "Two girders that carry rollers and walkway." }
+material = "Galvanised steel"
+removable = false
+
+[types.rollers]
+is = "machine-part"
+label = "Rollers"
+[types.rollers.properties]
+function = { value = "The cable runs on them. The leaning ones keep it in the middle." }
+material = "Steel"
+removable = false
+
+[types.walkway]
+is = "machine-part"
+label = "Walkway"
+[types.walkway.properties]
+function = { value = "For the people who follow the cable's end and look after the rollers." }
+material = "Grating, galvanised steel"
+removable = false
+
+[types.cable]
+is = "machine-part"
+label = "Cable"
+[types.cable.properties]
+function = { value = "A length of sea cable on its way." }
+material = "Cable with an outer jacket of plastic"
+removable = false

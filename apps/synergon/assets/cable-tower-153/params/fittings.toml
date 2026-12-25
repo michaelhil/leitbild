@@ -1,0 +1,25 @@
+# What is fixed to the faces. A place on a face is told as a person before it sees it: across, to the right of its middle, and metres under the roof.
+[windows]
+size = { value = [1.25, 0.10, 0.08, 0.03], unit = "m", range = 0.2, class = "photo", tier = "layout", evidence = "Picture: about 1.2 m square with a light frame; the frame's width and depth and the pane's are our own." }
+ring = { value = 1, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "1: the frame is a frame; 0: a plate with the pane on it, for a distance." }
+x_minus = { value = [[-1.4, 6.9], [-3.0, 12.2], [-3.0, 19.8], [-3.0, 41.5], [-3.0, 49.0], [-3.0, 57.5]], unit = "m", range = 1.5, class = "photo", tier = "layout", evidence = "Picture, from below: six windows, the highest one nearer the middle." }
+y_minus = { value = [[-5.0, 12.0], [-5.0, 25.0], [-5.0, 38.0], [-5.0, 51.0]], unit = "m", range = 5.0, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: no picture of this face." }
+x_plus = { value = [[5.0, 9.0], [5.0, 20.0], [5.0, 31.0], [5.0, 42.0], [5.0, 53.0], [5.0, 64.0], [5.0, 75.0], [5.0, 86.0], [5.0, 97.0]], unit = "m", range = 4.0, class = "photo", tier = "layout", evidence = "A picture of 2024 from another side: one column of eight or nine windows beside the middle; their heights are our own." }
+y_plus = { value = [[5.5, 14.0], [5.5, 34.0], [5.5, 54.0], [5.5, 74.0], [5.5, 94.0]], unit = "m", range = 5.0, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: no picture of this face square on." }
+[louvre]
+face = { value = 2, unit = "count", class = "document", tier = "layout", evidence = "The picture shows the head on the right of the louvres' face, the laser map has it on the side that bears 208 degrees: so this face bears 298 degrees, away from the door." }
+at = { value = [[2.4, 100.6, 2.0, 1.4], [2.4, 92.8, 2.1, 2.1]], unit = "m", range = 1.5, class = "photo", tier = "layout", evidence = "Picture: two louvres to the right of the windows: across, height over the ground, width and height." }
+depth = { value = [0.10, 0.06], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far a louvre stands out; its frame's bar and its slats' depth." }
+slats = { value = 8, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Slats in a louvre." }
+[door]
+size = { value = [4.0, 2.4, 2.6, 0.08, 0.06], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: a door at the foot: how far across, its width and height, the depth of its frame and its bars. The hall round the foot hides it." }
+roof = { value = [0.9, 0.08, 0.15], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a small roof over the door: how far out, how thick, how much wider." }
+[stair]
+face = { value = 1, unit = "count", class = "photo", tier = "layout", evidence = "Picture: a spiral stair on the face to the left of the louvres', opposite the head." }
+at = { value = [2.5, 1.08, 1.0, 0.09], unit = "m", range = 0.3, class = "photo", tier = "layout", evidence = "Picture: about 2 m out from the wall, from the ground to the roof. How far along the face it stands is not seen: our own, as on the older tower." }
+step = { value = [3.2, 0.05, 1.05, 0.025], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the rise of one turn (16 steps of 0.20 m), a step's thickness, the rail's height and radius." }
+fine = { value = [16.0, 5.0, 1.0, 2.0], unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Steps drawn in a turn, facets round a rail, an upright at every step (1) or none (0), how many rails." }
+[landings]
+size = { value = [0.8, 1.3, 1.2, 1.15, 0.05], unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "As on the older tower." }
+under = { value = [4.5, 14.0, 27.5, 46.0, 54.0, 62.5, 74.0, 85.0], unit = "m", range = 3.0, class = "photo", tier = "layout", evidence = "Picture, from the side and below: dark platforms beside the stair at about these depths under the roof." }
+door = { value = [0.95, 2.1, 0.06], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a door's width, height and how far it stands out." }

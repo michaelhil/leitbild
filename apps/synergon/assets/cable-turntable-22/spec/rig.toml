@@ -1,0 +1,51 @@
+# An outdoor turntable for sea cable: a basket 22 m across that turns on a ring of wheels, a tower beside it with an arm that lays the cable in, a small crane. Yellow. Partly full.
+# Its facts are the shared component's (packages/components/src/common/cable-turntable-22). Fictional in name: it bears no mark and no word.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the ground on the turning axis; X points from the axis to the loading tower, the side the cable comes from.
+# The table turns by one joint; tower, arm and crane stand still. No [ways] and no clearance: a large plain thing that nothing comes off.
+
+asset = "cable-turntable-22"
+title = "Cable turntable, 22 m"
+frame = "Metres, right-handed, Z up. The origin is on the ground on the turning axis; X points to the loading tower."
+groups = ["table", "loading"]
+stage = { min = [-13, -13, 0], max = [17, 13, 13] }
+
+[light]
+groups = ["table", "loading"]
+triangles = 13500
+
+[materials]
+yellow         = { color = "#dfa91a", metallic = 0.1, roughness = 0.55 }
+steel_grey     = { color = "#7b8388", metallic = 0.5, roughness = 0.55 }
+steel_dark     = { color = "#3a3e42", metallic = 0.5, roughness = 0.60 }
+drive_blue     = { color = "#35506b", metallic = 0.2, roughness = 0.50 }
+cabin_white    = { color = "#e4e6e4", metallic = 0.1, roughness = 0.45 }
+glass_dark     = { color = "#22282d", metallic = 0.0, roughness = 0.15 }
+concrete_plain = { color = "#a9a59c", metallic = 0.0, roughness = 0.92 }
+cable_black    = { color = "#1d1e20", metallic = 0.0, roughness = 0.70 }
+
+[nodes]
+C_cable_turntable_22 = { label = "Cable turntable, 22 m", assembly = true }
+D_floor = { parent = "C_cable_turntable_22", label = "On the ground, on the turning axis" }
+C_foundation = { parent = "C_cable_turntable_22", group = "table", label = "Foundation" }
+C_wheels = { parent = "C_cable_turntable_22", group = "table", label = "Wheels" }
+C_drives = { parent = "C_cable_turntable_22", group = "table", label = "Drives" }
+C_table = { parent = "C_cable_turntable_22", group = "table", label = "Table", assembly = true, joints = ["J_table"] }
+C_deck = { parent = "C_table", group = "table", label = "Deck" }
+C_basket = { parent = "C_table", group = "table", label = "Basket wall" }
+C_core = { parent = "C_table", group = "table", label = "Core and column" }
+C_cable = { parent = "C_table", group = "table", label = "Coiled cable" }
+C_loading_tower = { parent = "C_cable_turntable_22", group = "loading", label = "Loading tower" }
+C_ladder = { parent = "C_loading_tower", group = "loading", label = "Ladder" }
+C_cabin = { parent = "C_loading_tower", group = "loading", label = "Operator's cabin" }
+C_puller = { parent = "C_loading_tower", group = "loading", label = "Puller" }
+C_loading_arm = { parent = "C_loading_tower", group = "loading", label = "Loading arm" }
+C_cable_run = { parent = "C_loading_tower", group = "loading", label = "Cable on its way in" }
+C_crane = { parent = "C_loading_tower", group = "loading", label = "Crane" }
+D_cable_in = { parent = "C_cable_turntable_22", label = "Where the cable comes to the tower; z toward where it comes from", pos = ["tower.at + cable.from", "0", "arm.line[1]"], rpy = ["0", "pi / 2", "0"] }
+
+[joints]
+J_table = { type = "revolute", axis = [0, 0, 1], lower = "-pi", upper = "pi", neutral = "0", kind = "adjustment", evidence = "seen", locked = false }
+
+[motion]
+J_table = ["C_table", "C_deck", "C_basket", "C_core", "C_cable"]
