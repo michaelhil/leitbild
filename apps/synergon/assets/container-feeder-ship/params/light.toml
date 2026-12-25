@@ -1,0 +1,23 @@
+# The light version for a ship seen from a distance (spec/rig.toml [light], generator/light.ts): other numbers, in each record's own unit,
+# only for records that say how finely something is drawn (`fine = true` there). A size or a place cannot be given here; the build refuses it.
+
+[hull]
+steps = [6, 2]
+
+[bulb]
+round = 8
+
+[fore]
+steps = 4
+
+[funnel]
+round = 6
+
+[mast]
+round = 4
+
+[lifeboat]
+round = 8
+
+[lamps]
+round = 4
