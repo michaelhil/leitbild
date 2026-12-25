@@ -27,7 +27,7 @@ export const controls: readonly Control[] = [
   { signal: "steer", label: "Helm", ends: ["Right", "Left"], from: -1, by: [["KeyD", "axis0"], ["KeyA", "-axis0"]] },
   { signal: "ahead", label: "Thrust handle (it stays)", ends: ["Astern", "Ahead"], from: -1, by: [["KeyS", "button6"], ["KeyW", "button7"]] },
   // the simple way: orders; a steersman moves helm and handle
-  { signal: "go", label: "Ordered speed", ends: ["Slower", "Faster"], from: -1, by: [["ArrowDown"], ["ArrowUp"]], stick: "Orders", glyphs: ["drive-back", "drive-ahead"] },
+  { signal: "go", label: "Ordered speed", ends: ["Slower", "Faster"], from: -1, by: [["ArrowDown"], ["ArrowUp"]], stick: "Orders", glyphs: ["sail-back", "sail-ahead"] },
   { signal: "turn", label: "Ordered course", ends: ["Right", "Left"], from: -1, by: [["ArrowRight"], ["ArrowLeft"]], stick: "Orders", glyphs: ["steer-right", "steer-left"] },
 ];
 /** A lever is touched when it is this far from its rest, and held at its end from here on. A key takes a third of a second to bring a
