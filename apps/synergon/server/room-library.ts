@@ -72,6 +72,7 @@ export const editions = [
   { asset: "electric-regional-train", version: "1" },
   { asset: "freight-container-40", version: "1" },
   { asset: "freight-container-20", version: "1" },
+  { asset: "reach-stacker", version: "1" },
   { asset: "security-fence", version: "1" },
   { asset: "sliding-gate", version: "1" },
   { asset: "guard-booth", version: "1" },
