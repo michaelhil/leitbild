@@ -45,6 +45,13 @@ export function edge(outline: readonly LonLat[]) { const at = outline.map((p) =>
 export function cleared(places: Register = PLACES) {
   const all = Object.values(places).filter((p) => p.clears.includes("growth")).map((p) => edge(p.outline)); return all.length ? (e: number, n: number) => all.some(({ ring, box: [w, s, x, y] }) => e >= w && e <= x && n >= s && n <= y && holds(ring, e, n)) : undefined;
 }
+/** m from a place's outline: a road that ends no farther off ends at that place. */ const GATE = 30;
+/** Whether a point of the national grid lies in a place or at its edge, as its gate does; nothing where there is no place. */
+export function atPlace(places: Register = PLACES) {
+  const all = Object.values(places).map((p) => edge(p.outline)); if (!all.length) return undefined;
+  const by = (ring: readonly number[], e: number, n: number) => { for (let k = 0, q = ring.length - 2; k < ring.length; q = k, k += 2) { const x = ring[q]!, y = ring[q + 1]!, dx = ring[k]! - x, dy = ring[k + 1]! - y, u = Math.max(0, Math.min(1, ((e - x) * dx + (n - y) * dy) / (dx * dx + dy * dy || 1))); if (Math.hypot(x + dx * u - e, y + dy * u - n) <= GATE) return true; } return false; };
+  return (e: number, n: number) => all.some(({ ring, box: [w, s, x, y] }) => e >= w - GATE && e <= x + GATE && n >= s - GATE && n <= y + GATE && (holds(ring, e, n) || by(ring, e, n)));
+}
 /** Whether the boxes of two lines meet, each x and y in turn. */
 function meets(a: ArrayLike<number>, b: ArrayLike<number>) { for (const k of [0, 1]) { let lo = Infinity, hi = -Infinity, low = Infinity, high = -Infinity; for (let i = k; i < a.length; i += 2) { lo = Math.min(lo, a[i]!); hi = Math.max(hi, a[i]!); } for (let i = k; i < b.length; i += 2) { low = Math.min(low, b[i]!); high = Math.max(high, b[i]!); } if (hi < low || lo > high) return false; } return true; }
 /** What is left of a road where the sea is dug out: its stretches outside the rings, each still at its place on the whole way. A road on a bridge or in a tunnel stays. */

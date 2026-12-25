@@ -214,3 +214,13 @@ test("two short dead ends whose only way out has not come: a car that got in goe
   const T = traffic({ roads: R, seed: "t", cars: 1 }), c = T.cars[0]!; let longest = 0; for (let k = 0; k < 1200; k++) { T.step(); longest = Math.max(longest, c.next?.long ?? 0); }
   expect(Math.hypot(c.x, c.y)).toBeLessThan(12); expect(longest).toBeGreaterThan(100); expect(longest).toBeLessThan(400);
 });
+test("the way to a gate told quiet: no background car drives there, as far back as only service roads lead on beside it, whichever roads came first; without the word they do; a car driven by a person does", () => {
+  const key = (p: XY) => p.join(","), road = (id: number, a: XY, b: XY, more: Partial<Stretch> = {}): Stretch => ({ id: [id], a: key(a), b: key(b), line: [a, b], kind: "residential", oneway: 0, round: false, level: 0, ...more });
+  const roads = (quiet: boolean) => [road(1, [0, 0], [300, 0]), road(2, [300, 0], [600, 0]), road(3, [600, 0], [600, 300]), road(4, [600, 300], [0, 300]), road(5, [0, 300], [0, 0]), road(6, [300, 0], [300, -150]), road(7, [300, -150], [300, -300], { ends: [true, false], ...(quiet ? { quiet: [true, false] } : {}) }), road(8, [300, -150], [400, -150], { kind: "service", ends: [true, false] })];
+  const nodes = [...new Set(roads(true).flatMap((r) => [r.a, r.b]))], quietOf = (R: Roads) => R.edges.filter((e) => e.quiet).map((e) => e.road + (e.back ? "-" : "+")).sort();
+  const whole = network(); addRoads(whole, { roads: roads(true), nodes }); expect(quietOf(whole)).toEqual(["6+", "7+"]);
+  for (const order of [nodes, [...nodes].reverse()]) { const R = network(), given = new Set<Stretch>(), all = roads(true); for (const n of order) { const at = all.filter((r) => (r.a === n || r.b === n) && !given.has(r)); for (const r of at) given.add(r); addRoads(R, { roads: at, nodes: [n] }); } expect(quietOf(R)).toEqual(["6+", "7+"]); }
+  const south = (quiet: boolean) => { const R = network(); addRoads(R, { roads: roads(quiet), nodes }); let there = 0, cars = 0; for (const seed of ["a", "b", "c"]) { const T = traffic({ roads: R, seed, cars: 0, perKm: 6, most: 20 }); T.wake([{ x: 300, y: 0, r: 700, sight: 100 }], []); for (let k = 0; k < 6000; k++) { T.step(); cars = Math.max(cars, T.cars.length); for (const c of T.cars) if (c.y < -20 && Math.sin(c.h) < -.9) there++; } } expect(cars).toBeGreaterThan(3); return there; };
+  expect(south(true)).toBe(0); expect(south(false)).toBeGreaterThan(100);
+  const R = network(); addRoads(R, { roads: roads(true), nodes }); const T = traffic({ roads: R, seed: "me", cars: 0 }); expect(typeof T.unit("me", [298, -60], { len: 4.6 })).not.toBe("string"); T.send("me", [300, -280]); for (let k = 0; k < 600; k++) T.step(); expect(T.cars[0]!.y).toBeLessThan(-250);
+});
