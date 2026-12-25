@@ -246,6 +246,7 @@
       ],
       "sets": {"base":"moss-harbour.json","afloat":"moss-harbour-afloat.json","incident":"moss-harbour-incident.json"},
       "piers": [[10.6536651,59.4290443],[10.6570685,59.426299],[10.6568531,59.4255332]],
+      "walls": [{"at":[10.6587815,59.4251499],"height":3.1,"colour":"#6d4a36"},{"at":[10.6587236,59.427156],"height":3.1,"colour":"#6d4a36"},{"at":[10.658679,59.4296364],"height":3.1,"colour":"#6d4a36"}],
       "awaits": []
     },
     "halden-cable-works": {

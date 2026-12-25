@@ -76,7 +76,7 @@ In both survey and set the ship lies bow south and the ferry in the inner berth:
 - **Five blocks** beside the port road stand up to 1.15 m further from it than the survey has them: the page sets a row of poles with wires along such a road, and boxes reached into it.
 - **Two mooring points** on the shore south of the container quay are left out. Each is a concrete block in the water with two narrow walkways. The map has them as piers, and the page would draw solid decks with leisure boats there. No component of the library is like them.
 - **The chimney** of the works behind the railway, 75 m high on the map, is not drawn by the page. In the real view it stands out from far away.
-- **The steel wall along the railway.** On the land side of the tracks stands a rusty steel wall about 3 m high. The page draws it low and grey, since it knows only that a wall is there.
+- **The steel wall along the railway.** On the land side of the tracks stands a rusty steel wall. The page's map says only that a wall is there, so the place's entry tells its height and colour (`walls`): 3.1 m all along, the survey's median, though it is over 4 m in places. The brown is chosen by eye. From far off the page draws no walls at all.
 - **Colours** of the boxes are drawn by chance from five. The survey has no colours.
 - **The new electric crane** that the port has announced for 2026 is not here: no open source shows it.
 - **The gates and the fence.** In July 2018 the two main gates were folding ones, and the fence beside them was plain mesh on a low concrete wall, with no barbed wire to be seen. The library's gate slides, and its fence stands on the ground and has barbed wire.

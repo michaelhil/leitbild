@@ -218,4 +218,4 @@ With the components themselves, the same day:
 | | South of the quay lie two mooring points, no boats. The page's decks and boats there are taken out |
 
 The steel wall is on the map (way 1220577297, metal, 721 m). By the survey its top is about 3 m above the ground beside the tracks, 4 m or more in places. It belongs to the railway, not to
-this place, so it is not in the files. The picture does not show whether a fence stands on the port's side.
+this place, so it is no part in the files; the place's entry tells the map's wall its height and colour. The picture does not show whether a fence stands on the port's side.
