@@ -71,9 +71,9 @@ export const editions = [
   { asset: "safety-injection-accumulator", version: "1" },
   { asset: "electric-regional-train", version: "1" },
 ] as const;
-/** The one asset a part check is about (tools/check.ts --asset names it for its own tools), and the editions a run builds: that asset's,
- *  and without one all of them. */
-export const PART = process.env.SYNERGON_ASSET, toBuild = editions.filter((e) => !PART || e.asset === PART);
+/** The one asset a part check is about (tools/check.ts --asset names it for its own tools), or a few with commas between (the Norway page's lab), and the
+ *  editions a run builds: those assets', and without any all of them. */
+export const PART = process.env.SYNERGON_ASSET, toBuild = editions.filter((e) => !PART || PART.split(",").includes(e.asset));
 
 /** Where an edition is built from: assets/<asset>/releases/<version>/params and /spec where those folders exist, else the
  *  asset's own params and spec. Both paths are absolute. */

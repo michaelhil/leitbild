@@ -5,7 +5,7 @@
 // Settings changed here are kept for this browser tab (sessionStorage) and taken again when the page loads, before the world is made.
 import { Color } from "three"; import { change, defaults, settings, SETTINGS, type Name } from "../settings.ts";
 import type { Found } from "../names.ts"; import { World } from "../world.ts";
-import { bearingOf, eyeAsked, keysOf, logged, textOf, turns, type Entry } from "./rules.ts"; import { CHANNEL, type Heard } from "./watch.ts"; import { frameFigures, middle, timingOf } from "./timing.ts"; import { fillOf, greyOf, skyOf, WIDE, type Seen } from "./fill.ts"; import { listen, now as clock, take, type Ev } from "../trace.ts";
+import { named, show } from "../register.ts"; import { bearingOf, eyeAsked, keysOf, logged, textOf, turns, type Entry } from "./rules.ts"; import { CHANNEL, type Heard } from "./watch.ts"; import { frameFigures, middle, timingOf } from "./timing.ts"; import { fillOf, greyOf, skyOf, WIDE, type Seen } from "./fill.ts"; import { listen, now as clock, take, type Ev } from "../trace.ts";
 
 /** What the page itself offers (../visit.ts sets it once the map's names have come). */
 interface Visiting { go(e: number, n: number, title: string): Promise<void>; find(name: string): Found; readonly world?: World; readonly live: boolean; readonly at: { east: number; north: number; turn: number }; readonly way: string; hold(turn: number, tilt: number, high: number): void }
@@ -71,7 +71,7 @@ async function travel(v: Visiting, e: number, n: number, mode: string) {
 /** The eye as the camera has it now: above the sea and the ground, and the pitch of its look (degrees, negative looks down). */
 const eyeNow = (w: World) => { const eye = w.camera.position, m = w.camera.matrixWorld.elements; return { eyeAboveSea: round(eye.y), eyeAboveGround: round(eye.y - w.ground(eye.x, eye.z, eye.y)), pitch: round(bearingOf(-m[8]!, -m[9]!, m[10]!).pitch) }; };
 /** Waits until the squares round the eye stand and the picture has all its detail (the page's own `settled` and `framed`), three looks running; says so after `ms`. */
-async function detailed(w: World, ms = 120_000) { const t0 = performance.now(); for (let calm = 0; calm < 3; await sleep(100)) { if (w.country.failed) throw new Error("the map stopped loading: " + w.country.failed); if (performance.now() - t0 > ms) throw new Error(`the squares in view did not all stand in detail within ${ms / 1000} s (${w.country.state.coming.length} squares coming, ${w.pieces.late} pieces late): ${text("wait") || "no word on the page"}`); calm = w.country.settled && w.country.framed ? calm + 1 : 0; } }
+async function detailed(w: World, ms = 120_000) { const t0 = performance.now(); for (let calm = 0; calm < 3; await sleep(100)) { if (w.country.failed) throw new Error("the map stopped loading: " + w.country.failed); if (performance.now() - t0 > ms) throw new Error(`the squares in view did not all stand in detail within ${ms / 1000} s (${w.country.state.coming.length} squares coming, ${w.pieces.late} pieces late): ${text("wait") || "no word on the page"}`); calm = w.country.settled && w.country.framed && w.standing.settled ? calm + 1 : 0; } }
 
 type Command = { args: string; what: string; example: string; run: (...a: never[]) => unknown };
 const commands: Record<string, Command> = {
@@ -112,6 +112,8 @@ const commands: Record<string, Command> = {
         squares: s ? { built: s.squares.length, coming: s.coming.length, settled: c!.settled, latePieces: w!.pieces.late } : undefined, builders: w ? { busy: c!.working, of: w.pieces.working.length } : undefined,
         fps: span > 0 ? round((frames.length - 1) / span) : 0, slowestFrameMs: gaps.length ? round(Math.max(...gaps)) : 0, ...(c?.failed ? { failed: c.failed } : {}), settingsChanged: kept(), ...(stale().length ? { needRebuild: stale() } : {}) };
     } },
+  stands: { args: "sets?", what: "What stands in the special places within reach, once all of it has come: each part with its place, set and component, whether it is drawn, and for its first unit its spot on the national grid, its height above the sea (y), and the ground and the water there. `sets` (\"incident\", \"<place>/afloat\") are shown from now on beside what always stands; left out: as now.", example: "await lab.stands([\"incident\"])",
+    async run(sets) { const v = await ready(); if (sets) show(named([sets].flat() as string[])); if (!v.world) throw new Error("nowhere yet: lab.go first"); await sleep(200); await detailed(v.world); return v.world.standing.state; } },
   errors: { args: "all?", what: "Console errors and warnings, uncaught errors and failed requests (of the page and its builders) since last asked; lab.errors(true): since the page opened (across lab.rebuild: the first page).", example: "await lab.errors()",
     run: async (everything?: boolean) => { const out = everything ? [...all] : fresh; fresh = []; return out; } },
   picture: { args: "{ width?, type?, quality? }", what: "The 3-D view as a data address (image/jpeg or image/png), `width` dots wide (default 960), as tall as the view's shape asks.", example: "(await lab.picture({ width: 640 })).data",

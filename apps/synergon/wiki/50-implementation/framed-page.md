@@ -55,6 +55,12 @@ In, from `window.parent` only, and only from `https://leitbild.app`, `https://le
 | `flies` | it goes straight through the air: drawn about 60 m over the ground while it moves, on the ground where it stops |
 | `model` | the shared component that describes the unit's type, when it names one: the library's asset of that name is shown |
 
+What is shown of the special places (harbours, works: [the register](../79-geo-data/data-types.md#a-special-place-one-entry-in-the-register)) beside what always stands there, in a message of its own, at any time and again whenever it changes. A set left out is taken away. Leave `afloat` out where you tell vessels of your own:
+
+```json
+{ "type": "places", "sets": ["<place>/incident"] }
+```
+
 The background traffic about the vehicle, when the sender has any, comes in the same message:
 
 ```json

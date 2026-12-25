@@ -4,6 +4,6 @@
   "label": "Horten harbour, a ferry at the south berth",
   "conditions": {},
   "parts": {
-    "ferry": { "is": "double-ended-car-ferry", "label": "Car ferry", "at": { "lon": 10.4896586, "lat": 59.4112026, "turn": -59.3 } }
+    "ferry": { "is": "double-ended-car-ferry", "label": "Car ferry", "at": { "lon": 10.4896586, "lat": 59.4112026, "turn": -59.3 }, "set": { "J_gate_2": 1.57, "J_flap_2": 1.57 } }
   }
 }

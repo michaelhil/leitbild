@@ -25,10 +25,10 @@ tags: [harbour, place, norway, sources]
 | South berth | The mapped end of its ramp (node 2371148623), 1 m from the national map | The ramp's last stretch, 149° out to sea | Documented by two sources; heading within 3° |
 | Toll portal | The middle of three of the four mapped points (nodes 2371148617, 845403893, 2371148686); the fourth (2371148601) is left out | The mapped lanes there, 015° | The place is documented; one portal over three lanes is a **simplification**. The mapped lanes cross its line 6 m either side of the middle, and its feet stand 8.75 m out |
 | Ticket roof | The middle of the mapped roof (way 958306361) | The roof's long side | Documented; measured 5.4 m over the road |
-| Portal crane | A crane seen in the national surface model, 97 m along the face from the pier's north corner. Its rails are placed by the component's own sheet, 7.8 m behind the face | Square to the face, which runs 154° | The place is measured; the distance from the edge is the component's |
+| Portal crane | A crane seen in the national surface model, 97 m along the face from the pier's north corner. Its middle stands 7.8 m behind the face, by the component's own sheet; the rails themselves are not drawn | Square to the face, which runs 154° | The place is measured; the distance from the edge is the component's |
 | Charging tower | The place the berth component keeps for it | The same | **Assumed.** No open source shows any charging gear |
-| Boxes | On the open deck near the pier's landward end, 24 m behind the face | Along the face | **Assumed.** A photograph of 2019 shows a few red containers on the shore near by; a street view of 2012 shows steel on the yard and no boxes |
-| Ferry | Its landing shelf at the nose of the south bridge, with **end 2** to land | The berth's | Derived. A double-ended ferry does not turn on the crossing. In Moss it lies with end 1 to land, so here it is end 2, and only so does its charging hatch, 5 m from amidships, come to the charging tower. The one real ship in the surface model lay at 144°, five degrees off |
+| Boxes | On the open deck near the pier's landward end, 24 m behind the face | Along the face | **Assumed.** A photograph of 2019 shows a few containers on the shore near by, all of them red, so these are red too; a street view of 2012 shows steel on the yard and no boxes |
+| Ferry | Its landing shelf at the nose of the south bridge, with **end 2** to land | The berth's | Derived. A double-ended ferry does not turn on the crossing. In Moss it lies with end 1 to land, so here it is end 2, and only so does its charging hatch, 5 m from amidships, come to the charging tower. The one real ship in the surface model lay at 144°, five degrees off. It lies as when cars drive on: the gate of end 2 raised and its flap down on the bridge, end 1 shut |
 
 The berths are set by the point where the land's road begins, 19.5 m landward of the bridge's nose. In the south berth's own frame the mapped shore lies within a metre of the component's quay front (Y 11 to 13 m against 11.7 m).
 
@@ -40,7 +40,7 @@ The page draws the map's buildings and guesses the height of those that have non
 |---|---|---|
 | Shed north-west of the cargo pier | 9.5 m | L-shaped, 83 × 41 m. Red, *estimated* by eye |
 | Shed west of the cargo pier | 5.8 m | 61 × 42 m. Dark red, *estimated* by eye |
-| Tower on the finger pier | 15.4 m | The map gives it four levels, but it is no house: a street view of August 2026 shows a closed, green-clad tower, narrower in the middle. Green, *estimated* by eye. Drawn as a plain block. Its use is not known; whether it is the real charging tower was looked at, and it is probably not (below) |
+| Tower on the finger pier | 15.4 m | The map gives it four levels, but it is no house: a street view of August 2026 shows a closed, green-clad tower, narrower in the middle. Green, *estimated* by eye. Drawn as a plain block: told as a shed, the one kind the page gives no rows of windows. Its use is not known; whether it is the real charging tower was looked at, and it is probably not (below) |
 | Terminal on the south pier | 9.1 m | The map has an older, smaller outline |
 | Long building by the waiting lanes | 9.9 m | |
 | Harbour office | 9.3 m | Probably: the harbour's weather mast stands beside it |
@@ -68,11 +68,12 @@ Three of the map's buildings are taken away:
 | Quay | Level | Why |
 |---|---|---|
 | Cargo pier, on its four mapped corners | 2.3 m | Measured: 2.30 and 2.33 m along its two long sides |
+| Finger pier, on the map's own outline, in one with the north landing | 2.62 m at the landing, falling evenly to 2.3 m at its end | Measured: 2.3 m. The fall only takes up the landing's chosen level |
 | Both ferry landings and the south pier | 2.62 m | **Chosen.** The berth's road lies 2.20 m over its own zero and the page's sea stands at 0.42 m, so at this level ferry and bridge meet. Measured are 3.1 m at the hinges, 2.7 m on the road 15 m back and 2.3 m on the pier |
 
 - Under each bridge, and under the berth component's own quay on piles, the files say water. Without that the page draws ground and road there: the ground model holds the real south bridge as ground about 3 m high, and the mapped roads run on to the bridges' ends.
 - The south pier's ring begins behind the component's quay, so that no two decks lie in one plane. The map's terminal building reaches 2.8 m on to that quay.
-- The finger pier is the map's own, drawn by the page.
+- The finger pier's outline is the map's. It may lie 2 to 3 m too far north: the national topographic map, a cross-check only, draws it so.
 
 ## How it was checked
 
@@ -85,7 +86,16 @@ On 2026-12-24 a script laid each part's footprint over the open data, at 13 poin
 | Do parts stand in each other, or in a mapped building? | Only the south berth's side quay under the mapped terminal, and the charging tower on that quay, where it belongs |
 | Is each file a valid scene, and are all missing components listed? | Yes |
 
-This is a check of the data, not of the picture. The same questions must be asked of the page once it draws places.
+On 2026-12-25 the page itself was asked, with all seven standing parts and the ferry drawn:
+
+| Question | Answer |
+|---|---|
+| What does each part stand on? | The two berths at 2.64 m, the toll portal at 2.71 m, the ticket roof at 2.62 m, the crane and the boxes at 2.30 m. The ferry floats at 0.42 m |
+| Does the ferry meet its bridge, and the road both bridges? | Yes, in height and in line |
+| What does the place cost? | At one fixed view over the water: 61 draw calls more (345, not 284) and 70,426 triangles more (6 %). Two runs with the parts and two without opened equally fast, within the scatter between runs |
+| How much is loaded? | 4.0 MB of models in full or 2.5 MB in their light versions, and under 2 kB of scene files |
+
+The narrow wedge of water between the two landings is in the map's own shoreline.
 
 ## Sources and licences
 

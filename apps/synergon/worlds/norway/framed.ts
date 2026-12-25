@@ -9,9 +9,10 @@
 //   in   { type: "set", eye: { from: "body", body: <id> }, vehicles: [], when, rate, bodies, lit, shut }   what runs on it and stands beside it, and which body to be in (./bodies.ts)
 //        … and with eye.hand: { at, says, keys: [{ id, label, key }, …] } the handle of that body is in the person's hands
 //   out  { type: "hand", body, does }                                                         what they ask of it: "up" or "down", one step of the handle, or the id of one of its keys; the page round this one does it, or not
+//   in   { type: "places", sets: ["<place>/<set>", …] }                                     what is shown of the special places beside what always stands there (./register.ts), at any time and again whenever it changes; a set left out is taken away
 //   out  { type: "refused", vehicle, why }                                                    it cannot be driven there
 // Only the page round it is heard, and only Leitbild's: whoever else frames this page shows a page that waits.
-import type { Start } from "./builder.ts"; import { lonLat, mercator } from "../../packages/ground/frame.ts"; import { Aboard, Bodies, handleIn, sightIn } from "./bodies.ts"; import { Chase } from "./chase.ts"; import { Course, courseIn } from "./course.ts"; import { Drive } from "./drive.ts"; import { Goal } from "./goal.ts"; import { Others } from "./others.ts"; import { Pilot } from "./pilot.ts"; import { Ride } from "./ride.ts"; import { Behind, behindIn, carsIn, Told } from "./told.ts"; import { handIn, placesIn, seatIn } from "./track.ts"; import { visit, type Spot, type Way } from "./visit.ts"; import type { Works } from "./works.ts";
+import type { Start } from "./builder.ts"; import { lonLat, mercator } from "../../packages/ground/frame.ts"; import { Aboard, Bodies, handleIn, sightIn } from "./bodies.ts"; import { Chase } from "./chase.ts"; import { Course, courseIn } from "./course.ts"; import { Drive } from "./drive.ts"; import { Goal } from "./goal.ts"; import { Others } from "./others.ts"; import { Pilot } from "./pilot.ts"; import { named, setsIn, show } from "./register.ts"; import { Ride } from "./ride.ts"; import { Behind, behindIn, carsIn, Told } from "./told.ts"; import { handIn, placesIn, seatIn } from "./track.ts"; import { visit, type Spot, type Way } from "./visit.ts"; import type { Works } from "./works.ts";
 
 const LEITBILD = /^(https:\/\/leitbild\.(app|ai)|http:\/\/(127\.0\.0\.1|localhost)(:\d+)?)$/;
 /** m: a street this near to where the vehicle stands is the one it is driven on. */ const NEAR = 30;
@@ -41,6 +42,7 @@ export async function framed(files: Parameters<typeof visit>[0] & Pick<Start, "c
   };
   addEventListener("message", (m) => {
     if (m.source !== window.parent || !LEITBILD.test(m.origin)) return;
+    const sets = setsIn(m.data); if (sets) { show(named(sets)); return; }
     const told = courseIn(m.data); if (told) { if (!line) { files.course = told; line = aboard.bodies = new Bodies(new Course(told)); } return; }
     const sight = line && sightIn(m.data, line.course); if (line && sight) { const was = line.seat; line.hear(sight); if (aboard.takes(handleIn(m.data))) page.relever(); const at = line.spot(sight.seat); if (at && was !== sight.seat) doing = doing.then(() => page.go(at.e, at.n, aboard.title)); return; }
     const all = placesIn(m.data); if (!all) return; others.hear(all); const about = carsIn(m.data), car = behindIn(m.data); /* units that stand were last told of long ago: the cars' own time is the fresh one */ if (about) others.word(about.when); cars.hear(about ?? { when: 0, cars: [] }); hand = handIn(m.data); drive.waits = pilot.waits = hand === "waits";

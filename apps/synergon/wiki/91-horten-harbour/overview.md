@@ -2,7 +2,7 @@
 title: "Horten harbour: a place in the 3D Norway"
 tldr: The ferry harbour and the cargo pier of Horten, set into the generated Norway page as data. Two ferry berths, a toll and ticket point, a pier with one crane on rails and a short row of boxes. There is no container terminal in Horten, so none is shown.
 status: draft
-updated: 2026-12-24
+updated: 2026-12-25
 order: 1
 tags: [harbour, place, norway, ferry]
 ---
@@ -14,7 +14,7 @@ tags: [harbour, place, norway, ferry]
 - **What:** the harbour of Horten on the Oslofjord: two ferry berths, the way to them past toll and tickets, and a cargo pier with a crane.
 - **How:** three data files and nothing else. They also say where the ground is a quay and where there is water under a ferry bridge. The rest of the ground, the sea, the roads, the waiting lanes and most houses are the generated Norway page's own.
 - **From:** open map and height data, the port's own pages and photographs that were only looked at. [Where everything stands, and why](positions.md) names the source of each part.
-- **Where it stands:** written and checked against open data on 2026-12-24. Nobody has seen it drawn yet: the page's reader of places and most of the components are still being built.
+- **Where it stands:** checked against open data on 2026-12-24 and drawn on the page on 2026-12-25, with components that are partly still on their own branches. An agent that had not built it compared the pictures with photographs: it reads as Horten, and nothing floats or sinks. What is missing or simplified is listed below.
 - **Not for:** navigation, mooring, or any decision about the real port.
 
 ## What is there
@@ -27,7 +27,7 @@ tags: [harbour, place, norway, ferry]
 | Toll | One portal over three of the four lanes in from the main road | `toll-gantry` |
 | Ticket point | A roof over the lanes, just behind the portal | `ticket-roof` |
 | Cargo pier | One slewing crane on rails near the north-east edge, open deck, sheds on land behind it | `portal-slewing-crane` |
-| Boxes | One row of 20-foot boxes, four long and two high | `freight-container-20` |
+| Boxes | One row of 20-foot boxes, four long and up to two high | `freight-container-20` |
 | A ferry (only when asked for) | A double-ended car ferry with its end at the south berth | `double-ended-car-ferry` |
 
 The eight waiting lanes, about 300 m long, are roads of the map and are drawn with them. They are not part of this place's data.
@@ -50,15 +50,17 @@ The place has two sets: `base`, what always stands there, and `afloat`, the ferr
 
 ## What is left out, or not as it is
 
-- **The north berth is the wrong way round.** The berth component has its long quay on the left, seen towards land. At the north berth the real pier is on the right. The component stands there as it is, so a quay is drawn on the south side that is not there. A right-handed berth would be a second component; it has been asked for.
+- **The north berth is the wrong way round.** The berth component has its long quay on the left, seen towards land. At the north berth the real pier is on the right. The component stands there as it is, so a quay is drawn on the south side that is not there. It is 110 m long, the most visible part of that berth from the air and from the water, and reaches farther out than the real pier; its inner end crosses the strip of water between the two landings. A right-handed berth would be a second component; it has been asked for.
 - **The toll is simplified.** The map has four toll points side by side, 20 m from first to last, and the height survey shows one line of about 25 m. So the real one is probably a single portal over four lanes. Nobody has seen it in a picture. The component spans three lanes; the fourth, on the right, is left without.
 - **The crane on wheels is missing.** No component of its size exists; the mobile crane built for Moss is of the 100 t class, far too large.
 - **One hall is missing.** A new hall of about 50 × 30 m stands at the root of the cargo pier (10.49252, 59.41477). The open map lacks it, its height is not known, and a place cannot add a building.
 - **One shed is taken away.** The map still has a shed of 2,500 m² on the pier's deck. A photograph of 2019 shows it; the national height data and the national map do not.
+- **The pier's cargo is not drawn.** The port ships steel, project cargo and bulk, and photographs show stacks, a crane on wheels and vehicles on the deck. Here the deck is empty but for the crane and one row of boxes, so it looks larger and barer than it is.
 - **Guide jetty and canopy:** the short jetty south of the north bridge and the canopy by the terminal are not drawn.
-- **Light, fences and gates** are not placed. Fences are mapped only along the streets.
+- **Quay faces are plain.** Every quay here is a smooth concrete wall. The real cargo pier has a worn edge with a close row of tyres as fenders, and at the ferry landings the decks stand on piles.
+- **Light, fences and gates** are not placed. The tall light masts behind the cargo pier are missed most: in photographs they stand out from far off. Fences are mapped only along the streets.
 
 ## Next
 
-- Look at it drawn: from the road in, from the water at 200 m, and from 2 km, each beside a photograph.
-- See whether the quays and the water under the two bridges come out right. Before they were told, the page drew grass and rock along the quays and a road out over the water at each berth.
+- Give the north berth its quay on the right side, when the mirrored berth is in the library.
+- From 200 m, rock still shows through the finger pier's wall in three places. From close by the wall is whole. It comes from how the page draws ground far off, not from this place's files.
