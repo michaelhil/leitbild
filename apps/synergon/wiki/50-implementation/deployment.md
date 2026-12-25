@@ -456,7 +456,8 @@ Since 23 December 2026 a visitor of `/worlds/norway/` picks a spot on **Leitbild
 
 ### The Halden quarry in the Norway page
 
-A place with machines of its own in the country (`worlds/norway/works.ts`, `packages/place`): marked on the map to pick a spot on, and found by its name.
+A place with machines of its own in the country (`worlds/norway/works.ts`, `packages/place`): marked on the map to pick a spot on, and found by its name. All that is said of it is its entry in
+[the register of special places](../79-geo-data/data-types.md#a-special-place-one-entry-in-the-register), under `works`, and its files; page and server read them when they are built or started, so another such place needs no code.
 
 - **Its ground is the country's ground,** for walking, driving and flying too. The heights lie beside the page (`halden-quarry-heights.<hash>.json`) and are fetched with the first
   square that touches the quarry.

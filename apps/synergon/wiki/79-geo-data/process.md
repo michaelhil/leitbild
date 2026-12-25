@@ -2,7 +2,7 @@
 title: From download to scene
 tldr: The planned steps from national open data to scenery around a visitor: download once with the owner's yes, bake `facts` and the coarse ground on our own machine, check and serve by digest, then fetch and build near the visitor. Also a checklist for adding a new source, and the rules for proofs.
 status: living
-updated: 2026-12-20
+updated: 2026-12-24
 order: 5
 tags: [geo-data, process, pipeline]
 ---
@@ -125,7 +125,7 @@ height tile is asked for twice. Of a tunnel only the two ends are asked; whoever
 | `facts` | monthly | re-bake from fresh downloads; serve as a new digest; swap between plays |
 | Coarse ground | yearly | re-cut from Mapterhorn |
 | Fine ground | whatever Mapterhorn serves | recorded by each tile's SHA-256 as first fetched; a server and a browser that disagree are reported, never hidden |
-| Custom sites | when the site changes | a new entry and files by digest; no archive changes |
+| Special places | when the place changes | a new entry or file in `worlds/norway/places`, and a release of the page; no archive changes |
 
 ## 8. Adding a new source: a checklist
 

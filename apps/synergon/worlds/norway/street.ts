@@ -49,4 +49,4 @@ export const DECK_END = .05;
 export interface Rise { at: number; by: number }
 /** How deep a deck of a length is under its surface, m. */ export const deepOf = (long: number) => Math.min(1.1, .35 + long * .012);
 const gentle = (u: number) => { const v = Math.max(0, Math.min(1, u)); return v * v * (3 - 2 * v); };
-export const deckAt = (d: { y0: number; y1: number; kind: string; rise?: Rise }, t: number, long: number) => (d.rise ? d.rise.by * gentle(t < d.rise.at ? t / d.rise.at : (long - t) / (long - d.rise.at)) : 0) + d.y0 + (d.y1 - d.y0) * t / long + 4 * Math.min(.9, long * .009) * t / long * (1 - t / long) + (WIDE[d.kind] ? .06 : .1);
+export const deckAt = (d: { y0: number; y1: number; kind: string; rise?: Rise }, t: number, long: number) => d.kind === "quay" ? d.y0 + (d.y1 - d.y0) * t / long + .02 : (d.rise ? d.rise.by * gentle(t < d.rise.at ? t / d.rise.at : (long - t) / (long - d.rise.at)) : 0) + d.y0 + (d.y1 - d.y0) * t / long + 4 * Math.min(.9, long * .009) * t / long * (1 - t / long) + (WIDE[d.kind] ? .06 : .1);

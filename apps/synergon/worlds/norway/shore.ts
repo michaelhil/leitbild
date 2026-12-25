@@ -1,12 +1,12 @@
 // Where land meets water, and where fields meet: quays in towns, houses on posts with their piers, drying racks, stone walls.
 import { CLASS, FARM, HOUSES, SHORE, type Cls } from "./character.ts"; import type { P } from "./data.ts"; import { at, chanceAt, fill, HALF, hash, inn, S, toLine, type Frame } from "./region.ts"; import type { Built } from "./house.ts";
-export interface Coast { f: Frame; cls: (p: P) => Cls; bed: Float32Array; ground: (x: number, z: number) => number; wet: Uint8Array; houseNear: Float32Array; roadNear: Float32Array }
+export interface Coast { f: Frame; cls: (p: P) => Cls; bed: Float32Array; ground: (x: number, z: number) => number; wet: Uint8Array; /** The quays that a special place tells: they have their own walls (./quay.ts). */ quay: Uint8Array; houseNear: Float32Array; roadNear: Float32Array }
 const POSTS = HOUSES.boathouse.posts;
 export interface Extra { line: P[]; kind: string }
 export function shores(l: Coast, houses: Built[], piers: P[][]) {
   const { bed, wet, f } = l, lines: Extra[] = [], made: { line: P[]; width: number }[] = [], lot = chanceAt(f), two = (v: number) => +v.toFixed(2), kind = (p: P) => CLASS[l.cls(p)].kind;
   // a quay: land within 2 m of the water and within reach of a building, in a town. The land there is raised, the water by it made deep, a wall drawn between
-  const quay = new Uint8Array(S * S); for (let j = 2; j < S - 2; j++) for (let i = 2; i < S - 2; i++) { const c = j * S + i; if (wet[c] || l.houseNear[c]! > SHORE.quayReach) continue; let by = false; for (let b = -2; b <= 2 && !by; b++) for (let a = -2; a <= 2; a++) if (wet[c + b * S + a]) { by = true; break; } if (by && SHORE.quayKinds.includes(kind([i - HALF + .5, j - HALF + .5]))) quay[c] = 1; }
+  const quay = new Uint8Array(S * S); for (let j = 2; j < S - 2; j++) for (let i = 2; i < S - 2; i++) { const c = j * S + i; if (wet[c] || l.quay[c] || l.houseNear[c]! > SHORE.quayReach) continue; let by = false; for (let b = -2; b <= 2 && !by; b++) for (let a = -2; a <= 2; a++) if (wet[c + b * S + a]) { by = true; break; } if (by && SHORE.quayKinds.includes(kind([i - HALF + .5, j - HALF + .5]))) quay[c] = 1; }
   for (let c = 0; c < S * S; c++) if (quay[c]) bed[c] = Math.max(bed[c]!, SHORE.quayHeight);
   for (let j = 1; j < S - 1; j++) for (let i = 1; i < S - 1; i++) { const c = j * S + i; if (quay[c]) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) { const d = c + b * S + a; if (!wet[d]) continue; bed[d] = Math.min(bed[d]!, -2.5); const x = i - HALF + .5 + a * .5, z = j - HALF + .5 + b * .5; lines.push({ line: b ? [[x - .5, z], [x + .5, z]] : [[x, z - .5], [x, z + .5]], kind: "quay" }); } }
   // elsewhere a house that stands partly in the water stands on posts; in a fishing village it has its own small pier, if the map shows none there
