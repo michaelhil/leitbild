@@ -33,6 +33,7 @@ commit message or an agent's memory, the wiki wins; if the wiki is wrong, fix th
 | `79-geo-data/` | Geo data for scenery anywhere in Norway: the open national sources, how they are merged into one map-data archive, data types, the process from download to scene, principles, measurements, options set aside and ideas for later | Where does the scenery's data come from, how is it fused, and how do I improve it? |
 | `80-reference/` | Skills and agents, tools, standards, research sources | Where is the detail? |
 | `81-regional-train/` | A Norwegian regional train that is driven from its cab, ridden in and heard: how it is built, how it drives, what is documented and what is our own | What can it do, and how far can it be believed? |
+| `88-open-motor-boat/` | An open motor boat of six metres with an outboard engine, the first vessel that is sailed: how it is built, what is documented and what is our own | What can it do, and how far can it be believed? |
 | `90-next/` | Next steps and open questions | What now? |
 | `img/` | Images, by topic | — |
 

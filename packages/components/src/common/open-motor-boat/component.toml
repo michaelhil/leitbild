@@ -66,6 +66,7 @@ fuel-use = { value = "15 l/h", unit = "l/h", range = 3, label = "Fuel used at cr
 engine-mass = { value = "180 kg", range = 10, label = "Weight of the engine, dry, with propeller", class = "document", evidence = "[7] 175 to 185 kg with propeller. Another maker's weighs 188 kg [8]. The boats allow 235 and 259 kg [4] [1]." }
 engine-speed = { value = "5800 rpm", range = 500, label = "Engine speed at full throttle", class = "document", evidence = "[6] p. 4: the range is 5,300 to 6,300 rpm." }
 gear-ratio = { value = 2.15, label = "Engine turns for one turn of the propeller", class = "document", evidence = "[6] p. 4: 28 to 13. Other makers: 2.14 and 2.59." }
+propeller-speed = { value = "2698 rpm", range = 230, label = "Propeller speed at full throttle", class = "computed", evidence = "5,800 rpm of the engine through a gear of 2.15." }
 propeller-diameter = { value = "0.33 m", range = 0.01, label = "Propeller, across (13 in), three blades", class = "document", evidence = "[9] 13 in by 19 in on a like boat; 13 1/8 by 16 on another [10]. Three blades is our own: the usual." }
 propeller-pitch = { value = "0.432 m", range = 0.05, label = "Propeller pitch (17 in)", class = "decided", evidence = "Between the 16 in and 19 in of the tests [9] [10]." }
 transom-height = { value = "0.516 m", range = 0.01, label = "Transom height for the engine's long shaft", class = "document", evidence = "[6] p. 4. Others state 508 mm (20 in)." }

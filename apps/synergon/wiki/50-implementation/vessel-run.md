@@ -14,7 +14,7 @@ tags: [vessels, simulation, controls, limits, sea]
 - **One run, one water.** A vessel is a row that says which facts it states. The practice water has four marks and a quay; its distances are in legs, and a leg is as long as that vessel needs to turn and to stop.
 - **Two ways to sail, one table of keys.** By hand: helm and thrust handle. By orders: course in steps of 5 degrees, speed in steps of a knot, and a steersman who carries them out after a stated delay.
 - **Held against one published sea trial** of a 149 m container ship. Its stopping distance and tactical diameter are fitted; the time to stop, the advance, the speed kept in a turn and two zig-zags were held back and compared. The misses are stated below and on the run's page.
-- **No vessel is in the table yet.** The run is tested with a stand-in that is nothing but five facts, and with four other sets of facts as unlike as vessels are.
+- **The first vessel in the table is the [open motor boat](../88-open-motor-boat/overview.md).** The run is also tested with a stand-in that is nothing but five facts, and with four other sets of facts as unlike as vessels are.
 
 ## Where it is
 

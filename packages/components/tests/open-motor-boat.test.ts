@@ -20,6 +20,7 @@ test('it floats at the weight of boat, engine, a full tank and two people; fully
 test('the propeller can give the top speed, with a planing boat\'s slip', () => {
   const noSlip = (value('engine-speed') / value('gear-ratio') / 60) * value('propeller-pitch') * 3.6, slip = 1 - value('top-speed') / noSlip
   expect(slip).toBeGreaterThan(0.02); expect(slip).toBeLessThan(0.15)
+  expect(value('engine-speed') / value('gear-ratio')).toBeCloseTo(value('propeller-speed'), 0)
 })
 test('the speeds stand in their order, and the hull changes its way of going where the length says', () => {
   const froude = (name: string) => value(name) / 3.6 / Math.sqrt(G * (value('length') - 0.9))

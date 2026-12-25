@@ -4645,3 +4645,11 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - Deep in a tunnel the ground is hidden from 0.3 m under the floor, and by a cell's corners as well as its middle: where a street lies at the floor's own height, patches of it showed through the floor and the walls.
 - What lies on the ground goes with it there: kerbs, garden hedges, fences and walls, grass at the kerbs, the yellow line and mended patches of the road above no longer hang inside a tunnel (`crossed`, as tracks and fences did before).
 - Seen from the cab at the three tunnels before Halden, out of Oslo S and south of Ski, and at three road tunnels in Oslo.
+
+## 2026-12-25 · The first boat, and one run that sails every vessel
+
+- **Every vessel is sailed by one run on one practice water** ([the vessel run](50-implementation/vessel-run.md)): round four marks and alongside a quay, by helm and thrust handle or by orders of course and speed. The law of motion is in `packages/sea` of the house and reads the vessel's own facts; no vessel is known by name.
+- **The [open motor boat](88-open-motor-boat/overview.md) is the first that sails.** It states two of the open facts, its cruising speed and its turning circle at slow speed; what the run takes for the others is told in its first notes. Its sheet has one fact more, the propeller's speed at full throttle (2,698 rpm, the engine's through its gear), so that the propeller turns.
+- **In numbers alone, without a picture,** a scripted hand takes it round the marks and alongside in 7.5 minutes, 1.4 m off the quay, without touching it. Full ahead it reaches its stated 36 knots, and 26 knots after 8.7 s; a like boat was measured at 6.4 s, so ours gathers speed too slowly.
+- **On its own page, by the arrow keys,** it does the same: four marks and alongside in 7.5 minutes at 21 knots, 1.3 m off the quay, without touching it. The propeller turns with the speed and backs to stop it. The view is the one from the helm; the propeller has not been looked at from outside.
+- **Not there yet:** the boat neither lifts its bow nor leans in a turn, and draws no wake.
