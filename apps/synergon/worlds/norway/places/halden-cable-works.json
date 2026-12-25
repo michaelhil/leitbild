@@ -13,7 +13,7 @@
     "turntable-shore-1": {"is":"cable-turntable-22","label":"Small turntable at the west shore, northern","at":{"pos":[-303.6,127,0],"turn":0}},
     "turntable-shore-2": {"is":"cable-turntable-22","label":"Small turntable at the west shore, middle","at":{"pos":[-315,100.3,0],"turn":0}},
     "turntable-shore-3": {"is":"cable-turntable-22","label":"Small turntable at the west shore, southern","at":{"pos":[-321.9,69.1,0],"turn":0}},
-    "way-west": {"is":"cable-roller-way","label":"Cable way to the turntable by the newer tower","at":{"pos":[-115,78,0],"turn":-14},"set":{"block":{"long":84.1,"wide":3.2,"tiers":1,"fill":1,"seed":1}}},
+    "way-west": {"is":"cable-roller-way","label":"Cable way to the turntable by the newer tower","at":{"lon":11.325492,"lat":59.1187,"up":3.9,"turn":-14},"set":{"block":{"long":84.1,"wide":3.2,"tiers":1,"fill":1,"seed":1}}},
     "way-office-1": {"is":"cable-roller-way","label":"Cable way to the office, first run","at":{"pos":[-70.3,69.85,0],"turn":34.8},"set":{"block":{"long":60.1,"wide":3.2,"tiers":1,"fill":1,"seed":1}}},
     "way-office-2": {"is":"cable-roller-way","label":"Cable way to the office, second run","at":{"pos":[2,89.7,0],"turn":0.1},"set":{"block":{"long":84.1,"wide":3.2,"tiers":1,"fill":1,"seed":1}}},
     "way-east": {"is":"cable-roller-way","label":"Cable way past the older tower","at":{"pos":[178,47.9,0],"turn":0},"set":{"block":{"long":132.1,"wide":3.2,"tiers":1,"fill":1,"seed":1}}},

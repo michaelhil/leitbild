@@ -5,10 +5,10 @@
   "place": { "lon": 11.3275, "lat": 59.118 },
   "conditions": {},
   "parts": {
-    "engine-hall": {"is":"emergency-fire-engine","label":"Fire engine at the main hall","at":{"pos":[91.4,-40,0],"turn":-90},"set":{"lit":["blue"]}},
+    "engine-hall": {"is":"emergency-fire-engine","label":"Fire engine at the main hall","at":{"pos":[92.6,-40,0],"turn":-90},"set":{"lit":["blue"]}},
     "engine-yard": {"is":"emergency-fire-engine","label":"Fire engine north of the main hall","at":{"pos":[20,78.6,0],"turn":-1},"set":{"lit":["blue"]}},
     "ambulance-1": {"is":"emergency-ambulance","label":"Ambulance at the gate","at":{"pos":[-91,84.4,0],"turn":-14},"set":{"lit":["blue"]}},
     "ambulance-2": {"is":"emergency-ambulance","label":"Second ambulance at the gate","at":{"pos":[-81.5,82.6,0],"turn":-6},"set":{"lit":["blue"]}},
-    "patrol": {"is":"police-patrol-car","label":"Patrol car before the gate","at":{"pos":[-169.06,103.62,0],"turn":-22.8},"set":{"lit":["blue"]}}
+    "patrol": {"is":"police-patrol-car","label":"Patrol car before the gate","at":{"pos":[-168.59,104.73,0],"turn":-22.8},"set":{"lit":["blue"]}}
   }
 }
