@@ -40,6 +40,14 @@ commit message or an agent's memory, the wiki wins; if the wiki is wrong, fix th
 | `86-sailing-yacht/` | A cruising yacht of 34 feet whose sails draw, hang slack or are put away: how it is built, what can be seen from where, what is assumed | What can it do, and how far can it be believed? |
 | `88-open-motor-boat/` | An open motor boat of six metres with an outboard engine, the first vessel that is sailed: how it is built, what is documented and what is our own | What can it do, and how far can it be believed? |
 | `90-next/` | Next steps and open questions | What now? |
+| `91-horten-harbour/` | Horten harbour as a place in the 3D Norway: two ferry berths, toll and ticket point, cargo pier | What stands there, where is it from, and what is assumed? |
+| `92-moss-harbour/` | Moss harbour as a place in the 3D Norway: two ferry berths, the container quay with its crane, the yard and its stacks | What stands there, where is it from, and what is assumed? |
+| `93-halden-harbour/` | Halden's cargo harbour as a place in the 3D Norway: which parts stand there, with the data and sources behind them | What stands there, where is it from, and what is assumed? |
+| `94-halden-cable-works/` | The cable works west of Halden as a place in the 3D Norway: towers, halls, turntables, cable ways, gate and quay, and an invented fire exercise | What stands there, how sure is each part, and what does the exercise show? |
+| `95-container-yard/` | Seven components of a container yard: two boxes, a reach stacker, fence, gate, booth and light mast | What makes a yard, and how far can its sizes be believed? |
+| `96-harbour-cranes/` | Three kinds of quay crane: a gantry crane, a portal slewing crane and a mobile harbour crane | What moves on them, and what is documented? |
+| `97-cable-plant/` | Seven components of a sea cable works: two towers, turntables, barge, reel and cable way, and how to place them | What can they do, and how are they placed? |
+| `98-ferry-shore/` | Five components of a car-ferry terminal beside its berth: charging tower, dolphin, guide wall, toll gantry and ticket roof | What stands there, and what is our own? |
 | `img/` | Images, by topic | — |
 
 `index.md` lists every page with its one-line summary and is **generated** (`bun run wiki index`);
