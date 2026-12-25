@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadRoomLibrary } from "./room-library.ts";
+import { loadEditions } from "./room-library.ts";
 import { newRoom, parseRoom, recordOf, RoomError, roomCommand, storedRecord, type RoomRecord } from "./room-model.ts";
 import { hasRole } from "../shared/room.ts";
 import { NEXT_DOOR_DEPTH, openingLabel } from "../shared/room-shape.ts";
@@ -15,10 +15,10 @@ import { unwritten, viewOf, written, type SceneDoc } from "./test-stored.ts";
 import { createViewingCheck } from "./assess.ts";
 import { bindScene } from "../shared/assessment.ts";
 
-type Library = Awaited<ReturnType<typeof loadRoomLibrary>>;
+type Library = Awaited<ReturnType<typeof loadEditions>>;
 const root = mkdtempSync(join(tmpdir(), "rooms-several-"));
 let library: Library;
-beforeAll(async () => { library = await loadRoomLibrary(join(root, "build")); }, 120_000);
+beforeAll(async () => { library = await loadEditions(join(root, "build")); }, 120_000);
 afterAll(() => rmSync(root, { recursive: true, force: true }));
 
 const empty = () => newRoom("00000000-0000-4000-8000-0000000000e1", "T", library.catalog, "empty");

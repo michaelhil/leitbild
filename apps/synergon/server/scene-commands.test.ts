@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadRoomLibrary } from "./room-library.ts";
+import { loadEditions } from "./room-library.ts";
 import { newRoom, parseRoom, RoomError, roomCommand, storedRecord, type RoomRecord } from "./room-model.ts";
 import { canonical, things } from "@shared/components";
 import { releaseOf, type AssetPlace } from "../shared/room.ts";
@@ -17,10 +17,10 @@ import { footprint } from "../shared/room-geometry.ts";
 import { insideRoom } from "../shared/room-shape.ts";
 import { kindName, sceneWords } from "../shared/scene-words.ts";
 
-type Library = Awaited<ReturnType<typeof loadRoomLibrary>>;
+type Library = Awaited<ReturnType<typeof loadEditions>>;
 const root = mkdtempSync(join(tmpdir(), "scene-commands-"));
 let library: Library;
-beforeAll(async () => { library = await loadRoomLibrary(join(root, "build")); }, 120_000);
+beforeAll(async () => { library = await loadEditions(join(root, "build")); }, 120_000);
 afterAll(() => rmSync(root, { recursive: true, force: true }));
 
 const SETBACK = (runtimeScene as { workstation: { seat_setback: { value: number } } }).workstation.seat_setback.value;

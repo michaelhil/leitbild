@@ -13,7 +13,7 @@ import { exampleSession } from "./scene-requests.ts";
 import { follow, followed } from "./scene-today.ts";
 import { assetThing, draftOf, writeContent, writtenOf, type Draft } from "./scene-edit.ts";
 import { releaseInventory, servedAt } from "./room-installed.ts";
-import { assetRoles, editions, loadRoomLibrary } from "./room-library.ts";
+import { assetRoles, editions, loadEditions } from "./room-library.ts";
 import { openPublicRoomLibrary, releaseLibrary } from "./room-public-library.ts";
 import { releasesFolder } from "./room-releases.ts";
 import { canonical, releaseDigest, type Release } from "@shared/components";
@@ -23,11 +23,11 @@ import type { SceneView, ViewAsset } from "../shared/scene-view.ts";
 import { draftView, HISTORY_CLEARED, newRoom, parseRoom, sceneView, storedRecord, RoomError, roomCommand, type RoomRecord } from "./room-model.ts";
 import type { Written } from "../shared/scene-reader.ts";
 
-type Library = Awaited<ReturnType<typeof loadRoomLibrary>>;
+type Library = Awaited<ReturnType<typeof loadEditions>>;
 type Catalogue = Pick<Library, "catalog">;
 const root = mkdtempSync(join(tmpdir(), "synergon-house-"));
 let library: Library;
-beforeAll(async () => { library = await loadRoomLibrary(join(root, "lib", "build")); }, 120_000);
+beforeAll(async () => { library = await loadEditions(join(root, "lib", "build")); }, 120_000);
 afterAll(() => rmSync(root, { recursive: true, force: true }));
 const current = (lib: Catalogue, asset: string, version = "1") => lib.catalog.releases.find(r => r.asset === asset && r.version === version)!;
 /** An earlier build of a current edition, as an archive may still hold one: the same files with another description. */
@@ -158,7 +158,7 @@ describe("the housekeeping of a start", () => {
     put(rig); put(desk);
     if (damage === "release") writeFileSync(join(releasesFolder(folder), rig.release.digest + ".json"), "{\"damaged\":");
     if (damage === "build") writeFileSync(join(folder, rig.digest, "manifest.json"), "{\"damaged\":");
-    const lib = local ? await loadRoomLibrary(join(dir, "build")) : openPublicRoomLibrary(release, dir);
+    const lib = local ? await loadEditions(join(dir, "build")) : openPublicRoomLibrary(release, dir);
     let api = createRoomApi({ dataDir: dir, catalog: lib.catalog, publicMode });
     const post = async (path: string, body: unknown) => (await api.fetch(new Request("http://localhost/api/" + path, { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1" }, body: JSON.stringify(body) }))).json() as Promise<any>;
     const get = async (path: string) => (await api.fetch(new Request("http://localhost/api/" + path))).json() as Promise<any>;

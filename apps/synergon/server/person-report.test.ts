@@ -6,13 +6,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { RoomCatalog } from "../shared/room.ts";
 import { createRoomApi } from "./room-api.ts";
-import { loadRoomLibrary } from "./room-library.ts";
+import { loadEditions } from "./room-library.ts";
 import { newRoom, RoomError, roomCommand, type RoomRecord } from "./room-model.ts";
 import { viewOf } from "./test-stored.ts";
 import { exampleSession } from "./scene-requests.ts";
 
 let dir = "", catalog: RoomCatalog;
-beforeAll(async () => { dir = mkdtempSync(join(tmpdir(), "person-report-")); catalog = (await loadRoomLibrary(join(dir, "build"))).catalog; }, 120_000);
+beforeAll(async () => { dir = mkdtempSync(join(tmpdir(), "person-report-")); catalog = (await loadEditions(join(dir, "build"))).catalog; }, 120_000);
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 const ID = "00000000-0000-4000-8000-0000000000e1";
 function scene(template: "demo" | "empty" = "empty") {

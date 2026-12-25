@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { formProblems } from "../shared/scene-rules.ts";
 import { runScript, ScriptRefusal, type Script } from "../tools/scene-script.ts";
 import { createRoomApi } from "./room-api.ts";
-import { loadRoomLibrary } from "./room-library.ts";
+import { loadEditions } from "./room-library.ts";
 import { unpack } from "./test-stored.ts";
 import type { Written } from "../shared/scene-reader.ts";
 import { releaseId } from "../shared/room.ts";
@@ -13,7 +13,7 @@ import { releaseId } from "../shared/room.ts";
 let dir: string, api: ReturnType<typeof createRoomApi>, release: string;
 beforeAll(async () => {
   dir = mkdtempSync(join(tmpdir(), "synergon-scripts-"));
-  const { catalog } = await loadRoomLibrary(join(dir, "build"));
+  const { catalog } = await loadEditions(join(dir, "build"));
   // any installed station, found by its role, by its release id
   const station = catalog.releases.find(r => r.roles?.includes("station"));
   release = releaseId(station!.asset, station!.version);

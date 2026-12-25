@@ -4,7 +4,7 @@ import { test, expect, beforeAll, afterAll } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadRoomLibrary } from "./room-library.ts";
+import { loadEditions } from "./room-library.ts";
 import { newRoom, parseRoom, roomCommand, type RoomRecord } from "./room-model.ts";
 import { viewOf } from "./test-stored.ts";
 import { SCENE } from "@shared/components/scene";
@@ -12,7 +12,7 @@ import { carried as unpacked } from "./test-stored.ts";
 import type { RoomCatalog } from "../shared/room.ts";
 
 let tmp = "", catalog: RoomCatalog;
-beforeAll(async () => { tmp = mkdtempSync(join(tmpdir(), "room-people-")); catalog = (await loadRoomLibrary(join(tmp, "build"))).catalog; }, 120_000);   // not the folder itself: library-archive/ lies beside the build folder (T-01)
+beforeAll(async () => { tmp = mkdtempSync(join(tmpdir(), "room-people-")); catalog = (await loadEditions(join(tmp, "build"))).catalog; }, 120_000);   // not the folder itself: library-archive/ lies beside the build folder (T-01)
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 const session = (record: RoomRecord) => {
   let current = record;

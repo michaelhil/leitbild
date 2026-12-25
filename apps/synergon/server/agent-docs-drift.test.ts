@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { roomCommands } from "../shared/room-commands.ts";
 import type { RoomCatalog } from "../shared/room.ts";
 import { createRoomApi } from "./room-api.ts";
-import { loadRoomLibrary } from "./room-library.ts";
+import { loadEditions } from "./room-library.ts";
 import { HEADERS } from "./scene-requests.ts";
 
 const ROOT = join(import.meta.dir, "..");
@@ -57,7 +57,7 @@ test("the guide gives the requests of scenes and sessions and the agent's senten
 // The guide's skeleton of a scene, on the real library: its comment lines dropped and the id put in, it is a scene's first send,
 // accepted as it stands, with the person seated in it.
 const dir = mkdtempSync(join(tmpdir(), "agent-docs-")); let catalog: RoomCatalog;
-beforeAll(async () => { catalog = (await loadRoomLibrary(join(dir, "build"))).catalog; }, 300_000);
+beforeAll(async () => { catalog = (await loadEditions(join(dir, "build"))).catalog; }, 300_000);
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 test("the guide's shape of a scene, sent as the guide says to a new scene, is accepted", async () => {
   const guide = readFileSync(join(ROOT, "viewer", "room-guide.txt"), "utf8");

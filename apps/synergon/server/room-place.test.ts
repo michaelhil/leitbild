@@ -7,13 +7,13 @@ import { footprint } from "../shared/room-geometry.ts";
 import { insideRoom } from "../shared/room-shape.ts";
 import type { RoomCatalog, AssetPlace, RoomRelease } from "../shared/room.ts";
 import { doorOf } from "../shared/scene-view.ts";
-import { loadRoomLibrary } from "./room-library.ts";
+import { loadEditions } from "./room-library.ts";
 import { newRoom, RoomError, roomCommand, type RoomRecord } from "./room-model.ts";
 import { freePlace, outsideRoom } from "./room-place.ts";
 import { unwritten, viewOf, written } from "./test-stored.ts";
 
 let catalog: RoomCatalog;
-beforeAll(async () => { catalog = (await loadRoomLibrary(mkdtempSync(join(tmpdir(), "room-place-")))).catalog; }, 120_000);
+beforeAll(async () => { catalog = (await loadEditions(mkdtempSync(join(tmpdir(), "room-place-")))).catalog; }, 120_000);
 const pick = (asset: string) => catalog.releases.find(r => r.asset === asset)!;
 const run = (r: RoomRecord, id: string, args: object) => roomCommand(r, catalog, { id, args });
 const refusalOr = <T,>(f: () => T): T | RoomError => { try { return f(); } catch (e) { if (e instanceof RoomError) return e; throw e; } };

@@ -220,6 +220,13 @@ export async function buildEdition(edition: { asset: string; version: string }, 
  *  <data>/library-archive with its release, so that the start of the scene API after a rebuild deletes it there with its
  *  release, when the archive lies in its data folder (server/housekeeping.ts). */
 export async function loadRoomLibrary(buildDir: string) {
+  const { made, ...library } = await editionsBuilt(buildDir), only = PART ? PART.split(",") : undefined, cards = componentCards(made, only);
+  if (cards.length) await addSimulations(cards, made, only);
+  return { ...library, cards };
+}
+/** The same without the component cards, which take as long again: for what asks only for the editions and their files, as most tests do. */
+export const loadEditions = async (buildDir: string) => { const { made, ...library } = await editionsBuilt(buildDir); return library; };
+async function editionsBuilt(buildDir: string) {
   const roles = assetRoles(), library = createRoomLibrary({ roles });
   const archive = join(dirname(buildDir), "library-archive"), current = new Set<string>(), frozen: Release[] = [], made: BuiltEdition[] = [];
   mkdirSync(archive, { recursive: true });
@@ -256,6 +263,5 @@ export async function loadRoomLibrary(buildDir: string) {
   };
   const store = openEditions(releasesFolder(archive), frozen);
   library.catalog.editions = store.editions;
-  const only = PART ? PART.split(",") : undefined, cards = componentCards(made, only); if (cards.length) await addSimulations(cards, made, only);
-  return Object.assign(library, { shipped: frozen, cards });
+  return Object.assign(library, { shipped: frozen, made });
 }
