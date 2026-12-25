@@ -1,6 +1,6 @@
 // The ferry of World's scene "Horten to Moss" against the two harbours of this page: its berths lie where the harbours' berths lie, and its hull, with the drawn ferry's real
 // outline, strikes no fender, wall or dolphin at any step of a whole crossing there and back.
-import { ahead, begins, compass, figures, gap, KNOT, placed, range, routeFaults, sailOn, STEP, toLocal, turnTo, type At, type LonLat, type Route } from "@leitbild/sea";
+import { ahead, begins, compass, figures, gap, placed, range, routeFaults, routeOf, sailOn, STEP, toLocal, turnTo, type At, type LonLat } from "@leitbild/sea";
 import { COMMON, read, resolve } from "@shared/components";
 import { expect, test } from "bun:test";
 import { join } from "node:path";
@@ -15,8 +15,8 @@ const { ferry } = ((await Bun.file(WORLD).json()) as { arranged: { parts: { ferr
 const shared = read([COMMON]), fact = (name: string, factor = 1) => resolve(shared, "double-ended-car-ferry", name).value as number * factor;
 const f = figures({ length: fact("length"), width: fact("width"), displacement: fact("displacement"), "top-speed": fact("top-speed", 1 / 3.6), "service-speed": fact("service-speed", 1 / 3.6), power: fact("power", 1000) });
 const lonLat = ([lon, lat]: readonly [number, number]): LonLat => ({ lon, lat }), O = lonLat(ferry.set.route[0]!.at);
-const route: Route = { back: true, points: ferry.set.route.map(({ at, knots, berth }) => ({ ...toLocal(O, lonLat(at)), speed: knots === undefined ? fact("service-speed", 1 / 3.6) : knots * KNOT, ...(berth ? { berth } : {}) })) };
-const [HORTEN, MOSS] = [route.points[0]!, route.points.at(-1)!];
+const route = routeOf(O, ferry.set.route, fact("service-speed", 1 / 3.6));
+const [HORTEN, MOSS] = [route[0]!, route.at(-1)!];
 
 // its outline from above, as it is drawn: half its breadth from station to station, with the ledges it leans on
 const hull = await records("double-ended-car-ferry", "hull"), ledge = hull["ledge"]!["size"]!.value[0] as number, ends = hull["ledge"]!["ends"]!.value[1] as number;
@@ -56,7 +56,7 @@ test("World's ferry lies where this page's ferry lies, but 0.2 m off the fenders
 
 test("the route can be sailed, and the hull touches nothing at any step, there and back", () => {
   expect(routeFaults(f, route)).toEqual([]);
-  let v = begins(f, route, HORTEN.berth!.out), berths = 0; const near = new Map<string, number>(), said = new Set<string>();
+  let v = begins(f, route), berths = 0; const near = new Map<string, number>(), said = new Set<string>();
   for (let i = 0; i < 2 * 3600 / STEP && berths < 3; i++) {
     const was = v.does.is; v = sailOn(f, route, v); said.add(v.does.is); if (v.does.is === "lies" && was !== "lies" || i === 0) berths++;
     for (const [from, things] of [[HORTEN, atHorten], [MOSS, atMoss]] as const) if (range(v.m, from) < 800) {

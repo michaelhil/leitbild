@@ -3,7 +3,7 @@
     "format": "scene/1",
     "id": "horten-moss-ferry",
     "label": "Horten to Moss · A ferry that sails itself",
-    "about": "A car ferry crosses the Oslofjord between Horten and Moss by itself, half an hour each way, and never turns round. It follows the route real ferries take on the chart and crosses the two lanes of the big ships. On open water it sails by a law of motion. Near the berths it is guided: a drawn curve moves it, and the page says so. The berths lie where the real ones lie; the ferry and its timetable are invented, and it stands two minutes at each berth. There are no cars, no other ships and no wind yet.",
+    "about": "A car ferry crosses the Oslofjord between Horten and Moss by itself, 33 minutes each way, and never turns round. It follows the route real ferries take on the chart and crosses the two lanes of the big ships. On open water it moves as a ship of its size and power does. Near the berths it is only guided: a drawn curve moves it, and the page says so. The berths lie where the real ones lie; the ferry and its timetable are invented, and it stands two minutes at each berth. There are no cars, no other ships and no wind yet.",
     "conditions": {"date": "2026-06-15T08:00:00.000Z"},
     "parts": {
       "ferry": {"is": "car-ferry", "label": "Ferry", "set": {"route": [{"at": [10.4896616, 59.4112035], "knots": 8, "berth": {"name": "Horten", "out": 149.3, "stands": 120}}, {"at": [10.49597, 59.4058]}, {"at": [10.54727, 59.40253]}, {"at": [10.59034, 59.40327]}, {"at": [10.61944, 59.40936]}, {"at": [10.63853, 59.41682]}, {"at": [10.64855, 59.4199]}, {"at": [10.6535767, 59.4294458], "knots": 8, "berth": {"name": "Moss", "out": 195, "stands": 120}}]}}
@@ -13,18 +13,18 @@
   "told": {
     "objectives": [
       "Follow the ferry from Horten to Moss and back.",
-      "Notice where it sails by itself and where it is only guided: the two are not the same evidence.",
-      "Ask the Assistant what the law that sails it leaves out."
+      "Notice where it sails by itself and where it is only guided. The guided part says nothing about docking.",
+      "Ask the Assistant what the model of its motion leaves out."
     ],
     "guide": {
       "id": "guide:ferry",
       "title": "Watch a ferry cross by itself",
-      "description": "For one person. The ferry leaves two minutes after the scene begins and is in Moss about half an hour later; the scene's clock can run faster.",
+      "description": "For one person. The ferry leaves two minutes after the scene begins and is in Moss 33 minutes later; the scene's clock can run faster.",
       "steps": [
-        {"id": "start", "title": "Start the clock", "instruction": "Press play. The ferry lies at Horten and leaves after two minutes. Select it on the map to see its speed, its heading and when it is at its next berth.", "completion": {"kind": "acknowledge"}},
+        {"id": "start", "title": "Start the clock", "instruction": "Press play. The ferry lies at Horten and leaves after two minutes. Select it on the map to see its speed and heading, and once it sails, how long it has to the next berth.", "completion": {"kind": "acknowledge"}},
         {"id": "open-water", "title": "On open water", "instruction": "The line on the map is the way it has left. It slows down before the last leg and begins each turn early, because so long a ship needs about two minutes to come round.", "completion": {"kind": "acknowledge"}},
         {"id": "guided", "title": "Into the berth", "instruction": "About 570 metres before Moss its status turns to guided: from there a drawn curve lays it in the berth and nothing pushes it. Nothing about docking can be learnt from that part.", "completion": {"kind": "acknowledge"}},
-        {"id": "explore", "title": "And back", "instruction": "It leaves Moss stern first: this ferry is the same at both ends and never turns round. Ask the Assistant what the law that sails it leaves out.", "completion": {"kind": "acknowledge"}}
+        {"id": "explore", "title": "And back", "instruction": "It leaves Moss stern first: this ferry is the same at both ends and never turns round.", "completion": {"kind": "acknowledge"}}
       ]
     },
     "version": 0

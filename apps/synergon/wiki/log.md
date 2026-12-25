@@ -4741,3 +4741,10 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - **The law of sailing reads a speed table of several winds** (`packages/sea/src/vessel/sail.ts`), as designers publish it, and no longer one wind. By its own table the yacht makes 7 knots under sail in 13.6 knots of wind.
 - **All six stand under one heading in the gallery,** "Ships and harbours". The names of the makers in their sources are in the name scan.
 - **Large models leave the way they are taken apart out:** the tools for it put a point every 30 mm on every surface and take 20 GB on a ship.
+
+## 2026-12-25 · A ferry sails from Horten to Moss in Leitbild
+
+- **A vessel can sail a route from berth to berth** (`packages/sea/src/vessel/passage.ts`), there and back. Leitbild's plugin Maritime sails the car ferry by it, 33 minutes each way. The Norway page does not show it yet: its ferries still lie at their berths.
+- **The last four lengths into a berth and the first two out are guided**: a drawn curve moves the vessel there. Nothing about docking can be learnt from that part.
+- **The hull is tested against both harbours** (`worlds/norway/crossing.test.ts`): it strikes no fender, wall or dolphin at any step, there and back. In Moss's inner berth it has about half a metre to spare.
+- **The practice water's pilot closes with a line by the same rule** as the ferry (`onto`).

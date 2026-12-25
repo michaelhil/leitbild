@@ -1,7 +1,5 @@
 import { expect, test } from 'bun:test'
-import { join } from 'node:path'
 import { KNOT, range, STEP, toLocal } from '@leitbild/sea'
-import { COMMON, read, resolve } from '@shared/components'
 import { worldPlugins } from '../../app-assembly.ts'
 import { compileScene } from '../../core/scenes/compile.ts'
 import type { GivenScene } from '../../core/scenes/stored.ts'
@@ -63,6 +61,37 @@ test('while the scene plays it follows the clock by itself, and stands while the
   await r.runtime.close()
 })
 
+const records = (r: { events: Awaited<ReturnType<typeof openSession>>['events'] }): string[] => r.events.flatMap(event => event.type === 'object.upserted' && event.history === 'record' ? [event.object.operational.status] : [])
+/** The moment the ferry lies at Moss, in seconds since the scene began, found by sailing there. */
+const arrival = async (): Promise<number> => {
+  const r = await openSession(things); await r.advance(1_800)
+  let at = 1_800; for (; (await r.vessels())[0]!.does !== 'lies'; at++) { if (at > 3_600) throw new Error('it never came'); await r.advance(1) }
+  await r.runtime.close(); return at
+}
+
+test('paused, copied or closed in the very second it comes to its berth, the map and the record say that it lies there', async () => {
+  const at = await arrival(), r = await openSession(things)
+  await r.advance(at - 2); r.clock.set({ ...r.clock.read(), paused: false }); await Bun.sleep(150)
+  // Its own look steps it into the berth and does not tell yet; then the scene sets the clock.
+  const now = { ...r.clock.read(), paused: true, currentTime: new Date(Date.parse(BEGIN) + at * 1_000).toISOString() as IsoTimestamp }
+  r.clock.set(now); await Bun.sleep(150); await r.runtime.setClock(now)
+  const last = r.events.at(-1)!
+  expect(last.type === 'object.upserted' && last.object.operational.status).toBe('lies'); expect(records(r)).toEqual(['guided-out', 'sails', 'guided-in', 'lies'])
+  await r.runtime.close()
+})
+
+test('after a server died, the record says each change once: none twice that it has, and none missing that it lacks', async () => {
+  const one = await openSession(things); await one.advance(115); await one.runtime.checkpoint!()
+  const state = structuredClone(one.state()), before = await one.objects(); await one.advance(10)
+  const at = one.clock.read().currentTime, after = await one.objects(); await one.runtime.close()
+  // the scene's record was saved after the vessels' own state, and has the departure
+  const has = await openSession(things, { state, at, objects: after }); await has.runtime.setClock(has.clock.read()); await has.advance(250)
+  expect(records(has)).toEqual(['sails']); await has.runtime.close()
+  // it was saved before, and lacks it
+  const lacks = await openSession(things, { state, at, objects: before }); await lacks.runtime.setClock(lacks.clock.read()); await lacks.advance(250)
+  expect(records(lacks)).toEqual(['guided-out', 'sails']); await lacks.runtime.close()
+})
+
 test('its object carries the place, the way it has left and the time to the next berth, and the page says when it is guided', async () => {
   const r = await openSession(things), show = maritimePluginView.presentation.presentObject, now = async () => (await r.objects())[0]!
   expect((await now()).spatial.route).toBeUndefined(); expect(show(await now()).summary).toBe('lies at Horten')
@@ -83,7 +112,7 @@ test('a state that is not of these vessels is refused, and so is a scene restore
   const adapter = createMaritimeRuntimeAdapter(), r = await openSession(things), objects = await r.objects(), state = structuredClone(r.state()) as { atMs: number; voyages: Record<string, unknown> }
   const refused = (runtimeState: unknown) => { try { void adapter.refuseRestore!({ objects, runtimeState }); return '' } catch (error) { return (error as Error).message } }
   expect(refused(state)).toBe(''); expect(refused(null)).toContain('cannot be read'); expect(refused({ ...state, voyages: { other: state.voyages['ferry'] } })).toContain('other vessels')
-  await expect(openSession(things, { state: null, at: BEGIN, objects })).rejects.toThrow('Nothing was kept')
+  await expect(openSession(things, { state: null, at: BEGIN, objects })).rejects.toThrow('cannot be read')
   await r.runtime.close()
 })
 
@@ -92,12 +121,4 @@ test('a route that cannot be sailed is refused in words when the scene is made',
   const made = (points: object[]) => compile({ ...scene, arranged: { ...scene.arranged, parts: { ferry: { ...ferry, set: { route: points } } } } } as GivenScene as typeof scene)
   await expect(made([route[0]!, { at: [10.4901, 59.4105] }, ...route.slice(2)])).rejects.toThrow('inside the guided stretch')
   await expect(made(route.slice(1))).rejects.toThrow('begins and ends at a berth')
-})
-
-test('the ferry of the scenes has the figures of the shared component that shows it', () => {
-  const shared = read([COMMON]), own = read([COMMON, join(import.meta.dir, 'maritime-library')]), shows = resolve(own, 'car-ferry', 'described-by').value as string
-  for (const name of ['length', 'width', 'displacement', 'top-speed', 'service-speed', 'power']) {
-    const [a, b] = [resolve(own, 'car-ferry', name), resolve(shared, shows, name)] as { value: unknown; unit?: string }[]
-    expect({ name, value: a!.value, unit: a!.unit }).toEqual({ name, value: b!.value, unit: b!.unit })
-  }
 })

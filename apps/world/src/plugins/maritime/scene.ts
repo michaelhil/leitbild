@@ -1,13 +1,14 @@
 import { geoPointFromLonLat, meters, objectIdSchema, type OperationalObject, type PluginId } from '../../core/model/index.ts'
 import type { PluginRole, PluginSceneSupport } from '../../core/plugins/protocol.ts'
-import { faultsOf, maritimeAdapterId, maritimePluginId, sailingOf, VESSEL, vesselSettingsSchema, type VesselData } from './model.ts'
+import { routeFaults } from '@leitbild/sea'
+import { maritimeAdapterId, maritimePluginId, sailingOf, VESSEL, vesselSettingsSchema, type VesselData } from './model.ts'
 
 /** The role it plays, with the schema it checks a thing of it with. */
 export const maritimePlays: Readonly<Record<string, PluginRole>> = { [VESSEL]: { as: VESSEL, settings: vesselSettingsSchema } }
 
 export const maritimeSceneSupport: PluginSceneSupport = {
   make: async (thing, context) => {
-    const settings = vesselSettingsSchema.parse(thing.inForce), faults = faultsOf(sailingOf(settings))
+    const settings = vesselSettingsSchema.parse(thing.inForce), { f, route } = sailingOf(settings), faults = routeFaults(f, route)
     if (faults.length > 0) throw new Error(`${thing.id}: ${faults.join('; ')}`)
     const { at: [lon, lat], berth } = settings.route[0]!, pluginData: VesselData = { type: 'vessel', settings, now: { does: 'lies', berth: berth!.name } }
     return { objects: [{

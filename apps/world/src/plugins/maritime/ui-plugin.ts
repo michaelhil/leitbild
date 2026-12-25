@@ -1,4 +1,4 @@
-import { KNOT } from '@leitbild/sea'
+import { KNOT, ONLY_GUIDED } from '@leitbild/sea'
 import type { OperationalObject } from '../../core/model/index.ts'
 import { pluginField, pluginStatus } from '../../core/plugins/presentation.ts'
 import { createWorldPluginDescriptor, type PluginObjectPresentation, type WorldPluginView } from '../../core/plugins/protocol.ts'
@@ -15,7 +15,7 @@ const presentation = (object: OperationalObject): PluginObjectPresentation => {
     fields: [
       pluginField('does', 'Now', says), ...(why === undefined ? [] : [pluginField('why', 'Why', why)]), pluginField('speed', 'Speed', knots), pluginField('heading', 'Heading', heading),
       ...(there === undefined ? [] : [pluginField('there', 'Next berth in', there)]),
-      ...(guided ? [pluginField('guided', 'Guided', 'a drawn curve moves it here, nothing pushes it: nothing about docking can be learnt from this part')] : []),
+      ...(guided ? [pluginField('guided', 'Guided', ONLY_GUIDED)] : []),
     ],
     glance: [says, ...(does === 'lies' || does === 'stopped' ? [] : [`${knots} on ${heading}${there === undefined ? '' : `, there in ${there}`}`])],
     mapIconVisible: true, mapIconSizePx: 22, mapLabel: guided || does === 'stopped' ? `${object.label} · ${guided ? 'guided' : 'stopped'}` : object.label,
