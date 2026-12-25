@@ -32,7 +32,7 @@ export const sailingOf = (s: VesselSettings): Sailing => {
 }
 export const placeOf = ({ origin }: Sailing, at: { readonly east: number; readonly north: number }): LonLat => fromLocal(origin, at)
 
-const DOES = ['lies', 'guided-out', 'sails', 'guided-in', 'stopped'] as const
+const DOES = ['lies', 'guided-out', 'sails', 'guided-in', 'stopped', 'hand'] as const
 export const vesselDataSchema = z.object({
   type: z.literal('vessel'), settings: vesselSettingsSchema,
   now: z.object({
@@ -43,24 +43,33 @@ export const vesselDataSchema = z.object({
     astern: z.boolean(),
     /** Where it has stopped, why. */
     why: z.string().optional(),
+    /** Told to wait until it is told to leave: on the water, or at the berth it lies at or comes to. */
+    waits: z.enum(['here', 'berth']).optional(),
+    /** Taken over: who has it, and the way it is ordered to go, degrees from true north, and how fast. */
+    hand: z.object({ by: z.string(), course: z.number(), knots: z.number() }).strict().optional(),
   }).strict(),
 }).strict()
 export type VesselData = z.infer<typeof vesselDataSchema>
 export const vesselDataOf = (object: OperationalObject): VesselData | undefined => object.pluginId === maritimePluginId ? vesselDataSchema.safeParse(object.pluginData).data : undefined
 
-/** What is kept of a run: how far its clock has come, and every vessel's voyage. */
+/** Who has taken a vessel over: their name, which everybody sees, and the mark they are known by, which goes with their orders. It keeps two people apart; it is no secret. */
+const handSchema = z.object({ name: z.string(), mark: z.string() }).strict()
+export type Hand = z.infer<typeof handSchema>
+/** What is kept of a run: how far its clock has come, every vessel's voyage, and who has which. */
 const runStateSchema = z.object({
   atMs: z.number().int().min(0),
   voyages: z.record(z.string(), z.custom<Voyage>(v => typeof v === 'object' && v !== null && 'm' in v && 'at' in v && 'does' in v)),
+  hands: z.record(z.string(), handSchema),
 }).strict()
-export interface RunState { readonly atMs: number; readonly voyages: Readonly<Record<string, Voyage>> }
+export interface RunState { readonly atMs: number; readonly voyages: Readonly<Record<string, Voyage>>; readonly hands: Readonly<Record<string, Hand>> }
 
 /** A kept run, or in words why it is not one of these vessels. */
 export const savedRun = (vessels: ReadonlyMap<string, Sailing>, raw: unknown): RunState => {
   const read = runStateSchema.safeParse(raw)
   if (!read.success) throw new Error('What was kept of the vessels cannot be read')
-  const { atMs, voyages } = read.data, ids = Object.keys(voyages)
+  const { atMs, voyages, hands } = read.data, ids = Object.keys(voyages)
   if (ids.length !== vessels.size || ids.some(id => !vessels.has(id))) throw new Error('What was kept is of other vessels than the scene has')
   for (const [id, { route }] of vessels) if (route[voyages[id]!.at] === undefined) throw new Error(`What was kept of ${id} is of another route`)
-  return { atMs, voyages }
+  for (const id of ids) if ((voyages[id]!.does.is === 'hand') !== (hands[id] !== undefined)) throw new Error(`What was kept of ${id} does not say who has it`)
+  return { atMs, voyages, hands }
 }

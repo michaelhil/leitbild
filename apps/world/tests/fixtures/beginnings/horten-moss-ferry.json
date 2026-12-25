@@ -6,6 +6,7 @@
   "objectives": [
     "Follow the ferry from Horten to Moss and back.",
     "Notice where it sails by itself and where it is only guided. The guided part says nothing about docking.",
+    "Tell it to wait, take it over on open water, and give it back.",
     "Ask the Assistant what the model of its motion leaves out."
   ],
   "plugins": [
@@ -66,6 +67,15 @@
         "id": "open-water",
         "title": "On open water",
         "instruction": "The line on the map is the way it has left. It slows down before the last leg and begins each turn early, because so long a ship needs about two minutes to come round.",
+        "effects": [],
+        "completion": {
+          "kind": "acknowledge"
+        }
+      },
+      {
+        "id": "orders",
+        "title": "Give it orders",
+        "instruction": "Press Give orders. Hold stops it where it is, and Sail on lets it go again. Type your name and press Take over to order its course and speed yourself; Give back lets it sail on to Moss by itself. While you have it, nothing but you keeps it off the shore.",
         "effects": [],
         "completion": {
           "kind": "acknowledge"

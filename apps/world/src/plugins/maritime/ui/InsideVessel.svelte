@@ -3,7 +3,7 @@
   import VesselView from './VesselView.svelte'
 
   /** A page of its own for the vessel in the 3D country: `?surface=ride:<id>`. */
-  const { object }: PluginInsideViewProps = $props()
+  const { sceneId, object }: PluginInsideViewProps = $props()
 </script>
 
-<VesselView vessel={object} />
+<VesselView {sceneId} vessel={object} />

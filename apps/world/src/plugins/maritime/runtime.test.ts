@@ -127,3 +127,81 @@ test('a route that cannot be sailed is refused in words when the scene is made',
   await expect(made(route.slice(1))).rejects.toThrow('begins and ends at a berth')
   await expect(made([...route.slice(0, -1), { ...route.at(-1)!, berth: { ...(route.at(-1) as unknown as { berth: object }).berth, name: 'Horten' } }])).rejects.toThrow('a name of its own')
 })
+
+const KARI = { holder: 'kari-page', name: 'Kari' }, OLA = { holder: 'ola-page-1', name: 'Ola' }
+test('told to wait it lies at its berth, and leaves when a person or an agent says so', async () => {
+  const r = await openSession(things)
+  expect(await r.order('vessel.order', { order: 'hold' }, 'person')).toBeUndefined()
+  await r.advance(20 * 60)
+  const waits = (await r.vessels())[0]!
+  expect(waits).toMatchObject({ does: 'lies', waits: 'berth' }); expect(waits).not.toHaveProperty('leaves')
+  expect(await r.order('vessel.order', { order: 'leave' }, 'ai')).toBeUndefined()
+  await r.advance(1)
+  expect((await r.vessels())[0]).toMatchObject({ does: 'guided-out' })
+  expect(await r.order('vessel.order', { order: 'leave' }, 'system')).toContain('on its way already')
+  expect(await r.order('vessel.order', { order: 'hold' })).toContain('Nobody is known')
+  expect(await r.order('vessel.order', { vessel: 'nemo', order: 'hold' }, 'ai')).toContain('no vessel nemo')
+  await r.runtime.close()
+})
+
+test('one person has it at a time: it sails as they order, nobody else orders it, and given back it comes into Moss', async () => {
+  const r = await openSession(things)
+  expect(await r.order('control.take', KARI, 'person')).toContain('tell it to leave')
+  await r.advance(12 * 60)
+  const before = (await r.vessels())[0]!
+  expect(await r.order('course.set', { holder: KARI.holder, course: 60 }, 'person')).toContain('take it over first')
+  expect(await r.order('control.take', KARI, 'person')).toBeUndefined()
+  expect((await r.vessels(KARI.holder))[0]).toMatchObject({ does: 'hand', berth: 'Moss', hand: { by: 'Kari', mine: true, knots: expect.closeTo(before.knots, 0) } })
+  expect((await r.vessels(OLA.holder))[0]!.hand).toMatchObject({ by: 'Kari', mine: false }); expect((await r.vessels())[0]!.hand).toMatchObject({ mine: false })
+  const kari = { holder: KARI.holder }, ola = { holder: OLA.holder }
+  expect(await r.order('course.set', { ...kari, course: 45, knots: 8 }, 'person')).toBeUndefined()
+  await r.advance(300)
+  const steered = (await r.vessels())[0]!
+  expect(Math.abs(steered.heading - 45)).toBeLessThan(3); expect(Math.abs(steered.knots - 8)).toBeLessThan(0.5)
+  for (const refused of [await r.order('course.set', { ...ola, course: 90 }, 'person'), await r.order('control.take', OLA, 'person'), await r.order('control.take', { over: true }, 'ai'), await r.order('vessel.order', { order: 'hold' }, 'ai')]) expect(refused).toBe('Kari has it')
+  // whose page is gone is relieved by another person
+  expect(await r.order('control.take', { ...OLA, over: true }, 'person')).toBeUndefined()
+  expect((await r.vessels(OLA.holder))[0]!.hand).toMatchObject({ by: 'Ola', mine: true, course: 45, knots: 8 }); expect(await r.order('course.set', { ...kari, knots: 3 }, 'person')).toBe('Ola has it')
+  expect(await r.order('control.give', ola, 'person')).toBeUndefined()
+  expect((await r.vessels())[0]).not.toHaveProperty('hand')
+  await r.advance(40 * 60)
+  expect(r.events.some(e => e.type === 'object.upserted' && e.history === 'record' && e.object.operational.status === 'lies' && (e.object.pluginData as VesselData).now.berth === 'Moss')).toBe(true)
+  await r.runtime.close()
+})
+
+test('an order is told and written down at once, with the order it comes from, and is kept with who has the ferry', async () => {
+  const one = await openSession(things)
+  await one.advance(12 * 60); one.events.length = 0
+  await one.order('control.take', KARI, 'person'); await one.order('course.set', { holder: KARI.holder, knots: 5 }, 'person')
+  const written = one.events.flatMap(e => e.type === 'object.upserted' && e.history === 'record' ? [e] : [])
+  expect(written.map(e => [(e.object.pluginData as VesselData).now.hand, (e.provenance as { causedByCommandId?: string }).causedByCommandId])).toEqual([[expect.objectContaining({ by: 'Kari' }), 'c1'], [expect.objectContaining({ knots: 5 }), 'c2']])
+  expect(JSON.stringify(written)).not.toContain(KARI.holder)
+  const state = structuredClone(one.state()), objects = await one.objects(), at = one.clock.read().currentTime
+  const other = await openSession(things, { state, at, objects })
+  expect(await other.order('course.set', { holder: KARI.holder, course: 10 }, 'person')).toBeUndefined()
+  await one.runtime.close(); await other.runtime.close()
+  expect(() => createMaritimeRuntimeAdapter().refuseRestore!({ objects, runtimeState: { ...state as object, hands: {} } })).toThrow('does not say who has it')
+})
+
+test('the page says that it waits, who has it and what they have ordered', async () => {
+  const r = await openSession(things), says = async () => maritimePluginView.presentation.presentObject((await r.objects())[0]!)
+  await r.order('vessel.order', { order: 'hold' }, 'person')
+  expect((await says()).summary).toBe('waits at Horten')
+  await r.order('vessel.order', { order: 'leave' }, 'person'); await r.advance(12 * 60)
+  await r.order('vessel.order', { order: 'hold' }, 'person')
+  expect((await says()).summary).toBe('stops on the water, bound for Moss'); await r.advance(300)
+  expect((await says()).glance).toEqual(['waits on the water, bound for Moss'])
+  await r.order('vessel.order', { order: 'leave' }, 'person'); await r.advance(1); await r.order('control.take', KARI, 'person'); await r.order('course.set', { holder: KARI.holder, course: 7, knots: 9 }, 'person')
+  const { summary, glance, mapLabel } = await says()
+  expect([summary, mapLabel]).toEqual(['steered by Kari', 'Ferry · Kari has it']); expect(glance!.join(' ')).toContain('ordered 007°, 9.0 kn')
+  await r.runtime.close()
+})
+
+test('an order that was kept but not written into the record before the server died is written when it opens again', async () => {
+  const one = await openSession(things), before = await one.objects()
+  await one.order('vessel.order', { order: 'hold' }, 'person')
+  const other = await openSession(things, { state: structuredClone(one.state()), at: one.clock.read().currentTime, objects: before })
+  await other.advance(1)
+  expect(other.events.map(e => e.type === 'object.upserted' && (e.object.pluginData as VesselData).now.waits)).toEqual(['berth'])
+  await one.runtime.close(); await other.runtime.close()
+})

@@ -14,6 +14,7 @@
     "objectives": [
       "Follow the ferry from Horten to Moss and back.",
       "Notice where it sails by itself and where it is only guided. The guided part says nothing about docking.",
+      "Tell it to wait, take it over on open water, and give it back.",
       "Ask the Assistant what the model of its motion leaves out."
     ],
     "guide": {
@@ -23,6 +24,7 @@
       "steps": [
         {"id": "start", "title": "Start the clock", "instruction": "Press play. The ferry lies at Horten and leaves after two minutes. Select it on the map to see its speed and heading, and once it sails, how long it has to the next berth.", "completion": {"kind": "acknowledge"}},
         {"id": "open-water", "title": "On open water", "instruction": "The line on the map is the way it has left. It slows down before the last leg and begins each turn early, because so long a ship needs about two minutes to come round.", "completion": {"kind": "acknowledge"}},
+        {"id": "orders", "title": "Give it orders", "instruction": "Press Give orders. Hold stops it where it is, and Sail on lets it go again. Type your name and press Take over to order its course and speed yourself; Give back lets it sail on to Moss by itself. While you have it, nothing but you keeps it off the shore.", "completion": {"kind": "acknowledge"}},
         {"id": "guided", "title": "Into the berth", "instruction": "About 570 metres before Moss its status turns to guided: from there a drawn curve lays it in the berth and nothing pushes it. Nothing about docking can be learnt from that part.", "completion": {"kind": "acknowledge"}},
         {"id": "explore", "title": "And back", "instruction": "It leaves Moss stern first: this ferry is the same at both ends and never turns round. Press Ride along to be on it in the 3D country, or to stand ashore as it comes in.", "completion": {"kind": "acknowledge"}}
       ]
