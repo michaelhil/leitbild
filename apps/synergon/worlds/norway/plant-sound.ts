@@ -6,7 +6,7 @@ type P3 = readonly [number, number, number];
 export type Kind = "crush" | "shake" | "run";
 /** One that is heard, along a line in the place's own frame. */ export interface Noise { kind: Kind; from: P3; to: P3 }
 /** Loudness and side of each kind, -1 all to the left, 1 all to the right. */ export type Heard = Readonly<Record<Kind, { loud: number; side: number }>>;
-/** dB(A) 10 m from one: about 20 less than beside a real one. */ const AT_TEN: Record<Kind, number> = { crush: 68, shake: 64, run: 50 };
+/** dB(A) 10 m from one: more than 20 less than beside a real one. */ const AT_TEN: Record<Kind, number> = { crush: 66, shake: 62, run: 48 };
 /** m: nobody hears it louder than from here; and from here on it dies away, until nothing is left at the second. */ const NEAREST = 4, FAR = [250, 450] as const;
 /** What of a thing is heard, m over its foot. */ const OF: Readonly<Record<string, Kind | undefined>> = { crusher: "crush", cone: "crush", screen: "shake", sieve: "shake", house: "shake" }, HIGH = 2.5;
 export const noises = ({ belts, things }: PlantFile): Noise[] => [...things.flatMap(({ is, at, low }) => { const kind = OF[is], p: P3 = [...at, low + HIGH]; return kind ? [{ kind, from: p, to: p }] : []; }), ...belts.filter((b) => !b.empty).map(({ from, to }) => ({ kind: "run" as const, from, to }))];

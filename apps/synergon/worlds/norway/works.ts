@@ -51,7 +51,7 @@ export class Works {
   step(world: World, dt: number, at: Spot) {
     const off = this.off(at.east, at.north), had = this.link, [x, z] = world.country.into(...this.origin); this.root.position.set(x, earth.up ?? 0, z); this.root.rotation.y = this.swing; this.root.visible = off < GONE; this.root.updateMatrixWorld(); this.crushed?.put(x, z, this.swing);   // its ground is seen from much farther than one joins it
     if (this.tip) (this.sign ??= new Goal()).step(world, off < GONE ? [at.east, at.north] : undefined, this.tip.at, tipSays(this.tip, had?.seat ? [at.east, at.north] : undefined));
-    if (off < GONE) this.works(world, dt); else this.loud?.hear();
+    if (off < GONE) this.works(world, dt, off < NEAR); else this.loud?.hear();
     if (off > (had ? GONE : NEAR) && !had?.seat) { if (had) this.leave(); return; } if (!this.begun) this.begin(world);
     const link = this.join(), w = link?.whole; if (w && link!.turn !== this.turn) this.anew(world, link!); let moved = false; const lies = w ? link!.lies : this.heap; if (w) this.now = link!.now();
     for (const [id, m] of Object.entries(this.now)) { const d = this.drawn.get(id); if (!d) continue; const { at } = m; d.car.pose(Object.fromEntries(Object.entries(d.joints).map(([j, { by, times }]) => [j, (m.shows[by] ?? 0) * times]))); d.car.put([at.x, at.z, -at.y], at.yaw, -at.pitch, at.roll); moved = true; }
@@ -59,14 +59,14 @@ export class Works {
     this.falling!.follow(w ? link!.falls : [], dt); if (moved) world.moved = true;
   }
   /** The crushing plant, on the country's ground as it is drawn. It begins when the first picture stands: before, its programs would hold up those of the country. */
-  private works(world: World, dt: number) {
+  private works(world: World, dt: number, near: boolean) {
     if (!this.plant) { if (world.pieces.unseen) return; const p = this.plant = new Plant(plant as unknown as PlantFile, (o) => world.compile(o)); this.root.add(p.root); world.scene.add(this.root); world.solid = (e, n) => this.solid(p, e, n); p.load().catch((e: Error) => console.warn("the quarry's plant could not be loaded: " + e.message)); }
     const eye = this.root.worldToLocal(world.camera.position.clone()), at = new THREE.Vector3(), up = earth.up ?? 0;
     if (this.plant.step(dt, [eye.x, -eye.z, eye.y], (x, y) => { const p = this.root.localToWorld(at.set(x, 0, -y)), h = world.country.height(p.x, p.z); return h === undefined ? undefined : h - up; })) world.moved = true;
-    if (this.loud) { const o = this.root.worldToLocal(at.set(0, 0, 0)), ox = o.x, oz = o.z, d = this.root.worldToLocal(world.camera.getWorldDirection(new THREE.Vector3())); this.loud.hear([eye.x, -eye.z, eye.y], [d.x - ox, oz - d.z]); }
+    const d = world.camera.getWorldDirection(at).applyAxisAngle(world.scene.up, -this.swing); if (near && this.plant.root.visible) this.loud?.hear([eye.x, -eye.z, eye.y], [d.x, -d.z]); else this.loud?.hear();
   }
-  /** What of the plant is within reach of a vehicle there. */
-  private solid({ solid }: Plant, east: number, north: number): [number, number][] { const [x, y] = fromGrid(this.anchor, east, north); return solid.filter(([a, b]) => Math.abs(a - x) < REACH && Math.abs(b - y) < REACH).map(([a, b]) => this.grid(a, b)); }
+  /** What of the plant is within reach of a vehicle there: nothing before it is shown. */
+  private solid({ solid, root }: Plant, east: number, north: number): [number, number][] { if (!root.visible) return []; const [x, y] = fromGrid(this.anchor, east, north); return solid.filter(([a, b]) => Math.abs(a - x) < REACH && Math.abs(b - y) < REACH).map(([a, b]) => this.grid(a, b)); }
   private begin(world: World) {
     this.begun = true; this.falling = new Falling(); this.root.add(this.falling.mesh); world.scene.add(this.root); world.lies = (x, z) => this.high(x, z);
     void ask(this.site.heights).then(({ status, bytes }) => { if (status === 200) this.heap = new Map([["heap", heaped((JSON.parse(new TextDecoder().decode(bytes)) as { hard: Sheet }).hard)]]); });
