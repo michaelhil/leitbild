@@ -13,7 +13,7 @@ tags: [norway, places, harbour, containers, ferry]
 - **One place, id `moss-harbour`:** the ferry quay in the north-west and the container port south of it, 0.9 km from end to end, on the Norway page.
 - **Placed from open data only:** OpenStreetMap for the plan, the mapping authority's 1 m height survey for the crane, the stacks and the heights. Every part and its source: [positions and sources](positions-and-sources.md).
 - **Three sets:** `base` always; `afloat` (a container ship and a ferry at their quays) and `incident` (a box across the port road, a stacker with its boom up) when asked for.
-- **Checked:** no standing part lies in the water, on a road or in another; quays, cranes, boxes, fence, berths and the ferry were seen on the page on 25 December 2026. The cranes, the boxes and the ferry are seen from 2 km out too. *Not verified:* the container ship, whose component is not here yet.
+- **Checked:** no standing part lies in the water, on a road or in another; quays, cranes, boxes, fence, berths, the ferry and the container ship were seen on the page on 25 December 2026. The cranes, the boxes and the ships are seen from 2 km out too.
 - **Not as in reality:** the inner ferry berth has its side quay on the wrong side, the yard's fence is assumed, and stacks are as on one unknown day.
 
 ## What is there
@@ -38,7 +38,7 @@ The large shed on the ferry quay, the warehouse north of it and all other houses
 | Set | Address | Shows |
 |---|---|---|
 | `base` | always | Everything that stands there. The gantry crane has its boom up (80 degrees), as a crane without a ship has; so it stood in a street picture of July 2018 |
-| `afloat` | `?sets=moss-harbour/afloat` | A container feeder of 140 m along the quay with its bow to the south, and a car ferry in the inner berth, its gate up and its flap down on the bridge. The gantry crane and the inner berth stand in place of those in `base`: the crane with its boom down over the ship, the berth with its bridge on the ferry. The outer berth stays free |
+| `afloat` | `?sets=moss-harbour/afloat` | A container feeder of 140 m along the quay with its bow to the south and a full deck, and a car ferry in the inner berth, its gate up and its flap down on the bridge. The gantry crane and the inner berth stand in place of those in `base`: the crane with its boom down over the ship, the berth with its bridge on the ferry. The outer berth stays free |
 | `incident` | `?sets=moss-harbour/incident` | One forty-foot box lying across the road through the yard at the north end of the quay, and beside it a reach stacker with its boom at 55 degrees and run out 4 m |
 
 A crane that works a ship has its boom down, one without a ship has it up. So the crane is in two files under one name: a part of `incident` goes
@@ -57,7 +57,7 @@ In both survey and set the ship lies bow south and the ferry in the inner berth:
 | Blocks of boxes: place, number of rows, height | *Measured* in the height survey: at least 65 % of every block's ground was higher than half a box, and its highest stacks are as written |
 | Light mast | *Measured*: the only tall thin thing in the yard. It is 19 m high in the survey; the component is 30 m |
 | Mobile crane | *Read* from one published picture of September 2022; its exact spot on the pier is *judgment* |
-| Charging tower | *Judgment*: its place follows the ship's hatch. No source names the real tower's place; a small mapped house 5 m to the north is probably it |
+| Charging tower | *Judgment*: its place follows the ship's hatch. No source names the real tower's place; a small mapped house 5 m to the north is probably it, and a picture of May 2020 has a tall housing about there |
 | Fence along the railway | *Assumed*: no open map has it. A street picture of July 2018 shows a fence on that side just inside the main gate; how it goes on is not seen. Drawn along the port's mapped edge |
 | Fence from the main gate to the warehouse | *Judgment*: seen by eye in the same picture; its line is drawn between the mapped gate and the mapped house |
 | Leaf of each gate, booths beside the lift gates, reach stackers | *Assumed*; the gates' and lift gates' places are mapped |
@@ -74,6 +74,8 @@ In both survey and set the ship lies bow south and the ferry in the inner berth:
 - **Small houses on the pier.** Three stand on the map where the side quay and the tower now are. They are left out.
 - **Highest stacks.** The zoning plan allows five boxes. On the day of the survey no stack was higher than four, so none is here.
 - **Five blocks** beside the port road stand up to 1.15 m further from it than the survey has them: the page sets a row of poles with wires along such a road, and boxes reached into it.
+- **Two mooring points** on the shore south of the container quay are left out. Each is a concrete block in the water with two narrow walkways. The map has them as piers, and the page would draw solid decks with leisure boats there. No component of the library is like them.
+- **The chimney** of the works behind the railway, 75 m high on the map, is not drawn by the page. In the real view it stands out from far away.
 - **The steel wall along the railway.** On the land side of the tracks stands a rusty steel wall about 3 m high. The page draws it low and grey, since it knows only that a wall is there.
 - **Colours** of the boxes are drawn by chance from five. The survey has no colours.
 - **The new electric crane** that the port has announced for 2026 is not here: no open source shows it.
@@ -85,10 +87,10 @@ In both survey and set the ship lies bow south and the ferry in the inner berth:
 ## What we do not know
 
 - The date of the height survey. It shows a store built in 2020, so it is from 2020 or later.
-- Whether the yard has more light masts than the one that the survey shows.
+- How many light masts the yard has. The survey shows one of 19 m. The picture of May 2020 has slim lamp posts along the shore too.
 - The gantry crane's own drawings: rail gauge and reach are not published. The survey gives 15 m and about 41 m.
-- Where the yard's fence runs beyond the main gate.
-- What the charging tower looks like: it was built in 2021. The newest street picture at the main gate is of July 2018, and those by the berths, whose dates were not read, do not show it.
+- Where the yard's fence runs beyond the main gate, or whether there is one along the railway. In a picture of May 2020 none can be made out there; a row of concrete blocks stands between the port road and the tracks. The railway was being rebuilt then.
+- What the charging tower looks like. The port's page says that it was built in 2021. A picture of May 2020 already has a tall blue housing at the edge of the outer berth's quay, about where the small mapped house stands: probably the tower.
 
 ## Where things are
 
