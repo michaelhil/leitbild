@@ -1,0 +1,18 @@
+# What stands inside the hull, for the cut: plain bodies. One end is given; the other is the same turned half round.
+[gear]
+round = { value = 1.0, unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the steering gear on top of the thruster, half across." }
+high = { value = [-1.0,0.25], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from the thruster's flange to its top (the design's stack)." }
+[motor]
+round = { value = 0.85, unit = "m", range = 0.15, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a standing motor of 2,250 kW, half across." }
+top = { value = 2.15, unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: 0.1 m under the car deck's beams." }
+steer = { value = [0.15,1.6,1.15], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: two small motors beside the steering gear that turn the thruster [half across, high, from the middle]." }
+box = { value = [0.5,0.7,0.8,0.6], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the terminal box on the motor's side [deep, wide, high, over the gear]." }
+sides = { value = 24, unit = "count", fine = true, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: round bodies." }
+[battery]
+rack = { value = [35.5,43,0.6,1.8,-1.5,1.2], unit = "m", range = 0.5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the row of battery cabinets next to the middle line in a battery room [from, to along; from, to across; from, to up]. A battery room has four rows." }
+rows = { value = [2.4,9,0.06], unit = "1", range = 0.3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the next row stands so far to the side (metres), a row has so many cabinets, and so much is left between two (metres)." }
+[generator]
+set = { value = [45,50.5,0.5,2.3,-1.5,-1.2], unit = "m", range = 0.5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the bed of one of two generator sets of 1,100 kW in an engine room [from, to along; from, to across; from, to up]." }
+engine = { value = [45.3,48.6,0.8,2.0,0.5], unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its engine [from, to along; from, to across; top]." }
+dynamo = { value = [48.6,50.3,0.55,0.2], unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its generator, a round body on the engine's shaft [from, to along; half across; its middle under the engine's top]." }
+bevel = { value = 0.05, unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: edges are broken." }
