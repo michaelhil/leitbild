@@ -684,7 +684,7 @@ if (!fast && !own) for (const [name, cmd, summary, estimate] of [
     report(r.ok, name, (summary.exec(r.out)?.[0] ?? "no summary") + " (tools/deploy-tests/, local stand-ins, no SSH)", r.ok ? [] : why(r, r.out.split("\n").filter((l) => l.includes("FAIL"))));
   }
 });
-// what a whole run's three walks take: null, and so every component, when it cannot be told what is live
+// what a whole run's three walks take: null, and so every component, when what all share has changed or it cannot be told what is live
 const since = complete ? changedSinceLive() : null, some = since && walked(since);
 if (some) console.log(`the component walks take ${some.join(", ")}; every component after the release: bun run check --walks --run-on`);
 // the browser checks of the platform, each with its seconds in the receipt of 19 December 2026; each serves the room from the run's

@@ -50,8 +50,10 @@ platform's checks (C-75 to C-83) are as of 2026-11-24.
   ([below](#the-short-check-of-a-commit-on-a-branch-2026-12-19)); `--short --asset <id>` adds the row of that asset (given more than once, one row each). A
   partial run, like `--worlds`.
 - **The three walks take less before a release** (24 December 2026). `component links`, `component move` and `component drive` walked every component,
-  758 s of 2,650 s. In a whole run they take now every component whose own files (`assets/<id>`, `jobs/<id>`, its simulation) differ from the live
-  release, and three unlike ones for what all pages share (`tools/walked.ts`); without a copy of the live release, every component. The run says which.
+  758 s of 2,650 s. In a whole run they take now every component that is new or whose own files (`assets/<id>`, `jobs/<id>`, its simulation, its
+  description in `packages/components`) differ from the live release, and three unlike ones (`tools/walked.ts`). They take every component when what all their
+  pages share has changed (the page's own files, `shared/`, the cards' generator, the library's reader, one of the three checks), and without a copy of the live
+  release. The run says which. Measured on 25 December 2026 on the PC, with the three alone: 182 s in place of 754 s.
   The row's name ends in "(changed and three unlike)".
 - `--walks` is those three rows on every component. It is run once after each release, with `--run-on`, by whoever released, when nothing else needs the computer;
   the deploy prints the command, and GitHub does not run it. What fails goes on the list with the component's name, and stands in the main checkout's
