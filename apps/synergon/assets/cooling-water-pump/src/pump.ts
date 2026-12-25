@@ -216,7 +216,8 @@ function seal(c: Ctx, s: number) {
   const pts: Vec3[] = [], a0 = collar1 + wire, a1 = carrier0 - wire, steps = turns * small;
   for (let i = 0; i <= steps; i++) { const t = i / steps, q = t * turns * TAU; pts.push([a0 + (a1 - a0) * t, rs * Math.cos(q), rs * Math.sin(q)]); }
   const spring = pipe(k, pts, wire / 2, wire / 4, 8);
-  const screws = [0, 1, 2].map((i) => k.rotate(k.translate(k.cylinder(wire, e * 2, { segments: 8 }), [(x0 + collar1) / 2, 0, od / 2 - e]), [1, 0, 0], (i * TAU) / 3));
+  // all but flush: the housing is drawn off over them, and its bore is drawn in flats
+  const screws = [0, 1, 2].map((i) => k.rotate(k.translate(k.cylinder(wire, e * 2, { segments: 8 }), [(x0 + collar1) / 2, 0, od / 2 - e * 2 + c.p("fits.slide")]), [1, 0, 0], (i * TAU) / 3));
   return [k.part("seal_steel", side(k, k.merge(collar, carrier, spring, ...screws), s)), k.part("seal_face", side(k, k.merge(turning, still), s)), k.part("rubber", side(k, bellows, s))];
 }
 
