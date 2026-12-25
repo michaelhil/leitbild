@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 import { check, Refusal } from "../shared/schema.ts";
 import { AIM_LIMBS, AIM_TARGETS, type PersonAims } from "../shared/person-aims.ts";
 import { limitViolation, type JointValue } from "../shared/pose.ts";
-import { doorClearance, footprint, outline } from "../shared/room-geometry.ts";
+import { doorClearance, footprint } from "../shared/room-geometry.ts";
 import { clean, NEXT_DOOR_DEPTH, nullWithoutRule, openingLabel, resizeRoom, ROOM_RULES, roomShape, roomWalls, shapeProblems, wallWords, type RoomPatch } from "../shared/room-shape.ts";
 import { inNames, inPlaces, roomHolding, SOURCES, viewScene, withRoom, type RoomView } from "../shared/scene-reader.ts";
 import { FLOOR, PART_ID, plain, PART_ID_MAX, reserved, ROOM, wallId, type RoomPart, type SceneConnection, type TrayPart } from "../shared/scene.ts";
@@ -650,7 +650,7 @@ export function validateLighting(l: RoomLighting, roomHeight: number, box?: { wi
 /** Refuses a place where no part of the asset is in any room (a mistyped number, or a drag far past a wall); each room judges
  *  it in its own frame. Partly outside is allowed: an asset may stand in a doorway or be dragged along a wall. */
 function refuseOutside(rooms: readonly RoomView[], i: AssetPlace, r: RoomRelease) {
-  if (!outsideRooms(rooms, i, { ...r, footprint: outline(i, r) })) return;
+  if (!outsideRooms(rooms, i, r)) return;
   const [one] = rooms, box = (v: RoomView) => "x " + v.floor.box[0] + " to " + v.floor.box[2] + ", y " + v.floor.box[1] + " to " + v.floor.box[3];
   if (!one) throw new RoomError("outside_room", i.label + " would stand outside the scene's rooms at x " + i.x + ", y " + i.y + ": the scene has no room.", "A scene without a room has no floor to stand on.");
   if (rooms.length === 1) throw new RoomError("outside_room", i.label + " would stand wholly outside the room at x " + i.x + ", y " + i.y + ".",
@@ -1832,13 +1832,14 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
       throw invalid("Set allowAssumed to use this modeled adjustment.");
     let label: string;
     try { label = cleanName(a.label, r.label); } catch (e) { throw invalid(String(e)); }
-    const now = dv(), spot = a.x !== undefined && a.y !== undefined ? { x: a.x, y: a.y, yaw: a.yaw ?? 0 } : freePlace(now, catalog, r, { x: a.x, y: a.y, yaw: a.yaw });
+    const now = dv(), pose: AssetPlace["pose"] = {};
+    for (const [name, val] of Object.entries(a.pose ?? {})) pose[memberOf(r, name, true)] = val;
+    validateAsset(now, catalog, { id, label, release: r.id, x: 0, y: 0, yaw: 0, pose });
+    const spot = a.x !== undefined && a.y !== undefined ? { x: a.x, y: a.y, yaw: a.yaw ?? 0 } : freePlace(now, catalog, r, { x: a.x, y: a.y, yaw: a.yaw, pose });
     if (!spot) throw new RoomError("no_free_place", freeFloor(now) + " for " + label + (a.x !== undefined ? " at x " + a.x : a.y !== undefined ? " at y " + a.y : "") + ".",
       "Give x and y to place it all the same, move or remove something, or enlarge the room with room.set.");
-    const item: AssetPlace = { id, label, release: r.id, ...spot, pose: {} };
+    const item: AssetPlace = { id, label, release: r.id, ...spot, pose };
     refuseOutside(now.rooms, item, r);
-    for (const [name, val] of Object.entries(a.pose ?? {})) item.pose[memberOf(r, name, true)] = val;
-    validateAsset(now, catalog, item);
     draft.arranged.parts[id] = assetThing(use.release, label, { pos: [item.x, item.y, 0], turn: item.yaw, frame: FLOOR }, item.pose);
     checkTree(draft, catalog);
     result = { part: bare(dv().byId.get(id)!), build: r.id };
@@ -1959,6 +1960,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
       if (why) throw beyondLimit(r, id, value, i.pose[id]) ?? invalid(id + ": " + why);
       i.pose[id] = value;
     }
+    if (Object.keys(changes).some(m => r.joints.find(j => j.id === memberOf(r, m, true))?.setting)) refuseOutside(scene.rooms, i, r);
     setPose(spotOf(draft.arranged, i.id)!.thing, i.pose);
     validatePeople(dv(), catalog);
     result = { part: i };

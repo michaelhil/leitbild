@@ -89,7 +89,7 @@ describe("room scenes", () => {
     const app = setup(), ws = await app.create(), corners = async (part: string) => { const xs = (await ws.command("discover", { part })).result.parts[0].footprintRoom.map((p: number[]) => p[0]); return Math.max(...xs) - Math.min(...xs); };
     expect((await ws.command("room.set", { width: 80, depth: 20, height: 12 })).ok).toBe(true);
     for (const [part, y] of [["long", 5], ["short", 12]]) expect((await ws.command("parts.add", { part, release: conveyor.id, x: 5, y })).ok).toBe(true);
-    expect(await corners("long")).toBeCloseTo(30, 6);      // as the release has it, until a setting is given
+    expect(await corners("long")).toBeWithin(29.5, 31);
     expect((await ws.command("pose.set", { part: "long", member: "J_length", value: 60 })).ok).toBe(true);
     expect((await ws.command("pose.apply", { part: "short", values: { J_length: 6, J_slope: .2, J_cover: 0 } })).ok).toBe(true);
     expect((await ws.command("pose.set", { part: "short", member: "J_cover", value: .5 })).error.message).toContain("0 (Open), 1 (Covered)");
@@ -99,8 +99,11 @@ describe("room scenes", () => {
     expect(await corners("long")).toBeWithin(59, 60); expect(await corners("short")).toBeWithin(7, 7.6);      // the long one is 60 m along its slope of 15°
     // 20 m to the west of the room the end of the long one is still in it, that of the short one is not
     expect((await ws.command("parts.move", { part: "short", x: -20 })).error.code).toBe("outside_room"); expect((await ws.command("parts.move", { part: "long", x: -20 })).ok).toBe(true);
+    // a new one is placed by the size it is given, and none is made so short that nothing of it is in the room any more
+    expect((await ws.command("parts.add", { part: "new", release: conveyor.id, x: -20, y: 16, pose: { J_length: 6 } })).error.code).toBe("outside_room"); expect((await ws.command("pose.set", { part: "long", member: "J_length", value: 6 })).error.code).toBe("outside_room");
     const { objects } = (await ws.command("design.list", { part: "short" })).result; expect(objects[0].decisions.filter((d: any) => d.id.startsWith("set-")).map((d: any) => [d.label, d.value])).toEqual([["Length", "6.00 m"], ["Slope", "11°"], ["Cover", "Open"]]);
     expect((await ws.command("undo", {})).ok).toBe(true);
+    const small = await app.create(); await small.command("room.set", { width: 12, depth: 8 }); expect((await small.command("parts.add", { release: conveyor.id })).error.code).toBe("no_free_place"); expect((await small.command("parts.add", { release: conveyor.id, pose: { J_length: 6, J_slope: 0 } })).error).toBeUndefined();
   });
 
   test("independent edits commute, no-op/refused edits are atomic and restart retains scoped undo", async () => {

@@ -4797,5 +4797,5 @@ All 49 assets were audited against one list of questions, each family by its own
 ## 2026-12-25 · Each conveyor in a scene has its own length, slope and width
 
 - A scene keeps the settings of a model whose size is set, for each placement, with its other joint settings; no new field. It was refused before.
-- The 3D view, the plan, picking, free places and doorway clearance go by the size that is set. A step of the length slider takes about 5 ms (this PC).
+- The 3D view, the plan, picking, free places and doorway clearance go by the size that is set. While the length of a 60 m conveyor is dragged, a picture takes 20 to 30 ms in the plan and 100 to 140 ms in 3D (this PC, busy with other work).
 - See [82-belt-conveyor/overview.md](82-belt-conveyor/overview.md).

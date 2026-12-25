@@ -133,6 +133,7 @@ export class Silhouettes {
     for (const [m, c] of this.copies) {
       let shown = true; for (let o: THREE.Object3D | null = m; o; o = o.parent) if (!o.visible) { shown = false; break; }
       if (c.visible !== shown) { c.visible = shown; moved = true; }
+      if (c.geometry !== m.geometry) { c.geometry = m.geometry; moved = true; }      // laid anew for another size
       if (shown && !c.matrixWorld.equals(m.matrixWorld)) { c.matrixWorld.copy(m.matrixWorld); moved = true; }
     }
     const target = r.getRenderTarget(), alpha = r.getClearAlpha(), auto = r.autoClear;

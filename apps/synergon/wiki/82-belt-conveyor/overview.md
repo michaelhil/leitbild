@@ -25,7 +25,7 @@ tags: [belt-conveyor, component, settings, quarry, norway]
 - **In a scene each conveyor keeps its own settings,** with its joints' other settings (`pose.set`). They are in the panel under *Adjustments*. Its outline on the floor, in the plan, for free places and for the walls, follows from them: the `outline` in `simulations/layouts/index.ts`, asked by `shared/room-geometry.ts`. It holds the whole machine and is at most half a metre too wide.
 - Another machine of this kind needs its own layout function and an entry in `simulations/layouts/index.ts`, with its outline. One that also has movable parts needs more: the page measures the whole machine once and frames it by that.
 
-**Limits.** The run is of the stored conveyor, 30 m long. In a scene nothing checks how high a conveyor is: one may stand through a ceiling. Setting a slider takes 4 to 33 ms of work, the more the longer the belt (this PC, 24 December 2026).
+**Limits.** The run is of the stored conveyor, 30 m long. In a scene nothing checks how high a conveyor is: one may stand through a ceiling. A distance measured there to one of its parts (`measure.distance`), or somebody's look at one, goes to where the part is at the stored size. Setting a slider takes 4 to 33 ms of work, the more the longer the belt (this PC, 24 December 2026).
 
 ## The run: pull the cord
 

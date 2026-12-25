@@ -15,8 +15,7 @@ const EPS = 1e-10;
 /** The box round a placed thing on the floor, from its floor anchor: its release's, or for a model whose size is set (simulations/layouts/) that of its own settings. */
 export function outline({ pose = {} }: Partial<Pick<AssetPlace, "pose">>, release: Pick<RoomRelease, "asset" | "joints" | "footprint">): RoomRelease["footprint"] {
   const sets = release.joints.filter(j => j.setting);
-  if (!sets.some(j => pose[j.id] !== undefined)) return release.footprint;
-  return LAYOUTS[release.asset]?.outline(Object.fromEntries(sets.map(j => [j.id, Number(pose[j.id] ?? j.neutral)]))) ?? release.footprint;
+  return sets.length && LAYOUTS[release.asset]?.outline(Object.fromEntries(sets.map(j => [j.id, Number(pose[j.id] ?? j.neutral)]))) || release.footprint;
 }
 export function footprint(asset: AssetPlace, release: RoomRelease): Footprint {
   const { min, max } = outline(asset, release);
