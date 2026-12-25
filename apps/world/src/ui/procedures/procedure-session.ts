@@ -33,7 +33,7 @@ export const createProcedureSession = (config: {
   const documentLoads = new Map<string, Promise<ProcedureDocument>>()
   const listeners = new Set<(state: SessionSnapshot) => void>()
   let runs: ReadonlyArray<ProcedureRunState> = []
-  // By source; undefined is World's first source.
+  // By source; undefined is the one World takes for the units of the scene.
   const catalogs = new Map<string | undefined, ProcedureCatalog>()
   const catalogLoads = new Map<string | undefined, Promise<ProcedureCatalog>>()
   let runsLoad: Promise<void> | null = null

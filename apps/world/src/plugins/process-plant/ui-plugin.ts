@@ -1,6 +1,6 @@
 import type { WorldPluginView } from '../../core/plugins/protocol.ts'
 import { createWorldPluginDescriptor } from '../../core/plugins/protocol.ts'
-import { processPlantPluginId, processPlantUnitPluginDataSchema } from './model.ts'
+import { processPlantPluginId, processPlantProcedureSourceId, processPlantUnitPluginDataSchema } from './model.ts'
 import { processPlantPresentation } from './presentation.ts'
 import { processPlantSimRuntimeId } from './sim/constants.ts'
 
@@ -20,6 +20,7 @@ export const processPlantPluginView = {
   },
   presentation: processPlantPresentation,
   procedures: {
+    sourceId: processPlantProcedureSourceId,
     scopeIdForObject: object => {
       const parsed = processPlantUnitPluginDataSchema.safeParse(object.pluginData)
       return parsed.success ? String(object.id) : null

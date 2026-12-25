@@ -3,6 +3,7 @@ import {
   type ProcedureSourceConfig,
   type ProcedureSourceService,
 } from './features/procedures/source.ts'
+import { processPlantProcedureSourceId } from './plugins/process-plant/model.ts'
 import { join, resolve } from 'node:path'
 import { loadKnowledge, knowledgeSnapshotPath } from '@leitbild/knowledge'
 import { assertLd01ProcedureTarget, assertPwrReferenceProcedureTarget } from './plugins/process-plant/procedure-applicability.ts'
@@ -10,7 +11,7 @@ import { resolveLd01UnitArtifact } from './plugins/process-plant/engine/artifact
 
 /** Product-owned procedure catalogs. The generic World procedure engine does not choose content. */
 const pwrProcedureSource: ProcedureSourceConfig = {
-  sourceId: 'leitbild',
+  sourceId: processPlantProcedureSourceId,
   label: 'Leitbild model-scoped PWR tasks and reference transfer procedures',
   repository: 'Leitbild-wiki',
   ref: 'publication',

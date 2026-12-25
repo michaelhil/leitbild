@@ -187,11 +187,12 @@ export const createProcedureSourceService = (config: {
   const directory = config.retentionDirectory ? resolve(config.retentionDirectory) : undefined
   if (sources.length && !config.loadKnowledge) throw new Error('Local procedures require an application-owned knowledge loader')
   const load = config.loadKnowledge ?? (async (): Promise<Knowledge> => { throw new Error('No procedure knowledge source is configured') })
-  const sourceFor = (sourceId?: string): ProcedureSourceConfig => {
-    const id = sourceId ?? sources[0]?.sourceId
-    const source = sources.find(candidate => candidate.sourceId === id)
-    if (!source) return rejectCapabilityTarget(`Unknown procedure source: ${id ?? 'none configured'}. Discover the current procedure catalog without sourceId.`)
-    return source
+  // With several sources, which one is meant is never guessed.
+  const sourceFor = (sourceId: string | undefined, and = ''): ProcedureSourceConfig => {
+    const ids = sources.map(source => source.sourceId).join(', ')
+    if (sourceId === undefined && sources.length > 1) return rejectCapabilityInput(`This World has ${sources.length} procedure sources (${ids}): name sourceId${and}.`)
+    const source = sourceId === undefined ? sources[0] : sources.find(candidate => candidate.sourceId === sourceId)
+    return source ?? rejectCapabilityTarget(`Unknown procedure source: ${sourceId ?? 'none configured'}. This World has ${ids || 'none'}.`)
   }
   const publicationPath = (source: ProcedureSourceConfig, revision: string) =>
     join(directory!, `${procedureSourceIdSchema.parse(source.sourceId)}-${sourceRevisionSchema.parse(revision)}.json`)
@@ -243,11 +244,7 @@ export const createProcedureSourceService = (config: {
     listSources: () => [...sources],
     readCatalog: async (request = {}) => freshResult(currentBundle(sourceFor(request.sourceId), await load()).catalog),
     readEvidence: async request => {
-      // Evidence is pinned to one source's retained publication: with several sources, which one is never guessed.
-      if (request.sourceId === undefined && sources.length > 1) {
-        return rejectCapabilityInput(`This World has ${sources.length} procedure sources (${sources.map(source => source.sourceId).join(', ')}): name sourceId with sourceRevision.`)
-      }
-      const source = sourceFor(request.sourceId)
+      const source = sourceFor(request.sourceId, ' with sourceRevision')
       let raw: string
       try { raw = await readFile(publicationPath(source, request.sourceRevision), 'utf8') } catch (error) {
         if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error

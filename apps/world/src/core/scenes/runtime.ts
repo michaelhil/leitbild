@@ -1,6 +1,7 @@
 import { rawObjectReadPolicy } from '../plugins/inspection.ts'
 import { audienceVisibleTo } from '../model/audience.ts'
 import { createQueryReadPolicy, type QueryReadPolicy } from '../../simulation/query-read-policy.ts'
+import { rejectCapabilityInput, rejectCapabilityTarget } from '../../simulation/capability-rejection.ts'
 import type { WorkspaceId } from '@leitbild/contracts'
 import { randomUUID } from 'node:crypto'
 import type { SceneHistorian, SeriesSamplesQuery } from '../../features/historian/store.ts'
@@ -859,13 +860,7 @@ export const createSceneRuntime = async (config: {
             await procedureSourceService.readDocument(documentConfig),
           ...(procedureSourceService.assertTargetApplicable === undefined ? {} : { assertTargetApplicable: procedureSourceService.assertTargetApplicable }),
           observations: plantId => procedureObservations(actor, plantId),
-          soleSourceId: () => {
-            const sources = procedureSourceService.listSources()
-            if (sources.length === 1) return sources[0]!.sourceId
-            throw new Error(sources.length === 0
-              ? 'No procedure source is configured for this scene.'
-              : `This scene has ${sources.length} procedure sources (${sources.map(source => source.sourceId).join(', ')}): name sourceId.`)
-          },
+          sourceOfUnit: procedureSourceOfUnit,
         })
         if (commit === null) return null
         let publishedDecision: ReturnType<typeof publishProcedureTransitionDecision> | undefined
@@ -1482,6 +1477,46 @@ export const createSceneRuntime = async (config: {
     })
   }
 
+  /** The source a plugin names for its units, where this World has it: no other takes its place. */
+  const procedureSourceHere = (sourceId: string, of: string): string =>
+    procedureSourceService.listSources().some(source => source.sourceId === sourceId) ? sourceId
+      : rejectCapabilityTarget(`The procedures of ${of} are in the source ${sourceId}, which this World does not have.`)
+  /**
+   * The source a start means that names none: the one written for the unit it is for. A refusal says of the unit only the
+   * id that was sent. A role that sees only some sides never gets here: `admit` refuses it the start itself, for any unit.
+   */
+  const procedureSourceOfUnit = (plantId: string): string => {
+    const object = state.snapshot().objects.find(candidate => candidate.id === plantId)
+    if (!object) return rejectCapabilityTarget(`procedure target no longer exists: ${plantId}`)
+    const provider = config.procedureProvider?.(object)
+    if (!provider || provider.scopeIdForObject(object) === null) return rejectCapabilityTarget(`No procedures are written for ${plantId}.`)
+    return procedureSourceHere(provider.sourceId, plantId)
+  }
+
+  /**
+   * The source a procedure read means: the one it names, or else the one that the plugins of this scene's units name.
+   * Units of several sources are the caller's choice, and a source this World lacks is said: neither is replaced by another.
+   */
+  const procedureSourceOf = (named: string | undefined): string | undefined => {
+    if (named !== undefined) return named
+    const units = new Map<string, Set<string>>()
+    for (const object of state.snapshot().objects) {
+      const provider = config.procedureProvider?.(object)
+      if (!provider || provider.scopeIdForObject(object) === null) continue
+      // In a scene with sides the answer may reach a view that does not see the unit: it names the plugin, once.
+      units.set(provider.sourceId, (units.get(provider.sourceId) ?? new Set<string>()).add(object.audience === undefined ? `${object.label} (${object.id})` : `the units of ${object.pluginId}`))
+    }
+    if (units.size > 1) return rejectCapabilityInput(`The units of this scene have procedures of their own: name sourceId. ${[...units].map(([sourceId, of]) => `${sourceId} for ${[...of].join(', ')}`).join('; ')}.`)
+    const [own] = units
+    if (own === undefined) return undefined
+    const [sourceId, of] = own
+    return procedureSourceHere(sourceId, [...of].join(', '))
+  }
+  const inItsSource = <Asked extends { readonly sourceId?: string }>(asked: Asked): Asked => {
+    const sourceId = procedureSourceOf(asked.sourceId)
+    return sourceId === undefined ? asked : { ...asked, sourceId }
+  }
+
   // Observation Capabilities run only here, admitted as the caller, from an exact execution boundary like any read.
   const observationCache = createObservationCache()
   const observationProvider = observationProviderFor(config.plugins ?? [])
@@ -1685,12 +1720,14 @@ export const createSceneRuntime = async (config: {
     publishResetBoundary,
     invokeCapability,
     receiveRealtimeInput,
-    procedureCatalog: async (catalogConfig = {}) => await procedureSourceService.readCatalog(catalogConfig),
+    procedureCatalog: async (catalogConfig = {}) => await procedureSourceService.readCatalog(inItsSource(catalogConfig)),
     // An active exact pin is already loaded by the procedure observer. Use it
     // for focused reads without repeatedly parsing and syncing the publication.
-    procedureDocument: async documentConfig =>
-      procedureDocuments.get(procedureDocumentKey(documentConfig)) ?? await procedureSourceService.readDocument(documentConfig),
-    procedureEvidence: async evidenceConfig => await procedureSourceService.readEvidence(evidenceConfig),
+    procedureDocument: async documentConfig => {
+      const asked = inItsSource(documentConfig)
+      return procedureDocuments.get(procedureDocumentKey(asked)) ?? await procedureSourceService.readDocument(asked)
+    },
+    procedureEvidence: async evidenceConfig => await procedureSourceService.readEvidence(inItsSource(evidenceConfig)),
     procedureObservations,
     observations,
     plugins: () => config.plugins ?? [],

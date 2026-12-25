@@ -52,6 +52,7 @@ describe('procedure client', () => {
   test('uses a non-process provider and shows a CSF colour only by declared criteria', async () => {
     const queries: string[] = []
     const independent: PluginProcedureContribution = {
+      sourceId: 'example-procedures',
       scopeIdForObject: object => String(object.id),
       signalReadQuery: (resource, tags) => ({ capabilityId: 'world.example.observations.read', input: { resource, measurements: tags.map(tag => tag.id) } }),
       tagValidationQuery: (resource, tags) => ({ capabilityId: 'world.example.references.validate', input: { resource, references: tags.map(tag => tag.id) } }),

@@ -68,8 +68,8 @@ export const prepareProcedureCommand = async (config: {
     readonly sourceId: string; readonly procedureId: string
     readonly sourceRevision?: string; readonly sourcePath?: string
   }) => Promise<ProcedureDocument>
-  /** The scene's only procedure source, for a start that names none; throws where there are several or none. */
-  readonly soleSourceId?: () => string
+  /** The source written for the unit a start is for, when the start names none; throws where there is none. */
+  readonly sourceOfUnit?: (plantId: string) => string
   /** A scope's live observations, read as the command's actor. A transition citing evidence tags reads them here. */
   readonly observations?: (plantId: string) => ProcedureObservationPort
   /** Who issues the command, as its commit will be told: an AI agent's transition citing no evidence reads the step's tags here. */
@@ -157,8 +157,8 @@ export const prepareProcedureCommand = async (config: {
   if (kind.data === 'world.procedure.run.start') {
     const payload = procedureRunStartPayloadSchema.parse(command.payload)
     if (payload.sourceId === undefined && payload.sourceRevision !== undefined) throw new Error('sourceRevision requires sourceId')
-    const sourceId = payload.sourceId ?? config.soleSourceId?.()
-    if (sourceId === undefined) throw new Error('Name the procedure sourceId: this command path has no sole procedure source.')
+    const sourceId = payload.sourceId ?? config.sourceOfUnit?.(payload.scope.plantId)
+    if (sourceId === undefined) throw new Error('Name the procedure sourceId: this command path does not know which one is written for a unit.')
     // Without a revision, the source's current publication; the run pins the revision read.
     const document = await config.readDocument({ sourceId, procedureId: payload.procedureId,
       ...(payload.sourceRevision === undefined ? {} : { sourceRevision: payload.sourceRevision }) })

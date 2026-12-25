@@ -87,7 +87,7 @@ export const worldCoreCapabilities: ReadonlyArray<SimulationCapability> = [
   command({
     id: procedureRunStartCommandKind,
     title: 'Start procedure run',
-    description: 'Input {procedureId, scope: {plantId, label?}, sourceId?, sourceRevision?}. Starts a procedure for an explicit operational scope, pinned to a source revision, or resumes a transferred procedure at its preserved step. Without sourceId and sourceRevision it starts from the run\'s procedure source at its current publication (name sourceId where the scene has several); the result names the pinned run, source, revision and path. Completed or abandoned procedures require an explicit reset. An AI agent that starts or resumes a procedure drives it (see world.procedure.run.drive), and the result carries next: its current step, as world.procedure.run.step.read returns it; it cannot resume one someone else drives.',
+    description: 'Input {procedureId, scope: {plantId, label?}, sourceId?, sourceRevision?}. Starts a procedure for an explicit operational scope, pinned to a source revision, or resumes a transferred procedure at its preserved step. Without sourceId and sourceRevision it starts from the source written for that unit, at its current publication; the result names the pinned run, source, revision and path. Completed or abandoned procedures require an explicit reset. An AI agent that starts or resumes a procedure drives it (see world.procedure.run.drive), and the result carries next: its current step, as world.procedure.run.step.read returns it; it cannot resume one someone else drives.',
     input: procedureRunStartPayloadSchema,
     output: procedureStartResultSchema,
     targets: input => [objectIdSchema.parse(input.scope.plantId)],

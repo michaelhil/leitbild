@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { createKnowledge } from '../../knowledge/src/index.ts'
 import type { SceneId } from '../../../apps/world/src/core/model/ids.ts'
 import { createProcedureSourceService } from '../../../apps/world/src/features/procedures/source.ts'
+import { processPlantProcedureSourceId } from '../../../apps/world/src/plugins/process-plant/model.ts'
 import { loadSkills } from '../../../apps/agents/src/skills/loader.ts'
 import { moduleRegistrationSchema, RESERVED_WORKSPACE, workspaceIdSchema, workspaceResourceCatalogSchema } from '@leitbild/contracts'
 import { createServer as createWorldServer } from '../../../apps/world/src/core/api/server.ts'
@@ -118,7 +119,7 @@ describe('guarded procedure workflow through real Host, Agents and World Modules
       ...testSceneAuthoring(),
       runtimeAdapters: createTestPluginRuntimeAdapters(),
       procedureSourceService: createProcedureSourceService({
-        sources: [{ sourceId: 'guarded-fixture', label: 'Guarded workflow fixture', repository: 'test', ref: 'publication', procedurePath: 'procedures' }],
+        sources: [{ sourceId: processPlantProcedureSourceId, label: 'Guarded workflow fixture', repository: 'test', ref: 'publication', procedurePath: 'procedures' }],
         retentionDirectory: join(dataDir, 'procedure-publications'), loadKnowledge: async () => knowledge,
       }),
     })
@@ -292,7 +293,7 @@ describe('guarded procedure workflow through real Host, Agents and World Modules
     const state = worldRegistry.getLoaded(workspaceIdSchema.parse(workspace.id))!.scenes.get(started.id as SceneId)!
     const snapshot = state.snapshot()
     const runs = snapshot.procedures!.runs
-    expect(runs.find(run => run.runId === procedureRunId)).toMatchObject({ sourceId: 'guarded-fixture', sourceRevision: revision, status: 'transferred', scope: { plantId } })
+    expect(runs.find(run => run.runId === procedureRunId)).toMatchObject({ sourceId: processPlantProcedureSourceId, sourceRevision: revision, status: 'transferred', scope: { plantId } })
     expect(runs.find(run => run.procedureId === 'RECOVERY-TEST')).toMatchObject({ sourceRevision: revision, status: 'completed', scope: { plantId } })
     const branchEvents = state.events().filter(event => event.type === 'procedure.branch.selected')
     expect(branchEvents).toHaveLength(3)
