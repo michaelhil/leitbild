@@ -7,6 +7,7 @@
   "parts": {
     "tower-old": {"is":"cable-tower-122","label":"The older cable tower","at":{"pos":[151.6,82.2,0],"turn":0},"set":{"lit":["obstacle"]}},
     "tower-new": {"is":"cable-tower-153","label":"The newer cable tower","at":{"pos":[-172.2,64.1,0],"turn":-28},"set":{"lit":["obstacle"]}},
+    "hall-orange": {"is":"cable-hall","label":"The orange and white hall by the quay","at":{"lon":11.32968,"lat":59.117053,"up":4.5,"turn":89.4}},
     "turntable-west": {"is":"cable-turntable","label":"Turntable by the newer tower","at":{"pos":[-122.2,56.1,0],"turn":165}},
     "turntable-middle": {"is":"cable-turntable","label":"Turntable by the older tower","at":{"pos":[177.6,24.1,0],"turn":135}},
     "turntable-east": {"is":"cable-turntable","label":"Turntable at the east shore","at":{"pos":[223,27,0],"turn":-60}},

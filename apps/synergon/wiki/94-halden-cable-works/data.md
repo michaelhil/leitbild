@@ -42,7 +42,7 @@ Height is the roof's median over the lowest ground within 6 m of the outline, ex
 | 1289792193 | New building | 18.8 | 17 m above its yard; 1.8 m more because the page stands it on its older terrain at +2.2. Parts are 12 m, others 20 to 25 m |
 | 1020777088 | Main hall | 9.1 | Parts to 15.7 m |
 | 614506129 | North hall | 10.2 | A cable guide on it reaches 30 m |
-| 614506130 | Orange hall | 33.5 | Its southern front is about 12 m |
+| 614506130 | Orange hall | 33.5 | Taken away: `cable-hall` stands there, turned 89.4 degrees, the middle of its tall part at 124.85, -105.5. Its low front in the south and its annex in the west are about 11 m |
 | 1020777089 | White hall | 26.7 | |
 | 1020777107 | Between the two | 17 | |
 | 614506135 | Round-ended south hall | 16.8 | From the roof level +20.8: the shore spoils the ground reading |
@@ -94,7 +94,7 @@ It used the sizes the components' pages give.
 
 On 25 December 2026 the page itself was looked at, with every component in the library:
 
-- all 33 parts of `base` and `afloat` and the 5 vehicles are drawn and stand on the page's ground, the pontoon floats, and the page reports no error;
+- all 34 parts of `base` and `afloat` and the 5 vehicles are drawn and stand on the page's ground, the pontoon floats, and the page reports no error;
 - the car was driven with the page's own keys from the public road through the gate to the quay and to the foot of the newer tower. The page lets a car pass through walls, so its track was laid on the map afterwards: with 1.0 m to each side of its middle it touched no building, fence, gate leaf, turntable or post of a cable way;
 - from a car parked on the public road before the gate, no other car came into view for 75 s, and the gate stood open and free;
 - both towers are seen from the water 2 km south-east of the works and from Halden harbour.
@@ -111,4 +111,6 @@ Measured once on 25 December 2026 on an Apple M2 at 1280 x 800, the same view wi
 - **Opening the page at the public road,** two runs each: the first picture after 4.8 and 5.2 s with the place, 3.2 and 5.2 s without; everything in its place after 15.3 and 15.1 s with, 11.2 and 15.3 s without. The runs differ among themselves as much as the two do.
 - **To download:** the place's files are 7.3 kB and its entry in the register 4.6 kB. The nine components it uses are 3.5 MB in their light form, which is drawn from 40 m on, and 7.0 MB more in full for whoever goes near all of them.
 
-Not checked: a small or old machine, and a telephone.
+The orange hall's component came after this count: 2,416 triangles, or 2,208 in its light form, in place of one block of the page's.
+
+Not checked: a small or old machine, a telephone, and the orange hall's north side, which stands close to its neighbour.
