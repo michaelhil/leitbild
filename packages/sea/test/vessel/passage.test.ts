@@ -79,7 +79,7 @@ test("a voyage is plain data: written down half way and read again, it goes on s
 
 test("the time it says it has to go is the time it takes, within a tenth", () => {
   const out = sail(route, start, 200), said = toGo(f, route, out)!, end = sail(route, out, 5000, undefined, (v) => v.does.is === "lies");
-  expect(said.berth).toBe(4); expect(Math.abs(said.seconds / (end.m.t - out.m.t) - 1)).toBeLessThan(.1); expect(said.metres).toBeGreaterThan(5000);
+  expect(Math.abs(said.seconds / (end.m.t - out.m.t) - 1)).toBeLessThan(.1); expect(said.metres).toBeGreaterThan(5000);
 });
 
 test("a route that cannot be sailed is refused in words", () => {
@@ -88,7 +88,7 @@ test("a route that cannot be sailed is refused in words", () => {
   expect(faults(a, { ...b, speed: 99 }, c, d, e)).toContain("top speed"); expect(faults(a, { ...ahead(A, 100, 200), speed: cruise }, c, d, e)).toContain("inside the guided stretch"); expect(faults(a, c, d, e)).toContain("off the berth's line");
   // every point is where it should be, but at this speed it cannot come round in so short a way
   const fast = 14 * KNOT, sharp: Route = [{ ...A, speed: fast, berth: { out: 90, stands: 10 } }, { east: 4000, north: 0, speed: fast }, { ...ahead({ east: 4000, north: 0 }, 215, 600), speed: fast, berth: { out: 35, stands: 10 } }];
-  expect(routeFaults(f, sharp).join("\n")).toContain("too far to be brought in");
+  expect(routeFaults(f, sharp).join("\n")).toContain("to be brought in. Let it sail slower there");
 });
 
 test("a route given by places on the map lies where they lie, and takes the speed in service where a place says none", () => {

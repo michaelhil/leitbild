@@ -5,6 +5,8 @@
 //  - Guided. No law of the house can push a hull sideways yet, so none can lay it in a berth. The last stretch in and the first out therefore
 //    follow a drawn curve at a drawn speed: NOTHING PUSHES THE VESSEL THERE, and it says so (`does.is`). Nothing about docking can be learnt from it.
 //    A vessel that comes too far off the berth's line for a curve it could sail stops, and says so.
+//  - Orders. It may be told to wait and to leave, and be taken over on open water: then it keeps the course and speed it is ordered, off its route, until it is given
+//    back. NOTHING HERE KNOWS THE SHORE, the depth or other vessels: whoever has it keeps it clear of them.
 //  - It never turns round to go back: it leaves a berth with whichever end points out, and sails astern when that is its stern.
 import { ahead, bearing, compass, range, toLocal, turnTo, KNOT, type At, type LonLat } from "./frame.ts";
 import { EASY, HALF, holds, lags, settles, STEP, steersman, step, under, type Figures, type Motion } from "./law.ts";
@@ -40,10 +42,11 @@ export type Does =
   | { readonly is: "guided-out"; readonly t0: number }
   | { readonly is: "sails" }
   | { readonly is: "guided-in"; readonly curve: Curve }
-  | { readonly is: "stopped"; readonly why: string };
+  | { readonly is: "stopped"; readonly why: string }
+  | { /** Taken over: it keeps the course and speed ordered. */ readonly is: "hand" };
 /** A vessel on its route, plain data. `at` is the point it lies at or came from, `way` which way along the list it goes, `ends` 1 with its bow
- *  ahead and -1 with its stern. */
-export interface Voyage { readonly m: Motion; readonly at: number; readonly way: 1 | -1; readonly ends: 1 | -1; readonly does: Does }
+ *  ahead and -1 with its stern. `waits`: told to, until it is told to leave: on the water where it is, or at the berth it lies at or comes to. */
+export interface Voyage { readonly m: Motion; readonly at: number; readonly way: 1 | -1; readonly ends: 1 | -1; readonly does: Does; readonly waits?: "here" | "berth" }
 
 const RAD = Math.PI / 180, clamp = (v: number, least: number, most: number) => Math.max(least, Math.min(most, v));
 
@@ -67,12 +70,14 @@ export const routeFaults = (f: Figures, route: Route): string[] => {
 const tried = (f: Figures, route: Route): string[] => {
   const quick = route.map((p) => p.berth === undefined ? p : { ...p, berth: { ...p.berth, stands: 0 } });
   let v = begins(f, quick);
-  while (!(v.does.is === "lies" && v.at === 0 && v.way === -1)) {
-    v = sailOn(f, quick, v);
+  while (!(v.at === 0 && v.way === -1)) {
+    v = toBerth(f, quick, sailOn(f, quick, v));
     if (v.does.is === "stopped") return [`point ${v.at + v.way}: ${v.does.why} Let it sail slower there, turn less before the berth, or begin the berth's line further out`];
   }
   return [];
 };
+/** The voyage when it next lies at a berth, or has stopped on its way there. */
+const toBerth = (f: Figures, route: Route, v: Voyage): Voyage => { while (v.does.is !== "lies" && v.does.is !== "stopped") v = sailOn(f, route, v); return v; };
 
 /** A vessel that lies at the first berth of its route, with its bow out. */
 export const begins = (f: Figures, route: Route): Voyage => {
@@ -122,7 +127,7 @@ const put = (f: Figures, v: Voyage, at: At, towards: number, speed: number): Mot
 };
 
 const lying = (route: Route, v: Voyage, until: number): Voyage => {
-  const m = { ...v.m, t: v.m.t + STEP }; if (m.t < until) return { ...v, m };
+  const m = { ...v.m, t: v.m.t + STEP }; if (m.t < until || v.waits !== undefined) return { ...v, m };
   const way = route[v.at + v.way] === undefined ? -v.way as 1 | -1 : v.way, out = route[v.at]!.berth!.out;
   return { ...v, m, way, ends: Math.abs(turnTo(m.heading, out)) < 90 ? 1 : -1, does: { is: "guided-out", t0: m.t } };
 };
@@ -146,12 +151,13 @@ const guidedIn = (f: Figures, route: Route, v: Voyage, curve: Curve): Voyage => 
 /** At the end of the open water: the curve into the berth that begins as the vessel comes, or a stop where it comes too far off for one. */
 const comesIn = (f: Figures, route: Route, v: Voyage, left: number, aside: number, off: number, going: number): Voyage => {
   const straight = GUIDED.straight * f.length, slope = Math.tan(clamp(off, -89, 89) * RAD);
+  const stops = (why: string): Voyage => ({ ...v, m: { ...v.m, ordered: { course: v.m.heading, speed: 0 } }, does: { is: "stopped", why } });
+  if (left <= straight) return stops("It is too near the berth, or past it, to be brought in.");
   const curve: Curve = { t0: v.m.t, speed: going * Math.cos(off * RAD), long: left, aside, slope, bend: v.m.turn * RAD / going * Math.hypot(1, slope) ** 3 };
   let bends = 0; for (let k = 0; k <= 40; k++) { const c = curveAt(curve, straight, k / 40 * (left - straight)); bends = Math.max(bends, Math.abs(c.bend) / Math.hypot(1, c.slope) ** 3); }
   // it is led round no tighter than the circle it could sail itself
-  if (Math.abs(off) < OFF_HEADING && bends <= 1 / (f.circle / 2)) return guidedIn(f, route, { ...v, does: { is: "guided-in", curve } }, curve);
-  const why = `It came ${Math.round(Math.abs(aside))} m beside the berth's line and ${Math.round(Math.abs(off))}° off it: too far to be brought in.`;
-  return { ...v, m: { ...v.m, ordered: { course: v.m.heading, speed: 0 } }, does: { is: "stopped", why } };
+  if (Math.abs(off) < OFF_HEADING && bends <= 1 / (f.circle / 2)) return guidedIn(f, route, { ...v, ...(v.waits !== undefined && { waits: "berth" }), does: { is: "guided-in", curve } }, curve);
+  return stops(`It came ${Math.round(Math.abs(aside))} m beside the berth's line and ${Math.round(Math.abs(off))}° off it: too far to be brought in.`);
 };
 
 /** On open water, by the law: it closes with the line of its leg, and goes over to the next in time to come round onto it. */
@@ -160,7 +166,8 @@ const sailing = (f: Figures, route: Route, v: Voyage): Voyage => {
   const going = Math.max(Math.abs(m.speed), .05 * f.top), off = turnTo(towards, compass(v.ends === 1 ? m.heading : m.heading + 180));
   if (b.berth !== undefined && left <= GUIDED.in * f.length) return comesIn(f, route, v, left, aside, off, going);
   if (b.berth === undefined && left <= leadOf(f, going, turnTo(towards, legFrom(route, v.at + v.way, v.way).towards))) return sailing(f, route, { ...v, at: v.at + v.way });
-  const course = onto(towards, aside + across(f, going, off), Math.max(f.length, LOOKS * settles(f) * going)), speed = v.ends * mostNow(f, route, v, left, going);
+  // one that points away from its way comes round by the shorter side first: closing with the line at once, it would change sides for ever
+  const course = Math.abs(off) > 90 ? towards : onto(towards, aside + across(f, going, off), Math.max(f.length, LOOKS * settles(f) * going)), speed = v.waits === "here" ? 0 : v.ends * mostNow(f, route, v, left, going);
   const given = { ...m, ordered: { course: compass(v.ends === 1 ? course : course + 180), speed } };
   return { ...v, m: step(f, given, steersman(f, given)) };
 };
@@ -171,19 +178,83 @@ export const sailOn = (f: Figures, route: Route, v: Voyage): Voyage => {
     case "lies": return lying(route, v, v.does.until);
     case "guided-out": return guidedOut(f, route, v, v.does.t0);
     case "guided-in": return guidedIn(f, route, v, v.does.curve);
-    case "stopped": return { ...v, m: step(f, v.m, steersman(f, v.m)) };
+    case "stopped": case "hand": return { ...v, m: step(f, v.m, steersman(f, v.m)) };
     case "sails": return sailing(f, route, v);
   }
 };
 
-/** How far it has to go to the next berth of its route, m, and about how long that takes, s; nothing where it lies or has stopped. */
-export const toGo = (f: Figures, route: Route, v: Voyage): { metres: number; seconds: number; berth: number } | undefined => {
-  if (v.does.is === "lies" || v.does.is === "stopped") return undefined;
+// Orders. Each gives the voyage as it is from now on, or in words why it cannot be.
+
+/** The berth it lies at or leaves, or else the next on its way: its point. */
+export const berthOf = (route: Route, v: Voyage): number => {
+  let k = v.does.is === "lies" || v.does.is === "guided-out" ? v.at : v.at + v.way;
+  while (route[k]!.berth === undefined) k += v.way;
+  return k;
+};
+const goesOn = ({ waits: _, ...v }: Voyage): Voyage => v;
+/** It waits until it is told to leave: at the berth where it lies or is being brought in, else on the water as soon as it can stand. What cannot stand before the
+ *  guided stretch, or would not come in from where it stands, goes in and waits at the berth. */
+export const hold = (f: Figures, route: Route, v: Voyage): Voyage | string => {
+  if (v.waits !== undefined) return "It is told to wait already.";
+  switch (v.does.is) {
+    case "hand": return "It has been taken over: order it to stop, or give it back first.";
+    case "stopped": return "It has stopped already.";
+    case "lies": case "guided-in": return { ...v, waits: "berth" };
+    case "guided-out": return { ...v, waits: "here" };
+    case "sails": {
+      const here: Voyage = { ...v, waits: "here" }; let w = here;
+      while (w.does.is === "sails" && Math.abs(w.m.speed) > STANDS) w = sailOn(f, route, w);
+      return w.does.is === "sails" && toBerth(f, route, goesOn(w)).does.is === "lies" ? here : { ...v, waits: "berth" };
+    }
+  }
+};
+/** m/s: slower than this it stands. */
+const STANDS = .05;
+/** It leaves the berth now, or sails on where it was told to wait. */
+export const leave = (v: Voyage): Voyage | string => {
+  if (v.does.is === "hand") return "It has been taken over: give it back first.";
+  if (v.does.is === "stopped") return "It has stopped, and finds no way into the berth from here: take it over.";
+  if (v.does.is === "lies") return { ...goesOn(v), does: { is: "lies", until: v.m.t } };
+  return v.waits === undefined ? "It is on its way already." : goesOn(v);
+};
+/** Somebody takes it over, on open water only. It goes on as it was ordered last, until `steer` says something else. */
+export const takeOver = (v: Voyage): Voyage | string => {
+  if (v.does.is === "hand") return "It has been taken over already.";
+  if (v.does.is === "lies") return "It lies at its berth: tell it to leave, and take it over on open water.";
+  if (v.does.is !== "sails" && v.does.is !== "stopped") return "It is guided, and nobody takes it over there: wait until it is on open water, or lies at its berth.";
+  return { ...goesOn(v), m: { ...v.m, ordered: { course: v.m.heading, speed: v.m.speed, ...v.m.ordered } }, does: { is: "hand" } };
+};
+/** The way it is ordered to go, degrees true, and how fast, m/s: by whichever end leads. */
+export const orderedOf = ({ m, ends }: Voyage): { readonly course: number; readonly speed: number } =>
+  ({ course: compass((m.ordered.course ?? m.heading) + (ends === 1 ? 0 : 180)), speed: Math.max(0, ends * (m.ordered.speed ?? m.speed)) });
+/** The fastest it can be ordered to sail, in whole tenths of a knot. */
+export const topKnots = (f: Figures): number => Math.floor(f.top / KNOT * 10 + 1e-6) / 10;
+/** Whoever has it orders the way it is to go, degrees true, and how fast, m/s, or one of the two. The end that leads goes on leading. */
+export const steer = (f: Figures, v: Voyage, to: { readonly course?: number | undefined; readonly speed?: number | undefined }): Voyage | string => {
+  if (v.does.is !== "hand") return "It sails by itself: take it over first.";
+  const { course, speed } = { ...orderedOf(v), ...to.course !== undefined && { course: to.course }, ...to.speed !== undefined && { speed: to.speed } };
+  if (!(speed >= 0 && speed <= f.top + 1e-6)) return `It sails between 0 and ${topKnots(f)} knots.`;
+  return { ...v, m: { ...v.m, ordered: { course: compass(v.ends === 1 ? course : course + 180), speed: v.ends * speed || 0 } } };
+};
+/** How far a place is from the line between two others, m. */
+const offLeg = (p: At, a: At, b: At) => { const e = b.east - a.east, n = b.north - a.north, u = clamp(((p.east - a.east) * e + (p.north - a.north) * n) / (e * e + n * n), 0, 1); return range(p, { east: a.east + u * e, north: a.north + u * n }); };
+/** It sails by itself again, to the berth it was on its way to, from the leg nearest to it. Refused where it would not come into that berth from here. */
+export const giveBack = (f: Figures, route: Route, v: Voyage): Voyage | string => {
+  if (v.does.is !== "hand") return "It sails by itself already.";
+  let at = berthOf(route, v) - v.way, near = Infinity;
+  for (let k = at; route[k] !== undefined; k -= v.way) { const off = offLeg(v.m, route[k]!, route[k + v.way]!); if (off < near) { near = off; at = k; } if (route[k]!.berth !== undefined) break; }
+  const back: Voyage = { ...v, at, does: { is: "sails" } }, end = toBerth(f, route, back);
+  return end.does.is === "stopped" ? `From here it would not come into its berth. ${end.does.why} Take it further out, or nearer to the berth's line, and give it back there.` : back;
+};
+
+/** How far it has to go to the next berth of its route, m, and about how long that takes, s; nothing where it lies, waits on the water, has stopped or has been taken over. */
+export const toGo = (f: Figures, route: Route, v: Voyage): { metres: number; seconds: number } | undefined => {
+  if (v.does.is === "lies" || v.does.is === "stopped" || v.does.is === "hand" || v.waits === "here") return undefined;
   let metres = 0, seconds = 0, here: At = v.m, going = Math.max(Math.abs(v.m.speed), .1);
   for (let k = v.at; ; k += v.way) {
     const { b, speed } = legFrom(route, k, v.way), long = range(here, b); metres += long; here = b;
     if (b.berth === undefined) { seconds += long / speed; continue; }
     const last = v.does.is === "guided-in" ? long : Math.min(long, GUIDED.in * f.length); if (v.does.is !== "guided-in") going = speed;
-    return { metres, seconds: seconds + (long - last) / speed + 2 * last / going, berth: k + v.way };
+    return { metres, seconds: seconds + (long - last) / speed + 2 * last / going };
   }
 };
