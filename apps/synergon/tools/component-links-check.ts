@@ -29,9 +29,18 @@ const SEEN = `(() => {
     wide: document.querySelector('.cp-driven') ? 0 : Math.round(document.querySelector('.cp-panel')?.getBoundingClientRect().width ?? 0), gone: document.querySelector('.cp-gone')?.textContent ?? '', copy: document.querySelectorAll('.cp-title button').length,
     busy: !!c?.going || !document.querySelector('.cp-panel h1') || (state !== 'ready' && location.hash.length > 1 && !document.querySelector('.cp-nomodel')) || !!(v?.run || v?.move) || (model && (v.asked !== person || window.__coming > 0)) };
 })()`;
-/** How far the model reaches towards the edges of the picture and the bar over its foot; 1 is the edge. */
-const REACH = `(() => { const v = window.__components.view, c = document.querySelector('.cp-canvas').getBoundingClientRect(), bar = document.querySelector('.cp-bar')?.getBoundingClientRect(), foot = bar ? (c.bottom - bar.top) / c.height * 2 : 0; let far = 0;
-  for (const m of v.placed.parts) { if (!m.visible) continue; m.geometry.boundingBox ?? m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox; for (let i = 0; i < 8; i++) { const q = b.min.clone().set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(m.matrixWorld).project(v.camera); if (!Number.isFinite(q.x)) return 99; far = Math.max(far, Math.abs(q.x), q.y, foot - q.y); } } return Math.round(far * 100) / 100; })()`;
+/** `far`: how far the model reaches towards the edges of the picture and the bar over its foot; 1 is the edge. `bare`: the parts that have no shape as the settings stand (a cover that is off). */
+interface Reach { far: number; bare: string[] }
+const REACH = `(() => { const v = window.__components.view, c = document.querySelector('.cp-canvas').getBoundingClientRect(), bar = document.querySelector('.cp-bar')?.getBoundingClientRect(), foot = bar ? (c.bottom - bar.top) / c.height * 2 : 0, bare = []; let far = 0;
+  for (const m of v.placed.parts) { if (!m.visible) continue; if (!m.geometry.attributes.position.count) { bare.push(m.userData.roomMember); continue; } m.geometry.boundingBox ?? m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox; for (let i = 0; i < 8; i++) { const q = b.min.clone().set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(m.matrixWorld).project(v.camera); if (!Number.isFinite(q.x)) return { far: 99, bare }; far = Math.max(far, Math.abs(q.x), q.y, foot - q.y); } } return { far: Math.round(far * 100) / 100, bare }; })()`;
+/** The model has to be inside the picture. A part without a shape is there once some choice of the settings gives it one, and is measured then; else it is gone. */
+async function inside(p: Page, what: string) {
+  let { far, bare } = await p.evaluate(REACH) as Reach; const CHOICES = "[...document.querySelectorAll('.cp-choices button')]";
+  if (bare.length) for (const i of await p.evaluate(`${CHOICES}.flatMap((b, i) => b.getAttribute('aria-pressed') === 'true' ? [] : [i])`) as number[]) {
+    await p.evaluate(`${CHOICES}[${i}].click()`); await settled(p, `${what}, choice ${i}`); const now = await p.evaluate(REACH) as Reach; far = Math.max(far, now.far); bare = bare.filter((n) => now.bare.includes(n)); if (!bare.length) break;
+  }
+  if (far > 1.005) wrong.push(`${what}: the model reaches ${far} of the way to the picture's edge`); if (bare.length) wrong.push(`${what}: ${bare} has no shape, whatever is chosen`);
+}
 /** In every page from its start: what is copied; how many people are still on their way (the one before stays until the next is there, and the page is ready meanwhile); and, once it is ready for the first time, whatever of the picture then still changes (`__late`). */
 const WATCH = `Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { window.__copied = t; } } });
   window.__late = []; window.__coming = 0; { let first, known; setInterval(() => { const c = window.__components, v = c?.view; if (v && v !== known) { known = v; const person = v.person; v.person = (...a) => { window.__coming++; return person.apply(v, a).finally(() => window.__coming--); }; } if (document.querySelector('.cp-stage')?.dataset.state !== 'ready' || !v?.placed) return; const l = c.look(), now = JSON.stringify([v.eye().map((x) => Math.round(x * 100) / 100), l.part, l.rest, l.hidden, l.cut, l.out, l.pose]); first ??= now; if (now !== first && window.__late.length < 1) window.__late.push(first + ' became ' + now); }, 16); }`;
@@ -116,9 +125,9 @@ async function walk(c: { id: string; model: boolean }): Promise<void> {
   const done = new Set<string>(), first = [...noted].filter(([a]) => pictures.has(a) || (!done.has(sort(a)) && done.add(sort(a)))), cold = ([a]: [string, Seen]) => pictures.has(a) || sort(a) === "id" || sorts.get(sort(a)) === c.id, play = new Map<string, string | undefined>();
   await each(first.filter(cold), async ([address, want]) => {
     const q = await open(address), s = await settled(q, `cold ${address}`); count.cold++; play.set(address, s.play); same(`cold ${address}`, s, want); if (s.address !== address) wrong.push(`cold ${address}: the address became ${s.address}`); if (s.gone) wrong.push(`cold ${address}: is called gone`);
-    if (want.look && sort(address) === "id") { const far = await q.evaluate(REACH) as number; if (far > 1.005) wrong.push(`cold ${address}: the model reaches ${far} of the way to the picture's edge`); }
     const picture = pictures.get(address), others = picture ? await differ(q, picture, await shot(q)) : 0; if (others > 100) wrong.push(`cold ${address}: ${others} pixels are others than after the press`);
     await sleep(s.person ? 600 : 250); const late = await q.evaluate("window.__late") as string[]; if (late.length) wrong.push(`cold ${address}: moves after it is ready: ${late[0]!.slice(0, 220)}`);
+    if (want.look && sort(address) === "id") await inside(q, `cold ${address}`);
     if (q.errors.length) wrong.push(`cold ${address}, console: ${q.errors[0]!.slice(0, 150)}`); await q.close();
   });
   const q = await open("#" + c.id, { calm: true }); await settled(q, c.id);
@@ -156,7 +165,7 @@ async function panel(address: string, moving: string): Promise<void> {
   const pull = async (p: Page, ...stops: number[]) => { let x = (await sized(p)).grip; const seen: Size[] = []; await mouse(p, "mousePressed", x); for (const to of stops) { const from = x; for (let i = 1; i <= 12; i++) await mouse(p, "mouseMoved", x = Math.round(from + (to - from) * i / 12)); await p.evaluate("new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())))"); seen.push(await sized(p)); } await mouse(p, "mouseReleased", x); await sleep(60); return seen; };
   const p = await open(address), hash = (await settled(p, address)).address; expect("width at first", (await sized(p)).panel, 400);
   await p.evaluate(EYE(true)); await pull(p, 520); const still = await p.evaluate(EYE(false)) as { sizes: number; empty: number }; if (still.sizes < 5 || still.empty) wrong.push(`panel, dragged: the picture was empty at ${still.empty} of ${still.sizes} sizes`);
-  expect("dragged to 520", (await sized(p)).panel, 520); const far = await p.evaluate(REACH) as number; if (far > 1.005) wrong.push(`panel, dragged to 520: the model reaches ${far} of the way to the picture's edge`); expect("address after a drag", await p.evaluate("location.hash"), hash);
+  expect("dragged to 520", (await sized(p)).panel, 520); const { far } = await p.evaluate(REACH) as Reach; if (far > 1.005) wrong.push(`panel, dragged to 520: the model reaches ${far} of the way to the picture's edge`); expect("address after a drag", await p.evaluate("location.hash"), hash);
   await pull(p, 1000); expect("as wide as it gets", (await sized(p)).panel, 640); await pull(p, 250); expect("as narrow as it gets", (await sized(p)).panel, 320); await pull(p, 480);
   const [folded, back] = await pull(p, 100, 420); expect("pulled below 160", folded!.panel, 0); expect("pulled back", back!.panel, 420);
   await pull(p, 60); const shut = await sized(p); expect("let go below 160", shut.panel, 0); expect("picture without the panel", shut.stage, 1440); expect("a tab to open it again", shut.reopen, true); expect("address when folded", await p.evaluate("location.hash"), hash);
