@@ -111,6 +111,6 @@ Measured once on 25 December 2026 on an Apple M2 at 1280 x 800, the same view wi
 - **Opening the page at the public road,** two runs each: the first picture after 4.8 and 5.2 s with the place, 3.2 and 5.2 s without; everything in its place after 15.3 and 15.1 s with, 11.2 and 15.3 s without. The runs differ among themselves as much as the two do.
 - **To download:** the place's files are 7.3 kB and its entry in the register 4.6 kB. The nine components it uses are 3.5 MB in their light form, which is drawn from 40 m on, and 7.0 MB more in full for whoever goes near all of them.
 
-The orange hall's component came after this count: 2,416 triangles, or 2,208 in its light form, in place of one block of the page's.
+The orange hall's component came after this count: 2,536 triangles, or 2,328 in its light form, in place of one block of the page's.
 
-Not checked: a small or old machine, a telephone, and the orange hall's north side, which stands close to its neighbour.
+Not checked: a small or old machine, a telephone, and the lower part of the orange hall's north side, which its neighbour hides; the upper part was seen in a satellite view and agrees.

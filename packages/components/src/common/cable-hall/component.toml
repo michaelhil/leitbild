@@ -28,9 +28,9 @@ annex-width = { value = "12.7 m", range = 0.3, label = "Width of the annex", cla
 annex-height = { value = "11.5 m", range = 0.4, label = "Roof of the annex, over the floor", class = "document", evidence = "[2] +16.05 m, flat." }
 ground-level = { value = "4.5 m", range = 0.3, label = "Its floor, over the sea", class = "document", evidence = "[2] The yard: 4.5 m in the east, 4.8 m in the west, 3.8 m in the south." }
 bays-long = { value = "11 count", label = "Bays on a long side (counted by eye)", evidence = "Counted on the west side [3]; the east side agrees as far as it can be seen [4]." }
-bays-short = { value = "6 count", label = "Bays on a short side (counted by eye)", evidence = "Counted on the south side [4]. The north side is seen in no picture: taken to be like it." }
+bays-short = { value = "6 count", label = "Bays on a short side (counted by eye)", evidence = "Counted on the south side [4]. The upper part of the north side was seen in a satellite view and agrees, by eye; its lower part is hidden there and taken to be alike." }
 band-height = { value = "3.8 m", range = 0.4, label = "Orange band under the roof (our own estimate)", evidence = "By eye, against the width of a bay [3]." }
-colours = { value = "Orange end bays and roof band with slim white bracing before them; white panels between, with dark joints.", label = "Colours (by eye)", evidence = "Two small photographs of 2021 or earlier [3] [4]." }
+colours = { value = "Orange end bays and roof band with slim white bracing before them; white panels between, with dark joints. The low front and the annex are white with an orange edge to the roof.", label = "Colours (by eye)", evidence = "Two small photographs of 2021 or earlier [3] [4]; the annex's orange edge by eye from a satellite view." }
 sources = { value = [
   "[1] OpenStreetMap (ODbL), way 614506130, https://www.openstreetmap.org/way/614506130, read",
   "[2] The mapping authority's height data through its open services: laser surface model and terrain model, https://hoydedata.no, read",
@@ -111,6 +111,6 @@ removable = false
 is = "machine-part"
 label = "Annex"
 [types.annex.properties]
-function = { value = "A low white building against the west side." }
+function = { value = "A low white building against the west side, with an orange edge to its roof." }
 material = "Coated aluminium sheet"
 removable = false
