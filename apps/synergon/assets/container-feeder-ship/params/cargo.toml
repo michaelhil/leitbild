@@ -1,0 +1,11 @@
+# The boxes on deck: forty-foot boxes 8 ft 6 in high, in bays across the ship. Two lists say how many tiers each bay carries: half full and full.
+
+[cargo]
+box = { value = [12.192, 2.438, 2.591], unit = "m", class = "document", tier = "critical", evidence = "The standard's forty-foot box, 8 ft 6 in high [6]: length, breadth, height." }
+gap = { value = 0.08, unit = "m", range = 0.04, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Own: between two rows, as the twist locks' fittings leave it." }
+bays = { value = [[16.62, 4.4, 8, 0], [31.37, 4.4, 8, 0], [45.06, 4.4, 8, 0], [65.21, 4.4, 8, 0], [78.9, 4.4, 8, 0], [98.76, 7.3, 8, 0], [112.45, 7.3, 6, 1]], unit = "1", range = 0.5, class = "photo", tier = "layout", evidence = "Measured on the sheet's side view and deck plan [1]: seven bays of forty-foot boxes, [from the transom in m, the height they stand on in m, rows, how many tiers the outer rows have less]. The first stands on beams before the house, two on each of the after hatches, two on the foremost." }
+full = { value = [6, 6, 6, 5, 5, 3, 3], unit = "count", class = "photo", tier = "critical", evidence = "The sheet's side view [1]: tiers a bay when the deck is full, stepped down forward so that the bridge sees over them. 264 boxes, as many forty-foot places as the sheet names on deck [1]." }
+part = { value = [3, 3, 3, 3, 2, 2, 1], unit = "count", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a deck about half full, 132 boxes. They are the lower tiers of the full deck: the upper tiers stand on them." }
+seam = { value = 0.03, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a box is drawn this much lower than it is, so that a dark line shows between two tiers, where the corner fittings stand." }
+pattern = { value = [0, 1, 2, 0, 3, 1, 4, 0, 2, 1, 3], unit = "count", class = "invented", tier = "cosmetic", evidence = "Own: which of five colours a box has, taken in turn by its bay, row and tier." }
+turn = { value = [7, 2, 1], unit = "count", class = "invented", tier = "cosmetic", evidence = "Own: how far a bay, a row and a tier move on in the pattern." }
