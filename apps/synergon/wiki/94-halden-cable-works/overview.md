@@ -15,7 +15,7 @@ tags: [ports, halden, cable-works, places, norway, cable-tower, turntable]
 - **What it is made of:** the page draws the ground, water, roads, tracks and buildings as everywhere else. The place adds library components and says how 30 mapped buildings differ. No picture or model of the works is baked in.
 - **Where the positions are:** only in the place's files in `worlds/norway/places/`: `halden-cable-works.json` (always there), `halden-cable-works-afloat.json` (a pontoon at the quay), `halden-cable-works-incident.json` (the exercise), and the entry in `register.json`.
 - **Assumed:** the line of the fence, the gate as built, and the pontoon at the quay on any given day.
-- **Seen on 25 December 2026,** with the components as they stood on their own branches. The place is recognised, no part floats or sinks, and one can drive by hand from the public road through the gate to the quay (110 s) and to the foot of the newer tower (71 s) without touching anything. Until a component is in the library the page leaves its parts out (`awaits` in the register names them). Section 4 lists what an independent look found.
+- **Seen on 25 December 2026,** with every component in the library. The place is recognised, no part floats or sinks, and one can drive by hand from the public road through the gate to the quay (110 s) and to the foot of the newer tower (71 s) without touching anything. Both towers are seen from the water 2 km out and from Halden harbour. Section 4 lists what an independent look found.
 
 Numbers and sources: [data and sources](data.md). The exercise: [an emergency at the cable works](exercise.md).
 
@@ -65,6 +65,8 @@ All 24 halls and offices are on the map with their outline but nearly all withou
 - **The western cable way ends in the air** a few metres past its last posts, beside the newer tower.
 - **A strip of grass** crosses the yard south of the two eastern turntables, where the page's ground has none of the paving.
 - **The exercise shows no fire.** There is no smoke, no hose and nobody on foot; at the main hall one sees one fire engine in the lane.
+- **The gate is only as wide as the road:** its northern post stands at the kerb. The lane by the main hall is hardly wider than the fire engine, whose right wheels stand on the kerb.
+- **The hall west of that lane** has a foot that hangs a little over the ground at its south-east corner, and a street lamp west of the gate stands on the ends of the siding's sleepers. The page draws both.
 - **Trees at the railway.** The page keeps a trunk clear of the track, not its boughs: two spruces north-east of the gate reach over the rails.
-- **From far away.** The page draws ground, and so the works, 1 km from the eye. The towers are not seen from farther off unless a page asks for more.
+- **From far away.** Beyond 1 km the page draws the place's larger parts, up to 4 km off, but none of the halls and neither deck. From the water 2 km out the two towers stand by themselves, and the orange hall is missing. From Halden harbour, 2.6 km off, the towers' upper parts show beside the headland.
 - Three smaller round things in the south-west, drums and yard goods, and the car park are not placed.
