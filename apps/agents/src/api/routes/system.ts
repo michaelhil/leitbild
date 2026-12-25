@@ -198,6 +198,7 @@ export const systemRoutes: RouteEntry[] = [
         generatingAgentCount: i.generatingAgentCount,
         lastBroadcastAt: i.lastBroadcastAt ?? null,
         lastBroadcastAgeMs: i.lastBroadcastAt ? now - i.lastBroadcastAt : null,
+        saveFailed: i.saveFailed,
       }))
       return json({
         timestamp: now,

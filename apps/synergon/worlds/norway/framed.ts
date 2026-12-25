@@ -44,7 +44,7 @@ export async function framed(files: Parameters<typeof visit>[0] & Pick<Start, "c
   };
   addEventListener("message", (m) => {
     if (m.source !== window.parent || !LEITBILD.test(m.origin)) return;
-    const told = courseIn(m.data); if (told) { if (!line) { files.course = told; line = aboard.bodies = new Bodies(new Course(told)); } return; }
+    const told = courseIn(m.data); if (told) { if (!line) { files.course = told; line = aboard.bodies = new Bodies(new Course(told), files.people); } return; }
     const sight = line && sightIn(m.data, line.course); if (line && sight) { const was = line.seat; line.hear(sight); aboard.desk = deskIn(m.data); if (aboard.takes(handleIn(m.data))) page.relever(); const at = line.spot(sight.seat); if (at && was !== sight.seat) doing = doing.then(() => page.go(at.e, at.n, aboard.title)); return; }
     if (restIn(m.data)) { if (!line) rest(); return; }
     const all = placesIn(m.data); if (!all) return; const about = carsIn(m.data), car = behindIn(m.data), seat = seatIn(m.data, all), whom = car === undefined ? seat && "in " + seat : "behind " + car; if (whom && whom !== asked) { if (asked) rest(); asked = whom; } /* whoever was wanted before is not waited for */ others.hear(all); /* units that stand were last told of long ago: the cars' own time is the fresh one */ if (about) others.word(about.when); cars.hear(about ?? { when: 0, cars: [] }); hand = handIn(m.data); drive.waits = pilot.waits = hand === "waits";

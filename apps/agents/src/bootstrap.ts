@@ -516,6 +516,7 @@ export const bootstrap = async (): Promise<void> => {
           agentCount: aiAgents.length,
           generatingAgentCount: aiAgents.filter(agent => agent.state.get() === 'generating').length,
           lastBroadcastAt: wsManager.lastBroadcastAt(meta.id),
+          saveFailed: meta.saveFailed,
         }
       }),
       wsSessions: wsManager.sessionCount(),

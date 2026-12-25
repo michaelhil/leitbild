@@ -37,6 +37,7 @@ const run = (roles: SceneRoles | null) => {
     snapshot: () => ({ seq: 4, scene: { preparedId: 'scene-batch-text' }, objects: [] }),
     roles: () => roles,
     plugins: () => [],
+    events: () => [],
   }
   const registry = {
     workspaceId: 'workspace-batch-text',

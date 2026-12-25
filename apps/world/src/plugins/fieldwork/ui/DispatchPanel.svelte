@@ -199,6 +199,9 @@
       receipts = withReceipts(receipts, receiptsFromSituation(situation, next, Date.now()))
       situation = next
       problem = null
+      const wanted = pinWanted, shown = selection.selection
+      pinWanted = null
+      if (wanted !== null && next.features.scriptedAdvice !== true && shown.kind === 'call' && shown.callId === wanted) void pin(wanted)
       icons.request([...situationIconIds(next), ...contactRows(props.objects, null, null).map(row => row.icon)])
     } catch (error) {
       if (!disposed && read === situationRead) problem = `${dispatchWords.readFailed}: ${messageOf(error)}`
@@ -220,6 +223,8 @@
     }
   }
 
+  /** A call opened before the first situation was read: whether the desk suggests is known only then. */
+  let pinWanted: string | null = null
   let pinRead = 0
   /** Pins the call's proposal; asked again (Refresh), the old answer stays, greyed, until the new one arrives. */
   const pin = async (callId: string): Promise<void> => {
@@ -261,7 +266,9 @@
         return
       case 'recommend':
         opened = new Set([...opened, effect.callId])
-        void pin(effect.callId)
+        // Where the scene scripts advice, the desk asks for no suggestion of its own.
+        if (situation === null) pinWanted = effect.callId
+        else if (situation.features.scriptedAdvice !== true) void pin(effect.callId)
         return
       case 'submit': {
         const unitId = effect.input.units[0]!
@@ -310,6 +317,19 @@
 
   const order = (input: UnitOrderInput): void => {
     void command(async () => await client.order(input), { unitIds: input.units, target: input.stops.map(stopLabel).join(' → '), undoable: true })
+  }
+
+  /** Sends the units the call's incident type proposes: the desk picks them, and the order is given as any other; where some are not free, it says which. */
+  const sendProposed = async (callId: string): Promise<void> => {
+    say(null)
+    try {
+      const answer = await client.package(callId)
+      if (disposed) return
+      if (answer.order === null) say(answer.refusal)
+      else order(answer.order)
+    } catch (error) {
+      if (!disposed) say(messageOf(error))
+    }
   }
 
   /** Takes back a command's order of each unit it named, in turn; the engine's refusal stops there and leaves that unit card's Undo disabled with it. */
@@ -505,6 +525,21 @@
     })
   })
 
+  // Scripted advice the open card shows for the first time: the call's record keeps when (`task.advice.shown`). Reported
+  // once for each call: a report that is refused is said, and not sent again while this panel lives.
+  const adviceReported = new Set<string>()
+  $effect(() => {
+    const shown = card
+    if (!open || shown === null || shown.kind !== 'call' || shown.advice === null || !shown.advice.unreported) return
+    untrack(() => {
+      if (adviceReported.has(shown.id)) return
+      adviceReported.add(shown.id)
+      void outcomeOf(async () => await client.adviceShown(shown.id)).then(outcome => {
+        if (!outcome.ok && !disposed) say(outcome.text)
+      })
+    })
+  })
+
   // The selected call's row as last seen, so its card says who served it once it closed.
   $effect(() => {
     const shown = selection.selection
@@ -623,6 +658,9 @@
               askClose={act((callId: string) => { confirming = callId })}
               cancelClose={act(() => { confirming = null })}
               closeTask={act((taskId: string) => { confirming = null; void command(async () => await client.closeTask(taskId), null) })}
+              ask={act((taskId: string, question: string) => { void command(async () => await client.ask(taskId, question), null) })}
+              setType={act((taskId: string, type: string) => { void command(async () => await client.setType(taskId, type), null) })}
+              sendProposed={act((callId: string) => { void sendProposed(callId) })}
               setSite={act((siteId: string, accepting: boolean) => { void command(async () => await client.setSite(siteId, accepting), null) })}
             />
           {:else}

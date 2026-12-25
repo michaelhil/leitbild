@@ -51,7 +51,7 @@ interface Near { track: Track; m: number; off: number; h: number }
 /** A floor as it is laid: its border against the clock (east, north and the height of its top at each place), whether people board there, and how far it reaches. */
 export interface Laid { id: string; ring: [e: number, n: number, h: number][]; edge: boolean[]; box: [w: number, s: number, e: number, n: number] }
 type Place = [number, number];
-const inside = (e: number, n: number, ring: readonly (readonly number[])[]) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[i]!, b = ring[j]!; if ((a[1]! > n) !== (b[1]! > n) && e < (b[0]! - a[0]!) * (n - a[1]!) / (b[1]! - a[1]!) + a[0]!) c = !c; } return c; };
+export const inside = (e: number, n: number, ring: readonly (readonly number[])[]) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[i]!, b = ring[j]!; if ((a[1]! > n) !== (b[1]! > n) && e < (b[0]! - a[0]!) * (n - a[1]!) / (b[1]! - a[1]!) + a[0]!) c = !c; } return c; };
 const surface = (ring: readonly (readonly number[])[]) => { let s = 0; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) s += ring[j]![0]! * ring[i]![1]! - ring[i]![0]! * ring[j]![1]!; return s / 2; };
 /** What of a ring lies on the side of a line that `keep` counts up on, 0 on the line itself. */
 const cutOff = (ring: Place[], keep: (p: Place) => number): Place[] => ring.flatMap((b, k) => { const a = ring[(k + ring.length - 1) % ring.length]!, u = keep(a), v = keep(b), on = (): Place => [a[0] + (b[0] - a[0]) * u / (u - v), a[1] + (b[1] - a[1]) * u / (u - v)]; return v >= 0 ? u < 0 ? [on(), b] : [b] : u >= 0 ? [on()] : []; });

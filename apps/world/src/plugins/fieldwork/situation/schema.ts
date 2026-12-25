@@ -2,14 +2,15 @@ import { z } from 'zod'
 import { commandIdSchema, idSchema } from '../../../core/model/index.ts'
 import { configIdSchema } from '../config-schema.ts'
 import { unitPhases } from '../lexicon.ts'
-import { planExpectationSchema, stopSchema } from '../order-schema.ts'
+import { planExpectationSchema, stopSchema, unitOrderInputSchema } from '../order-schema.ts'
 import { etaSchema, priorityRefSchema } from '../recommendation-schema.ts'
 import { fieldworkRefusalCodeSchema } from '../refusal.ts'
 import { stepStates } from '../steps.ts'
 
 /**
  * Wire schemas of the Fieldwork read models `world.fieldwork.situation` and
- * `world.fieldwork.unit.options`. Both are projections of the scene as the caller
+ * `world.fieldwork.unit.options`, and of `world.fieldwork.task.package`'s
+ * answer. All are projections of the scene as the caller
  * sees it, computed on each read and never stored. Every word in them comes
  * from the configuration and its lexicon. This module imports nothing from
  * the engine, so the Dispatch panel validates each answer in the browser
@@ -19,6 +20,8 @@ import { stepStates } from '../steps.ts'
 const seconds = z.number().finite().nonnegative()
 const count = z.number().int().nonnegative()
 const text = z.string().min(1)
+/** A scene time, as the surface's clock gives it: an ISO timestamp in UTC. */
+const instant = z.string().datetime()
 
 /** The verb a stop gives, from its target and the unit's capabilities: a task is served, or its load picked up by a carrier; a site takes a delivery or is gone to; a point is gone to; a track is engaged. */
 export const stopVerbs = ['serve', 'pick-up', 'deliver', 'go-to', 'engage'] as const
@@ -168,6 +171,20 @@ const callRowSchema = z.object({
     stop: z.number().int().positive().describe('The task\'s place in the unit\'s plan, from 1 for its current stop.'),
     eta: etaSchema.nullable().describe('Estimated arrival there, after the stops before it.'),
   }).strict()).describe('Other units whose plan holds this task as a later stop, by unit id. They do not count in the needs\' coverage, which only current stops fill; each need says what they will add (planned). world.fieldwork.recommend counts them as on their way, so it proposes no unit for what they will cover.'),
+  advice: z.object({
+    text: text.describe('What the adviser says.'),
+    shown: z.boolean().describe('Whether the desk has reported showing it to a person (world.fieldwork.task.advice.shown).'),
+  }).strict().optional().describe('The scripted advice for the call, present once the scene has said it; only in a scene with scripted advice.'),
+  questions: z.array(z.object({
+    id: configIdSchema.describe('The question id, for world.fieldwork.task.ask.'),
+    text: text.describe('The question.'),
+    askedAt: instant.optional().describe('The scene time it was asked; absent while it has not been.'),
+    answer: z.object({
+      text: text.describe('The answer.'),
+      at: instant.describe('The scene time the answer came.'),
+    }).strict().optional().describe('The scene\'s answer; absent until it has come.'),
+  }).strict()).optional().describe('The questions that can be asked on the call (world.fieldwork.task.ask), in the order its kind states them; present only when it states any.'),
+  incidentType: configIdSchema.optional().describe('The incident type a person gave the call, one of features.incidentTypes; absent until one has (world.fieldwork.task.type.set).'),
   states: rowStatesSchema,
 }).strict()
 
@@ -219,9 +236,34 @@ export const situationSchema = z.object({
       id: configIdSchema.describe('The property id.'),
       label: text.describe('The property\'s label.'),
     }).strict()).describe('The properties unit types show, in declaration order.'),
+    incidentTypes: z.array(z.object({
+      id: configIdSchema.describe('The incident type id, for world.fieldwork.task.type.set.'),
+      label: text.describe('Its name.'),
+      package: z.array(z.object({
+        type: configIdSchema.describe('A unit type id.'),
+        label: text.describe('The unit type\'s label.'),
+        count: z.number().int().positive().describe('How many of it.'),
+      }).strict()).describe('The units proposed for it: a proposal only, never what a call needs.'),
+    }).strict()).optional().describe('The incident types a call may be given, present when the scene states any: a call then has no type until a person picks one, and world.fieldwork.task.package picks the units the type proposes.'),
+    scriptedAdvice: z.literal(true).optional().describe('Present when the scene scripts advice in place of the desk\'s own suggestion: a surface for a person then asks for no recommendation and shows each call\'s advice once the scene has said it.'),
+    needsHidden: z.literal(true).optional().describe('Present when the scene hides what calls need from the desk: a surface for a person then shows no need, no cover and no state that tells of either. This read still carries them.'),
   }).strict().describe('What the configuration declares, which decides the sections and columns.'),
 }).strict()
 export type Situation = z.output<typeof situationSchema>
+
+/** What `world.fieldwork.task.package` answers: the units a call's incident type proposes, picked, as one order, or why there is none. */
+export const packageAnswerSchema = z.object({
+  taskId: idSchema.describe('The call.'),
+  type: z.object({ id: configIdSchema.describe('The incident type id.'), label: text.describe('Its name.') }).strict().describe('The call\'s incident type.'),
+  units: z.array(z.object({
+    unitId: idSchema.describe('The unit id.'),
+    label: text.describe('The unit\'s label.'),
+    eta: etaSchema.describe('Its arrival at the call.'),
+  }).strict()).describe('The units picked: for each unit type of the package the nearest free ones, beyond those of that type already on the call or holding it as a later stop; none when there is no order.'),
+  order: unitOrderInputSchema.nullable().describe('Send this to world.fieldwork.unit.order unchanged; null when there is nothing to send.'),
+  refusal: text.nullable().describe('Why there is no order, in words: what is not free, or that the call already has the proposed units; null with an order.'),
+}).strict()
+export type PackageAnswer = z.output<typeof packageAnswerSchema>
 export type SituationUnit = Situation['units'][number]
 export type SituationCall = Situation['calls'][number]
 export type SituationSite = Situation['sites'][number]

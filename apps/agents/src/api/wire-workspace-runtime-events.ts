@@ -50,6 +50,9 @@ export const wireWorkspaceRuntimeEvents = (
   const agentNameFor = (agentId: string | null | undefined): string | undefined =>
     typeof agentId === 'string' ? system.team.getAgent(agentId)?.name : undefined
 
+  // A save that gave up: the open pages of this Workspace are told, each time.
+  autoSaver.setOnSaveFailed(() => broadcast({ type: 'save_failed' }))
+
   // === Mutating callbacks → broadcast + schedule save ===
 
   system.setOnMessagePosted((roomId, message) => {

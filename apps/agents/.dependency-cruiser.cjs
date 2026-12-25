@@ -66,7 +66,6 @@ module.exports = {
           '^src/api/ws-types\\.ts$',
           '^src/core/types/',
           '^src/logging/types\\.ts$',
-          '^src/tools/__fixtures__/',
           '^src/ui/modules/extensions/types\\.ts$',
           '^src/ui/modules/render/render-types\\.ts$',
           '^src/api/routes/',

@@ -4,11 +4,11 @@ import type { SceneStateSnapshot } from '../scenes/state-store.ts'
 import { eventVisibleTo } from '../scenes/event-audience.ts'
 import { pageEventsOf, pageObjectsOf } from '../plugins/page-objects.ts'
 import { sideViewOfCompiledScene, sideViewOfSnapshot } from '../scenes/side-view.ts'
-import { isSideView, seesForRoleSet, type CompiledScene, type ObjectAudience, type ObjectId, type RoleSees, type SceneRoles, type SceneId, type SimulationClockState } from '../model/index.ts'
+import { isSideView, seesForRoleSet, type CompiledScene, type EventId, type ObjectAudience, type ObjectId, type RoleSees, type SceneRoles, type SceneId, type SimulationClockState } from '../model/index.ts'
 import type { PluginRuntimeRealtimeMessage } from '../../simulation/protocol.ts'
 import type { WorkspaceId } from '@leitbild/contracts'
 
-type RealtimeMessageContext = Omit<RealtimeReadyMessage, 'type' | 'clock' | 'epoch' | 'roleIds' | 'snapshot' | 'compiledScene'>
+type RealtimeMessageContext = Omit<RealtimeReadyMessage, 'type' | 'clock' | 'begunAgain' | 'epoch' | 'roleIds' | 'snapshot' | 'compiledScene'>
 
 /**
  * A role-scene connection's perspective: the role set it holds and the epoch
@@ -48,6 +48,11 @@ export interface RealtimeReadyMessage {
   readonly preparedId?: string
   readonly snapshotSeq: number
   readonly clock?: SimulationClockState
+  /**
+   * This now began again because the saved one no longer fitted: the id and reason of its first event, scene.reset.
+   * Said here because that event is published while the scene loads, before any page is subscribed to it.
+   */
+  readonly begunAgain?: { readonly id: EventId; readonly reason: string }
   /**
    * Role scenes only: the perspective epoch, its role set, and a fresh snapshot
    * and Compiled scene that replace every scene store the screen keeps.
@@ -364,10 +369,12 @@ export const createSceneRealtimeManager = <Client>(config: {
     // A side view's ready carries only its allow-listed picture.
     const sees = declaration === null || perspective === null ? 'all' : seesForRoleSet(declaration, perspective.roleIds)
     const compiledScene = perspective === null ? null : config.registry.loadedCompiledScene(sceneId)
+    const first = runtime.events()[0]
     return {
       type: 'realtime.ready',
       ...messageContextForRuntime(sceneId, runtime),
       ...(snapshot.clock === undefined ? {} : { clock: snapshot.clock }),
+      ...(first?.type === 'scene.reset' && first.reason !== undefined ? { begunAgain: { id: first.id, reason: first.reason } } : {}),
       ...(perspective === null || compiledScene === null ? {} : {
         epoch: perspective.epoch,
         roleIds: perspective.roleIds,

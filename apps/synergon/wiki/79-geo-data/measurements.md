@@ -378,6 +378,43 @@ at 1 in 4, never above the road it holds up, never below the road it was cut for
 - **For later, none of it started:** a door that moves to another wall when the ground stands before it; the open sea as water on the map; the van's heading, which turns 90 degrees in one picture when it
   turns round; and the asphalt that is drawn down into a stream under a 6 m bridge (way 547260110; not counted how many short bridges look like that).
 
+## Scenery kept in the browser (24 December 2026)
+
+On the owner's Windows PC (32 threads, 12 to 19 % busy), four builders, Chrome 159, heights from this PC. Seconds from "go" to the picture; one run each.
+
+| | Made | Kept |
+|---|---|---|
+| Oslo by car, after another town | 5.5 (first visit) | 1.35 |
+| Oslo by car, back from 400 m | | 0.67 |
+| Oslo by car, 200 m from a spot seen before, after another town | 5.9 | 2.5 |
+| Halden, along with a unit, back from 2.5 km | 3.7–4.4 | 0.16–0.33 |
+| Halden, along with a unit 340 m from one seen before, after 2.5 km | | 1.6 |
+
+- **Why 2.5 s:** the visitor's square has one builder, which made its plan and its three detailed pieces (1.7 s together) while two others had nothing to do. The street engine, which only driving uses, took 1.9 s of the page at the same time.
+- **The first visit is no slower for the keeping:** 8.0 and 7.9 s with it, 8.8 and 7.6 s without, in turn, on the same PC at 68 % load.
+- **Room:** nine squares of Oslo took 502 MB. Under a cap of 0.3 GB a real Chrome came down to 271 MB. A square of 16 MB is read in about 30 ms, one of 40 MB in 70 ms, in Chrome and in Edge, in a worker of a frame on another site.
+- **Exact:** a kept square, its pieces, and a piece made from what was kept are the same to the last bit as those of a builder that keeps nothing (`builder.test.ts`).
+
+## The land first (24 December 2026)
+
+The page before (ce8a8d06b) and with the land first, by car, nothing kept in the browser, heights from this PC, in a Chrome without a window (RTX 4090), the two versions taking turns, middle of three runs, on a PC other work kept busy (*measured*, `lab/time.ts --against`):
+
+| Place | The land is seen | Hands are given | Everything within reach stands |
+|---|---|---|---|
+| Oslo | 1.1 s | 6.3 → 4.2 s | 13.3 → 12.0 s |
+| Lillehammer | 1.1 s | 4.9 → 4.1 s | 9.0 → 7.7 s |
+| Lom | 1.2 s | 2.7 → 2.7 s | 5.0 → 4.6 s |
+| Hjerkinn | 1.0 s | 2.2 → 2.0 s | 3.6 → 3.3 s |
+| Lillehammer, two builders | 1.1 s | 8.7 → 4.5 s | 14.3 → 13.4 s |
+| Hjerkinn, two builders | 0.9 s | 2.8 → 2.6 s | 6.0 → 4.6 s |
+| Lillehammer, one builder | after the square under the visitor | 10.1 → 5.9 s | 17.1 → 18.5 s |
+
+- **The graphics card** needs the same for a picture, 3.0–3.5 ms, within what one run differs from the next. The far land switched on and off in one running page, eight times two seconds: 199–200 pictures a second either way. It takes 8.1 MB of the card's memory (182,784 points, reckoned from the arrays).
+- **A second visit,** scenery kept: the hands after 2.7 s instead of 4.5 in Lillehammer (one run each), straight in the seat. A key pressed as the eye begins to come down puts it there at once.
+- **A height service that refuses** the coarse tiles: the page opens as before. One that never answers: the hands after 4.9 s in Lillehammer; before the far land was held to three tiles at a time it was 28 s, as its open questions held all of the browser's connections. With 80 ms a tile, three at a time bring the land after 1.6 s and six after 1.4 s; the hands are given at the same time.
+- **Coarse first for everything was tried and left out:** everything stood 34 % later in Lom and 69 % later in Hjerkinn, as each piece fades over the one before.
+- **What this does not say:** how an office computer without a graphics card of its own does, or a slow line: the coarse tiles are about 2.5 MB a place.
+
 ## Not measured yet
 
 - NVDB's national count of sign plates.

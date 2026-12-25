@@ -13,6 +13,7 @@ const pluginLoaders = {
   'electric-grid': async () => (await import('../plugins/electric-grid/ui-plugin.ts')).electricGridPluginView,
   traffic: async () => (await import('../plugins/traffic/ui-plugin.ts')).trafficPluginView,
   railway: async () => (await import('../plugins/railway/ui-plugin.ts')).railwayPluginView,
+  fire: async () => (await import('../plugins/fire/ui-plugin.ts')).firePluginView,
 } satisfies Record<string, PluginLoader>
 
 type KnownUiPluginId = keyof typeof pluginLoaders

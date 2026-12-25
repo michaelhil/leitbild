@@ -108,7 +108,7 @@ const commands: Record<string, Command> = {
       const v = page(), at = v && here(v), w = v?.world, c = w?.country, gaps = frames.slice(1).map((t, k) => t - frames[k]!), span = (frames.at(-1)! - frames[0]!) / 1000, a = track[0], b = track.at(-1);
       const eye = w?.camera.position, s = c?.state;
       return { live: !!v?.live, ...(v?.live ? {} : { note: at ? "no place is shown now (a go runs, or the last failed): mode and position are of the last place that stood" : "no place has stood yet" }), mode: at?.mode, place: text("here"), ...(at ? where(at) : {}), speedKmh: a && b && b[0] > a[0] ? round(Math.hypot(b[1] - a[1], b[2] - a[2]) / ((b[0] - a[0]) / 1000) * 3.6) : 0,
-        ...(eye && w ? eyeNow(w) : {}), bar: text("help"), waiting: text("wait"), lost: text("gone"),
+        ...(eye && w ? eyeNow(w) : {}), bar: [...document.querySelectorAll<HTMLElement>(".dr-says, .dr-reads")].filter((e) => !e.hidden).map((e) => e.innerText.replace(/\s+/g, " ").trim()).filter(Boolean).join(" · "), waiting: text("wait"), lost: text("gone"),
         squares: s ? { built: s.squares.length, coming: s.coming.length, settled: c!.settled, latePieces: w!.pieces.late } : undefined, builders: w ? { busy: c!.working, of: w.pieces.working.length } : undefined,
         fps: span > 0 ? round((frames.length - 1) / span) : 0, slowestFrameMs: gaps.length ? round(Math.max(...gaps)) : 0, ...(c?.failed ? { failed: c.failed } : {}), settingsChanged: kept(), ...(stale().length ? { needRebuild: stale() } : {}) };
     } },

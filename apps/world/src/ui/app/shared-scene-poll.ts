@@ -1,4 +1,4 @@
-// One periodic read per scene for the pages of one browser that show it (with shared-run-socket.ts): the page holding
+// One periodic read per scene for the pages of one browser that show it (with shared-scene-socket.ts): the page holding
 // the read's lock asks the server every period while any page wants the answer, and passes each answer on a
 // BroadcastChannel; every page applies it. A page wants answers while it is in sight; one out of sight (rate 0) asks
 // nothing, and the holder keeps asking for the others for as long as they say they want it.

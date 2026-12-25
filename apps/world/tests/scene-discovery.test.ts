@@ -14,6 +14,7 @@ describe('bundled scene discovery', () => {
     expect(builtinScenes.map(scene => scene.arranged.id)).toEqual([
       'engineering-grid',
       'engineering-thermal',
+      'fire-desk',
       'halden-border',
       'halden-cold-leg-recirculation',
       'halden-emergency',
@@ -43,6 +44,7 @@ describe('bundled scene discovery', () => {
       expect(plugins(id)).toEqual(['fieldwork'])
     }
     expect(plugins('halden-emergency')).toEqual(['fieldwork', 'traffic', 'weather'])
+    expect(plugins('fire-desk')).toEqual(['fieldwork', 'fire'])
     expect(plugins('norway-situation-monitor')).toEqual(['situation-monitor'])
   })
   test('accepts an empty catalog and discovers new files without a registry edit', async () => {

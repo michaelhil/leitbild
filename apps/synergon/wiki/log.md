@@ -4639,6 +4639,19 @@ All 49 assets were audited against one list of questions, each family by its own
 - **Another vehicle told of while the place of the one before is still being built is gone to at once,** and the one before is not waited for (`worlds/norway/framed.ts`). A quick press on two units one after the other no longer waits for both.
 - **Seen** with a local Leitbild and this page, in the Halden scene: the first opening took 4 to 5 s; the same unit opened again where it stood was there within 0.1 s with nothing built; units 340 to 450 m away after 0.6 to 1.2 s with no square built; a car of the traffic after 0.7 s. The page said `ready` once in all. A unit 2.5 km away and back is still built anew: 1.7 to 4.4 s.
 
+## 2026-12-24 · Finished scenery is kept in the visitor's browser
+
+- **A place seen before opens without being made** ([process.md](79-geo-data/process.md#5-at-the-visitor), [measured](79-geo-data/measurements.md#scenery-kept-in-the-browser-24-december-2026)): along with a unit in Halden, back from 2.5 km in 0.16 to 0.33 s instead of about 4; Oslo by car after another town in 1.35 s instead of 5.5. It also holds after the page is loaded again.
+- **One code path for the lab and the page:** `worlds/norway/kept.ts` stands between the page and a builder; the store is the browser's (`store.ts`) or the lab's server (`lab/keep.ts`). `pack.ts` moved out of the lab.
+- **What a square is made into is kept beside it,** so a piece nobody had asked for costs its plan alone. In the lab such a piece cost the whole square again.
+- **The lab's key was too short:** it did not name the places and the line a page is started with. It does now.
+- **Not reached:** 200 m from a spot seen before, by car in Oslo, takes 2.5 s where 2 was the aim; one builder has all the work there.
+
+## 2026-12-24 · A house's survey asks the ground once for one point
+
+- **The part of a square that makes its houses is 23 to 25 % faster, and nothing is different.** The survey measured the slope beside every spot by asking the ground four times more, though the neighbouring spots had just been asked (`worlds/norway/house.ts`; the same for a house's parts in `boxes.ts`). An answer is used again only where the place is the same to the last bit.
+- **Checked:** 1,009 fingerprints of all that is made of seven squares (three of the fixtures, Oslo, Lillehammer, Hjerkinn, Lom) are equal before and after. Time of the houses alone, old and new in turn: Oslo 1,229 and 940 ms, Lillehammer 651 and 492, Halden 642 and 488. Ground reads fell by about three quarters. `house.test.ts` pins the numbers from now on.
+- **Counted and not built: a builder that remembers houses it has made.** A house in the strip between two squares is made for both, but seldom by the same builder: 363 of 8,241 houses round a spot in Oslo (4 %), 74 of 8,809 in Lillehammer, none of 9,200 in Halden.
 ## 2026-12-24 · The screens of the driver's desk show something
 
 - **The two dark screens before the driver of the regional train show what Leitbild says:** on the left the speed, what is allowed and what the train stop holds it to, on the right the signals with their lamps and the next stop ([the framed page](50-implementation/framed-page.md), `eye.desk`). The same words as in the strip over the picture; the page works nothing out. Without them the screens stay dark, as in the component's own page.
@@ -4658,6 +4671,50 @@ All 49 assets were audited against one list of questions, each family by its own
 - What lies on the ground goes with it there: kerbs, garden hedges, fences and walls, grass at the kerbs, the yellow line and mended patches of the road above no longer hang inside a tunnel (`crossed`, as tracks and fences did before).
 - Seen from the cab at the three tunnels before Halden, out of Oslo S and south of Ski, and at three road tunnels in Oslo.
 
+## 2026-12-24 · People wait on the platforms beside a told line
+
+- Raised floors beside a told line have people on them: the two figures of the footways, standing, about one to every 25 m of the edge, at most 16 on a floor. That number is ours; nobody has counted them.
+- They stand behind the white line, clear of the floor's borders and of each other; most look towards the track, some talk in pairs. A floor with less than 20 m of edge, or too narrow to stand behind the line, stays empty.
+- Who stands where comes from the floor's id and border alone, so everybody who rides sees the same people. They do not move, and nobody gets on or off: the page round this one tells of no travellers.
+- Seen from the cab at Moss, Halden and Ås.
+
+## 2026-12-24 · A dry pit below the sea is no sea
+
+- The map has no sea, so ground surveyed lower than 0.35 m is drawn as sea. That also filled dry pits: beside the tunnel out of Oslo S a side track, 1.7 m below the sea in its cutting, lay in water.
+- In 8,986 height tiles along Norway's railways the sea itself was surveyed down to -1.4 m, at low tide (Mosjøen, Fauske). Ground lower than -1.5 m is taken for a dry pit now, with the low ground joined to it as far as 90 m, and its slope (`worlds/norway/water.ts`, `sea`). Water that the map does have stays.
+- Of the 12 squares with such ground, 11 change, by 32 to 41,850 m²; most by less than 3,000 m². A pit that is nowhere deeper than 1.5 m below the sea is still drawn under water. Squares far from a railway were not looked at.
+- Seen from the cab out of Oslo S.
+
+## 2026-12-24 · What stands over a shallow tunnel no longer hangs inside it
+
+- In the shallow road tunnel at Smestad in Oslo a parked car and pointed pieces came through the vault. The pieces were the skirt that hangs 1.2 m down from the edge of each piece of ground: it goes with the ground now, drawn only while the eye is outside (`worlds/norway/squares.ts`).
+- Every other solid thing that reaches into a tube from above goes the same way, found over its whole surface and not by its corners (`tunnel.ts`, `reaching`). In four squares of Oslo that took 89 to 1,019 triangles in all. Cars do not park, and trees and bushes do not grow, where the ground itself lies inside a tube.
+- Building time in three of those squares, twice with and without: no difference beyond the spread between runs.
+- Left: leaves of a tree that stands beside a tunnel can still come through (a branch at 258707, 6650516).
+
+## 2026-12-24 · A roof without walls is drawn as one
+
+- What the map calls `roof` or `carport` was drawn as a closed shed. At Ski the sheds stood along both platforms up to the edge, and 6 of the 16 people who wait there stood inside one. Now it is a slab on posts (`worlds/norway/open-roof.ts`), everywhere: over platforms, pumps, bus stops and cars.
+- Ours, as the map seldom tells a height: 4.2 m for a roof of 40 m² or more, 3.3 m for a smaller one, 2.5 m for a carport. Posts stand at most 8 m apart, in one row under a slim roof, else in two; a carport has them at its sides.
+- A car or a walker meets the posts only. A road that runs under such a roof may still be drawn as a tunnel.
+## 2026-12-24 · A scene link no longer calls a scene missing when the other site gave no answer
+
+- **A link to a scene this site does not hold said "There is no such scene." whenever the other site did not answer**, and took the scene out of My scenes: a site that was down for a moment looked like a mistyped link. Now only that site's own answer that it has no such scene (`scene_not_found`) says so. No answer, or any other answer, gives "The other site could not be reached.", and the scene stays in My scenes (`openAddress`, `viewer/src/scene-address.ts`, with its test). Page: [[scenes-and-sessions]]. Not tried in a browser against the live sites.
+## 2026-12-24 · Drive lab: a train trip's scenery is kept too
+
+- The lab's page put everything a builder was started with into the address of each request for kept scenery. A railway's line is too long for that: the server refused every request (431), and on a train trip nothing was kept.
+- A builder now tells the server its start once and gets a short name for it (`worlds/norway/lab/keep.ts`). Out of Oslo S in the cab: first opening 11.7 s, the next 3.1 s.
+- The released page was not touched by this: it keeps in the visitor's browser.
+
+## 2026-12-24 · The Norway page shows the land first, then the detail
+
+- The land out to 35 km is made from about 22 coarse height tiles and is in the picture about a second after "go"; houses, trees and roads follow from near to far. Figures: [the land first](79-geo-data/measurements.md#the-land-first-24-december-2026).
+- The hands are given when what lies within 150 m stands: in Oslo after 4.2 s instead of 6.3.
+- [Process](79-geo-data/process.md), [overview](79-geo-data/overview.md) and [the framed page](50-implementation/framed-page.md) say so. On its branch, not released yet.
+## 2026-12-24 · The Norway page test keeps the pictures that differ
+
+- Twice on this day, on a busy PC and beside other tests, a few dots differed after a lost and restored graphics context; run alone the test passed each time, also eight times in a row with the PC 62 % busy at the start. The cause is not known.
+- The test is as strict as before. It now says how many dots differ and where, takes a third picture 3 s later to tell which of the two was not finished, and leaves all three in `work/page-differs`.
 ## 2026-12-24 · The regional train's rear cab moves, and its card agrees with itself
 
 - **The handle and the speed needle of the rear cab move as those of the front do:** both ends have the signals `handle` and `speed` (`assets/electric-regional-train/spec/rig.toml`), so the page of Norway, which sets every joint of a signal, moves both desks, and the component's own page offers the two as sliders. The rear cab's screens stay dark.
@@ -4673,3 +4730,13 @@ All 49 assets were audited against one list of questions, each family by its own
 - **A job shows what it takes out, also in a cut** (`viewer/src/component-job.ts`). In twelve steps of three jobs, such as drawing a heater out of the pressurizer, the part stayed in its place because the model was cut open. Now it moves, whole while it is out, and what rides on it is lit with it.
 - **After an independent review:** the relief valve's motor drive has a true inside, the reactor vessel stands on supports in its pit, the trip valve's stem reaches its hand wheel, the injection pump's guard covers the coupling, the steam generator's plugs sit in the ends of the tubes, and loose pipe ends have flanges.
 - **Left as it is:** the steam generator is the plainest of the vessels, because its lagging is not drawn. The rod drive is drawn to 1.2 m of its height. A step about a part that already lies beside the machine does not show that part.
+## 2026-12-24 · The guides name the answer a refused undo really gives
+
+- An undo that later edits stand on answers `undo_unavailable` and names the edit to undo first. The guide for agents, the skill and [Remote commands](80-reference/remote-commands.md) still named `id_taken`, which no code gives any more.
+- The local server (`tools/room-serve.ts`) no longer passes on `/mcp`: nothing answered there. The door is `/api/scenes/<id>/mcp`.
+
+## 2026-12-24 · The Norway page no longer stops at the steepest places
+
+- Where one square of 1 km, with the 100 m round it, holds more than 1,310 m of height, the page ended with "The map stopped loading", the released page too. Seen in Romsdal (square 123/6947, 287 to 1,610 m, beside Trollstigen).
+- The ground is held in steps of 2 cm in 16 bits, which reach no further. Such a square now holds the same steps in 32 bits (`worlds/norway/make.ts`): nothing is coarser or cut off, and it meets its neighbours as before. Kept scenery holds it too.
+- Ten squares that span less, eight of them beside it or one further and two in Oslo, are the same to the last bit. There the page was opened, driven, walked and flown in the drive lab.

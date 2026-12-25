@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test"; import type { P, Road } from "./data.ts"; import { Batch, rgb } from "./town.ts"; import { crossed, crown, draw, floorAt, housed, MOUTH, openings, outside, tubes, zone } from "./tunnel.ts";
+import { expect, test } from "bun:test"; import type { P, Road } from "./data.ts"; import { At, Batch, KIND, rgb } from "./town.ts"; import { crossed, crown, draw, floorAt, housed, MOUTH, openings, outside, tubes, zone, reaching } from "./tunnel.ts";
 // a residential tunnel 45 m long running east, its floor falling from 10 m to 1 m, its first point a mouth
 const road = (o: Partial<Road> = {}): Road => ({ line: [[0, 0], [30, 0], [45, 0]], kind: "residential", tunnel: 1, heights: [10, 4, 1], mouth: [true, false], ...o });
 const pieces = (line: P[], _: number, f: (a: P, e: P, s: number, s1: number) => void) => { let s = 0; for (let k = 1; k < line.length; k++) { const a = line[k - 1]!, e = line[k]!, l = Math.hypot(e[0] - a[0], e[1] - a[1]); f(a, e, s, s + l); s += l; } };
@@ -75,4 +75,9 @@ test("a short tunnel open at both ends has a step told only before its two mouth
 test("a cut edge that rises from the floor to over the vault is told whole, one that lies wholly over the vault not at all", () => {
   const open = openings(tubes([road({ heights: [10, 10, 10], mouth: [true, false] })]), 1, 1), faces = (h: (z: number) => number) => { let n = 0; outside([[-2, h(0), 0], [-2, h(3), 3], [2, h(3), 3], [2, h(0), 0]], open, (a, b, _, into) => { if (into[0] > .9 && Math.abs(a[0]! + 1) + Math.abs(b[0]! + 1) < 1e-6) n++; }); return n; };
   expect(faces((z) => 9.9 + z * 5)).toBe(1); expect(faces((z) => 30 + z)).toBe(0);
+});
+test("what reaches from the ground through the vault of a shallow tunnel is taken out of what is always drawn, also a wall with all its corners outside; the tube's own pieces are not", () => {
+  const T = tubes([road({ line: [[0, 0], [100, 0]], heights: [10, 10] })]), top = 10 + crown(T[0]!.half), b = new Batch(), wall = (x: number, z0: number, z1: number, y: number) => b.quad(new At(x, y, 0), [0, 0, z1], [0, 0, z0], [0, 5, z0], [0, 5, z1], KIND.plain, [1, 1, 1]);
+  wall(20, -.1, .1, top - 1); wall(30, -12, 12, top - 1); const from = b.idx.length; wall(50, -.1, .1, 10.1); const to = b.idx.length; wall(50, -.1, .1, top + 1); wall(50, 9, 12, 11); const all = [...b.idx], up = reaching(T, b, [from, to]);
+  expect(up.slice(0, 6)).toEqual(all.slice(0, 6)); expect(up.length).toBeGreaterThan(6); expect(b.idx.slice(-18)).toEqual(all.slice(from)); expect(up.length + b.idx.length).toBe(all.length); expect(reaching([], b, [0, 0])).toEqual([]);
 });
