@@ -73,7 +73,7 @@ sources = { value = [
 ], label = "Sources" }
 
 [carried.synergon]   # the heading it stands under
-group = "Harbour"
+group = "Ships and harbours"
 
 [parts]
 trestle = { is = "./trestle" }

@@ -28,7 +28,7 @@ sources = { value = [
 ], label = "Sources" }
 
 [carried.synergon]   # the heading it stands under
-group = "Harbour and yard"
+group = "Ships and harbours"
 
 [types.island]
 is = "machine-part"
