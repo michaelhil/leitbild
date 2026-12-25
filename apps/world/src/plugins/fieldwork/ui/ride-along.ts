@@ -12,7 +12,8 @@ import type { LargePicture } from './large-picture.svelte.ts'
  * drives the unit by hand (`eye.hand`), the page says where it is about once a
  * second (`at`), once more standing still when the hand is taken off, or that
  * it cannot be driven there (`refused`). Once the ride is over it is told that
- * nobody looks (`rest`), and keeps what it has built for the next one. The protocol is written once, in Synergon's repository:
+ * nobody looks (`rest`), and keeps what it has built for the next one. Where the
+ * scene names sets of the special places, it is told them too (`places`). The protocol is written once, in Synergon's repository:
  * wiki/50-implementation/framed-page.md.
  */
 /** Whether the unit is driven by hand on the page, or waits meanwhile because the scene is paused. */
@@ -53,6 +54,9 @@ export interface RideMessage {
 
 /** Nobody looks at the page now: it stops drawing and building, forgets whom it was with, and keeps what stands. */
 export const restMessage = { type: 'rest' } as const
+
+/** The sets the page shows of the special places, each as "place/set": it shows these and no others, until told again. */
+export const placesMessage = (sets: ReadonlyArray<string>) => ({ type: 'places', sets }) as const
 
 /** What a ride's head has of the panel's one frame (RideFrame.svelte). */
 export interface RideLink {

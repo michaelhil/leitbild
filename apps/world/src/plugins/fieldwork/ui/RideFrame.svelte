@@ -4,7 +4,7 @@
   import type { RideLayout } from './dispatch-layout.ts'
   import { dispatchWords } from './dispatch-words.ts'
   import { createLargePicture } from './large-picture.svelte.ts'
-  import { restMessage, RIDE_ORIGIN, RIDE_PAGE, RIDE_PATIENCE_MS, rideWordOf, typesIn, type RideLink, type RideWord } from './ride-along.ts'
+  import { placesMessage, restMessage, RIDE_ORIGIN, RIDE_PAGE, RIDE_PATIENCE_MS, rideWordOf, typesIn, type RideLink, type RideWord } from './ride-along.ts'
 
   /**
    * The one frame of Synergon's landscape page beside the map, for every ride
@@ -20,6 +20,8 @@
     readonly label: string
     /** The head of the ride that is on, above the picture. */
     readonly header: Snippet<[RideLink]>
+    /** The sets of the special places the scene shows, where it names any. */
+    readonly placeSets: ReadonlyArray<string> | undefined
   }
   const props: Props = $props()
 
@@ -41,6 +43,9 @@
   const focus = (): void => { if (shown && !typesIn(document.activeElement)) frame?.focus() }
   const picture = createLargePicture(() => section, focus)
   const tell = (message: object): void => { frame?.contentWindow?.postMessage(message, RIDE_ORIGIN) }
+  /** As one text, which stays the same however often the desk reads its situation anew: the page is told once each time it listens. */
+  const placeSets = $derived(props.placeSets?.join(' '))
+  $effect(() => { if (ready > 0 && placeSets !== undefined) tell(placesMessage(placeSets.split(' '))) })
   const listeners = new Set<(word: RideWord) => void>()
   const link: RideLink = {
     get ready() { return ready },

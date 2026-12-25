@@ -690,7 +690,7 @@
 </section>
 
 <!-- One frame for all rides: only its head is made anew for another. -->
-<RideFrame layout={rideLabel === null ? null : rideLayout} label={rideLabel ?? ''} header={rideHeader} />
+<RideFrame layout={rideLabel === null ? null : rideLayout} label={rideLabel ?? ''} header={rideHeader} placeSets={situation?.features.placeSets} />
 {#snippet rideHeader(link: RideLink)}
   {#if ridden !== undefined && riddenRow !== undefined}
     {#key ridden.id}

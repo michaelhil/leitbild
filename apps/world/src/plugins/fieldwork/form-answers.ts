@@ -41,8 +41,9 @@ export const fieldworkPlays: Readonly<Record<string, PluginRole>> = {
 }
 
 /** The priorities of calls, the most urgent first, hold for the whole scene; and so do whether the desk hides what calls need, and
- *  whether it shows scripted advice in place of its own suggestion, and the incident types a call may be given. */
-export const fieldworkConditions = fieldworkConfigShapeSchema.pick({ priorities: true, needsHidden: true, scriptedAdvice: true, incidentTypes: true })
+ *  whether it shows scripted advice in place of its own suggestion, the incident types a call may be given, and the sets Ride along shows of
+ *  the special places. */
+export const fieldworkConditions = fieldworkConfigShapeSchema.pick({ priorities: true, needsHidden: true, scriptedAdvice: true, incidentTypes: true, placeSets: true })
 
 const commands = commandsOf(fieldworkCapabilities, fieldworkPluginId)
 /** Said by an event's add (a unit, a call) and alter (a site), not told. */
