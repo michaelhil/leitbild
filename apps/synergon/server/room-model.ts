@@ -531,7 +531,7 @@ function peopleRelease(scene: SceneView, catalog: RoomCatalog): string | undefin
 }
 /** Where a person seated at a station stands up: beside the station, facing as it faces (a starting spot for stand). */
 function seatSpot(scene: SceneView, catalog: RoomCatalog, seat: string) {
-  const i = getAsset(scene, catalog, seat), { min, max } = outline(i, releaseFor(catalog, i.release)), [x, y] = roomPoint(i, [min[0] - 0.4, (min[1] + max[1]) / 2, 0]);
+  const i = getAsset(scene, catalog, seat), r = releaseFor(catalog, i.release), [x, y] = roomPoint(i, [r.footprint.min[0] - 0.4, (r.footprint.min[1] + r.footprint.max[1]) / 2, 0]);
   return { x, y, heading: i.yaw };
 }
 /** A target's room point: a member's frame origin, an S_ screen's centre, or a person's eyes in its pose without aims. */
