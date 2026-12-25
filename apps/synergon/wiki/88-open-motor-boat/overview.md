@@ -1,6 +1,6 @@
 ---
 title: "Open motor boat: the small fast traffic of the fjord"
-tldr: The Grovberg HOLM 6, a fictional open motor boat of 6.1 m with a steering console and one outboard engine of 115 hp, is a component with a model that steers, tilts its engine and shows its lamps; sizes, weights and speeds come from published documents of real boats and engines, the shape is our own, and it has no motion of its own yet.
+tldr: The Grovberg HOLM 6, a fictional open motor boat of 6.1 m with a steering console and one outboard engine of 115 hp, is a component with a model that steers, tilts its engine and shows its lamps; sizes, weights and speeds come from published documents of real boats and engines, the shape is our own, and it is sailed on the practice water by the vessel run.
 status: stable
 updated: 2026-12-24
 order: 1
@@ -19,8 +19,8 @@ tags: [boat, vessel, component, maritime]
   from manuals, makers' data sheets, test bulletins and the collision regulations; the fact sheet names the source of each.
 - **What is not:** every size of the shape. No lines plan of such a boat is published, so hull, console and engine are drawn by
   eye to the published main sizes and marked *assumed*.
-- **What it does not do:** move. Trim, planing, wake and how it turns at speed belong to the later vessel run; the component
-  gives it the facts (weight, power, the speeds at which the hull changes its way of going).
+- **How it moves:** by [the vessel run](../50-implementation/vessel-run.md), from its weight, power, speeds and turning circle, by the law
+  every vessel shares. Trim, planing, wake and how it turns at speed are not in that law.
 
 ![The boat from its port bow](../img/open-motor-boat/whole.jpg)
 *In the component page's plain light.*
@@ -116,7 +116,7 @@ It is 6,762 triangles in 25 draws, and its hull lies within 18 mm of the drawn l
 ## Open
 
 - Nobody who owns or drives such a boat has looked at it.
-- The hull's lines are by eye. How it trims, planes and turns must come from the vessel run and its own sources, not from this shape.
+- The hull's lines are by eye. How it trims, planes and turns at speed is known from no source yet, and the vessel run says so.
 - The dashboard has one dark panel for chart plotter and instruments, without a picture on it, and the red stop switch; the switch's cord is not drawn.
 - The sidelights are hidden from about 30° abaft the beam; the rule says 22.5°.
 - The bathing ladder is telescopic, drawn stowed and pushed together, and does not swing out.

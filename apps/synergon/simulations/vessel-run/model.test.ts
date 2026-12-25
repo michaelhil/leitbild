@@ -1,12 +1,13 @@
 // The vessel run, sailed with a stand-in that is nothing but facts, and with four other sets of facts as unlike each other as vessels are: no vessel has a name here.
-// The exercise is sailed by a script that holds the order levers as a person holds the arrows; and the run is put through what the drive check asks of the
-// first component of every steered simulation, since no vessel is in the table of this branch yet for that check to drive.
+// The exercise is sailed by a script that holds the order levers as a person holds the arrows, by every vessel of the table too, from its own sheet; and the run
+// is put through what the drive check asks of the first component of every steered simulation, for more kinds of vessel than that check drives.
 import { describe, expect, test } from "bun:test";
 import { COMMON, read } from "@shared/components";
-import { FACTS, headingOf, KNOT, MISSES, OPEN, turnTo } from "@leitbild/sea";
+import { FACTS, headingOf, KNOT, MISSES, OPEN, SAILS, turnTo } from "@leitbild/sea";
 import type { ComponentCard } from "../../shared/component-card.ts";
 import { facts } from "../../generator/component-cards.ts";
 import { simulationValues } from "../../generator/simulations.ts";
+import { SIMULATIONS } from "../index.ts";
 import { WATER } from "../practice-water.ts";
 import { controls, open, vesselRun, type Vessel } from "./model.ts";
 import { pilot } from "./pilot.ts";
@@ -41,6 +42,12 @@ describe("the exercise, sailed by orders alone", () => {
   });
   for (const [what, v] of Object.entries(OTHERS)) test(`so does a ${what}, on a water laid out by its own turning and stopping`, () => {
     const m = begin(v), { least } = sailed(m); expect(said(m, "The last mark is rounded")).toBe(1); expect(said(m, "Alongside: stopped")).toBe(1); expect(now(m).touches).toBe(0); expect(least).toBeGreaterThan(0);
+  });
+  const table = Object.entries(SIMULATIONS).filter(([, s]) => s.name === "vessel-run"); test("the table has a vessel", () => { expect(table.length).toBeGreaterThan(0); });
+  for (const [id, { load }] of table) test(`so does the ${id} of the library, by the facts of its own sheet`, async () => {
+    const { needs } = (await load()).simulation, row: Vessel = { states: (Object.keys(OPEN) as (keyof typeof OPEN)[]).filter((k) => k in needs), ...(Object.keys(SAILS).every((k) => k in needs) ? { sails: true } : {}) };
+    const values = simulationValues(vesselRun(row), { id, facts: facts(lib, lib.comps.get(id)!), parts: [] } as unknown as ComponentCard, own, lib.words), m = begin({ row, values }), { least } = sailed(m);
+    expect(said(m, "The last mark is rounded")).toBe(1); expect(said(m, "Alongside: stopped")).toBe(1); expect(now(m).touches).toBe(0); expect(least).toBeGreaterThan(0);
   });
   test("a leg is ten lengths at least, and longer for what turns wide or stops late; marks and quay keep their places in legs", () => {
     const small = begin(STAND_IN).g, ship = begin(OTHERS["cargo ship"]).g; expect(small.leg).toBeGreaterThanOrEqual(10 * 15); expect(ship.leg).toBeGreaterThan(1.5 * 900); expect(ship.leg / 140).toBeGreaterThan(small.leg / 15);
