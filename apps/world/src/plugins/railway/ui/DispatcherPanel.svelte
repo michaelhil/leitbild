@@ -3,9 +3,10 @@
   import type { SurfacePanelProps } from '../../../ui/surface-panel-interaction.ts'
   import type { DispatcherView, LineView } from '../run/views.ts'
   import { DISPATCHER } from '../model.ts'
-  import { askRailway, clockAt, markOf, oneAtATime, orderRailway } from './client.ts'
+  import { markOf, oneAtATime } from '../../../ui/person-at-page.ts'
+  import Seat from '../../../ui/Seat.svelte'
+  import { askRailway, clockAt, orderRailway, seatAt } from './client.ts'
   import Messages from './Messages.svelte'
-  import Seat from './Seat.svelte'
   import TrackDiagram from './TrackDiagram.svelte'
 
   const { sceneId, dataRevision, onClose }: SurfacePanelProps = $props()
@@ -47,7 +48,7 @@
   </header>
   {#if fault !== undefined}<p class="refused" role="alert">{fault}</p>{/if}
   {#if line !== undefined && view !== undefined}
-    <Seat {sceneId} seat={DISPATCHER} sits={view.seat} work="Direct the trains" />
+    <Seat {...seatAt(sceneId, DISPATCHER)} sits={view.seat} work="Direct the trains" />
     {#if view.seat === null}<p>Dispatcher: <strong>automatic</strong>. It sets the routes while nobody sits here. Those it has set stay when you take the seat.</p>{/if}
     {#if view.alarms.length > 0}<ul class="alarms" role="alert">{#each view.alarms as alarm (alarm.id)}<li class={alarm.severity}>{alarm.text}</li>{/each}</ul>{/if}
     <div class="diagram"><TrackDiagram {line} {view} {mine} {begin} {section} onSignal={signal} onSection={id => { section = section === id ? null : id; begin = null; why = '' }} /></div>

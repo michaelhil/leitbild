@@ -1,13 +1,13 @@
 <script lang="ts">
   import type { SurfacePanelProps } from '../../../ui/surface-panel-interaction.ts'
   import { DISPATCHER, trainDataOf } from '../model.ts'
-  import { clockAt } from './client.ts'
+  import Seat from '../../../ui/Seat.svelte'
+  import { clockAt, seatAt } from './client.ts'
   import CabView from './CabView.svelte'
   import { createDesk } from './desk.svelte.ts'
   import { EMERGENCY, handleSays, keyOf, MOST, protectionSays } from './hand.ts'
   import Lamps from './Lamps.svelte'
   import Messages from './Messages.svelte'
-  import Seat from './Seat.svelte'
 
   const { sceneId, dataRevision, objects, onClose }: SurfacePanelProps = $props()
   const trains = $derived(objects.filter(object => trainDataOf(object) !== undefined))
@@ -31,7 +31,7 @@
   </header>
   {#if desk.fault !== undefined}<p role="alert">{desk.fault}</p>{/if}
   {#if view !== undefined && train !== undefined}
-    {#if mine || !cab}<Seat {sceneId} seat={train} sits={view.seat} work="Drive this train" />{/if}
+    {#if mine || !cab}<Seat {...seatAt(sceneId, train)} sits={view.seat} work="Drive this train" />{/if}
     {#if view.stuck !== null}<p class="alarm" role="alert">The train cannot go on: it has run into {view.stuck}. Begin the scene again.</p>{/if}
     {#if cab}<CabView {sceneId} {train} {dataRevision} {view} {notch} {does} {said} />{/if}
     <div class="desk">

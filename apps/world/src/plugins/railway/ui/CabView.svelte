@@ -7,10 +7,11 @@
   import type { SightView, TrackView } from '../run/sight.ts'
   import type { InsideAs } from '../../../core/plugins/protocol.ts'
   import type { DeskView } from './desk.svelte.ts'
-  import { askRailway, clockAt, oneAtATime } from './client.ts'
+  import { oneAtATime } from '../../../ui/person-at-page.ts'
+  import Seat from '../../../ui/Seat.svelte'
+  import { askRailway, clockAt, seatAt } from './client.ts'
   import { arrivedAt, askedIn, BUTTONS, deskSays, handleAt, handleSays, holdsTo, HORN, protectionSays, soundKey, standingSays, typesIn, type Does } from './hand.ts'
   import Lamps from './Lamps.svelte'
-  import Seat from './Seat.svelte'
 
   /**
    * The view from a train's cab: Synergon's page of Norway in a frame, told how the line lies and then, again and again, what
@@ -104,7 +105,7 @@
     <div class="next"><span>{view.next === null ? 'Next station' : arrived ? 'Arrived at' : view.next.stops ? 'Stop at' : 'Drive through'}</span>{#if view.next === null}<strong>None</strong>{:else}<strong>{view.stations[view.next.station] ?? view.next.station}</strong><span>{view.next.at === null ? '' : `due ${clockAt(view.began, view.next.at * 1_000)}, `}{view.next.km < 0.1 ? 'here' : `${view.next.km.toFixed(1)} km`}</span>{/if}</div>
     <div class="right"><span>{clockAt(view.began, view.t, true)} UTC{view.paused ? ', paused' : ''}</span><span class="switches"><button type="button" aria-pressed={sound} aria-keyshortcuts="M" onclick={() => { sound = !sound; frame?.focus() }}>{sound ? 'Sound on' : 'Sound off'} <kbd>M</kbd></button><button type="button" onclick={enlarge}>{large ? 'Small picture' : 'Large picture'}</button></span></div>
   </div>
-  {#if !mine}<div class="seat-here">{#if asks || view.seat !== null}<Seat {sceneId} seat={train} sits={view.seat} work="Drive this train" />{:else}<button type="button" onclick={() => { asks = true }}>Drive this train</button>{/if}</div>{/if}
+  {#if !mine}<div class="seat-here">{#if asks || view.seat !== null}<Seat {...seatAt(sceneId, train)} sits={view.seat} work="Drive this train" />{:else}<button type="button" onclick={() => { asks = true }}>Drive this train</button>{/if}</div>{/if}
   {#if forced || warns}<p class="protection" class:brakes={forced} role="status">{protectionSays(view)}</p>{:else if mine && standing !== undefined}<p class="protection hint" role="status">{standing}</p>{/if}
   {#if fault !== undefined || said !== undefined}<p class="fault" role="alert">{fault ?? said}</p>{/if}
 </div>

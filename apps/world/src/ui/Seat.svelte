@@ -1,15 +1,20 @@
 <script lang="ts">
-  import type { SceneId } from '../../../core/model/index.ts'
-  import type { SeatView } from '../run/views.ts'
-  import { keepName, orderRailway, typedName } from './client.ts'
+  import { keepName, typedName, type HeldBy } from './person-at-page.ts'
 
-  const { sceneId, seat, sits, work }: { sceneId: SceneId; seat: string; sits: SeatView | null; work: string } = $props()
+  /** Where one person at a time has something, by the name they type: takes it, gives it up, and relieves whoever has gone. An order answers why not, or nothing. */
+  const { sits, take: takes, leave: leaves, work, ends = 'Leave the seat', has = 'sits here' }: {
+    readonly sits: HeldBy | null
+    readonly take: (name: string, over: boolean) => Promise<string | undefined>
+    readonly leave: () => Promise<string | undefined>
+    /** What its buttons say: to take it, and to give it up; and what somebody else does there. */
+    readonly work: string; readonly ends?: string; readonly has?: string
+  } = $props()
   let name = $state(typedName()), refused = $state<string>()
   const take = async (event: SubmitEvent): Promise<void> => {
     event.preventDefault(); keepName(name.trim())
-    refused = await orderRailway(sceneId, 'seat.take', { seat, name: name.trim(), over: sits !== null })
+    refused = await takes(name.trim(), sits !== null)
   }
-  const leave = async (): Promise<void> => { refused = await orderRailway(sceneId, 'seat.leave', { seat }) }
+  const leave = async (): Promise<void> => { refused = await leaves() }
 </script>
 
 <div class="seat">
@@ -19,9 +24,9 @@
       <button type="submit" class="primary">{work}</button>
     </form>
   {:else if sits.mine}
-    <span>You are <strong>{sits.name}</strong></span> <button type="button" onclick={leave}>Leave the seat</button>
+    <span>You are <strong>{sits.name}</strong></span> <button type="button" onclick={leave}>{ends}</button>
   {:else}
-    <span><strong>{sits.name}</strong> sits here. You can look on.</span>
+    <span><strong>{sits.name}</strong> {has}. You can look on.</span>
     <details><summary>{sits.name} has gone?</summary>
       <form onsubmit={take}>
         <label>Your name <input bind:value={name} required maxlength="40" autocomplete="off" /></label>

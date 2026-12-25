@@ -2,7 +2,8 @@ import { untrack } from 'svelte'
 import type { SceneId } from '../../../core/model/index.ts'
 import { runOnMount } from '../../../ui/svelte-lifecycle.svelte.ts'
 import type { DriverView } from '../run/views.ts'
-import { askRailway, markOf, oneAtATime, orderRailway } from './client.ts'
+import { markOf, oneAtATime } from '../../../ui/person-at-page.ts'
+import { askRailway, orderRailway } from './client.ts'
 import { braked, createDeskKeys, EMERGENCY, MOST, stepped, typesIn, type Does } from './hand.ts'
 
 /** What the page knows of a train at its desk, and when the run began. */
