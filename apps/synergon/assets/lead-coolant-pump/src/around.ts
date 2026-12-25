@@ -60,9 +60,8 @@ const pairs = (c: Ctx, key: "beads.well" | "beads.out") => { const y = c.p("bead
 export const components: GroupModule["components"] = {
   C_vessel(c) { const [ri, ro, low] = c.arr("vessel.wall") as Vec3, [r, z0, z1] = c.arr("vessel.flange") as Vec3; return c.kit.part("vessel_steel", rim(c, ri, ro, low, z0), rim(c, ri, r, z0, z1)); },
   C_lid(c) {
-    const [z0, t] = c.arr("lid.height") as Vec2, [pump, generator, sleeve] = c.arr("lid.openings") as Vec3, R = (c.arr("vessel.flange") as Vec3)[0], x = places(c).generator, outline = slice(c, R, generator, pump), [s0, step, thin, far] = c.arr("lid.shields") as number[], g = c.p("look.gap");
-    const shields = Array.from({ length: c.p("lid.shield_count") }, (_, i) => plate(c, slice(c, far!, generator, pump), s0! - i * step!, thin!));
-    return [c.kit.part("lid_steel", plate(c, outline, z0, t), plate(c, outline, -t, t - g), rim(c, R - t, R - g, z0 + t, -t), half(c, 0, pump, pump + sleeve, z0 + t, -t), half(c, x, generator, generator + sleeve, z0 + t, -t)), c.kit.part("shield_steel", ...shields)];
+    const [z0, t] = c.arr("lid.height") as Vec2, [pump, generator, sleeve] = c.arr("lid.openings") as Vec3, R = (c.arr("vessel.flange") as Vec3)[0], x = places(c).generator, outline = slice(c, R, generator, pump), [thick, far] = c.arr("lid.insulation") as Vec2, g = c.p("look.gap");
+    return [c.kit.part("lid_steel", plate(c, outline, z0, t), plate(c, outline, -t, t - g), rim(c, R - t, R - g, z0 + t, -t), half(c, 0, pump, pump + sleeve, z0 + t, -t), half(c, x, generator, generator + sleeve, z0 + t, -t)), c.kit.part("foil", plate(c, slice(c, far, generator, pump), z0 - thick, thick - g))];
   },
   C_steam_generator(c) {
     const { generator: x } = places(c), [ro, ri, low] = c.arr("generator.shell") as Vec3, [cover, z0, z1] = c.arr("generator.cover") as Vec3, [w0, w1, wide] = c.arr("column.window") as Vec3, [t, slit] = c.arr("generator.duct") as Vec2, [well] = c.arr("column.r") as Vec2, g = c.p("look.gap"), n = HALF, open = Math.asin(wide / ro);

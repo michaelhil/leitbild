@@ -3,7 +3,8 @@
 // library is the model's node of the same name (seal-package is C_seal_package).
 import { assembly, body, COMMON, declOf, lineage, read, resolve, typeOf, type Comp, type Library } from "@shared/components";
 import type { CardList, CardPart, CardPort, ComponentCard, Fact } from "../shared/component-card.ts";
-import type { Box, Manifest } from "../shared/manifest.ts";
+import type { Manifest } from "../shared/manifest.ts";
+import { sizeOf } from "../shared/surroundings.ts";
 import { ROOT } from "../tools/timeline.ts";
 import { PICTURES } from "./gallery-shape.ts";
 import { readJobs, strangeJoints } from "./jobs.ts";
@@ -99,22 +100,15 @@ export function card(lib: Library, id: string, from?: string, edition?: BuiltEdi
   const said = b.carried.find((x) => x.owner === "leitbild")?.data ?? {}, others = Object.entries(said).filter(([key, x]) => key !== "values" && !!x && typeof x === "object" && !Array.isArray(x)).map(([, x]) => x);
   const plants = [said, ...others].flatMap((x) => inPlant(x as InPlant));
   const group = b.carried.find((x) => x.owner === "synergon" && x.data.group)?.data.group;
+  const scene = b.carried.find((x) => x.owner === "synergon" && x.data.scene)?.data.scene;
   const box = m && sizeOf(m), drawn = (f: Fact) => Number(!!m?.parameters[f.name]), own = told(all.filter((f) => !used.has(f.name) && !m?.parameters[f.name]?.fact).sort((p, q) => drawn(p) - drawn(q)));      // a size that repeats a fact stands in the list once, as the fact; what only the drawing states (what a camera sees) comes last
   // two parts of one short name keep their whole ones
   for (const p of parts) { const short = named(p.label); if (!p.about && short.about && parts.filter((q) => named(q.label).label === short.label).length === 1) Object.assign(p, short); }
   return {
     id, label: c.label ?? worded(id), ...own, ...(from === undefined ? { from: String(group ?? "Power plant"), shared: true as const } : { from }), ...(edition ? { release: edition.release } : {}),
     ...(box ? { size: [0, 1, 2].map((i) => Math.round((box.max[i]! - box.min[i]!) * 1000) / 1000) as [number, number, number] } : {}),
-    parts, ports, ...(m?.ways ? { ways: m.ways } : {}), ...(m?.whole ? { whole: m.whole } : {}), ...(m?.work ? { work: m.work } : {}), ...(runs.length ? { runs } : {}), ...(plants.length ? { plants } : {}),
+    parts, ports, ...(m?.ways ? { ways: m.ways } : {}), ...(m?.whole ? { whole: m.whole } : {}), ...(m?.work ? { work: m.work } : {}), ...(runs.length ? { runs } : {}), ...(scene ? { scene: String(scene) } : {}), ...(plants.length ? { plants } : {}),
   };
-}
-
-/** How big a thing is drawn: what it is drawn standing on, a node tagged "surroundings" and what hangs under it, is no part of its size. */
-export function sizeOf(m: Pick<Manifest, "components" | "surfaces" | "totals">): Box {
-  const nodes = [...m.components, ...m.surfaces], by = new Map(nodes.map((x) => [x.id, x]));
-  const around = (id: string | null): boolean => !!id && (!!by.get(id)?.tags.includes("surroundings") || around(by.get(id)?.parent ?? null));
-  const kept = nodes.filter((x) => x.bbox && !around(x.id)).map((x) => x.bbox!);
-  return kept.length === nodes.filter((x) => x.bbox).length || !kept.length ? m.totals.bbox : { min: [0, 1, 2].map((k) => Math.min(...kept.map((b) => b.min[k]!))), max: [0, 1, 2].map((k) => Math.max(...kept.map((b) => b.max[k]!))) };
 }
 
 /** The units the plant simulation writes at the end of a value's name ("liquidDensityKgPerM3"), as a person reads them. */

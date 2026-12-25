@@ -1,0 +1,15 @@
+# The reactor vessel of LFR-01 in outline: outer sizes only, for a building. Metres; heights from the top of its lid.
+[vessel]
+wall = { value = [3.0, 0.04, -7.4], unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout: 6.0 inside, 7.0 high, wall 0.04." }
+guard = { value = [3.19, 0.03, -7.62], unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout: a gap of 0.15 round the vessel." }
+rims = { value = [3.45, 3.55, -0.52, -0.64], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's outer sizes: radius and underside of the rims from which the two hang." }
+ring = { value = [3.72, 4.1, -1.24, -0.64], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: steel ring on which both rims lie." }
+lid = { value = [3.3, 0.40, 3.12], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout: radius, depth, radius of its bolts." }
+barrel = { value = [1.42, 1.48, -7.2, -0.44], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout: the wall between hot and cold lead." }
+core = { value = [1.25, -7.05, -4.96, -6.65, -5.35], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout: the assemblies, and the part of them with fuel." }
+lead = { value = [-2.1, -1.4], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout at full flow: hot lead inside, cold lead outside." }
+open = { value = [35, 130], unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where the drawn vessel is cut open, from and to, from the east to the north." }
+[drive]
+plug = { value = [1.47, 0.12], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's outer sizes: flange of the plug in the middle." }
+rods = { value = [0.15, 2.5, 0.223], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's outer sizes: radius and height of a drive, spacing of the fuel assemblies." }
+small = { value = [1.665, 2.055, 0.175, 0.4], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "LFR-01's outer sizes: sixteen small places on two radii, their flange, how high they stand." }

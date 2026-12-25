@@ -1,0 +1,23 @@
+# One of the three pumps that press the water into the steam generators of one unit of LFR-01, with its motor, in outline. Fictional; no drawing was followed.
+asset = "outline-small-feed-pump"
+title = "Feed pump (outline)"
+frame = "Metres, right-handed, Z up. The origin is on the floor under its middle; X points from the motor to the pump."
+groups = ["body"]
+stage = { min = [-2.9, -1.2, -0.3], max = [2.9, 1.2, 2.8] }
+[budget]
+triangles = 6000
+primitives = 6
+[materials]
+casing_blue = { color = "#5f7f92", metallic = 0.25, roughness = 0.5 }
+casing_grey = { color = "#a3adb1", metallic = 0.3, roughness = 0.5 }
+lagging = { color = "#c3c8c8", metallic = 0.45, roughness = 0.4 }
+motor_green = { color = "#4f6f62", metallic = 0.2, roughness = 0.5 }
+dark = { color = "#3d454a", metallic = 0.3, roughness = 0.6 }
+[nodes]
+C_machine = { label = "Feed pump (outline)", assembly = true }
+D_floor = { parent = "C_machine", label = "Floor under its middle", pos = ["0", "0", "0"] }
+C_motor = { parent = "C_machine", group = "body", label = "Motor" }
+C_pump = { parent = "C_machine", group = "body", label = "Pump on its base" }
+[symmetry]
+single = []
+free = []

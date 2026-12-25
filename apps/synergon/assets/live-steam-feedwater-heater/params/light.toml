@@ -1,0 +1,5 @@
+# The light version for a hall in which three of them stand (spec/rig.toml [light], generator/light.ts): fewer flat pieces, and nothing of what lies inside.
+
+[look]
+round = [40, 16, 8]
+inside = 0

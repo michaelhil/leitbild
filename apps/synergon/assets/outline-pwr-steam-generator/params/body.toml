@@ -1,0 +1,9 @@
+# A steam generator of LD-01 in outline: coolant in thin tubes below, steam at the top. Lists name their numbers in the evidence, in order; "own" is our choice.
+[body]
+lower = { value = 2.2, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own, round the published 4.19 m inside." }
+upper = { value = 2.8, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own, round the published 5.33 m inside." }
+cone = { value = [9.2, 11], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: its lower and upper end, just above the operating deck." }
+height = { value = 22.46, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "published." }
+steam = { value = [0.5, 0.7], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: radius, height over the dome." }
+feed = { value = [0.28, 13, 0.7], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: radius, height, how far it stands out." }
+sheet = { value = [2.35, 2.9, 0.5], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: radius, height and thickness of the ring where the tubes begin." }

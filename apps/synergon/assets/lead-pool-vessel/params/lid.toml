@@ -1,0 +1,43 @@
+# The lid and every place on it: one table. Millimetres; heights count from the top of the lid, radii from the axis. The first of the eight pumps stands on the X axis,
+# and the angles count from it against the clock, seen from above; that is 22.5 degrees of the plant's own plan. Outer sizes and places: LFR-01's layout to scale. That the box carries is a hand
+# calculation of ours, not a design by a code.
+[lid]
+r = { value = 3300, unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout to scale: 6.6 m across." }
+deep = { value = 400, unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout to scale: a box 0.40 m deep." }
+plate = { value = 50, unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own sum: plates of 50 mm above and below carry the machines and the gas at its limit." }
+sleeve = { value = 20, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: tubes round the openings, from plate to plate." }
+rib = { value = 30, unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own sum: 16 upright ribs between the openings." }
+rib_at = { value = 15.3, unit = "deg", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: angle between a rib and the middle of the steam generator beside it; there it goes clear of every opening." }
+insulation = { value = 150, unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01, by our own sum: steel foil in cans under the lid, and the same under the centre plug and inside the machines. It keeps the steel at 60 to 80 °C, and the two plates within about 20 K of each other." }
+insulation_r = { value = [1352, 1412, 1490, 2985], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: an inner ring and an outer one; the barrel hangs between them." }
+bolts = { value = 48, unit = "count", class = "assumed", basis = "convention", tier = "layout", evidence = "Own sum: 48 bolts of 48 mm." }
+bolt = { value = [3120, 75, 40], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout to scale: circle of the bolts. Heads 75 mm over the flats, 40 high." }
+bolt_at = { value = 3.75, unit = "deg", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: beside the pumps, not behind them." }
+
+[plug]
+r = { value = [1350, 1344], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout to scale: opening of 2.70 m. Own: 6 mm of air round the plug." }
+flange = { value = [1470, 40], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout to scale: 2.94 m across. Own: its height above the lid." }
+plate = { value = 60, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: thickness of its upper and lower plate and of its wall." }
+shield = { value = [110, 170], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a steel plate in the middle of it against radiation: thickness, and its height above the lower side of the plug." }
+hole = { value = [74, 24], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of the openings for the rods, and thickness of the tubes round them." }
+bolts = { value = 32, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+bolt = { value = [1424, 46, 26], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: circle, flats, height." }
+
+[drives]
+r = { value = [150, 118], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout to scale: a drive is 0.30 m across. Own: its motor at the top is narrower." }
+z = { value = [41, 1750, 2500], unit = "mm", range = 200, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout to scale: 2.5 m above the lid. Own: where the motor begins." }
+foot = { value = [148, 50], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: height and thickness of its foot." }
+
+[places]
+generator = { value = [2300, 540, 600], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout to scale: steam generators: radius on which they stand, opening, flange." }
+pump = { value = [2680, 250, 400], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout to scale: lead pumps: the same." }
+inner = { value = [1665, 125, 175], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's plan of the lid: eight small places near the centre plug: the same." }
+outer = { value = [2055, 125, 175], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's plan of the lid: eight small places behind them: the same." }
+relief_hole = { value = 130, unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's plan of the lid: the opening is as wide as the pipe inside, enough for two broken tubes." }
+half = { value = 22.5, unit = "deg", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout to scale: each pump halfway between two steam generators." }
+relief = { value = [0, 7], unit = "count", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's plan of the lid: which inner places have a relief pipe, counted from 0 on the X axis against the clock." }
+argon = { value = [3, 4], unit = "count", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's plan: the inner places of argon in and argon out." }
+gauges = { value = [1, 2, 5], unit = "count", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's plan: the inner places of the three level gauges." }
+spare = { value = [6], unit = "count", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's plan: the inner place that is free, for samples." }
+oxygen = { value = [1, 5], unit = "count", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's plan: the outer places of the two oxygen dosers." }
+heaters = { value = [0, 2, 3, 4, 6, 7], unit = "count", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's plan: the outer places of the six heaters. The one on the X axis is drawn open." }

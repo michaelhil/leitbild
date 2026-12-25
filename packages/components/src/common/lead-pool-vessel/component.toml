@@ -1,0 +1,483 @@
+# The reactor vessel of LFR-01, a simulated lead-cooled plant, with all that stands in it and hangs from its lid. That plant is fictional and our own; so is this
+# vessel. For understanding and planning, not for carrying out work.
+#
+# Does the value set fit together? (own arithmetic; heights above the lowest point inside the vessel, lead of 420 °C 10,554 kg/m3, of 550 °C 10,388)
+#   heat        7,377 kg/s x 0.146 kJ/kgK x 130 K = 140 MW.
+#   levels      0.80 bar is lost in the core. The cold lead has to stand higher than the hot by what 0.80 bar is, less what cold lead is heavier than hot: 0.70 m.
+#   drains      26 m2 of surface, half of it hot. When the pumps stop, 0.35 m x 13 m2 = 4.6 m3 or 48 t of lead go from the cold side to the hot one: 6.5 s of full flow.
+#   leak        the gap holds 5.9 m3 in the round bottom and 2.94 m3 for each metre above. Both surfaces level at 5.65 m; they sink to 4.99 m and the gap has filled as high: 17.1 m3
+#               on both sides of the sum. The tubes of the steam generators end at 4.86 m: 0.13 m of lead is left over them. The openings from the barrel to the steam generators
+#               begin at 4.90, so the lead still goes round.
+#   weight      1,330 t of lead. At the lowest point it presses with 6 m x 10,500 x 9.81 = 6.2 bar; the wall of 40 mm then has 39 MPa.
+#   lid         box 0.40 m deep with plates of 50 mm: mean stress over the weakest cut, through two opposite steam generators, 14 MPa standing (22 at the highest place), 44 (70) at
+#               2.0 bar of gas. A hand calculation of ours, not a design by a code. About 165 MPa would be allowed: from memory.
+#   heat in it  0.15 m of insulation under the lid let 190 to 390 W/m2 through: its top is at 57 to 77 °C, its two plates 12 to 22 K apart. 80 K would swing the foot of a pump
+#               about 30 mm outwards.
+#   heater      160 kW on 4.6 m of a cartridge of 186 mm: 6 W/cm2. Lead 400 °C, outside of the well 428, inside 444, cartridge 606; with argon in the gap instead of helium 844.
+#   floats      the well is a closed tube of 0.2 m x 6.95 m: it displaces 1.8 t of lead at 5.5 m of its length, and weighs with its cartridge well under a tonne. Bolts hold it down.
+# Pressures are absolute unless they say otherwise.
+label = "Reactor vessel full of lead"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+function = { value = "Holds 1,330 tonnes of liquid lead, and in it everything the lead runs through: the core, eight steam generators, eight pumps. No pipe with lead leaves it. An outer vessel stands round it, in case it leaks.", label = "What it does" }
+how-it-works = { value = "Cold lead goes down along the wall, turns at the bottom and rises through the core in the middle. Hot, it goes through eight openings into the steam generators, gives its heat to water, and the pumps press it back into the cold side. All of it stands under argon of hardly more pressure than the air outside.", label = "How it works" }
+running-warning = { value = "Lead is so heavy that a little height is much pressure. The pumps hold the cold lead 0.7 m higher than the hot one, and that is what presses it through the core. If all pumps stop, those 0.7 m still run down through the core. For some seconds it needs no pump at all.", label = "What lead makes special" }
+steel-floats = { value = "Lead is a third heavier than steel. The fuel, the steam generators, the wells of the heaters and the shield would all rise if nothing held them.", label = "Steel floats in lead" }
+leak-warning = { value = "There is no lead in reserve to pour in. So the outer vessel stands so close, 15 cm away, that a leak fills the gap before the lead inside has sunk below the tubes of the steam generators.", label = "Why the outer vessel stands so close", class = "decided", evidence = "Own sum with the sizes drawn. A published lead reactor of the same kind sizes its outer vessel for the same reason ([1])." }
+lid-note = { value = "By our own hand calculation the lid carries everything: about 22 MPa where it is loaded most, 70 when the gas is at its limit of 2.0 bar, and about 165 would be allowed. This is not a design by any code. The lid must be equally warm above and below, or it bends and swings the pumps.", label = "Does the lid carry it all?", class = "computed", evidence = "Own hand calculation; the allowable stress is from memory. With 80 °C between its two sides the foot of a pump would swing outwards by about 30 mm." }
+barrel-note = { value = "The barrel hangs from the lid, and so do the pumps and the steam generators. When all of it gets hot, all of it grows downwards together, the barrel by about 36 mm. Blocks on the bottom of the vessel guide its foot sideways and leave it free to grow.", label = "What holds the barrel", class = "decided", evidence = "Own choice." }
+vapour-note = { value = "Lead gives off a little vapour. In the narrow gaps where the machines pass the lid it is cool enough to freeze there, and to hold a pump fast. So a little fresh argon always flows down through these gaps and keeps the vapour out. It is not drawn.", label = "Why argon flows down the gaps", class = "decided", evidence = "Own." }
+sources = { value = [
+  "[1] A European project for a lead-cooled demonstration plant, summary of its results, https://cordis.europa.eu/project/id/249668/reporting, read",
+  "[2] Loss of flow in a pool of 70 tonnes of lead-bismuth, tests and calculations, 2020, https://www.mdpi.com/2076-3417/10/20/7358, read",
+  "[3] How the insulation of an electric heater is measured, https://www.watlow.com/blog/Posts/How-to-Determine-Insulation-Resistance, read",
+], label = "Sources" }
+# the lead
+lead-mass = { value = "1330000 kg", unit = "kg", range = 70000, label = "Lead in it", class = "decided", evidence = "As the plant simulation; the layout to scale gives 1,332 t." }
+hot-mass = { value = "215000 kg", unit = "kg", range = 15000, label = "Of it in the hot pool, inside the barrel and above the steam generators", class = "decided", evidence = "As the plant simulation." }
+cold-mass = { value = "940000 kg", unit = "kg", range = 50000, label = "Of it in the cold pool", class = "decided", evidence = "As the plant simulation." }
+standing-mass = { value = "471000 kg", unit = "kg", range = 40000, label = "Of that, stands still above the outlets of the pumps", class = "computed", evidence = "As the plant simulation. The pumps press the lead out 1.2 m above the middle of the fuel; nothing pushes what stands above." }
+cold-temperature = { value = "693.15 K", unit = "K", label = "Lead that goes into the core", class = "decided", evidence = "420 °C, as the plant simulation." }
+hot-temperature = { value = "823.15 K", unit = "K", label = "Lead that leaves the core", class = "decided", evidence = "550 °C, as the plant simulation." }
+standing-temperature = { value = "741.15 K", unit = "K", label = "Lead that stands still above the pump outlets", class = "computed", evidence = "468 °C, as the plant simulation: the hot steel beside it warms it." }
+freezes-at = { value = "600.6 K", unit = "K", range = 0.2, label = "Lead freezes at", class = "document", evidence = "[1] 327.4 °C." }
+flow = { value = "7377 kg/s", unit = "kg/s", label = "Lead through the core at full power", class = "computed", evidence = "140 MW, 130 K, 0.146 kJ/kgK." }
+heat = { value = "140 MW", unit = "MW", label = "Heat of the core", class = "decided", evidence = "As the plant simulation." }
+core-loss = { value = "80 kPa", unit = "kPa", label = "Pressure lost in the core at full flow", class = "computed", evidence = "As the plant simulation." }
+leg-loss = { value = "60 kPa", unit = "kPa", label = "The same in a steam generator and its ducts", class = "computed", evidence = "As the plant simulation." }
+# the two surfaces
+level-difference = { value = "0.7 m", unit = "m", range = 0.03, label = "Cold lead stands higher than the hot by", class = "computed", evidence = "From the pressure lost in the core." }
+cold-level = { value = "6.0 m", unit = "m", range = 0.03, label = "Cold lead stands above the lowest point inside, pumps at full speed", class = "computed", evidence = "LFR-01, layout to scale." }
+hot-level = { value = "5.3 m", unit = "m", range = 0.03, label = "Hot lead stands above the lowest point inside, pumps at full speed", class = "decided", evidence = "LFR-01, layout to scale." }
+tube-top = { value = "4.86 m", unit = "m", label = "Upper end of the tubes in the steam generators, above the lowest point inside", class = "decided", evidence = "LFR-01, layout to scale. The middle of the fuel is at 1.40 m." }
+level-area = { value = "26.1 m2", unit = "m2", range = 1, label = "Both surfaces of the lead together", class = "computed", evidence = "LFR-01, layout to scale: 13.0 hot and 13.1 cold." }
+halving-time = { value = "3 s", unit = "s", label = "Time until the pumps have half their speed when all lose their power", class = "computed", evidence = "As the lead pump." }
+drain-flow = { value = "75 %", unit = "%", range = 2, label = "Lead the core still gets 5 s after they lose it", class = "computed", evidence = "As the plant simulation calculates it; the run on this page shows it. The pumps are then at about a third of their speed." }
+late-flow = { value = "4.5 %", unit = "%", range = 2, label = "Lead that heat alone moves ten minutes later", class = "computed", evidence = "As the plant simulation." }
+# if it leaks
+gap = { value = "150 mm", unit = "mm", label = "Room between the two vessels", class = "decided", evidence = "LFR-01, layout to scale. In a published design it is sized so that tools for inspection get through ([1])." }
+gap-bottom = { value = "5.9 m3", unit = "m3", range = 0.1, label = "Lead that fills the round bottom of the gap", class = "computed", evidence = "From the sizes drawn." }
+gap-area = { value = "2.94 m2", unit = "m2", range = 0.05, label = "Cross-section of the gap above it", class = "computed", evidence = "From the sizes drawn." }
+leak-level = { value = "4.99 m", unit = "m", range = 0.06, label = "Lead stands so high above the lowest point inside when the gap has filled", class = "computed", evidence = "Own: both pools, 26.1 m2 of surface, sink until the gap is as full as they are. The simulation of the plant does not calculate a leak." }
+leak-cover = { value = "0.13 m", unit = "m", range = 0.06, label = "Of it above the tubes of the steam generators", class = "computed", evidence = "The same, with lead as hot as at full power. Cooled to 400 °C it shrinks by 1.0 m3: then 0.09 m. The fuel ends almost 3 m deeper." }
+leak-stop = { value = "0.2 m", unit = "m", label = "Reactor off and pumps slow when the lead in the gap stands so high", class = "decided", evidence = "Own; the plant simulation has no such signal. Counted from the lowest point of the gap." }
+# gas
+gas-pressure = { value = "0.105 MPa", unit = "MPa", label = "Argon over the lead", class = "decided", evidence = "As the plant simulation: a little more than the air outside, so that a leak goes outwards." }
+gas-volume = { value = "31 m3", unit = "m3", range = 1.5, label = "Room for it", class = "computed", evidence = "A metre of height over the lead, less the insulation under the lid and the machines. The plant simulation has the same." }
+insulation-face = { value = "753.15 K", unit = "K", range = 30, label = "Side of the insulation that looks at the lead", class = "computed", evidence = "About 480 °C at full power: own estimate; how well surfaces radiate is from memory. The plant simulation has the same." }
+gas-low = { value = "0.102 MPa", unit = "MPa", label = "Alarm when it falls to", class = "decided", evidence = "As the plant simulation." }
+gas-high = { value = "0.115 MPa", unit = "MPa", label = "Alarm when it rises to", class = "decided", evidence = "As the plant simulation." }
+gas-trip = { value = "0.13 MPa", unit = "MPa", label = "Reactor off when it rises to", class = "decided", evidence = "As the plant simulation." }
+gas-supply = { value = "0.01 kg/s", unit = "kg/s", label = "Argon that can be let in, and out, at most", class = "decided", evidence = "As the plant simulation." }
+relief-bore = { value = "260 mm", unit = "mm", label = "Relief pipe inside", class = "decided", evidence = "As the plant simulation: wide enough for two broken tubes." }
+# the vessel
+inside-diameter = { value = "6000 mm", unit = "mm", label = "Vessel inside, across", class = "decided", evidence = "As the plant simulation." }
+inside-height = { value = "7 m", unit = "m", label = "Vessel inside, high", class = "decided", evidence = "As the plant simulation: 6 m of lead and 1 m of argon." }
+wall = { value = "40 mm", unit = "mm", label = "Its wall", class = "decided", evidence = "LFR-01, layout to scale. Lead presses with 6.2 bar at the lowest point; the wall then has about 39 MPa." }
+height = { value = "10.1 m", unit = "m", range = 0.05, label = "From the lowest point to the top of the drives", class = "computed", evidence = "From the sizes drawn." }
+guard-diameter = { value = "6440 mm", unit = "mm", label = "Outer vessel, across", class = "computed", evidence = "LFR-01, layout to scale." }
+lid-temperature = { value = "345 K", unit = "K", range = 15, label = "Upper side of the lid, about", class = "computed", evidence = "72 °C: 57 to 77 by our estimate, with 0.15 m of insulation under it." }
+generators = { value = "8 count", unit = "count", label = "Steam generators", class = "decided", evidence = "As the plant simulation." }
+pumps = { value = "8 count", unit = "count", label = "Lead pumps", class = "decided", evidence = "As the plant simulation." }
+rod-places = { value = "16 count", unit = "count", label = "Places with a rod: 12 for shutdown, 4 for control", class = "decided", evidence = "LFR-01, layout to scale. A rod in lead needs a whole place of the core." }
+rod-stroke = { value = "1400 mm", unit = "mm", label = "Way of a rod into the core", class = "decided", evidence = "As the plant simulation." }
+small-places = { value = "16 count", unit = "count", label = "Small openings in the lid", class = "decided", evidence = "LFR-01, plan of the lid: six heaters, two oxygen dosers, two relief pipes, two for argon, three level gauges, one that is free." }
+mass = { value = "337000 kg", unit = "kg", range = 30000, label = "Mass of all the steel, fuel and machines in it, without lead", class = "computed", evidence = "The parts listed here added up; the machines in outline by their own pages or by estimate." }
+# the lead heaters
+heaters = { value = "6 count", unit = "count", label = "Lead heaters", class = "decided", evidence = "As the plant simulation." }
+heater-power = { value = "160 kW", unit = "kW", label = "Power of one", class = "computed", evidence = "A sixth of 0.96 MW." }
+heater-on = { value = "663.15 K", unit = "K", label = "They switch on when the lead is colder than", class = "decided", evidence = "390 °C, as the plant simulation." }
+heater-off = { value = "668.15 K", unit = "K", label = "and off when it is warmer than", class = "decided", evidence = "395 °C, as the plant simulation: under the 400 °C at which the feedwater holds the lead when the reactor is off." }
+heater-block = { value = "693.15 K", unit = "K", label = "They cannot be switched on above", class = "decided", evidence = "420 °C, as the plant simulation." }
+heater-current = { value = "134 A", unit = "A", label = "Current of one, at 690 V", class = "computed", evidence = "160 kW in three phases." }
+cartridge-temperature = { value = "879.15 K", unit = "K", label = "Outside of the heater at full power, lead at 400 °C", class = "computed", evidence = "606 °C, with 1 mm of helium between it and the well." }
+helium-pressure = { value = "0.15 MPa", unit = "MPa", label = "Helium between it and the well", class = "decided", evidence = "Own: more than the argon in the vessel, far less than the lead at the foot of the well. A crack in the gas lets helium out, a crack in the lead lets lead in and the pressure climbs." }
+lead-at-foot = { value = "0.68 MPa", unit = "MPa", range = 0.02, label = "Lead presses on the foot of the well with", class = "computed", evidence = "5.55 m of lead of 420 °C and the argon above it." }
+cartridge-trip = { value = "923.15 K", unit = "K", label = "It switches itself off at", class = "decided", evidence = "650 °C, own." }
+no-helium-temperature = { value = "1117.15 K", unit = "K", label = "Its outside if argon took the place of the helium", class = "computed", evidence = "844 °C: argon carries heat six to eight times worse." }
+heater-length = { value = "6.9 m", unit = "m", range = 0.05, label = "Length of the heater in one piece", class = "computed", evidence = "From the sizes drawn." }
+foot-gap = { value = "80 mm", unit = "mm", range = 5, label = "Free under it in the well while it is cold", class = "decided", evidence = "Own. At full power it grows by 53 mm: 47 where it heats, 4.6 m by 586 °C, and 6 above; 65 at most, for its inner tube is hotter still. The floor of the well alone keeps the lead out." }
+hook-height = { value = "13.5 m", unit = "m", label = "The hook of the crane gets so high above the lid", class = "decided", evidence = "LFR-01's reactor building." }
+hook-needed = { value = "9.4 m", unit = "m", label = "and for the heater it needs, over the heads of the pumps", class = "computed", evidence = "6.9 of heater, 1.6 of pump heads, 0.2 of air, 0.7 of sling." }
+insulation-voltage = { value = "500 V", unit = "V", label = "Insulation of a heater is measured with", class = "document", evidence = "[3] Direct voltage." }
+insulation-least = { value = "500 megohms with 500 V. A damp heater has less, and is dried first: at least six hours at 120 °C.", label = "and has to hold at least", class = "document", evidence = "[3] For heaters of this kind in general." }
+cold-alarm = { value = "653.15 K", unit = "K", label = "Alarm when the coldest lead falls below", class = "decided", evidence = "380 °C, as the plant simulation." }
+standby-temperature = { value = "673.15 K", unit = "K", label = "Lead is kept at, once the reactor is off", class = "decided", evidence = "400 °C, as the plant simulation." }
+# lists for the work on a heater
+before-power = { value = ["New heater bolted down on a new seal", "Gap filled with helium, and the gas measured", "Insulation of the new heater measured, warm", "People and tools clear of the heater"], label = "Before the heater gets power again, in this order" }
+before-running = { value = ["Gap filled with helium, and the gas measured", "Heater draws its full current and settles below its limit", "Helium in the gap unchanged after a day"], label = "Before it counts as ready again, in this order" }
+over-before-running = { value = ["Breaker of the heater open, locked and tagged", "Heater written out of service in the log"], label = "Must be over before it counts as ready again" }
+
+[carried.synergon]   # the heading it stands under
+group = "Lead-cooled power plant"
+
+[ports.argon-in]
+kind = "hydraulicThermal"
+dir = "in"
+values = { pressure = "gas-pressure" }
+[ports.argon-out]
+kind = "hydraulicThermal"
+dir = "out"
+values = { pressure = "gas-pressure" }
+[ports.relief]
+kind = "hydraulicThermal"
+dir = "out"
+[ports.steam]
+kind = "hydraulicThermal"
+dir = "out"
+[ports.feedwater]
+kind = "hydraulicThermal"
+dir = "in"
+[ports.heater-power]
+kind = "electricalAc"
+dir = "in"
+values = { power = "heater-power" }
+
+[types.vessel]
+is = "machine-part"
+label = "Inner vessel"
+[types.vessel.properties]
+function = { value = "One pot of steel, 6 m across, with a round bottom and not a single opening in its wall. It hangs by its rim. At the lowest point the lead presses with 6 bar, although the gas above has hardly any pressure: that is only its weight." }
+material = "Stainless steel, inside with a layer that resists lead: our choice"
+mass = { value = "54100 kg", unit = "kg", range = 4300, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = false
+
+[types.guard-vessel]
+is = "machine-part"
+label = "Outer vessel"
+[types.guard-vessel.properties]
+function = { value = "The guard vessel of the plant's screens: a second pot, 15 cm outside the first, dry and empty. If the vessel leaks, the lead stays in the gap. Air rises along its outside without a fan, always a little, and much when the dampers open. It carries heat away when nothing else does." }
+material = "Steel"
+mass = { value = "43700 kg", unit = "kg", range = 3500, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = false
+
+[types.lid]
+is = "machine-part"
+label = "Lid"
+[types.lid.properties]
+function = { value = "A hollow box of 50 mm plates with 33 openings. Without lead everything hangs from it, about 140 t with the machines; in the lead much of that pushes upwards instead. Once it is on, it is not lifted again. It has to have one temperature: otherwise it bends, and swings the pumps against the wall." }
+material = "Carbon steel: our choice"
+mass = { value = "22800 kg", unit = "kg", range = 1800, class = "computed", evidence = "From the sizes drawn, which are our own." }
+density = { value = "7850 kg/m3", evidence = "Steel. The insulation under it is a part of its own." }
+removable = false
+
+[types.lid-insulation]
+is = "machine-part"
+label = "Insulation under the lid"
+[types.lid-insulation.properties]
+function = { value = "Many thin sheets of steel in flat cans, 15 cm in all. The side that looks at the lead is at about 480 °C, the lid behind it at 60 to 80. The same cans lie under the centre plug and inside the machines, where they pass the lid. On top of the lid insulation would do harm: the lid would become as hot as the lead." }
+material = "Steel foil in cans: our choice"
+mass = { value = "713 kg", unit = "kg", range = 110, class = "computed", evidence = "From the sizes drawn, which are our own." }
+density = { value = "400 kg/m3", evidence = "Own estimate: foil with argon between." }
+removable = false
+
+[types.lid-bolts]
+is = "machine-part"
+label = "Bolt of the lid"
+[types.lid-bolts.properties]
+function = { value = "Forty-eight of them. They stand beside the pumps, not behind them, where there is no room for a nut." }
+material = "Steel"
+mass = { value = "1.5 kg", unit = "kg", range = 0.23, class = "computed", evidence = "From the sizes drawn, which are our own." }
+count = "48 count"
+removable = false
+
+[types.centre-plug]
+is = "machine-part"
+label = "Centre plug"
+[types.centre-plug.properties]
+function = { value = "Closes the opening over the core. With the drives it weighs about 17 t and is the heaviest thing that is lifted once the plant has run. It comes off when fuel is changed, after the relief pipes beside it. That is not shown here." }
+material = "Steel, foil below"
+mass = { value = "13000 kg", unit = "kg", range = 1300, class = "computed", evidence = "From the sizes drawn; steel 7,850 kg/m3, the insulation 400." }
+density = { value = "5370 kg/m3", evidence = "Steel, with 0.15 m of insulation below that is nearly all argon." }
+removable = false
+
+[types.rod-drives]
+is = "machine-part"
+label = "Drives of the rods"
+[types.rod-drives.properties]
+function = { value = "Sixteen, one over each rod. Twelve hold a shutdown rod with a magnet and let it go when the current stops; four move the control rods. In outline; its own page has it in full." }
+material = "Steel, motors"
+mass = { value = "4000 kg", unit = "kg", range = 400, class = "computed", evidence = "0.25 t each, from their own page." }
+density = { value = "1690 kg/m3", evidence = "Own estimate: motors, magnets and air." }
+removable = true
+
+[types.guide-tubes]
+is = "machine-part"
+label = "Guide tubes of the rods"
+[types.guide-tubes.properties]
+function = { value = "They lead each rod from the plug down to its place in the core, so that the moving lead does not push it aside." }
+material = "Heat-resistant steel"
+mass = { value = "960 kg", unit = "kg", range = 77, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = false
+
+[types.core-barrel]
+is = "machine-part"
+label = "Core barrel"
+[types.core-barrel.properties]
+function = { value = "Parts the hot lead from the cold. Two thin shells with a still layer between them, because lead of 550 °C stands on one side and of 420 on the other. Eight ducts lead from it to the steam generators; the openings above the lead let the gas be the same on both sides." }
+material = "Stainless steel"
+mass = { value = "18700 kg", unit = "kg", range = 1900, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = false
+
+[types.support-plate]
+is = "machine-part"
+label = "Support plate"
+[types.support-plate.properties]
+function = { value = "Carries nothing: it holds the fuel down. An assembly weighs about 425 kg, and the lead lifts it with 555. Each foot is latched into this plate." }
+material = "Stainless steel"
+mass = { value = "4310 kg", unit = "kg", range = 430, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = false
+
+[types.fuel]
+is = "machine-part"
+label = "Fuel"
+[types.fuel.properties]
+function = { value = "Eighty-four six-sided assemblies in outline, each of 169 rods. The yellow part is where the heat is made, 1.3 m high." }
+material = "Mixed oxide of uranium and plutonium in steel tubes"
+mass = { value = "36100 kg", unit = "kg", range = 3600, class = "computed", evidence = "By estimate: about 430 kg for each assembly." }
+density = { value = "5160 kg/m3", evidence = "Rods, steel and the lead between them left out: 430 kg for each assembly." }
+removable = false
+
+[types.rod-places]
+is = "machine-part"
+label = "Places of the rods"
+[types.rod-places.properties]
+function = { value = "Sixteen places hold a rod instead of fuel: six heavy ones that sink (blue rim), six light ones that a spring pushes in (green), four that control the power (violet). While the reactor runs, all stand above the fuel." }
+material = "Steel; absorber"
+mass = { value = "1300 kg", unit = "kg", range = 190, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = false
+
+[types.reflector]
+is = "machine-part"
+label = "Reflector"
+[types.reflector.properties]
+function = { value = "Steel blocks that fill the room between the six-sided places and the round barrel. They throw neutrons back into the core, and they keep the lead from running past it." }
+material = "Stainless steel"
+mass = { value = "30800 kg", unit = "kg", range = 3100, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = false
+
+[types.shield]
+is = "machine-part"
+label = "Neutron shield"
+[types.shield.properties]
+function = { value = "A ring of steel 20 cm thick round the core. It takes the neutrons that would make the vessel brittle over sixty years. In a water-cooled reactor the water round the core does that." }
+material = "Stainless steel"
+mass = { value = "29200 kg", unit = "kg", range = 2900, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = false
+
+[types.level-gauges]
+is = "machine-part"
+label = "Level gauges with thermometers"
+[types.level-gauges.properties]
+function = { value = "Three tubes with probes that feel where the lead begins, and thermometers at six heights. One stands where the oxygen is measured, the others a quarter round." }
+material = "Stainless steel"
+mass = { value = "348 kg", unit = "kg", range = 70, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = false
+
+[types.steam-generator]
+is = "machine-part"
+label = "Steam generator"
+[types.steam-generator.properties]
+function = { value = "Eighty flat spiral tubes lie on one another. Hot lead comes into the hollow middle and runs outwards between them; water runs inwards through them and leaves as steam. The front of its shell is left out here, so that the tubes are seen; a few rings stand for all of them. In outline; its own page has it in full." }
+material = "Steel"
+mass = { value = "5400 kg", unit = "kg", range = 550, class = "computed", evidence = "From its own page." }
+density = { value = "4630 kg/m3", evidence = "Drawn with a few of its tubes and an open front: 5.4 t on its own page." }
+removable = false
+
+[types.steam-generators]
+is = "machine-part"
+label = "The other steam generators"
+[types.steam-generators.properties]
+function = { value = "Seven more, closed and in outline." }
+material = "Steel"
+mass = { value = "37800 kg", unit = "kg", range = 3900, class = "computed", evidence = "5.4 t each, from its own page." }
+density = { value = "1180 kg/m3", evidence = "Drawn as closed bodies: 5.4 t each on its own page." }
+removable = false
+
+[types.pump]
+is = "machine-part"
+label = "Lead pump"
+[types.pump.properties]
+function = { value = "Draws the cooled lead from the steam generator beside it and presses it down into the cold pool. The motor and the flywheel stand on the lid. Coarse here; it has a page of its own." }
+material = "Steel"
+mass = { value = "3530 kg", unit = "kg", range = 710, class = "computed", evidence = "From its own page." }
+density = { value = "5280 kg/m3", evidence = "Drawn coarse: 3.5 t on its own page." }
+removable = false
+
+[types.pumps]
+is = "machine-part"
+label = "The other lead pumps"
+[types.pumps.properties]
+function = { value = "Seven more. The one across the vessel stands in the cut and is open too." }
+material = "Steel"
+mass = { value = "24700 kg", unit = "kg", range = 6200, class = "computed", evidence = "3.5 t each, from its own page." }
+density = { value = "3140 kg/m3", evidence = "Partly drawn as closed bodies: 3.5 t each on its own page." }
+removable = false
+
+[types.small-places]
+is = "machine-part"
+label = "Relief pipes and the other small openings"
+[types.small-places.properties]
+function = { value = "The two tall green pipes are the relief pipes: each opens if the gas presses too hard. Beside them two dosers for oxygen, argon in and out, a place that is free for samples. Oxygen keeps a thin skin on the steel, without which the lead would eat it." }
+material = "Steel"
+mass = { value = "1250 kg", unit = "kg", range = 310, class = "computed", evidence = "By estimate." }
+density = { value = "3670 kg/m3", evidence = "Drawn as closed bodies: pipes and valves are hollow." }
+removable = false
+
+[types.heater-well]
+is = "machine-part"
+label = "Well of the lead heater"
+[types.heater-well.properties]
+function = { value = "A steel tube closed at its lower end, 7 m long, standing in the cold lead. The heater stands dry in it. So a heater can be changed while the lead stays in the vessel and the argon over it. It wants to float: 1.8 t of lead press it up, and with its heater it weighs less than half of that." }
+material = "Steel that resists lead"
+mass = { value = "218 kg", unit = "kg", range = 22, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = false
+
+[types.well-bolts]
+is = "machine-part"
+label = "Bolt of the well"
+[types.well-bolts.properties]
+function = { value = "Eight of them, in the outer circle. They hold the well down, not the heater. Nobody touches them when a heater is changed." }
+material = "Steel"
+mass = { value = "0.062 kg", unit = "kg", range = 0.016, class = "computed", evidence = "From the sizes drawn, which are our own." }
+count = "8 count"
+removable = false
+
+[types.heater-seal]
+is = "machine-part"
+label = "Metal seal of the heater"
+[types.heater-seal.properties]
+function = { value = "Keeps the helium in the well. A new one each time." }
+material = "Soft metal on a steel core"
+mass = { value = "0.4 kg", unit = "kg", range = 0.12, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+off-first = ["heater-cartridge"]
+
+[types.heater-cartridge]
+is = "machine-part"
+label = "Heater"
+[types.heater-cartridge.properties]
+function = { value = "Wires in pressed white powder, magnesia, inside a steel sheath. The powder keeps the current in and lets the heat out, as long as it is dry. The lower 1.15 m heat the bottom of the vessel, the 3.45 m above them the ring of cold lead. Between it and the well there is 1 mm of helium." }
+material = "Steel sheath, magnesia, heating wire"
+mass = { value = "460 kg", unit = "kg", range = 55, class = "computed", evidence = "From the sizes drawn, which are our own." }
+density = { value = "4580 kg/m3", evidence = "Steel, magnesia of about 3,000 and wire." }
+leaves-open = true
+removable = true
+off-first = ["cartridge-bolts"]
+before-lifting = { value = ["The other five heaters hold the lead warm without this one", "Breaker of the heater open, locked and tagged", "Cables at the heater measured dead", "Heater no hotter than the lead, read on its own thermometers", "Well tight: the pressure of the helium stands still for an hour", "The outer circle of bolts still holds the well down"] }
+before-refitting = { value = ["Well dry and empty, looked at with a camera", "Insulation of the new heater measured, cold", "Camera and all tools out of the well, counted"] }
+
+[types.cartridge-bolts]
+is = "machine-part"
+label = "Bolt of the heater"
+[types.cartridge-bolts.properties]
+function = { value = "Eight of them, in the inner circle. They press the flange of the heater on its seal." }
+material = "Steel"
+mass = { value = "0.025 kg", unit = "kg", range = 0.0063, class = "computed", evidence = "From the sizes drawn, which are our own." }
+count = "8 count"
+removable = true
+off-first = ["heater-head"]
+before-lifting = { value = ["Helium let out, and the gauge at the pressure of the air", "Inner circle of bolts marked, and checked by a second person"] }
+
+[types.heater-head]
+is = "machine-part"
+label = "Head of the heater"
+[types.heater-head.properties]
+function = { value = "Here the ends of the wires come out of the powder and meet the cable." }
+material = "Steel, painted"
+mass = { value = "4.1 kg", unit = "kg", range = 0.82, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+off-first = ["heater-plug", "helium-valve"]
+before-lifting = { value = ["Breaker of the heater open, locked and tagged", "Cables at the heater measured dead"] }
+
+[types.heater-plug]
+is = "machine-part"
+label = "Cable plug"
+[types.heater-plug.properties]
+function = { value = "The cable of 134 A ends here." }
+material = "Metal housing, ceramic"
+mass = { value = "5 kg", unit = "kg", range = 1.5, class = "computed", evidence = "From the sizes drawn, which are our own." }
+density = { value = "3000 kg/m3", evidence = "Ceramic, copper and air." }
+removable = true
+before-lifting = { value = ["Breaker of the heater open, locked and tagged", "Cables at the heater measured dead"] }
+
+[types.helium-valve]
+is = "machine-part"
+label = "Valve and gauge for the helium"
+[types.helium-valve.properties]
+function = { value = "Fills the gap with helium and tells its pressure. The pressure says that the well is tight, on both sides." }
+material = "Copper, brass"
+mass = { value = "1 kg", unit = "kg", range = 0.3, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+
+[types.heaters]
+is = "machine-part"
+label = "The other lead heaters"
+[types.heaters.properties]
+function = { value = "Five more. The one across the vessel stands in the cut and is drawn open too. Five are enough to hold the lead warm on the coldest day." }
+material = "Steel"
+mass = { value = "3450 kg", unit = "kg", range = 860, class = "computed", evidence = "From the sizes drawn, which are our own." }
+density = { value = "3480 kg/m3", evidence = "Partly drawn as closed bodies." }
+removable = false
+
+[types.lead]
+is = "machine-part"
+label = "Lead"
+[types.lead.properties]
+function = { value = "Drawn as a colour: blue-grey is cold, 420 °C, red is hot, 550. On the left it fills the picture as it fills the vessel; on the right it is left out, so that the machines are seen. The beads run with it and are far too large." }
+removable = false
+
+[types.leak-gauges]
+is = "machine-part"
+label = "Leak gauges"
+[types.leak-gauges.properties]
+function = { value = "Two rods in the gap with a float each, one on either side. If lead comes into the gap, the float rises. In sixty years it should never happen." }
+material = "Stainless steel, painted float"
+mass = { value = "28 kg", unit = "kg", range = 8.5, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = false
+
+[types.leaked-lead]
+is = "machine-part"
+label = "Leaked lead"
+[types.leaked-lead.properties]
+function = { value = "Not there as long as the vessel is tight. In the second start of the run it fills the gap from below." }
+removable = false
+
+[parts]
+vessel = { is = "./vessel" }
+guard-vessel = { is = "./guard-vessel" }
+lid = { is = "./lid" }
+lid-insulation = { is = "./lid-insulation" }
+lid-bolts = { is = "./lid-bolts" }
+centre-plug = { is = "./centre-plug" }
+rod-drives = { is = "./rod-drives" }
+guide-tubes = { is = "./guide-tubes" }
+core-barrel = { is = "./core-barrel" }
+support-plate = { is = "./support-plate" }
+fuel = { is = "./fuel" }
+rod-places = { is = "./rod-places" }
+reflector = { is = "./reflector" }
+shield = { is = "./shield" }
+level-gauges = { is = "./level-gauges" }
+steam-generator = { is = "./steam-generator" }
+steam-generators = { is = "./steam-generators" }
+pump = { is = "./pump" }
+pumps = { is = "./pumps" }
+small-places = { is = "./small-places" }
+heater-well = { is = "./heater-well" }
+well-bolts = { is = "./well-bolts" }
+heater-seal = { is = "./heater-seal" }
+heater-cartridge = { is = "./heater-cartridge" }
+cartridge-bolts = { is = "./cartridge-bolts" }
+heater-head = { is = "./heater-head" }
+heater-plug = { is = "./heater-plug" }
+helium-valve = { is = "./helium-valve" }
+heaters = { is = "./heaters" }
+lead = { is = "./lead" }
+leak-gauges = { is = "./leak-gauges" }
+leaked-lead = { is = "./leaked-lead" }

@@ -1,0 +1,7 @@
+# The light version, for a building: open for good on the side that looks north-west once a scene has turned the vessel by 22.5 degrees. The edges of the opening lie between
+# a steam generator and a pump, so that neither is cut in two. Pumps and steam generators are left out: they stand there as models of their own.
+[scene]
+open = [52.3, 172.7]
+
+[heads]
+open = [8]          # none: there is no place 8

@@ -93,13 +93,14 @@ function leanModel(release: RoomRelease, data: ArrayBuffer, textures: THREE.Text
   return pictures;
 }
 
-export async function loadRoomAsset(release: RoomRelease): Promise<RoomAsset> {
-  const [model, description, layout] = await Promise.all([fetch(release.modelUrl), fetch(release.manifestUrl), layoutOf(release.asset)]);
+/** Loads a release's model, or with `light` its lighter version (the same frames, joints and manifest), which the release must have. */
+export async function loadRoomAsset(release: RoomRelease, light = false): Promise<RoomAsset> {
+  const [model, description, layout] = await Promise.all([fetch(light ? release.lightUrl! : release.modelUrl), fetch(release.manifestUrl), layoutOf(release.asset)]);
   if (!model.ok || !description.ok) throw new Error(`Cannot load ${release.label} ${release.version} (${model.status}/${description.status}).`);
   const [data, manifest]: [ArrayBuffer, Manifest] = await Promise.all([model.arrayBuffer(), description.json()]);
   if (crypto.subtle) {
     const hash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", data)), b => b.toString(16).padStart(2, "0")).join("");
-    if (hash !== manifest.glb.sha256) throw new Error(`Geometry and manifest disagree for ${release.label} ${release.version}.`);
+    if (hash !== (light ? (manifest as Manifest & { light?: { sha256: string } }).light?.sha256 : manifest.glb.sha256)) throw new Error(`Geometry and manifest disagree for ${release.label} ${release.version}.`);
   }
   const source = await parseModel(release, data);
   return { source, manifest, nodes: nodesFromGlb(new Uint8Array(data)), pictures: leanModel(release, data, modelTextures(source)), layout };
@@ -197,7 +198,7 @@ export class PlacedAsset {
   private planKey?: string;
   private projections=new Map<THREE.Mesh,{matrix:THREE.Matrix4;part:PlanPart}>();
 
-  constructor(readonly asset: RoomAsset, readonly release: RoomRelease, readonly id: string) {
+  constructor(readonly asset: RoomAsset, readonly release: RoomRelease, readonly id: string, /** drawn from its lighter version */ readonly light = false) {
     this.model = asset.source.clone(true);
     this.holder.name = id;
     this.holder.add(this.modelFrame);
@@ -248,7 +249,7 @@ export class PlacedAsset {
   }
 
   apply(i: AssetPlace,project=true) {
-    this.holder.position.set(i.x, 0, -i.y);
+    this.holder.position.set(i.x, i.z ?? 0, -i.y);
     this.holder.rotation.y = THREE.MathUtils.degToRad(i.yaw);
     const nextPose = JSON.stringify(i.pose);
     if (this.poseKey !== nextPose) {

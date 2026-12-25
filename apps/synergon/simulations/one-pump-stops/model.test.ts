@@ -1,4 +1,4 @@
-// The run of the lead pump, held against results of the plant it belongs to (LFR-01, simulated in Leitbild), against its own account of the lead, and against values that cannot be.
+// The run of the lead pump, held against results of the plant it belongs to (LFR-01, our own simulated plant), against its own account of the lead, and against values that cannot be.
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { card, facts } from "../../generator/component-cards.ts";
@@ -17,7 +17,7 @@ const stopped = (start = "one", seconds = 0, values = ours) => { const r = begin
 const within = (x: number | undefined, at: number, by: number, what = "") => expect(x, what).toBeWithin(at - by, at + by + 1e-9);
 
 describe("against the plant itself", () => {
-  // What LFR-01's own calculation gave at Leitbild's commit e32648b6a, per cent of full flow and full speed: seconds after the stop, core, this leg, each other, speed.
+  // What LFR-01's own calculation gave, per cent of full flow and full speed: seconds after the stop, core, this leg, each other, speed.
   const one = [[1, 99.9, 62, 100.1, 74.5], [2, 99.4, 22.6, 100.3, 59.5], [3, 98.7, -1.1, 100.7, 47.9], [5, 96.9, -31.1, 101.6, 24.5], [7, 95.2, -42.5, 102.5, 0], [10, 93, -41.8, 103.6, 0], [20, 89.4, -40.2, 105.2, 0], [40, 87.9, -39.5, 105.9, 0]] as const;
   const all = [[1, 98.9, 62.8, 74.5], [2, 95.1, 27.8, 59.4], [3, 89.4, 9.8, 49], [4, 82.6, -2.5, 39.7], [5, 74.8, -12.5, 32.2], [7, 57.8, -14.2, 20.9], [10, 33, -5.3, 12.2], [15, 13.8, 14.1, 7.4], [20, 13, 12.4, 4.7]] as const;
   const again = [[1, -34.7, .6], [3, -25.9, 1.5], [5, .3, 3], [7, 41.7, 5.4], [8, 67.2, 8.3], [10, 102.2, 16.2]] as const;

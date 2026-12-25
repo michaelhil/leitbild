@@ -1,0 +1,54 @@
+# What the run of the relief system over the lead needs beside the system itself: how gas goes through its pipes, how the broken steam generator empties, how the lead cools
+# after the shutdown, and what only the picture needs. The numbers are those with which LFR-01, our own simulated plant, calculates its own; they are written again here,
+# and the run is held against that plant's results (model.test.ts). How fast steam turns to water in the pipe is our own estimate; that plant does not have it.
+label = "Gas and steam over the lead, through the foil into the tank"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+room-air = { value = "0.1013 MPa", unit = "MPa", label = "Air outside", class = "decided", evidence = "As the plant simulation." }
+gas-share-hot = { value = 0.35, label = "The gas is as warm as so much of the hot lead", class = "decided", evidence = "As the plant simulation: 35 % hot lead, 35 % the lead that stands round it, the rest the underside of the lid." }
+gas-share-cold = { value = 0.35, label = "And so much of the lead that stands round it", class = "decided", evidence = "The same." }
+lid-steel = { value = "353.15 K", unit = "K", label = "Steel of the lid over its insulation", class = "decided", evidence = "80 °C, as the plant simulation." }
+lid-lead = { value = "782.15 K", unit = "K", label = "Surface of the lead at which the underside of the lid is as warm as stated", class = "computed", evidence = "509 °C, as the plant simulation: halfway between the hot lead and the lead that stands round it. Cooler lead makes the underside cooler too." }
+gas-lag = { value = "120 s", unit = "s", label = "The gas follows them with a delay of", class = "decided", evidence = "As the plant simulation." }
+lead-grows = { value = "0.009 m3", unit = "m3", label = "Room the lead takes from the gas for each degree", class = "computed", evidence = "As the plant simulation, for 1,330 t of lead." }
+pipe-loss = { value = 6, label = "Relief pipe: pressure lost, in times what stops the gas", class = "decided", evidence = "As the plant simulation: bends, inlet, spreader." }
+flap-loss = { value = 3, label = "Flap: the same", class = "decided", evidence = "As the plant simulation." }
+vent-loss = { value = 10, label = "Vent and filter: the same", class = "decided", evidence = "As the plant simulation." }
+over-holes = { value = "0.006 MPa", unit = "MPa", label = "Pressure of the water over the holes", class = "computed", evidence = "0.6 m of water." }
+supply-from = { value = "0.103 MPa", unit = "MPa", label = "Argon supply opens below", class = "decided", evidence = "As the plant simulation; it is wide open at 1.00 bar." }
+supply-full = { value = "0.1 MPa", unit = "MPa", label = "And is wide open at", class = "decided", evidence = "The same." }
+vent-from = { value = "0.107 MPa", unit = "MPa", label = "Ordinary vent opens above", class = "decided", evidence = "As the plant simulation; it is wide open at 1.12 bar." }
+vent-full = { value = "0.112 MPa", unit = "MPa", label = "And is wide open at", class = "decided", evidence = "The same." }
+turns-hydrogen = { value = 0.01, label = "Share of the steam that becomes hydrogen on hot steel", class = "decided", evidence = "As the plant simulation, a guess there too. It hardly matters here." }
+dryer = { value = "0.005 kg/s", unit = "kg/s", label = "Gas that goes round through the dryer", class = "decided", evidence = "As the plant simulation: 0.124 mol/s." }
+# the broken steam generator and the lead
+leak-first-at = { value = [0, 1.2, 3.2], unit = "s", label = "Steam and water from the broken tube until its steam generator is shut off: seconds after the break", class = "computed", evidence = "Results of the plant simulation." }
+leak-first = { value = [2.40, 2.39, 2.58], unit = "kg/s", label = "The same: how much", class = "computed", evidence = "Results of the plant simulation." }
+shut-off-after = { value = "2.3 s", unit = "s", label = "Broken steam generator shut off so long after the reactor's shutdown", class = "computed", evidence = "Results of the plant simulation: it is found by what it loses, then both its valves need 2 s." }
+leak-after-at = { value = [0, 0.6, 1.6, 2.6, 3.6, 4.6, 5.6, 6.6, 8.6, 11.6, 16.6, 21.6, 26.6, 36.6, 46.6, 56.6], unit = "s", label = "What still comes out of the shut steam generator: seconds after that", class = "computed", evidence = "Results of the plant simulation." }
+leak-after = { value = [1.94, 1.99, 1.90, 1.88, 1.82, 1.74, 1.58, 1.44, 1.22, 0.93, 0.50, 0.26, 0.135, 0.033, 0.008, 0], unit = "kg/s", label = "The same: how much", class = "computed", evidence = "Results of the plant simulation: 25 kg in all." }
+leak-stuck = { value = "1.83 kg/s", unit = "kg/s", label = "Steam that keeps coming while its steam valve does not shut", class = "computed", evidence = "Results of the plant simulation: the other seven steam generators feed it." }
+lead-at = { value = [0, 30, 60, 120, 180, 240, 300, 450, 600, 1200], unit = "s", label = "Lead after the break: seconds", class = "computed", evidence = "Results of the plant simulation." }
+hot-lead = { value = [822.15, 816.35, 811.25, 796.55, 781.95, 770.05, 760.95, 748.25, 744.45, 739.25], unit = "K", label = "The same: hot lead", class = "computed", evidence = "Results of the plant simulation." }
+still-lead = { value = [741.15, 741.15, 741.15, 741.85, 742.75, 743.45, 743.75, 742.95, 741.25, 734.85], unit = "K", label = "The same: lead that stands round it", class = "computed", evidence = "Results of the plant simulation." }
+all-lead = { value = [738.25, 739.95, 739.65, 739.95, 739.95, 739.65, 739.15, 737.25, 735.15, 729.35], unit = "K", label = "The same: mean of all lead", class = "computed", evidence = "Results of the plant simulation." }
+mean-lead = { value = "738.15 K", unit = "K", label = "Mean of all lead for which the room is stated", class = "computed", evidence = "465 °C, as the plant simulation." }
+# water that climbs
+condenses = { value = "0.018 kg/s", unit = "kg/s", label = "Steam that turns to water in the open pipe once the rush is over", class = "decided", evidence = "Our own estimate, and it could be off by a factor of three, more likely too fast than too slow: 41 kW, taken by the water and by the pipe, which cools to the room. The rush has warmed its steel already. The plant simulation does not have it." }
+pipe-holds = { value = "0.74 m3", unit = "m3", label = "Room in one pipe", class = "computed", evidence = "14 m of 260 mm inside. The argon that comes with the steam stays there, and when it fills the pipe no more steam gets to the walls and the water." }
+over-after = { value = "40 s", unit = "s", label = "Third start: so long after the break", class = "decided", evidence = "Own: the rush is over." }
+# what only the picture needs
+bead-speed = { value = "0.45 m/s", unit = "m/s", label = "Beads: speed for each kilogram a second", class = "decided", evidence = "Own choice, so that an eye can follow them. The real gas comes with some 100 m/s." }
+bead-step = { value = "294.5 mm", unit = "mm", label = "Beads: from one to the next of its colour", class = "decided", evidence = "The size of the model." }
+bubble-step = { value = "160 mm", unit = "mm", label = "Bubbles of steam in the lead: from one to the next", class = "decided", evidence = "The size of the model." }
+away = { value = [2.441, 1.162, 3.309], unit = "m", label = "Beads stand so far off while nothing flows: in the pipe, in the vent, in the lead", class = "decided", evidence = "The size of the model: there nobody sees them." }
+shown-from = { value = [0.3, 1.2], unit = "kg/s", label = "Beads: with less than the first none are drawn, with less than the second only every other one", class = "decided", evidence = "Own choice, so that the picture is quiet when the rush is over. A little gas still flows then." }
+sheet = { value = [2.3, 1.28], unit = "m", label = "Drawn water in the pipe: how far it can climb, and from what height", class = "decided", evidence = "The size of the model." }
+level = { value = "2218 mm", unit = "mm", label = "Water in the tank above its feet", class = "computed", evidence = "The size of the model." }
+leaf = { value = 82, unit = "deg", label = "A torn leaf folds up so far", class = "decided", evidence = "The size of the model." }
+swing = { value = 65, unit = "deg", label = "The flap opens so far", class = "decided", evidence = "The size of the model." }

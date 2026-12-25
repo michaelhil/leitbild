@@ -1,0 +1,12 @@
+# The face of the house and the ground round it. Metres.
+[face]
+skin = { value = 0.12, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness of the metal face." }
+ribs = { value = [0.6, 0.06, 0.07], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from rib to rib, width, how far one stands out." }
+slats = { value = [0.2, 0.09, 0.14], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from slat to slat of the inlets, height, how far they lie back." }
+glass = { value = [12.6, 14.4, 0.3], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the strip of glass of the north stair, from and to along x, its lower edge." }
+roof_unit = { value = [3.4, 2.2, 1.5], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: size of an air handling unit on the roof." }
+panels = { value = [1.7, 0.12], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the light panels over the steam room, which open when steam breaks out." }
+
+[ground]
+patch = { value = [-14, -20, 22, 20], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the ground drawn with the house: 36 wide, the step from one unit to the next." }
+layers = { value = [0.15, 3.2, 15.6], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: gravel, earth, rock: how deep each reaches." }

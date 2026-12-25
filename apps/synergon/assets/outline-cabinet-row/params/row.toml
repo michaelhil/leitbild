@@ -1,0 +1,5 @@
+# A row of four electrical cabinets in outline: outer sizes only. Metres.
+[row]
+size = { value = [0.8, 0.8, 2.2], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: depth, width and height of one cabinet, usual sizes." }
+count = { value = 4, unit = "count", class = "assumed", basis = "convention", tier = "layout", evidence = "Own." }
+gap = { value = 0.012, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: joint round a door." }

@@ -84,6 +84,14 @@ export class SceneStore {
       console.log(JSON.stringify({ examples: { scene: id, editToken: token } }));
     }
   }
+  /** Holds a scene of the release under its fixed id: written when it is new here or no longer as the release has it, as its next
+   *  version. Its token is told to nobody. */
+  stand(id: string, record: RoomRecord) {
+    const kept = this.has(id) ? this.versions(id).at(-1)?.version : undefined, now = JSON.stringify(record.arranged);
+    if (kept !== undefined && JSON.stringify(this.version(id, kept).arranged) === now) return;
+    const version = kept === undefined ? 0 : kept + 1;
+    this.write(id, this.tokenOf(id) ?? randomUUID(), recordOf({ arranged: record.arranged, told: { ...record.told, version } }, [], version));
+  }
   private skip(id: string, e: unknown) {
     if (!this.problems.has(id)) console.error(JSON.stringify({ skipped: "scene", what: id, why: (e instanceof Error ? e.message : String(e)).slice(0, 300) }));
     this.problems.add(id);

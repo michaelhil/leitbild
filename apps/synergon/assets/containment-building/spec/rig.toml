@@ -1,0 +1,64 @@
+# The containment of LD-01 in its shield building: a steel vessel in a round concrete tower with a ring of water on top. Fictional: main sizes and heights are published
+# ones of plants of this type, no drawing was followed. No strength is calculated. The machines are not part of it: they stand beside it in a scene (shared/building.ts).
+#
+# Names: D_storey_n is a floor, C_storey_n what stands between it and the next, C_..._front the half that is taken off to look in; the cut goes through the middle of the
+# reactor vessel and of both steam generators. The fourth storey begins 3.3 m above the operating deck and not at the crane, so that one can look down on the deck.
+asset = "containment-building"
+title = "Containment and shield building"
+frame = "Metres, right-handed, Z up, X to the east, Y to the north. The origin is on the ground outside, at the axis of the reactor vessel."
+groups = ["tower", "inside"]
+stage = { min = [-24, -24, -12.5], max = [24, 24, 71] }
+
+[budget]
+triangles = 60000
+primitives = 70
+
+[materials]
+concrete_pale = { color = "#d8d5cb", roughness = 0.85, note = "the tower outside" }
+concrete      = { color = "#c3c1ba", roughness = 0.85, note = "walls inside" }
+opened        = { color = "#39434b", roughness = 0.8, note = "concrete where the cut opens it: no real surface" }
+steel_cream   = { color = "#e4dfcf", metallic = 0.15, roughness = 0.5, note = "the steel vessel, painted" }
+steel_line    = { color = "#1d2529", metallic = 0.3, roughness = 0.5 }
+air_metal     = { color = "#9fb0b8", metallic = 0.5, roughness = 0.45, note = "the sheet that leads the air" }
+floor_pale    = { color = "#dcdcd3", roughness = 0.45, note = "sealed floors" }
+pipe_dark     = { color = "#2c3338", roughness = 0.7 }
+water         = { color = "#4f94ad", roughness = 0.15, opacity = 0.5 }
+rail_yellow   = { color = "#d9a21b", roughness = 0.5 }
+crane_yellow  = { color = "#e3a81c", roughness = 0.5 }
+machine_dark  = { color = "#3d454a", metallic = 0.3, roughness = 0.6 }
+
+[nodes]
+C_containment_building = { label = "Containment and shield building", assembly = true }
+D_floor = { parent = "C_containment_building", label = "Ground outside, at the axis of the reactor vessel", pos = ["0", "0", "0"] }
+D_front = { parent = "C_containment_building", label = "What stands beyond this goes with the front half: 3 m past the cut, so that the pumps stay", pos = ["0", "-3", "0"], rpy = ["0", "0", "-pi / 2"] }
+D_inside_low = { parent = "C_containment_building", label = "Lowest corner inside", pos = ["-steel.radius", "-steel.radius", "shield.base[1]"] }
+D_inside_high = { parent = "C_containment_building", label = "Highest corner inside", pos = ["steel.radius", "steel.radius", "level.spring"] }
+D_storey_1 = { parent = "C_containment_building", label = "Loop floor", pos = ["0", "0", "level.floors[0]"] }
+D_storey_2 = { parent = "C_containment_building", label = "Maintenance floor", pos = ["0", "0", "level.floors[1]"] }
+D_storey_3 = { parent = "C_containment_building", label = "Operating deck", pos = ["0", "0", "level.floors[2]"] }
+D_storey_4 = { parent = "C_containment_building", label = "Polar crane", pos = ["0", "0", "crane.rail"] }
+
+C_storey_1 = { parent = "C_containment_building", group = "tower", label = "Base and loop floor" }
+C_storey_1_front = { parent = "C_storey_1", group = "tower", label = "Base and loop floor, front half" }
+C_storey_2 = { parent = "C_containment_building", group = "tower", label = "Maintenance floor and water tank" }
+C_storey_2_front = { parent = "C_storey_2", group = "tower", label = "Maintenance floor and water tank, front half" }
+C_storey_3 = { parent = "C_containment_building", group = "tower", label = "Operating deck" }
+C_storey_3_front = { parent = "C_storey_3", group = "tower", label = "Operating deck, front half" }
+C_storey_4 = { parent = "C_containment_building", group = "tower", label = "Upper walls with the ring of the crane" }
+C_storey_4_front = { parent = "C_storey_4", group = "tower", label = "Upper walls, front half" }
+C_roof = { parent = "C_containment_building", group = "tower", label = "Dome, air inlets and roof tank" }
+C_roof_front = { parent = "C_roof", group = "tower", label = "Dome, air inlets and roof tank, front half" }
+C_crane = { parent = "C_storey_4", group = "inside", label = "Polar crane", joints = ["J_crane"] }
+C_trolley = { parent = "C_crane", group = "inside", label = "Trolley with the hook", joints = ["J_trolley"] }
+
+[joints]
+J_crane = { type = "revolute", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "-pi", upper = "pi", neutral = "0", kind = "adjustment", evidence = "assumed", locked = false }
+J_trolley = { type = "prismatic", axis = [1, 0, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "-crane.way - crane.trolley[2]", upper = "crane.way - crane.trolley[2]", neutral = "0", kind = "adjustment", evidence = "assumed", locked = false }
+
+[motion]
+J_crane = ["C_crane", "C_trolley"]
+J_trolley = ["C_trolley"]
+
+[symmetry]
+single = []
+free = []

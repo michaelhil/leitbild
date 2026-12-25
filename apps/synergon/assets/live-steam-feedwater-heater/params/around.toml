@@ -1,0 +1,40 @@
+# What stands round the heater, only as far as it is needed to understand it: the pipe to the steam generators, the steam valve, water, two pieces of floor. Millimetres, as in outside.toml;
+# heights count from the floor.
+
+[pipe]
+size = { value = [109.5, 87.5], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout: 219 mm outside, 175 inside." }
+path = { value = [2760, 450, 170, 5000], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: height, how far behind the heater, radius of its bends, end. In truth it is about 60 m long, and eight branches of 10 m follow." }
+pieces = { value = 10, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: pieces that the run colours one by one; two cells of the calculation each." }
+
+[steam_valve]
+body = { value = [120, 130, 2030, 2080, 2330, 2360, 50], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius below and above; where it widens, from and to; shoulder, top, radius of the top." }
+room = { value = [45, 85, 2050, 2060, 2100, 2300, 14], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: bore of 90 mm, as in the plant simulation; radius of the room; below the seat, seat, floor of the room, its top; hole for the stem." }
+plug = { value = [58, 34, 12, 2470], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius, thickness, stem, its end." }
+head = { value = [45, 24], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the disc on its stem, so that one sees it move: radius, thickness." }
+lift = { value = 45, unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: from shut to wide open." }
+pipe = { value = [84, 60, 2200, 760], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: pipe that brings the steam from behind: radii, height, end." }
+
+[water]
+sheet = { value = [1, 4], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the water in the channel is only a colour, a sheet so far behind the cut: from, to." }
+gap = { value = 2.5, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: it keeps off the steel by so much." }
+back = { value = 176, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: before the wall the hot water is drawn so far behind the cut, for the small door comes out in front of it." }
+level = { value = [453, 414, 1.5], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: condensed water at the bottom of the shell: radius, level under the axis, how far behind the cut. In truth more of it stands there." }
+
+[arrows]
+out = { value = [150, 260, 5030], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius, length, where it begins: to the steam generators." }
+in = { value = [70, 180, 210], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius, length, height where it begins: feedwater comes in." }
+
+[ground]
+size = { value = [1100, 460, 120], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a block of concrete under each foot: across, along, thickness." }
+
+[ways]
+foot_bolts = { value = [[0, 0, 200]], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own. Up." }
+cover_nuts = { value = [[-300, 0, 0]], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own. Off to the end." }
+cover = { value = [[-900, 0, 0]], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own. The same." }
+gasket = { value = [[-450, 0, 0]], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own. The same." }
+door = { value = [[-200, 0, 0], [0, 0, 190], [-1000, 0, 0]], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own. Off the wall, up to the middle, out through the opening." }
+relief = { value = [[0, 0, 300]], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own. Up." }
+vent = { value = [[0, 0, 250]], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own. Up." }
+drain = { value = [[0, 0, -60], [0, -900, 0]], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own. Down off its pipe, then to the front." }
+shell = { value = [[8500, 0, 0]], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout: 8.5 m are kept free at this end. The sliding saddle goes with it on rollers." }
+guard = { value = [[0, 0, 280]], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own. Up." }

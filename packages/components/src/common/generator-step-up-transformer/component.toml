@@ -1,0 +1,153 @@
+# One of the three single-phase transformers that lift a power station's output from 24 kV to the grid's 420 kV, with its oil pit and its fire walls.
+# Fictional: sized between two published units of 533 MVA, for 460 MVA. For understanding and planning, not for carrying out work.
+#
+# Does the value set fit together? (own arithmetic)
+#   power      3 x 460 = 1,380 MVA, against the 1,375 MVA of the generator it serves.
+#   current    460 MVA at 24 kV across one winding (the three low sides are joined in a delta) = 19.2 kA; at 420 / 1.732 = 242.5 kV, 1,897 A.
+#   mass       core and windings 215 + tank and cover 47 + oil 54 + the rest 22 = 338 t.
+#   oil        54 t at 875 kg/m3 = 62 m3: more than 45 m3, so the walls between the units are needed.
+#   pit        10.2 + 2 x 1.96 by 5.9 + 2 x 1.96 m: a fifth of the height on each side.
+label = "Generator step-up transformer"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+limits = { value = "A fictional transformer, sized between two published ones. It is no drawing of a real machine.", label = "Our own, no real plant" }
+function = { value = "Lifts one phase of the generator's 24 kV to the 420 kV of the grid, so that the power can travel far with a small current. Three such units make one transformer for all three phases; a fourth stands ready and can take the place of any of them.", label = "What it does" }
+sources = { value = [
+  "[1] Maker's pages of two single-phase transformers of 533 MVA, for 330 and for 500 kV, https://leprf.ru, read",
+  "[2] Page on a single-phase transformer of 533 MVA, 24 and 400 kV, https://atommedia.online, read",
+  "[3] Page on fire protection of transformers by IEC 61936-1, https://electricalsnotes.com, read",
+  "[4] Page on oil pits for transformers, https://www.powerandcables.com/transformer-bunds, extract",
+  "[5] Regulator's review of a passive pressurized water reactor, chapter 8, https://www.nrc.gov/reading-rm/doc-collections/nuregs/staff/sr1793/, read",
+], label = "Sources" }
+# how big it is
+length = { value = "10.2 m", range = 0.6, label = "Length", class = "decided", evidence = "[1]: the two published units of 533 MVA; ours, 460 MVA, is drawn as large as they are." }
+width = { value = "5.9 m", range = 0.4, label = "Width", class = "decided", evidence = "[1], as the length." }
+height = { value = "9.8 m", range = 0.8, label = "Height to the top of the high-voltage bushing", class = "computed", evidence = "Between 8.8 m at 347 kV and 11.2 m at 525 kV ([1]), by voltage." }
+mass = { value = "338 t", range = 35, unit = "t", label = "Mass, filled with oil", class = "decided", evidence = "[1]: 338.8 t and 337.8 t for the two published units. A similar one for 400 kV weighs 283 t without its oil ([2])." }
+transport-mass = { value = "298 t", range = 30, unit = "t", label = "Mass on the road, without bushings, coolers and oil", class = "decided", evidence = "[1]." }
+transport-size = { value = [9.5, 3.9, 4.8], unit = "m", label = "Length, width and height on the road", class = "decided", evidence = "[1]." }
+# what it does in numbers
+rated-power = { value = "460 MVA", label = "Power it may carry all the time", class = "decided", evidence = "A third of 1,380 MVA, just above the generator's 1,375 MVA ([5] for the generator)." }
+high-voltage = { value = "420 kV", label = "Highest voltage between two phases on the grid side", class = "decided", evidence = "The voltage of the grid the plant feeds." }
+low-voltage = { value = "24 kV", label = "Voltage of the generator", class = "decided", evidence = "The generator's voltage at plants of this type, from a search extract." }
+low-current = { value = "19200 A", unit = "A", label = "Current on the generator side", class = "computed", evidence = "460 MVA over 24 kV: the low sides of the three units are joined in a triangle, so each winding sees the full 24 kV." }
+high-current = { value = "1897 A", unit = "A", label = "Current on the grid side", class = "computed", evidence = "460 MVA over 420 / 1.732 kV: the high sides are joined in a star, its middle earthed." }
+units-in-service = { value = "3 count", label = "Units that make one transformer", class = "document", evidence = "[5] three single-phase units and one spare that can replace any phase." }
+units-spare = { value = "1 count", label = "Spare units", class = "document", evidence = "[5] states it." }
+# the cell it stands in
+oil-volume = { value = "62 m3", range = 6, label = "Oil", class = "computed", evidence = "54 t of oil at 875 kg/m3; the mass from a search extract on a similar unit, its table not clear." }
+pit = { value = [14.1, 9.9], unit = "m", label = "Length and width of the stone-filled oil pit", class = "computed", evidence = "A fifth of the height beyond the transformer on every side ([4])." }
+wall-height = { value = "10.2 m", label = "Height of the fire walls", class = "computed", evidence = "At least as high as the oil conservator ([3])." }
+spacing = { value = "12 m", label = "From one unit to the next, wall between them", class = "decided", evidence = "Room for the pit and the wall. Without a wall 15.2 m would have to be free ([3])." }
+bushing-clearance = { value = "3.4 m", label = "Least distance in air from the 420 kV terminal to anything earthed", class = "document", evidence = "[3] for an impulse of 1,425 kV, quoting IEC 61936-1; its sister page says the same." }
+# asked for, and found in no open source
+noise = { unit = "dB(A)", label = "Noise" }
+losses = { unit = "MW", label = "Heat it gives off at full power" }
+
+[ports.generator-side]
+kind = "electricalAc"
+dir = "both"
+count = 2
+[ports.grid-side]
+kind = "electricalAc"
+dir = "both"
+
+[types.tank]
+is = "machine-part"
+label = "Tank"
+[types.tank.properties]
+function = { value = "Holds the windings under oil. Ribs keep its flat walls straight when it is lifted full and when it is pumped empty." }
+material = { value = "Steel plate, welded, painted" }
+mass = { value = "35 t", range = 8 }
+removable = false
+
+[types.cover]
+is = "machine-part"
+label = "Cover with the necks of the bushings"
+[types.cover.properties]
+function = { value = "Closes the tank. The bushings stand on its necks." }
+material = { value = "Steel plate, painted" }
+mass = { value = "12 t", range = 3 }
+removable = true
+off-first = { value = ["high-voltage-bushing", "low-voltage-bushings", "neutral-bushing", "conservator"] }
+before-lifting = { value = ["Dead and earthed on both sides", "Oil pumped out"] }
+
+[types.core-and-windings]
+is = "machine-part"
+label = "Core and windings"
+[types.core-and-windings.properties]
+function = { value = "Two coils round one iron core. The few turns of the low side carry a large current; the many turns of the high side give the high voltage." }
+material = { value = "Silicon steel sheet, copper, pressed paper" }
+mass = { value = "215 t", range = 30, class = "computed", evidence = "What is left of the 338 t after oil, tank, cover, coolers, bushings and conservator." }
+removable = true
+off-first = { value = ["cover"] }
+
+[types.high-voltage-bushing]
+is = "machine-part"
+label = "High-voltage bushing"
+[types.high-voltage-bushing.properties]
+function = { value = "Brings the 420 kV through the earthed cover. Its length in air keeps the voltage from jumping over." }
+material = { value = "Paper soaked in resin under porcelain sheds, round a metal tube" }
+mass = { value = "1800 kg", range = 500 }
+density = { value = "3200 kg/m3", class = "computed", evidence = "Porcelain and resin at 2,400 with the metal tube and flanges in it." }
+removable = true
+
+[types.low-voltage-bushings]
+is = "machine-part"
+label = "Low-voltage bushings"
+[types.low-voltage-bushings.properties]
+function = { value = "Bring 19 kA at 24 kV in from the generator: a short insulator, but a very thick conductor." }
+material = { value = "Porcelain round copper" }
+mass = { value = "450 kg", range = 150 }
+density = { value = "4500 kg/m3", class = "computed", evidence = "Copper with a thin insulator round it." }
+count = { value = "2 count" }
+removable = true
+
+[types.neutral-bushing]
+is = "machine-part"
+label = "Neutral bushing"
+[types.neutral-bushing.properties]
+function = { value = "The other end of the high-voltage winding. The three units are joined here and earthed." }
+material = { value = "Porcelain round copper" }
+mass = { value = "120 kg", range = 50 }
+density = { value = "4000 kg/m3", class = "computed", evidence = "Porcelain with a copper rod in it." }
+removable = true
+
+[types.conservator]
+is = "machine-part"
+label = "Oil conservator"
+[types.conservator.properties]
+function = { value = "Takes the oil that no longer fits when it warms up, and keeps the tank full when it cools." }
+material = { value = "Steel plate, painted" }
+mass = { value = "2200 kg", range = 700 }
+removable = true
+
+[types.coolers]
+is = "machine-part"
+label = "Coolers with their fans"
+[types.coolers.properties]
+function = { value = "Pumps push the hot oil through finned tubes, fans blow air past them. One can fail or be cleaned while the others carry on." }
+material = { value = "Steel frames, tubes with aluminium fins" }
+mass = { value = "1900 kg", range = 500 }
+count = { value = "4 count", class = "decided", evidence = "Four on each of the two sides." }
+density = { value = "1200 kg/m3", class = "computed", evidence = "1,900 kg over the 1.5 m3 of the finned block, which is mostly air." }
+removable = true
+
+[parts]
+tank = { is = "./tank" }
+cover = { is = "./cover" }
+core-and-windings = { is = "./core-and-windings" }
+high-voltage-bushing = { is = "./high-voltage-bushing" }
+low-voltage-bushings = { is = "./low-voltage-bushings" }
+neutral-bushing = { is = "./neutral-bushing" }
+conservator = { is = "./conservator" }
+coolers-left = { is = "./coolers", label = "Coolers with their fans, left side" }
+coolers-right = { is = "./coolers", label = "Coolers with their fans, right side" }
+
+[carried.synergon]   # the scene it stands in (apps/synergon/scenes/standing.ts)
+scene = "1f0c5a52-7c1e-4b7a-9d53-0a6e2b9c4d03"

@@ -1,0 +1,52 @@
+# One place at a low control console: a desk 2.0 m wide with four 24-inch screens in one row, so low that a seated person looks over them at a wall of
+# pictures. Places stand side by side and make one console. A concept: our own shape, drawn from no real console.
+#
+# Frame: metres, radians, right-handed, Z up, X forward (from the user toward the screens), Y to the user's left. The origin is on the floor under the
+# middle of the console. The two outer screens are turned toward the user. A screen shows a page of an app, or it is dark.
+
+asset = "low-control-console"
+title = "Low control console"
+frame = "Metres, right-handed, Z up, X forward (from the user toward the screens), Y to the user's left. The origin is on the floor under the middle of the console."
+groups = ["console"]
+stage = { min = [-1.1, -1.1, -0.05], max = [1.1, 1.1, 1.3] }
+
+[budget]
+triangles = 12000
+primitives = 40
+
+[materials]
+cabinet = { color = "#b9c0c1", roughness = 0.6 }          # light grey-green steel
+door = { color = "#a9b1b3", roughness = 0.6 }
+housing_black = { color = "#1f2022", roughness = 0.5 }
+worktop = { color = "#ddd9ce", roughness = 0.5 }
+worktop_edge = { color = "#4f565a", roughness = 0.6 }
+cover = { color = "#5c666b", roughness = 0.6 }        # the housing for cables behind the screens
+arm_metal = { color = "#aab0b3", metallic = 0.3, roughness = 0.4 }
+key_black = { color = "#101112", roughness = 0.5 }
+screen_dark = { color = "#07090b", roughness = 0.25 }
+signal_amber = { color = "#d79a2b", roughness = 0.5 }
+
+[nodes]
+C_console = { label = "Low control console", assembly = true }
+D_floor = { parent = "C_console", label = "Floor under the middle of the console" }
+C_cabinet = { parent = "C_console", group = "console", label = "Cabinet with the computers, doors at the back", tags = ["structure", "floor"] }
+C_worktop = { parent = "C_console", group = "console", label = "Worktop", pos = ["-top.depth / 2", "0", "top.height"], tags = ["structure", "body_contact", "hand"] }
+D_desk_front_edge = { parent = "C_worktop", label = "User-side edge of the worktop, centre, on the surface; x forward, z up" }
+D_desk_surface = { parent = "C_worktop", label = "Worktop surface, middle of the working strip near the user", pos = ["top.depth * 0.25", "0", "0"] }
+C_cover = { parent = "C_console", group = "console", label = "Cable housing behind the screens, with the screens' arms", tags = ["structure"] }
+C_keyboard = { parent = "C_worktop", group = "console", label = "Keyboard and mouse", pos = ["keyboard.at[0]", "keyboard.at[1]", "0"], tags = ["control", "hand"] }
+D_keyboard = { parent = "C_keyboard", label = "Middle of the keys, on top of them", pos = ["keyboard.size[0] / 2", "0", "keyboard.size[2]"] }
+C_telephone = { parent = "C_worktop", group = "console", label = "Telephone", pos = ["telephone.at[0]", "telephone.at[1]", "0"], tags = ["control", "hand"] }
+C_alarm_keys = { parent = "C_worktop", group = "console", label = "Keys that accept an alarm", pos = ["alarm.at[0]", "alarm.at[1]", "0"], tags = ["control", "hand"] }
+C_screen_1 = { parent = "C_console", group = "console", label = "Screen, far left", pos = ["screen.at[0] - (screen.size[0] + 2 * screen.side) / 2 * sin(screen.turn)", "(screen.apart / 2 + screen.open + (screen.size[0] + 2 * screen.side) * (1 + cos(screen.turn) / 2))", "screen.at[1]"], rpy = ["0", "screen.lean", "screen.turn"], tags = ["display"] }
+S_screen_1 = { parent = "C_screen_1", group = "console", label = "Picture of the screen, far left", pos = ["-screen.lift", "0", "0"], tags = ["display"] }
+D_screen_1 = { parent = "S_screen_1", label = "Middle of the screen, far left; -x points to the user, z up the screen" }
+C_screen_2 = { parent = "C_console", group = "console", label = "Screen, middle left", pos = ["screen.at[0]", "(screen.apart + (screen.size[0] + 2 * screen.side)) / 2", "screen.at[1]"], rpy = ["0", "screen.lean", "0"], tags = ["display"] }
+S_screen_2 = { parent = "C_screen_2", group = "console", label = "Picture of the screen, middle left", pos = ["-screen.lift", "0", "0"], tags = ["display"] }
+D_screen_2 = { parent = "S_screen_2", label = "Middle of the screen, middle left; -x points to the user, z up the screen" }
+C_screen_3 = { parent = "C_console", group = "console", label = "Screen, middle right", pos = ["screen.at[0]", "-(screen.apart + (screen.size[0] + 2 * screen.side)) / 2", "screen.at[1]"], rpy = ["0", "screen.lean", "0"], tags = ["display"] }
+S_screen_3 = { parent = "C_screen_3", group = "console", label = "Picture of the screen, middle right", pos = ["-screen.lift", "0", "0"], tags = ["display"] }
+D_screen_3 = { parent = "S_screen_3", label = "Middle of the screen, middle right; -x points to the user, z up the screen" }
+C_screen_4 = { parent = "C_console", group = "console", label = "Screen, far right", pos = ["screen.at[0] - (screen.size[0] + 2 * screen.side) / 2 * sin(screen.turn)", "-(screen.apart / 2 + screen.open + (screen.size[0] + 2 * screen.side) * (1 + cos(screen.turn) / 2))", "screen.at[1]"], rpy = ["0", "screen.lean", "-screen.turn"], tags = ["display"] }
+S_screen_4 = { parent = "C_screen_4", group = "console", label = "Picture of the screen, far right", pos = ["-screen.lift", "0", "0"], tags = ["display"] }
+D_screen_4 = { parent = "S_screen_4", label = "Middle of the screen, far right; -x points to the user, z up the screen" }

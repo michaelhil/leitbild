@@ -58,7 +58,7 @@ export interface DesignShown { statuses: ReadonlyMap<string, { status: DesignSta
 export interface Drawing {
   focused?:string|null;
   scene: SceneView; releases: RoomRelease[]; models: Map<string, PlacedAsset>;
-  selected: string | null; member: string | null; measurement: RoomMeasurement | null; hiddenParts?: ReadonlySet<string>; colours?:"natural"|"parts"|"evidence";
+  selected: string | null; member: string | null; measurement: RoomMeasurement | null; hiddenParts?: ReadonlySet<string>; /** what a building hides, by id (shared/building.ts unseen) */ away?: ReadonlySet<string>; /** the corners of a close view (shared/building.ts nearIn), in place of the whole scene */ near?: readonly RoomPoint[]; /** where one sees best into the scene's open building, east, north and up; unsaid: the usual overview */ from?: RoomPoint; colours?:"natural"|"parts"|"evidence";
   /** day: the room's daylight; lamps: the room dimmed and the assets' lamps lit, so their light shows. */
   lighting?: Lighting;
   /** The information layers this viewer shows ("cabling"): an asset of a layer (cabling equipment) is drawn only then. */
@@ -195,7 +195,7 @@ export class RoomPlan {
     if (g.person && this.callbacks.onPersonPlace) {
       const [px, py] = this.local(p), st = g.person.stand!;
       this.personPreview = { id: g.person.id, x: meter(st.x + px - g.local[0]), y: meter(st.y + py - g.local[1]) };
-    } else if (g.person || !g.object || !this.callbacks.onPlace) this.pan = [g.pan[0] + dx, g.pan[1] + dy];
+    } else if (g.person || !g.object || !this.callbacks.onPlace || this.drawing?.releases.find(r => r.id === g.object!.release)?.kind === "building") this.pan = [g.pan[0] + dx, g.pan[1] + dy];
     else {
       const [px, py] = this.local(p), i = g.object;
       if (g.rotate) {
@@ -365,7 +365,7 @@ export class RoomPlan {
         label([mid[0],mid[1]+12], Math.round(roomArea(rooms[0]!.room)*100)/100 + " m²", "rv-area"));
     }
     const labels = element("g"), handles = element("g");
-    const assets = scene.assets.map(i => this.moving.get(i.id) ?? i);
+    const assets = scene.assets.filter(i => !this.drawing!.away?.has(i.id)).map(i => this.moving.get(i.id) ?? i);
     // what a drag moves, outlined: the workstation a dragged or picked part belongs to as a whole, or the part alone (the
     // panel's switch on for the picked part, or a drag that moves it alone)
     const dragged = this.gesture?.moved ? this.gesture.object : undefined, picked = scene.assets.find(i => i.id === selected);

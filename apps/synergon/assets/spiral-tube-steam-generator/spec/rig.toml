@@ -1,0 +1,152 @@
+# The steam generator of LFR-01, our own fictional lead-cooled plant: one of eight that hang from the lid of the reactor vessel. Fictional: its duty,
+# tubes and outer sizes are that plant's, worked out by us; no maker's drawing was followed.
+# Its facts (duty, masses, materials, what must be off first) are the shared component's (packages/components/src/common/spiral-tube-steam-generator); the build does not read
+# them; a test compares the sizes that are drawn too (`fact` in params/).
+#
+# Names: a part of the shared component called "feed-ring" is the node C_feed_ring here, its connection "steam-out" is at D_steam_out. What stands round the unit (a piece of the
+# lid, the lead, beads, the way to the pump, a piece of the bundle drawn large) is no part of it and is drawn behind the cut.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the unit's axis, at the top of the vessel's lid. The lead pump stands towards -X, the core behind (+Y, 80.3
+# degrees), the vessel's wall in front. True to scale, but for the beads, the holes in the two inner shells, and the piece on the right, which says how much larger it is.
+asset = "spiral-tube-steam-generator"
+title = "Lead-heated steam generator"
+frame = "Metres, right-handed, Z up. The origin is on the unit's axis, at the top of the vessel's lid; the lead pump stands towards -X, the core behind."
+groups = ["unit", "fittings", "bundle", "around"]
+stage = { min = [-1.3, -0.7, -4.7], max = [2.0, 0.8, 1.0] }
+whole = ["C_beads_down", "C_beads_left", "C_beads_right", "C_crust", "C_crust_second", "C_crust_third", "C_beads_out", "C_closeup_crust", "C_closeup_crust_second", "C_closeup_crust_third"]
+
+# The light version for a hall in which eight of them stand (generator/light.ts): only the outside down to its foot, with dark fields in its openings, without bolts, caps, tubes and what stands round.
+[light]
+groups = ["unit"]
+triangles = 2880
+
+[materials]
+head_steel      = { color = "#a3abae", metallic = 0.55, roughness = 0.42 }
+shield_steel    = { color = "#b9bdbd", metallic = 0.7, roughness = 0.35 }
+shell_steel     = { color = "#8c9499", metallic = 0.45, roughness = 0.5 }
+collector_steel = { color = "#c08a62", metallic = 0.6, roughness = 0.36 }     # what carries the steam: one warm colour
+bore_dark       = { color = "#2b2622", metallic = 0.1, roughness = 0.8 }
+feed_steel      = { color = "#4f83a6", metallic = 0.4, roughness = 0.42 }     # what carries the feedwater: blue
+tube_steel      = { color = "#cfd3d2", metallic = 0.65, roughness = 0.34 }
+guide_steel     = { color = "#767f84", metallic = 0.5, roughness = 0.5 }
+cap_steel       = { color = "#7c868c", metallic = 0.6, roughness = 0.4 }
+cap_red         = { color = "#b9573d", metallic = 0.2, roughness = 0.45 }     # the one that the job opens
+fastener        = { color = "#4c5054", metallic = 0.6, roughness = 0.48 }
+gasket          = { color = "#303234", metallic = 0.2, roughness = 0.6 }
+gauge_steel     = { color = "#d8dcde", metallic = 0.6, roughness = 0.35 }
+gauge_blue      = { color = "#2f5d86", metallic = 0.05, roughness = 0.5 }
+plug_yellow     = { color = "#e0b32c", metallic = 0.2, roughness = 0.45 }
+lid_steel       = { color = "#a0a5a4", metallic = 0.3, roughness = 0.6 }
+well_steel      = { color = "#83898c", metallic = 0.35, roughness = 0.6 }
+lead_cold       = { color = "#6f8398", metallic = 0.4, roughness = 0.3 }      # as with the lead pump
+lead_warm       = { color = "#94867f", metallic = 0.4, roughness = 0.3 }
+lead_hot        = { color = "#b5705a", metallic = 0.4, roughness = 0.3 }
+frozen_lead     = { color = "#eef3f6", metallic = 0.0, roughness = 0.75 }     # solid lead: nearly white, a colour that nothing else has
+water_blue      = { color = "#3f8fc4", metallic = 0.0, roughness = 0.4 }
+bead            = { color = "#e0701c", metallic = 0.0, roughness = 0.4 }
+ink             = { color = "#23282b", metallic = 0.0, roughness = 0.6 }
+
+[nodes]
+C_spiral_tube_steam_generator = { label = "Lead-heated steam generator", assembly = true }
+D_floor = { parent = "C_spiral_tube_steam_generator", label = "Top of the vessel's lid", pos = ["0", "0", "0"] }
+
+# ---- the unit
+C_head = { parent = "C_spiral_tube_steam_generator", group = "unit", label = "Head of the unit" }
+C_head_bolts = { parent = "C_spiral_tube_steam_generator", group = "fittings", label = "Bolts of the head" }
+C_head_gasket = { parent = "C_spiral_tube_steam_generator", group = "fittings", label = "Metal seal under the head" }
+C_shell = { parent = "C_spiral_tube_steam_generator", group = "unit", label = "Shell" }
+D_lead_in = { parent = "C_shell", label = "Hot lead from the core: opening in the shell", pos = ["shell.across / 2 * cos(shell.inlet_at)", "shell.across / 2 * sin(shell.inlet_at)", "(shell.inlet[0] + shell.inlet[1]) / 2"], rpy = ["0", "pi / 2", "shell.inlet_at"] }
+D_lead_out = { parent = "C_shell", label = "Cooled lead to the pump: window in the shell", pos = ["-shell.across / 2", "0", "(shell.window[0] + shell.window[1]) / 2"], rpy = ["0", "-pi / 2", "0"] }
+C_steam_collector = { parent = "C_head", group = "unit", label = "Steam collector" }
+D_steam_out = { parent = "C_steam_collector", label = "Steam to the turbine: end of the pipe", pos = ["collector.steam[2] * cos(collector.steam_at)", "collector.steam[2] * sin(collector.steam_at)", "collector.steam[1]"], rpy = ["0", "pi / 2", "collector.steam_at"] }
+C_collector_cap = { parent = "C_spiral_tube_steam_generator", group = "fittings", label = "Cap of the steam collector" }
+C_feed_ring = { parent = "C_head", group = "unit", label = "Feed ring" }
+D_feedwater_in = { parent = "C_feed_ring", label = "Feedwater: end of the pipe", pos = ["feed.inlet * cos(feed.inlet_at)", "feed.inlet * sin(feed.inlet_at)", "feed.ring[1]"], rpy = ["0", "pi / 2", "feed.inlet_at"] }
+C_feed_pipes = { parent = "C_head", group = "unit", label = "Eight feed pipes, each for ten tubes" }
+C_group_cap = { parent = "C_spiral_tube_steam_generator", group = "fittings", label = "Cap of the feed pipe that is worked on" }
+C_feed_caps = { parent = "C_spiral_tube_steam_generator", group = "fittings", label = "Caps of the other seven feed pipes" }
+C_outlet_thermometer = { parent = "C_head", group = "fittings", label = "Thermometer in the lead that leaves" }
+
+# ---- the tubes
+C_tube_bundle = { parent = "C_head", group = "bundle", label = "Tube bundle: 80 flat spirals" }
+C_lead_guide = { parent = "C_head", group = "bundle", label = "Shells with holes, inside and outside the bundle" }
+
+# ---- what stands round it, drawn behind the cut; no part of the unit
+C_lid = { parent = "C_spiral_tube_steam_generator", group = "around", label = "Lid of the vessel (not a part)", tags = ["surroundings"] }
+C_hot_lead = { parent = "C_tube_bundle", group = "around", label = "Hot lead, 550 °C", tags = ["surroundings"] }
+C_lead_between = { parent = "C_tube_bundle", group = "around", label = "Lead between the tubes: hot inside, cold outside", tags = ["surroundings"] }
+C_cold_lead = { parent = "C_tube_bundle", group = "around", label = "Cooled lead on its way to the pump", tags = ["surroundings"] }
+C_pump_way = { parent = "C_spiral_tube_steam_generator", group = "around", label = "Lead from the core, and to the pump (not a part)", tags = ["surroundings"] }
+C_beads_down = { parent = "C_tube_bundle", group = "around", label = "Beads that run with the lead: downwards", tags = ["surroundings"], joints = ["J_beads_down"] }
+C_beads_right = { parent = "C_tube_bundle", group = "around", label = "Beads that run with the lead: outwards between the tubes", tags = ["surroundings"], joints = ["J_beads_right"] }
+C_beads_left = { parent = "C_tube_bundle", group = "around", label = "Beads that run with the lead: outwards on the other side", tags = ["surroundings"], joints = ["J_beads_left"] }
+C_closeup = { parent = "C_spiral_tube_steam_generator", group = "around", label = "Edge of the bundle, 16 times as large (not a part)", tags = ["surroundings"] }
+C_crust = { parent = "C_tube_bundle", group = "around", label = "Lead frozen on the tubes: first half metre from the feedwater", tags = ["surroundings"], joints = ["J_crust"] }
+C_crust_second = { parent = "C_tube_bundle", group = "around", label = "Lead frozen on the tubes: from 0.5 to 1.2 m", tags = ["surroundings"], joints = ["J_crust_second"] }
+C_crust_third = { parent = "C_tube_bundle", group = "around", label = "Lead frozen on the tubes: from 1.2 to 2.4 m", tags = ["surroundings"], joints = ["J_crust_third"] }
+C_beads_out = { parent = "C_spiral_tube_steam_generator", group = "around", label = "Beads that run with the lead: to the pump", tags = ["surroundings"], joints = ["J_beads_out"] }
+C_closeup_crust = { parent = "C_spiral_tube_steam_generator", group = "around", label = "Frozen lead, 16 times as large: first half metre", tags = ["surroundings"], joints = ["J_closeup_crust"] }
+C_closeup_crust_second = { parent = "C_spiral_tube_steam_generator", group = "around", label = "Frozen lead, 16 times as large: from 0.5 to 1.2 m", tags = ["surroundings"], joints = ["J_closeup_crust_second"] }
+C_closeup_crust_third = { parent = "C_spiral_tube_steam_generator", group = "around", label = "Frozen lead, 16 times as large: from 1.2 to 2.4 m", tags = ["surroundings"], joints = ["J_closeup_crust_third"] }
+C_plugs = { parent = "C_steam_collector", group = "fittings", label = "Ten plugs of the job, in the ends of one group's tubes", tags = ["surroundings"], joints = ["J_plugs"] }
+C_feed_plug = { parent = "C_feed_pipes", group = "fittings", label = "Plug of the job, in the feed pipe of that group", tags = ["surroundings"], joints = ["J_feed_plug"] }
+
+[joints]
+J_beads_down = { type = "prismatic", axis = [0, 0, -1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "beads.step", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_beads_right = { type = "prismatic", axis = [1, 0, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "beads.step", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_beads_left = { type = "prismatic", axis = [-1, 0, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "beads.step", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_crust = { type = "prismatic", axis = [0, -1, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "crust.travel", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_crust_second = { type = "prismatic", axis = [0, -1, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "crust.travel", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_crust_third = { type = "prismatic", axis = [0, -1, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "crust.travel", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_beads_out = { type = "prismatic", axis = [-1, 0, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "beads.step", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_closeup_crust = { type = "prismatic", axis = [0, -1, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "crust.travel", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_closeup_crust_second = { type = "prismatic", axis = [0, -1, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "crust.travel", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_closeup_crust_third = { type = "prismatic", axis = [0, -1, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "crust.travel", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+[joints.J_plugs]   # in the job: from the middle of the collector out into the ten tube ends
+type = "prismatic"
+axis = [-0.3029, 0.9530, 0]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "-plugs.away"
+upper = "0"
+neutral = "0"
+kind = "control"
+evidence = "assumed"
+locked = false
+signal = "plugs"   # only the job moves them: no slider on the page
+[joints.J_feed_plug]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "plugs.large_away"
+neutral = "0"
+kind = "control"
+evidence = "assumed"
+locked = false
+signal = "plugs"
+
+[motion]
+J_beads_down = ["C_beads_down"]
+J_beads_right = ["C_beads_right"]
+J_beads_left = ["C_beads_left"]
+J_crust = ["C_crust"]
+J_crust_second = ["C_crust_second"]
+J_crust_third = ["C_crust_third"]
+J_beads_out = ["C_beads_out"]
+J_closeup_crust = ["C_closeup_crust"]
+J_closeup_crust_second = ["C_closeup_crust_second"]
+J_closeup_crust_third = ["C_closeup_crust_third"]
+J_plugs = ["C_plugs"]
+J_feed_plug = ["C_feed_plug"]
+
+# ---- the order in which it comes apart (params/unit.toml, at the end). The whole unit leaves the vessel in one piece, hanging on its head; then the shell comes off the bundle.
+[ways]
+C_group_cap = { moves = "ways.caps", with = "C_head" }
+C_feed_caps = { moves = "ways.caps", with = "C_head" }
+C_collector_cap = { moves = "ways.collector_cap", with = "C_head" }
+C_head_bolts = { moves = "ways.head_bolts", with = "C_head" }
+C_head = { moves = "ways.head" }
+C_head_gasket = { moves = "ways.head_gasket" }
+C_shell = { moves = "ways.shell", with = "C_head" }

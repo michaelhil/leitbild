@@ -1,0 +1,206 @@
+# The building of one reactor of LFR-01, a simulated lead-cooled plant. That plant is fictional and our own; so is this building.
+# For understanding and planning, not for building anything. No strength, shielding or heat was calculated for its walls. The machines in it are components of their own.
+#
+# Does the value set fit together? (heights over the ground outside; own arithmetic)
+#   hook        a lead pump asks for a hook 9.5 m above the lid, which lies at -4.2: +5.3. It also has to pass over the hall's floor: 6.4 m long, 1.4 of slings, 0.5 free: +8.3.
+#               The hook reaches +9.3.
+#   depth       lid -4.2, guard vessel 7.62 below it: -11.82. The pit's floor at -12.8 leaves 1.0 m of air under it. Foundation 2.2 thick: -15.0.
+#   hall        crane top 2.6 above the rail at 10.2: 12.8, under the beams at 13.4.
+label = "Reactor building of a lead-cooled plant"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+function = { value = "Holds one small reactor that is cooled with liquid lead, and what belongs to it. LFR-01 has six such buildings in a row, each for one unit of 140 MW of heat.", label = "What it does" }
+how-it-works = { value = "The reactor vessel hangs from its rim in a round pit, with its lid 4.2 m under the ground. A crane in the hall above lifts pumps and steam generators out through the lid. Beside the hall stand six floors for steam pipes, electrics, gas and ventilation.", label = "How it works" }
+air-cooling = { value = "Air alone can carry away the heat that a stopped reactor still gives. It comes in through a band of openings in the wall, falls through ducts to the bottom of the pit, warms up along the outer vessel and rises through the stack. Nothing has to be switched on.", label = "How the pit is cooled" }
+no-pressure = { value = "The lead stands under hardly more pressure than the air outside, so nothing in the pit can burst out as steam does from a water-cooled reactor. The building needs no thick round shell for pressure. Its steam pipes do hold pressure: from the lid they cross the gallery into a room of their own, whose roof panels open.", label = "Why it is so small" }
+flood = { value = "Electrics stand 4.7 m above the ground, because water collects low.", label = "Where the electrics stand, and why" }
+limits = { value = "All sizes are our own choice, for a drawing that fits together. No wall was calculated for strength, shielding, earthquake or fire.", label = "What was not worked out" }
+# how big it is
+width = { value = "24 m", unit = "m", range = 1, label = "Width, west to east", class = "decided", evidence = "Own: hall 14, side bay 7.4, walls." }
+length = { value = "28 m", unit = "m", range = 1, label = "Length, south to north", class = "decided", evidence = "Own: room for the pit, for wells south of it and a lorry north of it." }
+height = { value = "15.6 m", unit = "m", range = 0.5, label = "Height over the ground", class = "computed", evidence = "Hook, crane, beams and roof added up." }
+depth = { value = "15 m", unit = "m", range = 0.5, label = "Depth under the ground", class = "computed", evidence = "Vessel, 1 m of air under it and the foundation added up." }
+stack-top = { value = "28 m", unit = "m", range = 2, label = "Top of the air stack over the ground", class = "decided", evidence = "Own: above the roofs beside it." }
+floors = { value = "6 count", unit = "count", label = "Floors, three of them under the ground", class = "decided", evidence = "Own." }
+wall = { value = "1 m", unit = "m", range = 0.2, label = "Thickness of the outer wall", class = "decided", evidence = "Own judgement; no strength calculated." }
+foundation = { value = "2.2 m", unit = "m", range = 0.2, label = "Thickness of the foundation", class = "decided", evidence = "Own judgement; it stands on rock." }
+# the pit
+lid-depth = { value = "4.2 m", unit = "m", label = "Top of the vessel's lid under the ground", class = "decided", evidence = "Own: the whole vessel lies under the ground, and concrete beams level with the floor cover it." }
+pit = { value = "7.4 m", unit = "m", range = 0.2, label = "Pit across", class = "computed", evidence = "Outer vessel 6.44 across, then a sheet that parts rising warm air from falling cold air, then the gap for the cold air." }
+opening = { value = "9.2 m", unit = "m", range = 0.2, label = "Opening in the hall's floor over the lid, each way", class = "decided", evidence = "Own: room to walk round the lid. Concrete beams of 26 t close it." }
+# the crane
+crane-load = { value = "80 t", unit = "t", label = "Load of the crane", class = "decided", evidence = "Own; a small hook of 20 t beside it. The heaviest usual load is one of the concrete beams, 26 t." }
+crane-span = { value = "13 m", unit = "m", label = "Span of the crane", class = "decided", evidence = "Own: from rail to rail." }
+hook-height = { value = "9.3 m", unit = "m", label = "Highest place of its hook over the hall's floor", class = "decided", evidence = "Own: a pump of 6.4 m must hang free over the floor. That is 13.5 m above the lid, where the pump needs 9.5." }
+
+# what its pit gives off
+heat-by-air = { value = "0.65 MW", unit = "MW", label = "Heat the air carries away with the lead at 420 °C", class = "decided", evidence = "As the plant simulation, with air of 15 °C and the dampers open." }
+
+# what it is made of
+[types.roof]
+is = "machine-part"
+label = "Roof"
+[types.roof.properties]
+function = { value = "Closes the hall. Light panels in it, over the steam room, open by themselves when steam breaks out." }
+material = { value = "Concrete on steel beams, gravel" }
+mass = { value = "1430 t", unit = "t", range = 150, class = "computed", evidence = "Volume drawn, walls and slabs, at 2.4 t for a cubic metre." }
+density = { value = "2400 kg/m3", unit = "kg/m3", evidence = "Usual reinforced concrete." }
+removable = false
+
+
+[types.floor-6]
+is = "machine-part"
+label = "Ventilation floor"
+[types.floor-6.properties]
+function = { value = "Fans and filters for the rooms where people work. The air that cools the vessel does not come through here and needs no fan." }
+material = { value = "Concrete" }
+mass = { value = "1700 t", unit = "t", range = 170, class = "computed", evidence = "Volume drawn, walls and slabs, at 2.4 t for a cubic metre." }
+density = { value = "2400 kg/m3", unit = "kg/m3", evidence = "Usual reinforced concrete." }
+removable = false
+
+
+[types.floor-5]
+is = "machine-part"
+label = "Electrical floor"
+[types.floor-5.properties]
+function = { value = "Switchgear and batteries in two groups that are apart from one another. It stands 4.7 m up, because water collects low." }
+material = { value = "Concrete" }
+mass = { value = "1490 t", unit = "t", range = 150, class = "computed", evidence = "Volume drawn, walls and slabs, at 2.4 t for a cubic metre." }
+density = { value = "2400 kg/m3", unit = "kg/m3", evidence = "Usual reinforced concrete." }
+removable = false
+
+
+[types.floor-4]
+is = "machine-part"
+label = "Hall floor"
+[types.floor-4.properties]
+function = { value = "Level with the ground, so that a lorry drives in under the crane. The opening in it lies over the lid of the vessel." }
+material = { value = "Concrete" }
+removable = false
+
+
+[types.floor-3]
+is = "machine-part"
+label = "Lid floor"
+[types.floor-3.properties]
+function = { value = "From here people reach the pumps, the steam generators and the drives of the rods. The steam pipes leave from here too." }
+material = { value = "Concrete" }
+removable = false
+
+
+[types.floor-2]
+is = "machine-part"
+label = "Relief and gas floor"
+[types.floor-2.properties]
+function = { value = "The tank that takes steam from a broken tube, and the bottles of argon that keep air away from the lead." }
+material = { value = "Concrete" }
+removable = false
+
+
+[types.floor-1]
+is = "machine-part"
+label = "Pit floor"
+[types.floor-1.properties]
+function = { value = "The outer vessel ends one metre above it, so that a person can look at it from below with a lamp and a camera." }
+material = { value = "Concrete" }
+removable = false
+
+
+[types.foundation]
+is = "machine-part"
+label = "Foundation"
+[types.foundation.properties]
+function = { value = "Spreads the weight of the house and of 1,330 t of lead over the rock." }
+material = { value = "Concrete" }
+removable = false
+
+
+[types.crane]
+is = "machine-part"
+label = "Crane"
+[types.crane.properties]
+function = { value = "Runs on two rails along the hall. Its hook reaches the lorry, the lid and the wells." }
+material = { value = "Welded steel boxes, painted" }
+removable = false
+
+
+[types.crane-trolley]
+is = "machine-part"
+label = "Trolley with the hook"
+[types.crane-trolley.properties]
+function = { value = "Goes across the hall on the two girders." }
+material = { value = "Steel" }
+removable = false
+
+
+[types.stack]
+is = "machine-part"
+label = "Air stack"
+[types.stack.properties]
+function = { value = "Warm air is lighter than cold air. The higher the column of warm air, the harder it pulls; so it is 28 m high." }
+material = { value = "Steel" }
+removable = false
+
+
+[types.ducts]
+is = "machine-part"
+label = "Cold air ducts"
+[types.ducts.properties]
+function = { value = "Four, along the west wall. They bring air from the openings in the wall to the bottom of the pit. If one is blocked, the others carry on." }
+material = { value = "Sheet steel" }
+removable = false
+
+
+[types.wells]
+is = "machine-part"
+label = "Wells"
+[types.wells.properties]
+function = { value = "Two for a pump and two for a steam generator that was taken out. There the lead that clings to them cools down behind concrete." }
+material = { value = "Concrete and steel" }
+removable = false
+
+
+[types.lid-beams]
+is = "machine-part"
+label = "Beams over the lid"
+[types.lid-beams.properties]
+function = { value = "They close the opening in the hall floor and keep radiation in the pit. Each weighs 26 t; the crane lifts them away one by one." }
+material = { value = "Concrete" }
+removable = false
+
+
+[types.stair-glass]
+is = "machine-part"
+label = "Glass of the north stair"
+[types.stair-glass.properties]
+function = { value = "Gives daylight to one of the two closed stairs that join all six floors, and shows from outside on which floor there is light." }
+material = { value = "Glass" }
+removable = false
+
+
+[parts]
+roof = { is = "./roof" }
+storey-6 = { is = "./floor-6" }
+storey-5 = { is = "./floor-5" }
+storey-4 = { is = "./floor-4" }
+storey-3 = { is = "./floor-3" }
+storey-2 = { is = "./floor-2" }
+storey-1 = { is = "./floor-1" }
+foundation = { is = "./foundation" }
+crane = { is = "./crane" }
+crane-trolley = { is = "./crane-trolley" }
+stack = { is = "./stack" }
+ducts = { is = "./ducts" }
+wells = { is = "./wells" }
+lid-beams-front = { is = "./lid-beams" }
+stair-glass-front = { is = "./stair-glass" }
+
+[carried.synergon]   # the heading it stands under, and the scene it stands in with its machines (apps/synergon/scenes/standing.ts)
+group = "Lead-cooled power plant"
+scene = "1f0c5a52-7c1e-4b7a-9d53-0a6e2b9c4d01"
+

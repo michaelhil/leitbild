@@ -1,0 +1,190 @@
+# Take one group of ten tubes out of service because one of them leaks, without lifting the unit out of the lead. Written for understanding and planning.
+# Checked against the steam generator's facts (shared/job.ts) and its 3-D model (tools/ways.ts).
+job = "Shut off ten tubes, one of which leaks"
+about = "One tube of 80 has a hole. Nobody can reach it: it lies under 2 m of lead at 400 °C, and radioactive dust of the reactor is in the unit. So the ten tubes on its feed pipe are shut at both ends, from above, and stay where they are. The unit keeps 83 of its 95 m² of tube surface, and needs 71 while the tubes are clean. What lead makes special: as soon as the tubes have no pressure, it runs in through the hole. So argon stands in them all the time, at a higher pressure than the lead, and no air may get in."
+basis = "Known is how a hollow plug is spread by drawing a cone through it (https://patents.google.com/patent/US4369662A/en), and when lead freezes. We found no published job on spiral tubes in lead that are plugged through their steam collector. The forces and the amounts of gas are calculated from this plant's sizes and pressures. All else is our choice: the pressure of the argon, the chambers, the tools, the order, the people, the hours."
+note = "Fictional steam generator in a fictional plant. The pictures show the chambers only when they come and go, and never the insulation, the valves, the tools, the hoses, the leak and the argon. The plugs are drawn beside their holes from the first step on. The plant simulation has one feedwater valve for each unit, not two. No maintenance planner has read this job yet. For understanding and planning, not for carrying out work."
+start = ["Reactor shut down for a week, its lead kept at 390 to 400 °C", "The leak is in this unit: the moisture in the argon stopped rising when it was shut off", "It was shut off within minutes, then emptied and put under argon, and has stood so since", "Chambers tried at 7 bar, and all tools on a full-size copy of the collector"]
+without = ["beads_down", "beads_right", "beads_left", "beads_out", "closeup", "closeup_crust", "closeup_crust_second", "closeup_crust_third", "crust", "crust_second", "crust_third"]
+
+# the plugs wait beside their holes until the two steps that push them in, and stay there
+set = { J_plugs = "-25 mm", J_feed_plug = "130 mm" }
+leaves = { J_plugs = "0 mm", J_feed_plug = "0 mm" }
+
+[things.tall-chamber]
+label = "Tall argon chamber over the collector: a pressure vessel, 5.5 m high, worked from outside with rods"
+over = "collector-cap"
+high = "5500 mm"
+
+[things.small-chamber]
+label = "Small argon chamber over the cap of the feed pipe, also a pressure vessel"
+over = "group-cap"
+high = "900 mm"
+
+[[step]]
+id = "pumps"
+do = "See that no unit gets feedwater, then switch off all eight lead pumps"
+say = "In this order, for where the lead stands still, feedwater could freeze it. The other units have been dry for days: the core gives too little heat for them. A week after shutdown the air that blows round the vessel is enough to carry the heat. Now the lead stands equally high everywhere, and its pressure at the lowest tube is known: 3.9 bar, with the argon above it. Watch for an hour that the lead does not get hotter."
+show = ["shell", "outlet-thermometer"]
+hold = { ask = "Is the air alone enough to carry the heat, and may this unit be taken out of service?", by = "the shift supervisor", then = ["All eight pumps switched off, no unit fed, and the air cooling carries the heat"] }
+facts = ["lead-pressure", "work-temperature"]
+wrong = "The pumps are switched off first. The other units still take feedwater, and the lead round their tubes no longer moves."
+who = ["2 operators", "1 shift supervisor"]
+hours = [1.5, 3]
+
+[[step]]
+id = "locks"
+do = "Prove that feedwater and steam are shut off"
+say = "Four valves keep them out: two in the feedwater pipe, one behind the other, and two in the steam pipe. Two people look at each: shut, locked, tagged, and on this unit, not on the one beside it. Then open the thin pipe between the two feedwater valves and watch it for ten minutes. The pressure has to fall to that of the air outside and stay there. Do the same between the two steam valves. Both thin pipes stay open and are looked at in every shift, so that a leaking valve shows there and not at the open tubes."
+show = ["feed-ring", "steam-collector"]
+then = ["Two feedwater valves and two steam valves shut, locked and proved"]
+facts = ["steam-pressure"]
+wrong = "Only the steam side is proved. But behind the feedwater valves up to 190 bar can stand, and people work for days at the open feed pipe."
+who = ["2 operators", "1 shift supervisor"]
+hours = [1, 2]
+
+[[step]]
+id = "argon"
+do = "Prove the argon, and write down how much of it the leak takes"
+say = "Two gauges at the tubes have to show 5 bar. The lead round the lowest tube has 3.9, so argon goes out and no lead comes in. Shut the row of bottles in use: the second row has to take over by itself. Then read for an hour how much argon the supply uses. Through a hole of 0.3 mm it is about 0.14 kg, through a wider one more. At the end this number tells whether the leak is shut off."
+show = ["feed-ring", "tube-bundle", "steam-collector"]
+cut = true
+then = ["Argon in the tubes, above the pressure of the lead"]
+facts = ["argon-pressure", "lead-pressure", "argon-used", "seep-rate"]
+wrong = "The argon is let down to the pressure of the air. Then lead runs in through the hole, 18 kg in an hour, and freezes higher up where the feed pipe is colder."
+who = ["2 operators", "1 mechanic"]
+hours = [1.5, 3]
+
+[[step]]
+id = "tall-chamber"
+do = "Clamp the tall chamber on the steam collector"
+say = "The caps above the lid can be up to 400 °C hot: measure before anybody touches them. The chamber is a pressure vessel, 25 cm wide, with a pocket for the cap. Nobody reaches into it: rods that pass its wall in tight glands turn the bolts and move the tools. The small hoist of the crane, for 20 t, sets it down; it weighs less than one, and nobody stands under it. Clamp it under the flange of the collector and tie its top to the walkway. Press the air out with argon until less than 0.01 % of oxygen is left, then bring it to 5 bar. That presses it up with 2 t, and the clamp holds them. Measure what the glands lose in an hour."
+on = ["tall-chamber"]
+then = ["Argon chamber tight over the cap of the collector"]
+facts = ["work-temperature", "argon-pressure", "chamber-tried"]
+wrong = "A chamber with gloves in its wall is taken. Those are made for hardly any pressure: 5 bar blow the gloves out."
+who = ["2 mechanics", "1 crane driver", "1 rigger", "1 radiation protection technician"]
+hours = [5, 10]
+
+[[step]]
+id = "collector-cap"
+do = "Take the cap of the collector off inside the chamber"
+say = "Turn each bolt a quarter turn with the rods and wait. The pressure in the chamber must not jump: if it does, chamber and tubes were not equal. Then undo them, and hang the cap, 17 kg, in the pocket. Now all 80 tube ends can be reached from above. The steam pipe leaves below the cap."
+off = ["collector-cap"]
+cut = true
+hold = { ask = "Do the chamber and the tubes show the same pressure, 5 bar, on two gauges each, and does the oxygen gauge show less than 0.01 %?", by = "the shift supervisor", then = ["Argon in the tubes, above the pressure of the lead"] }
+critical = "From now on only the chamber keeps the hot argon in and the air out. What falls in falls 5 m down, among the ends of 80 tubes."
+facts = ["argon-pressure", "work-temperature"]
+wrong = "A bolt is laid on the rim of the flange. It falls in, and somebody fishes for it for three days."
+who = ["2 mechanics", "1 shift supervisor", "1 radiation protection technician"]
+hours = [1, 3]
+
+[[step]]
+id = "find"
+do = "Find the ten tubes with the leak, twice"
+say = "All 80 tubes end in this pipe, and the ten of one feed pipe end on one upright line. So the tool is a bar with ten nozzles. Press it on one line and let in as much argon with helium as ten tubes hold: 22 litres at 5 bar. If the hole is in one of them, helium shows within minutes in the argon over the lead. Draw the gas out again, wait until the reading stands still, and turn the bar to the next line. Then a second person does all eight again in another order, without having seen the first list. The drawing says which feed pipe belongs to the line. Its cap is red in all pictures."
+show = ["lead-guide", "steam-collector"]
+cut = true
+then = ["Leaking group named twice, by two people"]
+facts = ["feed-pipes", "group-tubes", "hole-step"]
+wrong = "The helium is let into the feedwater pipe. One ring feeds all eight groups, so it comes out at the hole every time and names nobody."
+who = ["2 mechanics", "2 inspectors"]
+hours = [6, 12]
+
+[[step]]
+id = "small-chamber"
+do = "Clamp the small chamber on the red cap"
+say = "It is made like the tall one, but only 10 cm wide. The cap can be up to 400 °C hot: measure first. Clamp the chamber to the neck of the pipe, press the air out with argon, and measure the oxygen at the top and at the bottom. Then bring it to 5 bar. The 5 bar press it up with 300 kg."
+on = ["small-chamber"]
+then = ["Argon chamber tight over the cap of that feed pipe"]
+facts = ["work-temperature", "argon-pressure", "chamber-tried"]
+wrong = "The oxygen is measured where the argon comes in. The air is still in the corner opposite."
+who = ["2 mechanics", "1 radiation protection technician"]
+hours = [2, 4]
+
+[[step]]
+id = "group-cap"
+do = "Take the red cap off, and prove that it is the right pipe"
+say = "Again a quarter turn, wait, and then all the way. Look down through the window with a lamp: the way is straight, 4.8 m to the tenth tube, and the bottom has to be dry. Now let a little helium in at the ten holes in the collector. It has to come up in this pipe."
+off = ["group-cap"]
+hold = { ask = "Do the small chamber and the tubes show the same pressure, 5 bar, on two gauges each?", by = "the shift supervisor", then = ["Argon in the tubes, above the pressure of the lead"] }
+critical = "This opens the feedwater side too. Now two chambers keep the argon in."
+facts = ["argon-pressure", "below-lid"]
+wrong = "Somebody opens the chamber for a dropped tool. The argon rushes out, and lead comes in below."
+who = ["2 mechanics", "1 inspector", "1 shift supervisor", "1 radiation protection technician"]
+hours = [1, 3]
+
+[[step]]
+id = "ten-holes"
+do = "Plug the ten holes in the collector"
+say = "They are 192 mm apart on their line. Lower the plugging tool to the lowest, turn it to the angle on the drawing, and look with its camera: the holes of the neighbouring groups are only 24 mm above and below. Push the plug into the hole and draw the cone through it, which spreads the plug until it bites. Then the next. The tool writes down each pull, and a second person reads it at once."
+show = ["lead-guide", "plugs"]
+cut = true
+set = { J_plugs = "0 mm" }
+facts = ["group-tubes", "hole-step", "tube-inside"]
+hold = { ask = "Do both lists, the drawing and the helium in the open pipe name the same ten holes?", by = "a second inspector and the engineer", then = ["Leaking group named twice, by two people"] }
+critical = "A plug cannot simply be taken back. A good tube that is plugged by mistake is lost."
+wrong = "The tool is turned to the angle of the feed pipe. But a tube ends at another angle than it begins: here 108 degrees further round."
+who = ["2 mechanics", "2 inspectors", "1 engineer"]
+hours = [6, 12]
+
+[[step]]
+id = "feed-pipe"
+do = "Plug the feed pipe"
+say = "One plug shuts off all ten tubes on this side. It goes in through the small chamber and sits just below the branch from the ring. Brush the pipe clean, push the plug down to the mark on the rod, spread it, and read the pull. The branch stays open to the ring: when the unit runs again, feedwater of 174 bar stands above this plug."
+show = ["feed-ring", "feed_plug"]
+cut = true
+set = { J_feed_plug = "0 mm" }
+facts = ["feed-pipes", "group-tubes"]
+wrong = "The plug sits above the branch. Then the ring still feeds the ten tubes, whose other ends are shut."
+who = ["2 mechanics", "1 inspector"]
+hours = [1, 3]
+
+[[step]]
+id = "try"
+do = "Pull at every plug, and see that the leak takes no more argon"
+say = "Pull at the ten small plugs with 2 kN and at the one in the feed pipe with 7. It is wider: the water will push it with 5.5 kN, the steam a small one with 1.6. Then read for an hour what the supply uses. What the leak took in step 3 has to be gone; only what the glands lose may be left. Count the tools and plugs against the list from the first day. In time a little lead may creep into the shut tubes, and that does no harm."
+show = ["lead-guide", "plugs", "feed_plug"]
+cut = true
+then = ["Ten holes and the feed pipe plugged, both ends tight under argon", "Tools and plugs counted, none missing"]
+facts = ["plug-pull", "feed-plug-pull", "argon-used"]
+wrong = "All eleven are tried with 2 kN: for the one in the feed pipe a third of what is to come."
+who = ["2 mechanics", "2 inspectors"]
+hours = [3, 5]
+
+[[step]]
+id = "caps"
+do = "Put both caps back on inside the chambers"
+say = "Wipe the seats and look at them through the windows. A new seal for each cap, then the caps. Tighten the bolts of the collector's cap crosswise in three rounds, with a wrench on the rod that shows its force. The chambers stay at 5 bar until both are tight, so no air gets in."
+on = ["group-cap", "collector-cap"]
+facts = ["steam-pressure", "steam-temperature"]
+wrong = "The old seal goes in once more. It has been at 530 °C and has no spring left."
+who = ["2 mechanics", "1 inspector", "1 radiation protection technician"]
+hours = [2, 4]
+
+[[step]]
+id = "chambers-off"
+do = "Take the chambers away and measure for an hour"
+say = "Let the argon out of the chambers through a filter, and keep the 5 bar in the tubes. Go round both caps with a sniffer. Read the supply for an hour: it has to stand still now. Then undo the clamps, lift the tall chamber away with the small hoist, and lay the insulation back round the caps. The dust in the chambers is radioactive: cover them below before they move."
+off = ["small-chamber", "tall-chamber"]
+then = ["Both caps back on, tight for an hour under argon"]
+ends = ["Argon chamber tight over the cap of that feed pipe", "Argon chamber tight over the cap of the collector"]
+facts = ["argon-pressure", "length"]
+wrong = "The hour is cut to ten minutes, since the crane is waiting."
+who = ["2 mechanics", "1 crane driver", "1 rigger", "1 inspector", "1 radiation protection technician"]
+hours = [3, 6]
+
+[[step]]
+id = "hand-over"
+do = "Start all eight pumps together and hand the unit over, dry"
+say = "Bring all eight pumps to 20 % together. This unit stays as it is: dry, 5 bar of argon, four locks on, both thin pipes open. Write down: 70 tubes, 83 m². It is filled only when the reactor is at power again: today water would cool all the lead by 20 °C in an hour. 5 bar do not prove the caps for 165. So at the first filling nobody is on the lid, and both caps are looked at under full pressure before the unit counts as working."
+show = ["outlet-thermometer", "shell"]
+cut = true
+hold = { ask = "Is the unit dry, at 5 bar and locked, and is every line of the list signed?", by = "the shift supervisor", then = ["Unit dry, under argon and still locked"] }
+critical = "When the reactor starts, the other units get feedwater first. An electric heater in the feed pipe makes it hot; it is planned for this plant, but neither drawn nor simulated. Until this one is filled, only its four locks keep water and steam out."
+needs = ["before-running"]
+ends = ["All eight pumps switched off, no unit fed, and the air cooling carries the heat"]
+facts = ["area-left", "clean-area", "area", "freezes-at"]
+wrong = "Somebody fills it at once, since everything is ready. Within hours the lead of the whole vessel comes near freezing."
+who = ["2 operators", "1 shift supervisor", "1 engineer"]
+hours = [1, 2]

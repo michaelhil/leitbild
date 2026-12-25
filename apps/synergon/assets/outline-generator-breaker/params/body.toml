@@ -1,0 +1,7 @@
+# The breaker between the generator of LD-01 and its transformers, in outline: three enclosed phases side by side. Lists name their numbers in the evidence, in order; "own" is our choice.
+[body]
+phase = { value = [6.5, 1.1, 1.25], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own, inside 6.5 x 5.5 x 3 m: length, width and height of the box of a phase." }
+step = { value = 2.1, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "as the bus outside: from phase to phase." }
+axis = { value = 1.9, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: height of the bus." }
+bus = { value = 0.55, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "as the bus outside: radius." }
+drive = { value = [1.4, 5, 0.9], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: size of the drive box under it." }

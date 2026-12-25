@@ -1,0 +1,26 @@
+# Heights of the turbine hall of LFR-01, metres over the ground outside. Own design; no strength is calculated.
+[level]
+floors = { value = [-2.5, 0, 6.5, 13], unit = "m", range = 0.5, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: pits under the condensers, ground, floor round the turbines, floor of the feed tanks in the side bay." }
+slabs = { value = [1.2, 0.3, 0.4, 0.3], unit = "m", range = 0.2, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: thickness of the floor at each of these; the first is the foundation." }
+roof = { value = [19.2, 19.7, 20.0], unit = "m", range = 0.5, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: underside and top of the roof, top of its edge." }
+
+# Plan, metres from the middle of the hall: x to the east, y to the north. Boxes are [west, south, east, north].
+[plan]
+outside = { value = [-54, -18, 54, 18], unit = "m", range = 1, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: 108 by 36 for three turbine sets, 36 m for each." }
+wall = { value = 0.4, unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: metal panels on steel." }
+units = { value = [-36, 0, 36], unit = "m", range = 0.5, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: middle of each turbine set, in line with its reactor." }
+side = { value = 10, unit = "m", range = 0.5, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: from here to the north wall runs the side bay, for heaters, pumps and feed tanks." }
+cut = { value = -16.95, unit = "m", label = "From the middle of the hall to where the front ends that is taken off", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: just inside the south wall, so that every machine stays." }
+pit = { value = [8, -17.2, 1], unit = "m", range = 0.5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: half its width along the hall, its south and its north end; the pipes with sea water come in from the south." }
+well = { value = [18, 5, -13, 6], unit = "m", range = 0.5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: opening in the turbine floor between two sets, so that the crane reaches a lorry on the ground: its middle from the hall's middle, half its width, south and north end." }
+stairs = { value = [-53.4, 11.4, -47, 16.4, 47, 11.4, 53.4, 16.4], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: a stair at each end of the side bay." }
+
+[table]
+top = { value = [4.5, -16, 8, 1.6], unit = "m", range = 0.2, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: concrete table under each turbine set: half its width, south and north end, thickness. 24 by 9 m." }
+hole = { value = [2.4, -5, -1], unit = "m", range = 0.2, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: where the steam falls through to the condenser: half its width, south and north end." }
+legs = { value = [1.2, -15.4, -9.4, 1.9, 7.4], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: side of a leg, and where the legs stand from south to north, in pairs." }
+
+[frame]
+every = { value = [9, 0.5, 0.6], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: from one steel column to the next; a column along and across the hall." }
+beam = { value = [0.35, 1.1], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: roof beams, width and depth." }
+rails = { value = [-16.6, 9.2, 14.6, 0.45, 0.9], unit = "m", range = 0.2, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: the crane's two rails, their height, width and depth of the girders under them. Span 25.8; the trolley passes 0.2 m under the roof beams." }

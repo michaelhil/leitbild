@@ -1,0 +1,38 @@
+# One row of an open-air switchyard for 420 kV: three breakers between two busbars. Fictional; drawn from published spacings, from no real yard. Its facts are the
+# shared component's (packages/components/src/common/switchyard-row). All conductors come from one list (generator/yard.ts), which the test of clearances reads too.
+#
+# Rows stand side by side, 21 m apart, and share the steel between them: each draws it on both its sides, so it lies twice in the very same place.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the ground in the middle of the row. X runs along it, from the station to the lines, Y to the left.
+
+asset = "switchyard-row"
+title = "Switchyard row, 420 kV"
+frame = "Metres, right-handed, Z up. The origin is on the ground in the middle of the row; X runs along it, from the station to the lines."
+groups = ["row"]
+stage = { min = [-86, -13, -1], max = [86, 13, 30] }
+
+[budget]
+triangles = 150000
+primitives = 40
+
+[materials]
+galvanized = { color = "#9aa3a6", metallic = 0.35, roughness = 0.5 }
+concrete = { color = "#aaa89f", roughness = 0.9 }
+porcelain = { color = "#86563c", roughness = 0.35 }
+aluminium_bright = { color = "#c8cdd0", metallic = 0.5, roughness = 0.35 }
+box_grey = { color = "#6d787d", metallic = 0.1, roughness = 0.6 }
+
+[nodes]
+C_row = { label = "Switchyard row, 420 kV", assembly = true }
+D_floor = { parent = "C_row", label = "Ground in the middle of the row" }
+C_breaker_1 = { parent = "C_row", group = "row", label = "First breaker, towards the station" }
+C_breaker_2 = { parent = "C_row", group = "row", label = "Middle breaker, between the two circuits" }
+C_breaker_3 = { parent = "C_row", group = "row", label = "Third breaker, towards the lines" }
+C_disconnectors = { parent = "C_row", group = "row", label = "Disconnectors" }
+C_instruments = { parent = "C_row", group = "row", label = "Arresters and measuring transformers" }
+C_bar_1 = { parent = "C_row", group = "row", label = "First busbar" }
+C_bar_2 = { parent = "C_row", group = "row", label = "Second busbar" }
+C_portals = { parent = "C_row", group = "row", label = "Portals" }
+C_wires = { parent = "C_row", group = "row", label = "Wires and their insulators" }
+D_station_side = { parent = "C_row", label = "Where the circuit from the station comes in, middle phase", pos = ["at.voltage[0]", "row.phases[1]", "row.live"] }
+D_line_side = { parent = "C_row", label = "Where the line leaves, middle phase", pos = ["at.voltage[1]", "row.phases[1]", "row.live"] }

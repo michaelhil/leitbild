@@ -1,0 +1,135 @@
+# One of the two oxygen stations of LFR-01, our own fictional lead-cooled plant: a doser and a sensor on one flange in the lid. Fictional: outer sizes are that
+# plant's layout, worked out by us; the rest is our own. No maker's drawing was followed.
+# Its facts are the shared component's (packages/components/src/common/lead-oxygen-station); the build does not read them; a test compares the sizes that are drawn too.
+#
+# Names: a part of the shared component called "oxide-bed" is the node C_oxide_bed here, its connection "sensor-signal" is at D_sensor_signal. What stands round the station (a slice of
+# the lid, the lead, the window, the sensor's foot drawn larger, the meter, the whole pool in small) is no part of it; it is drawn behind the cut only, and a scene leaves it out.
+#
+# Frame: metres, right-handed, Z up; X to the right, Y away from the reader; the origin is on the axis of the flange, at the top of the lid. The station is 4.4 m long and hand-wide,
+# so two lengths of plain tube are left out, 0.6 m in the gas and 0.8 m in the lead: below them every height is so much less deep than in truth. The breaks are drawn.
+asset = "lead-oxygen-station"
+title = "Oxygen station for lead"
+frame = "Metres, right-handed, Z up. The origin is on the axis of the flange, at the top of the vessel's lid. Two lengths of plain tube are left out: 0.6 m in the gas and 0.8 m in the lead, so what lies below them stands 0.6 and 1.4 m higher than in truth."
+groups = ["station", "around", "window", "pool"]
+stage = { min = [-1.6, -0.3, -2.55], max = [1.8, 0.4, 0.95] }
+whole = ["C_lead_sensor", "C_sensor_tip", "C_sensor_plug"]
+
+[materials]
+flange_steel = { color = "#9aa2a6", metallic = 0.6, roughness = 0.42 }
+doser_steel  = { color = "#8499a3", metallic = 0.5, roughness = 0.45 }
+guard_steel  = { color = "#aab2b4", metallic = 0.6, roughness = 0.4 }
+valve_steel  = { color = "#7b8d97", metallic = 0.6, roughness = 0.42 }
+slide_steel  = { color = "#d3a83a", metallic = 0.4, roughness = 0.45 }
+sheath_steel = { color = "#ced3d6", metallic = 0.85, roughness = 0.25 }
+lead_oxide   = { color = "#e2821f", metallic = 0.0, roughness = 0.65 }       # the grains of the doser and the slag in the window: the same stuff, the same colour
+heater_red   = { color = "#b8402e", metallic = 0.3, roughness = 0.45 }
+ceramic      = { color = "#f0ead8", metallic = 0.0, roughness = 0.4 }
+bismuth      = { color = "#cfa9b0", metallic = 0.6, roughness = 0.35 }
+bismuth_oxide = { color = "#e6cf4a", metallic = 0.0, roughness = 0.7 }
+wire_grey    = { color = "#4b5057", metallic = 0.7, roughness = 0.4 }
+box_paint    = { color = "#5d727d", metallic = 0.05, roughness = 0.55 }
+cable_black  = { color = "#2d3033", metallic = 0.0, roughness = 0.7 }
+fastener     = { color = "#4c5054", metallic = 0.6, roughness = 0.48 }
+seal_ring    = { color = "#3b3f44", metallic = 0.1, roughness = 0.5 }
+lid_steel    = { color = "#a0a5a4", metallic = 0.3, roughness = 0.6 }
+insulation   = { color = "#e2d9c4", metallic = 0.0, roughness = 0.9 }
+gas_pale     = { color = "#dfe8ea", metallic = 0.0, roughness = 0.9 }
+lead_cold    = { color = "#6f8398", metallic = 0.4, roughness = 0.3 }        # the lead's colours are the lead pump's
+lead_warm    = { color = "#94867f", metallic = 0.4, roughness = 0.3 }
+lead_hot     = { color = "#b5705a", metallic = 0.4, roughness = 0.3 }
+bead         = { color = "#e0701c", metallic = 0.0, roughness = 0.4 }
+hot_steel    = { color = "#6b5a55", metallic = 0.4, roughness = 0.55 }       # steel without its skin
+pit_dark     = { color = "#2a1f1c", metallic = 0.0, roughness = 0.9 }
+steel_skin   = { color = "#dcd8cb", metallic = 0.1, roughness = 0.6 }
+zone_good    = { color = "#8fbf8a", metallic = 0.0, roughness = 0.8 }
+zone_low     = { color = "#b9aaa4", metallic = 0.0, roughness = 0.8 }
+zone_high    = { color = "#eccf8f", metallic = 0.0, roughness = 0.8 }
+ball_blue    = { color = "#173f6b", metallic = 0.1, roughness = 0.35 }
+pointer_yellow = { color = "#e9c21f", metallic = 0.0, roughness = 0.5 }
+name_plate   = { color = "#f3f3ee", metallic = 0.0, roughness = 0.6 }
+ink          = { color = "#23282b", metallic = 0.0, roughness = 0.6 }
+
+[nodes]
+C_lead_oxygen_station = { label = "Oxygen station for lead", assembly = true }
+D_floor = { parent = "C_lead_oxygen_station", label = "Top of the vessel's lid", pos = ["0", "0", "0"] }
+
+# ---- on the lid
+C_station_flange = { parent = "C_lead_oxygen_station", group = "station", label = "Flange of the station" }
+C_doser_head = { parent = "C_lead_oxygen_station", group = "station", label = "Head of the doser, with the heater's cables", pos = ["plan.doser", "0", "0"] }
+D_heater_power = { parent = "C_doser_head", label = "Current for the heater: the cable box", pos = ["-head.box[0]", "0", "head.gland[2]"], rpy = ["0", "-pi / 2", "0"] }
+C_sensor_valve = { parent = "C_lead_oxygen_station", group = "station", label = "Slide valve of the sensor", pos = ["plan.sensor", "0", "0"] }
+C_valve_slide = { parent = "C_sensor_valve", group = "station", label = "Slide of the valve", joints = ["J_valve"] }
+C_sensor_clamp = { parent = "C_lead_oxygen_station", group = "station", label = "Clamp that holds the sensor down", pos = ["plan.sensor", "0", "0"] }
+C_sensor_plug = { parent = "C_lead_oxygen_station", group = "station", label = "Plug of the sensor", pos = ["plan.sensor", "0", "0"] }
+D_sensor_signal = { parent = "C_sensor_plug", label = "Voltage of the sensor: the cable", pos = ["0", "0", "plug.cable[1]"], rpy = ["0", "0", "0"] }
+
+# ---- in the gas and in the lead
+C_lead_sensor = { parent = "C_lead_oxygen_station", group = "station", label = "Sensor", pos = ["plan.sensor", "0", "0"] }
+C_sensor_tip = { parent = "C_lead_sensor", group = "station", label = "Ceramic foot of the sensor" }
+C_guard_tube = { parent = "C_lead_oxygen_station", group = "station", label = "Guard tube of the sensor", pos = ["plan.sensor", "0", "0"] }
+C_doser_tube = { parent = "C_lead_oxygen_station", group = "station", label = "Tube of the doser", pos = ["plan.doser", "0", "0"] }
+C_oxide_bed = { parent = "C_lead_oxygen_station", group = "station", label = "Grains of lead oxide in their basket", pos = ["plan.doser", "0", "0"] }
+C_doser_heater = { parent = "C_lead_oxygen_station", group = "station", label = "Heater of the doser", pos = ["plan.doser", "0", "0"] }
+
+# ---- what stands round it, drawn behind the cut; no part of it
+C_lid = { parent = "C_lead_oxygen_station", group = "around", label = "Lid of the vessel, with insulation under it (not a part)", tags = ["surroundings"] }
+C_lead = { parent = "C_lead_oxygen_station", group = "around", label = "Lead that stands still, and argon above it (not a part)", tags = ["surroundings"] }
+C_breaks = { parent = "C_lead_oxygen_station", group = "around", label = "Breaks: plain tube left out here (not a part)", tags = ["surroundings"] }
+C_beads = { parent = "C_lead_oxygen_station", group = "around", label = "Beads that go with the lead through the doser (not a part)", tags = ["surroundings"], joints = ["J_beads"] }
+C_beads_high = { parent = "C_oxide_bed", group = "around", label = "Beads that come out of the grains (not a part)", tags = ["surroundings"], joints = ["J_beads_high"] }
+C_foot_large = { parent = "C_lead_oxygen_station", group = "around", label = "Foot of the sensor, 6 times as large (not a part)", pos = ["large.at[0]", "0", "large.at[1]"], tags = ["surroundings"] }
+C_meter = { parent = "C_lead_oxygen_station", group = "around", label = "Meter: the voltage of the sensor (not a part)", pos = ["meter.at[0]", "0", "meter.at[1]"], tags = ["surroundings"] }
+C_needle = { parent = "C_meter", group = "around", label = "Needle of the meter (not a part)", tags = ["surroundings"], joints = ["J_needle"] }
+C_window = { parent = "C_lead_oxygen_station", group = "window", label = "The window: how much oxygen is in the lead (not a part)", pos = ["window.at", "0", "0"], tags = ["surroundings"] }
+C_ball = { parent = "C_window", group = "window", label = "Ball: the oxygen in the lead", tags = ["surroundings"], joints = ["J_ball"] }
+C_pointer = { parent = "C_window", group = "window", label = "Yellow pointer: what sensor 1 says", tags = ["surroundings"], joints = ["J_pointer"] }
+C_hot_steel = { parent = "C_lead_oxygen_station", group = "window", label = "Below the window: a piece of the hottest steel (not a part)", pos = ["window.at", "0", "0"], tags = ["surroundings"] }
+C_skin_1 = { parent = "C_hot_steel", group = "window", label = "Skin of oxide on the hot steel, piece 1 of 5", tags = ["surroundings"], joints = ["J_skin_1"] }
+C_skin_2 = { parent = "C_hot_steel", group = "window", label = "Skin of oxide on the hot steel, piece 2 of 5", tags = ["surroundings"], joints = ["J_skin_2"] }
+C_skin_3 = { parent = "C_hot_steel", group = "window", label = "Skin of oxide on the hot steel, piece 3 of 5", tags = ["surroundings"], joints = ["J_skin_3"] }
+C_skin_4 = { parent = "C_hot_steel", group = "window", label = "Skin of oxide on the hot steel, piece 4 of 5", tags = ["surroundings"], joints = ["J_skin_4"] }
+C_skin_5 = { parent = "C_hot_steel", group = "window", label = "Skin of oxide on the hot steel, piece 5 of 5", tags = ["surroundings"], joints = ["J_skin_5"] }
+C_inlet = { parent = "C_lead_oxygen_station", group = "window", label = "Above the window: the narrow way into the fuel (not a part)", pos = ["window.at", "0", "0"], tags = ["surroundings"] }
+C_slag_left = { parent = "C_inlet", group = "window", label = "Slag of lead oxide, left", tags = ["surroundings"], joints = ["J_slag_left"] }
+C_slag_right = { parent = "C_inlet", group = "window", label = "Slag of lead oxide, right", tags = ["surroundings"], joints = ["J_slag_right"] }
+C_pool = { parent = "C_lead_oxygen_station", group = "pool", label = "The whole pool, 9 times smaller (not a part)", pos = ["pool.at[0]", "0", "pool.at[1]"], tags = ["surroundings"] }
+
+[joints]
+J_valve = { type = "prismatic", axis = [-1, 0, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "valve.travel", neutral = "0", kind = "adjustment", evidence = "inferred", locked = false, says = ["Open", "Shut"] }
+# only for the picture: beads, needle, ball and pointer, the skin that goes bare, the slag that closes the narrow way
+J_beads = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "beads.step", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_beads_high = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "beads.step", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_beads", points = [["0", "0"], ["beads.step", "beads.step"]] } }
+J_needle = { type = "revolute", axis = [0, 1, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "meter.sweep", neutral = "meter.rest", kind = "adjustment", evidence = "assumed", locked = true }
+J_ball = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "window.way", neutral = "window.goal", kind = "adjustment", evidence = "assumed", locked = true }
+J_pointer = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "window.way", neutral = "window.goal", kind = "adjustment", evidence = "assumed", locked = true }
+J_skin_1 = { type = "prismatic", axis = [0, 1, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "skin.sinks", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_skin_2 = { type = "prismatic", axis = [0, 1, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "skin.sinks", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_skin_3 = { type = "prismatic", axis = [0, 1, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "skin.sinks", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_skin_4 = { type = "prismatic", axis = [0, 1, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "skin.sinks", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_skin_5 = { type = "prismatic", axis = [0, 1, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "skin.sinks", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_slag_left = { type = "prismatic", axis = [1, 0, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "slag.way", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_slag_right = { type = "prismatic", axis = [-1, 0, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "slag.way", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_slag_left", points = [["0", "0"], ["slag.way", "slag.way"]] } }
+
+[motion]
+J_valve = ["C_valve_slide"]
+J_beads = ["C_beads"]
+J_beads_high = ["C_beads_high"]
+J_needle = ["C_needle"]
+J_ball = ["C_ball"]
+J_pointer = ["C_pointer"]
+J_skin_1 = ["C_skin_1"]
+J_skin_2 = ["C_skin_2"]
+J_skin_3 = ["C_skin_3"]
+J_skin_4 = ["C_skin_4"]
+J_skin_5 = ["C_skin_5"]
+J_slag_left = ["C_slag_left"]
+J_slag_right = ["C_slag_right"]
+
+# ---- the sensor comes out through its valve; then the doser is emptied through its open head (params/station.toml, at the end)
+[ways]
+C_sensor_plug = { moves = "ways.plug" }
+C_sensor_clamp = { moves = "ways.clamp" }
+C_lead_sensor = { moves = "ways.sensor" }
+C_doser_head = { moves = "ways.head" }
+C_oxide_bed = { moves = "ways.bed" }
+C_doser_heater = { moves = "ways.heater" }

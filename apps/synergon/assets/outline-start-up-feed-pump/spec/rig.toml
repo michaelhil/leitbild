@@ -1,0 +1,21 @@
+# One of the two small pumps of LD-01 that feed the steam generators when the plant starts and stops, in outline. Fictional; no drawing was followed.
+asset = "outline-start-up-feed-pump"
+title = "Start-up feed pump (outline)"
+frame = "Metres, right-handed, Z up. The origin is on the floor under its middle; the pump is at +X."
+groups = ["body"]
+stage = { min = [-2.7, -1.2, -0.2], max = [2.7, 1.2, 2.2] }
+[budget]
+triangles = 12000
+primitives = 8
+[materials]
+motor_green = { color = "#4f7a68", metallic = 0.2, roughness = 0.5 }
+casing_blue = { color = "#5f7f92", metallic = 0.25, roughness = 0.5 }
+dark = { color = "#3d454a", metallic = 0.3, roughness = 0.6 }
+[nodes]
+C_machine = { label = "Start-up feed pump (outline)", assembly = true }
+D_floor = { parent = "C_machine", label = "Floor under its middle", pos = ["0", "0", "0"] }
+C_motor = { parent = "C_machine", group = "body", label = "Motor" }
+C_pump = { parent = "C_machine", group = "body", label = "Pump with its base" }
+[symmetry]
+single = []
+free = []

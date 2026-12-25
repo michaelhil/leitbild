@@ -1,0 +1,45 @@
+# The outside of the heater: shell, channel, tube plate and the two saddles. Millimetres. Lengths along the heater count from its middle, towards the end of the shell; radii from its
+# own axis. Outer sizes are LFR-01's layout; the rest are our own sizes. No drawing of a real heater was followed.
+
+[look]
+edge = { value = [2, 6], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a broken edge, a soft one." }
+gap = { value = 0.25, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: air between parts that touch." }
+round = { value = [80, 40, 16], unit = "count", fine = true, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: into how many flat pieces a round thing is drawn: a large one, one a hand spans, a small one." }
+inside = { value = 1, unit = "count", fine = true, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: 1 draws what lies inside too; 0, in the light version, only the closed outside." }
+
+[body]
+axis = { value = 1220, unit = "mm", class = "assumed", basis = "convention", tier = "critical", evidence = "Own: height of the axis over the floor. With half the shell that makes the 1.75 m of the layout." }
+across = { value = 1060, unit = "mm", fact = "shell-diameter", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts say." }
+ends = { value = [-5100, 5100], unit = "mm", range = 50, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout: 10.2 m from end to end." }
+
+[shell]
+wall = { value = 70, unit = "mm", fact = "shell-wall", range = 3, class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts say." }
+from_to = { value = [-3350, 4800], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the straight part." }
+dome = { value = [300, 230], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: how far the closed end stands out, outside and inside." }
+steam = { value = [1000, 60, 84, 12, 780, 200], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the steam pipe on top: where, radius inside and outside, weld, how far from the axis it ends, half the length of wall that carries it. Its end lies 0.25 m above the shell, as the layout says." }
+drain = { value = [1900, 43.5, 57, 10, 780, 180], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the same for the pipe below." }
+relief = { value = [-1900, 25, 45, 8, 640, 120], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the same for the relief valve on top." }
+vent = { value = [4350, 12, 22, 5, 640, 100], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the same for the vent on top, at the far end." }
+
+[channel]
+wall = { value = 85, unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: 190 bar stress it with 109 MPa." }
+from_to = { value = [-4350, -3650], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the straight part. Before it lies half a ball." }
+neck = { value = [-4905, 410, 225], unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: its opening: where the face for the cover is, radius outside and inside. The inside is the 450 mm of the facts." }
+feed = { value = [-4000, 87.5, 109.5, 16, 780, 200], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout: pipes of 219 mm outside and 175 inside. Own: where, weld, end, half the length of wall that carries them." }
+studs = { value = [330, 26, -5036], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: circle, radius of the bolts of the cover, their end." }
+stud_count = { value = 16, unit = "count", class = "assumed", basis = "convention", tier = "layout", evidence = "As the facts say." }
+
+[plate]
+from_to = { value = [-3650, -3350], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: 0.3 m thick." }
+hole = { value = 8.35, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the drawn holes, a little more than a tube, for both are drawn with few corners." }
+mouth = { value = [5.5, 0.6], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the other tube ends are dark spots: radius, thickness." }
+
+[saddle]
+at = { value = [-3500, 3200], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the one that stands fast, and the one that slides." }
+foot = { value = [900, 260, 20], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: across, along, thickness." }
+band = { value = [530.5, 542, 240], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the band that the heater lies in: radii, width." }
+band_half = { value = 58, unit = "deg", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: how far round it goes to each side." }
+web = { value = 20, unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: thickness of the upright plate." }
+ribs = { value = [160, 360], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: distance of the ribs from the middle, both sides." }
+rib = { value = [16, 230], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: thickness, length." }
+slots = { value = [415, 65, 11, 30], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the long holes of the sliding foot: how far to the side, how far along, half their width, half their length." }

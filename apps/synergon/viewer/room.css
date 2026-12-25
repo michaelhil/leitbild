@@ -143,6 +143,7 @@
 .rm-distance output { font-variant-numeric: tabular-nums; font-size: 21px; font-weight: 600; color: var(--rm-accent); }
 .rm-panel-foot { min-height: 60px; flex: none; display: flex; align-items: center; gap: 6px; padding: 10px 17px; border-top: 1px solid #d8ded3; background: #f4f6ef; }
 .rm-panel-foot > :last-child { margin-left: auto; }
+.rm-shell.rm-framed { grid-template-columns: 0 minmax(0, 1fr); } .rm-framed > :not(.rm-drawing) { display: none; }
 .rm-drawing { position: relative; min-width: 0; grid-column: 2; grid-row: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--rm-board); }
 .room-viewport { position: relative; width: 100%; flex: 1; min-height: 0; overflow: hidden; }
 .rm-panel-status { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 3px 10px; padding: 6px 17px; border-top: 1px solid #d8ded3; color: #596c5f; background: #f4f6ef; font-size: 11px; }

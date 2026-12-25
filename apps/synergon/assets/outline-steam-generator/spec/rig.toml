@@ -1,0 +1,20 @@
+# A steam generator of LFR-01 in outline: outer sizes only, for a building to be planned round it. It hangs from the vessel's lid into the lead. Fictional; no drawing was followed.
+asset = "outline-steam-generator"
+title = "Steam generator (outline)"
+frame = "Metres, right-handed, Z up. The origin is on its axis at the top of the vessel's lid; its pipes leave towards X."
+groups = ["body"]
+stage = { min = [-0.7, -0.7, -4.6], max = [0.8, 0.7, 0.9] }
+[budget]
+triangles = 3000
+primitives = 4
+[materials]
+shell_steel = { color = "#8c9499", metallic = 0.5, roughness = 0.45 }
+head_steel  = { color = "#b9c1c4", metallic = 0.55, roughness = 0.4 }
+[nodes]
+C_steam_generator = { label = "Steam generator (outline)", assembly = true }
+D_floor = { parent = "C_steam_generator", label = "Top of the vessel's lid", pos = ["0", "0", "0"] }
+C_shell = { parent = "C_steam_generator", group = "body", label = "Shell in the lead" }
+C_head = { parent = "C_steam_generator", group = "body", label = "Flange and head, on the lid" }
+[symmetry]
+single = []
+free = []

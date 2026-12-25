@@ -1,0 +1,10 @@
+# The turbine set of LD-01 in outline: one high-pressure and three double low-pressure cylinders and the generator on one shaft. Lists name their numbers in the evidence, in order; "own" is our choice.
+[body]
+shaft = { value = [2.5, 0.45], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: height over the floor, radius." }
+low_at = { value = [12, 0, -12], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "the three condensers stand 12 m apart; own." }
+low = { value = [9.6, 4.6, 2.5], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own, inside the 11.5 x 10 m of the plan: length, half width, height of the shoulder." }
+high = { value = [26.5, 8, 1.75], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: place, length, radius." }
+generator = { value = [-27, 13, 2.3], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: place, length, radius; its stator is published at 445 t." }
+exciter = { value = [-35.3, 2.6, 1], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: place, length, radius." }
+bearings = { value = [32, 21, 6, -6, -18.6, -34], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own." }
+bearing = { value = [1.1, 2.4, 3.1], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: size of a bearing block." }

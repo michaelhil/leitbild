@@ -33,6 +33,7 @@ import { screenWhy, type SurfaceInfo } from "../shared/room-content.ts";
 import { roomPoint, roomVector, seatedAt, type RoomCatalog, type AssetPlace, type RoomPerson, type RoomRelease } from "../shared/room.ts";
 import type { SceneView } from "../shared/scene-view.ts";
 import { roomHolding } from "../shared/scene-reader.ts";
+import { sameHeight } from "../shared/building.ts";
 import { assessmentPin } from "./assessment.ts";
 import { RoomError, type RoomWire } from "./room-model.ts";
 import { deskOf, sitAround, type SitSource } from "../shared/room-sit.ts";
@@ -165,10 +166,10 @@ function named<T extends { id: string; label: string }>(items: T[], name: string
   return items.filter(i => fold(i.label) === q || fold(i.id) === q);
 }
 const releaseOf = (catalog: RoomCatalog, i: AssetPlace) => catalog.releases.find(r => r.id === i.release);
-/** Do two places stand in the same room? Each is read from where it stands (shared/scene-reader.ts roomHolding); with
+/** Do two places stand in the same room, on the same floor of a building? Each is read from where it stands (shared/scene-reader.ts roomHolding); with
  *  one room every place does, as before rooms. */
 const sameRoom = (scene: SceneView, p: AssetPlace, q: AssetPlace) =>
-  scene.rooms.length < 2 || roomHolding(scene.rooms, p.x, p.y)?.id === roomHolding(scene.rooms, q.x, q.y)?.id;
+  sameHeight(p, q) && (scene.rooms.length < 2 || roomHolding(scene.rooms, p.x, p.y)?.id === roomHolding(scene.rooms, q.x, q.y)?.id);
 const refuse = (code: string, message: string, hint: string, candidates?: unknown[]) => new RoomError(code, message, hint, candidates);
 
 function seatsOf(scene: SceneView, catalog: RoomCatalog): Seat[] {

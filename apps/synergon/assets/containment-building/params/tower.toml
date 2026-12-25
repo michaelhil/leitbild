@@ -1,0 +1,41 @@
+# The tower: shield wall, steel vessel, the air's way between them, crown and floors. Lists name their numbers in the evidence, in order. Heights are above the ground
+# outside. "Own" means our own choice with no source behind it. The published sizes are the shared component's facts.
+
+[level]
+floors = { value = [-5.2, 2.2, 10.7], unit = "m", fact = ["floor-1", "floor-2", "floor-3"], class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts say." }
+open = { value = 14, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: up to here the walls stay when one looks at the operating deck." }
+spring = { value = 44, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Published levels: where the straight wall of the steel vessel ends and its head begins." }
+pit = { value = -8.7, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Published: floor of the pit under the reactor vessel." }
+thick = { value = [0.6, 0.45, 1], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: operating deck; maintenance floor; floor of the water tank." }
+radius = { value = 19.2, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the floors end a little short of the steel, which moves when it is warm." }
+
+[shield]
+radius = { value = 22.1, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Half the published width of 44.2 m." }
+thick = { value = 0.91, unit = "m", fact = "wall", class = "assumed", basis = "convention", tier = "layout", evidence = "As the facts say." }
+base = { value = [-12, -10.2], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Published levels: underside and upper side of the common base slab." }
+top = { value = 52.2, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the straight wall ends and the cone begins, just above the air inlets." }
+
+[steel]
+radius = { value = 19.81, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Half the published 39.62 m, measured outside here." }
+thick = { value = 0.0445, unit = "m", fact = "steel-wall", class = "assumed", basis = "convention", tier = "layout", evidence = "As the facts say." }
+heads = { value = [1.3, 11.5, 11.4], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Rim of the lower head, height of the lower and of the upper head: from the published levels -10.2, 44 and 55.4." }
+
+[air]
+baffle = { value = [20.2, 0.05], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Radius from the published gaps, 0.35 m inside and 0.92 m outside; thickness own." }
+turn = { value = 9.8, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Published: here the air turns from down to up." }
+floor = { value = [7.8, 8.3], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the floor that closes the gap below the turn." }
+inlets = { value = [46.8, 50.2, 0.215], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Heights of the lowest and highest row inside the published band of 46 to 51 m; radius of a pipe, published." }
+rows = { value = [4, 59], unit = "count", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: 4 rows of 59 make the published 236 pipes." }
+
+[crown]
+ring = { value = [5.3, 5.9, 12.4, 13], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Radii of the water tank: inner wall, its outer face, outer wall, its outer face. The first and last are half the published 10.6 and 26 m; walls own." }
+tank = { value = [58.6, 59.6, 68.9], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Underside and upper side of its floor, own round the published 59 m; where its lid begins, own." }
+water = { value = 67.4, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "For the published 3,000 t between the walls." }
+top = { value = 69.8, unit = "m", fact = "height", class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts say." }
+cone = { value = [12.6, 51.6], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: inner end of the cone at the tank, and the height where its underside meets the wall." }
+
+[hatch]
+upper = { value = [165, 13.14], unit = "ratio", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Direction own, in degrees from east to north; height of its middle from the published 135 feet 3 inches." }
+lower = { value = [12, 4.64], unit = "ratio", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Direction own; height of its middle from the published 107 feet 2 inches." }
+size = { value = [2.44, 1.52, 13], unit = "ratio", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Radius of the hatch and of the lock for people beside it, published; how many degrees lie between them, own." }
+reach = { value = [18.9, 22.5], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from inside the steel to just outside the shield wall." }

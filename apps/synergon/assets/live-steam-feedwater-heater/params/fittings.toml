@@ -1,0 +1,27 @@
+# What is screwed on the heater, and the plugs that only the job brings. Millimetres, as in outside.toml. For the two valves heights count from the floor.
+
+[cover]
+face = { value = [-5037, -4908], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: 129 mm thick." }
+hole = { value = 28, unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius of its bolt holes." }
+nuts = { value = [80, -5083], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: across flats; where they end." }
+gasket = { value = [240, 265, -4907.6, -4905.4], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radii, from, to." }
+
+[vent]
+body = { value = [32, 7, 2000], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius, radius of its hole, top." }
+stem = { value = [7, 100, 1935], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius, end, height: it points to the front." }
+wheel = { value = [45, 6], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: hand wheel: radius, thickness of its rim." }
+
+[drain]
+path = { value = [280, 115, 1360, 1040, 850], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: height of the level pipe, radius of the bend, the two ends of the valve body, end of the pipe." }
+body = { value = 95, unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius of the valve." }
+disc = { value = [41, 14], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the disc in it: radius, thickness." }
+disc_at = { value = 50, unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far it stands open." }
+drive = { value = [15, 430, 625, 220, 170], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius of the stem; the box of the drive: from, to, along, across." }
+
+[foot_bolts]
+size = { value = [8, 30, 14, 14], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius, across flats, height of the nut, how far the bolt stands out above it." }
+
+[plugs]
+size = { value = [5.5, 60, 2.5], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius, length, how far it stands out of the tube plate." }
+row = { value = 9, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: which tube of the middle row, counted from the middle: the tenth." }
+away = { value = 120, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far before their holes they wait in the job." }

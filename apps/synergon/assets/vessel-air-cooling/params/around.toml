@@ -1,0 +1,21 @@
+# The pit of concrete, the ring on which the vessels hang, a slice of the ground: only behind the cut, for they belong to the building. Millimetres; heights from the underside of the
+# pit's floor.
+[pit]
+r = { value = [3700, 4105, 5200], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's reactor building: pit 7.4 m across, its block 10.4 m; the seat of the ring in it 8.2." }
+floor = { value = 300, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: as much of the floor as is drawn. The real one is much thicker." }
+seat = { value = 7660, unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's reactor building: 5.44 m below ground." }
+top = { value = 8900, unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's reactor building: level with the lid." }
+spare = { value = 8, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: room between a duct and the hole in the wall." }
+slot = { value = [14, 54], unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: here the concrete is left out, so that the first cold duct is seen where it comes in." }
+slot_low = { value = 5600, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from here up." }
+
+[support]
+r = { value = [3265, 4100], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's reactor building: a steel ring 8.2 m across." }
+z = { value = [7661, 8259.5], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "critical", evidence = "The same: 0.6 m deep." }
+plate = { value = 60, unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: thickness of its plates." }
+
+[ground]
+box = { value = [-12700, 8300, 6300], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how much of it is drawn: left, right, how far back." }
+z = { value = [12950, 13100], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's reactor building: the ground is 12.8 m above the floor of the pit. Own: thickness of the slice." }
+hole = { value = 4900, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: round opening over the vessel. In the building the opening is square and closed with beams." }
+spare = { value = 40, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: room round the ducts and the stack." }

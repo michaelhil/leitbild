@@ -2,6 +2,7 @@
 // word, agents review M-11), and an asset added without a position goes to a free place in the first room instead of the
 // corner (0, 0). Where a room added beyond a wall would overlap another.
 import { footprint } from "../shared/room-geometry.ts";
+import { buildings } from "../shared/building.ts";
 import { clean, insideRoom, roomOutline, type ShapeWall, type XY } from "../shared/room-shape.ts";
 import type { RoomCatalog, AssetPlace, RoomRelease } from "../shared/room.ts";
 import type { RoomPart } from "../shared/scene.ts";
@@ -25,6 +26,13 @@ export function outsideRoom(room: Pick<RoomPart, "width" | "depth" | "outline">,
 /** True when no part of the footprint (placed in the scene's metres) is in any room: each room judges it in its own frame. */
 export const outsideRooms = (rooms: readonly Pick<RoomView, "pose" | "room">[], placed: Place, release: RoomRelease) =>
   rooms.every(r => outsideRoom(r.room, { ...inRoomFrame(r, placed.x, placed.y, placed.yaw), pose: placed.pose }, release));
+/** How far from a building something may stand, metres: beyond it a place is a slip of the keyboard. */
+const GROUNDS = 60;
+/** True when a thing stands beside the scene's buildings, not on their grounds either (a scene without a building has none). */
+export function outsideGrounds(placed: readonly { asset: AssetPlace; release: RoomRelease }[], at: { x: number; y: number }): boolean {
+  return buildings(placed).every(({ asset, release }) => { const v = footprint(asset, release).vertices, xs = v.map(p => p[0]), ys = v.map(p => p[1]);
+    return at.x < Math.min(...xs) - GROUNDS || at.x > Math.max(...xs) + GROUNDS || at.y < Math.min(...ys) - GROUNDS || at.y > Math.max(...ys) + GROUNDS; });
+}
 /** Where a room added beyond a wall of another stands (room.add): its wall `side` (counter-clockwise from its first corner)
  *  lies on the wall's outer face and runs the other way, so the two sides meet; it is as long as the wall and `depth` deep,
  *  turned as its neighbour when the wall runs along the neighbour's sides (else its first wall is the shared one). `wall` is

@@ -1,0 +1,7 @@
+# Feedwater heater in outline. Metres.
+[body]
+shell = { value = [8, 0.7], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: length, radius." }
+axis = { value = 1.1, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: height of its axis." }
+flange = { value = [2.6, 0.82, 0.22], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the flange of the water box: place, radius, thickness." }
+saddles = { value = [-2.4, 1.6], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: places." }
+saddle = { value = [0.35, 1.0], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: length along and width." }

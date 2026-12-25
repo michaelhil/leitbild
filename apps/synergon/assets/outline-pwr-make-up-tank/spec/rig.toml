@@ -1,0 +1,20 @@
+# A tank of LD-01 in outline: full of cold water with boron, higher than the reactor, so that the water runs in by its own weight. Fictional; no drawing was followed.
+asset = "outline-pwr-make-up-tank"
+title = "Core make-up tank (outline)"
+frame = "Metres, right-handed, Z up. The origin is on the floor under its middle."
+groups = ["body"]
+stage = { min = [-2.8, -2.8, -0.2], max = [2.8, 2.8, 6.8] }
+[budget]
+triangles = 12000
+primitives = 8
+[materials]
+steel = { color = "#b9c1c4", metallic = 0.5, roughness = 0.4 }
+dark = { color = "#3d454a", metallic = 0.3, roughness = 0.6 }
+[nodes]
+C_machine = { label = "Core make-up tank (outline)", assembly = true }
+D_floor = { parent = "C_machine", label = "Its origin", pos = ["0", "0", "0"] }
+C_tank = { parent = "C_machine", group = "body", label = "Tank" }
+C_skirt = { parent = "C_machine", group = "body", label = "Skirt" }
+[symmetry]
+single = []
+free = []

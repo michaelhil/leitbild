@@ -1,0 +1,22 @@
+# The reactor vessel of LD-01 with the drives of its control rods on top, in outline. Fictional; no drawing was followed.
+asset = "outline-pwr-vessel"
+title = "Reactor vessel (outline)"
+frame = "Metres, right-handed, Z up. The origin is under its lowest point."
+groups = ["body"]
+stage = { min = [-3, -3, -0.2], max = [3, 3, 18.8] }
+[budget]
+triangles = 12000
+primitives = 8
+[materials]
+steel = { color = "#b9c1c4", metallic = 0.5, roughness = 0.4 }
+dark = { color = "#3d454a", metallic = 0.3, roughness = 0.6 }
+lagging = { color = "#c3c8c8", metallic = 0.45, roughness = 0.4 }
+[nodes]
+C_machine = { label = "Reactor vessel (outline)", assembly = true }
+D_floor = { parent = "C_machine", label = "Its origin", pos = ["0", "0", "0"] }
+C_vessel = { parent = "C_machine", group = "body", label = "Vessel" }
+C_head = { parent = "C_machine", group = "body", label = "Head with its bolts" }
+C_drives = { parent = "C_machine", group = "body", label = "Drives of the control rods" }
+[symmetry]
+single = []
+free = []

@@ -1,0 +1,29 @@
+# The last tower of a 420 kV line with its span to the portal of a switchyard. Fictional; its facts are the shared component's
+# (packages/components/src/common/line-end-tower). The wires come from the list in generator/yard.ts, as those of the switchyard row do, and end where that row begins.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the ground under the middle of the tower. The portal is at x = -100.5; Y points to the left of
+# somebody who looks out along the line.
+
+asset = "line-end-tower"
+title = "Last tower of a 420 kV line"
+frame = "Metres, right-handed, Z up. The origin is on the ground under the middle of the tower; the switchyard's portal is at x = -100.5."
+groups = ["line"]
+stage = { min = [-104, -13, -1], max = [6, 13, 32] }
+
+[budget]
+triangles = 30000
+primitives = 6
+
+[materials]
+galvanized = { color = "#9aa3a6", metallic = 0.35, roughness = 0.5 }
+concrete = { color = "#aaa89f", roughness = 0.9 }
+porcelain = { color = "#86563c", roughness = 0.35 }
+aluminium_bright = { color = "#c8cdd0", metallic = 0.5, roughness = 0.35 }
+
+[nodes]
+C_line = { label = "Last tower of a 420 kV line", assembly = true }
+D_floor = { parent = "C_line", label = "Ground under the middle of the tower" }
+D_portal = { parent = "C_line", label = "Ground under the middle of the portal it goes to", pos = ["-line.long", "0", "0"] }
+C_tower = { parent = "C_line", group = "line", label = "Tower" }
+C_wires = { parent = "C_line", group = "line", label = "Phases with their insulators" }
+C_earth_wires = { parent = "C_line", group = "line", label = "Earth wires" }

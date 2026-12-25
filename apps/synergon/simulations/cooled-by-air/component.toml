@@ -1,0 +1,36 @@
+# What the run of the containment needs beside the building: the heat of the reactor, the steam that fills the building, the air outside the steel and the water on it.
+is = "water-and-steam"
+label = "Steam inside, air and water outside"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+# the heat
+thermal-power = { value = "3400 MW", label = "Heat of the reactor before the break", class = "document", evidence = "Public safety report of a plant of this type." }
+decay-at = { unit = "s", value = [10, 60, 100, 200, 600, 1000, 2000, 4000, 6000, 10000], label = "Decay heat: seconds after the shutdown", class = "document", evidence = "Table of a regulator's paper, for a reactor that ran endlessly; the run of the reactor vessel is tested against it." }
+decay-share = { value = [0.05141, 0.03796, 0.0344, 0.03009, 0.02431, 0.02162, 0.0179, 0.01449, 0.01285, 0.01115], label = "The same: share of full power. After the last point it falls on along the same slope", class = "document", evidence = "As above. The slope beyond 10,000 s is our own continuation." }
+# what the break lets out
+coolant = { value = "213 t", unit = "t", range = 15, label = "Water of the reactor's circuit, all of which comes out", class = "decided", evidence = "Own figure for a plant of this size." }
+coolant-heat = { value = "1340 kJ/kg", unit = "kJ/kg", range = 30, label = "Heat a kilogram of it holds", class = "computed", evidence = "Water of 300 °C, from the steam tables." }
+# inside
+air-before = { value = "313 K", label = "Air inside before the break", evidence = "Own choice: 40 °C." }
+wall-in-reach = { value = "6900 m2", unit = "m2", range = 700, label = "Steel wall between steam inside and air outside", class = "computed", evidence = "From the sizes: 34 m of straight wall above the turn of the air, and the dome." }
+condensing = { value = "400 W/(m2.K)", allowed = [200, 900], label = "Heat steam gives to the wall as it condenses, with air mixed in", evidence = "Own estimate. Pure steam gives many times more; the air at the wall is in its way." }
+concrete = { value = "5000 m2", unit = "m2", allowed = [3000, 9000], label = "Bare concrete that warms up inside", evidence = "Own estimate from the rooms drawn, only what is not under water." }
+soaks = { value = "1500 J/(m2.K.s0.5)", unit = "J/(m2.K.s0.5)", allowed = [1000, 2200], label = "How well concrete soaks up heat", evidence = "Own estimate: root of 1.4 W/(m K) by 2.1 MJ/(m3 K), a little less for paint." }
+# outside
+air-outside = { value = "303 K", allowed = [263, 319], label = "Air outside", evidence = "Own choice: a warm day of 30 °C." }
+gap = { value = "0.35 m", label = "Gap in which the air rises along the steel", class = "document", evidence = "Paper with the sizes of the steel vessel and the shield building, extract." }
+rise = { value = "50 m", range = 6, label = "Height over which warm air stands", class = "computed", evidence = "From the turn of the air to the upper end of the opening in the roof, less the part where it is still cool." }
+drag = { value = 7, allowed = [4, 12], label = "How much the way holds the air back, as a multiple of its impact pressure in the gap", evidence = "Own estimate: pipes, one turn, the gap, the way out." }
+# water on the steel
+flows = { unit = "kg/s", value = [29.7, 15, 11.6, 9.6, 6.4], label = "Water that runs onto the dome: four steps, and what is left at the end", class = "document", evidence = "Table of the public safety report, least flows: 471, 238, 184 and 151 gallons a minute, and 100.7 after 72 hours." }
+steps = { value = [0.89, 0.57, 0.36], label = "Share of the tank left at which one pipe after the other falls dry", evidence = "Own choice, so that the tank lasts the published 72 hours; the levels of the pipes were not found." }
+wetted = { value = [0.9, 0.7, 0.6, 0.5, 0.35], label = "Share of the steel each of these flows keeps wet", evidence = "Own estimate." }
+water-cold = { value = "300 K", allowed = [278, 322], label = "Water in the roof tank", evidence = "Own choice: 27 °C." }
+top-up = { value = "7 kg/s", label = "Water that a small pump brings up from the ground", evidence = "Own choice: a little more than the published least flow after 72 hours." }
+# where the later start begins
+later = { value = "60 h", unit = "h", label = "Second start: time since the break", evidence = "Own choice: half a day before the tank is empty." }

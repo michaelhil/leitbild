@@ -1,0 +1,16 @@
+# The core in outline and the barrel round it. Millimetres; heights count from the top of the lid, radii from the axis. LFR-01's layout to scale; where it says nothing, our own.
+[core]
+pitch = { value = 222.99, unit = "mm", range = 1, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout to scale: from one six-sided place of the core to the next. The sixteen drives on the plug stand over their places." }
+assembly = { value = 219, unit = "mm", range = 1, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout to scale: an assembly across its flats." }
+heights = { value = [-7050, -6929, -6650, -5350, -4960], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout to scale: foot at -1.05 m, fuel from -0.65 to +0.65, head at +1.04. Own: thickness of the plate the feet stand in." }
+foot = { value = 72, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of the foot that stands in the support plate." }
+channel = { value = [105, 101], unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout to scale: a guide tube fills one whole place of the core: 0.21 m across." }
+rim = { value = 60, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: upper edge of such a tube, painted so that the three kinds are told apart." }
+
+[barrel]
+r = { value = [1420, 1440, 1460, 1480], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout to scale: 2.84 m inside, 2.96 outside: two shells of 20 mm with 20 mm between them, for lead of 550 °C stands beside lead of 420." }
+z = { value = [-7050, -402], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout to scale: lower end. That it hangs from the lid is our choice; the plant has not settled it." }
+flange = { value = [1414, 1488, -440], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: ring by which it hangs from the lid." }
+duct = { value = [250, -2500, -2100], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout to scale: eight openings to the steam generators, 0.50 m wide and 0.40 high: half the width, lower and upper edge." }
+duct_wall = { value = 10, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+gas = { value = [160, -1150, -760], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: eight openings above the lead, so that the gas is the same on both sides: half the width, lower and upper edge." }

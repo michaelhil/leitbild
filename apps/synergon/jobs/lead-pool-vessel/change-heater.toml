@@ -1,0 +1,219 @@
+# Take a burnt-out heating cartridge out of its well in the lead and put a new one in. Written for understanding and planning.
+# Checked against the vessel's facts (shared/job.ts) and its 3-D model (tools/ways.ts).
+job = "Change a lead heater"
+about = "Six electric heaters keep the lead liquid when the reactor no longer does. One of them has burnt out. It stands 7 m deep in lead of 400 °C, and still nobody opens the vessel for it: the heater stands dry in a steel tube that is closed at its lower end, the well. The heater comes out, the well stays, and keeps the lead and its gas in. Two things are easy to get wrong. On the lid there are two circles of bolts, one within the other, and only the inner one may be touched. And the new heater is only as good as its powder is dry."
+basis = "No published list of steps for this was found, and none is claimed here. How the insulation of a heater is measured, and how a damp one is dried, is taken from a maker's page. All else, the two circles of bolts, the gas in the gap, the speeds, the order, the people and the hours is our own, worked out from the weights and temperatures of this plant. A plant has its own written steps for all of it."
+note = "Fictional vessel in a fictional plant, its sizes and weights our own. The pictures show rods and lead as in a running reactor. Now the rods are in, both surfaces are level, and all the lead has 400 °C. Not shown are the screens, the rack, the hoses and the instruments. For understanding and planning, not for carrying out work."
+start = ["Reactor shut down, its lead kept at 400 °C by the feedwater", "New heater on site, 6.9 m long, in its case with bags against damp", "Crane, slings and the rack for the hot heater checked and marked with what they carry", "New metal seal, bottle of helium, vacuum pump, instrument that tells which gas it is", "Limit for the dose agreed with radiation protection"]
+
+[things.cover]
+label = "Cover on the open well"
+over = "heater-cartridge"
+wide = "190 mm"
+
+[gear.crane]
+label = "Crane, its smaller hoist"
+carries = "20000 kg"
+
+[[step]]
+id = "off"
+do = "Switch this heater off and let the other five work"
+say = "The dampers of the cooling air stay shut. Five heaters are enough even on the coldest day, if all five work. The warm lead does not prove that: at 400 °C none of them is on. Switch each on by hand for some minutes and read its current: 134 amperes. Never have a second one in work at the same time."
+show = ["heater-plug"]
+hold = { ask = "Has each of the other five drawn its full current, and is no other heater in work?", by = "the shift supervisor", then = ["The other five heaters hold the lead warm without this one", "Heater written out of service in the log"] }
+wrong = "The dampers of the cooling air are left open. Five heaters are then just enough, and a second one that fails is not."
+facts = ["heaters", "heater-power", "heater-current", "heater-on"]
+who = ["2 operators", "1 shift supervisor"]
+hours = [1, 1.5]
+
+[[step]]
+id = "lock"
+do = "Lock its breaker and measure that the cables are dead"
+say = "Open the breaker, lock it and hang a tag on it. Six heaters stand round the lid and look alike, and three of them hang on the same row of breakers. So read the number at the breaker and the number on the heater aloud. Then measure at the plug itself, all three wires against each other and against the lid, with a tester that has been tried just before and is tried again after."
+show = ["heater-plug", "heater-head"]
+hold = { ask = "Do the numbers at the breaker and at the heater agree, and did the tester show a live wire just before and just after?", by = "the second electrician", then = ["Breaker of the heater open, locked and tagged", "Cables at the heater measured dead"] }
+critical = "690 volts stand at this plug. Whoever measures at the wrong heater finds it dead and works on a live one."
+wrong = "It is measured at the breaker only. That says nothing about where the cable ends."
+facts = ["heater-current"]
+who = ["2 electricians"]
+hours = [0.5, 1]
+
+[[step]]
+id = "tight"
+do = "Prove that the well is tight"
+say = "Wait until the heater is no hotter than the lead round it. Then read the helium gauge for an hour: it must stand still. If it falls, there is a crack high up. If it climbs, there is one low down, and lead comes in. In both cases stop, and leave the heater where it is: it is what still closes the vessel."
+show = ["helium-valve", "heater-well"]
+cut = true
+hold = { ask = "Has the pressure of the helium stood still for an hour, and has the same person read it at the beginning and at the end?", by = "the shift supervisor", then = ["Well tight: the pressure of the helium stands still for an hour", "Heater no hotter than the lead, read on its own thermometers"] }
+critical = "Until now two walls kept the lead in, the well and the seal above it. From the next steps on there is only the well."
+wrong = "The pressure falls a little, and somebody says that this comes from cooling down. The heater has been cold for two hours."
+facts = ["helium-pressure", "lead-at-foot"]
+who = ["2 mechanics", "1 shift supervisor"]
+hours = [3, 5]
+
+[[step]]
+id = "gas"
+do = "Let the helium out"
+say = "Open the valve slowly to the vent, until the gauge shows just as much as the air outside. Once the well is open, the air of the hall fills it. That does no harm for some days: it is too hot in there to get damp, and the air is pumped out before new helium goes in. Take the valve and its gauge off by hand and close the pipe with a cap."
+off = ["helium-valve"]
+then = ["Helium let out, and the gauge at the pressure of the air"]
+wrong = "The bolts are loosened with pressure still in the well. The seal jumps up."
+facts = ["helium-pressure"]
+who = ["2 mechanics"]
+hours = [0.5, 1]
+
+[[step]]
+id = "head"
+do = "Pull the plug and take the head off"
+say = "Pull the plug and lay the cable aside with a cap on it. Undo the head, mark each wire with its number and part them. Under the head it is warm, 60 to 80 °C like the lid: wear gloves."
+off = ["heater-plug", "heater-head"]
+wrong = "The wires are not marked. Two of the three then go to the wrong part of the new heater, and the bottom gets the heat that was meant for the ring."
+facts = ["lid-temperature"]
+who = ["1 electrician", "1 mechanic"]
+hours = [1, 2]
+
+[[step]]
+id = "bolts"
+do = "Undo the eight bolts of the inner circle"
+say = "Two circles of eight bolts lie round the heater. Mark the inner one with paint before anybody fetches a spanner. The outer one holds the well down. A closed tube in lead is like a cork in water: the lead presses it up with 1.8 tonnes, far more than it weighs with its heater."
+off = ["cartridge-bolts"]
+hold = { ask = "Is the inner circle marked with paint, and has a second person checked that it is the inner one?", by = "the rigger", then = ["Inner circle of bolts marked, and checked by a second person"] }
+critical = "If the outer circle is undone, the well rises, and the lead of the vessel lies open. Two people look at each bolt before it is turned."
+wrong = "Somebody undoes the circle that is easier to reach: the outer one."
+facts = ["heater-length"]
+who = ["2 mechanics", "1 rigger"]
+hours = [1, 1.5]
+
+[[step]]
+id = "lift-out"
+do = "Lift the hot heater out"
+say = "Hang it on the crane by its eye and draw it up half a metre a minute, straight in the middle. It is as hot as the lead, 400 °C, over nearly 7 m: nobody within two metres of it, thick gloves and a shield for the face for the two who guide it with rods. Measure the dose while it comes up, and stop at the agreed limit. Watch the scale. If it jumps, stop: the heater has bent, and it must not take the well along. As soon as its end is clear, lay the cover on the well."
+off = ["heater-cartridge"]
+on = ["cover"]
+lift = "crane"
+hold = { ask = "Do all eight bolts of the outer circle still sit tight, is the way to the rack free, and does one person alone give the signs to the crane?", by = "the rigger", then = ["The outer circle of bolts still holds the well down"] }
+critical = "Half a tonne of hot, radioactive steel hangs over the lid. And while the well is open, a dropped spanner falls 7 m on its thin floor."
+wrong = "The crane driver starts with a jerk. The heater has a millimetre of room on each side."
+facts = ["heater-length", "hook-height", "hook-needed", "standby-temperature"]
+who = ["2 mechanics", "1 crane driver", "1 rigger", "1 radiation protection technician"]
+hours = [1.5, 3]
+
+[[step]]
+id = "away"
+do = "Set the hot heater in its rack"
+say = "Carry it upright, low over the floor, to the rack at the wall, and lower it in. Close the grating round it and hang a sign on it: 400 °C, do not touch. Hot steel looks just like cold. The core has made it radioactive too, although no lead ever touched it: the technician marks how near one may come. Meanwhile the old ring comes off the flange of the well; the cover lies inside the ring and stays where it is."
+off = ["heater-seal"]
+wrong = "It is laid flat on the floor to save the way. Hot and 7 m long, it bends under its own weight."
+facts = ["heater-length"]
+who = ["2 mechanics", "1 crane driver", "1 rigger", "1 radiation protection technician"]
+hours = [1, 1.5]
+
+[[step]]
+id = "look"
+do = "Look down into the well"
+say = "The empty well leads straight down beside the core: measure the dose over it first, and keep your head away. Let a camera that stands heat down through the hole in the cover, on a cable with marks. Look longest at the floor: it alone keeps the lead out. It has to be dry and bare; a grey bead is lead, and means a crack. Then measure how deep the well is. The new heater, cold, has to be 80 mm shorter: at full power it grows by 53."
+show = ["heater-well"]
+cut = true
+then = ["Well dry and empty, looked at with a camera"]
+wrong = "A small screw lies on the floor, and nobody mentions it. The new heater stands on it, and later presses on the floor when it grows with the heat."
+facts = ["foot-gap", "lead-at-foot"]
+who = ["2 mechanics", "1 radiation protection technician"]
+hours = [1, 2]
+
+[[step]]
+id = "measure"
+do = "Measure the insulation of the new heater"
+say = "Put 500 volts of direct current between each wire and the sheath: 500 megohms at least. The white powder inside draws water from the air wherever the end was not sealed. With less, dry it at 120 °C for six hours or more, let it cool and measure again. That can take two days."
+show = ["heater-well"]
+cut = true
+then = ["Insulation of the new heater measured, cold"]
+wrong = "It has only 5 megohms, and somebody says that the heat of the lead will dry it. The steam has no way out down there, and it burns through at the first start."
+facts = ["insulation-voltage", "insulation-least"]
+who = ["2 electricians"]
+hours = [1, 48]
+
+[[step]]
+id = "seal"
+do = "Lay in a new seal"
+say = "Wipe the seat on the flange of the well with a cloth that leaves no threads. Look along it with a lamp for scratches. Then lay the new ring in. An old one has been pressed flat once and does not seal a second time."
+on = ["heater-seal"]
+wrong = "The old seal still looks good and goes in once more. The helium is gone in a week, and the heater gets 200 degrees hotter."
+facts = ["no-helium-temperature"]
+who = ["2 mechanics"]
+hours = [0.5, 1]
+
+[[step]]
+id = "lower"
+do = "Lower the new heater into the well"
+say = "Take the cover off and lower the heater half a metre a minute. It is cold and the well is at 400 °C: it grows by 4 cm on the way, so take your time over the last metre. Turn it until its mark meets the mark on the flange. It has to come to rest on the seal by its own weight; if it stops earlier, lift it again and look."
+off = ["cover"]
+on = ["heater-cartridge"]
+cut = true
+lift = "crane"
+hold = { ask = "Is the camera out of the well, are all tools counted, and is the new heater measured and dry?", by = "the rigger", then = ["Camera and all tools out of the well, counted"] }
+critical = "The well is open again, and half a tonne hangs over it."
+wrong = "It stops 20 cm too high, and somebody pulls it down with the bolts."
+facts = ["heater-length", "hook-needed"]
+who = ["2 mechanics", "1 crane driver", "1 rigger"]
+hours = [1.5, 3]
+
+[[step]]
+id = "bolts-on"
+do = "Tighten the bolts and put the head on"
+say = "Tighten the eight bolts crosswise in three rounds, the same ones as before, the inner circle. Then connect the wires in the head by their marks and shut it."
+on = ["cartridge-bolts", "heater-head"]
+then = ["New heater bolted down on a new seal"]
+wrong = "One bolt is pulled tight at once, and then its neighbour. The ring is crushed on one side and leaks on the other."
+facts = ["lid-temperature"]
+who = ["2 mechanics", "1 electrician"]
+hours = [2, 3]
+
+[[step]]
+id = "helium"
+do = "Fill the gap with helium and plug the cable in"
+say = "Put the valve and its gauge on. Pump the air out of the gap, let helium in, and do that three times. Then measure which gas it is, not only its pressure: with argon the gauge shows the same, and the outside of the heater comes to more than 840 °C instead of 606. By now the heater is as warm as the lead. Measure its insulation once more: warm it is always lower than cold, so compare it with the maker's sheet for 400 °C. Only then put the plug in."
+on = ["helium-valve", "heater-plug"]
+then = ["Gap filled with helium, and the gas measured", "Insulation of the new heater measured, warm"]
+ends = ["Helium let out, and the gauge at the pressure of the air", "Cables at the heater measured dead"]
+wrong = "The bottle is not looked at. The lead lies under argon, so there are bottles of that in the hall too."
+facts = ["helium-pressure", "no-helium-temperature", "cartridge-temperature", "insulation-voltage"]
+who = ["2 mechanics", "2 electricians"]
+hours = [3, 5]
+
+[[step]]
+id = "power"
+do = "Give it its power back"
+say = "Count the tools and clear the lid round the heater. Then the electrician who hung the lock takes it off and closes the breaker, and says so to the control room."
+hold = { ask = "Did the instrument, not the gauge, show helium, are people and tools away, and is every line of the list signed?", by = "the shift supervisor", then = ["People and tools clear of the heater"] }
+critical = "From now on the heater can switch itself on when the lead gets colder than 390 °C."
+needs = ["before-power"]
+ends = ["Breaker of the heater open, locked and tagged"]
+show = ["heater-plug", "heater-head"]
+facts = ["heater-on", "heater-off"]
+who = ["1 electrician", "1 shift supervisor", "1 operator"]
+hours = [0.5, 1]
+
+[[step]]
+id = "try"
+do = "Heat with it, and compare"
+say = "Switch it on by hand, first a quarter of its power for an hour, then all of it. Each of its three wires has to draw 134 amperes, and its own thermometers have to settle near 606 °C; at 650 it switches itself off. If they climb further, it is not helium in the gap. Read the gauge once more a day later: the pressure has to be the same."
+show = ["heater-cartridge", "heater-well"]
+cut = true
+then = ["Heater draws its full current and settles below its limit", "Helium in the gap unchanged after a day"]
+wrong = "It is called good after ten minutes. A leaking seal shows only after a day."
+facts = ["heater-current", "cartridge-temperature", "cartridge-trip"]
+who = ["2 operators"]
+hours = [24, 30]
+
+[[step]]
+id = "hand-back"
+do = "Hand the heater back"
+say = "The shift supervisor writes it back into service, and the automatic takes it over. Have the old heater, now cold, cut open in the workshop for radioactive parts. Why it burnt out tells whether the other five will be next."
+needs = ["before-running"]
+ends = ["Heater written out of service in the log"]
+hold = { ask = "Did it carry its full power for an hour below 650 °C, and is the helium still there?", by = "the shift supervisor", then = ["Helium in the gap unchanged after a day"] }
+critical = "From here on the plant counts on six heaters again."
+show = ["heater-head"]
+facts = ["heaters", "cold-alarm"]
+who = ["1 shift supervisor", "2 operators"]
+hours = [0.5, 0.5]

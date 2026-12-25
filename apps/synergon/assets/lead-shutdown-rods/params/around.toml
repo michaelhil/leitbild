@@ -1,0 +1,42 @@
+# What stands round the rods, only as far as it is needed: five fuel assemblies behind them, the lead, a slice of the lid, the name plates at the cut ends, and in the middle the whole,
+# one third as large. No part of the rods. Millimetres; heights as in rods.toml.
+[core]
+pitch = { value = 223, unit = "mm", range = 1, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout: from one place to the next." }
+prism = { value = [126.44, -1050, -650, 650, 1040], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout: corner radius, foot, fuel from and to, head." }
+
+[lead]
+sheet = { value = [103.4, 104.4, -745, 650, 2695], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the lead in a tube, drawn as a thin coloured sheet on its wall: radii, from, where it is hot, to." }
+back = { value = [-1610, -200, 342, 350, -1050, 1040, 2700], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the lead of the pool, drawn as a coloured wall behind: from, to, depth, heights." }
+
+[beads]
+size = { value = 7, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: larger than anything that floats in lead, so that they are seen." }
+step = { value = 150, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+at = { value = [92, 10, -600, 2400], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: beside the rod, behind the cut; lowest and highest." }
+
+[lid]
+slab = { value = [330, 1470, 430, -400, -1], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout: 0.40 m thick. Own: how much of it is shown." }
+insulation = { value = [-550, -400.3], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout: 0.15 m of insulation under the lid." }
+sleeve = { value = 110.5, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: hole for a guide tube." }
+
+[names]
+low = { value = [2701, 2741, 2841], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: coloured ring on the cut end, and the plate on it: heights." }
+high = { value = [-1601, -1641, -1741], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the same at the lower end of the upper picture." }
+plate = { value = [160, 8, 22], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half its width, from the cut to its face, to its back." }
+letters = { value = [9, 9.5, 8, 3, 52], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width and height of a sixth of a letter, stroke, how far they stand out, from one to the next." }
+
+[small]
+at = { value = [40, 1250], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where it stands, and how high the top of its lid." }
+scale = { value = 3, unit = "count", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: it is so many times smaller." }
+lid = { value = [440, 300, -400], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "As the lid: half the width shown, depth, underside." }
+tubes = { value = [-7050, -400], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout: from the foot in the core to the lid." }
+core = { value = [400, 120, 240, -7050, -4960], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "LFR-01's layout: core. Own: how much of it is shown." }
+pool = { value = [245, 265, -2100], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "LFR-01's layout: hot lead 2.1 m below the top of the lid at full flow." }
+drive = { value = [150, 0, 2027], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "As the drives." }
+motor = { value = [60, 2500], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "As the motors." }
+stem = { value = [15, -4850, -5250, -399], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: thicker than it is; from the heavy and from the light rod when they are in." }
+rod = { value = [77, -5250, -3950, -3550], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "As the rods, where they hang when out." }
+brackets = { value = [480, 60, 12, -7100, -3300, -1741, 2500], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: which piece of it stands large on the left and which on the right: distance, length of the ends, thickness, heights." }
+aside = { value = 300, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "As the tungsten that is taken out." }
+
+[aside]
+way = { value = 430, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the tungsten is taken aside in the run, to the left and forwards, past the edge of the cut tube." }

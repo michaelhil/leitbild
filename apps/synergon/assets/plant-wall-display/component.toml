@@ -1,0 +1,4 @@
+roles = ["display", "wall-mounted"]
+
+[carried.synergon]
+display-centre = "D_screen_center"

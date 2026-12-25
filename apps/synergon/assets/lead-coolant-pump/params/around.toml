@@ -11,8 +11,7 @@ slice = { value = -1740, unit = "mm", class = "assumed", basis = "by_eye", tier 
 [lid]
 height = { value = [-400, 40], unit = "mm", range = 50, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout: a deep box of 0.40 m. Own: thickness of its plates." }
 openings = { value = [250, 540, 22], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout: opening for the pump 0.50 m, for the steam generator 1.08 m across. Own: thickness of their sleeves." }
-shields = { value = [-440, 32, 5, 2985], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thin steel plates under the lid that hold back the heat: height of the first, from one to the next, thickness, how far out." }
-shield_count = { value = 4, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+insulation = { value = [150, 2985], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "As at the reactor vessel of LFR-01 (lead-pool-vessel, params/lid.toml): steel foil in cans under the lid, 150 thick by our own sum, and how far out it reaches." }
 
 [generator]
 shell = { value = [525, 500, -4600], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout: shell 1.05 m across, its end 1.40 m above the middle of the fuel." }

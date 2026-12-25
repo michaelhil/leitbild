@@ -1,0 +1,72 @@
+# The turbine hall of LFR-01, our own fictional lead-cooled plant: one long hall for the turbine sets of three units; the station has two of them.
+# Fictional: no drawing of a real building was followed, no strength is calculated. The machines are not part of it: they stand beside it in a scene
+# (shared/building.ts), at heights over the ground outside. The shafts point at the reactors, so that a broken blade flies past them.
+#
+# Names: D_storey_n is a floor, C_storey_n what stands between it and the next, C_…_front what is taken off to look in: the south wall, towards the sea.
+asset = "lead-plant-turbine-hall"
+title = "Turbine hall"
+frame = "Metres, right-handed, Z up, X to the east along the hall, Y to the north towards the reactors. The origin is on the ground outside, in the middle of the hall."
+groups = ["storeys", "inside", "outside"]
+stage = { min = [-58, -23, -3.7], max = [58, 21, 21] }
+
+[budget]
+triangles = 60000
+primitives = 90
+
+[materials]
+concrete      = { color = "#c9c8c2", roughness = 0.85, note = "floors, tables under the turbines, pits" }
+concrete_dark = { color = "#5a5f63", roughness = 0.9, note = "rough concrete at the foot of the hall" }
+opened        = { color = "#39434b", roughness = 0.8, note = "walls and floors where the cut opens them: no real surface" }
+floor_pale    = { color = "#dcdcd3", roughness = 0.45, note = "sealed floors" }
+face_metal    = { color = "#dfe3e3", metallic = 0.35, roughness = 0.5, note = "metal face" }
+window_dark   = { color = "#35505c", metallic = 0.3, roughness = 0.15, note = "windows seen from outside" }
+louvre        = { color = "#30373c", metallic = 0.4, roughness = 0.6, note = "doors, air outlets" }
+steel         = { color = "#8d969b", metallic = 0.6, roughness = 0.45 }
+crane_yellow  = { color = "#e3a81c", roughness = 0.5 }
+gravel        = { color = "#a9a69c", roughness = 0.95 }
+earth         = { color = "#7a644c", roughness = 1.0 }
+rock          = { color = "#8b8985", roughness = 0.95 }
+
+[nodes]
+C_turbine_hall = { label = "Turbine hall", assembly = true }
+D_floor = { parent = "C_turbine_hall", label = "Ground outside, in the middle of the hall", pos = ["0", "0", "0"] }
+D_front = { parent = "C_turbine_hall", label = "Where the front ends that is taken off", pos = ["0", "plan.cut", "0"], rpy = ["0", "0", "-pi / 2"] }
+D_inside_low = { parent = "C_turbine_hall", label = "Lowest corner inside", pos = ["plan.outside[0] + plan.wall", "plan.outside[1] + plan.wall", "level.floors[0]"] }
+D_inside_high = { parent = "C_turbine_hall", label = "Highest corner inside", pos = ["plan.outside[2] - plan.wall", "plan.outside[3] - plan.wall", "level.roof[0]"] }
+D_near_low = { parent = "C_turbine_hall", label = "Turbine set, near", pos = ["plan.units[1] - 11", "table.top[1]", "level.floors[0]"] }
+D_near_high = { parent = "C_turbine_hall", label = "Turbine set, near: highest corner", pos = ["plan.units[1] + 11", "table.top[2]", "level.floors[3]"] }
+D_storey_1 = { parent = "C_turbine_hall", label = "Pits under the condensers", pos = ["0", "0", "level.floors[0]"] }
+D_storey_2 = { parent = "C_turbine_hall", label = "Ground: condensers and pumps", pos = ["0", "0", "level.floors[1]"] }
+D_storey_3 = { parent = "C_turbine_hall", label = "Turbine floor, 6.5 m up", pos = ["0", "0", "level.floors[2]"] }
+D_storey_4 = { parent = "C_turbine_hall", label = "Feed tanks and crane, 13 m up", pos = ["0", "0", "level.floors[3]"] }
+
+C_foundation = { parent = "C_turbine_hall", group = "storeys", label = "Foundation" }
+C_foundation_front = { parent = "C_foundation", group = "storeys", label = "Foundation, front part" }
+C_storey_1 = { parent = "C_turbine_hall", group = "storeys", label = "Pits" }
+C_storey_1_front = { parent = "C_storey_1", group = "storeys", label = "Pits, front part" }
+C_storey_2 = { parent = "C_turbine_hall", group = "storeys", label = "Ground level: floor, walls, tables" }
+C_storey_2_front = { parent = "C_storey_2", group = "storeys", label = "Ground level, south wall" }
+C_storey_3 = { parent = "C_turbine_hall", group = "storeys", label = "Turbine floor and walls" }
+C_storey_3_front = { parent = "C_storey_3", group = "storeys", label = "Turbine floor, south wall" }
+C_storey_4 = { parent = "C_turbine_hall", group = "storeys", label = "Upper hall: walls, beams, floor of the side bay" }
+C_storey_4_front = { parent = "C_storey_4", group = "storeys", label = "Upper hall, south wall" }
+C_roof = { parent = "C_turbine_hall", group = "storeys", label = "Roof" }
+C_roof_front = { parent = "C_roof", group = "storeys", label = "Roof, front part" }
+
+C_well_rails = { parent = "C_storey_3", group = "inside", label = "Railings round the openings in the turbine floor" }
+C_edge_rail = { parent = "C_storey_4", group = "inside", label = "Railing along the floor of the feed tanks" }
+C_crane = { parent = "C_storey_4", group = "inside", label = "Crane, 63 t and 12.5 t", joints = ["J_crane"] }
+C_crane_trolley = { parent = "C_crane", group = "inside", label = "Trolley with the hook", joints = ["J_trolley"] }
+C_vents = { parent = "C_roof", group = "outside", label = "Air outlets on the roof" }
+
+[joints]
+J_crane = { type = "prismatic", axis = [1, 0, 0], pos = ["crane.rest[0]", "0", "0"], rpy = ["0", "0", "0"], lower = "-crane.reach[0] - crane.rest[0]", upper = "crane.reach[0] - crane.rest[0]", neutral = "0", kind = "adjustment", evidence = "assumed", locked = false }
+J_trolley = { type = "prismatic", axis = [0, 1, 0], pos = ["0", "crane.rest[1]", "0"], rpy = ["0", "0", "0"], lower = "-crane.reach[1]", upper = "crane.reach[1]", neutral = "0", kind = "adjustment", evidence = "assumed", locked = false }
+
+[motion]
+J_crane = ["C_crane", "C_crane_trolley"]
+J_trolley = ["C_crane_trolley"]
+
+[symmetry]
+single = []
+free = []

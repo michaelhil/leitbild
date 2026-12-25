@@ -1,0 +1,53 @@
+# The house round the tower: outline, floors, walls. Lists name their numbers in the evidence, in order. x to the east, y to the north from the middle of the reactor
+# vessel, heights above the ground outside. "Own" means our own choice with no source behind it.
+
+[level]
+floors = { value = [-10.2, -5.3, 0, 5.33, 10.7], unit = "m", fact = ["floor-1", "floor-2", "floor-3", "floor-4", "floor-5"], class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts say." }
+roofs = { value = [24.4, 18.4, 16.2], unit = "m", fact = ["roof-south", "roof-east", "roof-north"], class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts say. South, east, north part." }
+thick = { value = [0.6, 0.6, 1.8], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Floors, published above the control room; roofs own; base, published." }
+
+[plan]
+tower = { value = 22.2, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: 0.1 m from the round tower." }
+south = { value = [-1, 27, -45, -15], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "South part, where fuel is kept: from and to along x, then y. Width published, place calculated." }
+east = { value = [27, -15, 12], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "East part: its outside, then from and to along y; calculated." }
+north = { value = [-10, 27, 12, 31], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "North part, towards the turbine: from and to along x, then y; calculated." }
+wall = { value = 0.6, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outer walls." }
+
+[face]
+module = { value = 4, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the same step as on the turbine building." }
+joint = { value = [0.08, 0.03], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: joints of the outside: width, how far they stand out." }
+edge = { value = [0.5, 0.15], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the rim of a roof: height over it, how far it stands out." }
+door = { value = [55.975, 61.6, 0.95, 2.1], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: doors in the east wall from its south end: at the control room and at the ground; width, height." }
+
+# The rooms: from and to along x, then y, within their walls. No plan with sizes was found: levels, neighbours and the list of rooms are published, the plan is our own,
+# drawn round the published 1,011 m3 of the control rooms. x to the east, y to the north from the middle of the reactor vessel.
+
+[control]
+rooms = { value = [[12.4, 26.4, 19.2, 30.4], [19.6, 23.8, 15.9, 19], [24, 26.4, 15.7, 19], [19.6, 26.4, 14.1, 15.7], [20.1, 24.4, 10.3, 13.9], [24.6, 26.4, 10.3, 13.9], [9.9, 12.2, 20.6, 28.4], [14.4, 16.9, 17.7, 19], [17.1, 19.4, 14.7, 19]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: main control room; shift manager; lobby in two parts; work control; vestibule; break room; way to the stairs; stairs." }
+doors = { value = [[22.7, 23.65, 19, 19.2], [24.9, 25.85, 19, 19.2], [14.5, 15.45, 19, 19.2], [16.9, 17.1, 17.75, 18.7], [23.3, 24.25, 13.9, 14.1], [25, 25.95, 13.9, 14.1], [12.2, 12.4, 20.8, 21.75]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: openings in the walls: manager, lobby, way to the stairs, stairs, work control, vestibule, break room." }
+glass = { value = [[19.9, 22.5, 19, 19.2, 0.95, 2.1], [21.5, 23.1, 13.9, 14.1, 1.05, 2.1]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the manager's window and the counter of work control: along x, along y, then height over the floor." }
+outer = { value = [26.4, 26.6, 10.5, 11.45], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the vestibule's outer door, in line with the one in the east wall." }
+door_high = { value = 2.1, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+wall = { value = 0.2, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: walls between rooms." }
+
+[steam]
+rooms = { value = [[0, 7.4, 22.7, 30.4], [-9.4, -0.4, 22.7, 30.4]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own plan: the two rooms of the steam valves, one for each steam generator; that they stand here from this floor up to the roof is published." }
+
+[power]
+rooms = { value = [[-9.4, -0.6, 23, 30.4], [-0.45, 8.35, 23, 30.4], [8.5, 17.3, 23, 30.4], [17.45, 26.25, 23, 30.4]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own plan: four battery rooms below and the four rooms of their switchgear over them; number and floors published." }
+
+[remote]
+room = { value = [19.8, 26.4, 16, 25], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own plan: the room from which the plant is shut down when the control room has to be left; its floor is published." }
+door = { value = [21, 21.95, 15.8, 16], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+
+[pool]
+inner = { value = [1, 21.5, -43, -28.8], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Published 20.5 by 14.2 m for the block of the pool and its pits; place own." }
+wall = { value = 1.4, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+floor = { value = -2.2, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Calculated from the published depth of 12.95 m under the floor of 10.7 m." }
+water = { value = 10.3, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: 0.4 m under the edge." }
+
+[stairs]
+at = { value = [19.4, 14.7, 4.3, 1.1], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the corner they start in, their length, the width of a flight." }
+step = { value = [0.95, 0.18, 0.17], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: landing, thickness, rise of a step." }
+flights = { value = 4, unit = "count", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from the ground to the control room." }
+well = { value = [17.1, 19.4, 14.7, 17.7], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the opening in the floor above." }

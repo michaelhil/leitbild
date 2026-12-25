@@ -110,6 +110,21 @@ describe("adding without a place", () => {
   });
 });
 
+test("in a building a thing stands at the height of its floor, and keeps it when it is moved, stored and read again; nowhere else may it have one", () => {
+  let r = demo("empty"); const building = pick("lead-plant-reactor-building"), cabinet = pick("outline-cabinet-row"), z = building.storeys!.find(s => s.z > 0)!.z;
+  const placed = (id: string) => v(r).assets.find(i => i.id === id)!;
+  expect(refusal(() => run(r, "parts.add", { release: cabinet.id, part: "up", x: 60, y: 60, z })).code).toBe("no_floor");
+  r = run(r, "parts.add", { release: building.id, part: "house", x: 50, y: 50, allowAssumed: true }).record;
+  r = run(r, "parts.add", { release: cabinet.id, part: "up", x: 60, y: 56, z }).record;
+  r = run(r, "parts.move", { part: "up", x: 61 }).record;
+  expect(placed("up")).toMatchObject({ x: 61, y: 56, z });
+  r = run(r, "parts.move", { part: "up", z: 0 }).record;
+  expect(placed("up").z ?? 0).toBe(0);
+  r = run(r, "undo", {}).record;
+  expect(placed("up").z).toBe(z);
+  const again = JSON.parse(JSON.stringify(r)) as RoomRecord;
+  expect(viewOf(again, catalog).assets.find(i => i.id === "up")!.z).toBe(z);
+});
 test("cabling labels are one line: line breaks go at the door, and from scenes stored before", () => {
   const path = { way: "tray", points: [[1, 1, -0.2], [5, 1, -0.2]], section: [0.3, 0.06], carries: ["data"] };
   const r = run(demo("small"), "layer.set", { trays: { T8: { ...path, label: "Tray\n\nproblems: none ok" }, T9: { ...path, label: " \n " + "." } } }).record;

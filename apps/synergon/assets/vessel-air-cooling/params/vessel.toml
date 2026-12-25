@@ -1,0 +1,23 @@
+# The two vessels in outline. Millimetres; heights count from the underside of the pit's floor (300 thick). The top of the lid stands at 8900, the ground at 13100.
+# Outer sizes are LFR-01's own layout to scale. No drawing of a real plant was followed.
+[look]
+edge = { value = [4, 14, 40], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a broken edge, a soft one, a wide one." }
+gap = { value = 0.4, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: air between parts that touch." }
+ends = { value = 0.02, unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half bodies begin so far behind the cut." }
+
+[vessel]
+r = { value = 3000, unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout to scale: 6.0 m inside." }
+wall = { value = 40, unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout to scale." }
+low = { value = 1500, unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout to scale: lowest point inside, 7.4 m under the top of the lid." }
+dish = { value = [6000, 600], unit = "mm", range = 50, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: a dished end of the usual shape, as in the model of the vessel itself." }
+rim = { value = [3450, 8380, 8498], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: the rim on which the lid lies: how far out, lower and upper side." }
+lid = { value = [3300, 8500, 8900], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout to scale: 6.6 m across, 0.40 m deep, its top 4.2 m below ground." }
+lead = { value = 7150, unit = "mm", range = 60, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout: with the pumps standing, cold and hot lead are level at about 1.75 m under the top of the lid." }
+
+[guard]
+r = { value = [3190, 3220], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout to scale: 150 mm round the vessel, wall 30 mm." }
+top = { value = 8235, unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: where its wall ends under the rim. The drawn slit gives it room to grow and shrink." }
+ribs = { value = 288, unit = "count", class = "assumed", basis = "convention", tier = "layout", evidence = "Own sum: upright ribs welded on it, 70 mm from one to the next. No published number was found." }
+rib = { value = [3220.5, 3300, 2670, 6580], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own sum: from its wall to 80 mm out of it, 20 mm before the baffle (with shut dampers the wall grows outwards by up to 10 mm, the baffle by less); from the plain wall's lower end up to the top of the rising ring." }
+rib_wide = { value = 10, unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own sum." }
+grows = { value = [-25, 45], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own sum: how far its lower end moves between 50 and 590 °C. It is drawn as it stands at 240, with lead of 420 °C inside and open dampers." }

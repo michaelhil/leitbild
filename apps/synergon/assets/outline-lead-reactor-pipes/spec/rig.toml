@@ -1,0 +1,23 @@
+# The way of steam and feedwater in the reactor building of LFR-01, from the eight steam generators to the bridge that leads to the turbine hall, and of the two
+# relief pipes from the lid to the relief tank: paths, not real pipes. No supports, valves or insulation are drawn, and no stress was calculated. Fictional; no drawing was followed.
+asset = "outline-lead-reactor-pipes"
+title = "Steam, feedwater and relief pipes (paths)"
+frame = "Metres, right-handed, Z up, in the reactor building's plan: X to the east, Y to the north from the axis of the vessel. The origin is on the floor round the lid."
+groups = ["body"]
+stage = { min = [-5, -21, -0.5], max = [11, 5, 9] }
+[budget]
+triangles = 16000
+primitives = 4
+[materials]
+steam = { color = "#c9583f", roughness = 0.55 }
+feedwater = { color = "#4c8f6b", roughness = 0.55 }
+relief_paint = { color = "#7f9a78", metallic = 0.1, roughness = 0.55 }   # as on the lid
+[nodes]
+C_pipes = { label = "Steam, feedwater and relief pipes (paths)", assembly = true }
+D_floor = { parent = "C_pipes", label = "Floor round the lid, at the axis of the vessel", pos = ["0", "0", "0"] }
+C_steam = { parent = "C_pipes", group = "body", label = "Steam, on its way to the turbine" }
+C_feedwater = { parent = "C_pipes", group = "body", label = "Feedwater, on its way back" }
+C_relief = { parent = "C_pipes", group = "body", label = "Two relief pipes, from the gas over the lead to the relief tank" }
+[symmetry]
+single = []
+free = []

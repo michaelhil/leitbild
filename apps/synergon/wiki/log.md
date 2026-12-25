@@ -4700,6 +4700,11 @@ All 49 assets were audited against one list of questions, each family by its own
 ## 2026-12-24 · A scene link no longer calls a scene missing when the other site gave no answer
 
 - **A link to a scene this site does not hold said "There is no such scene." whenever the other site did not answer**, and took the scene out of My scenes: a site that was down for a moment looked like a mistyped link. Now only that site's own answer that it has no such scene (`scene_not_found`) says so. No answer, or any other answer, gives "The other site could not be reached.", and the scene stays in My scenes (`openAddress`, `viewer/src/scene-address.ts`, with its test). Page: [[scenes-and-sessions]]. Not tried in a browser against the live sites.
+
+## 2026-12-24 · A building in a scene, opened by its front or floor by floor
+
+- **A building is a component, and its machines stand in it as things of the same scene**, each at the height of its own floor point. The 3D view shows it closed, cut open or down to one floor. Page: [[buildings]].
+- **The first one is the reactor building of LFR-01**, with outlines of the machines whose own models are not made yet. Its component page leads to the scene it stands in, a scene of the release (`scenes/standing.ts`), and that scene opens in another page's frame too ([[framed-page]]).
 ## 2026-12-24 · Drive lab: a train trip's scenery is kept too
 
 - The lab's page put everything a builder was started with into the address of each request for kept scenery. A railway's line is too long for that: the server refused every request (431), and on a train trip nothing was kept.
@@ -4742,6 +4747,9 @@ All 49 assets were audited against one list of questions, each family by its own
 - An undo that later edits stand on answers `undo_unavailable` and names the edit to undo first. The guide for agents, the skill and [Remote commands](80-reference/remote-commands.md) still named `id_taken`, which no code gives any more.
 - The local server (`tools/room-serve.ts`) no longer passes on `/mcp`: nothing answered there. The door is `/api/scenes/<id>/mcp`.
 
+## 2026-12-24 · The buildings and the switchyard of LD-01
+
+- The turbine building stands with outlines of its machines, and the 420 kV switchyard is put together from six components; one list of conductors is drawn and tested. The containment and the auxiliary building have scenes of their own; the control room in the latter has low consoles, a wall of displays and three panels, all screens still dark. One more scene puts the houses and the yard on one ground. The containment has a run: three days after a pipe break, cooled by falling water and rising air. Its page and the hall's say where LD-01's simulation differs from them. → [buildings](50-implementation/buildings.md)
 ## 2026-12-24 · The Norway page no longer stops at the steepest places
 
 - Where one square of 1 km, with the 100 m round it, holds more than 1,310 m of height, the page ended with "The map stopped loading", the released page too. Seen in Romsdal (square 123/6947, 287 to 1,610 m, beside Trollstigen).
@@ -4804,6 +4812,21 @@ All 49 assets were audited against one list of questions, each family by its own
 
 - One and the same picture, drawn 350 times inside one step of the page (nothing of the page can change between two), came out twice with 5 and 8 dots off by one step of 255, close together; the other 348 were equal dot for dot (RTX 4090, Chrome on Windows). The lost graphics context has nothing to do with it, nor has the kept scenery.
 - The test (`worlds/norway/check-page.ts`) now takes as "before" what two pictures in a row show, and gives "after" five looks to be the same, dot for dot. No tolerance: a single dot that stays still fails, tried with one.
+- The hall's front has a framed lorry door with a person beside it, air inlets, a window at the stairs, rain pipes and a bridge for pipes. A scene of the release may hold people. The hall, the containment and the auxiliary building each have a tour as a job on their page. → [buildings](50-implementation/buildings.md)
+
+## 2026-12-25 · Eight machines of a fictional lead-cooled reactor
+
+Each has its page, a cut-open view, a take-apart, one job and one small run. Each run is held against results of the simulated plant they belong to, LFR-01, which is not public.
+
+- **Steam generator** (`spiral-tube-steam-generator`): cold feedwater, and lead freezes on the tubes while the thermometer in the lead says little (`lead-freezes-on-tubes`). Job: plug ten tubes. A light version for a scene.
+- **Reactor vessel** (`lead-pool-vessel`): eight pumps stop, and the two levels of lead meet (`two-levels`). Job: change a heater. A light version.
+- **Shutdown rods** (`lead-shutdown-rods`): a rod of steel floats in lead, so one bank is weighted with tungsten and the other is pushed by springs (`rods-go-in`). Job: change a drive.
+- **Air cooling of the vessel** (`vessel-air-cooling`): days on air alone; half-shut dampers take much less than half of the heat away (`days-on-air`). Job on a damper. A light version.
+- **Feedwater heater with live steam** (`live-steam-feedwater-heater`): the pipe is full of hot water and hides the loss of steam for 42 seconds (`hot-water-in-the-pipe`). Job: plug one tube. A light version.
+- **Relief system** (`lead-relief-system`): a foil bursts by itself; the steam stays in the tank, the argon leaves by the filter (`foil-lets-go`). Job: put in a new foil. A light version of the tank.
+- **Oxygen station** (`lead-oxygen-station`): thirteen grams of oxygen in 1,330 tonnes of lead, in a narrow window (`oxygen-window`). Job: change a sensor. The page cuts through y = 0 only if y = 0 lies between 20 and 80 % of the model's depth.
+- **Fuel assembly** (`lead-core-assembly`): slag shuts one foot, and the thermometer above all 84 assemblies notices nothing: alarm for this one at 29 minutes, shutdown at 44 (`one-is-starving`). Job: lift one assembly out; 425 kg float in lead, so the scale jumps from pull to push when the latch lets go.
+- The machines are our own, and so are the plant and its numbers: each fact says whether it is published, calculated or our choice. What is still a guess stands on each page under "What to bear in mind".
 ## 2026-12-25 · Windows and trees near the visitor are lighter for the graphics card
 
 - The glass of a window draws its own sash and bars, and its woodwork casts no shadow; near trees cast the shadow of their boughs alone: [process](79-geo-data/process.md#5-at-the-visitor). Measured on a quiet computer: a moving picture 10 to 16 % cheaper in Oslo and 4 to 7 % in Lillehammer against the 20 % aimed for; soft edges for the leaves tried and left out, as they cost more than they showed; a fifth to a quarter less memory for shapes in the towns; the first picture of Lillehammer half a second sooner: [measurements](79-geo-data/measurements.md#windows-and-trees-near-the-visitor-25-december-2026).

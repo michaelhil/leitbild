@@ -1,0 +1,36 @@
+# What stands inside for good: the concrete round the machines, the water tank, railings, and the crane under the dome. x to the east, y to the north, from the middle
+# of the reactor vessel. No source with coordinates was found, so every place is our own; the outline of 26.7 by 29 m and the heights are published.
+
+[room]
+outer = { value = [4.4, 13, 4.6], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "A steam generator's room: from and to beside the middle, half its width." }
+inner = { value = [5, 12.1, 3.7], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The same within its walls." }
+top = { value = 17.7, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Published: upper edge of its walls." }
+
+[cavity]
+inner = { value = [4.4, 14.5], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half its width and half its length; under water when fuel is moved." }
+wall = { value = [5.3, 15.4], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the same outside its walls; the length of 30.8 m is a little over the published 29 m." }
+vessel = { value = [2.6, 1.2], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of the hole for the reactor vessel, underside of the floor round it." }
+
+[pressurizer]
+outer = { value = [-9.2, 6.8, 11.2], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its room beside the west loop: from, and from and to across." }
+inner = { value = [-8.7, 7.3, 10.7], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the same within its walls." }
+floor = { value = [1.7, 2.2], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own underside; upper side is the maintenance floor." }
+
+[pool]
+floor = { value = 0.9, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Published: floor of the water tank inside the containment." }
+water = { value = 9.7, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Published depth of 8.78 m over that floor." }
+wall = { value = [18.1, 18.5], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Radii of its outer wall, for the published 2,070 m3 with the rooms in it left out." }
+end = { value = -4.7, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the walls that close it at both ends stand." }
+
+[railing]
+size = { value = [1.1, 2, 0.06], unit = "m", class = "assumed", basis = "standard_default", tier = "layout", evidence = "Own: height, from post to post, thickness." }
+
+[crane]
+ring = { value = [18.7, 19.76, 1.2], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radii and height of the ring that carries it on the steel wall." }
+rail = { value = 39, unit = "m", fact = "crane-ring", class = "assumed", basis = "convention", tier = "layout", evidence = "As the facts say." }
+girder = { value = [37.2, 0.9, 1.7], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: length inside the published 38 m, width, height." }
+apart = { value = 11, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: between the girders; 13.5 m over all, published." }
+foot = { value = [1.6, 0.8], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: width and height of the beams at its ends." }
+trolley = { value = [7, 1.4, 6], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: length, height, where it stands from the middle." }
+hook = { value = [6, 1.2, 0.05], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far the hook hangs below the girders, its size, radius of a rope." }
+way = { value = 12, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far the trolley runs from the middle." }

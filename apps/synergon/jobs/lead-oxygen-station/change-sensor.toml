@@ -1,0 +1,215 @@
+# Change one oxygen sensor through its slide valve, with the reactor shut down and the lead liquid, and compare the new one with the others before it is believed. Written for understanding and planning.
+# Checked against the facts of the station (shared/job.ts) and its 3-D model (tools/ways.ts).
+job = "Change a sensor that has drifted"
+about = "Sensor 1 says that two thirds of the oxygen are gone. The other three say that nothing has changed. So sensor 1 is changed in the next outage. The reactor is shut down and all steam is off, but the lead stays liquid, at 390 to 400 °C, and no air may get to it. That is why the sensor is drawn up into a closed steel tube full of argon, the sleeve, and the slide under it is shut before the sleeve goes away. The last part takes longest: the new sensor is not believed until it has agreed with the others for a day."
+basis = "No published list of steps for changing such a sensor under argon was found, and none is claimed here. Known from published work: such sensors drift when dirt settles on them, they need to be warm, and their ceramic breaks easily. The valve, the sleeve, the order, the times, the people and the hours are our own, worked out from the facts of this station. A plant has its own written steps for all of it."
+note = "Fictional station in a fictional plant. The pictures do not show the argon hoses, the rods and the rack of the sleeve, the slings, the spindle of the slide and the other three sensors. The sleeve is drawn 2.1 m high, because 1.4 m of the sensor are left out here; in truth it is 3.6 m. While the sensor is out, it is drawn beside the lid with the sleeve round it; in truth both hang straight over the valve. Nobody has calculated the radiation on the lid for this plant. No maintenance planner has read this job yet. For understanding and planning, not for carrying out work."
+start = ["Reactor shut down for a week, all steam off, its lead kept at 390 to 400 °C, the pumps turning slowly", "The other three sensors agree", "New sensor on site, with the papers of its test", "Crane with its smaller hoist of 20 t, slings and scale checked and marked with what they carry"]
+set = { J_valve = "0 mm" }
+
+[things.sleeve]
+label = "Sleeve: a steel tube for 2 bar, with rods through tight glands and a rack, about 45 kg"
+over = "lead-sensor"
+high = "2100 mm"
+
+[things.cap]
+label = "Steel cap on the neck of the valve, as a second barrier"
+over = "lead-sensor"
+wide = "66 mm"
+
+[things.lid]
+label = "The sleeve's own lid, in its foot"
+over = "lead-sensor"
+wide = "60 mm"
+
+[[step]]
+id = "compare"
+do = "Find out which sensor is wrong"
+say = "Read all four sensors, their voltage and the temperature beside each. Calculate the oxygen from both, for hotter lead gives a higher voltage. Three agree, and sensor 1 says a third of it: its voltage is 35 mV too high. Read again after an hour, and look at the last weeks: did it creep, or did it jump? A jump is a loose plug, and then this job is not needed. Three against one is a good reason, but no proof: three sensors of the same age can drift together."
+show = ["lead-sensor", "sensor-plug"]
+wrong = "Somebody believes the sensor that rings the alarm, and doses. The oxygen in the lead rises to three times the goal."
+facts = ["voltage", "voltage-tenth", "drift", "sensors"]
+who = ["1 operator", "1 chemist"]
+hours = [1, 2]
+
+[[step]]
+id = "hand"
+do = "Take sensor 1 out of the mean, and the current from the heater"
+say = "In the control room take sensor 1 out of the mean and set the dosers to hand. Both stay off: by our guess the oxygen then falls by less than a tenth in a day. Read it every hour, for in a new plant it could be nearly all. Then take the fuse of this doser's heater out and hang a tag on it. The electrician opens the box and measures between all wires that they are dead, with a tester tried before and after."
+show = ["doser-head", "sensor-plug"]
+hold = { ask = "Do the other three sensors agree, and may the plant do without sensor 1 and without its automatic dosers for two days?", by = "the shift supervisor", then = ["Sensor 1 taken out of the mean, written in the log", "Dosers on hand, not automatic"] }
+critical = "From here on three sensors are left, and people look after the oxygen, not the automatic."
+then = ["Fuse of this heater out and tagged", "The heater of this doser proved dead"]
+wrong = "The fuse of the other doser is taken out. The labels look alike."
+facts = ["heater-power", "steel-takes", "sensors"]
+who = ["2 operators", "1 electrician", "1 shift supervisor"]
+hours = [1, 2]
+
+[[step]]
+id = "unplug"
+do = "Take the plug off the sensor"
+say = "Mark the cable, pull the plug straight up and put a cap on it. Fingerprints and damp on it spoil the reading."
+off = ["sensor-plug"]
+wrong = "The plug is laid down open on the lid, in the dust."
+facts = ["voltage"]
+who = ["1 electrician", "1 mechanic"]
+hours = [0.5, 0.5]
+
+[[step]]
+id = "sleeve-on"
+do = "Set the empty sleeve over the sensor and make it tight"
+say = "Look whether the ring in the neck of the valve is clean. Let the sleeve, 45 kg, down over the sensor with the crane, bolt it on, and tie it so that it cannot tip. Only then take the slings off. Fill it with argon to 2 bar, shut the supply and watch the gauge for half an hour. It has no gloves: it is now the wall of the reactor. Then wash the air out: pump it down to 80 mbar and fill it with argon, three times, at the end to the pressure of the reactor's gas. Measure what oxygen is left. Argon has no smell and is heavier than air: everybody on the lid wears a gauge for oxygen."
+on = ["sleeve"]
+then = ["Sleeve tight on the valve, tried at 2 bar for half an hour", "Air washed out of the sleeve with argon, less than 0.01 % of oxygen left"]
+wrong = "The sleeve is washed once and not measured. A sleeve full of air holds 9 grams of oxygen, almost as much as all the lead may have."
+facts = ["gas-pressure", "goal"]
+who = ["2 mechanics", "1 crane driver", "1 rigger", "1 radiation protection technician"]
+hours = [2, 4]
+
+[[step]]
+id = "unclamp"
+do = "Undo the clamp, and hold the sensor down"
+say = "First couple the head of the sensor to the rack, a toothed rod that holds both ways. Then undo the two bolts with two rods that go through tight glands, and hang the halves on their hooks in the sleeve. The sensor does not fall when the clamp is off: it wants to rise. The lead pushes it up with 77 N, as much as 8 kg weigh."
+off = ["sensor-clamp"]
+wrong = "Everybody expects a weight that hangs, and takes a wire instead of the rack. The sensor jumps up, and its ceramic knocks against the guard tube."
+facts = ["sensor-lift", "sensor-length"]
+who = ["2 mechanics"]
+hours = [0.5, 1]
+
+[[step]]
+id = "draw-up"
+do = "Draw the old sensor up into the sleeve"
+say = "Turn it up slowly, a centimetre a second, and look at the scale of the rack. For the first 0.6 m the sensor pushes, then it hangs, 12 kg at the end. Stop when its foot stands a hand's breadth above the lead, and let it drip for ten minutes. Then draw it on until its mark says that the foot is above the slide. The foot is at 400 °C when it leaves the lead: nobody touches the lower half of the sleeve."
+off = ["lead-sensor"]
+hold = { ask = "Is the heater dead, is the sleeve tight, and has somebody measured the oxygen in it?", by = "the shift supervisor", then = ["The heater of this doser proved dead"] }
+critical = "From here until the slide is shut, only the sleeve keeps the air away from the lead."
+wrong = "The rack stops too early, and the slide is shut on the ceramic."
+facts = ["sensor-length", "sensor-depth", "gas-pressure"]
+who = ["2 mechanics", "1 shift supervisor", "1 radiation protection technician"]
+hours = [1, 1.5]
+
+[[step]]
+id = "slide-shut"
+do = "Shut the slide under it"
+say = "Turn the spindle and count the turns: the slide has to go in all the way, 52 mm. If it stops early, stop too and draw the sensor a little higher. Then let the argon in the sleeve down to the pressure of the hall and shut the supply. If the gauge does not rise for ten minutes, the slide is tight."
+set = { J_valve = "52 mm" }
+show = ["sensor-valve", "valve-slide"]
+then = ["Slide shut behind the sensor, and tight for ten minutes"]
+wrong = "Somebody trusts the pointer on the spindle and does not read the gauge. A drop of frozen lead lies on the seat."
+facts = ["gas-pressure"]
+who = ["2 mechanics", "1 operator"]
+hours = [0.5, 1]
+
+[[step]]
+id = "sleeve-off"
+do = "Lift the sleeve off with the old sensor in it, and cap the valve"
+say = "Wait until the foot of the sensor is below 100 °C; that takes about two hours. Shut the lower end of the sleeve with its own lid, by its rod. Hang it on the crane, about 60 kg now, undo it from the valve and lift it straight up. Bolt the steel cap on the neck at once. The radiation technician goes with the sleeve and measures it all the way: a little of the pool's lead sticks to the sensor, and that lead is radioactive."
+off = ["sleeve"]
+on = ["cap"]
+needs = ["before-sleeve-off"]
+hold = { ask = "Is the slide shut and tight, and is the sleeve closed below?", by = "the shift supervisor", then = ["Slide shut behind the sensor, and tight for ten minutes"] }
+critical = "When the sleeve is gone, the slide alone parts the argon of the reactor from the air, until the cap is on."
+wrong = "The sleeve is opened while the lead on the sensor is still hot. It smokes, and the smoke is a poison."
+facts = ["sensor-length"]
+who = ["2 mechanics", "1 crane driver", "1 rigger", "1 shift supervisor", "1 radiation protection technician"]
+hours = [2.5, 4]
+
+[[step]]
+id = "bench"
+do = "Look at the old sensor, and try the new one"
+say = "Look at the ceramic of the old one under a lamp, inside a glove box: a dark film explains the drift, a crack means that lead got in. Then try the new one: warm it slowly to 420 °C in a small pot of lead full of oxygen, where every good sensor of this kind gives 120 mV. It may be 8 mV more or less. Let it cool, look at its ceramic, and dry it at 200 °C for a night. It goes into its sleeve dry, and stays there."
+show = ["sensor-valve"]
+then = ["New sensor tried in the workshop: its ceramic is whole and it gives a voltage", "New sensor dried at 200 °C for a night"]
+wrong = "The papers of the maker are taken for the test. The ceramic broke on the way here."
+facts = ["voltage-slag", "ceramic-width"]
+who = ["1 chemist", "1 mechanic", "1 radiation protection technician"]
+hours = [12, 24]
+
+[[step]]
+id = "sleeve-back"
+do = "Set the sleeve with the new sensor on the valve"
+say = "Hang the sleeve on the crane over the valve first, with the new sensor drawn right up in it and its own lid shut below. Only then take the cap off: so the slide lies bare for minutes. Wipe the ring in the neck, let the sleeve down and bolt it. Try it at 2 bar for half an hour as before. Wash the air out with the pump again, three times, and measure: less than 0.01 % of oxygen."
+off = ["cap"]
+on = ["sleeve", "lid"]
+hold = { ask = "Is the slide still shut and tight, and does the ceramic of the new sensor stand high enough above the lid?", by = "the shift supervisor", then = ["Slide shut behind the sensor, and tight for ten minutes"] }
+critical = "While the cap is off and the sleeve not yet tight, the slide alone keeps the air away."
+then = ["Sleeve with the new sensor tight on the valve", "Air washed out of the sleeve again, less than 0.01 % of oxygen left"]
+wrong = "The sensor hangs a little too low in the sleeve. It stands on the lid, and the ceramic breaks before it has seen any lead."
+facts = ["gas-pressure", "ceramic-width"]
+who = ["2 mechanics", "1 crane driver", "1 rigger", "1 shift supervisor"]
+hours = [2, 4]
+
+[[step]]
+id = "slide-open"
+do = "Open the slide"
+say = "Bring the argon in the sleeve to the pressure of the reactor's gas, so that nothing blows either way. Turn the spindle back until the slide stands at its mark, all 52 mm, and lock it there: a slide that creeps would lean on the sensor."
+set = { J_valve = "0 mm" }
+show = ["sensor-valve", "valve-slide"]
+needs = ["before-opening"]
+hold = { ask = "Is the new sleeve tight, and who measured the oxygen in it?", by = "the shift supervisor", then = ["Air washed out of the sleeve again, less than 0.01 % of oxygen left"] }
+critical = "From here on only the lid in the foot of the sleeve parts it from the lead."
+ends = ["Slide shut behind the sensor, and tight for ten minutes"]
+wrong = "The pressures differ. Hot gas with vapour of lead blows up into the sleeve and settles on the ceramic."
+facts = ["gas-pressure"]
+who = ["2 mechanics", "1 operator", "1 shift supervisor"]
+hours = [0.5, 0.5]
+
+[[step]]
+id = "lower"
+do = "Take the lid out of the sleeve's foot, and let the new sensor down slowly"
+say = "Swing the lid aside with its rod. Turn the sensor down until its foot hangs a hand's breadth above the lead, and leave it there for an hour, so that the ceramic gets warm. A cold ceramic that is dipped into hot lead cracks. Then go on by the centimetre. The scale tells when it touches the lead: from there on it gets lighter, and for the last 0.6 m the rack has to push. Stop at its mark."
+off = ["lid"]
+on = ["lead-sensor"]
+show = ["sensor-tip"]
+hold = { ask = "Is the new sensor still dry, and has nobody opened the sleeve since the oxygen in it was measured?", by = "the shift supervisor", then = ["New sensor dried at 200 °C for a night"] }
+critical = "From here on whatever is in the sleeve can reach the lead."
+wrong = "It is let down in one go, because the sleeve is needed elsewhere. The crack is so fine that the sensor seems to work for a week."
+facts = ["sensor-depth", "sensor-lift"]
+who = ["2 mechanics", "1 operator", "1 shift supervisor"]
+hours = [2, 3]
+
+[[step]]
+id = "clamp-on"
+do = "Hold it down and put the clamp on"
+say = "The rack holds the sensor down with about 8 kg. With the two rods set the halves of the clamp on its collar and tighten the two bolts by turns. Only then uncouple the rack. Press the seal in the neck with new packing rings, and watch for half an hour whether argon comes past it into the sleeve."
+on = ["sensor-clamp"]
+wrong = "The bolts are tightened one after the other. The sensor stands crooked and leans on the guard tube."
+facts = ["sensor-lift", "gas-pressure"]
+who = ["2 mechanics"]
+hours = [1, 1.5]
+
+[[step]]
+id = "plug-on"
+do = "Take the sleeve away and plug the sensor in"
+say = "The seal in the neck holds the argon now, so the sleeve may go. Lift it off with the crane, straight up, for the head of the sensor stands in it. Count the tools. Dry the plug with warm air and push it on. Then the electrician puts the fuse of the heater back and takes the tag off. The heater itself stays off."
+off = ["sleeve"]
+on = ["sensor-plug"]
+ends = ["The heater of this doser proved dead", "Fuse of this heater out and tagged"]
+wrong = "The sleeve is lifted at a slant and bends the head."
+facts = ["height-above"]
+who = ["2 mechanics", "1 crane driver", "1 rigger", "1 electrician"]
+hours = [1, 2]
+
+[[step]]
+id = "believe"
+do = "Compare the new sensor with the other three for a day"
+say = "Read it every hour and write it down beside the others; it is still not in the mean. In the first hours it creeps: the ceramic takes on oxygen from the lead. When it has stood still for a day, calculate the oxygen from its voltage and its temperature. It should differ from the other three by no more than a factor of 1.5, 12 mV. Then switch on a doser of the other station by hand, for the one here would reach this sensor first. Wait until the two sensors in the middle of the lid have risen by a fifth too, and see whether the new one goes along. A sensor that always says the same is broken, even if what it says is right."
+show = ["lead-sensor", "sensor-plug"]
+then = ["New sensor warm for a day, its voltage no longer creeps", "It agrees with the other three within a factor of 1.5, at two levels of oxygen"]
+wrong = "It is new, so it is right, and the other three are set to it."
+facts = ["voltage", "voltage-tenth", "sensor-warm", "sensors"]
+who = ["2 operators", "1 chemist"]
+hours = [24, 48]
+
+[[step]]
+id = "hand-back"
+do = "Put it back into the mean, and the dosers on automatic"
+say = "Take sensor 1 back into the mean and write the day into the log, with what the old one looked like. Set the dosers to automatic and watch until they have switched on and off once by themselves; that can take three days. One question stays open: the other three are as old as the one that failed. Put them on the list."
+show = ["lead-sensor", "doser-head"]
+hold = { ask = "Has the new sensor agreed with the others for a day, and gone along when the oxygen rose?", by = "the shift supervisor", then = ["It agrees with the other three within a factor of 1.5, at two levels of oxygen"] }
+critical = "From here on the plant doses by what these sensors say, and nobody looks every hour."
+ends = ["Sensor 1 taken out of the mean, written in the log", "Dosers on hand, not automatic"]
+wrong = "Nobody asks why the old one drifted. In half a year the next one follows."
+facts = ["sensors", "doses", "steel-takes"]
+who = ["2 operators", "1 chemist", "1 shift supervisor"]
+hours = [0.5, 1]

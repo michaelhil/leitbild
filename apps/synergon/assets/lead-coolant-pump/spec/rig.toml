@@ -1,4 +1,4 @@
-# The lead pump of LFR-01, our own fictional lead-cooled plant of the simulation in Leitbild: one of eight that hang from the lid of the reactor vessel. Fictional: its duty,
+# The lead pump of LFR-01, our own fictional lead-cooled plant: one of eight that hang from the lid of the reactor vessel. Fictional: its duty,
 # speed and outer sizes are that plant's, worked out by us; no maker's drawing was followed.
 # Its facts (duty, masses, materials, what must be off first) are the shared component's (packages/components/src/common/lead-coolant-pump); the build does not read them;
 # a test compares the sizes that are drawn too (`fact` in params/).
@@ -48,7 +48,7 @@ rotor_iron     = { color = "#7d888f", metallic = 0.65, roughness = 0.4 }
 gas_pipe       = { color = "#b9c2c9", metallic = 0.75, roughness = 0.35 }
 vessel_steel   = { color = "#83898c", metallic = 0.35, roughness = 0.6 }
 lid_steel      = { color = "#a0a5a4", metallic = 0.3, roughness = 0.6 }
-shield_steel   = { color = "#b9bdbd", metallic = 0.7, roughness = 0.35 }
+foil           = { color = "#d9d6c8", metallic = 0.6, roughness = 0.4 }       # insulation under the lid: steel foil in cans, as at the vessel
 generator_steel = { color = "#8c9499", metallic = 0.4, roughness = 0.55 }
 tube_steel     = { color = "#b7a68f", metallic = 0.5, roughness = 0.45 }
 lead_cold      = { color = "#6f8398", metallic = 0.4, roughness = 0.3 }

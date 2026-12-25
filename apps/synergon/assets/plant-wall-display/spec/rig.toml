@@ -1,0 +1,30 @@
+# One picture of a control room's overview wall: 3.25 m wide, 1.37 m high, its lower edge 1.65 m above the floor, so that people seated in two rows see all of it over
+# the consoles. Three side by side make a wall of 9.74 m with no visible gap. Below it the wall is closed down to the floor. A concept: our own shape.
+#
+# Frame: metres, right-handed, Z up. The picture faces -X. The origin is on the floor, on the face of the wall behind, in the middle of the width.
+
+asset = "plant-wall-display"
+title = "Plant wall display"
+frame = "Metres, right-handed, Z up. The picture faces -X. The origin is on the floor, on the face of the wall behind, in the middle of the width."
+groups = ["wall"]
+stage = { min = [-1, -1.8, -0.05], max = [0.3, 1.8, 3.3] }
+
+[budget]
+triangles = 6000
+primitives = 14
+
+[materials]
+cladding = { color = "#6f7d84", roughness = 0.7 }       # quiet blue-grey below the picture
+frame_dark = { color = "#25282a", roughness = 0.6 }
+screen_dark = { color = "#07090b", roughness = 0.3 }
+
+[nodes]
+C_wall = { label = "Plant wall display", assembly = true }
+D_floor = { parent = "C_wall", label = "Floor anchor: on the floor, on the face of the wall behind" }
+C_mount = { parent = "C_wall", group = "wall", label = "Frame on the wall, with a foot on the floor", tags = ["structure", "floor"] }
+C_cladding = { parent = "C_wall", group = "wall", label = "Panels below the picture", tags = ["structure"] }
+C_panel = { parent = "C_wall", group = "wall", label = "Display", pos = ["-wall.deep", "0", "wall.low + wall.size[1] / 2"], tags = ["display"] }
+S_screen = { parent = "C_panel", group = "wall", label = "Picture", pos = ["-wall.lift", "0", "0"], tags = ["display"] }
+D_screen_center = { parent = "S_screen", label = "Middle of the picture; -x points into the room, z up" }
+D_port_power = { parent = "C_panel", label = "Power inlet", pos = ["wall.thick", "ports.power_y", "-wall.size[1] / 2 + ports.up"], rpy = ["pi", "0", "0"], port = { class = "power.c14", dir = "in", wiring = "cord", load = "ports.power_load" } }
+D_port_video = { parent = "C_panel", label = "Video input", pos = ["wall.thick", "ports.video_y", "-wall.size[1] / 2 + ports.up"], rpy = ["pi", "0", "0"], port = { class = "video.hdmi", dir = "in", wiring = "cord" } }

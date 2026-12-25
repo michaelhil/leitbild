@@ -1,0 +1,82 @@
+# How the unit of a power station is joined to its switchyard: the 24 kV bus from the hall to three single-phase transformers and three smaller ones for the house,
+# the star point, and one overhead span to the yard. The transformers themselves are components of their own. Fictional; for understanding and planning, not for
+# carrying out work.
+#
+# Does the value set fit together? (own arithmetic)
+#   bus       1,375 MVA / (1.732 x 24 kV) = 33.1 kA in each phase; 33.1 / 1.732 = 19.1 kA in each winding, because the three windings make a ring.
+#   wires     1,250 MW at 420 kV is about 1,720 A in each phase.
+#   span      140 m, sag 4 m: more than 13 m above the ground everywhere before the last drop.
+label = "Connection of a unit to its switchyard, 24 and 420 kV"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+limits = { value = "A fictional connection. Its arrangement is our own choice, and it is no drawing of a real station.", label = "Our own, no real plant" }
+function = { value = "Brings the power out of the turbine hall to the transformers and on to the switchyard. When the turbine has stopped, the grid feeds the house backwards the same way, as long as the breaker of the generator is open.", label = "What it does" }
+sources = { value = [
+  "[1] Regulator's review of a passive pressurized water reactor, chapter 8, https://www.nrc.gov/reading-rm/doc-collections/nuregs/staff/sr1793/, read",
+  "[2] Maker's summary of the target plant's design, 2003, https://www.apcnean.org.ar/arch/3e139fc91ebe2e675db2194460badc7c.pdf, extract",
+  "[3] Guide to the design of open-air substations, quoting IEC 61936-1, https://electrical-equipment-factory.com/blog/air-insulated-substation-design-guide, read",
+], label = "Sources" }
+voltage-low = { value = "24 kV", label = "Voltage of the bus", class = "document", evidence = "[2] states it." }
+current-low = { value = "33.1 kA", label = "Current in each phase of the bus at full power", class = "computed", evidence = "1,375 MVA at 24 kV." }
+current-winding = { value = "19.1 kA", label = "Current in each transformer's winding", class = "computed", evidence = "The windings make a ring, so each carries the bus's current divided by 1.732." }
+voltage-high = { value = "420 kV", label = "Highest voltage of the wires", class = "decided", evidence = "The voltage of the grid the plant feeds." }
+bus-diameter = { value = "1.1 m", range = 0.2, label = "Diameter of a phase of the bus, with its housing", class = "decided", evidence = "Extracts on isolated-phase bus give 1.3 to 1.5 m for this current with air standing still; ours is cooled by a fan." }
+bus-step = { value = "2.1 m", label = "From one phase of the bus to the next", class = "decided", evidence = "Between the 1.65 and 2.1 m that extracts on generator breakers give." }
+span = { value = "140 m", label = "Length of the overhead span to the switchyard", class = "decided", evidence = "Own: no tower needed, room for roads and cranes, and the yard is away from a transformer fire." }
+clearance-earth = { value = "3.4 m", label = "Least distance in air from a live part to anything earthed", class = "document", evidence = "[3] for an impulse of 1,425 kV." }
+clearance-phases = { value = "4.2 m", label = "Least distance in air between two phases", class = "document", evidence = "[3] for an impulse of 1,425 kV." }
+
+[types.bus]
+is = "machine-part"
+label = "Bus from the hall"
+[types.bus.properties]
+function = { value = "One conductor for each phase, each in an earthed tube of its own, so that a fault between two phases cannot happen." }
+material = { value = "Aluminium" }
+[types.taps]
+is = "machine-part"
+label = "Taps to the transformers"
+[types.taps.properties]
+function = { value = "Join the windings of the three transformers in a ring, each between two phases, and feed the three transformers of the house." }
+[types.star-point]
+is = "machine-part"
+label = "Star point"
+[types.star-point.properties]
+function = { value = "Joins the far ends of the three high-voltage windings and leads them to earth at one place." }
+[types.arresters]
+is = "machine-part"
+label = "Surge arresters"
+[types.arresters.properties]
+function = { value = "Lead lightning to earth before it reaches the transformers." }
+[types.portal]
+is = "machine-part"
+label = "Portal at the transformers"
+[types.portal.properties]
+function = { value = "Holds the wires high. Its legs stand so wide that any of the three transformers can be pulled out between them." }
+[types.wires]
+is = "machine-part"
+label = "Wires to the switchyard"
+[types.wires.properties]
+function = { value = "Three phases with their insulators, and an earthed wire beside them that catches lightning. On the other side the earthed wires of the next line do that." }
+[types.cells]
+is = "machine-part"
+label = "Oil pits and fire walls"
+[types.cells.properties]
+function = { value = "A pit under each transformer catches its oil between stones, where a fire goes out. The walls keep a burning transformer from its neighbours." }
+material = { value = "Concrete" }
+
+[parts]
+bus = { is = "./bus" }
+taps = { is = "./taps" }
+star-point = { is = "./star-point" }
+arresters = { is = "./arresters" }
+portal = { is = "./portal" }
+wires = { is = "./wires" }
+cells = { is = "./cells" }
+
+[carried.synergon]   # the scene it stands in (apps/synergon/scenes/standing.ts)
+scene = "1f0c5a52-7c1e-4b7a-9d53-0a6e2b9c4d03"

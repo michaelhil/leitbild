@@ -1,0 +1,62 @@
+# The connection of the unit. Lists name their numbers in the evidence, in order. "Own" means our own choice.
+
+[cell]
+at = { value = [12, 0, -12], unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Places of the three transformers, phases C, B and A: the spacing in the transformer's own facts." }
+all = { value = [24, 12, 0, -12], unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Every cell, the spare transformer's too." }
+walls = { value = [[0, -18, 16, 0.3, 10.2], [-3, -55, 12, 0.3, 8]], unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The last wall of each row of cells, as the others: place along and across, length, thickness, height." }
+
+[bus]
+at = { value = [-14.1, -12, -9.9], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: phases C, B, A, from the hall outwards." }
+radii = { value = [0.55, 0.3], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a phase and a tap, with their housings." }
+high = { value = 8, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: middle, above every road and door here." }
+tap = { value = 6.6, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: height at which a tap crosses under the other phases." }
+ends = { value = [13.6, -50.9], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+hall = { value = [-22, 14], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the hall's wall, and the height at which the bus leaves it." }
+hall_phases = { value = [8.1, 6, 3.9], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+frames = { value = [12, 0, -12, -21.5, -33.5, -45.5], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: places of the steel frames under it." }
+frame = { value = [0.2, 0.3], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: width of the steel, depth of its beam." }
+
+[house]
+along = { value = -3, unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Own: the smaller transformers stand 3 m nearer the hall." }
+at = { value = [-25, -37, -49], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: places of the three transformers that feed the house." }
+terminals = { value = [-6.4, 1.1, 5.2], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: their terminals: along x, from phase to phase, height." }
+
+[star]
+at = { value = [8.5, 6], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the bar that joins the three neutral ends: along x, height." }
+radius = { value = 0.04, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+earth = { value = 6, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the one lead goes down to earth." }
+foot = { value = [0.9, 0.09, 0.16, 6], unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: insulators under it: height, core and sheds in metres, how many sheds." }
+
+[gate]
+at = { value = [16, 18, 20], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: portal: along x, legs from the middle, height of the wires." }
+arrester = { value = [12, 10], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: along x, height of its terminal: 3.4 m and more above the star bar." }
+
+[line]
+long = { value = 140, unit = "m", fact = "span", class = "assumed", basis = "convention", tier = "layout", evidence = "As the facts say." }
+phases = { value = [-12, 0, 12], unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The transformers' places, seen from the yard." }
+portal_phases = { value = [-5.5, 0, 5.5], unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The switchyard row's places, seen from the yard." }
+heights = { value = [20, 20], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: at both portals." }
+sag = { value = 4, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Computed for this span at a low pull." }
+hang = { value = [5.3, 4.2], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from the portal at the transformers and from the yard's to the live end." }
+string = { value = 3.7, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: length of a string of insulators." }
+down = { value = [3, 7.5], unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The row's first apparatus: beyond the portal, height of its terminal." }
+wire = { value = 0.02, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius." }
+peaks = { value = [18, 20.9], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the earth wires' ends at the portal: from the middle, height." }
+portal_legs = { value = [10.5, 20.9], unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The row's portal." }
+
+# posts and portal as in the switchyard row
+[post]
+foot = { value = [0.9, 0.25], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: concrete foot: side, height." }
+stand = { value = [0.26, 3.75], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: steel stand: side, height; every insulator begins 2.5 m or more above the ground." }
+plate = { value = [0.5, 0.04], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+insulator = { value = [0.11, 0.19, 8, 10], unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: core and sheds in metres, how many sheds, sides." }
+high = { value = 3.35, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Published length of a post insulator." }
+head = { value = [0.09, 0.4], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: metal head: radius, height." }
+
+[portal]
+leg = { value = [1.5, 0.8], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: width of a leg at its foot and at the beam." }
+beam = { value = 0.9, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: width and height of the beam." }
+fields = { value = [14, 20], unit = "count", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: fields of a leg and of a beam." }
+bars = { value = [0.055, 0.03], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radii of long and slanting bars." }
+tip = { value = [28, 0.05], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: height of the lightning rod, radius at its foot." }
+foot = { value = [2.2, 0.4], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: concrete foot: side, height." }

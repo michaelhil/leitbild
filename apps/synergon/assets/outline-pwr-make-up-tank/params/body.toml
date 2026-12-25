@@ -1,0 +1,4 @@
+# A tank of LD-01 in outline: full of cold water with boron, higher than the reactor, so that the water runs in by its own weight. Lists name their numbers in the evidence, in order; "own" is our choice.
+[body]
+tank = { value = [2.5, 0.35, 6.25], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "calculated for the published 70.8 m3: radius, height of its lowest point, height over all." }
+skirt = { value = [1.7, 0.08, 1], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: radius, wall, height." }

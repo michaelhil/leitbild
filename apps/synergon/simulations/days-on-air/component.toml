@@ -1,0 +1,48 @@
+# What the run of the vessel's air cooling needs beside the cooling: the heat a core still makes, how the lead keeps and moves heat, and what only the picture needs. The numbers are
+# those with which LFR-01, our own simulated plant, calculates; they are written again here, and the run is held against that plant's results (model.test.ts).
+label = "Reactor full of lead, shut down and without power"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+# the heat the core still makes: 23 groups that die away, each by its own time
+decay-heat = { value = [0.000528, 0.6859, 0.4075, 0.2194, 0.05770, 0.02253, 0.003339, 0.0009367, 0.0008090, 0.0001957, 0.00003261, 0.000007583, 0.000002519, 4.984e-7, 1.852e-7, 2.659e-8, 2.236e-9, 8.958e-12, 8.597e-11, 2.107e-14, 7.122e-16, 8.113e-17, 9.468e-17], label = "Heat after one fission, group by group, MeV in a second", class = "document", evidence = "Published table for uranium-235 split by slow neutrons, as the plant simulation uses it. This core splits plutonium with fast ones: good to about a tenth." }
+decay-rates = { value = [2.722, 1.026, 0.3142, 0.1179, 0.03437, 0.01176, 0.003607, 0.001396, 0.0006261, 0.0001892, 0.00005507, 0.00002097, 0.000009994, 0.000002540, 6.633e-7, 1.228e-7, 2.716e-8, 3.296e-9, 7.423e-10, 2.468e-10, 1.560e-13, 2.257e-14, 2.050e-14], label = "How fast each group dies away, share in a second", class = "document", evidence = "The same table." }
+fission-heat = { value = 200, label = "Heat of one fission, MeV", class = "decided", evidence = "As the plant simulation." }
+captures = { value = 0.6, label = "Neutrons caught by uranium-238 for each fission", class = "decided", evidence = "As the plant simulation. They make uranium-239 and neptunium-239, which give heat too." }
+uranium-heat = { value = 0.474, label = "Heat of one uranium-239, MeV", class = "document", evidence = "Tables of nuclides, as the plant simulation." }
+neptunium-heat = { value = 0.419, label = "Heat of one neptunium-239, MeV", class = "document", evidence = "The same." }
+uranium-rate = { value = 0.000491, label = "How fast it dies away, share in a second", class = "document", evidence = "The same: half of it in 23.5 minutes." }
+neptunium-rate = { value = 0.00000341, label = "The same for neptunium-239", class = "document", evidence = "The same: half of it in 2.36 days." }
+time-at-power = { value = "4 y", unit = "y", label = "Time at full power before", class = "decided", evidence = "As the plant simulation." }
+# the lead and the steel in it
+hot-heat = { value = "68 MJ/K", unit = "MJ/K", label = "Heat for each degree: hot pool, core and steam generators", class = "computed", evidence = "From the layout; the three together 269, as the plant simulation." }
+upper-heat = { value = "62 MJ/K", unit = "MJ/K", label = "The same: upper part of the cold side", class = "computed", evidence = "The same." }
+cold-heat = { value = "96 MJ/K", unit = "MJ/K", label = "The same: lower part of the cold side", class = "computed", evidence = "The same." }
+bottom-heat = { value = "43 MJ/K", unit = "MJ/K", label = "The same: bottom of the vessel", class = "computed", evidence = "The same." }
+upper-share = { value = 0.45, label = "Share of the heat that goes through the wall beside the upper part", class = "computed", evidence = "Its share of the wall that the air touches." }
+bottom-share = { value = 0.15, label = "Share of the heat that goes through the round bottom", class = "computed", evidence = "Its share of the wall that the air touches." }
+lead-heat = { value = "0.146 kJ/kg", unit = "kJ/kg", label = "Heat of a kilogram of lead for each degree", class = "decided", evidence = "As the plant simulation." }
+lead-by-itself = { value = "232 kg/s", unit = "kg/s", label = "Lead that circulates by itself, moved by 1.1 MW", class = "computed", evidence = "As the plant simulation: about 3 % of full flow. It grows with the third root of the heat." }
+hot-start = { value = "823.15 K", unit = "K", label = "Hot side when the power goes", class = "computed", evidence = "As the plant simulation: 550 °C." }
+upper-start = { value = "741.15 K", unit = "K", label = "Upper part of the cold side when the power goes", class = "computed", evidence = "468 °C, as the plant simulation: some hot lead mixes in there." }
+cold-start = { value = "693.15 K", unit = "K", label = "Lower part of the cold side when the power goes", class = "computed", evidence = "420 °C, as the plant simulation." }
+fuel-gives = { value = "1300 MJ", unit = "MJ", label = "Heat that the fuel and the lead in the generators give off in the first minutes", class = "computed", evidence = "Set once so that the lead has as much heat after an hour as in the plant simulation. Here it is spread over all the lead at once." }
+bottom-start = { value = "693.15 K", unit = "K", label = "Bottom when the power goes", class = "computed", evidence = "420 °C, as the plant simulation." }
+third-start = { value = "671.2 K", unit = "K", label = "Lead on the third day", class = "computed", evidence = "398 °C, as the plant simulation starts its third day." }
+third-hour = { value = "72 h", unit = "h", label = "The third day begins", class = "decided", evidence = "Own choice of a start." }
+air-heat = { value = "1.007 kJ/kg", unit = "kJ/kg", label = "Heat of a kilogram of air for each degree", class = "decided", evidence = "Tables of materials." }
+hand-comes = { value = "60 h", unit = "h", label = "First start: somebody winds the dampers half shut after", class = "decided", evidence = "Own choice, so that it is seen." }
+winter = { value = "253.15 K", unit = "K", label = "Outside air: winter", class = "decided", evidence = "-20 °C, the coldest the plant calculates with." }
+summer = { value = "308.15 K", unit = "K", label = "Outside air: summer", class = "decided", evidence = "35 °C, the hottest." }
+# what only the picture needs
+arrow-step = { value = "600 mm", unit = "mm", label = "Arrows: from one to the next", evidence = "The size of the model." }
+arrow-time = { value = "8 h", unit = "h", label = "Arrows: time for one step at full air flow", evidence = "Own choice: two seconds when a day passes in six. In truth the air is through in half a minute." }
+gap-shines = { value = "70 m2", unit = "m2", label = "Gap between the two vessels: heat shines across as from a black wall of this size", class = "computed", evidence = "Own sum: 104 m² with dark steel on both sides, 0.8 of a black body." }
+gap-gas = { value = "260 W/K", unit = "W/K", label = "The same: what the gas in it carries for each degree", class = "decided", evidence = "Own estimate: 2.5 W on each square metre." }
+steel-grows = { value = "0.13 mm", unit = "mm", label = "How much deeper the outer vessel hangs for each degree that it is hotter itself", class = "computed", evidence = "Own sum: 7 m of steel." }
+bends = { value = 0.7, label = "How well air gets through what a leaf leaves free", class = "decided", evidence = "Own: the usual narrowing behind a sharp edge." }
+duct-share = { value = 93, label = "What the whole way takes of the pull, against one open damper's swing of the air", class = "computed", evidence = "Own sum: 110 Pa, and 1.2 Pa for the moving air in a cold duct." }

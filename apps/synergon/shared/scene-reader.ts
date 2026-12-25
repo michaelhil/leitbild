@@ -174,7 +174,7 @@ export function viewScene(scene: Scene, told: Told, build: (release: string) => 
       const { drawn_by, reaches, ...rest } = x, station = drawn_by === undefined ? p.parent : undefined, aims = reaches && { aims: aimsOf(reaches, station) as Raw };
       const state = { ...rest, preset: rest.preset ?? null, ...(station !== undefined && aims) }, drawn = drawn_by === undefined ? undefined : release(drawn_by);
       if (p.parent !== undefined) seated.push({ id, label: label(p), seat: p.parent, ...(drawn !== undefined && { sit: { release: drawn, ...aims } }), state: state as unknown as PersonState } as RoomPerson);
-      else if (p.pose) standing.push({ id, label: label(p), stand: { x: p.pose.pos[0], y: p.pose.pos[1], heading: p.pose.turn, release: drawn ?? "", ...aims }, state: state as unknown as PersonState } as RoomPerson);
+      else if (p.pose) standing.push({ id, label: label(p), stand: { x: p.pose.pos[0], y: p.pose.pos[1], ...(p.pose.pos[2] !== 0 && { z: p.pose.pos[2] }), heading: p.pose.turn, release: drawn ?? "", ...aims }, state: state as unknown as PersonState } as RoomPerson);
     } else if (is === "cable-way") trays[id] = { kind: "tray", ...(label(p) !== undefined && { label: label(p) }), ...x } as unknown as TrayPart;
     else if (SOURCES.has(is)) {
       const run = told.runs?.[id];
@@ -183,7 +183,7 @@ export function viewScene(scene: Scene, told: Told, build: (release: string) => 
       const { light, shows: on, ...pose } = x;
       if (light) lamps[id] = light;
       if (on) shows[id] = pictures(on as Raw);
-      assets.push({ id, label: label(p) ?? id, release: release(is), x: p.pose.pos[0], y: p.pose.pos[1], yaw: p.pose.turn, pose: pose as Record<string, JointValue>, path: p.path, ...(p.parent !== undefined && { parent: p.parent }) });
+      assets.push({ id, label: label(p) ?? id, release: release(is), x: p.pose.pos[0], y: p.pose.pos[1], ...(p.pose.pos[2] !== 0 && { z: p.pose.pos[2] }), yaw: p.pose.turn, pose: pose as Record<string, JointValue>, path: p.path, ...(p.parent !== undefined && { parent: p.parent }) });
     }
   }
   // the ceiling lights are the first room's only (lighting.set refuses them for another room); daylight, screens and lamps

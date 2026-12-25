@@ -1,0 +1,174 @@
+# The reactor vessel of LFR-01, our own fictional lead-cooled plant, with everything that stands and hangs in it. Fictional: its sizes are that
+# plant's, worked out by us; no drawing of a real plant was followed.
+# Its facts (duty, masses, materials, what must be off first) are the shared component's (packages/components/src/common/lead-pool-vessel); the build does not read them;
+# a test compares the sizes that are drawn too (`fact` in params/).
+#
+# Names: a part of the shared component called "guard-vessel" is the node C_guard_vessel here, and its connection "argon-in" is at D_argon_in.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the axis, at the top of the vessel's lid; the middle of the fuel is at -6.0. X goes through a pump, a heater
+# and a relief pipe, and so does the cut through y = 0: there it shows the most. In the plant's own plan that is the direction of 22.5 degrees, so a scene turns the vessel by 22.5.
+asset = "lead-pool-vessel"
+title = "Reactor vessel full of lead"
+frame = "Metres, right-handed, Z up. The origin is on the axis, at the top of the vessel's lid; X goes through a pump. In the plant's plan this is the direction of 22.5 degrees."
+groups = ["vessel", "lid", "core", "heads", "inside", "machines", "heaters", "lead"]
+stage = { min = [-3.7, -3.7, -7.8], max = [3.7, 3.7, 2.7] }
+whole = ["C_rods", "C_beads_down", "C_beads_up"]
+
+# For a building: closed above, one sector left open for good (params/light.toml). Pumps and steam generators are models of their own there; the bolts of the lid and the
+# insulation under it are left out. The lead belongs to the vessel and to the barrel in it: a scene leaves out what is tagged `surroundings`, and parts of
+# its own would have to be as big as the full model's, which shows only the half behind its cut. Its two colours are lighter and shine a little, for the opening lies in shadow.
+[light]
+groups = ["vessel", "lid", "core", "heads"]
+materials = { well_steel = "heater_paint", heater_steel = "heater_paint", relief_paint = "pipe_steel", lead_cold = "lead_cold_far", lead_hot = "lead_hot_far" }
+triangles = 40000
+
+[materials]
+vessel_steel    = { color = "#83898c", metallic = 0.35, roughness = 0.6 }
+guard_steel     = { color = "#6f787d", metallic = 0.35, roughness = 0.62 }
+lid_steel       = { color = "#a0a5a4", metallic = 0.3, roughness = 0.6 }
+foil            = { color = "#d9d6c8", metallic = 0.6, roughness = 0.4 }      # insulation: steel foil in cans
+plug_steel      = { color = "#b2b0a6", metallic = 0.35, roughness = 0.55 }
+shield_steel    = { color = "#b9bdbd", metallic = 0.6, roughness = 0.4 }
+barrel_steel    = { color = "#a9b1b5", metallic = 0.5, roughness = 0.45 }
+plate_steel     = { color = "#8f9a90", metallic = 0.45, roughness = 0.5 }
+reflector_steel = { color = "#c3c0b4", metallic = 0.5, roughness = 0.45 }
+guide_steel     = { color = "#c8cdd0", metallic = 0.6, roughness = 0.4 }
+assembly_steel  = { color = "#a7adb0", metallic = 0.5, roughness = 0.45 }
+fuel            = { color = "#b9a640", metallic = 0.15, roughness = 0.5 }      # the kinds of place in the core have a colour each
+rod_heavy       = { color = "#3f4a6b", metallic = 0.2, roughness = 0.5 }
+rod_light       = { color = "#5f8f86", metallic = 0.2, roughness = 0.5 }
+rod_control     = { color = "#8a5a86", metallic = 0.2, roughness = 0.5 }
+drive_paint     = { color = "#6f8794", metallic = 0.05, roughness = 0.55 }
+motor_paint     = { color = "#4b6472", metallic = 0.05, roughness = 0.55 }
+casing_paint    = { color = "#d3a83a", metallic = 0.0, roughness = 0.55 }
+generator_steel = { color = "#8c9499", metallic = 0.4, roughness = 0.55 }
+tube_steel      = { color = "#b7a68f", metallic = 0.5, roughness = 0.45 }
+shaft_steel     = { color = "#ced3d6", metallic = 0.85, roughness = 0.25 }
+copper          = { color = "#a9603a", metallic = 0.7, roughness = 0.45 }
+pipe_steel      = { color = "#c2c6c8", metallic = 0.75, roughness = 0.4 }
+relief_paint    = { color = "#7f9a78", metallic = 0.1, roughness = 0.55 }
+well_steel      = { color = "#9aa2a6", metallic = 0.6, roughness = 0.42 }
+heater_steel    = { color = "#d6d2c4", metallic = 0.5, roughness = 0.4 }
+heater_paint    = { color = "#c2643c", metallic = 0.1, roughness = 0.5 }       # what heats: one colour, found at once
+magnesia        = { color = "#f0ede2", metallic = 0.0, roughness = 0.8 }
+wire            = { color = "#d8491f", metallic = 0.1, roughness = 0.5 }
+seal_ring       = { color = "#3b3f44", metallic = 0.1, roughness = 0.5 }
+dial            = { color = "#f4f4ee", metallic = 0.0, roughness = 0.6 }
+fastener        = { color = "#4c5054", metallic = 0.6, roughness = 0.48 }
+lead_cold       = { color = "#6f8398", metallic = 0.4, roughness = 0.3 }
+lead_hot        = { color = "#b5705a", metallic = 0.4, roughness = 0.3 }
+lead_cold_far   = { color = "#8798a8", metallic = 0.0, roughness = 0.5, emissive = "#232b33" }      # only in the light version
+lead_hot_far    = { color = "#bf6a5a", metallic = 0.0, roughness = 0.5, emissive = "#451f18" }
+bead            = { color = "#e0701c", metallic = 0.0, roughness = 0.4 }
+
+[nodes]
+C_lead_pool_vessel = { label = "Reactor vessel full of lead", assembly = true }
+D_floor = { parent = "C_lead_pool_vessel", label = "Top of the vessel's lid", pos = ["0", "0", "0"] }
+
+# ---- what holds the lead
+C_vessel = { parent = "C_lead_pool_vessel", group = "vessel", label = "Vessel" }
+C_guard_vessel = { parent = "C_lead_pool_vessel", group = "vessel", label = "Guard vessel" }
+
+# ---- the lid and what closes its middle
+C_lid = { parent = "C_lead_pool_vessel", group = "lid", label = "Lid" }
+C_lid_insulation = { parent = "C_lid", group = "inside", label = "Insulation under the lid" }
+C_lid_bolts = { parent = "C_lead_pool_vessel", group = "inside", label = "Bolts of the lid" }
+C_centre_plug = { parent = "C_lead_pool_vessel", group = "lid", label = "Centre plug" }
+C_rod_drives = { parent = "C_lead_pool_vessel", group = "lid", label = "Drives of the sixteen rods, in outline" }
+C_guide_tubes = { parent = "C_centre_plug", group = "core", label = "Guide tubes of the rods" }
+
+# ---- what stands inside
+C_core_barrel = { parent = "C_lead_pool_vessel", group = "core", label = "Core barrel with its ducts" }
+C_support_plate = { parent = "C_core_barrel", group = "inside", label = "Support plate under the core" }
+C_fuel = { parent = "C_lead_pool_vessel", group = "core", label = "Fuel: 84 assemblies, in outline" }
+C_rod_places = { parent = "C_lead_pool_vessel", group = "inside", label = "Places of the rods: 12 for shutdown, 4 for control" }
+C_rods = { parent = "C_rod_places", group = "inside", label = "Rods that stand in the cut: two for shutdown, one for control", joints = ["J_rods"] }
+C_reflector = { parent = "C_lead_pool_vessel", group = "inside", label = "Reflector of steel blocks" }
+C_shield = { parent = "C_lead_pool_vessel", group = "inside", label = "Neutron shield" }
+C_level_gauges = { parent = "C_lead_pool_vessel", group = "inside", label = "Level gauges with thermometers" }
+
+# ---- the machines that hang from the lid
+C_steam_generator = { parent = "C_lead_pool_vessel", group = "machines", label = "Steam generator, drawn without the front of its shell" }
+C_steam_generators = { parent = "C_lead_pool_vessel", group = "machines", label = "The other seven steam generators, in outline" }
+C_pump = { parent = "C_lead_pool_vessel", group = "machines", label = "Lead pump" }
+C_pumps = { parent = "C_lead_pool_vessel", group = "machines", label = "The other seven lead pumps" }
+C_small_places = { parent = "C_lead_pool_vessel", group = "lid", label = "Two tall relief pipes (green), oxygen, argon, a place that is free" }
+
+# ---- one lead heater with its parts, and the other five
+C_heater_well = { parent = "C_lead_pool_vessel", group = "heads", label = "Well of the lead heater" }
+C_well_bolts = { parent = "C_lead_pool_vessel", group = "heaters", label = "Bolts of the well", from = [-58, 68] }
+C_heater_seal = { parent = "C_lead_pool_vessel", group = "heaters", label = "Metal seal of the heater", from = [-58, 68] }
+C_heater_cartridge = { parent = "C_lead_pool_vessel", group = "heaters", label = "Heating cartridge, 7 m long", from = [-49, 13] }
+C_cartridge_bolts = { parent = "C_lead_pool_vessel", group = "heaters", label = "Bolts of the cartridge", from = [-58, 68] }
+C_heater_head = { parent = "C_lead_pool_vessel", group = "heads", label = "Head of the heater", from = [-58, 68] }
+C_heater_plug = { parent = "C_lead_pool_vessel", group = "heaters", label = "Cable plug", from = [-58, 68] }
+C_helium_valve = { parent = "C_lead_pool_vessel", group = "heaters", label = "Valve and gauge for the helium", from = [-58, 68] }
+C_heaters = { parent = "C_lead_pool_vessel", group = "heads", label = "The other five lead heaters" }
+
+# ---- the lead as it is drawn
+C_lead = { parent = "C_lead_pool_vessel", group = "lead", label = "Lead", assembly = true, tags = ["surroundings"] }
+C_cold_lead = { parent = "C_lead", group = "lead", label = "Cold lead, 420 °C" }
+C_cold_surface = { parent = "C_lead", group = "lead", label = "Surface of the cold lead", joints = ["J_cold_level"] }
+C_hot_lead = { parent = "C_lead", group = "lead", label = "Hot lead, 550 °C" }
+C_hot_surface = { parent = "C_lead", group = "lead", label = "Surface of the hot lead", joints = ["J_hot_level"] }
+C_beads_down = { parent = "C_lead", group = "lead", label = "Beads that run down with the cold lead", joints = ["J_beads_down"] }
+C_beads_up = { parent = "C_lead", group = "lead", label = "Beads that run up with the hot lead", joints = ["J_beads_up"] }
+
+# ---- the gap between the two vessels: what tells of a leak, and the lead that has run into it
+C_leak_gauges = { parent = "C_lead_pool_vessel", group = "lead", label = "Leak gauges in the gap: rods" }
+C_leak_floats = { parent = "C_leak_gauges", group = "lead", label = "Leak gauges in the gap: floats", joints = ["J_leak"] }
+C_leaked_lead = { parent = "C_lead_pool_vessel", group = "lead", label = "Lead that has leaked into the gap", assembly = true, tags = ["surroundings"] }
+C_leaked_bottom = { parent = "C_leaked_lead", group = "lead", label = "Leaked lead in the round bottom", joints = ["J_leaked_bottom"] }
+C_leaked_1 = { parent = "C_leaked_lead", group = "lead", label = "Leaked lead, ring 1 from below", joints = ["J_leaked_1"] }
+C_leaked_2 = { parent = "C_leaked_lead", group = "lead", label = "Leaked lead, ring 2 from below", joints = ["J_leaked_2"] }
+C_leaked_3 = { parent = "C_leaked_lead", group = "lead", label = "Leaked lead, ring 3 from below", joints = ["J_leaked_3"] }
+C_leaked_4 = { parent = "C_leaked_lead", group = "lead", label = "Leaked lead, ring 4 from below", joints = ["J_leaked_4"] }
+C_leaked_5 = { parent = "C_leaked_lead", group = "lead", label = "Leaked lead, ring 5 from below", joints = ["J_leaked_5"] }
+C_leaked_6 = { parent = "C_leaked_lead", group = "lead", label = "Leaked lead, ring 6 from below", joints = ["J_leaked_6"] }
+# ---- connections: z points out
+D_argon_in = { parent = "C_small_places", label = "Argon in", pos = ["places.inner[0] * cos(3 * pi / 4)", "places.inner[0] * sin(3 * pi / 4)", "small.argon[1]"] }
+D_argon_out = { parent = "C_small_places", label = "Argon out, to its filter", pos = ["-places.inner[0]", "0", "small.argon[1]"] }
+D_relief = { parent = "C_small_places", label = "Relief pipe, one of two: to the relief tank", pos = ["places.inner[0]", "0", "small.relief[4]"] }
+D_steam = { parent = "C_steam_generator", label = "Steam to the turbine, from one of eight steam generators", pos = ["places.generator[0] * cos(places.half) + generator.pipes[4] * cos(places.half) + generator.pipes[2] * sin(places.half)", "places.generator[0] * sin(places.half) + generator.pipes[4] * sin(places.half) - generator.pipes[2] * cos(places.half)", "generator.pipes[3]"], rpy = ["0", "pi / 2", "places.half"] }
+D_feedwater = { parent = "C_steam_generator", label = "Feedwater, to one of eight steam generators", pos = ["places.generator[0] * cos(places.half) + generator.pipes[4] * cos(places.half) - generator.pipes[2] * sin(places.half)", "places.generator[0] * sin(places.half) + generator.pipes[4] * sin(places.half) + generator.pipes[2] * cos(places.half)", "generator.pipes[3]"], rpy = ["0", "pi / 2", "places.half"] }
+D_heater_power = { parent = "C_heater_plug", label = "Power of one of six lead heaters", pos = ["places.outer[0]", "0", "heater.plug[1]"] }
+
+[joints]
+J_cold_level = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "lead.cold_travel[0]", upper = "lead.cold_travel[1]", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_hot_level = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "lead.hot_travel[0]", upper = "lead.hot_travel[1]", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_rods = { type = "prismatic", axis = [0, 0, -1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "rods.stroke", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_beads_down = { type = "prismatic", axis = [0, 0, -1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "beads.step", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_beads_up = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "beads.step", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_leak = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "leak.rings * leak.ring", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_leaked_bottom = { type = "revolute", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "101 * pi / 100", neutral = "pi", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_leak", points = [["0", "pi"], ["leak.least", "0"], ["leak.rings * leak.ring", "0"]] } }
+J_leaked_1 = { type = "revolute", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "101 * pi / 100", neutral = "pi", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_leak", points = [["0", "pi"], ["(1 - 0.5) * leak.ring", "pi"], ["(1 - 0.5) * leak.ring + leak.least", "0"], ["leak.rings * leak.ring", "0"]] } }
+J_leaked_2 = { type = "revolute", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "101 * pi / 100", neutral = "pi", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_leak", points = [["0", "pi"], ["(2 - 0.5) * leak.ring", "pi"], ["(2 - 0.5) * leak.ring + leak.least", "0"], ["leak.rings * leak.ring", "0"]] } }
+J_leaked_3 = { type = "revolute", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "101 * pi / 100", neutral = "pi", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_leak", points = [["0", "pi"], ["(3 - 0.5) * leak.ring", "pi"], ["(3 - 0.5) * leak.ring + leak.least", "0"], ["leak.rings * leak.ring", "0"]] } }
+J_leaked_4 = { type = "revolute", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "101 * pi / 100", neutral = "pi", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_leak", points = [["0", "pi"], ["(4 - 0.5) * leak.ring", "pi"], ["(4 - 0.5) * leak.ring + leak.least", "0"], ["leak.rings * leak.ring", "0"]] } }
+J_leaked_5 = { type = "revolute", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "101 * pi / 100", neutral = "pi", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_leak", points = [["0", "pi"], ["(5 - 0.5) * leak.ring", "pi"], ["(5 - 0.5) * leak.ring + leak.least", "0"], ["leak.rings * leak.ring", "0"]] } }
+J_leaked_6 = { type = "revolute", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "101 * pi / 100", neutral = "pi", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_leak", points = [["0", "pi"], ["(6 - 0.5) * leak.ring", "pi"], ["(6 - 0.5) * leak.ring + leak.least", "0"], ["leak.rings * leak.ring", "0"]] } }
+
+[motion]
+J_cold_level = ["C_cold_surface"]
+J_hot_level = ["C_hot_surface"]
+J_rods = ["C_rods"]
+J_beads_down = ["C_beads_down"]
+J_beads_up = ["C_beads_up"]
+J_leak = ["C_leak_floats"]
+J_leaked_bottom = ["C_leaked_bottom"]
+J_leaked_1 = ["C_leaked_1"]
+J_leaked_2 = ["C_leaked_2"]
+J_leaked_3 = ["C_leaked_3"]
+J_leaked_4 = ["C_leaked_4"]
+J_leaked_5 = ["C_leaked_5"]
+J_leaked_6 = ["C_leaked_6"]
+
+# ---- how it is taken apart: the heater out of its well, the drives off the middle. Pumps and steam generators have pages of their own.
+[ways]
+C_heater_plug = { moves = "ways.heater_plug", with = "C_heater_head" }
+C_helium_valve = { moves = "ways.helium_valve", with = "C_heater_head" }
+C_heater_head = { moves = "ways.heater_head", with = "C_heater_cartridge" }
+C_cartridge_bolts = { moves = "ways.cartridge_bolts", with = "C_heater_cartridge" }
+C_heater_cartridge = { moves = "ways.heater_cartridge" }
+C_heater_seal = { moves = "ways.heater_seal" }
+C_rod_drives = { moves = "ways.rod_drives" }

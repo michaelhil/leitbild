@@ -1,0 +1,9 @@
+# One of the three trains that press the water into the steam generators of LD-01, in outline: booster pump, motor, gear and main pump on one base. Lists name their numbers in the evidence, in order; "own" is our choice.
+[body]
+base = { value = [14, 2.6, 0.5], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own, inside 14 x 4 x 3.5 m: length, width, height; the order of the machines is published for a plant of this type." }
+motor = { value = [-1.2, 4.4, 2.4, 2.5], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: place, length, width, height." }
+axis = { value = 1.5, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: height of the shaft." }
+booster = { value = [-5.4, 1.7, 0.75], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: place, length, radius." }
+gear = { value = [2.5, 1.6, 2, 1.7], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: place, length, width, height." }
+main = { value = [5.3, 2.4, 0.85], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: place, length, radius." }
+pipe = { value = [0.3, 1.9], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: radius of the pipes, height up to which they are drawn above the shaft." }
