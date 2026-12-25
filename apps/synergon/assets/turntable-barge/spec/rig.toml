@@ -1,0 +1,78 @@
+# A flat barge that carries a turntable for sea cable, partly full: 91 m long, no engine, towed by a tug or moored at the works' quay. Its facts are the shared component's
+# (packages/components/src/common/turntable-barge). Fictional in name: it bears no mark and no word.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is amidships on the middle line at the waterline it floats at with its table and the cable drawn; X points ahead, to the towing
+# brackets, Y to port. The table stands in a frame of its own on the deck (C_turntable), turned so that its loading tower is aft; it is drawn by the land turntable's functions.
+# It has no motion of its own but the table's: how it is towed is the vessel run's. No [ways] and no clearance.
+
+asset = "turntable-barge"
+title = "Turntable barge"
+frame = "Metres, right-handed, Z up. The origin is amidships on the middle line at the waterline; X points ahead, Y to port."
+groups = ["hull", "table", "loading", "lamps"]
+stage = { min = [-47, -15, -3.5], max = [47, 15, 17] }
+
+[light]
+groups = ["hull", "table", "loading", "lamps"]
+triangles = 19000
+
+[materials]
+yellow         = { color = "#dfa91a", metallic = 0.1, roughness = 0.55 }
+steel_grey     = { color = "#7b8388", metallic = 0.5, roughness = 0.55 }
+steel_dark     = { color = "#3a3e42", metallic = 0.5, roughness = 0.60 }
+drive_blue     = { color = "#35506b", metallic = 0.2, roughness = 0.50 }
+cabin_white    = { color = "#e4e6e4", metallic = 0.1, roughness = 0.45 }
+glass_dark     = { color = "#22282d", metallic = 0.0, roughness = 0.15 }
+concrete_plain = { color = "#a9a59c", metallic = 0.0, roughness = 0.92 }
+cable_black    = { color = "#1d1e20", metallic = 0.0, roughness = 0.70 }
+hull_red      = { color = "#6d2f28", metallic = 0.0, roughness = 0.80 }   # under water
+hull_blue     = { color = "#2f4a5e", metallic = 0.1, roughness = 0.60 }
+deck_grey     = { color = "#6b6e6c", metallic = 0.1, roughness = 0.85 }
+fitting_black = { color = "#26282a", metallic = 0.3, roughness = 0.60 }
+tyre_black    = { color = "#1f2021", metallic = 0.0, roughness = 0.90 }
+unit_white    = { color = "#d5d8d6", metallic = 0.1, roughness = 0.55 }
+lamp_red      = { color = "#7c1418", metallic = 0.0, roughness = 0.20 }   # dark until it is lit
+lamp_green    = { color = "#0f5a34", metallic = 0.0, roughness = 0.20 }
+lamp_clear    = { color = "#e4e9ec", metallic = 0.1, roughness = 0.15 }
+
+[nodes]
+C_turntable_barge = { label = "Turntable barge", assembly = true }
+D_floor = { parent = "C_turntable_barge", label = "Amidships on the middle line, at the waterline" }
+D_deck = { parent = "C_turntable_barge", label = "Middle of the deck", pos = ["0", "0", "hull.depth - hull.draught"] }
+D_tow = { parent = "C_turntable_barge", label = "Between the two towing brackets; x ahead", pos = ["towing.bracket[0]", "0", "hull.depth - hull.draught"] }
+C_hull = { parent = "C_turntable_barge", group = "hull", label = "Hull" }
+C_skegs = { parent = "C_hull", group = "hull", label = "Skegs" }
+C_bollards = { parent = "C_hull", group = "hull", label = "Bollards" }
+C_fenders = { parent = "C_hull", group = "hull", label = "Fenders" }
+C_towing_brackets = { parent = "C_hull", group = "hull", label = "Towing brackets" }
+C_manholes = { parent = "C_hull", group = "hull", label = "Manholes" }
+C_side_rails = { parent = "C_hull", group = "hull", label = "Side rails" }
+C_power_unit = { parent = "C_hull", group = "hull", label = "Power unit" }
+C_anchor_winch = { parent = "C_hull", group = "hull", label = "Anchor winch" }
+C_turntable = { parent = "C_turntable_barge", group = "table", label = "Turntable", assembly = true, pos = ["table.along", "0", "hull.depth - hull.draught"], rpy = ["0", "0", "pi"] }
+C_foundation = { parent = "C_turntable", group = "table", label = "Foundation" }
+C_wheels = { parent = "C_turntable", group = "table", label = "Wheels" }
+C_drives = { parent = "C_turntable", group = "table", label = "Drives" }
+C_table = { parent = "C_turntable", group = "table", label = "Table", assembly = true, joints = ["J_table"] }
+C_deck = { parent = "C_table", group = "table", label = "Deck" }
+C_basket = { parent = "C_table", group = "table", label = "Basket wall" }
+C_core = { parent = "C_table", group = "table", label = "Core and column" }
+C_cable = { parent = "C_table", group = "table", label = "Coiled cable" }
+C_loading_tower = { parent = "C_turntable", group = "loading", label = "Loading tower" }
+C_ladder = { parent = "C_loading_tower", group = "loading", label = "Ladder" }
+C_cabin = { parent = "C_loading_tower", group = "loading", label = "Operator's cabin" }
+C_puller = { parent = "C_loading_tower", group = "loading", label = "Puller" }
+C_loading_arm = { parent = "C_loading_tower", group = "loading", label = "Loading arm" }
+C_cable_run = { parent = "C_loading_tower", group = "loading", label = "Cable on its way in" }
+C_crane = { parent = "C_loading_tower", group = "loading", label = "Crane" }
+C_light_posts = { parent = "C_hull", group = "lamps", label = "Posts of the lights" }
+# lit: the colour a lamp glows in when it is switched on, lamp: the word that switches it on
+C_sidelight_port = { parent = "C_hull", group = "lamps", label = "Sidelight, port (red)", lit = "#ff2a1a", lamp = "side" }
+C_sidelight_starboard = { parent = "C_hull", group = "lamps", label = "Sidelight, starboard (green)", lit = "#18d060", lamp = "side" }
+C_sternlight = { parent = "C_hull", group = "lamps", label = "Sternlight (white)", lit = "#ffffff", lamp = "stern" }
+D_cable_in = { parent = "C_turntable", label = "Where the cable comes to the tower; z toward where it comes from", pos = ["tower.at + cable.from", "0", "arm.line[1]"], rpy = ["0", "pi / 2", "0"] }
+
+[joints]
+J_table = { type = "revolute", axis = [0, 0, 1], lower = "-pi", upper = "pi", neutral = "0", kind = "adjustment", evidence = "seen", locked = false }
+
+[motion]
+J_table = ["C_table", "C_deck", "C_basket", "C_core", "C_cable"]

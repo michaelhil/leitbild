@@ -1,0 +1,14 @@
+# The body of the newer tower and what stands on its roof. Sources: work/ports-c3-cable/SOURCES.md. "Picture": a free photograph taken when it was new, measured by the face's 19.9 m.
+[shaft]
+side = { value = 19.9, unit = "m", range = 0.2, fact = "side", class = "document", tier = "critical", evidence = "The component's fact: the outline on the open map." }
+wall = { value = 0.5, unit = "m", range = 0.15, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Not published. Own estimate: 6,930 m3 of concrete over the height are about 47 m3 for a metre, with inner walls." }
+roof = { value = 137.4, unit = "m", range = 0.6, class = "document", tier = "critical", evidence = "The laser map has the main roof at +141.7 m on ground at +4.4 m; the town's plan description says 138 m." }
+levels = { value = [0.0, 137.0], unit = "m", range = 0.6, class = "assumed", basis = "convention", tier = "layout", evidence = "The shaft up to the roof slab; the slab is our own 0.4 m." }
+[concrete]
+tile = { value = [24.0, 9.0], unit = "m", class = "invented", tier = "cosmetic", evidence = "One tile of the painted concrete, and how far each face is shifted along it, so that no two faces look alike." }
+[rail]
+size = { value = [1.1, 0.05, 0.15], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a rail's height, its bars' thickness, how far inside the edge it stands." }
+posts = { value = [1.4, 2.0], unit = "m", class = "invented", tier = "cosmetic", fine = true, evidence = "How far apart the posts stand, and how many bars run along them." }
+path = { value = [[0.0, -4.2, 1.0, 1.35], [1.0, 3.65, 2.0, 4.2]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from [face, across] round to [face, across]: from the head to the stair, and from the stair to the head." }
+[head]
+box = { value = [0.0, -7.15, 19.9, 5.6, 147.0], unit = "m", range = 0.6, class = "document", tier = "layout", evidence = "The laser map: a strip over the tower's whole width, 5.5 to 6 m deep, at +151 to +152 m, along the side that bears 208 degrees. The picture shows its end: 5.6 m of the face, 9 m high seen from below. Its middle, its sides, its top." }

@@ -1,0 +1,28 @@
+# What is fixed to the faces. A place on a face is told as a person before it sees it: across, to the right of its middle, and metres under the roof.
+[windows]
+size = { value = [0.95, 0.10, 0.08, 0.03], unit = "m", range = 0.15, class = "photo", tier = "layout", evidence = "Pictures: about 0.9 to 1 m square with a light frame; the frame's width and depth and the pane's are our own." }
+ring = { value = 1, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "1: the frame is a frame; 0: a plate with the pane on it, for a distance." }
+x_plus = { value = [[4.3, 5.7], [4.3, 11.5], [4.3, 17.5], [4.3, 34.0], [4.3, 44.5], [4.3, 50.5], [-4.1, 6.0], [-4.1, 11.5], [-4.1, 17.8], [-4.1, 44.5], [-4.1, 50.5], [-5.6, 110.0]], unit = "m", range = 1.5, class = "photo", tier = "layout", evidence = "Pictures, from below: two columns, in the upper half only." }
+y_plus = { value = [[4.27, 3.6], [4.27, 6.5], [4.27, 12.3], [4.27, 18.6], [4.27, 22.1], [4.27, 29.1], [4.27, 34.1], [4.27, 44.0], [4.27, 49.6], [4.27, 59.9], [4.27, 70.9], [4.27, 82.0], [4.27, 93.0], [4.27, 104.0], [4.27, 113.0]], unit = "m", range = 0.7, class = "photo", tier = "layout", evidence = "Pictures: one column beside the stair, all the way down." }
+x_minus = { value = [[-4.1, 3.2], [-4.1, 6.1], [-4.1, 12.0], [-4.1, 18.3], [-4.1, 23.8], [-4.1, 29.1], [-4.1, 34.1], [-4.1, 39.4], [-4.1, 43.7], [-4.1, 49.5], [4.1, 5.7], [4.1, 11.4], [4.1, 17.0], [4.1, 38.1], [1.1, 59.8], [1.1, 80.6]], unit = "m", range = 0.7, class = "photo", tier = "layout", evidence = "Pictures: two columns in the upper half and two windows below them near the middle." }
+y_minus = { value = [[-4.2, 34.3], [-4.2, 38.5], [-4.2, 44.0], [-4.2, 50.5]], unit = "m", range = 1.0, class = "photo", tier = "layout", evidence = "Pictures, seen aslant: one short column." }
+[door]
+size = { value = [3.8, 2.4, 2.6, 0.08, 0.06], unit = "m", range = 0.6, class = "photo", tier = "layout", evidence = "Pictures: a door at the foot near the stair's corner; how far across, its width and height, the depth of its frame and its bars are our own." }
+roof = { value = [0.9, 0.08, 0.15], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a small roof over the door: how far out, how thick, how much wider." }
+[stair]
+face = { value = 1, unit = "count", class = "photo", tier = "layout", evidence = "Pictures: the stair stands on the face to the right of the door's, before +Y." }
+at = { value = [-2.5, 1.08, 1.0, 0.09], unit = "m", range = 0.15, class = "photo", tier = "layout", evidence = "Pictures: its axis 34 % along the face, about 2 m across; how far it stands off the wall and its post's radius are our own." }
+step = { value = [3.2, 0.05, 1.05, 0.025], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the rise of one turn (16 steps of 0.20 m), a step's thickness, the rail's height and radius." }
+fine = { value = [16.0, 5.0, 1.0, 2.0], unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Steps drawn in a turn, facets round a rail, an upright at every step (1) or none (0), how many rails." }
+[landings]
+size = { value = [-4.2, 1.3, 1.2, 1.15, 0.05], unit = "m", range = 0.2, class = "photo", tier = "layout", evidence = "Pictures: 1.3 m wide beside the stair; how far out, the height and thickness of the sheet are our own." }
+under = { value = [5.4, 8.2, 14.0, 20.6, 25.3, 30.9, 35.9, 40.4, 45.7, 51.5], unit = "m", range = 0.7, class = "photo", tier = "layout", evidence = "Pictures: the floors of ten landings, metres under the roof." }
+door = { value = [0.95, 2.1, 0.06], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a door's width, height and how far it stands out." }
+[walkways]
+ring = { value = [25.7, 2.9, 1.45, 0.12, 0.06], unit = "m", range = 0.3, class = "photo", tier = "layout", evidence = "Pictures: a ring under the white band: metres under the roof, 2.9 m high, 1.45 m out; the thickness of floor and sheet is our own." }
+gap = { value = [-3.65, -1.35], unit = "m", range = 0.2, class = "photo", tier = "layout", evidence = "Pictures: the ring is open where the stair passes." }
+tier = { value = [2.8, 4.7], unit = "m", range = 0.3, class = "photo", tier = "layout", evidence = "Pictures: the shorter walkways: their height, and how far along each of the two faces from the corner." }
+tiers = { value = [30.7, 35.55], unit = "m", range = 0.3, class = "photo", tier = "layout", evidence = "Pictures: their tops, metres under the roof." }
+round = { value = 3, unit = "count", class = "photo", tier = "layout", evidence = "Pictures: the corner between -Y and +X, where ring and tiers end in a half round; counted by the face before it." }
+bend = { value = 8, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Pieces of that round." }
+corners = { value = [1.0, 3.0], unit = "count", class = "photo", tier = "layout", evidence = "Pictures: round the corner after the stair's face and the opposite one, before the door's face." }

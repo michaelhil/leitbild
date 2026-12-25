@@ -1,0 +1,54 @@
+# The older of the two cable towers at Halden: 122 m of slipformed concrete, 15.8 m square, in which the insulation is put on a sea cable as it hangs.
+# Its facts are the shared component's (packages/components/src/common/cable-tower-122). Fictional in name: it bears no mark and no word.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the ground under the middle of the plan; X points out of the face with the door.
+# Faces are counted counter-clockwise: +X the door, +Y the stair. The hall round its foot is the site's, not this model's. Hollow: walls and a roof, no floors.
+# The newer tower (assets/cable-tower-153) is drawn by the same functions. No [ways] and no clearance: nothing of it moves or comes off.
+
+asset = "cable-tower-122"
+title = "Cable tower, 122 m"
+frame = "Metres, right-handed, Z up. The origin is on the ground under the middle of the plan; X points out of the face with the door."
+groups = ["shaft", "fittings", "lamps"]
+stage = { min = [-12, -12, 0], max = [12, 12, 124] }
+
+# The light version, the one that people see: the page of Norway shows it from 40 m on. Every part is in it; steps, posts and window frames are coarser.
+[light]
+groups = ["shaft", "fittings", "lamps"]
+triangles = 14000
+
+[materials]
+concrete      = { color = "#b3aea3", metallic = 0.0, roughness = 0.92, texture = "concrete.png", tile = 24, gain = 0.6000 }   # own program: bands of a day's work, lines of the form, water streaks
+concrete_dark = { color = "#979288", metallic = 0.0, roughness = 0.92, texture = "concrete.png", tile = 24, gain = 0.6000 }   # the part that was put on later
+band_white    = { color = "#e6e4de", metallic = 0.0, roughness = 0.80, texture = "concrete.png", tile = 24, gain = 0.6000 }   # painted concrete
+roof_felt     = { color = "#4b4d4f", metallic = 0.0, roughness = 0.95 }
+cladding_grey = { color = "#a9b0b4", metallic = 0.3, roughness = 0.50 }
+cladding_white = { color = "#dfe1df", metallic = 0.1, roughness = 0.55 }   # the ring's sheet before +X and -X
+cladding_blue = { color = "#8fa0ad", metallic = 0.3, roughness = 0.45 }   # the sheet round the walkways
+steel_grey    = { color = "#6f777c", metallic = 0.5, roughness = 0.55 }   # galvanised: stair, rails, mast
+frame_light   = { color = "#c9ced0", metallic = 0.2, roughness = 0.50 }
+door_grey     = { color = "#59646c", metallic = 0.2, roughness = 0.50 }
+glass_dark    = { color = "#22282d", metallic = 0.0, roughness = 0.15 }
+lamp_red      = { color = "#8c1a1c", metallic = 0.0, roughness = 0.20 }   # dark until it is lit
+
+[nodes]
+C_cable_tower_122 = { label = "Cable tower, 122 m", assembly = true }
+D_floor = { parent = "C_cable_tower_122", label = "On the ground, under the middle of the plan" }
+D_top = { parent = "C_cable_tower_122", label = "Middle of the roof", pos = ["0", "0", "shaft.roof"] }
+D_door = { parent = "C_cable_tower_122", label = "The door's sill; z out of the wall", pos = ["shaft.side / 2", "door.size[0]", "0"], rpy = ["0", "pi / 2", "0"] }
+C_shaft = { parent = "C_cable_tower_122", group = "shaft", label = "Shaft" }
+C_white_band = { parent = "C_cable_tower_122", group = "shaft", label = "White band" }
+C_raised_part = { parent = "C_cable_tower_122", group = "shaft", label = "Raised part of 2010" }
+C_roof = { parent = "C_cable_tower_122", group = "shaft", label = "Roof" }
+C_roof_rail = { parent = "C_roof", group = "shaft", label = "Roof rail" }
+C_lift_head = { parent = "C_roof", group = "shaft", label = "Lift head" }
+C_plant_house = { parent = "C_roof", group = "shaft", label = "Plant house" }
+C_mast = { parent = "C_roof", group = "shaft", label = "Mast" }
+C_windows = { parent = "C_cable_tower_122", group = "fittings", label = "Windows" }
+C_door = { parent = "C_cable_tower_122", group = "fittings", label = "Door at the foot" }
+C_stair = { parent = "C_cable_tower_122", group = "fittings", label = "Outside stair" }
+C_stair_landings = { parent = "C_stair", group = "fittings", label = "Landings and doors of the stair" }
+C_walkway_ring = { parent = "C_cable_tower_122", group = "fittings", label = "Walkway round the tower" }
+C_walkway_corners = { parent = "C_cable_tower_122", group = "fittings", label = "Walkways round two corners" }
+C_light_seats = { parent = "C_cable_tower_122", group = "lamps", label = "Seats of the obstacle light" }
+# lit: the colour a lamp glows in when it is switched on, lamp: the word that switches it on
+C_obstacle_light = { parent = "C_cable_tower_122", group = "lamps", label = "Obstacle light (red)", lit = "#ff2214", lamp = "obstacle" }
