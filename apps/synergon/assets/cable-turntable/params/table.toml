@@ -1,0 +1,39 @@
+# The table. Sources: work/ports-c3-cable/SOURCES.md and the settled geometry of the works' round outlines (laser map, open map).
+[table]
+diameter = { value = 38.0, unit = "m", range = 0.6, fact = "diameter", class = "document", tier = "critical", evidence = "The component's fact." }
+[foundation]
+size = { value = [1.4, 0.3], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the width and height of the concrete ring under each ring of wheels." }
+[wheels]
+rings = { value = [[6.0, 16.0], [17.8, 48.0]], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Published tables stand on wheels under the deck: two rings are our own, each [radius, how many wheels]." }
+size = { value = [0.25, 0.2], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a wheel's radius and width." }
+seat = { value = [0.36, 0.05], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the two cheeks that hold a wheel: length and thickness." }
+[drives]
+at = { value = [90.0, 270.0], unit = "deg", class = "document", tier = "layout", evidence = "A maker describes two motors opposite each other on a drive ring; a quarter turn from the tower is our own." }
+size = { value = [0.25, 0.9, 1.1, 0.28, 0.8], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far a drive stands from the deck, its seat's side and height, its motor's radius and height." }
+pinion = { value = [0.18, 0.12], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the pinion's radius and height." }
+[deck]
+under = { value = 1.05, unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the deck's beams are 0.55 m deep." }
+top = { value = 1.6, unit = "m", range = 0.3, fact = "deck-height", class = "document", tier = "critical", evidence = "The component's fact." }
+build = { value = [0.04, 0.25, 0.14, 36.0], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the deck's plate, its edge girder's width, its beams' width, and how many beams run outward." }
+[basket]
+top = { value = 5.0, unit = "m", range = 0.6, fact = "wall-height", class = "document", tier = "critical", evidence = "The component's fact." }
+posts = { value = [60.0, 0.30, 0.24, 0.025], unit = "m", class = "photo", tier = "layout", evidence = "Pictures of such baskets: posts of two flanges and a web about 2 m apart; how many, their depth, width and plate are our own." }
+hoops = { value = [0.6, 1.5, 2.4], unit = "m", class = "photo", tier = "layout", evidence = "Pictures of such baskets: three to four rails run round; their heights over the deck are our own." }
+hoop = { value = [0.10, 0.20], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a rail's width and height." }
+ring = { value = 0.32, unit = "m", class = "photo", tier = "layout", evidence = "Pictures of such baskets: a box ring on top; its height is our own." }
+[core]
+radius = { value = 2.0, unit = "m", range = 0.5, fact = "core-radius", class = "document", tier = "layout", evidence = "The component's fact." }
+top = { value = 5.4, unit = "m", range = 0.6, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a little higher than the wall." }
+strips = { value = [24.0, 0.16, 0.05], unit = "m", class = "photo", tier = "cosmetic", evidence = "Pictures of such baskets: upright strips round the core; how many, their width and depth are our own." }
+cone = { value = 0.9, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the height of the cone between core and column." }
+column = { value = [0.45, 10.0, 0.75, 0.5], unit = "m", range = 1.0, class = "document", tier = "layout", evidence = "The laser map shows a column in the middle that ends 7.5 to 11.5 m over the ground; its radius, and its cap's radius and height, are our own." }
+[cable]
+coil = { value = [0.06, 2.5, 0.05], unit = "m", range = 1.0, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the gap between cable and basket, the coil's height, the depth of its ridges. A loaded table of the works stands about 5 m high in the laser map; ours is not full." }
+radius = { value = 0.08, unit = "m", range = 0.03, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a sea cable of 160 mm." }
+from = { value = 2.6, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the drawn cable begins, outside the tower's middle." }
+[fine]
+round = { value = 120, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Facets round deck, rings, core and coil." }
+wheel = { value = 20, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Facets round wheels, motors, posts." }
+ridges = { value = 11, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Ridges drawn on the coil; none far away." }
+tube = { value = 8, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Facets round a lattice's tube." }
+roller = { value = 12, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Facets round a roller and the cable." }

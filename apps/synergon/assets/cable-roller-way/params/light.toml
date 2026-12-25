@@ -1,0 +1,4 @@
+# The light version (spec/rig.toml [light], generator/light.ts): only numbers that say how finely something is drawn.
+[fine]
+tube = 4
+roller = 8
