@@ -43,7 +43,7 @@ export const createRailwaySceneSupport = (lines: Lines): PluginSceneSupport => (
     for (const object of own) {
       const data = trainDataOf(object)
       if (data === undefined) continue
-      for (const stop of data.settings.timetable) if (!stations.has(stop.station)) throw new Error(`${object.id}: the line has no station ${stop.station}`)
+      for (const stop of data.settings.timetable) if (!stations.has(stop.station)) throw new Error(`${object.id}: the line has no station ${stop.station}; it has ${[...stations].join(', ')}`)
       for (const { from, to } of net.line.turns ?? []) if (data.settings.timetable.some(stop => stop.station === net.track(to).station)) throw new Error(`${object.id}: ${net.track(to).station} is where a train goes on from after it has changed ends; its stop there is called ${net.track(from).station}`)
       if (data.settings.ready[1] < data.settings.ready[0]) throw new Error(`${object.id}: ready names the earliest second first`)
       const { from, comes, ready, driver } = data.settings, moves = data.settings['on-the-way'] !== undefined

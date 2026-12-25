@@ -5,7 +5,7 @@ import { buildLine, entrySignals, RULES } from './build.ts'
 import { COURSE, courseOf, heightsOf } from './course.ts'
 import type { Line, Same, Track } from './schema.ts'
 import type { Shape } from './shape.ts'
-import { wordOf } from './word.ts'
+import { stationWordOf, wordOf } from './word.ts'
 
 /**
  * A line cut out of a country's railway for one trip: the tracks a train takes from one station to another, as a single
@@ -87,7 +87,7 @@ const chainOf = (title: string, part: Part, start: number, begins: StationOnWay,
   const { way } = part, round = (m: number): number => Math.round(m * 100) / 100
   // Stations are the places with a platform on the way; the first and the last are stations whatever they have.
   const stops: Stop[] = way.stations.filter(s => s === begins || s === ends || (s.kind === 'station' || s.kind === 'halt') && s.platform !== undefined && s.at > begins.at && s.at < ends.at).map(s => {
-    const word = wordOf(s.name), many = (words.get(word) ?? 0) + 1; words.set(word, many)
+    const word = stationWordOf(s.name), many = (words.get(word) ?? 0) + 1; words.set(word, many)
     const known = s === begins && came !== undefined ? came.platform : s.platform && [s.platform.from, s.platform.to] as const
     const half = TRIP.track / 2, middle = known === undefined ? s.at : (known[0] + known[1]) / 2
     let from = Math.min(middle - half, (known?.[0] ?? s.at) - TRIP.before), to = Math.max(middle + half, (known?.[1] ?? s.at) + TRIP.past)

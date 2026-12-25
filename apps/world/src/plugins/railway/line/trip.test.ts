@@ -9,7 +9,7 @@ import { norway } from '../engine/country.ts'
 import { markOfLine } from '../run/run.ts'
 import { trackView } from '../run/sight.ts'
 import { createLines, type LineInUse, type Lines } from './lines.ts'
-import { wordOf } from './word.ts'
+import { stationWordOf, wordOf } from './word.ts'
 
 // Eighteen kilometres of double track from Vest by Ås and a halt to Øst, with a tunnel, a bridge and a road; the lower track is the right one towards Øst. The branch to Nord leaves the wrong way.
 const country: Drawing = {
@@ -137,4 +137,5 @@ test('what cannot be cut is refused in words', async () => {
 })
 test('names become words a scene can call stations by', () => {
   expect(['Oslo S', 'Ås', 'Råde', 'Trondheim lufthavn (Værnes)', 'Kjosfossen haldeplass', 'Bådåddjo'].map(wordOf)).toEqual(['oslo-s', 'as', 'rade', 'trondheim-lufthavn-vaernes', 'kjosfossen-haldeplass', 'badaddjo'])
+  expect(['Bodø - Bådåddjo', 'Fauske / Fuossko', 'Lønsdal / Luonosvágge (Lønsdalen)', 'Nodeland-Øst', 'Oslo S'].map(stationWordOf)).toEqual(['bodo', 'fauske', 'lonsdal', 'nodeland-ost', 'oslo-s'])
 })
