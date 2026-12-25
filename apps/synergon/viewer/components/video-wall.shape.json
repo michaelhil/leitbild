@@ -1,7 +1,7 @@
 {"parts":{
 "C_mount aluminium":[5.2173,-0.0216,0,2.2625,0.0002,1.9426,0.1722,0,0,0],
-"C_cabinet housing_black":[36.069,-0.1,0,2.2625,0.0006,2.0006,0.1611,0,0,0],
-"C_trim edge_anthracite":[2.6674,-0.1205,0,2.2625,0.0001,2.3511,0.3353,0,0,0],
+"C_cabinet housing_black":[36.532,-0.1005,0,2.2625,0.0006,1.9994,0.1607,0,0,0],
+"C_trim edge_anthracite":[2.719,-0.1199,0,2.2625,0.0001,2.3439,0.3359,0,0,0],
 "S_screen screen_wall":[14.58,-0.1415,0,2.2625,0,2.0008,0.1583,0,0,0],
 "C_service metal_dark":[0.21715,-0.0375,0,1.3676,0.0024,0.1491,0.0165,0,0,0]},
-"materials":{"aluminium":"4a503c440f2e","housing_black":"6718ee4a0fed","edge_anthracite":"d2bf6732e87c","screen_wall":"fe9fb2d54ce3","metal_dark":"b5ae3af12112"}}
+"materials":{"aluminium":"4a503c440f2e","housing_black":"b277e4440c57","edge_anthracite":"41d9e08aa0e6","screen_wall":"fe9fb2d54ce3","metal_dark":"b5ae3af12112"}}

@@ -1,7 +1,9 @@
 {"parts":{
-"C_rack_plinth metal_dark":[1.0357,-0.4,0,0.05,0.1841,0.1039,0.0071,0,0,0],
-"C_rack_body panel_dark":[3.8693,-0.38,0,0.65,0.151,0.1043,0.2769,0,0,0],
-"C_rack_door plastic_black":[1.4033,-0.78,0,0.65,0.001,0.0868,0.2828,0,0,0],
-"C_rack_door metal_dark":[0.10404,-0.8015,0,1.04,0,0.1172,0.0099,0,0,0],
-"C_rack_door metal_bright":[0.015969,-0.8125,-0.25,0.6,0.0018,0.0023,0.0458,0,0,0]},
-"materials":{"metal_dark":"b5ae3af12112","panel_dark":"8073cbc2f180","plastic_black":"af2be40be40b","metal_bright":"21cafc3cfce1"}}
+"C_rack_plinth plinth_dark":[1.0155,-0.4,0,0.056,0.1825,0.1042,0.0056,0,0,0],
+"C_rack_plinth metal_bright":[0.013752,-0.4,0,0.006,0.2638,0.1248,0.0001,0,0,0],
+"C_rack_body cabinet_grey":[7.7445,-0.3774,0,0.7112,0.1204,0.1231,0.2673,0,0,0.0025],
+"C_rack_body trim_dark":[0.30207,-0.4901,0,0.9125,0.1543,0.0698,0.2983,0,0,0.1458],
+"C_rack_door door_grey":[1.5023,-0.7811,0,0.6241,0.0006,0.0832,0.2865,0,0,0.0011],
+"C_rack_door trim_dark":[0.13795,-0.7962,-0.0309,0.3224,0.0001,0.1027,0.0776,0.0017,-0.0492,-0.0024],
+"C_rack_door metal_bright":[0.0086791,-0.7719,0.2684,0.6452,0.0002,0.0354,0.3319,0.0027,0.0066,0.0005]},
+"materials":{"plinth_dark":"eb4a08d7b46e","metal_bright":"21cafc3cfce1","cabinet_grey":"05cc14ec6564","trim_dark":"c251b10437b6","door_grey":"0c3aa993f40d"}}

@@ -1,6 +1,8 @@
 {"parts":{
-"C_box_body metal_dark":[0.25079,0,0,-0.058,0.0624,0.0624,0.0129,0,0,0],
-"C_box_lid panel_dark":[0.16118,0,0,-0.002,0.0578,0.0578,0.0001,0,0,0],
-"C_box_lid metal_bright":[0.04817,0,0,-0.0025,0.0835,0.0834,0.0001,0,0,0],
-"C_box_flap rubber_black":[0.01572,0.09,0,0.0015,0.0028,0.0513,0,0,0,0]},
-"materials":{"metal_dark":"b5ae3af12112","panel_dark":"8073cbc2f180","metal_bright":"21cafc3cfce1","rubber_black":"7eeb8ee75bce"}}
+"C_box_body box_zinc":[0.42288,0,0,-0.0428,0.0607,0.0607,0.0107,0,0,0],
+"C_box_lid metal_bright":[0.066349,0.0007,0,-0.0022,0.0813,0.0812,0.0001,0,0,0],
+"C_box_lid inlay_grey":[0.13057,-0.0092,0,0,0.0523,0.0581,0,0,0,0],
+"C_box_lid panel_dark":[0.15898,0,0,-0.005,0.0575,0.0575,0.0001,0,0,0],
+"C_box_flap metal_bright":[0.0071353,0.09,0,0.0003,0.0047,0.0565,0.0001,0,0,0],
+"C_box_flap rubber_black":[0.025696,0.09,0,-0.0005,0.0019,0.049,0,0,0,0]},
+"materials":{"box_zinc":"a3d35a45daf7","metal_bright":"21cafc3cfce1","inlay_grey":"227de14b1017","panel_dark":"8073cbc2f180","rubber_black":"7eeb8ee75bce"}}

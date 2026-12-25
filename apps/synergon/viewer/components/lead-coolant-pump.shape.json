@@ -1,5 +1,5 @@
 {"parts":{
-"C_column column_steel":[12.404,0.0037,0,-1.8279,0.0202,0.021,1.2538,-0.0001,0,-0.006],
+"C_column column_steel":[12.569,0.0037,0,-1.8321,0.0203,0.021,1.2493,-0.0001,0,-0.0059],
 "C_column_lead lead_cold":[1.9437,0,0.1011,-3.269,0.0354,0.0091,0.4464,0,0,0],
 "C_beads_pump bead":[0.049834,0,-0.03,-3.855,0.1519,0.0018,0.0321,0,0,0],
 "C_shaft shaft_steel":[6.5198,0,0,-2.0236,0.0047,0.0047,1.3223,0,0,0],
@@ -26,7 +26,7 @@
 "C_flywheel flywheel_steel":[0.94647,0,0,0.6897,0.1226,0.1226,0.0063,0,0,0],
 "C_flywheel mark_white":[0.028479,0,0,0.7138,0.2577,0.0002,0.0009,0,0,0],
 "C_flywheel_casing casing_paint":[1.2456,0,0,0.7284,0.153,0.153,0.0065,0,0,0],
-"C_motor motor_paint":[5.0313,-0.0061,-0.0105,1.1995,0.0802,0.0763,0.2027,-0.0034,0.0003,0.0002],
+"C_motor motor_paint":[5.0515,-0.006,-0.0105,1.2007,0.0803,0.0764,0.2027,-0.0039,0.0003,0.0002],
 "C_motor stator_iron":[1.3258,0,0,1.19,0.0839,0.0839,0.088,0,0,0],
 "C_motor copper":[0.47302,0,0,1.19,0.0626,0.0626,0.1999,0,0,0],
 "C_motor box_paint":[0.39555,0.1795,0.311,1.2,0.0501,0.0395,0.0482,-0.0091,0,0],
@@ -38,7 +38,7 @@
 "C_lid shield_steel":[5.0872,-0.8535,0.3873,-0.4855,0.5974,0.0584,0.002,-0.081,0,0],
 "C_steam_generator generator_steel":[18.148,-1.0233,0.3078,-2.2607,0.087,0.017,1.4704,-0.0017,0.0037,-0.0177],
 "C_steam_generator tube_steel":[6.2301,-1.0406,0.2223,-3.505,0.1041,0.0245,0.5128,0,0,0],
-"C_cold_lead lead_cold":[20.757,-0.5814,0.5022,-3.2426,0.316,0.0345,1.0463,-0.0915,-0.0116,-0.0242],
+"C_cold_lead lead_cold":[20.753,-0.5815,0.5022,-3.2429,0.3161,0.0345,1.0461,-0.0915,-0.0115,-0.0244],
 "C_hot_lead lead_hot":[4.5317,-1.0406,0.1383,-2.9295,0.0572,0.0228,0.7386,0,0.0422,0],
 "C_hot_lead lead_warm":[6.4074,-1.0406,0.3145,-3.568,0.1707,0.0327,0.5041,0,0,0],
 "C_beads_generator bead":[0.17442,-1.0406,-0.03,-3.205,0.0005,0.0005,0.6044,0,0,0],
@@ -49,4 +49,4 @@
 "C_pointer_this pointer_this":[0.08138,1.66,0.0328,-2.9,0.0691,0.0026,0.0165,0,0,0],
 "C_pointer_core pointer_core":[0.08138,2.07,0.0328,-2.9,0.0691,0.0026,0.0165,0,0,0],
 "C_pointer_others pointer_others":[0.08138,2.48,0.0328,-2.9,0.0691,0.0026,0.0165,0,0,0]},
-"materials":{"column_steel":"28ed624d61c3","lead_cold":"b34c6c25c01d","bead":"2402df4225fd","shaft_steel":"dbbcb99e1db7","clutch_steel":"0f8ccb1f9798","wheel_steel":"9e9e2c1a8b84","bowl_steel":"07ded5c1b580","fastener":"6065c6f9a286","carbide":"bd4ce3f5a154","gasket":"0036339b0af4","seal_steel":"4df48cf2b0a2","seal_ring":"4bf3143e7283","gas_pipe":"9581eae12336","stand_paint":"cd258e82cc72","housing_paint":"667c20bdd6c5","bearing_steel":"45de19669dba","roller_red":"45b1c08f6546","flywheel_steel":"5448a78f7845","mark_white":"98c8cb5fb053","casing_paint":"8ffb5fdc5d0a","motor_paint":"11f29ff55ea5","stator_iron":"5410de8cc933","copper":"47c3b9e8aa78","box_paint":"d1c146732108","rotor_iron":"1b446de95a72","vessel_steel":"67e19994e663","lid_steel":"5c29338e46c6","shield_steel":"c519782da305","generator_steel":"8e54920b645f","tube_steel":"9b58fbdd203f","lead_hot":"9bf66cf4c11c","lead_warm":"97d5f058f3e4","board_paint":"ceb764787574","back_red":"cd9b02c1ced8","ink":"4d6d0d00f634","pointer_this":"78e79caa9f61","pointer_core":"3c33a5f2a519","pointer_others":"36974c93befa"}}
+"materials":{"column_steel":"28ed624d61c3","lead_cold":"b34c6c25c01d","bead":"7b3d90392533","shaft_steel":"dbbcb99e1db7","clutch_steel":"0f8ccb1f9798","wheel_steel":"9e9e2c1a8b84","bowl_steel":"07ded5c1b580","fastener":"d9a2ed443c66","carbide":"bd4ce3f5a154","gasket":"0036339b0af4","seal_steel":"4df48cf2b0a2","seal_ring":"4bf3143e7283","gas_pipe":"77fe0b09d465","stand_paint":"cd258e82cc72","housing_paint":"ec9ec43e300b","bearing_steel":"45de19669dba","roller_red":"e1b0ae6d6d07","flywheel_steel":"5448a78f7845","mark_white":"3e6df78784e1","casing_paint":"0055238797cf","motor_paint":"d196d660a685","stator_iron":"5410de8cc933","copper":"47c3b9e8aa78","box_paint":"d1c146732108","rotor_iron":"1b446de95a72","vessel_steel":"67e19994e663","lid_steel":"5c29338e46c6","shield_steel":"c519782da305","generator_steel":"8e54920b645f","tube_steel":"9b58fbdd203f","lead_hot":"68ac9198d5c0","lead_warm":"97d5f058f3e4","board_paint":"47683c09b654","back_red":"cd9b02c1ced8","ink":"4d6d0d00f634","pointer_this":"f912c94d3fb0","pointer_core":"5d675e18e83b","pointer_others":"36974c93befa"}}
