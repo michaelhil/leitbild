@@ -100,7 +100,7 @@ sources = { value = [
 ], label = "Sources" }
 
 [carried.synergon]   # the heading it stands under
-group = "Maritime"
+group = "Ships and harbours"
 
 [types.hull]
 is = "machine-part"

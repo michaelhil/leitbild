@@ -36,6 +36,8 @@ tags: [geo-data, sources, licences, norway]
 - **NVDB** is needed because OSM has only 6 % of the give-way signs and 1 % of the speed signs (proof S, *measured*).
 - **Mapterhorn** gives Kartverket's ground and the land abroad in one pyramid. It agreed with Kartverket's 1 m ground to 1.5 cm at the median (proof M, *measured*).
 
+The sources of the sea (chart depth data, sea levels, fairways, traffic areas, aids to navigation, reference routes, ferry quays) are listed with [the sea file](sea-file.md#the-sources).
+
 ## 2. Kept only to check the rules: Statistics Norway (SSB)
 
 | Product | What | Licence | Size |

@@ -1,0 +1,38 @@
+# What people sit on and stand at: console with its windscreen, the two helm seats, the bench's lid, the bow cushion; and where their eyes are. All our own
+# judgement of what such a boat has. Lengths along the boat from its middle; heights above the sole unless a line says above the water.
+[console]
+profile = { value = [[0.10, 0.0, 0.0], [0.10, 0.76, 0.04], [0.24, 1.06, 0.03], [0.48, 1.10, 0.02], [0.72, 1.10, 0.03], [0.85, 0.74, 0.05], [0.85, 0.0, 0.0]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its section from the side: along the boat, height above the sole, corner. The face that leans to the helmsman carries the wheel; the flat on top the windscreen." }
+half = { value = 0.475, unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Own: half its width; such consoles are about 0.95 m wide, so that people pass on both sides." }
+base = { value = [0.105, -0.0435, 0.22, 0.05, 0.89, 0.985], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the housing the engine lever turns on. It stands off the console's leaning face between wheel and panel, so that the lever is in reach of a seated helmsman's right hand: its middle along and across, length, width, from and to above the sole." }
+panel = { value = [0.17, -0.215, 0.91, 0.20, 0.27, 0.012], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the dark panel for chart plotter and instruments on the face that leans to the helmsman, starboard of the wheel: its middle along, across and above the sole; its height on the face, width and thickness." }
+switch = { value = [0.1329, 0.058, 0.83, 0.014, 0.02], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the red emergency stop switch on the same face, by the lever: its middle along, across and above the sole; its radius and how far it stands out. Its cord is not drawn." }
+[screen]
+plan = { value = [0.50, 0.69, 0.455, 0.008, 0.10], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the windscreen's foot on the console: from and to along the boat, half its width, its thickness, its round corners." }
+top = { value = 1.70, unit = "m", range = 0.05, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Own: its upper edge above the water, so that a seated helmsman looks through it and a standing one over it. Two of the boats state 1.55 and 1.65 m." }
+lean = { value = 0.16, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far its upper edge lies aft of its foot." }
+narrow = { value = 0.90, unit = "1", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how wide it is at its upper edge, as a share of its foot." }
+[seats]
+at = { value = [-0.51, 0.30], unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Own: the middle of the port helm seat; the other mirrored. On the boats' drawings the seats lie between 0.37 and 0.46 of the length from aft." }
+foot = { value = [0.05, 0.55], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the pedestal: radius, height." }
+cushion = { value = [0.40, 0.44, 0.12], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: length, width, thickness. Its upper side is 0.67 m above the sole, the height the eye is reckoned from." }
+back = { value = [0.08, 0.42, 0.34], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the backrest: thickness, width, height." }
+sides = { value = [0.30, 0.05, 0.09], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the raised sides of a seat, which hold a person in a turn: length, thickness, height above the cushion." }
+round = { value = 0.04, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: rounded edges of cushions." }
+[bench]
+lid = { value = [-1.70, -1.16, 0.89, 0.50], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the lid: from and to along the boat, half its width, its underside above the water. It lies on the bench's front." }
+thick = { value = [0.025, 0.07], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the board and its cushion." }
+back = { value = [-1.74, 0.725, 0.07, 1.60, 0.24], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a back cushion on the bench's rear wall, between the people on the bench and the open engine well: its middle along the boat, its underside above the water, thickness, width, height." }
+[bow]
+cushion = { value = [[2.16, -0.46, 0.04], [2.16, 0.46, 0.04], [2.52, 0.24, 0.04], [2.52, -0.24, 0.04]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its outline on the bow locker, with round corners." }
+high = { value = [0.50, 0.06], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the locker's upper side above the water, and the cushion's thickness." }
+[eye]
+at = { value = [-0.52, 0.30, 1.60], unit = "m", range = 0.08, fact = ["", "", "eye-height"], label = "Eye of a helmsman of middle size, seated", class = "assumed", basis = "convention", tier = "critical", evidence = "The component's fact: sole, seat and a seated person's eye height." }
+standing = { value = [-0.15, 0.30, 1.78], unit = "m", range = 0.08, fact = ["", "", "eye-height-standing"], label = "Eye of a helmsman of middle size, standing", class = "assumed", basis = "convention", tier = "critical", evidence = "The component's fact. Along the boat: own, in the 0.31 m between the seat's front edge and the wheel's rim, where a person stands." }
+across = { value = 95, unit = "deg", label = "Picture from the helm, from side to side", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: bow, wheel and both gunwales are in it." }
+high = { value = [50, 64], unit = "deg", label = "Picture from the helm, lowest and highest angle up and down", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how high that picture is at least and at most." }
+[places]
+companion = { value = [-0.50, -0.30, 0.82], unit = "m", label = "Place on the starboard helm seat", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: on the starboard helm seat." }
+aft_port = { value = [-1.43, 0.45, 0.595], unit = "m", label = "Place on the bench, port", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: on the bench, port side." }
+aft_starboard = { value = [-1.43, -0.45, 0.595], unit = "m", label = "Place on the bench, starboard", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: on the bench, starboard side." }
+[fine]
+turn = { value = 3, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Facets to a quarter turn of a cushion's edge." }

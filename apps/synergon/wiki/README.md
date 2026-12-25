@@ -34,6 +34,11 @@ commit message or an agent's memory, the wiki wins; if the wiki is wrong, fix th
 | `80-reference/` | Skills and agents, tools, standards, research sources | Where is the detail? |
 | `81-regional-train/` | A Norwegian regional train that is driven from its cab, ridden in and heard: how it is built, how it drives, what is documented and what is our own | What can it do, and how far can it be believed? |
 | `83-ferry-berth/` | A Norwegian ferry berth: a quay bridge that follows the tide and the ferry's deck, its lifting towers and a side quay with fender panels: what is documented, how far it moves, what is left out | What can a ferry lie at? |
+| `84-car-ferry/` | A double-ended car ferry of 143 m on batteries: how it is built, how its two thrusters and gates move, what is documented and what is our own | What can it do, and how far can it be believed? |
+| `84-container-feeder-ship/` | A container feeder of 140 m, seen from 200 m to 5 km: how it is built, how it behaves, what is assumed | What is it, and how far can its figures be believed? |
+| `84-ferry-landing/` | The land side of a ferry landing as place data, and the barrier at the quay bridge: waiting lanes, lanes off the ferry, ticket point, road to the main road | How do cars get on and off, and what is measured? |
+| `86-sailing-yacht/` | A cruising yacht of 34 feet whose sails draw, hang slack or are put away: how it is built, what can be seen from where, what is assumed | What can it do, and how far can it be believed? |
+| `88-open-motor-boat/` | An open motor boat of six metres with an outboard engine, the first vessel that is sailed: how it is built, what is documented and what is our own | What can it do, and how far can it be believed? |
 | `90-next/` | Next steps and open questions | What now? |
 | `img/` | Images, by topic | — |
 

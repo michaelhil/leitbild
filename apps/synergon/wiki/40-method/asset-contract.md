@@ -335,6 +335,58 @@ numbers unless it is a ball, a `signal` if it is a control, and an entry in `[mo
 lists only joints. When the build evaluates the expressions it also requires `lower ≤ upper` and,
 except for ball joints, `lower ≤ neutral ≤ upper`.
 
+## 5a. A part that is there only in some states (`seen`)
+
+Joints are rigid and a node has no scale, so one part cannot be both a set sail and a furled one, a stack of containers aboard and an
+empty deck. Such a thing is modelled as **two parts in the same place, of which a joint's value says which one is there**:
+
+```toml
+[nodes.C_mainsail]
+parent = "C_boom"
+group = "sails"
+label = "Mainsail, set"
+seen = { joint = "J_main_halyard", from = "halyard.half" }     # there from the middle of the hoist upward
+
+[nodes.C_mainsail_stowed]
+parent = "C_boom"
+group = "sails"
+label = "Mainsail, stowed on the boom"
+seen = { joint = "J_main_halyard", to = "halyard.half" }       # there below it
+```
+
+- `seen = { joint, from, to }` on a `C_` node other than the root. The part is there while the joint stands **at `from` or beyond it and
+  short of `to`**; one of the two may be left out, and then that side has no end. `from` and `to` are expressions. Two parts that share
+  one number, the one's `to` and the other's `from`, are never there together and never both away. There is nothing else to it: no size
+  that changes, no fading.
+- The joint is one that somebody sets: an ordinary joint with one value (not a ball), not one that follows another or that a linkage
+  moves. Give it a motion that is true (the halyard's car on the mast, the furler's drum, a hatch cover) where there is one, so that its
+  value has a meaning and a unit; it needs its entry in `[motion]` like any other.
+- A part that is not there takes **all that hangs under it** with it: its child parts and surfaces. Reference frames stay.
+- Whoever sets the joint chooses: a scene's setting, a page's control, a run's signal, `--pose` of a tool. Nothing new carries the state.
+- The description file and the GLB node's `extras` both carry `seen` as written, with numbers. The GLB itself holds every part, at the
+  neutral pose: **a reader that does not know the rule draws both forms at once.** So choose the neutral of the joint, and the shapes,
+  so that this is the smaller harm (a furled sail as thin as its foil inside the set one), and say in the asset's hand-over which
+  readers do not know the rule yet.
+
+**One definition.** `shared/pose.ts`: `unseen(parts, joints, values)` gives the parts that are not there in a pose (a joint left out
+stands neutral, followers are worked out first), `isSeen(seen, value)` the test for one. The numbers are written rounded to 6
+decimals, so the line lies 1e-6 before the number written. Nobody repeats the test.
+
+**Who keeps to it.**
+
+| Reader | What it does with a part that is not there |
+|---|---|
+| a scene's 3D view, the component page, the drive page (`viewer/src/room-assets-renderer.ts` PlacedAsset) | not drawn, not picked, casts no shadow, not on the plan; the component page also leaves it out of the cut and repaints when a run changes which parts are there |
+| the asset viewer and the pictures of `bun run render` (`viewer/src/engine.ts`) | not drawn |
+| the clearance sweep (`tools/clearance.ts`) | not measured in that pose. Where it is not there at rest, a pair with it is compared with the pose nearest to rest in which both are; the joint that brings it counts as displaced, so the corner poses hold it against what the other joints move. Two parts that are never there together are never measured |
+| the ways out and see and reach (`tools/ways.ts`, `generator/sight.ts`) | not in the way, in the pose the component page shows |
+| the solids check, budgets, weights as drawn | **counted like any part**: both forms are in the file, and each is weighed and must be a sound solid |
+| the Norway page and World | do not know the rule yet: they draw both forms. They are to read the same helper |
+
+**Limits.** A real lamp (a light a node carries, `kit.lamp`) under a part that is not there still shines; a joint dragged by hand in a
+scene changes which parts are there when it is let go, not while it moves. The build refuses `seen` on a datum or surface, a joint it does
+not know or that another moves, and a range the joint never reaches.
+
 ## 6. What a component module exports
 
 `assets/<asset>/src/<group>.ts` (the function body is illustrative):

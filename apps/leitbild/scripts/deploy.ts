@@ -18,6 +18,7 @@ export const PRODUCTION_DEPENDENCY_WORKSPACE_PATHS = [
   'packages/components',
   'packages/street',
   'packages/map',
+  'packages/sea',
 ] as const
 /** Workspaces in the lockfile that Leitbild's release leaves out, manifest and all: apps released by themselves to a site of their own
  *  (Synergon: `bun run deploy` in apps/synergon). The frozen install takes the same packages without them (tried 20 December 2026: 328 either

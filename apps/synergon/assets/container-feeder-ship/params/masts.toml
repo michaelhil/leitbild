@@ -1,0 +1,12 @@
+# The main mast on the wheelhouse with its two radar scanners, and the foremast on the forecastle.
+# Posts are [from the transom, to port, foot, head, radius]; yards [from the transom, height, half their length, radius]; blocks as in deck.toml.
+
+[mast]
+main = { value = [[9.6, 0, 24.1, 29.5, 0.3], [9.6, 0, 29.5, 32.4, 0.12], [10.7, 0, 26.6, 27.0, 0.2], [10.8, 0, 29.0, 29.5, 0.26], [9.6, 2.4, 30.2, 32.5, 0.04], [9.6, 0, 32.4, 33.3, 0.05]], unit = "m", range = 0.5, class = "photo", tier = "layout", evidence = "Measured on the sheet's side view [1]: the mast's top 33.3 m above the design waterline, which is 40.6 m above the keel; the scanners' feet, a slim topmast, so that it hides little of the red lamps beside it, the post on the yard's port arm that carries them, the aerial." }
+main_yards = { value = [[9.6, 30.2, 3.6, 0.09]], unit = "m", range = 0.4, class = "photo", tier = "layout", evidence = "The side view [1]: one yard." }
+domes = { value = [[12.6, 4.6, 24.15, 0.65, 1.0], [12.6, -4.6, 24.15, 0.65, 1.0]], unit = "m", range = 0.5, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Own: two domes of satellite aerials on the wheelhouse's roof, as ships of this size carry [from the transom, to port, foot, radius, height of its foot]." }
+platforms = { value = [[9.8, 11.4, -0.8, 0.8, 26.48, 26.6], [9.8, 11.6, -1.0, 1.0, 28.88, 29.0]], unit = "m", range = 0.3, class = "photo", tier = "layout", evidence = "The side view [1]: two platforms forward of the mast, one for each scanner." }
+scanners = { value = [[10.55, 10.85, -1.2, 1.2, 27.0, 27.22], [10.6, 11.0, -1.85, 1.85, 29.5, 29.75]], unit = "m", range = 0.3, class = "assumed", basis = "standard_default", tier = "layout", evidence = "Own: a scanner of 2.4 m for the 3 cm radar and one of 3.7 m for the 10 cm radar, as ships of this size carry; they stand still (nothing turns them yet)." }
+fore = { value = [[128.5, 0, 9.9, 18.3, 0.24]], unit = "m", range = 0.5, class = "photo", tier = "layout", evidence = "Measured on the sheet's side view [1]: the foremast on the forecastle, its top 18.3 m above the waterline." }
+fore_yards = { value = [[128.5, 16.5, 1.5, 0.06]], unit = "m", range = 0.4, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a short yard." }
+round = { value = 12, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: pieces round a mast." }

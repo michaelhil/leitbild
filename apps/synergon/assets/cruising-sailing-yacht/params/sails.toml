@@ -1,0 +1,29 @@
+# The two sails, each in two forms: set, as two flat panels that fold along a line from the head to the foot, and put away.
+# The mainsail is told in the boom's frame: from its lower front corner, z up the mast, the boom's line aft. The headsail likewise from its
+# lower front corner, z up the forestay. "Sail plan": the component's source [15].
+
+[main]
+luff = { value = 13.2, unit = "m", range = 0.2, fact = "mainsail-luff", class = "photo", tier = "critical", evidence = "The component's fact." }
+foot = { value = 4.3, unit = "m", range = 0.2, fact = "mainsail-foot", class = "photo", tier = "critical", evidence = "The component's fact." }
+tack = { value = [0.02, 0.08], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the sail's lower front corner: behind the mast's aft face, above the boom's top." }
+head = { value = 0.15, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Sail plan: width of the board at the sail's head." }
+roach = { value = [[0.25, 0.28], [0.5, 0.5], [0.75, 0.38]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Sail plan: the back edge bulges aft of the straight line from the boom's end to the head: at these shares of that line, by so many metres. Four battens across the sail hold it so. With it the sail has the area of the component's fact." }
+stowed = { value = [4.1, 0.11, 0.36, 0.2], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the lowered sail in its cover on the boom: its length, half its width, its height at the mast and at its end." }
+stowed_facets = { value = [6, 10], unit = "count", fine = true, class = "invented", tier = "cosmetic", evidence = "Sections along the stowed sail, and points round each." }
+back = { value = 20, unit = "deg", range = 1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Worked out: the aft panel folds back by this about the line it shares with the front one, and the sail's aft corner is at the boom's end again." }
+eased = { value = [61, 7, 11.7], unit = "deg", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own geometry: with the boom further out than this the front panel lies along the spreaders, which are swept aft, so its angle to the boom falls to the second number at the boom's stop, and the aft panel folds back by the third." }
+
+[jib]
+tack = { value = 0.35, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Sail plan: the headsail's corners at the stay are this far from the stay's ends." }
+clew = { value = [4.47, 1.93], unit = "m", range = 0.15, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Sail plan: the headsail's aft corner, told from its lower front corner: how far behind the stay, square to it, and how far up along it. In the boat's middle plane it is 0.8 m behind the mast and 2.2 m above the water. With it the sail has 30 m², the component's fact." }
+swing = { value = 40, unit = "deg", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the sheet lets the sail out to about this angle from the boat's middle line before it is taken to a pole. Within 15 degrees the sail as drawn, flat and stiff, passes through mast and shrouds; a real one is led round them." }
+neutral = { value = 16, unit = "deg", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: drawn as on a close reach, the wind from starboard: sheeted to the port side deck." }
+back = { value = 19, unit = "deg", range = 1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Worked out as for the mainsail: with it the aft corner lies in the plane the sheet holds it in." }
+rolled = { value = [0.04, 0.05, 0.026], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of the rolled sail near its foot, a third up, and at its head." }
+rolled_facets = { value = 8, unit = "count", fine = true, class = "invented", tier = "cosmetic", evidence = "Facets round the rolled sail." }
+
+[cloth]
+fold = { value = 0.4, unit = "ratio", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: a sail's deepest point lies at about four tenths of its width from its front edge. The two panels meet there." }
+fill = { value = 12, unit = "deg", range = 3, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the front panel stands at this angle to the line from the sail's front to its aft corner. That makes the belly a twelfth of the sail's width, a usual figure for working sails in a moderate wind." }
+flat = { value = 3, unit = "deg", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: on the way through this angle on each side of the middle the belly goes over from one side to the other; it is flat exactly in the middle." }
+thick = { value = 0.006, unit = "m", class = "invented", tier = "cosmetic", evidence = "Thickness drawn. Real cloth is a third of a millimetre." }

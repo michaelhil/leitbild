@@ -301,9 +301,9 @@ export class ComponentView {
   private under(node: string): Set<THREE.Mesh> {
     const out = new Set<THREE.Mesh>(), [name, made] = node.split(":"); this.placed?.objects.get(name!)?.traverse((o) => { if (o instanceof THREE.Mesh && this.own.has(o) && (!made || [this.own.get(o)!].flat().some((m) => m.name === made))) out.add(o); }); return out;
   }
-  /** What is left out of the picture: the hidden parts with all they hold, but for one that holds what is lit. */
+  /** What is left out of the picture: the hidden parts with all they hold, but for one that holds what is lit; and what is not there in this pose (a part's `seen`). */
   private gone() {
-    const lit = (this.look.lit ?? []).flatMap((n) => [...this.under(n)]); return new Set(this.look.hidden.map((n) => this.under(n)).filter((held) => !lit.some((m) => held.has(m))).flatMap((held) => [...held]));
+    const lit = (this.look.lit ?? []).flatMap((n) => [...this.under(n)]); return new Set([...this.look.hidden.map((n) => this.under(n)).filter((held) => !lit.some((m) => held.has(m))).flatMap((held) => [...held]), ...[...this.own.keys()].filter((m) => !this.placed!.there(m))]);
   }
   /** Where a tube round a part stands: on the ground its head rests on while the part is in its place, else round it, as much above as below. */
   private tube(node: string, high: number): THREE.Box3 {
@@ -410,7 +410,7 @@ export class ComponentView {
     this.placed?.holder.updateMatrixWorld(true);
   }
   /** What a run moves (moveParts). */
-  pose(joints: Readonly<Record<string, number>>, angles: Readonly<Record<string, number>>) { const p = this.placed; if (p) moveParts(p, joints, Object.fromEntries(Object.entries(angles).flatMap(([n, a]) => turned(p, n).map((x) => [x, a])))); this.draw(); }
+  pose(joints: Readonly<Record<string, number>>, angles: Readonly<Record<string, number>>) { const p = this.placed, was = p?.shift; if (p) moveParts(p, joints, Object.fromEntries(Object.entries(angles).flatMap(([n, a]) => turned(p, n).map((x) => [x, a])))); if (p?.shift !== was) this.paint(); else this.draw(); }
   /** A change before the eyes: `each` hears how much of it is done, 0 to 1, and shows it. At once for who wants no movement. */
   play(ms: number, each: (t: number) => void) {
     if (still() || ms <= 0 || !this.placed) { this.run = undefined; each(1); return; }

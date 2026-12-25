@@ -1,6 +1,6 @@
 // The description file written next to the GLB (<asset>.manifest.json): types shared by the
 // generator (writer), the viewer and the tools (readers).
-import type { Follows, JointKinematics, JointValue } from "./pose.ts";
+import type { Follows, JointKinematics, JointValue, Seen } from "./pose.ts";
 
 export type ParamClass = "measured" | "document" | "photo" | "assumed" | "invented";
 export type ParamValue = number | ParamValue[];
@@ -28,6 +28,8 @@ export interface ManifestComponent {
   id: string; kind: "component" | "surface"; group: string | null; parent: string | null; label: string; tags: string[]; assembly: boolean;
   /** Where the component page looks at it from at first, if not from the front right: degrees round the model and up. */
   from?: [number, number];
+  /** There only in some states: while that joint stands at `from` or beyond and short of `to` (shared/pose.ts Seen, unseen). Without it the part is always there. */
+  seen?: Seen;
   /** A lamp: the colour it glows in when switched on (sRGB, #rrggbb). Off, it is as built. Whoever lights it lights this part's own meshes and
    *  never a material another part shares. */
   lit?: string;

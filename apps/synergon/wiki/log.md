@@ -4718,3 +4718,26 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - Where one square of 1 km, with the 100 m round it, holds more than 1,310 m of height, the page ended with "The map stopped loading", the released page too. Seen in Romsdal (square 123/6947, 287 to 1,610 m, beside Trollstigen).
 - The ground is held in steps of 2 cm in 16 bits, which reach no further. Such a square now holds the same steps in 32 bits (`worlds/norway/make.ts`): nothing is coarser or cut off, and it meets its neighbours as before. Kept scenery holds it too.
 - Ten squares that span less, eight of them beside it or one further and two in Oslo, are the same to the last bit. There the page was opened, driven, walked and flown in the drive lab.
+## 2026-12-25 · The first boat, and one run that sails every vessel
+
+- **Every vessel is sailed by one run on one practice water** ([the vessel run](50-implementation/vessel-run.md)): round four marks and alongside a quay, by helm and thrust handle or by orders of course and speed. The law of motion is in `packages/sea` of the house and reads the vessel's own facts; no vessel is known by name.
+- **The [open motor boat](88-open-motor-boat/overview.md) is the first that sails.** It states two of the open facts, its cruising speed and its turning circle at slow speed; what the run takes for the others is told in its first notes. Its sheet has one fact more, the propeller's speed at full throttle (2,698 rpm, the engine's through its gear), so that the propeller turns.
+- **In numbers alone, without a picture,** a scripted hand takes it round the marks and alongside in 7.5 minutes, 1.4 m off the quay, without touching it. Full ahead it reaches its stated 36 knots, and 26 knots after 8.7 s; a like boat was measured at 6.4 s, so ours gathers speed too slowly.
+- **On its own page, by the arrow keys,** it does the same: four marks and alongside in 7.5 minutes at 21 knots, 1.3 m off the quay, without touching it. The propeller turns with the speed and backs to stop it. The view is the one from the helm; the propeller has not been looked at from outside.
+- **Not there yet:** the boat neither lifts its bow nor leans in a turn, and draws no wake.
+
+## 2026-12-25 · The sea of Norway in one file
+
+- **The open data of the sea is merged into one edition** ([the sea file](79-geo-data/sea-file.md)): land and depth areas, fairways, traffic lanes, marks and lights, ferry quays and links, sea levels. One script makes it, one reader (`packages/sea/src/file/`) reads it. It is not for navigation.
+- **In numbers:** 868 MB in 67,567 cells, made in 22 minutes. Of 5,119 positions held against the source, none differed. Two makings gave the same cells byte for byte.
+- **Not there yet:** the edition is a trial on one machine and is not published; no page and no plugin reads it. A depth is a band for a whole area, since the chart's single soundings are not in it.
+
+## 2026-12-25 · The ferry, its berth, its landing, a yacht and a container ship
+
+- **Six components more**, each with facts, sources, a light version and a page: the [ferry berths](83-ferry-berth/overview.md) with the quay on the left and on the right (Grovberg KAI 18), whose bridge follows the tide and the ferry; the [double-ended car ferry](84-car-ferry/overview.md) (142.9 m, 200 cars, on batteries) with two thrusters, gates and flaps at both ends and two steering places; the [sailing yacht](86-sailing-yacht/overview.md) (Grovberg BRIS 34), whose sails draw, hang slack or are put away; the [container feeder](84-container-feeder-ship/overview.md) (Grovberg FRAKT 140), delivered loaded; and the [barrier at the quay bridge](84-ferry-landing/overview.md) (Grovberg BOM 6).
+- **The land side of a ferry landing is place data** (`simulations/ferry-landing.ts`): waiting lanes, lanes off the ferry, a ticket point, the road to the main road and a footway, in the street engine's form.
+- **A part can be there only in some states** (`seen`, [the asset contract](40-method/asset-contract.md)). The Norway page and Leitbild's World do not read it yet: there a yacht shows every form of its sails at once.
+- **All four vessels sail on the practice water** ([the vessel run](50-implementation/vessel-run.md)). In numbers alone, by orders, round four marks and alongside without touching: the boat in 7.5 minutes, the yacht in 11, the ferry in 55 on a leg of 2 km, the feeder in 50 on a leg of 2.5 km.
+- **The law of sailing reads a speed table of several winds** (`packages/sea/src/vessel/sail.ts`), as designers publish it, and no longer one wind. By its own table the yacht makes 7 knots under sail in 13.6 knots of wind.
+- **All six stand under one heading in the gallery,** "Ships and harbours". The names of the makers in their sources are in the name scan.
+- **Large models leave the way they are taken apart out:** the tools for it put a point every 30 mm on every surface and take 20 GB on a ship.

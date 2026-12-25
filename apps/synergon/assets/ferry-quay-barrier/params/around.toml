@@ -1,0 +1,17 @@
+# What is no part of the barrier: the concrete it stands on. And, at the end, the ways by which it is taken apart. Millimetres as in params/box.toml.
+# Sources as in the shared component: the handbooks ask for a concrete foundation with a cast-in duct of 50 mm; one maker's block is 0.75 m square and 0.8 to 1.0 m deep.
+
+[foundation]
+block = { value = [-1400, 400, -450, 450, 900], unit = "mm", range = 100, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: one block under box and post: from and to along the box, from and to across, deep." }
+duct = { value = [50, -700, 200, 100, 300], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the cable duct: across, where it comes up inside the box, how far above the concrete, how far down it is drawn." }
+
+# ---- ways: how each part comes off, in the order of spec/rig.toml. For looking at how it is built, not an order of work.
+[ways]
+door = { value = [[0, -1200, 0]], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: lifted off its hinges and set aside." }
+hand_crank = { value = [[0, 0, 100], [295, -52, 0]], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: lifted off its hook, then away from the inside of the door, which the page shows standing open." }
+counterweight_plates = { value = [[0, -900, 0]], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: nut off, then along the pin and out through the door's opening." }
+limit_switches = { value = [[-150, 0, 0], [0, -600, 0]], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: back from under the cams, then out through the door's opening." }
+arm = { value = [[1200, 0, 0]], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: drawn out of the fork's sleeve, the leg with it." }
+cover = { value = [[0, 800, 0], [1300, 0, 0]], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: eight bolts, then off sideways and forward, where the box does not hide it." }
+gear_motor = { value = [[0, 700, 0], [0, 0, 700]], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: cable off, off its shelf and out through the cover's opening, then up, where the box does not hide it." }
+signal_head = { value = [[0, 0, 650]], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its clamps slackened, then up and off the post." }

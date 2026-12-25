@@ -1,0 +1,110 @@
+{
+ "made": "2026-12-24T21:40:46.398Z",
+ "trial": true,
+ "form": 1,
+ "notice": {
+  "no": "Ikke for navigasjon. Satt sammen av åpne data fra de dagene som er oppgitt, endret (avrundet, klippet i ruter, slått sammen) og aldri oppdatert; ingen Etterretninger for sjøfarende er ført inn. Dybder er meter under sjøkartnull.",
+  "en": "Not for navigation. Made from open data of the days stated, changed (rounded, cut into cells, merged) and never updated; no notice to mariners reaches it. Depths are metres below chart zero (sjøkartnull)."
+ },
+ "licence": "For research and simulation, not for navigation. Holds work of Kartverket (CC BY 4.0), Kystverket (NLOD 2.0) and Statens vegvesen (NLOD 2.0), changed as each source says: show the notice and their credit lines with whatever is shown of it.",
+ "sources": [
+  {
+   "name": "Sjøkart - Dybdedata: land, drying areas, depth areas, shoals, islets, danger areas, unsurveyed areas",
+   "publisher": "Kartverket",
+   "page": "https://kartkatalog.geonorge.no/metadata/2751aacf-5472-4850-a208-3532a51c529a",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "credit": "© Kartverket",
+   "day": "2026-12-21",
+   "changed": "turned from the national grid to longitude and latitude, rounded to a ten-millionth of a degree, cut into cells of a tenth of a degree; depth areas of one band put together in a cell; soundings, depth curves, the coast line and harbour works left out",
+   "record": "aa14b944abe57dea94770bb556d7a8e59900fc682902326714a767ae488f29e1"
+  },
+  {
+   "name": "Sjøkart - Dybdedata: the survey's zones of confidence",
+   "publisher": "Kartverket",
+   "page": "https://kartkatalog.geonorge.no/metadata/2751aacf-5472-4850-a208-3532a51c529a",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "credit": "© Kartverket",
+   "day": "2026-12-21",
+   "changed": "turned from the national grid to longitude and latitude, rounded to a ten-millionth of a degree, cut into cells of a tenth of a degree",
+   "record": "af3f623c12e269bde12bbe18e2741db2a6da41b1a81d7a34d5f3e8f04da343e1"
+  },
+  {
+   "name": "NN2000 over sjøkartnull, and Middelvann over sjøkartnull",
+   "publisher": "Kartverket",
+   "page": "https://kartkatalog.geonorge.no/?text=sj%C3%B8kartnull",
+   "licence": "CC BY 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by/4.0/",
+   "credit": "© Kartverket",
+   "day": "2026-10-13",
+   "changed": "every value kept, rounded to a centimetre; the two layers that say how sure a value is left out",
+   "record": "6e6178eb207a0ee1d4546d26b5d302c4266e7ae8a00c976c3955ebb2976b8a08"
+  },
+  {
+   "name": "Hovedled og Biled, with their area",
+   "publisher": "Kystverket",
+   "page": "https://kartkatalog.geonorge.no/metadata/8ff1538a-a93c-4391-8d6f-3555fc37819c",
+   "licence": "NLOD 2.0",
+   "licenceLink": "https://data.norge.no/nlod/en/2.0",
+   "credit": "Contains data under the Norwegian licence for Open Government data (NLOD) distributed by Kystverket",
+   "day": "2026-01-01",
+   "changed": "turned from the national grid to longitude and latitude, rounded to a ten-millionth of a degree, cut into cells of a tenth of a degree (the areas); the lines turned and rounded",
+   "record": "95b6255ab917d1a9f184f9eb49a336a8cb14841ade5f0d4498d489097c8a30bc"
+  },
+  {
+   "name": "Traffic separation schemes, traffic service areas, two-way fairways, precautionary areas, recommended routes, anchorages, pilot boarding places",
+   "publisher": "Kystverket",
+   "page": "https://kart.kystverket.no/sjotrafikkforskrift",
+   "licence": "NLOD 2.0",
+   "licenceLink": "https://data.norge.no/nlod/en/2.0",
+   "credit": "Contains data under the Norwegian licence for Open Government data (NLOD) distributed by Kystverket",
+   "day": "2026-12-24",
+   "changed": "turned from the national grid to longitude and latitude and rounded; each lane given a flow, derived",
+   "record": "67f40958dc178dd96be11fa415d3089b8ac89b48f65b0696e32da58db58cea36"
+  },
+  {
+   "name": "Navigasjonsinstallasjon: lights with their sectors, marks, racons, leading lines",
+   "publisher": "Kystverket",
+   "page": "https://kartkatalog.geonorge.no/metadata/94b8c392-e2c8-426a-8dbe-ae828049a1df",
+   "licence": "NLOD 2.0",
+   "licenceLink": "https://data.norge.no/nlod/en/2.0",
+   "credit": "Contains data under the Norwegian licence for Open Government data (NLOD) distributed by Kystverket",
+   "day": "2026-12-24",
+   "changed": "rounded; roles and colours put in English words; sectors kept as bearings, their drawn areas left out; fields on owner, condition and upkeep left out",
+   "record": "7a672f37d69f6765f9e705683f52d2b70c77f4548672de76b2c6c9a1f2d02846"
+  },
+  {
+   "name": "Referanseruter for navigasjon",
+   "publisher": "Kystverket",
+   "page": "https://kartkatalog.geonorge.no/metadata/25b83fc1-f2bd-4052-bd2d-bd949ac0f402",
+   "licence": "NLOD 2.0",
+   "licenceLink": "https://data.norge.no/nlod/en/2.0",
+   "credit": "Contains data under the Norwegian licence for Open Government data (NLOD) distributed by Kystverket",
+   "day": "2026-12-24",
+   "changed": "way points and validity kept; legs' widths and way points' names left out",
+   "record": "4f9d0f0eade65708e52e92c84f7b458379749b09da88a35053bc0ad082f18aed"
+  },
+  {
+   "name": "National road database: ferry quays, ferry links, ferry ramps",
+   "publisher": "Statens vegvesen",
+   "page": "https://dataut.vegvesen.no/en/dataset/nvdb-les-nasjonal-vegdatabank",
+   "licence": "NLOD 2.0",
+   "licenceLink": "https://data.norge.no/nlod/en/2.0",
+   "credit": "Contains data under the Norwegian licence for Open Government data (NLOD) distributed by Statens vegvesen (NVDB)",
+   "day": "2026-12-24",
+   "changed": "turned from the national grid to longitude and latitude and rounded; heights and fields on owner and upkeep left out",
+   "record": "397d3a3392ab608869e9080fb01fc5dfbd1548022a733eab9f25587cdc8bbbe7"
+  }
+ ],
+ "files": {
+  "sea.rows": {
+   "bytes": 107086,
+   "sha256": "a34a985cd2216b24419496d9ed3d66d2fb5c88b37a7fbdf674527cbcdf5fb328"
+  },
+  "sea.cells": {
+   "bytes": 151737,
+   "sha256": "991e09bf618813b5daad337dab8ba5bab67d04e76843d1c103e9cacfe1f1feb8"
+  }
+ }
+}

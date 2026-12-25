@@ -1,0 +1,5 @@
+# The light version of the barrier, for a landing seen from across it (spec/rig.toml [light]): only how finely round things are drawn.
+
+[round]
+big = 12
+small = 6
