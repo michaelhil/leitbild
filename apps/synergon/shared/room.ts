@@ -144,8 +144,8 @@ export const KINDS = ["station", "display", "desk", "equipment", "furniture"] as
 export const hasRole = (release: Pick<RoomRelease, "roles">, role: string) => !!release.roles?.includes(role);
 /** What Synergon reads of an asset beside its roles: its component.toml's [carried.synergon] table. display-centre: the
  *  member a reading of its display is bound to (shared/assessment.ts); located-by: the parameter records that locate an end
- *  of a sight line, "eye" for the seated eye and a screen's id for that screen (server/assess.ts). */
-export interface RoomCarried { "display-centre"?: string; "located-by"?: Record<string, readonly string[]> }
+ *  of a sight line, "eye" for the seated eye and a screen's id for that screen (server/assess.ts); carries: the asset of the boxes it carries (packages/place/cargo.ts). */
+export interface RoomCarried { carries?: string; "display-centre"?: string; "located-by"?: Record<string, readonly string[]> }
 export interface RoomRelease {
   /** kind: the release's first role. variant: "wall" or "freestanding", from the roles wall-mounted and freestanding. roles:
    *  all its asset's roles, in order; carried: what Synergon reads of its asset beside them. */

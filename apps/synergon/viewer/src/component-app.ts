@@ -3,6 +3,7 @@
 // All of it comes from the component's card (generator/component-cards.ts); nothing here knows a component by name.
 // One address, one picture: the address says all that is shown (component-address.ts), and what it leaves out is as the component first
 // opens. A link goes to another address. What is set on the page is said in it: by `set`, which tells the panel again, or by `say`.
+import { boxOr } from "../../packages/place/cargo.ts";
 import { comesOut, type CardList, type CardPart, type ComponentCard, type Fact } from "../../shared/component-card.ts";
 import type { Job } from "../../shared/job.ts";
 import type { Simulation } from "../../shared/simulation.ts";
@@ -112,7 +113,7 @@ export async function startComponentApp() {
     stage.dataset.state = "loading";
     try {
       const v = await viewer(); v.partOf = (node) => { let o = v.placed?.objects.get(node) ?? null; while (o && !card!.parts.some((p) => p.node === o!.userData.id)) o = o.parent; return o?.userData.id as string | undefined; };
-      if (!await v.show(r, () => card === c, c.root, sideOf(r), c.ways)) return false;
+      if (!await v.show(r, () => card === c, c.root, sideOf(r), c.ways, boxOr(r, releases))) return false;
       note.replaceChildren(); return true;
     } catch (e) { if (card === c) { note.replaceChildren(h("p", null, "The model did not load. " + (e instanceof Error ? e.message : ""))); stage.dataset.state = "failed"; } return false; }
   }
@@ -350,7 +351,7 @@ export async function startComponentApp() {
   function openRun(sim: Simulation, job?: Job) {
     const driven = card!.jobs?.filter((j) => j.begin) ?? [], after = job && driven[driven.indexOf(job) + 1], lesson = job && new Lesson(job, card!, sim, hrefOf({ id: at.id, tab: "jobs" }), after && hrefOf({ id: at.id, job: after.id }));
     let marked = "{}"; framed &&= "[]"; moving = [...nodes((sim.turns ?? []).flatMap((t) => t.parts)), ...Object.values(card!.simulation!.joints ?? {}).map((j) => j.node)]; look = PLAIN;
-    run = startRun(card!, sim, job ? { start: job.begin, eye: at.eye ?? job.view } : at, { stage, release: release(), lesson, row: factOf, note: job ? (c) => { if ("eye" in c) put({ eye: c.eye }); } : put, light: (parts) => draw({ lit: nodes(parts) }), warm: (parts) => view?.warmed(Object.fromEntries(Object.entries(parts).flatMap(([id, k]) => nodes([id]).map((n) => [n, k])))), move: (joints, angles) => view?.pose(joints, Object.fromEntries(Object.entries(angles).flatMap(([id, a]) => nodes([id]).map((n) => [n, a])))),
+    run = startRun(card!, sim, job ? { start: job.begin, eye: at.eye ?? job.view } : at, { stage, release: release(), box: () => boxOr(release()!, releases), lesson, row: factOf, note: job ? (c) => { if ("eye" in c) put({ eye: c.eye }); } : put, light: (parts) => draw({ lit: nodes(parts) }), warm: (parts) => view?.warmed(Object.fromEntries(Object.entries(parts).flatMap(([id, k]) => nodes([id]).map((n) => [n, k])))), move: (joints, angles) => view?.pose(joints, Object.fromEntries(Object.entries(angles).flatMap(([id, a]) => nodes([id]).map((n) => [n, a])))),
       mark: (parts) => { const now = JSON.stringify(parts); if (now === marked) return; marked = now; draw({ marks: Object.fromEntries(Object.entries(parts).flatMap(([id, grave]) => nodes([id]).map((n) => [n, grave]))) }); } });
     if (lesson) { tell([job.id, "drive"], job.label, home("jobs"), [h("p", "cp-about", job.about)], [lesson.panel()], { cls: "cp-jobscroll", foot: `${job.note} ${run.note}` }); return; }
     tell(["run"], sim.label, home(), run.head, run.body, { cls: "cp-jobscroll cp-run", foot: run.note }); if (run.aside) stage.append(run.aside);

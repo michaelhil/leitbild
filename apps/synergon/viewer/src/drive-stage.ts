@@ -1,5 +1,6 @@
 // The driven machine: its picture fills the window, the page's panel included, and over it lies the bar (packages/bar/bar.ts) with its levers, which stand where the run says
 // they stand, and the readings. What can also act by itself has one line more on top of it: who has it, why, and in how many seconds it acts.
+import type { BoxModel } from "../../packages/place/cargo.ts";
 import * as THREE from "three";
 import { standing, STANDS, type Control, type Read, type Run, type Setting, type Settings, type Simulation } from "../../shared/simulation.ts";
 import { OUTSIDE, type ManifestJoint } from "../../shared/manifest.ts";
@@ -30,16 +31,16 @@ export interface Drive {
   stop(): void;
 }
 /** What it needs of the page. `lesson`: what is learned here; the line above tells its steps. `bar`, `again`: the page's own buttons, which stand in the overlay: to go on and wait, to start again. `joints`: which reading moves which joint, as the component's card says; `turns`: which reading, in revolutions a minute, turns which nodes of the model. */
-export interface Asks { stage: HTMLElement; bar: readonly Node[]; again: readonly Node[]; release: RoomRelease; sim: Simulation; joints: Readonly<Record<string, { by: string; times: number }>>; turns: readonly { by: string; nodes: readonly string[] }[]; eye?: string; lesson?: Lesson; /** the settings it began with */ usual(): Settings; /** from where it began, once more */ anew(): void; run(): Run; choose(setting: string, option: string): void; play(on?: boolean): void; seen(eye: string | undefined): void }
+export interface Asks { stage: HTMLElement; bar: readonly Node[]; again: readonly Node[]; release: RoomRelease; /** The box it carries, if it carries any. */ box?: Promise<BoxModel | undefined> | undefined; sim: Simulation; joints: Readonly<Record<string, { by: string; times: number }>>; turns: readonly { by: string; nodes: readonly string[] }[]; eye?: string; lesson?: Lesson; /** the settings it began with */ usual(): Settings; /** from where it began, once more */ anew(): void; run(): Run; choose(setting: string, option: string): void; play(on?: boolean): void; seen(eye: string | undefined): void }
 
 export async function openDrive(o: Asks): Promise<Drive> {
   // a lesson teaches the real levers: there the simple way is not there at all, unless the lesson is driven by it
   const { sim, lesson } = o, guided = !!lesson && simply(lesson.job.steps, sim.controls ?? []), plain = (by: readonly string[] = []) => guided ? easyPad(by) : by.filter((k) => !lesson || !EASY.test(k)), controls = (sim.controls ?? []).map((c): Control => ({ ...c, by: [plain(c.by[0]), plain(c.by[1])] })).filter((c) => c.by.flat().length), table = sim.settings.map((s): Setting => ({ ...s, options: s.options.map((x) => ({ ...x, by: plain(x.by) })) }));
-  const asset = await loadRoomAsset(o.release), joints = asset.manifest.joints as readonly ManifestJoint[];
+  const [asset, box] = await Promise.all([loadRoomAsset(o.release), o.box]), joints = asset.manifest.joints as readonly ManifestJoint[];
   const shell = o.stage.parentElement!, panel = shell.querySelector<HTMLElement>(".cp-panel"), inert = !!panel?.inert, ask = (on: boolean) => { shell.classList.toggle("cp-asked", on); if (panel) panel.inert = !on; about.setAttribute("aria-expanded", String(on)); };
   const about = button(o.release.label, () => ask(!shell.classList.contains("cp-asked")), "dr-about"); about.prepend(icon("layers")); about.title = "Settings, curves and what to bear in mind";
   const canvas = h("canvas"), root = h("div", "dr", h("style", null, css), canvas, about); shell.classList.add("cp-driven"); ask(false); canvas.tabIndex = 0; canvas.setAttribute("aria-label", "The machine in its yard. Drag to look round.");
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" }), model = new PlacedAsset(asset, o.release, "driven"), yard = new Yard(renderer, model, o.run(), o.turns.map((t) => t.nodes), sim.dash), glass = sim.dash?.reads.map((id) => sim.readings.find((r) => r.id === id)!); let fresh = true, wide = 0, high = 0, passed = 0;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" }), model = new PlacedAsset(asset, o.release, "driven"), yard = new Yard(renderer, model, o.run(), o.turns.map((t) => t.nodes), sim.dash, box || undefined), glass = sim.dash?.reads.map((id) => sim.readings.find((r) => r.id === id)!); let fresh = true, wide = 0, high = 0, passed = 0;
   // where to look from: one camera, which goes on to the next place as C does, and shows where it looks from now. The simple way goes between two: the first of its own, and outside
   const { views } = yard, both = views.filter((v, i) => !i || v.id === OUTSIDE), among = () => root.dataset.hand === "easy" ? both : views, after = () => among()[(among().indexOf(yard.view) + 1) % among().length]!;
   const look = (eye: string) => { yard.eye = eye; canvas.classList.toggle("dr-mirror", !!yard.view.mirror); bar.named(); o.seen(eye === views[0]!.id ? undefined : eye); fresh = true; };

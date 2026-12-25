@@ -8,7 +8,7 @@ import type { Field, Place, Run, Simulation, World } from "../../shared/simulati
 import { moveParts, turned } from "./component-view.ts";
 import { BLURS, blur, type Blur } from "./drive-blur.ts";
 import { Dash } from "./drive-screen.ts";
-import { Falling } from "../../packages/place/chips.ts"; import { DARK, Ground, surroundings, thing, type Around } from "./drive-look.ts";
+import { type BoxModel, Cargo, PLAIN } from "../../packages/place/cargo.ts"; import { Falling } from "../../packages/place/chips.ts"; import { DARK, Ground, surroundings, thing, type Around } from "./drive-look.ts";
 import type { PlacedAsset } from "./room-assets-renderer.ts";
 import { LAMP_ON, shines } from "../../shared/lamps.ts";
 
@@ -89,8 +89,8 @@ export class Yard {
   /** The machine's longest side, m, and how much smaller or larger that is than usual. */ private readonly long: number; private readonly scale: number; /** The ground itself, the largest field; how high the machine is above it, m. */ private earth!: World["fields"][number]; private air = 0;
   /** What turns on and on, in groups that turn alike: how far round each is, and the discs of those that have blades. */ private readonly turns: { nodes: readonly string[]; angle: number; blurs: Blur[] }[]; private readonly calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   /** The machine's own screen, and the camera whose picture it shows going backwards: the one whose view is a mirror's. */ readonly dash?: Dash; private readonly behind = new THREE.PerspectiveCamera(60, 1, .08, 3000);
-  /** The parts that light up, each mesh as it is and as it shines. */ private readonly lamps: { mesh: THREE.Mesh; id: string; lamp: string; off: THREE.Material; on: THREE.Material }[] = []; private burns = 0;
-  constructor(private readonly renderer: THREE.WebGLRenderer, readonly model: PlacedAsset, run: Run, turning: readonly (readonly string[])[] = [], dash?: Simulation["dash"]) {
+  /** The parts that light up, each mesh as it is and as it shines. */ private readonly lamps: { mesh: THREE.Mesh; id: string; lamp: string; off: THREE.Material; on: THREE.Material }[] = []; private burns = 0; /** The boxes a ship has on board. */ readonly cargo?: Cargo;
+  constructor(private readonly renderer: THREE.WebGLRenderer, readonly model: PlacedAsset, run: Run, turning: readonly (readonly string[])[] = [], dash?: Simulation["dash"], carries?: BoxModel) {
     this.views = viewsOf(model.asset.manifest.datums); const screen = dash && model.objects.get(dash.on); if (screen) { this.dash = new Dash(screen); this.behind.aspect = this.dash.shape; this.behind.fov = radToDeg(this.views.find((v) => v.mirror)?.high?.[0] ?? 1); this.behind.updateProjectionMatrix(); }
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .8; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
     // the model is placed by a point of its floor; here its own origin stands where the run says
@@ -103,6 +103,8 @@ export class Yard {
       const part = model.objects.get(n), j = joints.findLast((j) => j.child === n && j.type === "revolute"), on = j && model.objects.get(j.id); if (!part) return [];
       return blur(part, (on ?? part).getWorldPosition(new THREE.Vector3()), on ? new THREE.Vector3().fromArray(j!.axis!).transformDirection(on.matrixWorld) : new THREE.Vector3(0, 1, 0)) ?? [];
     }) }));
+    // the boxes on board are the run's: those of the model go, once they have been measured
+    if (carries && run.aboard) { this.cargo = new Cargo(carries); for (const m of model.parts) if (PLAIN.test(m.userData.roomMember)) m.removeFromParent(); model.model.add(this.cargo.root); }
     const [least, most] = FITS; this.long = Math.max(...this.size.toArray()); this.scale = this.long < least ? this.long / least : Math.max(1, this.long / most); this.round.away = Math.max(NEAR, AWAY * this.scale); this.begin(run);
   }
   /** How near and how far the outside camera can be, m; and how low: what flies can be looked up at. */
@@ -147,7 +149,7 @@ export class Yard {
   /** The machine and its yard as the run is now. `seconds` of the run since the last time; `joints` as a component's view poses a model; `rates`: how many times a second each group turns. */
   follow(joints: Readonly<Record<string, number>>, rates: readonly number[], seconds: number) {
     const angles: Record<string, number> = {}; for (const [i, t] of this.turns.entries()) { const rate = rates[i] ?? 0; if (!this.calm) t.angle = (t.angle + Math.min(rate, BLURS) * 2 * Math.PI * seconds) % (2 * Math.PI); for (const b of t.blurs) b.show(rate > BLURS); for (const n of t.nodes) angles[n] = t.angle; }
-    const at = this.run.place!(), world = this.run.world!(), { over } = this.ground; moveParts(this.model, joints, angles); stand(this.machine, at); this.machine.updateMatrixWorld(true);
+    const at = this.run.place!(), world = this.run.world!(), { over } = this.ground; moveParts(this.model, joints, angles); if (this.cargo) this.cargo.carry(this.run.aboard!()); stand(this.machine, at); this.machine.updateMatrixWorld(true);
     if (this.lamps.length) { const lit = this.run.lamps!(); this.burns += seconds; for (const l of this.lamps) l.mesh.material = lit.includes(l.lamp) && shines(l.id, l.lamp, this.burns, this.calm) ? l.on : l.off; }
     for (const f of this.fields) f.follow(); this.put(world.things); this.falling.follow(world.falling, seconds);
     const c = this.middle.clone().applyEuler(new THREE.Euler(0, at.yaw, 0)); over.at[0]!.set(at.x + c.x, -at.y + c.z, Math.cos(at.yaw), Math.sin(at.yaw));
@@ -199,11 +201,11 @@ export class Yard {
     const up = Math.max(0, this.air - LOW), f = new THREE.Vector3(1, 0, 0).applyQuaternion(machine.quaternion); c.near = near; c.far = around?.rise(up, c.position) ?? c.far; around?.shine(new THREE.Vector3(m.x + f.x * 5, m.y, m.z + f.z * 5), up); c.updateProjectionMatrix();
     c.updateMatrixWorld(); const middle = on && view.head && this.tool ? this.corners[0]!.clone().lerp(this.corners[7]!, .5).applyMatrix4(this.tool.matrixWorld).applyMatrix4(c.matrixWorldInverse) : undefined; this.away = !!middle && middle.z < 0 && middle.applyMatrix4(c.projectionMatrix).y > 1;
     const rear = on && !view.mirror && this.dash && this.model.objects.get(this.views.find((v) => v.mirror)?.node ?? ""); if (rear) { rear.getWorldPosition(this.behind.position); rear.getWorldQuaternion(this.behind.quaternion).multiply(AHEAD); this.dash!.lookBack(renderer, this.scene, this.behind, c); }
-    renderer.setRenderTarget(into); renderer.render(this.scene, c); renderer.setRenderTarget(null);
+    this.cargo?.look(c.position); renderer.setRenderTarget(into); renderer.render(this.scene, c); renderer.setRenderTarget(null);
   }
   /** Whether the head or the outside camera is still on its way, or the eye not yet used to the dark. */
   get turning() { return this.dark !== this.inside || this.head.aside !== this.look.aside || this.head.up !== this.look.up || this.eye === OUTSIDE && (!!this.look.aside || Math.abs(this.left) > 1e-6); }
-  dispose() { this.lamp?.target.removeFromParent(); this.lamp?.removeFromParent(); this.lamp?.dispose(); for (const t of this.turns) for (const b of t.blurs) b.dispose(); for (const f of this.fields) f.dispose(); this.put([]); this.falling.dispose(); this.around?.dispose(); this.ground.dispose(); this.dash?.dispose(); this.model.dispose(); }
+  dispose() { this.cargo?.dispose(); this.lamp?.target.removeFromParent(); this.lamp?.removeFromParent(); this.lamp?.dispose(); for (const t of this.turns) for (const b of t.blurs) b.dispose(); for (const f of this.fields) f.dispose(); this.put([]); this.falling.dispose(); this.around?.dispose(); this.ground.dispose(); this.dash?.dispose(); this.model.dispose(); }
 }
 /** The corners of the box round a part, in its own axes. */
 function corners(o: THREE.Object3D) {

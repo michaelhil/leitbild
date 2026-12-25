@@ -12,11 +12,12 @@ import type { JointValue } from "../../shared/pose.ts";
 import { cutColour, shades, type Face } from "./component-cut.ts";
 import { upright } from "./component-upright.ts";
 import type { RoomPerson, RoomRelease } from "../../shared/room.ts";
-import { disposeRoomAsset, loadRoomAsset, PlacedAsset, type RoomAsset } from "./room-assets-renderer.ts";
+import { disposeRoomAsset, loadRoomAsset, PlacedAsset, type RoomAsset } from "./room-assets-renderer.ts"; import { type BoxModel, Cargo, fullDeck, partOf as boxPart, PLAIN as PLAIN_BOXES } from "../../packages/place/cargo.ts";
 import { LIGHTING } from "./room-lighting-params.ts";
 import type { RoomAvatar } from "./room-person-renderer.ts";
 import type { HeadsetHost, HeadsetMode, HeadsetStart } from "./headset.ts";
 
+/** A layer no camera looks at: what is on it is not drawn, and can still be picked. */ const UNSEEN = 5;
 /** The component in a headset (headset.ts). The wearer starts on the floor on the side the model is seen from, as far
  *  from its middle as its half size and `clear` metres more, and at least its half size times `fit` (so that all of it
  *  comes into sight); in virtual reality the floor reaches `reach` metres and turns from its own colour into the plain sky's
@@ -158,6 +159,8 @@ export class ComponentView {
   /** The key light with what it is aimed at: it goes with the model a headset's wearer has moved, so that the model keeps its shadows. */
   private readonly lamp = new THREE.Group();
   private asset?: RoomAsset; placed?: PlacedAsset;
+  /** The real boxes of a ship that carries some, and the plain ones of its own model, which stand in for them wherever parts are cut, faded, hidden or taken away, and are picked in their place. */
+  private cargo?: Cargo; private plainBoxes: THREE.Mesh[] = [];
   private readonly own = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
   private readonly built = new Map<THREE.Mesh, THREE.Box3>();        // where each stood before anything moved
   private readonly stood = new Map<THREE.Mesh, THREE.Matrix4>();
@@ -249,7 +252,7 @@ export class ComponentView {
   private hit(e: PointerEvent): string | undefined { const first = this.struck(e); return first && this.partOf(String(first.object.userData.roomMember)); }
   private struck(e: PointerEvent): THREE.Intersection<THREE.Mesh> | undefined {
     const r = this.renderer.domElement.getBoundingClientRect(), ray = new THREE.Raycaster();
-    ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), this.camera);
+    ray.layers.enable(UNSEEN); ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), this.camera);
     const solid = (this.placed?.parts ?? []).filter((m) => m.visible && m.material !== this.fade);
     const sides = solid.map((m) => [m.material].flat().map((x) => x.side));
     if (this.look.cut) for (const m of solid) for (const x of [m.material].flat()) x.side = THREE.DoubleSide;
@@ -259,11 +262,12 @@ export class ComponentView {
   }
 
   /** `root`: only this node of the model and what is under it, stood upright if it leans there, so that a cut runs along its own axis. `side`: where it is seen from first. */
-  async show(release: RoomRelease, current: () => boolean, root?: string, side: Side = START, ways: readonly ManifestWay[] = []): Promise<boolean> {
-    this.halt(); const asset = await loadRoomAsset(release);
+  async show(release: RoomRelease, current: () => boolean, root?: string, side: Side = START, ways: readonly ManifestWay[] = [], box?: Promise<BoxModel | undefined>): Promise<boolean> {
+    this.halt(); const [asset, boxes] = await Promise.all([loadRoomAsset(release), box]);
     if (!current()) { disposeRoomAsset(asset); return false; }
     this.clear(); this.asset = asset;
     const p = this.placed = new PlacedAsset(asset, release, "component");
+    if (boxes && !root) { this.cargo = new Cargo(boxes); this.cargo.carry(fullDeck(asset.manifest.parameters)); this.plainBoxes = p.parts.filter((m) => PLAIN_BOXES.test(m.userData.roomMember)); p.model.add(this.cargo.root); }
     // the area lights of lit screens are for a room; here they would only cost
     for (const l of p.screenLights) l.removeFromParent();
     this.footing.add(p.holder); this.carried.add(this.footing); p.holder.updateMatrixWorld(true);
@@ -291,6 +295,7 @@ export class ComponentView {
     return true;
   }
   private clear() {
+    this.cargo?.dispose(); delete this.cargo; this.plainBoxes = [];
     this.placed?.holder.removeFromParent(); this.footing.quaternion.identity();
     this.uncap(); this.own.clear(); this.warmth.clear(); this.twins.clear(); this.built.clear(); this.stood.clear(); this.shaded = undefined; this.rest.clear(); this.ways = []; this.run = this.move = this.seen = this.framed = this.kept = this.space = undefined; this.settled(); this.placed = undefined; this.over = undefined; this.look = PLAIN; this.cover(); this.atWork(); this.asked = false; { const o = this.someone?.object(); if (o) o.visible = false; }
     if (this.asset) disposeRoomAsset(this.asset); this.asset = undefined; this.draw();
@@ -539,7 +544,12 @@ export class ComponentView {
         x.userData.plain ??= x.color.clone(); x.color.copy(this.warmth.get(m) ?? x.userData.plain as THREE.Color).lerp(hue, lit);
       }
     }
-    this.cap(); this.draw();
+    this.boxes(); this.cap(); this.draw();
+  }
+  /** The real boxes are drawn while nothing is done to their parts but lighting them up; else the plain ones are. */
+  private boxes() {
+    const { cargo, plainBoxes: all } = this; if (!cargo) return; const own = !this.planes.length && !this.look.out?.C_boxes_lower && !this.look.out?.C_boxes_upper && all.every((m) => m.visible && m.material === this.own.get(m));
+    cargo.root.visible = own; for (const m of all) m.layers.set(own ? UNSEEN : 0); if (own) { const lit = new Map(all.map((m) => [m.userData.roomMember as string, m.userData.lit as number])), of = boxPart(this.asset!.manifest.parameters); cargo.light((b) => lit.get(of(b)) ?? 0, ACCENT); }
   }
 
   private warmth = new Map<THREE.Mesh, THREE.Color>();
@@ -666,7 +676,7 @@ export class ComponentView {
   private render(now = performance.now()) {
     const [target, position] = this.goal(), c = this.camera, way = c.quaternion.clone(), t = this.move ? clamp((now - this.move.start) / TURN_MS, 0, 1) : 1, k = 1 - (1 - t) ** 3; if (t === 1) this.move = undefined;
     const at: [THREE.Vector3, THREE.Vector3] = this.move ? [this.move.from[0].clone().lerp(target, k), this.move.from[1].clone().lerp(position, k)] : [target, position];
-    if (this.move) { c.position.copy(at[1]); c.lookAt(at[0]); } this.renderer.shadowMap.needsUpdate = true; this.renderer.render(this.scene, c); c.position.copy(position); c.quaternion.copy(way); if (this.placed) this.seen = at;
+    if (this.move) { c.position.copy(at[1]); c.lookAt(at[0]); } this.cargo?.look(c.position); this.renderer.shadowMap.needsUpdate = true; this.renderer.render(this.scene, c); c.position.copy(position); c.quaternion.copy(way); if (this.placed) this.seen = at;
     this.host.dataset.drawn = String(Number(this.host.dataset.drawn ?? 0) + 1);
   }
   draw() { this.frame ||= requestAnimationFrame((now) => {
@@ -722,6 +732,7 @@ export class ComponentView {
     held.decompose(c.position, c.quaternion, c.scale);
     this.lamp.position.copy(aim).applyMatrix4(held).sub(aim);
     if (this.planes.length) this.plane.applyMatrix4(held);
+    this.cargo?.look(new THREE.Vector3().setFromMatrixPosition(camera.matrixWorld));
     try { this.renderer.render(this.scene, camera); }
     finally { c.position.set(0, 0, 0); c.quaternion.identity(); c.scale.set(1, 1, 1); c.updateMatrixWorld(true); this.lamp.position.set(0, 0, 0); this.plane.copy(plane); }
   }

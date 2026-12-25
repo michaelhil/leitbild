@@ -49,7 +49,8 @@ const words = (x: unknown) => Array.isArray(x) && x.every(w => typeof w === "str
 /** An asset's carried table as this installation reads it: its known keys, each of its shape; anything else is refused. */
 function carriedOf(asset: string, c: RoomCarried | undefined): RoomCarried | undefined {
   if (c === undefined) return undefined;
-  const located = c["located-by"], ok = typeof c === "object" && c !== null && Object.keys(c).every(k => k === "display-centre" || k === "located-by") &&
+  const located = c["located-by"], ok = typeof c === "object" && c !== null && Object.keys(c).every(k => k === "display-centre" || k === "located-by" || k === "carries") &&
+    (c.carries === undefined || (typeof c.carries === "string" && /^[a-z0-9-]+$/.test(c.carries))) &&
     (c["display-centre"] === undefined || typeof c["display-centre"] === "string") &&
     (located === undefined || (typeof located === "object" && located !== null && Object.values(located).every(words)));
   if (!ok) throw new Error("What this installation reads of " + asset + " beside its roles is malformed: " + JSON.stringify(c).slice(0, 200));

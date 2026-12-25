@@ -39,6 +39,6 @@ export class Floating extends Moving {
     const moved = this.at.east !== e || this.at.north !== n || this.bow !== yaw; this.bow = yaw; this.at = { east: e, north: n, turn: Math.PI / 2 - yaw };
     // seen from behind, one that goes back the way it came is not all at once seen from its other side: the eye goes round it
     const leads = car.back && this.astern ? yaw + Math.PI : yaw; this.yaw = this.yaw === undefined || !dt ? leads : this.yaw + turned(leads - this.yaw) * Math.min(1, dt * ROUND);
-    const [ox, oz] = c.into(e - Math.cos(yaw) * car.mid, n - Math.sin(yaw) * car.mid); car.put([ox, this.water, oz], yaw, 0, 0); return moved;
+    const [ox, oz] = c.into(e - Math.cos(yaw) * car.mid, n - Math.sin(yaw) * car.mid); car.put([ox, this.water, oz], yaw, 0, 0); return car.look(world.camera.position) || moved;
   }
 }
