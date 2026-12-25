@@ -4705,6 +4705,7 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - The Halden quarry on the Norway page has its crushing plant: 22 belts, a crusher, four screens, a house, a platform, containers and boulders. Only drawn: the exercise, its walls and its rules are as before.
 - The page's height map is older than the quarry's survey and has no lower floor. What stands down there is left out.
 - See [82-belt-conveyor/overview.md](82-belt-conveyor/overview.md).
+- [Process](79-geo-data/process.md), [overview](79-geo-data/overview.md) and [the framed page](50-implementation/framed-page.md) say so. Released on 25 December, 01:09 UTC.
 ## 2026-12-24 · The Norway page test keeps the pictures that differ
 
 - Twice on this day, on a busy PC and beside other tests, a few dots differed after a lost and restored graphics context; run alone the test passed each time, also eight times in a row with the PC 62 % busy at the start. The cause is not known.
@@ -4738,3 +4739,11 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 
 - One and the same picture, drawn 350 times inside one step of the page (nothing of the page can change between two), came out twice with 5 and 8 dots off by one step of 255, close together; the other 348 were equal dot for dot (RTX 4090, Chrome on Windows). The lost graphics context has nothing to do with it, nor has the kept scenery.
 - The test (`worlds/norway/check-page.ts`) now takes as "before" what two pictures in a row show, and gives "after" five looks to be the same, dot for dot. No tolerance: a single dot that stays still fails, tried with one.
+## 2026-12-25 · Windows and trees near the visitor are lighter for the graphics card
+
+- The glass of a window draws its own sash and bars, and its woodwork casts no shadow; near trees cast the shadow of their boughs alone: [process](79-geo-data/process.md#5-at-the-visitor). Measured on a quiet computer: a moving picture 10 to 16 % cheaper in Oslo and 4 to 7 % in Lillehammer against the 20 % aimed for; soft edges for the leaves tried and left out, as they cost more than they showed; a fifth to a quarter less memory for shapes in the towns; the first picture of Lillehammer half a second sooner: [measurements](79-geo-data/measurements.md#windows-and-trees-near-the-visitor-25-december-2026).
+- The far land no longer shows through ground that stood before it came (seen in the Halden quarry on a computer with few cores). This repair is released since 25 December, about 02:07 UTC.
+## 2026-12-25 · A run says on a phone, too, what to watch
+
+- The introduction of a component's run was hidden on a phone; it now stands there in two lines, and a touch opens the rest (`viewer/component.css`, `viewer/src/component-run.ts`). Seen at 375 x 812 with 28 of the 29 components that have a run.
+- Whoever stands beside a model goes with its end when a setting gives it another size; before, the picture opened by its address stood 2 mm off. A label keeps its capitals ("°C"), and a run no longer says "0 of them estimates".
