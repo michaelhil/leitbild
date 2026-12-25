@@ -43,8 +43,10 @@ export interface Place { x: number; y: number; z: number; yaw: number; pitch: nu
 export interface Field { readonly long: number; readonly wide: number; readonly cell: number; readonly step: number; readonly heights: Int32Array; readonly changed: number }
 /** What is around a machine that moves about. A field or a thing lies in the yard, or moves with a node of the model (`on`): the heap in a bucket, the
  *  load of a lorry. A thing is drawn by what it `is`; `boxes` (middle and size, in metres) are what can be touched. `falling`: loose material on its way
- *  from a line between two points down to a height, in kilograms a second. */
+ *  from a line between two points down to a height, in kilograms a second. `water`: the yard is water, as far as the land around it: its largest field says
+ *  how wide it is and is not drawn, and nothing stands in it but the things named here. */
 export interface World {
+  water?: true;
   fields: readonly { id: string; field: Field; at: Place; on?: string }[];
   things: readonly { id: string; is: string; at: Place; boxes: readonly { at: readonly [number, number, number]; size: readonly [number, number, number] }[] }[];
   falling: readonly { from: readonly [number, number, number]; to: readonly [number, number, number]; floor: number; rate: number }[];
