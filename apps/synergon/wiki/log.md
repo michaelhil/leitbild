@@ -2,7 +2,7 @@
 title: Project log
 tldr: The dated, append-only record of the project - from the owner's first request through planning, plan approval, implementation, the owner's mid-run requests, the model reviews, the viewer redesign, the usage-limit interruption and recovery, to the final fixes. Newest entries at the bottom; append, never rewrite.
 status: living
-updated: 2026-12-22
+updated: 2026-12-25
 tags: [meta, log, history]
 ---
 
@@ -4748,3 +4748,11 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - Beside each picture now lies what it shows, in numbers (`viewer/components/<component>.shape.json`), and the test compares the model as built with those, within what no picture shows. The name comes from the committed numbers ([how it tells](40-method/checks.md#whether-a-gallery-picture-is-of-this-model)).
 - The 60 pictures were renamed, none drawn again. For each the shape was read from the very model it shows and held against this Mac's own build: no difference, also for the 16 models whose files differ.
 - The test also runs on GitHub's Linux machine again, where it was left out.
+
+## 2026-12-25 · Four harbours and works stand in Norway
+
+- **Four special places more in the Norway page:** [Horten harbour](91-horten-harbour/overview.md), [Moss harbour](92-moss-harbour/overview.md), [Halden harbour](93-halden-harbour/overview.md) and the [Halden cable works](94-halden-cable-works/overview.md). Each is one entry and its scene files in `worlds/norway/places/`. The quarry at Halden stands there in the same way, and no program names a place.
+- **What an entry can say** ([special places](79-geo-data/data-types.md)): what stands there; what lies afloat and what an exercise adds, shown only when asked for; houses that are gone or look otherwise; quays and pits; piers of the map that are not there.
+- **Tall parts are seen from kilometres away,** on the coarse land beyond the detailed squares, and no chance traffic drives up to a place's gate.
+- **Twenty-three components more,** for the [container yard](95-container-yard/overview.md), the [quay cranes](96-harbour-cranes/overview.md), the [cable plant](97-cable-plant/components.md) and the [ferry shore](98-ferry-shore/overview.md).
+- **Not there yet:** the page does not read which part is seen in which state (`seen`), so no yacht stands at a place. Horten harbour and Halden harbour have no exercise of their own.

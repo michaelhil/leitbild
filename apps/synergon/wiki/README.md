@@ -46,7 +46,7 @@ commit message or an agent's memory, the wiki wins; if the wiki is wrong, fix th
 | `94-halden-cable-works/` | The cable works west of Halden as a place in the 3D Norway: towers, halls, turntables, cable ways, gate and quay, and an invented fire exercise | What stands there, how sure is each part, and what does the exercise show? |
 | `95-container-yard/` | Seven components of a container yard: two boxes, a reach stacker, fence, gate, booth and light mast | What makes a yard, and how far can its sizes be believed? |
 | `96-harbour-cranes/` | Three kinds of quay crane: a gantry crane, a portal slewing crane and a mobile harbour crane | What moves on them, and what is documented? |
-| `97-cable-plant/` | Seven components of a sea cable works: two towers, turntables, barge, reel and cable way, and how to place them | What can they do, and how are they placed? |
+| `97-cable-plant/` | Eight components of a sea cable works: two towers, a hall, turntables, barge, reel and cable way, and how to place them | What can they do, and how are they placed? |
 | `98-ferry-shore/` | Five components of a car-ferry terminal beside its berth: charging tower, dolphin, guide wall, toll gantry and ticket roof | What stands there, and what is our own? |
 | `img/` | Images, by topic | — |
 
