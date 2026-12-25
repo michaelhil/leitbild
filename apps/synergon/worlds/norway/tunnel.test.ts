@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test"; import type { P, Road } from "./data.ts"; import { At, Batch, KIND, rgb } from "./town.ts"; import { crossed, crown, draw, floorAt, housed, MOUTH, openings, outside, tubes, zone, reaching } from "./tunnel.ts";
+import { expect, test } from "bun:test"; import type { P, Road } from "./data.ts"; import { At, Batch, KIND, rgb } from "./town.ts"; import { crossed, crown, draw, floorAt, grownInto, housed, MOUTH, openings, outside, tubes, zone, reaching } from "./tunnel.ts";
 // a residential tunnel 45 m long running east, its floor falling from 10 m to 1 m, its first point a mouth
 const road = (o: Partial<Road> = {}): Road => ({ line: [[0, 0], [30, 0], [45, 0]], kind: "residential", tunnel: 1, heights: [10, 4, 1], mouth: [true, false], ...o });
 const pieces = (line: P[], _: number, f: (a: P, e: P, s: number, s1: number) => void) => { let s = 0; for (let k = 1; k < line.length; k++) { const a = line[k - 1]!, e = line[k]!, l = Math.hypot(e[0] - a[0], e[1] - a[1]); f(a, e, s, s + l); s += l; } };
@@ -13,6 +13,12 @@ test("ground inside a tube is opened within 30 m of a mouth, deeper in it is mar
   expect(zone(T, -1.5, 0, 11)).toBe(0); expect(zone(T, -1.5, 0, 11, 2)).toBe(1); expect(zone(T, -2.5, 0, 11, 2)).toBe(0);   // the ground is cut from a little before a mouth
  
   expect(zone(tubes([road({ mouth: [false, false] })]), 15, 0, 9)).toBe(2); expect(MOUTH).toBe(30); const flat = tubes([road({ line: [[0, 0], [100, 0]], heights: [10, 10] , mouth: [true, true] })]); expect([10, 9.8, 9.6].map((y) => zone(flat, 50, 0, y))).toEqual([2, 2, 0]); expect(zone(flat, 10, 0, 10)).toBe(0);   // ground at the floor's own height
+});
+test("a tree beside a tunnel that lies as low as the ground does not reach into it with its leaves; one on the ground above it stays", () => {
+  const T = tubes([road()]), tree = (x: number, z: number, y: number, wide = 5) => grownInto(T, x, z, y, 12, wide), half = 3.75 + .3;
+  expect(tree(15, half + 4, 7)).toBe(true); expect(tree(15, half + 6, 7)).toBe(false); expect(tree(15, -half - 4, 7)).toBe(true);   // beside it, on the floor's height
+  expect(tree(15, half + 4, 7 + crown(3.75) + 1)).toBe(false); expect(tree(15, 0, 7 + crown(3.75) + 1)).toBe(false);   // on the slope above
+  expect(tree(15, half + 4, -8)).toBe(false); expect(tree(-3, half, 10)).toBe(true); expect(tree(-4, half, 10, 1)).toBe(false);   // far below, and before the mouth
 });
 test("a track or a fence on the ground over a tube goes with that ground", () => {
   const T = tubes([road()]), on = (h: number) => () => h;

@@ -4724,3 +4724,9 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - Where one square of 1 km, with the 100 m round it, holds more than 1,310 m of height, the page ended with "The map stopped loading", the released page too. Seen in Romsdal (square 123/6947, 287 to 1,610 m, beside Trollstigen).
 - The ground is held in steps of 2 cm in 16 bits, which reach no further. Such a square now holds the same steps in 32 bits (`worlds/norway/make.ts`): nothing is coarser or cut off, and it meets its neighbours as before. Kept scenery holds it too.
 - Ten squares that span less, eight of them beside it or one further and two in Oslo, are the same to the last bit. There the page was opened, driven, walked and flown in the drive lab.
+
+## 2026-12-24 · No crown of a tree and no car from the street above inside a tunnel
+
+- After Myrdal on the Bergen line a tree filled the snow tunnel: its trunk stood outside, its crown reached in through the wall. Trees and bushes beside a tunnel that lies as low as the ground there keep their crown's breadth away from it now (`worlds/norway/tunnel.ts`, `grownInto`). One on the slope above a tunnel stays. The branch at 258707, 6650516 in Oslo, left over from an earlier repair, is the same case.
+- At Smestad in Oslo the underside of a car on the street above came through the vault. Whoever looks from inside a tunnel is not shown the cars that lie two metres or more over its floor and reach into it (`country.ts`, `overTube`).
+- The sun lit floors and walls deep inside tunnels, such as a whole wall after Myrdal. (The brown patch on the road at Smestad is true: that place is at the tunnel's mouth, and the sun falls in.) The square that the sun's shadow is drawn for lay at the height of the hill above, so the tunnel was partly outside it. For an eye under the ground it lies round the eye now (`world.ts`, `look`).
