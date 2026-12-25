@@ -85,7 +85,7 @@ test("the time it says it has to go is the time it takes, within a tenth", () =>
 test("a route that cannot be sailed is refused in words", () => {
   type P = Route[number]; const [a, b, c, d, e] = route as unknown as [P, P, P, P, P], faults = (...points: Route) => routeFaults(f, points).join("\n");
   expect(faults(a, b, c, d, e)).toBe(""); expect(faults(a)).toContain("two points"); expect(faults(b, c, e)).toContain("begins and ends at a berth");
-  expect(faults(a, { ...b, speed: 99 }, c, d, e)).toContain("top speed"); expect(faults(a, { ...ahead(A, 100, 200), speed: cruise }, c, d, e)).toContain("inside the guided stretch"); expect(faults(a, c, d, e)).toContain("off the berth's line");
+  expect(faults(a, { ...b, speed: 99 }, c, d, e)).toContain("top speed"); expect(faults(a, { ...ahead(A, 100, 200), speed: cruise }, c, d, e)).toContain("too near for it"); expect(faults(a, c, d, e)).toContain("off the berth's line");
   // every point is where it should be, but at this speed it cannot come round in so short a way
   const fast = 14 * KNOT, sharp: Route = [{ ...A, speed: fast, berth: { out: 90, stands: 10 } }, { east: 4000, north: 0, speed: fast }, { ...ahead({ east: 4000, north: 0 }, 215, 600), speed: fast, berth: { out: 35, stands: 10 } }];
   expect(routeFaults(f, sharp).join("\n")).toContain("to be brought in. Let it sail slower there");

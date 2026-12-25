@@ -3,6 +3,7 @@
 export * from "./frame.ts";
 export * from "./law.ts";
 export * from "./figures.ts";
+export { DOCK_MISSES, type Pushed, type Thrusters } from "./dock.ts";
 export * from "./sail.ts";
 export * from "./hull.ts";
 export * from "./passage.ts";

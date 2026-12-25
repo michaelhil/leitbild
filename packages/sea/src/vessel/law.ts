@@ -9,8 +9,8 @@
 //    grow with its speed.
 //  - A hull that turns loses way: PIVOT lengths times the square of its rate of turn.
 //  - The hull follows its own middle line. What that and the rest leave out stands in MISSES, for every page that sails a vessel to show.
-// A truer law (three motions, thrusters, wind and current as forces) takes this one's place behind the same calls: it adds fields to the
-// motion, the hands and the figures.
+// At a berth, where a hull must also be pushed sideways, dock.ts takes over for a vessel that states its thrusters.
+import type { Thrusters } from "./dock.ts";
 import { type At, compass, turnTo } from "./frame.ts";
 
 /** The law's step, s. The caller steps it at this pace and no other. */
@@ -49,6 +49,8 @@ export interface Figures {
   readonly circle: number;
   /** How long its rate of turn lags behind the helm, s. */
   readonly answers: number;
+  /** Its thrusters, where it states them: with them it docks by the law of dock.ts. */
+  readonly thrusters?: Thrusters;
   /** Every rule that stood in for a fact nobody stated, as a sentence for whoever sails it. */
   readonly assumed: readonly string[];
 }
@@ -72,6 +74,8 @@ export interface Motion extends At {
 
 const RAD = Math.PI / 180, clamp = (v: number, least = -1, most = 1) => Math.max(least, Math.min(most, v));
 
+/** What the water takes back from a speed ahead, m/s², astern below nought. */
+export const drag = (f: Figures, speed: number) => f.gains * speed * Math.abs(speed) / (f.top * f.top);
 /** The thrust that holds a speed. */
 export const holds = (f: Figures, speed: number) => clamp(speed * Math.abs(speed) / (f.top * f.top) * (speed < 0 ? f.gains / f.loses : 1));
 
@@ -93,7 +97,7 @@ export const step = (f: Figures, m: Motion, hands: Hands): Motion => {
   const ordered = due.reduce<Order>((o, d) => ({ ...o, ...d.course === undefined ? {} : { course: compass(d.course) }, ...d.speed === undefined ? {} : { speed: d.speed } }), m.ordered);
   const pace = 2 * STEP / f.reverses, thrust = m.thrust + clamp(clamp(hands.thrust) - m.thrust, -pace, pace), over = 2 * STEP / f.helms, helm = m.helm + clamp(clamp(hands.helm) - m.helm, -over, over);
   // way: what the water and the turn take back, which never push it the other way, then the pull of the handle
-  const swing = m.turn * RAD, held = (f.gains * m.speed * m.speed / (f.top * f.top) + PIVOT * f.length * swing * swing) * STEP;
+  const swing = m.turn * RAD, held = (Math.abs(drag(f, m.speed)) + PIVOT * f.length * swing * swing) * STEP;
   const speed = Math.sign(m.speed) * Math.max(0, Math.abs(m.speed) - held) + thrust * (thrust > 0 ? f.gains : f.loses) * STEP;
   // turning: towards what the helm asks at this speed, and never pressed sideways harder than SIDE
   const most = SIDE / Math.max(Math.abs(speed), 1e-6) / RAD;

@@ -3,6 +3,7 @@
 // No vessel is known by name: only its facts are read, by the names below.
 import { KNOT, range } from "./frame.ts";
 import { type Figures, STEP, step, under } from "./law.ts";
+import { HOLD, SEA, type Thrusters } from "./dock.ts";
 
 /** The facts the law reads, by the names the component library gives them, and the unit each comes in here. These five must be stated:
  *  nothing sails without them. `length` is the length over all, `width` the beam, and `power` what brings it to `top-speed`. */
@@ -23,7 +24,10 @@ export const OPEN = {
   /** The steady circle it turns with the helm hard over at slow speed, across. Read only where no tactical diameter is stated. */
   "turning-circle": "m",
 } as const;
-export type Stated = { readonly [fact in keyof typeof FACTS]: number } & { readonly [fact in keyof typeof OPEN]?: number | undefined };
+/** What a vessel states that docks with its own thrusters (dock.ts), one ahead and one astern: all three, or none. The pull is that of each, at rest and any way; the place is how
+ *  far each sits from the middle. */
+export const THRUSTERS = { draught: "m", "thruster-pull": "N", "thruster-place": "m" } as const;
+export type Stated = { readonly [fact in keyof typeof FACTS]: number } & { readonly [fact in keyof typeof OPEN]?: number | undefined } & { readonly [fact in keyof typeof THRUSTERS]?: number | undefined };
 
 /** The rules, none of them fitted to a vessel. SCREW: the share of the power that reaches the water; the pull it gives at top speed counts
  *  at every speed. CIRCLE: a turning circle in lengths (ships are allowed a tactical diameter of 5; trials lie from 3 to 5). REVERSES, HELMS
@@ -64,7 +68,7 @@ const knots = (v: number) => `${(v / KNOT).toFixed(1)} knots`, metres = (v: numb
  *  one whose stated stop or turn the law cannot sail. */
 export const figures = (stated: Stated): Figures => {
   for (const fact of Object.keys(FACTS) as (keyof typeof FACTS)[]) if (!(stated[fact] > 0 && Number.isFinite(stated[fact]))) throw new Error(`A vessel states its ${fact} (${FACTS[fact]}): nothing sails without it`);
-  for (const fact of Object.keys(OPEN) as (keyof typeof OPEN)[]) if (stated[fact] !== undefined && !(stated[fact]! > 0 && Number.isFinite(stated[fact]))) throw new Error(`A vessel's ${fact} (${OPEN[fact]}) is above nought, or not stated at all`);
+  for (const [fact, unit] of Object.entries({ ...OPEN, ...THRUSTERS })) { const v = stated[fact as keyof Stated]; if (v !== undefined && !(v > 0 && Number.isFinite(v))) throw new Error(`A vessel's ${fact} (${unit}) is above nought, or not stated at all`); }
   const { length, width, displacement, power } = stated, top = stated["top-speed"], service = stated["service-speed"] ?? top, assumed: string[] = [];
   const gains = SCREW * power / (top * displacement), answers = ANSWERS * length / top;
   assumed.push(`Full ahead brings it from rest to half its top speed in ${seconds(top * Math.atanh(.5) / gains)}: six tenths of its power are taken to reach the water, and the pull they give at top speed is taken at every speed.`);
@@ -93,5 +97,15 @@ export const figures = (stated: Stated): Figures => {
   } else if (circle !== undefined) f = { ...f, circle };
   else assumed.push(`No turning figure is stated: its turning circle is taken as three and a half of its lengths, ${metres(f.circle)} across.`);
   assumed.push(`Its rate of turn comes ${seconds(answers)} after the helm, the time it sails one of its lengths at top speed.`);
-  return f;
+  const thrusters = thrustersOf(stated);
+  if (thrusters === undefined) return f;
+  assumed.push(`At its berth ${(thrusters.water * 100).toFixed(0)} % of its weight in water goes along with it sideways, by its length and draught, and its weight is spread as in most ships.`);
+  return { ...f, thrusters };
+};
+const thrustersOf = (stated: Stated): Thrusters | undefined => {
+  const { draught, length, displacement } = stated, pull = stated["thruster-pull"], at = stated["thruster-place"], said = [draught, pull, at].filter((v) => v !== undefined).length;
+  if (said === 0) return undefined;
+  if (draught === undefined || pull === undefined || at === undefined) throw new Error(`A vessel that docks with its thrusters states ${Object.keys(THRUSTERS).join(", ")}: all of them`);
+  if (at > length / 2) throw new Error("A vessel's thrusters sit no further from its middle than its ends");
+  return { pull: pull / displacement, at, water: Math.PI / 2 * SEA * draught ** 2 * length / displacement, side: SEA * HOLD * draught / 2 / displacement };
 };

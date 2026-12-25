@@ -4762,3 +4762,9 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - Beside each picture now lies what it shows, in numbers (`viewer/components/<component>.shape.json`), and the test compares the model as built with those, within what no picture shows. The name comes from the committed numbers ([how it tells](40-method/checks.md#whether-a-gallery-picture-is-of-this-model)).
 - The 60 pictures were renamed, none drawn again. For each the shape was read from the very model it shows and held against this Mac's own build: no difference, also for the 16 models whose files differ.
 - The test also runs on GitHub's Linux machine again, where it was left out.
+
+## 2026-12-25 · The ferry docks with its own thrusters
+
+- **A vessel that states its thrusters comes into and leaves a berth by them** (`packages/sea/src/vessel/dock.ts`): a second law with three motions, ahead, sideways and turning, for calm water. The car ferry does so in Leitbild. A vessel that does not state them is still only guided there.
+- **The ferry states three facts more**: the pull of each thruster at rest, 250 kN by our own sum, how far each sits from the middle, and 15 seconds from full ahead to full astern. The practice water reads the last too, so the ferry answers its thrust handle there faster than before.
+- **The hull is tested against both harbours again**, now with the thrusters: it strikes nothing there and back.

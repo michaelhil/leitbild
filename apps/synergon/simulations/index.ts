@@ -30,7 +30,7 @@ export const SIMULATIONS: Readonly<Record<string, { name: string; load(): Promis
   "long-endurance-aircraft": { name: "flight", load: async () => ({ simulation: (await import("./flight/model.ts")).flight((await import("./flight/rows.ts")).endurance) }) },
   "open-motor-boat": { name: "vessel-run", load: async () => ({ simulation: (await import("./vessel-run/model.ts")).vesselRun({ states: ["service-speed", "turning-circle"], screws: ["propeller"] }) }) },
   "cruising-sailing-yacht": { name: "vessel-run", load: async () => ({ simulation: (await import("./vessel-run/model.ts")).vesselRun({ states: ["service-speed"], sails: true }) }) },
-  "double-ended-car-ferry": { name: "vessel-run", load: async () => ({ simulation: (await import("./vessel-run/model.ts")).vesselRun({ states: ["service-speed"] }) }) },
+  "double-ended-car-ferry": { name: "vessel-run", load: async () => ({ simulation: (await import("./vessel-run/model.ts")).vesselRun({ states: ["service-speed", "reversal-time"] }) }) },
   "container-feeder-ship": { name: "vessel-run", load: async () => ({ simulation: (await import("./vessel-run/model.ts")).vesselRun({ states: ["service-speed", "stopping-distance", "stopping-speed", "reversal-time", "tactical-diameter"] }) }) },
   "safety-injection-accumulator": { name: "water-then-gas", load: () => import("./water-then-gas/model.ts") },
   "lead-coolant-pump": { name: "one-pump-stops", load: () => import("./one-pump-stops/model.ts") },

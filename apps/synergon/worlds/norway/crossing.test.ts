@@ -1,6 +1,6 @@
 // The ferry of World's scene "Horten to Moss" against the two harbours of this page: its berths lie where the harbours' berths lie, and its hull, with the drawn ferry's real
 // outline, strikes no fender, wall or dolphin at any step of a whole crossing there and back.
-import { ahead, begins, compass, figures, gap, placed, range, routeFaults, routeOf, sailOn, STEP, toLocal, turnTo, type At, type LonLat } from "@leitbild/sea";
+import { ahead, begins, compass, figures, gap, giveBack, KNOT, placed, range, routeFaults, routeOf, sailOn, STEP, takeOver, toLocal, turnTo, type At, type LonLat } from "@leitbild/sea";
 import { COMMON, read, resolve } from "@shared/components";
 import { expect, test } from "bun:test";
 import { join } from "node:path";
@@ -13,7 +13,8 @@ const harbour = async (id: string) => await Bun.file(join(HERE, "places", `${id}
 // the ferry of World's scene
 const { ferry } = ((await Bun.file(WORLD).json()) as { arranged: { parts: { ferry: { set: { route: { at: [number, number]; knots?: number; berth?: { name: string; out: number; stands: number } }[] } } } } }).arranged.parts;
 const shared = read([COMMON]), fact = (name: string, factor = 1) => resolve(shared, "double-ended-car-ferry", name).value as number * factor;
-const f = figures({ length: fact("length"), width: fact("width"), displacement: fact("displacement"), "top-speed": fact("top-speed", 1 / 3.6), "service-speed": fact("service-speed", 1 / 3.6), power: fact("power", 1000) });
+const f = figures({ length: fact("length"), width: fact("width"), displacement: fact("displacement"), "top-speed": fact("top-speed", 1 / 3.6), "service-speed": fact("service-speed", 1 / 3.6), power: fact("power", 1000), "reversal-time": fact("reversal-time"),
+  draught: fact("draught"), "thruster-pull": fact("thruster-pull", 1000), "thruster-place": fact("thruster-place") });
 const lonLat = ([lon, lat]: readonly [number, number]): LonLat => ({ lon, lat }), O = lonLat(ferry.set.route[0]!.at);
 const route = routeOf(O, ferry.set.route, fact("service-speed", 1 / 3.6));
 const [HORTEN, MOSS] = [route[0]!, route.at(-1)!];
@@ -54,7 +55,11 @@ test("World's ferry lies where this page's ferry lies, but 0.2 m off the fenders
   }
 });
 
-test("the route can be sailed, and the hull touches nothing at any step, there and back", () => {
+test("the ferry's thrusters are drawn where its facts place them", async () => {
+  expect((await records("double-ended-car-ferry", "thrusters"))["thruster"]!["at"]!.value).toBe(fact("thruster-place"));
+});
+
+test("the route can be sailed, its thrusters bring it in and out, and the hull touches nothing at any step, there and back", () => {
   expect(routeFaults(f, route)).toEqual([]);
   let v = begins(f, route), berths = 0; const near = new Map<string, number>(), said = new Set<string>();
   for (let i = 0; i < 2 * 3600 / STEP && berths < 3; i++) {
@@ -63,8 +68,25 @@ test("the route can be sailed, and the hull touches nothing at any step, there a
       const now = placed(outline, v.m, v.m.heading); for (const [name, shape] of things) near.set(name, Math.min(near.get(name) ?? Infinity, gap(now, shape)));
     }
   }
-  expect(berths).toBe(3); expect(said.has("stopped")).toBe(false);
+  expect(berths).toBe(3); expect([...said].sort()).toEqual(["docks", "lies", "sails", "undocks"]);
   expect(near.size).toBe(atHorten.length + atMoss.length); expect(atMoss.length).toBe(10);
   for (const [name, least] of near) expect({ name, clear: least > .15 }).toEqual({ name, clear: true });
   expect(near.get("berth-inner")!).toBeLessThan(.6); expect(near.get("dolphin-inner")!).toBeLessThan(.6);
 });
+
+test("given back by a person up to 150 m beside a berth's line, it touches nothing on its way in, or is refused", () => {
+  let v = begins(f, route), comes = 0, least = Infinity;
+  for (const [berth, things] of [[MOSS, atMoss], [HORTEN, atHorten]] as const) {
+    const { out } = berth.berth!, to = route.indexOf(berth);
+    while (!(v.does.is === "sails" && v.at + v.way === to)) v = sailOn(f, route, v);
+    for (const off of [600, 750, 900, 1100]) for (const aside of [-150, -80, -40, 40, 80, 150]) for (const askew of [-30, 0, 30]) {
+      const at = ahead(ahead(berth, out, off), out + 90, aside), hand = takeOver(v); if (typeof hand === "string") throw new Error(hand);
+      const given = giveBack(f, route, { ...hand, m: { ...hand.m, ...at, heading: compass(out + askew + (v.ends === 1 ? 180 : 0)), speed: v.ends * 8 * KNOT, turn: 0 } });
+      if (typeof given === "string") continue;
+      let w = given; comes++;
+      while (w.does.is === "sails" || w.does.is === "docks") { w = sailOn(f, route, w); if (range(w.m, berth) < 250) { const now = placed(outline, w.m, w.m.heading); for (const [, shape] of things) least = Math.min(least, gap(now, shape)); } }
+      expect(w.does.is).toBe("lies");
+    }
+  }
+  expect(comes).toBeGreaterThan(40); expect(least).toBeGreaterThan(.05);
+}, 30_000);

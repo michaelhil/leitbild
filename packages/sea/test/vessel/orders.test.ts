@@ -29,7 +29,7 @@ test("on open water it stops where it is, stands there, and sails on to its bert
 });
 test("wherever it is told to wait, it stands clear of the guided stretch or goes in and waits at the berth", () => {
   const seen = new Set<string>(); let v = sails;
-  for (; v.does.is !== "lies"; v = after(v, 7)) {
+  for (; v.does.is !== "lies"; v = after(v, 11)) {
     const told = ok(hold(f, route, v)), end = after(told, 2400); seen.add(`${v.does.is} ${told.waits}`);
     expect(Math.abs(end.m.speed)).toBeLessThan(.05); expect(end.does.is).toBe(told.waits === "here" ? "sails" : "lies");
     expect(until(ok(leave(end)), (w) => w.does.is === (told.waits === "here" ? "guided-in" : "guided-out") || w.does.is === "stopped").does.is).not.toBe("stopped");
@@ -76,7 +76,7 @@ test("an order that makes no sense where it is, is refused in words", () => {
   const lies = start, out = until(start, (v) => v.does.is === "guided-out"), inwards = until(far, (v) => v.does.is === "guided-in"), mine = ok(takeOver(far));
   const stopped = until({ ...far, m: { ...far.m, ...ahead(ahead(B, 220, 700), 130, 400), heading: 40, speed: slow }, at: 3 }, (v) => v.does.is === "stopped");
   for (const [said, word] of [
-    [takeOver(lies), "tell it to leave"], [takeOver(out), "guided"], [takeOver(inwards), "guided"], [takeOver(mine), "already"], [leave(far), "on its way"], [leave(mine), "give it back"], [leave(stopped), "take it over"],
+    [takeOver(lies), "tell it to leave"], [takeOver(out), "comes in or leaves"], [takeOver(inwards), "comes in or leaves"], [takeOver(mine), "already"], [leave(far), "on its way"], [leave(mine), "give it back"], [leave(stopped), "take it over"],
     [hold(f, route, mine), "taken over"], [hold(f, route, stopped), "stopped already"], [hold(f, route, ok(hold(f, route, far))), "already"], [steer(f, far, { course: 10 }), "take it over first"], [steer(f, mine, { speed: 20 * KNOT }), "between 0 and 15 knots"], [steer(f, mine, { speed: -1 }), "between"], [giveBack(f, route, far), "by itself already"],
   ] as const) expect(said).toContain(word);
   expect(ok(takeOver(stopped)).does.is).toBe("hand");

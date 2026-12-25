@@ -47,5 +47,9 @@ test('power, speed and battery fit the crossing', () => {
 })
 test('the propeller clears the keel line and the hull, and the eye is above everything it must see over', () => {
   expect(value('propeller-diameter')).toBeLessThan(value('draught') - 1.5)
+  // what a thruster pulls at rest: two thirds, about, of what its power could with that propeller if nothing were lost
+  const most = (2 * SEA * 1000 * Math.PI / 4 * value('propeller-diameter') ** 2 * (value('thruster-power') * 1000) ** 2) ** (1 / 3) / 1000
+  expect(value('thruster-pull') / most).toBeGreaterThan(0.6); expect(value('thruster-pull') / most).toBeLessThan(0.7)
+  expect(value('thruster-place')).toBeLessThan(value('length-between-perpendiculars') / 2)
   expect(value('eye-height')).toBeGreaterThan(value('car-deck-height') + value('clear-height') + 10); expect(value('eye-height')).toBeLessThan(value('air-draught'))
 })
