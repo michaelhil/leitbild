@@ -52,8 +52,8 @@ const broker = async (path: string, init?: RequestInit) => {
   return await answer(await handleWorldModuleApi(request, new URL(request.url), workspaces))
 }
 /** A call through the Host, as this caller. */
-const callAs = async (actor: ActorContext, capabilityId: string) => await broker(`/internal/workspaces/${workspaceId}/capabilities/${capabilityId}/invoke`, json({
-  workspaceId, capabilityId, resource: { workspaceId, moduleId: 'world', type: 'world.scene', id: scene.id }, input: {},
+const callAs = async (actor: ActorContext, capabilityId: string, input: unknown = {}) => await broker(`/internal/workspaces/${workspaceId}/capabilities/${capabilityId}/invoke`, json({
+  workspaceId, capabilityId, resource: { workspaceId, moduleId: 'world', type: 'world.scene', id: scene.id }, input,
   access: accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor }),
 }))
 
@@ -79,6 +79,19 @@ test('a caller that says it is a person is answered; an agent, a service and a c
   expect(asked).toEqual([readId, actId])
   // A refused command leaves nothing in the scene's journal: the one there is the person's.
   expect(scene.events().filter(event => event.type === 'command.issued' && event.command.kind === actId)).toHaveLength(1)
+})
+
+test('what a person did with it stands in the journal for persons; an AI caller finds only that something is withheld', async () => {
+  const from = scene.snapshot().seq
+  expect((await callAs({ kind: 'human' }, actId)).status).toBe(200)
+  const changesFor = async (actor: ActorContext) => (await callAs(actor, 'world.scene.changes', { afterSequence: from, limit: 500 })).body.result
+  const seen = await changesFor({ kind: 'human' }), withheld = await changesFor({ kind: 'ai', id: 'assistant' })
+  expect(seen.events.map((event: { type: string }) => event.type)).toEqual(['command.issued', 'command.result'])
+  expect(JSON.stringify(seen)).toContain(actId)
+  expect(seen.withheld).toBeUndefined()
+  expect(withheld.events).toEqual([])
+  expect(withheld.withheld).toBe(2)
+  expect(JSON.stringify(withheld)).not.toContain(actId)
 })
 
 test('the page\'s own way in, which does not say who calls, and a caller inside World are refused too', async () => {

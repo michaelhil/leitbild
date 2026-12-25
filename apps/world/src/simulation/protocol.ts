@@ -167,7 +167,8 @@ export interface SimulationCapability {
    * never on the public path or in the AI catalog.
    * `persons`: what the scene's AI agents are not to learn of or do (an instructor's fault, D-88). World answers it only
    * where the call itself says that a person makes it (Actor.person): an agent, a service and a caller that says nothing
-   * are refused before the plugin is asked, and it stands in no list of what can be called. A scene's own event may give such a command. */
+   * are refused before the plugin is asked, and it stands in no list of what can be called; its commands are withheld from an AI caller's journal
+   * without a second mark. A scene's own event may give such a command. */
   readonly audience?: 'system' | 'persons'
   /** What a successful result publishes for other Modules to present (contracts resources.ts):
    * `embedded-view` where the result carries an embedded view publication in `view`. */
@@ -180,7 +181,8 @@ export interface SimulationCapability {
   }
   /**
    * Whether a command with this payload sets up what the scene's AI agents are not to learn of (an injected fault,
-   * D-88, D13): its journal events reach an AI caller only as a count. People and the instructor see them whole.
+   * D-88, D13): its journal events reach an AI caller only as a count. People and the instructor see them whole. For a
+   * Capability that agents may call too; one for persons only is withheld by its audience.
    */
   readonly withheldFromAgents?: (payload: unknown) => boolean
 }
