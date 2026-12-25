@@ -5,6 +5,7 @@ import { assembly, body, COMMON, declOf, lineage, read, resolve, typeOf, type Co
 import type { CardList, CardPart, CardPort, ComponentCard, Fact } from "../shared/component-card.ts";
 import type { Box, Manifest } from "../shared/manifest.ts";
 import { ROOT } from "../tools/timeline.ts";
+import { PICTURES } from "./gallery-shape.ts";
 import { readJobs, strangeJoints } from "./jobs.ts";
 import apps from "../server/live-apps.json" with { type: "json" };
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -98,7 +99,7 @@ export function card(lib: Library, id: string, from?: string, edition?: BuiltEdi
   // two parts of one short name keep their whole ones
   for (const p of parts) { const short = named(p.label); if (!p.about && short.about && parts.filter((q) => named(q.label).label === short.label).length === 1) Object.assign(p, short); }
   return {
-    id, label: c.label ?? worded(id), ...own, ...(from === undefined ? { from: String(group ?? "Power plant"), shared: true as const } : { from }), ...(edition ? { release: edition.release, glb: edition.manifest.glb.sha256.slice(0, 12) } : {}),
+    id, label: c.label ?? worded(id), ...own, ...(from === undefined ? { from: String(group ?? "Power plant"), shared: true as const } : { from }), ...(edition ? { release: edition.release } : {}),
     ...(box ? { size: [0, 1, 2].map((i) => Math.round((box.max[i]! - box.min[i]!) * 1000) / 1000) as [number, number, number] } : {}),
     parts, ports, ...(m?.ways ? { ways: m.ways } : {}), ...(m?.whole ? { whole: m.whole } : {}), ...(m?.work ? { work: m.work } : {}), ...(runs.length ? { runs } : {}), ...(plants.length ? { plants } : {}),
   };
@@ -153,7 +154,7 @@ export function componentCards(editions: readonly BuiltEdition[], only?: string)
   for (const x of cards) for (const w of x.release ? [] : x.within ?? []) {
     const host = cards.find((y) => y.id === w.id)!, at = host.parts.find((p) => p.id === w.part);
     if (!host.release || host.root || !at?.node) continue;
-    x.release = host.release; x.root = at.node; x.glb = host.glb;
+    x.release = host.release; x.root = at.node;
     for (const p of x.parts) { const node = host.parts.find((q) => q.id === w.part + "/" + p.id)?.node; if (node) p.node = node; }
     // what only the model tells apart (the two halves of a guard) comes with the part it belongs to
     for (const q of host.parts) { const above = x.parts.find((p) => p.node && p.node === host.parts.find((o) => o.id === q.parent)?.node); if (above && !x.parts.some((p) => p.node === q.node)) x.parts.push({ ...q, parent: above.id }); }
@@ -165,8 +166,7 @@ export function componentCards(editions: readonly BuiltEdition[], only?: string)
   }
   return cards.sort((a, b) => a.label.localeCompare(b.label));
 }
-/** The gallery's pictures (tools/component-pictures.ts), <component>.<model>.webp: the name says which model it shows, so that a new one has a new address. */
-export const PICTURES = join(ROOT, "viewer", "components"), pictureOf = (c: ComponentCard): string | undefined => c.glb && `${c.id}.${c.glb}.webp`;
+/** The gallery's pictures (tools/component-pictures.ts). What each one shows lies beside it (generator/gallery-shape.ts). */
 export const pictures = (): string[] => existsSync(PICTURES) ? readdirSync(PICTURES).filter((f) => f.endsWith(".webp")).sort() : [];
 export function cardList(cards: readonly ComponentCard[]): CardList {
   const made = new Map(pictures().map((f) => [f.split(".")[0]!, f]));

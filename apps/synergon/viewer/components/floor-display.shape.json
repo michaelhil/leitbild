@@ -1,0 +1,6 @@
+{"parts":{
+"C_mount panel_dark":[1.5453,0,0,0.025,0.1231,0.2436,0.0016,0,0,0],
+"C_mount metal_dark":[0.58151,-0.0033,0,0.8654,0.0022,0.0027,0.4992,0,0,-0.0047],
+"C_panel plastic_black":[2.8314,-0.092,0,1.62,0.0013,0.3865,0.1317,0,0,0],
+"S_screen screen_process":[1.2159,-0.1197,0,1.62,0,0.3706,0.1167,0,0,0]},
+"materials":{"panel_dark":"8073cbc2f180","metal_dark":"b5ae3af12112","plastic_black":"af2be40be40b","screen_process":"08f2f61969ca"}}

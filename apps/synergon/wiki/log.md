@@ -4718,3 +4718,10 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - Where one square of 1 km, with the 100 m round it, holds more than 1,310 m of height, the page ended with "The map stopped loading", the released page too. Seen in Romsdal (square 123/6947, 287 to 1,610 m, beside Trollstigen).
 - The ground is held in steps of 2 cm in 16 bits, which reach no further. Such a square now holds the same steps in 32 bits (`worlds/norway/make.ts`): nothing is coarser or cut off, and it meets its neighbours as before. Kept scenery holds it too.
 - Ten squares that span less, eight of them beside it or one further and two in Oslo, are the same to the last bit. There the page was opened, driven, walked and flown in the drive lab.
+
+## 2026-12-25 · A gallery picture is held against the model's shape, not its file
+
+- The test of the gallery's pictures was red on whichever computer had not made them: a Mac and the Windows PC build the same sources into files that differ in the last digit, and the picture's name was the digest of that file.
+- Beside each picture now lies what it shows, in numbers (`viewer/components/<component>.shape.json`), and the test compares the model as built with those, within what no picture shows. The name comes from the committed numbers ([how it tells](40-method/checks.md#whether-a-gallery-picture-is-of-this-model)).
+- The 60 pictures were renamed, none drawn again. For each the shape was read from the very model it shows and held against this Mac's own build: no difference, also for the 16 models whose files differ.
+- The test also runs on GitHub's Linux machine again, where it was left out.
