@@ -27,7 +27,7 @@ const SEEN: [string, (j: Job) => void, RegExp][] = [
   ["the pump locked only after the valve is off", (j) => move(j, "lock", "clean"), /"Power of the oil pump off, locked and tagged", and no step or hold/],
   ["nobody looks at the oil drain", (j) => { delete s(j, "off").hold; }, /"Oil side without pressure, shown at its open drain", and no step or hold/],
   ["the cover left on when the new valve goes on", (j) => { delete s(j, "on").off; }, /"Cover plate over the open hole in the cylinder" is still there/],
-  ["nobody but the mechanics looks at the face", (j) => { delete s(j, "on").hold; }, /"Face and hole clean, new rings laid in, seen by a second person", and no step or hold/],
+  ["nobody but the fitters looks at the face", (j) => { delete s(j, "on").hold; }, /"Face and hole clean, new rings laid in, seen by a second person", and no step or hold/],
   ["the valve lifted by hand", (j) => { delete s(j, "off").lift; }, /can weigh 110 kg, and the step does not say what lifts it/],
   ["no waiting for a day", (j) => { delete s(j, "gas").then; }, /"Gas filled and its pressure the same after a day"/],
   ["train B not tested", (j) => drop(j, "shut-b"), /"Valve shut by each train alone, all the way, within its time"/],
@@ -38,7 +38,9 @@ const MISSED: [string, (j: Job) => void][] = [
   ["the open hole never covered", (j) => { delete s(j, "off").on; delete s(j, "on").off; }],
   ["the full charge of an open valve filled into a shut one", (j) => say(j, "gas", "about 9 MPa now, not 17.2", "17.2 MPa")],
   ["both trains left on in the test of one", (j) => say(j, "shut-a", "switch the power of train B off again: it must not help", "leave both switched on")],
-  ["the second look left to the mechanic who did the work", (j) => { s(j, "on").hold!.by = "the mechanic"; }],
+  ["the second look left to the fitter who did the work", (j) => { s(j, "on").hold!.by = "the fitter"; }],
+  ["the dump valve changed from a ladder", (j) => say(j, "off", "Work from the middle deck", "Work from a ladder")],
+  ["the cable taken off without a test that it is dead", (j) => say(j, "lock", "tests that the cable of train B is dead, with a tester tried on a live circuit before and after, and only then takes it off", "takes the cable of train B off")],
 ];
 const spoilt = (spoil: (j: Job) => void) => { const j = structuredClone(job); spoil(j); return faults(j, card); };
 test("the job itself has no fault", () => expect(faults(job, card)).toEqual([]));

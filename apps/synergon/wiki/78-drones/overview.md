@@ -46,7 +46,7 @@ How they move, and what they do by themselves, is on [its own page](how-they-mov
 **Mended on 2026-12-24**, four of the eight:
 
 - **Inspection quadcopter and heavy lifter.** Each blade is now a part of its own on a pin, listed under its rotor. As an arm folds, its propeller turns across the arm and the blades lie back along it. Before, the blades were stiff, and folded arms and propellers ran into legs, body and each other.
-  Each of the two has a `[clearance]` table in its spec, so the check sweeps its joints for parts that meet ([checks](../40-method/checks.md), C-138). How far the arms fold, and how large each machine is when folded, is still being settled.
+  Each of the two has a `[clearance]` table in its spec, so the check sweeps its joints for parts that meet ([checks](../40-method/checks.md), C-138). The quadcopter's front arms fold 125 degrees and its rear ones 101; folded it is 0.42 × 0.59 × 0.46 m. The lifter's arms fold 54 degrees each, until the pods of a side stand next to each other beside the body, 23 mm apart; folded it is 1.00 × 2.17 × 0.95 m. Beyond 54 degrees the lifter's pods would pass through each other (*measured* on the built model, triangle against triangle), so it folds wide, not small: a small fold needs arms of another shape.
 - **First-person-view drone.** The battery lead goes down on the middle line behind the battery. Through a whole turn of the rear propellers the nearest blade stays 28 mm from it (*measured* on the built model by a script); before, 2 mm.
 - **Supply carrier.** Its axles are as high as its wheels' radius, so the tyres stand on the ground; before, they stood 10 mm in it.
 

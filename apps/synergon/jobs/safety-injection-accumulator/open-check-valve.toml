@@ -1,9 +1,9 @@
 # Open the first check valve in an outage, look at its flap, close it, prove it, and leave the tank ready. Written for understanding and planning.
 # Checked against the facts of the accumulator (shared/job.ts) and its 3-D model (tools/ways.ts).
 job = "Look inside a check valve"
-about = "In an outage one of the two check valves is opened, its flap is looked at and its gasket renewed. The isolation valve is shut and locked for it. Yet that one valve is not what keeps the people safe: the tank is without pressure and empty, and so is the pipe. The danger that is left cannot be seen: nitrogen. It has no smell, and whoever breathes it falls without a warning. The step that this job exists for comes last. If the isolation valve stays shut, everything looks right for a year, and on the one day the water does not come."
-basis = "The plant's rules behind it are published: the valve open and without power above 7 MPa [7], the leak test [1], water, boron and pressure [1]. The event that shows what the nitrogen can do is [2]. The order of taking apart follows from how the valve is drawn. Ours, and read in no source: which valves are locked, the tools, the torque, the people and the hours. A plant has its own written steps for all of it."
-note = "Fictional tank and valve, their sizes and weights our own. No maintenance planner has read this job yet. For understanding and planning, not for carrying out work."
+about = "In an outage one of the two check valves is opened, its flap is looked at and its gasket renewed. The isolation valve is shut and locked for it. Yet that one valve is not what keeps the people safe: the tank is without pressure and empty, and so is the pipe. The danger that is left cannot be seen: nitrogen. It has no smell, and whoever breathes it falls without a warning."
+basis = "Published: the plant's rules behind it, which are the valve open and without power above 7 MPa ([7] in the sources of the accumulator), the leak test, and water, boron and pressure ([1], tables 5.2-1 and 5.2-2); and the event that shows what the nitrogen can do ([2]). Ours, and read in no source: the order of taking apart, which follows from how the valve is drawn, which valves are locked, the tools, the eye bolts and the height of the hook, the torque, the people and the hours. A plant has its own written steps for all of it."
+note = "Fictional tank and valve, their sizes and weights our own. No maintenance planner has read this job yet. For understanding and planning, not for carrying out work. Not drawn: the hoist with its sling and eye bolts, the breaker (steps 2 and 13 show the valve's motor instead), the hoses on the test connections and the meter for oxygen; in step 6 the lifted cover is outside the picture, and in step 7 the flap, which lies on a bench, is not shown."
 start = ["Plant on its way down, reactor just below 7 MPa", "Radiation protection has measured the place and says what to wear", "New gasket and a hoist for 500 kg on site"]
 set = { J_isolation = "235 mm", J_flap = "0 deg" }
 without = ["contents"]   # the drawing shows the line as it is worked on, without water
@@ -27,7 +27,7 @@ show = ["isolation-wedge"]
 then = ["Isolation valve shut"]
 facts = ["isolation-open-above", "gas-pressure", "isolation-time"]
 wrong = "Nobody thinks of the breaker, and the reactor falls below the gas while somebody looks for it."
-who = ["1 operator", "1 mechanic at the valve"]
+who = ["1 operator", "1 fitter at the valve"]
 hours = [0.25, 0.5]
 
 [[step]]
@@ -45,7 +45,7 @@ id = "vent"
 do = "Let the nitrogen out and drain the tank"
 say = "Let the gas out slowly through the nitrogen line into the exhaust air of the building, not into the room: 600 kg are 500 m³. The tank gets cold while it empties. Then drain the water to its store; the boron is needed again. A locked valve can leak. An empty tank without pressure cannot push anything through it."
 show = ["nitrogen-line", "level-lines"]
-hold = { ask = "Does the gauge show nothing, is the vent open, and does no more air come out of it?", by = "the shift supervisor", then = ["No pressure in the tank, proved at its gauge and at the open vent"] }
+hold = { ask = "Does the gauge show nothing, is the vent open, and does no more gas come out of it?", by = "the shift supervisor", then = ["No pressure in the tank, proved at its gauge and at the open vent"] }
 facts = ["gas-mass", "water-volume"]
 wrong = "The gauge is believed alone. If its thin pipe is blocked, it shows nothing whatever is in the tank."
 who = ["2 operators", "1 shift supervisor"]
@@ -58,7 +58,7 @@ say = "The reactor is cold by now, and its loop is drained to below this line. S
 show = ["test-connections"]
 hold = { ask = "Is the loop drained to below the line, are the valves that fill loop and tank locked, and have both connections been open for ten minutes with nothing coming out?", by = "the shift supervisor", then = ["Valves that could refill the loop or the tank shut, locked and tagged", "Pipe empty, shown at both test connections"] }
 wrong = "Only one is opened. The flap holds the water on the side of the loop, and it comes when the cover is lifted."
-who = ["1 operator", "1 mechanic", "1 shift supervisor"]
+who = ["1 operator", "1 fitter", "1 shift supervisor"]
 hours = [0.5, 1]
 
 [[step]]
@@ -67,7 +67,7 @@ do = "Undo the nuts of the cover"
 say = "Nitrogen that is left in the pipe comes out as soon as the joint opens, so the air is measured first: at the joint and low down round the valve, with a meter that sounds by itself and stays on. Then loosen the twelve nuts crosswise, a quarter turn at a time, and stand beside the joint. When all are loose, wedge the cover up on one side until it is free. Only then run the nuts off and take the studs out."
 off = ["check-studs"]
 hold = { ask = "Does the meter show at least 19.5 % oxygen at the joint, and does it stay on?", by = "the person who stands by with the meter", then = ["Air measured, enough oxygen"] }
-who = ["2 mechanics", "1 person with the meter"]
+who = ["2 fitters", "1 person with the meter"]
 facts = ["cover-torque", "oxygen-least"]
 wrong = "All nuts of one side come off first. If anything still presses from below, the cover tips and hits whoever stands there."
 hours = [0.5, 1]
@@ -75,14 +75,14 @@ hours = [0.5, 1]
 [[step]]
 id = "open-up"
 do = "Lift the cover, the flap and the gasket out"
-say = "The meter stays on beside the joint: the pipe can breathe out later. Lift the cover by its eye bolts, straight up. Its short tube held the pin of the flap in two slots; now the flap can come out too. It is heavier than it looks: put a sling round its arm and lift it straight up with the hoist. Take the old gasket off and wire the plate on at once."
+say = "The meter stays on beside the joint: the pipe can breathe out later. Screw two eye bolts into the two threaded holes of the cover, which are not drawn (assumed: M20, each rated for the whole cover, which can weigh 350 kg, at the angle of the sling). Lift the cover by them, straight up, 1.15 m: the hook needs about 3 m above the floor, for the cover's top stands 1.1 m high as drawn, and the sling takes about half a metre (assumed). Its short tube held the pin of the flap in two slots; now the flap can come out too. It is heavier than it looks: put a sling round its arm and lift it straight up with the hoist. Take the old gasket off and wire the plate on at once."
 off = ["check-cover", "check-disc", "check-gasket"]
 on = ["cover"]
 hold = { ask = "Does the meter still show at least 19.5 % oxygen, is the hoist straight over the cover, and is nobody under the load?", by = "the person who stands by with the meter", then = ["Hoist straight over the cover, nobody under the load"] }
 critical = "Two dangers at once: a load on a hook, and a gas that nobody notices. Nobody puts a head into the body."
 lift = "hoist"
 wrong = "The air is measured once, in the morning, and the meter goes back to its shelf."
-who = ["2 mechanics", "1 person with the meter", "1 radiation protection technician"]
+who = ["2 fitters", "1 person with the meter", "1 radiation protection technician"]
 hours = [1, 2]
 
 [[step]]
@@ -93,7 +93,7 @@ show = ["check-body"]
 cut = true
 then = ["Flap and seat washed, one closed ring of blue"]
 wrong = "The seat is ground until it shines, and the crust stays on the pin. The flap seals, and it does not swing."
-who = ["2 mechanics", "1 radiation protection technician"]
+who = ["2 fitters", "1 radiation protection technician"]
 hours = [2, 6]
 
 [[step]]
@@ -107,7 +107,7 @@ critical = "This is the last look inside. What is left in here is carried to the
 lift = "hoist"
 facts = ["check-angle"]
 wrong = "The flap goes in the wrong way round. It looks right from above, and holds nothing back."
-who = ["2 mechanics", "1 second person who checks"]
+who = ["2 fitters", "1 second person who checks"]
 hours = [1, 2]
 
 [[step]]
@@ -116,37 +116,37 @@ do = "Tighten the nuts"
 say = "Grease the threads. Tighten the twelve nuts crosswise in three rounds, a third, two thirds and the full torque, then once more round. The gap has to be the same everywhere. Put the caps back on the test connections."
 on = ["check-studs"]
 facts = ["cover-torque"]
-who = ["2 mechanics"]
+who = ["2 fitters"]
 hours = [0.5, 1]
 
 [[step]]
 id = "fill"
 do = "Fill the tank with water and nitrogen"
-say = "Take the locks off the valves for water and gas. Put 25.5 m³ of water with boron in, take a sample and wait for the laboratory. Then let nitrogen in up to 4.4 MPa. The isolation valve stays shut and its breaker locked while the reactor has less pressure than the gas. Look at the new joint: it is dry."
+say = "Take the locks off the tank's own valves for water and gas; the locks on the valves that fill the loop are the control room's to take off, when it fills the loop for the way up. Put 25.5 m³ of water with boron in, take a sample and wait for the laboratory. Then let nitrogen in up to 4.4 MPa. The isolation valve stays shut and its breaker locked while the reactor has less pressure than the gas. The new joint of the cover gets no pressure yet: the isolation valve is shut, and the cover lies beyond it. It is looked at in the next two steps."
 show = ["nitrogen-line", "level-lines"]
 then = ["Water, boron and nitrogen back at their numbers"]
 ends = ["No pressure in the tank, proved at its gauge and at the open vent", "Valves that could refill the loop or the tank shut, locked and tagged", "Pipe empty, shown at both test connections"]
 facts = ["water-volume", "boron", "gas-pressure"]
 wrong = "The sample is taken before the water has mixed, and the number is that of the pipe."
-who = ["2 operators", "1 chemist"]
+who = ["2 operators", "1 chemistry technician"]
 hours = [8, 16]
 
 [[step]]
 id = "leak-test"
 do = "Test on the way up that the flap holds"
-say = "The plant warms up, and the reactor's pressure rises. When it is at least 0.7 MPa above that on the other side of the flap, lead it through the test line on the flap from the side of the loop. Then open the connection on the side of the tank and catch what comes in a measuring glass for ten minutes. Do the same for the second valve."
+say = "The plant warms up, and the reactor's pressure rises. When it is at least 0.7 MPa above that on the other side of the flap, lead it through the test line on the flap from the side of the loop. Then open the connection on the side of the tank and catch what comes in a measuring glass for ten minutes. While that pressure stands on the flap, somebody, or a camera, looks at the new joint of the cover: it is the first pressure it gets, and a drop is a leak. Do the same test for the second valve."
 show = ["check-disc", "test-connections"]
 cut = true
-then = ["Check valve lets nothing back, tested with pressure from the loop"]
+then = ["Check valve lets nothing back, tested with pressure from the loop", "New joint of the cover dry with pressure on it"]
 facts = ["leak-test-pressure", "check-difference"]
 wrong = "Both valves are tested as one. One of them can be stuck open, and nobody finds out."
-who = ["1 operator", "1 mechanic"]
+who = ["1 operator", "1 fitter"]
 hours = [1, 2]
 
 [[step]]
 id = "open"
 do = "Open the isolation valve"
-say = "Do it when the reactor has more pressure than the gas, and before it has 7 MPa. Take lock and tag off, close the breaker, open the valve from the control room. Then two people go to the valve and look at the stem, not at the lamp: it stands 235 mm higher."
+say = "Do it when the reactor has more pressure than the gas, and before it has 7 MPa. Take lock and tag off, close the breaker, open the valve from the control room. Then two people go to the valve and look at the stem, not at the lamp: it stands 235 mm higher. They look at the new joint of the cover once more, now that the tank's pressure is in the line."
 set = { J_isolation = "235 mm" }
 cut = true
 show = ["isolation-wedge"]

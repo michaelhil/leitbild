@@ -31,10 +31,5 @@ export const flanged = (k: Kit, profile: Corner[], [d, circle]: readonly number[
 export function studs(k: Kit, [d, circle, flats, h]: readonly number[], n: number, lo: number, hi: number, gap: number): Mesh {
   return circled(k, k.merge(k.translate(k.cylinder(d! / 2, hi - lo + h! + h! / 4, { segments: SMALL, bevel: h! / 12 }), [0, 0, lo]), k.translate(nut(k, flats!, h!, d! / 2 + gap), [0, 0, hi])), n, circle! / 2, Math.PI / n);
 }
-/** A closed box of sheet: its outside, and the same turned inside out as its hollow. From one corner to the other. */
-export function hollowBox(k: Kit, a: Vec3, b: Vec3, wall: number): Mesh {
-  const of = (t: number) => k.translate(k.box(b[0] - a[0] - 2 * t, b[1] - a[1] - 2 * t, b[2] - a[2] - 2 * t), [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, a[2] + t]), m = of(wall);
-  return k.merge(of(0), { ...m, normals: m.normals.map((x) => -x), indices: m.indices.map((_, i, all) => all[i % 3 === 1 ? i + 1 : i % 3 === 2 ? i - 1 : i]!) });
-}
 /** The same mesh, built along z, laid along x with z = 0 at `x`. */
 export const along = (k: Kit, m: Mesh, x: number): Mesh => aim(k, m, [x, 0, 0], X);

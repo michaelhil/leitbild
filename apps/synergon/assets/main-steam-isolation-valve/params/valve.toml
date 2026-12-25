@@ -11,7 +11,7 @@ gap = { value = 1, unit = "mm", class = "assumed", basis = "convention", tier = 
 [line]
 pipe = { value = [812.8, 720], unit = "mm", fact = ["", "bore"], range = 5, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "A 32 inch pipe, and the bore the facts state." }
 half = { value = 1700, unit = "mm", range = 50, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: how far the pipe is drawn to each side." }
-floor = { value = -1000, unit = "mm", range = 200, class = "assumed", basis = "convention", tier = "layout", label = "Floor below the middle of the pipe", evidence = "Own: the floor of the room below the pipe." }
+floor = { value = -1000, unit = "mm", range = 200, class = "assumed", basis = "convention", tier = "layout", label = "Height of the floor, counted from the middle of the pipe", evidence = "Own: the floor of the room below the pipe." }
 
 [body]
 half = { value = 700, unit = "mm", range = 60, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from the stem to each welded end." }

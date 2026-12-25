@@ -2,8 +2,9 @@
 import type { Vec3 } from "../../../../generator/math.ts";
 import { type Loop, Skin, TAU } from "../../../../generator/skin.ts";
 
-/** A nozzle: radius of its bore, its outside, the weld round its foot, and how far from the axis it ends. */
-export interface Nozzle { bore: number; out: number; weld: number; end: number }
+/** A nozzle: radius of its bore, its outside, the weld round its foot, and how far from the axis it ends. With `round` the foot is a round of so many
+ *  pieces, not one slope; with `tip` it narrows to that radius over the length `taper` before its end. */
+export interface Nozzle { bore: number; out: number; weld: number; end: number; round?: number; tip?: number; taper?: number }
 /** The part of the wall that holds them: its two radii, its lower and upper end, the height of the nozzles, points round it, equal sectors, and what stands in the
  *  middle of each; points round a nozzle. */
 export interface Course { inner: number; outer: number; z0: number; z1: number; at: number; seg: number; count: number; nozzle: (q: number) => Nozzle | null; sides: number }
@@ -27,7 +28,9 @@ export function course(s: Skin, o: Course) {
   const outside = face(o.outer, (n) => n.out + n.weld), inside = face(o.inner, (n) => n.bore);
   for (let q = 0; q < o.count; q++) {
     const n = o.nozzle(q); if (!n) continue; const at = (r: number, x: number) => ring(q, r, () => x), root = Math.min(o.outer + n.weld, n.end - n.weld / 2);
-    const L = [outside.feet[q]!, ...(n.end > o.outer + n.weld ? [at(n.out, root)] : []), at(n.out, n.end), at(n.bore, n.end), inside.feet[q]!]; for (let i = 0; i + 1 < L.length; i++) s.strip(L[i]!, L[i + 1]!);
+    const on = (y: number) => Math.sqrt(o.outer * o.outer - y * y), m = n.round ?? 1, arc = Array.from({ length: m - 1 }, (_, i) => { const t = (i + 1) / m * TAU / 4, u = 1 - Math.cos(t); return ring(q, n.out + n.weld * (1 - Math.sin(t)), (y) => on(y) * (1 - u) + root * u); });
+    const last = n.tip === undefined ? [at(n.out, n.end)] : [at(n.out, n.end - n.taper! * 5 / 4), at(n.tip, n.end - n.taper! / 4), at(n.tip, n.end)];
+    const L = [outside.feet[q]!, ...arc, ...(n.end > o.outer + n.weld ? [at(n.out, root)] : []), ...last, at(n.bore, n.end), inside.feet[q]!]; for (let i = 0; i + 1 < L.length; i++) s.strip(L[i]!, L[i + 1]!);
   }
   return { outside, inside };
 }

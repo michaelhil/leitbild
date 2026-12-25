@@ -173,6 +173,9 @@ edge:
 | `casting.ts` | a turned cast body with nozzles or feet growing out of it |
 | `drum.ts` | a welded stand or skirt with openings |
 | `blades.ts` | the blades of an impeller or diffuser |
+| `machine-dress.ts` | what makes a machine look built: pipe flanges, a frame of hollow sections with its bolts, a motor's feet, ribs, grille and terminal box, lifting eyes, slotted guards, weld beads |
+| `valve-dress.ts` | what stands on a valve: a motor drive, hand wheel, conduits, cabinets, name plates |
+| `vessel-dress.ts` | what a vessel carries: weld seams, nozzle pads and weld ends, trunnions, bolt chairs, lagging, saddles |
 
 Never import another asset's `src/`. **Five rules for looks:**
 

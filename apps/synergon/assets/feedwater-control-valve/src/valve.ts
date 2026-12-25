@@ -30,7 +30,7 @@ export const components: GroupModule["components"] = {
     return k.part("cage_steel", casing(BIG + HAND / 3, 1, [[ri, z0], [ri, z1]], [[ro, z0], [ro, z1]], [0, 1, 2, 3].map((i) => [i / 4 * TAU, half, w0, w1])));
   },
   C_plug(c) {
-    const k = c.kit, { e, soft, gap } = look(c), [r, z0, z1, t] = c.arr("plug.head") as Four, [on, hr] = c.arr("plug.holes") as Vec2, [sr, top] = c.arr("plug.stem") as Vec2, n = c.p("plug.hole_count");
+    const k = c.kit, { e, soft, gap } = look(c), [r, z0, z1, t] = c.arr("plug.head") as Four, [on, hr] = c.arr("plug.holes") as Vec2, sr = c.p("plug.stem"), top = c.p("plug.stem_top"), n = c.p("plug.hole_count");
     // the roof of the plug, with the holes that let the water through, and its stem
     const f = cut(spun([[0, z1 - t * 2], [r - t, z1 - t * 2], [r - t, z0], [r, z0], [r, z1], [0, z1]]), 0, ...Array.from({ length: n }, (_, i) => { const a = (i + 0.5) / n * TAU; return rod([on * Math.cos(a), on * Math.sin(a), z0], [on * Math.cos(a), on * Math.sin(a), z1 * 2], hr); })), [cell, fine] = c.arr("yoke.cell") as Vec2;
     return [k.part("plug_steel", solidOf(k, f, { min: [-r, -r, z0], max: [r, r, z1], cell, fine, crease: 40 })), k.part("bright_steel", lathe(k, [[0, z1 + gap], [sr, z1 + gap], [sr, top, e], [0, top]], HAND), lathe(k, [[sr + gap, z1 + gap], [sr * 2, z1 + gap], [sr + soft / 2, z1 + sr], [sr + gap, z1 + sr]], HAND))];

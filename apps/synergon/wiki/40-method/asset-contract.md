@@ -398,7 +398,8 @@ refuse an open edge: `skin.ts` (turned parts with holes, bolts, plates, pipes, f
 (cast bodies with nozzles), `drum.ts` (stands), `blades.ts` (impellers), `panels.ts` (curved sheet with a thickness, ribbons on it, soft boxes with a real radius on every edge: bodies, linings, upholstery, bags).
 More builders of closed solids stand beside them: `field.ts` (cast and welded bodies with cavities and fillets, told as distances that are joined and cut), `wheel.ts` (a wheel on a soft tyre),
 `rotor.ts` (propellers and their motors), `wing.ts` (wings and tails), `lens.ts` (the eyes and small lamps of machines), `enclosure.ts` (sheet-metal
-housings with doors, louvres, breakers and glands) and `flat-panel.ts` (displays with a bezel, a bracket, a column and a base). An asset never imports another asset's `src/`.
+housings with doors, louvres, breakers and glands), `flat-panel.ts` (displays with a bezel, a bracket, a column and a base), and what makes a machine look built: `machine-dress.ts`
+(pipe flanges, frames with their bolts, a motor's feet, ribs and terminal box, slotted guards), `valve-dress.ts` (motor drives, hand wheels, conduits, cabinets) and `vessel-dress.ts` (weld seams, nozzle pads, trunnions, bolt chairs, lagging). An asset never imports another asset's `src/`.
 
 **Lamps.** A component function may also return lamps with `c.kit.lamp({...})` beside its parts: a `spot` (position,
 direction, half beam angle, soft edge) or a `strip` (a lit rectangle of a length and width facing a direction), each

@@ -24,9 +24,11 @@ const ends = (c: Ctx): number[] => { const [under, over] = c.arr("water.pieces")
  *  Blue on the way down, in the gap between vessel and barrel; paler on the way up: beside the fuel, and on the barrel's inner wall. */
 const piece = (i: number) => (c: Ctx) => {
   const k = c.kit, at = ends(c), n = at.length - 1, top = at[i]!, z0 = at[Math.max(0, i - 1)]!, drop = i === n ? top : 0, [ri, ro] = c.arr("water.gap") as Vec2, [left, right, wide, step] = c.arr("water.slices") as [number, number, number, number], foot = (c.arr("water.bowl") as number[])[0]!;
-  const down = (a: number) => arcBlock(ri, ro, i ? z0 : foot, top, a, a + wide, NARROW), [r, thin, apart] = c.arr("water.sheet") as Vec3, end = c.p("water.ends"), from = Math.max(z0, c.p("water.above"));
+  const down = (a: number, from = i ? z0 : foot, to = top, out = ro) => arcBlock(ri, out, from, to, a, a + wide, NARROW), [r, thin, apart] = c.arr("water.sheet") as Vec3, end = c.p("water.ends"), from = Math.max(z0, c.p("water.above"));
   const [x0, x1, x2] = c.arr("water.beside") as Vec3, [y, t, back] = c.arr("water.layers") as Vec3, inner = top > c.p("water.middle") ? x1 : x0, floor = i ? z0 : (c.arr("baffle.wall") as number[])[2]!, sides = [field(inner, x2, floor, top), field(-x2, -inner, floor, top)].map((o) => sheet(c, o, y + i * back, t));
-  const parts: [string, Mesh[]][] = [["water_down", [down(Math.PI - left - i * step - wide), down((top > c.p("water.middle") ? right : left) + i * step), ...(i ? [] : bottom(c))]], ["water_up", [...sides, ...(top > from ? [arcBlock(r - i * apart - thin, r - i * apart, from, top, end, Math.PI - end, FINE)] : [])]]];
+  // over the middle height on the outlet side the pieces begin behind the sleeve; they reach further out there, up to the step in the vessel, so that the gap is as full as on the other side
+  const [beyond, brim] = c.arr("water.beyond") as Vec2, aside = right + (i - (c.arr("water.pieces") as Vec2)[0] - 1) * step, outlet = top > c.p("water.middle") ? [down(aside, z0, Math.min(top, brim), beyond), ...(top > brim ? [down(aside, brim, top)] : [])] : [down(left + i * step)];
+  const parts: [string, Mesh[]][] = [["water_down", [down(Math.PI - left - i * step - wide), ...outlet, ...(i ? [] : bottom(c))]], ["water_up", [...sides, ...(top > from ? [arcBlock(r - i * apart - thin, r - i * apart, from, top, end, Math.PI - end, FINE)] : [])]]];
   if (i === n) { const [q0, q1, flat] = c.arr("water.top") as Vec3, [a0, a1] = c.arr("water.top_arc") as Vec2; parts.push(["water_top", [arcBlock(q0, q1, top - flat, top, end, Math.PI - end, FINE), arcBlock(ri, ro, top - flat, top, a0, a1, FINE)]]); }
   return parts.map(([name, m]) => k.part(name, ...m.map((q) => k.translate(q, [0, 0, -drop - (i ? c.p("water.skim") : 0)]))));
 };

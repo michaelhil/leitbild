@@ -13,19 +13,19 @@
 
 asset = "coolant-pressurizer"
 title = "Pressurizer"
-frame = "Metres, right-handed, Z up. The origin is on the axis, at the lower end of the vessel's straight part; X points along the surge line and the relief line."
+frame = "Metres, right-handed, Z up. The origin is on the axis, at the lower end of the vessel's straight part, 1.9 m above the foot of its skirt; X points along the surge line and the relief line."
 groups = ["vessel", "inside", "lines"]
 stage = { min = [-3.0, -3.0, -4.8], max = [3.7, 3.0, 16.2] }
 
 [materials]
 vessel_steel  = { color = "#8c9498", metallic = 0.35, roughness = 0.62 }   # forged and rolled steel, oxidised
 skirt_paint   = { color = "#6f8794", metallic = 0.0, roughness = 0.55 }    # painted steel
-concrete      = { color = "#a29f98", metallic = 0.0, roughness = 0.92 }
-bright_sheet  = { color = "#c9ced1", metallic = 0.75, roughness = 0.34 }   # insulation boxes
+concrete      = { color = "#93918b", metallic = 0.0, roughness = 0.95 }
+bright_sheet  = { color = "#c6cacd", metallic = 0.4, roughness = 0.42 }   # insulation boxes
 latch_steel   = { color = "#7b8287", metallic = 0.6, roughness = 0.45 }
 cover_steel   = { color = "#767e83", metallic = 0.45, roughness = 0.5 }
-stud_steel    = { color = "#4e5357", metallic = 0.55, roughness = 0.6 }
-stainless     = { color = "#b9bfc3", metallic = 0.75, roughness = 0.34 }   # pipes
+stud_steel    = { color = "#8f9294", metallic = 0.75, roughness = 0.42 }
+stainless     = { color = "#b9c2c9", metallic = 0.75, roughness = 0.35 }   # pipes
 inner_steel   = { color = "#a7aeb2", metallic = 0.7, roughness = 0.42 }    # plates and screen
 spray_steel   = { color = "#c4c9cb", metallic = 0.75, roughness = 0.35 }
 rod_steel     = { color = "#8e9497", metallic = 0.6, roughness = 0.45 }    # the part of a heater that does not heat
@@ -34,12 +34,12 @@ plug_dark     = { color = "#3d4348", metallic = 0.3, roughness = 0.55 }
 valve_paint   = { color = "#5f7986", metallic = 0.05, roughness = 0.52 }
 valve_bonnet  = { color = "#8d979b", metallic = 0.3, roughness = 0.5 }
 instrument    = { color = "#59656b", metallic = 0.1, roughness = 0.5 }
-steam_pale    = { color = "#dfe3e3", metallic = 0.0, roughness = 0.7 }     # the steam above the water
-water_blue    = { color = "#2f7fbf", metallic = 0.0, roughness = 0.4 }     # plain blue, told apart from the steam at a glance
-water_top     = { color = "#6fb1e0", metallic = 0.0, roughness = 0.25 }
-drop_blue     = { color = "#4f8db5", metallic = 0.0, roughness = 0.3 }
-bubble_white  = { color = "#e6eef1", metallic = 0.0, roughness = 0.3 }
-steam_white   = { color = "#eef2f3", metallic = 0.0, roughness = 0.8 }
+steam_pale    = { color = "#ccd3d4", metallic = 0.0, roughness = 0.75 }     # the steam above the water
+water_blue    = { color = "#5b8cab", metallic = 0.0, roughness = 0.45 }     # plain blue, told apart from the steam at a glance
+water_top     = { color = "#8fb1c6", metallic = 0.0, roughness = 0.35 }
+drop_blue     = { color = "#3f6f94", metallic = 0.0, roughness = 0.35 }
+bubble_white  = { color = "#dfe3e3", metallic = 0.0, roughness = 0.4 }
+steam_white   = { color = "#dfe3e3", metallic = 0.0, roughness = 0.8 }
 
 [nodes]
 C_coolant_pressurizer = { label = "Pressurizer", assembly = true }
@@ -59,8 +59,8 @@ C_surge_screen = { parent = "C_coolant_pressurizer", group = "inside", label = "
 C_support_plates = { parent = "C_coolant_pressurizer", group = "inside", label = "Heater support plates" }
 C_heaters = { parent = "C_coolant_pressurizer", group = "inside", label = "Heaters", from = [-120, -15] }
 C_heater = { parent = "C_coolant_pressurizer", group = "inside", label = "One heater", from = [-120, -15] }
-C_heater_plug = { parent = "C_coolant_pressurizer", group = "inside", label = "Its plug", from = [-120, -15] }
-C_heater_sleeve = { parent = "C_coolant_pressurizer", group = "vessel", label = "Its sleeve", from = [-120, -15] }
+C_heater_plug = { parent = "C_coolant_pressurizer", group = "inside", label = "Plug of the heater", from = [-120, -15] }
+C_heater_sleeve = { parent = "C_coolant_pressurizer", group = "vessel", label = "Sleeve of the heater", from = [-120, -15] }
 C_spray_head = { parent = "C_coolant_pressurizer", group = "inside", label = "Spray head" }
 
 # ---- pipes and valves

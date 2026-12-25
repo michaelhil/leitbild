@@ -143,7 +143,7 @@ Nothing lists the names. Who shows something new reads `at.<name>` and says `set
 A job names parts of the component and the component's own sentences; it holds no shapes and no weights. A step says what is done (`do`,
 `say`) and, where it applies: what comes off and goes on (`off`, `on`), what to look at (`show`), what lifts it (`lift`), who has to say
 go and what is so from then on (`hold`), why it is critical (`critical`), what can go wrong (`wrong`), what it makes so or ends (`then`,
-`ends`), who and how long (`who`, `hours`), and whether the model is cut open to show it (`cut`), with the parts the cut goes round (`whole`). A hold always comes before its step.
+`ends`), who and how long (`who`, `hours`), and whether the model is cut open to show it (`cut`), with the parts the cut goes round (`whole`). In a cut only what the step itself moves is out of its place; there it is drawn whole, and what rides on it with it. A hold always comes before its step.
 
 Where nothing comes off but something is turned, pushed or opened, a step sets joints of the model: `set = { J_breaker = "200 mm" }`, or
 `"85 deg"`; the picture moves them one after the other, and frames what is shown as it stands at both ends. The job itself says with the same word where each of them stands before the first

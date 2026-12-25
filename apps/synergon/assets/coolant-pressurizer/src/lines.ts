@@ -3,6 +3,8 @@ import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { TAU, aim, bends, bolts, pipe, ringOf, turned } from "../../../generator/skin.ts";
+import { holdDown } from "../../../generator/machine-dress.ts";
+import { rootValve, wallClip } from "../../../generator/vessel-dress.ts";
 import { NECK, ROD, SMALL } from "./lib/head.ts";
 
 /** A pipe of 6 inches along its points. */
@@ -44,6 +46,10 @@ export const components: GroupModule["components"] = {
     const tube = (path: Vec3[]) => pipe(k, bends(path, 4 * ro), ro, ri, ROD * 2), turn = (m: Mesh) => k.rotate(m, [0, 0, 1], a);
     const pipes = [tube([[wall, 0, low], [inner, 0, low], [inner, 0, foot]]), tube([[wall, 0, high], [outer - rp + e, 0, high]]), tube([[outer, 0, high - hp + e], [outer, 0, foot]]), k.translate(k.cylinder(rp, 2 * hp, { segments: SMALL, bevel: 2 * e }), [outer, 0, high - hp])];
     const box = k.translate(k.box(w!, d!, h!, { bevel: 2 * e }), [mid, 0, foot - h!]), leg = k.translate(k.cylinder(post!, foot - h! + e - floor, { segments: SMALL / 2 }), [mid, 0, floor]);
-    return [k.part("stainless", ...pipes.map(turn)), k.part("instrument", turn(box), turn(leg))];
+    // a shut-off valve at each tap, clips that hold the long pipe to the vessel, the plate the post stands on
+    const g = c.p("fits.gap"), [rv, lv, hv, wv] = c.arr("level.valve") as number[], from = wall + (c.arr("dress.tap_pad") as Vec2)[1] + g, valves = [low, high].map((z) => { const v = rootValve(k, { pipe: ro - g, r: rv!, long: lv!, high: hv!, wheel: wv! }); return [v.body, v.small].map((m) => k.translate(m, [from, 0, z])); });
+    const [tall, thin] = c.arr("level.clip") as Vec2, clips = (c.arr("level.clips") as number[]).map((z) => k.translate(wallClip(k, { wall: wall + g, at: outer, r: ro - g / 2, high: tall, thick: thin, sunk: 0 }), [0, 0, z]));
+    const [side, tf, flats, up] = c.arr("level.foot") as number[], plate = k.translate(k.box(side!, side!, tf!, { bevel: tf! / 4 }), [mid, 0, floor]), held = [1, -1].flatMap((sx) => [1, -1].map((sy) => k.translate(holdDown(k, flats!, up!), [mid + sx * side! / 3, sy * side! / 3, floor + tf!])));
+    return [k.part("stainless", ...pipes.map(turn), ...clips.map(turn), ...valves.map((v) => turn(v[0]!))), k.part("instrument", turn(box), turn(leg), turn(plate)), k.part("stud_steel", ...held.map(turn)), k.part("valve_paint", ...valves.map((v) => turn(v[1]!)))];
   },
 };

@@ -2,8 +2,8 @@
 # source behind it. Lists name their numbers in the evidence, in order. Heights are above the tube sheet.
 
 [tubes]
-across = { value = 17.46, unit = "mm", fact = "tube-diameter", range = 0.05, class = "document", tier = "critical", evidence = "[3]" }
-pitch = { value = 24.9, unit = "mm", fact = "tube-pitch", range = 0.1, class = "document", tier = "critical", evidence = "[3]" }
+across = { value = 17.46, unit = "mm", fact = "tube-diameter", range = 0.05, class = "document", tier = "critical", evidence = "[3] The outside of a tube, 0.6875 inch." }
+pitch = { value = 24.9, unit = "mm", fact = "tube-pitch", range = 0.1, class = "document", tier = "critical", evidence = "[3] From the middle of one tube to the next." }
 straight = { value = 7.288, unit = "m", range = 0.03, class = "document", tier = "critical", evidence = "[3] Where the bends begin." }
 nearest = { value = 56, unit = "mm", range = 3, class = "document", tier = "layout", evidence = "[3] Radius of the innermost bend." }
 farthest = { value = 1.51, unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "critical", evidence = "Radius of the bundle, so that the outermost bend ends at the stated height of 8.8 m." }
@@ -14,8 +14,9 @@ ends = { value = [6, 4], unit = "mm", range = 2, class = "assumed", basis = "con
 [leak]
 which = { value = 2, unit = "count", range = 2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the leaking tube of the job, counted from the innermost one of the first drawn row." }
 bore = { value = 15.4, unit = "mm", range = 0.2, class = "assumed", basis = "convention", tier = "layout", evidence = "The stated width of a tube less twice its stated wall." }
-end = { value = 120, unit = "mm", range = 30, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far its two ends stand out below the tube sheet. Real ends lie nearly flush; these are much longer, so that they are found from afar." }
-plug = { value = [7.2, 100, 8.7, 12], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of a plug, how deep it goes in, and radius and height of its rim." }
+end = { value = 6, unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far its two ends stand out below the tube sheet, as those of the other tubes." }
+window = { value = [11, 3, 2, 140], unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the opening drawn in the tube sheet round each of its ends, so that the cut shows the end with the plug in it: half its width, how far it reaches before the cut and behind the tube, and how high. There is none in a real one." }
+plug = { value = [7.2, 100, 8.7, 3], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of a plug, how deep it goes in, and radius and height of its rim." }
 away = { value = 0.2, unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far below the tube the plugs wait before they go in." }
 
 [plates]
@@ -52,6 +53,8 @@ banks = { value = [0.5, 1.45, 1.4], unit = "m", range = 0.1, class = "assumed", 
 roof = { value = [16.82, 0.03], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: height and thickness of the roof, which sends the steam sideways through the banks." }
 vanes = { value = 10, unit = "count", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: bent plates drawn in a bank; there are many more." }
 folds = { value = 14, unit = "count", range = 4, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: folds of a plate." }
+bars = { value = [0.06, 0.025], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the flat bars that stiffen the two end plates between the banks: wide, and how far they stand out." }
+bar_count = { value = 3, unit = "count", range = 1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: such bars on a plate, one above the other." }
 vane = { value = [0.006, 0.05], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness of a plate, and how deep its folds are." }
 
 [feed_ring]

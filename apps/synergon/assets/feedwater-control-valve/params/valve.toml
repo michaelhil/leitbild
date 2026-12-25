@@ -21,13 +21,14 @@ ring = { value = [118, 138, 150, -40, 5.25, 20], unit = "mm", range = 2, class =
 
 [cage]
 ring = { value = [130.5, 150, 20.25, 262], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half across inside and outside, from and to." }
-window = { value = [72, 30, 130], unit = "mm", fact = ["window-width", "", ""], range = 3, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "As the facts say how wide, so that the flow gets through; from and to: as high as the travel." }
+window = { value = [72, 24, 124], unit = "mm", fact = ["window-width", "", ""], range = 3, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "As the facts say how wide, so that the flow gets through. From and to are own: from just above the edge the plug shuts on, and as high as the travel." }
 
 [plug]
 head = { value = [130, 20.25, 150, 24], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half across, from and to, and how thick its wall is." }
 holes = { value = [70, 16], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the holes that let the water stand above it too: the circle they lie on and half across." }
 hole_count = { value = 4, unit = "count", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
-stem = { value = [15.9, 630], unit = "mm", range = 1, class = "document", basis = "cross_instance", tier = "layout", evidence = "[9] page 2: a stem of 1 1/4 inch, half across; its top with the valve shut is own." }
+stem = { value = 15.9, unit = "mm", range = 1, class = "document", basis = "cross_instance", tier = "layout", evidence = "[9] page 2: a stem of 1 1/4 inch, half across." }
+stem_top = { value = 630, unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the top of the stem with the valve shut." }
 travel = { value = 100, unit = "mm", fact = "travel", range = 5, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "As the facts say." }
 
 [bonnet]

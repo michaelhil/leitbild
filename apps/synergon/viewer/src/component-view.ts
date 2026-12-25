@@ -34,7 +34,7 @@ export type Axis = "x" | "y" | "z";
 export type Out = Readonly<Record<string, number>>;
 /** node ids are the model's. rest: what is drawn of everything but the chosen part. cut: where the plane stands between the model's
  *  two ends along a model axis (0 to 1), and which side of it is taken away. out: how far parts are on their way out, 0 to 1;
- *  a model is cut or taken apart, not both; whole: parts the cut goes round, as a drawing leaves a shaft. lit: the parts it is about, faint: drawn as an
+ *  a model is cut or taken apart, not both: in a cut only what a step of a job moves is out; whole: parts the cut goes round, as a drawing leaves a shaft. lit: the parts it is about, faint: drawn as an
  *  outline only, marks: those past a limit, 1 to watch and 2 to act on. covers: a lid where each of these
  *  parts was, water: those of them that are water, wide: how wide it is where the opening is narrower than the part. tubes: a see-through tube over a part, or round one that is out. */
 export interface Look {
@@ -498,9 +498,9 @@ export class ComponentView {
   /** Its joints somewhere else at once; nothing is drawn. */
   posed(pose: Look["pose"]) { this.placed!.apply({ x: 0, y: 0, yaw: 0, pose: { ...this.shown, ...pose } } as Parameters<PlacedAsset["apply"]>[0], false); this.placed!.holder.updateMatrixWorld(true); }
   /** The camera square to a cut; a level one from steeply above (or below), on the side of `from` or of where it stands now. */
-  face(cut: NonNullable<Look["cut"]>, node?: string, from?: Side, poses?: readonly Look["pose"][]) {
+  face(cut: NonNullable<Look["cut"]>, node?: string, from?: Side, poses?: readonly Look["pose"][], outs?: readonly Out[]) {
     const [east, , south] = from ?? this.side(), flat = .45 / (Math.hypot(east, south) || 1), k = cut.away;
-    this.fit(node, cut.axis === "x" ? [k, .06, 0] : cut.axis === "y" ? [0, .06, -k] : [east * flat, k, south * flat], undefined, poses);
+    this.fit(node, cut.axis === "x" ? [k, .06, 0] : cut.axis === "y" ? [0, .06, -k] : [east * flat, k, south * flat], outs, poses);
   }
   /** The two ends of a box, the model's without one, along one of the model's axes. */
   private ends(a: Axis, { min, max } = this.box): [number, number] { return a === "x" ? [min.x, max.x] : a === "y" ? [-max.z, -min.z] : [min.y, max.y]; }
@@ -532,15 +532,19 @@ export class ComponentView {
       for (const x of [own].flat()) Object.assign(x, chosen?.has(m) || subject.has(m) ? { stencilWrite: true, stencilRef: CHOSEN, stencilWriteMask: CHOSEN, stencilZPass: THREE.ReplaceStencilOp } : { stencilWrite: false });
       const lit = (chosen?.has(m) && rest === "shown") || subject.has(m) || marked.has(m) ? .8 : over?.has(m) ? .35 : 0, hue = subject.has(m) ? ACCENT : marked.get(m) ?? ACCENT;
       // what moves stays whole, unless it lies wholly in what the cut takes away: then it goes too, and does not stand in front of the cut
-      const kept = round.has(m) && this.planes.every((p) => { const b = this.built.get(m), n = p.normal; return !b || p.distanceToPoint(new THREE.Vector3(n.x > 0 ? b.max.x : b.min.x, n.y > 0 ? b.max.y : b.min.y, n.z > 0 ? b.max.z : b.min.z)) > 0; });
+      const kept = round.has(m) && this.reached(this.built.get(m));
       m.userData.lit = lit; m.userData.hue = hue; m.userData.whole = kept;
       for (const x of [own].flat()) { x.clippingPlanes = kept ? null : this.planes; x.side = (x.userData.side ??= x.side) as THREE.Side; }      // a cut may turn it (cap)
       for (const x of [own].flat()) if (x instanceof THREE.MeshStandardMaterial) {
         x.userData.plain ??= x.color.clone(); x.color.copy(this.warmth.get(m) ?? x.userData.plain as THREE.Color).lerp(hue, lit);
       }
     }
+    // so does a lid: over an opening that the cut takes away it would hang in the air, inside what the cut opens
+    for (const o of this.lids.children as THREE.Mesh[]) { o.geometry.computeBoundingBox(); o.visible = this.reached(o.geometry.boundingBox!.clone().translate(o.position)); }
     this.cap(); this.draw();
   }
+  /** Whether any of a box is on the side of the cut that stays; without a cut, always. */
+  private reached(b?: THREE.Box3) { return !b || this.planes.every((p) => { const n = p.normal; return p.distanceToPoint(new THREE.Vector3(n.x > 0 ? b.max.x : b.min.x, n.y > 0 ? b.max.y : b.min.y, n.z > 0 ? b.max.z : b.min.z)) > 0; }); }
 
   private warmth = new Map<THREE.Mesh, THREE.Color>();
   /** Draws places of the model as warm as they are, 0 to 1, and what is not named as it was made. Only colours change, a cut face's too, so it can follow a run. */

@@ -6,13 +6,13 @@
 # Names: a part of the shared component called "outlet-cover" is the node C_outlet_cover here, its connection "outlet" is at D_outlet. The board with the lamp
 # and the two pointers is no part of the pump: it is what the control room sees, drawn beside it.
 #
-# Frame: metres, radians, right-handed, Z up. The origin is on the shaft, between the two nozzles of the barrel. X points from the motor to the pump's outer end.
+# Frame: metres, radians, right-handed, Z up. The origin is on the shaft, 520 mm inside the joint face of the outer cover. X points from the motor to the pump's outer end.
 # Everything that moves lies in the plane of X and Z or behind it, so one cut along the shaft shows all of it. The water in the pump is drawn whole; in the pipes
 # it is a lining behind the cut, with beads that run before it. Beads that stand still mean that nothing flows.
 
 asset = "safety-injection-pump"
 title = "Safety injection pump"
-frame = "Metres, right-handed, Z up. The origin is on the shaft, between the two nozzles of the barrel; X points from the motor to the pump's outer end."
+frame = "Metres, right-handed, Z up. The origin is on the shaft, 520 mm inside the joint face of the outer cover; X points from the motor to the pump's outer end."
 groups = ["pump", "set"]
 stage = { min = [-2.5, -0.5, -0.8], max = [1.15, 0.5, 1.2] }
 
@@ -27,25 +27,25 @@ bronze          = { color = "#b08a4e", metallic = 0.75, roughness = 0.4 }
 copper          = { color = "#a9603a", metallic = 0.7, roughness = 0.45 }
 stator_iron     = { color = "#5c666d", metallic = 0.5, roughness = 0.55 }
 rotor_iron      = { color = "#7d888f", metallic = 0.65, roughness = 0.4 }
-stainless       = { color = "#c2c6c8", metallic = 0.75, roughness = 0.4 }    # pipes
-housing_paint   = { color = "#56707c", metallic = 0.05, roughness = 0.55 }   # bearing housings
-motor_paint     = { color = "#4b6472", metallic = 0.05, roughness = 0.55 }
+stainless       = { color = "#b9c2c9", metallic = 0.75, roughness = 0.35 }    # pipes
+housing_paint   = { color = "#6f8794", metallic = 0.0, roughness = 0.5 }   # bearing housings
+motor_paint     = { color = "#7a8b92", metallic = 0.0, roughness = 0.55 }
 drive_paint     = { color = "#6d7d85", metallic = 0.0, roughness = 0.6 }
-frame_paint     = { color = "#5d6468", metallic = 0.05, roughness = 0.65 }
-guard_paint     = { color = "#d3a83a", metallic = 0.0, roughness = 0.55 }
-fastener        = { color = "#4c5054", metallic = 0.6, roughness = 0.48 }
+frame_paint     = { color = "#3f4a52", metallic = 0.0, roughness = 0.6 }
+guard_paint     = { color = "#c9a23a", metallic = 0.0, roughness = 0.55 }
+fastener        = { color = "#8f9294", metallic = 0.75, roughness = 0.42 }
 gasket          = { color = "#303234", metallic = 0.2, roughness = 0.6 }
-door_red        = { color = "#c2543c", metallic = 0.2, roughness = 0.45 }    # what opens and shuts a way: one colour, seen from afar
-water_pump      = { color = "#3f86bd", metallic = 0.0, roughness = 0.3 }     # in the pump; a run colours it by how warm it is
-water           = { color = "#7fb2d6", metallic = 0.0, roughness = 0.35 }    # in the pipes
-bead            = { color = "#1f5f9c", metallic = 0.0, roughness = 0.35 }
+door_red        = { color = "#a9523f", metallic = 0.2, roughness = 0.5 }    # what opens and shuts a way: one colour, seen from afar
+water_pump      = { color = "#5b8cab", metallic = 0.0, roughness = 0.3 }     # in the pump; a run colours it by how warm it is
+water           = { color = "#8fb1c6", metallic = 0.0, roughness = 0.35 }    # in the pipes
+bead            = { color = "#3f6f94", metallic = 0.0, roughness = 0.35 }
 board_paint     = { color = "#d9dcda", metallic = 0.0, roughness = 0.6 }
-scale_white     = { color = "#f7f7f2", metallic = 0.0, roughness = 0.6 }
+scale_white     = { color = "#e4e5e0", metallic = 0.0, roughness = 0.6 }
 ink             = { color = "#23282b", metallic = 0.0, roughness = 0.6 }
 lamp_off        = { color = "#5a5f60", metallic = 0.0, roughness = 0.4 }
 lamp_light      = { color = "#ffd23f", metallic = 0.0, roughness = 0.6, emissive = "#d9a400" }
-pointer_pump    = { color = "#1f5f9c", metallic = 0.0, roughness = 0.5 }
-pointer_reactor = { color = "#8a3b76", metallic = 0.0, roughness = 0.5 }
+pointer_pump    = { color = "#3f6f94", metallic = 0.0, roughness = 0.5 }
+pointer_reactor = { color = "#8a5577", metallic = 0.0, roughness = 0.5 }
 
 [nodes]
 C_safety_injection_pump = { label = "Safety injection pump", assembly = true }
@@ -68,16 +68,16 @@ C_stage_water_lower = { parent = "C_inner_casing_lower", group = "pump", label =
 # ---- what drives it and what it stands on
 C_coupling_half = { parent = "C_safety_injection_pump", group = "set", label = "Coupling half on the pump's shaft", joints = ["J_coupling_half"] }
 C_coupling_spacer = { parent = "C_safety_injection_pump", group = "set", label = "Coupling spacer", joints = ["J_coupling_spacer"] }
-C_coupling_guard = { parent = "C_safety_injection_pump", group = "set", label = "Coupling guard" }
-C_motor = { parent = "C_safety_injection_pump", group = "set", label = "Motor, housing and winding" }
-C_motor_rotor = { parent = "C_safety_injection_pump", group = "set", label = "Rotor of the motor", joints = ["J_motor_rotor"] }
-D_motor_power = { parent = "C_motor", label = "Power of the motor: its cable box", pos = ["(motor.box[0] + motor.box[1]) / 2", "motor.box[2]", "(motor.box[3] + motor.box[4]) / 2"], rpy = ["pi / 2", "0", "0"] }
-C_base_frame = { parent = "C_safety_injection_pump", group = "set", label = "Base frame" }
+C_coupling_guard = { parent = "C_safety_injection_pump", group = "set", label = "Coupling guard: slotted sheet, so that the coupling is seen while it turns" }
+C_motor = { parent = "C_safety_injection_pump", group = "set", label = "Motor: housing with its feet and terminal box, and the winding in it" }
+C_motor_rotor = { parent = "C_safety_injection_pump", group = "set", label = "Rotor of the motor, with its fan", joints = ["J_motor_rotor"] }
+D_motor_power = { parent = "C_motor", label = "Power of the motor: its terminal box", pos = ["(motor.box[0] + motor.box[1]) / 2", "motor.box[2]", "(motor.box[3] + motor.box[4]) / 2"], rpy = ["pi / 2", "0", "0"] }
+C_base_frame = { parent = "C_safety_injection_pump", group = "set", label = "Base frame: welded of hollow sections, bolted to the floor" }
 
 # ---- pipes and valves
-C_suction_pipe = { parent = "C_safety_injection_pump", group = "set", label = "Pipe from the tank" }
+C_suction_pipe = { parent = "C_safety_injection_pump", group = "set", label = "Pipe from the tank: drawn as far as its flange" }
 D_suction = { parent = "C_suction_pipe", label = "Water from the tank: end of the pipe", pos = ["barrel.suction[0]", "0", "pipes.suction[2]"] }
-C_outlet_pipe = { parent = "C_safety_injection_pump", group = "set", label = "Pipe to the reactor, with the return line" }
+C_outlet_pipe = { parent = "C_safety_injection_pump", group = "set", label = "Pipe to the reactor, with the return line: each drawn as far as its flange" }
 D_outlet = { parent = "C_outlet_pipe", label = "Water to the reactor: end of the pipe", pos = ["barrel.outlet[0]", "0", "pipes.outlet[2]"] }
 D_return_line = { parent = "C_outlet_pipe", label = "Water back to the tank: end of the return line", pos = ["pipes.back[2]", "0", "pipes.back_at"], rpy = ["0", "pi / 2", "0"] }
 C_check_valve = { parent = "C_safety_injection_pump", group = "set", label = "Check valve" }
@@ -85,23 +85,23 @@ C_check_door = { parent = "C_safety_injection_pump", group = "set", label = "Doo
 C_return_valve = { parent = "C_safety_injection_pump", group = "set", label = "Valve of the return line" }
 C_return_plug = { parent = "C_safety_injection_pump", group = "set", label = "Plug of the return valve", joints = ["J_return"] }
 C_pipe_water = { parent = "C_safety_injection_pump", group = "set", label = "Water in the pipes" }
-C_beads_out = { parent = "C_pipe_water", group = "set", label = "Beads that run with the water to the reactor", joints = ["J_beads_out"] }
-C_beads_back = { parent = "C_pipe_water", group = "set", label = "Beads that run with the water of the return line", joints = ["J_beads_back"] }
-C_beads_in = { parent = "C_pipe_water", group = "set", label = "Beads that run with the water from the tank", joints = ["J_beads_in"] }
+C_beads_out = { parent = "C_pipe_water", group = "set", label = "Beads in the pipe to the reactor: they run with the water and stand still when nothing flows; not a part of the pump", joints = ["J_beads_out"] }
+C_beads_back = { parent = "C_pipe_water", group = "set", label = "Beads in the return line: they run with the water and stand still when nothing flows; not a part of the pump", joints = ["J_beads_back"] }
+C_beads_in = { parent = "C_pipe_water", group = "set", label = "Beads in the pipe from the tank: they run with the water and stand still when nothing flows; not a part of the pump", joints = ["J_beads_in"] }
 
 # ---- what the control room sees: no part of the pump
-C_board = { parent = "C_safety_injection_pump", group = "set", label = "What the control room sees (not a part): lamp and scale", tags = ["surroundings"] }
-C_lamp_glass = { parent = "C_board", group = "set", label = "Lamp: the pump runs", tags = ["surroundings"] }
-C_lamp_light = { parent = "C_board", group = "set", label = "Its light", tags = ["surroundings"], joints = ["J_lamp"] }
-C_pointer_pump = { parent = "C_board", group = "set", label = "Pointer: pressure at the pump's outlet", tags = ["surroundings"], joints = ["J_pointer_pump"] }
-C_pointer_reactor = { parent = "C_board", group = "set", label = "Pointer: pressure in the reactor", tags = ["surroundings"], joints = ["J_pointer_reactor"] }
+C_board = { parent = "C_safety_injection_pump", group = "set", label = "What the control room sees: a lamp and a scale, drawn beside the pump; not a part of it", tags = ["surroundings"] }
+C_lamp_glass = { parent = "C_board", group = "set", label = "Lamp: lit while the pump runs", tags = ["surroundings"] }
+C_lamp_light = { parent = "C_board", group = "set", label = "Light of the lamp: it comes forward while the pump runs and hides in the lamp while it stands", tags = ["surroundings"], joints = ["J_lamp"] }
+C_pointer_pump = { parent = "C_board", group = "set", label = "Pointer of the pump: the pressure at the pump's outlet, on the scale both pointers share", tags = ["surroundings"], joints = ["J_pointer_pump"] }
+C_pointer_reactor = { parent = "C_board", group = "set", label = "Pointer of the reactor: the pressure in the reactor, which the pump has to beat before water flows", tags = ["surroundings"], joints = ["J_pointer_reactor"] }
 
-# ---- the joints. What turns: its axis is the shaft
+# ---- the joints. What turns: its axis is the shaft. The rotor of the pump leads; the coupling and the motor's rotor are on the same line of shafts and follow it
 [joints]
 J_rotor = { type = "revolute", axis = [1, 0, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "-pi", upper = "pi", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
-J_coupling_half = { type = "revolute", axis = [1, 0, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "-pi", upper = "pi", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
-J_coupling_spacer = { type = "revolute", axis = [1, 0, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "-pi", upper = "pi", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
-J_motor_rotor = { type = "revolute", axis = [1, 0, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "-pi", upper = "pi", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+J_coupling_half = { type = "revolute", axis = [1, 0, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "-pi", upper = "pi", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_rotor", points = [["-pi","-pi"],["pi","pi"]] } }
+J_coupling_spacer = { type = "revolute", axis = [1, 0, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "-pi", upper = "pi", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_rotor", points = [["-pi","-pi"],["pi","pi"]] } }
+J_motor_rotor = { type = "revolute", axis = [1, 0, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "-pi", upper = "pi", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_rotor", points = [["-pi","-pi"],["pi","pi"]] } }
 J_door = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "check.lift", neutral = "0", kind = "adjustment", evidence = "inferred", locked = false, says = ["Shut", "Open"] }
 J_return = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "return_valve.stroke", neutral = "return_valve.stroke", kind = "adjustment", evidence = "inferred", locked = false, says = ["Shut", "Open"] }
 # The run moves these, nobody else: the beads from one to the next, and again; the light out of the lamp; the pointers.

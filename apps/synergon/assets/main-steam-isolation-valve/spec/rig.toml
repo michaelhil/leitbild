@@ -8,6 +8,9 @@
 # Frame: metres, radians, right-handed, Z up. The origin is where the stem's axis meets the middle of the pipe. X points with the steam. Everything that moves lies
 # in the plane of X and Z, so one cut along the pipe shows all of it; oil tank and cable box stand behind that plane and stay whole. Parts are drawn with the valve
 # shut; the joint J_gate shows it open, as in service.
+#
+# Not drawn: the scaffold with its three decks (params [deck]). The box of the cables hangs under the dump valve of train B and reaches half a metre above the middle
+# deck: that deck is left open round the box, and whoever works at the dump valve stands beyond it.
 
 asset = "main-steam-isolation-valve"
 title = "Main steam isolation valve"
@@ -18,29 +21,29 @@ stage = { min = [-1.7, -0.8, -1], max = [1.7, 0.8, 5.1] }
 [materials]
 cast_steel = { color = "#8d9394", metallic = 0.55, roughness = 0.58 }
 forged_steel = { color = "#a3a8aa", metallic = 0.65, roughness = 0.45 }
-pipe_steel = { color = "#a7adb0", metallic = 0.6, roughness = 0.5 }
-hard_facing = { color = "#e0dccf", metallic = 0.85, roughness = 0.22 }
-bright_steel = { color = "#d3d7d9", metallic = 0.92, roughness = 0.2 }
-piston_steel = { color = "#9aa3aa", metallic = 0.8, roughness = 0.3 }
-fastener = { color = "#4c5054", metallic = 0.6, roughness = 0.48 }
+pipe_steel = { color = "#9da3a6", metallic = 0.45, roughness = 0.62 }
+hard_facing = { color = "#d0ccc0", metallic = 0.75, roughness = 0.36 }
+bright_steel = { color = "#c3c8ca", metallic = 0.85, roughness = 0.34 }
+piston_steel = { color = "#9aa3aa", metallic = 0.75, roughness = 0.38 }
+fastener = { color = "#8f9294", metallic = 0.75, roughness = 0.42 }
 gasket = { color = "#303234", metallic = 0.2, roughness = 0.6 }
 graphite = { color = "#25282a", metallic = 0.2, roughness = 0.6 }
 yoke_paint = { color = "#6d7d85", metallic = 0, roughness = 0.6 }
-cylinder_paint = { color = "#5b7a8c", metallic = 0.05, roughness = 0.5 }
-coupling_paint = { color = "#c98a2b", metallic = 0.2, roughness = 0.5 }
+cylinder_paint = { color = "#6f8794", metallic = 0.05, roughness = 0.5 }
+coupling_paint = { color = "#b0793f", metallic = 0.1, roughness = 0.56 }
 block_paint = { color = "#8c97a0", metallic = 0.4, roughness = 0.45 }
-coil_paint = { color = "#3c4c5a", metallic = 0.05, roughness = 0.55 }
+coil_paint = { color = "#4c5c69", metallic = 0.05, roughness = 0.55 }
 tank_paint = { color = "#7f8b83", metallic = 0.05, roughness = 0.6 }
-motor_paint = { color = "#4f6373", metallic = 0.05, roughness = 0.55 }
-box_paint = { color = "#c5cac8", metallic = 0.05, roughness = 0.6 }
-switch_paint = { color = "#d9b13a", metallic = 0.05, roughness = 0.55 }
+motor_paint = { color = "#647379", metallic = 0.05, roughness = 0.55 }
+box_paint = { color = "#98a2a5", metallic = 0.05, roughness = 0.6 }
+switch_paint = { color = "#b8994a", metallic = 0.05, roughness = 0.55 }
 brass = { color = "#b39a62", metallic = 0.75, roughness = 0.42 }
-dial_white = { color = "#f3f3ee", metallic = 0, roughness = 0.6 }
+dial_white = { color = "#dfe0db", metallic = 0, roughness = 0.6 }
 dial_dark = { color = "#22272b", metallic = 0, roughness = 0.6 }
-limit_red = { color = "#c8372d", metallic = 0, roughness = 0.6 }
-good_green = { color = "#3f9a55", metallic = 0, roughness = 0.6 }
-oil = { color = "#a8722c", metallic = 0, roughness = 0.55 }
-gas = { color = "#5fb4e6", metallic = 0, roughness = 0.55 }
+limit_red = { color = "#b0524a", metallic = 0, roughness = 0.6 }
+good_green = { color = "#5c8f6a", metallic = 0, roughness = 0.6 }
+oil = { color = "#9a7346", metallic = 0, roughness = 0.55 }
+gas = { color = "#7fa9c0", metallic = 0, roughness = 0.55 }
 steam = { color = "#f4f8fa", metallic = 0, roughness = 0.35 }
 lamp_face = { color = "#2b3033", metallic = 0, roughness = 0.5 }
 light_red = { color = "#ff4a38", metallic = 0, roughness = 0.6, emissive = "#d8301f" }
@@ -49,7 +52,7 @@ light_green = { color = "#45e07a", metallic = 0, roughness = 0.6, emissive = "#1
 [nodes]
 C_main_steam_isolation_valve = { label = "Main steam isolation valve", assembly = true }
 D_floor = { parent = "C_main_steam_isolation_valve", label = "Floor of the room below the pipe", pos = ["0", "0", "line.floor"] }
-C_moving = { parent = "C_main_steam_isolation_valve", group = "valve", label = "What goes up and down", assembly = true, joints = ["J_gate"] }
+C_moving = { parent = "C_main_steam_isolation_valve", group = "valve", label = "Gate, stem, coupling and piston: what goes up and down", assembly = true, joints = ["J_gate"] }
 C_steam_pipe = { parent = "C_main_steam_isolation_valve", group = "valve", label = "Steam pipe on both sides" }
 C_body = { parent = "C_main_steam_isolation_valve", group = "valve", label = "Valve body with its seats" }
 C_gate = { parent = "C_moving", group = "valve", label = "Gate" }
@@ -71,13 +74,13 @@ C_position_switches = { parent = "C_main_steam_isolation_valve", group = "actuat
 C_gas_gauge = { parent = "C_main_steam_isolation_valve", group = "actuator", label = "Pressure gauge and filling valve of the gas" }
 
 # ---- not parts
-C_colours = { parent = "C_cylinder", group = "around", label = "Oil (brown) and gas (blue) in the cylinder, as colours on its wall (not a part)", tags = ["surroundings"] }
+C_colours = { parent = "C_cylinder", group = "around", label = "Oil and gas in the cylinder, shown as brown and blue on its wall (not a part)", tags = ["surroundings"] }
 C_gas_above = { parent = "C_piston", group = "around", label = "Gas that follows the piston, as a colour (not a part)", tags = ["surroundings"] }
 C_steam = { parent = "C_main_steam_isolation_valve", group = "around", label = "Steam, shown as beads (not a part)", joints = ["J_steam"], tags = ["surroundings"] }
-C_lamp_open = { parent = "C_terminal_box", group = "around", label = "Lamp in the control room: open. Drawn beside the stem (not a part)", tags = ["surroundings"] }
-C_lamp_shut = { parent = "C_terminal_box", group = "around", label = "Lamp in the control room: shut (not a part)", tags = ["surroundings"] }
-C_light_open = { parent = "C_lamp_open", group = "around", label = "Its light", joints = ["J_lamp_open"], tags = ["surroundings"] }
-C_light_shut = { parent = "C_lamp_shut", group = "around", label = "Its light", joints = ["J_lamp_shut"], tags = ["surroundings"] }
+C_lamp_open = { parent = "C_terminal_box", group = "around", label = "Lamp of the control room for open, drawn on the cable box (not a part)", tags = ["surroundings"] }
+C_lamp_shut = { parent = "C_terminal_box", group = "around", label = "Lamp of the control room for shut, drawn on the cable box (not a part)", tags = ["surroundings"] }
+C_light_open = { parent = "C_lamp_open", group = "around", label = "Light of the lamp for open", joints = ["J_lamp_open"], tags = ["surroundings"] }
+C_light_shut = { parent = "C_lamp_shut", group = "around", label = "Light of the lamp for shut", joints = ["J_lamp_shut"], tags = ["surroundings"] }
 C_pointer = { parent = "C_gas_gauge", group = "around", label = "Pointer of the gas gauge", joints = ["J_gauge"], tags = ["surroundings"] }
 
 # ---- connections: z points out
@@ -123,3 +126,26 @@ C_bonnet = { moves = "ways.bonnet" }
 C_stem = { moves = "ways.stem" }
 C_gate = { moves = "ways.gate", with = "C_stem" }
 C_bonnet_gasket = { moves = "ways.bonnet_gasket" }
+
+# ---- what people reach for, standing on the decks of the scaffold
+[work.dump_bolts]
+node = "C_dump_valve_b"
+label = "Bolts of the dump valve of train B"
+things = "bolts"
+points = [["dump.block[1] + dump.bolts[3]", "-dump.bolts[0]", "(dump.block[3] + dump.block[4]) / 2 + dump.bolts[1]"], ["dump.block[1] + dump.bolts[3]", "dump.bolts[0]", "(dump.block[3] + dump.block[4]) / 2 + dump.bolts[1]"], ["dump.block[1] + dump.bolts[3]", "-dump.bolts[0]", "(dump.block[3] + dump.block[4]) / 2 - dump.bolts[1]"], ["dump.block[1] + dump.bolts[3]", "dump.bolts[0]", "(dump.block[3] + dump.block[4]) / 2 - dump.bolts[1]"]]
+stand = ["box.size[1] + deck.away[0]", "0", "line.floor + deck.middle"]
+on = "platform"
+[work.filling_valve]
+node = "C_gas_gauge"
+label = "Filling valve of the gas"
+things = "places on it"
+points = [["gauge.dial[0]", "(gauge.dial[3] + gauge.dial[4] - gauge.valve[0]) / 2 - gauge.nipple[1]", "gauge.dial[1] - gauge.dial[2] / 2 - gauge.valve[1] / 2"], ["gauge.dial[0]", "(gauge.dial[3] + gauge.dial[4] - gauge.knob[0]) / 2", "gauge.dial[1] - gauge.dial[2] / 2 - gauge.valve[1]"]]
+stand = ["gauge.dial[0]", "deck.away[2]", "line.floor + deck.top"]
+on = "platform"
+[work.stem_marks]
+node = "C_yoke"
+label = "Marks for shut and open, beside the stem"
+things = "marks"
+points = [["yoke.scale[1]", "yoke.scale[2]", "(coupling.rim[1] + coupling.rim[2]) / 2"], ["yoke.scale[1]", "yoke.scale[2]", "(coupling.rim[1] + coupling.rim[2]) / 2 + gate.stroke"]]
+stand = ["yoke.scale[1]", "deck.away[1]", "line.floor + deck.lower"]
+on = "platform"

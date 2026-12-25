@@ -46,8 +46,8 @@ gas-pressure = { value = "4.4 MPa", allowed = [4.24, 4.59], label = "Pressure of
 gas-mass = { value = "601 kg", unit = "kg", range = 30, label = "Nitrogen", class = "computed", evidence = "From its room, pressure and temperature." }
 temperature = { value = "313 K", allowed = [311, 339], label = "Temperature of water and gas", class = "document", evidence = "[1] 100 to 150 °F; the plant simulation has 35 °C, 308 K." }
 # the line to the loop
-line-bore = { value = "222 mm", unit = "mm", range = 8, label = "Opening of the pipe", evidence = "A 10 inch pipe with a wall of 25.4 mm, from the pipe standard, from memory. Which pipe this plant has was read in no source." }
-line-resistance = { value = 7, allowed = [5, 10], label = "Resistance of the whole line, in speed heads", evidence = "Own sum, at the top of this file: the way from the tank to the loop is about 40 m long in a plant, and drawn far shorter here." }
+line-bore = { value = "222 mm", unit = "mm", range = 8, label = "Opening of the pipe", evidence = "A 10 inch pipe with a wall of 25.4 mm, as the pipe standard has it; not checked against the standard. Which pipe this plant has was read in no source." }
+line-resistance = { value = 7, allowed = [5, 10], label = "Resistance of the whole line, in speed heads", evidence = "Our own sum, in speed heads: entry 0.5, six bends 1.2, a gate valve 0.15, two swing check valves 2.0, 40 m of pipe 2.4, exit 1, together about 7. The way from the tank to the loop is about 40 m long in a plant, and drawn far shorter here." }
 peak-flow = { value = "1370 kg/s", unit = "kg/s", range = 200, label = "Most water it can push, into an empty reactor", class = "computed", evidence = "From pressure, opening and resistance. The plant simulation lets out 147 at most." }
 isolation-time = { value = "25 s", allowed = [10, 60], label = "Time the isolation valve takes to open or shut", evidence = "Own judgement for a motor valve of this size; read in no source. In a published test the valve was open for about 15 s [5]." }
 isolation-stroke = { value = "235 mm", unit = "mm", range = 5, label = "Travel of its wedge", class = "decided", evidence = "The opening and 13 mm more." }
@@ -56,7 +56,7 @@ check-angle = { value = "60 deg", unit = "deg", range = 10, label = "How far a c
 check-difference = { value = "11.1 MPa", unit = "MPa", range = 0.5, label = "Pressure that keeps the check valve at the loop shut", class = "computed", evidence = "Pressure of the reactor in service, 15.5 MPa, less that of the gas. Published: about 1,650 psi, 11.4 MPa [1]." }
 leak-test-pressure = { value = "0.7 MPa", unit = "MPa", allowed = [0.69, 1.5], label = "Difference with which the check valves are tested for leaks", class = "document", evidence = "[1] At least 100 psi, while the plant warms up." }
 cover-torque = { value = "1100 N.m", unit = "N.m", range = 200, label = "Torque of the nuts on a check valve's cover", class = "assumed", evidence = "Own sum for studs of 36 mm stretched to about 180 kN each, greased. A plant takes it from the maker's sheet." }
-oxygen-least = { value = "19.5 %", unit = "%", label = "Oxygen in the air below which nobody goes near", class = "assumed", evidence = "The usual limit in the United States, from memory. Clean air has 20.9." }
+oxygen-least = { value = "19.5 %", unit = "%", label = "Oxygen in the air below which nobody goes near", class = "assumed", evidence = "The usual limit in the United States; not checked against a source. Clean air has 20.9." }
 # the published tests and the event with which the run is compared
 measured-times = { unit = "s", value = [0, 150, 300, 450, 600, 750, 900], label = "Measured on a small test tank: time", class = "document", evidence = "[4] Figure 4.20-5, read off its curves." }
 measured-levels = { unit = "m", value = [1.206, 0.942, 0.673, 0.485, 0.367, 0.231, 0.051], label = "The same: level of the water", class = "document", evidence = "[4] Figure 4.20-5, stated as good to 0.02 m." }
@@ -66,7 +66,7 @@ event-gas = { value = "300 kg", unit = "kg", range = 40, label = "Nitrogen that 
 event-time = { value = "70 s", range = 10, label = "The same: how long the isolation valve stood open", class = "document", evidence = "[2] As the notice tells it." }
 event-pressure = { value = "0.53 MPa", unit = "MPa", label = "The same: pressure of that gas in the reactor, absolute", class = "document", evidence = "[2] 62 psi gauge." }
 # lists the work is held to
-before-running = { value = ["Tools and parts counted, none missing", "Water, boron and nitrogen back at their numbers", "Check valve lets nothing back, tested with pressure from the loop", "Isolation valve open, seen at its stem by two people", "Its breaker open and locked again"], label = "Before the plant may go back to power, in this order" }
+before-running = { value = ["Tools and parts counted, none missing", "Water, boron and nitrogen back at their numbers", "Check valve lets nothing back, tested with pressure from the loop", "New joint of the cover dry with pressure on it", "Isolation valve open, seen at its stem by two people", "Its breaker open and locked again"], label = "Before the plant may go back to power, in this order" }
 # asked for, and not public
 nitrogen-loss = { unit = "kg", label = "Nitrogen that a tank loses in a year" }
 check-valve-stuck = { unit = "1/y", label = "How often such a check valve sticks" }
@@ -75,7 +75,7 @@ check-valve-stuck = { unit = "1/y", label = "How often such a check valve sticks
 [carried.leitbild]
 plant = ["safetyAccumulator*"]
 name = "The four accumulators, one for each loop"
-note = "The plant's tanks empty four to ten times more slowly than published ones, and their nitrogen never follows the water."
+note = "The tanks of the plant simulation empty four to ten times more slowly than published ones, and their nitrogen never follows the water."
 [carried.leitbild.values]
 gas-pressure = { plant = 4.4, key = "initialGasPressureMPa" }
 volume = { plant = 60, key = "totalVolumeM3", why = "Published tanks of such a plant hold 38 m³. The plant's tank is half as large again." }
@@ -274,7 +274,7 @@ removable = false
 is = "machine-part"
 label = "Water"
 [types.contents.properties]
-function = { value = "Blue: the cool water of the tank, in slices. In the run a slice goes when the level has passed it, and the arrow beside the tank shows the level exactly. What is left uncoloured is nitrogen. White beads show how fast it flows; once the blue is gone they are gas. Red: the reactor's water, 560 K." }
+function = { value = "Blue: the cool water of the tank, in slices. In the run a slice goes when the level has passed it, and the arrow beside the tank shows the level exactly. What is left uncoloured is nitrogen. White beads show how fast it flows; once the blue is gone they are gas. Red: the reactor's water, 288 °C." }
 removable = false
 
 [types.floor]
