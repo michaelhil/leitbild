@@ -127,7 +127,7 @@ export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: 
 
   // ---- what it runs on
   const facts = Object.values(sim.needs).flatMap((n) => { const i = n.fact.lastIndexOf("/"), from = n.own ? card.simulation!.own : i < 0 ? card.facts : card.parts.find((p) => p.id === n.fact.slice(0, i))?.facts ?? []; return from.find((f) => f.name === n.fact.slice(i + 1)) ?? []; });
-  const weak = facts.filter((f) => KNOWN[f.known ?? ""]?.tone === "weak").length, fold = h("details", "cp-fold", h("summary", null, `The ${facts.length} values it runs on, ${weak} of them estimates`)); fold.ontoggle = () => { if (fold.open && fold.children.length < 2) fold.append(h("div", "cp-facts", ...facts.map(page.row))); };
+  const weak = facts.filter((f) => KNOWN[f.known ?? ""]?.tone === "weak").length, fold = h("details", "cp-fold", h("summary", null, `The ${facts.length} values it runs on${weak ? `, ${weak} of them estimates` : ""}`)); fold.ontoggle = () => { if (fold.open && fold.children.length < 2) fold.append(h("div", "cp-facts", ...facts.map(page.row))); };
 
   drawSettings(); drawBar(); draw(); frame = requestAnimationFrame((t) => { last = t; tick(t); });
   // a machine that is steered stands in a yard of its own; the code for that is fetched only now
