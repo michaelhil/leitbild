@@ -2,7 +2,7 @@
 title: From download to scene
 tldr: The planned steps from national open data to scenery around a visitor: download once with the owner's yes, bake `facts` and the coarse ground on our own machine, check and serve by digest, then fetch and build near the visitor. Also a checklist for adding a new source, and the rules for proofs.
 status: living
-updated: 2026-12-20
+updated: 2026-12-24
 order: 5
 tags: [geo-data, process, pipeline]
 ---
@@ -101,15 +101,25 @@ height tile is asked for twice. Of a tunnel only the two ends are asked; whoever
 
 ## 5. At the visitor
 
-1. **"Go":** the spot's z15 ground tiles (about 25) and `facts` blobs are fetched: 1–2 s (*estimate* from P1's single-tile timings). The picture opens when all that lies in it within 1 km stands at its detail: 4.4 s after "go" in the middle of 24 places, 10.2 s at the worst ([measured](measurements.md#the-first-picture-and-a-lost-connection-19-december)). What is behind the visitor comes while they look.
-2. **The ring:** tiles are asked for by the time it takes to reach them, those in the picture first. Two builders (workers) make one 1 km square each at a time, and a missing piece near the visitor before a square far off; a square left behind is dropped half way. What one took before 19 December (a dense town square about half of it since):
+1. **"Go", first the land:** one builder fetches about 22 coarse height tiles (levels 12, 10 and 9) and makes the land out to 35 km from them as one shape (`far.ts`, `horizon.ts`). It is in the picture about a second after "go", seen from 60 m over the place, and stays as the horizon for the whole visit; it is made anew when the visitor is 3 km from its middle.
+   - It knows heights only: its colours follow a rule (sea and lakes, wood below the tree line, open land and rock above it, snow on the highest). No houses, roads or real forest are in it. A lake is what stays within one height step of the tiles all round (0.5 m at level 12, 1 m farther out); water has the near water's colour and shine.
+   - Where a piece of a square stands, the far land gives way in the same picture. Close by it lies a little lower and goes on 16 m under the edge, so that no gap opens.
+   - The page never waits for it: three tiles at a time, each asked for once, and after a failure the page opens without it and asks again a minute later. With one or two builders it has a third of the points round.
+   - In another page's frame there is no such first look; the picture opens where the vehicle is.
+2. **Then the hands:** at the same time the spot's z15 ground tiles (about 25) and `facts` blobs are fetched. The hands are given when what lies in the picture within 150 m stands; the eye then comes straight down to the visitor in 1.2 s, and a key or a click ends that. Everything else follows from near to far while they drive ([measured](measurements.md#the-land-first-24-december-2026)).
+3. **The ring:** tiles are asked for by the time it takes to reach them, those in the picture first. Two builders (workers) make one 1 km square each at a time, the one the visitor stands in first, and every piece near the visitor that is missing or too coarse before a square far off (also before the first picture, since 24 December 2026); a square left behind is dropped half way. What one took before 19 December (a dense town square about half of it since):
    - assembling the tile (ground, evened out under roads and lowered under houses; houses, trees, water, hedges): 1.4–2.4 s;
    - the plan of poles, parked cars and fields: 0.35–1.32 s;
    - drawing squares at three distances: 3.3–5.3 s;
    - in all about 5–8 s (*measured*, P2, on a shared Mac).
    - **A lost connection** never ends a visit: a file without an answer is asked for again for as long as the page is open, every few seconds, and the page says which (`packages/ground/ask.ts`). Only a wrong answer ends it.
-3. **Ahead in time:** every tile was ready at least 46 s before its edge at 80 km/h, and 16.7 s at 200 km/h (*measured*, P7). That was with tiles served from this Mac, light tiles (mostly z12 ground, no plants, traffic or people) and memory unlimited. Held to a laptop's memory budget, 16–18 tiles a run arrived 1.3–1.7 s late.
-4. **Letting go:** a built tile stays in memory during the visit, never on disk. It goes once it is behind and beyond 1,000 m. A memory budget per device is the safety net, letting the furthest-behind go first, with a 5 s look-ahead. Turning back rebuilds a tile in 3–5 s.
+4. **Ahead in time:** every tile was ready at least 46 s before its edge at 80 km/h, and 16.7 s at 200 km/h (*measured*, P7). That was with tiles served from this Mac, light tiles (mostly z12 ground, no plants, traffic or people) and memory unlimited. Held to a laptop's memory budget, 16–18 tiles a run arrived 1.3–1.7 s late.
+5. **Letting go:** a built tile stays in memory during the visit. It goes once it is behind and beyond 1,000 m. A memory budget per device is the safety net, letting the furthest-behind go first, with a 5 s look-ahead. Turning back rebuilds a tile in 3–5 s, unless the browser has kept it:
+   - **Kept in the visitor's browser** (since 24 December 2026; `worlds/norway/kept.ts`, `store.ts`): every square and piece a builder finishes goes into the browser's Cache store as it was made, with what the square was made into before its plan, so that a new piece of a kept square costs the plan (0.2–0.5 s), not the square (1.2–3.2 s).
+   - It is filed under the builder script's name with its hash, the map's edition and the browser, then the files, level, places and line the page was started with. A change of any finds nothing old; what another builder, map or browser version left goes at the next start.
+   - The heights have no edition: what is older than 7 days is made again. The browser may itself hold a height tile for 7 days, so what is seen can be up to 14 days behind the height service.
+   - At most 2 GB (`settings.keepMost`; nine town squares take about half of one). Over it, or where the browser has no more room, the squares made longest ago go.
+   - Only a builder whose name carries a hash keeps, so a page built for trying does not. Where nothing is kept everything is made as before, and `visiting.kept` says which: `on`, `off`, `full`, or `refused` and why.
 5. **Far away:** the land beyond the tiles comes from real z12–z10 heights out to about 60 km (*measured*, P6).
 
 ## 6. On the server
@@ -125,7 +135,7 @@ height tile is asked for twice. Of a tunnel only the two ends are asked; whoever
 | `facts` | monthly | re-bake from fresh downloads; serve as a new digest; swap between plays |
 | Coarse ground | yearly | re-cut from Mapterhorn |
 | Fine ground | whatever Mapterhorn serves | recorded by each tile's SHA-256 as first fetched; a server and a browser that disagree are reported, never hidden |
-| Custom sites | when the site changes | a new entry and files by digest; no archive changes |
+| Special places | when the place changes | a new entry or file in `worlds/norway/places`, and a release of the page; no archive changes |
 
 ## 8. Adding a new source: a checklist
 

@@ -3,6 +3,12 @@
 A place to try changes to the Norway page ("Anywhere in Norway") quickly, on your own computer (the Mac or the Windows PC), and to steer the page by commands, by hand in the
 browser's console or by an agent in a script. Nothing in this folder is part of the released page.
 
+## From the lab to the page and back
+
+1. There is one code: the lab bundles the page's own files (`../page.ts`, `../builder.ts`) with `window.lab` before them, so a change made for the lab is a change of the page. Only scenery is kept elsewhere (`keep.ts`: the lab's server, not the visitor's browser).
+2. A change goes out as any other: a branch, one `time.ts --against` and a pair of pictures, the short check (`bun run check --worlds`), the owner's yes, `main`, Synergon's release.
+3. A new value to try is a setting (`../settings.ts`) whose default is what the released page does; after a release a lab branch takes `main` in before it goes on, so that both start from the same commit.
+
 ## Start it
 
 ```
@@ -37,9 +43,9 @@ itself, as the released page does. Timings are taken with the heights kept.
 **From another computer**: without `--host` only this computer reaches the lab. With `--host <this computer's address on the home network>` others on
 that network do. The lab has no password: whoever reaches that address can use it, and write into the kept scenery.
 
-**Scenery kept** (`keep.ts`, the server's `keptScenery`): every square and piece a builder finishes is kept in `work/drive-lab/scenery`, and handed
+**Scenery kept** (`../kept.ts` with the lab's server for a store: `keep.ts`, the server's `keptScenery`; the released page keeps in the visitor's browser, `../store.ts`): every square and piece a builder finishes is kept in `work/drive-lab/scenery`, and handed
 to the next page that asks for it, in any browser, so that a place opened before opens again without being made (Oslo by car on the PC: 3.3 s
-instead of 6.8). What is kept is filed under the hash of the builder script as built, the maps' editions, the map, the heights and their level:
+instead of 6.8). What is kept is filed under the hash of the builder script as built, the maps' editions, the map, the heights, their level, and the places and line the page was started with:
 a change of a builder's code or tables finds nothing old and makes everything anew, a change of the page alone keeps it all. At most 10 GB; the
 build longest unused goes when a server starts. `--fresh` (here and in `run.ts`) keeps and hands over nothing; `time.ts` always works so.
 Pictures from kept scenery are those of made scenery but for a few dozen dots of a million, which the order of arrival decides (as between 2
@@ -64,6 +70,7 @@ promise (`await` it in the console). The commands:
 | `lab.set(name?, value?)` | Sets one setting; without a value, back to its default; without a name, all back to their defaults. | `await lab.set("fog", 0.001)` |
 | `lab.rebuild()` | Loads the page again with the settings of now and goes back to the same spot and mode: how a setting marked "after rebuild" shows. `lab.ready` then settles with what the go back says. | `lab.rebuild()` |
 | `lab.state()` | Place, mode, position and heading, speed, eye height and pitch, squares built and coming, late pieces, builders busy, frames per second over the last 5 s, the bar's words, the settings changed. | `await lab.state()` |
+| `lab.stands(sets?)` | What stands in the special places within reach, once all of it has come: each part with its place, set and component, whether it is drawn, and for its first unit its spot, its height above the sea, and the ground and the water there. `sets` are shown from now on beside what always stands. | `await lab.stands(["incident"])` |
 | `lab.errors(all?)` | Console errors and warnings, uncaught errors and failed requests of the page and its builders, since last asked (`true`: since the page opened). | `await lab.errors()` |
 | `lab.picture({ width?, type?, quality? })` | The 3-D view as a data address, JPEG (default) or PNG, 960 dots wide unless told. | `(await lab.picture({ width: 640 })).data` |
 | `lab.keys(key or [keys], ms?, times?)` | Presses the page's own keys (`KeyW`, `ArrowUp`, `Space`, `ShiftLeft` …; any other name is refused with the list) and holds them for `ms` (0: a tap), `times` over; says how far the visitor went. | `await lab.keys("KeyW", 4000)` |
@@ -146,7 +153,7 @@ released page a mark is a call that checks one flag and returns. The builders se
 - `settled`: from the pick until the page says every square within reach stands and every piece is at its detail, as the lab sees it once a frame.
 - `steps`: the go's stretches before the first picture, one after the other: make the world (the first go of a page only); the square under the
   spot stands (on foot) or the road's square stands and the road is found (by car); the way begins (by car: waits for the car and its roads and
-  starts the street engine); everything in view stands at its detail; the first draw (shaders compiled, buffers sent).
+  starts the street engine); what the hands wait for stands (the ground near the eye, `firstReach`); the first draw (shaders compiled, buffers sent).
 - `toFirst`, `firstToSettled`: where the seconds of the stretch from the pick to the first picture, and from there to settled, went. Each event
   counts for the part of it inside the stretch.
   - `builders`, thread-seconds of all builders added up: `squares: make` (making a square, less its waits for heights), `make: <lap>` (its laps:
@@ -256,16 +263,19 @@ after `lab.rebuild()`.
 | firstBuilders | 2 | 1 to 8, whole | now | How many of them make squares before the first picture after a go (with four or more builders all do, as the computer has cores to spare): more would take cores from the page and from the square the visitor stands in, and the picture would come later. |
 | heightLevel | 15 | 10 to 16, whole | after rebuild | The finest level of height tiles asked for; each level halves the cell, 15 is about a metre. Outside the release the address may set it (?level=). |
 | heightTiles | 48 | 4 to 128, whole | after rebuild | Height tiles each builder keeps between squares, about 1 MB each; 48 hold about two squares' worth. |
+| keepMost | 2 | 0 to 50 | after rebuild | Gigabytes of finished scenery the visitor's browser keeps for the next time (./store.ts); a place is about a third of one. Over it the squares made longest ago go. Nothing is kept by the lab's page this way. |
 | reach | 1000 | 250 to 4000 | now | Metres: squares nearer than this to the visitor, or to where they will be, are built. |
 | slack | 100 | 0 to 1000 | now | Metres beyond the reach before a square is let go, so that standing on the line changes nothing. |
-| firstReach | 500 | 250 to 4000 | now | Metres: the first picture after a go waits only for what is in view nearer than this; the rest of the reach comes after it, nearest first (at the reach or above: all of it). |
+| firstReach | 150 | 50 to 4000 | now | Metres: the hands are given after a go once what is in view nearer than this stands, coarse or fine; the rest of the reach comes after it, nearest first. |
+| coarseFirst | 40 | 0 to 4000 | now | Metres: before the hands are given, a piece in view farther off than this and within firstReach is made coarse first and finer after that; every other piece at once as it stays. |
+| horizon | 35000 | 0 to 45000 | after rebuild | Metres out to which the far land lies round the visitor (./far.ts); 0: none. |
 | ahead | 5 | 0 to 30 | now | Seconds ahead the visitor's way is looked at: what is asked for now must stand when they come. |
 | fullAsk | 110 | 20 to 1000 | now | Metres: a piece nearer than this is asked for in full detail (keep it below fullDrop). |
 | fullDrop | 135 | 20 to 1200 | now | Metres: a piece in full detail further than this goes back to the middle detail. |
 | gardenAsk | 330 | 50 to 3000 | now | Metres: a piece nearer than this is asked for in the middle detail (gardens, houses; keep it below gardenDrop). |
 | gardenDrop | 370 | 50 to 3500 | now | Metres: a piece in the middle detail further than this goes back to the far detail. |
 | fade | 600 | 0 to 5000 | after rebuild | Milliseconds a piece fades over the one before. |
-| far | 12000 | 1000 to 50000 | now | Metres: nothing further than this is drawn. |
+| far | 40000 | 1000 to 60000 | now | Metres: nothing further than this is drawn. |
 | fog | 0.00044 | 0 to 0.005 | now | Thickness of the haze (exponential fog density per metre). |
 | exposure | 0.64 | 0.1 to 3 | now | Brightness of the whole picture (tone mapping exposure). |
 | sun | 5 | 0 to 20 | now | Strength of the sunlight. |

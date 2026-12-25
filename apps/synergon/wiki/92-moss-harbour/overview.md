@@ -13,7 +13,7 @@ tags: [norway, places, harbour, containers, ferry]
 - **One place, id `moss-harbour`:** the ferry quay in the north-west and the container port south of it, 0.9 km from end to end, on the Norway page.
 - **Placed from open data only:** OpenStreetMap for the plan, the mapping authority's 1 m height survey for the crane, the stacks and the heights. Every part and its source: [positions and sources](positions-and-sources.md).
 - **Three sets:** `base` always; `afloat` (a container ship and a ferry at their quays) and `incident` (a box across the port road, a stacker with its boom up) when asked for.
-- **Checked against the data, not yet on the page:** no standing part lies in the water, on a road or in another. How it looks is *not verified*: the page's reader of places and the components are not in this branch yet.
+- **Checked:** no standing part lies in the water, on a road or in another; quays, pier and pits were seen on the page on 25 December 2026. How the cranes, boxes, berths and ships look there is *not verified*: those components are not in this branch yet.
 - **Not as in reality:** both ferry berths have their side quay on the wrong side, the yard's fence is assumed, and stacks are as on one unknown day.
 
 ## What is there
@@ -22,9 +22,9 @@ The state is that of 2026, as far as open sources tell it.
 
 | Part of the harbour | What a visitor sees |
 |---|---|
-| Ferry quay | Two berths one behind the other, both open to the south, each with its bridge. Between them a guide wall of 79 m and two dolphins with walkways. A charging tower on the outer berth's own side quay |
+| Ferry quay | Two berths one behind the other, both open to the south, each with its bridge. Between them a guide wall of 79 m and two dolphins with walkways. The outer berth's side quay lies along the pier, with the charging tower on it |
 | Entry of the ferry queue | One toll gantry over the three lanes, then a roof over three passages. The nineteen waiting lanes are the map's own roads |
-| Quays | Straight concrete faces at the container quay, the small pier, the ferry quay's pier and the quay north of the yard; open water under both bridges and under the guide wall |
+| Quays | Straight concrete faces at the container quay, the small pier, the ferry quay's pier and the quay north of the yard; open water under both bridges, the outer berth's side quay and the guide wall |
 | Container quay | 145 m, facing west, deck 1.9 m above the sea. On it the mark of the harbour: a gantry crane on two rails 15 m apart |
 | Yard | A strip about 70 to 95 m wide between the quay and the railway, 600 m long: 30 blocks of boxes, two reach stackers, one light mast |
 | Small pier south of the quay | A mobile harbour crane, the reserve |
@@ -57,7 +57,7 @@ In both survey and set the ship lies bow south and the ferry in the inner berth:
 | Blocks of boxes: place, number of rows, height | *Measured* in the height survey: at least 65 % of every block's ground was higher than half a box, and its highest stacks are as written |
 | Light mast | *Measured*: the only tall thin thing in the yard. It is 19 m high in the survey; the component is 30 m |
 | Mobile crane | *Read* from one published picture of September 2022; its exact spot on the pier is *judgment* |
-| Charging tower | *Judgment*: its place follows the ship's hatch, not a mapped point. No source names the real tower's place |
+| Charging tower | *Judgment*: its place follows the ship's hatch. No source names the real tower's place; a small mapped house 5 m to the north is probably it |
 | Fence along the railway | *Assumed*: no open map has it. A street picture of July 2018 shows a fence on that side just inside the main gate; how it goes on is not seen. Drawn along the port's mapped edge |
 | Fence from the main gate to the warehouse | *Judgment*: seen by eye in the same picture; its line is drawn between the mapped gate and the mapped house |
 | Leaf of each gate, booths beside the lift gates, reach stackers | *Assumed*; the gates' and lift gates' places are mapped |
@@ -65,16 +65,19 @@ In both survey and set the ship lies bow south and the ferry in the inner berth:
 
 ## What differs from the real harbour, on purpose
 
-- **Side quays.** Both real berths have their quay on the right as one drives ashore; the berth in the library has it on the left. It is used as it is. A mirrored berth is asked for.
-- **Charging tower.** It stands on the berth's own side quay, so on the wrong side too. Its arm goes straight out and cannot follow the ship, so it stands where the
-  hatch of a ferry lying as ours does comes: 75 m out from the bridge's front. The map's three small houses, one of which is probably the real tower, stand across
-  the berth on the pier's edge, about 26 m to the east. The outer berth is free in all sets, so the arm is in.
+- **Dolphins.** They stand up to 1.2 m from where the map has them, so that their fenders and the guide wall's make one line for a ferry to lie on.
+- **Side quays.** Both real berths have their quay on the right as one drives ashore. The outer one has it there here too: the library's right-handed berth, whose side
+  quay takes the outer 6 m of the pier. The inner one has the left-handed berth, so a side quay in the water on its west side that the real one does not have. Its real quay is the
+  guide wall with the two dolphins, and a right-handed side quay of 110 m would stand inside them.
+- **Charging tower.** Its arm goes straight out and cannot follow the ship, so it stands where the hatch of a ferry lying as ours does comes: 75 m out from the
+  bridge's front. The small mapped house that is probably the real tower is 5 m to the north. The outer berth is free in all sets, so the arm is in.
+- **Small houses on the pier.** Three stand on the map where the side quay and the tower now are. They are left out.
 - **Highest stacks.** The zoning plan allows five boxes. On the day of the survey no stack was higher than four, so none is here.
 - **Colours** of the boxes are drawn by chance from five. The survey has no colours.
 - **The new electric crane** that the port has announced for 2026 is not here: no open source shows it.
 - **The gates and the fence.** In July 2018 the two main gates were folding ones, and the fence beside them was plain mesh on a low concrete wall, with no barbed wire to be seen. The library's gate slides, and its fence stands on the ground and has barbed wire.
 - **The roof** at the ferry entry is the library's, 16 x 22 m; the real one is 18 x 26 m with a cut corner.
-- **Step at the berths.** The bridge's own drawing has its quay at 2.20 m; the real abutments lie at 2.87 and 2.88 m. The berth is set to meet the road.
+- **Step at the berths.** The bridge's own drawing has its quay at 2.20 m; the real abutments lie at 2.87 and 2.88 m. The berth is set to meet the road, so its side quay lies at 2.87 m, 0.67 m above the pier's deck beside it.
 
 ## What we do not know
 

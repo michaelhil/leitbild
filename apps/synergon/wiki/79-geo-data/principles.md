@@ -2,7 +2,7 @@
 title: "Geo data principles"
 tldr: Ten principles behind the Norway scenery data, from the owner's words and the investigation's proofs. Work everywhere or not at all; build near the visitor on the fly; merge once and keep only what a rule reads; let rules fill gaps while measured values win; keep every id; use one ground; stay open and feasible; and prove every claim with a bar written first.
 status: living
-updated: 2026-12-17
+updated: 2026-12-24
 order: 6
 tags: [geo-data, principles, philosophy]
 ---
@@ -23,7 +23,7 @@ tags: [geo-data, principles, philosophy]
 
 1. **All of Norway, never tuned to one place.**
    - *Owner, 16 December:* "we dont want only selected regions that work."
-   - One generic mechanism for every place, every kind of place and every source. Measurements decide *whether* something works, never *which* place gets special treatment. No code names a place: the Halden quarry is one entry in `sites.json`, with all its numbers.
+   - One generic mechanism for every place, every kind of place and every source. Measurements decide *whether* something works, never *which* place gets special treatment. No code names a place: a special place is [one entry in a register](data-types.md#a-special-place-one-entry-in-the-register) and its files, with all its numbers.
    - Richer regional data may refine a place, and the general path never needs it. The owner's 17 December answer on satellite pictures follows the same rule: not for one small area; decided later, and only for all of Norway.
 
 2. **Made on the fly, near the visitor.**

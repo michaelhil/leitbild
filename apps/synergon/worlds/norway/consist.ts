@@ -1,7 +1,7 @@
 // A train of the library on a told line (./bodies.ts): one model of several cars, of which each lies on the track by itself, on its own two bogies. What it is made of
 // its manifest says: car n is the component `C_car_n`, its bogies' middles are the marks `D_car_n_bogie_front` and `_rear`, on its own frame the one half way between them, and a
 // bogie that turns is a joint of a car, about an upright axis; `J_car_n_current_collector` raises a current collector, and the foremost one runs under the wire. Two cars may share a bogie: it is drawn with one of them. Each car is drawn by its lighter version from a distance.
-import * as THREE from "three"; import { near } from "./lighter.ts"; import { humsOf, type Hums } from "./line-sound.ts"; import { WIRE } from "./trackway.ts"; import { vehicle, type Vehicle } from "./vehicle.ts";
+import * as THREE from "three"; import { DeskScreens, type Desk } from "./desk-screen.ts"; import { near } from "./lighter.ts"; import { humsOf, type Hums } from "./line-sound.ts"; import { WIRE } from "./trackway.ts"; import { vehicle, type Vehicle } from "./vehicle.ts";
 
 type C3 = [number, number, number];
 /** One car: how far behind the train's front its two bogies stand, m, and what is drawn, its frame half way between them on the rail, ahead along x. */
@@ -29,8 +29,8 @@ export function raised({ lower, upper }: Pick<Lever, "lower" | "upper">, high: n
 const HEAD: ReadonlySet<string> = new Set(["head"]);
 
 export class Consist {
-  /** Where the driver's handle stands, from -1 to 1. */ handle = 0; /** The driver's eye in the first car's frame, and the train's length, m. */ readonly eye: C3; readonly length: number; /** What its component says of how its motors sound. */ readonly hums: Hums;
-  private constructor(private readonly all: Vehicle, readonly cars: readonly Car[], private readonly bogies: readonly Bogie[], private readonly up: Record<string, number>, ahead: number) { this.eye = [all.eye[0] - ahead, all.eye[1], all.eye[2]]; this.length = all.length; const n = (name: string, unit?: string) => all.fact(name, unit); this.hums = humsOf({ wheel: n("wheel", "m"), ratio: n("gear-ratio"), teeth: n("gear-teeth", "count"), poles: n("motor-poles", "count"), switches: n("switching", "Hz") }); }
+  /** Where the driver's handle stands, from -1 to 1. */ handle = 0; /** What stands on the screens of its foremost cab. */ desk?: Desk; private readonly screens: DeskScreens; private ran = 0; /** The driver's eye in the first car's frame, and the train's length, m. */ readonly eye: C3; readonly length: number; /** What its component says of how its motors sound. */ readonly hums: Hums;
+  private constructor(private readonly all: Vehicle, readonly cars: readonly Car[], private readonly bogies: readonly Bogie[], private readonly up: Record<string, number>, ahead: number) { this.eye = [all.eye[0] - ahead, all.eye[1], all.eye[2]]; this.length = all.length; this.screens = new DeskScreens((id) => all.part(id)); const n = (name: string, unit?: string) => all.fact(name, unit); this.hums = humsOf({ wheel: n("wheel", "m"), ratio: n("gear-ratio"), teeth: n("gear-teeth", "count"), poles: n("motor-poles", "count"), switches: n("switching", "Hz") }); }
   /** The train of this name from the server's library; nothing where that has none, or what it has is no train. */
   static async of(name: string): Promise<Consist | undefined> {
     const v = await vehicle(name, false); if (!v) return undefined; const m = marks(v.manifest, v.mid + v.length / 2); if (!m.cars.length) return undefined; v.root.updateMatrixWorld(true);
@@ -39,6 +39,6 @@ export class Consist {
   }
   /** One picture: its speed, m/s, its wheels and lamps, the driver's handle and needle, and its bogies along the track: `along` says which way the track looks so far behind the front, `cars` which way each car does; rad, to the left. */
   step(dt: number, speed: number, along: (back: number) => number, cars: readonly number[]) {
-    this.all.move(dt, speed, 0, HEAD); this.all.pose({ ...this.up, ...shown(this.all.manifest.joints, this.handle, speed), ...Object.fromEntries(this.bogies.map((b) => { const turn = along(b.back) - cars[b.car]!; return [b.joint, Math.atan2(Math.sin(turn), Math.cos(turn))]; })) });
+    this.ran += dt; this.screens.show(this.desk, this.ran % 1 < .5); this.all.move(dt, speed, 0, HEAD); this.all.pose({ ...this.up, ...shown(this.all.manifest.joints, this.handle, speed), ...Object.fromEntries(this.bogies.map((b) => { const turn = along(b.back) - cars[b.car]!; return [b.joint, Math.atan2(Math.sin(turn), Math.cos(turn))]; })) });
   }
 }

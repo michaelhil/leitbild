@@ -1,4 +1,4 @@
-# Components both apps use, each described once. Leitbild holds the master; Synergon has a checked copy that nobody edits.
+# Components both apps use, each described once. Leitbild and Synergon read this same folder.
 # A use (a plant, a 3-D shape, a job, a simulation) names a component here and lists the facts it needs; the component never
 # lists its uses (GUIDE.md, Shared components).
 # What a component serves as, which a plugin that plays things of it names.

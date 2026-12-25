@@ -1,10 +1,10 @@
 // Shared places behind a web server: a page joins one by its address, <place>/<session>, over a socket; asked there without one, it says in short how things stand (Outline). Whoever runs the server says where such addresses begin, which pages
 // may join, and where the components' cards are: Synergon's own server does (server/room-public.ts, /api/places/), and ./serve.ts for the page as it is made.
 import type { Server, WebSocketHandler } from "bun"; import type { Scene } from "@shared/components"; import type { Values } from "../../shared/simulation.ts";
-import scene from "../../worlds/norway/places/halden-quarry.json"; import ground from "../../worlds/norway/places/halden-quarry-ground.json"; import heights from "../../worlds/norway/places/halden-quarry-heights.json";
+import { workedPlaces } from "./files.ts" with { type: "macro" };
 import type { GroundFile } from "./ground.ts"; import type { FromPage } from "./messages.ts"; import { openPlace } from "./scene.ts"; import { Session, type Page } from "./session.ts"; import { FULL, Sessions, STOPPED } from "./sessions.ts";
 
-const PLACES: Readonly<Record<string, { scene: Scene; file: GroundFile }>> = { [scene.id]: { scene: scene as unknown as Scene, file: { ...ground, ...heights } as unknown as GroundFile } };
+const PLACES: Readonly<Record<string, { scene: Scene; file: GroundFile }>> = Object.fromEntries(Object.entries(Object.freeze(workedPlaces(true))).map(([id, { scene, ground, hard }]) => [id, { scene, file: { ...ground, hard: hard! } }]));
 export interface Joined { address: string; session?: Session; page?: Page }
 /** `card`: a component's card, by the component's name. */
 export function openPlaces(card: (is: string) => unknown) {
@@ -16,7 +16,7 @@ export function openPlaces(card: (is: string) => unknown) {
   const websocket: WebSocketHandler<Joined> = { perMessageDeflate: true, maxPayloadLength: 64 * 1024,
     async open(ws) {
       try { const s = await sessions.join(ws.data.address); if (ws.readyState !== 1) return sessions.left(s); ws.data.page = { say: (m) => { ws.send(JSON.stringify(m)); }, send: (b) => { ws.send(b, b.length > 1000); }, waits: () => ws.getBufferedAmount(), end: () => { ws.close(1011, STOPPED); } }; ws.data.session = s; s.join(ws.data.page); go(); }
-      catch (e) { const why = (e as Error).message; const plain = why === FULL || why === STOPPED; if (!plain) console.error(e); ws.close(1013, plain ? why : "The quarry could not be opened."); }
+      catch (e) { const why = (e as Error).message; const plain = why === FULL || why === STOPPED; if (!plain) console.error(e); ws.close(1013, plain ? why : "This place could not be opened."); }
     },
     message(ws, text) { const { session, page } = ws.data; if (!session || !page || typeof text !== "string") return; try { session.hear(page, JSON.parse(text) as FromPage); } catch { ws.close(1003, "Not a word of this place."); } },
     close(ws) { const { session, page } = ws.data; if (session && page) { session.leave(page); sessions.left(session); } } };

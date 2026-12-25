@@ -56,7 +56,7 @@ export const createStaleWatch = (config: {
     const now = config.now()
     // Its step has passed while it was seen: the wall time stepped past it then.
     if (at <= now) { config.wall(now); return }
-    // A timer may fire a little early, or the clock read a little low then: the wall time reaches the step regardless,
+    // A timer may go off a little early, or the clock read a little low then: the wall time reaches the step regardless,
     // as nothing would wake the vignette again to catch it.
     cancel = config.schedule(() => { cancel = null; config.wall(Math.max(config.now(), at)) }, at - now)
   }

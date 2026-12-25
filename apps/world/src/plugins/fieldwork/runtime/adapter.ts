@@ -3,13 +3,14 @@ import { defaultSceneRuntimePolicy } from '../../../core/scenes/runtime-persiste
 import type { RoutingAdapter } from '../../../routing/protocol.ts'
 import type { PluginCommandContext, PluginRuntimeAdapter, PluginRuntimeConnection, PluginRuntimeConnectionConfig, PluginRuntimeEvent, PluginRuntimeEventHandler, PluginRuntimeHealth, PluginRuntimeQuery } from '../../../simulation/protocol.ts'
 import { createRuntimeStateWriter } from '../../../simulation/runtime-state-writer.ts'
-import { fieldworkCapabilities, fieldworkCommandIds, fieldworkQueryIds, isFieldworkCommand, recommendInputSchema } from '../capabilities.ts'
+import { fieldworkCapabilities, fieldworkCommandIds, fieldworkQueryIds, isFieldworkCommand, packageInputSchema, recommendInputSchema } from '../capabilities.ts'
 import { queuedPlanRoutesInputSchema } from '../chain-path.ts'
 import { situationInputSchema, unitOptionsInputSchema } from '../situation/schema.ts'
 import { readSituation } from '../situation/situation.ts'
 import { readUnitOptions } from '../situation/unit-options.ts'
 import { readOutcomes } from '../outcomes.ts'
 import { prepareCommand } from '../commands.ts'
+import { configurationRead } from '../config-schema.ts'
 import { fieldworkConfigSchema } from '../config-validation.ts'
 import { advanceEngine, commitIntent, executeIntent, planIntent, prepareLegs, type EnginePorts } from '../engine/engine.ts'
 import { loadedText } from '../engine/intent-support.ts'
@@ -18,7 +19,7 @@ import { motionOf, type EngineState, type Transition, type UnitMotion } from '..
 import { audienceOf, readEngineState, runtimeStateOf, transitionObject, unitObject, type ObjectStamp } from '../engine/objects.ts'
 import { sightingOf, trackDeletionRefusal, trackIndexObject, trackObject, type TrackStamp } from '../engine/track-objects.ts'
 import { hasLoad } from '../engine/rules.ts'
-import { recommend } from '../recommend.ts'
+import { proposePackage, recommend } from '../recommend.ts'
 import { refusal, refusalCode } from '../refusal.ts'
 import { readFieldworkPlanningSource } from '../planning-source.ts'
 import { withRoadWeather } from '../interactions/road-weather.ts'
@@ -304,13 +305,15 @@ const connectFieldwork = async (config: PluginRuntimeConnectionConfig, routing: 
       readSituation({ state: withoutDeleted(current).state, viewer, roles, ...situationInputSchema.parse(query.input) }),
     [fieldworkQueryIds.recommend]: async (query, viewer) =>
       await recommend({ state: withoutDeleted(current).state, viewer, taskId: recommendInputSchema.parse(query.input).taskId, routing }),
+    [fieldworkQueryIds.package]: async (query, viewer) =>
+      await proposePackage({ state: withoutDeleted(current).state, viewer, taskId: packageInputSchema.parse(query.input).taskId, routing }),
     [fieldworkQueryIds.unitOptions]: async (query, viewer) => {
       const state = withoutDeleted(current).state
       return await readUnitOptions({ state, viewer, roles, actor: actorFor(state.catalog, viewer, 'options'), unitId: unitOptionsInputSchema.parse(query.input).unitId, routing })
     },
     [fieldworkQueryIds.queuedRoutes]: async (query, viewer) =>
       await readQueuedRoutes(withoutDeleted(current).state, published, viewer, queuedPlanRoutesInputSchema.parse(query.input)),
-    [fieldworkQueryIds.configuration]: async () => ({ revision, config: current.catalog.config }),
+    [fieldworkQueryIds.configuration]: async () => ({ revision, config: configurationRead(current.catalog.config) }),
     [fieldworkQueryIds.outcomes]: async (_, viewer) =>
       readOutcomes({ state: withoutDeleted(current).state, viewer, beganMs: Date.parse(config.scene.world.startsAt), ordersRefused }),
   }
@@ -330,6 +333,7 @@ const connectFieldwork = async (config: PluginRuntimeConnectionConfig, routing: 
     if (unavailable()) return refused(unavailableReason)
     if (!isFieldworkCommand(command.kind)) return refused(refusal('command_not_accepted', `Fieldwork does not accept ${command.kind}`))
     if (command.kind === fieldworkCommandIds.place && context.origin === 'ai') return refused(refusal('command_not_accepted', 'Only a person drives a unit by hand; order it instead'))
+    if (command.kind === fieldworkCommandIds.adviceShown && context.origin === 'ai') return refused(refusal('command_not_accepted', 'Only the desk reports what it showed a person'))
     try {
       await advance(clockMs())
     } catch (error) {

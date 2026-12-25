@@ -2,7 +2,7 @@
 title: Pages in another page's frame
 tldr: Two pages that Leitbild shows in a frame - the page of Norway (`/worlds/norway/?framed`, "Ride along" on a unit's card, or driven by hand) and a component's 3D model (`/components/?framed`, "Open in 3D" on a card) - and the few messages between them. Written once, here.
 status: living
-updated: 2026-12-23
+updated: 2026-12-24
 tags: [implementation, norway, components, contract, leitbild]
 ---
 
@@ -12,6 +12,7 @@ tags: [implementation, norway, components, contract, leitbild]
 
 - Leitbild moves the units; this page draws them, and moves only the one a person has taken control of. Leitbild's Dispatch panel shows `https://synergon.mightwork.ai/worlds/norway/?framed` in a frame and tells it where the units are: today the one that is ridden, and any others it names are drawn as well.
 - The page says `ready`, the page round it answers with `set`, again whenever a place changes (about once a second). While a person drives, the page says `at`: where the vehicle is now.
+- One frame serves every ride: when nobody looks, the page round it hides the frame and says `rest`; the next `set` then finds the place still built.
 - No server is involved, and nothing about a unit but its place, way, speed and the name of its model is sent.
 
 ## The messages
@@ -55,6 +56,12 @@ In, from `window.parent` only, and only from `https://leitbild.app`, `https://le
 | `flies` | it goes straight through the air: drawn about 60 m over the ground while it moves, on the ground where it stops |
 | `model` | the shared component that describes the unit's type, when it names one: the library's asset of that name is shown |
 
+What is shown of the special places (harbours, works: [the register](../79-geo-data/data-types.md#a-special-place-one-entry-in-the-register)) beside what always stands there, in a message of its own, at any time and again whenever it changes. A set left out is taken away. Leave `afloat` out where you tell vessels of your own:
+
+```json
+{ "type": "places", "sets": ["<place>/incident"] }
+```
+
 The background traffic about the vehicle, when the sender has any, comes in the same message:
 
 ```json
@@ -82,9 +89,10 @@ A line and what runs on it. A sender with a railway tells its line once, after `
 |---|---|
 | `tracks` | by id: the length in metres, and places evenly along it: longitude, latitude, height above the sea of the top of its sleepers, m |
 | `spans` | track, from, to (m): there it lies on a `bridge` or in a `tunnel` |
+| `signs` | need not be there: three-cornered yellow boards beside the track at `m`, read as a mast is by `faces`; `points`: `"up"` or `"down"`; `says` and `small`: the large figures on it and a small one after them; without `says` a plain marker |
 | `masts` | a mast with lamps beside the track at `m`; `faces` 1: read by whoever goes the way the metres count, -1 the other way; `boards`: the colours of each board's lamps from above |
 | `gates` | half barriers and lamps where a road crosses; `shutsS`: how long they take |
-| `floors` | may be left out: raised floors beside the tracks that people board from. `at`: the border as the map has it, longitude and latitude in turn; `up`: m over where the wheels run; `aside`: m from the middle of a track to the edge. A border that lies at a track is brought to that distance; a floor at a track in a tunnel is not drawn |
+| `floors` | may be left out: raised floors beside the tracks that people board from. `at`: the border as the map has it, longitude and latitude in turn; `up`: m over where the wheels run; `aside`: m from the middle of a track to the edge. A border that lies at a track is brought to that distance; a floor at a track in a tunnel is not drawn. The page puts people who wait on it, behind its white line, by itself: they are scenery, always the same ones on the same floor, and nobody gets on or off |
 
 The rails stay where they are told, and the map's own things give way: its rails under a told track are left out, no tree stands within 6.5 m, and a house is cut off 2.6 m from the middle of a track, because the map draws houses and rails each a little off. A bridge over the open track leaves 5 m free over the rails: the map says that it crosses, but the ground at its ends is often the foot of its ramp or stairs. All of this is in `worlds/norway/course.ts`.
 
@@ -96,8 +104,19 @@ After that `set` may hold, up to five times a second, `rate` (how fast the sende
 | `eye.from: "body"`, `eye.body` | to be in the front of one of these |
 | `eye.sound` | with a body: `true` while it is to be heard. Its motors' tones come from facts of its component (`worlds/norway/line-sound.ts`); the frame needs `allow="autoplay"`. M asks the sender to turn it on or off: out goes `does: "sound"` |
 | `eye.hand` | with a body: its handle is in the person's hands. `at`: where it stands, -1 (brake) to 1 (power); `says`: the same in words; `keys`: up to five buttons, each `id`, `label` and `key` (`Space`, `Backspace` or a letter that is not W, A, S, D, C or M; `Space` is for what brakes the body to a stand and nothing else, as it does in every vehicle here); one with `sounds: "horn"` is a horn for as long as it is held |
+| `eye.desk` | with a body, also for who only rides: what stands on the two screens before the driver, the left one's rows and then the right one's, four each at most. A row: `says` (a word), `is` (its figure), and if there is one `more` (what goes with it), `marked: true` (it asks for the eye), `lamps`: `colours` from the top down and `lit`, a letter for each: `d` dark, `l` lit, `b` blinks. The page works nothing out; without `eye.desk`, or with one in another form, the screens stay dark |
 
 The page knows no railway: which way a route is set, what a lamp means and when a gate shuts is the sender's. A `line` that is not in this form, or names a track it does not have, is ignored whole.
+
+In, when nobody looks at the frame any more, while the page round it keeps it for the next time:
+
+```json
+{ "type": "rest" }
+```
+
+The page then draws, moves and builds nothing, forgets every vehicle it was told of, who was sat in and a hand that was asked for, and keeps the ground and all that stands on it. It answers nothing. The next `set` is taken as if it were the first, but `ready` is not said again: what is told there may be another vehicle, or the same one elsewhere. A hand that was given is not taken back with a last `at`: the vehicle was last at the place of the `at` before. A page that was told a `line` does not rest. One whose map has failed loads again instead, and says `ready` when it listens.
+
+Another vehicle or car in `eye` than before has the same effect as a `rest` just before it: nothing of the ride before is waited for, also while its place is still being built.
 
 A message that is not in this form is ignored, and so is a single vehicle that is not; another vehicle in `eye` changes the seat. New fields and new kinds of `eye` may be added; a page that does not know them ignores them.
 
@@ -115,12 +134,12 @@ A message that is not in this form is ignored, and so is a single vehicle that i
 - **A told line** is laid into the ground before the squares are built: the ground comes level to it for 3.4 m on each side, a road that crosses is eased up to it over 16 m, trees within 6.5 m are gone, the map's own rails there are left out, and a tunnel opens the hill as a road's does. Rails, sleepers, bridges, masts and wire are drawn along it.
 - **What runs on a line** is drawn where it is said to be, not 2.5 seconds behind: it runs on by its speed for at most 1.5 seconds after a word, eases into the next one, and never goes backwards. A body with a `model` is drawn as that component of the library, every car on its own two bogies (`worlds/norway/consist.ts`: which marks and signals a train's model needs); without one, and until it is there, as a plain stand-in. One that does not come is asked for again every 15 seconds; one whose length is not the body's is not drawn, for its end would lie where the sender has no train. The page says either in the console.
 - **The vehicle:** the library's asset the unit's `model` names, its lighter version from 40 m on where it has one; without one, or while the library does not have it, the ambulance on the road and the survey aircraft that takes off upright in the air.
-- **Until the first picture** the page says what it is doing ("Loading the map …", "Waiting for the ride …", "Building the place from the map …"), and after 15 seconds of that what one can do. It is the same for whoever frames it and for a visitor (`page.html`, `#wait` and `#late`).
+- **Until the first picture** the page says what it is doing ("Loading the map …", "Waiting for the ride …", "Building the place from the map …"), and after 15 seconds of that what one can do. It is the same for whoever frames it and for a visitor (`page.html`, `#wait` and `#late`). A visitor on the page itself sees the far land from above meanwhile ([process](../79-geo-data/process.md#5-at-the-visitor)); in a frame there is no such look and no way down from it, and the picture opens at the vehicle, with the far land behind it.
 - The page's own start map is hidden; its credits stay in sight in one line, which opens under the pointer. In a frame lower than 340 px the sticks stand in the lower corners.
 
 ## Where it is
 
-`worlds/norway/`: `framed.ts` (the frame's side), `track.ts` (from places to an even way, and what a message may hold), `moving.ts` (one vehicle: where it stands on this map, and its model), `others.ts` (all of them), `told.ts` (the cars of the traffic, and the ride behind one), `ride.ts` (the ride), `drive.ts` and `pilot.ts` (by hand, on the road and in the air), `chase.ts` (their one camera), `goal.ts` (the mark), `course.ts` (a told line, and the ground under it), `trackway.ts` (what is drawn along it), `bodies.ts` (what runs on it, lamps, gates, the ride in front), `stand-in.ts` (the plain train). To see several: `worlds/norway/lab/serve.ts`, then `/others`. In Leitbild: `apps/world/src/plugins/fieldwork/ui/` `RideAlong.svelte` and `ride-along.ts`. `worlds/norway/check-page.ts` rides and drives by hand once in a frame before every release of the page.
+`worlds/norway/`: `framed.ts` (the frame's side), `track.ts` (from places to an even way, and what a message may hold), `moving.ts` (one vehicle: where it stands on this map, and its model), `others.ts` (all of them), `told.ts` (the cars of the traffic, and the ride behind one), `ride.ts` (the ride), `drive.ts` and `pilot.ts` (by hand, on the road and in the air), `chase.ts` (their one camera), `goal.ts` (the mark), `desk-screen.ts` (what stands on the screens of the desk), `course.ts` (a told line, and the ground under it), `trackway.ts` (what is drawn along it), `waiting.ts` (who waits on its floors), `bodies.ts` (what runs on it, lamps, gates, the ride in front), `stand-in.ts` (the plain train). To see several: `worlds/norway/lab/serve.ts`, then `/others`. In Leitbild: `apps/world/src/plugins/fieldwork/ui/` `RideFrame.svelte` (the one frame), `RideAlong.svelte` and `RideCar.svelte` (the heads over it) and `ride-along.ts`. `worlds/norway/check-page.ts` rides, drives by hand, rests and rides with another vehicle once in a frame before every release of the page.
 
 If the page is ever released back to a state before `?framed`, Leitbild's button opens the ordinary start map: take Leitbild back first.
 

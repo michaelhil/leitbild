@@ -10,7 +10,7 @@
     "short": {"is":"freight-container-20","set":{"colours":["#8a3f2c","#6f9fc0","#c07a2b","#9aa0a3","#dcdedc"]}}
   },
   "parts": {
-    "berth-outer": {"is":"ferry-berth","label":"Outer ferry berth","at":{"pos":[-94.6,39.11,0],"turn":88,"frame":"D_road"},"parts":{"charging-tower":{"is":"charging-tower","label":"Charging tower","at":{"pos":[-94.502,12.7,0],"turn":-90}}}},
+    "berth-outer": {"is":"ferry-berth-right","label":"Outer ferry berth","at":{"pos":[-94.6,39.11,0],"turn":88,"frame":"D_road"},"parts":{"charging-tower":{"is":"charging-tower","label":"Charging tower","at":{"pos":[-94.502,-12.7,0],"turn":90}}}},
     "berth-inner": {"is":"ferry-berth","label":"Inner ferry berth","at":{"pos":[-110.14,126.87,0],"turn":75,"frame":"D_road"}},
     "guide-wall-1": {"is":"guide-wall","label":"Guide wall","at":{"lon":10.6538665,"lat":59.4295199,"up":0,"turn":75}},
     "guide-wall-2": {"is":"guide-wall","at":{"lon":10.6539263,"lat":59.4296336,"up":0,"turn":75}},
@@ -18,8 +18,8 @@
     "guide-wall-4": {"is":"guide-wall","at":{"lon":10.6540461,"lat":59.429861,"up":0,"turn":75}},
     "guide-wall-5": {"is":"guide-wall","at":{"lon":10.654106,"lat":59.4299746,"up":0,"turn":75}},
     "guide-wall-6": {"is":"guide-wall","at":{"lon":10.6541659,"lat":59.4300883,"up":0,"turn":75}},
-    "dolphin-inner": {"is":"berthing-dolphin","label":"Inner dolphin","at":{"lon":10.6537764,"lat":59.42929,"up":0,"turn":76}},
-    "dolphin-outer": {"is":"berthing-dolphin","label":"Outer dolphin","at":{"lon":10.6536563,"lat":59.4290402,"up":0,"turn":76}},
+    "dolphin-inner": {"is":"berthing-dolphin","label":"Inner dolphin","at":{"lon":10.6537661,"lat":59.4292914,"up":0,"turn":75}},
+    "dolphin-outer": {"is":"berthing-dolphin","label":"Outer dolphin","at":{"lon":10.6536354,"lat":59.4290431,"up":0,"turn":75}},
     "ticket-roof": {"is":"ticket-roof","label":"Roof over the entry of the ferry queue","at":{"lon":10.6535998,"lat":59.4318268,"turn":-69}},
     "toll-gantry": {"is":"toll-gantry","label":"Toll gantry over the three lanes","at":{"lon":10.653508,"lat":59.432001,"turn":-65}},
     "gantry-crane": {"is":"quay-gantry-crane","label":"Gantry crane","at":{"lon":10.6571657,"lat":59.4268277,"turn":171.5},"set":{"J_boom":1.396,"lit":["obstacle"]}},

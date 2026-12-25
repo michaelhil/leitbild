@@ -347,6 +347,7 @@ describe('server health', () => {
       // A scene without roles: one batch for every connection.
       roles: () => null,
       plugins: () => [],
+      events: () => [],
       subscribe: (handler: Parameters<NonNullable<ReturnType<SceneRegistry['get']>>['subscribe']>[0]) => {
         handlers.add(handler)
         return () => handlers.delete(handler)

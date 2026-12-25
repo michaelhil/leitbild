@@ -181,9 +181,9 @@ What each section is for, and where its words come from:
 
 ## Discovery
 
-Learn the words before you write. Keep each answer in a file and read it with `jq`.
+Learn the words before you write. These calls name no session: send them with `lb`, never with `door`. Keep each answer in a file and read it with `jq`.
 
-1. `world.scene-authoring.describe`, input `{}`: `POST /api/workspaces/<reserved>/capabilities/world.scene-authoring.describe/invoke` with the body `{"input": {}}` and no resource. It gives the form's words (`form`) and each plugin's components, guidance and judging. Choose the plugins the brief needs.
+1. `world.scene-authoring.describe`, input `{}`: `POST /api/workspaces/<reserved>/capabilities/world.scene-authoring.describe/invoke` with the body `{"input": {}}`. It gives the form's words (`form`) and each plugin's components, guidance and judging. Choose the plugins the brief needs.
 2. The same, input `{"detail": "authoring", "pluginIds": ["<id>"]}`. Each component's `settings` (`label`, `unit`, what it `holds`, `values` for a choice, `shape` with its bounds, `description`), its own `values`, `needs` (what every thing of it sets), `unfinished` (what is still to set) and `tells`; a component's `is` names its base, whose settings it holds too. Also the plugin's `conditions`, `guide` and wiki pages. `jq '.result.plugins[0].plays[].components[] | {name, label, is, needs, unfinished}'` lists the components.
 3. Icons: `world.map.symbols`, input `{"text": "<word>", "limit": 100}`, finds icon ids by name or tag (`{}` gives the first 30 of `total`; page on with `offset`); `{"ids": [...]}` checks ids you chose.
 4. The wiki, when describe leaves a question: `GET /api/knowledge/search?query=<words>`, then `GET /api/knowledge/read?path=<path>`.

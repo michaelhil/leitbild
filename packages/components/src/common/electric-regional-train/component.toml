@@ -23,7 +23,7 @@ evidence = "Own judgement, read from no source. No maker publishes the weight of
 function = { value = "Carries people between a city and the towns around it. It takes its current from a wire over the track, and gives some back when it brakes.", label = "What it does" }
 make = { value = "Grovberg", label = "Make", class = "decided", evidence = "A fictional make and model that stands in for the real ones." }
 model = { value = "FREM 200", label = "Model", class = "decided", evidence = "Frem is Norwegian for forward. 200 is its top speed in km/h. A fictional make and model that stands in for the real ones." }
-drawn = { value = "Cars, bogies, doors and windows by the sizes of real ones. Nose, colours and the order of the seats are our own. The driver's desk has its handles, dial, screens and buttons where such trains have them, at sizes of our own. The passengers' rooms have seats, shelves, poles and light in plain shapes. Cables, pipes and what is in the machine rooms are not drawn.", label = "What is drawn", class = "decided", evidence = "What is looked at from outside, from a seat and from the driver's place." }
+drawn = { value = "Cars, bogies, doors and windows by the sizes of real ones. Nose, colours and the order of the seats are our own. The driver's desk has its handles, dial, screens and buttons where such trains have them, at sizes of our own. The passengers' rooms have seats, shelves, poles and light in plain shapes. The step under each door is drawn, but it stays in when the doors open. Cables, pipes and what is in the machine rooms are not drawn.", label = "What is drawn", class = "decided", evidence = "What is looked at from outside, from a seat and from the driver's place." }
 # what people look up first
 top-speed = { value = "200 km/h", unit = "km/h", label = "Top speed", class = "document", evidence = "[2] Where the line allows it: most lines in Norway do not." }
 seats = { value = "240 count", label = "Seats", class = "document", evidence = "[1] Two and two across." }
@@ -87,7 +87,7 @@ high-floor = { value = "1.18 m", label = "Floor over the bogies, above the rail"
 door-step = { value = "0.55 m", label = "Step that comes out, above the rail", class = "document", evidence = "[10] Norwegian platforms are 0.76 m when new, and many are lower." }
 # the driver
 drivers-place = { value = "One main handle for the right hand: forward to pull, back to brake. The air brake is on the left, the speed straight ahead, and under the foot a pedal that stops the train if nobody presses it. The same at both ends.", label = "Driver's place" }
-eye-height = { value = "2.45 m", range = 0.1, label = "Driver's eye above the rail", class = "computed", evidence = "Own sum: the cab's floor at 1.18 m and 1.25 m to the eye of one who sits." }
+eye-height = { value = "2.45 m", range = 0.1, label = "Driver's eye above the rail", class = "computed", evidence = "Own sum: the cab's floor at 1.18 m and 1.27 m to the eye of one who sits." }
 first-sight = { value = "8 m", range = 1, allowed = [0, 15], label = "The nearest place on the track the driver sees, ahead of the nose", class = "decided", evidence = "The European rule asks for 15 m at most [11]." }
 mass-beside-parts = { value = "1000 kg", label = "Not among the parts: toilets, a lift for wheelchairs, water, sand", class = "computed", evidence = "What is left of the weight." }
 sources = { value = [
@@ -113,7 +113,7 @@ label = "End car"
 [types.end-car.properties]
 function = { value = "A driver's place, machine rooms on both sides of a passage behind it, and seats. Both ends of the train are alike." }
 material = "Aluminium, glass"
-mass = { value = "35400 kg", range = 5000, evidence = "Own sum: body 25,200, machine rooms 8,000, coupler 600, desk 250, half a gangway 250, 44 seats of 25." }
+mass = { value = "35400 kg", range = 5000, evidence = "Own sum: body 25,200, machine rooms 8,000, coupler 600, desk 250, half a gangway 250, 44 seats of 25. The 44 are the mean of the two end cars: car 1 has 46 seats and car 5 has 42." }
 density = { value = "744 kg/m3", class = "computed", evidence = "35,400 kg over the 47.58 m³ its plain shapes hold: what is not drawn is weighed with them." }
 removable = false
 

@@ -39,13 +39,13 @@ const optionalNumber = (obj: RawObject, key: string): ValidationResult<number | 
     : { ok: false, error: `${key} must be a number when present` }
 }
 
-const validateTarget = (value: unknown): ValidationResult<MessageTarget> => {
+export const validateTarget = (value: unknown): ValidationResult<MessageTarget> => {
   if (!isObject(value)) return { ok: false, error: 'target must be an object' }
   if (!isStringArray(value.rooms)) return { ok: false, error: 'target.rooms must be an array of strings' }
   return { ok: true, value: { rooms: value.rooms } }
 }
 
-const validateAttachments = (value: unknown): ValidationResult<ReadonlyArray<MessageAttachment>> => {
+export const validateAttachments = (value: unknown): ValidationResult<ReadonlyArray<MessageAttachment>> => {
   if (value === undefined || value === null) return { ok: true, value: [] }
   if (!Array.isArray(value)) return { ok: false, error: 'attachments must be an array' }
   if (value.length > 8) return { ok: false, error: 'a message may contain at most 8 attachments' }

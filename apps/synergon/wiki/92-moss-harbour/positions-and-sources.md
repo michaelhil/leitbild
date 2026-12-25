@@ -50,15 +50,18 @@ Turn is counter-clockwise from east, about the part's own X.
 
 | Part | Position | Turn | Source | Sure |
 |---|---|---|---|---|
-| Outer berth, where road meets bridge | 59.42943, 10.65425 | 88 | Map: end of the road, and the bridge's tongue in the shoreline; axis 002 degrees | high |
-| Inner berth, the same | 59.43022, 10.65398 | 75 | The same; axis 015 degrees, that of the guide wall | high, axis within 2 degrees |
+| Outer berth, right-handed, where road meets bridge | 59.42943, 10.65425 | 88 | Map: end of the road, and the bridge's tongue in the shoreline; axis 002 degrees. The mapped pier's face lies 10.5 to 11.7 m right of its middle, the side quay's front 11.7 m | high |
+| Inner berth, left-handed, the same | 59.43022, 10.65398 | 75 | The same; axis 015 degrees, that of the guide wall | high, axis within 2 degrees |
 | Guide wall, six pieces of 13.1 m | from 59.42952, 10.65387 | 75 | Map and topographic map; top 3.2 m in the survey | high |
-| Inner dolphin | 59.42929, 10.65378 | 76 | Map, topographic map, chart, survey | high |
-| Outer dolphin | 59.42904, 10.65366 | 76 | Map and survey. The real one is larger, 10 x 9 m | medium |
-| Charging tower, a part inside the outer berth | about 59.42859, 10.65397; in the berth's frame X -75, Y +12.7 (the file counts from the road's end: -94.502) | -90 in the berth | The ship's hatch: 5 m from amidships, which is 69.5 m from the bridge's front. The map's three small houses of 2026, one of 3.2 x 3.0 m, are at the pier's edge about 26 m to the east | judgment |
+| Inner dolphin | 59.42929, 10.65377 | 75 | Map, topographic map, chart, survey; moved 0.6 m and turned 1 degree from there, into the wall's line | high, within 1 m |
+| Outer dolphin | 59.42904, 10.65364 | 75 | Map and survey; moved 1.2 m and turned 1 degree, into the wall's line. The real one is larger, 10 x 9 m | medium |
+| Charging tower, a part inside the outer berth | about 59.42858, 10.65442; in the berth's frame X -75, Y -12.7 (the file counts from the road's end: -94.502) | 90 in the berth | The ship's hatch: 5 m from amidships, which is 69.5 m from the bridge's front. A mapped small house of 3.2 x 3.0 m, drawn in 2026, stands at X -69.7, Y -12.8 | judgment |
 | Roof over the entry | 59.43183, 10.65360 | -69 | Map: roof of 26 x 18 m with three covered lanes, clearance 4.7 m; survey 5.6 m | high |
 | Toll gantry, one over three lanes | 59.43200, 10.65351 | -65 | Survey: one line of high points about 18 m long, up to 9.7 m above the sea. The map's three points lie on it | high |
 | Two lift gates | 59.43023, 10.65464; 59.43022, 10.65504 | 88, -94 | Map. The booth beside each comes with the component and is assumed | medium |
+
+**One line for a ferry to lie on.** A ferry leans on the wall and on both dolphins at once, so their fenders must make one line. Placed exactly by the map, the
+library's dolphins would stand 0.6 and 1.2 m behind the wall's fenders. The map is no more exact than that, so they are set in the wall's line. That is *judgment*.
 
 ## Quays and pits
 
@@ -70,14 +73,15 @@ within 0.3 m. Landward sides are drawn 5 to 20 m in. Levels are the survey's, in
 | Container quay | 59.42765, 10.65721 - 59.42636, 10.65683 | 1.96 falling to 1.85 | 1.85 to 1.97 |
 | Small pier in the south | 59.42518, 10.65649 - 59.42489, 10.65641, and its south end | 2.04 | 1.99 to 2.05 |
 | Quay north of the yard | 59.42993, 10.65786 - 59.42912, 10.65763 | 1.96 | mostly 1.95 to 1.98 |
-| Pier of the ferry quay, all round | 59.42941, 10.65446 - 59.42785, 10.65433 - 59.42783, 10.65519 - 59.42994, 10.65538 | 2.20 | 2.00 to 2.31 |
+| Pier of the ferry quay, all round; beside the outer berth it begins behind the side quay, about 6 m in from the mapped edge | 59.42942, 10.65457 - 59.42785, 10.65433 - 59.42783, 10.65519 - 59.42994, 10.65538 | 2.20 | 2.00 to 2.31 |
 | Land at the outer and the inner bridge | at the two berths' road ends | 2.87; 2.88 | 2.79; 2.88 in the middle |
 | Land beside the pits: between the outer bridge and the pier; west of the inner bridge | the map's shore beside each hinge | 2.40; 2.50 | too low beside the outer bridge, see below; 2.44 |
 | Land behind the guide wall | along the wall's middle, landward half of its length | 2.80 rising to 3.00 | 3.03 to 3.18, the wall's own top with it |
-| Pits under the two bridges | from the hinge to 3 m past the bridge's front | water | the map counts both bridges as land |
+| Yard beside the small jetty | 59.42570, 10.65707 - 59.42549, 10.65707, 40 m inland | 1.74 rising inland to 1.94 | 1.74 to 1.96. Not a real quay: the page's map has a small bay here that the survey does not have, and the ring closes it |
+| Pits under the two bridges, the outer one going on under the side quay | from the hinge to 3 m past the bridge's front; under the side quay 129 m | water | the map counts both bridges and the pier's edge as land |
 | Water under the guide wall | along the wall | water | the map counts the wall as land; the part stands there |
 
-The pier's ring holds the shed and five small houses, and the container quay's a hut: they stand too near the edge to go round. They keep the survey's height, so
+The pier's ring holds the shed and two small houses, and the container quay's a hut: they stand too near the edge to go round. They keep the survey's height, so
 a floor may lie up to about 0.2 m off the deck. Beside the two bridges stand two huts where the survey's ground dips to about 1.6 m, though the land around them
 lies at 2.4 to 2.9 m: a fault of the ground layer under houses at a quay's edge. Their lower metre is in the deck; their heights are set so that the roofs are right.
 
@@ -152,7 +156,7 @@ Heights are the survey's top minus its ground.
 | House | Point | Change |
 |---|---|---|
 | Entry roof | 59.43183, 10.65362 | taken out; the component stands there |
-| Small house at the pier's edge | 59.42863, 10.65442 | taken out; probably the real tower, which the place shows across the berth |
+| Three small houses at the pier's edge | 59.42863, 10.65442; 59.42859, 10.65449; 59.42852, 10.65449 | taken out: the side quay and the tower stand there. The first is probably the real tower |
 | Warehouse north of the ferry quay | 59.43064, 10.65616 | 7.5 m, flat |
 | Shed at the south end of the ferry quay | 59.42796, 10.65475 | 8.8 m |
 | Bulk store | 59.42360, 10.65778 | 13.4 m, flat |
@@ -166,11 +170,19 @@ Heights are the survey's top minus its ground.
 | Question | Answer |
 |---|---|
 | Do the three files keep the scene form? | Yes, no faults |
-| Does a standing part lie in water? | No. The charging tower stands on the berth's own quay, over water |
+| Does a standing part lie in water? | No. The charging tower stands on the berth's own side quay, which is 6 m wide and reaches 110 m out; there is water under that quay, and none of the tower is outside it |
 | Do the quays' seaward sides follow the mapped shore? | Yes, within 0.3 m |
 | Does the ground rise more than 0.35 m under a part? | Under the entry roof (0.6 m), the toll gantry (0.7 m over its 18.6 m), the main gate (0.8 m) and the fence along the bank (up to 1.3 m, bay by bay much less) |
 | Do two parts overlap? | No, but for the ferry's shelf, which lies over the bridge's nose as it should |
 | Does a part stand in a house or on a road? | No, but for the stacker of the accident, beside the box on the road. The fence and one block come within 2.8 m of the middle of the road along the railway |
 | Do the blocks agree with the survey? | All 30: 65 to 100 % of each block's ground was higher than half a box, and the highest tier is the same |
 
-*Not verified yet:* the same on the page's own ground, and pictures beside published ones. Both need the page's reader of places.
+On the page itself, 25 December 2026, with a small model of today at the corners and the middle of every part, 337 points in all:
+
+| Question | Answer |
+|---|---|
+| Does every part that stands on land have land under it there? | Yes, but for the middle of one block, over a bay that only the page's map has. The ring "yard beside the small jetty" closes it |
+| Do the parts that stand in the sea have water under them? | Yes: dolphins, ships and the tower's quay wholly, the berths and the guide wall but for their landward ends |
+| Do quays, pier and pits look as told? | Yes, seen on 25 December 2026 from ten places |
+
+*Not verified yet:* pictures with the components, and beside published ones. The components are not in this branch.

@@ -7,7 +7,7 @@
 // The page script is ./page.ts (window.lab, ./lab.ts, then the page itself) and the builder ./builder.ts (the builder, watched); the released page is not touched:
 // this file only calls its server's functions (../serve.ts).
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs"; import { tmpdir } from "node:os"; import { dirname, join, resolve } from "node:path";
-import { atlasFile, bundle, part } from "../serve.ts"; import { flags } from "./flags.ts";
+import { atlasFile, bundle, part } from "../serve.ts"; import { flags } from "./flags.ts"; import type { Register } from "../register.ts"; import type { Scene } from "@shared/components"; import { behind, things } from "@shared/components/scene";
 import { ASSETS, DEFAULT_MAP, DEFAULT_PORT, KEPT_HEIGHTS, KEPT_MOST, KEPT_SCENERY, MAPS, PUBLIC_HEIGHTS, WORLD } from "./paths.ts";
 
 /** The files a build was made of, as the bundler itself reports them (its metafile, which Bun has at run time but its type file lacks: what the two entries import, TOML data included; three stays outside),
@@ -46,7 +46,7 @@ export function keptHeights(folder: string) {
 
 const sum = (...parts: (string | Uint8Array)[]) => { const h = new Bun.CryptoHasher("sha256"); for (const p of parts) h.update(p); return h.digest("hex").slice(0, 16); };
 /** Scenery the lab's builders have finished, kept in a folder of this computer for the next page that wants it (./keep.ts asks and hands in). A name is
- *  `<hash of the builder script and the maps' editions>/<map, heights and level>/<square>[_<piece>_<level>]`, so what is found was made by the very same
+ *  `<hash of the builder script and the maps' editions>/<hash of what the builder was started with>/<square>[_made|_<piece>_<level>]`, so what is found was made by the very same
  *  code from the very same map. When a server starts, whole builds go, the longest unused first, until `most` bytes are left. */
 export function keptScenery(folder: string, most = KEPT_MOST) {
   const builds = existsSync(folder) ? readdirSync(folder).map((b) => { let bytes = 0, used = 0; for (const p of readdirSync(join(folder, b))) { used = Math.max(used, statSync(join(folder, b, p)).mtimeMs); for (const f of readdirSync(join(folder, b, p))) bytes += statSync(join(folder, b, p, f)).size; } return { b, bytes, used }; }).sort((a, b) => b.used - a.used) : [];
@@ -56,17 +56,20 @@ export function keptScenery(folder: string, most = KEPT_MOST) {
     /** Under what a builder script's scenery is kept. */
     of(builder: string) { let k = named.get(builder); if (!k) { k = sum(builder, ...Object.values(MAPS).map((m) => join(m, "edition.json")).filter((f) => existsSync(f)).map((f) => readFileSync(f))); named.clear(); named.set(builder, k); } return "/keep/" + k; },
     async answer(path: string, q: Request) {
-      const m = /^\/keep\/([0-9a-f]{16})\/([^/]+)\/(\d+_\d+(?:_\d+_\d+_\d)?)$/.exec(path); if (!m) return new Response("none", { status: 404 }); const f = join(folder, m[1]!, sum(m[2]!), m[3]!);
+      if (q.method === "POST" && /^\/keep\/[0-9a-f]{16}$/.test(path)) return new Response(sum(await q.text()));   // the short name of a start
+      const m = /^\/keep\/([0-9a-f]{16})\/([0-9a-f]{16})\/(-?\d+_\d+(?:_made|_\d+_\d+_\d)?)$/.exec(path); if (!m) return new Response("none", { status: 404 }); const f = join(folder, m[1]!, m[2]!, m[3]!);
       if (q.method === "PUT") { const b = new Uint8Array(await q.arrayBuffer()), to = `${f}.${process.pid}-${++part}.part`; mkdirSync(dirname(f), { recursive: true }); writeFileSync(to, b); renameSync(to, f); count.kept++; return new Response(null, { status: 204 }); }   // whole or not at all
       if (!existsSync(f)) return new Response(null, { status: 204 }); count.served++; return new Response(Bun.file(f), { headers: { "content-type": "application/octet-stream", "cache-control": "no-store" } });
     } };
 }
 
-/** The vehicle's files: this worktree's library built for the one asset that states the role road-vehicle, by the server's own loader (server/room-library.ts)
- *  into a folder of its own, which goes at the end. Several such assets: the first by name (the page would take the first of the editions table). */
+/** The components that the files of the special places name now, those the library does not have among them. */
+const standing = () => { const { places } = JSON.parse(readFileSync(join(WORLD, "places/register.json"), "utf8")) as { places: Register }; return new Set(Object.values(places).flatMap((p) => Object.values(p.sets)).flatMap((f) => { const s = JSON.parse(readFileSync(join(WORLD, "places", f), "utf8")) as Scene; return [...things(s).parts.values()].map((t) => behind(s, { is: t.is! }).is); })); };
+/** The vehicle's files, and those of what stands in the special places (../register.ts): this worktree's library built for the first asset that states the role road-vehicle and for every component a place's files name, by the server's own loader (server/room-library.ts)
+ *  into a folder of its own, which goes at the end. Several such vehicles: the first by name (the page would take the first of the editions table). */
 export async function vehicleLibrary(temp: string) {
   const { read } = await import("@shared/components"), lib = read([ASSETS]), found = [...lib.comps].filter(([, c]) => c.roles.includes("road-vehicle")).map(([id]) => id).sort();
-  if (!found.length) return undefined; process.env.SYNERGON_ASSET ??= found[0];   // another can be named there; read by server/room-library.ts when it is first imported: only that asset's edition is built
+  if (!found.length) return undefined; process.env.SYNERGON_ASSET ??= [found[0]!, ...standing()].join();   // others can be named there; read by server/room-library.ts when it is first imported: only those assets' editions are built
   const { loadRoomLibrary } = await import("../../../server/room-library.ts"), { cardFiles } = await import("../../../generator/component-cards.ts"), library = await loadRoomLibrary(join(temp, "build"));
   return { releases: library.catalog.releases, files: library.files, cards: new Map(cardFiles(library.cards).map(([name, text]) => ["/components/" + name, Buffer.from(text)])) };
 }
