@@ -1,0 +1,3 @@
+# The light version for a distance (spec/rig.toml [light], generator/light.ts): only records that say how finely something is drawn.
+[fine]
+ring = 8

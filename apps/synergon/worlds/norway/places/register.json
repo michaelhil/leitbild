@@ -166,7 +166,7 @@
         {"at": [11.38097, 59.11679], "height": 58, "roof": "flat", "kind": "industrial", "colour": "#e6e5df"}
       ],
       "sets": {"base": "halden-harbour.json", "afloat": "halden-harbour-afloat.json"},
-      "awaits": ["cable-reel", "security-fence", "sliding-gate", "yard-light-mast", "turntable-barge", "container-feeder-ship"]
+      "awaits": ["cable-reel", "turntable-barge", "container-feeder-ship"]
     },
     "halden-quarry": {
       "name": "Halden quarry",

@@ -1,0 +1,20 @@
+# Sizes a buyer or a guide states name their fact in the component (packages/components/src/common/sliding-gate); the others are our own.
+[gate]
+opening = { value = 6, unit = "m", fact = "opening", class = "assumed", basis = "convention", tier = "critical", evidence = "The component's fact. Clear opening; the leaf slides as far." }
+height = { value = 2.45, unit = "m", fact = "height", class = "assumed", basis = "convention", tier = "layout", evidence = "The component's fact. Top of the leaf: level with the fence's mesh." }
+tail = { value = 2.4, unit = "m", fact = "tail", class = "document", tier = "layout", evidence = "The component's fact. The tail past the opening; shut, it still lies on both roller stations." }
+ground_gap = { value = 100, unit = "mm", fact = "ground-gap", class = "document", tier = "layout", evidence = "The component's fact. Under the beam." }
+[leaf]
+beam = { value = [165, 200], unit = "mm", fact = ["beam-width", "beam-height"], class = "document", tier = "layout", evidence = "The component's fact. The hollow bottom beam that the rollers run in: wide, high." }
+frame = { value = 80, unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: frame tubes, square." }
+bar = { value = 12.5, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: half a bar's thickness." }
+edge = { value = 5, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: broken edges." }
+[portal]
+over = { value = 115, unit = "mm", class = "document", tier = "cosmetic", evidence = "One maker's drawing: the portal stands higher than the leaf by about this." }
+posts = { value = [100, 110, 1850], unit = "mm", class = "document", tier = "layout", evidence = "One maker's drawing: a post's side; from the leaf's middle to it (own); from the first roller station to the second." }
+rollers = { value = [160, 300, 98], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the foot under the beam at each station that holds its rollers: across, along, high." }
+behind = { value = 250, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: from the opening's edge to the first frame." }
+stop_gap = { value = 50, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: between the shut leaf and the closing post." }
+[fine]
+bar_wide = { value = 1, unit = "1", fine = true, class = "invented", tier = "cosmetic", evidence = "How many times wider the bars are drawn: far off fewer and wider ones hide as much." }
+bar_pitch = { value = 120, unit = "mm", fine = true, class = "invented", tier = "cosmetic", evidence = "From bar to bar: near, as a real gate has them, so that nobody slips through." }
