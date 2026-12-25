@@ -1,0 +1,100 @@
+{
+  "id": "horten-moss-ferry",
+  "schemaVersion": 1,
+  "title": "Horten to Moss · A ferry that sails itself",
+  "description": "A car ferry crosses the Oslofjord between Horten and Moss by itself, half an hour each way, and never turns round. It follows the route real ferries take on the chart and crosses the two lanes of the big ships. On open water it sails by a law of motion. Near the berths it is guided: a drawn curve moves it, and the page says so. The berths lie where the real ones lie; the ferry and its timetable are invented, and it stands two minutes at each berth. There are no cars, no other ships and no wind yet.",
+  "objectives": [
+    "Follow the ferry from Horten to Moss and back.",
+    "Notice where it sails by itself and where it is only guided: the two are not the same evidence.",
+    "Ask the Assistant what the law that sails it leaves out."
+  ],
+  "plugins": [
+    "maritime"
+  ],
+  "pluginRuntimes": {},
+  "pluginConfigs": {
+    "maritime": {}
+  },
+  "connections": [],
+  "world": {
+    "startsAt": "2026-06-15T08:00:00.000Z"
+  },
+  "view": {
+    "map": {
+      "center": {
+        "type": "Point",
+        "coordinates": [
+          10.571,
+          59.415
+        ]
+      },
+      "zoom": 11.5,
+      "layers": [
+        "objects",
+        "routes",
+        "highlights"
+      ]
+    },
+    "rail": {
+      "sections": [
+        {
+          "categoryId": "vessels",
+          "visible": true,
+          "collapsed": false,
+          "visibleFields": []
+        }
+      ]
+    }
+  },
+  "recording": [],
+  "guide": {
+    "id": "guide:ferry",
+    "title": "Watch a ferry cross by itself",
+    "description": "For one person. The ferry leaves two minutes after the scene begins and is in Moss about half an hour later; the scene's clock can run faster.",
+    "startPaused": true,
+    "steps": [
+      {
+        "id": "start",
+        "title": "Start the clock",
+        "instruction": "Press play. The ferry lies at Horten and leaves after two minutes. Select it on the map to see its speed, its heading and when it is at its next berth.",
+        "effects": [],
+        "completion": {
+          "kind": "acknowledge"
+        }
+      },
+      {
+        "id": "open-water",
+        "title": "On open water",
+        "instruction": "The line on the map is the way it has left. It slows down before the last leg and begins each turn early, because so long a ship needs about two minutes to come round.",
+        "effects": [],
+        "completion": {
+          "kind": "acknowledge"
+        }
+      },
+      {
+        "id": "guided",
+        "title": "Into the berth",
+        "instruction": "About 570 metres before Moss its status turns to guided: from there a drawn curve lays it in the berth and nothing pushes it. Nothing about docking can be learnt from that part.",
+        "effects": [],
+        "completion": {
+          "kind": "acknowledge"
+        }
+      },
+      {
+        "id": "explore",
+        "title": "And back",
+        "instruction": "It leaves Moss stern first: this ferry is the same at both ends and never turns round. Ask the Assistant what the law that sails it leaves out.",
+        "effects": [],
+        "completion": {
+          "kind": "acknowledge"
+        }
+      }
+    ]
+  },
+  "initialObjects": [
+    [
+      "ferry",
+      "02e86f6babf158bb481bf016372ae0f49c3e478cfea630f8a2204c1eb47d2d79"
+    ]
+  ]
+}

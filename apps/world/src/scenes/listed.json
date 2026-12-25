@@ -40,6 +40,14 @@
     ]
   },
   {
+    "preparedId": "horten-moss-ferry",
+    "summary": "A car ferry crosses the Oslofjord between Horten and Moss by itself, half an hour each way, by a law of motion on open water and guided at the berths.",
+    "tags": [
+      "Maritime",
+      "Half an hour a crossing"
+    ]
+  },
+  {
     "preparedId": "halden-cold-leg-recirculation",
     "summary": "Transfer the PWR’s ECCS source from RWST to the sump through cooled RHR and same-train SI piggyback paths, with actual cold-leg delivery and a continuing-duty handoff.",
     "tags": [

@@ -1,0 +1,100 @@
+import { expect, test } from 'bun:test'
+import { join } from 'node:path'
+import { KNOT, range, STEP, toLocal } from '@leitbild/sea'
+import { COMMON, read, resolve } from '@shared/components'
+import { worldPlugins } from '../../app-assembly.ts'
+import { compileScene } from '../../core/scenes/compile.ts'
+import type { GivenScene } from '../../core/scenes/stored.ts'
+import type { IsoTimestamp } from '../../core/model/index.ts'
+import { createDirectRoutingAdapter } from '../../routing/direct-adapter.ts'
+import { builtinScene } from '../../scenes/definitions.ts'
+import { createMaritimeRuntimeAdapter } from './runtime.ts'
+import { BEGIN, openSession } from './test-session.ts'
+import { maritimePluginView } from './ui-plugin.ts'
+
+const scene = builtinScene('horten-moss-ferry'), compile = (given: typeof scene) => compileScene(given, worldPlugins, { routing: createDirectRoutingAdapter() })
+const things = (await compile(scene)).initialObjects
+const metres = ([aLon, aLat]: readonly number[], [bLon, bLat]: readonly number[]): number => range({ east: 0, north: 0 }, toLocal({ lon: aLon!, lat: aLat! }, { lon: bLon!, lat: bLat! }))
+const HORTEN = [10.4896616, 59.4112035], MOSS = [10.6535767, 59.4294458]
+
+test('the ferry sails from Horten to Moss and back, half an hour each way, and says what it does', async () => {
+  const r = await openSession(things), said: string[] = []
+  expect(await r.vessels()).toMatchObject([{ id: 'ferry', does: 'lies', berth: 'Horten', knots: 0, heading: 149.3, leaves: '2026-06-15T08:02:00.000Z' }])
+  await r.advance(121)
+  expect((await r.vessels())[0]).toMatchObject({ does: 'guided-out', berth: 'Horten', guided: true })
+  await r.advance(12 * 60)
+  const half = (await r.vessels())[0]!
+  expect(half).toMatchObject({ does: 'sails', berth: 'Moss', guided: false }); expect(half.knots).toBeCloseTo(13.5, 0)
+  await r.advance(22 * 60 - 1)
+  const moss = (await r.vessels())[0]!
+  expect(moss).toMatchObject({ does: 'lies', berth: 'Moss', knots: 0, heading: 15 }); expect(metres(moss.at, MOSS)).toBeLessThan(0.05)
+  await r.advance(35 * 60)
+  const home = (await r.vessels())[0]!
+  expect(metres(home.at, HORTEN)).toBeLessThan(400); expect(home.berth).toBe('Horten')
+  for (const event of r.events) if (event.type === 'object.upserted' && event.history === 'record') said.push(event.object.operational.status)
+  expect(said.slice(0, 7)).toEqual(['guided-out', 'sails', 'guided-in', 'lies', 'guided-out', 'sails', 'guided-in'])
+  await r.runtime.close()
+})
+
+test('kept half way and opened again, in open water, guided or at a berth, it goes on step for step', async () => {
+  for (const seconds of [60, 200, 1_000, 1_850]) {
+    const one = await openSession(things)
+    await one.advance(seconds); await one.runtime.checkpoint!()
+    const state = structuredClone(one.state()), objects = await one.objects(), at = one.clock.read().currentTime
+    createMaritimeRuntimeAdapter().refuseRestore!({ objects, runtimeState: state })
+    const other = await openSession(things, { state, at, objects })
+    expect(await other.vessels()).toEqual(await one.vessels())
+    await one.advance(300); await other.advance(300)
+    expect(await other.vessels()).toEqual(await one.vessels())
+    await one.runtime.close(); await other.runtime.close()
+    expect(other.state()).toEqual(one.state())
+  }
+})
+
+test('while the scene plays it follows the clock by itself, and stands while the scene is paused', async () => {
+  const r = await openSession(things)
+  await r.advance(300)
+  const set = (paused: boolean, on = 0): void => { r.clock.set({ ...r.clock.read(), paused, currentTime: new Date(Date.parse(r.clock.read().currentTime) + on).toISOString() as IsoTimestamp }) }
+  const at = async () => (await r.vessels())[0]!.at, before = await at()
+  await Bun.sleep(250); expect(await at()).toEqual(before)
+  set(false, 60_000); await Bun.sleep(400); set(true)
+  const moved = metres(before, await at()), sailed = (Date.parse(r.clock.read().currentTime) - Date.parse(BEGIN)) / 1_000 - 300
+  expect(moved).toBeGreaterThan(60 * 12 * KNOT); expect(moved).toBeLessThan((sailed + STEP) * 13.6 * KNOT)
+  await r.runtime.close()
+})
+
+test('its object carries the place, the way it has left and the time to the next berth, and the page says when it is guided', async () => {
+  const r = await openSession(things), show = maritimePluginView.presentation.presentObject, now = async () => (await r.objects())[0]!
+  expect((await now()).spatial.route).toBeUndefined(); expect(show(await now()).summary).toBe('lies at Horten')
+  await r.advance(150); expect(show(await now())).toMatchObject({ summary: 'leaves Horten, guided', status: { label: 'guided' } })
+  await r.advance(850)
+  const out = await now(), route = out.spatial.route!
+  expect(route.planned!.coordinates[0]).toEqual(HORTEN as never); expect(route.progress!.segmentIndex).toBeGreaterThan(0); expect(show(out).glance![1]).toMatch(/^13\.\d kn on \d{3}°, there in \d+ min$/)
+  await r.advance(1_400)
+  const back = (await now()).spatial.route!; expect(back.planned!.coordinates[0]).toEqual(MOSS as never)
+  expect(back.progress!.segmentIndex).toBeLessThan(3)
+  await r.runtime.close()
+})
+
+test('a state that is not of these vessels is refused, and so is a scene restored without one', async () => {
+  const adapter = createMaritimeRuntimeAdapter(), r = await openSession(things), objects = await r.objects(), state = structuredClone(r.state()) as { atMs: number; voyages: Record<string, unknown> }
+  const refused = (runtimeState: unknown) => { try { void adapter.refuseRestore!({ objects, runtimeState }); return '' } catch (error) { return (error as Error).message } }
+  expect(refused(state)).toBe(''); expect(refused(null)).toContain('cannot be read'); expect(refused({ ...state, voyages: { other: state.voyages['ferry'] } })).toContain('other vessels')
+  await expect(openSession(things, { state: null, at: BEGIN, objects })).rejects.toThrow('Nothing was kept')
+  await r.runtime.close()
+})
+
+test('a route that cannot be sailed is refused in words when the scene is made', async () => {
+  const ferry = scene.arranged.parts['ferry']!, route = (ferry.set as { route: { at: number[] }[] }).route
+  const made = (points: object[]) => compile({ ...scene, arranged: { ...scene.arranged, parts: { ferry: { ...ferry, set: { route: points } } } } } as GivenScene as typeof scene)
+  await expect(made([route[0]!, { at: [10.4901, 59.4105] }, ...route.slice(2)])).rejects.toThrow('inside the guided stretch')
+  await expect(made(route.slice(1))).rejects.toThrow('begins and ends at a berth')
+})
+
+test('the ferry of the scenes has the figures of the shared component that shows it', () => {
+  const shared = read([COMMON]), own = read([COMMON, join(import.meta.dir, 'maritime-library')]), shows = resolve(own, 'car-ferry', 'described-by').value as string
+  for (const name of ['length', 'width', 'displacement', 'top-speed', 'service-speed', 'power']) {
+    const [a, b] = [resolve(own, 'car-ferry', name), resolve(shared, shows, name)] as { value: unknown; unit?: string }[]
+    expect({ name, value: a!.value, unit: a!.unit }).toEqual({ name, value: b!.value, unit: b!.unit })
+  }
+})

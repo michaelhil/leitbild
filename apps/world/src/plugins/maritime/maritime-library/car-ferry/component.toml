@@ -1,0 +1,27 @@
+# A car ferry that is the same at both ends and never turns round. Its figures are those of the shared component that shows it.
+label = "Car ferry"
+roles = ["vessel"]
+
+[origin]
+made = "agent"
+class = "document"
+evidence = "The figures of the shared component that shows it (described-by), whose page names the source of each; a test holds the two equal."
+
+[properties]
+length = { value = "142.9 m", label = "Length over all" }
+width = { value = "20.7 m", label = "Breadth of the hull" }
+displacement = { value = "4960000 kg", label = "Weight of the water it pushes away" }
+top-speed = { value = "27.8 km/h", label = "Top speed (15 knots)" }
+service-speed = { value = "25 km/h", label = "Speed in service (13.5 knots)" }
+power = { value = "4500 kW", label = "Power of its thrusters together" }
+described-by = { value = "double-ended-car-ferry", label = "Which shared component shows it", class = "decided", evidence = "Which shared component (packages/components/src/common) describes the ferry. Its figures are repeated here, as a scene may change them; a test holds the two equal." }
+
+# A scene may set each of these on a vessel of its own, in the unit above.
+[offers]
+length = { property = "length", label = "Length over all" }
+width = { property = "width", label = "Breadth of the hull" }
+displacement = { property = "displacement", label = "Weight of the water it pushes away" }
+top-speed = { property = "top-speed", label = "Top speed" }
+service-speed = { property = "service-speed", label = "Speed in service" }
+power = { property = "power", label = "Power of its propulsion together" }
+described-by = { property = "described-by", holds = "component", label = "Which shared component shows it" }
