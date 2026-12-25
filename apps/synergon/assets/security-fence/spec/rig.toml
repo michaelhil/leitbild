@@ -1,0 +1,30 @@
+# One bay of a port's security fence, 2.4 m of mesh with three barbed wires over it on arms that lean out. Bays stand in a row: each brings its own post and ends
+# where the next one's post stands.
+# Its facts are the shared component's (packages/components/src/common/security-fence); a size that is drawn too names its fact (`fact` in params/).
+#
+# Frame: metres, right-handed, Z up. The origin is on the ground at the foot of the post; X points along the fence, -Y is outside: the arms lean that way.
+# The mesh is drawn with fewer and thicker wires than a real one has, so that it neither flickers nor weighs; far off it is one sheet that is seen through.
+
+asset = "security-fence"
+title = "Security fence, one bay"
+frame = "Metres, right-handed, Z up. The origin is on the ground at the foot of the post; X points along the fence to the next bay, the arms lean to -Y, outside."
+groups = ["fence"]
+stage = { min = [-0.4, -0.8, -0.1], max = [2.9, 0.4, 3.1] }
+
+[light]
+groups = ["fence"]
+materials = { mesh_wire = "mesh_veil" }
+triangles = 120
+
+[materials]
+galvanised = { color = "#9ba1a4", metallic = 0.5, roughness = 0.55 }
+mesh_wire  = { color = "#848a8c", metallic = 0.4, roughness = 0.60 }
+mesh_veil  = { color = "#848a8c", metallic = 0.0, roughness = 0.90, opacity = 0.18, note = "the mesh from afar: a sheet that lets most of the light through" }
+
+[nodes]
+C_security_fence = { label = "Security fence, one bay", assembly = true }
+D_floor = { parent = "C_security_fence", label = "The ground at the foot of the post" }
+C_post = { parent = "C_security_fence", group = "fence", label = "Post with its arm", from = [-60, 15] }
+C_mesh = { parent = "C_security_fence", group = "fence", label = "Mesh", from = [-70, 12] }
+C_barbed_wire = { parent = "C_security_fence", group = "fence", label = "Barbed wire", from = [-70, 20] }
+D_next = { parent = "C_security_fence", label = "Where the next bay begins", pos = ["bay.pitch", "0", "0"] }

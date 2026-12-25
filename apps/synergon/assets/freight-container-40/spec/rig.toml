@@ -1,0 +1,34 @@
+# The forty-foot freight container, 8 ft 6 in high, as it stands in a yard: closed, unmarked. Its facts are the shared component's (packages/components/src/common/freight-container-40, which
+# builds on freight-container); a size that is drawn too names its fact (`fact` in params/). The twenty-foot box comes from the same generator (assets/freight-container-40/src).
+#
+# Frame: metres, right-handed, Z up. The origin is the middle of the footprint on the ground, under the corner fittings; X points from the door end to the closed front.
+# Colour: whatever is painted has a material whose name begins with `paint`, white or grey, so that a page can multiply a colour of its own onto each box
+# (the Norway page does, worlds/norway/places); the locking bars then come out as a darker shade of it.
+# The doors do not open, and nothing is written on the box: owner's code, number and weights are left out.
+
+asset = "freight-container-40"
+title = "Forty-foot container"
+frame = "Metres, right-handed, Z up. The origin is the middle of the footprint on the ground; X points from the door end to the closed front, Y to the left."
+groups = ["box", "floor", "doors"]
+stage = { min = [-6.6, -1.6, -0.2], max = [6.6, 1.6, 2.9] }
+
+# The light version for a distance (generator/light.ts), from the same drawings with the numbers of params/light.toml: walls as open sheets with a plain zigzag for each
+# corrugation, posts, rails, flat roof, doors as two slabs with their four bars. Without floor, fittings and hinges. It is what a yard of hundreds is drawn with.
+[light]
+groups = ["box", "doors"]
+triangles = 700
+
+[materials]
+paint       = { color = "#ffffff", metallic = 0.0, roughness = 0.70, note = "the box's paint: white, to be multiplied with a colour" }
+paint_bars  = { color = "#8f9294", metallic = 0.2, roughness = 0.55, note = "locking bars, hinges, handles: a darker shade of the box's colour" }
+floor_wood  = { color = "#8a6b4a", metallic = 0.0, roughness = 0.85 }
+under_steel = { color = "#3b3d3f", metallic = 0.2, roughness = 0.80 }
+
+[nodes]
+C_freight_container_40 = { label = "Forty-foot container", assembly = true }
+D_floor = { parent = "C_freight_container_40", label = "The ground it stands on, under the middle of the box" }
+C_body = { parent = "C_freight_container_40", group = "box", label = "Frame, walls and roof", from = [35, 20] }
+C_floor = { parent = "C_freight_container_40", group = "floor", label = "Floor", from = [35, -25] }
+C_doors = { parent = "C_freight_container_40", group = "doors", label = "Doors with their locking bars", from = [205, 12] }
+D_top = { parent = "C_freight_container_40", label = "The top of the corner fittings: where the next box stands", pos = ["0", "0", "box.size[2]"] }
+D_door = { parent = "C_freight_container_40", label = "The middle of the door end; z out of the doors", pos = ["-box.size[0] / 2", "0", "box.size[2] / 2"], rpy = ["0", "-pi / 2", "0"] }

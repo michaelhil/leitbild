@@ -1,0 +1,92 @@
+# What every steel box of 8 ft wide and 8 ft 6 in high has in common: cross-section, corner fittings, ribs, doors, stacking. The boxes themselves are
+# freight-container-40 and freight-container-20, which build on this and add their length and weights. Whatever carries, stacks or draws such a box takes its size from there.
+# Fictional in name only. The sizes are the standard's; the sheet metal is that of two makers' specifications.
+#
+# Does the value set fit together? (own arithmetic; packages/components/tests/freight-container.test.ts)
+#   two for one   2 x 6.058 m and the 76 mm between them are 12.192 m: the length of the forty-foot box.
+#   walls         a rib repeats after 72 + 68 + 70 + 68 = 278 mm.
+#   stacking      7 boxes high at 30,480 kg: the lowest one carries 6 x 30,480 = 182,880 kg, 45,720 kg a post; a post is tested with 86,400 kg.
+label = "Freight container"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own words; whatever comes from a source names it. What the single parts of a box weigh is not published and not stated."
+
+[properties]
+function = { label = "What it does" }
+make = { value = "Grovberg", label = "Make", class = "decided", evidence = "A fictional make that stands in for the real ones." }
+model = { label = "Model" }
+not-drawn = { value = ["Owner's code, number and weight panel", "Seals and gaskets", "Tunnel under the closed end of the forty-foot box", "Inside: lashing rings, lining"], label = "Left out", class = "decided", evidence = "It is seen from the outside, from fifty metres and more. No real owner's marks are shown." }
+# what people look up first
+length = { unit = "m", label = "Length" }
+width = { value = "2.438 m", label = "Width", class = "document", evidence = "[1] It may be up to 5 mm narrower, never wider." }
+height = { value = "2.591 m", label = "Height (8 ft 6 in)", class = "document", evidence = "[1] It may be up to 5 mm lower, never higher." }
+inside-length = { unit = "m", label = "Length inside" }
+inside-width = { value = "2.352 m", label = "Width inside", class = "document", evidence = "[3] p. 5" }
+inside-height = { value = "2.393 m", label = "Height inside", class = "document", evidence = "[3] p. 5" }
+door-width = { value = "2.34 m", label = "Door opening, wide", class = "document", evidence = "[3] p. 5" }
+door-height = { value = "2.28 m", label = "Door opening, high", class = "document", evidence = "[3] p. 5" }
+tare-mass = { unit = "kg", label = "Weight empty" }
+gross-mass = { unit = "kg", label = "Weight fully loaded, at most" }
+load-limit = { unit = "kg", label = "Greatest load" }
+volume = { unit = "m3", label = "Room inside" }
+teu = { unit = "count", label = "Counts as so many twenty-foot boxes (TEU)" }
+fork-pockets = { label = "Fork pockets" }
+size-type-code = { label = "Size and type code painted on it" }
+stack-high = { value = "7 count", label = "Boxes one on another in a ship's cell guides, each of 30,480 kg", class = "document", evidence = "[3] p. 4. In a yard fewer: a reach stacker sets the first row five high." }
+post-test-load = { value = "86400 kg", label = "Load with which each corner post is tested", class = "document", evidence = "[3] p. 14. Newer boxes: 97,200 kg [2]." }
+colours = { value = ["#8a3f2c", "#6f9fc0", "#c07a2b", "#9aa0a3", "#dcdedc"], label = "Colours we give it: rust red, light blue, ochre, grey, white", class = "decided", evidence = "Own, no operator's livery. The same five as the boxes on the container feeder." }
+# sizes that a stack, a spreader or a drawing needs
+fitting-length = { value = "178 mm", label = "Corner fitting, along the box", class = "document", evidence = "[7] p. 2" }
+fitting-width = { value = "162 mm", label = "Corner fitting, across the box", class = "document", evidence = "[7] p. 2" }
+fitting-height = { value = "118 mm", label = "Corner fitting, high", class = "document", evidence = "[7] p. 2" }
+fitting-to-side = { value = "89 mm", label = "Middle of a corner fitting's hole from the side of the box", class = "document", evidence = "[7] p. 6: 2,260 mm from middle to middle across the box." }
+fitting-above-roof = { value = "6 mm", label = "Corner fittings stand above the roof by", class = "document", evidence = "[3] p. 5; the standard asks for at least 6 mm [4]." }
+rib-depth = { value = "36 mm", label = "Side walls: how deep a rib is", class = "document", evidence = "[3] p. 10" }
+rib-pitch = { value = "278 mm", label = "Side walls: from rib to rib", class = "document", evidence = "[3] p. 10" }
+rib-flat = { value = "72 mm", label = "Side walls: outer flat of a rib", class = "document", evidence = "[3] p. 10" }
+rib-slope = { value = "68 mm", label = "Side walls: slope of a rib, measured along the wall", class = "document", evidence = "[3] p. 10" }
+locking-bars = { value = "4 count", label = "Locking bars at the door end, two on each leaf", class = "document", evidence = "[3] p. 9" }
+hinges = { value = "8 count", label = "Hinges, four on each leaf", class = "document", evidence = "[3] p. 9" }
+sources = { value = [
+  "[1] The standard for the sizes and ratings of freight containers, amendment of 2022 (sample pages), https://cdn.standards.iteh.ai/samples/81611/d390bd2275d8473ebb13701cc77e0dfd/ISO-668-2020-Amd-1-2022.pdf, read",
+  "[2] A maker's specification of a forty-foot steel box, https://shipped.com/tech/40DV_ISO_shipping_container_techincal_drawings_specifications_SHIPPED.pdf, read",
+  "[3] A maker's specification of a forty-foot steel box with doors at both ends, https://modpools.zendesk.com/hc/en-us/article_attachments/360018441293, read",
+  "[4] The standard for the strength and testing of general cargo containers, 1990, https://law.resource.org/pub/us/cfr/ibr/004/iso.1496-1.1990.pdf, read",
+  "[5] The standard for the coding and marking of freight containers, 2021 (sample pages), https://cdn.standards.iteh.ai/samples/83558/1266225b7a5a45a0924149a86cdb5d0d/ISO-FDIS-6346.pdf, read",
+  "[6] A maker's specification of a twenty-foot steel box, https://shipped.com/tech/20DV_ISO_shipping_container_techincal_drawings_specifications_SHIPPED.pdf, read",
+  "[7] A foundry's brochure on corner fittings, https://www.william-cook.co.uk/_media/images/client-uploads/Intermodal-Brochure.pdf, read",
+], label = "Sources" }
+
+[carried.synergon]   # the heading it stands under
+group = "Harbour and yard"
+
+[types.body]
+is = "machine-part"
+label = "Frame, walls and roof"
+[types.body.properties]
+function = { value = "Eight corner fittings by which it is lifted, stacked and locked down, four posts that carry the boxes above, rails, and ribbed steel sheets for walls and roof." }
+material = "Weathering steel, painted"
+removable = false
+
+[types.floor]
+is = "machine-part"
+label = "Floor"
+[types.floor.properties]
+function = { value = "Plywood on steel cross members. A fork-lift truck drives on it when the box is packed." }
+material = "Plywood, 28 mm, on steel"
+removable = false
+
+[types.doors]
+is = "machine-part"
+label = "Doors"
+[types.doors.properties]
+function = { value = "Two leaves over the whole end, each shut by two upright bars whose ends turn into keepers above and below. The right one opens first. They stay shut here." }
+material = "Steel; bars galvanized"
+removable = false
+
+[parts]
+body = { is = "./body" }
+floor = { is = "./floor" }
+doors = { is = "./doors" }

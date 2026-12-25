@@ -70,6 +70,13 @@ export const editions = [
   { asset: "lead-coolant-pump", version: "1" },
   { asset: "safety-injection-accumulator", version: "1" },
   { asset: "electric-regional-train", version: "1" },
+  { asset: "freight-container-40", version: "1" },
+  { asset: "freight-container-20", version: "1" },
+  { asset: "reach-stacker", version: "1" },
+  { asset: "security-fence", version: "1" },
+  { asset: "sliding-gate", version: "1" },
+  { asset: "guard-booth", version: "1" },
+  { asset: "yard-light-mast", version: "1" },
 ] as const;
 /** The one asset a part check is about (tools/check.ts --asset names it for its own tools), or a few with commas between (the Norway page's lab), and the
  *  editions a run builds: those assets', and without any all of them. */
