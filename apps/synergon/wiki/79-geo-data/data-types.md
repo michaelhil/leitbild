@@ -111,7 +111,7 @@ Planned for links such as `?place=Halden&traffic=busy&roads=wet`, which open a s
 | `outline` | the place's own ground: a ring of longitudes and latitudes, not closed |
 | `reach` | metres from the outline within which the place's files are asked for, 4,000 at most; a part is drawn only where the page draws the ground under it |
 | `clears` | what the generator leaves out inside the outline. Today one word: `growth` |
-| `houses` | the buildings of the map that differ here, each found by a point inside it: its height, roof, kind or wall colour, or that it is gone |
+| `houses` | the buildings of the map that differ here, each found by a point inside it: its height, roof, kind or wall colour, or that it is gone; its walls go down to the ground however tall it is, where a building of the map has twelve storeys at most |
 | `ground` | rings of ground that differs: a `quay` is a deck `up` m above the sea (NN2000), or sloping evenly from `up[0]` at its ring's first corner to `up[1]` at its second, with a straight wall and coping along its ring wherever water lies against it; no small boat is moored within 8 m of that wall; `water` is the sea, dug in where the survey or a road says otherwise (the pit under a ferry berth's bridge) |
 | `sets` | the files: `base` always stands; `afloat` (what lies at the quay) and `incident` (an exercise's state) are shown only where they are asked for |
 | `awaits` | components its files name that the library does not have yet. The check refuses one that is missing and not listed, and one that is listed and has arrived |
