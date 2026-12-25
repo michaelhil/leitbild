@@ -1,0 +1,283 @@
+# How the reactor vessel of LFR-01, a simulated lead-cooled plant, is cooled from outside by air that no fan moves. That plant is fictional and our own; so is this.
+# For understanding and planning, not for carrying out work.
+#
+# Does the value set fit together? (own arithmetic; air of 15 °C weighs 1.225 kg/m3, of 145 °C 0.844)
+#   heat        4.97 kg/s warmed by 130 K at 1.007 kJ/kgK = 0.65 MW, 0.46 % of 140 MW.
+#   pull        from the middle of the heated wall (8.4 m below ground) to the top of the stack (28 m above) 36.4 m; 36.4 x 9.81 x (1.225 - 0.844) = 136 Pa. That is as much as 14 mm of
+#               water: a child sucks harder on a straw.
+#   need, Pa    ducts, dampers and inlets 7; cold ring 5; down 1; ribbed ring up 17; ring with holes 12; collecting ring 32; opening and warm duct 12; turn into the stack 9; stack with
+#               its hood 15: together 110. The usual loss numbers of handbooks, from memory.
+#               one duct blocked, 4.8 kg/s: 114 to 116 of 140. 1.04 MW, 5.8 kg/s: 164 of 167. Both at once, 5.5 kg/s: 163 to 165 of 171.
+#   half open   the way for the air is 0.515 of the open one. Its flow falls to 61 %, its warming rises from 130 to 186 K: 0.568 MW, 87 %.
+#   speeds      rising ring 2.7 m/s between the ribs, collecting ring 7.8, stack 3.8.
+#   two walls   0.65 and 1.04 MW are for the INNER vessel's outside at 420 and 550 °C. Lead film and wall take 23 K for each MW: with the LEAD at 420 and 550 it is 0.612 and 0.968.
+#   the gap     our own cautious sum, not the plant's: over the gap, 104 m2, by radiation (both sides 0.8 of a black body) and 2.5 W/m2K through the gas; then 10 W/m2K to the air from the
+#               outer vessel (68 m2 between 288 ribs of 80 x 10 mm), the ribs (191) and the baffle, on which the vessel shines (82). Lead at 420: 0.57 MW, outer vessel 257 °C, 7 % less than
+#               the plant; at 550: 0.93 MW, 384 °C, 4 % less; colder lead a little more. That ribs are colder at their tips costs 5 %; that the round bottom warms air too gives as much back:
+#               neither is in it.
+# Pressures are differences between inside and outside.
+label = "Air cooling of the reactor vessel"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+function = { value = "Takes the heat that a reactor full of lead still makes after it is shut down, when nothing else is left: no water, no pumps, no power. Outside air falls round the vessel, rises along it, gets warm and leaves by a stack. No fan moves it.", label = "What it does" }
+how-it-works = { value = "Cold air comes in through four ducts and sinks to the bottom of the pit. There it turns, rises along the outer vessel, gets warm and leaves by the stack. Warm air is lighter than cold: that alone moves it. The lead is in an inner vessel. Its heat has to cross a gap of 15 cm first, mostly as radiation, so the outer vessel is much colder than the lead.", label = "How it works" }
+half-warning = { value = "Dampers half shut still take 87 % of the heat. Less air comes, but it stays longer beside the vessel and leaves hotter. Whoever wants to hold back much heat has to shut them nearly all the way.", label = "Half shut is not half the cooling", class = "computed", evidence = "By the law with which the plant simulation calculates." }
+both-warning = { value = "For about twelve hours the air takes less than the core still makes, and the lead gets hotter. Then it takes more, and the lead cools, day after day. If the dampers stay open, its coldest part comes to the alarm at 380 °C after four and a half days and begins to freeze after about eight. Freezing lead blocks its own way, so the dampers have to be shut in time.", label = "First too weak, then too strong", class = "computed", evidence = "The run on this page, with air of 15 °C. Up to the alarm it was held against the plant simulation; from there to the freezing it goes on alone." }
+one-damper-warning = { value = "One open damper does nearly the work of four: about 94 %. So shutting three of them does not save the lead from cooling.", label = "One open damper is almost enough", class = "computed", evidence = "Own sum: the ducts take only a small part of the pull; most of it goes into the rings, the opening and the stack." }
+sources = { value = [
+  "[1] An earlier design of the same kind of reactor cools its vessel with air as the last resort, 2022 (page 244), https://aris.iaea.org/Publications/SMR_booklet_2022.pdf, read",
+  "[2] A small reactor cooled with sodium has the same way of the air, with two stacks and no damper: it always cools, 2024 (page 191), https://aris.iaea.org/publications/SMR_catalogue_2024.pdf, read",
+  "[3] Wind and such an air cooling, abstract, https://ans.org/pubs/journals/nt/article-35206, extract",
+  "[4] Such an air cooling for a lead-bismuth reactor, abstract, https://scholar.xjtu.edu.cn/en/publications/assessment-of-rvacs-performance-for-small-size-lead-cooled-fast-r/, extract",
+  "[5] Safety of lead-cooled reactors, 2020: the lead must not be cooled too far (page 15), https://www.gen-4.org/sites/default/files/2024-07/2020%20RSWG%20GIF%20LFR%20SSA%20June%202020.pdf, read",
+], label = "Sources" }
+# what it carries
+heat = { value = "0.65 MW", unit = "MW", range = 0.2, label = "Heat it takes when the wall of the inner vessel has 420 °C", class = "decided", evidence = "Own, as the plant simulation: air of 15 °C, dampers open. With the lead itself at 420 °C it is 0.61 MW. Our own estimates run from 0.42 to 1.3; we know of none on a lead-cooled reactor that was built and measured." }
+heat-hot = { value = "1.04 MW", unit = "MW", label = "The same at 550 °C", class = "decided", evidence = "Own, as the plant simulation. With the lead itself at 550 °C it is 0.97 MW." }
+heat-half = { value = "87 %", unit = "%", range = 2, label = "Heat with the dampers half open, against open ones", class = "computed", evidence = "By the law of the plant simulation, inner vessel at 420 °C." }
+heat-shut = { value = "16 %", unit = "%", range = 3, label = "Heat with the dampers shut", class = "computed", evidence = "The same: 3 % of the way stays open at their edges. That is why shut dampers do not stop the cooling." }
+reactor-power = { value = "140 MW", unit = "MW", label = "Heat of the reactor at full power", class = "decided", evidence = "As the plant simulation." }
+decay-hour = { value = "1.96 MW", unit = "MW", range = 0.2, label = "Heat the core still makes an hour after it is shut down", class = "computed", evidence = "By the law of the plant simulation, after four years at full power." }
+air-flow = { value = "4.97 kg/s", unit = "kg/s", label = "Air it moves", class = "computed", evidence = "0.65 MW warms so much air by 130 °C. That is 4 m³ in a second." }
+air-rise = { value = "130 dK", unit = "dK", label = "How much the air is warmed", class = "decided", evidence = "Own, as the plant simulation. For another reactor 164 °C are published ([3])." }
+pull = { value = "136 Pa", unit = "Pa", range = 15, label = "Pull of the warm air", class = "computed", evidence = "36.4 m between the middle of the heated wall and the top of the stack, air of 145 against 15 °C. Own calculation, not measured." }
+need = { value = "110 Pa", unit = "Pa", range = 35, label = "What its way takes of that", class = "computed", evidence = "Own sum of nine pieces with usual loss numbers; not measured. So the pull is 1.2 times the need." }
+need-hot = { value = "164 Pa", unit = "Pa", range = 50, label = "The same with the inner vessel at 550 °C", class = "computed", evidence = "Own sum. The pull is then 167: no reserve. If the losses are higher, a little less heat goes, with hotter air." }
+blocked-heat = { value = "99 %", unit = "%", range = 1, label = "Heat with one of the four cold ducts blocked", class = "computed", evidence = "Own sum: the way for the air is then 0.95 of the full one. With the inner vessel at 550 °C and one duct blocked together it still takes about 1.03 MW." }
+blocked-way = { value = 0.95, label = "Way that is left for the air with one duct blocked", class = "computed", evidence = "Own sum of the losses." }
+three-blocked-way = { value = 0.72, label = "The same with three ducts blocked", class = "computed", evidence = "Own sum of the losses, mean of a short and a long duct left." }
+wind-loss = { value = "15 %", unit = "%", label = "Heat that a wind of 27 m/s takes from such a cooling with two inlets", class = "document", evidence = "[3] With four inlets on four sides hardly any. Read in the abstract only. Here all four look the same way: our weak point." }
+leak = { value = "3 %", unit = "%", label = "Way that shut dampers leave open", class = "decided", evidence = "Own, as the plant simulation." }
+outside-air = { value = "288.15 K", unit = "K", allowed = [253.15, 308.15], label = "Outside air", class = "decided", evidence = "15 °C, as the plant simulation; -20 to 35 °C is the range to allow for." }
+wall-drop = { value = "23 dK", unit = "dK", label = "How much colder than the lead the wall of the inner vessel is, for each megawatt", class = "computed", evidence = "Film of lead and 40 mm of steel." }
+outer-vessel = { value = "530.15 K", unit = "K", range = 30, label = "Wall of the outer vessel, with lead at 420 °C", class = "computed", evidence = "257 °C; with lead at 550 it is 384. Own cautious sum. Both sides of the gap are dark, 0.8 of a black body: bright steel would let less than half the heat across. In all it gives 4 to 7 % less heat than the plant calculates with; the plant stays as it is." }
+# limits of the lead
+cold-alarm = { value = "653.15 K", unit = "K", label = "Alarm: coldest lead", class = "decided", evidence = "380 °C, as the plant simulation. About 50 above freezing." }
+cold-action = { value = "623.15 K", unit = "K", label = "Act: coldest lead", class = "decided", evidence = "350 °C." }
+freezes-at = { value = "600.15 K", unit = "K", label = "Lead freezes at", class = "decided", evidence = "327 °C, where the plant simulation stops; exactly it is 327.5." }
+hot-link = { value = "753.15 K", unit = "K", label = "Lead beside the wall so hot that nobody can hold the dampers shut", class = "decided", evidence = "480 °C for a minute after a shutdown, as the plant simulation: an automatic switch then lets the clutches go, and the springs open the dampers." }
+standby = { value = "673.15 K", unit = "K", label = "Lead is held at, after a shutdown", class = "decided", evidence = "400 °C, as the plant simulation." }
+wall-temperature = { value = "693.15 K", unit = "K", label = "Inner vessel at full power", class = "decided", evidence = "420 °C, as cold as the lead beside it." }
+hot-wall = { value = "823.15 K", unit = "K", label = "Hottest inner vessel the plant allows for", class = "decided", evidence = "550 °C, as hot as the lead that leaves the core." }
+concrete-limit = { value = "338.15 K", unit = "K", label = "Concrete should stay below, for long times", class = "decided", evidence = "65 °C: a rule we know, not one we read for this page." }
+# how big it is
+stack-top = { value = "28 m", unit = "m", range = 0.2, label = "Top of the stack above ground", class = "decided", evidence = "LFR-01's reactor building." }
+stack-inside = { value = "1.4 m", unit = "m", range = 0.02, label = "Stack inside", class = "computed", evidence = "Own sum: with 1.2 m the hot case would need more pull than there is." }
+ring-up = { value = "100 mm", unit = "mm", range = 5, label = "Ring in which the air rises", class = "decided", evidence = "Our choice. The ribs reach to 20 mm before the baffle." }
+ring-down = { value = "250 mm", unit = "mm", range = 10, label = "Ring in which it falls", class = "decided", evidence = "What is left between the baffle and the pit's wall." }
+rib-count = { value = "288 count", unit = "count", label = "Ribs on the vessel", class = "computed", evidence = "Own sum. We found none published for such a ring." }
+ducts = { value = "4 count", unit = "count", label = "Cold ducts, each with inlet and damper", class = "decided", evidence = "Own. For another reactor four inlets kept the wind harmless ([3])." }
+duct-size = { value = "900 mm", unit = "mm", range = 10, label = "Cold duct inside, square", class = "decided", evidence = "LFR-01's reactor building." }
+warm-opening = { value = "0.96 m2", unit = "m2", range = 0.03, label = "Opening for the warm air in the pit's wall", class = "decided", evidence = "1.6 m wide, 0.6 m high: low, so that enough concrete is left under the seat of the vessel." }
+# the dampers
+damper-time = { value = "60 s", unit = "s", label = "Damper from shut to open, by spring or motor", class = "decided", evidence = "As the plant simulation." }
+hand-time = { value = "10 min", unit = "min", label = "Shut by hand crank, against the spring", class = "decided", evidence = "As the plant simulation." }
+drive-power = { value = "0.25 kW", unit = "kW", label = "Motor of one drive", class = "decided", evidence = "Own." }
+half-angle = { value = "66 deg", unit = "deg", range = 6, label = "How far the leaf is shut when the control room reads half", class = "computed", evidence = "Own sum: a leaf holds back little until it is nearly shut. The reading is the share of the way for the air, not the angle." }
+drive-mass = { value = "45 kg", unit = "kg", range = 6, label = "Drive with its motor", class = "computed", evidence = "From the sizes drawn, which are our own." }
+hoist-carries = { value = "100 kg", unit = "kg", label = "Small chain hoist over the dampers", class = "decided", evidence = "Own." }
+before-running = { value = ["People, tools and pin away from the leaf", "Drive opens and shuts the leaf in a minute, and the control room reads the same", "Leaf falls open by its spring when the clutch has no power"], label = "Before the damper counts as ready again, in this order" }
+over-before-running = { value = ["Hoist holds the drive", "Leaf open, held by its spring, and the pin is in", "Breaker of the drive open, locked and tagged", "Damper written out of service in the log"], label = "Must be over before it counts as ready again, in this order" }
+before-power = { value = ["Bolts of the drive tight, plug locked", "People, tools and pin away from the leaf"], label = "Before the drive gets power again, in this order" }
+
+[carried.synergon]   # the heading it stands under
+group = "Lead-cooled power plant"
+
+[ports.air-in]
+kind = "hydraulicThermal"
+dir = "in"
+values = { flow = "air-flow", temperature = "outside-air" }
+[ports.air-out]
+kind = "hydraulicThermal"
+dir = "out"
+values = { flow = "air-flow" }
+[ports.drive-power]
+kind = "electricalAc"
+dir = "in"
+values = { power = "drive-power" }
+
+[types.ribs]
+is = "machine-part"
+label = "Rib on the outer vessel"
+[types.ribs.properties]
+function = { value = "Upright strips of steel, welded on the outer vessel (the guard vessel of the plant's screens). They make the wall that the air touches three times as large. Without them so narrow a ring would not carry the heat." }
+material = "Steel, as the vessel"
+mass = { value = "24.4 kg", unit = "kg", range = 2.5, class = "computed", evidence = "From the sizes drawn, which are our own." }
+count = "288 count"
+removable = false
+
+[types.baffle]
+is = "machine-part"
+label = "Baffle"
+[types.baffle.properties]
+function = { value = "A tube round the vessel, open below, with a shelf at its top that parts cold air from warm. It keeps the air that falls cold and the air that rises warm: without the difference nothing would pull. So it is two sheets of steel with 12 cm of insulation between them." }
+material = "Steel sheet of 4 mm, mineral wool"
+mass = { value = "8500 kg", unit = "kg", range = 900, class = "computed", evidence = "From the sizes drawn, which are our own." }
+density = { value = "650 kg/m3", evidence = "Steel sheets round wool." }
+removable = false
+
+[types.hole-ring]
+is = "machine-part"
+label = "Ring with holes"
+[types.hole-ring.properties]
+function = { value = "The stack stands on one side only, and air would rather rise there. This ring holds it back a little everywhere, so that it rises evenly all round the vessel. That costs 12 of the 136 Pa." }
+material = "Steel"
+mass = { value = "150 kg", unit = "kg", range = 20, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = false
+
+[types.concrete-shield]
+is = "machine-part"
+label = "Insulated sheet before the concrete"
+[types.concrete-shield.properties]
+function = { value = "Right behind it is the concrete that carries the vessel with all its lead, and before it goes air of 145 °C, or 190 when the vessel is at its hottest. The sheet stands 30 mm off the wall. A little cold air rises behind it, 2 to 3 % of all, and keeps the concrete cool. Without that air it would be about 90 °C there, by our own sum." }
+material = "Steel sheet, mineral wool"
+mass = { value = "1850 kg", unit = "kg", range = 250, class = "computed", evidence = "From the sizes drawn, which are our own." }
+density = { value = "1950 kg/m3", evidence = "Steel sheets round wool." }
+removable = false
+
+[types.cold-duct]
+is = "machine-part"
+label = "Cold duct"
+[types.cold-duct.properties]
+function = { value = "Brings outside air down into the pit. The four are not equally long: in the plant two carry 26 % of the air each and two 24. If one is blocked, the others bring nearly as much. One is drawn here without its near side, and from each 3.5 m are left out." }
+material = "Steel sheet"
+count = "4 count"
+removable = false
+
+[types.inlet]
+is = "machine-part"
+label = "Inlet with louvres"
+[types.inlet.properties]
+function = { value = "Five metres above ground, over snow and flood water. The slats keep the rain out, a net behind them birds and leaves; the net is not drawn. In the plant all four look out of the same wall. Here each looks outwards, so that all are seen." }
+material = "Steel sheet"
+count = "4 count"
+removable = false
+
+[types.warm-duct]
+is = "machine-part"
+label = "Warm duct"
+[types.warm-duct.properties]
+function = { value = "Leads the warm air straight from the pit to the stack. In the concrete it is wide and low, behind it twice as high. Insulated: what cools on the way pulls less." }
+material = "Steel sheet, mineral wool"
+removable = false
+
+[types.stack]
+is = "machine-part"
+label = "Stack"
+[types.stack.properties]
+function = { value = "The engine of the whole. In it stands warm, light air, 36 m high counted from the vessel; outside stands cold, heavy air. The heavy side sinks and pushes the light one up. For another reactor ten metres more of stack made the vessel only 5 °C colder ([4]). 24.4 m are left out in the picture." }
+material = "Steel tube, mineral wool, sheet"
+removable = false
+
+[types.stack-top]
+is = "machine-part"
+label = "Upper end of the stack"
+[types.stack-top.properties]
+function = { value = "A roof on four posts keeps the rain out. In truth it stands 28 m above ground." }
+material = "Steel"
+removable = false
+
+[types.damper]
+is = "machine-part"
+label = "Frame of the damper"
+[types.damper.properties]
+function = { value = "Holds the leaf, the spring and, on a shelf at its side, the drive. While the plant runs, all four dampers are shut and only a little air leaks through, for what the air takes is lost for the turbine." }
+material = "Steel"
+mass = { value = "800 kg", unit = "kg", range = 80, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = false
+
+[types.damper-leaf]
+is = "machine-part"
+label = "Leaf of the damper"
+[types.damper-leaf.properties]
+function = { value = "Turns on an axle through its middle. Lying flat, it lets the air pass. A yellow arm outside shows how it stands." }
+material = "Steel"
+mass = { value = "135 kg", unit = "kg", range = 20, class = "computed", evidence = "From the sizes drawn, which are our own; in truth a frame with thin sheets, which weighs less." }
+removable = false
+
+[types.damper-spring]
+is = "machine-part"
+label = "Spring of the damper"
+[types.damper-spring.properties]
+function = { value = "Wound tight while the damper is shut. As soon as nothing holds the axle, it turns the leaf open within a minute. It needs no power and no person. It belongs to the axle, not to the drive: with the drive taken off it still holds the leaf open." }
+material = "Spring steel"
+mass = { value = "4.4 kg", unit = "kg", range = 1, class = "computed", evidence = "From the sizes drawn, which are our own." }
+daily-check = { value = "Arm upright: open. Arm level: shut." }
+removable = false
+
+[types.end-switch]
+is = "machine-part"
+label = "End switch"
+[types.end-switch.properties]
+function = { value = "The arm presses it when the leaf is open. It tells the control room so, by a line of its own, apart from what the drive says." }
+material = "Metal case"
+mass = { value = "4 kg", unit = "kg", range = 0.8, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+
+[types.drive-clutch]
+is = "machine-part"
+label = "Magnet clutch"
+[types.drive-clutch.properties]
+function = { value = "Joins drive and axle as long as current flows through its coil. When the power goes, or when the lead gets hotter than 480 °C after a shutdown, it lets go, and the spring opens the damper. A hand crank can hold it again, but above 480 °C it cannot either." }
+material = "Steel, copper coil"
+mass = { value = "2.5 kg", unit = "kg", range = 0.5, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+off-first = ["damper-drive"]
+
+[types.damper-drive]
+is = "machine-part"
+label = "Drive"
+[types.damper-drive.properties]
+function = { value = "A small motor with a gear box. It winds the spring up as it shuts the damper, and then only holds it. A person can do the same with a crank in ten minutes." }
+material = "Cast iron, steel, copper winding"
+mass = { value = "45 kg", unit = "kg", range = 6, class = "computed", evidence = "From the sizes drawn, which are our own: 29 litres outside, mostly hollow, with a case of light metal." }
+density = { value = "1550 kg/m3", evidence = "A gear box and a motor are mostly hollow." }
+removable = true
+off-first = ["drive-plug", "drive-bolts"]
+before-lifting = { value = ["Breaker of the drive open, locked and tagged", "Leaf open, held by its spring, and the pin is in", "Cables of the drive measured dead", "Hoist holds the drive"] }
+before-refitting = { value = ["Drive stands at open, the same as the leaf"] }
+
+[types.drive-bolts]
+is = "machine-part"
+label = "Bolt of the drive"
+[types.drive-bolts.properties]
+function = { value = "Four of them, from below through the shelf." }
+material = "Steel"
+mass = { value = "0.06 kg", unit = "kg", range = 0.02, class = "computed", evidence = "From the sizes drawn, which are our own; only the heads are drawn." }
+count = "4 count"
+removable = true
+before-lifting = { value = ["Leaf open, held by its spring, and the pin is in", "Hoist holds the drive"] }
+
+[types.drive-plug]
+is = "machine-part"
+label = "Cable plug of the drive"
+[types.drive-plug.properties]
+mass = { value = "1.5 kg", unit = "kg", range = 0.5, class = "computed", evidence = "From the sizes drawn, which are our own." }
+function = { value = "Power for the motor, current for the clutch, and the line that tells how the leaf stands." }
+material = "Metal shell"
+removable = true
+before-lifting = { value = ["Breaker of the drive open, locked and tagged", "Cables of the drive measured dead"] }
+
+[parts]
+ribs = { is = "./ribs" }
+baffle = { is = "./baffle" }
+hole-ring = { is = "./hole-ring" }
+concrete-shield = { is = "./concrete-shield" }
+cold-duct = { is = "./cold-duct" }
+inlet = { is = "./inlet" }
+warm-duct = { is = "./warm-duct" }
+stack = { is = "./stack" }
+stack-top = { is = "./stack-top" }
+damper = { is = "./damper" }
+damper-leaf = { is = "./damper-leaf" }
+damper-spring = { is = "./damper-spring" }
+end-switch = { is = "./end-switch" }
+drive-clutch = { is = "./drive-clutch" }
+damper-drive = { is = "./damper-drive" }
+drive-bolts = { is = "./drive-bolts" }
+drive-plug = { is = "./drive-plug" }

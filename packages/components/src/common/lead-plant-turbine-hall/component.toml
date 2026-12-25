@@ -1,0 +1,36 @@
+# The turbine hall of LFR-01 for three of its six units. That plant is fictional and our own; so is this hall.
+# For understanding and planning, not for building anything. No strength or fire was calculated. The machines in it are components of their own.
+#
+# Does the value set fit together? (heights over the ground outside; own arithmetic)
+#   condenser   it stands on the pit's floor at -2.5 and is 7.4 high with its neck: +4.9, the underside of the table (6.5 less 1.6).
+#   crane       rail 14.6, girders 0.3 above it and 1.6 deep, trolley and drum 1.4: 17.9, under the roof beams at 18.1. The hook reaches 13.3.
+#   lift        the upper casing of a turbine is 2.5 m high and hangs 1.5 under the hook: lifted from 8.6 its lower edge comes to 9.3 and clears the shaft at 8.9.
+#               It then goes sideways to the opening beside its own set and never over another one.
+#   feed tank   floor 13 and 4.8 with its head: 17.8, under the beams.
+label = "Turbine hall for three units"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+function = { value = "Turns the steam of three reactors into electricity: a turbine with its generator for each unit, with the condensers under them and the machines that send the water back. LFR-01 has two such halls.", label = "What it does" }
+how-it-works = { value = "Steam comes in from the reactors in the north and drives the turbines on tables of concrete, 6.5 m over the ground. Under each table the condenser turns the used steam back into water with cold sea water, which comes in from the south. Pumps and heaters in the side bay send the water back.", label = "How it works" }
+sharing = { value = "Three units share one hall and one crane, but no machine. A fire or a broken steam pipe stops at most half of the station.", label = "Why three units together" }
+shafts = { value = "The shafts point at the reactors. If a blade breaks off, it flies to the side, past them.", label = "Why the turbines stand across the hall" }
+tank = { value = "The feed tank stands high up, so that the pumps under it always get water with some pressure.", label = "Why the feed tank is upstairs" }
+limits = { value = "All sizes are our own choice, for a drawing that fits together. No wall, table or crane was calculated for strength.", label = "What was not worked out" }
+# how big it is
+length = { value = "108 m", unit = "m", range = 1, label = "Length, west to east", class = "decided", evidence = "Own: 36 m for each unit; the space between two sets is where parts are laid down." }
+width = { value = "36 m", unit = "m", range = 1, label = "Width, south to north", class = "decided", evidence = "Own: 28 m for the turbines, 8 m for the side bay." }
+height = { value = "20 m", unit = "m", range = 0.5, label = "Height over the ground", class = "computed", evidence = "Turbine floor, machine, crane and roof added up." }
+floors = { value = "4 count", unit = "count", label = "Floors, the pits among them", class = "decided", evidence = "Own." }
+units = { value = "3 count", unit = "count", label = "Units in the hall", class = "decided", evidence = "Own: two halls for six units." }
+turbine-floor = { value = "6.5 m", unit = "m", range = 0.5, label = "Turbine floor over the ground", class = "decided", evidence = "Own: the condenser has to fit under it." }
+crane-load = { value = "63 t", unit = "t", label = "Load of the crane", class = "decided", evidence = "Own: for the heaviest part of a turbine; the generator comes in on jacks." }
+crane-span = { value = "25.8 m", unit = "m", label = "Span of the crane", class = "decided", evidence = "Own: from rail to rail." }
+
+[carried.synergon]
+group = "Lead-cooled power plant"
+scene = "1f0c5a52-7c1e-4b7a-9d53-0a6e2b9c4d08"

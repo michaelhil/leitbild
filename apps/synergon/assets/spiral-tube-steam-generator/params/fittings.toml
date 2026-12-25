@@ -1,0 +1,7 @@
+# What only the job brings: eleven plugs. Millimetres, as in unit.toml, where the bolts, the seal, the caps and the thermometer stand, for the parts they sit in need their sizes too.
+
+[plugs]
+small = { value = [5.2, 32.5, 54.5], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a plug in the mouth of a tube, the part that stands out into the bore: radius, from, to." }
+away = { value = 0.025, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far from its hole a plug waits in the picture." }
+large = { value = [9.6, 40, 120], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the plug of the feed pipe: radius, from, to; under the branch." }
+large_away = { value = 0.13, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far above its place it waits in the picture." }

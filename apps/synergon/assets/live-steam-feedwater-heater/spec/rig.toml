@@ -1,0 +1,132 @@
+# The last feedwater heater of LFR-01, our own fictional lead-cooled plant: it takes live steam and stands in the turbine hall. Fictional: its duty, tubes
+# and outer sizes are that plant's, worked out by us; no maker's drawing was followed.
+# Its facts (duty, masses, materials, what must be off first) are the shared component's (packages/components/src/common/live-steam-feedwater-heater); the build does not read
+# them; a test compares the sizes that are drawn too (`fact` in params/).
+#
+# Names: a part of the shared component called "tube-plate" is the node C_tube_plate here, its connection "steam-in" is at D_steam_in. What stands round the heater (the pipe to the
+# steam generators, the steam valve, water, floor) is no part of it.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the floor, under the middle of the heater; X points along it, from the channel to the end of the shell. The tubes bend in
+# upright planes along X, so the page's cut (Y = 0) shows them as U's. True to scale, but for the pipe to the steam generators, which is about six times as long in truth.
+asset = "live-steam-feedwater-heater"
+title = "Feedwater heater with live steam"
+frame = "Metres, right-handed, Z up. The origin is on the floor, under the middle of the heater; X points along it, from the channel to the end of the shell."
+groups = ["outside", "inside", "fittings", "relief", "around"]
+stage = { min = [-5.2, -0.6, -0.15], max = [5.4, 0.8, 2.9] }
+whole = ["C_pipe", "C_arrows", "C_ground"]
+
+# The light version for the turbine hall, where three stand side by side: shell, channel with its cover, tube plate, saddles, relief valve and the ends of the pipes, all closed.
+[light]
+groups = ["outside", "relief"]
+triangles = 3000
+
+[materials]
+shell_steel   = { color = "#8c9499", metallic = 0.45, roughness = 0.5 }
+feed_steel    = { color = "#4f83a6", metallic = 0.4, roughness = 0.42 }     # what carries the feedwater: blue, as with the steam generator
+steam_steel   = { color = "#c08a62", metallic = 0.6, roughness = 0.36 }     # what carries the steam: one warm colour, as there
+plate_steel   = { color = "#a3abae", metallic = 0.55, roughness = 0.42 }
+saddle_steel  = { color = "#6d767b", metallic = 0.4, roughness = 0.55 }
+support_steel = { color = "#767f84", metallic = 0.5, roughness = 0.5 }
+guard_steel   = { color = "#c9a24b", metallic = 0.4, roughness = 0.45 }     # the plate that takes the jet: a colour that nothing else has
+wall_steel    = { color = "#5f676c", metallic = 0.4, roughness = 0.5 }
+cap_steel     = { color = "#7c868c", metallic = 0.6, roughness = 0.4 }
+valve_steel   = { color = "#9aa3a7", metallic = 0.5, roughness = 0.42 }
+spring_steel  = { color = "#d8dcde", metallic = 0.6, roughness = 0.35 }
+fastener      = { color = "#4c5054", metallic = 0.6, roughness = 0.48 }
+gasket        = { color = "#303234", metallic = 0.2, roughness = 0.6 }
+bore_dark     = { color = "#2b2622", metallic = 0.1, roughness = 0.8 }
+drive_blue    = { color = "#2f5d86", metallic = 0.05, roughness = 0.5 }
+plug_yellow   = { color = "#e0b32c", metallic = 0.2, roughness = 0.45 }
+mark_orange   = { color = "#e0701c", metallic = 0.0, roughness = 0.45 }
+tube_1        = { color = "#cfd3d2", metallic = 0.65, roughness = 0.34 }    # the five pieces of the tubes: all of one steel, coloured only by the run
+tube_2        = { color = "#cfd3d2", metallic = 0.65, roughness = 0.34 }
+tube_3        = { color = "#cfd3d2", metallic = 0.65, roughness = 0.34 }
+tube_4        = { color = "#cfd3d2", metallic = 0.65, roughness = 0.34 }
+tube_5        = { color = "#cfd3d2", metallic = 0.65, roughness = 0.34 }
+pipe_1       = { color = "#4f83a6", metallic = 0.4, roughness = 0.42 }    # the ten pieces of the pipe: the same
+pipe_2       = { color = "#4f83a6", metallic = 0.4, roughness = 0.42 }
+pipe_3       = { color = "#4f83a6", metallic = 0.4, roughness = 0.42 }
+pipe_4       = { color = "#4f83a6", metallic = 0.4, roughness = 0.42 }
+pipe_5       = { color = "#4f83a6", metallic = 0.4, roughness = 0.42 }
+pipe_6       = { color = "#4f83a6", metallic = 0.4, roughness = 0.42 }
+pipe_7       = { color = "#4f83a6", metallic = 0.4, roughness = 0.42 }
+pipe_8       = { color = "#4f83a6", metallic = 0.4, roughness = 0.42 }
+pipe_9       = { color = "#4f83a6", metallic = 0.4, roughness = 0.42 }
+pipe_10      = { color = "#4f83a6", metallic = 0.4, roughness = 0.42 }
+water_in      = { color = "#3f8fc4", metallic = 0.0, roughness = 0.4 }
+water_out     = { color = "#b5705a", metallic = 0.0, roughness = 0.4 }
+water_drain   = { color = "#4f9fce", metallic = 0.0, roughness = 0.35 }
+concrete      = { color = "#b9b6ae", metallic = 0.0, roughness = 0.9 }
+ink           = { color = "#23282b", metallic = 0.0, roughness = 0.6 }
+
+[nodes]
+C_live_steam_feedwater_heater = { label = "Feedwater heater with live steam", assembly = true }
+D_floor = { parent = "C_live_steam_feedwater_heater", label = "Floor, under the feet of the saddles", pos = ["0", "0", "0"] }
+
+# ---- the heater
+C_shell = { parent = "C_live_steam_feedwater_heater", group = "outside", label = "Shell" }
+D_steam_in = { parent = "C_shell", label = "Steam from the main steam line", pos = ["shell.steam[0]", "0", "body.axis + shell.steam[4]"], rpy = ["0", "0", "0"] }
+C_channel = { parent = "C_live_steam_feedwater_heater", group = "outside", label = "Channel" }
+D_feedwater_in = { parent = "C_channel", label = "Feedwater from the heater before this one", pos = ["channel.feed[0]", "0", "body.axis - channel.feed[4]"], rpy = ["pi", "0", "0"] }
+D_feedwater_out = { parent = "C_channel", label = "Hot feedwater to the steam generators", pos = ["channel.feed[0]", "0", "body.axis + channel.feed[4]"], rpy = ["0", "0", "0"] }
+C_tube_plate = { parent = "C_live_steam_feedwater_heater", group = "outside", label = "Tube plate" }
+C_fixed_saddle = { parent = "C_live_steam_feedwater_heater", group = "outside", label = "Saddle that stands fast" }
+C_sliding_saddle = { parent = "C_shell", group = "outside", label = "Saddle that slides" }
+C_tube_bundle = { parent = "C_live_steam_feedwater_heater", group = "inside", label = "504 bent tubes" }
+C_support_plates = { parent = "C_live_steam_feedwater_heater", group = "inside", label = "Nine support plates" }
+C_steam_guard = { parent = "C_live_steam_feedwater_heater", group = "inside", label = "Plate under the steam pipe" }
+C_partition = { parent = "C_channel", group = "inside", label = "Wall between cold and hot water" }
+C_partition_cover = { parent = "C_live_steam_feedwater_heater", group = "inside", label = "Small door in that wall", from = [-168, 12] }
+C_channel_cover = { parent = "C_live_steam_feedwater_heater", group = "fittings", label = "Cover of the channel" }
+C_cover_nuts = { parent = "C_live_steam_feedwater_heater", group = "fittings", label = "Sixteen nuts of the cover" }
+C_cover_gasket = { parent = "C_live_steam_feedwater_heater", group = "fittings", label = "Seal of the cover" }
+C_drain_valve = { parent = "C_live_steam_feedwater_heater", group = "fittings", label = "Drain valve" }
+D_drain_out = { parent = "C_drain_valve", label = "Condensed steam to the heater before this one", pos = ["drain.path[4]", "0", "drain.path[0]"], rpy = ["0", "-pi / 2", "0"] }
+C_vent_valve = { parent = "C_live_steam_feedwater_heater", group = "fittings", label = "Vent valve" }
+D_vent = { parent = "C_vent_valve", label = "Gas that does not turn to water", pos = ["shell.vent[0]", "0", "vent.body[2]"], rpy = ["0", "0", "0"] }
+C_relief_valve = { parent = "C_live_steam_feedwater_heater", group = "relief", label = "Relief valve" }
+D_relief_out = { parent = "C_relief_valve", label = "Steam that the relief valve lets off", pos = ["shell.relief[0]", "relief.outlet[2]", "relief.outlet[3]"], rpy = ["-pi / 2", "0", "0"] }
+C_foot_bolts = { parent = "C_live_steam_feedwater_heater", group = "fittings", label = "Bolts of the sliding saddle" }
+
+# ---- what stands round it; no part of the heater
+C_pipe = { parent = "C_live_steam_feedwater_heater", group = "around", label = "Pipe to the steam generators, drawn six times too short (not a part)", tags = ["surroundings"] }
+C_steam_valve = { parent = "C_live_steam_feedwater_heater", group = "around", label = "Steam valve (not a part)", tags = ["surroundings"] }
+C_steam_valve_plug = { parent = "C_live_steam_feedwater_heater", group = "around", label = "Plug and stem of the steam valve (not a part)", tags = ["surroundings"], joints = ["J_steam_valve"] }
+C_water_in = { parent = "C_live_steam_feedwater_heater", group = "around", label = "Feedwater that comes in", tags = ["surroundings"] }
+C_water_out = { parent = "C_live_steam_feedwater_heater", group = "around", label = "Hot feedwater", tags = ["surroundings"] }
+C_drain_water = { parent = "C_shell", group = "around", label = "Condensed steam", tags = ["surroundings"] }
+C_arrows = { parent = "C_live_steam_feedwater_heater", group = "around", label = "Arrows: water in, and out to the steam generators", tags = ["surroundings"] }
+C_ground = { parent = "C_live_steam_feedwater_heater", group = "around", label = "Floor (not a part)", tags = ["surroundings"] }
+C_plugs = { parent = "C_tube_plate", group = "fittings", label = "Two plugs of the job, in both ends of one tube", tags = ["surroundings"], joints = ["J_plugs"] }
+
+[joints]
+J_steam_valve = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "steam_valve.lift", neutral = "steam_valve.lift * 2 / 3", kind = "adjustment", evidence = "assumed", locked = true }
+[joints.J_plugs]   # in the job: from the channel into the two ends of the tube
+type = "prismatic"
+axis = [1, 0, 0]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "-plugs.away"
+upper = "0"
+neutral = "0"
+kind = "control"
+evidence = "assumed"
+locked = false
+signal = "plugs"   # only the job moves them: no slider on the page
+
+[motion]
+J_steam_valve = ["C_steam_valve_plug"]
+J_plugs = ["C_plugs"]
+
+# ---- the order in which it comes apart (params/around.toml, at the end)
+[ways]
+C_cover_nuts = { moves = "ways.cover_nuts", with = "C_channel_cover" }
+C_channel_cover = { moves = "ways.cover" }
+C_cover_gasket = { moves = "ways.gasket" }
+C_partition_cover = { moves = "ways.door" }
+C_relief_valve = { moves = "ways.relief" }
+C_vent_valve = { moves = "ways.vent", with = "C_shell" }
+C_drain_valve = { moves = "ways.drain", with = "C_shell" }
+C_foot_bolts = { moves = "ways.foot_bolts", with = "C_shell" }
+C_shell = { moves = "ways.shell" }
+C_steam_guard = { moves = "ways.guard" }

@@ -1,0 +1,96 @@
+# Sizes of the transformer. Lists name their numbers in the evidence, in order. "Own" means our own choice, inside the published outer sizes and masses.
+
+[tank]
+ends = { value = [-4.6, 4.4], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the published length less the cabinet and the pipes at its ends." }
+half = { value = 1.7, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half its width." }
+heights = { value = [0.5, 4.9], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: underside and upper edge; 4.4 m go on the road under the published 4.8 m." }
+thick = { value = 0.025, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+ribs = { value = 13, unit = "count", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: on each long side." }
+rib = { value = [0.03, 0.14], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness and depth." }
+rim = { value = [0.1, 0.05], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: flange at the upper edge: how far it stands out, thickness." }
+beams = { value = [0.4, 1.1], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the two beams under it: width, middle from the middle." }
+
+[cover]
+top = { value = 4.95, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its upper side." }
+thick = { value = 0.05, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+neck = { value = [0.62, 0.04, 1], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: neck of the high-voltage bushing: radius, wall, height." }
+bolts = { value = [60, 0.03, 0.05], unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: bolts round its edge: how many, size and height in metres." }
+
+[core]
+limbs = { value = [-1.75, 1.75], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: middles of the two wound limbs." }
+coil = { value = [1.22, 2.3], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius and height of a coil." }
+limb = { value = [0.45, 0.04], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the limb seen over the coil, and the gap." }
+yoke = { value = [6.4, 0.9, 0.72], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: length, width and height of the iron over and under the coils." }
+low = { value = 0.55, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its underside." }
+bands = { value = [5, 0.05, 0.02], unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: bands round a coil: how many, height and depth in metres." }
+
+[high]
+at = { value = [2.5, 0], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: on the grid side." }
+long = { value = 3.55, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: length of the porcelain, so that the terminal comes to the published height." }
+radii = { value = [0.17, 0.3], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: core and sheds." }
+sheds = { value = 24, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+cap = { value = [0.07, 0.3], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: terminal: radius, height." }
+ring = { value = [0.42, 0.035], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the ring that spreads the field." }
+foot = { value = [0.36, 0.08], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: flange." }
+
+[low]
+at = { value = [-3.4, 1.05], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: on the generator side, one left, one right." }
+long = { value = 0.62, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+radii = { value = [0.19, 0.27], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: core and sheds." }
+sheds = { value = 4, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+cap = { value = [0.13, 0.28], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: terminal: radius, height; it carries 19 kA." }
+foot = { value = [0.33, 0.06], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: flange." }
+
+[neutral]
+at = { value = [0.6, 1.15], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+long = { value = 0.9, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+radii = { value = [0.07, 0.13], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: core and sheds." }
+sheds = { value = 8, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+cap = { value = [0.03, 0.18], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+foot = { value = [0.17, 0.05], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: flange." }
+
+[conservator]
+drum = { value = [0.5, 3.1, 0.022], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius, length, wall." }
+at = { value = [-0.9, -1.15, 6.35], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its middle, higher than the tank and 3.4 m or more from the 420 kV terminal." }
+legs = { value = [0.12, 1.1], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: thickness, half the distance between them." }
+pipe = { value = 0.05, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of the pipe down to the cover." }
+
+[cooler]
+size = { value = [1.5, 0.34, 2.9], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: finned block: along, deep, high." }
+gap = { value = 0.6, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from the tank's ribs to a block." }
+low = { value = 1.2, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its underside." }
+step = { value = 2.05, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from one to the next, four on each side." }
+fins = { value = 14, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: ribs drawn on a block." }
+fin = { value = [0.02, 0.03], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness, depth." }
+fans = { value = 2, unit = "count", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: one over the other." }
+fan = { value = [0.52, 0.45, 0.16], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: ring of a fan: outer and inner radius, depth." }
+hub = { value = [0.1, 5], unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius in metres, blades." }
+pipe = { value = 0.07, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of the oil pipes." }
+
+[cabinet]
+size = { value = [0.5, 1.6, 1.9], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+at = { value = [5, -0.6, 0.6], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: at the grid end." }
+
+[pit]
+size = { value = [14.1, 9.9], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "As the facts say." }
+edge = { value = [0.25, 0.2], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the kerb: width, height above the ground." }
+deep = { value = 0.6, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: depth drawn." }
+beam = { value = [0.6, 14.1], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the two concrete beams under the transformer: width, length." }
+stones = { value = 0.05, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far the stones lie under the ground." }
+
+[wall]
+high = { value = 10.2, unit = "m", fact = "wall-height", class = "assumed", basis = "convention", tier = "layout", evidence = "As the facts say." }
+spacing = { value = 12, unit = "m", fact = "spacing", class = "assumed", basis = "convention", tier = "layout", evidence = "As the facts say." }
+size = { value = [16, 0.3], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: length, longer than the pit, and thickness." }
+posts = { value = [5, 0.5, 0.5], unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: posts: how many, width and depth in metres." }
+
+# The way each part goes when it is taken apart, in the order of the spec.
+[ways]
+high_voltage_bushing = { value = [[0, 0, 500], [6000, 0, 0], [0, 0, -5900]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up by the crane and set down beyond the pit." }
+low_voltage_bushings = { value = [[0, 0, 400], [-5000, 0, 0], [0, 0, -4800]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up, and set down on the generator side." }
+neutral_bushing = { value = [[0, 0, 600], [7900, 1500, 0], [0, 0, -5000]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up, and set down beside the high-voltage bushing." }
+conservator = { value = [[0, 0, 1500], [0, -7500, 0], [0, 0, -6000]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up with its legs and its pipe, and away from the fire wall." }
+coolers_left = { value = [[0, 1800, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight off the tank." }
+coolers_right = { value = [[0, -2500, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight off the tank." }
+cover = { value = [[0, 0, 1500], [-14500, 0, 0], [0, 0, -5900]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up, and set down beyond the generator side." }
+core_and_windings = { value = [[0, 0, 5500]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up out of the tank; in a workshop, never here." }

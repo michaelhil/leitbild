@@ -1,0 +1,53 @@
+# What stands round the assembly, behind the cut: the plate under the core, two neighbours, the lead, the fingers of the lid's plug, slag, and the foot again, larger. Millimetres.
+[place]
+pitch = { value = 223, unit = "mm", range = 1, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout: from one place in the core to the next." }
+
+[plate]
+holes = { value = [73, 90], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of a hole, and of the room in it for the claws." }
+high = { value = [0, 50, 68, 119.7], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "As drawn for the vessel of LFR-01: 120 mm thick. Own: heights of the room for the claws." }
+size = { value = [340, 126], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half its width and its depth, as far as it is shown." }
+
+[lead]
+back = { value = [340, 129, 131], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the lead, drawn as thin coloured sheets behind the assemblies: half the width, from, to." }
+below = { value = [-168, -2], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: lead under the plate." }
+plume = { value = [88, 2094, 2330], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: lead that leaves one assembly: half the width, heights." }
+mixed = { value = [2334, 2632], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the lead of all assemblies, mixed. In truth it mixes higher up." }
+inside = { value = [[59.6, 19], [59.6, 150.2], [91.3, 216.2], [91.3, 248], [90.3, 248], [90.3, 216.4], [58.6, 150.4], [58.6, 19]], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: lead in the foot, a thin coloured sheet on its wall: radius, height." }
+out = { value = [78, 79.6, 1986, 2060], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the same in the head: radii, heights." }
+
+[finger]
+post = { value = [6, 77, 2090.3, 2640], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: posts that press on a head: radius, their distance from its middle, heights. In truth they come down 3.5 m from the lid's plug." }
+tube = { value = [9, 14, 2154, 2640], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: tube of a thermometer: radius, how far behind the cut, heights." }
+tip = { value = [15, 2116, 2154], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its tip, drawn three times as thick as it is: radius, heights." }
+beam = { value = [340, -90, 122, 2640, 2700], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: what they hang on, drawn short: half the width, from, to, heights." }
+
+[layer]
+front = { value = 6, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: it begins so far behind the cut, so that the boards can stand before it while it waits." }
+edges = { value = [-58, -36.8, -23.4, -11.5, 0, 11.5, 23.4, 36.8, 58], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the slag under the strainer, a layer cut into eight pieces of the same area from left to right, so that each shuts an eighth of the foot." }
+thick = { value = [4.6, 5.4, 4.9, 5.3, 4.7, 5.5, 5, 4.6], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own sum: 0.28 kg of loose crumbs on 113 cm2 lie 5 mm thick. How uneven it is is our own." }
+order = { value = [4, 6, 3, 5, 2, 7, 8, 1], unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: which piece comes first." }
+gap = { value = 0.4, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: room between two pieces and over them." }
+way = { value = 225, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far each rises; before that it is hidden behind the board." }
+
+[close]
+scale = { value = 2.5, unit = "ratio", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the foot is drawn a second time, so many times as large." }
+at = { value = [-690, 300], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where its middle stands, and how high its lowest end." }
+plate = { value = [116, 100], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half the width and depth of the plate round it, before it is enlarged." }
+lead = { value = [290, 292, 10, 296], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the lead below it: from, to, heights." }
+way = { value = 455, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far a piece of the slag rises there." }
+
+[scale]
+board = { value = [400, 640, -40, 960], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the scale of the mast, drawn on a board: from, to, heights." }
+lines = { value = [320, 100], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: height of nought, and from one kilonewton to the next." }
+reach = { value = [-2, 4], unit = "count", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the lowest and the highest kilonewton that have a line." }
+line = { value = [425, 480, 6, 14, 600], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a line from, to, its height; that of nought, and to where it goes." }
+deep = { value = [12, 16, 4, 3, 2], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: front and back of the board, just behind the cut, so that it is never cut; how far the hands stand before it, and how thick they are." }
+hand = { value = [490, 590, 32, 594, 630], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the hand from, to, half its height; the small hand that stays at the highest pull, from, to." }
+words = { value = [890, 30], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: heights of the words." }
+way = { value = [-200, 450, -400], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: 2 kN of pushing, 4.5 of pulling, and the jump of 4 when the latch lets go." }
+
+[board]
+low = { value = [-345, 345, -262, -172], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: board under the assemblies: from, to, heights. The slag waits behind it." }
+close = { value = [-985, -395, -262, 0], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the same under the larger foot." }
+deep = { value = [2.5, 5.5], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its front and its back, behind the cut, so that the cut never touches it, and before the slag that waits." }
+letters = { value = [9, 9.5, 8, 2, 52], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width and height of a sixth of a letter, stroke, how far they stand out, from one to the next." }

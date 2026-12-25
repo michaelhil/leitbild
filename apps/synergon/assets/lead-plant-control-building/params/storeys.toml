@@ -1,0 +1,35 @@
+# Heights of the control building of LFR-01, metres over the ground outside. Own design; no strength is calculated.
+[level]
+floors = { value = [-4.5, 0, 5, 10.5], unit = "m", range = 0.5, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: cables and batteries, entrance, control room, offices with the visitors' gallery." }
+slabs = { value = [0.8, 0.4, 0.5, 0.4], unit = "m", range = 0.2, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: thickness of the floor at each of these; the first is the foundation." }
+roof = { value = [14.6, 15.0, 15.4], unit = "m", range = 0.5, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: underside and top of the roof, top of its edge." }
+ceiling = { value = [12.4, 12.6], unit = "m", range = 0.5, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: underside and top of the control room's ceiling, 7.4 m over its floor, so that the gallery sees over the desks to the wall." }
+
+# Plan, metres from the middle of the house: x to the east, y to the north. Boxes are [west, south, east, north].
+[plan]
+outside = { value = [-20, -15, 20, 15], unit = "m", range = 1, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: 40 by 30, between the two turbine halls." }
+wall = { value = 0.6, unit = "m", range = 0.2, class = "assumed", basis = "convention", tier = "layout", evidence = "Own judgement, no strength calculated." }
+room = { value = [-7, -6, 7, 8.3], unit = "m", range = 0.2, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: the control room inside, 14.0 by 14.3, for six units. The wall of displays is its north wall." }
+room_wall = { value = [0.3, 0.2], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: walls of the control room on three sides, and the thin one behind the displays." }
+cut = { value = -6, unit = "m", label = "From the middle of the house to where the front ends that is taken off", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: along the south wall of the control room, so that one looks over the desks to the wall of displays." }
+partition = { value = 0.2, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+stairs = { value = [-19.4, 9.4, -13, 14.4, 13, 9.4, 19.4, 14.4], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: two closed stairs, at the two north corners, so that there are two ways out." }
+lift = { value = [10.2, 11.8, 12.8, 14.4], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own." }
+
+# Walls between rooms, floor by floor: [west, south, east, north] of each, one after another.
+[rooms]
+basement = { value = [-7.2, -14.4, -7, 14.4, 7, -14.4, 7.2, 14.4, -7, 0, 7, 0.2], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: batteries west and east, cables between them." }
+ground = { value = [-10.2, -14.4, -10, 9.4, 10, -14.4, 10.2, 9.4, -10, -2, 10, -1.8, -10, 6, 10, 6.2], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: laboratory west, entrance in the middle, changing rooms and radiation control east, canteen north." }
+control = { value = [-19.4, 1.5, -7.3, 1.7, -19.4, 9.15, -13, 9.4, -13, 9.15, -7.3, 9.35, 7.3, 9.15, 19.4, 9.4, -19.4, -12.2, 19.4, -12, -7.3, -12, -7.1, -6.3, -4.1, -12, -3.9, -6.3, 3.3, -12, 3.5, -6.3, 7.1, -12, 7.3, -6.3], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: west offices and kitchen, east technical support for 25 people, north the display computers, south lobby, handover room, shift manager, work control and a corridor." }
+offices = { value = [-13.2, -6, -13, 9.4, 13, -6, 13.2, 9.4, -19.4, -10.4, 19.4, -10.2], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: offices round the upper part of the control room; south of it the visitors' gallery." }
+
+# Ways through walls: [west, south, east, north] of each, and how high.
+[ways]
+high = { value = 2.2, unit = "m", class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "A usual door." }
+stairs = { value = [-14.2, 9.0, -13.2, 9.5, 13.2, 9.0, 14.2, 9.5], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: from each floor into the two stairs." }
+lift = { value = [11, 11.68, 12, 11.8], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the doors of the lift, on each floor." }
+basement = { value = [-7.3, 11, -6.9, 12, 6.9, 11, 7.3, 12, -1, -0.1, 1, 0.3], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: between the batteries and the room with the cables." }
+ground = { value = [-10.3, -8, -9.9, -7, 9.9, -8, 10.3, -7, -1, -2.1, 1, -1.7, -1, 5.9, 1, 6.3], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: from the entrance to the laboratory, to the changing rooms, and through the middle to the canteen and the lift." }
+offices = { value = [-13.3, 6, -12.9, 7, 12.9, 6, 13.3, 7, -1, -10.5, 1, -10.1], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: from the offices in the west and in the east, and to the visitors' gallery." }
+control = { value = [-6.1, -6.4, -4.7, -5.9, 4.2, -6.4, 5.15, -5.9, -7.4, 4, -6.9, 4.95, 6.9, 5, 7.4, 5.95, -7.4, 10, -6.9, 11, -5.9, -12.3, -4.9, -11.9, 4.6, -12.3, 5.6, -11.9, -12.6, -12.3, -11.6, -11.9], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: into the control room from the lobby, the shift manager's office, the kitchen and technical support; to the display computers; from the corridor." }
+glass = { value = [-3.4, 6, 2.8, 7.6, -6.4, 10.9, 6.4, 12.3], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: panes in the south wall of the control room, [west, lower edge, east, upper edge]: to the handover room, and to the visitors' gallery above." }

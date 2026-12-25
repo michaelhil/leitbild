@@ -1,6 +1,6 @@
 ---
 title: Pages in another page's frame
-tldr: Two pages that Leitbild shows in a frame - the page of Norway (`/worlds/norway/?framed`, "Ride along" on a unit's card, or driven by hand) and a component's 3D model (`/components/?framed`, "Open in 3D" on a card) - and the few messages between them. Written once, here.
+tldr: Pages that Leitbild shows in a frame - the page of Norway (`/worlds/norway/?framed`, "Ride along" on a unit's card, or driven by hand), a component's 3D model (`/components/?framed`, "Open in 3D" on a card) and, for a building, the scene it stands in - and the few messages between them. Written once, here.
 status: living
 updated: 2026-12-24
 tags: [implementation, norway, components, contract, leitbild]
@@ -156,7 +156,7 @@ If the page is ever released back to a state before `?framed`, Leitbild's button
 
 ## A component's model
 
-`https://synergon.mightwork.ai/components/?framed#reactor-coolant-pump` is the component page without its panel: the model fills the frame, with Move, Cut open, Take apart and Person in its bar. A part that is pressed shows its name and what it does over the picture. Every other address of the component page works here too, but nothing on the page leads to a job or a run.
+`https://synergon.mightwork.ai/components/?framed#reactor-coolant-pump` is the component page without its panel: the model fills the frame, with Move, Cut open, Take apart and Person in its bar. A part that is pressed shows its name and what it does over the picture. Every other address of the component page works here too, but nothing on the page leads to a job or a run. The page of a [building](buildings.md) goes on to the scene it stands in, `/?scene=<S>&framed=#open=cut`: the drawing and its bar without the panel, with the same two messages.
 
 It says two things to the page round it, and hears nothing:
 

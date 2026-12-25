@@ -1,0 +1,44 @@
+# What the run of the lead-heated steam generator needs beside the unit itself: how its tubes are cut into pieces, how well heat passes on both sides, water and steam at its
+# pressure, and what only the picture needs. The numbers are those with which LFR-01, our own simulated plant, calculates its own; they are written again here, and the
+# run is held against that plant's results (model.test.ts).
+label = "Heat, water and frozen lead along the tubes"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+area-shares = { value = [0.02, 0.03, 0.05, 0.07, 0.09, 0.12, 0.14, 0.15, 0.16, 0.17], label = "A tube in ten pieces, from the feedwater on: share of its length", class = "decided", evidence = "As the plant simulation: short where lead can freeze." }
+one-turn = { value = "3 count", unit = "count", label = "The first pieces that lie side by side on the outermost turn", class = "computed", evidence = "Together a tenth of a tube, 2.4 m; one turn is 2.9 m." }
+lead-between = { value = "7400 kg", unit = "kg", label = "Lead between the tubes", class = "computed", evidence = "As the plant simulation." }
+lead-takes = { value = "14.6 kJ/kg", unit = "kJ/kg", label = "Heat that a kilogram of lead takes up for 100 K", class = "decided", evidence = "As the plant simulation, which has it from a handbook on lead." }
+lead-density = { value = "10550 kg/m3", unit = "kg/m3", label = "Density of the lead between the tubes", class = "decided", evidence = "As the plant simulation, at 420 °C." }
+metal-takes = { value = "0.936 MJ/K", unit = "MJ/K", label = "Heat that all the tubes take up for each degree", class = "computed", evidence = "1,560 kg of steel at 0.6 kJ for each kilogram and kelvin." }
+# heat on the side of the lead
+film-still = { value = "4420 W/(m2.K)", unit = "W/(m2.K)", label = "Lead to the tubes: the part that is there however slowly it flows", class = "document", evidence = "Nu = 4.03 + 0.228 Pe^0.67, mercury across 60 tubes, 1961, abstract, https://www.osti.gov/biblio/4352430, extract; for lead and tubes of 16 mm. Our lead is slower than the mercury was: uncertain by about 30 %, our estimate." }
+film-moving = { value = "5140 W/(m2.K)", unit = "W/(m2.K)", label = "The part that grows with the flow, at full flow", class = "document", evidence = "The same." }
+film-power = { value = 0.67, label = "It grows with the flow to this power", class = "document", evidence = "The same." }
+wall-conducts = { value = "8696 W/(m2.K)", unit = "W/(m2.K)", label = "Tube wall", class = "computed", evidence = "2.5 mm of chromium steel, as the plant simulation." }
+# heat on the side of the water, at full flow
+water-film = { value = "12346 W/(m2.K)", unit = "W/(m2.K)", label = "Tube to water that is being warmed", class = "computed", evidence = "As the plant simulation, after a usual law for pipes. With less flow it falls, to the power 0.8." }
+boiling-film = { value = "200000 W/(m2.K)", unit = "W/(m2.K)", label = "Tube to boiling water", class = "computed", evidence = "As the plant simulation. So much that it hardly matters." }
+dried-film = { value = "10000 W/(m2.K)", unit = "W/(m2.K)", label = "Tube to steam with the last drops in it", class = "decided", evidence = "As the plant simulation." }
+steam-film-at = { value = [628.15, 643.15, 673.15, 723.15, 803.15], unit = "K", label = "Tube to steam: at these temperatures of the steam", class = "computed", evidence = "As the plant simulation." }
+steam-film = { value = [11364, 8000, 5882, 4739, 4149], unit = "W/(m2.K)", label = "The same: how well heat passes", class = "computed", evidence = "As the plant simulation, after a usual law for pipes." }
+# water and steam at 16.75 MPa, the pressure in the middle of the tubes
+boils-from = { value = "1679.85 kJ/kg", unit = "kJ/kg", label = "Water that begins to boil holds this heat", class = "document", evidence = "Tables of water and steam, as the plant simulation has them." }
+boils-to = { value = "2556.1 kJ/kg", unit = "kJ/kg", label = "Its steam holds this", class = "document", evidence = "The same." }
+water-heat = { value = [600, 700, 730, 800, 900, 1000, 1100, 1200, 1300, 1400, 1500, 1550, 1600, 1640, 1679.8, 2556.1, 2600, 2650, 2700, 2750, 2800, 2850, 2900, 2950, 3000, 3100, 3200, 3300, 3400, 3500, 3600], unit = "kJ/kg", label = "Water, boiling water and steam: heat held", class = "document", evidence = "The same, at 167.5 bar." }
+water-temperature = { value = [413.12, 436.56, 443.53, 459.68, 482.37, 504.52, 525.99, 546.64, 566.3, 584.47, 601, 608.44, 615.24, 620.04, 624.23, 624.23, 627.13, 631.35, 636.58, 642.83, 650.14, 658.53, 667.99, 678.49, 690.04, 715.98, 745.34, 777.47, 811.87, 847.93, 885.19], unit = "K", label = "The same: temperature", class = "document", evidence = "The same." }
+water-density = { value = [934.58, 913.24, 906.62, 889.68, 865.05, 837.52, 808.41, 776.4, 742.39, 704.23, 661.81, 638.98, 614.25, 593.12, 570.13, 116.32, 109.64, 102.72, 96.488, 90.86, 85.771, 81.156, 76.959, 73.142, 69.657, 63.561, 58.432, 54.083, 50.37, 47.17, 44.387], unit = "kg/m3", label = "The same: density", class = "document", evidence = "The same." }
+# how fast things happen
+valve-shuts = { value = "2 s", unit = "s", label = "The feedwater valve shuts within", evidence = "Own choice." }
+load-changes = { value = "60 s", unit = "s", label = "From nothing to full power within", evidence = "Own choice for the lesson. A plant takes far longer." }
+# what only the picture needs
+bead-speed = { value = "0.1 m/s", unit = "m/s", label = "Beads: speed at full flow", evidence = "Own choice, so that an eye can follow them when the run goes five times as fast. The real lead goes at 1 m/s down the middle and at 7 cm/s between the tubes." }
+bead-step = { value = "120 mm", unit = "mm", label = "Beads: from one to the next", evidence = "The size of the model." }
+crust-hidden = { value = "3.25 mm", unit = "mm", label = "Drawn crust: how far it slides before it is seen", evidence = "The size of the model: a cone that hides behind the drawn lead." }
+crust-slope = { value = "3.9 mm", unit = "mm", label = "Drawn crust: how far from its thin end to its thick one", evidence = "The size of the model." }
+crust-thin = { value = "7.9 mm", unit = "mm", label = "Drawn crust: radius of its thin end", evidence = "The size of the model." }
+crust-full = { value = "12 mm", unit = "mm", label = "Drawn crust: radius of its thick end, where two neighbours meet", evidence = "The size of the model: half the spacing of the tubes." }

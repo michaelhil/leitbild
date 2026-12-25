@@ -1,0 +1,24 @@
+# The 169 rods and the grids that keep them apart. Millimetres; heights count from the lowest end of the foot.
+[rod]
+r = { value = [7, 6.4], unit = "mm", range = 0.05, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01: tube of 14.0 mm outside, 12.8 inside (its calculation of the core)." }
+pitch = { value = 16, unit = "mm", range = 0.05, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01: from the middle of one rod to the next." }
+rings = { value = 7, unit = "count", class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01: one in the middle and seven rings round it: 169." }
+high = { value = [264, 1950], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout: room of 1.69 m." }
+fuel = { value = [400, 1700], unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01: 1.30 m of fuel, its middle 1.05 m above the foot." }
+steps = { value = 5, unit = "count", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: so many lengths of the fuel have a colour of their own in the run." }
+tail = { value = [3.9, 278], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: thinner lower end of a rod that stands in its socket: radius, and how high it reaches." }
+plug = { value = 20, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: solid ends of a rod." }
+
+[pellet]
+r = { value = 6.3, unit = "mm", range = 0.02, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01: pellet of 12.6 mm." }
+high = { value = 26, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: height of one piece as drawn, about two real pellets." }
+groove = { value = 0.8, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: broken edge between two of them." }
+spring = { value = [4.6, 0.9, 16], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the spring that holds the pellets down: radius, half the wire, from turn to turn, drawn as rings." }
+stay = { value = 5.6, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of the piece of heat-proof ceramic under the fuel." }
+
+[grid]
+at = { value = [300, 700, 1100, 1500, 1880], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: lower edge of each grid; the plant names none." }
+high = { value = 28, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+rim = { value = [211.6, 209.6], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: belt round the rods, across the flats outside and inside." }
+wall = { value = [0.9, 8.4], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: strip between two rods: its thickness and width." }
+drawn = { value = [-1, 13], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: strips are drawn only from here to here, just behind the cut; there are 462 in a grid." }

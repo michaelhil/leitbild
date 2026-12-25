@@ -1,0 +1,30 @@
+# What is in the heater: tubes, the plates that carry them, the plate under the steam pipe, the wall in the channel. Millimetres, as in outside.toml; heights here count from the axis.
+
+[tubes]
+count = { value = 504, unit = "count", fact = "tubes", class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts say. The model counts them." }
+across = { value = 16, unit = "mm", fact = "tube-outside", range = 0.1, class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts say." }
+bore = { value = 12, unit = "mm", fact = "tube-inside", range = 0.1, class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts say." }
+rows = { value = [22, 18], unit = "mm", class = "assumed", basis = "convention", tier = "critical", evidence = "Own: from tube to tube upwards, and from one upright row to the next. Every other row stands half a step higher: 21 mm to the nearest tube." }
+nearest = { value = 27, unit = "mm", class = "assumed", basis = "convention", tier = "critical", evidence = "Own: height of the first tube above the axis, and so the radius of the tightest bend." }
+farthest = { value = 370, unit = "mm", class = "assumed", basis = "convention", tier = "critical", evidence = "Own: radius that holds all tubes: 504 of them." }
+bend_at = { value = 4285, unit = "mm", class = "assumed", basis = "convention", tier = "critical", evidence = "Own: where the bends begin. Then a tube is 15.8 m long on average." }
+whole = { value = [0, 9, 15], unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: which tubes of the middle row are drawn in full length, counted from the middle. One of them is the tube of the job." }
+drawn = { value = 3, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: upright rows in the middle that are drawn tube by tube. The first is cut by the page." }
+parts = { value = [-190, 2970], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Where the colours of the run change: after a fifth and two fifths of an average tube, as in the plant simulation." }
+sides = { value = [12, 6, 12], unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: corners of a tube that is cut, and of the others; pieces of a bend." }
+
+[supports]
+at = { value = [-2590, -1790, -990, -190, 600, 1400, 2190, 2970, 3700], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: nine of them, about 0.8 m apart." }
+size = { value = [450, 12, 410], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius, thickness, and how far down they reach: the condensed water runs under them." }
+bar = { value = 2.6, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half the height of what is left of a plate between two tubes. Drawn only in the row that the page cuts." }
+
+[guard]
+size = { value = [405, 417, 613, 1387], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radii, from, to: it hangs between two support plates." }
+half = { value = 34, unit = "deg", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: how far round it goes to each side." }
+
+[wall]
+flat = { value = [-4270, 20], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the level wall: how far it goes from the tube plate; thickness." }
+radius = { value = 443.5, unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: fits the channel, with air." }
+door = { value = [-190, 150, 120], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the opening in its upright part: height of its middle, half its width, half its height." }
+cover = { value = [170, 140, 14], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the plate on it: half its width, half its height, thickness. It has to go out through the opening of the channel." }
+bolts = { value = [160, 130, 18, 9], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its bolts: how far to the side, how far up, across flats, height." }

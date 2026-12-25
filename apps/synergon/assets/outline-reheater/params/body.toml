@@ -1,0 +1,7 @@
+# One of the two vessels that dry and reheat the steam between the high-pressure and the low-pressure cylinders of LD-01, in outline. Lists name their numbers in the evidence, in order; "own" is our choice.
+[body]
+vessel = { value = [30.7, 2.13], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "published for a plant of this type: length, radius." }
+axis = { value = 2.55, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: height of its axis." }
+saddles = { value = [-10, 0, 10], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own." }
+saddle = { value = [0.8, 3.2], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: length along and width." }
+nozzles = { value = [[-11, 0.6], [0, 0.6], [11, 0.6]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: places and radius of the steam pipes to the low-pressure cylinders." }

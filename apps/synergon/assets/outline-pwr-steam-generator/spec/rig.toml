@@ -1,0 +1,20 @@
+# A steam generator of LD-01 in outline: coolant in thin tubes below, steam at the top. Fictional; no drawing was followed.
+asset = "outline-pwr-steam-generator"
+title = "Steam generator (outline)"
+frame = "Metres, right-handed, Z up. The origin is under its lowest point."
+groups = ["body"]
+stage = { min = [-3.6, -3.6, -0.2], max = [3.6, 3.6, 23.6] }
+[budget]
+triangles = 12000
+primitives = 8
+[materials]
+lagging = { color = "#c3c8c8", metallic = 0.45, roughness = 0.4 }
+steel = { color = "#b9c1c4", metallic = 0.5, roughness = 0.4 }
+[nodes]
+C_machine = { label = "Steam generator (outline)", assembly = true }
+D_floor = { parent = "C_machine", label = "Its origin", pos = ["0", "0", "0"] }
+C_shell = { parent = "C_machine", group = "body", label = "Shell" }
+C_nozzles = { parent = "C_machine", group = "body", label = "Outlet of the steam and inlet of the feedwater" }
+[symmetry]
+single = []
+free = []

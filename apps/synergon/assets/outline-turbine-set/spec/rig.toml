@@ -1,0 +1,24 @@
+# The turbine set of LD-01 in outline: one high-pressure and three double low-pressure cylinders and the generator on one shaft. Fictional; no drawing was followed.
+asset = "outline-turbine-set"
+title = "Turbine and generator (outline)"
+frame = "Metres, right-handed, Z up. The origin is on the machine floor under the middle low-pressure cylinder; X points to the high-pressure cylinder."
+groups = ["body"]
+stage = { min = [-37, -6.5, -0.5], max = [34, 6.5, 8] }
+[budget]
+triangles = 12000
+primitives = 8
+[materials]
+casing_blue = { color = "#5f7f92", metallic = 0.25, roughness = 0.5 }
+casing_grey = { color = "#a3adb1", metallic = 0.3, roughness = 0.5 }
+lagging = { color = "#c3c8c8", metallic = 0.45, roughness = 0.4 }
+dark = { color = "#3d454a", metallic = 0.3, roughness = 0.6 }
+[nodes]
+C_machine = { label = "Turbine and generator (outline)", assembly = true }
+D_floor = { parent = "C_machine", label = "Floor under its middle", pos = ["0", "0", "0"] }
+C_high_pressure = { parent = "C_machine", group = "body", label = "High-pressure cylinder" }
+C_low_pressure = { parent = "C_machine", group = "body", label = "Three low-pressure cylinders" }
+C_generator = { parent = "C_machine", group = "body", label = "Generator with its exciter" }
+C_shaft = { parent = "C_machine", group = "body", label = "Shaft and bearings" }
+[symmetry]
+single = []
+free = []

@@ -49,6 +49,9 @@ const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x
 /** In another page's frame (`?framed`): the picture and its bar alone, and the chosen part's words over it. It says two words to the page round it, and hears none (wiki 50-implementation, framed-page). */
 const FRAMED = new URLSearchParams(location.search).has("framed"), toFrame = (type: "ready" | "leave") => window.parent.postMessage({ type }, "*");
 
+/** The scene a component stands in, opened so that one sees into it. */
+const sceneOf = (scene: string) => "/?scene=" + encodeURIComponent(scene) + (FRAMED ? "&framed=" : "") + "#open=cut";
+
 export async function startComponentApp() {
   document.title = "Components · Synergon"; document.body.className = "room-app"; document.body.replaceChildren();
   const panel = h("aside", "cp-panel"), stage = h("main", "cp-stage"), canvas = h("div", "cp-canvas"), tip = h("div", "cp-tip"), tools = h("div", "cp-tools"), note = h("div", "cp-note"), move = h("section", "cp-move"), inside = h("div", "cp-inside");
@@ -339,6 +342,7 @@ export async function startComponentApp() {
     const other = p?.type && list.find((x) => x.id === p.type); if (other) fine("The same component on its own: ", link(other.label, hrefOf({ id: other.id })));
     if (!p && c.within?.length) fine("Part of: ", ...c.within.flatMap((w, i) => [i ? ", " : "", link(w.label, hrefOf({ id: w.id, part: w.part }))]));
     const about = p ? p.about : c.about; if (about) head.push(h("p", "cp-about", about));
+    if (!p && c.scene) fine("With everything in it: ", (() => { const a = link("Open the scene ↗", sceneOf(c.scene), "cp-out"); a.target = "_blank"; a.rel = "noopener"; return a; })());
     if (!p && c.runs) fine("At work in: ", ...c.runs.map((r) => { const a = link(r.label + " ↗", r.href, "cp-out"); a.target = "_blank"; a.rel = "noopener"; return a; }));
     tell([tab === "parts" ? "" : p?.id, tab], p?.label ?? c.label, [ALL, ...(p ? [undefined, ...above(p)].map((q): [string, () => At] => [q?.label ?? c.label, () => ({ ...at, ...onto(q) })]) : [])], head, body(tab),
       { name: tab === "facts" ? undefined : has.find((t) => t[0] === tab)?.[1], tabs: h("nav", "cp-tabs", ...has.map(([id, label]) => { const a = link(label, () => id === "run" ? hrefOf({ id: c.id, tab: id }) : to({ tab: id === "facts" ? undefined : id, fact: undefined })); if (id === tab) a.setAttribute("aria-current", "page"); return a; })) });
@@ -409,11 +413,13 @@ export async function startComponentApp() {
     run?.stop(); run?.aside?.remove(); reaching?.aside.remove(); run = reaching = undefined; gone = "";
     if (card !== next || !next) { view?.halt(); card = next; look = PLAIN; apart = 0; framed = ""; beside = undefined; ready = undefined; }
     // where the gallery stands is read as it is left: a scroll event may come when it is gone
-    if (shell.classList.contains("cp-all")) left = inside.querySelector(".cp-scroll")?.scrollTop ?? 0; shell.classList.toggle("cp-all", !card);
+    if (shell.classList.contains("cp-all")) left = inside.querySelector(".cp-scroll")?.scrollTop ?? 0; shell.classList.toggle("cp-all", !card && !FRAMED);
     if (!card) {
       part = work = through = undefined; gone = at.id ? "component" : ""; if (gone) { at = {}; write(); } view?.hide(); canvas.hidden = true; delete stage.dataset.state; tools.replaceChildren(); move.hidden = true; note.replaceChildren(FRAMED ? h("p", null, "This component is not here (any more).") : ""); drawList(); return;
     }
     at = real(); if (gone) write(); else if (hrefOf(at) !== location.hash) put({});
+    // what stands in it is a scene: in a frame that is what is asked for
+    if (FRAMED && card.scene) { location.replace(sceneOf(card.scene)); return; }
     if (FRAMED) caption.replaceChildren(...(part ? [h("strong", null, part.label), ...(part.about ? [h("p", null, part.about)] : [])] : []));
     const job = work?.job; work = workAt(card, at); through = card.work?.find((w) => w.id === at.reach); if (job !== work?.job) seen = new Set();
     const driven = work?.job.begin ? work.job : undefined, sim = at.tab === "run" || driven ? (await SIMULATIONS[card.id]!.load()).simulation : undefined; if (mine !== turn) return;
@@ -430,7 +436,7 @@ export async function startComponentApp() {
   addEventListener("click", () => { if (later) write(); }, true); addEventListener("popstate", () => clearTimeout(later));
   addEventListener("hashchange", () => { clearTimeout(later); at = readAt(location.hash); void go(); });
   addEventListener("keydown", (e) => { if ((e as KeyboardEvent).key !== "Escape") return; if (part && card?.id === at.id) set({ ...onto(), view: held() }); else if (FRAMED) toFrame("leave"); });
-  await go(); if (FRAMED) toFrame("ready");
+  await go(); if (FRAMED && !card?.scene) toFrame("ready");
 }
 
 /** A curve's values as a small line. */

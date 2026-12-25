@@ -1,5 +1,6 @@
 // Camera coordinates for sharing a local view. Orbit positions use the renderer's Y-up frame.
 import type { RoomPoint } from "../../shared/room.ts";
+import type { Opening } from "../../shared/building.ts";
 export interface PlanCamera {
   center: [number, number];
   zoom: number;
@@ -24,6 +25,8 @@ export interface RoomViewLink {
   look?: { yaw: number; pitch: number; fov: number };
   /** Information layers shown (per browser, not a scene edit): "cabling", "design". */
   layers?: string[];
+  /** How far the scene's buildings are open; left out: shut. */
+  open?: Opening;
 }
 /** The layers this viewer knows how to show. */
 export const VIEW_LAYERS = ["cabling", "design"] as const;
@@ -60,6 +63,7 @@ export function readRoomViewLink(hash: string): RoomViewLink | null {
       return null;
     if (v.eye !== undefined && typeof v.eye !== "boolean") return null;
     if (v.layers !== undefined && !layerList(v.layers)) return null;
+    if (v.open !== undefined && openingOf(v.open) === undefined) return null;
     if (
       v.look !== undefined &&
       (!record(v.look) ||
@@ -73,6 +77,10 @@ export function readRoomViewLink(hash: string): RoomViewLink | null {
     return null;
   }
 }
+/** An opening as a link writes it: "cut", or the number of a floor. */
+const openingOf = (v: unknown): Opening | undefined => v === "cut" ? "cut" : /^[1-9]\d?$/.test(String(v)) ? Number(v) : undefined;
+/** How far a link opens the scene's buildings: `#open=cut`, `#open=2` (the floor), or the view link's `open`. */
+export const readOpenLink = (hash: string): Opening => openingOf(new URLSearchParams(hash.slice(1)).get("open") ?? readRoomViewLink(hash)?.open) ?? "closed";
 /** The layers a link opens with: `#layers=cabling` (comma-separated) or the view link's `layers`; unknown names are left out. */
 export function readLayersLink(hash: string): string[] {
   const asked = new URLSearchParams(hash.slice(1)).get("layers")?.split(",") ?? readRoomViewLink(hash)?.layers ?? [];

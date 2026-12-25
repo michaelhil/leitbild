@@ -1,0 +1,36 @@
+# The can of the assembly with its foot, strainer and head, and the latch in the plate below. Millimetres; heights count from the lowest end of the foot. The middle of the fuel is at 1050.
+[look]
+edge = { value = 1, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: broken edges." }
+gap = { value = 0.3, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: air between parts that touch." }
+behind = { value = 0.5, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: every half body begins so far behind the plane at which the page cuts, so that no face lies in that plane." }
+
+[can]
+flats = { value = [219, 212], unit = "mm", fact = ["across-flats", ""], range = 1, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout to scale: 14 rows of 16.0 mm, one rod, 2 mm of room on each side: 212.0; and a wall of 3.5 mm." }
+high = { value = [225, 1985], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout: room of 1.69 m for the rods. Own: how far it reaches over foot and head." }
+
+[foot]
+outer = { value = [[69.5, 0], [72, 2.5], [72, 51], [68.8, 54.2], [68.8, 64], [72, 67.2], [72, 120], [99, 120], [99, 150], [103, 216], [103, 224.7]], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outside of the foot: radius and height. It stands in the plate as the layout has it; the groove takes the latch, the shoulder sits on the plate." }
+inner = { value = [[91.7, 224.7], [91.7, 216], [60, 150], [60, 0]], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the way of the lead through it." }
+neck = { value = [211.4, 91.7, 225, 262], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: six-sided upper end that fits into the can: across the flats, radius of its bore, heights." }
+bars = { value = [5, 90, 250, 262], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: bars that hold the rods: width, radius of the round they fill, heights." }
+socket = { value = [6.8, 4.1, 262.2, 277], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the socket on the bar in which the lower end of a rod is pinned: radii, heights. Drawn for the seven rods on the cut." }
+
+[strainer]
+disc = { value = [59.7, 10, 18], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius, lower and upper side." }
+hole = { value = [2, 4.8, 57], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of a hole, from one to the next, and how far from the middle the last may stand: 511 holes, 1.9 m/s." }
+drawn = { value = [9, 13], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: holes are drawn only so far from the cut: here, and in the larger picture of the foot." }
+
+[head]
+block = { value = [80, 1985.3, 2010], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: six-sided piece on the can: radius of its bore, heights." }
+collar = { value = [[80, 2010.3], [98, 2010.3], [98, 2030], [91, 2037], [91, 2090], [64, 2090], [64, 2074], [80, 2064]], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: round piece above it: radius and height. The lip inside is what the gripper takes hold of; the layout gives the height of the top." }
+
+[latch]
+claw = { value = [70.8, 88, 30, 54, 63.6], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: one of six spring claws: its nose, its back, its width, heights. The nose stands 1.2 mm into the groove." }
+count = { value = 6, unit = "count", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+
+# spec/rig.toml [ways]
+[ways]
+fingers = { value = [[0, -330, 0], [-720, 0, 0]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Forwards and aside; in truth they go up with the lid's plug." }
+assembly = { value = [[0, 0, 2200], [900, 0, 0], [0, 0, -2200]], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout: 2.2 m up, and free of the others. Own: set down beside them." }
+head = { value = [[0, 0, 150], [340, 0, 0]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up, and aside." }
+rods = { value = [[0, 0, 1800]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up, out of the can." }

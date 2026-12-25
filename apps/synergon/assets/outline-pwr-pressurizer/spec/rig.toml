@@ -1,0 +1,20 @@
+# The pressurizer of LD-01 in outline: steam over water that holds the pressure of the whole circuit. Fictional; no drawing was followed.
+asset = "outline-pwr-pressurizer"
+title = "Pressurizer (outline)"
+frame = "Metres, right-handed, Z up. The origin is on the floor under its columns."
+groups = ["body"]
+stage = { min = [-2, -2, -0.2], max = [2, 2, 15.8] }
+[budget]
+triangles = 12000
+primitives = 8
+[materials]
+lagging = { color = "#c3c8c8", metallic = 0.45, roughness = 0.4 }
+dark = { color = "#3d454a", metallic = 0.3, roughness = 0.6 }
+[nodes]
+C_machine = { label = "Pressurizer (outline)", assembly = true }
+D_floor = { parent = "C_machine", label = "Its origin", pos = ["0", "0", "0"] }
+C_shell = { parent = "C_machine", group = "body", label = "Shell" }
+C_columns = { parent = "C_machine", group = "body", label = "Columns" }
+[symmetry]
+single = []
+free = []

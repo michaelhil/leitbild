@@ -245,12 +245,12 @@ function solveLinear(A: number[][], b: number[]): number[] | null {
 }
 
 /** A room point (east, north, up metres) in the package frame of a person standing at (x, y) facing heading degrees. */
-export function roomToPackage(p: number[], spot: { x: number; y: number; heading: number }): V3 {
+export function roomToPackage(p: number[], spot: { x: number; y: number; z?: number; heading: number }): V3 {
   const h = spot.heading * RAD, dx = p[0] - spot.x, dy = p[1] - spot.y;
-  return [-Math.sin(h) * dx + Math.cos(h) * dy, p[2], Math.cos(h) * dx + Math.sin(h) * dy];
+  return [-Math.sin(h) * dx + Math.cos(h) * dy, p[2] - (spot.z ?? 0), Math.cos(h) * dx + Math.sin(h) * dy];
 }
 /** A package-frame point of a person standing at (x, y) facing heading degrees, in the room (east, north, up metres). */
-export function packageToRoom(p: number[], spot: { x: number; y: number; heading: number }): [number, number, number] {
+export function packageToRoom(p: number[], spot: { x: number; y: number; z?: number; heading: number }): [number, number, number] {
   const h = spot.heading * RAD, left = p[0], up = p[1], fwd = p[2];
-  return [spot.x + Math.cos(h) * fwd - Math.sin(h) * left, spot.y + Math.sin(h) * fwd + Math.cos(h) * left, up];
+  return [spot.x + Math.cos(h) * fwd - Math.sin(h) * left, spot.y + Math.sin(h) * fwd + Math.cos(h) * left, up + (spot.z ?? 0)];
 }

@@ -7,7 +7,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawn, spawnSync } from "bun";
-import { loadRoomLibrary } from "./room-library.ts";
+import { loadEditions } from "./room-library.ts";
 import { checkLiveApps, frameSrcMeta, loadLiveApps } from "./live-apps.ts";
 import { newRoom, RoomError, roomCommand, type ContentCtx, type RoomRecord } from "./room-model.ts";
 import { createRoomApi } from "./room-api.ts";
@@ -396,8 +396,8 @@ describe("app sessions (the Leitbild wiki's world/scenes-and-sessions.md, screen
 const ROOT_DIR = join(import.meta.dir, "..");
 const SCENE = "00000000-0000-4000-8000-000000000000";
 const work = mkdtempSync(join(tmpdir(), "synergon-live-content-"));
-let lib: Awaited<ReturnType<typeof loadRoomLibrary>>;
-beforeAll(async () => { lib = await loadRoomLibrary(join(work, "build")); }, 120_000);
+let lib: Awaited<ReturnType<typeof loadEditions>>;
+beforeAll(async () => { lib = await loadEditions(join(work, "build")); }, 120_000);
 afterAll(() => rmSync(work, { recursive: true, force: true }));
 
 const LOCAL_SELF = "http://127.0.0.1:4173";

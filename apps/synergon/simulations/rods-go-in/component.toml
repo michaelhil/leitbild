@@ -1,0 +1,21 @@
+# What the run of the shutdown rods needs beside the rods: how heavy lead is, and what only the picture needs. The laws are those with which LFR-01, our own simulated
+# plant, calculates its own rods; they are written again here, and the run is held against that plant's results (model.test.ts).
+label = "Lead round the shutdown rods, and the speeds of the picture"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+density-line = { value = "11441 kg/m3", unit = "kg/m3", label = "Density of lead, straight line back to 0 K", class = "decided", evidence = "As the plant simulation: a published fit for liquid lead." }
+density-slope = { value = 1.2795, label = "Density of lead: how many kg/m³ less for each degree", class = "decided", evidence = "As the plant simulation." }
+# what only the picture needs
+fetch-speed = { value = "0.9 m/s", unit = "m/s", label = "Magnet goes down to fetch a rod at", evidence = "Own choice. In truth 5 mm/s: it would take five minutes." }
+draw-speed = { value = "0.5 m/s", unit = "m/s", label = "Magnet draws a rod out at", evidence = "Own choice. In truth 5 mm/s." }
+aside-way = { value = "430 mm", unit = "mm", label = "Tungsten taken aside", evidence = "The size of the model." }
+aside-time = { value = "1.2 s", unit = "s", label = "Time for it", evidence = "Own choice. In truth it cannot be taken off at all." }
+latch-way = { value = "15 mm", unit = "mm", label = "Latch pushed back", evidence = "The size of the model." }
+bead-speed = { value = "0.25 m/s", unit = "m/s", label = "Beads: speed at full flow", evidence = "Own choice, so that an eye can follow them." }
+bead-step = { value = "150 mm", unit = "mm", label = "Beads: from one to the next", evidence = "The size of the model." }
+flow-rate = { value = "0.2 1/s", unit = "1/s", label = "How fast the flow changes when the pumps are set, share of full flow", evidence = "Own choice. In the plant the pumps run down in about 15 s." }

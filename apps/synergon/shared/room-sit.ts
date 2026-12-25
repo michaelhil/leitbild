@@ -11,6 +11,7 @@ import rawRig from "../assets/manikin/params/runtime-rig.toml";
 import { stripRuntime } from "./runtime-params.ts";
 import type { ChairAround, ChairDesk, ChairHandAim, AroundFrame } from "../viewer/src/person/chair-binding.ts";
 import type { Manifest } from "./manifest.ts";
+import { sameHeight } from "./building.ts";
 import { worldFrames, type KNode } from "./kinematics.ts";
 import { composeTrs, invertTrs } from "./pose.ts";
 import { quatRotate, type Vec3 } from "./math.ts";
@@ -36,7 +37,7 @@ function placed(src: SitSource, asset: AssetPlace) {
   /** a point of this asset's model frame in the room */
   const toRoom = (p: number[]): RoomPoint => roomPoint(asset, sub(p, a.anchor));
   /** a room point in this asset's model frame */
-  const fromRoom = (p: number[]): Vec3 => { const l = roomVector(-asset.yaw, [p[0] - asset.x, p[1] - asset.y, p[2]]); return [l[0] + a.anchor[0], l[1] + a.anchor[1], l[2] + a.anchor[2]]; };
+  const fromRoom = (p: number[]): Vec3 => { const l = roomVector(-asset.yaw, [p[0] - asset.x, p[1] - asset.y, p[2] - (asset.z ?? 0)]); return [l[0] + a.anchor[0], l[1] + a.anchor[1], l[2] + a.anchor[2]]; };
   const dirToRoom = (v: number[]): Vec3 => roomVector(asset.yaw, [v[0], v[1], v[2]]), dirFromRoom = (v: number[]): Vec3 => roomVector(-asset.yaw, [v[0], v[1], v[2]]);
   return { ...a, frames, rest, toRoom, fromRoom, dirToRoom, dirFromRoom };
 }
@@ -58,7 +59,7 @@ export function deskOf(assets: readonly AssetPlace[], src: SitSource, chair: Ass
   const forward = quatRotate(seat.q, X);
   let best: { desk: AssetPlace; ahead: number } | undefined;
   for (const i of assets) {
-    if (i.id === chair.id) continue;
+    if (i.id === chair.id || !sameHeight(i, chair)) continue;
     const d = placed(src, i);
     if (!d || !isDesk(d)) continue;
     const edge = frameIn(d, c, "D_desk_front_edge");

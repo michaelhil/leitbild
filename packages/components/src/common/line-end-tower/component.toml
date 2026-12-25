@@ -1,0 +1,46 @@
+# The last tower of an overhead line for 420 kV, with the three phases and two earth wires that go from it to the portal of a switchyard. Fictional: drawn from
+# published heights and distances of Nordic lines, everything else is our own. For understanding and planning, not for carrying out work.
+label = "Last tower of a 420 kV line"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+limits = { value = "A fictional tower. Its main heights and distances follow published figures; everything else is our own choice. It is no drawing of a real one, and its strength was not calculated.", label = "Our own, no real plant" }
+function = { value = "Ends an overhead line in front of a switchyard: it takes the full pull of the line on one side and hands the wires down to the yard's portal on the other. The two wires at the top are earthed and catch lightning.", label = "What it does" }
+sources = { value = [
+  "[1] Guide to the design of open-air substations, quoting IEC 61936-1, https://electrical-equipment-factory.com/blog/air-insulated-substation-design-guide, read",
+], label = "Sources" }
+height = { value = "30 m", range = 3, label = "Height", class = "decided", evidence = "Applications of Nordic grid owners for 420 kV lines, extracts: about 25 to 30 m up to the arm and 36 m in all for a tower along the line; the last one is lower, because the portal is only 20 m high." }
+arm-height = { value = "24 m", range = 2, label = "Height of the arm", class = "decided", evidence = "The lower end of the 25 to 30 m that applications of Nordic grid owners name, as above." }
+phase-step = { value = "7.5 m", label = "From phase to phase at the tower", class = "decided", evidence = "Applications of Nordic grid owners for 420 kV lines, extracts: 9 to 10 m along the line; closer here, because the next circuit stands 21 m beside it." }
+span = { value = "100.5 m", label = "From the tower to the portal", class = "decided", evidence = "Own; about 330 m from tower to tower further out." }
+voltage = { value = "420 kV", label = "Highest voltage between two phases", class = "decided", evidence = "The voltage of the grid the plant feeds." }
+clearance-earth = { value = "3.4 m", label = "Least distance in air from a live part to anything earthed", class = "document", evidence = "[1] for an impulse of 1,425 kV." }
+
+[types.tower]
+is = "machine-part"
+label = "Tower"
+[types.tower.properties]
+function = { value = "Two lattice legs and an arm. It must stand when the line pulls on one side only." }
+material = { value = "Steel angles, galvanized, bolted together" }
+[types.wires]
+is = "machine-part"
+label = "Phases with their insulators"
+[types.wires.properties]
+function = { value = "Three phases. Strings of insulators hold them at the tower and at the portal; a wire hangs down to the first apparatus of the yard." }
+[types.earth-wires]
+is = "machine-part"
+label = "Earth wires"
+[types.earth-wires.properties]
+function = { value = "Catch lightning and lead it to the ground. Optical fibres inside one of them carry the signals of the protection." }
+
+[parts]
+tower = { is = "./tower" }
+wires = { is = "./wires" }
+earth-wires = { is = "./earth-wires" }
+
+[carried.synergon]   # the scene it stands in (apps/synergon/scenes/standing.ts)
+scene = "1f0c5a52-7c1e-4b7a-9d53-0a6e2b9c4d03"

@@ -1,0 +1,5 @@
+{"parts":{
+"C_shell casing_grey":[232.91,0,0,3.633,2.1976,0.5118,1.1207,0,0,0],
+"C_boxes casing_blue":[71.117,0,0,2.92,5.0386,0.225,0.2488,0,0,0],
+"C_legs dark":[13.8,0,0,0.45,3.0241,0.488,0.0274,0,0,0]},
+"materials":{"casing_grey":"3bdfaf5bc919","casing_blue":"b57de47a3f75","dark":"46d1978f5f05"}}

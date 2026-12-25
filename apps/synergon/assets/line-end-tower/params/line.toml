@@ -1,0 +1,26 @@
+# The tower and its span. Lists name their numbers in the evidence, in order. "Own" means our own choice.
+
+[line]
+long = { value = 100.5, unit = "m", fact = "span", class = "assumed", basis = "convention", tier = "layout", evidence = "As the facts say." }
+phases = { value = [7.5, 0, -7.5], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: places at the tower, from left to right, as the facts say." }
+portal_phases = { value = [5.5, 0, -5.5], unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The switchyard row's places." }
+heights = { value = [23.4, 20], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: of the strings at the tower and at the portal." }
+sag = { value = 2, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Computed for about 90 m at a low pull, as a yard's portals need." }
+hang = { value = [4.6, 4.2], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from the tower and from the portal to the live end." }
+string = { value = 3.7, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: length of a string of insulators." }
+down = { value = [3, 7.5], unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The row's first apparatus: beyond the portal, height of its terminal." }
+wire = { value = 0.02, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius." }
+peaks = { value = [3.75, 30.02], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the two peaks from the middle, height." }
+portal_legs = { value = [10.5, 20.9], unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The row's portal: its legs from the middle, their height." }
+
+[tower]
+leg = { value = [2.6, 1], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: width of a leg at its foot and under the arm." }
+arm = { value = [17.6, 1.2], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: length, width and height." }
+top = { value = 24, unit = "m", fact = "arm-height", class = "assumed", basis = "convention", tier = "layout", evidence = "As the facts say." }
+fields = { value = [14, 16, 5], unit = "count", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: fields of a leg, of the arm and of a peak." }
+bars = { value = [0.075, 0.04], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radii of long and slanting bars." }
+foot = { value = [1, 0.5], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: one of four feet of a leg: side, height." }
+peak = { value = 0.1, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width of a peak at its tip." }
+
+[post]
+insulator = { value = [0.09, 0.17, 9, 10], unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: core and sheds in metres, how many sheds, sides." }

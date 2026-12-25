@@ -1,0 +1,54 @@
+# The two drives on the lid, and the order in which the left one comes off. Millimetres; heights from the top of the lid. Sizes across count from the axis of each rod; the screw stands
+# on the outer side.
+[gate]
+ring = { value = [62, 150, 45, 78, 140], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: bore, outside, heights of the two halves of the body." }
+arc = { value = 142, unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far round the wall between the halves goes; the slide needs the rest." }
+bonnet = { value = [142, 296, 92, 12], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: pocket for the open slide: from, to, how deep, thickness." }
+slide = { value = [75, 73, 48, 75], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half its length, how deep, from height to height." }
+travel = { value = 139, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from open to shut." }
+
+[drive]
+width = { value = 300, unit = "mm", fact = "drive-width", class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout: 0.30 m across." }
+height = { value = 2.5, unit = "m", fact = "drive-height", range = 0.05, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: 1.4 m for the rod, the rest for magnet, screw and motor." }
+tube = { value = [120, 130, 160, 1995], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: housing, inside and outside, from and to." }
+foot = { value = [119.6, 142, 64, 156], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: inside of the flange and its underside; in the light one a plate closes it and catches the spring: its bore and its top." }
+top = { value = [1995, 2025, 16], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: closing plate, and the hole for the shaft." }
+seal = { value = [12.6, 15.8, 1998, 2024], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: seal round the shaft, the only thing here that turns in one." }
+bolts = { value = [140, 13, 9], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: circle, across the flats, height of the head. Only the heads are drawn." }
+bolt_count = { value = 12, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+gasket = { value = [122, 131, 140.3, 141.7], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+
+[screw]
+at = { value = 85, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from the axis of the rod to the screw." }
+size = { value = [12, 10, 40, 172, 2024], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius outside and in the thread, distance from turn to turn as drawn (coarser than it is), from, to." }
+guide = { value = [8, 172, 1976], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the smooth rod on the other side." }
+yokes = { value = [64, 119, 158, 172, 1975, 1993], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: rings that hold both: inside, outside, heights of the lower and of the upper." }
+
+[magnet]
+pot = { value = [46, 40, 22, 1351, 1365, 1427, 1441], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of the iron, of the coil, of the core; heights." }
+hanger = { value = [14, 1640], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: rod that carries it, up to the arm." }
+arm = { value = [14, 1640, 1670], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half its width, from height to height." }
+nut = { value = [20, 12.6, 1610, 1700], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: nut on the screw: radius, bore, heights." }
+guide = { value = [14, 8.5, 1625, 1685], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: sleeve on the smooth rod." }
+
+[spring]
+wire = { value = [6, 112.5], unit = "mm", range = 0.5, class = "assumed", basis = "convention", tier = "critical", evidence = "Own sum: wire of 12 mm, 225 mm across." }
+room = { value = [1590, 1975], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "Own sum: from the pusher to the upper ring when the rod is out." }
+tilt = { value = 4, unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: each ring leans a little, as a turn does." }
+pusher = { value = [48, 56, 117, 1351, 1574, 1590], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: bore and outside of its tube, radius of its plate, heights." }
+
+[motor]
+body = { value = [[13, 2027], [62, 2027], [62, 2042], [40, 2046], [40, 2060], [56, 2064], [56, 2330], [48, 2345], [13, 2345]], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: housing [radius, height]." }
+fins = { value = [62, 3, 2080, 2315], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: outer radius, thickness, from, to." }
+fin_count = { value = 20, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+sensor = { value = [[0, 2345.3], [34, 2345.3], [34, 2455], [24, 2470], [24, 2500], [0, 2500]], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the sensor that counts its turns." }
+box = { value = [8, 112, 55, 2027, 2190], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: box for the cables: from, to, half its depth, heights." }
+gland = { value = [14, 40, 2110], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where the cable goes in: radius, length, height." }
+
+# spec/rig.toml [ways]: the left drive comes off in one piece and is set down on the far side of the other; there it comes apart.
+[ways]
+bolts = { value = [[0, 0, 100]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up." }
+drive = { value = [[0, 0, 2450], [1000, 0, 0], [0, 0, -2450]], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own. Straight up, over the drive beside it, and down behind that one." }
+gasket = { value = [[0, 0, 60], [0, -500, 0]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off the gate." }
+motor = { value = [[0, 0, 350]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up, off the shaft." }
+screw = { value = [[0, 0, -2050]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Down, out of the open foot, with the magnet on it." }

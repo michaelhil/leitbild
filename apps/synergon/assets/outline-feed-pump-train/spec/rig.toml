@@ -1,0 +1,23 @@
+# One of the three trains that press the water into the steam generators of LD-01, in outline: booster pump, motor, gear and main pump on one base. Fictional; no drawing was followed.
+asset = "outline-feed-pump-train"
+title = "Main feed pump train (outline)"
+frame = "Metres, right-handed, Z up. The origin is on the floor under its middle; the main pump is at +X."
+groups = ["body"]
+stage = { min = [-7.2, -2.2, -0.2], max = [7.2, 2.2, 3.6] }
+[budget]
+triangles = 12000
+primitives = 8
+[materials]
+motor_green = { color = "#4f7a68", metallic = 0.2, roughness = 0.5 }
+casing_grey = { color = "#a3adb1", metallic = 0.3, roughness = 0.5 }
+casing_blue = { color = "#5f7f92", metallic = 0.25, roughness = 0.5 }
+dark = { color = "#3d454a", metallic = 0.3, roughness = 0.6 }
+[nodes]
+C_machine = { label = "Main feed pump train (outline)", assembly = true }
+D_floor = { parent = "C_machine", label = "Floor under its middle", pos = ["0", "0", "0"] }
+C_motor = { parent = "C_machine", group = "body", label = "Motor" }
+C_pumps = { parent = "C_machine", group = "body", label = "Booster pump and main pump" }
+C_gear = { parent = "C_machine", group = "body", label = "Gear and base" }
+[symmetry]
+single = []
+free = []

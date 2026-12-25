@@ -1,0 +1,20 @@
+# One of the two heaters of LD-01 that warm the feed water with steam from the turbine, in outline. Fictional; no drawing was followed.
+asset = "outline-feed-heater"
+title = "Feed heater (outline)"
+frame = "Metres, right-handed, Z up. The origin is on the floor under its middle; it lies along X."
+groups = ["body"]
+stage = { min = [-6.3, -1.5, -0.2], max = [6.3, 1.5, 2.7] }
+[budget]
+triangles = 12000
+primitives = 8
+[materials]
+lagging = { color = "#c3c8c8", metallic = 0.45, roughness = 0.4 }
+dark = { color = "#3d454a", metallic = 0.3, roughness = 0.6 }
+[nodes]
+C_machine = { label = "Feed heater (outline)", assembly = true }
+D_floor = { parent = "C_machine", label = "Floor under its middle", pos = ["0", "0", "0"] }
+C_shell = { parent = "C_machine", group = "body", label = "Shell" }
+C_saddles = { parent = "C_machine", group = "body", label = "Saddles" }
+[symmetry]
+single = []
+free = []

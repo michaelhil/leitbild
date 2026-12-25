@@ -1,0 +1,4 @@
+{"parts":{
+"C_cabinets cabinet_grey":[45.116,0.12,0,1.15,0.0869,0.7373,0.3748,0,0,0],
+"C_cabinets cabinet_dark":[6.984,0.0967,0.003,0.2511,0.0671,0.8099,0.2094,0.0009,0.0024,0.0606]},
+"materials":{"cabinet_grey":"cd13490b815f","cabinet_dark":"93bdacca6833"}}

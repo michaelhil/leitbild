@@ -1,0 +1,140 @@
+# The air cooling of the reactor vessel of LFR-01, our own fictional lead-cooled plant: outside air falls round the vessel, rises along it and carries
+# away what the core still makes, without a fan. Fictional: its sizes are that plant's, worked out by us; no drawing of a real plant was followed.
+# Its facts (duty, masses, materials, what must be off first) are the shared component's (packages/components/src/common/vessel-air-cooling); the build does not read them;
+# a test compares the sizes that are drawn too (`fact` in params/).
+#
+# Names: a part of the shared component called "cold-duct" is the node C_cold_duct here. The two vessels, the lead, the pit, the ring that carries the vessels and the ground belong to
+# other components or to the building; they are tagged `surroundings`.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the vessel's axis, at the underside of the pit's floor; the ground is at 13.1. The stack stands towards -X, and so the
+# cut through y = 0 shows its whole way. In the plant's own plan -X is the direction of 196 degrees (from east towards north), so a scene turns this model by 16.
+# True to scale, but for three things that the page says: a piece is left out of ducts and stack, the ducts lead straight outwards, and the stack's line goes through the vessel's axis
+# (in the plant it passes 1.0 m beside it).
+asset = "vessel-air-cooling"
+title = "Air cooling of the reactor vessel"
+frame = "Metres, right-handed, Z up. The origin is on the vessel's axis, at the underside of the pit's floor; the ground is at 13.1. The stack stands towards -X."
+groups = ["vessel", "rings", "around", "ducts", "damper", "air"]
+stage = { min = [-12.8, -7.8, -0.1], max = [10.0, 7.8, 17.4] }
+whole = ["C_air_low", "C_air_middle", "C_air_high", "C_ribs", "C_guard_vessel"]
+
+# For the reactor building: what stands in the pit round the vessel. The building draws pit, ducts, inlets and stack itself, and a scene leaves the vessels to their own model.
+[light]
+groups = ["rings"]
+triangles = 6000
+
+[materials]
+vessel_steel  = { color = "#83898c", metallic = 0.35, roughness = 0.6 }
+guard_steel   = { color = "#6f787d", metallic = 0.35, roughness = 0.62 }
+rib_steel     = { color = "#565f64", metallic = 0.35, roughness = 0.6 }
+lid_steel     = { color = "#a0a5a4", metallic = 0.3, roughness = 0.6 }
+support_steel = { color = "#7f8a86", metallic = 0.3, roughness = 0.6 }
+sheet_steel   = { color = "#c4c9ca", metallic = 0.55, roughness = 0.42 }
+wool          = { color = "#d9c690", metallic = 0.0, roughness = 0.95 }      # insulation: found at once in the cut
+duct_steel    = { color = "#a9bac4", metallic = 0.35, roughness = 0.5 }      # cold ways bluish
+warm_steel    = { color = "#c0aa9c", metallic = 0.35, roughness = 0.5 }      # warm ways reddish
+damper_paint  = { color = "#4f7d8c", metallic = 0.1, roughness = 0.55 }
+leaf_paint    = { color = "#e0b13a", metallic = 0.0, roughness = 0.55 }      # what moves
+spring_red    = { color = "#c2543c", metallic = 0.2, roughness = 0.4 }       # what opens it when the power goes
+drive_paint   = { color = "#4b6472", metallic = 0.05, roughness = 0.55 }
+clutch_steel  = { color = "#8b949a", metallic = 0.7, roughness = 0.38 }
+switch_paint  = { color = "#7f9a78", metallic = 0.1, roughness = 0.55 }
+plug_dark     = { color = "#3b3f44", metallic = 0.1, roughness = 0.6 }
+fastener      = { color = "#4c5054", metallic = 0.6, roughness = 0.48 }
+concrete      = { color = "#b9b6ad", metallic = 0.0, roughness = 0.95 }
+ground        = { color = "#a79f8c", metallic = 0.0, roughness = 0.98 }
+lead_warm     = { color = "#94867f", metallic = 0.4, roughness = 0.3 }
+air_cold      = { color = "#2f78c4", metallic = 0.0, roughness = 0.6 }
+air_low       = { color = "#c9a23c", metallic = 0.0, roughness = 0.6 }
+air_middle    = { color = "#d9812f", metallic = 0.0, roughness = 0.6 }
+air_high      = { color = "#d4532a", metallic = 0.0, roughness = 0.6 }
+
+[nodes]
+C_vessel_air_cooling = { label = "Air cooling of the reactor vessel", assembly = true }
+D_floor = { parent = "C_vessel_air_cooling", label = "Ground level, on the vessel's axis", pos = ["0", "0", "ground.z[1]"] }
+
+# ---- what is cooled; both vessels and the lead have a page of their own
+C_vessel = { parent = "C_vessel_air_cooling", group = "vessel", label = "Reactor vessel with its lid, in outline (not a part)", tags = ["surroundings"] }
+C_lead = { parent = "C_vessel", group = "vessel", label = "Lead; the core and the machines in it are left out", tags = ["surroundings"] }
+C_guard_vessel = { parent = "C_vessel_air_cooling", group = "vessel", label = "Guard vessel, in outline (not a part)", joints = ["J_grows"], tags = ["surroundings"] }
+C_ribs = { parent = "C_guard_vessel", group = "vessel", label = "Ribs on the guard vessel" }
+
+# ---- in the gap between the guard vessel and the wall of the pit
+C_baffle = { parent = "C_vessel_air_cooling", group = "rings", label = "Baffle: cold air falls outside it, warm air rises inside" }
+C_hole_ring = { parent = "C_baffle", group = "rings", label = "Ring with holes: spreads the air round the vessel" }
+C_concrete_shield = { parent = "C_vessel_air_cooling", group = "rings", label = "Insulated sheet before the concrete" }
+
+# ---- the building, only behind the cut
+C_pit = { parent = "C_vessel_air_cooling", group = "around", label = "Pit of concrete (not a part)", tags = ["surroundings"] }
+C_support_ring = { parent = "C_pit", group = "around", label = "Ring that carries both vessels (not a part)", tags = ["surroundings"] }
+C_ground = { parent = "C_vessel_air_cooling", group = "around", label = "Ground (not a part)", tags = ["surroundings"] }
+
+# ---- the ways of the air
+C_cold_duct = { parent = "C_vessel_air_cooling", group = "ducts", label = "Cold duct, one of four, drawn without its near side; 3.5 m left out", rpy = ["0", "0", "ducts.at[0]"] }
+C_inlet = { parent = "C_cold_duct", group = "ducts", label = "Inlet with louvres" }
+C_other_ducts = { parent = "C_vessel_air_cooling", group = "ducts", label = "The other three cold ducts with inlets, dampers and drives" }
+C_warm_duct = { parent = "C_vessel_air_cooling", group = "ducts", label = "Warm duct to the stack" }
+C_stack = { parent = "C_vessel_air_cooling", group = "ducts", label = "Stack, lower piece; 24.4 m left out" }
+C_stack_top = { parent = "C_stack", group = "ducts", label = "Stack, upper end; in truth 28 m above ground" }
+
+# ---- one damper with its drive, in the direction of its duct
+C_damper = { parent = "C_vessel_air_cooling", group = "damper", label = "Frame of the damper", rpy = ["0", "0", "ducts.at[0]"], from = [-85, 25] }
+C_damper_leaf = { parent = "C_damper", group = "damper", label = "Leaf of the damper on its axle", joints = ["J_leaf"], from = [-85, 25] }
+C_damper_spring = { parent = "C_damper", group = "damper", label = "Spring that opens it", from = [-85, 25] }
+C_end_switch = { parent = "C_damper", group = "damper", label = "End switch: damper open", from = [-85, 25] }
+C_drive_clutch = { parent = "C_damper", group = "damper", label = "Magnet clutch", from = [-85, 25] }
+C_damper_drive = { parent = "C_damper", group = "damper", label = "Drive with motor and hand crank", from = [-85, 25] }
+C_drive_bolts = { parent = "C_damper", group = "damper", label = "Bolts of the drive", from = [-85, -15] }
+C_drive_plug = { parent = "C_damper", group = "damper", label = "Cable plug", from = [-85, 25] }
+
+# ---- the air as it is drawn
+C_air_in = { parent = "C_cold_duct", group = "air", label = "Air that comes in", tags = ["surroundings"], joints = ["J_air_in"] }
+C_air_duct = { parent = "C_cold_duct", group = "air", label = "Air that falls in the duct", tags = ["surroundings"], joints = ["J_air_duct"] }
+C_air_down = { parent = "C_vessel_air_cooling", group = "air", label = "Cold air that falls outside the baffle", tags = ["surroundings"], joints = ["J_air_down"] }
+C_air_right = { parent = "C_vessel_air_cooling", group = "air", label = "Air that turns under the baffle, right", tags = ["surroundings"], joints = ["J_air_right"] }
+C_air_left = { parent = "C_vessel_air_cooling", group = "air", label = "Air that turns under the baffle, left", tags = ["surroundings"], joints = ["J_air_left"] }
+C_air_low = { parent = "C_vessel_air_cooling", group = "air", label = "Air that rises along the vessel, a third warmed", tags = ["surroundings"], joints = ["J_air_low"] }
+C_air_middle = { parent = "C_vessel_air_cooling", group = "air", label = "Air that rises along the vessel, two thirds warmed", tags = ["surroundings"], joints = ["J_air_middle"] }
+C_air_high = { parent = "C_vessel_air_cooling", group = "air", label = "Air that rises along the vessel, warm", tags = ["surroundings"], joints = ["J_air_high"] }
+C_air_out = { parent = "C_vessel_air_cooling", group = "air", label = "Warm air on its way to the stack", tags = ["surroundings"], joints = ["J_air_out"] }
+C_air_stack = { parent = "C_vessel_air_cooling", group = "air", label = "Warm air in the stack: its lightness pulls all the rest", tags = ["surroundings"], joints = ["J_air_stack"] }
+
+# ---- connections: z points out
+D_air_in = { parent = "C_inlet", label = "Outside air in, one of four inlets", pos = ["inlet.hood[2][0]", "0", "(inlet.hood[2][1] + inlet.hood[2][3]) / 2"], rpy = ["0", "pi / 2", "0"] }
+D_air_out = { parent = "C_stack_top", label = "Warm air out, top of the stack", pos = ["stack.x", "0", "stack.upper[1]"] }
+D_drive_power = { parent = "C_damper", label = "Power and signals of the drive", pos = ["drive.plug[0]", "drive.plug[1]", "drive.plug[3]"], rpy = ["pi / 2", "0", "0"] }
+
+[joints]
+J_leaf = { type = "revolute", axis = [0, 1, 0], pos = ["damper.axis[0]", "0", "damper.axis[1]"], rpy = ["0", "0", "0"], lower = "0", upper = "leaf.turn", neutral = "0", kind = "adjustment", evidence = "assumed", locked = false, says = ["Open", "Shut"] }
+J_grows = { type = "prismatic", axis = [0, 0, -1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "guard.grows[0]", upper = "guard.grows[1]", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_air_in = { type = "prismatic", axis = [-1, 0, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "arrows.step", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_air_duct = { type = "prismatic", axis = [0, 0, -1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "arrows.step", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_air_down = { type = "prismatic", axis = [0, 0, -1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "arrows.step", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_air_right = { type = "prismatic", axis = [-1, 0, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "arrows.step", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_air_left = { type = "prismatic", axis = [1, 0, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "arrows.step", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_air_low = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "arrows.step", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_air_middle = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "arrows.step", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_air_high = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "arrows.step", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_air_out = { type = "prismatic", axis = [-1, 0, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "arrows.step", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_air_stack = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "arrows.step", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+
+[motion]
+J_leaf = ["C_damper_leaf"]
+J_grows = ["C_guard_vessel", "C_ribs"]
+J_air_in = ["C_air_in"]
+J_air_duct = ["C_air_duct"]
+J_air_down = ["C_air_down"]
+J_air_right = ["C_air_right"]
+J_air_left = ["C_air_left"]
+J_air_low = ["C_air_low"]
+J_air_middle = ["C_air_middle"]
+J_air_high = ["C_air_high"]
+J_air_out = ["C_air_out"]
+J_air_stack = ["C_air_stack"]
+
+# ---- how it is taken apart: one drive off its damper. Baffle, ducts and stack stay for the life of the plant.
+[ways]
+C_drive_plug = { moves = "ways.drive_plug" }
+C_drive_bolts = { moves = "ways.drive_bolts" }
+C_damper_drive = { moves = "ways.damper_drive" }
+C_drive_clutch = { moves = "ways.drive_clutch" }
+C_end_switch = { moves = "ways.end_switch" }

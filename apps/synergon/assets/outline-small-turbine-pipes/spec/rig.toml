@@ -1,0 +1,25 @@
+# The way of steam and water round one turbine set of LFR-01, between the bridge from the reactor, the turbine, the condenser, the feed tank, the pumps and the heaters:
+# paths, not real pipes. No supports, valves or insulation are drawn. Fictional; no drawing was followed.
+asset = "outline-small-turbine-pipes"
+title = "Pipes of a turbine set (paths)"
+frame = "Metres, right-handed, Z up, in the turbine hall's plan: X to the east, Y to the north. The origin is on the ground floor, in the middle of the unit's share of the hall."
+groups = ["body"]
+stage = { min = [-12, -20, -3], max = [12, 19, 16] }
+[budget]
+triangles = 16000
+primitives = 5
+[materials]
+steam = { color = "#c9583f", roughness = 0.55 }
+feedwater = { color = "#4c8f6b", roughness = 0.55 }
+condensate = { color = "#7fb0a4", roughness = 0.55 }
+seawater = { color = "#3f7fa6", roughness = 0.55 }
+[nodes]
+C_pipes = { label = "Pipes of a turbine set (paths)", assembly = true }
+D_floor = { parent = "C_pipes", label = "Ground floor, middle of the unit's share", pos = ["0", "0", "0"] }
+C_steam = { parent = "C_pipes", group = "body", label = "Steam from the reactor to the turbine, and a branch to the top heater" }
+C_condensate = { parent = "C_pipes", group = "body", label = "Water from the condenser to the feed tank, and from the top heater to the heater before it" }
+C_feedwater = { parent = "C_pipes", group = "body", label = "Feedwater: tank, pumps, heaters, reactor" }
+C_seawater = { parent = "C_pipes", group = "body", label = "Sea water to the condenser and back" }
+[symmetry]
+single = []
+free = []

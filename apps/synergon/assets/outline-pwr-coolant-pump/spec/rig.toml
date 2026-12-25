@@ -1,0 +1,22 @@
+# One of the four coolant pumps of LD-01 in outline: it hangs under a steam generator, its motor in one closed can with it, so that no shaft has to be sealed. Fictional; no drawing was followed.
+asset = "outline-pwr-coolant-pump"
+title = "Coolant pump (outline)"
+frame = "Metres, right-handed, Z up. The origin is where its casing meets the steam generator; it hangs down from there."
+groups = ["body"]
+stage = { min = [-1.4, -1.4, -7], max = [1.4, 1.4, 1.2] }
+[budget]
+triangles = 12000
+primitives = 8
+[materials]
+steel = { color = "#b9c1c4", metallic = 0.5, roughness = 0.4 }
+dark = { color = "#3d454a", metallic = 0.3, roughness = 0.6 }
+paint = { color = "#7d98a3", metallic = 0.2, roughness = 0.5 }
+[nodes]
+C_machine = { label = "Coolant pump (outline)", assembly = true }
+D_floor = { parent = "C_machine", label = "Its origin", pos = ["0", "0", "0"] }
+C_casing = { parent = "C_machine", group = "body", label = "Casing of the pump" }
+C_motor = { parent = "C_machine", group = "body", label = "Motor in its can" }
+C_cooler = { parent = "C_machine", group = "body", label = "Cooler of the motor" }
+[symmetry]
+single = []
+free = []

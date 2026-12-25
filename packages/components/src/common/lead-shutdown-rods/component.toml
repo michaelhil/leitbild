@@ -1,0 +1,320 @@
+# Two of the twelve shutdown rods of LFR-01, a simulated lead-cooled plant: a heavy one that sinks and a light one that is pushed, each with its drive on the lid.
+# The plant is fictional and our own, and so are these rods. For understanding and planning, not for carrying out work.
+#
+# Does the value set fit together? (own arithmetic; the test of the same name repeats it. Lead of 550 °C weighs 10,388 kg/m3)
+#   heavy rod   139 kg of absorber in 13 l and 70 kg of tungsten alloy in 4 l: 209 kg in 17 l. The lead it pushes aside weighs 177 kg. Left: 32 kg = 318 N.
+#               Without the tungsten: 139 kg against 135 kg of lead: 39 N. The pumps press up with 40.
+#   pumps       0.80 bar in the core; the throttle at the foot lets 5 % of it act on 100 cm2: 40 N.
+#   light rod   45.5 kg in 13 l: the lead lifts it with 878 N. Spring 2,000 N at the top, 1,000 at the bottom.
+#   spring      wire 12 mm, 225 mm across (middle), 25 turns: 719 N for each metre; over 1.4 m it loses 1,000 N. Pressed together it is 0.30 m long and has 0.385.
+#               Stress in the wire at the top: 710 MPa, as much as good spring steel bears for long when it is cool. That is why it stands above the lid.
+#   tube        209.9 mm inside: 346 cm2, of which the rod fills 100: 29 %.
+#   stem        a closed tube of 24 mm, 1.5 mm thick, 4.9 m long, 4 kg, with 4 kg of iron at its head. It pushes 6.8 kg of lead aside when the rod is out, and 13.4 when it is in:
+#               a little weight at the top (12 N), 53 N upwards at the bottom. The plant leaves it out. With it the heavy rod would come in about 0.1 s later.
+label = "Shutdown rods in lead"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+function = { value = "Two of the twelve rods that stop a reactor cooled with liquid lead. Magnets hold them above the core. When the magnets let go, the rods have to go in, and in lead that is not a matter of course. Fictional, for understanding, not for work.", label = "What they do" }
+how-it-works = { value = "Each rod hangs on a thin stem from a magnet in its drive on the lid. The left one is heavy: 70 kg of tungsten alloy sit on its absorber, and it sinks. The right one is light and would float: a strong spring pushes it in, and a latch keeps it there. There are six rods of each kind, and the six of one kind alone can stop the reactor.", label = "How they work" }
+what-is-drawn = { value = "A rod with its drive is 9.5 m long and at most 30 cm wide. So the lower and the upper end stand side by side, each to scale; 1.8 m between them are left out. The narrow picture in the middle shows the whole, unbroken, one third as large. Of everything hollow only the back half is drawn.", label = "What you see here" }
+steel-floats = { value = "Lead is a third heavier than steel, so a rod of steel floats up in it. The part of our heavy rod that stops the chain reaction is only 3 % heavier than lead: of its 139 kg, 4 are left down there. The pumps, which press lead up through the core, are enough to keep it out. So tungsten sits on it.", label = "Steel floats in lead", class = "computed", evidence = "From the masses and volumes below. The density is our choice: the least that [1] asks for." }
+two-ways = { value = "The six heavy rods and the six light rods work in different ways on purpose. What stops the one kind does not stop the other: dirt in the tubes and strong pumps slow the heavy rods; a broken spring stops the light ones.", label = "Why two kinds" }
+drive-and-rod = { value = "The drive knows where its magnet stands, not where the rod is. After the magnet has let go, only the rod's own end switches tell: two coils round its tube, one where the rod hangs when it is out, one below the core. Lead is opaque: nobody can look.", label = "Two readings, never one" }
+sources = { value = [
+  "[1] Patent on borides of heavy metals for shutdown rods in lead, 2018, https://patents.google.com/patent/CN108369826B/en, read",
+  "[2] Calculated fall of a control rod in lead-bismuth, 2022, https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9672312/fullTextXML, read",
+  "[3] Final report on the design of a lead-cooled demonstrator of 300 MW, summary, https://cordis.europa.eu/project/id/249668/reporting, read",
+  "[4] Study of shutdowns of a plant of 280 MW with lead-bismuth, 2022, https://www.frontiersin.org/journals/energy-research/articles/10.3389/fenrg.2022.1088706/full, read",
+  "[5] Tests of a full-size rod that rises by itself in lead-bismuth, 2017, abstract, https://publications.crs4.it/pubdocs/2017/KLPMV17, extract",
+  "[6] Papers on a safety rod for sodium and on a coil that feels it at the bottom, abstracts, https://scite.ai/authors/r-veerasamy-MaY2Rp, extract",
+], label = "Sources" }
+# the way in
+stroke = { value = "1.4 m", unit = "m", label = "Way from out to in", class = "decided", evidence = "1.3 m of core and 0.1 m of room above it." }
+delay = { value = "0.5 s", unit = "s", label = "From the order to the first movement", class = "decided", evidence = "Own, as in the study of [4]: switches, the magnet's field that has to die away, and the first pull." }
+limit = { value = "3 s", unit = "s", label = "Longest time allowed from the order to quite in", class = "decided", evidence = "Own. [4] lets its rods take 3 s for the fall alone. Later than this there is an alarm." }
+heavy-fall = { value = "2.5 s", unit = "s", range = 0.1, label = "Heavy rod: from the order to quite in, pumps running", class = "computed", evidence = "As the plant simulation calculates it; the run on this page shows it. In lead of 335 °C 2.7 s." }
+light-fall = { value = "1.45 s", unit = "s", range = 0.05, label = "Light rod: the same", class = "computed", evidence = "The same." }
+test-fall = { value = "2.5 s", unit = "s", range = 0.2, label = "Heavy rod in a test: lead of 400 °C, pumps at 20 %", class = "computed", evidence = "Own sum with the laws of the run. Slower than the last time is a warning, even below 3 s." }
+published-fall = { value = "0.585 s", unit = "s", label = "Published: a rod of 250 kg over 0.8 m in lead-bismuth", class = "document", evidence = "[2] A calculation, not a test; [2] says itself that measured falls are missing. By our equation the same rod takes 0.80 s: we count more drag, and let the lead beside the rod be moved too. That is the careful side." }
+bare-force = { value = "39 N", unit = "N", range = 1, label = "Heavy rod without its tungsten: what is left of its weight", class = "computed", evidence = "139 kg less 135 kg of lead of 550 °C." }
+pump-push = { value = "40 N", unit = "N", label = "What the pumps press against it", class = "computed", evidence = "5 % of the core's 0.80 bar on 100 cm²; the throttle at the foot of the tube keeps the rest away. Without the throttle it would be 800 N." }
+core-loss = { value = "80 kPa", unit = "kPa", label = "Pressure lost in the core at full flow", class = "computed", evidence = "As the plant simulation." }
+push-share = { value = 0.05, label = "Share of it that the throttle lets through", class = "decided", evidence = "Own; as the plant simulation." }
+# the two rods
+heavy-mass = { value = "209 kg", unit = "kg", label = "Heavy rod with its tungsten", class = "computed", evidence = "139 kg of absorber and 70 kg of tungsten alloy." }
+heavy-volume = { value = "17 l", unit = "l", label = "Lead it pushes aside", class = "computed", evidence = "13 l of absorber and 4 l of tungsten alloy." }
+heavy-force = { value = "318 N", unit = "N", range = 2, label = "What is left of its weight in the lead", class = "computed", evidence = "In lead of 550 °C: as much as 32 kg weigh in air." }
+ballast-mass = { value = "70 kg", unit = "kg", label = "Tungsten alloy on it", class = "decided", evidence = "Own: 4 litres of 17,500 kg/m³. With 2 litres the rod would need 2.8 s without any push of the pumps." }
+ballast-volume = { value = "4 l", unit = "l", label = "Its volume", class = "decided", evidence = "Own." }
+light-mass = { value = "45.5 kg", unit = "kg", label = "Light rod", class = "computed", evidence = "13 litres of boron carbide in steel tubes, 3,500 kg/m³ on average." }
+light-volume = { value = "13 l", unit = "l", label = "Lead it pushes aside", class = "computed", evidence = "100 cm² over 1.3 m." }
+float-force = { value = "878 N", unit = "N", range = 3, label = "What lifts it", class = "computed", evidence = "135 kg of lead of 550 °C less 45.5 kg." }
+spring-force = { value = "2000 N", unit = "N", label = "Spring, rod out", class = "decided", evidence = "Own: more than twice the lift." }
+spring-end-force = { value = "1000 N", unit = "N", label = "Spring, rod in", class = "decided", evidence = "Own. Lead and pumps press up with about 920 N, and the stem, which floats, with 55 to 70 more. So hardly anything is left, and in colder lead nothing: the latch is needed to keep the rod in." }
+absorber-density = { value = "10700 kg/m3", unit = "kg/m3", label = "Density of the dense absorber", class = "decided", evidence = "Own: the least that [1] asks for, so that a rod parked above the core sinks in lead of 400 °C. Steel tubes and gaps are counted in." }
+rod-section = { value = "0.01 m2", unit = "m2", label = "Section of the absorber", class = "decided", evidence = "Own: 18 pins of 26.6 mm round the stem. The rods of [3] have 19 pins." }
+tube-bore = { value = "209.9 mm", unit = "mm", label = "Guide tube, inside", class = "decided", evidence = "Own: 346 cm², all that fits into one place of the core. The rod fills 29 % of it." }
+# the plant round them
+hot-temperature = { value = "823.15 K", unit = "K", label = "Lead round the rods at full power", class = "decided", evidence = "550 °C, the lead that leaves the core in the plant simulation." }
+bank-effect = { value = "2 %", unit = "%", label = "What the six rods of one kind take from the chain reaction", class = "decided", evidence = "2,000 pcm of reactivity, as the plant simulation. Six of one kind, with the best of them stuck and lead of 335 °C, are still enough by about a quarter of that." }
+best-rod-effect = { value = "0.45 %", unit = "%", label = "Of it the best single rod", class = "decided", evidence = "450 pcm, as the plant simulation." }
+gas-pressure = { value = "0.105 MPa", unit = "MPa", label = "Argon over the lead and in the drives", class = "decided", evidence = "As the plant simulation: a little above the air outside, so that a leak goes outwards." }
+rods-of-a-kind = { value = "6 count", unit = "count", label = "Rods of each kind", class = "decided", evidence = "Twelve in all. Four more rods, with motors only, set the power; they are not drawn." }
+# how big it is
+length = { value = "9.5 m", unit = "m", range = 0.1, label = "From the foot in the core to the top of the drive", class = "computed", evidence = "7.05 m below the top of the lid, 2.5 above." }
+left-out = { value = "1.8 m", unit = "m", range = 0.1, label = "Of it left out between the two large pictures", class = "computed", evidence = "Stem and guide tube go on there, and nothing else." }
+drive-height = { value = "2.5 m", unit = "m", range = 0.05, label = "Drive above the lid", class = "decided", evidence = "Own: 1.4 m for the way of the rod, the rest for the magnet, the screw and the motor." }
+drive-width = { value = "300 mm", unit = "mm", label = "Drive, across", class = "decided", evidence = "From the layout of the plant to scale." }
+drive-pitch = { value = "386 mm", unit = "mm", label = "From one rod to its nearest neighbour", class = "computed", evidence = "The places in the core are 223 mm apart; the next rod is one place further, across a corner. Between two drives 86 mm are left." }
+lift-mass = { value = "190 kg", unit = "kg", range = 30, label = "Drive that is lifted off in one piece", class = "computed", evidence = "Housing 128, motor 35, screw 17, magnet 7, from the sizes drawn. With the gate, which stays, it is a quarter of a tonne." }
+lift-speed = { value = "0.005 m/s", unit = "m/s", label = "The motor draws a rod out at", class = "decided", evidence = "Own: almost five minutes for the whole way. The run on this page does it in a few seconds." }
+# putting it together
+before-running = { value = ["Argon tight at the foot of the drive, measured for an hour", "Cables on by their marks, and the insulation measured", "Nobody at the drives, tools counted"], label = "Before the drive gets current again, in this order" }
+over-before-running = { value = ["Fuses of this drive out", "Trip breakers open, locked and tagged", "This rod written out of service in the log"], label = "Must be over before the plant counts on this rod again" }
+before-drawing-out = { value = ["The reactor stays shut down with this rod all the way out, confirmed by the reactor engineer"], label = "Before this rod is drawn out" }
+before-startup = { value = ["Magnet carries the rod, and its weight is right", "Rod in within 3 s of the order, timed three times"], label = "Before the rod is handed back, in this order" }
+# looked for, and not found
+measured-fall = { unit = "s", label = "Measured fall of a heavy rod from above in pure lead" }
+
+[carried.synergon]   # the heading it stands under
+group = "Lead-cooled power plant"
+
+[ports.magnet-power]
+kind = "electricalDc"
+dir = "in"
+[ports.rod-signal]
+kind = "logicSignal"
+dir = "out"
+
+# ---- the heavy rod
+[types.heavy-rod]
+is = "machine-part"
+label = "Heavy rod: absorber"
+[types.heavy-rod.properties]
+function = { value = "Eighteen pins of a dense boride of tungsten round the stem, 1.3 m long, as long as the core. In air they weigh as much as two people. In lead 4 kg are left." }
+material = "Boride of tungsten in steel tubes: our choice, after [1]"
+mass = { value = "139 kg", unit = "kg", range = 7, class = "computed", evidence = "13 litres of 10,700 kg/m³, with its end plates." }
+density = { value = "10700 kg/m3", evidence = "[1]; the thin steel tubes are counted with it." }
+removable = false
+
+[types.tungsten]
+is = "machine-part"
+label = "Tungsten on the heavy rod"
+[types.tungsten.properties]
+function = { value = "The upper 40 cm of the same pins are tungsten alloy. It absorbs almost nothing. Its only work is to be heavy: it makes the rod sink eight times as hard." }
+material = "Tungsten alloy: our choice"
+mass = { value = "70 kg", unit = "kg", range = 4, class = "decided", evidence = "4 litres of 17,500 kg/m³." }
+density = { value = "17500 kg/m3", evidence = "A usual tungsten alloy with nickel and iron. Lead dissolves nickel, so it has to stay closed in steel." }
+removable = false
+
+[types.heavy-stem]
+is = "machine-part"
+label = "Stem of the heavy rod, with the iron at its head"
+[types.heavy-stem.properties]
+function = { value = "A thin closed tube, 4.9 m long. The iron disc at its head sticks to the magnet. When the rod is in, the disc lies just below the gate in the foot of the drive: only then can the gate be shut." }
+material = "Heat-resistant steel, iron head"
+mass = { value = "8 kg", unit = "kg", class = "computed", evidence = "4.1 kg of tube, 24 mm outside and 1.5 thick, and 3.9 of iron. Of the tube two pieces are drawn, and solid." }
+removable = false
+
+# ---- its drive
+[types.heavy-drive]
+is = "machine-part"
+label = "Drive of the heavy rod: housing"
+[types.heavy-drive.properties]
+function = { value = "A closed steel tube on the lid, full of argon like the vessel. So no rod has to slide through a seal: only the thin shaft of the motor turns in one. A little argon flows down through the narrow gaps all the time and keeps the vapour of the lead out. The front half is left out. Screw, magnet and motor come off with it in one piece." }
+material = "Steel, painted"
+mass = { value = "128 kg", unit = "kg", class = "computed", evidence = "From the sizes drawn, the half that is left out counted too." }
+removable = true
+off-first = ["heavy-drive-bolts"]
+leaves-open = true
+before-lifting = { value = ["All twelve shutdown rods in, each read on its own end switch", "Trip breakers open, locked and tagged", "Fuses of this drive out", "Magnet and motor proved dead at the connector", "Gate shut and tight, clean argon above it, no pressure left"] }
+before-refitting = { value = ["Seat clean, new seal in place", "New drive tried on the bench: its magnet lets go within 0.2 s"] }
+
+[types.heavy-drive-bolts]
+is = "machine-part"
+label = "Bolt of the drive"
+[types.heavy-drive-bolts.properties]
+function = { value = "Twelve of them hold the drive on its gate; the back six are drawn. They carry no load from the rod: they press the seal." }
+material = "Steel"
+mass = { value = "0.05 kg", unit = "kg", class = "computed", evidence = "With its shaft; only the head is drawn." }
+count = "12 count"
+removable = true
+before-lifting = { value = ["Gate shut and tight, clean argon above it, no pressure left"] }
+
+[types.heavy-gasket]
+is = "machine-part"
+label = "Metal seal under the drive"
+[types.heavy-gasket.properties]
+function = { value = "Keeps the argon in and the air out. A new one each time." }
+material = "Soft metal"
+mass = { value = "0.05 kg", unit = "kg", class = "computed", evidence = "Twice what is drawn." }
+removable = true
+off-first = ["heavy-drive"]
+
+[types.heavy-motor]
+is = "machine-part"
+label = "Motor with position sensor"
+[types.heavy-motor.properties]
+function = { value = "Turns the screw slowly, in cool air. The sensor on top counts its turns: that tells where the magnet is, and nothing about the rod. The box beside it takes the cables of magnet and motor." }
+material = "Steel housing, copper winding"
+mass = { value = "35 kg", unit = "kg", class = "computed", evidence = "From the sizes drawn, which are our own, the cable box counted as hollow." }
+removable = true
+
+[types.heavy-screw]
+is = "machine-part"
+label = "Ball screw with its frame"
+[types.heavy-screw.properties]
+function = { value = "Moves the magnet up and down 1.4 m. A smooth rod on the other side keeps the magnet from turning with it. At a shutdown the screw does nothing at all: it would be much too slow." }
+material = "Hardened steel"
+mass = { value = "17 kg", unit = "kg", class = "computed", evidence = "From the sizes drawn, which are our own, the rings counted whole." }
+removable = true
+off-first = ["heavy-motor"]
+
+[types.heavy-magnet]
+is = "machine-part"
+label = "Magnet that holds the heavy rod"
+[types.heavy-magnet.properties]
+function = { value = "A coil in an iron pot. As long as it has current, the rod hangs on it. Without current it lets go: nothing has to start, and no order has to arrive. A loss of power shuts the reactor down." }
+material = "Soft iron, copper coil"
+mass = { value = "7 kg", unit = "kg", class = "computed", evidence = "From the sizes drawn, which are our own, counted whole." }
+removable = false
+
+[types.heavy-gate]
+is = "machine-part"
+label = "Gate in the foot of the drive"
+[types.heavy-gate.properties]
+function = { value = "Stays on the lid. Its slide shuts the opening to the argon of the vessel, so that a drive can be changed without opening the reactor. It can only be shut when the rod is quite in: a rod that is stuck keeps it open, and says so." }
+material = "Stainless steel"
+mass = { value = "59 kg", unit = "kg", class = "computed", evidence = "Twice what is drawn, because the front half is left out." }
+removable = false
+
+[types.gate-slide]
+is = "machine-part"
+label = "Slide of the gate"
+[types.gate-slide.properties]
+function = { value = "A steel plate that is pushed in by hand with a spindle, which is not drawn." }
+material = "Stainless steel"
+mass = { value = "4.6 kg", unit = "kg", class = "computed", evidence = "Twice what is drawn." }
+removable = false
+
+# ---- the light rod and what pushes it
+[types.light-rod]
+is = "machine-part"
+label = "Light rod: absorber"
+[types.light-rod.properties]
+function = { value = "Eighteen pins of boron carbide. It stops neutrons better than anything else here, and it is light: in lead it shoots up like a cork, with the force of 90 kg." }
+material = "Boron carbide in steel tubes: our choice"
+mass = { value = "45.5 kg", unit = "kg", range = 3, class = "computed", evidence = "13 litres of 3,500 kg/m³, with its end plates." }
+density = { value = "3500 kg/m3", evidence = "Own: carbide, steel tubes and the gas in them together." }
+removable = false
+
+[types.light-stem]
+is = "machine-part"
+label = "Stem of the light rod, with the iron at its head"
+[types.light-stem.properties]
+function = { value = "As that of the heavy rod, 5.3 m long. Here it has to push, so bushes in the guide tube hold it straight every metre; they are not drawn." }
+material = "Heat-resistant steel, iron head"
+mass = { value = "8.3 kg", unit = "kg", class = "computed", evidence = "4.4 kg of tube and 3.9 of iron. Of the tube two pieces are drawn, and solid." }
+removable = false
+
+[types.spring]
+is = "machine-part"
+label = "Spring"
+[types.spring.properties]
+function = { value = "Pushes the light rod in with 2,000 N at first and 1,000 at the end, against the lead. It stands above the lid, where it stays cool: in the lead it would grow soft. Every second of its 25 turns is drawn, as a ring." }
+material = "Spring steel, wire of 12 mm"
+mass = { value = "15.7 kg", unit = "kg", class = "computed", evidence = "25 turns of 225 mm; 12 are drawn." }
+removable = false
+
+[types.pusher]
+is = "machine-part"
+label = "Pusher under the spring"
+[types.pusher.properties]
+function = { value = "A plate with a tube. The spring presses on the plate, the tube on the head of the stem. When the drive is taken off, the plate rests on the foot of the housing and keeps the spring caught." }
+material = "Steel"
+mass = { value = "9 kg", unit = "kg", class = "computed", evidence = "Twice what is drawn, because the front half is left out." }
+removable = false
+
+[types.latch]
+is = "machine-part"
+label = "Latch"
+[types.latch.properties]
+function = { value = "Snaps over the head of the stem when the light rod is in, and holds it down. Without it a weak spring would let the rod float out again, hours later, when nobody looks. One of three is drawn." }
+material = "Hardened steel"
+mass = { value = "0.1 kg", unit = "kg", class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = false
+
+[types.light-drive]
+is = "machine-part"
+label = "Drive of the light rod"
+[types.light-drive.properties]
+function = { value = "The same screw, motor and gate as for the heavy rod. Only the spring, its pusher and the latch are added. A strong spring sits caught in it: it is not a drive to open on the lid." }
+material = "Steel, painted"
+mass = { value = "242 kg", unit = "kg", class = "computed", evidence = "From the sizes drawn, the halves that are left out counted too; with its gate, without spring, pusher and magnet." }
+removable = false
+
+[types.light-magnet]
+is = "machine-part"
+label = "Magnet that holds the light rod"
+[types.light-magnet.properties]
+function = { value = "As the other one. It has to hold the spring too: more than 1,000 N." }
+material = "Soft iron, copper coil"
+mass = { value = "7 kg", unit = "kg", class = "computed", evidence = "From the sizes drawn, which are our own, counted whole." }
+removable = false
+
+# ---- what they run in
+[types.guide-tubes]
+is = "machine-part"
+label = "Guide tubes"
+[types.guide-tubes.properties]
+function = { value = "Each rod has a place of its own in the core, where fuel would stand otherwise: outside six-sided, inside round. Above the core a tube goes on up to the lid. The front half is left out." }
+material = "Alumina-forming steel: our choice"
+mass = { value = "440 kg", unit = "kg", class = "computed", evidence = "Own sum for two whole tubes of 7 m, from the sizes drawn." }
+removable = false
+
+[types.throttles]
+is = "machine-part"
+label = "Throttle at the foot"
+[types.throttles.properties]
+function = { value = "A narrow hole through which lead comes into the tube. It keeps 95 % of the pumps' pressure away from the rod. In its upper end the nose of the rod pushes the lead out through a narrow gap at the last centimetres, and is braked. The run leaves that braking out." }
+material = "Alumina-forming steel: our choice"
+mass = { value = "92 kg", unit = "kg", class = "computed", evidence = "Both, twice what is drawn." }
+removable = false
+
+[types.end-switches]
+is = "machine-part"
+label = "End switches of the rods"
+[types.end-switches.properties]
+function = { value = "Coils round the tube. The iron in the rod changes their field when it is there. The upper pair says out, the lower pair says in. They feel the rod itself, not the drive. A coil below the core that does this is known from a sodium-cooled plant ([6])." }
+material = "Copper in a steel can"
+mass = { value = "4 kg", unit = "kg", class = "computed", evidence = "One coil, twice what is drawn." }
+count = "4 count"
+removable = false
+
+[parts]
+heavy-rod = { is = "./heavy-rod" }
+tungsten = { is = "./tungsten" }
+heavy-stem = { is = "./heavy-stem" }
+heavy-drive = { is = "./heavy-drive" }
+heavy-drive-bolts = { is = "./heavy-drive-bolts" }
+heavy-gasket = { is = "./heavy-gasket" }
+heavy-motor = { is = "./heavy-motor" }
+heavy-screw = { is = "./heavy-screw" }
+heavy-magnet = { is = "./heavy-magnet" }
+heavy-gate = { is = "./heavy-gate" }
+gate-slide = { is = "./gate-slide" }
+light-rod = { is = "./light-rod" }
+light-stem = { is = "./light-stem" }
+spring = { is = "./spring" }
+pusher = { is = "./pusher" }
+latch = { is = "./latch" }
+light-drive = { is = "./light-drive" }
+light-magnet = { is = "./light-magnet" }
+guide-tubes = { is = "./guide-tubes" }
+throttles = { is = "./throttles" }
+end-switches = { is = "./end-switches" }

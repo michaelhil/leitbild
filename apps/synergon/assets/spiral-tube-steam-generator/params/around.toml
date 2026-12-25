@@ -1,0 +1,53 @@
+# What stands round the steam generator, only as far as it is needed to understand it: a piece of the lid, the lead, beads that run with it, the way to the pump, and a piece of
+# the bundle drawn 16 times as large, with the lead that freezes on it. Millimetres; heights from the top of the lid.
+
+[lid]
+ring = { value = [540, 780, -400, 50], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout to scale: opening 1.08 m across, a box 0.40 m deep, plates of 50 mm. Own: how far it is drawn." }
+insulation = { value = 150, unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout to scale: under the lid." }
+sleeve = { value = 20, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: wall of the opening." }
+
+[lead]
+level = { value = -2100, unit = "mm", range = 30, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout to scale: the hot lead, 3.90 m above the middle of the fuel, at full flow." }
+sheet = { value = [4, 7], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the lead is only a colour, a sheet so far behind the cut: from, to." }
+ring_sheet = { value = [22, 25, 15, 18], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the same in the ring outside the bundle, behind the thermometer and behind a feed pipe." }
+wall = { value = [470, 474], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: above the bundle it is a colour on the wall behind: radii." }
+wall_at = { value = [4, 50, 111, 176], unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: left and right of the opening to the core." }
+gap = { value = 1.5, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the drawn lead keeps off the steel by so much." }
+surface = { value = 8, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness of its drawn surface." }
+zones = { value = [290, 390], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: between the tubes the lead is drawn hot up to the first radius, warm up to the second, cold outside. In truth it changes evenly, from 550 to 420 degrees." }
+inflow = { value = [529, 640], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a piece of the hot lead that comes from the core." }
+
+[pump_way]
+pump = { value = [1040.5, 230, 210], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout to scale: middle of the lead pump, its well outside and inside." }
+well = { value = [-4260, -3500], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the piece of it that is drawn." }
+duct = { value = 10, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: walls of the duct." }
+
+[beads]
+size = { value = 19, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius, far larger than anything in the lead." }
+step = { value = 120, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from one to the next; the run moves them by so much and begins again." }
+front = { value = -18.8, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: nearly all before the cut, but not wholly, for then the page would take them away with the front half." }
+down = { value = [133, -4300, -2260], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: down the hollow middle, on both sides: how far out, lowest, highest." }
+ring = { value = [492, -3910, -2830, 12], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: down the ring on the pump's side: the same, and how large they are there." }
+across = { value = [220, 340], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: between the tubes, outwards: first and last." }
+across_at = { value = [-2756, -3140, -3524, -3908, -4292], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: heights of these rows." }
+out = { value = [570, 690, -3875], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: through the window to the pump: from, to, height." }
+
+[crust]
+lengths = { value = [0.02, 0.05, 0.10], unit = "1", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's own calculation takes a tube in ten pieces from the feedwater on; lead freezes on the first three. Where each of these ends, share of a tube's length." }
+shut = { value = 12, unit = "mm", class = "assumed", basis = "convention", tier = "critical", evidence = "Radius at which the lead on two neighbours meets: half the spacing." }
+slope = { value = 3.9, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a crust is a cone that slides out of the drawn lead, so far that its rim is as thick as the crust." }
+travel = { value = 7.15, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far it slides: through the sheet, and then along its slope." }
+under = { value = 7.9, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its thin end, hidden in the tube." }
+
+[closeup]
+times = { value = 16, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: so many times as large." }
+first = { value = 36, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the first of the four spirals it shows, counted from the top." }
+shows = { value = [4, 3], unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: spirals one above the other, and turns beside each other. The outermost turn is on the right, as beside it." }
+left = { value = 800, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its left edge." }
+depth = { value = [15, 75, 78], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: front ends of the tubes, front and back of the sheet of lead behind them." }
+wall = { value = 2.5, unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Facts: a tube is 16 mm outside and 11 inside." }
+water = { value = 15, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how thick the water in a tube is drawn." }
+frame = { value = [22, 40], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its frame: how wide, how deep." }
+lines = { value = [530, 7], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: two lines from the place it shows: where they begin, how thick." }
+letters = { value = [16, 22, 13, 6, 92], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a letter is drawn on a grid of 4 by 6: one step across, one step up, thickness of the stroke, how far it stands out; from letter to letter." }
+words_at = { value = [1376, -4330], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: middle of the line under it." }

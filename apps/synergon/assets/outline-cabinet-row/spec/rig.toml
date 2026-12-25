@@ -1,0 +1,19 @@
+# A row of four electrical cabinets in outline: outer sizes only, for a building to be planned round them. Generic; no drawing was followed.
+asset = "outline-cabinet-row"
+title = "Cabinets (outline)"
+frame = "Metres, right-handed, Z up. The origin is on the floor under the middle of the row; the doors look towards X."
+groups = ["row"]
+stage = { min = [-0.5, -1.7, 0], max = [0.6, 1.7, 2.3] }
+[budget]
+triangles = 1500
+primitives = 3
+[materials]
+cabinet_grey = { color = "#cdd2d3", roughness = 0.5 }
+cabinet_dark = { color = "#3a434a", roughness = 0.6 }
+[nodes]
+C_cabinet_row = { label = "Cabinets (outline)", assembly = true }
+D_floor = { parent = "C_cabinet_row", label = "Floor under the middle of the row", pos = ["0", "0", "0"] }
+C_cabinets = { parent = "C_cabinet_row", group = "row", label = "Four cabinets" }
+[symmetry]
+single = []
+free = []

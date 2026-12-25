@@ -92,7 +92,7 @@ test("a card's model is in the catalogue, and its parts are nodes of it", () => 
 test("two parts that would be one node of the model are refused, and told apart by name they are not", () => {
   const made = (other: string) => {
     const dir = join(tmp, other); for (const [id, text] of [["train", `[parts.pump]\nis = "pump"\n[parts.motor]\nis = "motor"\n`], ["pump", "[parts.seal]\n"], ["motor", `[parts.${other}]\n`]] as const) { mkdirSync(join(dir, id), { recursive: true }); writeFileSync(join(dir, id, "component.toml"), text); }
-    const components = ["C_train", "C_pump", "C_motor", "C_seal", "C_shaft_seal"].map((id, i) => ({ id, label: id, parent: i ? "C_train" : null, params: [] })), box = { min: [0, 0, 0], max: [1, 1, 1] };
+    const components = ["C_train", "C_pump", "C_motor", "C_seal", "C_shaft_seal"].map((id, i) => ({ id, label: id, parent: i ? "C_train" : null, params: [], tags: [] })), box = { min: [0, 0, 0], max: [1, 1, 1] };
     return () => card(read([dir]), "train", "Workplace", { asset: "train", release: "train@1", lifted: "", manifest: { components, surfaces: [], joints: [], datums: [], totals: { bbox: box }, glb: { sha256: "" } } as unknown as Manifest });
   };
   expect(made("seal")).toThrow('train: the parts "pump/seal" and "motor/seal" would both be shown as C_seal of the model; give one of them another name');
@@ -101,7 +101,7 @@ test("two parts that would be one node of the model are refused, and told apart 
 test("a part of a part that is there more than once is the node named by its whole path", () => {
   const dir = join(tmp, "twice");
   for (const [id, text] of [["line", `[parts.section-1]\nis = "section"\n[parts.section-2]\nis = "section"\n`], ["section", "[parts.pipe]\n"]] as const) { mkdirSync(join(dir, id), { recursive: true }); writeFileSync(join(dir, id, "component.toml"), text); }
-  const components = ["C_line", "C_section_1", "C_section_1_pipe", "C_section_2", "C_section_2_pipe"].map((id, i) => ({ id, label: id, parent: i ? "C_line" : null, params: [] })), box = { min: [0, 0, 0], max: [1, 1, 1] };
+  const components = ["C_line", "C_section_1", "C_section_1_pipe", "C_section_2", "C_section_2_pipe"].map((id, i) => ({ id, label: id, parent: i ? "C_line" : null, params: [], tags: [] })), box = { min: [0, 0, 0], max: [1, 1, 1] };
   const c = card(read([dir]), "line", "Workplace", { asset: "line", release: "line@1", lifted: "", manifest: { components, surfaces: [], joints: [], datums: [], totals: { bbox: box }, glb: { sha256: "" } } as unknown as Manifest });
   expect(c.parts.map((p) => [p.id, p.node])).toEqual([["section-1", "C_section_1"], ["section-1/pipe", "C_section_1_pipe"], ["section-2", "C_section_2"], ["section-2/pipe", "C_section_2_pipe"]]);
 });

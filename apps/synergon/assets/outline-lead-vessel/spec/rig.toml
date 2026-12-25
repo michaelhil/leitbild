@@ -1,0 +1,33 @@
+# The reactor vessel of LFR-01 in outline, with what belongs to it: guard vessel, lid, support ring, core, lead. Outer sizes only, for a building to be planned round it.
+# The pumps and steam generators are things of their own. Fictional; no drawing was followed.
+asset = "outline-lead-vessel"
+title = "Reactor vessel (outline)"
+frame = "Metres, right-handed, Z up. The origin is at the top of the lid, on the vessel's axis; X is the building's east."
+groups = ["vessel"]
+stage = { min = [-4.2, -4.2, -7.7], max = [4.2, 4.2, 2.6] }
+[budget]
+triangles = 30000
+primitives = 16
+[materials]
+vessel_steel = { color = "#8f979b", metallic = 0.55, roughness = 0.45 }
+guard_steel  = { color = "#697378", metallic = 0.5, roughness = 0.5 }
+lid_steel    = { color = "#a9b0b2", metallic = 0.5, roughness = 0.45 }
+drive_steel  = { color = "#d2d7d9", metallic = 0.6, roughness = 0.35 }
+lead_cold    = { color = "#6f8398", metallic = 0.4, roughness = 0.3 }
+lead_hot     = { color = "#b5705a", metallic = 0.4, roughness = 0.3 }
+fuel         = { color = "#d59b3a", metallic = 0.2, roughness = 0.5 }
+[nodes]
+C_lead_vessel = { label = "Reactor vessel (outline)", assembly = true }
+D_floor = { parent = "C_lead_vessel", label = "Top of the lid", pos = ["0", "0", "0"] }
+C_vessel = { parent = "C_lead_vessel", group = "vessel", label = "Vessel, 6.0 m inside" }
+C_guard = { parent = "C_lead_vessel", group = "vessel", label = "Guard vessel" }
+C_support = { parent = "C_lead_vessel", group = "vessel", label = "Support ring" }
+C_lid = { parent = "C_lead_vessel", group = "vessel", label = "Lid" }
+C_drives = { parent = "C_lead_vessel", group = "vessel", label = "Drives of the sixteen shutdown rods" }
+C_core = { parent = "C_lead_vessel", group = "vessel", label = "Core" }
+C_barrel = { parent = "C_lead_vessel", group = "vessel", label = "Wall between hot and cold lead" }
+C_lead_hot = { parent = "C_lead_vessel", group = "vessel", label = "Hot lead, 550 °C" }
+C_lead_cold = { parent = "C_lead_vessel", group = "vessel", label = "Cold lead, 420 °C" }
+[symmetry]
+single = []
+free = []

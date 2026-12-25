@@ -1,0 +1,6 @@
+# The main coolant pipes of LD-01 in outline: from the reactor vessel one hot pipe to each steam generator, from each pump one cold pipe back. Lists name their numbers in the evidence, in order; "own" is our choice.
+[body]
+hot = { value = [0.475, 2.2, 6.2, 7.5], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "radius own, round the published 0.787 m inside; where it begins, where it bends, where it ends, own." }
+rise = { value = 1.7, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "calculated: up into the bowl of the steam generator." }
+cold = { value = [0.345, 0.4, 1.7], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "radius own, round the published 0.559 m inside; height over the hot pipes published; how far from the middle it runs, own." }
+pump = { value = [8.9, 1.6], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: where the pumps hang; where the pipe meets the vessel, at 45 degrees." }

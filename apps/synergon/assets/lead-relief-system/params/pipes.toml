@@ -1,0 +1,49 @@
+# Standpipes, holders, foils and pipes. Millimetres. Heights with the word "lid" count from the top of the vessel's lid, which is drawn at lid.top above the feet of the tank.
+
+[lid]
+top = { value = 1900, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Drawn 1.9 m above the feet of the tank; in truth 4.3 m." }
+
+[stand]
+first = { value = -2830, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Where the standpipe of the first foil is drawn. In truth it stands some 10 m of pipe away." }
+second = { value = -4100, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The second, 1.27 m farther, as on the lid." }
+foot = { value = 680, unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts say: the pipe ends so far below the top of the lid." }
+flange = { value = [1965, 2000], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: flange that carries the holder: from, to, above the lid." }
+
+[holder]
+across = { value = 450, unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's own size for holder and flanges." }
+seat = { value = [2000.5, 2073.5], unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: lower ring, from and to above the lid." }
+ring = { value = [2076.5, 2150], unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: upper ring; its top is 2.15 m above the lid, as the facts say." }
+bolt = { value = [190, 10, 11, 30, 18], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: circle, radius of a bolt, of its hole, across the flats of its head, height of the head." }
+bolt_count = { value = 12, unit = "count", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+bolt_z = { value = 1972, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: lower end of a bolt, in the lower flange." }
+
+[foil]
+rim = { value = [128, 152, 2.4], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from and to, thickness." }
+dome = { value = [126, 45, 2], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius, height, thickness as drawn; the real one has about 0.2 mm." }
+hinge = { value = 105, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from the middle to the line about which a leaf folds." }
+slit = { value = 2, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half the gap between two leaves, where the foil is scored." }
+grid = { value = [6, 8], unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: into how many pieces a leaf is drawn: outwards, round." }
+open = { value = 82, unit = "deg", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far a torn leaf folds up." }
+
+[spool]
+flange = { value = [2150.5, 2181], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from, to, above the lid." }
+run = { value = 2613.5, unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: middle of the level pipe above the lid; its highest point is at 2.75 m, as the facts say." }
+end = { value = -2330, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the loose piece ends." }
+end_flange = { value = [26, 202.5], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: thickness, radius." }
+
+[run]
+cut = { value = [-1760, -1330], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the break in the drawing, from and to. About 10 m of pipe and 2.4 m of height are left out there." }
+wave = { value = 38, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far its wavy edge swings." }
+aside = { value = 900, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: over this length the second pipe goes behind the first." }
+
+[wool]
+ring = { value = [152, 212, 20, 1850], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: insulation of a standpipe: radius inside and outside, from and to above the lid." }
+skin = { value = 3, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: thin sheet round it." }
+cable = { value = [144.3, 6.8, 300, 1700], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: heating cable: circle, radius, first and last turn that are drawn. In truth it is thinner and has many turns." }
+cable_count = { value = 7, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+
+[ways]
+bolts = { value = [[0, 0, 150]], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own. Up, as far as the bend lets them; then they go with the pipe." }
+spool = { value = [[0, 0, 900], [0, -700, 0]], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own. Up, and aside." }
+ring = { value = [[0, 0, 620]], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own. Up." }
+foil = { value = [[0, 0, 300]], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own. Up, by hand." }

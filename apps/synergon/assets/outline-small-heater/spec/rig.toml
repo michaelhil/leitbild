@@ -1,0 +1,23 @@
+# One of the heaters of a unit of LFR-01 that warm the feed water with steam from the turbine, in outline. Fictional; no drawing was followed.
+asset = "outline-small-heater"
+title = "Feedwater heater (outline)"
+frame = "Metres, right-handed, Z up. The origin is on the floor under its middle; X lies along the heater."
+groups = ["body"]
+stage = { min = [-4.3, -1.2, -0.3], max = [4.3, 1.2, 2.2] }
+[budget]
+triangles = 6000
+primitives = 6
+[materials]
+casing_blue = { color = "#5f7f92", metallic = 0.25, roughness = 0.5 }
+casing_grey = { color = "#a3adb1", metallic = 0.3, roughness = 0.5 }
+lagging = { color = "#c3c8c8", metallic = 0.45, roughness = 0.4 }
+motor_green = { color = "#4f6f62", metallic = 0.2, roughness = 0.5 }
+dark = { color = "#3d454a", metallic = 0.3, roughness = 0.6 }
+[nodes]
+C_machine = { label = "Feedwater heater (outline)", assembly = true }
+D_floor = { parent = "C_machine", label = "Floor under its middle", pos = ["0", "0", "0"] }
+C_shell = { parent = "C_machine", group = "body", label = "Shell with its water box" }
+C_saddles = { parent = "C_machine", group = "body", label = "Saddles" }
+[symmetry]
+single = []
+free = []

@@ -1,0 +1,67 @@
+# The turbine building of a single-unit power station: a long steel hall with a lower first part towards the reactor's building. Fictional: drawn from published main
+# sizes and floor heights, everything else is our own; no drawing of a real building was used. Its facts are the shared component's
+# (packages/components/src/common/turbine-building). The machines are not part of it: they stand beside it in a scene.
+#
+# Names a scene opens the building by: D_storey_1 … are its floors from the lowest up, C_storey_1 … what stands between a floor and the next, C_storey_1_front …
+# the long wall that is taken off so that one sees in, C_roof what closes it.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the ground, in the middle of the building's length and width. X points along the hall to the
+# lower first part (towards the reactor), -Y is the long side with the lorry door and the window band. Everything is told from there.
+
+asset = "turbine-building"
+title = "Turbine building"
+frame = "Metres, right-handed, Z up. The origin is on the ground in the middle of the building; X points along the hall to its lower first part."
+groups = ["storeys", "cranes"]
+stage = { min = [-60, -42, -5], max = [60, 28, 48] }
+
+[materials]
+base_panel = { color = "#46545d", metallic = 0.1, roughness = 0.62 }     # the closed base, up to the machine floor
+hall_panel = { color = "#667c88", metallic = 0.1, roughness = 0.55 }     # the hall above it
+fin_metal = { color = "#c4ccd0", metallic = 0.2, roughness = 0.45 }      # fins and the edge of the roof
+joint_dark = { color = "#35414a", metallic = 0.0, roughness = 0.8 }      # upright joints of the base, doors
+loose_panel = { color = "#54646e", metallic = 0.1, roughness = 0.6 }     # panels that come off for the condensers' tubes
+glazing = { color = "#223038", metallic = 0.3, roughness = 0.12 }
+concrete = { color = "#a9a79f", metallic = 0.0, roughness = 0.9 }
+deck_green = { color = "#8fa197", metallic = 0.0, roughness = 0.7 }      # painted concrete floors
+table_concrete = { color = "#bcb9ae", metallic = 0.0, roughness = 0.85 } # the table that carries the turbine set
+frame_steel = { color = "#8b99a1", metallic = 0.25, roughness = 0.55 }
+rail_yellow = { color = "#d9b13a", metallic = 0.05, roughness = 0.55 }   # railings
+crane_paint = { color = "#d8962c", metallic = 0.05, roughness = 0.5 }
+machine_dark = { color = "#3b4349", metallic = 0.3, roughness = 0.55 }
+rope = { color = "#4c5054", metallic = 0.6, roughness = 0.48 }
+
+[nodes]
+C_turbine_building = { label = "Turbine building", assembly = true }
+D_floor = { parent = "C_turbine_building", label = "Ground outside", pos = ["0", "0", "0"] }
+D_front = { parent = "C_turbine_building", label = "Where the front ends that is taken off", pos = ["0", "-hall.half + hall.thick[0]", "0"], rpy = ["0", "0", "-pi / 2"] }
+D_inside_low = { parent = "C_turbine_building", label = "Lowest corner inside", pos = ["hall.ends[0] + hall.thick[0]", "-hall.half + hall.thick[0]", "hall.floors[0]"] }
+D_inside_high = { parent = "C_turbine_building", label = "Highest corner inside", pos = ["first.end - hall.thick[0]", "hall.half - hall.thick[0]", "hall.top"] }
+D_storey_1 = { parent = "C_turbine_building", label = "Pit", pos = ["0", "0", "hall.floors[0]"] }
+D_storey_2 = { parent = "C_turbine_building", label = "Ground floor", pos = ["0", "0", "hall.floors[1]"] }
+D_storey_3 = { parent = "C_turbine_building", label = "Pipe floor", pos = ["0", "0", "hall.floors[2]"] }
+D_storey_4 = { parent = "C_turbine_building", label = "Heater and switchgear floor", pos = ["0", "0", "hall.floors[3]"] }
+D_storey_5 = { parent = "C_turbine_building", label = "Machine floor", pos = ["0", "0", "hall.floors[4]"] }
+D_storey_6 = { parent = "C_turbine_building", label = "Feed tank floor", pos = ["0", "0", "hall.floors[5]"] }
+
+C_storey_1 = { parent = "C_turbine_building", group = "storeys", label = "Pit" }
+C_storey_2 = { parent = "C_turbine_building", group = "storeys", label = "Ground floor" }
+C_storey_2_front = { parent = "C_storey_2", group = "storeys", label = "Ground floor, front" }
+C_storey_3 = { parent = "C_turbine_building", group = "storeys", label = "Pipe floor" }
+C_storey_3_front = { parent = "C_storey_3", group = "storeys", label = "Pipe floor, front" }
+C_storey_4 = { parent = "C_turbine_building", group = "storeys", label = "Heater and switchgear floor" }
+C_storey_4_front = { parent = "C_storey_4", group = "storeys", label = "Heater and switchgear floor, front" }
+C_storey_5 = { parent = "C_turbine_building", group = "storeys", label = "Machine floor" }
+C_storey_5_front = { parent = "C_storey_5", group = "storeys", label = "Machine floor, front" }
+C_storey_6 = { parent = "C_turbine_building", group = "storeys", label = "Feed tank floor and crane rails" }
+C_storey_6_front = { parent = "C_storey_6", group = "storeys", label = "Feed tank floor, front" }
+C_roof = { parent = "C_turbine_building", group = "storeys", label = "Roof" }
+C_crane_large = { parent = "C_storey_6", group = "cranes", label = "Large bridge crane, 240 t", joints = ["J_crane_large"] }
+C_crane_small = { parent = "C_storey_6", group = "cranes", label = "Small bridge crane, 120 t", joints = ["J_crane_small"] }
+
+[joints]
+J_crane_large = { type = "prismatic", axis = [1, 0, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "crane.large_way[0]", upper = "crane.large_way[1]", neutral = "0", kind = "adjustment", evidence = "assumed", locked = false }
+J_crane_small = { type = "prismatic", axis = [1, 0, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "crane.small_way[0]", upper = "crane.small_way[1]", neutral = "0", kind = "adjustment", evidence = "assumed", locked = false }
+
+[motion]
+J_crane_large = ["C_crane_large"]
+J_crane_small = ["C_crane_small"]

@@ -62,7 +62,7 @@ release's asset view by role (the first station), `tools/serve.ts` still default
   visitor every asset that states it to drive (`choices` in `worlds/norway/vehicle.ts`).
 - `[carried.synergon]` holds what Synergon reads of the asset beside its roles: `display-centre`, the member a reading of
   its display is bound to (the assessment); `located-by`, the parameter records that locate the seated eye and each
-  screen (the viewing check); and `carries`, the asset of the boxes a ship has on deck: a page that shows the ship draws
+  screen (the viewing check); `in-a-scene`, the parts tagged `surroundings` that a scene shows all the same; and `carries`, the asset of the boxes a ship has on deck: a page that shows the ship draws
   those in place of the plain ones of its own model (`packages/place/cargo.ts`). They travel to the public server with the roles, in one table keyed by asset
   (`server/room-roles.json`).
 

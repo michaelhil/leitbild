@@ -43,6 +43,8 @@ export interface ComponentCard {
   simulation?: { label: string; values: Values; own: Fact[]; joints?: Record<string, { by: string; times: number; node: string }> };
   /** Where it runs in a whole plant, in another app. */
   runs?: { label: string; href: string }[];
+  /** The scene it stands in with what belongs to it, one that every installation holds (scenes/standing.ts). */
+  scene?: string;
   /** What it is in Leitbild's plants, the reference plant first, which has no `title`: which of its parts, a remark, and the facts both state, `plant` in the fact's unit, with `why` where they differ. */
   plants?: { title?: string; name?: string; note?: string; values: { fact: string; plant: number; why?: string }[] }[];
   /** Components that have this one as a part, by id. */

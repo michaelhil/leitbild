@@ -1,0 +1,7 @@
+# Condenser in outline. Metres.
+[body]
+shell = { value = [9.4, 3.6, 0.9, 4.9], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: length, width, underside, upper side; 11.6 by 4 by 6 with its boxes, from an area of 2,400 square metres." }
+neck = { value = [4.2, 3.4, 7.4], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: size at the top, and its height, just under the turbine's exhaust." }
+box = { value = [1.1, 3.4, 3.6], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a water box: depth, width, height." }
+ribs = { value = [7, 0.1, 0.18], unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: ribs on each long side: how many, thickness, depth." }
+leg = { value = [0.5, 4, 1.3], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness, places from the middle." }

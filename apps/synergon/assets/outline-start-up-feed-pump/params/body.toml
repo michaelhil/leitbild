@@ -1,0 +1,6 @@
+# One of the two small pumps of LD-01 that feed the steam generators when the plant starts and stops, in outline. Lists name their numbers in the evidence, in order; "own" is our choice.
+[body]
+base = { value = [5, 1.6, 0.35], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own, inside 5 x 2 x 2 m." }
+motor = { value = [-1.1, 2, 1.3, 1.4], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: place, length, width, height." }
+pump = { value = [1.4, 1.5, 0.48], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: place, length, radius." }
+axis = { value = 1, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: height of the shaft." }

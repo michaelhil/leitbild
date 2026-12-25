@@ -349,6 +349,22 @@ the pump's size and speed; how the efficiency falls beside the rated flow is an 
 
 Another water pump needs a row and the same facts: a curve of head over flow, the rated point, the speed, and its motor's name plate.
 
+## The simulation of the containment
+
+Three days after a large pipe has broken, at 3,600, 600 or 60 times the speed of life (`simulations/cooled-by-air`). Steam fills the building and
+condenses on the steel wall; outside, water runs down from the roof and evaporates, and air rises by itself. A person keeps the water shut, tops it
+up, or covers the air inlets.
+
+| Held against | Result |
+|---|---|
+| The steam tables, 0.1 to 0.5 MPa | pressure within 0.5 %, density within 6 % |
+| The published 72 hours of the roof tank, with the published flows | 71 hours; the times of the steps are our own |
+| The published design pressure, 4.07 bar over the outside | never reached while water runs; passed after about an hour without |
+| Its energy account once it is calm | closes within 5 % |
+
+**Limits.** One room of one temperature. How far the pressure climbs once the tank is empty hangs on how well air alone cools dry steel, and is the
+least certain thing in it; the panel says so.
+
 ## The simulation of the vital battery
 
 A blackout of hours, at 3,600, 600 or 60 times the speed of life. One cell stands for all sixty. Its acid is followed in three places: in the

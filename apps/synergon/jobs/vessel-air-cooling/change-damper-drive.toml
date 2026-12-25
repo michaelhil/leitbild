@@ -1,0 +1,201 @@
+# Change the drive of one air damper while the other three stay in service. Written for understanding and planning.
+# Checked against the component's facts (shared/job.ts) and its 3-D model (tools/ways.ts).
+job = "Change the drive of a damper"
+about = "Four dampers hold back the air that could cool the reactor vessel. Each has a drive that shuts it and a spring that opens it. One drive is worn and gets changed while the plant runs. The spring is the danger and the safety in one: it wants to open the leaf at any moment and is stronger than any hand. And because it opens, the vessel can be cooled all the time."
+basis = "No published list of steps for such a damper was found, and none is claimed here. The order, the people, the hours, the pin and the hoist are our own, worked out from how the damper is built. A plant has its own written steps for all of it."
+note = "Fictional damper in a fictional plant, its sizes and weights our own. The net behind the louvres, the pin, the hoist and the floor on which people stand are not drawn. The other three dampers are drawn in outline and stay shut. No maintenance planner has read this job yet. For understanding and planning, not for carrying out work."
+start = ["All four dampers shut, the reactor at full power", "New drive on site, turned once by hand from end to end", "Hoist over the damper checked and marked with what it carries"]
+set = { J_leaf = "90 deg" }
+
+[gear.hoist]
+label = "Small chain hoist on a rail over the dampers"
+carries = "100 kg"
+
+[[step]]
+id = "ask"
+do = "Ask whether this damper may stand open for a day"
+say = "While it is worked on, it is open. That alone lets the air take about 0.6 MW, nearly as much as with all four, for the ducts are the smallest hindrance on its way. At full power that is less than half a per cent of the heat. But some days after a shutdown the core makes hardly more than that, and the lead would cool towards the point where it freezes. Then this job has to wait."
+show = ["damper-leaf"]
+hold = { ask = "Does the reactor run at power, are the other three dampers ready to open, and does nothing planned for today shut it down?", by = "the shift supervisor", then = ["Damper written out of service in the log"] }
+wrong = "The job is done in the days after a shutdown, because there is time for it then."
+facts = ["one-damper-warning", "heat", "reactor-power", "freezes-at"]
+who = ["1 shift supervisor", "2 operators"]
+hours = [0.5, 1]
+
+[[step]]
+id = "fall"
+do = "Switch off its clutch and let the spring open it"
+say = "Everybody stays behind the rail. The control room cuts the current of the clutch. The yellow arm has to swing from level to upright within a minute, by the spring alone, and the control room has to read: open. This is the first proof. If the leaf stops half way, the spring is broken or the axle sticks. Then stop and look for that first: a new drive would hide it."
+show = ["damper-leaf"]
+set = { J_leaf = "0 deg" }
+wrong = "The drive winds the leaf open by its motor. It opens, and nobody has seen whether the spring can."
+facts = ["damper-time"]
+who = ["2 operators", "1 mechanic"]
+hours = [0.3, 0.5]
+
+[[step]]
+id = "lock"
+do = "Lock its breaker"
+say = "Open the breaker of this drive, lock it and hang a tag on it. Read the number on the breaker and on the drive aloud: four drives look the same. Then press its button on the spot. Nothing may move and nothing may click. The other three keep their power."
+show = ["damper-drive"]
+then = ["Breaker of the drive open, locked and tagged"]
+wrong = "The breaker of the neighbour is opened. Then that damper falls open too."
+facts = ["drive-power"]
+who = ["1 electrician", "1 operator"]
+hours = [0.3, 0.5]
+
+[[step]]
+id = "pin"
+do = "Pin the leaf open"
+say = "Look at the arm: upright. Then push the pin through the arm into the frame. Now neither the spring nor a gust of wind can move the leaf while hands are near it. Hang a red tape on the pin, so long that nobody overlooks it."
+show = ["damper-leaf", "damper-spring"]
+then = ["Leaf open, held by its spring, and the pin is in"]
+wrong = "The leaf is pinned shut. If the plant then needs the air, this damper cannot open."
+who = ["1 mechanic"]
+hours = [0.2, 0.3]
+
+[[step]]
+id = "plug"
+do = "Measure that the cables are dead and pull the plug"
+say = "Try the tester on a live socket, measure the pins of the plug, and try the tester again. Only then undo the ring and pull the plug off. One cable carries the motor, the clutch and the signal. Close both halves with caps: moisture comes in here with the air."
+off = ["drive-plug"]
+hold = { ask = "Did the tester show voltage at the live socket, before and after, and none at the plug?", by = "the electrician", then = ["Cables of the drive measured dead"] }
+wrong = "The tester is not tried afterwards. It was broken, and it shows no voltage anywhere."
+facts = ["drive-power"]
+who = ["1 electrician", "1 mechanic"]
+hours = [0.3, 0.5]
+
+[[step]]
+id = "hook"
+do = "Hang the drive on the hoist"
+say = "Close off the ground under the shelf first: from now on nobody walks there. Screw the eye bolt into the top of the gear box, hook the hoist in and pull the chain just tight. The drive weighs 45 kg, twice what one person may lift. Without the hoist it would tip off the shelf with its motor on top."
+show = ["damper-drive"]
+then = ["Hoist holds the drive"]
+wrong = "The hook hangs in the motor's lifting lug. That is made for the motor alone."
+facts = ["drive-mass", "hoist-carries"]
+who = ["2 mechanics"]
+hours = [0.2, 0.4]
+
+[[step]]
+id = "bolts"
+do = "Undo the four bolts under the shelf"
+say = "They come out downwards. Keep the hands beside the drive, not under it. Put the bolts in a bag and hang the bag on the shelf: a bolt that falls from here falls five metres."
+off = ["drive-bolts"]
+wrong = "The last bolt is undone while the chain hangs loose."
+who = ["2 mechanics"]
+hours = [0.3, 0.5]
+
+[[step]]
+id = "drive-off"
+do = "Draw the drive off the clutch and lift it away"
+say = "Pull it straight along the shelf until its shaft is free of the clutch, about a hand's breadth, then lift it. Look at the arm all the while. It stays upright: the spring sits on the axle, not on the drive. This is what the damper was built for."
+off = ["damper-drive"]
+lift = "hoist"
+hold = { ask = "Is the plug off, is the pin in, and is the chain tight?", by = "the mechanic who gives the signs", then = ["Hoist holds the drive"] }
+critical = "45 kg hang from one hook, and the spring still has some tension: the pin stays in."
+wrong = "It is lifted before it is drawn off, and the shaft bends in the clutch."
+facts = ["drive-mass", "hoist-carries"]
+who = ["2 mechanics"]
+hours = [0.3, 0.6]
+
+[[step]]
+id = "clutch-off"
+do = "Take the old clutch off the axle"
+say = "It weighs less than 3 kg and comes off by hand. Look at both faces. They have to be clean and dry. Oil on them would let the leaf slip open one day for no reason. Rust would be worse: it could hold when it has to let go."
+off = ["drive-clutch"]
+wrong = "The old clutch goes back on, since it still holds. That it holds is not the question. It has to let go."
+who = ["1 mechanic"]
+hours = [0.2, 0.4]
+
+[[step]]
+id = "clutch-on"
+do = "Put the new clutch on, and set the new drive to open"
+say = "Wipe the end of the axle, push the new clutch on up to its stop and lock it. No grease on its faces. Turn the free half with a finger: it has to turn without rubbing. Then turn the crank of the new drive, which still lies on the bench, until its pointer stands at open, for the leaf stands open. Otherwise leaf and pointer would be a quarter of a turn apart for ever."
+on = ["drive-clutch"]
+then = ["Drive stands at open, the same as the leaf"]
+wrong = "The drive is left as it came. The maker sends it out at shut, and the control room then reads the wrong way round."
+who = ["1 mechanic"]
+hours = [0.4, 0.7]
+
+[[step]]
+id = "drive-on"
+do = "Lift the new drive on the shelf"
+say = "Lower it beside the clutch and push it along the shelf, so that its shaft slides in. It has to go in by hand. If it needs a hammer, something stands askew."
+on = ["damper-drive"]
+lift = "hoist"
+hold = { ask = "Does the pointer of the new drive stand at open, and is the arm upright?", by = "the mechanic who gives the signs", then = ["Drive stands at open, the same as the leaf"] }
+critical = "45 kg hang from one hook again, five metres up. Nobody stands below."
+wrong = "It is let down on its shaft."
+facts = ["drive-mass", "hoist-carries"]
+who = ["2 mechanics"]
+hours = [0.3, 0.6]
+
+[[step]]
+id = "fasten"
+do = "Tighten its bolts, then unhook it"
+say = "Put the four bolts in from below and tighten them crosswise. Count: four came out of the bag, and the bag is empty. Only then take the chain away."
+on = ["drive-bolts"]
+ends = ["Hoist holds the drive"]
+wrong = "The chain is taken off after two bolts, because somebody else needs the hoist."
+who = ["2 mechanics"]
+hours = [0.3, 0.5]
+
+[[step]]
+id = "plug-on"
+do = "Put the plug on and lock it"
+say = "Look whether a pin is bent, push the plug in and turn its ring until it clicks. Pull at it once."
+on = ["drive-plug"]
+then = ["Bolts of the drive tight, plug locked"]
+wrong = "The ring is not turned to its end. The plug works loose with the years, and the damper falls open one night."
+who = ["1 electrician"]
+hours = [0.2, 0.3]
+
+[[step]]
+id = "power"
+do = "Draw the pin and give the drive its power back"
+say = "Count the tools. Draw the pin with its red tape and hang it on its hook, where it can be seen. Everybody goes behind the rail. Then the electrician takes lock and tag off, closes the breaker and says so to the control room."
+show = ["damper-leaf", "damper-drive"]
+hold = { ask = "Does the pin hang on its hook, and is nobody's hand near the arm?", by = "the shift supervisor", then = ["People, tools and pin away from the leaf"] }
+critical = "From now on the control room can move the leaf, and the spring can too."
+needs = ["before-power"]
+ends = ["Leaf open, held by its spring, and the pin is in", "Breaker of the drive open, locked and tagged"]
+wrong = "The pin is still in. The motor pulls against it and burns out, or the pin breaks."
+who = ["1 electrician", "1 mechanic", "1 shift supervisor"]
+hours = [0.3, 0.5]
+
+[[step]]
+id = "shut"
+do = "Shut the damper from the control room"
+say = "The motor winds the spring up as it goes. It takes about a minute. The arm has to end level, and the control room has to read shut. Ask also at half way: the leaf then stands at about 66 degrees, not at 45, for the reading tells the share of the way that is open."
+show = ["damper-leaf"]
+set = { J_leaf = "90 deg" }
+then = ["Drive opens and shuts the leaf in a minute, and the control room reads the same"]
+wrong = "At half way somebody sees 66 degrees, takes it for a fault and bends the pointer."
+facts = ["damper-time", "half-angle"]
+who = ["2 operators", "1 mechanic"]
+hours = [0.2, 0.4]
+
+[[step]]
+id = "drop"
+do = "Take the power away once more and see it fall open"
+say = "This is the proof that counts. The control room cuts the current of the clutch, without a word to the drive. The leaf has to open within a minute, by its spring alone, through the new clutch. Read the clock and write the seconds down: next year's number is worth something only beside this one."
+show = ["damper-leaf"]
+set = { J_leaf = "0 deg" }
+wrong = "It is not tried again, for it was tried this morning. That was the old clutch."
+facts = ["damper-time"]
+who = ["2 operators", "1 mechanic"]
+hours = [0.2, 0.4]
+
+[[step]]
+id = "hand-back"
+do = "Shut it and hand it back"
+say = "Wind the damper shut again. Look after an hour whether it is still shut and whether the drive has stayed cool. Then the shift supervisor writes it back into service."
+show = ["damper-leaf"]
+set = { J_leaf = "90 deg" }
+needs = ["before-running"]
+ends = ["Damper written out of service in the log"]
+hold = { ask = "How many seconds did the spring need, and who saw the arm come upright?", by = "the shift supervisor", then = ["Leaf falls open by its spring when the clutch has no power"] }
+critical = "From here on the plant counts on this damper to open by itself."
+facts = ["damper-time"]
+who = ["1 shift supervisor", "2 operators"]
+hours = [1, 1.5]

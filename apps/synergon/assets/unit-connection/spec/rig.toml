@@ -1,0 +1,39 @@
+# How a unit is joined to its switchyard: bus, taps, star point, arresters, portal and span. Fictional; its facts are the shared component's
+# (packages/components/src/common/unit-connection). All conductors come from generator/yard.ts, and their ends are read from the transformer's own numbers, so that
+# they meet. The test there walks from the bus through the ring and the star to the first apparatus of the switchyard row.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the ground under the middle one of the three transformers, which stand 12 m apart. X points from the
+# hall to the yard, Y to the left. Phases C, B and A lie from left to right.
+
+asset = "unit-connection"
+title = "Connection of a unit to its switchyard"
+frame = "Metres, right-handed, Z up. The origin is on the ground under the middle one of the three transformers; X points from the hall to the yard."
+groups = ["unit"]
+stage = { min = [-24, -57, -1], max = [160, 33, 30] }
+
+[budget]
+triangles = 40000
+primitives = 20
+
+[materials]
+galvanized = { color = "#9aa3a6", metallic = 0.35, roughness = 0.5 }
+concrete = { color = "#aaa89f", roughness = 0.9 }
+porcelain = { color = "#86563c", roughness = 0.35 }
+aluminium_bright = { color = "#c8cdd0", metallic = 0.5, roughness = 0.35 }
+stones = { color = "#87857d", roughness = 0.95 }
+housing_light = { color = "#b9c0c2", metallic = 0.2, roughness = 0.5 }
+
+[nodes]
+C_unit = { label = "Connection of a unit to its switchyard", assembly = true }
+D_floor = { parent = "C_unit", label = "Ground under the middle transformer" }
+D_transformer_left = { parent = "C_unit", label = "Place of the left transformer", pos = ["0", "cell.at[0]", "0"] }
+D_transformer_right = { parent = "C_unit", label = "Place of the right transformer", pos = ["0", "cell.at[2]", "0"] }
+D_hall = { parent = "C_unit", label = "Where the middle phase of the bus comes out of the hall", pos = ["bus.hall[0]", "bus.hall_phases[1]", "bus.hall[1]"] }
+D_yard = { parent = "C_unit", label = "Ground under the yard's first portal", pos = ["gate.at[0] + line.long", "0", "0"] }
+C_bus = { parent = "C_unit", group = "unit", label = "Bus from the hall" }
+C_taps = { parent = "C_unit", group = "unit", label = "Taps to the transformers" }
+C_star_point = { parent = "C_unit", group = "unit", label = "Star point" }
+C_arresters = { parent = "C_unit", group = "unit", label = "Surge arresters" }
+C_portal = { parent = "C_unit", group = "unit", label = "Portal at the transformers" }
+C_wires = { parent = "C_unit", group = "unit", label = "Wires to the switchyard" }
+C_cells = { parent = "C_unit", group = "unit", label = "Oil pits and fire walls" }

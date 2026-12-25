@@ -1,0 +1,93 @@
+# The station itself: flange, doser, sensor with its valve. Millimetres. Heights count from the top of the lid; below the breaks they are 600 and 1,400 mm less deep than in truth.
+# Sizes across count from the axis of the doser or of the sensor. Outer sizes are LFR-01's layout; what lies inside is our own.
+
+[look]
+edge = { value = 1.5, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a broken edge." }
+gap = { value = 0.3, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: air between parts that touch." }
+behind = { value = 0.5, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half bodies begin so far behind the plane at which the page cuts." }
+
+[plan]
+doser = { value = -41, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: axis of the doser, left of the middle; both tubes just fit through the one opening of 250 mm." }
+sensor = { value = 73, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: axis of the sensor, right of the middle." }
+
+[flange]
+plate = { value = [175, 40], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01 layout: 350 mm across. Own: 40 thick." }
+across = { value = 350, unit = "mm", fact = "flange-width", class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01 layout." }
+bore = { value = [80.6, 30.6], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: room for the two tubes." }
+bolts = { value = [160, 17, 11], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: circle, across the flats, height of the head." }
+bolt_count = { value = 8, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+
+[doser]
+tube = { value = [76, 80, -2400, 60], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01 layout: 160 mm across, 3.8 m below the lid, drawn 1.4 m less. Own: wall of 4 mm." }
+across = { value = 160, unit = "mm", fact = "doser-width", class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01 layout." }
+floor = { value = 8, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: closing plate at the foot." }
+inlet = { value = [-2360, -2255], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: holes through which the lead comes in." }
+outlet = { value = [-1000, -930], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: holes through which it leaves, in truth 1.0 m below the surface." }
+posts = { value = 5, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: steel left between the holes of the half that is drawn." }
+
+[bed]
+basket = { value = [53, 55, -1700, -1190], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own sum: 110 mm across and 0.5 m high holds 27 kg." }
+across = { value = 110, unit = "mm", fact = "bed-width", class = "assumed", basis = "convention", tier = "critical", evidence = "Own sum." }
+grid = { value = [3, 11, 6], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: bars that hold the grains down and up: width, from one to the next, height." }
+grain = { value = 5, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius. Grains of 10 mm." }
+rows = { value = [10.6, 9.4, 6, 15], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from grain to grain sideways and upwards; the two layers behind the cut that are drawn." }
+heart = { value = 19, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: behind them one piece of the same colour." }
+collar = { value = [75, 55.3, -1706, -1701], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: ring that lets no lead pass beside the basket." }
+
+[heater]
+rod = { value = [10, -2200, -1760], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius, from, to." }
+places = { value = [[-35, 16], [0, 34], [35, 16]], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: three rods in the half that is drawn." }
+bar = { value = [64, 8, 40, 10], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: bar that carries them: half its length, front, back, height." }
+conduit = { value = [5, -58, 27, 55], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: tube for the cables, past the bed up to the head: radius, place, upper end." }
+
+[head]
+cap = { value = [78, 60.3, 74], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: cover plate." }
+bolts = { value = [70, 8, 6], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: circle, across the flats, height of the head." }
+bolt_count = { value = 10, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+box = { value = [62, 28, 52, 240], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: box for the ends of the cables: left, right, depth, upper side." }
+gland = { value = [13, 26, 200], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where the cable goes in: radius, length, height." }
+
+[valve]
+body = { value = [-32, 89, 38], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: left and right side from the axis of the sensor, depth." }
+floors = { value = [40.3, 80, 110, 160], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: heights of the lower block and of the upper one." }
+bore = { value = 22, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a finger of room round the sensor." }
+sides = { value = [4, 6], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: walls of the pocket: left and back, right." }
+slide = { value = [27, 28, 82, 108], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half its length, depth, from height to height." }
+travel = { value = 52, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from open to shut." }
+neck = { value = [26, 33, 200], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: neck for the seal: inside, outside, upper end." }
+
+[sensor]
+sheath = { value = [17, 20, -1466, 225], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01 layout: probe 40 mm across. Own: wall of 3 mm; the tip in truth 2.9 m below the lid." }
+across = { value = 40, unit = "mm", fact = "sensor-width", class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01 layout." }
+plug = { value = [5.4, -1470, -1452], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: closing piece at the foot: bore, from, to." }
+collar = { value = [25, 191, 199.5], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: collar under the clamp; without the clamp the lead would push the sensor up." }
+seal = { value = [20.3, 25.7, 164, 190], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: seal in the neck." }
+head = { value = [[0, 225.3], [24, 225.3], [30, 240], [30, 420], [22, 440], [22, 470], [0, 470]], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: head with the ends of the wires." }
+
+[tip]
+ceramic = { value = [3.2, 5, -1500, -1400], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: tube of ceramic, shut at its foot, 10 mm across; 30 mm of it stand in the lead." }
+across = { value = 10, unit = "mm", fact = "ceramic-width", class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own." }
+fill = { value = [3, -1498, -1474], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: bismuth with its oxide." }
+wire = { value = [1, -1473.5, -1380], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: wire of molybdenum." }
+
+[plug]
+body = { value = [[0, 470.3], [18, 470.3], [18, 520], [9, 535], [9, 550], [0, 550]], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: plug on the head." }
+cable = { value = [5, 600], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01 layout: ends 0.6 m above the lid. Own: radius." }
+
+[clamp]
+ring = { value = [20.4, 42, 200.3, 220], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: clamp in two halves; the back one is drawn." }
+bolts = { value = [33, 10, 8, 8], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far out, across the flats, height, how far behind the cut." }
+
+[guard]
+tube = { value = [27, 30, -1555, 39], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01 layout: 60 mm across. Own: wall of 3 mm." }
+across = { value = 60, unit = "mm", fact = "guard-width", class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01 layout." }
+holes = { value = [[-1540, -1505], [-1495, -1460], [-1450, -1415], [-1405, -1370], [-1360, -1325]], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: rows of holes that let the lead in, drawn larger and fewer than they are." }
+posts = { value = 4, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: steel left between them in the half that is drawn." }
+
+[ways]
+plug = { value = [[0, 0, 150], [0, -300, 0]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up and towards the reader." }
+clamp = { value = [[0, 260, 0], [0, 0, 330]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Back, off the sensor, and up." }
+sensor = { value = [[0, 0, 2050], [387, 0, 0], [0, 0, -2050]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up through the open valve, to the right and down beside the lid." }
+head = { value = [[0, 0, 150], [0, -350, 0]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up and towards the reader." }
+bed = { value = [[0, 0, 1950], [-465, 0, 0], [0, 0, -1300]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up through the open tube, to the left and down beside the lid." }
+heater = { value = [[0, 0, 2550], [-465, 0, 0], [0, -200, 0], [0, 0, -2550]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. After it, the same way, and down in front of it." }

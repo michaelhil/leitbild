@@ -1,0 +1,27 @@
+# The switchyard of LFR-01 for 132 kV in outline: six units and the station's own transformer come in by cable from the south, two lines leave to the north, and two
+# busbars in the middle join them. Fictional; no drawing of a real yard was followed, and no clearance was calculated.
+asset = "outline-small-switchyard"
+title = "Switchyard, 132 kV (outline)"
+frame = "Metres, right-handed, Z up, X to the east along the busbars, Y to the north. The origin is on the ground in the middle of the yard."
+groups = ["body"]
+stage = { min = [-62, -34, -0.5], max = [62, 62, 27] }
+[budget]
+triangles = 60000
+primitives = 12
+[materials]
+galvanized = { color = "#9aa3a6", metallic = 0.35, roughness = 0.5 }
+porcelain = { color = "#86563c", roughness = 0.35 }
+aluminium_bright = { color = "#c8cdd0", metallic = 0.5, roughness = 0.35 }
+box_grey = { color = "#6d787d", metallic = 0.1, roughness = 0.6 }
+house_pale = { color = "#cfcdc5", roughness = 0.8 }
+[nodes]
+C_yard = { label = "Switchyard, 132 kV (outline)", assembly = true }
+D_floor = { parent = "C_yard", label = "Ground in the middle of the yard", pos = ["0", "0", "0"] }
+C_busbars = { parent = "C_yard", group = "body", label = "The two busbars" }
+C_bays = { parent = "C_yard", group = "body", label = "Places for six units and the station's own transformer" }
+C_lines = { parent = "C_yard", group = "body", label = "Places for two lines, with their portals and first towers" }
+C_house = { parent = "C_yard", group = "body", label = "House for relays and batteries" }
+C_fence = { parent = "C_yard", group = "body", label = "Fence" }
+[symmetry]
+single = []
+free = []

@@ -1,0 +1,16 @@
+# Switchyard for 132 kV in outline. Metres; x along the busbars, y to the north. No clearance was calculated.
+[body]
+bays = { value = [-54, -42, -30, 6, 18, 30, 42], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: places of units 1 to 3, units 4 to 6 and the station's own transformer along the busbars, 12 apart." }
+lines = { value = [-18, 18], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: places of the two lines." }
+phases = { value = [-2.5, 0, 2.5], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the three phases of a place, across it." }
+bus = { value = [-7.5, -5, -2.5, 2.5, 5, 7.5], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the six tubes of the two busbars, across the yard." }
+bus_along = { value = [-59, 59, 7.5, 0.08, 12], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: ends of the busbars, their height, their radius, from support to support." }
+live = { value = [5, 0.03], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: height of the wires of a place, their radius." }
+apparatus = { value = [12, 18, 24, 28], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from the middle of the yard: disconnector, breaker, measuring transformer, cable end or arrester." }
+stand = { value = [0.22, 2.5], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: steel stand under an insulator: side, height." }
+post = { value = [0.12, 8], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of an insulator, sides." }
+breaker = { value = [0.6, 0.5, 1.0, 0.24], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: box at the breaker's foot: sizes; radius of its chamber." }
+portal = { value = [31, 4.5, 11, 0.3], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: portal of a line: place across the yard, half its width, height, thickness." }
+tower = { value = [58, 24, 0.55, 3.4, 18, 3], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: first tower: place, height, half width at its foot, half length of an arm, lowest arm, from arm to arm." }
+house = { value = [-18, -31, -7, -23, 4.5], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: west, south, east and north side, height." }
+fence = { value = [60, 32, 2.4, 4], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half length, half width, height, from post to post." }

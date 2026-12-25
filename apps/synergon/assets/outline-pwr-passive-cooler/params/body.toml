@@ -1,0 +1,7 @@
+# The passive cooler of LD-01 in outline: a bundle of tubes in the water tank that takes the heat of the shut-down reactor away without a pump. A few of its 689 tubes are drawn. Lists name their numbers in the evidence, in order; "own" is our choice.
+[body]
+heads = { value = [1.4, 7.2, 0.45, 3.6], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own lower one; upper one from the published least height over the hot leg; radius, length own." }
+tube = { value = [0.035, 0.24, 5], unit = "ratio", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: radius and step in metres, layers; the real tubes are 19 mm thick and 38 mm apart." }
+row = { value = 15, unit = "count", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: tubes in a layer." }
+reach = { value = 2.4, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: how far the outermost layer goes out." }
+frame = { value = [0.12, 7.6], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: width of its posts, height." }

@@ -1,5 +1,5 @@
 // One of eight lead pumps loses its motor while the others press on: the lead turns round and runs back through it, the shaft slows, and a one-way clutch holds it. The laws
-// are those of LFR-01's own calculation in Leitbild, written again: eight legs side by side from a hot to a cold pool, each with its pump, and one way back through the core;
+// are those of LFR-01's own calculation, written again: eight legs side by side from a hot to a cold pool, each with its pump, and one way back through the core;
 // two free levels between them; a pump's pressure and torque from one curve for every way of flowing and turning. Temperatures stay as they are.
 // It reads no clock, no file and no default: all it knows arrives as values. SI units inside; flows and speeds as shares of the full ones.
 import { refused, type Need, type Run, type Settings, type Simulation, type Values } from "../../shared/simulation.ts";

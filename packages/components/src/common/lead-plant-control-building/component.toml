@@ -1,0 +1,36 @@
+# The house in the middle of LFR-01 with one control room for its six units. That plant is fictional and our own; so is this building.
+# For understanding and planning, not for building anything. No strength, fire or earthquake was calculated. The desks and displays in it are components of their own.
+#
+# Does the value set fit together? (own arithmetic)
+#   seats       front desks 7.0 m from the wall of displays: their upper edge at 3.02 m stands atan((3.02 - 1.04) / 7.0) = 15.8 degrees over a small seated person's eyes; 20 is the limit we keep.
+#   gallery     its floor lies 5.5 m over the control room's; eyes at 7.1 m look 17 degrees down to the displays, under a ceiling at 7.4 m.
+#   size        14.0 x 14.3 = 200 square metres.
+label = "Control building of a station with six units"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+function = { value = "Holds the one control room from which all six units of LFR-01 are run, and the people who belong to it: shift manager, technical support, offices.", label = "What it does" }
+how-it-works = { value = "Six units look alike, so everything keeps one order: unit 1 on the left, unit 6 on the right, on the wall as at the desks. Three operators have two units each. A fourth keeps the grid and the shared systems, and takes over the healthy unit when the other unit of a pair is in trouble. A supervisor sits behind them.", label = "How six units are run from one room" }
+two-units = { value = "Two units for each operator is our choice. Published cases run from two to twelve.", label = "Why two units each" }
+gallery = { value = "Visitors look into the control room from a gallery one floor up, behind glass, and disturb nobody.", label = "Visitors" }
+backup = { value = "If the control room must be left, the units are watched from a second, smaller room in another building. It is not drawn yet.", label = "If the room must be left" }
+screens = { value = "The screens are dark until a simulation is started on them. One unit of LFR-01 is simulated, so the screens of the other five stay dark.", label = "What the screens show" }
+limits = { value = "All sizes are our own choice, for a drawing that fits together. No wall was calculated for strength, earthquake or fire.", label = "What was not worked out" }
+# how big it is
+length = { value = "40 m", unit = "m", range = 1, label = "Length, west to east", class = "decided", evidence = "Own: the control room in the middle, with technical support and offices beside it." }
+width = { value = "30 m", unit = "m", range = 1, label = "Width, south to north", class = "decided", evidence = "Own: a corridor and rooms, the control room, the display computers, one behind the other." }
+height = { value = "15.4 m", unit = "m", range = 0.5, label = "Height over the ground", class = "computed", evidence = "Floors and roof added up." }
+floors = { value = "4 count", unit = "count", label = "Floors, one of them under the ground", class = "decided", evidence = "Own." }
+# the control room
+room-width = { value = "14 m", unit = "m", range = 0.2, label = "Control room, wide", class = "decided", evidence = "Own: three desks side by side and a way past them." }
+room-depth = { value = "14.3 m", unit = "m", range = 0.2, label = "Control room, deep", class = "decided", evidence = "Own: 7 m from the front desks to the displays, and a second row behind." }
+room-up = { value = "5 m", unit = "m", label = "Floor of the control room over the ground", class = "decided", evidence = "Own: above water, and above the entrance." }
+units = { value = "6 count", unit = "count", label = "Units run from the room", class = "decided", evidence = "Own: LFR-01 has six." }
+
+[carried.synergon]
+group = "Lead-cooled power plant"
+scene = "1f0c5a52-7c1e-4b7a-9d53-0a6e2b9c4d07"

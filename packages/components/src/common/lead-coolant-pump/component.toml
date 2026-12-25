@@ -1,5 +1,5 @@
-# One of the eight pumps that press liquid lead round the reactor of LFR-01, the lead-cooled plant simulated in Leitbild. That plant is fictional and our own; so is this pump.
-# For understanding and planning, not for carrying out work. What the plant's calculation states too stands in [carried.leitbild.lfr-1.values]; a test in Leitbild holds the two equal.
+# One of the eight pumps that press liquid lead round the reactor of LFR-01, a simulated lead-cooled plant. That plant is fictional and our own; so is this pump.
+# For understanding and planning, not for carrying out work.
 #
 # Does the value set fit together? (own arithmetic; lead of 420 °C weighs 10,554 kg/m3)
 #   duty        922 kg/s = 0.0874 m3/s against 1.40 bar = 1.35 m of lead: 12.2 kW into the lead, 16.3 at the shaft with 75 %. The plant counts with 16.4.
@@ -92,31 +92,6 @@ before-power = { value = ["Argon tight at the head and at the shaft seal, measur
 
 [carried.synergon]   # the heading it stands under
 group = "Lead-cooled power plant"
-
-[carried.leitbild.lfr-1]
-title = "LFR-01"
-plant = ["LP1", "LP2", "LP3", "LP4", "LP5", "LP6", "LP7", "LP8"]
-name = "Lead pumps 1 to 8 of LFR-01, one behind each steam generator"
-note = "LFR-01 is not open to visitors yet. It has no broken clutch, no worn bearing and no leaking seal."
-[carried.leitbild.lfr-1.values]
-flow = { plant = 922.1, key = "leadFlowKgPerS", times = 0.125 }
-head-pressure = { plant = 140, key = "leadPumpHeadPa", times = 0.001 }
-speed = { plant = 450, key = "leadPumpSpeedRpm" }
-wheel-diameter = { plant = 300, key = "leadPumpWheelM", times = 1000 }
-shaft-power = { plant = 16.4, key = "leadPumpPowerKw" }
-motor-power = { plant = 30, key = "leadPumpMotorKw" }
-halving-time = { plant = 3, key = "leadPumpHalvingS" }
-drag-share = { plant = 0.02, key = "leadPumpDragShare" }
-standing-back-loss = { plant = 2.18, key = "leadPumpStandingBackLoss" }
-standing-forward-loss = { plant = 1.5, key = "leadPumpStandingForwardLoss" }
-least-speed = { plant = 15, key = "leadPumpLeastPercent" }
-trip-speed = { plant = 20, key = "pumpsAfterTripPercent" }
-slow-alarm = { plant = 80, key = "pumpSlowPercent" }
-pumps = { plant = 8, key = "leadPumpCount" }
-core-loss = { plant = 80, key = "coreLossPa", times = 0.001 }
-gas-pressure = { plant = 0.105, key = "coverGasMpa" }
-lead-temperature = { plant = 693.15, key = "coreInletC", less = -273.15 }
-hot-temperature = { plant = 823.15, key = "coreOutletC", less = -273.15 }
 
 [ports.lead-in]
 kind = "hydraulicThermal"

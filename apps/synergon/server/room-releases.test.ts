@@ -12,16 +12,16 @@ import { releaseId, releaseOf, sceneReleases, type RoomCatalog } from "../shared
 import { createRoomApi } from "./room-api.ts";
 import { follow, followed } from "./scene-today.ts";
 import { releaseInventory, servedAt } from "./room-installed.ts";
-import { editionRelease, editions, loadRoomLibrary } from "./room-library.ts";
+import { editionRelease, editions, loadEditions } from "./room-library.ts";
 import { HISTORY_CLEARED, newRoom, parseRoom, recordOf, RoomError, roomCommand, storedRecord } from "./room-model.ts";
 import type { SceneConnection } from "../shared/scene.ts";
 import { openEditions } from "./room-releases.ts";
 import { exampleSession } from "./scene-requests.ts";
 
-type Library = Awaited<ReturnType<typeof loadRoomLibrary>>;
+type Library = Awaited<ReturnType<typeof loadEditions>>;
 const root = mkdtempSync(join(tmpdir(), "synergon-releases-"));
 let library: Library;
-beforeAll(async () => { library = await loadRoomLibrary(join(root, "lib", "build")); }, 120_000);
+beforeAll(async () => { library = await loadEditions(join(root, "lib", "build")); }, 120_000);
 afterAll(() => rmSync(root, { recursive: true, force: true }));
 const shipped = (asset: string) => library.catalog.releases.find(r => r.asset === asset && r.version === "1")!;
 const demo = () => newRoom("00000000-0000-4000-8000-0000000000f1", "T", library.catalog, "demo");
@@ -210,7 +210,7 @@ describe("a store", () => {
   async function installation() {
     const dir = mkdtempSync(join(root, "data-")), build = join(dir, "build");
     cpSync(join(root, "lib", "build"), build, { recursive: true });
-    const lib = await loadRoomLibrary(build);
+    const lib = await loadEditions(build);
     const api = createRoomApi({ dataDir: dir, catalog: lib.catalog });
     const post = async (path: string, body: unknown) => (await api.fetch(new Request("http://localhost/api/" + path, { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1" }, body: JSON.stringify(body) }))).json() as Promise<any>;
     const get = async (path: string) => (await api.fetch(new Request("http://localhost/api/" + path))).json() as Promise<any>;

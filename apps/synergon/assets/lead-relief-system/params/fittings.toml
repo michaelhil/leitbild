@@ -1,0 +1,37 @@
+# What sits in and on the tank: water, spreaders, the flap that lets gas back, gauges. Millimetres, as in tank.toml.
+
+[water]
+level = { value = 2218, unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "5 m3 in this tank: 1.76 m deep." }
+sheet = { value = [4, 40], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the water is only a colour, a sheet so far behind the cut: from, to." }
+gap = { value = 4.5, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the drawn water keeps off the steel by so much." }
+steps = { value = 24, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: into how many pieces its round lower edge is drawn." }
+core = { value = 39, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far behind the cut the water in the pipe is drawn, behind the sheets that climb." }
+
+[spreader]
+z = { value = [920, 1618], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: closed end; first holes, 0.6 m under the water." }
+rows = { value = [36, 19], unit = "count", class = "assumed", basis = "convention", tier = "critical", evidence = "Own: 36 holes round, 19 rows: 684 in all." }
+hole = { value = 8.86, unit = "mm", range = 0.1, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: side of a square as large as a round hole of 10 mm." }
+pitch = { value = 34, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from one row to the next." }
+end = { value = 8, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: thickness of the plate that closes it." }
+clear = { value = 5, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: between the end of the pipe in the tank and the tank's wall, so that the two do not meet in the drawing." }
+
+[breaker]
+z = { value = 2870, unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: on the pipe, in the gas above the water." }
+bore = { value = 80, unit = "mm", fact = "flap-bore", range = 1, class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts say." }
+neck = { value = [44.5, 175], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from the pipe to the housing: radius outside, how far from the pipe's axis." }
+housing = { value = [175, 330, 78, 72], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from and to, radius outside and inside." }
+seat = { value = 12, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: thickness of its end plates; the flap rests against the outer one." }
+flap = { value = [50, 6, 316, 52], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius, thickness, where its outer face is, how far above the middle its hinge." }
+swing = { value = 65, unit = "deg", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far it opens, towards the pipe." }
+
+[gauge]
+at = { value = 40, unit = "deg", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+pipe = { value = [1105, 1100, 2900, 30, 27], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: float pipe: from the tank's axis, lower and upper end, radius." }
+arms = { value = [1250, 2750, 14], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its two connections: heights, radius." }
+flags = { value = [1300, 2700, 12, 28], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the row of flags outside: from, to, half its width, how far out." }
+
+[thermometer]
+z = { value = 1500, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: in the middle of the water." }
+sleeve = { value = [10, 600, 1070, 24], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius, from and to, how far behind the cut, so that it is seen whole." }
+head = { value = [32, 1070, 1150], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its box: radius, from, to." }
+hole = { value = 11, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of its hole in the wall." }

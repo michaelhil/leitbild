@@ -1,0 +1,7 @@
+# One of the three condensers of LD-01 in outline: it stands on legs in the pit and reaches up to its low-pressure cylinder. Lists name their numbers in the evidence, in order; "own" is our choice.
+[body]
+shell = { value = [10.15, 14.6, 2.95, 13.4], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "published: 10.15 m along the shaft and 18.1 m across with its boxes; own: length without boxes, underside, upper edge." }
+neck = { value = [8.8, 8.6, 19.9], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: size at the top, top; 17 m high over all as published." }
+box = { value = [1.75, 8.6, 8], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: a water box: depth, width, height." }
+ribs = { value = [6, 0.12, 0.2], unit = "ratio", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: ribs on each long side: how many, thickness, depth." }
+leg = { value = [0.7, 3.9, 6], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: thickness, places from the middle." }

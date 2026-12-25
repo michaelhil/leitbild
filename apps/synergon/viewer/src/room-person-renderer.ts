@@ -105,7 +105,7 @@ export class RoomAvatar {
     const local = (p?: RoomPoint) => p ? roomToPackage(p, st) : null;
     const r = this.solver(av).solve({ look: local(points.look), point: { l: local(points.left), r: local(points.right) } });
     av.setPose(r.dofs); this.base = { ...av.dofValues }; av.gaze = r.gaze;
-    av.holder.position.set(st.x, 0, -st.y);
+    av.holder.position.set(st.x, st.z ?? 0, -st.y);
     av.holder.rotation.set(0, Math.PI / 2 + st.heading * Math.PI / 180, 0);
     av.holder.userData.roomPerson = person.id; delete av.holder.userData.roomOperator;
     if (!this.blob) { this.blob = contactShadow(); }

@@ -8,6 +8,8 @@
 [roles.display]
 [roles.equipment]
 [roles.furniture]
+# Something other things stand in: its floors, roof and front are named parts (shared/building.ts).
+[roles.building]
 # A display's variant: at most one of the two.
 [roles.wall-mounted]
 [roles.freestanding]

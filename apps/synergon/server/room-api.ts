@@ -12,8 +12,9 @@ import { sceneWords } from "./scene-words.ts";
 import { LIMITS } from "./limits.ts";
 import { NameError, isId } from "./names.ts";
 import { RateWindow } from "./http-guards.ts";
-import { RoomError, canUndo, demoParts, roomCommand, sceneView, type ContentCtx, type RoomRecord, type RoomWire, type SeenStore } from "./room-model.ts";
+import { RoomError, canUndo, demoParts, openScene, roomCommand, sceneView, type ContentCtx, type RoomRecord, type RoomWire, type SeenStore } from "./room-model.ts";
 import { blank, isSessionId, notFound, notSent, SceneError, SceneStore, type Opened } from "./scene-store.ts";
+import { standingScenes } from "../scenes/standing.ts";
 import type { SceneView } from "../shared/scene-view.ts";
 import { LIVE, LIVE_PATTERNS, SEEN_STATES, type LiveApps, type SeenReport } from "../shared/room-content.ts";
 import { loadLiveApps } from "./live-apps.ts";
@@ -196,6 +197,7 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
     for (const send of [...group.send]) send(e);
   }
   const store = new SceneStore(dataDir, catalog, publicMode, demoParts(catalog) ? example : "empty", id => viewersOf(id) > 0);
+  for (const s of standingScenes(catalog)) store.stand(s.id, openScene(s.id, s.label, s.assets, s.people));
   // sessions nobody used for a week go, now and once a day (server/housekeeping.ts)
   sweepSessions(store);
   const daily = setInterval(() => sweepSessions(store), 86_400_000); daily.unref?.();

@@ -1,0 +1,54 @@
+# What stands round the station, only as far as it is needed: a slice of the lid, the lead behind it, the breaks, beads, and on the right the foot of the sensor 6 times as large with a
+# meter for its voltage. No part of the station. Millimetres; heights as in station.toml.
+
+[lid]
+slab = { value = [420, 300, -400, -0.3], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01 layout: 0.40 m thick. Own: how much of it is shown." }
+insulation = { value = [-550, -400.3], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01 layout: 0.15 m of insulation under the lid." }
+bore = { value = 125, unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01 layout: opening of 250 mm." }
+
+[lead]
+sheet = { value = [420, 292, 300], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a coloured wall behind the station: half its width, front, back." }
+level = { value = -800, unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01 layout: 1.40 m below the lid at full flow, drawn 0.6 m less." }
+low = { value = -2460, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far down it is shown." }
+
+[breaks]
+at = { value = [-600, -900], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where the two lengths of tube are left out." }
+ring = { value = [81, 84, 31, 34, 14], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: pale ring round the doser, round the guard tube: radii; height." }
+zigzag = { value = [12, 30, 5, 3], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: broken line on the wall behind: height, length of a tooth, thickness, how far it stands out." }
+words = { value = [283, 58], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where the words stand, from line to line." }
+
+[beads]
+size = { value = 7, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: far larger than anything that floats in lead, so that they are seen." }
+step = { value = 90, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from one to the next." }
+columns = { value = [[-18, 52, -2330, -1800], [18, 52, -2330, -1800], [-98, 20, -990, -880]], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: beside the axis of the doser, behind the cut; lowest, highest: up past the heater, and outside." }
+high = { value = [[-30, 30, -1170, -1040], [30, 30, -1170, -1040]], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: beside the axis of the doser, behind the cut; lowest, highest: out of the bed." }
+
+[large]
+at = { value = [700, -1950], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where it stands: the tip of the ceramic." }
+times = { value = 6, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: so many times larger." }
+frame = { value = [190, -70, 620, 8, 20], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half its width, lower and upper edge, thickness of the frame, depth." }
+wall = { value = [160, 168], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the lead behind it: front, back." }
+sheath = { value = [17, 20, 34, 100], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "As the sensor, from the tip upwards." }
+plug = { value = [5.4, 30, 48], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "As the sensor." }
+ceramic = { value = [3.2, 5, 1.8, 96], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "As the sensor: radii, thickness of its foot, upper end." }
+metal = { value = [2, 14], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: bismuth, from, to." }
+oxide = { value = [14.1, 23], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its oxide on top." }
+wire = { value = [0.8, 6, 100], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius, from, to." }
+lines = { value = [112, -1500, 4, 40], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from the foot of the sensor to the frame: where they begin, thickness, how far behind the cut." }
+words = { value = -115, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: height of the words below it." }
+
+[meter]
+at = { value = [700, -930], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where it stands." }
+dial = { value = [170, 30, 50, 12], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius, front, back, thickness of the rim." }
+sweep = { value = 150, unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from 0 to 500 mV." }
+rest = { value = 76.5, unit = "deg", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own sum: 255 mV." }
+marks = { value = [120, 148, 5], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from, to, thickness of the marks." }
+numbers = { value = 104, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far out the numbers stand." }
+needle = { value = [5, 140, 18, 24], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half its width, length, front, back." }
+wires = { value = [5, 111, 12], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the two wires to the foot of the sensor, how far apart, how far behind the cut." }
+words = { value = -70, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: height of the word." }
+
+[letters]
+net = { value = [5.2, 5.6, 5, 3, 30], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width and height of a sixth of a letter, stroke, how far they stand out, from one to the next." }
+small = { value = 0.8, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: words on the meter." }
+names = { value = 1.2, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: names of what stands round the station. In the still lead of the pool five sixths of it, for no more fits." }

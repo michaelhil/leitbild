@@ -1,0 +1,34 @@
+# What the run of the reactor building of LFR-01 needs beside the building: the lead and the steel that hold the heat, the heat the core still makes, and the law of the
+# air. The numbers are those with which LFR-01, our own simulated plant, calculates its own; they are written again here, and the run is held against them
+# (model.test.ts).
+label = "Air past the vessel, with all power lost"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+# what holds the heat
+lead-mass = { value = "1330 t", unit = "t", range = 70, label = "Lead in the vessel", class = "decided", evidence = "As the plant simulation." }
+lead-heat = { value = "0.146 kJ/(kg.K)", unit = "kJ/(kg.K)", label = "Heat a kilogram of lead takes for each kelvin", class = "decided", evidence = "As the plant simulation." }
+steel-heat = { value = "47500 kJ/K", unit = "kJ/K", label = "The same for all the steel in the lead", class = "computed", evidence = "As the plant simulation: its four shares added up." }
+melting-heat = { value = "23.07 kJ/kg", unit = "kJ/kg", label = "Heat a kilogram of lead gives back as it freezes", class = "document", evidence = "Handbook of lead, as the plant simulation." }
+freezing = { value = "600.6 K", unit = "K", label = "Lead freezes at", class = "document", evidence = "327.5 °C, handbook of lead." }
+# what the core still makes
+power = { value = "140 MW", unit = "MW", label = "Heat of the core before it was shut down", class = "decided", evidence = "As the plant simulation." }
+decay-at = { unit = "s", value = [1, 10, 60, 300, 1000, 3600, 10800, 21600, 43200, 86400, 172800, 259200, 432000, 864000, 1728000], label = "Decay heat: seconds after the shutdown", class = "computed", evidence = "Own choice of moments." }
+decay-share = { value = [0.06399, 0.04958, 0.03652, 0.02666, 0.02055, 0.01403, 0.009988, 0.008168, 0.006684, 0.005426, 0.004365, 0.003809, 0.00316, 0.002382, 0.001771], label = "The same: share of full power", class = "computed", evidence = "What the plant simulation gives after four years at full power." }
+# when all power is lost
+lead-at-power = { value = "720 K", unit = "K", label = "Lead at full power, the mean of all of it", class = "computed", evidence = "447 °C: the pools of the plant simulation, weighed by their lead." }
+lead-kept = { value = "673.15 K", unit = "K", label = "Lead is kept at, once the reactor is off", class = "decided", evidence = "400 °C, as the plant simulation." }
+later = { value = "72 h", unit = "h", label = "Second start: time since the shutdown", class = "decided", evidence = "As the plant's own exercise, the third day without power." }
+# the air
+heat-hotter = { value = "1.04 MW", unit = "MW", label = "Heat the air carries away when the wall has 550 °C", class = "decided", evidence = "As the plant simulation." }
+air-rise = { value = "130 dK", unit = "dK", label = "How much the air warms up on its way, with the wall at 420 °C", class = "decided", evidence = "As the plant simulation." }
+wall-drop = { value = "23 K/MW", unit = "K/MW", label = "How much colder the outer wall is than the lead, for each megawatt", class = "computed", evidence = "As the plant simulation: a film of lead and 40 mm of steel." }
+leaks = { value = 0.03, label = "What shut dampers still let through, share of open ones", class = "decided", evidence = "As the plant simulation." }
+stack-inside = { value = "1.4 m", unit = "m", label = "Air stack, inside", class = "decided", evidence = "The size of the model." }
+# what matters to the plant
+too-cold = { value = "653.15 K", unit = "K", label = "Warning: the lead gets cold", class = "decided", evidence = "380 °C, as the plant simulation: about 50 K above freezing." }
+too-hot = { value = "873.15 K", unit = "K", label = "Warning: the cladding of the fuel gets hot", class = "decided", evidence = "600 °C, as the plant simulation." }

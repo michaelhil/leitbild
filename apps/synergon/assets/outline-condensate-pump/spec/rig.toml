@@ -1,0 +1,21 @@
+# One of the three upright pumps that lift the water out of the condensers of LD-01, in outline; its pump part hangs in a can below the floor. Fictional; no drawing was followed.
+asset = "outline-condensate-pump"
+title = "Condensate pump (outline)"
+frame = "Metres, right-handed, Z up. The origin is on the pit floor at its axis."
+groups = ["body"]
+stage = { min = [-1.8, -1.4, -0.2], max = [1.8, 1.4, 5.2] }
+[budget]
+triangles = 12000
+primitives = 8
+[materials]
+motor_green = { color = "#4f7a68", metallic = 0.2, roughness = 0.5 }
+casing_grey = { color = "#a3adb1", metallic = 0.3, roughness = 0.5 }
+dark = { color = "#3d454a", metallic = 0.3, roughness = 0.6 }
+[nodes]
+C_machine = { label = "Condensate pump (outline)", assembly = true }
+D_floor = { parent = "C_machine", label = "Floor under its middle", pos = ["0", "0", "0"] }
+C_motor = { parent = "C_machine", group = "body", label = "Motor" }
+C_head = { parent = "C_machine", group = "body", label = "Discharge head on its base" }
+[symmetry]
+single = []
+free = []

@@ -1,0 +1,100 @@
+# The hall's shell and floors. Lists name their numbers in the evidence, in order. Heights are above the ground outside; x and y as in the spec: x along the hall to its
+# first part, -y the side with the lorry door. "Own" means our own choice with no source behind it. The published sizes are the shared component's facts.
+
+[hall]
+ends = { value = [-58.5, 45.5], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the far end, and where the first part begins: 104 m, 26 steps of 4 m." }
+half = { value = 26, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Half the published width of 52 m." }
+floors = { value = [-3.35, 0, 6.25, 12.57, 21.34, 29.3], unit = "m", fact = ["floor-1", "floor-2", "floor-3", "floor-4", "floor-5", "floor-6"], class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts say." }
+top = { value = 46.9, unit = "m", fact = "height", class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts say." }
+thick = { value = [0.3, 0.3, 0.45, 1.2], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: walls; roof; floors; ground floor." }
+module = { value = 4, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: every fin and every joint of the base stands on this step." }
+
+# The lower part of its own between the hall and the reactor's building.
+[first]
+end = { value = 58.4, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its end, 0.1 m short of the next building, so that both can move." }
+sides = { value = [-24, 26], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: 2 m behind the front of the hall, level with it at the back." }
+top = { value = 21, unit = "m", fact = "first-part-height", class = "assumed", basis = "convention", tier = "layout", evidence = "As the facts say." }
+floors = { value = [5.33, 10.74], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Published levels of the standard building, which this part keeps; they no longer line up with the hall." }
+
+# What one sees outside.
+[front]
+band = { value = [22.4, 25.4], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: lower and upper edge of the window band, at eye height for people on the machine floor." }
+band_ends = { value = 1.2, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far it stays from the corners." }
+glass = { value = [0.12, 0.05], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the pane stands back, and its thickness." }
+bar = { value = [0.12, 0.04, 0.24], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: bars of the window: width, from and to behind the face of the wall." }
+fin = { value = [0.4, 0.6], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: width and depth of a fin; deep enough that its shadow is seen from far." }
+fin_heights = { value = [25.4, 46.3], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from the window band to the edge of the roof." }
+edge = { value = 0.35, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far the edge of the roof stands out." }
+joint = { value = [0.12, 0.05], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: upright joints of the base, width and how far they stand out." }
+plinth = { value = [1.2, 0.12], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: height of the concrete foot, and how far it stands out." }
+lorry = { value = [6, 8, 7], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: middle of the lorry door from the far end, its width and height." }
+leaf = { value = [0.1, 0.1], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far a door stands back and how thick it is." }
+person_at = { value = [22, 100], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the two doors for people, from the far end." }
+person_door = { value = [1, 2.1], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: width and height." }
+loose = { value = [48, 84, 17], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: wall panels that come off so that the 18 m long tubes of the condensers can be drawn: from and to along the wall, height." }
+loose_panel = { value = [3.8, 0.06], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width of one, and how far it stands out." }
+
+# What the long front has besides: air inlets, a tall window at the stairs, pipes for the rain, a bridge for pipes. Places along it are told from the far end.
+[outside]
+lorry_frame = { value = [0.3, 0.2], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: frame of the lorry door, width and how far it stands out." }
+lorry_leaves = { value = [7, 0.05], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: number of leaves the lorry door folds up in, and the dark gap between them." }
+louvres_at = { value = [30, 34, 38, 89.7, 93.7, 97.6], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: middles of the air inlets of the pipe floor." }
+louvre = { value = [3.2, 8, 11.2], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: width of an air inlet, its lower and upper edge." }
+slat = { value = [0.4, 0.06, 0.14], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from slat to slat, thickness and depth of one." }
+stair_window = { value = [14, 3.2, 3.2, 20.6], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: middle, width, lower and upper edge of the window at the stairs." }
+rain_at = { value = [24.6, 44.6, 84.6], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: places of the rain pipes, each beside a fin." }
+rain = { value = [0.13, 0.34], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half the thickness of a rain pipe, and how far its middle stands out." }
+
+[bridge]
+at = { value = 41.6, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the pipe bridge leaves the front. It ends after its last trestle: where the pipes go on is not drawn." }
+size = { value = [2.4, 14, 6.7, 2.2], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: width, length, underside above the ground (a lorry passes under it), height." }
+trestles = { value = [7, 13.6], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far from the front its two trestles stand." }
+steel = { value = [0.22, 0.14], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness of its long bars and legs, and of the thin ones." }
+fields = { value = 5, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: fields of its lattice." }
+pipes = { value = [0.3, 0.22, 0.16], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half the thickness of its three pipes, for auxiliary steam and water." }
+
+# What stands inside: the pit, the openings in the floors, columns, the table of the turbine, stairs, roof beams. Lists name their numbers in the evidence, in order.
+# Openings are given as from and to along x, then across y. "Own" means our own choice with no source behind it.
+
+[open]
+pit = { value = [-12.5, 27.5, -13, 16], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the pit under the condensers and their pumps." }
+pit_wall = { value = 0.8, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: walls and floor of the pit." }
+condensers = { value = [-10.5, 25.5, -10, 10], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the three condensers stand through the two floors between ground and machine floor; 18.1 m across, published." }
+necks_at = { value = [19.5, 7.5, -4.5], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the middles of the three necks, 12 m apart, under the low-pressure turbines." }
+neck = { value = [9, 16], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a neck, along and across." }
+shaft = { value = [-57.5, -47.5, -18, -4], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the way up for heavy things, from the lorry door to the machine floor." }
+stairs = { value = [-47.4, -41, -24.8, -19.8], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the well of the stairs." }
+tank_floor = { value = [-32.5, 15.5, 18.9, 25.7], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the floor under the feed tank, along the back wall." }
+
+[columns]
+lines = { value = [-57.8, -46.5, -38.5, -30.5, -22.5, -10.5, 1.5, 13.5, 25.5, 33.5, 44.8], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: 11 of the 12 published lines of columns; the twelfth is the end of the first part. 12 m apart beside the condensers." }
+outer = { value = [25.3, 0.5, 0.7], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: columns at the walls: place across, their width along and across." }
+crane = { value = [18.85, 0.8, 0.9], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Half the published span of 37.7 m; width along and across own." }
+table = { value = [10.7, 1.2, 1], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: columns under the table: place across, width along and across." }
+outer_top = { value = 42.4, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the roof beams rest." }
+
+[table]
+ends = { value = [-28.5, 42.5], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: under a turbine set of 68 m." }
+half = { value = 11.4, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+deep = { value = 2.4, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its thickness under the machine floor; it stands on springs, which are not drawn." }
+lines = { value = [-26.5, -10.5, 1.5, 13.5, 25.5, 40.5], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: pairs of columns that carry it, beside the condensers and between them." }
+
+[stairs]
+landing = { value = 1.1, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+tread = { value = [2.3, 0.2], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: width of a flight, thickness." }
+riser = { value = 0.19, unit = "m", class = "assumed", basis = "standard_default", tier = "layout", evidence = "A usual step." }
+flights = { value = [2, 2, 4], unit = "count", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: flights in each of the three storeys." }
+
+[railing]
+size = { value = [1.1, 2, 0.06], unit = "m", class = "assumed", basis = "standard_default", tier = "layout", evidence = "Own: height, from post to post, thickness." }
+back = { value = 0.15, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far it stands from the edge." }
+
+[beam]
+heights = { value = [42.6, 46.1], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: middles of the lower and the upper bar of a roof beam." }
+half = { value = 25.3, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half its length." }
+bars = { value = [0.22, 0.13], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half the thickness of its long bars and of the slanting ones." }
+fields = { value = 10, unit = "count", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how many fields it has." }
+
+[rail]
+top = { value = 37, unit = "m", fact = "crane-rail", class = "assumed", basis = "convention", tier = "layout", evidence = "As the facts say." }
+girder = { value = [1.6, 0.7], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: height and width of the beam that carries the rail." }

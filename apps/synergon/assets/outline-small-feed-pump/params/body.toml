@@ -1,0 +1,7 @@
+# Feed pump in outline. Metres.
+[body]
+base = { value = [5.5, 1.6, 0.4], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: length, width, height." }
+axis = { value = 1.15, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: height of the shaft." }
+motor = { value = [-1.3, 2.4, 1.5, 1.6], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: place, length, width, height." }
+pump = { value = [1.6, 1.8, 0.55], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: place, length, radius." }
+pipe = { value = [0.16, 1.4], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the pipes, and how far up they are drawn." }

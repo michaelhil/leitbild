@@ -14,7 +14,7 @@ import type { SceneView } from "../shared/scene-view.ts";
 import { eyeMark, figureMarks, renderMarks, wordMark, type Mark } from "../viewer/src/assess-figure.ts";
 import { dimensionAnchor, eyePoints, limitMargin, planeAxes, sayValue, sightLine, toRoom, worstEye, zoneEdges } from "../viewer/src/assess-geometry.ts";
 import { createViewingCheck } from "./assess.ts";
-import { loadRoomLibrary } from "./room-library.ts";
+import { loadEditions } from "./room-library.ts";
 import { newRoom } from "./room-model.ts";
 import { viewOf } from "./test-stored.ts";
 
@@ -23,7 +23,7 @@ let catalog: RoomCatalog, reply: CheckReply;
 const demo = (): SceneView => viewOf(newRoom("5c1e0a11-0d00-4000-8000-000000000002", "Control room", catalog, "small"), catalog);
 beforeAll(async () => {
   const dir = mkdtempSync(join(tmpdir(), "synergon-assess-figure-"));
-  catalog = (await loadRoomLibrary(join(dir, "build"))).catalog;
+  catalog = (await loadEditions(join(dir, "build"))).catalog;
   rmSync(dir, { recursive: true, force: true });
   reply = createViewingCheck()(demo(), catalog, { id: "assessment.check", args: {} });
 }, 120_000);

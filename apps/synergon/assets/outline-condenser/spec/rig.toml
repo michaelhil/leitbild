@@ -1,0 +1,22 @@
+# One of the three condensers of LD-01 in outline: it stands on legs in the pit and reaches up to its low-pressure cylinder. Fictional; no drawing was followed.
+asset = "outline-condenser"
+title = "Condenser with its neck (outline)"
+frame = "Metres, right-handed, Z up. The origin is on the pit floor under its middle; the sea water runs along Y."
+groups = ["body"]
+stage = { min = [-5.4, -11.4, -0.2], max = [5.4, 11.4, 20.4] }
+[budget]
+triangles = 12000
+primitives = 8
+[materials]
+casing_grey = { color = "#a3adb1", metallic = 0.3, roughness = 0.5 }
+casing_blue = { color = "#5f7f92", metallic = 0.25, roughness = 0.5 }
+dark = { color = "#3d454a", metallic = 0.3, roughness = 0.6 }
+[nodes]
+C_machine = { label = "Condenser with its neck (outline)", assembly = true }
+D_floor = { parent = "C_machine", label = "Floor under its middle", pos = ["0", "0", "0"] }
+C_shell = { parent = "C_machine", group = "body", label = "Shell and neck" }
+C_boxes = { parent = "C_machine", group = "body", label = "Water boxes at both ends" }
+C_legs = { parent = "C_machine", group = "body", label = "Legs" }
+[symmetry]
+single = []
+free = []

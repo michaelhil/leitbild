@@ -1,0 +1,6 @@
+# A steam generator of LFR-01 in outline: outer sizes only. Metres; heights from the top of the vessel's lid, from which it hangs.
+[body]
+shell = { value = [0.525, -4.6], unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's outer sizes: 1.05 across, 4.6 below the lid." }
+flange = { value = [0.60, 0.13], unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's outer sizes: 1.20 across." }
+head = { value = [0.46, 0.9], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's outer sizes: 0.9 above the lid." }
+pipes = { value = [0.057, 0.0445, 0.24, 0.62], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "LFR-01's outer sizes: steam 0.114 and feedwater 0.089 outside; own: height at which they leave, how far they reach." }

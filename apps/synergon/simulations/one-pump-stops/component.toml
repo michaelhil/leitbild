@@ -1,5 +1,5 @@
 # What the run of the lead pump needs beside the pump: the lead circuit round it, the pump's curves, and what only the picture needs. The circuit's numbers are those with
-# which LFR-01, the plant simulated in Leitbild, calculates its own; they are written again here, and the run is held against that plant's results (model.test.ts).
+# which LFR-01, our own simulated plant, calculates its own; they are written again here, and the run is held against that plant's results (model.test.ts).
 label = "Lead circuit round one lead pump, and the board"
 
 [origin]

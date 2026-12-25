@@ -1,0 +1,88 @@
+# A tour, from the ground to the roof: what each floor is for and why it lies where it does. Nothing is worked on.
+job = "Look round the building"
+about = "From the ground to the roof in eight steps: what stands on each floor, and why it stands there."
+basis = "Floor heights, crane loads and the span of the cranes are published figures for this type of plant. What stands where on a floor, and the time for each step, is our own choice."
+note = "The machines are not drawn here. They stand in the scene of the turbine building, which this page leads to."
+start = ["The plant is running", "Both cranes are empty"]
+set = { J_crane_large = "0 mm" }
+leaves = { J_crane_large = "30000 mm" }
+
+[[step]]
+id = "outside"
+who = ["Guide"]
+hours = [0.1, 0.2]
+do = "Look at the long front first."
+say = "Up to the machine floor the wall is closed: pipes and pumps need no daylight. The band of windows is at eye height for people beside the turbine. The panels in the middle are lighter, because they come off: behind them the tubes of the condensers can be drawn out."
+show = ["storey-5"]
+facts = ["length", "width", "height"]
+
+[[step]]
+id = "ground"
+who = ["Guide"]
+hours = [0.1, 0.2]
+do = "Go in through the lorry door."
+say = "Everything heavy comes in here. Above the door an open shaft goes up to the machine floor, so that a crane can take a load straight off a lorry. The feed pumps stand on this floor too."
+show = ["storey-2"]
+cut = true
+facts = ["lorry-door"]
+
+[[step]]
+id = "pit"
+who = ["Guide"]
+hours = [0.1, 0.2]
+do = "Look down into the pit."
+say = "The condensers stand here, below the ground outside. Steam becomes water at their bottom, and that water is close to boiling at the low pressure in there. The pumps stand as low as they can, so that it presses into them and does not boil."
+show = ["storey-1"]
+cut = true
+facts = ["floor-1"]
+
+[[step]]
+id = "pipes"
+who = ["Guide"]
+hours = [0.1, 0.2]
+do = "Go up to the pipe floor."
+say = "It lies between the pumps below and the machines above, so the pipes stay short. The slats in the front wall let in air, because pipes give off heat even when they are wrapped."
+show = ["storey-3"]
+cut = true
+facts = ["floor-3"]
+
+[[step]]
+id = "heaters"
+who = ["Guide"]
+hours = [0.1, 0.2]
+do = "Go up to the heaters and the switchgear."
+say = "Steam taken from the turbine warms the feedwater here on its way back to the steam generators. At the far end stands the breaker between the generator and the grid."
+show = ["storey-4"]
+cut = true
+facts = ["floor-4"]
+
+[[step]]
+id = "machine-floor"
+who = ["Guide"]
+hours = [0.1, 0.2]
+do = "Go up to the machine floor."
+say = "Turbine and generator stand in one line on a thick concrete table. The table has columns of its own, apart from the floor round it, so that the shaking of the machine does not reach the building."
+show = ["storey-5"]
+cut = true
+facts = ["floor-5"]
+
+[[step]]
+id = "feed-tank"
+who = ["Guide"]
+hours = [0.1, 0.2]
+do = "Look up to the feed tank's floor."
+say = "The tank stands high on purpose. Its water is hot, and its own weight presses it into the pumps far below, so that it does not boil there."
+show = ["storey-6"]
+cut = true
+facts = ["floor-6"]
+
+[[step]]
+id = "cranes"
+who = ["Guide"]
+hours = [0.1, 0.2]
+do = "Drive the large crane along the hall."
+say = "It lifts the rotors out when the turbine is opened. The roof beams span the whole width, so no column is in its way. The generator's stator is heavier than both cranes can lift: it came in once, on jacks."
+show = ["crane-large"]
+cut = true
+set = { J_crane_large = "30000 mm" }
+facts = ["crane-large", "crane-small", "crane-span", "heaviest-lift"]

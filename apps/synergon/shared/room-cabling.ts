@@ -257,6 +257,7 @@ export function resolveCabling(scene: CablingScene, world: CablingWorld, waits: 
     a.connections.push(id); b.connections.push(id);
     const system = type?.system ?? systemOf(a.class), install = type?.install ?? "cord", rowProblems: string[] = [];
     const flag = (p: CablingProblem) => { problems.push(p); rowProblems.push(p.code); };
+    const ground = Math.min(byId.get(l.a.part)?.z ?? 0, byId.get(l.b.part)?.z ?? 0);   // the lower of the two floors the ends stand on
     let route: RoomPoint[], run = 0, drops = 0, via: string[] = [];
     if (install === "fixed") {
       const chosen = Array.isArray(l.via) && l.via.length ? l.via.map(v => trayEntries.find(([pid]) => pid === v)).filter(x => !!x) : undefined;
@@ -269,7 +270,7 @@ export function resolveCabling(scene: CablingScene, world: CablingWorld, waits: 
           flag({ code: "wrong_path", subject: id, message: id + " (" + system + ") runs in " + pid + ", which carries only " + (p.carries ?? []).join(", ") + ".", hint: "Choose a tray for " + system + " (layer.connect via), or change what the tray carries." });
         for (const pid of via) use.set(pid, [...use.get(pid) ?? [], id]);
       } else {
-        const z = voidDepth ? -voidDepth / 2 : 0;
+        const z = voidDepth ? -voidDepth / 2 : ground;
         route = joined([a.at, [a.at[0], a.at[1], z], [b.at[0], a.at[1], z], [b.at[0], b.at[1], z], b.at]);
         run = Math.abs(b.at[0] - a.at[0]) + Math.abs(b.at[1] - a.at[1]); drops = Math.abs(a.at[2] - z) + Math.abs(b.at[2] - z);
         flag({ code: "unrouted", subject: id, message: id + " has no tray that carries " + system + "; its length assumes a direct run" + (voidDepth ? " in the raised floor" : "") + ".", hint: "Add a tray with layer.set trays, or name one with via." });
@@ -277,7 +278,7 @@ export function resolveCabling(scene: CablingScene, world: CablingWorld, waits: 
     } else {
       // a cord: under a raised floor it drops through the floor box or a grommet, runs in the void and comes up under the
       // device (so it never lies across the room or the furniture); without one it runs along the floor
-      const z = voidDepth ? -voidDepth / 2 : Math.max(0, Math.min(a.at[2], b.at[2]));
+      const z = voidDepth ? -voidDepth / 2 : Math.max(ground, Math.min(a.at[2], b.at[2]));
       route = joined([a.at, [a.at[0], a.at[1], z], [b.at[0], a.at[1], z], [b.at[0], b.at[1], z], b.at]);
       run = Math.abs(b.at[0] - a.at[0]) + Math.abs(b.at[1] - a.at[1]); drops = Math.abs(a.at[2] - z) + Math.abs(b.at[2] - z);
     }

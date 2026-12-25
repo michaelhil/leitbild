@@ -9,3 +9,6 @@ edit token, so an ordinary scene results. It prints the scene's link and its edi
 It stops at the first refused step and names it. TOML has no null: write the string "null" where a command takes null
 (removing an opening or a tray). Every number in a script cites its row of the measurement table in a
 comment. `server/scene-scripts.test.ts` runs each file here (and an inline one) into a fresh scene on every check.
+
+`standing.ts` is no script: it holds the scenes that every installation has under one fixed id, which the server writes at its
+start (`server/room-api.ts`). It names its components here, because general code never names one (`server/room-library.test.ts`).

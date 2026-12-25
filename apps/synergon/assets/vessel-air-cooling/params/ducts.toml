@@ -1,0 +1,27 @@
+# The ways of the air outside the pit. Each duct is told by rows along it: [x, height] of its outer or lower edge, [x, height] of its inner or upper edge, half its width; all clear
+# sizes inside. Millimetres, x outwards from the axis of the vessel in the duct's own direction, heights from the underside of the pit's floor.
+# Between "lower" and "upper" a piece is left out, 3.5 m; the drawn inlets stand that much too low.
+[ducts]
+at = { value = [35, 123, 205, 293], unit = "deg", class = "assumed", basis = "convention", tier = "critical", evidence = "Agreed with the buildings of LFR-01: where the four openings lie in the pit wall, told from the warm opening, which is at 180 here. Outside the wall the building leads the ducts another way: all four along its west wall." }
+thick = { value = 10, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: drawn thicker than such sheet is." }
+lower = { value = [[3700, 5700, 3700, 6600, 450], [6200, 5700, 5300, 6600, 450], [6200, 13500, 5300, 13250, 450]], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's reactor building: 0.90 by 0.90 m. Own: the oblique end is the drawn break." }
+upper = { value = [[6200, 13900, 5300, 13650, 450], [6200, 14500, 5300, 14500, 450], [6200, 14900, 5300, 15900, 500], [6545, 14900, 6545, 15900, 500]], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "The same, behind the damper." }
+hole = { value = 5750, unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: middle of the upright duct." }
+
+[inlet]
+hood = { value = [[6975, 14900, 6975, 15900, 500], [7500, 14600, 7500, 16200, 800], [7720, 14600, 7720, 16200, 800]], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's reactor building: openings of 1.6 by 1.6 m." }
+slats = { value = [7530, 7690, 160, 15, 790], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from where to where, how much each falls outwards, how thick, half its length." }
+slat_count = { value = 9, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+
+[warm_duct]
+rows = { value = [[3700, 6705, 3700, 7300, 800], [6100, 6705, 6100, 7300, 800], [6500, 6705, 6500, 7900, 800], [8900, 6705, 8900, 7900, 800], [9815, 6705, 9815, 7900, 600]], unit = "mm", range = 40, class = "assumed", basis = "convention", tier = "layout", evidence = "Agreed with the buildings: 1.6 m wide and only 0.6 high through the concrete, so that enough of it is left under the seat of the vessel; behind it 1.6 by 1.2 m, straight to the stack. Own: it narrows in its last metre." }
+thick = { value = 50, unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: sheets with insulation between." }
+
+[stack]
+x = { value = -10450, unit = "mm", range = 100, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's reactor building: it stands free, 10.45 m from the axis of the vessel." }
+r = { value = [700, 712, 888, 900], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "The same: 1.40 m inside, 1.80 outside. Own: steel tube, insulation, outer sheet." }
+z = { value = [6600, 6640, 13400], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "The same: its foot is 6.4 m below ground. Own: thickness of its floor, and where the drawn break begins." }
+upper = { value = [13900, 16700], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the piece above the break; its true top is 28 m above ground." }
+wave = { value = 130, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the drawn break goes up and down by so much." }
+opening = { value = [658, 6640, 7960], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: where the warm duct comes in: half its width, lower and upper side." }
+hood = { value = [1050, 17000, 17060, 17260, 30], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: roof against the rain: radius, lower side, edge, top, thickness of its four posts." }

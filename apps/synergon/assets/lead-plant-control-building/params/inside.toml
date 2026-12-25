@@ -1,0 +1,5 @@
+# The two stairs of the control building. Metres.
+[stair]
+make = { value = [2.2, 0.175, 0.05, 0.25], unit = "m", class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Own: width of a flight, rise of a step, its thickness, depth of the strings." }
+landing = { value = [1.3, 0.15], unit = "m", class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Own: length and thickness." }
+rail = { value = [1.0, 0.04, 1.2], unit = "m", class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Own: height, thickness, from post to post." }
