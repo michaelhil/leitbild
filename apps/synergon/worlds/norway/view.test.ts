@@ -10,3 +10,10 @@ test("a builder's next piece is the nearest that is missing or coarser than its 
   for (let k = 0; k < all; k++) if (k !== 1) pieces.take(piece(k, 2), 0, 0, 0); pieces.update(eye); expect(pieces.next(0, eye.position)).toBe(SIDE / 2);
   pieces.take(piece(1, 2), 0, 0, 0); expect(pieces.next(0, eye.position)).toBe(Infinity); expect(asked.every((by) => by === 0)).toBe(true);
 });
+test("a piece of which nothing stands comes coarse first unless it is close by; hands wait for it standing, not for its detail; whoever draws the far land is told where it stands", () => {
+  const asked: number[][] = [], told: [number, number, boolean][] = [], pieces = new Pieces(new THREE.Scene(), (m) => { asked.push((m as { piece: number[] }).piece); }, mats, 1), eye = new THREE.PerspectiveCamera(), all = ACROSS * ACROSS, mid = -(EDGE + SIDE / 2); pieces.unseen = true; pieces.onStand = (...a) => { told.push(a); };
+  pieces.add({ i: 0, j: 0, by: 0, mid: new THREE.Vector2(mid, mid), wide: 0, at: 0, relief: 0 } as unknown as Ground); pieces.update(eye); expect(asked[0]).toEqual([0, 0, 0, 0, 2]); expect(pieces.stand(eye.position, 150)).toBe(false);
+  pieces.take(piece(0, 2), 0, 0, 0); pieces.update(eye); expect(asked[1]!.at(-1)).toBe(0);   // 62 m off: coarse
+  for (let k = 1; k < all; k++) pieces.take(piece(k, 0), 0, 0, 0); pieces.update(eye); expect(pieces.stand(eye.position, 150)).toBe(true); expect(pieces.framed(eye.position, 150)).toBe(false); expect(pieces.under(0, 0, eye.position)).toBe(true); expect(asked.at(-1)!.at(-1)).toBe(2);
+  expect(told).toHaveLength(all); expect(told[0]).toEqual([0, 0, true]); expect(told[1]).toEqual([SIDE, 0, true]); pieces.remove(0, 0); expect(told.slice(all).every(([, , on]) => !on)).toBe(true); expect(told).toHaveLength(2 * all);
+});
