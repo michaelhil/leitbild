@@ -1,0 +1,4 @@
+# How finely the parts seen from outside are drawn (src/outside.ts). Their sizes stand in pump.toml and head.toml; the light version has other numbers for these two (light.toml).
+[outside]
+round = { value = 72, unit = "count", fine = true, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: corners round what is seen from outside. A multiple of eight: the hood has eight openings." }
+inside = { value = 1, unit = "count", fine = true, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Whether bolts, bolt holes, the openings of the hood and the winding of the motor are drawn. 1 in the full model; 0 in the light version, where a plain body in the stand takes the place of shaft and bearing." }

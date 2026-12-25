@@ -5,6 +5,7 @@ import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { type Field, block, cut, ellipsoid, join, rod, slab, solidOf } from "../../../generator/field.ts";
 import { aim, bends, pierced, pipe, turned } from "../../../generator/skin.ts";
 import { BACK, DOWN, FRONT, X, Y, Z, collar, handWheel, heads } from "./lib/shapes.ts";
+import { neckFlange } from "../../../generator/machine-dress.ts";
 
 const nums = (c: Ctx, key: string) => c.arr(key) as number[], points = (c: Ctx, key: string) => c.arr(key) as unknown as Vec3[];
 /** A fork whose pin stands at height `z` above x: two cheeks on a base, the pin through them; as a field, the rod it sits on left to the caller. */
@@ -24,8 +25,10 @@ export const components: GroupModule["components"] = {
     const first = solidOf(k, f, { min: [x0, -ro, pz], max: [tee, ro, h + ro], cell: cell!, fine: fine! }), end = aim(k, turned(k, [[ri, 0], [ro, 0], [ro, ft * 2], [fr, ft * 2], [fr, ft * 3], [ri, ft * 3]], big), [tee, 0, h], X);
     const second = aim(k, turned(k, [[ri, 0], [fr, 0], [fr, ft], [ro, ft], [ro, x3 - x2 - ft], [fr, x3 - x2 - ft], [fr, x3 - x2], [ri, x3 - x2]], big), [x2, 0, h], X);
     const down = points(c, "line.down"), [a, , b] = down as [Vec3, Vec3, Vec3], third = pipe(k, bends(down, c.p("line.bend")), so, si, big);
-    const bolt = nums(c, "line.bolts"), sbolt = nums(c, "line.small_bolts");
-    return [k.part("pipe_steel", first, end, second, third, collar(k, so, sr, st, a, DOWN, big), collar(k, so, sr, st, b, BACK, big)),
+    const bolt = nums(c, "line.bolts"), sbolt = nums(c, "line.small_bolts"), [neck, hub, hole] = nums(c, "line.end_flange") as [number, number, number], e0 = c.arr("fits.edge")[0] as number;
+    // the drawn piece begins with a flange round the pipe, its face level with the pipe's end
+    const begin = aim(k, neckFlange(k, { bore: ro - e0, pipe: ro, hub, rim: fr, thick: ft, neck, edge: e0, holes: { count: n, pitch: bolt[0]!, radius: hole } }), [x0, 0, h], BACK);
+    return [k.part("pipe_steel", first, end, second, third, begin, collar(k, so, sr, st, a, DOWN, big), collar(k, so, sr, st, b, BACK, big)),
       k.part("fastener", heads(k, n, bolt, [x1 - ft, 0, h], BACK), heads(k, n, bolt, [x2 + ft, 0, h], X), heads(k, n, bolt, [x3 - ft, 0, h], BACK), heads(k, n, sbolt, [a[0], 0, a[2] - st], DOWN), heads(k, n, sbolt, [b[0] - st, 0, b[2]], BACK))];
   },
   C_steam_drain(c) {
@@ -45,9 +48,11 @@ export const components: GroupModule["components"] = {
     const [, e, fil] = c.arr("fits.edge") as unknown as [number, number, number], stem = nums(c, "trip.stem")[1]! + (c.arr("fits.play")[1] as number), [cell, fine] = nums(c, "line.cell") as Vec2, [, hand, , small] = nums(c, "fits.facets") as [number, number, number, number];
     const out = join(fil, ellipsoid([x, 0, mid], [bx, by, bz]), rod([x1, 0, h], [x2, 0, h], neck), rod([x1, 0, h], [x1 + ft, 0, h], fr, e / 2), rod([x2 - ft, 0, h], [x2, 0, h], fr, e / 2), rod([x, 0, mid], [x, 0, b0 + e], nr), rod([x, 0, b0], [x, 0, b1], br, e / 2), block([x - pw, -pw, p0], [x + pw, pw, p1], e / 2));
     const top = join(e, ...[1, -1].map((s) => rod([x + s * px, 0, b1 - e], [x + s * px, 0, h1 - e], pr)), block([x - px - pr * 2, -pr * 3, h0], [x + px + pr * 2, pr * 3, h1], e / 2), block([x - px, -pr * 2, s0], [x + px, pr * 2, s1], e / 2), rod([x, 0, s1 - e], [x, 0, h0 + e], screw), rod([x, m0 - pr * 3, (h0 + h1) / 2], [x, m0 + e, (h0 + h1) / 2], pr * 2), rod([x, m0, (h0 + h1) / 2], [x, m1, (h0 + h1) / 2], mr, e));
-    const body = cut(join(0, out, top), 0, rod(i0, i1, way), rod([x, 0, floor], [x, 0, sz - e * 4], way), rod([x, 0, floor], [x, 0, sz + e], seat), rod([x, 0, sz], [x, 0, ceil], room), rod(o0, o1, way), rod([x, 0, ceil - e], [x, 0, b1 + e], stem));
+    const body = cut(join(0, out, top), 0, rod(i0, i1, way), rod([x, 0, floor], [x, 0, sz - e * 4], way), rod([x, 0, floor], [x, 0, sz + e], seat), rod([x, 0, sz], [x, 0, ceil], room), rod(o0, o1, way), rod([x, 0, ceil - e], [x, 0, b1 + e], stem), rod([x, 0, s0 - e], [x, 0, nums(c, "trip.stem")[2]! + c.p("trip.stroke") + e], stem));
     const mesh = solidOf(k, body, { min: [x1, -fr, p0], max: [x2, m1, (h0 + h1) / 2 + mr], cell, fine });
-    return [k.part("outline_grey", mesh, k.translate(k.cylinder(screw, wz - h1 + wt * 2, { segments: hand / 2 }), [x, 0, h1])), k.part("wheel_paint", k.translate(handWheel(k, wr, wt, hub, screw, 4, hand, small), [x, 0, wz]))];
+    // the stem runs up through a sleeve into the box of the screw, where the screw of the hand wheel takes it along
+    const [jr, j0] = nums(c, "trip.sleeve") as Vec2, break_ = c.arr("fits.edge")[0] as number, sleeve = k.translate(turned(k, [[stem, j0], [jr - break_, j0], [jr, j0 + break_], [jr, s0], [stem, s0]], hand), [x, 0, 0]);
+    return [k.part("outline_grey", mesh, sleeve, k.translate(k.cylinder(screw, wz - h1 + wt * 2, { segments: hand / 2 }), [x, 0, h1])), k.part("wheel_paint", k.translate(handWheel(k, wr, wt, hub, screw, 4, hand, small), [x, 0, wz]))];
   },
   C_trip_stem(c) {
     const k = c.kit, x = c.p("trip.at"), [r, s, top] = nums(c, "trip.stem") as [number, number, number], z = nums(c, "trip.levels")[1]!, seat = nums(c, "trip.bore")[1]!, [cr, c0, c1] = nums(c, "trip.collar") as [number, number, number], [, hand, small] = nums(c, "fits.facets") as [number, number, number], e = c.arr("fits.edge")[1] as number;

@@ -2,8 +2,8 @@
 # valves the facts call [1] (its table and the section drawn on p. 9); "the second section": the catalogue they call [2], p. 18. What says
 # "own" was chosen so that it fits together, can be taken apart and adds up to the published weight.
 [ends]
-length = { value = 787, unit = "mm", fact = "length", class = "document", tier = "critical", evidence = "The data sheet, table: 31 inches, end to end, for welded and for flanged ends." }
-bore = { value = 247.7, unit = "mm", fact = "bore", range = 5, class = "document", tier = "critical", evidence = "Inside of a 10 inch pipe: 273.1 less two walls of 12.7." }
+length = { value = 787, unit = "mm", fact = "length", class = "document", tier = "critical", evidence = "The data sheet, p. 9, table: 31 inches, end to end, for welded and for flanged ends." }
+bore = { value = 247.7, unit = "mm", fact = "bore", range = 5, class = "assumed", basis = "standard_default", tier = "critical", evidence = "Worked out, not read in the data sheet: the inside of a 10 inch pipe, 273.1 outside less two walls of 12.7. Which wall the pipe has is our choice." }
 pipe = { value = [273, 12.7], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "The pipe it is welded to: 10 inches outside, as published; its wall is own." }
 bevel = { value = 37.5, unit = "deg", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "The usual slope of an edge made ready for welding." }
 run = { value = [305, 265, 333], unit = "mm", range = 15, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outside of the pipe run beside the belly, from the opening and the wall; from where to where, measured from the middle, it thins to the pipe." }
@@ -30,8 +30,8 @@ slot = { value = [56, 38, 135, 159], unit = "mm", range = 4, class = "assumed", 
 
 [stem]
 diameter = { value = 54, unit = "mm", fact = "stem-diameter", class = "document", tier = "critical", evidence = "A published test report, the facts' [3], p. 4-7: 2.125 inches with this size of actuator." }
-pitch = { value = 6.35, unit = "mm", fact = "stem-pitch", class = "document", tier = "critical", evidence = "The same table: 0.250 inch from thread to thread." }
-lead = { value = 12.7, unit = "mm", fact = "stem-lead", class = "document", tier = "critical", evidence = "The same table: 0.500 inch a turn, two threads side by side. Left hand, because the actuator is made for clockwise to shut." }
+pitch = { value = 6.35, unit = "mm", fact = "stem-pitch", class = "document", tier = "critical", evidence = "The facts' [3], p. 4-7, the same table as the diameter: 0.250 inch from thread to thread." }
+lead = { value = 12.7, unit = "mm", fact = "stem-lead", class = "document", tier = "critical", evidence = "The facts' [3], p. 4-7, the same table: 0.500 inch a turn, two threads side by side. Left hand, because the actuator is made for clockwise to shut." }
 travel = { value = 274, unit = "mm", fact = "stroke", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts state: the opening and 26 mm more." }
 heights = { value = [137, 157, 186, 200, 212, 625, 1118], unit = "mm", range = 15, class = "assumed", basis = "convention", tier = "critical", evidence = "Own, shut: lower end, top of the head, end of the thin neck, the cone that seals at the very top of the stroke from and to, beginning of the thread, upper end. The nut reaches down to 904 mm: less the travel the thread has to begin below 630." }
 head = { value = [52, 34, 70], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: diameter of the head, of the neck above it and of the cone." }
@@ -64,15 +64,15 @@ flange = { value = [236, 90, 648, 673, 62], unit = "mm", range = 12, class = "as
 bolts = { value = [20, 23, 15, 725, 30, 18], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after the section: thickness of the eye bolts, the slot they swing out of, radius of the eye, top, and the nut across its flats and high." }
 
 [yoke]
-cell = { value = 4.26, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how finely the yoke is found (generator/field.ts): less than a quarter of its webs' thickness." }
+cell = { value = 4.26, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how finely the yoke's cast shape is worked out for the drawing: less than a quarter of its webs' thickness." }
 turn = { value = 90, unit = "deg", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the arms stand along the pipe, so that a cut seen from the hand wheel's side runs through both and shows them carrying the actuator. The gland, its eye bolts and the bonnet's lugs and shoulders turn with them: the eye bolts lie across the pipe, between the arms, to the hand wheel's side. The numbers of the yoke and the gland are given as before the turn." }
 arms = { value = [100, 140, 64, 20], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "critical", evidence = "After the section: from and to across the pipe, wide along it, and the thickness of the web between its edges." }
 feet = { value = [520.5, 548, 144], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the two feet, lower and upper face and their width along the pipe." }
 foot_bolts = { value = [52, 120, 24, 15], unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: four bolts: distance from the middle along and across the pipe, heads across the flats and high." }
-plate = { value = [850, 880, 290, 96], unit = "mm", range = 8, class = "document", tier = "critical", evidence = "Own: the plate the actuator stands on, lower and upper face and hole; as wide as the actuator's base, 290, which is published. Its height is taken from the outline in the data sheet." }
-recess = { value = [154, 6], unit = "mm", range = 0.5, class = "document", tier = "layout", evidence = "For the spigot of the actuator, 152 wide and 5 deep (the actuator's facts [2], p. 18), with a little play." }
-plate_bolts = { value = [254, 16, 24, 10.5], unit = "mm", range = 1, class = "document", tier = "critical", evidence = "The same table, note 2: eight bolts of 5/8 inch on a circle of 10 inches. Their heads across the flats and high: own." }
-plate_bolt_count = { value = 8, unit = "count", class = "document", tier = "critical", evidence = "The same note; they straddle the middle lines." }
+plate = { value = [850, 880, 290, 96], unit = "mm", range = 8, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The plate the actuator stands on: lower and upper face, width and hole. Published is only the width: the actuator's base, 290 (the actuator's facts [2], p. 18). The two heights are read off the outline drawn in the data sheet, p. 9; the hole is ours." }
+recess = { value = [154, 6], unit = "mm", range = 0.5, class = "assumed", basis = "convention", tier = "layout", evidence = "Ours: 2 wider and 1 deeper than the spigot of the actuator, which is published as 152 wide and 5 deep (the actuator's facts [2], p. 18)." }
+plate_bolts = { value = [254, 16, 24, 10.5], unit = "mm", range = 1, class = "assumed", basis = "standard_default", tier = "critical", evidence = "Published: bolts of 5/8 inch, 16, on a circle of 10 inches, 254 (the actuator's facts [2], p. 18, note 2). Ours: their heads, 24 across the flats and 10.5 high, as usual for that bolt." }
+plate_bolt_count = { value = 8, unit = "count", class = "document", tier = "critical", evidence = "The actuator's facts [2], p. 18, note 2: eight bolts; they straddle the middle lines." }
 
 [fits]
 gap = { value = 0.3, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: what is left between two parts that touch in truth, so that a cut shows them as two." }

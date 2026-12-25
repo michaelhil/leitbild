@@ -33,7 +33,7 @@ pipe-height = { value = "940 mm", range = 10, unit = "mm", label = "Height of th
 pipe-size = { value = "508 mm", unit = "mm", label = "Outside diameter of the pipes", class = "document", evidence = "[1] p. 2: 20 in." }
 joint-height = { value = "1650 mm", range = 80, unit = "mm", label = "Height of the joint between body and cover", class = "computed", evidence = "Scaled from the drawing in [1] p. 2." }
 # what it gives
-rated-flow = { value = "1620 m3/h", range = 80, unit = "m3/h", label = "Rated flow", class = "decided", evidence = "450 kg/s, the service water pump of the reference plant; in the middle of the published chart for this size." }
+rated-flow = { value = "1620 m3/h", range = 80, unit = "m3/h", label = "Rated flow", class = "decided", evidence = "450 kg/s, the service water pump of the simulated plant; in the middle of the published chart for this size." }
 curve-flow = { value = [600, 900, 1200, 1500, 1800], unit = "m3/h", label = "Flow, points of the curve below", class = "document", evidence = "[1] p. 2, chart, line for 20 in. The line begins at about 650 m³/h; the first point is extended by us." }
 curve-pressure-drop = { value = [0.6, 1.5, 2.8, 4.5, 6.8], unit = "kPa", range = 0.7, label = "Pressure lost in the clean strainer at that flow", class = "document", evidence = "[1] p. 2, chart read by eye: 0.4 psi at 5,300 gpm, 1 psi at 8,000." }
 screen-opening = { value = "1.6 mm", unit = "mm", label = "Width of the slots in the screen", class = "decided", evidence = "A standard slot ([3] p. 4), about a third of the gap between the plates of the heat exchanger." }
@@ -41,7 +41,7 @@ screen-open-share = { value = 0.51, label = "Share of the screen that is open", 
 rinse-flow = { value = "64 m3/h", allowed = [57, 70], unit = "m3/h", label = "Water that leaves with the dirt while it rinses", class = "document", evidence = "[3] p. 7: 250 to 310 gpm for another maker's strainer of the same size and rinsing pipe." }
 arm-speed = { value = "2 rpm", label = "Highest speed of the arm", class = "document", evidence = "[3] p. 8." }
 # limits
-highest-pressure = { value = "16 bar(g)", unit = "bar(g)", label = "Highest working pressure", class = "decided", evidence = "Not less than the pump in front of it may give with its outlet shut (service-water-pump). 150 psi (10.3 bar) is the usual rating of the kind ([3] p. 8), and the pump comes above that at small flow; this maker builds to the customer's figure." }
+highest-pressure = { value = "16 bar(g)", unit = "bar(g)", label = "Highest working pressure", class = "decided", evidence = "Not less than the pump in front of it may give with its outlet shut (the service water pump of this library). 150 psi (10.3 bar) is the usual rating of the kind ([3] p. 8), and the pump comes above that at small flow; this maker builds to the customer's figure." }
 pressure-drop-alarm = { value = "103 kPa", unit = "kPa", label = "Pressure loss at which the maker warns", class = "document", evidence = "[2] p. 4: 15 psi is a warning to be looked into; above it the screen may be damaged for good. Stopping it there is our own rule." }
 blow-off-interval = { value = "168 h", unit = "h", label = "Time between two flushings of the bottom", class = "document", evidence = "[2] p. 4: about once a week, for 2 to 3 minutes." }
 rinse-before-stop = { value = "6 min", unit = "min", label = "Time to rinse before it is stopped", class = "document", evidence = "[2] p. 4, at least." }
@@ -51,7 +51,7 @@ removal-height = { value = "3124 mm", unit = "mm", label = "Height the machine n
 hook-height = { value = "4.2 m", range = 0.1, label = "Height of the hook for the lift", class = "computed", evidence = "Holes of the lugs on the dome at about 2.6 m, 76 to 90 mm of lift, three sling legs of 1.5 m (1.46 m upright) and 0.1 m of shackle and hook; shorter legs would press on the gear." }
 nut-height = { value = "1830 mm", range = 80, unit = "mm", label = "Height of the nuts of the swing bolts", class = "computed", evidence = "Scaled from the drawing in [1] p. 2: above the shoulder of most people, so a platform of about 0.6 m is needed." }
 before-running = { value = ["Swing bolts tightened in three rounds", "Arm turned once by hand", "Filled and vented"], label = "Before it runs again, in this order" }
-over-before-running = { value = ["Shut off and drained", "Drive isolated, locked and proved dead"], label = "Must be over before it runs, in this order" }
+over-before-running = { value = ["Pump of this train stopped, its breaker locked open and tagged", "Shut off and drained", "Drive isolated, locked and proved dead"], label = "Must be over before it runs, in this order" }
 # asked for, and not public
 nut-torque = { unit = "N.m", label = "Tightening torque of the swing bolts" }
 overhaul-time = { unit = "h", label = "Time to open and clean it" }
@@ -63,6 +63,7 @@ sources = { value = [
 
 # what it is in Leitbild's reference plant (GUIDE.md, "What a component is in the plant")
 [carried.leitbild]
+name = "Not in the simulated plant"
 note = "The simulated plant has no strainers. This one would stand behind each service water pump, and its flow is that pump's."
 
 [ports.inlet]

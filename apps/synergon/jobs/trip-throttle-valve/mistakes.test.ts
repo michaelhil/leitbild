@@ -30,15 +30,15 @@ const SEEN: [string, (j: Job) => void, RegExp][] = [
   ["hands in the linkage without asking whether the shaft stands", (j) => { delete s(j, "rod").hold; }, /rod: this step is critical, and nobody is asked before it/],
   ["the linkage never reset", (j) => drop(j, "tappet"), /open: it needs "Linkage in the reset position, tappet down"/],
   ["the tappet left up", (j) => { delete s(j, "tappet").set; }, /at the end: J_tappet is not where the work is meant to leave it/],
-  ["the latch never looked at", (j) => drop(j, "look-latch"), /open: it needs "Lever up and lying on the hook, seen"/],
-  ["the latch said to be seen before the linkage is reset", (j) => move(j, "look-latch", "rod"), /"Lever up and lying on the hook, seen" was said before "Linkage in the reset position, tappet down"/],
+  ["the latch never looked at", (j) => drop(j, "look-latch"), /open: it needs "Latch lever up and lying on the hook, seen"/],
+  ["the latch said to be seen before the linkage is reset", (j) => move(j, "look-latch", "rod"), /"Latch lever up and lying on the hook, seen" was said before "Linkage in the reset position, tappet down"/],
   ["the governor never looked at", (j) => drop(j, "governor"), /open: it needs "Governor ready, no fault on it"/],
   ["nobody at the trip knob", (j) => { s(j, "open").hold!.then = ["Steam line drained, water at the pump, guards on"]; }, /open: it needs "One person at the trip knob, nobody at the shaft or the exhaust"/],
   ["opened without asking anybody", (j) => { delete s(j, "open").hold; }, /open: this step is critical, and nobody is asked before it/],
   ["the wheel never turned shut, so nothing catches", (j) => { delete s(j, "latch").set; }, /at the end: J_nut is not where the work is meant to leave it/],
   ["the valve left shut", (j) => { delete s(j, "open").set; }, /at the end: J_screw is not where the work is meant to leave it/],
   ["left on the hand wheel", (j) => drop(j, "motor"), /at the end: "Drive changed back to its motor, lock and tag off its breaker", which it needs to run/],
-  ["no second look at the latch and the linkage", (j) => drop(j, "check"), /motor: "Breaker of the valve's motor opened, locked and tagged" ends, and nobody has said yet: "Lever lies on the hook, stem is up: seen at the valve"/],
+  ["no second look at the latch and the linkage", (j) => drop(j, "check"), /motor: "Breaker of the valve's motor opened, locked and tagged" ends, and nobody has said yet: "Latch lever lies on the hook, stem is up: seen at the valve"/],
   ["the stem pulled out on the way", (j) => { s(j, "look").off = ["valve-stem"]; }, /cannot come off with the .+ still on/],
   ["the hook not said where it stands at the start", (j) => { delete j.set!.J_hook; }, /rod: it moves J_hook, and the job does not say where that stands before the first step/],
   ["the rod pushed to where it already is", (j) => { s(j, "rod").set = { ...s(j, "rod").set, J_rod: j.set!.J_rod! }; }, /rod: J_rod stands there already/],
@@ -76,8 +76,8 @@ test("the numbers it speaks are the valve's facts", () => {
 });
 test("what it says of reaching the wheel, the rod and the knob is what see and reach finds", () => {
   const [, wheel] = verdict(card.work!.find((x) => x.id === "hand-wheel")!, scan(card.work!.find((x) => x.id === "hand-wheel")!)), [, rod] = verdict(card.work!.find((x) => x.id === "trip-rod")!, scan(card.work!.find((x) => x.id === "trip-rod")!));
-  expect(wheel).toMatch(/whether the small woman reaches them all, leaning forward, is too close to call/); expect(s(job, "latch").say).toContain("whether a small person reaches the far side of the rim is too close to call");
-  expect(rod).toMatch(/small woman reaches all \d+, leaning forward/); expect(s(job, "rod").say).toContain("A small person reaches the collar only leaning forward");
+  expect(wheel).toMatch(/whether the small woman reaches them all, leaning forward, is too close to call/); expect(s(job, "latch").say).toContain("a small person may not reach the far side of the rim");
+  expect(rod).toMatch(/small woman reaches all \d+, leaning forward/); expect(s(job, "rod").say).toContain("A small person has to lean forward to reach the collar");
   const knob = card.work!.find((x) => x.id === "trip-knob-platform")!, [seen, reach] = verdict(knob, scan(knob)), spare = /the small woman reaches all 1, leaning forward, with (\d+) cm to spare; the tall man reaches all 1, leaning forward, with (\d+) cm to spare/.exec(reach);
-  expect(seen).toMatch(/both see none/); expect(s(job, "open").say).toContain("but neither sees the face they push"); expect(spare).not.toBeNull(); expect(s(job, "open").say).toContain(`with ${spare![1]} and ${spare![2]} cm to spare`);
+  expect(seen).toMatch(/both see none/); expect(spare).not.toBeNull(); expect(s(job, "open").say).toContain("the knob is within reach of small and tall people, but nobody sees the face they push");
 });

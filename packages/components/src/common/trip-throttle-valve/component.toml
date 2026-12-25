@@ -25,7 +25,7 @@ evidence = "Own engineering judgement; read from no source."
 
 [properties]
 function = { value = "Shuts off the steam of a small turbine when it runs too fast or is told to stop, and stays shut until it has been latched again. This one belongs to the turbine of a feedwater pump in a pressurized water reactor with four loops and 3,400 MW of heat.", label = "What it does" }
-real-and-ours = { value = "Size from one maker, inside from a training drawing of another, forces from a third: no real valve has all these values. Stroke, screw, seat, pilot, spring, linkage, rod travel, heights, number of turns, the weights of the parts, the platform, and torque and force at the wheel are ours. Turbine and pump are not shown.", label = "What is real here and what is ours" }
+real-and-ours = { value = "Size from one maker, inside from a training drawing of another, forces from a third: no real valve has all these values. Stroke, screw, seat, pilot, spring, linkage, rod travel, heights, number of turns, the weights of the parts, the platform, and torque and force at the wheel are ours. Turbine and pump are not shown.", label = "What is real here and what is ours", class = "decided", evidence = "Our own account of this description; each fact below says which source it comes from, or that it is ours." }
 sources = { value = [
   "[1] Maker's bulletin 8C, throttle and trip valves, 2024, https://www.s-k.com/wp-content/uploads/2024/10/8C_throttle_trip_valves_brochure.pdf, read",
   "[2] Regulator's training manual, chapter 2.7, turbine-driven cooling system, 2011, https://www.nrc.gov/docs/ml1125/ml11258a311.pdf, read",
@@ -72,9 +72,9 @@ grease-interval = { value = "1.5 y", allowed = [1.5, 2], label = "Time between g
 valve-life = { value = "6 y", label = "Time after which it is changed", class = "document", evidence = "[3] p. 18: at least every 6 years; leaks at the seat grow with age." }
 reset-time = { value = "15 min", label = "Time for the whole task in an examination, walked through and not really done", class = "document", evidence = "[5] p. 130. In 1983 a pump ran again about 11 minutes after it had failed to start ([6] p. 8)." }
 before-touching = { value = ["Control room asked whether a start signal is still there", "Steam valves before it shut and seen shut, or the control room has decided who goes in with steam at the valve", "Breaker of the valve's motor opened, locked and tagged", "Control room: nobody presses trip while hands are in the linkage", "Trip valve seen shut, shaft seen standing still", "Gloves and long sleeves on; no knee or arm against body, flanges or cover nuts"], label = "Before a hand goes into the linkage, in this order" }
-before-opening = { value = ["Why it tripped is known", "Governor ready, no fault on it", "Linkage in the reset position, tappet down", "Lever up and lying on the hook, seen", "Steam line drained, water at the pump, guards on", "One person at the trip knob, nobody at the shaft or the exhaust"], label = "Before the wheel is turned open, in this order" }
-before-running = { value = ["Lever lies on the hook, stem is up: seen at the valve", "Trip rod free, nothing lies in the linkage", "Drive changed back to its motor, lock and tag off its breaker", "Control room sees the trip lamp out"], label = "Before it is left ready to start, in this order", was = ["before-leaving"] }
-over-before-running = { value = ["Control room: nobody presses trip while hands are in the linkage", "Breaker of the valve's motor opened, locked and tagged"], label = "Over before it is left ready to start, in this order" }
+before-opening = { value = ["Why it tripped is known", "Governor ready, no fault on it", "Linkage in the reset position, tappet down", "Latch lever up and lying on the hook, seen", "Steam line drained, water at the pump, guards on", "One person at the trip knob, nobody at the shaft or the exhaust"], label = "Before the wheel is turned open, in this order" }
+before-running = { value = ["Latch lever lies on the hook, stem is up: seen at the valve", "Trip rod free, nothing lies in the linkage", "Drive changed back to its motor, lock and tag off its breaker", "Control room sees the trip lamp out"], label = "Before it is left ready to start, in this order", was = ["before-leaving"] }
+over-before-running = { value = ["Control room: nobody presses trip while hands are in the linkage", "Breaker of the valve's motor opened, locked and tagged"], label = "Must be over before it is left ready to start, in this order" }
 trip-lever-bumped = { value = "Somebody working above bumped the trip lever at the linkage, and nobody noticed for half a day.", label = "What went wrong once at the trip lever", class = "document", evidence = "[6] p. 5, 9, 10." }
 # asked for, and found in no open source
 mass = { unit = "kg", label = "Mass of the valve with its drive" }
@@ -84,6 +84,7 @@ closing-time = { unit = "s", label = "Time in which it trips shut" }
 
 # what it is in Leitbild's reference plant (GUIDE.md, "What a component is in the plant")
 [carried.leitbild]
+name = "Not in the simulated plant"
 note = "The simulated plant drives one auxiliary feedwater pump by steam, but has no trip valve and no overspeed trip on it. This valve would stand in front of that turbine."
 
 [ports.steam-in]
@@ -152,21 +153,21 @@ removable = true
 is = "machine-part"
 label = "Screw spindle"
 [types.screw.properties]
-function = { value = "Turned shut with the plug on its seat, it draws the nut up. Turned open with the nut held, it climbs and lifts the plug. It rises and drops with the stem." }
+function = { value = "Turned shut with the disc on its seat, it draws the nut up. Turned open with the nut held, it climbs and lifts the disc. It rises and drops with the stem." }
 material = "Stainless steel"
 
 [types.travelling-nut]
 is = "machine-part"
 label = "Travelling nut"
 [types.travelling-nut.properties]
-function = { value = "Rides on the screw and hangs in the latch lever by two pins. Held up, it carries the open valve; let go, it drops with screw, stem and plug." }
+function = { value = "Rides on the screw and hangs in the latch lever by two pins. Held up, it carries the open valve; let go, it drops with screw, stem and disc." }
 material = "Bronze"
 
 [types.closing-spring]
 is = "machine-part"
 label = "Closing spring"
 [types.closing-spring.properties]
-function = { value = "Throws nut, screw, stem and plug down when the latch lets go. Turning the wheel shut presses it again." }
+function = { value = "Throws nut, screw, stem and disc down when the latch lets go. Turning the wheel shut presses it again." }
 material = "Spring steel"
 
 [types.trip-latch]

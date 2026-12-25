@@ -7,6 +7,9 @@ bottom = { value = 140, unit = "mm", fact = "bottom-thickness", range = 5, class
 bowl = { value = -4.127, unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: height of the middle of the round bottom, so that the vessel is as high as published [3] and the core has room for its lower plates." }
 tubes = { value = [0.019, -6.75], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of a tube for instruments and where it ends below the vessel. There are 58 [1]." }
 tubes_reach = { value = 7.5, unit = "count", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how many places of the core from the axis tubes still stand; with every third place this gives the 58 of [1]." }
+tube_ends = { value = [0.034, 0.09], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the coupling at the lower end of a tube, where the pipe to the instruments begins: radius and height." }
+bead = { value = [34, 7], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a weld bead round the vessel: wide, and how far it stands out. A real one is ground nearly flush." }
+courses = { value = [-3.86, -1.55, 0.79], unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: heights of the welds between the forged rings: at the bottom, in the middle of the core, and under the nozzles." }
 
 [nozzles]
 outlet = { value = 732, unit = "mm", fact = "outlet-bore", range = 5, class = "document", tier = "critical", evidence = "[1] 28.8 inches." }
@@ -14,7 +17,11 @@ inlet = { value = 691, unit = "mm", fact = "inlet-bore", range = 5, class = "doc
 height = { value = 1.85, unit = "m", fact = "nozzle-height", range = 0.15, class = "assumed", basis = "convention", tier = "critical", evidence = "Computed by the shared component, from the published height and core." }
 kinds = { value = [1, 0, 1, 0, 0, 1, 0, 1], unit = "count", range = 0.5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: 1 is an outlet, 0 an inlet, one in each eighth of the wall, the first on +X. A real vessel has them in another order; here one of each lies in the cut." }
 outside = { value = [0.54, 0.52], unit = "m", range = 0.04, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outer radius of an outlet and of an inlet nozzle." }
-weld = { value = 60, unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the foot of a nozzle widens." }
+weld = { value = 100, unit = "mm", range = 40, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the foot of a nozzle widens, in a round." }
+tip = { value = [0.075, 0.2, 0.12], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the end of a nozzle: wall of the pipe that is welded to it, length over which the nozzle narrows to that, and length of the stainless end piece." }
+land = { value = 8, unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the end piece is drawn ready for welding: the flat land left at the bore." }
+slope = { value = 37.5, unit = "deg", range = 7.5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far that end is sloped back." }
+bead = { value = [30, 5], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the weld bead between nozzle and end piece: wide, and how far it stands out." }
 end = { value = 3.2, unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: distance from the axis at which a nozzle ends and the pipe would begin." }
 course = { value = [0.95, 2.85], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: lower and upper end of the wall in which the nozzles stand." }
 belt = { value = 2.46, unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outer radius there; the wall is a little thicker, because the openings weaken it." }
@@ -25,7 +32,7 @@ radii = { value = [2.65, 2.225], unit = "m", range = 0.05, class = "assumed", ba
 ledge = { value = [2.12, 3.6, 3.42], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: inner radius of the step on which the barrel hangs, its height, and its lower edge." }
 
 [studs]
-count = { value = 54, unit = "count", range = 0, class = "document", tier = "critical", evidence = "[1]" }
+count = { value = 54, unit = "count", range = 0, class = "document", tier = "critical", evidence = "[1] The number it states." }
 thick = { value = 178, unit = "mm", range = 1, class = "document", tier = "critical", evidence = "[1] 7 inches." }
 pitch = { value = 2.42, unit = "m", range = 0.03, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius of their circle." }
 hole = { value = 95, unit = "mm", range = 1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radius of a hole, with play for a stud drawn with ten sides." }
@@ -58,12 +65,27 @@ roof = { value = 90, unit = "mm", range = 20, class = "assumed", basis = "by_eye
 [cables]
 ring = { value = [1.0, 1.75, 8.72, 8.84], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: inner and outer radius of the ring in which the cables gather, its lower and upper face." }
 tray = { value = [1.7, 4.9, 0.35], unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from where to where the tray leads away, along -X, and half its width." }
+sheet = { value = 0.02, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness of the sheet of ring and tray, drawn thick." }
+bundles = { value = [0.07, 0.036], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of a bundle of cables in the ring and in the tray." }
+bundle_count = { value = [4, 6], unit = "count", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: bundles side by side in the ring and in the tray." }
+plug = { value = [0.034, 0.05, 0.014], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the plug on top of each drive: radius and height, and the radius of its cable up to the ring." }
+joint = { value = [0.2, 0.09, 0.03, 0.02], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the plates at the far end of the tray to which the next piece is bolted: long and high, and their bolts, across the flats and high." }
 vent = { value = [0.016, 0.004], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius and wall of the vent pipe; published 1 inch [1]." }
 vent_place = { value = [1, 1], unit = "count", range = 1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the place of the grid over which it leaves the head, between two drives." }
+
+# nothing about the supports was read in a source: only that such a vessel stands on pads under its nozzles, on the concrete round it (the shared component)
+[supports]
+turns = { value = [0, 90, 180, 270], unit = "deg", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: under every other nozzle a support. The last stands in the front half of the wall, which is not drawn." }
+pad = { value = [2.59, 2.82, 0.28, 0.66, 0.42], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the pad on the underside of a nozzle: from and to how far from the axis, half its width, how far its lower face lies below the middle of the nozzle, and where in the nozzle's wall it begins." }
+shoe = { value = [2.55, 2.9, 0.36, 0.1], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the steel plate it stands on, so that it can slide outwards as the vessel gets warm: from, to, half its width, thickness." }
+gap = { value = 3, unit = "mm", range = 1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: gap drawn between pad and plate, so that the two bodies do not touch." }
+ledge = { value = [2.6, 0.3, 0.34, 0.99], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the ledge of concrete round the pit, on which the plates lie: how far from the axis it begins, how far it reaches into the wall, its height at its front and at the wall." }
+ledge_end = { value = 9, unit = "deg", range = 2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far the ledge is drawn beyond the cut, so that the plates in the cut lie on it whole." }
 
 [pit]
 wall = { value = [3.55, 4.6, -7.3, 3.5], unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: inner and outer radius of the concrete, the floor below the vessel, and the floor above, at the height of the flange." }
 slab = { value = 0.3, unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness of the lower floor as drawn." }
+edge = { value = 50, unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: broken edges of the concrete." }
 ends = { value = 6, unit = "deg", range = 2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far behind the cut it ends. Nearer to it the end faces would show in the cut as fine lines." }
 drain = { value = 0.3, unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the opening in the lower floor." }
 

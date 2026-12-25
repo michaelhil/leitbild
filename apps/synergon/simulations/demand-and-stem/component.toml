@@ -15,10 +15,10 @@ tear-rate = { value = "0.25 1/s", unit = "1/s", allowed = [0.1, 0.5], label = "H
 tear-most = { value = 6, allowed = [3, 10], label = "The whole tear, as many times the largest opening of the positioner", evidence = "Own choice: no air stays in." }
 stick = { value = "8 %", unit = "%", allowed = [2, 15], label = "How far the air has to pull before a sticking stem lets go, in percent of the travel", evidence = "Own choice, taken after trying 2 to 15 %: the level then swings about as far as in the published plant, which does not tell how much its valve stuck (source [10] of the valve). So that likeness is chosen, not found." }
 jump = { value = "4 %", unit = "%", allowed = [1, 8], label = "How far it then jumps, in percent of the travel", evidence = "Own choice: half of it." }
-stuck-at = { value = "77 %", unit = "%", label = "Where the stem stands when the start with the sticking stem begins", evidence = "Own choice: a little too far open, so that the swing begins and is even." }
+stuck-at = { value = "77 %", unit = "%", label = "Where the stem stands when the run with the sticking stem begins", evidence = "Own choice: a little too far open, so that the swing begins and is even." }
 # what only the picture needs
 scale-length = { value = "760 mm", unit = "mm", label = "Drawn board: from 0 to 100 % on its scale", evidence = "The size of the model." }
 arrow-distance = { value = "100 mm", unit = "mm", label = "Arrows that show the water: from one to the next", evidence = "Own choice; the model has them as far apart." }
-arrow-speed = { value = "0.2 m/s", unit = "m/s", label = "Arrows that show the water: speed at full flow", evidence = "Own choice, so that an eye can follow them. The real water goes about 6 m/s." }
+arrow-speed = { value = "0.2 m/s", unit = "m/s", label = "Arrows that show the water: speed at full flow", evidence = "Own choice, so that an eye can follow them. The real water goes about 7 m/s." }
 arrow-wall = { value = "168 mm", unit = "mm", label = "Arrows that show the water: from the wall of the pipe, where they wait unseen, to its middle", evidence = "The size of the model." }
 air-out = { value = "90 mm", unit = "mm", label = "Drawn air: how far it stands out of the vent when the diaphragm is torn", evidence = "The size of the model." }

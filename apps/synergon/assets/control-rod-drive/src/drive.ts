@@ -3,8 +3,8 @@
 import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
-import { type Corner, TAU, bends, eyePlate, pipe, turned } from "../../../generator/skin.ts";
-import { ROUND, SMALL, X, Y, Z, band, bay, half, pin, swept, upright } from "./lib/shapes.ts";
+import { type Corner, TAU, bends, eyePlate, hex, pipe, turned } from "../../../generator/skin.ts";
+import { ROUND, SMALL, X, Y, Z, band, bay, broken, brokenEnd, half, halfBy, pin, swept, upright } from "./lib/shapes.ts";
 
 /** Where the two latches stand that are drawn. */
 const PLACES = [0, TAU / 3];
@@ -61,7 +61,9 @@ export const components: GroupModule["components"] = {
   },
   C_upper_tube(c) {
     const [o, i] = c.arr("tube.wall") as Vec2, [a, b, d, top, cap] = c.arr("tube.levels") as [number, number, number, number, number], g = c.p("view.gap");
-    return [c.kit.part("stainless", half(c, band(i / 2, o / 2, a + g, b), [[i / 2, d], [i / 2, top - cap], [g, top - cap], [g, top], [o / 2, top, cap / 2], [o / 2, d]]))];
+    // a long piece is left out between the two that are drawn: their ends there are broken off in a wave, as a drawing breaks a shaft
+    const tear = (t: number) => broken(t, c.p("view.waves"), c.p("view.broken"));
+    return [c.kit.part("stainless", halfBy(c, (t) => band(i / 2, o / 2, a + g, b + tear(t))), halfBy(c, (t) => [[i / 2, d + tear(t)], [i / 2, top - cap], [g, top - cap], [g, top], [o / 2, top, cap / 2], [o / 2, d + tear(t)]]))];
   },
   C_magnet_poles(c) {
     const k = c.kit, e = c.p("view.edge"), g = c.p("view.gap"), hinge = c.arr("gripper.hinges"), [, , , low, high] = c.arr("gripper.pole"), [li, lo, lt] = c.arr("poles.lift") as Vec3, [si, so, sz] = c.arr("poles.stop") as Vec3, lip = c.arr("gripper.cage")[2]!, b = body(c, low!, c.arr("housing.levels")[1]! + g - hinge[0]!);
@@ -72,27 +74,35 @@ export const components: GroupModule["components"] = {
   C_drive_rod(c) {
     const [o, i] = c.arr("rod.across") as Vec2, pitch = c.p("rod.pitch"), [flat, bottom] = c.arr("rod.flat") as Vec2, [z0, z1] = c.arr("rod.levels") as Vec2, tooth = c.arr("gripper.hinges")[0]! + c.arr("gripper.latch")[1]!, e = c.p("view.edge"), at: Vec2[] = [[0, z0], [o / 2 - e, z0], [o / 2, z0 + e]];
     // a groove every step, one of them where the tooth of a stationary latch goes in
-    for (let n = Math.ceil((z0 + pitch - tooth) / pitch); tooth + (n + 0.5) * pitch < z1; n++) { const z = tooth + n * pitch, wide = (pitch - flat) / 2; at.push([o / 2, z - wide], [i / 2, z - bottom / 2], [i / 2, z + bottom / 2], [o / 2, z + wide]); }
-    return [c.kit.part("rod_steel", turned(c.kit, [...at, [o / 2, z1 - e], [o / 2 - e, z1], [0, z1]], ROUND))];
+    // the rod goes on upwards through the tube: where the tube is broken off the rod is too, in the same wave, and not ended
+    const deep = c.p("view.broken"), low = z1 - deep;
+    for (let n = Math.ceil((z0 + pitch - tooth) / pitch); tooth + (n + 0.5) * pitch < low; n++) { const z = tooth + n * pitch, wide = (pitch - flat) / 2; at.push([o / 2, z - wide], [i / 2, z - bottom / 2], [i / 2, z + bottom / 2], [o / 2, z + wide]); }
+    return [c.kit.part("rod_steel", turned(c.kit, [...at, [o / 2, low], [0, low]], ROUND), brokenEnd(c.kit, o / 2, low, z1, c.p("view.waves"), deep))];
+  },
+  /** A mark round the rod: it rides up while the rod goes out, because the grooves drawn here only move within one step. */
+  C_rod_mark(c) {
+    const r = c.arr("rod.across")[0]! / 2 + c.p("view.gap"), [z, high, t] = c.arr("rod.mark") as Vec3;
+    return [c.kit.part("mark", turned(c.kit, [[r, z], [r + t, z], [r + t, z + high], [r, z + high]], ROUND))];
   },
 
   // ---- outside: the coils and their cables
   C_coil_stack(c) {
     const k = c.kit, [w, corner] = c.arr("stack.square") as Vec2, hole = c.p("stack.hole") / 2, top = c.p("stack.top"), z = c.arr("stack.rooms"), [bi, wi, wo, play] = c.arr("stack.winding") as [number, number, number, number], g = c.p("view.gap"), room = wo / 2 + play, back: Vec3 = [0, c.p("view.back"), 0], [x, y, bw, bd, bh] = c.arr("stack.box") as [number, number, number, number, number];
-    const plate = (r: number, a: number, b: number) => bay(k, w, w / 2, corner, r, a, b), levels = [g, ...z, top], iron = levels.slice(1).map((b, i) => plate(i % 2 ? room : hole, levels[i]!, b));
+    const plate = (r: number, a: number, b: number) => bay(k, w, w / 2, corner, r, a, b, c.p("view.edge")), levels = [g, ...z, top], iron = levels.slice(1).map((b, i) => plate(i % 2 ? room : hole, levels[i]!, b));
     const coils = ["winding_stationary", "winding_movable", "winding_lift"].map((m, i) => k.part(m, half(c, band(wi / 2, wo / 2, z[2 * i]! + play, z[2 * i + 1]! - play, play))));
     return [k.part("coil_iron", k.translate(k.merge(iron), back)), ...coils, k.part("bobbin", half(c, ...[0, 1, 2].map((i) => band(bi / 2, wi / 2 - g, z[2 * i]! + g, z[2 * i + 1]! - g)))), k.part("box_paint", k.translate(k.box(bw, bd, bh, { bevel: play }), [x, y, top]))];
   },
   C_indicator_stack(c) {
     const [i, o] = c.arr("indicator.sleeve") as Vec2, [co, h] = c.arr("indicator.coil") as Vec2, low = c.arr("indicator.lower") as Vec2, high = c.arr("indicator.upper") as Vec2, first = c.p("indicator.first"), pitch = c.p("indicator.pitch"), g = c.p("view.gap"), e = c.p("view.edge");
     const at = Array.from({ length: Math.ceil((high[1] - first) / pitch) }, (_, n) => first + n * pitch).filter((z) => [low, high].some(([a, b]) => z - h / 2 > a && z + h / 2 < b));
-    return [c.kit.part("sleeve_steel", half(c, band(i / 2, o / 2, ...low), band(i / 2, o / 2, ...high))), c.kit.part("winding_indicator", half(c, ...at.map((z) => band(o / 2 + g, co / 2, z - h / 2, z + h / 2, e))))];
+    const tear = (t: number) => broken(t, c.p("view.waves"), c.p("view.broken"));
+    return [c.kit.part("sleeve_steel", halfBy(c, (t) => band(i / 2, o / 2, low[0], low[1] + tear(t))), halfBy(c, (t) => band(i / 2, o / 2, high[0] + tear(t), high[1]))), c.kit.part("winding_indicator", half(c, ...at.map((z) => band(o / 2 + g, co / 2, z - h / 2, z + h / 2, e))))];
   },
   C_cables(c) {
     const k = c.kit, [pd, ph, d] = c.arr("cables.plug") as Vec3, [x, y] = c.arr("stack.box") as Vec2, base = c.p("stack.top") + c.arr("stack.box")[4]! + c.p("view.gap"), [end, up, r] = c.arr("cables.coil_way") as Vec3, [sy, long, on, sr] = c.arr("cables.signal") as [number, number, number, number], z = signalAt(c), plug = k.cylinder(pd / 2, ph, { segments: SMALL * 2, bevel: c.p("view.edge") });
-    const cable = (path: Vec3[], round: number) => pipe(k, bends(path, round), d / 2, d / 4, SMALL);
+    const cable = (path: Vec3[], round: number) => pipe(k, bends(path, round), d / 2, d / 4, SMALL), [flats, nut] = c.arr("cables.gland") as Vec2;
     return [
-      k.part("bright_steel", k.translate(plug, [x, y, base]), k.translate(k.rotate(k.cylinder(pd / 2, long, { segments: SMALL * 2, bevel: c.p("view.edge") }), X, -Math.PI / 2), [0, sy, z])),
+      k.part("bright_steel", k.translate(hex(k, flats, nut), [x, y, base + ph]), k.translate(k.rotate(hex(k, flats, nut), X, -Math.PI / 2), [0, sy + long, z]), k.translate(plug, [x, y, base]), k.translate(k.rotate(k.cylinder(pd / 2, long, { segments: SMALL * 2, bevel: c.p("view.edge") }), X, -Math.PI / 2), [0, sy, z])),
       k.part("cable", cable([[x, y, base + ph], [x, y, base + ph + up], [end, y, base + ph + up]], r), cable([[0, sy + long, z], [0, sy + long + on, z], [end, sy + long + on, z]], sr)),
     ];
   },

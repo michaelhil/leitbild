@@ -2,7 +2,7 @@
 title: "How the rig lab was modelled"
 tldr: Seven specialist agents measured the room twice, decided how the platform can express it, and built it as a script of ordinary scene commands; two of the coordinator's early readings of the photos were wrong and the agents caught them.
 status: living
-updated: 2026-12-11
+updated: 2026-12-24
 order: 2
 tags: [rig-lab, method, agents, room]
 ---
@@ -12,7 +12,7 @@ tags: [rig-lab, method, agents, room]
 ## TL;DR
 
 - **A room is mostly composition.** The rigs, TVs and chairs already existed as library assets. The new work was the room
-  itself (walls, glazed partition, ceiling lights, cable channels) and where everything stands.
+  itself (walls, glazed partition, ceiling lights, wall trunking) and where everything stands.
 - **The room is a script, not a saved file.** `scenes/rig-lab.toml` lists the commands that build it (`room.set`,
   `lighting.set`, `layer.set`, `parts.add`); `bun run rig script scenes/rig-lab.toml` runs them into a new, ordinary,
   editable scene. Every number in it cites the measurement table. A test runs it on every check, so it cannot rot.
@@ -42,6 +42,11 @@ photo.
 | Lights and trunking | general (smaller model) | Ceiling lights at given positions; trunking always drawn | see the log |
 | Furniture | `component-modeller` (smaller model) | A sit-stand desk and a bookcase | see the log |
 | Reviewer | `asset-reviewer`, fresh | Matched views against the photos | see [review and lessons](review-and-lessons.md) |
+
+The kinds in the second column: `asset-measurer`, `component-modeller` and `asset-reviewer` are the three agent
+definitions of the Skill for objects known from photographs (an agent that measures, one that models one part, one that
+reviews: [skills and agents](../80-reference/skills-and-agents.md)). "General" is an agent without such a definition,
+and "smaller model" means it ran on a cheaper, faster AI model.
 
 The measurer and the size judge were the Skill's rule that sizes need a judge other than their measurer, applied from
 the start rather than after the fact.

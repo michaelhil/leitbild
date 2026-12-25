@@ -3,9 +3,10 @@
 import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { type Field, block, cut, join, rod, solidOf, torus, within } from "../../../generator/field.ts";
-import { TAU, bends, pierced, pipe } from "../../../generator/skin.ts";
-import { X, Y, alongX, band, bothSides, collar, drum, heads, lathe, lower, roundX, screwHoles, screws, turnX, upper, BACK } from "./lib/shapes.ts";
+import { TAU, bends, pipe } from "../../../generator/skin.ts";
+import { X, Y, band, bothSides, collar, drum, heads, lathe, lower, roundX, screwHoles, screws, turnX, upper, BACK } from "./lib/shapes.ts";
 import { caps, housings } from "./lib/bearings.ts";
+import { archGuard } from "../../../generator/machine-dress.ts";
 
 const nums = (c: Ctx, key: string) => c.arr(key) as number[], pairs = (c: Ctx, key: string) => c.arr(key) as unknown as Vec2[], points = (c: Ctx, key: string) => c.arr(key) as unknown as Vec3[];
 const boltsOf = (c: Ctx) => bothSides(pairs(c, "casing.bolts"), c.p("wheel.at")).filter(([x, y], i, all) => all.findIndex((q) => q[0] === x && q[1] === y) === i);
@@ -51,9 +52,8 @@ export const components: GroupModule["components"] = {
     return [k.part("bright_steel", lathe(k, profile, nums(c, "fits.facets")[1]!)), k.part("fastener", heads(k, n, bolt, [a!, 0, 0], X), heads(k, n, bolt, [b!, 0, 0], BACK))];
   },
   C_coupling_guard(c) {
-    const k = c.kit, [r, t, low, foot, x0, x1] = nums(c, "coupling.guard") as [number, number, number, number, number, number], n = nums(c, "fits.facets")[2]!, arc = (q: number): Vec2[] => Array.from({ length: n + 1 }, (_, i): Vec2 => { const a = (i / n) * Math.PI; return [-q * Math.sin(a), q * Math.cos(a)]; });
-    // drawn across the shaft as [down, side], then laid along it: an arch on two legs with their feet turned out
-    const outline: Vec2[] = [[-low, r + t + foot], [-low - t, r + t + foot], [-low - t, r + t], ...arc(r + t), [-low - t, -r - t], [-low - t, -r - t - foot], [-low, -r - t - foot], [-low, -r], ...arc(r).reverse(), [-low, r]];
-    return k.part("guard_yellow", k.translate(alongX(k, pierced(k, outline, [], x1 - x0)), [x0, 0, 0]));
+    const k = c.kit, [r, t, low, foot, x0, x1] = nums(c, "coupling.guard") as [number, number, number, number, number, number], [rows, slot, round, strip] = nums(c, "coupling.guard_slots") as [number, number, number, number];
+    // an arch of slotted sheet on two legs with their feet turned out
+    return k.part("guard_yellow", archGuard(k, { r, t, low, from: x0, to: x1, foot, rows, slot, round, strip }));
   },
 };

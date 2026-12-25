@@ -1,21 +1,37 @@
-# A 70-inch class set as measured on the north wall of the rig lab (wiki/76-rig-lab), other values as edition 2.
+# Wall display: a set of the 70-inch class as measured on the north wall of the rig lab (wiki/76-rig-lab), in metres. Its width, height
+# and height above the floor are from a photograph; the rest is taken over from the concept set ("assumed" = the usual size of such
+# products; "invented" = chosen for the drawing).
+
 [display]
-width = { value = 1.569, unit = "m", range = 0.02, class = "photo", tier = "layout", evidence = "Rig lab photo A, two sets on the north wall: 1.569 m outer width each (camera solved on the 600 mm ceiling grid); an independent check from vanishing points gave 1.58. Matches the 70-inch class (1.569 m)." }
-height = { value = 0.89, unit = "m", range = 0.02, class = "photo", tier = "layout", evidence = "Rig lab photo A: outer height 0.89 (independent check 0.88); a 70-inch class set is about 0.90." }
-thickness = { value = 0.054, unit = "m", class = "invented", tier = "layout", evidence = "Nominal room-layout concept geometry." }
-centre = { value = 1.93, unit = "m", range = 0.045, class = "photo", tier = "layout", evidence = "Rig lab photo A: centre height above the carpet 1.93 for both sets (independent check 1.925)." }
-standoff = { value = 0.092, unit = "m", class = "invented", tier = "layout", evidence = "Nominal room-layout concept geometry." }
-border = { value = 0.019, unit = "m", class = "invented", tier = "layout", evidence = "Nominal room-layout concept geometry." }
-glass_lift = { value = 0.0007, unit = "m", class = "invented", tier = "layout", evidence = "Nominal room-layout concept geometry." }
-bevel = { value = 0.006, unit = "m", class = "invented", tier = "layout", evidence = "Nominal room-layout concept geometry." }
-plate_width = { value = 0.4, unit = "m", class = "invented", tier = "layout", evidence = "Nominal room-layout concept geometry." }
-plate_height = { value = 0.3, unit = "m", class = "invented", tier = "layout", evidence = "Nominal room-layout concept geometry." }
-min_lift = { value = -0.4, unit = "m", class = "invented", tier = "layout", evidence = "Selectable mounting heights in this layout concept." }
-max_lift = { value = 0.62, unit = "m", class = "invented", tier = "layout", evidence = "Selectable mounting heights in this layout concept." }
+width = { value = 1.569, unit = "m", range = 0.02, class = "photo", tier = "critical", evidence = "One photograph of the rig lab's north wall, its camera solved on the 600 mm ceiling grid and the sets taken to lie on the wall's plane, gives 1.569 m outer width for each of the two sets there; a second reading from vanishing points gives 1.58 m (wiki/76-rig-lab/measurements-and-accuracy.md). A set of the 70-inch class is 1.569 m wide. With the border it gives the lit area's width, which the viewing check reads." }
+height = { value = 0.89, unit = "m", range = 0.02, class = "photo", tier = "critical", evidence = "The same photograph, read the same way, gives 0.89 m outer height; the second reading gives 0.88 m (wiki/76-rig-lab/measurements-and-accuracy.md). A set of the 70-inch class is about 0.90 m high." }
+centre = { value = 1.93, unit = "m", range = 0.045, class = "photo", tier = "critical", evidence = "The same photograph, read the same way, gives 1.93 m from the carpet to the middle of both sets; the second reading gives 1.925 m (wiki/76-rig-lab/measurements-and-accuracy.md). The viewing check reads it." }
+standoff = { value = 0.092, unit = "m", class = "invented", tier = "layout", evidence = "From the wall's face to the set's middle plane: the set's rear stands 65 mm off the wall, as on a bracket that lets the set tilt (flat brackets hold a set 25 to 60 mm off). Taken over from the concept set; not seen in the photograph." }
+thickness = { value = 0.054, unit = "m", range = 0.015, class = "assumed", basis = "convention", tier = "layout", evidence = "Thickness of the set at its bulge: large flat sets are 50 to 80 mm thick there. Taken over from the concept set; not seen in the photograph." }
+edge = { value = 0.03, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Thickness of the set at its edge; the rest of its thickness is the rear shell's bulge. Large flat sets are 25 to 35 mm thick at the edge. Taken over from the concept set; not seen in the photograph." }
+border = { value = 0.019, unit = "m", range = 0.008, class = "assumed", basis = "convention", tier = "layout", evidence = "From the housing's edge to the lit area, the same on all four sides: a narrow border of a professional set (10 to 25 mm). It gives the lit area's size. Taken over from the concept set; not seen in the photograph." }
+corner = { value = 0.008, unit = "m", class = "invented", tier = "cosmetic", evidence = "Corner radius of the housing seen from the front; chosen for the drawing." }
+bevel = { value = 0.004, unit = "m", class = "invented", tier = "cosmetic", evidence = "Edge break of the housing, the stand and the bracket; drawing device." }
+lip = { value = 0.0012, unit = "m", class = "invented", tier = "cosmetic", evidence = "How far the bezel stands in front of the face the lit area lies on; chosen for the drawing, so that the lit area is set in." }
+mark = { value = [0.05, 0.005, 0.0006], unit = "m", class = "invented", tier = "cosmetic", evidence = "The small plain plate in the middle of the lower border, where a set carries its mark and its light [width, height, how far it stands out]; drawn plain, a step lighter than the bezel, so that the face reads as a set's and not as a picture frame." }
+bezel_depth = { value = 0.014, unit = "m", class = "invented", tier = "cosmetic", evidence = "Depth of the bezel, front to back; behind it the rear shell begins. Chosen for the drawing." }
+bulge = { value = [0.075, 0.03, 0.03], unit = "m", class = "invented", tier = "cosmetic", evidence = "The rear shell's bulge [set in from the housing's edge, its sides slope in by this more, its corner radius]; chosen for the drawing, so that the connection panel lies on its rear face." }
+vent = { value = [0.025, 0.045], unit = "m", class = "invented", tier = "cosmetic", evidence = "Band of vent ribs along the top of the bulge's rear face [below the bulge's upper edge, height of the band]; chosen for the drawing." }
+vent_ribs = { value = 6, unit = "count", class = "invented", tier = "cosmetic", evidence = "Vent ribs drawn; chosen for the drawing." }
+vent_share = { value = 0.4, unit = "ratio", class = "invented", tier = "cosmetic", evidence = "Share of its pitch a vent rib fills; drawing device." }
+vent_proud = { value = 0.0015, unit = "m", class = "invented", tier = "cosmetic", evidence = "How far a vent rib stands out of the rear shell; chosen for the drawing." }
+glass_lift = { value = 0.0007, unit = "m", class = "invented", tier = "cosmetic", evidence = "Drawing device: the lit sheet lies this far in front of the housing's face, so that the two never share a plane." }
+plate_width = { value = 0.4, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Width of the bracket's wall plate and rails: brackets for sets of this size are 0.4 to 0.7 m wide. Taken over from the concept set; not seen in the photograph." }
+plate_height = { value = 0.3, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Height of the bracket's wall plate, over its two rails. Taken over from the concept set; not seen in the photograph." }
+plate_thickness = { value = 0.004, unit = "m", class = "invented", tier = "cosmetic", evidence = "Thickness of the bracket's wall plate; chosen for the drawing." }
+rail = { value = [0.05, 0.022], unit = "m", class = "invented", tier = "cosmetic", evidence = "A rail of the bracket [height, depth off the wall plate]; chosen for the drawing." }
+arm = { value = [0.045, 0.42, 0.3], unit = "m", class = "invented", tier = "cosmetic", evidence = "An upright arm on the set's rear that hangs on the rails [width, height, distance between the two arms]; chosen for the drawing." }
+min_lift = { value = -0.6, unit = "m", class = "invented", tier = "layout", evidence = "Lowest mounting offered, from where the set hangs: its middle at 1.33 m, for people seated close by. A choice of mounting height when the set is hung, not a mechanism." }
+max_lift = { value = 0.2, unit = "m", class = "invented", tier = "layout", evidence = "Highest mounting offered, from where the set hangs: its middle at 2.13 m and its upper edge at 2.58 m, under the 2.61 m ceiling of the room it hangs in. A choice of mounting height when the set is hung, not a mechanism." }
 
 # Ports (connection panel on the display's rear, near its lower edge).
 [ports]
 power_y = { value = -0.2, unit = "m", class = "invented", tier = "layout", evidence = "Where the power cord leaves the rear connection panel, from the panel's centre line." }
 video_y = { value = 0.2, unit = "m", class = "invented", tier = "layout", evidence = "Where the video cord leaves the rear connection panel, from the panel's centre line." }
 edge_offset = { value = 0.12, unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Height of the rear connection panel above the display's lower edge, typical of large displays." }
-power_load = { value = 200, unit = "W", label = "Power drawn", range = 80, class = "assumed", basis = "standard_default", tier = "layout", evidence = "Typical nameplate power of a professional display of about 75 inches at normal brightness (about 150 to 280 W)." }
+power_load = { value = 200, unit = "W", label = "Power drawn", range = 80, class = "assumed", basis = "standard_default", tier = "layout", evidence = "Typical nameplate power of a professional display of about 70 inches at normal brightness (about 150 to 280 W)." }

@@ -4,7 +4,8 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdir
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
-import { cardFiles, PICTURES, pictures } from "../generator/component-cards.ts";
+import { cardFiles, pictures } from "../generator/component-cards.ts";
+import { PICTURES } from "../generator/gallery-shape.ts";
 import { loadChecks } from "../server/assess.ts";
 import { assetRoles, loadRoomLibrary } from "../server/room-library.ts";
 import { releaseLibrary } from "../server/room-public-library.ts";

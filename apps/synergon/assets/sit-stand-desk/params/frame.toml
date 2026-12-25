@@ -1,12 +1,13 @@
-# Sit-stand desk, frame: two T-feet with lifting columns and a crossbar under the top.
+# Sit-stand desk, frame: two T-feet with lifting columns of two stages, a crossbar, and what is screwed under the top
+# (an arm at each column head, the drive's control box, a cable tray, the hand control).
+# "Photo A" is the photograph of the rig lab looking north, described on wiki/76-rig-lab/measurements-and-accuracy.md.
 [leg.y]
 value = 0.70
 unit = "m"
-range = 0.08
 class = "assumed"
 basis = "by_eye"
 tier = "layout"
-evidence = "Lateral position of each lifting column (centre), 0.10 m in from the worktop end. Crop a-desk-black-sit-stand shows the column set in from the desk end; not measured."
+evidence = "Each lifting column's centre, sideways from the middle of the desk: 0.10 m in from the end of the worktop. Photo A shows the column of the dark desk set in from the desk's end. Set by eye, not measured."
 
 [leg.foot_size]
 value = [0.65, 0.06, 0.035]
@@ -15,16 +16,31 @@ range = 0.05
 class = "assumed"
 basis = "standard_default"
 tier = "cosmetic"
-evidence = "Foot [length along x, width, height]: a T-foot of a typical sit-stand desk (crop a-desk-black-sit-stand shows a flat black foot lying along the depth of the desk)."
+evidence = "Foot [length along x, width, height of its top above the floor, glides included]: the T-foot of a usual sit-stand desk. Photo A shows a flat black foot lying along the depth of the dark desk."
 
 [leg.foot_x]
 value = 0.0
 unit = "m"
-range = 0.05
 class = "assumed"
 basis = "by_eye"
 tier = "cosmetic"
-evidence = "Foot centre along x relative to the worktop centre."
+evidence = "Foot centre along x from the middle of the worktop: the column stands in the middle of its foot. Set by eye."
+
+[foot.glide]
+value = [0.02, 0.008, 0.05]
+unit = "m"
+class = "assumed"
+basis = "standard_default"
+tier = "cosmetic"
+evidence = "Levelling glide under each end of a foot [radius, height, distance of its centre from the foot's end]: a screw glide of the usual kind. Not seen in the photographs."
+
+[foot.cap]
+value = 0.012
+unit = "m"
+class = "assumed"
+basis = "standard_default"
+tier = "cosmetic"
+evidence = "Length of the plastic cap that closes each end of a foot's steel section. Usual for such feet; not seen in the photographs."
 
 [column.outer]
 value = [0.06, 0.08]
@@ -33,7 +49,7 @@ range = 0.015
 class = "assumed"
 basis = "standard_default"
 tier = "cosmetic"
-evidence = "Outer stage cross-section [x, y] of the lifting column (rectangular tube)."
+evidence = "Outer stage of the lifting column, which stands on the foot: cross-section [x, y] of a rectangular steel section of the usual size. Not measured."
 
 [column.inner]
 value = [0.05, 0.068]
@@ -42,23 +58,38 @@ range = 0.015
 class = "assumed"
 basis = "standard_default"
 tier = "cosmetic"
-evidence = "Inner (moving) stage cross-section [x, y]; slides inside the outer stage."
+evidence = "Inner stage, which rises with the worktop and slides inside the outer stage: cross-section [x, y]. Not measured."
+
+[column.wall]
+value = 0.002
+unit = "m"
+class = "assumed"
+basis = "standard_default"
+tier = "cosmetic"
+evidence = "Wall of the outer stage's steel section, as lifting columns of this size have. It is seen only where the model is cut open."
+
+[column.collar]
+value = [0.02, 0.002, 0.001]
+unit = "m"
+class = "assumed"
+basis = "standard_default"
+tier = "cosmetic"
+evidence = "Plastic collar at the top of the outer stage, which guides the inner stage [height, how far it stands out round the section, the gap it leaves round the inner stage]. Lifting columns of this kind have one; not seen in the photographs."
 
 [column.sleeve_top]
 value = 0.65
 unit = "m"
-range = 0.03
 class = "assumed"
 basis = "standard_default"
 tier = "cosmetic"
-evidence = "Top of the fixed outer stage above the floor. Set to 0.65 (the low end of its range) by the clearance check: the worktop must clear it at the lowest setting, and the inner stage keeps its overlap at the highest. Not seen in the photos."
+evidence = "Top of the outer stage above the floor. It follows from the two limits of the lift: at 0.65 m the arm under the worktop stays 0.023 m above it at the lowest setting (the asset's smallest gap is 0.02 m), and the inner stage ends 0.005 m above the foot there. No range: neither a higher nor a lower value builds with these limits. Not seen in the photographs."
 
 [column.overlap]
 value = 0.12
 unit = "m"
 class = "invented"
 tier = "cosmetic"
-evidence = "Length of the inner stage kept inside the outer stage at the highest setting; modelling device."
+evidence = "Length of the inner stage that stays inside the outer stage at the highest setting. A device of the model; real columns keep about as much."
 
 [lift.min]
 value = 0.71
@@ -67,7 +98,7 @@ range = 0.06
 class = "assumed"
 basis = "standard_default"
 tier = "layout"
-evidence = "Lowest worktop height. A desk with two-stage columns typically goes down to about 0.65–0.72 m. Assumed for a two-stage column. Not seen in the photos."
+evidence = "Lowest worktop height. A desk with two-stage columns typically goes down to about 0.65 to 0.72 m. Assumed for a two-stage column. Not seen in the photographs."
 
 [lift.max]
 value = 1.20
@@ -76,7 +107,7 @@ range = 0.06
 class = "assumed"
 basis = "standard_default"
 tier = "layout"
-evidence = "Highest worktop height of a desk with two-stage columns, typically about 1.20 m. Not seen in the photos."
+evidence = "Highest worktop height of a desk with two-stage columns, typically about 1.20 m. Not seen in the photographs."
 
 [crossbar.size]
 value = [0.05, 0.05]
@@ -85,20 +116,104 @@ range = 0.02
 class = "assumed"
 basis = "standard_default"
 tier = "cosmetic"
-evidence = "Cross-section [x depth, z height] of the crossbar between the two columns under the worktop."
+evidence = "Cross-section [x depth, z height] of the crossbar under the worktop, which runs from the arm at one column head to the arm at the other."
 
 [crossbar.x]
 value = -0.10
 unit = "m"
-range = 0.05
 class = "assumed"
 basis = "by_eye"
 tier = "cosmetic"
-evidence = "Crossbar position along x relative to the worktop centre (slightly toward the user)."
+evidence = "Crossbar's centre along x from the middle of the worktop: a little toward the user. Set by eye."
+
+[frame.arm]
+value = [0.56, 0.10, 0.012, 0.012]
+unit = "m"
+class = "assumed"
+basis = "standard_default"
+tier = "cosmetic"
+evidence = "Arm under the worktop at each column head, to which the top is screwed [length along x, width, depth below the top, radius of its corners seen from below]: a folded steel bracket of the usual kind, drawn as its outside. Not seen in the photographs."
+
+[frame.box]
+value = [0.07, 0.28, 0.04]
+unit = "m"
+class = "assumed"
+basis = "standard_default"
+tier = "cosmetic"
+evidence = "Control box of the drive, screwed under the worktop against the crossbar [x, y, height]. Every electrically adjusted desk has one; the size is that of the usual kind. Not seen in the photographs."
+
+[tray.size]
+value = [0.11, 1.00, 0.07, 0.04]
+unit = "m"
+class = "assumed"
+basis = "standard_default"
+tier = "cosmetic"
+evidence = "Cable tray under the rear of the worktop [depth along x, length, height of its rear wall, height of its front wall]: a folded sheet tray of the usual kind. Not seen in the photographs."
+
+[tray.x]
+value = 0.27
+unit = "m"
+class = "invented"
+tier = "cosmetic"
+evidence = "Cable tray's centre along x from the middle of the worktop: under the rear third of the top. Where a real one hangs is not known."
+
+[tray.sheet]
+value = 0.002
+unit = "m"
+class = "assumed"
+basis = "standard_default"
+tier = "cosmetic"
+evidence = "Sheet thickness of the cable tray."
+
+[control.size]
+value = [0.045, 0.11, 0.022, 0.004]
+unit = "m"
+class = "assumed"
+basis = "standard_default"
+tier = "cosmetic"
+evidence = "Hand control under the front edge of the worktop [depth along x, width, height, radius of its edges]: a plastic housing with an up key and a down key, of the usual size. Not seen in the photographs."
+
+[control.keys]
+value = [0.022, 0.012, 0.002, 0.034]
+unit = "m"
+class = "assumed"
+basis = "standard_default"
+tier = "cosmetic"
+evidence = "The two keys on the hand control's face [width, height, how far they stand out, distance between their centres]."
+
+[control.y]
+value = -0.55
+unit = "m"
+class = "invented"
+tier = "cosmetic"
+evidence = "Hand control's centre sideways from the middle of the desk: on the user's right, inside the right column. On which side the real one sits is not known."
+
+[control.setback]
+value = 0.006
+unit = "m"
+class = "invented"
+tier = "cosmetic"
+evidence = "How far the hand control's face stands back from the worktop's front edge, so that the keys stay under the top."
+
+[detail.radius]
+value = 0.004
+unit = "m"
+class = "assumed"
+basis = "standard_default"
+tier = "cosmetic"
+evidence = "Radius of the edges of the steel sections (feet, columns, crossbar), of the foot caps and of the control box: a cold-formed section of this size has about twice its wall."
 
 [detail.bevel]
 value = 0.003
 unit = "m"
 class = "invented"
 tier = "cosmetic"
-evidence = "Edge chamfer so the edges catch light; modelling device."
+evidence = "Chamfer on the edges that are cut square (the ends of the inner stages, the underside of the arms), so that they catch light. A device of the model."
+
+[detail.facets]
+value = 2
+unit = "count"
+class = "invented"
+tier = "cosmetic"
+fine = true
+evidence = "Flats to a quarter turn of each rounded edge. It says only how finely the edges are drawn."

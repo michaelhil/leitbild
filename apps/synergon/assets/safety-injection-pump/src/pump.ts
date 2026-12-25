@@ -4,10 +4,12 @@ import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { type Corner, TAU, polar, rounded, turned } from "../../../generator/skin.ts";
 import { block, both, cut, join, rod, solidOf, spun, turnedBy, type Field } from "../../../generator/field.ts";
-import { BIG, HAND, SMALL, X, Z, along, half, heads, look, piece, spindle, lathe } from "./lib/shapes.ts";
+import { BIG, HAND, SMALL, X, Y, Z, along, half, heads, look, piece, spindle, lathe } from "./lib/shapes.ts";
 import type { Kit, Mesh } from "../../../generator/kit.ts";
 
 type Many = number[];
+/** A weld seam: a bar of three corners [u, v], `long`. Laid, it runs along x from nought and u is y, v is z; else it stands along z and u is x, v is y. */
+const seam = (k: Kit, corners: Vec2[], long: number, lay: boolean): Mesh => { const m = k.extrude(corners, long); return lay ? k.rotate(k.rotate(m, Z, Math.PI / 2), Y, Math.PI / 2) : m; };
 const laid = (f: Field) => turnedBy(f, 1, Math.PI / 2);
 /** Where each stage begins. */
 const stages = (c: Ctx): Many => Array.from({ length: c.p("stage.count") }, (_, i) => c.p("stage.first") + i * c.p("stage.pitch"));
@@ -52,11 +54,18 @@ function bearing(c: Ctx, side: 1 | -1) {
 export const components: GroupModule["components"] = {
   C_barrel(c) {
     const { k, cell, fine, soft, fillet, gap, e } = look(c), [x0, x1, x2, x3, x4, x5] = c.arr("barrel.x") as [number, number, number, number, number, number], [out, ins, ring, hole, fl] = c.arr("barrel.r") as [number, number, number, number, number], [sx, so, si] = c.arr("barrel.suction") as Vec3, [ox, oo, oi] = c.arr("barrel.outlet") as Vec3, top = c.p("barrel.nozzle_top"), [ly, l0, l1] = c.arr("barrel.lug") as Vec3;
-    const lugs = (c.arr("barrel.lugs") as unknown as Vec2[]).map(([a, b]) => both(block([a, 0, l0], [b, ly, l1], e), 1));
-    const outside = join(fillet, rod([x0, 0, 0], [(x4 + x5) / 2, 0, 0], out, soft), rod([x4, 0, 0], [x5, 0, 0], fl, e), rod([sx, 0, 0], [sx, 0, top], so), rod([ox, 0, 0], [ox, 0, top], oo), ...lugs);
+    const feet = c.arr("barrel.lugs") as unknown as Vec2[], lugs = feet.map(([a, b]) => both(block([a, 0, l0], [b, ly, l1], e), 1));
+    // the closed end is turned: one clean edge. The nozzles run into the barrel in a fillet; the feet are plates welded on, so they meet it in a sharp line under a seam
+    const outside = join(0, join(fillet, rod([x0, 0, 0], [(x4 + x5) / 2, 0, 0], out, e), rod([x4, 0, 0], [x5, 0, 0], fl, e), rod([sx, 0, 0], [sx, 0, top], so), rod([ox, 0, 0], [ox, 0, top], oo)), ...lugs);
+    // the seam round each foot: along its upper and lower edge, and up its two ends
+    const leg = c.p("barrel.weld"), on = (z: number) => Math.sqrt(out * out - z * z), seams = feet.flatMap(([a, b]) => [1, -1].flatMap((s) => [
+      k.translate(seam(k, [[s * (on(l1) + leg), l1], [s * on(l1 + leg), l1 + leg], [s * (on(l1) - e), l1 - e]], b - a, true), [a, 0, 0]),
+      k.translate(seam(k, [[s * (on(l0) + leg), l0], [s * on(l0 - leg), l0 - leg], [s * (on(l0) - e), l0 + e]], b - a, true), [a, 0, 0]),
+      ...([[a, -1], [b, 1]] as Vec2[]).map(([x, d]) => k.translate(seam(k, [[x, s * (out + leg)], [x + d * leg, s * (out - e)], [x - d * e, s * (out - e * 2)]], l1 - l0, false), [0, 0, l0])),
+    ]));
     const inside = laid(spun([[0, x0 * 2], [hole, x0 * 2], [hole, x1], [ins, x1], [ins, x2], [ring, x2], [ring, x3], [ins, x3], [ins, x5 * 2], [0, x5 * 2]]));
     const [d, circle] = c.arr("cover.bolts") as Vec2, n = c.p("cover.bolt_count"), holes = Array.from({ length: n }, (_, i) => polar(circle / 2, (i + 1 / 2) / n * TAU, 0)).map(([y, z]) => rod([x4 - soft, y, z], [x5 * 2, y, z], d / 2 + e));
-    return k.part("barrel_steel", solidOf(k, cut(outside, 0, inside, rod([sx, 0, ring], [sx, 0, top * 2], si), rod([ox, 0, ring], [ox, 0, top * 2], oi), ...holes), { min: [x0, -ly, -fl], max: [x5, ly, top], cell, fine, crease: 40 }));
+    return k.part("barrel_steel", solidOf(k, cut(outside, 0, inside, rod([sx, 0, ring], [sx, 0, top * 2], si), rod([ox, 0, ring], [ox, 0, top * 2], oi), ...holes), { min: [x0, -ly, -fl], max: [x5, ly, top], cell, fine, crease: 40 }), ...seams);
   },
   C_outlet_cover(c) {
     const { k, e, gap } = look(c), [hole, sits, fl, mid] = c.arr("cover.r") as [number, number, number, number], [x0, x1, x2, x3] = c.arr("cover.x") as [number, number, number, number], [g0, g1, deep] = c.arr("cover.groove") as Vec3, [d, circle] = c.arr("cover.bolts") as Vec2, n = c.p("cover.bolt_count"), j = x1 + gap;

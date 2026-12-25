@@ -70,7 +70,7 @@ before-running = { value = ["Drain and vent of the head shut", "Motor seen to tu
 over-before-running = { value = ["Motor locked off", "Outlet valve locked shut, head empty"], label = "Must be over before it runs, in this order" }
 # asked for, and not public
 impeller-lift = { unit = "mm", label = "How far the impellers are raised off their seats" }
-joint-bolt-torque = { unit = "N.m", label = "Tightening torque of the column joints" }
+joint-bolt-torque = { unit = "N.m", label = "Tightening torque of the joint studs of the column" }
 noise = { label = "Noise at one metre" }
 sources = { value = [
   "[1] Type series booklet of vertical turbine pumps, revision 02, 2015, 71 pages, https://www.motralec.com/public/fichiers/docs/Ksb-B-PUMP-English.pdf, read",

@@ -2,7 +2,7 @@
 # that stands on D_load. Heights in here count from there.
 
 [pallet]
-size = { value = [0.80, 1.20, 0.144], unit = "m", range = 0.002, class = "document", tier = "critical", evidence = "The component's fact pallet-size: the European pallet, here crosswise on the machine [along it, across it, high]." }
+size = { value = [0.80, 1.20, 0.144], unit = "m", range = 0.002, class = "document", tier = "critical", evidence = "The European pallet, 1,200 by 800 by 144 mm: the page of those who keep its standard, source [12] of the component's facts (pallet-size). Here crosswise on the machine [along it, across it, high]." }
 board = { value = [0.022, 0.12], unit = "m", range = 0.003, class = "assumed", basis = "standard_default", tier = "layout", evidence = "Usual boards of such a pallet, all drawn alike [thickness, width]; its blocks are as wide." }
 boards = { value = 5, unit = "count", class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Usual: boards on top." }
 

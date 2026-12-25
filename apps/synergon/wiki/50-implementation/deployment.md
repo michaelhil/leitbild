@@ -2,7 +2,7 @@
 title: Deployment
 tldr: A release is made by hand from a clean checkout of the commit to release; a push to GitHub runs the quick checks and deploys nothing. One whole bun run check on the clean commit builds the viewer, model, wiki and server into one release and leaves a receipt; bun run deploy ships against that receipt without checking again, uploads it through a restricted account, switches the site atomically, checks it over HTTPS at synergon.mightwork.ai and switches back on failure. The host's one-time setup, its service and the cutover from the earlier address are on a page of their own.
 status: living
-updated: 2026-12-22
+updated: 2026-12-24
 tags: [deployment, implementation, wiki, viewer, server]
 ---
 
@@ -218,7 +218,7 @@ stored in the repository.
 `bun run deploy --dry-run` runs steps 1 and 2 for real (about a minute, no check) and prints the probe of step 3 and the
 commands and checks of steps 4 to 7 without running them. **`bun run deploy --prepared`** runs only steps 3 to 8, after
 the same reading of the receipt as in step 2. The retired GitHub workflow used the pair so that the deploy key was on disk only
-for the network part. Measured on 2026-11-23 on the build machine (one Apple M2): a dry run takes about 17 s, of
+for the network part. Measured on 2026-11-23 on the build machine (the project's laptop): a dry run takes about 17 s, of
 which the documentation images take 10 s, `check` 4.5 s and `dist` with its browser test 1.5 s. The same
 pipeline was run end to end against a stand-in server on the build machine (a local folder reached
 through a substitute for `ssh`, and a local web server): three deployments, pruning and an automatic switch back after a deliberately failed check all behaved as

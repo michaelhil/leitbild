@@ -16,7 +16,7 @@
 
 asset = "recirculating-steam-generator"
 title = "Steam generator"
-frame = "Metres, right-handed, Z up. The origin is on the axis, on the upper face of the tube sheet; X points from the hot side to the cold one."
+frame = "Metres, right-handed, Z up. The origin is on the axis, on the upper face of the tube sheet, 3.9 m above the floor; X points from the hot side to the cold one."
 groups = ["vessel", "inside", "around"]
 stage = { min = [-3.4, -3.4, -4.3], max = [5.7, 3.0, 18.6] }
 
@@ -26,38 +26,38 @@ dome_steel    = { color = "#929da3", metallic = 0.3, roughness = 0.6 }     # the
 head_steel    = { color = "#7f8a90", metallic = 0.35, roughness = 0.58 }
 sheet_steel   = { color = "#6f797f", metallic = 0.45, roughness = 0.5 }
 nickel_plate  = { color = "#c3c0b4", metallic = 0.7, roughness = 0.38 }    # divider plate, restrictor
-cover_steel   = { color = "#5f7986", metallic = 0.1, roughness = 0.5 }     # what is unbolted
-stud_steel    = { color = "#4e5357", metallic = 0.55, roughness = 0.6 }
-insert_steel  = { color = "#ced4d7", metallic = 0.8, roughness = 0.28 }
+cover_steel   = { color = "#6f8794", metallic = 0.0, roughness = 0.55 }     # what is unbolted
+stud_steel    = { color = "#8f9294", metallic = 0.75, roughness = 0.42 }
+insert_steel  = { color = "#c3c8ca", metallic = 0.8, roughness = 0.34 }
 support_paint = { color = "#6f8794", metallic = 0.0, roughness = 0.55 }
-tube_hot      = { color = "#c08a72", metallic = 0.45, roughness = 0.42 }   # the leg in which the reactor's water rises: tinted, so that it is told apart
+tube_hot      = { color = "#b08a7a", metallic = 0.45, roughness = 0.42 }   # the leg in which the reactor's water rises: tinted, so that it is told apart
 tube_bend     = { color = "#b29c94", metallic = 0.45, roughness = 0.42 }
 tube_cold     = { color = "#8f9fb4", metallic = 0.45, roughness = 0.42 }   # the leg in which it comes down
 plate_steel   = { color = "#5d666b", metallic = 0.5, roughness = 0.5 }
-bar_steel     = { color = "#d8dcdd", metallic = 0.7, roughness = 0.32 }
-wrapper_steel = { color = "#d0a24a", metallic = 0.25, roughness = 0.55 }   # tinted: it parts the sinking water from the rising
+bar_steel     = { color = "#c6cacd", metallic = 0.7, roughness = 0.36 }
+wrapper_steel = { color = "#a8977a", metallic = 0.3, roughness = 0.55 }   # tinted: it parts the sinking water from the rising
 swirl_steel   = { color = "#a9b0b3", metallic = 0.6, roughness = 0.45 }
 dryer_steel   = { color = "#b9bfc1", metallic = 0.6, roughness = 0.42 }
-feed_steel    = { color = "#6d8fb0", metallic = 0.35, roughness = 0.48 }   # tinted: the coldest water runs in it
-tap_steel     = { color = "#b9bfc3", metallic = 0.75, roughness = 0.34 }
-instrument    = { color = "#3f5e6b", metallic = 0.1, roughness = 0.5 }
-concrete      = { color = "#a29f98", metallic = 0.0, roughness = 0.92 }
+feed_steel    = { color = "#7690a3", metallic = 0.35, roughness = 0.48 }   # tinted: the coldest water runs in it
+tap_steel     = { color = "#b9c2c9", metallic = 0.75, roughness = 0.35 }
+instrument    = { color = "#59656b", metallic = 0.1, roughness = 0.5 }
+concrete      = { color = "#93918b", metallic = 0.0, roughness = 0.95 }
 platform_steel = { color = "#8b8f8c", metallic = 0.3, roughness = 0.7 }
-pipe_steel    = { color = "#a9b1b5", metallic = 0.5, roughness = 0.5 }
-coolant_hot   = { color = "#c9583c", metallic = 0.0, roughness = 0.5 }     # the reactor's water, as it comes
-coolant_cold  = { color = "#7f7fb6", metallic = 0.0, roughness = 0.5 }     # and as it goes
-water_blue    = { color = "#4f8fbd", metallic = 0.0, roughness = 0.4 }     # the sinking water
-water_top     = { color = "#1f5f92", metallic = 0.0, roughness = 0.3 }     # its surface
-steam_pale    = { color = "#dfe5e6", metallic = 0.0, roughness = 0.75 }
-bead_blue     = { color = "#123f6b", metallic = 0.0, roughness = 0.35 }
-bead_white    = { color = "#ffffff", metallic = 0.0, roughness = 0.35 }
-scale_white   = { color = "#eef0ec", metallic = 0.0, roughness = 0.7 }
+pipe_steel    = { color = "#b3babf", metallic = 0.65, roughness = 0.42 }
+coolant_hot   = { color = "#ab6f5c", metallic = 0.0, roughness = 0.5 }     # the reactor's water, as it comes
+coolant_cold  = { color = "#7c86a3", metallic = 0.0, roughness = 0.5 }     # and as it goes
+water_blue    = { color = "#5b8cab", metallic = 0.0, roughness = 0.45 }     # the sinking water
+water_top     = { color = "#3f6f94", metallic = 0.0, roughness = 0.35 }     # its surface
+steam_pale    = { color = "#ccd3d4", metallic = 0.0, roughness = 0.75 }
+bead_blue     = { color = "#2f536f", metallic = 0.0, roughness = 0.4 }
+bead_white    = { color = "#e4e5e0", metallic = 0.0, roughness = 0.45 }
+scale_white   = { color = "#dfe0db", metallic = 0.0, roughness = 0.7 }
 scale_dark    = { color = "#2f373b", metallic = 0.0, roughness = 0.6 }
-limit_red     = { color = "#c0341d", metallic = 0.0, roughness = 0.5 }
-pointer_pale  = { color = "#e9c994", metallic = 0.0, roughness = 0.6 }    # where the pointer usually stands
-mark_orange   = { color = "#e2701b", metallic = 0.0, roughness = 0.5 }     # the leaking tube of the job
-plug_steel    = { color = "#e3e6e8", metallic = 0.5, roughness = 0.35 }
-pointer_ochre = { color = "#e08a1e", metallic = 0.0, roughness = 0.45 }
+limit_red     = { color = "#b0524a", metallic = 0.0, roughness = 0.5 }
+pointer_pale  = { color = "#d8c3a4", metallic = 0.0, roughness = 0.6 }    # where the pointer usually stands
+mark_orange   = { color = "#c8743a", metallic = 0.0, roughness = 0.5 }     # the leaking tube of the job
+plug_steel    = { color = "#c6cacd", metallic = 0.6, roughness = 0.36 }
+pointer_ochre = { color = "#c8743a", metallic = 0.0, roughness = 0.5 }
 
 [nodes]
 C_recirculating_steam_generator = { label = "Steam generator", assembly = true }
@@ -95,14 +95,14 @@ C_flow_restrictor = { parent = "C_recirculating_steam_generator", group = "insid
 C_ground = { parent = "C_recirculating_steam_generator", group = "around", label = "Floor", tags = ["surroundings"] }
 C_platform = { parent = "C_recirculating_steam_generator", group = "around", label = "Platform under the manways", tags = ["surroundings"] }
 C_pipes = { parent = "C_recirculating_steam_generator", group = "around", label = "Pipes that go on", tags = ["surroundings"] }
-C_coolant = { parent = "C_recirculating_steam_generator", group = "around", label = "The reactor's water, as a colour on the wall (not a part)", tags = ["surroundings"] }
-C_sinking_water = { parent = "C_recirculating_steam_generator", group = "around", label = "Sinking water, as a colour on the wall (not a part)", tags = ["surroundings"] }
-C_water_surface = { parent = "C_recirculating_steam_generator", group = "around", label = "Water surface with the steam above it, drawn down to 20 % (not a part)", joints = ["J_surface"], tags = ["surroundings"] }
-C_beads_down = { parent = "C_recirculating_steam_generator", group = "around", label = "Water that sinks, shown as beads (not a part)", joints = ["J_beads"], tags = ["surroundings"] }
-C_beads_up = { parent = "C_recirculating_steam_generator", group = "around", label = "Water and steam that rise, shown as beads (not a part)", joints = ["J_beads_up"], tags = ["surroundings"] }
-C_level_scale = { parent = "C_recirculating_steam_generator", group = "around", label = "Scale of the level, drawn large; the pale arrow is the usual level (not a part)", tags = ["surroundings"] }
-C_level_pointer = { parent = "C_recirculating_steam_generator", group = "around", label = "Pointer of the scale (not a part)", joints = ["J_pointer"], tags = ["surroundings"] }
-C_leaking_tube = { parent = "C_recirculating_steam_generator", group = "inside", label = "Both ends of one leaking tube, marked; drawn much longer than they are", tags = ["surroundings"] }
+C_coolant = { parent = "C_recirculating_steam_generator", group = "around", label = "The reactor's water, as a colour on the wall", tags = ["surroundings"] }
+C_sinking_water = { parent = "C_recirculating_steam_generator", group = "around", label = "Sinking water, as a colour on the wall", tags = ["surroundings"] }
+C_water_surface = { parent = "C_recirculating_steam_generator", group = "around", label = "Water surface with the steam above it, drawn down to 20 %", joints = ["J_surface"], tags = ["surroundings"] }
+C_beads_down = { parent = "C_recirculating_steam_generator", group = "around", label = "Water that sinks, shown as beads", joints = ["J_beads"], tags = ["surroundings"] }
+C_beads_up = { parent = "C_recirculating_steam_generator", group = "around", label = "Water and steam that rise, shown as beads", joints = ["J_beads_up"], tags = ["surroundings"] }
+C_level_scale = { parent = "C_recirculating_steam_generator", group = "around", label = "Large scale of the level, with a pale arrow at the usual level", tags = ["surroundings"] }
+C_level_pointer = { parent = "C_recirculating_steam_generator", group = "around", label = "Pointer of the scale", joints = ["J_pointer"], tags = ["surroundings"] }
+C_leaking_tube = { parent = "C_recirculating_steam_generator", group = "inside", label = "Both ends of one leaking tube, seen in openings drawn in the tube sheet", tags = ["surroundings"] }
 C_plugs = { parent = "C_recirculating_steam_generator", group = "inside", label = "The two plugs of that tube", joints = ["J_plugs"], tags = ["surroundings"] }
 
 # ---- connections: z points out
@@ -192,7 +192,7 @@ C_cold_manway_insert = { moves = "ways.cold_insert" }
 # ---- work in the open: the nuts of the hot-side manway, from the platform under it
 [work.hot_nuts]
 node = "C_hot_manway_studs"
-label = "Nuts of the hot-side manway, from the platform"
+label = "Studs of the hot-side manway, from the platform"
 things = "nuts"
 points = [["(manway.boss[1] + manway.cover[1]) * sin(head.strip[1]) * cos(manway.round[0]) - manway.stud[0] * sin(manway.round[0])", "(manway.boss[1] + manway.cover[1]) * sin(head.strip[1]) * sin(manway.round[0]) + manway.stud[0] * cos(manway.round[0])", "-sheet.thick - (manway.boss[1] + manway.cover[1]) * cos(head.strip[1])"],
           ["(manway.boss[1] + manway.cover[1]) * sin(head.strip[1]) * cos(manway.round[0]) + manway.stud[0] * sin(manway.round[0])", "(manway.boss[1] + manway.cover[1]) * sin(head.strip[1]) * sin(manway.round[0]) - manway.stud[0] * cos(manway.round[0])", "-sheet.thick - (manway.boss[1] + manway.cover[1]) * cos(head.strip[1])"]]

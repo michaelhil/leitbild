@@ -29,7 +29,7 @@ channel = { value = [340, 402, 22], unit = "mm", class = "assumed", basis = "by_
 bore = { value = 52, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the shaft goes through. The rings that seal it are left out." }
 flange = { value = [185, 485, 40, 134], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the flange between the halves: half as long, half as wide, thick, and half the gap left for a bearing housing." }
 bolts = { value = [[-163, 150], [-163, 240], [-163, 330], [163, 150], [163, 240], [163, 330], [0, 458], [-120, 440], [120, 440]], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the bolts on one side, from the middle of the wheel." }
-bolt = { value = [8, 30, 16, 30], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a bolt: radius, across flats, height of its head, how deep it goes into the lower half." }
+bolt = { value = [8, 24, 10, 30], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a bolt of 16 mm with the head such a bolt has: radius, across flats, height of its head, how deep it goes into the lower half." }
 inlet = { value = [-384, 52, 30, -597, -424], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the boss where the steam comes in: height, radius, its bore, its face, where the bore meets the channel." }
 outlet = { value = [[-140, 300, -384], [140, 540, -36]], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the box at the back that gathers the used steam, corner to corner, from the middle of the wheel." }
 outlet_room = { value = [[-118, 436, -355], [118, 516, -115]], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its inside." }
@@ -38,7 +38,7 @@ exhaust = { value = [-235, 119, 202, 520, 545], unit = "mm", class = "assumed", 
 cell = { value = [7, 0.5], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how finely the casing is found." }
 
 [exhaust]
-pipe = { value = [136.5, 127], unit = "mm", class = "assumed", basis = "standard_default", tier = "layout", evidence = "10 inch pipe: outside and inside radius, from memory of the pipe standard." }
+pipe = { value = [136.5, 127], unit = "mm", class = "assumed", basis = "standard_default", tier = "layout", evidence = "10 inch pipe, 273 mm outside, with a wall of 9.5 mm: outside and inside radius." }
 path = { value = [[-400, 545, -235], [-400, 830, -235], [-400, 830, 520]], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: out at the back and up." }
 bend = { value = 230, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
 flange = { value = [202, 25], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius and thickness." }
@@ -62,6 +62,7 @@ cell = { value = [5, 0.5], unit = "mm", class = "assumed", basis = "convention",
 spacer = { value = [[40, -20], [88, -20], [88, 2], [58, 2], [58, 168], [88, 168], [88, 190], [40, 190]], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the middle piece." }
 bolts = { value = [73, 18, 11], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its bolts on each side: circle radius, across flats, height." }
 guard = { value = [120, 5, -150, 40, -85, 270], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the guard: inside radius, sheet, how far down, its feet, from and to along X." }
+guard_slots = { value = [17, 4, 20, 3], unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the guard is slotted sheet, so that the coupling is seen while it turns: strips and rows of slots along the shaft, how many places a slot with its bridge takes, how many places lie over the arch, and how many times as wide as a slot a strip is: the slots are narrow, about 10 mm, so that no finger passes." }
 
 [way]
 guard = { value = [[0, 0, 800]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up, by hand." }

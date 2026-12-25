@@ -24,14 +24,14 @@ class = "assumed"
 evidence = "Own engineering judgement; read from no source."
 
 [properties]
-function = { value = "Passes the heat of the plant's auxiliary coolers to water from outside. The two waters flow past each other in every second gap between the plates and never touch. Many plants have such a machine; this one is sized for a pressurized water reactor with four loops and 3,400 MW of heat.", label = "What it does" }
+function = { value = "Passes the heat of the plant's closed cooling circuit, the cooling water, to water from the sea or a river, the service water. The two waters flow past each other in every second gap between the plates and never touch. Many plants have such a machine; this one is sized for a pressurized water reactor with four loops and 3,400 MW of heat.", label = "What it does" }
 # how big it is
 length = { value = "2430 mm", range = 10, unit = "mm", label = "Length of the frame", class = "document", evidence = "[1] p. 2, frame for up to 185 plates." }
 width = { value = "1540 mm", unit = "mm", label = "Width", class = "document", evidence = "[1] p. 1." }
 height = { value = "4392 mm", unit = "mm", label = "Height", class = "document", evidence = "[1] p. 1, to the top of the wheels on which the movable cover hangs." }
 mass = { value = "14232 kg", range = 450, unit = "kg", label = "Mass, empty", class = "computed", evidence = "Frame 11,963 kg and 185 plates of 12.1 kg ([1] p. 2), and the splash guards. A maker's smaller frame with 190 plates: 4,972 ([3] p. 6)." }
 mass-frame = { value = "11963 kg", unit = "kg", label = "Mass of the frame without plates", class = "document", evidence = "[1] p. 2." }
-water-content = { value = "3500 kg", range = 300, unit = "kg", label = "Water in it, both sides together", class = "computed", evidence = "184 gaps of 4.5 mm between plates of 3.87 x 1.215 m inside their gaskets, and the tunnels through their holes." }
+water-content = { value = "3500 kg", range = 300, unit = "kg", label = "Water in it, both sides together", class = "computed", evidence = "184 gaps of 4.5 mm over the 3.4 m² of each plate that lie in the water's way: 2.82 m³. The four tunnels through the holes, 463 mm across and 944 mm long: 0.64 m³. Together 3.45 m³." }
 plate-count = { value = "185 count", label = "Number of plates", class = "decided", evidence = "The most that this frame takes with long bolts of 1,650 mm ([1] p. 2); with longer ones it takes more." }
 plate-thickness = { value = "0.6 mm", unit = "mm", label = "Thickness of a plate", class = "document", evidence = "[1] p. 2, titanium." }
 pack-length = { value = "944 mm", range = 9, unit = "mm", label = "Length of the pressed pack; the measure to which it is closed", class = "document", evidence = "[1] p. 2: 5.1 mm for each plate. Within 1 % of the length on the name plate ([2] p. 16)." }
@@ -41,12 +41,12 @@ connection-heights = { value = [450, 3760], unit = "mm", label = "Height of the 
 # what it gives
 heat-transfer = { value = "1800000 W/K", range = 200000, label = "Heat it passes for each degree between the two waters", class = "decided", evidence = "The heat exchanger of the reference plant." }
 area = { value = "622 m2", range = 60, label = "Area that passes heat", class = "computed", evidence = "183 plates of about 3.4 m², from their size." }
-service-water-flow = { value = "1620 m3/h", range = 80, unit = "m3/h", label = "Water from outside", class = "decided", evidence = "450 kg/s, the service water pump of the reference plant." }
-cooling-water-flow = { value = "1260 m3/h", range = 60, unit = "m3/h", label = "Water of the closed circuit", class = "decided", evidence = "350 kg/s, the cooling water pump of the reference plant." }
-pressure-drop = { value = [50, 80], range = 25, unit = "kPa", label = "Pressure lost in it: closed circuit, water from outside", class = "computed", evidence = "From the speeds between the plates and a pattern of 30 degrees to the upright; the pattern is assumed." }
-heat-example = { value = "12.9 MW", unit = "MW", label = "Heat it passes in one example", class = "computed", evidence = "Own example, not the reference plant's duty: the two rated flows with the temperatures below, at 4.18 kJ/kg K. It is what 1.8 MW/K passes between water of 35 °C and water of 20 °C." }
-temperature-cooling-water = { value = [308.15, 299.35], unit = "K", label = "Closed circuit in that example, in and out", class = "computed", evidence = "35 and 26.2 °C." }
-temperature-service-water = { value = [293.15, 300.05], unit = "K", label = "Water from outside in that example, in and out", class = "computed", evidence = "20 and 26.9 °C." }
+service-water-flow = { value = "1620 m3/h", range = 80, unit = "m3/h", label = "Service water, the water from outside", class = "decided", evidence = "450 kg/s, the service water pump of the reference plant." }
+cooling-water-flow = { value = "1260 m3/h", range = 60, unit = "m3/h", label = "Cooling water, the water of the closed circuit", class = "decided", evidence = "350 kg/s, the cooling water pump of the reference plant." }
+pressure-drop = { value = [50, 80], range = 25, unit = "kPa", label = "Pressure lost in it: cooling water, service water", class = "computed", evidence = "From the speeds between the plates and a pattern of 30 degrees to the upright; the pattern is assumed." }
+heat-example = { value = "12.9 MW", unit = "MW", label = "Heat it passes in one example", class = "computed", evidence = "Own example, not the reference plant's duty: the two rated flows with the temperatures below, at 4.18 kJ/(kg·K). It is what 1.8 MW/K passes between water of 35 °C and water of 20 °C." }
+temperature-cooling-water = { value = [308.15, 299.35], unit = "K", label = "Cooling water in that example, in and out", class = "computed", evidence = "35 and 26.2 °C." }
+temperature-service-water = { value = [293.15, 300.05], unit = "K", label = "Service water in that example, in and out", class = "computed", evidence = "20 and 26.9 °C." }
 # limits
 highest-pressure = { value = "16 bar(g)", unit = "bar(g)", label = "Highest working pressure", class = "decided", evidence = "The connections are made for 16 bar ([1] p. 1); the plates' own limit is not in [1]. The cooling water pump gives about 11 bar in ordinary running and 12 with the outlet shut." }
 side-difference = { unit = "bar", label = "Highest pressure on one side while the other is empty; it stands on the name plate" }
@@ -62,6 +62,7 @@ gap-when-open = { value = "0.70 m", range = 0.1, label = "Free space between the
 bolt-torque = { value = "2150 N.m", range = 250, unit = "N.m", label = "Torque at a bolt of the closed pack at the highest working pressure", class = "computed", evidence = "16 bar on 4.6 m² of plate, shared by 24 bolts of 39 mm, friction assumed. Closed by length, never by torque ([2] p. 22)." }
 before-running = { value = ["Pack closed to its measured length", "Tight between the two waters: one side under test pressure, the drain of the other dry", "Both sides filled and vented", "No drops at any plate"], label = "Before it is in service again, in this order" }
 over-before-running = { value = ["Both sides shut off and drained, the drains open and dry"], label = "Must be over before it is in service again" }
+before-testing = { value = ["Nobody beside the pack, both splash guards on"], label = "Before one side is put under test pressure" }
 # asked for, and not public
 gasket-life = { unit = "y", label = "How long the rubber gaskets last" }
 highest-temperature = { label = "Highest water temperature" }
@@ -116,6 +117,7 @@ mass = { value = "5853 kg", range = 300, class = "computed", evidence = "130 mm 
 density = { value = "7850 kg/m3" }
 removable = { value = true, evidence = "Rolled back on the carrying bar to the column, as far as 1,045 mm; never lifted off in this job." }
 off-first = ["long-bolts"]
+before-refitting = { value = ["Everybody counted out of the gap, by name"] }
 
 [types.plates]
 is = "machine-part"

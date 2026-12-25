@@ -2,8 +2,8 @@
 # machine's facts (shared/job.ts). Nothing is taken apart; the drain, the governor's lever and the trip valve move.
 job = "Run it by hand without battery power"
 about = "All mains power is lost, and the battery that feeds the pump's control is empty. The steam is still there. Two people start the pump with their hands: one hand wheel takes the place of the governor. The surprise: whoever turns the wheel is now the speed control, and goes by one pressure gauge."
-basis = "The order follows a published operator test for a plant of this size, which allows 17 minutes at the machine (source [12] of the pump, https://www.nrc.gov/docs/ML0807/ML080720606.pdf). It ends with the report that the pump runs. Four things are our own: the lock on the trip valve's motor; draining the steam line first, taken from the reports on trips caused by water; the second person at the trip valve while a hand is at the lever; and all steps from stopping on. How many people is our own judgement too."
-note = "Fictional machine. Nobody who operates such pumps has read this job yet. For understanding and planning, not for carrying out work."
+basis = "Published: the order, in an operator test for a plant of this size, which allows 17 minutes at the machine and ends with the report that the pump runs ([12] in the sources of the pump). Our steps up to that report add up to 11 to 31 minutes. Ours, and read in no source: the lock on the trip valve's motor; draining the steam line first, taken from the reports on trips caused by water ([6] to [8]); the second person at the trip valve while a hand is at the lever; the platform at the trip valve; all steps from stopping on; and how many people. A plant has its own written steps for all of it."
+note = "Fictional machine. Not drawn: the platform beside the trip valve, the cabinet of the control supply, and the latch and linkage of the trip valve, which is an outline here. No operator of such pumps has read this job yet. For understanding and planning, not for carrying out work."
 start = ["All mains power lost, the pump stands still, no lamp is lit at its control", "Steam stands before the shut trip valve", "Order from the control room to start it by hand"]
 set = { J_trip = "0 mm", J_governor = "40 mm", J_drain = "0 deg" }
 leaves = { J_trip = "45 mm", J_governor = "51 mm" }
@@ -43,7 +43,7 @@ hours = [0.02, 0.05]
 [[step]]
 id = "latch"
 do = "Look at the latch of the trip valve"
-say = "The latch lever lies on its hook, and the linkage from the shaft stands in its reset position. Look at the valve itself, with the torch. If it has tripped, reset it first: that is a job of its own, shown at the trip-and-throttle valve of this library. Then open the breaker of the valve's motor, lock it and hang a tag on it: a hand will soon be in the governor's lever, and nobody may open this valve from afar meanwhile."
+say = "The latch lever lies on its hook, and the linkage from the shaft stands in its reset position. Look at the valve itself, with the torch. Here the valve is an outline: its latch and linkage are shown at the trip-and-throttle valve of this library. If it has tripped, reset it first: that is a job of its own, shown there. Then open the breaker of the valve's motor, lock it and hang a tag on it: a hand will soon be in the governor's lever, and nobody may open this valve from afar meanwhile."
 show = ["trip-valve"]
 then = ["Trip valve latched and its linkage reset, seen at the valve", "Breaker of the trip valve's motor open, locked and tagged"]
 wrong = "A valve that is not latched cannot be opened: the hand wheel turns and the disc stays down."
@@ -103,8 +103,8 @@ hours = [0.01, 0.03]
 
 [[step]]
 id = "gauge"
-do = "Stand so that both see the gauge"
-say = "The person at the hand wheel looks at the gauge on the pump's discharge pipe. If it cannot be read from there, the second person stands before it and calls out what it shows. Try it once before any steam comes."
+do = "Climb the platform, and stand so that both see the gauge"
+say = "The hand wheel of the trip valve lies flat, 2.16 m above the floor: nobody turns it from there. Climb onto the platform beside the valve, 0.8 m high, as the trip-and-throttle valve of this library has it. The wheel is then at chest height, 1.36 m. The person at the hand wheel looks at the gauge on the pump's discharge pipe. If it cannot be read from there, the second person stands before it and calls out what it shows. Try it once before any steam comes."
 show = ["discharge-gauge", "trip-valve"]
 then = ["Discharge gauge in view from the hand wheel"]
 wrong = "Nobody sees the gauge, and the wheel is turned by ear."
@@ -114,7 +114,7 @@ hours = [0.01, 0.02]
 [[step]]
 id = "open"
 do = "Open the trip valve slowly by its hand wheel"
-say = "Turn the wheel anticlockwise, a little at a time, and wait each time until the sound no longer changes. The shaft begins to turn. The governor valve stands fully open and nobody holds the speed but you. The first pressure on the gauge brings no water yet: the valves to the generators open only when the pump pushes harder than they do."
+say = "Turn the wheel anticlockwise, a little at a time, and wait each time until the sound no longer changes. The small pilot in the disc opens first, and the wheel goes lightly. If the main disc then does not come, wait until the pilot has let the steam out of the chamber above it, or turn with two: against the full steam pressure it can take about 740 N at the rim, more than most people have, by the sum of the trip-and-throttle valve of this library. Do not force it, and never put a bar on the wheel. The shaft begins to turn. The governor valve stands fully open and nobody holds the speed but you. The first pressure on the gauge brings no water yet: the valves to the generators open only when the pump pushes harder than they do."
 show = ["trip-stem", "trip-valve"]
 cut = true
 whole = ["trip-stem"]
@@ -163,8 +163,8 @@ hours = [0.3, 0.6]
 
 [[step]]
 id = "stand-by"
-do = "Open the trip valve again, on its motor"
-say = "Ready to start means: the trip valve latched and fully open, the governor valve fully open, and the steam held back by the supply valves alone. With those still locked, open the trip valve all the way. Then take the lock and the tag off the breaker of its motor and close it. The orange collar then stands 45 mm higher than with the valve shut."
+do = "Open the trip valve fully, and give its motor back"
+say = "Ready to start means: the trip valve latched and fully open, the governor valve fully open, and the steam held back by the supply valves alone. With those still locked, open the trip valve all the way by its hand wheel. Then take the lock and the tag off the breaker of its motor and close it. The orange collar then stands 45 mm higher than with the valve shut."
 show = ["trip-stem", "trip-valve"]
 set = { J_trip = "45 mm" }
 then = ["Trip valve latched and open, on its motor"]

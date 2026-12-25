@@ -37,7 +37,7 @@ top-speed = { value = "180 km/h", unit = "km/h", label = "Top speed", class = "d
 power = { value = "140 kW", label = "Engine power", class = "document", evidence = "[8] Diesel, 190 hp. That this engine is the police's rests on one source." }
 speeds-up = { value = "10.5 s", range = 1, label = "From 0 to 100 km/h, two on board", class = "computed", evidence = "The car alone needs 8.8 s [1]; ours weighs 500 kg more." }
 stops-in = { value = "43 m", range = 4, label = "Stops from 100 km/h, dry road, foot on the brake", class = "computed", evidence = "From the grip when braking, and the moment in which the brakes come on. The car alone was measured with 35 m [1]; other tests come out at about 40." }
-turning-circle = { value = "11.8 m", range = 0.3, label = "Turning circle between kerbs", class = "document", evidence = "[3] 11.8 to the left, 12.0 to the right. Whether kerb or wall is meant is not said." }
+turning-circle = { value = "11.8 m", range = 0.3, label = "Turning circle", class = "document", evidence = "[3] 11.8 to the left, 12.0 to the right. Whether kerb or wall is meant is not said." }
 # lengths and axles
 wheelbase = { value = "2.941 m", label = "Between the axles", class = "document", evidence = "[1] Stated on the page." }
 front-overhang = { value = "0.893 m", label = "From the front axle to the nose", class = "document", evidence = "[1] Stated on the page." }
@@ -49,7 +49,7 @@ tyre-width = { value = "0.235 m", label = "Width of a tyre", class = "document",
 tyre-radius = { value = "0.359 m", label = "Middle of a wheel to the tread", class = "computed", evidence = "Half of 19 inches and 50 % of 235 mm." }
 eye-height = { value = "1.2 m", range = 0.05, label = "Driver's eye above the ground", evidence = "Own estimate; not published." }
 air-area = { value = "0.95 m2", range = 0.1, label = "Area with which it meets the air, times its shape", class = "computed", evidence = "0.36 [1] by 2.37 m² are 0.85; the light bar adds a tenth: own estimate." }
-grip-along = { value = 0.95, allowed = [0.85, 1.05], label = "Grip on a dry road when braking, as a share of the weight", class = "computed", evidence = "Between 0.98 to 1.1, which tests of the car alone give, and 0.86 in a bend; less for its load." }
+grip-along = { value = 0.95, allowed = [0.85, 1.05], label = "Grip on a dry road when braking, as a share of the weight", class = "computed", evidence = "Between 0.98 and 1.1, which tests of the car alone give, and 0.86 in a bend; less for its load." }
 grip = { value = 0.85, allowed = [0.8, 0.95], label = "Grip on a dry road in a bend, as a share of the weight", class = "assumed", evidence = "Measured in a circle: 0.86. Read in a search extract only." }
 # what warns and what tells
 blue-flashes = { value = "2 Hz", allowed = [1.7, 3.3], label = "Blue lights flash", class = "decided", evidence = "[6] The rule for the two extra lights in front is 100 to under 200 flashes a minute. Roof and rear are drawn alike." }
@@ -68,6 +68,7 @@ sources = { value = [
 
 [carried.leitbild]
 demo = "world:halden-emergency"
+label = "Halden dispatch: medical, police, fire"
 [carried.synergon]
 group = "Emergency services"
 

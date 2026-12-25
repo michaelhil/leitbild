@@ -1,8 +1,8 @@
 ---
 title: "Wheel loader: a machine that can be driven"
 tldr: A wheel loader of 31.6 tonnes, the Grovberg HAL-220, modelled after a real machine from published documents and photographs. It can be looked at, cut open, taken apart, moved and driven, it digs in a heap and loads a lorry, and it has lessons. The make is fictional, the sizes are not.
-status: draft
-updated: 2026-12-15
+status: living
+updated: 2026-12-24
 order: 1
 tags: [wheel-loader, component, simulation, driving, training]
 ---
@@ -15,10 +15,11 @@ tags: [wheel-loader, component, simulation, driving, training]
   Make and model, Grovberg HAL-220, are fictional. The model carries no name, sign or lettering of the real maker.
 - **New for this project:** it is the first component that a person drives. It bends in the middle, digs, tips and can fall over, in the browser, with nothing installed.
 - **From:** the maker's data sheet with its scale drawing, the maker's photographs, and manuals and studies of loaders. Nobody measured a real one.
-- **Where it stands:** on 2026-12-15, the day it was begun, the model was finished, judged for the last time and repaired. Scripts have driven every lesson; the owner tried an early, plain version.
+- **Where it stands:** on 2026-12-15, the day it was begun, the model was finished, judged for the last time and repaired. Scripts have driven every lesson; the owner tried an early, plain version. Since 2026-12-23 it also digs crushed stone in the Halden quarry of the Norway page, on real ground, and fills the [tipper truck](../73-tipper-truck/overview.md) there, which a second person can drive. Tests hold that; no person has tried it.
 - **Not for:** a licence, a maintenance job or a site decision. Nobody from the trade has tried it yet.
 
-The model has 136,478 triangles in 87 draws, and its file is 3.6 MB. An asset may have 80 draws; the owner raised the limit for this one, so that its pins are parts of their own and bucket and arms come off. When it was checked and released stands in the [log](../log.md).
+The model has 136,480 triangles in 91 draw calls, and its file is 3.56 MB (build `d2878ec5e034`).
+A draw call is one piece the graphics chip draws at a time ([glossary](../00-overview/glossary.md)). An asset may have 80. The owner raised the limit to 87 for this one on 2026-12-15, so that its pins are parts of their own and bucket and arms come off. Since 2026-12-24 its spec states 91: four more, so that its lamps are parts of their own and each lights by itself. Those four wait for the owner's word. When it was checked and released stands in the [log](../log.md).
 
 ![The finished loader from the front left, yellow with a dark bucket and orange rails](../img/wheel-loader/finished.jpg)
 *The finished machine, bucket on the ground. Make and badge are our own.*
@@ -30,7 +31,7 @@ The model has 136,478 triangles in 87 draws, and its file is 3.6 MB. An asset ma
 
 | | What | Where |
 |---|---|---|
-| Look | 42 parts, each with its job, weight and source; the model from any side | `/components/#wheel-loader` |
+| Look | 42 parts, each with what it does and where that is known from, 41 of them with a weight; the model from any side | `/components/#wheel-loader` |
 | Cut | the machine cut open along any axis | *Cut open*, or `?cut=-y` |
 | Take apart | 22 of the 42 parts come off, and the pins that hold them, in 29 steps in which nothing is in the way | *Take apart*, or `?apart=all` |
 | Move | arms, bucket, bend, rear axle, door, frame lock bar: dragged in the picture or set by a value, also with the left panel closed | *Move*, or `?move=yes` |
@@ -38,10 +39,14 @@ The model has 136,478 triangles in 87 draws, and its file is 3.6 MB. An asset ma
 | Learn | six lessons, from "drive and stop" to "load the lorry" | `?tab=jobs` |
 | Brief | one page for somebody who knows the work, about two minutes to read | `?job=6-load-the-lorry&briefing=yes` |
 | Try it as a guest | one guided round with four arrows and four digits | `?job=0-one-round` |
+| Work in a quarry, with the truck and a second person | the Halden quarry of the Norway page: real ground, crushed stone, the tipper truck beside it; an invitation brings another person in | `/worlds/norway/?place=halden-quarry&as=loader`; [the Halden quarry in the Norway page](../50-implementation/deployment.md#the-halden-quarry-in-the-norway-page) |
 
 How these addresses work: [the component page](../50-implementation/component-page.md#links). Levers, keys and lessons: [Driving and lessons](driving-and-lessons.md).
 
 A check opens every one of these addresses, and 42 in all, without a fault.
+
+**Lamps.** Since 2026-12-24 five lamps are parts of their own and can be switched: the headlamps, the left and the right indicator, the tail lamps and the brake lamps. The tail lamps light with the headlamps. Each tail lamp is three red bars drawn alike; that the middle one is the brake lamp is our choice.
+The beacon and the lamps under the roof's corners stay dark: there is no signal word for an amber beacon or a work lamp. In the loader's own yard no lamp lights yet, because its run (`simulations/wheel-loading/model.ts`) switches none; `bun run render --lit <parts>` shows them lit.
 
 ![The loader taken apart: bucket, arms, crank, links and cylinders in front, hood, cab and engine lifted, counterweight, cooler, wheels and tanks moved away](../img/wheel-loader/apart.jpg)
 *Everything off that comes off: Take apart, pulled to its end.*

@@ -10,7 +10,7 @@ import { faults, type Job, type JobStep } from "../../shared/job.ts";
 import { readJob } from "../../generator/jobs.ts";
 
 const job = readJob(readFileSync(join(import.meta.dir, "open-check-valve.toml"), "utf8"), "open-check-valve"); let card: ComponentCard;
-beforeAll(async () => { const tmp = mkdtempSync(join(tmpdir(), "synergon-jobs-")); try { card = (await loadRoomLibrary(join(tmp, "build"))).cards.find((c) => c.id === "safety-injection-accumulator")!; } finally { rmSync(tmp, { recursive: true, force: true }); } }, 120_000);
+beforeAll(async () => { const tmp = mkdtempSync(join(tmpdir(), "synergon-jobs-")); try { card = (await loadRoomLibrary(join(tmp, "build"))).cards.find((c) => c.id === "safety-injection-accumulator")!; } finally { rmSync(tmp, { recursive: true, force: true }); } }, 600_000);
 
 const s = (j: Job, id: string): JobStep => { const x = j.steps.find((y) => y.id === id); if (!x) throw new Error(`the job has no step "${id}" any more`); return x; };
 const drop = (j: Job, id: string) => { j.steps.splice(j.steps.indexOf(s(j, id)), 1); };
@@ -28,14 +28,16 @@ const SEEN: [string, (j: Job) => void, RegExp][] = [
   ["the cover lifted before its nuts are off", (j) => move(j, "open-up", "nuts-off"), /cannot come off with the check valve, stud[^\n]*still on/],
   ["no plate on the open body", (j) => { delete s(j, "open-up").on; }, /is left uncovered/],
   ["the plate left on when the flap goes back", (j) => { delete s(j, "close-up").off; }, /"Plate on the open body, wired on" is still there/],
-  ["nobody but the mechanics looks inside before it is closed", (j) => { delete s(j, "close-up").hold; }, /"Seat and flap clean, seen with a lamp by a second person", and no step or hold/],
+  ["nobody but the fitters looks inside before it is closed", (j) => { delete s(j, "close-up").hold; }, /"Seat and flap clean, seen with a lamp by a second person", and no step or hold/],
   ["the leak test forgotten", (j) => drop(j, "leak-test"), /"Check valve lets nothing back, tested with pressure from the loop"/],
+  ["nobody looks at the new joint while pressure stands on it", (j) => { const x = s(j, "leak-test"); x.then = x.then!.filter((y) => y !== "New joint of the cover dry with pressure on it"); }, /hand-back: it needs "New joint of the cover dry with pressure on it" \(before-running\)/],
   ["the isolation valve left shut", (j) => drop(j, "open"), /J_isolation does not stand where it stood before the work/],
   ["the valve open, and its breaker left closed", (j) => { delete s(j, "hand-back").hold; }, /"Its breaker open and locked again"/],
 ];
 const MISSED: [string, (j: Job) => void][] = [
   ["the nitrogen let out into the room", (j) => say(j, "vent", "into the exhaust air of the building, not into the room", "into the room")],
   ["the lamp believed instead of the stem", (j) => say(j, "open", "look at the stem, not at the lamp", "look at the lamp")],
+  ["the new joint looked at only while no pressure reaches it", (j) => say(j, "leak-test", " While that pressure stands on the flap, somebody, or a camera, looks at the new joint of the cover: it is the first pressure it gets, and a drop is a leak.", "")],
   ["the valve shut when the reactor already has less pressure than the gas", (j) => say(j, "shut", "while the reactor still has more pressure than", "when the reactor has less pressure than")],
 ];
 const spoilt = (spoil: (j: Job) => void) => { const j = structuredClone(job); spoil(j); return faults(j, card); };

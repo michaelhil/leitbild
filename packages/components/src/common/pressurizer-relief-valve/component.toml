@@ -24,7 +24,7 @@ evidence = "Own engineering judgement; read from no source."
 [properties]
 function = { value = "Lets steam out of the pressurizer when the pressure in the reactor's water rises too high, and shuts again, so that the larger safety valves need not open. In front of it stands the block valve: if the relief valve leaks or does not shut, the block valve shuts the line. The two together are about as tall as a ten-year-old child. This pair is for a pressurized water reactor with four loops and 3,400 MW of heat.", label = "What it does" }
 how-it-opens = { value = "Steam from the pressurizer fills the chamber above the main disc through a small hole and holds the disc shut. The coil lifts a small pilot valve, the pilot, in the middle of the disc. The chamber empties faster than the small hole can fill it, and the pressurizer's own steam pushes the disc up. When the coil lets go, the pilot drops, the chamber fills again and the disc shuts.", label = "How it opens and shuts" }
-lamp-warning = { value = "The lamp in the control room is wired to the order: it shows whether the coil has power. It does not show where the disc is. If the pilot sticks or the disc jams, the lamp says shut and the valve is open. So it was in the accident of 1979, where such a valve stood open for over two hours. What shows the disc is what the steam does behind it: noise at once, heat after a few seconds. Plants have been built with a real position signal since.", label = "What the lamp does not say" }
+lamp-warning = { value = "The lamp in the control room is wired to the order: it shows whether the coil has power. It does not show where the disc is. If the pilot sticks or the disc jams, the lamp says shut and the valve is open. So it was in the accident of 1979, where such a valve stood open for over two hours. What shows the disc is what the steam does behind it: noise at once, heat after a few seconds. Plants have been built with a real position signal since.", label = "What the lamp does not say", class = "document", evidence = "[9] and, known only from lines of them in search results, [8], [13] and [14] are this list's sources on the accident of 1979. That the lamp shows the order and not the disc is how this valve is wired. The last sentence is from no source of this list." }
 sources = { value = [
   "[1] Maker's report on opening and shutting times of a relief valve with coil and pilot, with measurements of a full-size test valve, 1989, https://www.nrc.gov/docs/ML1835/ML18354A653.pdf, read",
   "[2] Review of the tests of safety and relief valves for a four-loop plant, a public laboratory for the US regulator, https://www.nrc.gov/docs/ML1003/ML100341043.pdf, read",
@@ -47,7 +47,7 @@ pipe-above-platform = { value = "1100 mm", unit = "mm", allowed = [900, 1300], l
 mass = { value = "420 kg", range = 80, unit = "kg", label = "Mass of all that is shown", class = "computed", evidence = "The parts listed here added up; about 250 kg of it is the block valve with its actuator." }
 # when it works
 opening-pressure = { value = "16.2 MPa", range = 0.03, label = "Opens at, absolute", class = "document", evidence = "[3] 2,335 psi gauge; the same as 2,350 psi absolute in [2]. The plant simulation's relief path has 16.2 too." }
-reseat-pressure = { value = "15.85 MPa", allowed = [15.85, 16.07], label = "Shuts again at, absolute", class = "decided", evidence = "As the plant simulation's control of the relief valve. A four-loop plant is said to have 2,315 psi gauge, 16.06 MPa, a much smaller step; seen in search extracts only." }
+reseat-pressure = { value = "15.85 MPa", allowed = [15.85, 16.07], label = "Shuts again at, absolute", class = "decided", evidence = "As the plant simulation's control of the relief valve. A four-loop plant is said to have 2,315 psi gauge, 16.06 MPa, a much smaller step. Not read in the document itself; known only from a line of it in a search result." }
 normal-pressure = { value = "15.5 MPa", label = "Pressure in the pressurizer in service, absolute", class = "document", evidence = "[3] 2,235 psi gauge; the plant simulation holds the same." }
 design-pressure = { value = "17.13 MPa(g)", unit = "MPa(g)", label = "Design pressure, gauge", class = "document", evidence = "[4] Table 3.2-5: 2,485 psi." }
 trip-pressure = { value = "13.8 MPa", label = "The reactor is shut down below, absolute", class = "decided", evidence = "As the plant simulation's protection." }
@@ -62,16 +62,16 @@ smaller-flow = { value = "14.1 kg/s", unit = "kg/s", label = "Stated: steam thro
 # the inside
 piston-diameter = { value = "56.9 mm", unit = "mm", range = 1.5, label = "Piston on top of the disc", class = "computed", evidence = "From the bore and the balance below." }
 balance = { value = 0.47, range = 0.005, label = "Chamber pressure over the pressure in front at which the disc lifts", class = "document", evidence = "[1] Table 12: 1,186 of 2,521 psi, absolute, for the tested valve." }
-lift = { value = "14 mm", unit = "mm", range = 1, label = "How far the disc lifts", class = "computed", evidence = "The chamber of the tested valve shrinks by 35.6 cm³ ([1] p. 55), over this piston." }
+lift = { value = "14 mm", unit = "mm", range = 1, label = "How far the disc lifts", class = "computed", evidence = "The chamber of the tested valve shrinks by 35.6 cm³ ([1] page 55), over this piston." }
 pilot-stroke = { value = "18 mm", unit = "mm", range = 1, label = "How far the coil pulls the pilot", class = "computed", evidence = "The lift of the disc and 4 mm more: the pilot has to stay clear of the disc that follows it. [1] gives 4 mm (0.158 inch) for a larger valve." }
-chamber-shut = { value = "0.2128 l", unit = "l", label = "Chamber above the disc, valve shut", class = "document", evidence = "[1] p. 55: 12.987 cubic inches." }
-chamber-open = { value = "0.1772 l", unit = "l", label = "Chamber above the disc, valve open", class = "document", evidence = "[1] p. 55: 10.812 cubic inches." }
-pilot-hole = { value = "3.18 mm", unit = "mm", label = "Hole that empties the chamber, diameter", class = "document", evidence = "[1] p. 55: 0.125 inch." }
-feed-hole = { value = "1.19 mm", unit = "mm", label = "Hole that fills the chamber, diameter", class = "document", evidence = "[1] p. 55: 0.047 inch." }
-feed-hole-open = { value = "0.6 mm", unit = "mm", label = "The same hole while the valve is open, partly covered", class = "document", evidence = "[1] p. 55: like a hole of 0.0237 inch." }
-ring-leak = { value = "0.79 mm", unit = "mm", label = "What leaks past the piston rings, as a hole", class = "document", evidence = "[1] p. 56: like a hole of 0.031 inch." }
-coil-on-time = { value = "0.12 s", label = "From the order to open until the pilot lifts", class = "document", evidence = "[1] p. 58, for the tested valve; 0.48 s for a larger one." }
-coil-off-time = { value = "0.22 s", label = "From the order to shut until the pilot drops", class = "document", evidence = "[1] p. 58." }
+chamber-shut = { value = "0.2128 l", unit = "l", label = "Chamber above the disc, valve shut", class = "document", evidence = "[1] page 55: 12.987 cubic inches." }
+chamber-open = { value = "0.1772 l", unit = "l", label = "Chamber above the disc, valve open", class = "document", evidence = "[1] page 55: 10.812 cubic inches." }
+pilot-hole = { value = "3.18 mm", unit = "mm", label = "Hole that empties the chamber, diameter", class = "document", evidence = "[1] page 55: 0.125 inch." }
+feed-hole = { value = "1.19 mm", unit = "mm", label = "Hole that fills the chamber, diameter", class = "document", evidence = "[1] page 55: 0.047 inch." }
+feed-hole-open = { value = "0.6 mm", unit = "mm", label = "The same hole while the valve is open, partly covered", class = "document", evidence = "[1] page 55: like a hole of 0.0237 inch." }
+ring-leak = { value = "0.79 mm", unit = "mm", label = "What leaks past the piston rings, as a hole", class = "document", evidence = "[1] page 56: like a hole of 0.031 inch." }
+coil-on-time = { value = "0.12 s", label = "From the order to open until the pilot lifts", class = "document", evidence = "[1] page 58, for the tested valve; 0.48 s for a larger one." }
+coil-off-time = { value = "0.22 s", label = "From the order to shut until the pilot drops", class = "document", evidence = "[1] page 58." }
 # the published times with which the run is compared
 measured-opening = { value = [0.33, 0.396], unit = "s", label = "Measured: order to fully open, two tests on steam", class = "document", evidence = "[1] Table 11, at 2,521 and 2,510 psi absolute, 1981. Another valve of this kind took 0.11 to 0.23 s ([6]); air-operated ones 1.4 to 1.5 s ([2])." }
 measured-shutting = { value = [0.305, 0.232], unit = "s", label = "Measured: order to fully shut, the same two tests", class = "document", evidence = "[1] Table 11. The maker's own calculation gave 0.57 s for both. 0.2 to 0.6 s in [6]." }
@@ -85,12 +85,12 @@ tailpipe-cools = { value = "300 s", allowed = [300, 2000], label = "Time in whic
 block-bore = { value = "66.6 mm", unit = "mm", range = 1, label = "Block valve, opening", class = "computed", evidence = "Inside of a 3 inch pipe, 88.9 − 2 × 11.13. 3 inches is the size of a tested block valve ([2])." }
 block-length = { value = "305 mm", unit = "mm", label = "Block valve, end to end", class = "document", evidence = "[10] Table of the bolted gate valve, 3 inch, class 1500, welded ends: 12.00 inches." }
 block-stroke = { value = "74 mm", unit = "mm", range = 3, label = "Travel of its wedge", class = "decided", evidence = "The opening and 7 mm more, so that the wedge clears the bore." }
-block-time = { value = "10 s", allowed = [5.5, 10], label = "Time the block valve takes to open or shut", class = "decided", evidence = "As the plant simulation's block valve, and the limit one plant is said to have set for its own, which took 5.5 to 6.8 s; seen in search extracts only." }
-block-thrust = { value = "58 kN", unit = "kN", range = 15, label = "Push it needs against the full pressure", class = "computed", evidence = "See the top of this file. Friction of the wedge 0.5 as in the motor-operated gate valve." }
-block-thrust-limit = { value = "107 kN", unit = "kN", label = "Most its actuator may push", class = "document", evidence = "[11] p. 12: 24,000 pounds." }
+block-time = { value = "10 s", allowed = [5.5, 10], label = "Time the block valve takes to open or shut", class = "decided", evidence = "As the plant simulation's block valve, and the limit one plant is said to have set for its own, which took 5.5 to 6.8 s. Not read in the document itself; known only from a line of it in a search result." }
+block-thrust = { value = "58 kN", unit = "kN", range = 15, label = "Push it needs against the full pressure", class = "computed", evidence = "17.1 MPa over seats of 75 mm are 76 kN on the wedge; half of that, about 38 kN, to slide it (friction of the wedge 0.5, as in the motor-operated gate valve); 14 kN for the stem and 6 kN for the packing." }
+block-thrust-limit = { value = "107 kN", unit = "kN", label = "Most its actuator may push", class = "document", evidence = "[11] page 12: 24,000 pounds." }
 # the coil
-coil-voltage = { value = "125 V", allowed = [90, 140], label = "Voltage of the coil, direct current", class = "document", evidence = "[1] p. 3 gives the time to the pilot's lift at 125 volts." }
-coil-contacts = { value = "Under 1 ohm when closed, over 1 megohm when open", label = "Contacts of the coil, measured", class = "document", evidence = "[12] p. 6." }
+coil-voltage = { value = "125 V", allowed = [90, 140], label = "Voltage of the coil, direct current", class = "document", evidence = "[1] page 3 gives the time to the pilot's lift at 125 volts." }
+coil-contacts = { value = "Under 1 ohm when closed, over 1 megohm when open", label = "Contacts of the coil's relay, measured", class = "document", evidence = "[12] page 6." }
 # putting it together
 stud-torque = { value = "280 N.m", range = 60, label = "Torque of the bonnet nuts", class = "computed", evidence = "Own sum: eight studs of 22 mm, greased, each stretched with 85 kN; the steam pushes the bonnet up with 140 kN. No maker's number was found." }
 # the whole
@@ -199,7 +199,7 @@ count = "8 count"
 removable = true
 off-first = ["coil"]      # the box of its cable hangs over the nuts: no torque wrench gets at them
 holds-pressure = true
-before-lifting = { value = ["Pressurizer open to air, seen at its vent", "Block valve shut by its motor", "Breaker of the block valve open, locked and tagged", "Power of the coil off, locked and tagged", "Nitrogen of the relief tank shut off from the tailpipe", "Line between the two valves empty, shown at its drain"] }
+before-lifting = { value = ["Pressurizer open to air, seen at its vent", "Block valve shut by its motor", "Breaker of the block valve open, locked and tagged", "Power of the coil off, locked and tagged", "Nitrogen of the relief tank shut off from the tailpipe", "Relief tank without pressure, its vent open; air at the valve measured", "Line between the two valves empty, shown at its drain"] }
 
 [types.bonnet-gasket]
 is = "machine-part"
@@ -256,7 +256,7 @@ is = "machine-part"
 label = "Acoustic sensor"
 [types.acoustic-sensor.properties]
 function = { value = "Listens to the pipe. Steam rushing through the valve makes it 100 to 1,000 times louder than a tight valve ([7]). It tells at once, and falls silent at once." }
-material = { value = "Piezoelectric crystal in a steel case, on a steel clamp", class = "document", evidence = "[7] p. 2-1." }
+material = { value = "Piezoelectric crystal in a steel case, on a steel clamp", class = "document", evidence = "[7] page 2-1." }
 mass = { value = "0.6 kg", range = 0.3, class = "computed", evidence = "From the sizes drawn, with its clamp." }
 removable = false
 
@@ -303,8 +303,8 @@ label = "Actuator of the block valve"
 [types.block-actuator.properties]
 function = { value = "Moves the wedge by motor from the control room, or by its hand wheel on the spot. It has a power supply of its own, so it still works when the relief valve does not obey." }
 material = "Cast iron housing, electric motor"
-mass = { value = "159 kg", unit = "kg", range = 5, class = "document", evidence = "[11] p. 12: 350 pounds with its motor. What is inside such an actuator is shown at the valve actuator." }
-density = { value = "8000 kg/m3", evidence = "It is drawn as one closed outline without its hollows: this makes the outline weigh what is published." }
+mass = { value = "159 kg", unit = "kg", range = 5, class = "document", evidence = "[11] page 12: 350 pounds with its motor. What is inside such an actuator is shown at the valve actuator." }
+density = { value = "11650 kg/m3", evidence = "Not the density of a material: switches, springs, bearings and the coupling are not drawn, and the walls of the housing are our own. In steel, what is drawn weighs 107 kg; with this number it weighs what is published." }
 removable = false
 
 [parts]

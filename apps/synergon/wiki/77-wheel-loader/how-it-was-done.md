@@ -1,8 +1,8 @@
 ---
 title: "How the wheel loader was made"
 tldr: Documents and photographs first, then a yardstick for judging it, a plain model that already drives and digs, a check that no part meets another in any movement, then five modellers at once with a picture critic's notes in hand. The plain model drove after about an hour; the joints were frozen after three and a half.
-status: draft
-updated: 2026-12-15
+status: stable
+updated: 2026-12-24
 order: 2
 tags: [wheel-loader, method, agents, modelling]
 ---
@@ -21,7 +21,7 @@ To make another machine, use the Skill `making-components` ([skills](../80-refer
 ## The request
 
 On 2026-12-15 the owner asked for a model of one particular loader: fully functional, usable for training operators and for a pre-job brief, with controls better than
-single sliders and an overlay in the picture instead of only a side panel. Later the same day: drive it by Xbox controller as well as by keys, with one method for every
+single sliders and an overlay in the picture instead of only a side panel. Later the same day: drive it by game controller as well as by keys, with one method for every
 machine; a simple way for guests; and this case on the wiki. The maker's name was to appear nowhere, the form and behaviour to be faithful, and the make to be fictional.
 
 ## The steps
@@ -67,10 +67,10 @@ What came of steps 9 to 11:
 - **The sweep** went through 210 positions and found one touch: the forks of the lift cylinders' rods ran 3 mm into the arms. Mended the same hour. It also showed the loader lever's
   rubber boot within 1 mm of its console; that took two repairs, because the first one was believed and not measured.
 - **The weights:** every part lies inside the range of its estimate. The drawn parts come to 29,850 kg; with oil, fuel, operator and what is not drawn, 31,550 kg as published.
-- **The join** took minutes, since every group had kept to its limit: 79 draws, and the badge made 80, the limit at that time.
+- **The join** took minutes, since every group had kept to its limit: 79 draw calls (the pieces the graphics chip draws one at a time, [glossary](../00-overview/glossary.md)), and the badge made 80, the limit at that time.
 - **The badge** is a drawn face of stones with two yellow eyes: on the grille at the tail, and in relief on the steering wheel's hub.
 - **Taking apart** had been designed and then forgotten: the button did nothing. It was found while this page was being written. The same evening thirteen parts came off, and after
-  the owner's word bucket, arms, links and their cylinders too: their pins became parts of their own, seven more draws. A check tests every move.
+  the owner's word bucket, arms, links and their cylinders too: their pins became parts of their own, seven more draw calls. A check tests every move.
 
 ![The badge on the grille: a face of slate stones with two yellow eyes](../img/wheel-loader/badge.jpg)
 *The badge, drawn by us.*
@@ -108,14 +108,14 @@ What came of steps 9 to 11:
 | 16:07 | a script drives a whole round on the real page by key presses, 41 s |
 | 16:54 | the sweep of all five groups is done |
 | 16:59 | joined |
-| 17:17 | a script has driven all seven lessons on the finished page |
+| 17:17 | a script has driven the guest's round and all six lessons on the finished page |
 | about 17:30 | the last review |
 | 17:50 | its repairs are made, and the machine comes apart |
 | 19:05 | bucket and arms come off too |
 
 Six hours from the request to a finished machine, the pause included. The full check of the whole project came after that and is not counted.
 
-By comparison, the [emergency ambulance](../log.md) took 2 h 22 min from scope to hand-over with eight modellers, but nobody drives it.
+By comparison, the [emergency ambulance](../log.md) took 2 h 22 min from scope to hand-over with eight modellers, but nobody drove it then ([the ambulance today](../74-ambulance/overview.md)).
 
 ## What went wrong, and how it was put right
 

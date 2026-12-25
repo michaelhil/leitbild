@@ -11,6 +11,12 @@ frame = "Metres, right-handed, Z up. The door faces -X; the back face is at x = 
 layer = "cabling"
 groups = ["equipment"]
 
+# Materials of this asset only: plain and opaque.
+[materials]
+cabinet_grey = { color = "#767b82", roughness = 0.6, note = "mid-grey powder coat: carcass, side panels and top" }
+door_grey = { color = "#5f646b", roughness = 0.55, note = "a darker grey: the door leaf and the louvre of its air inlet" }
+trim_dark = { color = "#2c2e31", roughness = 0.7, note = "dark grey: the seal the door closes on, the dark behind the louvres' slats, the handle" }
+
 [nodes.C_rack]
 label = "Equipment cabinet"
 assembly = true
@@ -22,17 +28,17 @@ label = "Floor anchor: on the floor below the centre of the back face"
 [nodes.C_rack_plinth]
 parent = "C_rack"
 group = "equipment"
-label = "Plinth"
+label = "Plinth on levelling feet"
 
 [nodes.C_rack_body]
 parent = "C_rack"
 group = "equipment"
-label = "Cabinet (insulated panels)"
+label = "Cabinet (insulated panels; air outlet in the top)"
 
 [nodes.C_rack_door]
 parent = "C_rack"
 group = "equipment"
-label = "Front door with air inlet and handle"
+label = "Front door with air inlet, handle and hinges"
 
 [nodes.D_port_patch]
 parent = "C_rack"

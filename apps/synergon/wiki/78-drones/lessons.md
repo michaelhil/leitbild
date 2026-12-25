@@ -1,8 +1,8 @@
 ---
 title: "Drones and ground robots: lessons"
 tldr: What making eight machines at once taught, beyond the single machine. Do it by kind and not by machine, draw plain first, let somebody who knows the trade read a page of numbers, and prove the checks themselves.
-status: draft
-updated: 2026-12-16
+status: stable
+updated: 2026-12-24
 order: 4
 tags: [drones, lessons, process]
 ---
@@ -44,4 +44,4 @@ tags: [drones, lessons, process]
 
 ## For whoever adds a drone
 
-A sheet of facts in Leitbild, copied over; a shape under `assets/<id>/`; a row in `simulations/flight/rows.ts` or `simulations/ground`; a row in `simulations/index.ts` and one in `server/room-library.ts`. If the law needs a line for this one machine, a fact is missing from its sheet.
+A sheet of facts in the shared package (`../../packages/components/src/common/<id>/` from Synergon's folder; nothing is copied since 2026-12-21); a shape under `assets/<id>/`; a row in `simulations/flight/rows.ts` or `simulations/ground`; a row in `simulations/index.ts` and one in `server/room-library.ts`. If the law needs a line for this one machine, a fact is missing from its sheet.

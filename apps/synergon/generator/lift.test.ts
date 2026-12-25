@@ -55,8 +55,8 @@ test("every lifted view says what its build says", () => {
     const bad = (s: string) => problems.push(`${at} ${s}`);
     for (const f of check(lib, asset).filter((x) => x.level === "error")) bad(`${f.where}: ${f.text}`);
 
-    // every statement of every parameter file, as written, with its carried tier and basis
-    const lifted = Object.entries(c.props).flatMap(([k, p]) => p.stmts.filter((s) => !s.file.endsWith("/build.toml")).map((s) => [k, s] as const));
+    // every statement of every parameter file, as written, with its carried tier and basis (the asset's own component.toml states what the thing is, not a parameter)
+    const lifted = Object.entries(c.props).flatMap(([k, p]) => p.stmts.filter((s) => !s.file.endsWith("/build.toml") && !s.file.endsWith("/component.toml")).map((s) => [k, s] as const));
     if (lifted.length !== params.statements.length) bad(`${lifted.length} lifted statements, the files hold ${params.statements.length}`);
     for (const st of params.statements) {
       const g = st.given, s = c.props[st.key]?.stmts.find((x) => x.file.endsWith(`/${st.source}`)), more = c.more.find((x) => x.file.endsWith(`/${st.source}`))?.carried?.synergon;

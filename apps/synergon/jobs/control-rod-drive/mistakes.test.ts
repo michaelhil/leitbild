@@ -27,15 +27,18 @@ const SEEN: [string, (j: Job) => void, RegExp][] = [
   ["nobody asked before the stack is lifted", (j) => { delete s(j, "stack-off").hold; }, /"Nobody under the load, nothing hooked on the housing", and no step or hold/],
   ["the housing not looked at", (j) => drop(j, "look"), /"Housing clean and dry, seen all round", and no step or hold/],
   ["the new stack goes up without a test", (j) => drop(j, "test-new"), /"New stack tested: resistance, insulation, direction of the three coils", and no step or hold/],
-  ["current while somebody is on the head", (j) => { delete s(j, "power").hold; }, /power: .*nobody has said yet: "Nobody on the reactor's head"/],
+  ["current while somebody is on the platform or on the head", (j) => { delete s(j, "power").hold; }, /power: .*nobody has said yet: "Nobody on the platform over the drives or on the reactor's head"/],
   ["the coils of the indicator left off", (j) => drop(j, "indicator-on"), /still off: coils of the position indicator/],
   ["no look at counter and indicator after ten steps", (j) => { delete s(j, "ten-steps").then; }, /"Counter and indicator agree after ten steps" \(before-startup\)/],
-  ["the rod moved before the specialist has said that the reactor stays shut down", (j) => { delete s(j, "ten-steps").hold; }, /ten-steps: .*"The reactor stays shut down with this rod all the way out, confirmed by the specialist"/],
+  ["the rod moved before the reactor engineer has said that the reactor stays shut down", (j) => { delete s(j, "ten-steps").hold; }, /ten-steps: .*"The reactor stays shut down with this rod all the way out, confirmed by the reactor engineer"/],
   ["the fall not timed", (j) => { delete s(j, "fall").then; }, /"Cold fall timed: under 2.7 s" \(before-startup\)/],
   ["the rod left at the top", (j) => { delete s(j, "fall").set!.J_rod; }, /J_rod does not stand where it stood before the work/],
 ];
 const MISSED: [string, (j: Job) => void][] = [
   ["the counter read where the indicator is meant", (j) => { s(j, "lock").hold!.ask = "Does the counter say zero for every one of the 53 rods?"; }],
+  ["the resistance measured while the stationary coil has current", (j) => say(j, "find", "Nothing is measured on the coils yet", "Measure their resistance from the cabinet now")],
+  ["the stack lifted by its box of leads, with no lifting eyes", (j) => say(j, "stack-off", "screw two lifting eyes into opposite corners of the top of the stack, and hang them on the small beam of the hoist", "hook the hoist on the box of the leads")],
+  ["somebody climbs down between the drives to look", (j) => say(j, "look", "Lower a camera with a lamp on a pole from the platform, and look", "Climb down between the drives with a lamp, and look")],
   ["the clock started by the button", (j) => say(j, "fall", "when the voltage of the coil goes, not when somebody presses the button", "when somebody presses the button")],
   ["a cold stack over a hot housing", (j) => say(j, "stack-on", "The housing is cold today.", "The housing is hot today.")],
 ];

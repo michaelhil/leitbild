@@ -1,8 +1,8 @@
 ---
 title: "Drones and ground robots: how they move"
 tldr: One set of forces flies all six aircraft and one drives both ground vehicles; a machine is a row of names and its sheet of facts. What they do by themselves when link, battery or position go is shared by all eight. Says what was held against the world and what was not.
-status: draft
-updated: 2026-12-16
+status: living
+updated: 2026-12-24
 order: 2
 tags: [drones, simulation, flight, controls, limits]
 ---
@@ -31,7 +31,7 @@ tags: [drones, simulation, flight, controls, limits]
 | | Hands ask for | Let go |
 |---|---|---|
 | Quadcopter, caged drone, lifter | a speed over the ground | it holds its place |
-| First-person drone | a lean, and height held or push by hand (key U) | it levels out and coasts |
+| First-person-view drone | a lean, and height held or push by hand (key U) | it levels out and coasts |
 | Both winged aircraft | air speed and bank | it flies straight on |
 | Both ground vehicles | speed and turn | it brakes and stands |
 
@@ -46,8 +46,8 @@ In the small line, the simple way, W A S D are the arrows: A and D turn. Opened,
 |---|---|---|---|---|
 | Quadcopter, lifter | flies home | flies home | lands | says so |
 | Caged drone | goes back the way it came | says so | says so | says so |
-| First-person drone | falls | says so | falls | has none to lose |
-| Vertical take-off aircraft | waits, circles, flies home | flies home | lands | says so |
+| First-person-view drone | falls | says so | falls | has none to lose |
+| Surveillance aircraft, vertical take-off | waits, circles, flies home | flies home | lands | says so |
 | Long-endurance aircraft | waits, circles, flies home | says so | glides | says so |
 | Both ground vehicles | go back along their own track | say so | stop for good | slow down |
 

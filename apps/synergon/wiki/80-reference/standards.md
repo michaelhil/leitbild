@@ -2,7 +2,7 @@
 title: Human-factors standards and the seat reference
 tldr: Which ergonomic standards bear on a seated remote-operation station, as far as this project established it, what each would need from the 3D asset, and why the asset carries "estimated seat reference" frames instead of a standardised seat index point. No standard was read in full; every statement is marked read in part or recalled, and must be confirmed against purchased texts.
 status: living
-updated: 2026-11-23
+updated: 2026-12-24
 tags: [reference, standards, human-factors, seat-reference]
 ---
 
@@ -50,14 +50,14 @@ working picture, not an authority.
 | ISO 14738:2002 | Anthropometric requirements for workstations at machinery | By analogy | Deck plane, seat surface height, leg-room width, knee depth, foot space | — | allowances read in part; tables not read |
 | ISO 11226, EN 1005-4 | Static working postures | Apply to a posed manikin, not to the asset | The asset's contact surfaces and control positions, to pose a manikin | A posture model and a manikin | recalled |
 | ISO 7250-1, ISO 15534 | Body measurement definitions; access openings | Background for any manikin | Clearances and access dimensions | — | recalled |
-| ISO 15536-1:2005, -2:2007 | Computer manikins: requirements, verification | Governs the assessment tool that would have to be built, not the asset | — | Documentation and verification of the manikin | search level |
+| ISO 15536-1:2005, -2:2007 | Computer manikins: requirements, verification | Governs the manikin, which was built from 25 November 2026 ([manikin approaches](../40-method/manikin-approaches.md)), not the asset. The manikin has not been held against it | — | Documentation and verification of the manikin | search level |
 
 ### What the picture means
 
 1. **For the control-room rigs, ISO 11064-4 with ISO 9241-5 is the nearest yardstick**; the cab standards (ISO 5353, 3411, 6682, 10968, 11112) are usable by analogy only. Whether the cab family or the control-room family is "right" for a remote station is a question for the assessment phase. The asset's reference frames serve both.
-2. **ISO 11064-4 asks for more than one eye position**: it requires eye positions for four postures (bent forward, erect, reclined, relaxed), reach for the 5th percentile and clearance for the 95th, from the expected user population (*read in part*). A single "provisional eye point" in the asset does not serve it; an eye position depends on population, posture and seat reference.
+2. **ISO 11064-4 asks for more than one eye position**: it requires eye positions for four postures (bent forward, erect, reclined, relaxed), reach for the 5th percentile and clearance for the 95th, from the expected user population (*read in part*). A single "provisional eye point" in the asset does not serve it; an eye position depends on population, posture and seat reference. (The reference rig now carries three eye points, for a small, a median and a large adult; the people seated in it have eye points of their own, [people in Rig B](../70-results/people-in-rig-b.md).)
 3. **Published reviews of teleoperation put most of the human-factors risk in perception and cognition**: latency, restricted field of view, lost depth and motion cues, situation awareness, workload (*search level*). A geometric model addresses the smaller part.
-4. **The assessment phase must first build a digital human layer.** No open-source tool with sized manikins, posture prediction and reach and vision analysis was found. What exists are parts: body meshes, parametric bodies, kinematics libraries and public anthropometry of a US military population.
+4. **The assessment phase had first to build a digital human layer** (written on 2026-11-23; it was built from 25 November, [the person in the viewer](../50-implementation/person-in-viewer.md)). No open-source tool with sized manikins, posture prediction and reach and vision analysis was found. What exists are parts: body meshes, parametric bodies, kinematics libraries and public anthropometry of a US military population.
 5. **Two regulatory questions were flagged and not answered**: whether display-screen-equipment rules apply to a room station (the European directive excludes control cabs of machinery), and how the European machinery regulation of 2023 treats a remote station (*search level*; application from January 2027 to be confirmed).
 
 ### Axis traps

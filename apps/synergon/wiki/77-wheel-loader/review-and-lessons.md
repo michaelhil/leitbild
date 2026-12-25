@@ -1,8 +1,8 @@
 ---
 title: "Wheel loader: reviews and lessons"
 tldr: What the reviewers said about the plain model, its controls and the finished machine, word for word, what was done about each point and what was left. Ends with what to do the same and what to do differently for the next machine.
-status: draft
-updated: 2026-12-15
+status: stable
+updated: 2026-12-24
 order: 5
 tags: [wheel-loader, review, lessons, ergonomics]
 ---

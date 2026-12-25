@@ -12,7 +12,7 @@ title = "Wheel loader"
 frame = "Metres, right-handed, Z up. The origin is on the ground under the joint between the frames; X points forward, Y to the operator's left."
 groups = ["layout", "linkage", "front", "rear", "cab", "drive"]
 stage = { min = [-4.4, -2.2, -0.1], max = [5.4, 2.2, 6.6] }
-budget = { equal_once = true, primitives = 87 }   # seven more than an asset's 80: its pins are parts of their own, so that bucket and arms come off (the owner, 2026-12-15)
+budget = { equal_once = true, primitives = 91 }   # eleven more than an asset's 80. Seven: its pins are parts of their own, so that bucket and arms come off (the owner, 2026-12-15). Four: its lamps are parts of their own, so that each lights by itself
 
 [materials]
 # The drawing's and the photographs' colours, a little duller. A material more in a node is a draw more: the budget is counted out per node.
@@ -82,6 +82,21 @@ from = [160, 15]
 parent = "C_rear_frame"
 group = "rear"
 label = "Counterweight"
+# Each tail lamp is three red bars, drawn alike. Which of them lights for what is our choice, from no document: the upper and the lower with the headlamps, the middle one when the machine brakes.
+# Not switched, for want of a word or of a part: the beacon and the lamps under the roof's corners (no word says an amber beacon or a work lamp), the small lamps at the ends of the hood's sill
+# (the photographs do not say what they are for), and a reversing lamp, which is not drawn.
+[nodes.C_lamp_tail]
+parent = "C_counterweight"
+group = "rear"
+label = "Tail lamps"
+lit = "#a01208"
+lamp = "head"
+[nodes.C_lamp_brake]
+parent = "C_counterweight"
+group = "rear"
+label = "Brake lamps"
+lit = "#ff2010"
+lamp = "brake"
 [nodes.C_hood]
 from = [150, 25]
 parent = "C_rear_frame"
@@ -247,6 +262,26 @@ parent = "C_wheel_loader"
 group = "front"
 label = "Front frame"
 joints = ["J_steer"]
+# Lamps that are switched (the asset contract, section 6). lit: the colour a lamp glows in when it is on; lamp: the word of the signal that switches it on. Off, it is as built.
+# White headlamps, amber indicators, red tail and brake lamps; the tail lamps light with the headlamps, in a darker red, as on the library's other vehicles. The shades are ours.
+[nodes.C_lamp_head]
+parent = "C_front_frame"
+group = "front"
+label = "Headlamps"
+lit = "#ffffff"
+lamp = "head"
+[nodes.C_lamp_indicator_left]
+parent = "C_front_frame"
+group = "front"
+label = "Indicator, left"
+lit = "#ff9400"
+lamp = "left"
+[nodes.C_lamp_indicator_right]
+parent = "C_front_frame"
+group = "front"
+label = "Indicator, right"
+lit = "#ff9400"
+lamp = "right"
 [nodes.C_frame_lock_bar]
 parent = "C_front_frame"
 group = "front"
@@ -760,7 +795,7 @@ moves = ["J_steer_barrel_left", "J_steer_rod_left", "J_steer_barrel_right", "J_s
 pins = [["D_steer_rod_eye_left", "D_steer_ear_left"], ["D_steer_rod_eye_right", "D_steer_ear_right"]]
 
 [motion]
-J_steer = ["C_front_frame", "C_frame_lock_bar", "D_steer_ear_left", "D_steer_ear_right", "C_front_axle", "C_wheel_front_left", "C_wheel_front_right", "C_lift_cylinder_left", "C_lift_cylinder_left_rod", "D_lift_eye_left", "C_lift_cylinder_right", "C_lift_cylinder_right_rod", "D_lift_eye_right", "C_tilt_cylinder", "C_tilt_cylinder_rod", "D_tilt_eye", "C_boom", "C_arm_pins_left", "C_arm_pins_right", "D_boom_lift_left", "D_boom_lift_right", "C_bell_crank", "C_bell_crank_pins", "D_crank_low", "C_long_link", "C_long_link_pin", "C_front_link", "D_front_link_middle", "D_front_link_end", "C_guide_lever", "C_guide_lever_pin", "D_guide_end", "C_bucket", "C_bucket_pins_left", "C_bucket_pins_right", "D_hinge_pin", "D_bucket_link", "C_cutting_edge", "D_cutting_edge"]
+J_steer = ["C_front_frame", "C_lamp_head", "C_lamp_indicator_left", "C_lamp_indicator_right", "C_frame_lock_bar", "D_steer_ear_left", "D_steer_ear_right", "C_front_axle", "C_wheel_front_left", "C_wheel_front_right", "C_lift_cylinder_left", "C_lift_cylinder_left_rod", "D_lift_eye_left", "C_lift_cylinder_right", "C_lift_cylinder_right_rod", "D_lift_eye_right", "C_tilt_cylinder", "C_tilt_cylinder_rod", "D_tilt_eye", "C_boom", "C_arm_pins_left", "C_arm_pins_right", "D_boom_lift_left", "D_boom_lift_right", "C_bell_crank", "C_bell_crank_pins", "D_crank_low", "C_long_link", "C_long_link_pin", "C_front_link", "D_front_link_middle", "D_front_link_end", "C_guide_lever", "C_guide_lever_pin", "D_guide_end", "C_bucket", "C_bucket_pins_left", "C_bucket_pins_right", "D_hinge_pin", "D_bucket_link", "C_cutting_edge", "D_cutting_edge"]
 J_lift = ["C_lift_cylinder_left_rod", "D_lift_eye_left"]
 J_tilt = ["C_tilt_cylinder_rod", "D_tilt_eye"]
 J_axle = ["C_rear_axle", "C_wheel_rear_left", "C_wheel_rear_right"]

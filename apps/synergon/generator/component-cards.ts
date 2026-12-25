@@ -5,6 +5,7 @@ import { assembly, body, COMMON, declOf, lineage, read, resolve, typeOf, type Co
 import type { CardList, CardPart, CardPort, ComponentCard, Fact } from "../shared/component-card.ts";
 import type { Box, Manifest } from "../shared/manifest.ts";
 import { ROOT } from "../tools/timeline.ts";
+import { PICTURES } from "./gallery-shape.ts";
 import { readJobs, strangeJoints } from "./jobs.ts";
 import apps from "../server/live-apps.json" with { type: "json" };
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -18,8 +19,9 @@ export const worded = (name: string) => {
   const s = name.split(".").at(-1)!.replace(/^[JCDS]_/, "").replace(/([a-z\d])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").toLowerCase().trim();
   return s.charAt(0).toUpperCase() + s.slice(1);
 };
-/** A part's name and what its maker wrote after it: "Headrest (leans with the back)", "Gas lift: the upper sleeve". */
-const named = (label: string) => { const m = /^([^(:]{3,}?)\s*[:(]\s*(.+?)\)?$/s.exec(label) ?? (label.length > 40 ? /^([^,]{8,40}),\s*(.+)$/s.exec(label) : null); return m ? { label: m[1]!, about: m[2]!.charAt(0).toUpperCase() + m[2]!.slice(1) + "." } : { label }; };
+/** A part's name and what its maker wrote after it: "Headrest (leans with the back)", "Gas lift: the upper sleeve". Cut only where both come out whole: after a colon what
+ *  follows holds whole brackets or none, and a bracket is the one that ends the label. "Base (aluminium) with its hub" has no such place and stays the name. */
+const named = (label: string) => { const m = /^([^(:]{3,}?)\s*(?::\s*((?:[^()]|\([^()]*\))+)|\(([^()]+)\))$/s.exec(label) ?? (label.length > 40 ? /^([^,()]{8,40}),\s*([^()]+)$/s.exec(label) : null), about = m?.[2] ?? m?.[3]; return about ? { label: m![1]!, about: about.charAt(0).toUpperCase() + about.slice(1) + "." } : { label }; };
 /** What it does, as the library states it, is the sentence under the name and no row of the list. */
 const told = (facts: Fact[]): { about?: string; facts: Fact[] } => { const f = facts.find((x) => x.name === "function"); return { ...(typeof f?.value === "string" ? { about: f.value } : {}), facts: facts.filter((x) => x !== f) }; };
 /** Several alike: the mass is stated for one, what they weigh together is worked out here. */
@@ -79,7 +81,10 @@ export function card(lib: Library, id: string, from?: string, edition?: BuiltEdi
       if ("from" in x && x.from) p.from = x.from; uses.set(p.id, x.params); for (const k of x.params) used.add(k);
     }
   }
-  const paths = new Set(m?.ways?.map((w) => w.param)), all = facts(lib, c, (n) => joints.has(n.split(".")[0]!) || paths.has(n)), by = new Map(all.map((f) => [f.name, f]));
+  // what it leaves open and a machine states for it as its part (what must be off before it there) is no gap in its own facts: it stands on that machine's card, under this part
+  const built = [...lib.comps.values()].flatMap((x) => [x, ...Object.values(x.types)]).flatMap((x) => Object.values(assembly(lib, x).parts).flatMap((p) => typeOf(lib, x, p) ?? [])).filter((t) => lineage(lib, t).includes(c));
+  const theirs = (n: string) => resolve(lib, c, n).status === "unset" && built.some((t) => resolve(lib, t, n).status !== "unset");
+  const paths = new Set(m?.ways?.map((w) => w.param)), all = facts(lib, c, (n) => joints.has(n.split(".")[0]!) || paths.has(n) || theirs(n)), by = new Map(all.map((f) => [f.name, f]));
   for (const p of parts) for (const k of uses.get(p.id) ?? []) { const f = by.get(k); if (f) p.facts.push(f); }
   const datums = new Map(m?.datums.map((d) => [d.id, d]));
   const ports: CardPort[] = Object.entries(b.ports).map(([name, p]) => {
@@ -98,7 +103,7 @@ export function card(lib: Library, id: string, from?: string, edition?: BuiltEdi
   // two parts of one short name keep their whole ones
   for (const p of parts) { const short = named(p.label); if (!p.about && short.about && parts.filter((q) => named(q.label).label === short.label).length === 1) Object.assign(p, short); }
   return {
-    id, label: c.label ?? worded(id), ...own, ...(from === undefined ? { from: String(group ?? "Power plant"), shared: true as const } : { from }), ...(edition ? { release: edition.release, glb: edition.manifest.glb.sha256.slice(0, 12) } : {}),
+    id, label: c.label ?? worded(id), ...own, ...(from === undefined ? { from: String(group ?? "Power plant"), shared: true as const } : { from }), ...(edition ? { release: edition.release } : {}),
     ...(box ? { size: [0, 1, 2].map((i) => Math.round((box.max[i]! - box.min[i]!) * 1000) / 1000) as [number, number, number] } : {}),
     parts, ports, ...(m?.ways ? { ways: m.ways } : {}), ...(m?.whole ? { whole: m.whole } : {}), ...(m?.work ? { work: m.work } : {}), ...(runs.length ? { runs } : {}), ...(plants.length ? { plants } : {}),
   };
@@ -153,7 +158,7 @@ export function componentCards(editions: readonly BuiltEdition[], only?: string)
   for (const x of cards) for (const w of x.release ? [] : x.within ?? []) {
     const host = cards.find((y) => y.id === w.id)!, at = host.parts.find((p) => p.id === w.part);
     if (!host.release || host.root || !at?.node) continue;
-    x.release = host.release; x.root = at.node; x.glb = host.glb;
+    x.release = host.release; x.root = at.node;
     for (const p of x.parts) { const node = host.parts.find((q) => q.id === w.part + "/" + p.id)?.node; if (node) p.node = node; }
     // what only the model tells apart (the two halves of a guard) comes with the part it belongs to
     for (const q of host.parts) { const above = x.parts.find((p) => p.node && p.node === host.parts.find((o) => o.id === q.parent)?.node); if (above && !x.parts.some((p) => p.node === q.node)) x.parts.push({ ...q, parent: above.id }); }
@@ -165,8 +170,7 @@ export function componentCards(editions: readonly BuiltEdition[], only?: string)
   }
   return cards.sort((a, b) => a.label.localeCompare(b.label));
 }
-/** The gallery's pictures (tools/component-pictures.ts), <component>.<model>.webp: the name says which model it shows, so that a new one has a new address. */
-export const PICTURES = join(ROOT, "viewer", "components"), pictureOf = (c: ComponentCard): string | undefined => c.glb && `${c.id}.${c.glb}.webp`;
+/** The gallery's pictures (tools/component-pictures.ts). What each one shows lies beside it (generator/gallery-shape.ts). */
 export const pictures = (): string[] => existsSync(PICTURES) ? readdirSync(PICTURES).filter((f) => f.endsWith(".webp")).sort() : [];
 export function cardList(cards: readonly ComponentCard[]): CardList {
   const made = new Map(pictures().map((f) => [f.split(".")[0]!, f]));

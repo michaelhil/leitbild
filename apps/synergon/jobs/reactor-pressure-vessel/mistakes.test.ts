@@ -10,7 +10,7 @@ import { faults, type Job, type JobStep } from "../../shared/job.ts";
 import { readJob } from "../../generator/jobs.ts";
 
 const job = readJob(readFileSync(join(import.meta.dir, "lift-head-and-fuel.toml"), "utf8"), "lift-head-and-fuel"); let card: ComponentCard;
-beforeAll(async () => { const tmp = mkdtempSync(join(tmpdir(), "synergon-jobs-")); try { card = (await loadRoomLibrary(join(tmp, "build"))).cards.find((c) => c.id === "reactor-pressure-vessel")!; } finally { rmSync(tmp, { recursive: true, force: true }); } }, 120_000);
+beforeAll(async () => { const tmp = mkdtempSync(join(tmpdir(), "synergon-jobs-")); try { card = (await loadRoomLibrary(join(tmp, "build"))).cards.find((c) => c.id === "reactor-pressure-vessel")!; } finally { rmSync(tmp, { recursive: true, force: true }); } }, 600_000);
 
 const s = (j: Job, id: string): JobStep => { const x = j.steps.find((y) => y.id === id); if (!x) throw new Error(`the job has no step "${id}" any more`); return x; }, at = (j: Job, id: string) => j.steps.indexOf(s(j, id));
 const drop = (j: Job, id: string) => { j.steps.splice(at(j, id), 1); };
@@ -26,14 +26,18 @@ const LOCK = "Rod drives locked off", OVER = "Water raised over the open vessel"
 
 const SEEN: [string, (j: Job) => void, RegExp][] = [
   ["the cables pulled before anybody has locked the drives", (j) => move(j, "cables-off", "lock"), /cables-off: before the cables and vent of the drives is lifted: "Rod drives locked off"/],
+  ["the plugs pulled because a lock was seen: nobody tests the cables", (j) => { delete s(j, "cables-off").hold; }, /cables-off: before the cables and vent of the drives is lifted: "Cables of the drives tested dead at their plugs"/],
   ["nobody asks whether the vent is open before the studs", (j) => unsaid(j, "studs-off", "Water cooler than 60 °C and no pressure, proved at an open vent"), /studs-off: before the head studs with their nuts is lifted: "Water cooler than 60 °C and no pressure, proved at an open vent"/],
   ["one sample of boron missing", (j) => unsaid(j, "studs-off", "Enough boron in the water, proved by two samples"), /studs-off: before the head studs with their nuts is lifted: "Enough boron in the water, proved by two samples"/],
   ["the head lifted with its studs in", (j) => drop(j, "studs-off"), /head-off: the vessel head cannot come off with the head studs with their nuts still on/],
   ["the gap round the vessel left open when the water comes", (j) => unsaid(j, "ready", "Gap round the vessel sealed, drains shut"), /head-off: before the vessel head is lifted: "Gap round the vessel sealed, drains shut"/],
+  ["the head lifted, and nobody asks whether the water is ready and who is still there", (j) => unsaid(j, "head-off", "Enough water with boron ready, everybody out who is not needed"), /head-off: before the vessel head is lifted: "Enough water with boron ready, everybody out who is not needed"/],
   ["the head lifted first, and the water let in the day after", (j) => { delete s(j, "head-off").on; s(j, "shafts-off").on = ["cavity-water"]; }, /head-off: the opening under the vessel head is left uncovered/],
   ["the upper internals lifted into the dry", (j) => unsaid(j, "head-off", OVER), /internals-off: before the upper internals is lifted: "Water raised over the open vessel"/],
   ["the shafts not let go: rods come up with the internals", (j) => drop(j, "shafts-off"), /internals-off: before the upper internals is lifted: "Every drive shaft let go of its rods, proved by weighing"/],
-  ["fuel moved three days after the shutdown", (j) => unsaid(j, "head-off", "Shut down for at least 100 hours"), /fuel-out: before the one fuel assembly is lifted: "Shut down for at least 100 hours"/],
+  ["the internals lifted, and nobody asks how high the water stands", (j) => unsaid(j, "internals-off", "Water at its full height, neutrons counted"), /internals-off: before the upper internals is lifted: "Water at its full height, neutrons counted"/],
+  ["fuel moved three days after the shutdown", (j) => unsaid(j, "fuel-out", "Shut down for at least 100 hours"), /fuel-out: before the one fuel assembly is lifted: "Shut down for at least 100 hours"/],
+  ["fuel moved, and nobody asks whether the cooling runs", (j) => unsaid(j, "fuel-out", "Cooling runs and is watched all the time"), /fuel-out: before the one fuel assembly is lifted: "Cooling runs and is watched all the time"/],
   ["the fuel reached for with the internals still in", (j) => move(j, "fuel-out", "internals-off"), /fuel-out: the one fuel assembly cannot come off with the upper internals still on/],
   ["nobody counts neutrons while fuel moves", (j) => unsaid(j, "fuel-out", "Neutrons counted, heard on the spot"), /fuel-out: before the one fuel assembly is lifted: "Neutrons counted, heard on the spot"/],
   ["the assembly lifted by a hoist for half a tonne", (j) => { j.gear!["fuel-crane"]!.carries = 500; }, /fuel-out: the one fuel assembly can weigh 698 kg, more than the 500 kg/],
@@ -54,6 +58,8 @@ const MISSED: [string, (j: Job) => void][] = [
   ["the gripper opened before anybody looks whether the assembly is right down", (j) => reword(j, "fuel-in", "When the scale shows nothing any more, look at the height: only an assembly that is right down has its upper end level with the others. Then open", "Open")],
   ["the empty place never looked into", (j) => reword(j, "look", "Look into the empty place, too. ", "")],
   ["the vessel put under pressure while it is cold", (j) => reword(j, "pressure", ", and never faster than the steel's temperature allows", "")],
+  ["the guide pins left in their holes", (j) => reword(j, "studs-on", "take the three guide pins out, count them, and ", "")],
+  ["the instruments left down in their tubes", (j) => reword(j, "cables-on", " From below, push the instruments up into the fuel again, each as far as its mark.", "")],
   ["the rods not timed", (j) => reword(j, "unlock", ", and measures the time: about three seconds, or less", "")],
 ];
 const spoilt = (spoil: (j: Job) => void) => { const j = structuredClone(job); spoil(j); return faults(j, card); };

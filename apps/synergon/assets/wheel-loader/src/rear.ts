@@ -16,6 +16,13 @@ function tank(c: Ctx, [x0, x1, y0, y1, z0, z1]: number[], wall: number): Mesh[] 
   const k = c.kit, [r, seg] = c.arr("fuel_tank.corner") as Vec2, e = c.p("fuel_tank.edge"), body = (d: number) => k.translate(k.roundedBox(x1! - x0! - 2 * d, y1! - y0! - 2 * d, z1! - z0! - 2 * d, r - d, { segments: seg, bevel: d ? 0 : e }), [(x0! + x1!) / 2, (y0! + y1!) / 2, z0! + d]); return [body(0), hollow(body(wall))];
 }
 
+/** The black block of a tail lamp in the counterweight's niche, the left one's: its outline from the side, its lane aside, and how far back its slanting face stands at a height. */
+const lampFace = (c: Ctx) => { const face = c.arr("counterweight.lamp") as Vec2[], [l0, l1, lb] = c.arr("counterweight.lamp_lane") as Vec3; return { face, l0, l1, lb, on: (z: number) => face[0]![0] + (face[1]![0] - face[0]![0]) * (z - face[0]![1]) / (face[1]![1] - face[0]![1]) }; };
+/** Its red bars, from the lowest up. They light by themselves, so they are parts of their own and not the counterweight's: they stand on the block's face, proud of it, and not in it. */
+function lampBars(c: Ctx): Mesh[] {
+  const { face, l0, l1, on } = lampFace(c), [n, keep, high, proud] = c.arr("counterweight.lamp_bars") as number[], [z0, z1] = [face[0]![1], face[1]![1]], step = (z1 - z0) / n!;
+  return Array.from({ length: n! }, (_, i) => { const z = z0 + (i + 0.5) * step, a = z - high! / 2, b = z + high! / 2; return side(c, [[on(a) - proud!, a], [on(b) - proud!, b], [on(b), b], [on(a), a]], l0 + keep!, l1 - keep!); });
+}
 function counterweight(c: Ctx): Part[] {
   const k = c.kit, names = ["k1", "n1", "a0", "a1", "a2", "f2", "f", "g", "k0", "n0", "m0", "b0", "b1", "c0", "c1", "d0", "d1", "h0", "t0", "t1", "e0"], f = new Facets(), at = c.arr("counterweight.corners") as Vec3[]; names.forEach((n, i) => (f.points[n] = at[i]!));
   f.faces.push(["c0", "r0", "r1", "c1", "b1", "b0"], ["b0", "b1", "a1", "a0", "m0"], ["b1", "t1", "a2", "a1"], ["h0", "f", "f2", "t0"], ["t0", "f2", "a2", "t1"], ["d1", "e0", "h0", "b1", "c1"], ["e0", "g", "f", "h0"], ["k1", "n1", "a0", "a1", "a2", "f2", "f", "g"], ["k0", "n0", "n1", "k1"], ["c0", "b0", "m0", "n0"], ["n0", "m0", "a0", "n1"]);
@@ -26,13 +33,12 @@ function counterweight(c: Ctx): Part[] {
   const aside = f.points.c0![1]; f.points.q0 = [f.points.d0![0], w!, f.points.d0![2]]; f.points.q1 = [f.points.d1![0], w!, f.points.d1![2]]; f.points.r0 = [x(lo!), aside, lo!]; f.points.r1 = [x(hi!), aside, hi!];
   f.faces.push(["d0", "da", "pa", "q0"], ["q0", "pa", "r0", "c0"], ["pa", "pb", "r1", "r0"], ["pb", "q1", "c1", "r1"], ["pb", "db", "d1", "q1"], ["da", "da+", "pa+", "pa"], ["pa", "pa+", "pb+", "pb"], ["pb", "pb+", "db+", "db"], ["da+", "db+", "pb+", "pa+"]); f.divide("d0", "c0", "q0"); f.divide("d1", "c1", "q1");
   const room = [...["inner", "outer"].map((n) => k.loft(table(c, `counterweight.hollow_${n}`) as unknown as Vec3[][])), box(c, c.arr("counterweight.hollow_shoulder") as number[])].map(hollow);
-  const face = c.arr("counterweight.lamp") as Vec2[], [l0, l1, lb] = c.arr("counterweight.lamp_lane") as Vec3, [n, keep, high, proud] = c.arr("counterweight.lamp_bars") as number[], on = (z: number) => face[0]![0] + (face[1]![0] - face[0]![0]) * (z - face[0]![1]) / (face[1]![1] - face[0]![1]), [z0, z1] = [face[0]![1], face[1]![1]], step = (z1 - z0) / n!;
-  const bars = Array.from({ length: n! }, (_, i) => { const z = z0 + (i + 0.5) * step, a = z - high! / 2, b = z + high! / 2; return side(c, [[on(a) - proud!, a], [on(b) - proud!, b], [on(b) + proud!, b], [on(a) + proud!, a]], l0 + keep!, l1 - keep!); });
+  const { face, l0, l1, lb, on } = lampFace(c);
   const [r0, r1, r2, r3, rt] = c.arr("counterweight.reflector") as number[], niche = (z: number) => on(z) + lb, red = side(c, [[niche(r2!), r2!], [niche(r3!), r3!], [niche(r3!) + rt!, r3!], [niche(r2!) + rt!, r2!]], r0!, r1!);
   const p = (i: number): Vec3 => f.points[`pocket1.${i}+`]!, rt2 = c.p("counterweight.recess_floor"), dark = k.prism([0, 3, 2, 1].map(p), [0, 3, 2, 1].map((i): Vec3 => { const [a, b, z] = p(i); return [a, b, z - rt2]; }));
   const [jw, jt, jd, jl] = c.arr("counterweight.jaw") as number[], [pr, pin, hr, wire, ps] = c.arr("counterweight.pin") as number[], mid = x((lo! + hi!) / 2), gap = jl! / 8, lips = [lo! + gap, hi! - gap - jt!].map((z) => flat(c, [[mid + deep! - jd!, -jw! * 0.5], [mid + deep! - jd! * 0.5, -jw!], [mid + deep! - gap, -jw!], [mid + deep! - gap, jw!], [mid + deep! - jd! * 0.5, jw!], [mid + deep! - jd!, jw! * 0.5]], z, z + jt!, gap));
   const ringPath = Array.from({ length: 9 }, (_, i): Vec3 => { const a = (i / 9) * 2 * Math.PI; return [mid + pin! - pr!, hr! * Math.cos(a), hi! - jt! - hr! * 2 + hr! * Math.sin(a)]; }), handle = k.tubePath([...ringPath, ringPath[0]!], wire!, { segments: 6 });
-  return placed(c, [k.part(BODY, joined(c, k.cage({ points: f.points, faces: f.faces, bevel: c.p("counterweight.edge"), mirror: true }), 12), ...pair(c, ...room), hollow(box(c, c.arr("counterweight.hollow_middle") as number[]))), k.part(RED, ...pair(c, ...bars, red)), k.part(MESH, ...pair(c, side(c, face, l0, l1, lb), dark), ...lips, round(c, [mid + pin!, 0, lo! + gap * 2], [mid + pin!, 0, hi! - gap], pr!, ps!), handle)]);
+  return placed(c, [k.part(BODY, joined(c, k.cage({ points: f.points, faces: f.faces, bevel: c.p("counterweight.edge"), mirror: true }), 12), ...pair(c, ...room), hollow(box(c, c.arr("counterweight.hollow_middle") as number[]))), k.part(RED, ...pair(c, red)), k.part(MESH, ...pair(c, side(c, face, l0, l1, lb), dark), ...lips, round(c, [mid + pin!, 0, lo! + gap * 2], [mid + pin!, 0, hi! - gap], pr!, ps!), handle)]);
 }
 
 function ladders(c: Ctx): Part[] {
@@ -70,6 +76,9 @@ export const components: GroupModule["components"] = {
     return k.part(BODY, drawn, put(c, ...pair(c, side(c, c.arr("rear_frame.side_sheet") as Vec2[], s0!, s1!))), block(c, web[0]!, web[1]!, -y0, y0, web[2]!, web[3]!, e), ...pads.flatMap(([a, b]) => [block(c, a, b, -y0, y0, z0, z1, e), across(c, eye, a, b, e, [bore])]), ...(c.arr("rear_frame.ear_webs") as Vec2[]).map(([a, b]) => block(c, web[0]!, web[1]!, -y0, y0, a, b, e)), ...(c.arr("hitch.rear_levels") as Vec2[]).map(([a, b]) => slab(c, ear, a, b, e)), ...both(c, slab(c, lug, h + l0!, h + l1!), slab(c, lug, h - l1!, h - l0!)));
   },
   C_counterweight: counterweight,
+  // of the three bars of each tail lamp the middle one is the brake lamp, the two others light with the headlamps (whose choice that is, the spec says)
+  C_lamp_tail: (c) => placed(c, [c.kit.part(RED, ...pair(c, ...lampBars(c).filter((_, i, all) => i !== Math.floor(all.length / 2))))]),
+  C_lamp_brake: (c) => placed(c, [c.kit.part(RED, ...pair(c, ...lampBars(c).filter((_, i, all) => i === Math.floor(all.length / 2))))]),
   C_hood: (c) => placed(c, hood(c)),
   C_rear_camera(c) {
     const k = c.kit, o = c.arr("rear_camera.shape") as Vec2[], [x0, x1, wall] = c.arr("rear_camera.depth") as Vec3, [r, ri, back, n] = c.arr("rear_camera.lens") as number[], front = -(c.arr("rear_camera.size") as Vec3)[0], flip = k.outlineArea(o) > 0 ? o : o.slice().reverse(), turn = (m: Mesh) => k.translate(k.rotate(m, [0, 1, 0], Math.PI / 2), [front, 0, 0]);

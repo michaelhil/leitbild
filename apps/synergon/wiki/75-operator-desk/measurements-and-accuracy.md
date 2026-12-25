@@ -2,7 +2,7 @@
 title: "Desk measurements and accuracy"
 tldr: Every size of the desk model comes from the photos, scaled by one metre rule; none has been checked with a tape. The large visible sizes are probably within 2–4 % (overall width 2.41 m ± 0.07 m). The phone's measuring app was good to about ±3 cm at best and up to 17 % off; the height travel and all screen tilts are assumed.
 status: living
-updated: 2026-12-01
+updated: 2026-12-24
 order: 3
 tags: [operator-desk, measurement, accuracy, images]
 ---
@@ -13,9 +13,9 @@ tags: [operator-desk, measurement, accuracy, images]
 
 - **No size has been verified.** There is no tape value for this desk. The honest statement is: large visible sizes probably within 2–4 %, overall width 2.41 m ± 0.07 m.
 - The scale rests on **one metre rule in one photo**. It is firm along the rule; nothing independent tests the depth and height directions.
-- Of the model's 130 numbers, 52 come from photos, 62 are assumed, 16 belong to invented parts. Each carries its label in the model's files.
+- Fewer than four in ten of the model's numbers come from photos; the rest are assumed or belong to invented parts (the counts are in the [overview](overview.md#what-was-modelled)). Each carries its label in the model's files.
 - The **phone's measuring app**: two labels on matt edges agreed within 1.5 %; three were 9–17 % off; the one measurement taken twice differed by 6 cm. Treat its labels as ± 3 cm at best, worse on dark glossy screens.
-- **Motions are assumed.** No part was photographed in two positions. The desk-height travel (0.45 m, the whole upper console rising together) is a design intent, and the tilt ranges are placeholders.
+- **Every range of motion is assumed.** No part was photographed in two positions; only the bracket that lets a small display tilt is seen. The desk-height travel (0.45 m, the whole upper console rising together) is a design intent, and the tilt ranges are placeholders.
 
 ## How a size was obtained
 
@@ -38,7 +38,7 @@ is an estimate, not a tested tolerance.
 |---|---|---|---|
 | Overall width of the top | 2.41 m | ± 0.07 | one photo and the desktop surface, two ways that share one camera; the right half is a mirror of the left |
 | Depth of the top, front corners to the rear of the ears | 0.94 m | ± 0.04 | same |
-| Footprint with the rear wall | about 2.41 × 1.17 m | | from the above and the wall's position |
+| Footprint with the rear wall | about 2.41 × 1.18 m | | from the above and the wall's position |
 | Overall height (top of canopy and wall) | 1.98 m | ± 0.035 | two photos |
 | Desk height as photographed | 0.77 m | ± 0.03 | two photos, on one leg's floor corners |
 | Depth of the working surface at the centre | 0.603 m | ± 0.012 in the record; 2–3 % is the honest expectation | rule photo |
@@ -156,6 +156,10 @@ of sight** is not a size; a **sight line that grazes a surface** gives nothing; 
 8. **Which screen models these are.** No label was read. Maker drawings would replace eight assumed values.
 
 ## Motions: all assumed
+
+Every range below is assumed. The model's description file grades how each mechanism is known: the
+tilt of the three small displays as *inferred* (a bracket is seen), the desk height and the tilt of
+the two large displays as *assumed*.
 
 | Motion | In the model | What is known |
 |---|---|---|

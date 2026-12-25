@@ -1,8 +1,8 @@
 ---
 title: "Emergency ambulance: ready to be driven and ridden in"
-tldr: The shared emergency ambulance now steers, has an eye point at each front seat, lamps that light group by group, doors stored shut and a light version for traffic; five independent reviews passed it.
+tldr: The shared emergency ambulance now steers, has an eye point at each front seat, lamps that light group by group, doors stored shut and a light version for traffic; the fifth independent review accepted it. A record of 17 and 18 December 2026; since 22 December the Norway page drives it, its blue lamps flash and its light version is shown from 40 m on.
 status: stable
-updated: 2026-12-18
+updated: 2026-12-24
 order: 1
 tags: [ambulance, component, driving, vehicle, controls]
 ---
@@ -18,12 +18,14 @@ tags: [ambulance, component, driving, vehicle, controls]
   a third brake lamp; doors stored shut; a light version for traffic seen from a distance.
 - **Unchanged:** thirty of its parts, the whole saloon among them, are byte for byte what they were, and from the same fifteen
   cameras the model looks as before, outside and inside (*tested*: under 0.4 % of the pixels differ in any view, all of them at
-  the wheels and the lamps' edges), except where the coordinator decided otherwise: the blue lenses are darker, as they no longer
+  the wheels and the lamps' edges), except where the coordinator (the lead agent, [glossary](../00-overview/glossary.md)) decided otherwise: the blue lenses are darker, as they no longer
   glow when off, and there is a third brake lamp.
 - **Facts:** steering angle, steering ratio and the driver's eye were written into the shared library in Leitbild first and
-  copied from there.
-- **Not done here:** how a blue lamp flashes (it comes with the step that first drives a scene's lamps); the light version has
-  18,972 triangles, not the 6,000 first aimed at, which the coordinator accepted for an ambulance.
+  copied from there (as it was done then; since 2026-12-21 both apps read the one shared package).
+- **Not done then:** how a blue lamp flashes. The light version has about three times the 6,000 triangles first aimed
+  at, which the coordinator accepted for an ambulance.
+- **Since then** (22 and 23 December 2026): the Norway page drives the ambulance unless another vehicle is asked for, its
+  blue lamps flash, and its light version is served and shown from 40 m on ([below](#since-then)).
 
 ![The ambulance with the steering wheel at its left limit](../img/ambulance/full-lock-left.jpg)
 *The steering wheel at its left limit: both front wheels turned, the inner one more. The lamps are unlit.*
@@ -82,16 +84,16 @@ the asset contract): blue (blue), red for the brake lamps (brake), amber for the
 right), white for head and reversing lamps (head, reverse). The tail lamps, the lower red pieces, light with the headlamps
 (head), in a darker red, as they are dimmer than the brake lamps. A third brake lamp lies across the middle of the roof's edge
 above the rear doors, where vans of this kind carry it, and lights with the other two: a third brake lamp is required on cars,
-and an ambulance is a special-purpose car (*assumed*; its place and size are our own). The eight blue lamps answer to one signal for
-now (the coordinator). The ride-along step's street engine names its lamp signals by these
+and an ambulance is a special-purpose car (*assumed*; its place and size are our own). The eight blue lamps answer to one signal. The street
+engine names its lamp signals by these
 words. Whoever lights a group lights that
 part alone, never a lens material that other lamps share. In each tail lamp the clear chamber between the red ones has a
 wide inner piece, which faces the back, and a narrow outer one on the side. Indicator and reversing lamp must both be seen from
 straight behind, so the inner piece holds both, the indicator above and the reversing lamp below, as two lenses that meet flush and
 look as one when off; the indicator also has the outer piece, which shows it to the side (*judgment*; the photographs do not show
 which lamp is where, both lenses being clear). The independent review found that an earlier arrangement left one of them facing
-sideways only. The coordinator brought this forward on 2026-12-18 so that the model is
-complete when the ride-along step picks it up. How a blue lamp flashes, and which lamps are on when, belong to that step. A lit
+sideways only. The coordinator brought this forward on 2026-12-18 so that the model was
+complete when the step that drives it picked it up. How a blue lamp flashes was settled in that step ([since then](#since-then)). A lit
 brake lamp reads a little coral rather than deep red in the viewer's daylight (known, left as it is).
 
 ![The front lamps on, by night](../img/ambulance/night-front.jpg)
@@ -111,7 +113,8 @@ cab windows are dark so that nobody looks into an empty cab. Every joint stays, 
 the same steering signal turns its front wheels as in the full model. A file of its own,
 `params/light.toml`, gives only coarser numbers for how finely things are drawn; a size or a place cannot be given there.
 
-It has 18,972 triangles in 45 draws, 0.62 MB (*measured*), against 138,278 in 103 for the full model. About 6,000 were the first
+It has 18,972 triangles in 45 draw calls, 0.62 MB (*measured*), against 138,278 in 103 for the full model.
+About 6,000 were the first
 aim. Lower would need the trim on the van's nose laid on in another way (it must follow the bend of the nose to 3 mm, or the
 yellow body shows through it, and the nose alone is 3,346 triangles), and the doors merged into the body, so that they could no
 longer open. The coordinator accepted it on 2026-12-18: few ambulances are in a scene at once, and their doors must open in
@@ -122,14 +125,15 @@ traffic. About 6,000 stays the aim for the vehicles that fill background traffic
 apart (*tested* by eye on pairs from the front quarter, side and rear quarter at 10, 20, 40 and 80 m; at 20 m the shut lines,
 handles and pressed fields it leaves out are seen).*
 
-No page uses the light version yet. It should be shown from about 40 m or further, where the two were measured to look the
-same (the coordinator, 2026-12-18). Its file is built and checked, but not yet served: a release of the library carries only
-the model and its description. Its first user, traffic in the world, settles how it is fetched (the coordinator, 2026-12-18).
+On 2026-12-18 no page used the light version yet, and the coordinator set that it should be shown from about 40 m or
+further, where the two were measured to look the same. Since 2026-12-22 a release of the library carries the light
+version as a second file, and the Norway page shows it from 40 m on (`worlds/norway/lighter.ts`).
 
 ## Sizes and limits
 
-The model has 138,278 triangles in 103 draws, and its file is 3.88 MB (*measured*, build f7529e3923f3). An asset may have 80
-draws; the coordinator allowed up to 105 for this one (2026-12-17) and the spec sets 103, because wheels, steering wheel and each
+The model has 138,278 triangles in 103 draw calls, and its file is 3.88 MB (*measured*, build `f7529e3923f3`).
+A draw call is one piece the graphics chip draws at a time ([glossary](../00-overview/glossary.md)). An asset may have 80;
+the coordinator allowed up to 105 for this one (2026-12-17) and the spec sets 103, because wheels, steering wheel and each
 lamp group must be parts of their own; the tail lamps took the 103rd (2026-12-18).
 
 What used to be one part is now several, and parts of their own must not run into one another (*tested*: the ambulance's check
@@ -146,9 +150,21 @@ rejected. On the way the reviews found a reversing lamp that faced sideways only
 that could not be told on from off; each was fixed. What they still ask for is about looks, and goes on the list below for later:
 the owner's rule of 2026-12-18 is to stop polishing the look once it is good enough.
 
+## Since then
+
+This page is the record of 17 and 18 December 2026. What has happened to the ambulance since:
+
+- **It is driven.** The Norway page (`/worlds/norway/`) drives the ambulance unless another road vehicle of the library
+  is asked for (`worlds/norway/vehicle.ts`).
+- **The blue lamps flash:** the two halves of a pair in turn, twice a second, and steadily for a visitor who has asked
+  the computer for less movement (`shared/lamps.ts`). Which half a lamp is follows from its part's name, which ends in
+  `_left` or `_right`.
+- **The light version is served** with every release that has one, and shown from 40 m on (2026-12-22).
+- **In the library** the ambulance also has a job, changing the oxygen cylinder, and can be cut open and taken apart
+  (`/components/#emergency-ambulance`, [the component page](../50-implementation/component-page.md)).
+
 ## Open
 
-- How a blue lamp flashes (a decision on the shared contract, with the ride-along step).
 - The steering wheel's lean (40 degrees from level) and size (0.37 m across) are assumed, as before this change, and accepted
   by the coordinator; so are the steering angle and ratio. Worth checking against a real van before the ergonomics study.
 - Known and left for later (looks):
@@ -157,9 +173,7 @@ the owner's rule of 2026-12-18 is to stop polishing the look once it is good eno
   - the night pictures keep the daylight grey behind the vehicle;
   - the ledge of the front wheelhouse reads boxy close up;
   - pale streaks cross the light version's shadow at 10 m.
-- The front seats have no frames for the hip and heel points; they come with the ride-along step, which seats people from the
-  eye points.
-- The light version's file is not served yet; the ride-along step, whose traffic is its first user, decides how it is fetched.
+- The front seats have no frames for the hip and heel points: the model has the two eye points only.
 - Nobody who drives an ambulance has sat in it yet.
 
 Related: [the asset contract](../40-method/asset-contract.md), [the wheel loader, the first machine that is
