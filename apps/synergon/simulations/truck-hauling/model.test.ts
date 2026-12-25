@@ -72,6 +72,10 @@ test("the cylinder reaches from pin to pin wherever the body is", () => {
   for (const [i, deg] of (of("cylinder", "at") as number[]).entries()) { const a = deg * Math.PI / 180, x = fx! - hx!, z = fz! + closed - hz!, px = hx! + x * Math.cos(a) - z * Math.sin(a) - fx!, pz = hz! + x * Math.sin(a) + z * Math.cos(a) - fz!; expect(Math.abs(Math.hypot(px, pz) - closed - 4 * (of("cylinder", "out") as number[])[i]!)).toBeLessThan(.001); expect(Math.abs(Math.atan2(-px, pz) * 180 / Math.PI - (of("cylinder", "leans") as number[])[i]!)).toBeLessThan(.01); }
   expect(of("gate", "opens")).toBeCloseTo((ours["opens"] as number) * 180 / Math.PI, 6);
 });
+test("the steering is told as a share of its end; the beacons turn while the body is up", () => {
+  for (const way of [1, -1]) { const m = ready({ load: 0 }); expect(go(m, { steer: way, brake: 1 }, 6).steer!).toBeCloseTo(way, 6); }
+  const m = ready({ load: 0 }); expect(m.run.lamps!()).not.toContain("beacon"); go(m, { body: 1, brake: 1 }, 10); expect(m.run.lamps!()).toEqual(["head", "brake", "beacon"]);
+});
 test("values that cannot be are refused, all at once", () => { expect(() => given({ ...ours, mass: 3500, circle: 8 })).toThrow(/heavier than the truck[\s\S]*so small a circle/); expect(simulation.starts.map((s) => s.id)).toEqual(Object.keys(start("loaded").lot.layout.starts)); });
 test("a truck that tips where it stands is told to drive on when the heap holds stone back, and not before; that empties it", () => {
   const m = start("loaded"); m.run.set({ tip: "on" }); go(m, {}, 15); expect(said(m, "holds stone back")).toBe(false); go(m, {}, 20); expect(said(m, "holds stone back")).toBe(true); expect(now(m).load).toBeGreaterThan(1); go(m, { go: 1 }, 10); expect(now(m).load).toBeLessThan(.1);

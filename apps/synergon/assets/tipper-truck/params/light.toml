@@ -25,3 +25,6 @@ bend = 1
 
 [cylinder]
 corners = 8
+
+[plates]
+pieces = 1

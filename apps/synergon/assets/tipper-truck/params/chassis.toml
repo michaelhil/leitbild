@@ -18,7 +18,8 @@ nuts = { value = [10,0.1675,0.016,0.024,5], unit = "1", fine = true, class = "as
 holes = { value = [10,0.236,0.017,0.004,8], unit = "1", fine = true, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: openings in the disc, drawn as dark fields [how many, radius of their circle, of one, thickness, corners]." }
 
 [steer]
-front = { value = [-35.2, 47.5], unit = "deg", range = 2, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "From the turning circle in the component's facts: the left front wheel in the tightest turn to the right, where it is the outer one, and to the left. The right one is its mirror." }
+angle = { value = 40.4, unit = "deg", range = 2, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "From the turning circle, wheelbase and track in the component's facts (14.5 m, 4.085 m to the middle of the driven axles, 2.06 m): how far a wheel in the middle between the two front ones would turn at most. Each wheel turns on its own circle about one point on the line about which the vehicle turns: the inner one 47.4 degrees, the outer one 35.1." }
+ratio = { value = 20, unit = "1", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own estimate: turns of the steering wheel to one of the front wheels; four and a half turns from one end to the other." }
 last = { value = [-28.9, 19.7], unit = "deg", range = 2, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The same circles: the left wheel of the last axle, turned against the front one, in the tightest turn to the left and to the right." }
 lift = { value = 0.10, unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far the last axle is lifted." }
 
@@ -37,7 +38,7 @@ guards = { value = [0.665,0.68,0.72,1.26], unit = "m", range = 0.03, class = "as
 box = { value = [1.50, 2.85, -1.20, -0.58, 0.50, 1.02], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: oil tank and batteries on the right." }
 edge = { value = 0.012, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: chamfer of the larger pieces." }
 guard_turn = { value = [14,166], unit = "deg", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from where to where each goes round its wheel." }
-guard_steps = { value = 12, unit = "count", fine = true, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: pieces along a mudguard." }
+guard_steps = { value = 24, unit = "count", fine = true, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: pieces along a mudguard." }
 bevel = { value = 0.004, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: chamfer of the thin plates." }
 flaps = { value = [[-2.8,-2.788,0.73,1.25,0.28,0.78],[1.262,1.274,0.73,1.25,0.3,0.78]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: mud flaps behind the front of the three axles' guards and behind the last." }
 dark_pair = { value = [[-2.75,-2.67,0.39,0.47,0.70,0.90],[-1.05,-0.95,0.47,0.74,1.1,1.16],[0.95,1.05,0.47,0.74,1.1,1.16],[-2.45,-2.35,0.47,0.74,1.1,1.16],[1.55,1.6,0.47,1.2,0.86,0.92],[3.15,3.2,0.47,1.2,0.86,0.92]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: what the tail's bar hangs on, arms of the mudguards and of the side rails." }
@@ -54,4 +55,11 @@ cap = { value = [2.25,1.1,0.055,0.045], unit = "m", range = 0.05, class = "assum
 [rear_camera]
 at = { value = [-3.11, 0.0, 0.62], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: on the tail's bar, in the middle, below the way of the open tailgate.", label = "Place of the rear camera" }
 down = { value = 28, unit = "deg", label = "Rear camera: how far it looks down", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: so that the ground behind the bar and the skyline are both in the picture." }
-high = { value = 88, unit = "deg", label = "Picture of the rear camera, up and down", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+high = { value = 88, unit = "deg", label = "Picture of the rear camera, up and down", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: wide enough for the whole yard behind." }
+
+[plates]
+size = { value = [0.52, 0.11], unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "layout", evidence = "The usual long number plate of a car or a lorry in Europe [wide, high]; left blank." }
+holder = { value = [0.008, 0.008, 0.002], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the dark holder is seen round it, rounding of its corners, how far the plate stands out of the holder." }
+pieces = { value = 3, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: pieces of a rounded corner." }
+front = { value = [5.57, 0.59, 0.048], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", range = 0.05, evidence = "Own: on the bumper, upright [back of the holder ahead, middle up, thickness of the holder]." }
+rear = { value = [-3.1, 0.515, 0.007], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", range = 0.05, evidence = "Own: on the bar across the tail [the same]." }

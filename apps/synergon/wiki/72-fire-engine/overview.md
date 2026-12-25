@@ -2,7 +2,7 @@
 title: "Fire engine: drives, and works at the scene"
 tldr: The Grovberg LIV-180, a Norwegian fire engine of 18 tonnes for a crew of four, with 3,000 litres of water. It is driven on a practice road, falls over in a bend taken too fast, and works at a scene in the order a crew does - pump, crew out, water, hydrant. Make and model are fictional, the sizes are not. Nobody from a fire service has tried it.
 status: living
-updated: 2026-12-24
+updated: 2026-12-25
 order: 1
 tags: [fire-engine, component, simulation, driving, emergency]
 ---
@@ -68,12 +68,12 @@ Paths are from Synergon's folder, `apps/synergon`; the shared package of facts l
 | | Where |
 |---|---|
 | Its facts and their sources | `../../packages/components/src/common/emergency-fire-engine/` |
-| Its shapes | `assets/emergency-fire-engine/` |
+| Its shapes | `assets/emergency-fire-engine/`; the cab from `generator/lorry-cab.ts`, which draws the tipper truck's too, in other sizes |
 | How it drives and works | `simulations/fire-engine/model.ts` |
 | The road | `simulations/practice-road.ts`, shared with the patrol car |
 | The checks | `bun simulations/fire-engine/table.ts`; the rest in `model.test.ts` |
 
-Size of the model: 41,836 triangles in 43 draw calls, 1.37 MB; the lighter version, shown from 40 m on, 11,242 triangles in 31 draw calls, 0.39 MB.
+Size of the model: 53,180 triangles in 47 draw calls, 1.67 MB; the lighter version, shown from 40 m on, 11,998 triangles in 35 draw calls, 0.43 MB.
 A draw call is one piece the graphics chip draws at a time ([glossary](../00-overview/glossary.md)).
 
 About 30 lines of the motion are written after the [tipper truck's](../73-tipper-truck/overview.md) and stand twice. Making them one is open; nothing else waits for it.

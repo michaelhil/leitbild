@@ -1,10 +1,14 @@
 # Every lamp that lights by itself. Pieces of the cab's skin as in cab.toml, blocks as in chassis.toml.
 
 [lamps]
-head = { value = [[[0.004,0.01,1],[0.83,0.892,0.915],[1,0.892,0.915],[1.76,0.892,0.915]]], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: headlamps round the corner, without a mark." }
+head = { value = [[[0.004, 0.01, 1], [0.83, 0.892, 0.915], [1, 0.892, 0.915], [1.76, 0.892, 0.915]]], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the strip of daylight running lamps over the headlamps, round the corner, without a mark." }
 head_rounds = { value = [[0.88,0.81,0.062],[1.1,0.81,0.062],[1.56,0.81,0.045]], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: dipped and main beam, and the lamp for the bend [place, height, radius]." }
-head_out = { value = 0.006, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far they stand out." }
+head_out = { value = -0.002, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where their bowls begin, outward of the skin: on the dark field behind them." }
+lens = { value = [0.026, 0.006, 0.010, 0.008, 0.72], unit = "1", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: such a lamp [height of its bowl, width of the bright rim, how far under it the glass begins, how far the glass's middle stands out, the glass's radius as a share of the bowl's inside]." }
+lens_steps = { value = 2, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: steps in which the bowl goes down to the glass." }
 turn_front = { value = [[[0.004,0.01,1],[1.8,0.745,0.915],[1.92,0.745,0.915]]], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: indicator round the corner, over the headlamps." }
 turn_side = { value = [[-3.115,-3.095,0.72,0.83,0.47,0.56],[-0.7,-0.64,1.255,1.262,1.02,1.06],[1.9,1.98,1.232,1.24,0.845,0.885],[2.72,2.8,1.232,1.24,0.845,0.885]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: indicators at the tail, and side lamps, which blink with them." }
-brake = { value = [[-3.115,-3.095,0.85,1.17,0.47,0.56]], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the red lamps at the bar's ends, below the way of the open tailgate." }
+brake = { value = [[-3.115, -3.095, 0.85, 1.0, 0.47, 0.56]], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the inner red lamp on each side of the tail's bar, below the way of the open tailgate." }
+tail = { value = [[-3.115, -3.095, 1.015, 1.17, 0.47, 0.56]], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the outer red lamp, at the bar's ends; it burns with the headlamps." }
 reverse = { value = [[-3.115, -3.095, 0.59, 0.70, 0.47, 0.56]], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: beside the indicator." }
+beacons = { value = [3.78, 0.86, 3.115, 0.065, 0.12, 0.02], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", range = 0.05, evidence = "Own: an amber beacon on each side of the roof [ahead, aside, foot, radius, height, broken edge]." }

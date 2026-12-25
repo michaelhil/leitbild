@@ -2,7 +2,7 @@
 title: "Patrol car: an estate car that drives, brakes and runs wide"
 tldr: The Grovberg VIK-260, a white estate car equipped for the police, with blue lights, a driver's place and a lighter version for a distance. It drives on a practice road of its own, where one learns what blue lights change, and on the roads of the Norway page. The make and the marking are our own; the sizes and the driving numbers are those of a real car.
 status: living
-updated: 2026-12-24
+updated: 2026-12-25
 order: 1
 tags: [patrol-car, component, simulation, driving]
 ---
@@ -59,12 +59,12 @@ Paths are from Synergon's folder, `apps/synergon`; the shared package of facts l
 | | Where |
 |---|---|
 | Its facts and their sources | `../../packages/components/src/common/police-patrol-car/` |
-| Its shapes, and the lighter version (`params/light.toml`) | `assets/police-patrol-car/` |
+| Its shapes, and the lighter version (`params/light.toml`) | `assets/police-patrol-car/`; number plates, mirrors and dials from `generator/road-fittings.ts`, which the lorries use too |
 | How it drives, and its checks | `simulations/patrol-driving/` |
 | The practice road, made to be shared with the fire engine | `simulations/practice-road.ts` |
 | How blue lights flash | `shared/lamps.ts`; a run says which lamps are on (`lamps()`) |
 
-Size of the model: 55,940 triangles in 36 draw calls, 1.24 MB; the lighter version, shown from 40 m on, 13,428 triangles in 29 draw calls, 0.33 MB.
+Size of the model: 68,484 triangles in 37 draw calls, 1.57 MB; the lighter version, shown from 40 m on, 13,452 triangles in 28 draw calls, 0.33 MB.
 A draw call is one piece the graphics chip draws at a time ([glossary](../00-overview/glossary.md)).
 
 In Leitbild the patrol car of the dispatch scenes names this component (`described-by`).

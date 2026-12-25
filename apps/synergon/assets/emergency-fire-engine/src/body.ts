@@ -2,9 +2,10 @@
 import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../shared/math.ts";
+import { faced } from "../../../generator/road-fittings.ts";
 import { pierced } from "../../../generator/skin.ts";
 import { stripes, words } from "./lib/marks.ts";
-import { across, arc, bars, block, blocks, facing, from, pair, six, sixes, wide } from "./lib/plain.ts";
+import { across, arc, bars, block, blocks, facing, from, numberPlates, pair, six, sixes, wide } from "../../../generator/lorry-cab.ts";
 
 type Four = readonly [number, number, number, number];
 const four = (c: Ctx, key: string) => c.arr(key) as unknown as Four, fours = (c: Ctx, key: string) => c.arr(key) as unknown as Four[], rect = ([a, b, low, high]: Four): Vec2[] => [[a, low], [b, low], [b, high], [a, high]];
@@ -13,6 +14,8 @@ function slats(c: Ctx, half: number, low: number, high: number): Vec2[] {
   const n = c.p("body.slats"), [deep, back] = c.arr("body.deep") as Vec2, [in_, wide] = c.arr("body.slat") as Vec2, s = (high - low) / n, y = half - deep;
   return [[half - back, high], [half - back, low], ...(n < 2 ? [[y, low], [y, high]] : Array.from({ length: n }, (_, i): Vec2[] => { const z = low + i * s; return [[y - in_, z], [y, z + wide], [y, z + s - wide / 4]]; }).flat().concat([[y - in_, high]])) as Vec2[]];
 }
+/** The round red reflectors on the tail, each in a dark rim. */
+const reflectors = (c: Ctx) => (c.arr("body.reflectors") as unknown as [number, number, number, number, number][]).map(([x, y, up, wide, thick]) => { const on = faced(c.kit, [x, y, up], [-1, 0, 0]), round = (r: number, high: number) => on(c.kit.cylinder(r, high, { segments: c.p("cab.corners") })); return { rim: round(wide + thick, thick / 2), glass: round(wide, thick) }; });
 export const components: GroupModule["components"] = {
   C_body(c) {
     const k = c.kit, e = c.p("body.edge"), [a, b] = c.arr("body.ends") as Vec2, half = c.p("body.half"), top = c.p("body.high"), sheet = c.p("body.sheet"), [low, tail, rises] = c.arr("body.low") as Vec3, [r, lip, lipIn] = c.arr("body.arch") as Vec3, z = c.p("axles.height"), n = c.p("body.arch_steps"), [m, letter] = c.arr("body.mark") as Vec2, [deep] = c.arr("body.deep") as Vec2, shutters = fours(c, "body.shutters");
@@ -27,9 +30,11 @@ export const components: GroupModule["components"] = {
       k.part("fire_red", ...pair(k, side, block(k, [ra, rb, rc, rd, re, rf])), rear, ...blocks(c, "body.walls"), ...sides, ...words(c, "BRANN OG REDNING", wh, [a - m, 0, wz], [-1, 0, 0])),
       k.part("mark_yellow", ...pair(k, ...fields, block(k, [la, lb, half, half + m, lc, ld]), ...fours(c, "stripes.fields").flatMap((f) => stripes(f, pitch)).map((o) => facing(k, o, a - lines, a))), block(k, [a - m, a, field[0], field[1], field[2], field[3]])),
       k.part("body_steel", ...pair(k, ...shutters.flatMap(([x0, x1, z0, z1]) => [facing(k, slats(c, half, z0, z1), x0, x1), block(k, [x0 + .1, x1 - .1, half - deep, half - deep + out, z0 + p0, z0 + p1], e / 2)]), ...bars(c, "body.rails")), block(k, [a, b, -half, half, top, top + c.p("body.roof")]), block(k, six(c, "body.box"), 2 * e), ...blocks(c, "body.house")),
-      k.part("trim_dark", ...pair(k, wide(k, arc([0, z], lip, r + .012, -q / 2, Math.PI + q / 2, n), lipIn, half + .008), ...sixes(c, "body.inner").slice(1).map((s) => block(k, s))), block(k, sixes(c, "body.inner")[0]!), block(k, six(c, "body.camera"))),
+      k.part("lamp_red", ...pair(k, ...reflectors(c).map((r) => r.glass))),
+      k.part("trim_dark", ...pair(k, ...reflectors(c).map((r) => r.rim), wide(k, arc([0, z], lip, r + .012, -q / 2, Math.PI + q / 2, n), lipIn, half + .008), ...sixes(c, "body.inner").slice(1).map((s) => block(k, s)), ...blocks(c, "body.lamp_back")), ...(c.p("cab.close") ? blocks(c, "body.hatch_seal") : []), block(k, sixes(c, "body.inner")[0]!), block(k, six(c, "body.camera"))),
     ];
   },
+  C_number_plates: (c) => { const p = numberPlates(c); return [c.kit.part("trim_dark", ...p.holders), c.kit.part("plate_white", ...p.fields)]; },
   C_rear_hatch(c) {
     const k = c.kit, e = c.p("body.edge"), at: Vec3 = [(c.arr("body.ends") as number[])[0]!, 0, (c.arr("hatch.panel") as number[])[5]!], p = six(c, "hatch.panel"), lift = c.p("stripes.lift");
     return [k.part("fire_red", ...from(k, at, [block(k, p, e / 2)])), k.part("mark_yellow", ...from(k, at, pair(k, ...stripes(four(c, "stripes.hatch"), c.p("stripes.pitch")).map((o) => facing(k, o, p[0] - lift, p[0]))))), k.part("trim_dark", ...from(k, at, [block(k, six(c, "hatch.handle"), e / 2)]))];

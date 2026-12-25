@@ -4662,3 +4662,12 @@ All 49 assets were audited against one list of questions, each family by its own
 
 - **The handle and the speed needle of the rear cab move as those of the front do:** both ends have the signals `handle` and `speed` (`assets/electric-regional-train/spec/rig.toml`), so the page of Norway, which sets every joint of a signal, moves both desks, and the component's own page offers the two as sliders. The rear cab's screens stay dark.
 - **On its card** the weight of an end car says that its 44 seats are the mean of car 1's 46 and car 5's 42; the driver's eye is the cab's floor at 1.18 m and 1.27 m to the eye, which is the 2.45 m that is drawn; the two speedometers are named without their axes; and what is drawn says that the step under a door stays in.
+
+## 2026-12-25 · Fire engine, tipper truck and patrol car look built
+
+- **The two lorries share one cab builder** (`generator/lorry-cab.ts`), and all three share number plates, mirrors, round lamps and dials (`generator/road-fittings.ts`). Five files in which the lorries' cabs stood twice are gone.
+- **Seen from the seat** there are dials with scales and hands under a hood, a dashboard closed to the windscreen, and a steering wheel that turns with the front wheels. **Seen from outside:** lamps with glass and rims, grilles with louvres, side marker lamps, blank number plates, steps, seals and wipers; the patrol car has an engine, gearbox and radiator in its cut.
+- **The runs of the two lorries tell the steering** as the patrol car's does (`steer`, a share of its end), and the truck's beacons turn while its body is up. How the vehicles drive did not change.
+- **Their cards** say where a number is our own estimate and no rule was looked up; the weights per volume follow the new shapes.
+- Somebody who had not built them judged the three from pictures and turned the patrol car down. Of the fourteen points thirteen are mended; the truck's sides stay 1.0 m high, which is our own decision. There was no second judging.
+- Not renewed: the pictures of the three taken on their practice roads and in Norway, which show the look before. Not watched: the steering wheels while driving on the Norway page.
