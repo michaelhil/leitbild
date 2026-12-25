@@ -61,8 +61,9 @@ tags: [component, cable, landmark, vessel, harbour]
 - **The table and the reel turn by one joint each,** `J_table` and `J_reel`. Nothing else moves. The coil turns with the table; the
   piece of cable on the arm does not.
 - **The hall's orange is not a row of frames.** It is the end bays and the band under the roof; slim white posts and diagonals stand before
-  them, and white panels with dark joints lie between. 11 bays along, 6 across. No photograph shows the north side: it is drawn like
-  the south.
+  them, and white panels with dark joints lie between. 11 bays along, 6 across. The north side is drawn like the south: a
+  satellite view shows that its upper part agrees; its lower part is a guess. The annex's orange roof edge and the level joint in the
+  west side's panels are estimates by eye from the same view.
 - **The barge is a vessel:** its origin lies on its waterline, amidships, X ahead. Its table stands in a frame of its own on the deck.
 
 ## How they are made

@@ -27,7 +27,7 @@ Positions are metres east and north of 11.3275 E, 59.1180 N. "Map" is OpenStreet
 |---|---|---|---|
 | Older tower, red light | `cable-tower-122` | Map outline (way 448386782); height agrees with the surface model | **Measured** |
 | Newer tower, red light | `cable-tower-153` | Map outline (way 1289792192) | Position **measured**; the light is **assumed**, as a tower of this height must carry one |
-| Orange and white hall by the quay | `cable-hall` | Map outline (way 614506130), heights from the surface model, floor 4.5 m over the sea | Position and size **measured**; its looks judged by eye from two photographs, the north side **assumed** |
+| Orange and white hall by the quay | `cable-hall` | Map outline (way 614506130), heights from the surface model, floor 4.5 m over the sea | Position and size **measured**; its looks judged by eye from two photographs and a satellite view, the lower part of the north side **assumed** |
 | Turntable by the newer tower | `cable-turntable` | Map outline (way 1020776914), 38.5 m across; turned so that its loading tower stands where the surface model shows a high structure | **Measured** |
 | Turntable by the older tower | `cable-turntable` | Map outline (way 1020776920), 36 m; turned the same way | Position **measured**, size 2 m too large |
 | Turntable at the east shore | `cable-turntable` | Map outline (way 1020776921). It is 32 m across; the component is 38 m, so it is set 5 m further south to keep clear of the cable way | Size 6 m too large, turn **assumed** |
