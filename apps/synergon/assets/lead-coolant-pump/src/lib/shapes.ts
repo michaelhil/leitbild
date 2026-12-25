@@ -4,9 +4,9 @@ import type { Kit, Mesh } from "../../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../../generator/math.ts";
 import { type Corner, TAU, polar, rounded, turned } from "../../../../generator/skin.ts";
 
-/** Points round: a body the size of the pump, a hand-sized part, a pin. */
+/** Points round: a body the size of the pump (what is seen from outside takes `outside.round`), a hand-sized part, a pin. */
 export const BIG = 72, HAND = 40, SMALL = 16;
-export const look = (c: Ctx) => { const [e, soft, fillet] = c.arr("look.edge") as Vec3; return { k: c.kit, e, soft, fillet, gap: c.p("look.gap") }; };
+export const look = (c: Ctx) => { const [e, soft, fillet] = c.arr("look.edge") as Vec3; return { k: c.kit, e, soft, fillet, gap: c.p("look.gap"), big: c.p("outside.round"), fine: c.p("outside.inside") > 0 }; };
 /** A turned part about z from [radius, height, corner] points: closed, or from axis to axis. */
 export const lathe = (k: Kit, profile: Corner[], seg = BIG): Mesh => turned(k, rounded(profile), seg);
 /** A plain ring from height to height with broken edges. */
