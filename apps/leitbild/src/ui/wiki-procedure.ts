@@ -1,7 +1,7 @@
 import { parseProcedure, type ProcedureTextBlock } from '@leitbild/procmd'
 import type { KnowledgeHeading } from '@leitbild/knowledge/markdown'
 
-/** Read-only presentation of the same procedure data consumed by World and Agents. */
+/** Read-only presentation of the same procedure data World reads. */
 export const renderProcedurePage = (
   content: string,
   headings: ReadonlyArray<KnowledgeHeading>,

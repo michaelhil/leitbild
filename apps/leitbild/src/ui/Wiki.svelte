@@ -6,6 +6,7 @@
   import WikiFeedback from './WikiFeedback.svelte'
   import WikiAssistant from './WikiAssistant.svelte'
   import Wordmark from './Wordmark.svelte'
+  import { request } from './api.ts'
   import { defaultNavigationWidth, minimumNavigationWidth, maximumNavigationWidth, navigationWidth } from './wiki-layout.ts'
   type Entry = KnowledgeNavigationEntry
   type Document = ReturnType<Knowledge['read']> & { procedures?: KnowledgeProcedureReference[] }
@@ -104,17 +105,6 @@
     }
     return result
   })
-  const get = async <T,>(url: string): Promise<T> => {
-    const response = await fetch(url),
-      body = await response.json()
-    if (!response.ok)
-      throw new Error(
-        typeof body.error === 'string'
-          ? body.error
-          : 'Knowledge request failed',
-      )
-    return body as T
-  }
   const open = async (): Promise<void> => {
     const id = ++requestId
     loading = true
@@ -122,7 +112,7 @@
     menuOpen = false
     try {
       const params = new URLSearchParams(location.search)
-      const value = await get<Document>(
+      const value = await request<Document>(
         `/api/knowledge/read?${new URLSearchParams({ path: params.get('path') ?? 'index.md', revision: params.get('revision') ?? publication })}`,
       )
       if (id !== requestId) return
@@ -173,7 +163,7 @@
       const parsed = parseProductSourceReference(normalized)
       if (!parsed)
         throw new Error('This reference is not an exposed product source file.')
-      const value = await get<Source>(
+      const value = await request<Source>(
         `/api/knowledge/source?path=${encodeURIComponent(parsed.path)}`,
       )
       if (id !== sourceId) return
@@ -221,7 +211,7 @@
         nextOffset = undefined
         return
       }
-      const result = await get<{
+      const result = await request<{
         revision: string
         matches: NonNullable<typeof matches>
         total: number
@@ -263,7 +253,7 @@
     }
     window.addEventListener('popstate', pop)
     window.document.addEventListener('click', followLink)
-    void get<{ revision: string; documents: Entry[]; sourceBaseUrl?: string }>(
+    void request<{ revision: string; documents: Entry[]; sourceBaseUrl?: string }>(
       '/api/knowledge/index',
     )
       .then(async (value) => {

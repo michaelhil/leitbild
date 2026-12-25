@@ -12,6 +12,7 @@ import { total } from '../engine/values.ts'
 import { refusal, refusalCode } from '../refusal.ts'
 import type { StepTarget } from '../steps.ts'
 import { heldText, targetLabel } from '../engine/chain-steps.ts'
+import { needsHidden } from '../engine/orders.ts'
 import { plannedWarning } from '../engine/planned.ts'
 import { stepKindFor } from '../steps.ts'
 import { inPicture, unitAuthority, type FieldworkViewer } from '../viewer.ts'
@@ -32,7 +33,8 @@ import { stopVerb } from './situation.ts'
  * its plan already leads, so its replace verdict is not offered and the
  * answer says where the plan holds it. A call another unit's plan holds as
  * a later stop that already covers what this unit would add carries that
- * warning (`planned`): an order is still accepted. A busy unit names its
+ * warning (`planned`): an order is still accepted; where the scene hides
+ * what calls need, there is no such warning. A busy unit names its
  * current job once, with its priority code.
  * ETAs are routed for road units in one router request, as an
  * order would route them; a target the router cannot reach is refused with
@@ -104,7 +106,7 @@ export const readUnitOptions = async (input: {
       refused.push({ target: entry.target, label: targetLabel(state, entry.target), code: refusalCode(eta.reason), text: messageOf(eta.reason) })
       continue
     }
-    const planned = entry.held ? undefined : 'taskId' in entry.target ? plannedWarning(state, taskIn(state, entry.target.taskId), unit) : undefined
+    const planned = entry.held || needsHidden(state) ? undefined : 'taskId' in entry.target ? plannedWarning(state, taskIn(state, entry.target.taskId), unit) : undefined
     targets.push({
       target: entry.target,
       // Only "after" takes it: the verb is the one the stop gets once the plan is done, as the engine queues it.

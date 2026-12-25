@@ -92,7 +92,7 @@ How close this ground is to Kartverket's survey, against the edition it was made
 Changed on 17 December. The design had z15 web-map tiles for storing and national squares for building, joined in the browser.
 
 - **`facts` and the squares built from it:** 1 km squares on one national grid, UTM zone 33, the grid of Statistics Norway's and Kartverket's national products. Each square has a 100 m read-only halo and is drawn as 8 × 8 pieces of 125 m. One blob makes one square; nothing is put together in the browser.
-- **The ground:** web-map tiles (Web Mercator), about 600 m across at 60° N for z15, because Mapterhorn serves them so. The ground module finds the tiles under any national point. Each square kilometre keeps 25 exact points and goes between them by one polynomial, within a millionth of a metre.
+- **The ground:** web-map tiles (Web Mercator), about 600 m across at 60° N for z15, because Mapterhorn serves them so. The ground module finds the tiles under any national point. Each square kilometre keeps 25 exact points and goes between them by one polynomial, within a millionth of a metre. The ground a builder makes of them is held in steps of 2 cm, the same steps in every square, so that neighbours meet: 16 bits a point, and 32 in a square that spans more than 1,310 m.
 
 **The three seam rules** (*measured*, P2: 0 of 2,867 houses lost or doubled; 0.000 cm height step along 4 km of seams; a blind reviewer could not tell tiled from whole):
 1. **Every thing has one owner:** the tile that holds its anchor (a house's middle, a tree's cell, a parked car's slot). Neighbours compute it from the halo, but only the owner draws it.
@@ -117,7 +117,7 @@ Changed on 17 December. The design had z15 web-map tiles for storing and nationa
   - The sound rule is one flag per tunnel, decided from all outlines when the map is next made. Until then such passages stay tubes.
 - **Measured on the sweep's 36 squares, against the code before the batch** (f01c76e8): steps 77 → 72. The steps at Lillehammer went from 73 to 8 cm (Jernbanetorg) and from 82 to 29 cm (Busmoen). Holes (33), houses, seams and inside are as before. The rule costs no measurable builder time.
 - **Still wrong:**
-  - Short roads under buildings (gateways, drives under a wing, lanes under a canopy) are drawn as rock tubes standing on the street. A canopy (`roof`, `carport`) is drawn as a closed shed.
+  - Short roads under buildings (gateways, drives under a wing, lanes under a canopy) are drawn as rock tubes standing on the street. A canopy (`roof`, `carport`) is drawn as a slab on posts (`worlds/norway/open-roof.ts`); how high it lies is ours where the map tells no height.
   - Near some real mouths the tube's shell stands above the ground: 3 to 9 m of it, 23 m at Jernbanetorg.
   - A mouth on a hillside is torn: cells of the hill hang into the opening (at Løvstakk 8 of 575 lines from a walker's eye meet ground inside the vault).
   - The pale, ragged ground in front of a mouth is still there: cells in front of a mouth are never opened.

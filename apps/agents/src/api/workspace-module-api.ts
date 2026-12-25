@@ -19,7 +19,7 @@ import {
   type WorkspaceId,
   relativeUiPathSchema,
 } from '@leitbild/contracts'
-import { createModuleCapabilityRegistry } from '@leitbild/module-runtime'
+import { CAPABILITY_SCOPE_MISMATCH, createModuleCapabilityRegistry, isCapabilityScopeMismatch } from '@leitbild/module-runtime'
 import { asAIAgent } from '../agents/shared.ts'
 import { runPromptDeckEntry, startRoomDefinition, validateRoomDefinition } from '../core/definitions/room-definition-service.ts'
 import { AssistanceRoomError, createAssistanceRoom, ensureAssistanceRoom, openNewAssistanceRoom } from '../core/definitions/assistant-room.ts'
@@ -1019,6 +1019,7 @@ export const handleAgentsModuleApi = async (
     if (error instanceof Error && 'code' in error && error.code === 'retired_private_state') return apiError(400, 'retired_private_state', error.message)
     if (error instanceof z.ZodError) return apiError(400, 'invalid_request', error.message)
     if (error instanceof Error && error.message.includes('Workspace not found:')) return apiError(404, 'workspace_not_found', 'Module Workspace not found')
+    if (isCapabilityScopeMismatch(error)) return apiError(400, CAPABILITY_SCOPE_MISMATCH, error.message, false)
     if (error instanceof Error && (error.message.startsWith('Capability requires') || error.message.includes('not provisioned'))) {
       return apiError(409, 'capability_scope_invalid', error.message)
     }

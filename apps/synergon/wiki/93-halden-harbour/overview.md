@@ -37,7 +37,7 @@ The barge and the ship are in the second file, so that they can be left out wher
 
 The four sheds and the silo are already in the page's map facts, with outline and height. The place only gives them what the map does not know: their colours, judged by eye from the photographs, and for the silo its flat roof and height of 58 m. The silo is told as `industrial`, not `silo`: the page has no look of its own for a silo and would draw rows of windows up all its storeys.
 
-In truth only three towers of the silo reach 58 m. Two round tanks inside its outline are 44.75 m high, and the rest is 5 to 10 m. The page's facts hold the outline as one building, so it is drawn as one block, far more massive than the real one. Its lowest 21 m are drawn as a dark foundation, because the page gives a building at most 12 storeys of wall; the real towers are white from top to bottom.
+In truth only three towers of the silo reach 58 m. Two round tanks inside its outline are 44.75 m high, and the rest is 5 to 10 m. The page's facts hold the outline as one building, so it is drawn as one block, far more massive than the real one.
 
 ## 3. Ground, quays and water
 

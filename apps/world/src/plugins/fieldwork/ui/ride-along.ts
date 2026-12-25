@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { COMPONENT_SITE, LANDSCAPE_FRAME } from '../../../core/external-screens.ts'
 import type { OperationalObject } from '../../../core/model/index.ts'
 import { metresApart, type MarksMoved, type MovingMark } from '../../../core/plugins/moving-marks.ts'
+import type { LargePicture } from './large-picture.svelte.ts'
 
 /**
  * What the Dispatch panel and the framed landscape page say to each other.
@@ -10,7 +11,8 @@ import { metresApart, type MarksMoved, type MovingMark } from '../../../core/plu
  * describes its type, and nothing else about the unit. While a person here
  * drives the unit by hand (`eye.hand`), the page says where it is about once a
  * second (`at`), once more standing still when the hand is taken off, or that
- * it cannot be driven there (`refused`). The protocol is written once, in Synergon's repository:
+ * it cannot be driven there (`refused`). Once the ride is over it is told that
+ * nobody looks (`rest`), and keeps what it has built for the next one. The protocol is written once, in Synergon's repository:
  * wiki/50-implementation/framed-page.md.
  */
 /** Whether the unit is driven by hand on the page, or waits meanwhile because the scene is paused. */
@@ -47,6 +49,21 @@ export interface RideMessage {
     | { readonly from: 'behind'; readonly car: string }
   readonly vehicles: ReadonlyArray<RidePlace>
   readonly cars?: RideCars
+}
+
+/** Nobody looks at the page now: it stops drawing and building, forgets whom it was with, and keeps what stands. */
+export const restMessage = { type: 'rest' } as const
+
+/** What a ride's head has of the panel's one frame (RideFrame.svelte). */
+export interface RideLink {
+  /** How often the page has said that it listens; 0 before the first time. Whoever is ridden is told anew after each. */
+  readonly ready: number
+  readonly picture: LargePicture
+  readonly tell: (message: RideMessage) => void
+  /** The keyboard goes to the page, unless somebody is writing. */
+  readonly focus: () => void
+  /** Hears the page's other words, until the answer is called. */
+  readonly heard: (listener: (word: RideWord) => void) => () => void
 }
 
 /** m about whoever is ridden: the cars the page is told of, no more than it draws; and the units it is told of beside one. */

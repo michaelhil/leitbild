@@ -367,6 +367,46 @@ describe('the list by author', () => {
   }, 60_000)
 })
 
+describe('a stored record this release cannot read', () => {
+  test('is refused saying what is wrong (409 scene_unreadable) on read, text, session start and copy; its author\'s list names it and still lists the rest; its author\'s correct send replaces it', async () => {
+    const author = `Kari ${crypto.randomUUID()}`
+    const noted = async (label: string) => {
+      const { scene, token } = await copied(), record = await read(scene)
+      expect((await call('PUT', `/api/scenes/${scene}`, { ...record, arranged: { ...record.arranged, label }, told: { ...record.told, notes: { author } } }, token)).status).toBe(200)
+      return { scene, token }
+    }
+    const good = await noted('Readable'), bad = await noted('Spoiled'), mine = await read(bad.scene)
+    const file = join(dataDir, 'scenes', bad.scene, 'scene.json'), list = `/api/scenes?author=${encodeURIComponent(author)}`
+    // As a release with another form would find it: a label that is no text.
+    await writeFile(file, JSON.stringify({ ...mine, arranged: { ...mine.arranged, label: 5 } }))
+    /** The status alone: an answer that is no JSON has one too. */
+    const status = async (method: string, path: string, body?: unknown) => (await fetch(`${base}${path}`, { method, headers: { 'Content-Type': 'application/json' }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) })).status
+    expect(await status('GET', `/api/scenes/${bad.scene}`)).toBe(409)
+    const refused = await call('GET', `/api/scenes/${bad.scene}`)
+    expect(refused.body.error).toMatchObject({ code: 'scene_unreadable', message: expect.stringContaining(bad.scene) })
+    expect(refused.body.error.details.faults).toEqual([{ code: 'bad-shape', text: 'label: a scene has a label' }])
+    expect(await status('GET', `/api/scenes/${bad.scene}/text`)).toBe(409)
+    expect(await status('POST', `/api/scenes/${bad.scene}/sessions`, {})).toBe(409)
+    expect(await status('POST', '/api/scenes', { from: bad.scene })).toBe(409)
+    // The list goes on without it, and names it to its author only.
+    const listed = await call('GET', list)
+    expect(listed).toMatchObject({ status: 200, body: { scenes: [{ scene: good.scene, label: 'Readable' }], unreadable: [{ scene: bad.scene, view: `/?scene=${bad.scene}` }] } })
+    expect(listed.body.scenes).toHaveLength(1)
+    expect((await call('GET', '/api/scenes?author=Nobody%20at%20all')).body).toEqual({ scenes: [] })
+    // Only its author replaces it, with the file as it was read: at the newest version kept, with its from.
+    expect((await call('PUT', `/api/scenes/${bad.scene}`, mine)).status).toBe(403)
+    expect(await call('PUT', `/api/scenes/${bad.scene}`, { ...mine, told: { ...mine.told, version: 0 } }, bad.token)).toMatchObject({ status: 409, body: { error: { code: 'version', details: { version: 1 } } } })
+    expect(await call('PUT', `/api/scenes/${bad.scene}`, mine, bad.token)).toMatchObject({ status: 200, body: { version: 2 } })
+    expect(await read(bad.scene)).toMatchObject({ arranged: { label: 'Spoiled', from: mine.arranged.from }, told: { version: 2, notes: { author } } })
+    expect((await call('GET', list)).body).toMatchObject({ scenes: [{ scene: bad.scene, version: 2 }, { scene: good.scene }] })
+    expect((await call('GET', list)).body.unreadable).toBeUndefined()
+    // A file that is no JSON names no author: refused the same, and the lists go on.
+    await writeFile(file, '{ "arranged": ')
+    expect((await call('GET', `/api/scenes/${bad.scene}`)).body.error.code).toBe('scene_unreadable')
+    expect((await call('GET', list)).body).toEqual({ scenes: [{ scene: good.scene, label: 'Readable', version: 1, view: `/?scene=${good.scene}` }] })
+  }, 60_000)
+})
+
 test('the requests the scene store replaces are gone: the screens\' list, their runs and ensure, and the prepared scene as it compiles', async () => {
   const world = `/api/workspaces/${RESERVED_WORKSPACE.id}/world`
   for (const [method, path] of [['GET', '/live-surfaces'], ['GET', '/live-surfaces/scenes'], ['POST', '/live-surfaces/ensure'], ['GET', '/prepared-scenes/supply-run']] as const) {
