@@ -1,0 +1,61 @@
+# One bay of the fence round a port: mesh of 2.4 m with three barbed wires on arms that lean outwards. Fictional in name. Its height and topping are what a port
+# authority's guide to the security rules asks for [1]; the panel is one maker's [2], the arm a road authority's drawing [3].
+label = "Security fence"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own words; whatever comes from a source names it."
+
+[properties]
+function = { value = "Shows where the port's secured area begins and keeps people out of it. Ports with ships on international voyages must control who comes in.", label = "What it does" }
+make = { value = "Grovberg", label = "Make", class = "decided", evidence = "A fictional make that stands in for the real ones." }
+model = { value = "GJERDE 24", label = "Model", class = "decided", evidence = "Norwegian for fence; 24 for its height in decimetres. A fictional model that stands in for the real ones." }
+not-drawn = { value = ["Every second and more of the mesh's wires", "Foundations", "Signs", "Corner posts and stays"], label = "Left out", class = "decided", evidence = "Too fine to be seen from fifty metres; the mesh is drawn with fewer, thicker wires." }
+mesh-height = { value = "2.4 m", label = "Height of the mesh", class = "document", evidence = "[1] p. 4: at least 2.40 m, without the topping." }
+height = { value = "2.755 m", range = 0.05, label = "Height with the arms (our own sum)", class = "computed", evidence = "Gap, mesh and the 305 mm by which the arm rises." }
+pitch = { value = "2.52 m", label = "From post to post", class = "document", evidence = "[2] p. 1: at most 2,520 mm for a panel of 2,515 mm." }
+post-width = { value = "60 mm", label = "Post, along the fence", class = "document", evidence = "[2] p. 1" }
+post-depth = { value = "80 mm", label = "Post, across the fence", class = "document", evidence = "[2] p. 1" }
+ground-gap = { value = "50 mm", label = "Gap under the mesh, at most", class = "document", evidence = "[2] p. 2" }
+mesh-opening = { value = "76.2 x 12.5 mm, wires of 4 mm", label = "Mesh of the real panel", class = "document", evidence = "[2] p. 2: too narrow for fingers and toes. Drawn coarser." }
+barbed-wires = { value = "3 count", label = "Barbed wires on top", class = "document", evidence = "[1] p. 4: at least three rows are advised." }
+arm-out = { value = "305 mm", label = "The top wire leans out by", class = "document", evidence = "[3] p. 1: 12 in, at 45 degrees." }
+clear-strip = { value = "2 m", label = "Keep movable things away from the fence by", class = "document", evidence = "[1] p. 6: advised, so that nobody climbs over on them." }
+sources = { value = [
+  "[1] A port authority's standards and recommendations for port security, https://www.hamburg-port-authority.de/fileadmin/user_upload/isps__Standards_recommendations_EN.pdf, read",
+  "[2] A maker's data sheet of a close-mesh security fence, https://www.specifiedby.com/cld-fencing-systems/securus-fixed-barriers/cld--fencing-systems_SECURUS_Specifications_Securus-datasheet.pdf, read",
+  "[3] A road authority's standard drawing of a fence with barbed wire, https://www.oregon.gov/ODOT/Engineering/Details/DET1810.pdf, read",
+], label = "Sources" }
+
+[carried.synergon]   # the heading it stands under
+group = "Ships and harbours"
+
+[types.post]
+is = "machine-part"
+label = "Post with its arm"
+[types.post.properties]
+function = { value = "Holds the mesh and, on an arm that leans outwards, the barbed wires." }
+material = "Steel, galvanized"
+removable = false
+
+[types.mesh]
+is = "machine-part"
+label = "Mesh"
+[types.mesh.properties]
+function = { value = "Lets people look through and nothing else." }
+material = "Welded steel wire, galvanized"
+removable = false
+
+[types.barbed-wire]
+is = "machine-part"
+label = "Barbed wire"
+[types.barbed-wire.properties]
+function = { value = "Keeps people from climbing over." }
+material = "Steel wire, galvanized"
+removable = false
+
+[parts]
+post = { is = "./post" }
+mesh = { is = "./mesh" }
+barbed-wire = { is = "./barbed-wire" }

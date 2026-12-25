@@ -1,7 +1,7 @@
 // A joint that another one moves (shared/pose.ts Follows), and the frames of a tree that has one.
 import { expect, test } from "bun:test";
 import { worldFrames, type KNode } from "./kinematics.ts";
-import { followed, withFollowers, type Follows } from "./pose.ts";
+import { followed, unseen, withFollowers, type Follows } from "./pose.ts";
 
 const follows: Follows = { joint: "J_truck", points: [[0, 0.15], [0.18, 0.15], [0.2, 0]] };
 test("straight lines between the pairs, the end values beyond them", () => {
@@ -20,6 +20,19 @@ test("two may lead: lines between a grid's lines, the second one held at the gri
   expect(withFollowers(joints, { J_lift: 0.5, J_tilt: 1.25 })).toEqual({ J_lift: 0.5, J_tilt: 1.25, J_crank: 60, J_bucket: -0.6 });
   expect(withFollowers(joints, { J_lift: 1, J_tilt: 0.2 })).toEqual({ J_lift: 1, J_tilt: 1, J_crank: 100, J_bucket: -1 });
   expect(withFollowers(joints, { J_lift: 0.5, J_tilt: 9 }).J_tilt).toBe(2);
+});
+test("a part with seen is there only while its joint stands at from or beyond and short of to, and what hangs under it goes with it", () => {
+  const joints = [{ id: "J_sail", neutral: 0 }, { id: "J_boom", neutral: 0 }, { id: "J_far", neutral: 2, follows: { joint: "J_boom", points: [[0, 2], [1, 4]] } as Follows }];
+  const parts = [{ id: "C_hull", parent: null }, { id: "C_set", parent: "C_hull", seen: { joint: "J_sail", from: 0.5 } }, { id: "C_batten", parent: "C_set" }, { id: "S_number", parent: "C_batten" },
+    { id: "C_stowed", parent: "C_hull", seen: { joint: "J_sail", to: 0.5 } }, { id: "C_flag", parent: "C_hull", seen: { joint: "J_far", from: 3, to: 9 } }];
+  const gone = (values: Record<string, number>) => [...unseen(parts, joints, values)].sort();
+  expect(gone({})).toEqual(["C_batten", "C_flag", "C_set", "S_number"]);                       // a joint left out stands neutral
+  expect(gone({ J_sail: 1 })).toEqual(["C_flag", "C_stowed"]);
+  expect(gone({ J_sail: 0.5 })).toEqual(["C_flag", "C_stowed"]);                                // one number shared: never both there, never both away
+  expect(gone({ J_sail: 0.4999995 })).toEqual(["C_flag", "C_stowed"]);                          // a number written to 6 decimals is reached 1e-6 before it
+  expect(gone({ J_sail: 0.49 })).toEqual(["C_batten", "C_flag", "C_set", "S_number"]);
+  expect(gone({ J_boom: 0.5 })).toEqual(["C_batten", "C_set", "S_number"]);                     // a joint that follows another: where that one takes it
+  expect(unseen([{ id: "C_hull", parent: null }], joints, { J_sail: 1 }).size).toBe(0);
 });
 test("the frames of the tree show it", () => {
   const slide = (name: string, axis: number[], lower: number, upper: number, neutral: number, f?: Follows): KNode => ({ name, parent: 0, t: [axis[0]! * neutral, 0, axis[2]! * neutral], q: [0, 0, 0, 1], joint: { type: "prismatic", axis, lower, upper, neutral, locked: !!f, follows: f } });

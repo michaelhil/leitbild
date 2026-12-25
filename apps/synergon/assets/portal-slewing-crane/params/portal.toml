@@ -1,0 +1,17 @@
+# What stands still: the portal on its rails. Metres; X to the water, Y along the quay, Z above the rail. The port publishes 20 t and nothing else [1]; sizes are those of the
+# class [2] [3], fitted to the outline in a photograph [4] whose scale the national laser survey gives [5]: the house's roof stands 16 m over the quay. Good to about a tenth.
+[rail]
+gauge = { value = 10.5, unit = "m", range = 1.5, fact = "gauge", class = "document", tier = "critical", evidence = "[2] [3]: 10.5 m, the usual gauge of such portals; in the national laser survey [5] the real crane's feet stand 9 to 10.5 m apart." }
+[legs]
+across = { value = 5.25, unit = "m", range = 0.8, class = "document", tier = "critical", evidence = "[2]: a base of 10.5 m along the quay: half of it; the survey [5] agrees within a metre." }
+[portal]
+sill = { value = [0.7, 11.8, 1.7, 2.4], unit = "m", class = "photo", tier = "layout", evidence = "[4]: the beam over the bogies on each rail: along X, along Y, from and to." }
+leg = { value = [[2.4, 5.25, 0.95], [4.4, 5.2, 0.95], [5.0, 4.85, 1.0], [7.8, 2.75, 1.1], [10.14, 1.45, 0.8]], unit = "m", range = 0.8, class = "photo", tier = "layout", evidence = "[4] scaled: a leg from the sill to the neck: height, how far out along X and along Y, width. It stands upright to its bend, leans in to the level table and goes on more steeply to the neck." }
+table = { value = [3.25, 6.8, 7.8], unit = "m", range = 0.6, class = "photo", tier = "layout", evidence = "[4] scaled: the deep level box in which the four legs meet, over the lane: half its length and width, from and to. Between it and the neck one sees through under the ring." }
+neck = { value = [1.7, 9.8, 11.2], unit = "m", range = 0.6, class = "photo", tier = "layout", evidence = "[4] scaled: the round neck the legs meet in: radius, from and to." }
+ring = { value = [1.85, 11.2, 11.6], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the slewing ring: radius, from and to." }
+platform = { value = [3.15, 10.2, 0.06], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the round platform under the ring: radius, height, thickness." }
+[fine]
+round = { value = 14, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Sides of a tube or a sheave." }
+small = { value = 7, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Sides of a thin rod or a small pin." }
+detail = { value = 1, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "1 draws what is too small to be seen from afar (cross bars of the boom, wall panels, the cab's inside), 0 leaves it out." }

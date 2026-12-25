@@ -1,0 +1,108 @@
+# A ferry berth for a large double-ended car ferry. Its facts are the shared component's (packages/components/src/common/ferry-berth-right); a size that is drawn too names its fact (`fact` in params/).
+#
+# Frame: metres, radians, right-handed, Z up. The origin is at mean sea level under the bridge's seaward front, on the bridge's centreline; X points towards land, Y to the left of
+# somebody who drives ashore. The side quay lies on the right: every part is the mirror of the berth with its quay on the left (src/), and its parameters are stated as for that one. Everything below zero is under water: piles, towers and the fender panels' legs reach down to the dredged bottom.
+# Names: the component's part "main-girders" is the node C_main_girders.
+# One joint is set: the bridge turns on its bearings (J_bridge). The cylinders hang on true pins and follow by a linkage the build solves; the apron lies on the abutment,
+# and the rubber cones give, by tables.
+
+asset = "ferry-berth-right"
+title = "Ferry berth, quay on the right"
+frame = "Metres, right-handed, Z up. The origin is at mean sea level under the bridge's seaward front, on its centreline; X points towards land, Y to the left."
+groups = ["bridge", "lifting", "quay", "lamps"]
+stage = { min = [-112, -19, -7.5], max = [21, 9, 11] }
+
+# The light version, for a berth seen from a ferry far off: the same parts and joints, rounder things with fewer corners, nothing that is only seen from close (params/light.toml).
+[light]
+groups = ["bridge", "lifting", "quay", "lamps"]
+materials = { mesh_zinc = "zinc_grey", rod_bright = "zinc_grey", machine_grey = "zinc_grey" }
+triangles = 16000
+
+# No [clearance] table: the rubber cones are drawn sinking into their seats as they are squeezed (J_fender_give), which a sweep of rigid parts reads as a collision.
+# The bridge's sweep is worked out in numbers instead (the wiki page says where each part is at the two stops).
+
+[materials]
+zinc_grey     = { color = "#9aa0a3", metallic = 0.5, roughness = 0.55 }   # hot-dip galvanised steel
+deck_coat     = { color = "#4a4d50", metallic = 0.1, roughness = 0.85 }   # the plate deck's wearing coat
+concrete      = { color = "#b4b1a8", metallic = 0.0, roughness = 0.90 }
+signal_yellow = { color = "#e0a81c", metallic = 0.0, roughness = 0.55 }   # kerbs, bollards, ladders, the walkway railing's foot and end posts
+mesh_zinc     = { color = "#9aa0a3", metallic = 0.5, roughness = 0.55, opacity = 0.45 }   # welded mesh, seen through
+machine_grey  = { color = "#6f777c", metallic = 0.2, roughness = 0.50 }   # the cylinders' paint
+rod_bright    = { color = "#c9cdd0", metallic = 0.9, roughness = 0.20 }
+wall_grey     = { color = "#c9c7c0", metallic = 0.0, roughness = 0.70 }   # the machine house
+roof_dark     = { color = "#3b3d40", metallic = 0.1, roughness = 0.60 }
+lamp_clear    = { color = "#e4e9ec", metallic = 0.2, roughness = 0.15 }
+lamp_yellow   = { color = "#b98a14", metallic = 0.0, roughness = 0.25 }
+lamp_green    = { color = "#1d6b33", metallic = 0.0, roughness = 0.25 }
+lamp_red      = { color = "#8e1512", metallic = 0.0, roughness = 0.25 }
+
+[nodes]
+C_ferry_berth = { label = "Ferry berth, quay on the right", assembly = true }
+D_floor = { parent = "C_ferry_berth", label = "Mean sea level under the bridge's seaward front, on its centreline" }
+# ---- the bridge: everything that turns on the bearings. Its parts are told from the bearing axis.
+C_main_girders = { parent = "C_ferry_berth", group = "bridge", label = "Main girders", joints = ["J_bridge"], from = [-35, 8] }
+C_plate_deck = { parent = "C_main_girders", group = "bridge", label = "Plate deck", from = [-35, 30] }
+C_front_beam = { parent = "C_main_girders", group = "bridge", label = "Front beam", from = [-150, 12] }
+C_rear_cross_beam = { parent = "C_main_girders", group = "bridge", label = "Rear cross beam", from = [-150, -10] }
+# the lifting beam is told from the cylinders' lower pins, on the centreline: the linkage pins the rods' own origin to it
+C_lifting_beam = { parent = "C_main_girders", group = "bridge", label = "Lifting beam", pos = ["beam.pin[0] - bridge.reach", "0", "beam.pin[1] - bridge.axis"], from = [-150, -8] }
+C_bridge_railing = { parent = "C_main_girders", group = "bridge", label = "Bridge railing", from = [-35, 15] }
+C_walkway_railing = { parent = "C_main_girders", group = "bridge", label = "Walkway railing", from = [-35, 15] }
+C_roll_gate = { parent = "C_main_girders", group = "bridge", label = "Roll gates", from = [-35, 15] }
+C_apron = { parent = "C_rear_cross_beam", group = "bridge", label = "Apron", joints = ["J_apron"], from = [-35, 40] }
+C_bridge_fender = { parent = "C_main_girders", group = "bridge", label = "Bridge fenders", joints = ["J_fender_give"], from = [-150, -10] }
+D_nose = { parent = "C_front_beam", label = "Tip of the nose at the deck's surface, on the centreline; it moves with the bridge", pos = ["-bridge.reach", "0", "bridge.deck[2] - bridge.axis"] }
+D_slot = { parent = "C_front_beam", label = "Middle of the slot for the ferry's hook, at the deck's surface", pos = ["(nose.slot[0] + nose.slot[1]) / 2 - bridge.reach", "0", "bridge.deck[2] - bridge.axis"] }
+# ---- what lifts it
+C_lifting_tower = { parent = "C_ferry_berth", group = "lifting", label = "Lifting towers", from = [-150, 10] }
+C_tower_stay = { parent = "C_ferry_berth", group = "lifting", label = "Stay of the outer tower", from = [35, 5] }
+C_safety_beam = { parent = "C_ferry_berth", group = "lifting", label = "Safety beam", from = [-150, -5] }
+C_lifting_cylinder = { parent = "C_ferry_berth", group = "lifting", label = "Lifting cylinders", joints = ["J_cylinder"], from = [-150, 10] }
+C_lifting_rod = { parent = "C_lifting_cylinder", group = "lifting", label = "Rods of the lifting cylinders", joints = ["J_rod"] }
+# ---- land and quay
+C_abutment = { parent = "C_ferry_berth", group = "quay", label = "Abutment", from = [-150, -5] }
+C_bearing_seats = { parent = "C_ferry_berth", group = "quay", label = "Bearing seats and cover plate", from = [-150, 20] }
+C_side_quay = { parent = "C_ferry_berth", group = "quay", label = "Side quay", from = [120, 10] }
+C_fender_panel = { parent = "C_ferry_berth", group = "quay", label = "Fender panels", from = [150, 8] }
+C_bollard = { parent = "C_ferry_berth", group = "quay", label = "Bollards", from = [120, 20] }
+C_rescue_ladder = { parent = "C_ferry_berth", group = "quay", label = "Rescue ladders", from = [150, 8] }
+C_machine_house = { parent = "C_ferry_berth", group = "quay", label = "Machine house", from = [150, 12] }
+C_light_mast = { parent = "C_ferry_berth", group = "quay", label = "Light masts", from = [120, 10] }
+# lit: the colour a lamp glows in when it is switched on, lamp: the word that switches it on
+C_lamp_flood = { parent = "C_light_mast", group = "lamps", label = "Floodlights", lit = "#fff1d0", lamp = "flood" }
+C_marker_light = { parent = "C_ferry_berth", group = "lamps", label = "Marker light", from = [150, 8] }
+C_lamp_marker = { parent = "C_marker_light", group = "lamps", label = "Marker light, the lamp", lit = "#ff2010", lamp = "marker" }
+C_signal_lamps = { parent = "C_ferry_berth", group = "lamps", label = "Signal lamps", from = [150, 12] }
+C_signal_power = { parent = "C_signal_lamps", group = "lamps", label = "Signal lamp, white: current from the ferry", lit = "#ffffff", lamp = "ferry-power" }
+C_signal_radio = { parent = "C_signal_lamps", group = "lamps", label = "Signal lamp, yellow: a command arrives", lit = "#ffc21a", lamp = "radio" }
+C_signal_floating = { parent = "C_signal_lamps", group = "lamps", label = "Signal lamp, green: the bridge floats on the ferry", lit = "#2bd24a", lamp = "floating" }
+C_signal_fault = { parent = "C_signal_lamps", group = "lamps", label = "Signal lamp, red: a fault (assumed)", lit = "#ff2010", lamp = "fault" }
+# ---- places for what joins on
+D_road = { parent = "C_ferry_berth", label = "Where the land's road begins, on the centreline at the quay's level", pos = ["quay.span[1]", "0", "levels.quay"] }
+D_walkway = { parent = "C_ferry_berth", label = "Where the land's footway begins, in the middle of the walkway", pos = ["quay.span[1]", "walkway.side * (walkway.at + bridge.half) / 2", "levels.quay"] }
+D_fender_line = { parent = "C_ferry_berth", label = "The fenders' face at the bridge's front, at mean sea level", pos = ["0", "walkway.side * quay.face", "0"] }
+D_mooring_1 = { parent = "C_ferry_berth", label = "Place of the inner mooring unit, at the quay's front", pos = ["berth.mooring[0]", "walkway.side * quay.edge", "levels.quay"] }
+D_mooring_2 = { parent = "C_ferry_berth", label = "Place of the outer mooring unit, at the quay's front", pos = ["berth.mooring[1]", "walkway.side * quay.edge", "levels.quay"] }
+D_charger = { parent = "C_ferry_berth", label = "Place of the charging tower, on the quay", pos = ["berth.charger[0]", "walkway.side * (quay.edge + berth.charger[1])", "levels.quay"] }
+
+[joints]
+# the one joint somebody sets: plus is the nose up. A run or a scene sets it; it has no signal word.
+J_bridge = { type = "revolute", axis = [0,1,0], pos = ["bridge.reach", "0", "levels.quay + bridge.axis"], lower = "-stops.down", upper = "stops.up", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Down", "Up"] }
+# the apron lies on the abutment's plate; the cones are squeezed against its wall as the bridge goes up
+J_apron = { type = "revolute", axis = [0,1,0], pos = ["bridge.apron_hinge[0] - bridge.reach", "0", "bridge.apron_hinge[1] - bridge.axis"], lower = "apron_table.turn[12]", upper = "apron_table.turn[0]", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_bridge", points = [["apron_table.at[0]","apron_table.turn[0]"],["apron_table.at[1]","apron_table.turn[1]"],["apron_table.at[2]","apron_table.turn[2]"],["apron_table.at[3]","apron_table.turn[3]"],["apron_table.at[4]","apron_table.turn[4]"],["apron_table.at[5]","apron_table.turn[5]"],["apron_table.at[6]","apron_table.turn[6]"],["apron_table.at[7]","apron_table.turn[7]"],["apron_table.at[8]","apron_table.turn[8]"],["apron_table.at[9]","apron_table.turn[9]"],["apron_table.at[10]","apron_table.turn[10]"],["apron_table.at[11]","apron_table.turn[11]"],["apron_table.at[12]","apron_table.turn[12]"]] } }
+J_fender_give = { type = "prismatic", axis = [-1,0,0], pos = ["0", "0", "0"], lower = "0", upper = "fender.give", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_bridge", points = [["-stops.down","0"],["0","0"],["stops.up","fender.give"]] } }
+# the cylinders hang on the towers' pins and their rods' eyes sit on the lifting beam's pins ([loops])
+J_cylinder = { type = "revolute", axis = [0,1,0], pos = ["tower.pin[0]", "0", "levels.quay + tower.pin[1]"], neutral = "0", kind = "adjustment", evidence = "inferred", locked = true }
+J_rod = { type = "prismatic", axis = [0,0,-1], pos = ["0", "0", "-cylinder.closed"], lower = "0", upper = "cylinder.stroke", neutral = "sqrt((tower.pin[0] - beam.pin[0]) * (tower.pin[0] - beam.pin[0]) + (tower.pin[1] - beam.pin[1]) * (tower.pin[1] - beam.pin[1])) - cylinder.closed", kind = "adjustment", evidence = "inferred", locked = true }
+
+[loops.lift]
+leaders = ["J_bridge"]
+moves = ["J_cylinder", "J_rod"]
+pins = [["C_lifting_rod", "C_lifting_beam"]]   # parts, not datums: the light version has no datums
+
+[motion]
+J_bridge = ["C_main_girders", "C_plate_deck", "C_front_beam", "C_rear_cross_beam", "C_lifting_beam", "C_bridge_railing", "C_walkway_railing", "C_roll_gate", "C_apron", "C_bridge_fender", "D_nose", "D_slot"]
+J_apron = ["C_apron"]
+J_fender_give = ["C_bridge_fender"]
+J_cylinder = ["C_lifting_cylinder", "C_lifting_rod"]
+J_rod = ["C_lifting_rod"]

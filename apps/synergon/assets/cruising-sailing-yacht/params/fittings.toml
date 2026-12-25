@@ -1,0 +1,48 @@
+# What is fitted to the hull: rudders, engine and propeller, wheels, rails, winches, and the plain inside. Places as in hull.toml, in metres.
+
+[rudder]
+at = { value = [-4.5, 0.87, 0.03], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Drawing: where the port rudder's stock comes out of the hull: 0.65 m ahead of the stern, 0.87 m from the middle." }
+cant = { value = 15, unit = "deg", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: each rudder leans outward by this, so that the lee one stands upright when the boat heels. Not published." }
+angle = { value = 35, unit = "deg", fact = "rudder-angle", class = "document", tier = "critical", evidence = "The component's fact." }
+blade = { value = [[0, 0.11, 0.44, 0.062], [1.04, 0.05, 0.26, 0.036]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Drawing, side view: the blade at its head and at its tip: distance down the stock, its front edge ahead of the stock, its length, its thickness. The tip is 0.97 m below the water." }
+facets = { value = 8, unit = "count", fine = true, class = "invented", tier = "cosmetic", evidence = "Points along each side of the blade's section." }
+
+[wheel]
+turns = { value = 2, unit = "1", class = "document", tier = "layout", evidence = "The component's fact: from one side to the other." }
+at = { value = [-4.18, 0.7, 1.5], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Drawing, deck plan: the middle of the port wheel. Its height is ours: a hand's reach for someone seated behind it." }
+rim = { value = [0.36, 0.013], unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Own: radius of the wheel and of its tube. Wheels of 0.66 to 0.76 m are fitted to boats of this size; this one's is not published." }
+spokes = { value = [5, 0.008], unit = "1", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how many spokes, and their radius in metres." }
+hub = { value = [0.04, 0.07], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius and length of the hub." }
+pedestal = { value = [0.16, 0.14, 0.13], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the pedestal's size along and across the boat, and how far ahead of the wheel its middle is. It stands on the cockpit sole and ends just above the hub." }
+facets = { value = [40, 8], unit = "count", fine = true, class = "invented", tier = "cosmetic", evidence = "Facets round the wheel, and round its tube." }
+
+[engine]
+block = { value = [-2.4, -1.85, 0.22, -0.2, 0.35], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Drawing, inside plan: the engine under the cockpit steps: from and to along the boat, half its width, from and to in height. Its maker's sheet gives a box of about this size." }
+leg = { value = [-2.5, 0.3, 0.07, -0.25, -0.75], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Drawing, side view: the drive leg: where it is along the boat, its length and thickness, its top inside the hull and the propeller's axis below the water." }
+gear = { value = [0.36, 0.055], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: length and radius of the gear case at the leg's foot." }
+
+[prop]
+radius = { value = 0.2, unit = "m", range = 0.02, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Own: 16 inches across, usual for this engine. The builder does not publish it." }
+blade = { value = [[0.14, -0.4], [0.5, -0.62], [0.9, -0.42], [1, 0], [0.9, 0.42], [0.5, 0.62], [0.14, 0.4]], unit = "ratio", class = "invented", tier = "cosmetic", evidence = "Own: a blade's outline: distance from the axis as a share of the radius, and half its width as a share of the hub's length." }
+hub = { value = [0.03, 0.1], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius and length of the hub." }
+pitch = { value = 28, unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far a blade is turned out of the plane it sweeps." }
+thick = { value = 0.008, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness of a blade." }
+turn = { value = 64, unit = "rad", class = "invented", tier = "cosmetic", evidence = "A little over ten turns each way: whoever spins it does so by its name. Not a whole number of turns, so that its end can be told from its rest." }
+
+[rails]
+height = { value = [0.6, 0.3], unit = "m", class = "assumed", basis = "standard_default", tier = "layout", evidence = "Own: the upper wire and the rails are 0.6 m above the deck, the lower wire 0.3 m. Usual on yachts of this size." }
+inset = { value = 0.06, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the posts stand this far inside the deck's edge." }
+tube = { value = [0.0125, 0.004], unit = "m", class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Own: radius of rail and posts, and of the wires as drawn." }
+posts = { value = [-0.62, -0.42, -0.2, 0.02, 0.24, 0.46, 0.66], unit = "ratio", fine = true, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Drawing, deck plan: where the posts stand along the boat, on each side." }
+bow = { value = [0.8, 0.9, 0.985], unit = "ratio", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Drawing: the rail round the bow: its two legs on each side and its front along the boat." }
+stern = { value = [-0.8, -0.9, -0.985, 0.45], unit = "ratio", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Drawing: the rail round the stern: its legs on each side along the boat, where it turns across, and in metres how far from the middle each half ends: the way through to the stern stays open." }
+
+[winch]
+at = { value = [[-2.8, 1.29, 1.5], [-1.85, 0.6, 1.685]], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Drawing, deck plan: the port ones: for the headsail's sheet on the coaming, for the halyards on the cabin roof." }
+shape = { value = [[0, 0], [0.075, 0], [0.075, 0.03], [0.055, 0.045], [0.052, 0.12], [0.07, 0.14], [0.07, 0.165], [0, 0.165]], unit = "m", class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "Own: half its section: radius, height. The size sold as 40." }
+facets = { value = 14, unit = "count", fine = true, class = "invented", tier = "cosmetic", evidence = "Facets round a winch." }
+
+[inside]
+sole = { value = [-1.9, 3.0, -0.24, 0.02], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Drawing, inside plan: the cabin floor: from and to along the boat, its height (below the water), its thickness." }
+bulkheads = { value = [-1.95, 1.55], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Drawing, inside plan: the bulkhead behind the cabin and the one at the mast." }
+steps = { value = 8, unit = "count", fine = true, class = "invented", tier = "cosmetic", evidence = "Places along the floor's edge on each side." }

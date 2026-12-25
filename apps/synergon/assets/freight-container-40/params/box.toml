@@ -1,0 +1,28 @@
+# Frame, walls and roof of the forty-foot box. Lengths are the standard's and one maker's (packages/components/src/common/freight-container, its sources).
+# What the two sizes of box share names its fact there, so that the two cannot drift apart.
+[box]
+size = { value = [12.192, 2.438, 2.591], unit = "m", fact = ["length", "width", "height"], class = "document", tier = "critical", evidence = "The component's fact. Outside length, width and height." }
+fitting = { value = [178, 162, 118], unit = "mm", fact = ["fitting-length", "fitting-width", "fitting-height"], class = "document", tier = "layout", evidence = "The component's fact. A corner fitting: along the box, across it, high." }
+back = { value = [4, 6, 17], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "How far the steel stands back from the fittings: at the sides and ends, at the roof, underneath." }
+post = { value = [150, 120, 49], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: a corner post as a full bar: along the box, across it at the closed end, across it at the doors, where it leaves the stated opening of 2.34 m. The real one is folded plate." }
+bottom_rail = { value = [48, 172], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: a bottom side rail as a full bar: how wide, and its upper edge above the ground, level with the floor." }
+top_rail = { value = [60, 60], unit = "mm", basis = "cross_instance", class = "assumed", tier = "layout", evidence = "A top side rail: a square tube of 60 mm, drawn as a full bar." }
+end_rail = { value = [60, 172, 133], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own sum: the rails across the two ends: how thick, the lower one's upper edge above the ground, how high the upper one is. Between them lies the stated door opening of 2.28 m." }
+sheet = { value = 2, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Walls, front and roof are drawn alike; the real sheets have 1.6 to 2 mm." }
+set_back = { value = 6, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far the walls' outer flats stand behind the posts and rails." }
+edge = { value = 4, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: broken edges." }
+[wall]
+side = { value = [36, 278, 72, 68], unit = "mm", fact = ["rib-depth", "rib-pitch", "rib-flat", "rib-slope"], class = "document", tier = "critical", evidence = "The component's fact. Depth, pitch, outer flat, slope of the side walls." }
+front = { value = [45.6, 250, 110, 18], unit = "mm", class = "document", tier = "layout", evidence = "The same for the front." }
+roof = { value = [20, 209, 91, 13.5], unit = "mm", class = "document", tier = "layout", evidence = "The same for the roof, whose ribs run across." }
+[pocket]
+count = { value = 0, unit = "count", class = "document", tier = "layout", evidence = "None: a forty-foot box is lifted by its corners." }
+size = { value = [2050, 360, 115, 30], unit = "mm", class = "document", tier = "layout", evidence = "From middle to middle, wide, high, underside above the ground. Read by the twenty-foot box." }
+[fine]
+inside = { value = 1, unit = "count", fine = true, class = "invented", tier = "cosmetic", evidence = "1: closed plates with edges and hinges; 0: open sheets, seen from outside only." }
+fittings = { value = 1, unit = "count", fine = true, class = "invented", tier = "cosmetic", evidence = "1: with corner fittings; 0: the posts run through." }
+pockets = { value = 1, unit = "count", fine = true, class = "invented", tier = "cosmetic", evidence = "1: fork pockets cut into the rail, where the box has any." }
+roof = { value = 1, unit = "count", fine = true, class = "invented", tier = "cosmetic", evidence = "1: a ribbed roof; 0: a flat one." }
+points = { value = 4, unit = "count", fine = true, class = "invented", tier = "cosmetic", evidence = "Points a corrugation: 4 its flats and slopes, 2 a zigzag." }
+round = { value = 12, unit = "count", fine = true, class = "invented", tier = "cosmetic", evidence = "Corners round a locking bar." }
+crease = { value = 25, unit = "deg", fine = true, class = "invented", tier = "cosmetic", evidence = "Above it an edge is drawn sharp." }

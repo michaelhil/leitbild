@@ -1,0 +1,15 @@
+# What stands on the girder. X and Z as in the whole crane.
+[house]
+machinery = { value = [-29.2, -22.7, 1.35, 3.0], unit = "m", range = 0.7, class = "photo", tier = "layout", evidence = "[2] scaled, [7]: the rearmost house: from and to along X, half its width, height." }
+electrical = { value = [[-16.1, -9.9, 1.25, 2.6], [-6.3, -2.4, 1.25, 2.6], [2.6, 6.2, 1.25, 2.2]], unit = "m", range = 1.0, class = "photo", tier = "layout", evidence = "[2] scaled, [7]: the three others, the same." }
+deck = { value = [[-29.5, -20.3, 1.75, 0.15], [0.25, 0.15, 0.15]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the floor frame under the machinery house, its hoist frame and the small jib crane: from and to along X, half its width, thickness; and the same under the others: beyond the house along X and across, thickness." }
+rib = { value = [0.05, 0.03, 0.45], unit = "m", class = "photo", tier = "cosmetic", evidence = "[2]: upright ribs of the walls: width, depth, distance." }
+roof = { value = [0.08, 0.12], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a roof's overhang and thickness." }
+door = { value = [0.9, 2.05, 0.05], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a door on each house's long side: width, height, thickness." }
+louvre = { value = [1.2, 0.9, 1.3, 0.05], unit = "m", class = "photo", tier = "cosmetic", evidence = "[2]: air inlets beside the door: width, height, foot above the floor, thickness." }
+[frame]
+post = { value = [-27.3, 1.6, 0.6, 43.7, 0.28], unit = "m", range = 1.0, class = "photo", tier = "layout", evidence = "[7]: the highest cell of the crane's rear stands 44.8 m over the quay; [2] scaled: the hoist frame over the machinery house, by which its machines are lifted out: X of its posts, half their distance, their depth along X, their top, their width." }
+brace = { value = [-20.6, 0.13], unit = "m", class = "photo", tier = "layout", evidence = "[2] scaled: its two slanting tubes: X of their feet, radius." }
+arm = { value = [-29.4, -25.8, 0.24, 0.34], unit = "m", class = "photo", tier = "layout", evidence = "[2]: the beam on top that carries the hoist: from and to along X, width, height." }
+hoist = { value = [0.7, 0.45, 0.45, -28.7], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the hoist under that beam: long, wide, high, X of its middle." }
+jib = { value = [-21.3, 0.14, 2.9, 3.2, 0.16, 0.3], unit = "m", class = "photo", tier = "cosmetic", evidence = "[2] scaled: a small jib crane beside it: X of its post, radius, height, length and thickness of its arm, its hoist's distance from the arm's end." }

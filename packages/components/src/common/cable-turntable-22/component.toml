@@ -1,0 +1,159 @@
+# A small outdoor turntable for sea cable, 22 m across: the kind of the 38 m one (../cable-turntable), with a smaller table's sizes. Fictional in name. Three of its size stand at the
+# west shore of the cable works at Halden, beside the public road, in the laser map; the open map does not have them.
+#
+# Does the value set fit together? (own arithmetic)
+#   what it holds   round a core of 1.8 m, inside the wall, 2.3 m deep: pi x (10.7^2 - 1.8^2) x 2.3 = 800 m3; at 2,100 to 2,750 kg a cubic metre 1,700 to 2,200 t. With a wall of 5 m the
+#                   same table would be of the class of 5,000 t.
+label = "Cable turntable, 22 m"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own judgement, read from no source."
+
+[properties]
+function = { value = "Stores a length of sea cable that no reel can hold: the cable is laid in flat turns as the table turns, and led out the same way to the ship. A thick cable must not be bent too tight, and must not be twisted: so the table turns, not the cable.", label = "What it does" }
+make = { value = "Grovberg", label = "Make", class = "decided", evidence = "A fictional make and model that stands in for the real ones." }
+model = { value = "KARUSELL 22", label = "Model", class = "decided", evidence = "Karusell is Norwegian for carousel; 22 is its width in metres. A fictional make and model that stands in for the real ones." }
+not-drawn = { value = ["The way of rollers that brings the cable", "Cables and pipes to the drives", "Signs"], label = "Left out", class = "decided", evidence = "Its place brings them." }
+diameter = { value = "22 m", range = 0.6, label = "Table, across", class = "document", evidence = "[1] Three round decks at the west shore of the works, about 22 to 23 m." }
+deck-height = { value = "1.2 m", range = 0.4, label = "Deck, over the ground (our own)", evidence = "Hidden by the basket in the laser map; a little lower than the large table's." }
+wall-height = { value = "3.5 m", range = 0.5, label = "Top of the basket wall, over the ground", class = "document", evidence = "[1] Two of the three; the third ends at 1.4 m." }
+crane-height = { value = "12 m", range = 0.6, label = "Height with arm and crane", class = "document", evidence = "[1] From the surface model." }
+core-radius = { value = "1.8 m", range = 0.4, label = "Radius of the core", class = "document", evidence = "[2] A published basket for 4,000 t has a core 3.6 m across." }
+cable-aboard = { value = "1500 t", range = 300, label = "The coil as drawn", class = "computed", evidence = "Its volume, 580 m3, at 2.1 to 2.7 t a cubic metre." }
+sources = { value = [
+  "[1] The mapping authority's height data through its open services: laser surface model and terrain model, https://hoydedata.no, read",
+  "[2] A basket's data sheet, read in the survey of the equipment, https://www.jandenul.com/sites/default/files/public/Cable%20carousel%20%28EN%29.pdf, read",
+], label = "Sources" }
+
+[carried.synergon]   # the heading it stands under
+group = "Cable works"
+
+[parts]
+foundation = { is = "./foundation" }
+wheels = { is = "./wheels" }
+drives = { is = "./drives" }
+deck = { is = "./deck" }
+basket = { is = "./basket" }
+core = { is = "./core" }
+cable = { is = "./cable" }
+loading-tower = { is = "./loading-tower" }
+ladder = { is = "./ladder" }
+cabin = { is = "./cabin" }
+puller = { is = "./puller" }
+loading-arm = { is = "./loading-arm" }
+cable-run = { is = "./cable-run" }
+crane = { is = "./crane" }
+
+[types.foundation]
+is = "machine-part"
+label = "Foundation"
+[types.foundation.properties]
+function = { value = "A ring under each ring of wheels." }
+material = "Reinforced concrete"
+removable = false
+
+[types.wheels]
+is = "machine-part"
+label = "Wheels"
+[types.wheels.properties]
+function = { value = "Carry the deck and what lies on it." }
+material = "Steel"
+removable = false
+
+[types.drives]
+is = "machine-part"
+label = "Drives"
+[types.drives.properties]
+function = { value = "Two motors opposite each other turn the table through a toothed ring." }
+material = "Steel"
+removable = false
+
+[types.deck]
+is = "machine-part"
+label = "Deck"
+[types.deck.properties]
+function = { value = "The floor that turns." }
+material = "Steel"
+removable = false
+
+[types.basket]
+is = "machine-part"
+label = "Basket wall"
+[types.basket.properties]
+function = { value = "Keeps the coil in. Posts with rails between them: the wall is open, and the cable is seen from outside." }
+material = "Painted steel"
+removable = false
+
+[types.core]
+is = "machine-part"
+label = "Core and column"
+[types.core.properties]
+function = { value = "The cable is laid round it. Its radius is the tightest turn the cable may take. The column carries wires and signals to the deck." }
+material = "Painted steel"
+removable = false
+
+[types.cable]
+is = "machine-part"
+label = "Coiled cable"
+[types.cable.properties]
+function = { value = "Laid turn beside turn, layer on layer." }
+material = "Cable with an outer jacket of plastic"
+removable = false
+
+[types.loading-tower]
+is = "machine-part"
+label = "Loading tower"
+[types.loading-tower.properties]
+function = { value = "Stands still beside the table and carries arm, puller and cabin." }
+material = "Painted steel"
+removable = false
+
+[types.ladder]
+is = "machine-part"
+label = "Ladder"
+[types.ladder.properties]
+function = { value = "The way up." }
+material = "Galvanised steel"
+removable = false
+
+[types.cabin]
+is = "machine-part"
+label = "Operator's cabin"
+[types.cabin.properties]
+function = { value = "From here one sees into the basket, and sets the pace of table and puller." }
+material = "Metal sheet, glass"
+removable = false
+
+[types.puller]
+is = "machine-part"
+label = "Puller"
+[types.puller.properties]
+function = { value = "Two belts hold the cable between them and draw it in or pay it out." }
+material = "Steel, rubber"
+removable = false
+
+[types.loading-arm]
+is = "machine-part"
+label = "Loading arm"
+[types.loading-arm.properties]
+function = { value = "Leads the cable over the wall and down to the coil, in a curve no tighter than it bears." }
+material = "Painted steel"
+removable = false
+
+[types.cable-run]
+is = "machine-part"
+label = "Cable on its way in"
+[types.cable-run.properties]
+function = { value = "The end between the works and the coil." }
+material = "Cable with an outer jacket of plastic"
+removable = false
+
+[types.crane]
+is = "machine-part"
+label = "Crane"
+[types.crane.properties]
+function = { value = "Lifts tools and the cable's end." }
+material = "Painted steel"
+removable = false

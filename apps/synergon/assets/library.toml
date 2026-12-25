@@ -24,6 +24,8 @@
 # What it plays in a world: a vehicle of the road, which the street engine drives (packages/street) and the Norway page offers a visitor to
 # drive (worlds/norway/vehicle.ts: every asset that states it, the usual one first). Its model's frame and joints say the rest.
 [roles.road-vehicle]
+# What it plays in a world: a vessel on water. Its origin and D_floor lie on its design waterline; the vessel run moves it.
+[roles.vessel]
 
 # The unit the parameter loader (generator/params.ts) knows and the library's table (packages/components/src/units.toml)
 # does not; the lifted views (generator/lift.ts) write values in the units they were written in.

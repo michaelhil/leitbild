@@ -1,0 +1,15 @@
+# What the run of a vessel needs beside the vessel: how orders are given and taken on the practice water.
+# How a vessel moves is the law's (packages/sea of the house), from the vessel's own facts; its rules for a fact nobody states are its own.
+label = "Orders and handles for one vessel on the practice water"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own choice for practice; read from no source."
+
+[properties]
+order-delay = { value = "1 s", allowed = [0, 30], label = "Time from an order until the steersman acts on it", evidence = "Own choice: an order is repeated before the wheel goes over. A scene with a bridge team sets its own." }
+course-step = { value = "5 deg", allowed = [1, 45], label = "One step of the ordered course", evidence = "Own choice: courses are ordered in whole fives." }
+speed-step = { value = 1, allowed = [0.1, 10], label = "One step of the ordered speed, in knots", evidence = "Own choice: speeds are ordered in whole knots." }
+order-pace = { value = "0.4 s", allowed = [0.1, 5], label = "Time from one step of an order to the next while its lever is held", evidence = "Own choice: slow enough to count the steps." }
+handle-time = { value = "2 s", allowed = [0.2, 20], label = "Time a hand takes to move the thrust handle from stop to its end", evidence = "Own choice." }

@@ -1,0 +1,61 @@
+# A cantilever sliding gate for a port's fence. Its leaf hangs clear of the road on two roller stations beside the opening; the tail behind them balances it. Fictional in
+# name. Lengths are one maker's for an opening of 6 m [1].
+label = "Sliding gate"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own words; whatever comes from a source names it."
+
+[properties]
+function = { value = "Shuts the road through the fence. It touches no rail in the road, so that snow, gravel and railway tracks do not stop it.", label = "What it does" }
+make = { value = "Grovberg", label = "Make", class = "decided", evidence = "A fictional make that stands in for the real ones." }
+model = { value = "PORT 6", label = "Model", class = "decided", evidence = "Norwegian for gate; 6 for its opening in metres. A fictional model that stands in for the real ones." }
+not-drawn = { value = ["Motor and control box", "Rollers", "Safety edges and light beams", "Barbed wire on top"], label = "Left out", class = "decided", evidence = "Too small to be seen from fifty metres." }
+opening = { value = "6 m", label = "Clear opening", class = "document", evidence = "[1] p. 7: a size of the series; two lorries do not pass each other in it." }
+height = { value = "2.45 m", label = "Top of the leaf over the ground", class = "decided", evidence = "As high as the fence's mesh: a gate is to be as high as the fence without its topping [2] p. 8." }
+tail = { value = "2.4 m", label = "Tail beyond the opening", class = "document", evidence = "[1] p. 7: the leaf is 8.40 m long." }
+length = { value = "8.4 m", label = "Length of the leaf with its tail", class = "document", evidence = "[1] p. 7" }
+space = { value = "15.21 m", label = "Length it needs along the fence, open or shut", class = "document", evidence = "[1] p. 7" }
+beam-width = { value = "165 mm", label = "Bottom beam, across", class = "document", evidence = "[1] p. 7" }
+beam-height = { value = "200 mm", label = "Bottom beam, high", class = "document", evidence = "[1] p. 7" }
+ground-gap = { value = "100 mm", label = "Gap under the leaf", class = "document", evidence = "[1] p. 7" }
+mass = { value = "600 kg", label = "Weight of the leaf, at a height of 2 m", class = "document", evidence = "[1] p. 7" }
+opening-speed = { value = "0.25 m/s", label = "Speed of the leaf", class = "document", evidence = "[3] p. 2: another maker's; 24 s for 6 m." }
+sources = { value = [
+  "[1] A maker's catalogue of sliding gates, https://www.aeconline.ae/sliding-gates-catalogue-1024816/file-files/84477-Hofschiebetore-E.pdf, read",
+  "[2] A port authority's standards and recommendations for port security, https://www.hamburg-port-authority.de/fileadmin/user_upload/isps__Standards_recommendations_EN.pdf, read",
+  "[3] Another maker's data sheet of a sliding gate, https://www.specifiedby.com/heras-perimeter-protection-ltd/the-igate-sets-new-standards-as-regards-design-functionality-and-safety/en-3b1m-13-datasheet-igate_0ad8cf98.pdf, read",
+], label = "Sources" }
+
+[carried.synergon]   # the heading it stands under
+group = "Ships and harbours"
+
+[types.leaf]
+is = "machine-part"
+label = "Leaf with its tail"
+[types.leaf.properties]
+function = { value = "What moves: a frame with upright bars on a hollow bottom beam. The rollers run inside the beam." }
+material = "Steel, painted"
+removable = false
+
+[types.portal]
+is = "machine-part"
+label = "Portal with the rollers"
+[types.portal.properties]
+function = { value = "Two frames beside the opening that carry and guide the leaf." }
+material = "Steel, painted"
+removable = false
+
+[types.closing-post]
+is = "machine-part"
+label = "Closing post"
+[types.closing-post.properties]
+function = { value = "The leaf runs against it and is held there when the gate is shut." }
+material = "Steel, painted"
+removable = false
+
+[parts]
+leaf = { is = "./leaf" }
+portal = { is = "./portal" }
+closing-post = { is = "./closing-post" }

@@ -1,0 +1,290 @@
+# One barrier unit for the land end of a car-ferry quay bridge: a steel box with the drive, one lifting arm, and a red stop signal on a post beside it.
+# Two units, facing each other, close a bridge of 12 m between its railings: the roadway and the walkway. Fictional ("Grovberg BOM 6"): no real barrier has all these values.
+# For understanding and planning, not for carrying out work.
+#
+# What is published for a ferry quay ([1], [2], [3]): a gear motor of 0.25 kW on a stand, with a counterweight and two sets of limit switches, in a box of steel; an arm
+# of glass-fibre plastic or aluminium with red reflecting fields of 500 mm; two arms as a pair on a bridge wider than 6 m; what it is locked against; how the crew drives it.
+# Everything else in the box is ours, drawn the way barriers of this size are built ([6] to [9]): the fork, the gear segment and pinion, the lever with its plates, the crank.
+# The signal is ours too. No ferry handbook asks for one and the barriers of the crossing we looked at are recorded without ([10]); this one follows the general rule for a
+# barrier that closes a road ([4]). The arm's height and its time are borrowed from the rule for barriers on roads of 60 km/h and more ([5]), which does not cover a ferry quay.
+#
+# Does the value set fit together? (own arithmetic)
+#   arm         a tube of 120 x 80 mm with a wall of 3 mm is 1,164 mm2 of aluminium: 3.14 kg/m. 5.5 m of it, with end caps and foil: 18 kg, its middle 3.25 m from the shaft.
+#   sag         held at one end only, on its way up: 3.14 kg/m over 5.5 m with 1.2 kg of leg at the tip, stiffness 70 GPa x 2.38e6 mm4: 21 + 4 = 25 mm at the tip, and about
+#               15 more because the fork gives: its cross tube of 60 x 80 x 5 mm twists (280 N.m on each half) and its bars bend, and 5 for the shaft's own twist. 45 mm. [5] allows a hundredth of the length, 55 mm. Down, it stands on its leg.
+#   balance     arm 18 kg x 3.25 m = 58.5, leg 1.2 x 5.9 = 7.1, fork 7.6: 73.2 kg at one metre (720 N.m). Six plates of 21 kg at 0.50 m = 63, the lever 2.9: 65.9 (650 N.m),
+#               0.90 of the arm's side. The arm is meant to be the heavier, here by about 70 N.m. No document gives an arm's weight, and a third off either way is
+#               190 N.m: a real unit is weighed and its plates chosen after that.
+#   drive       90 degrees in 10 s is 1.5 turns a minute at the shaft; a motor of 1,400 turns a minute needs 933 to 1: about 155 in the gear unit and 6 at the gear segment.
+#               0.25 kW, of which a worm that holds by itself passes on about a third (0.35), gives about 560 N.m at the shaft. Ice of 2 kg on every metre of the arm ([5]) asks for 350 N.m.
+#   tip         a quarter circle of 6.0 m in 10 s: 0.94 m/s on average.
+#   weight      the parts below add up to 544 kg.
+# Page numbers are those printed on the pages.
+label = "Ferry quay barrier"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+function = { value = "Closes the land end of a ferry quay bridge while no ferry lies at it, so that nobody drives or walks on to a bridge that hangs over open water. One arm lifts from level to upright; two units close a wide bridge between them. It stops cars. To somebody on foot it is a sign and no fence: one can pass under the arm and through the gap between the tips.", label = "What it does" }
+sources = { value = [
+  "[1] Road authority's handbook on ferry quays, electro-hydraulic control systems (V432), 2017, https://kudos.dfo.no/dokument/13d98358-c8bb-43e2-bd11-bec37472029e, read",
+  "[2] Road authority's handbook on ferry quays, design (V431), 2023, https://viewers.vegnorm.vegvesen.no/product/859980/nb, read",
+  "[3] Standard ferry quay bridges 2, electro-hydraulic control systems (handbook 175), 1996, superseded, https://kudos.dfo.no/dokument/69ad1ccc-8558-4e2c-a7f4-d252036374f5, read",
+  "[4] Road authority's standard for traffic signal installations (N303), 2026, https://kudos.dfo.no/dokument/a1b3f4ff-3b93-4bb2-bc57-71551ea73c3a, read",
+  "[5] Road authority's standard for safe roadsides and road safety equipment (N101), 2025, chapter 6, controllable road barriers on roads of 60 km/h and more, https://viewers.vegnorm.vegvesen.no/product/860031/nb, read",
+  "[6] A maker's data sheet, barrier for openings of 6 to 14 m, https://www.automatic-systems.com/ier-content/uploads/2018/03/bl52-ft-en-10.pdf, read",
+  "[7] A second maker's operating instructions, barriers for openings of 6 to 10 m, https://magneticgateopeners.com/store/pdfs/access-xl-xl2-xxl.pdf, read",
+  "[8] A third maker's installation manual, barrier with counterweight plates for openings up to 12 m, https://cdn.shopify.com/s/files/1/0801/5380/5078/files/1628782329Came-Gard12-Barrier-Manual__1.pdf, read",
+  "[9] A fourth maker's installation and maintenance manual, crossing gate with counterweights, https://assets.new.siemens.com/siemens/assets/api/uuid:45bda1d4-eed3-4e09-acdc-02efabb3317c/siemens-074050-rev-f-s-60-crossing-gate.pdf, read",
+  "[10] National road database, object type 23 (road barrier) at the two landings of one crossing, read through its open interface, https://nvdbapiles.atlas.vegvesen.no/, read",
+  "[11] Road authority's technical requirements for traffic safety equipment (R310), 2014, https://kudos.dfo.no/dokument/b280d1e1-8332-490c-bc68-d8a53d8ea67d, read",
+], label = "Sources" }
+# what it closes
+pair-above = { value = "6 m", label = "Bridge width above which two arms close it as a pair", class = "document", evidence = "[1] p. 26 and p. 32: on bridges wider than 6 m two arms as a pair are advised, two alike, each with its own control. A long arm's tip is fast enough to hurt people on foot, and the longest arms work badly in strong wind." }
+bridge-width = { value = "12 m", label = "Bridge that a pair of these closes, between its railings", class = "decided", evidence = "The widest standard bridge. The roadway on it is 10.6 m and a walkway of 1.4 m lies inside one railing: the pair closes both." }
+arm-reach = { value = "6 m", range = 0.05, label = "From the shaft to the tip of the arm", class = "decided", evidence = "Ours. No length is published for a pair. The two arms of a real pair on a 12 m bridge are recorded as 5.61 and 5.65 m ([10]); [3] p. 7 gives single arms of 5.3, 7.8 and 9.8 m for bridges of 4.5, 7 and 9 m." }
+arm-length = { value = "5.5 m", range = 0.05, label = "Length of the arm itself, from the fork to its tip", class = "computed", evidence = "6.0 m less the 0.5 m from the shaft to where the fork grips it." }
+tip-gap = { value = "0.4 m", range = 0.1, label = "Left open between the tips of a pair", class = "decided", evidence = "Ours: shafts 12.4 m apart, the boxes just outside the railings. The real pair leaves about 0.7 m of 12 uncovered in all ([10])." }
+arm-height = { value = "0.95 m", range = 0.05, label = "Middle of the lowered arm above the road", class = "decided", evidence = "Ours, inside what is built: [5] 6.3-4 asks for about 0.9 m on fast roads; makers' barriers stand at 0.93 to 1.0 m ([6], [7], [8])." }
+field-length = { value = "500 mm", label = "Length of a red reflecting field on the arm", class = "document", evidence = "[2] section 6.6: red reflecting fields of 500 mm." }
+# how it moves
+swing = { value = "90 deg", label = "From level, shut, to upright, open", class = "document", evidence = "[1] p. 37: the arm is raised to its vertical position; p. 41: down, it is level." }
+travel-time = { value = "10 s", allowed = [8, 12], label = "Time up or down (our figure)", class = "decided", evidence = "Ours. No ferry handbook gives a time. [5] 6.1 advises 8 to 12 s, the same both ways, on fast roads; makers' barriers of this size take 6 to 12 s ([6], [7], [8])." }
+tip-speed = { value = "0.94 m/s", range = 0.2, label = "Speed of the tip, on average", class = "computed", evidence = "A quarter circle of 6.0 m in 10 s. No limit is published; [1] names the tip's speed as the reason for a pair." }
+drive = { value = "Held to run, by the crew, from the ferry's radio or at the control cabinet. Arriving: they hold 'bridge down'; the bridge settles on the ferry and floats, and while they keep holding, the arm rises until its upper switch. Let go, the arm stops where it is. Leaving: they hold 'bridge up'; first the arm comes down, and only when its lower switch is made does the bridge lift. Let go before the arm is down, the system goes back to floating. 'Barrier down' is for a long stay: it lowers the arm as far as they hold it; 'bridge down' raises it again. Nothing shuts it on a timer.", label = "How it is driven", class = "document", evidence = "[1] p. 34: three radio commands. [1] 6.1 to 6.3, p. 37 and 38: arrival, a long stay, departure." }
+interlock = { value = "The arm rises only while the bridge lies in its floating position on the ferry. The bridge is lifted or lowered only when the arm's lower switch is made, and that switch ends the floating position. Each arm of a pair has its own control. The exception is the emergency system: there the bridge works without the barrier, and the arm may stand open while the bridge is run up or down.", label = "What it is locked against", class = "document", evidence = "[1] p. 32; 6.1, p. 37; 6.3, p. 38; 7.3, p. 39; p. 41." }
+limit-switches = { value = "4 count", label = "Limit switches: arm up and arm down, each once for the main and once for the emergency control", class = "document", evidence = "[1] p. 32: two sets, one for the main and one for the emergency control, tell when the arm is open and when shut. [3] p. 6: each set has two separate switches." }
+# what drives it
+motor-power = { value = "0.25 kW", label = "Motor", class = "document", evidence = "[1] p. 32: an electric motor of 0.25 kW behind a motor protection switch; [3] p. 9 the same." }
+supply = { value = "230 V", label = "Supply, three phases", class = "document", evidence = "[1] p. 32: the motor runs from a phase reverser; p. 43: 230 V is today's standard at ferry quays, 400 V is wished for in many places. [3] p. 9: barrier motor 0.25 kW, 230 V, 50 Hz." }
+gear-ratio = { value = 933, range = 60, label = "Turns of the motor for one of the shaft", class = "computed", evidence = "1,400 turns a minute at the motor, 1.5 at the shaft. Ours: about 155 to 1 in the gear unit, a pair of gears before a worm; the worm holds the arm where it stops in normal use, and 6 to 1 at the gear segment." }
+shaft-torque = { value = "560 N.m", range = 150, label = "Torque the drive can give at the shaft", class = "computed", evidence = "0.25 kW at 1.5 turns a minute and an efficiency of 0.35: a worm that does not run backwards stays under one half. One maker's barrier for 12 m gives 600 N.m with 0.3 kW ([8] p. 4)." }
+# how it is balanced
+arm-moment = { value = "720 N.m", range = 190, label = "Turning force of the arm, its leg and the fork about the shaft", class = "computed", evidence = "58.5 + 7.1 + 7.6 = 73.2 kg at one metre, see the top of this file. The range is the arm's own, a third of its weight." }
+counter-moment = { value = "650 N.m", range = 40, label = "Turning force of the plates and their lever about the shaft, the other way", class = "computed", evidence = "Six plates of 21 kg at 0.50 m and the lever, 2.9: 65.9 kg at one metre. The arm is meant to stay the heavier, so that it rests on its leg when left alone. That is set on a real unit by weighing its arm: the plates here come in steps of 21 kg, 103 N.m each, and a thin one would trim them." }
+lever-radius = { value = "0.5 m", label = "From the shaft to the middle of the plates", class = "decided", evidence = "Ours: what fits in the box." }
+# the box
+box-length = { value = "1000 mm", range = 20, label = "Box, along the arm", class = "decided", evidence = "Ours. Scaled from the handbook's photograph ([1] p. 26), about 1.0 m, good to a fifth; makers' boxes are 0.5 to 0.87 m ([6], [8])." }
+box-width = { value = "660 mm", range = 20, label = "Box, across", class = "decided", evidence = "Ours; makers' boxes are 0.5 to 0.65 m ([6], [8])." }
+box-height = { value = "1200 mm", range = 20, label = "Box, above the road", class = "decided", evidence = "Ours. About 1.2 m in the handbook's photograph ([1] p. 26); makers' boxes are 1.12 to 1.23 m ([6], [8])." }
+mass = { value = "544 kg", range = 90, label = "Mass, the whole unit", class = "computed", evidence = "The parts below. Makers' boxes without arm weigh 250 to 340 kg, and 750 kg where the balance is all plates ([6], [8])." }
+# the signal (ours: the general rule for a barrier that closes a road)
+signal = { value = "Two red lamps side by side that flash in turn: from a few seconds before the arm starts down until it is up again. Dark while the road is open, and switched off for the night once the arm is down. No ferry handbook asks for a signal at this barrier, and the handbook's sequence starts the arm at once: the lamps and their lead are our addition.", label = "Signal (our addition)", class = "decided", evidence = "Ours, by [4] chapter 9: the red stop-flash signal, used among others at bridges that open and at barriers that close a road. Ferry quays are not in its list." }
+lens = { value = "200 mm", label = "Lamp, across", class = "document", evidence = "[4] 9.2.1-3, p. 89." }
+lamp-spacing = { value = "300 mm", label = "From lamp to lamp, middle to middle", class = "document", evidence = "[4] figure 9.2.1-2, p. 89, read off the figure. [11] p. 65 says 350 mm." }
+board-height = { value = "600 mm", label = "Black board behind the lamps, with a white edge of 35 mm", class = "document", evidence = "[4] figure 9.2.1-2, p. 89. Its width is not given; ours is 900 mm." }
+head-height = { value = "2 m", label = "Underside of the signal head above the road", class = "document", evidence = "[4] 4.5.1-7, p. 53: 2 m beside the road. Over a footway it would be 2.25 m: the post stands outside it." }
+post = { value = "114 mm", label = "Post, across", class = "document", evidence = "[11] p. 113: the standard round signal post." }
+flash-rate = { value = "1.83 Hz", range = 0.08, label = "Flashes of the two lamps, in turn: 110 a minute in all", class = "document", evidence = "[4] 2.5-3, p. 34: two used together flash in turn, 110 a minute in all, give or take 5, each flash 250 to 500 ms." }
+flash-lead = { value = "8 s", allowed = [5, 10], label = "Flashing begins this long before the arm starts down (our figure)", class = "decided", evidence = "Ours, inside [4] 9.6-1, p. 93: about 5 to 10 s. The ferry handbook has no lead: there the arm starts when the crew press." }
+crank-switch = { value = "A switch tells that the crank is in use, and a warning sign hangs where the crank goes in.", label = "Crank in use", class = "document", evidence = "[5] 6.5.1-2 and 6.5.1-2_1, written for barriers on roads of 60 km/h and more: a barrier can be moved to every position by a crank on the box; a warning sign at the crank's hatch and an inductive switch that shows that the crank is in use. The crank sits on the inside of the door." }
+crank-blocks = { value = "While the crank is in, the crew's radio must not start the motor: somebody is cranking.", label = "What the control does with that switch (our addition)", class = "decided", evidence = "Ours. What the control does with the signal is not published." }
+crank-turns = { value = 233, range = 15, label = "Turns of the crank for the whole way up", class = "computed", evidence = "A quarter of 933: the crank sits on the motor's own shaft. Four minutes at a turn a second." }
+# what can hurt somebody (ours: no source lists it for this barrier)
+arm-gone = { value = "If a vehicle breaks or bends the arm off, the plates are a raised load of 126 kg that nothing weighs up: they pull the fork upwards with about 650 N.m, and only the worm and the gear's teeth hold them. Fence it off and keep away from fork and box; do not open the door, run it or crank it. First of all the fork has to be held from outside, so that it cannot rise, by people who know the machine.", label = "When the arm is gone or damaged", class = "assumed", evidence = "Ours, from the balance. Two makers warn of the same with their own mechanisms ([7] p. 136, [9] p. 35)." }
+pinch-points = { value = "The fork's bars sweep 15 mm outside the box's side walls, and its cross tube passes the upper front corner of the box at 130 mm, at the height of a hand. A fence or a wall beside the box must end short of the fork. Behind the door the plates swing; behind the cover the pinion runs on the gear segment. No sensor stops the arm on somebody: only the crew letting go does. Opening the door does not stop the motor, which starts by radio from the ferry.", label = "Where it can crush", class = "assumed", evidence = "Ours, from the sizes drawn." }
+not-drawn = { value = "A switch that can be locked off, for the motor's supply; a pin that blocks the lever; a handle by which one person lifts a plate. A real unit needs the first two before anybody opens it, and the pin has to go in from outside. Nor are drawn: the keys that carry the turning force between the shaft and the hubs of fork, lever and gear segment; the spacers inside the arm that keep its four bolts from crushing the tube; a mesh behind the vent.", label = "What the model leaves out and a real one needs", class = "assumed", evidence = "Ours." }
+tip-push = { value = "100 N", range = 50, label = "Push of the arm's tip on somebody under it (our rough sum, no limit)", class = "computed", evidence = "The drive's 560 N.m and the arm's 70 over 6.0 m. One metre from the shaft it is about 600 N, beside the box several thousand, and a motor that stalls gives more for a moment." }
+wind-stalls = { value = "18 m/s", range = 4, label = "Wind across the bridge, in the plane the arm swings in, at which the drive can no longer move the upright arm (our rough sum, no working limit)", class = "computed", evidence = "A flat face of 80 mm by 5.5 m, drag 2, its middle 3.25 m from the shaft, against 560 N.m." }
+# asked for, and found in no open source
+wind-limit = { unit = "m/s", label = "Wind in which it may still be worked" }
+obstacle-force = { unit = "N", label = "Force with which the arm may press on somebody under it" }
+
+# where Synergon's gallery lists it
+[carried.synergon]
+group = "Ships and harbours"
+
+[types.box]
+is = "machine-part"
+label = "Box"
+[types.box.properties]
+function = { value = "Keeps weather and hands away from the drive and the counterweight. It stands on a concrete foundation; the cables come up through it." }
+material = { value = "Steel sheet, hot-dip galvanized and painted", class = "document", evidence = "[1] p. 26: the box is made of steel. [2] 6.1: barrier boxes are hot-dip galvanized; paint is a choice. It is drawn 4 mm thick, which is ours; makers use 3 to 10 mm ([6])." }
+mass = { value = "133 kg", range = 30, class = "computed", evidence = "From the sizes drawn." }
+removable = false
+
+[types.door]
+is = "machine-part"
+label = "Door"
+[types.door.properties]
+function = { value = "The way in to the plates, the limit switches and the crank, which hangs on its inside. Locked." }
+material = { value = "Steel sheet of 4 mm" }
+before-lifting = { value = ["Motor's supply off and locked: it starts by radio from the ferry", "Keep hands out until the lever is blocked: the plates swing behind it"], class = "assumed", evidence = "Ours, for looking at how it is built, not an order of work." }
+mass = { value = "32.5 kg", range = 6, class = "computed", evidence = "From the sizes drawn, with its lock and its rubber." }
+removable = true
+
+[types.cover]
+is = "machine-part"
+label = "Cover"
+[types.cover.properties]
+function = { value = "Bolted over the opening on the side of the gear motor." }
+material = { value = "Steel sheet of 4 mm" }
+before-lifting = { value = ["Motor's supply off and locked", "Lever blocked: the pinion and the gear segment run behind it"], class = "assumed", evidence = "Ours, for looking at how it is built, not an order of work." }
+mass = { value = "9 kg", range = 3, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+
+[types.stand]
+is = "machine-part"
+label = "Stand"
+[types.stand.properties]
+function = { value = "Carries the shaft in two bearings and the gear motor, and takes the arm's weight into the foundation through four anchors. A stop on it meets the lever about one and a half degrees past upright, should a limit switch fail, before the plates reach the front wall; downwards the leg stops the arm." }
+material = { value = "Welded steel, zinc-rich primer and two coats", class = "document", evidence = "[1] p. 26: the drive unit with its stand is painted with a zinc-rich primer and two coats." }
+mass = { value = "80 kg", range = 12, class = "computed", evidence = "From the sizes drawn: hollow sections with a wall of 5 mm, a base plate of 10 mm and two bearing housings." }
+removable = false
+
+[types.main-shaft]
+is = "machine-part"
+label = "Main shaft"
+[types.main-shaft.properties]
+function = { value = "Turns a quarter turn with the arm. It carries the fork outside the box and, inside, the lever with the plates, the gear segment and the cams of the limit switches." }
+material = { value = "Steel, 60 mm" }
+mass = { value = "21.7 kg", range = 4, class = "computed", evidence = "From the sizes drawn." }
+removable = false
+
+[types.gear-segment]
+is = "machine-part"
+label = "Gear segment"
+[types.gear-segment.properties]
+function = { value = "A third of a gear wheel on the shaft. The pinion of the gear motor turns it, six turns of the pinion to one of the shaft." }
+material = { value = "Steel" }
+mass = { value = "8 kg", range = 3, class = "computed", evidence = "From the sizes drawn." }
+removable = false
+
+[types.fork]
+is = "machine-part"
+label = "Fork"
+[types.fork.properties]
+function = { value = "Grips the shaft on both sides of the box and holds the arm in front of it, so that the arm lies in the middle of the unit. A key in each hub carries the turning force; two set screws keep the hub from sliding along the shaft." }
+material = { value = "Steel flat bars, a square tube across and a sleeve, galvanized" }
+mass = { value = "24 kg", range = 3, class = "computed", evidence = "From the sizes drawn." }
+removable = false
+
+[types.arm]
+is = "machine-part"
+label = "Arm"
+[types.arm.properties]
+function = { value = "What closes the road. A hollow bar, white, with red reflecting fields of half a metre." }
+material = { value = "Aluminium that withstands seawater", class = "document", evidence = "[1] p. 26: glass-fibre reinforced plastic or seawater-resistant aluminium." }
+mass = { value = "18 kg", range = 6, class = "computed", evidence = "A tube of 120 x 80 mm with a wall of 3 mm, which is ours; makers use 86 x 120 to 100 x 175 mm ([6], [7]) and publish no wall. 3.14 kg/m over 5.5 m, end caps and foil. Ours: no document gives the weight of such an arm, so it may be a third off." }
+density = "2700 kg/m3"
+removable = true
+off-first = ["counterweight-plates"]
+before-lifting = { value = ["Arm down, standing on its leg", "Motor's supply off and locked", "Lever blocked", "Plates off the lever, so that nothing swings when the arm's weight is gone", "Two people at the arm, then the four bolts through its sleeve"], class = "assumed", evidence = "Ours, for looking at how it is built, not an order of work. One maker of a barrier with plates has the arm on its rest and a trestle while the plates are fitted ([8] p. 10). Two makers warn that a balanced mechanism without its arm can move by itself and kill ([7] p. 136, [9] p. 35); theirs are balanced otherwise, so their orders are not taken over." }
+
+[types.support-leg]
+is = "machine-part"
+label = "Support leg"
+[types.support-leg.properties]
+function = { value = "Hangs plumb from the tip of the arm and stands on the road when the arm is down: the arm then rests at both ends." }
+material = { value = "Aluminium tube with a rubber foot", class = "decided", evidence = "[3] p. 6 names a support leg; p. 7, drawing B.1, shows it at the tip. One maker asks for one from 6 m ([7] p. 30). What it is made of is ours." }
+mass = { value = "1.2 kg", range = 0.5, class = "computed", evidence = "From the sizes drawn: a tube of 40 mm with a wall of 3 mm, and its foot." }
+density = "2700 kg/m3"
+removable = false
+
+[types.counterweight-lever]
+is = "machine-part"
+label = "Counterweight lever"
+[types.counterweight-lever.properties]
+function = { value = "Points away from the arm and carries the plates on a pin that sticks out towards the door: level when the arm is down, hanging when it is up." }
+material = { value = "Steel flat bar with a pin" }
+mass = { value = "11 kg", range = 3, class = "computed", evidence = "From the sizes drawn." }
+removable = false
+
+[types.counterweight-plates]
+is = "machine-part"
+label = "Counterweight plates"
+[types.counterweight-plates.properties]
+function = { value = "Balance the arm, so that a small motor lifts it. Six side by side on the lever's pin, held by a nut and a lock nut, in the middle of the box; each can be lifted by one person, and all come off towards the door." }
+material = { value = "Steel plate, 300 x 300 x 30 mm" }
+mass = { value = "21 kg", range = 2, class = "decided", evidence = "Ours. Makers' plates weigh 17 to 29 kg each ([8] p. 4, [9] p. 48). [1] p. 26 says only: a gear motor with counterweight." }
+count = "6 count"
+removable = true
+off-first = ["door"]
+before-lifting = { value = ["Arm down, standing on its leg", "Motor's supply off and locked", "Lever blocked"], class = "assumed", evidence = "Ours, for looking at how it is built, not an order of work: with the arm on its leg and the lever blocked, nothing moves when the plates come off. With the arm upright it would fall as they do." }
+
+[types.gear-motor]
+is = "machine-part"
+label = "Gear motor"
+[types.gear-motor.properties]
+function = { value = "A motor of 0.25 kW on a worm gear unit, with a pinion that meshes with the gear segment. The worm does not turn backwards in normal use, so the arm stays where the motor stops. It is no lock and no brake: vibration can make a worm creep." }
+material = { value = "Cast housings, steel gears, copper windings" }
+mass = { value = "28 kg", range = 9, class = "assumed", evidence = "Ours, for a worm gear unit of this torque with a small motor." }
+density = { value = "3150 kg/m3", class = "computed", evidence = "28 kg over the 8.9 l its closed shapes hold as drawn; really a gear unit and a motor are housings with air and oil inside." }
+removable = true
+off-first = ["cover", "arm"]
+before-lifting = { value = ["Plates and arm off first: the worm of this unit is all that holds them", "Motor's supply off and locked, cables marked and off"], class = "assumed", evidence = "Ours, for looking at how it is built, not an order of work." }
+
+[types.limit-switches]
+is = "machine-part"
+label = "Limit switches"
+[types.limit-switches.properties]
+function = { value = "Four switches at two cams on the shaft: arm up and arm down, each once for the main and once for the emergency control. The lower one ends the bridge's floating position; the upper one starts the pump that relieves the bridge." }
+before-lifting = { value = ["Motor's supply off and locked", "Lever blocked", "The bridge's control told: without the lower switch it no longer knows that the arm is down"], class = "assumed", evidence = "Ours, for looking at how it is built, not an order of work." }
+material = { value = "Switches in a plastic case" }
+mass = { value = "2 kg", range = 0.6, class = "assumed", evidence = "Ours: four switches in one case." }
+density = { value = "2940 kg/m3", class = "computed", evidence = "2 kg over the 0.68 l its case holds as drawn." }
+removable = true
+off-first = ["door"]
+
+[types.hand-crank]
+is = "machine-part"
+label = "Hand crank"
+[types.hand-crank.properties]
+function = { value = "For a barrier that will not run: put through the covered hole in the rear wall on to the end of the motor's shaft, it raises the arm by hand, in about 233 turns. A sign hangs over the hole and a switch beside it tells that the crank is in. The crank itself hangs on the inside of the door. By hand nothing checks the bridge: raise the arm only when the ferry lies there and the bridge rests on it, or with somebody posted at the opening." }
+before-lifting = { value = ["Motor's supply off and locked"], class = "assumed", evidence = "Ours, for looking at how it is built, not an order of work." }
+material = { value = "Steel", class = "decided", evidence = "[3] p. 15: a barrier that fails can be raised by hand. [5] 6.5.1-2: by a crank, kept on the inside of the door. What it is made of and where it engages are ours." }
+mass = { value = "2 kg", range = 0.5, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+off-first = ["door"]
+
+[types.signal-post]
+is = "machine-part"
+label = "Signal post"
+[types.signal-post.properties]
+function = { value = "Carries the signal head behind the box, in line with the arm. The head can be set to face either side, so that the second unit of a pair shows its lamps to the traffic too." }
+material = { value = "Steel tube of 114 mm with a wall of 4 mm, galvanized and painted yellow", class = "document", evidence = "[11] p. 113: outer diameter 114 mm, wall 3.5 to 4.5 mm; p. 114: galvanized, primed and painted, as a rule yellow. It is drawn on a foot plate, which is ours." }
+mass = { value = "35 kg", range = 8, class = "computed", evidence = "From the sizes drawn." }
+removable = false
+
+[types.signal-head]
+is = "machine-part"
+label = "Signal head"
+[types.signal-head.properties]
+function = { value = "A black board with a white edge and two lamp housings with hoods." }
+material = { value = "Aluminium board, plastic housings" }
+mass = { value = "11 kg", range = 4, class = "assumed", evidence = "Ours." }
+density = { value = "940 kg/m3", class = "computed", evidence = "11 kg over the 11.7 l its closed shapes hold as drawn; really the lamp housings are hollow." }
+removable = true
+
+[types.stop-lamp]
+is = "machine-part"
+label = "Stop lamp"
+[types.stop-lamp.properties]
+function = { value = "A red lamp of 200 mm. The two flash in turn." }
+material = { value = "Light-emitting diodes behind a red lens" }
+mass = { value = "0.9 kg", range = 0.3, class = "assumed", evidence = "Ours." }
+density = { value = "3600 kg/m3", class = "computed", evidence = "0.9 kg over the 0.25 l its lens holds as drawn; the lamp unit behind the lens is drawn with the head." }
+removable = false
+
+[parts]
+box = { is = "./box" }
+door = { is = "./door" }
+cover = { is = "./cover" }
+stand = { is = "./stand" }
+main-shaft = { is = "./main-shaft" }
+gear-segment = { is = "./gear-segment" }
+fork = { is = "./fork" }
+arm = { is = "./arm" }
+support-leg = { is = "./support-leg" }
+counterweight-lever = { is = "./counterweight-lever" }
+counterweight-plates = { is = "./counterweight-plates" }
+gear-motor = { is = "./gear-motor" }
+limit-switches = { is = "./limit-switches" }
+hand-crank = { is = "./hand-crank" }
+signal-post = { is = "./signal-post" }
+signal-head = { is = "./signal-head" }
+stop-lamp-left = { is = "./stop-lamp", label = "Stop lamp, left" }
+stop-lamp-right = { is = "./stop-lamp", label = "Stop lamp, right" }

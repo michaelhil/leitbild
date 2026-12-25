@@ -2,7 +2,7 @@
 title: Project log
 tldr: The dated, append-only record of the project - from the owner's first request through planning, plan approval, implementation, the owner's mid-run requests, the model reviews, the viewer redesign, the usage-limit interruption and recovery, to the final fixes. Newest entries at the bottom; append, never rewrite.
 status: living
-updated: 2026-12-22
+updated: 2026-12-25
 tags: [meta, log, history]
 ---
 
@@ -4747,6 +4747,29 @@ All 49 assets were audited against one list of questions, each family by its own
 - Where one square of 1 km, with the 100 m round it, holds more than 1,310 m of height, the page ended with "The map stopped loading", the released page too. Seen in Romsdal (square 123/6947, 287 to 1,610 m, beside Trollstigen).
 - The ground is held in steps of 2 cm in 16 bits, which reach no further. Such a square now holds the same steps in 32 bits (`worlds/norway/make.ts`): nothing is coarser or cut off, and it meets its neighbours as before. Kept scenery holds it too.
 - Ten squares that span less, eight of them beside it or one further and two in Oslo, are the same to the last bit. There the page was opened, driven, walked and flown in the drive lab.
+## 2026-12-25 · The first boat, and one run that sails every vessel
+
+- **Every vessel is sailed by one run on one practice water** ([the vessel run](50-implementation/vessel-run.md)): round four marks and alongside a quay, by helm and thrust handle or by orders of course and speed. The law of motion is in `packages/sea` of the house and reads the vessel's own facts; no vessel is known by name.
+- **The [open motor boat](88-open-motor-boat/overview.md) is the first that sails.** It states two of the open facts, its cruising speed and its turning circle at slow speed; what the run takes for the others is told in its first notes. Its sheet has one fact more, the propeller's speed at full throttle (2,698 rpm, the engine's through its gear), so that the propeller turns.
+- **In numbers alone, without a picture,** a scripted hand takes it round the marks and alongside in 7.5 minutes, 1.4 m off the quay, without touching it. Full ahead it reaches its stated 36 knots, and 26 knots after 8.7 s; a like boat was measured at 6.4 s, so ours gathers speed too slowly.
+- **On its own page, by the arrow keys,** it does the same: four marks and alongside in 7.5 minutes at 21 knots, 1.3 m off the quay, without touching it. The propeller turns with the speed and backs to stop it. The view is the one from the helm; the propeller has not been looked at from outside.
+- **Not there yet:** the boat neither lifts its bow nor leans in a turn, and draws no wake.
+
+## 2026-12-25 · The sea of Norway in one file
+
+- **The open data of the sea is merged into one edition** ([the sea file](79-geo-data/sea-file.md)): land and depth areas, fairways, traffic lanes, marks and lights, ferry quays and links, sea levels. One script makes it, one reader (`packages/sea/src/file/`) reads it. It is not for navigation.
+- **In numbers:** 868 MB in 67,567 cells, made in 22 minutes. Of 5,119 positions held against the source, none differed. Two makings gave the same cells byte for byte.
+- **Not there yet:** the edition is a trial on one machine and is not published; no page and no plugin reads it. A depth is a band for a whole area, since the chart's single soundings are not in it.
+
+## 2026-12-25 · The ferry, its berth, its landing, a yacht and a container ship
+
+- **Six components more**, each with facts, sources, a light version and a page: the [ferry berths](83-ferry-berth/overview.md) with the quay on the left and on the right (Grovberg KAI 18), whose bridge follows the tide and the ferry; the [double-ended car ferry](84-car-ferry/overview.md) (142.9 m, 200 cars, on batteries) with two thrusters, gates and flaps at both ends and two steering places; the [sailing yacht](86-sailing-yacht/overview.md) (Grovberg BRIS 34), whose sails draw, hang slack or are put away; the [container feeder](84-container-feeder-ship/overview.md) (Grovberg FRAKT 140), delivered loaded; and the [barrier at the quay bridge](84-ferry-landing/overview.md) (Grovberg BOM 6).
+- **The land side of a ferry landing is place data** (`simulations/ferry-landing.ts`): waiting lanes, lanes off the ferry, a ticket point, the road to the main road and a footway, in the street engine's form.
+- **A part can be there only in some states** (`seen`, [the asset contract](40-method/asset-contract.md)). The Norway page and Leitbild's World do not read it yet: there a yacht shows every form of its sails at once.
+- **All four vessels sail on the practice water** ([the vessel run](50-implementation/vessel-run.md)). In numbers alone, by orders, round four marks and alongside without touching: the boat in 7.5 minutes, the yacht in 11, the ferry in 55 on a leg of 2 km, the feeder in 50 on a leg of 2.5 km.
+- **The law of sailing reads a speed table of several winds** (`packages/sea/src/vessel/sail.ts`), as designers publish it, and no longer one wind. By its own table the yacht makes 7 knots under sail in 13.6 knots of wind.
+- **All six stand under one heading in the gallery,** "Ships and harbours". The names of the makers in their sources are in the name scan.
+- **Large models leave the way they are taken apart out:** the tools for it put a point every 30 mm on every surface and take 20 GB on a ship.
 
 ## 2026-12-25 · A gallery picture is held against the model's shape, not its file
 
@@ -4809,3 +4832,29 @@ All 49 assets were audited against one list of questions, each family by its own
 
 - A browser asks a hidden tab for no pictures, so the page built nothing while a train rode on. After 40 s at 157 km/h it came back 1.7 km further: the first pictures showed rails, or nothing, in the open sky, for up to half a second on this PC with the map beside it. It was first seen on 24 December in the tunnel after Finse and taken for a tunnel whose walls come late; a ride that begins in that tunnel has its walls in the first picture, on one processor core too.
 - After more than a second without a picture the page now waits until what is near the eye stands, as after a go: the last picture stays, and over it "Building the place from the map …" (`worlds/norway/back.ts`). Seen at Finse in a page whose pictures were stopped by script for 40 s, not with a real hidden tab.
+
+## 2026-12-25 · Four harbours and works stand in Norway
+
+- **Four special places more in the Norway page:** [Horten harbour](91-horten-harbour/overview.md), [Moss harbour](92-moss-harbour/overview.md), [Halden harbour](93-halden-harbour/overview.md) and the [Halden cable works](94-halden-cable-works/overview.md). Each is one entry and its scene files in `worlds/norway/places/`. The quarry at Halden stands there in the same way, and no program names a place.
+- **What an entry can say** ([special places](79-geo-data/data-types.md)): what stands there; what lies afloat and what an exercise adds, shown only when asked for; houses that are gone or look otherwise; quays and pits; piers of the map that are not there.
+- **Tall parts are seen from kilometres away,** on the coarse land beyond the detailed squares, and no chance traffic drives up to a place's gate.
+- **Twenty-three components more,** for the [container yard](95-container-yard/overview.md), the [quay cranes](96-harbour-cranes/overview.md), the [cable plant](97-cable-plant/components.md) and the [ferry shore](98-ferry-shore/overview.md).
+- **Not there yet:** the page does not read which part is seen in which state (`seen`), so no yacht stands at a place. Horten harbour and Halden harbour have no exercise of their own.
+## 2026-12-25 · A ferry sails from Horten to Moss in Leitbild
+
+- **A vessel can sail a route from berth to berth** (`packages/sea/src/vessel/passage.ts`), there and back. Leitbild's plugin Maritime sails the car ferry by it, 33 minutes each way. The Norway page does not show it yet: its ferries still lie at their berths.
+- **The last four lengths into a berth and the first two out are guided**: a drawn curve moves the vessel there. Nothing about docking can be learnt from that part.
+- **The hull is tested against both harbours** (`worlds/norway/crossing.test.ts`): it strikes no fender, wall or dolphin at any step, there and back. In Moss's inner berth it has about half a metre to spare.
+- **The practice water's pilot closes with a line by the same rule** as the ferry (`onto`).
+
+## 2026-12-25 · Riding along with the ferry in the 3D country
+
+- **The page of Norway shows a vessel where Leitbild says it is** (`worlds/norway/floating.ts`), when it stands in a frame: on the water, pointing as told, and seen from the wheelhouse, from behind or from the shore (`eye.from: "shore"`). The messages are in [the framed page](50-implementation/framed-page.md).
+- **A vessel that goes back stern first is seen from its other end.** Leitbild says which end leads (`astern`); the page does not guess it from the movement, because it could not while the clock is paused.
+- **It is seen from as far off as its size asks**, 150 times its length, as the fixed things already are. The simpler model of a long vehicle is now measured from its side and not from its middle.
+- **A vessel without a model of its own is not drawn.** A car without one still is, as the usual car.
+
+## 2026-12-25 · The harbours and the quarry's plant in one country
+
+- **The crushing plant is a file of the quarry's entry in the register** (`plant` under `works`). The code of a place that people work in names no place any more, and draws a plant only where the entry has one.
+- **A component's page follows both**: a setting that gives the model another size, and a state in which other parts are there.

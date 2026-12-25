@@ -1,0 +1,16 @@
+# What turns, but for the boom. X from the turning axis towards the boom, Z above the rail.
+[slew]
+turn = { value = 180, unit = "deg", class = "document", tier = "critical", evidence = "[2]: it turns all the way round; half a turn to each side reaches every place." }
+[upper]
+deck = { value = [-6.0, 2.7, 2.2, 11.6, 11.95], unit = "m", range = 0.8, class = "photo", tier = "layout", evidence = "[4] scaled: the deck on the ring: from and to along X, half its width, from and to." }
+house = { value = [-4.6, 1.2, 2.1, 11.95, 15.9, 0.55], unit = "m", range = 0.8, class = "photo", tier = "layout", evidence = "[4] scaled, [5]: its roof is about 16 m over the quay. The house: from and to along X, half its width, from and to, how much its upright edges are cut off." }
+roof = { value = [0.08, 0.14], unit = "m", class = "photo", tier = "cosmetic", evidence = "[4]: the roof's overhang and thickness." }
+counterweight = { value = [-6.0, -4.75, 2.0, 11.95, 14.3, 0.45], unit = "m", range = 0.6, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, in the same order; its corners swing 6.2 m, the deck's behind it 6.4 m, in the class 7 m [2]." }
+windows = { value = [[-0.2, 13.7, 0.9, 0.9, 0.04], [-3.6, 13.3, 1.1, 1.1, 0.05]], unit = "m", class = "photo", tier = "cosmetic", evidence = "[4] shows one small window; and own, an air inlet, on each side: X of its middle, foot, width, height, thickness." }
+door = { value = [1.22, 0.6, 0.08, 2.0, 0.05], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the house's door, in its front wall beside the boom's foot, where the deck has room: Y of its middle, width, foot above the deck, height, thickness." }
+[frame]
+feet = { value = [-4.0, 0.7], unit = "m", range = 0.6, class = "photo", tier = "layout", evidence = "[4] scaled: X of the frame's rear and front feet on the roof." }
+post = { value = [1.6, 0.75, 0.11, 0.05], unit = "m", range = 0.3, class = "photo", tier = "layout", evidence = "[4] scaled: half the distance of its posts at the roof and at its flat top, radius of a post, radius of a cross bar." }
+bays = { value = [0.012, 0.32, 0.62, 0.86], unit = "1", class = "photo", tier = "cosmetic", evidence = "[4]: where its cross bars sit, as shares of its height." }
+head = { value = [0.7, 0.16], unit = "m", class = "photo", tier = "cosmetic", evidence = "[4]: the plate at the top: along X, thickness." }
+winch = { value = -2.6, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: X where the ropes go down through the roof to their winch." }

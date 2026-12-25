@@ -14,6 +14,7 @@ const pluginLoaders = {
   traffic: async () => (await import('../plugins/traffic/ui-plugin.ts')).trafficPluginView,
   railway: async () => (await import('../plugins/railway/ui-plugin.ts')).railwayPluginView,
   fire: async () => (await import('../plugins/fire/ui-plugin.ts')).firePluginView,
+  maritime: async () => (await import('../plugins/maritime/ui-plugin.ts')).maritimePluginView,
 } satisfies Record<string, PluginLoader>
 
 type KnownUiPluginId = keyof typeof pluginLoaders

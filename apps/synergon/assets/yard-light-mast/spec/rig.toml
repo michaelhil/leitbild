@@ -1,0 +1,30 @@
+# A high mast that lights a container yard: a tapered steel shaft with a ring of floodlights at its head. The floodlights are one lamp that a scene switches on.
+# Its facts are the shared component's (packages/components/src/common/yard-light-mast); a size that is drawn too names its fact (`fact` in params/).
+#
+# Frame: metres, right-handed, Z up. The origin is on the ground on the mast's axis. It is round, so that no direction matters.
+
+asset = "yard-light-mast"
+title = "Yard light mast"
+frame = "Metres, right-handed, Z up. The origin is on the ground on the mast's axis."
+groups = ["mast"]
+stage = { min = [-2, -2, -0.2], max = [2, 2, 30.6] }
+
+[light]
+groups = ["mast"]
+triangles = 900
+
+[materials]
+galvanised      = { color = "#9ba1a4", metallic = 0.5, roughness = 0.55 }
+plinth_concrete = { color = "#a5a49e", metallic = 0.0, roughness = 0.95 }
+housing_dark    = { color = "#4a4f52", metallic = 0.2, roughness = 0.60 }
+lamp_glass      = { color = "#dfe4e4", metallic = 0.1, roughness = 0.15 }
+
+[nodes]
+C_yard_light_mast = { label = "Yard light mast", assembly = true }
+D_floor = { parent = "C_yard_light_mast", label = "The ground on the mast's axis" }
+C_shaft = { parent = "C_yard_light_mast", group = "mast", label = "Shaft on its plinth", from = [35, 5] }
+C_head_ring = { parent = "C_yard_light_mast", group = "mast", label = "Head ring", from = [35, -15] }
+C_floodlights = { parent = "C_yard_light_mast", group = "mast", label = "Floodlights", from = [35, -15] }
+# lit: the colour it glows in when it is switched on, lamp: the word that switches it on
+C_flood = { parent = "C_yard_light_mast", group = "mast", label = "Glasses of the floodlights", lit = "#fff3dc", lamp = "flood", from = [35, -25] }
+D_top = { parent = "C_yard_light_mast", label = "The top of the shaft", pos = ["0", "0", "mast.height"] }

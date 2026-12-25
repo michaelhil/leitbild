@@ -11,7 +11,8 @@ const TOOL = `
   import { Browser } from ${JSON.stringify(join(import.meta.dir, "render.ts"))};
   import { spawn } from "node:child_process";
   const how = process.env.HOW, b = await Browser.launch(), p = await b.page("data:text/html,<p>hello"), chrome = b.chrome;
-  const said = await p.evaluate("document.body.textContent");
+  // Browser.page() returns once the tab answers, which on a busy Mac is still its empty about:blank: wait for the page's own text
+  const said = await p.waitFor("document.body.textContent", "the page's text");
   let helper = 0; if (how === "helper") { const h = spawn("sleep", ["30"], { stdio: "ignore", detached: true }); h.unref(); helper = h.pid; }
   console.log(JSON.stringify({ pid: chrome.child.pid, profile: chrome.profile, said, helper }));
   if (how === "close") { await b.close(); process.exit(0); }
@@ -53,7 +54,8 @@ for (const [name, how, signal] of [["SIGTERM", "wait", "SIGTERM"], ["SIGINT", "w
   if (ms < 0) { try { process.kill(-t.pid, "SIGKILL"); } catch { /* gone */ } rmSync(t.profile, { recursive: true, force: true }); }   // a failing case leaves no Chrome either
   expect(ms).toBeGreaterThanOrEqual(0);
   // only a tool that is killed outright cannot remove the folder itself; the next launch does: here, or of another tool running beside this test
-  if (signal === "SIGKILL") sweepProfiles();
+  // (two that remove one folder at the same time stop each other, and the slower one finishes a moment later: 136 ms at most in 11 cases)
+  if (signal === "SIGKILL") { sweepProfiles(); for (let i = 0; i < 100 && existsSync(t.profile); i++) await Bun.sleep(20); }
   expect(existsSync(t.profile)).toBe(false);
 }, 60_000);
 

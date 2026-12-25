@@ -139,8 +139,8 @@ function simulated(lib: Library, id: string): ComponentCard | undefined {
 const PLANT = join(ROOT, "..", "world", "src", "plugins", "process-plant", "library");
 const plantKinds = () => new Set(readdirSync(PLANT).filter((id) => { const f = join(PLANT, id, "component.toml"); return existsSync(f) && /process-plant = \{ kind = "/.test(readFileSync(f, "utf8")); }));
 /** Every component the library can show: each asset's last edition, the shared components that no asset shows, then the types of the plant simulation.
- *  `only`: the editions are those of one asset, so the jobs of the others have no model here to be held against, and are left out. */
-export function componentCards(editions: readonly BuiltEdition[], only?: string): ComponentCard[] {
+ *  `only`: the editions are those of these assets, so the jobs of the others have no model here to be held against, and are left out. */
+export function componentCards(editions: readonly BuiltEdition[], only?: readonly string[]): ComponentCard[] {
   const common = read([COMMON]), last = new Map(editions.map((e) => [e.asset, e])), cards: ComponentCard[] = [];
   for (const e of last.values()) cards.push(card(read([join(ROOT, "assets"), e.lifted, COMMON]), e.asset, common.comps.has(e.asset) ? undefined : "Workplace", e));
   for (const [id, c] of common.comps) {
@@ -165,7 +165,7 @@ export function componentCards(editions: readonly BuiltEdition[], only?: string)
     const inside = host.ways?.filter((y) => x.parts.some((p) => p.node === y.node)); if (inside?.length) x.ways = inside;
     break;
   }
-  for (const [id, jobs] of readJobs(join(ROOT, "jobs"))) { if (only && id !== only) continue; const x = cards.find((c) => c.id === id); if (!x) throw new Error(`jobs/${id}: there is no component of that name`); if (!jobs.length) continue;
+  for (const [id, jobs] of readJobs(join(ROOT, "jobs"))) { if (only && !only.includes(id)) continue; const x = cards.find((c) => c.id === id); if (!x) throw new Error(`jobs/${id}: there is no component of that name`); if (!jobs.length) continue;
     const joints = x.root ? [] : editions.find((e) => e.release === x.release)?.manifest.joints ?? [], wrong = jobs.flatMap((j) => strangeJoints(j, joints).map((w) => `${j.id}, ${w}`)); if (wrong.length) throw new Error(`jobs/${id} does not fit the model:\n  ${wrong.join("\n  ")}`); x.jobs = jobs;
   }
   return cards.sort((a, b) => a.label.localeCompare(b.label));

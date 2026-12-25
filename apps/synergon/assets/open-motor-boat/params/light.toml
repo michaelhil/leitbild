@@ -1,0 +1,8 @@
+# The light version for a distance (spec/rig.toml [light], generator/light.ts): other numbers, in each record's own unit,
+# only for records that say how finely something is drawn (`fine = true` there). A size or a place cannot be given here; the build refuses it.
+[fine]
+stations = [-2.40, -2.35, -2.12, -1.88, -1.741, -1.74, -1.721, -1.72, -1.701, -1.70, -1.201, -1.20, -1.181, -1.18, -1.161, -1.16, -0.4, 0.6, 1.4, 1.8, 2.129, 2.13, 2.149, 2.15, 2.35, 2.549, 2.55, 2.569, 2.57, 2.82, 2.98, 3.02]
+round = 6
+turn = 1
+[propeller]
+points = 2

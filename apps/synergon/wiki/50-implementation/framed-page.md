@@ -45,7 +45,7 @@ In, from `window.parent` only, and only from `https://leitbild.app`, `https://le
 
 | Field | Meaning |
 |---|---|
-| `eye` | whom to be with: so far only one of `vehicles` |
+| `eye` | whom to be with: one of `vehicles` |
 | `eye.hand` | `"drives"`: the person drives it by hand; `"waits"`: as well, but the scene is paused and nothing moves; absent: the sender moves it |
 | `vehicles` | every vehicle there is now: all of them are drawn, and one that is no longer named is gone, but for the one that is sat in |
 | `at` | longitude, latitude |
@@ -54,7 +54,22 @@ In, from `window.parent` only, and only from `https://leitbild.app`, `https://le
 | `speed` | m/s |
 | `to` | where it is going, also while it is on no way; without it the end of `route` counts |
 | `flies` | it goes straight through the air: drawn about 60 m over the ground while it moves, on the ground where it stops |
+| `floats`, `heading` | it is on the water: it lies on the surface with its middle at `at`, pointing to `heading` (degrees from true north, to the right), on no road; `route` is not used. One that names no `model`, or one the library does not have, is not drawn at all |
+| `astern` | with `floats`: it goes, or lies as it came, with its stern first. One with a seat at each end is then seen from the other one |
 | `model` | the shared component that describes the unit's type, when it names one: the library's asset of that name is shown |
+
+To be on the shore, on foot, with one of the vehicles to look for: the person stands at the road nearest to `at`, faces it as they come, and then walks where they like. They stay there when it leaves:
+
+```json
+{ "type": "set", "eye": { "from": "shore", "at": [10.6536, 59.4294], "vehicle": "ferry" },
+  "vehicles": [{ "id": "ferry", "at": [10.6503, 59.4246], "when": 1787300000000, "floats": true, "heading": 18.8, "speed": 4.1, "model": "double-ended-car-ferry" }] }
+```
+
+What is shown of the special places (harbours, works: [the register](../79-geo-data/data-types.md#a-special-place-one-entry-in-the-register)) beside what always stands there, in a message of its own, at any time and again whenever it changes. A set left out is taken away. Leave `afloat` out where you tell vessels of your own:
+
+```json
+{ "type": "places", "sets": ["<place>/incident"] }
+```
 
 The background traffic about the vehicle, when the sender has any, comes in the same message:
 
@@ -122,8 +137,9 @@ A message that is not in this form is ignored, and so is a single vehicle that i
 - **A body's handle:** W is one step towards power, S one towards brake, and on for as long as one is held, with a rest where the body rolls (`at` 0). The bar draws the handle where the sender says it stands, and its keys as buttons. A and D do nothing.
 - **Where it is going:** a tall mark with the distance on it stands on the place. It is drawn over everything, as large from any distance, and at most 800 m away.
 - **2.5 seconds behind the sender:** a second to the next place, a second the motion is evened out over, half a second for the line. With less the picture jerks at every place.
+- **On the water:** a vessel lies on the surface of the sea or lake the map has there, goes evenly between two words, and after a silence sets off a second before the next one: a sender need say nothing while it lies still. More than 1,000 m between two words put it there. It is drawn out to 150 times its length, also where no square stands. From behind it is seen from a little more than its length away. One that sails while nothing is heard of it, for a minute or a lost connection, is then put where it has come to. It cannot be steered here: a hand asked for is refused in words. It opens only once the country round it stands: one sent on at many times its speed may have to slow down first. And it pitches, rolls and leaves a wake in no way yet.
 - **On the road:** the way told is another copy of the roads than this map's, so the vehicle goes in the right-hand lane of this map's nearest road that runs the same way, at most 14 m off; where there is none, on the line told.
-- **Every vehicle told of** that is within the page's reach (`settings.reach`) and whose ground stands, each on its own way and all at one moment. They know nothing of each other: two told to stand at one point stand in one another.
+- **Every vehicle told of**, on land or in the air, that is within the page's reach (`settings.reach`) and whose ground stands, each on its own way and all at one moment. They know nothing of each other: two told to stand at one point stand in one another.
 - **The cars of the traffic:** at most 60, the three bodies that also stand parked, each going where it is told in even bends, with turning wheels and brake lamps. They stand on this map's roads and take no notice of the vehicles.
 - **A told line** is laid into the ground before the squares are built: the ground comes level to it for 3.4 m on each side, a road that crosses is eased up to it over 16 m, trees within 6.5 m are gone, the map's own rails there are left out, and a tunnel opens the hill as a road's does. Rails, sleepers, bridges, masts and wire are drawn along it.
 - **What runs on a line** is drawn where it is said to be, not 2.5 seconds behind: it runs on by its speed for at most 1.5 seconds after a word, eases into the next one, and never goes backwards. A body with a `model` is drawn as that component of the library, every car on its own two bogies (`worlds/norway/consist.ts`: which marks and signals a train's model needs); without one, and until it is there, as a plain stand-in. One that does not come is asked for again every 15 seconds; one whose length is not the body's is not drawn, for its end would lie where the sender has no train. The page says either in the console.
@@ -134,7 +150,7 @@ A message that is not in this form is ignored, and so is a single vehicle that i
 
 ## Where it is
 
-`worlds/norway/`: `framed.ts` (the frame's side), `track.ts` (from places to an even way, and what a message may hold), `moving.ts` (one vehicle: where it stands on this map, and its model), `others.ts` (all of them), `told.ts` (the cars of the traffic, and the ride behind one), `ride.ts` (the ride), `drive.ts` and `pilot.ts` (by hand, on the road and in the air), `chase.ts` (their one camera), `goal.ts` (the mark), `desk-screen.ts` (what stands on the screens of the desk), `course.ts` (a told line, and the ground under it), `trackway.ts` (what is drawn along it), `waiting.ts` (who waits on its floors), `bodies.ts` (what runs on it, lamps, gates, the ride in front), `stand-in.ts` (the plain train). To see several: `worlds/norway/lab/serve.ts`, then `/others`. In Leitbild: `apps/world/src/plugins/fieldwork/ui/` `RideFrame.svelte` (the one frame), `RideAlong.svelte` and `RideCar.svelte` (the heads over it) and `ride-along.ts`. `worlds/norway/check-page.ts` rides, drives by hand, rests and rides with another vehicle once in a frame before every release of the page.
+`worlds/norway/`: `framed.ts` (the frame's side), `track.ts` (from places to an even way, and what a message may hold), `moving.ts` (one vehicle: where it stands on this map, and its model), `floating.ts` (one on the water), `others.ts` (all of them), `told.ts` (the cars of the traffic, and the ride behind one), `ride.ts` (the ride), `drive.ts` and `pilot.ts` (by hand, on the road and in the air), `chase.ts` (their one camera), `goal.ts` (the mark), `desk-screen.ts` (what stands on the screens of the desk), `course.ts` (a told line, and the ground under it), `trackway.ts` (what is drawn along it), `waiting.ts` (who waits on its floors), `bodies.ts` (what runs on it, lamps, gates, the ride in front), `stand-in.ts` (the plain train). To see several: `worlds/norway/lab/serve.ts`, then `/others`. In Leitbild: `apps/world/src/plugins/fieldwork/ui/` `RideFrame.svelte` (the one frame), `RideAlong.svelte` and `RideCar.svelte` (the heads over it) and `ride-along.ts`. `worlds/norway/check-page.ts` rides, drives by hand, rests and rides with another vehicle once in a frame before every release of the page.
 
 If the page is ever released back to a state before `?framed`, Leitbild's button opens the ordinary start map: take Leitbild back first.
 

@@ -1,0 +1,34 @@
+# A large steel reel for sea cable on its cradle, empty: two spoked flanges on a barrel. Its facts are the shared component's (packages/components/src/common/cable-reel).
+# Fictional in name: it bears no mark and no word. Its size follows from the numbers at the top of params/reel.toml: flange, width, barrel.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the ground under the middle of the reel's axis; the axis lies along Y, so that it would roll along X.
+# The reel turns on its axis by one joint; the cradle stands still. No [ways] and no clearance: a large plain thing that nothing comes off.
+
+asset = "cable-reel"
+title = "Cable reel"
+frame = "Metres, right-handed, Z up. The origin is on the ground under the middle of the reel's axis; the axis lies along Y."
+groups = ["reel", "cradle"]
+stage = { min = [-5, -3.4, 0], max = [5, 3.4, 9.9] }
+
+[light]
+groups = ["reel", "cradle"]
+triangles = 5000
+
+[materials]
+reel_white = { color = "#e2ddd1", metallic = 0.1, roughness = 0.55 }
+steel_grey = { color = "#6f675d", metallic = 0.5, roughness = 0.55 }
+
+[nodes]
+C_cable_reel = { label = "Cable reel", assembly = true }
+D_floor = { parent = "C_cable_reel", label = "On the ground, under the middle of the reel's axis" }
+C_cradle = { parent = "C_cable_reel", group = "cradle", label = "Cradle" }
+C_reel = { parent = "C_cable_reel", group = "reel", label = "Reel", assembly = true, joints = ["J_reel"] }
+C_flanges = { parent = "C_reel", group = "reel", label = "Flanges" }
+C_barrel = { parent = "C_reel", group = "reel", label = "Barrel" }
+D_axis = { parent = "C_cable_reel", label = "Middle of the reel, on its axis", pos = ["0", "0", "reel.axis"] }
+
+[joints]
+J_reel = { type = "revolute", axis = [0, 1, 0], pos = ["0", "0", "reel.axis"], lower = "-pi", upper = "pi", neutral = "0", kind = "adjustment", evidence = "seen", locked = false }
+
+[motion]
+J_reel = ["C_reel", "C_flanges", "C_barrel"]

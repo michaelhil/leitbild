@@ -1,0 +1,30 @@
+# The shaft's ends, the fork, the arm and its leg. Millimetres as in params/box.toml unless a record says metres.
+# Sources as in the shared component: [1] arm of aluminium, [2] red fields of 500 mm, [3] a support leg at the tip; reach, height and section are our own figures there.
+
+[arm]
+reach = { value = 6, unit = "m", fact = "arm-reach", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "As the facts say: from the shaft to the tip." }
+length = { value = 5.5, unit = "m", fact = "arm-length", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "As the facts say: the arm itself." }
+height = { value = 0.95, unit = "m", fact = "arm-height", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "As the facts say: the middle of the lowered arm above the road." }
+swing = { value = 90, unit = "deg", fact = "swing", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "As the facts say: from level to upright." }
+section = { value = [80, 120, 3], unit = "mm", range = 2, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "As the facts say: a tube of 120 x 80 mm with a wall of 3 mm. Wide, high, wall." }
+field = { value = 500, unit = "mm", fact = "field-length", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "As the facts say." }
+cap = { value = 12, unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the cap in its tip." }
+pivot = { value = [5900, -110], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the leg hangs: along the arm, and below its middle, so that the leg clears the arm when that stands upright." }
+lug = { value = [6, 27, 30], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the two lugs under the arm that hold the leg's pin: thick, from the middle, half as long." }
+pin = { value = [19, 8], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the heads of the leg's pin outside the lugs: across, high." }
+
+[fork]
+plate = { value = [345, 355, 40, 36], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: each of its two flat bars, outside the box: from and to along the shaft, half as high, and where it begins beside the shaft." }
+hub = { value = [62, 340, 385], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: each hub on the shaft: half across, from and to along the shaft." }
+bar = { value = [60, 40, 5], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: the cross tube behind the arm's end: along the arm, half as high, wall. A closed tube, because the arm hangs on its middle and twists it (7 MPa; a flat plate would let the tip drop by a quarter of a metre). Its near face passes the box's upper corner with about 130 mm to spare, room for a hand." }
+gusset = { value = [55, 100, 10], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the plate between sleeve and cross tube on each side: along the arm, across, thick." }
+sleeve = { value = [220, 5], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the sleeve the arm is pushed into: long, wall." }
+bolts = { value = [70, 170, 19, 8, 32, 3], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the four bolts that hold the arm in its sleeve: where along it, across flats, high, how far above and below its middle, and the washers' thickness. Their heads and nuts are drawn, not the shanks inside the arm." }
+screws = { value = [22, 18, 12, 1], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the two set screws that keep each hub from sliding along the shaft (a key, not drawn, carries the turning force), underneath with the arm down and forward with it up, clear of the door and the cover: from one to the other, across, high, how far the head stands in the hub's curve." }
+close = { value = 5, unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the plate that shuts the sleeve's inner end above and below the cross tube." }
+
+[leg]
+d = { value = 40, unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: aluminium tube, across." }
+wall = { value = 3, unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the tube's wall." }
+eye = { value = [22, 24], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its eye round the pin: half across, half as wide." }
+foot = { value = [80, 20, 5], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its rubber foot: across, thick, and how far above the road it is drawn so that the two do not meet in a picture. On a real road it stands." }

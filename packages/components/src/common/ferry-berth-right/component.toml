@@ -1,0 +1,12 @@
+# The same Norwegian ferry berth with its side quay and walkway on the right, seen towards land. Every fact, source and part is the berth's with the quay on the
+# left; only what differs stands here. The standard and the handbook have both ways round.
+is = "ferry-berth"
+label = "Ferry berth, quay on the right"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own judgement, where no document is named. The standard draws the bridge and leaves towers, quay and fenders to each place."
+
+[properties]
+model = { value = "KAI 18 R", label = "Model", class = "decided", evidence = "The KAI 18 with its quay on the right, seen towards land. A fictional make and model that stands in for the real ones." }

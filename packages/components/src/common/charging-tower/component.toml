@@ -1,0 +1,230 @@
+# The tower on a ferry quay that charges a battery ferry while cars drive off and on: a closed house on posts, with a gate towards the ship, and inside it an arm with a plug
+# that slides out into a hatch in the ship's side by itself. Fictional in name only ("Grovberg LADE 7"): what the plug can do is published by the maker of the towers that stand
+# at the crossings here [1] [2]; how large the house is and how it is built is scaled from photographs [5] [6] or our own, and says so. For understanding, planning and practice.
+#
+# Does the value set fit together? (own arithmetic, held by tests)
+#   reach       the tower's front stands 1.2 m behind the face of the fenders. 1.8 m of reach put the plug's tip 0.6 m
+#               behind that face, and 0.45 m inside this library's ferry, whose plating at the hatch lies 0.15 m further in.
+#   stroke      the plug waits 0.65 m behind the front, inside the gate: 0.65 + 1.8 = 2.45 m.
+#   height      the ferry's hatch is 6.8 to 9.2 m over the water, its middle 8.0. The quay lies 2.2 m over mean sea level: 5.8 m over the quay.
+#   current     7.2 MW in three phases at 15 kV are 277 A, of the 900 A the plug may carry.
+#   energy      7.2 MW for the 10 minutes of a call are 1,200 kWh.
+label = "Charging tower"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own judgement, where no document is named. No drawing of such a tower is published."
+
+[properties]
+function = { value = "Charges a battery ferry at its berth, in the minutes while cars drive off and on. When the ferry lies still the gate opens, the arm slides out and puts the plug into a socket behind a hatch in the ship's side, by itself; before the ferry leaves, it draws back.", label = "What it does" }
+make = { value = "Grovberg", label = "Make", class = "decided", evidence = "A fictional make and model that stands in for the real ones." }
+model = { value = "LADE 7", label = "Model", class = "decided", evidence = "LADE is Norwegian for charging; 7 is the power it gives this ferry, in megawatts. A fictional make and model that stands in for the real ones." }
+drawn = { value = "The house with its roof, doors, platform and gate, the mast, the carriage, the arm and the plug. The arm slides out and in at one height. That it also rides up and down with the tide, and gives a little to either side, is stated and not drawn. The transformers and switches stand in a building of their own on land and are not part of it.", label = "What is drawn", class = "decided", evidence = "The scope of the component." }
+# what people look up first
+power = { value = "7.2 MW", label = "Power it gives this ferry", class = "decided", evidence = "What the ferry of this library takes at the quay. The type can give more, see its greatest power." }
+connect-time = { value = "10 s", allowed = [7, 15], label = "Time to connect", class = "document", evidence = "[2] Under 10 s. Older slides give 7 s for one tower and 15 s as the most [1]." }
+height = { value = "11 m", range = 1, label = "House, highest edge of the roof's underside over the quay", class = "assumed", evidence = "Between a tower scaled from a photograph, 9.5 to 10 m [5], and an arm stated as about 12 m over its pier [3]. It leaves room over the plug's highest place." }
+depth = { value = "3.4 m", range = 0.35, label = "House, from the ship's side to the back", class = "assumed", evidence = "Scaled from a photograph against a railing taken as 1.1 m high [5]. A small house that a map shows on the quay's edge where one real berth would have its tower is 3.2 m deep [7]." }
+width = { value = "3 m", range = 0.6, label = "House, along the quay", class = "assumed", evidence = "By eye from a photograph taken from the ship [6], where the opening takes about half the front. The mapped house is 3.0 m along the quay [7]; that it is the tower is our guess." }
+# the plug
+rated-voltage = { value = "15 kV", label = "Highest voltage, three phases", class = "document", evidence = "[2] The type is also made for 1,000 V. Older slides say up to 12 kV [1]." }
+rated-current = { value = "900 A", label = "Highest current at that voltage, all the time", class = "document", evidence = "[2] 3,000 A at 1,000 V." }
+greatest-power = { value = "23 MW", label = "Greatest power of the type", class = "document", evidence = "[2] At 15 kV." }
+current = { value = "277 A", range = 1, label = "Current while this ferry charges, at 15 kV", class = "computed", evidence = "7.2 MW in three phases." }
+energy = { value = "1200 kWh", label = "Energy given in a call of 10 minutes", class = "computed", evidence = "7.2 MW for 10 minutes; the ferry is connected for 10 to 13." }
+cycles = { value = "20000 count", label = "Connections in a year", class = "document", evidence = "[1] That is 55 a day." }
+# how it moves
+arm-reach = { value = "1.8 m", range = 0.2, label = "Plug beyond the tower's front, at most", class = "assumed", evidence = "Ours. The older slides give 1.8 m as the most between tower and vessel [1], the newer sheet 1.6 m of travel towards the ship [2]." }
+arm-stroke = { value = "2.45 m", range = 0.1, label = "Way of the arm, from in to out", class = "assumed", evidence = "Ours: the reach and the 0.65 m that the plug waits behind the front." }
+plug-rest = { value = "0.65 m", range = 0.05, label = "Plug's tip behind the front, the arm in", class = "assumed", evidence = "Ours: room for the gate." }
+travel-up = { value = "5 m", label = "Way of the plug up and down, for tide and loading", class = "document", evidence = "[2] 5,000 mm; about 5 m [1]. Not drawn: the arm stands at one height." }
+travel-aside = { value = "0.3 m", label = "Way of the plug to either side along the quay", class = "document", evidence = "[2] 300 mm to either side; 0.4 m in all in older slides [1]. Not drawn." }
+arm-height = { value = "5.8 m", range = 0.5, label = "Middle of the arm over the quay", class = "computed", evidence = "The middle of the ferry's hatch, 8.0 m over the water, less the quay's 2.2 m over mean sea level. It fits a ferry at mean sea level; the hatch is 2.4 m high and the plug 0.6 m, so the plug still meets it 0.9 m up or down." }
+fender-gap = { value = "1.2 m", range = 0.1, label = "From the fenders' face to the tower's front", class = "decided", evidence = "The berth of this library." }
+opening-height = { value = "5.6 m", range = 0.5, label = "Opening of the gate, high", class = "assumed", evidence = "Ours: the plug's way up and down, and its own height." }
+lamp = { value = "Steady green while current flows; dark otherwise.", label = "Lamps", class = "assumed", evidence = "Ours. The maker's picture of a newer tower shows an upright strip of light on its side [2]; what it tells is not stated." }
+# asked for, and found in no open source
+mass = { unit = "kg", label = "Mass" }
+wind-limit = { unit = "m/s", label = "Wind in which it may still connect" }
+sources = { value = [
+  "[1] A maker's slides on charging ferries, 2019, pages 18 to 23, https://www.transportevents.com/presentations/manila2019/StemmannTechnik.pdf, read",
+  "[2] The same maker's data sheet of its ferry chargers, https://www.stemmann.com/en/products/charging_systems/ferrycharger?file=files/dateien/produkte/ladestrom-systeme/FerryCHARGER%20Solutions%20Wabtec%20Stemmann_NEW_ENG.pdf&cid=5000, read",
+  "[3] County governor's decision on a charging arm at a ferry quay, https://statsforvalteren.no/contentassets/3c5c55478b5b47f89889133d2a0af6f5/vedtak-i-klagesak---byggesak---fjord-73140---ladeanlegg-eidsdal-fergeleie.pdf, read",
+  "[4] The same maker's page on its tower, https://www.stemmann.com/en/products/charging_systems/ferrycharger, read",
+  "[5] Photograph of a tower beside its ferry, seen along the quay, https://cdn.vev.design/private/5J75o9GFrxT0eUxFjIbIn2FBl5l1/images/bNRPdJjIuig/2100.jpg, read",
+  "[6] Photograph of a tower seen from the ship, https://assets.omterra.com/dam/eb158561-2ceb-4294-b673-b00d00694885/Basto-16-png_Original%20file.png, read",
+  "[7] Open map, a small house on a ferry quay, drawn in 2026, https://www.openstreetmap.org/way/1563725500, read",
+], label = "Sources" }
+
+[carried.synergon]   # the heading it stands under
+group = "Ships and harbours"
+
+# ---- the house
+[types.base-frame]
+is = "machine-part"
+label = "Base frame"
+[types.base-frame.properties]
+function = { value = "Four steel posts and a floor frame. They lift the house over the quay, clear of spray and snow, and leave room under it for the cables that come up." }
+material = "Steel, hot-dip galvanised"
+removable = false
+
+[types.housing]
+is = "machine-part"
+label = "Housing"
+[types.housing.properties]
+function = { value = "Walls of sheet panels that keep weather and people away from the high voltage. The side towards the ship has a tall opening." }
+material = "Coated sheet panels on a steel frame"
+removable = false
+daily-check = "Panels and corner trims tight; nothing hangs loose over the ship's side."
+
+[types.roof]
+is = "machine-part"
+label = "Roof"
+[types.roof.properties]
+function = { value = "Falls away from the ship, so that rain and snow slide off to the land side." }
+material = "Coated sheet"
+removable = false
+
+[types.service-doors]
+is = "machine-part"
+label = "Service doors"
+[types.service-doors.properties]
+function = { value = "The way in to the controls at the tower's foot. Locked: only people trained for high voltage go in." }
+material = "Steel sheet"
+count = "2 count"
+removable = false
+daily-check = "Locked."
+
+[types.service-platform]
+is = "machine-part"
+label = "Service platform"
+[types.service-platform.properties]
+function = { value = "Brings people up to the doors: steps, a grating and a railing, on the side along the quay." }
+material = "Steel, hot-dip galvanised"
+removable = false
+daily-check = "No ice on the steps."
+
+[types.sensor-pole]
+is = "machine-part"
+label = "Pole with a sensor"
+[types.sensor-pole.properties]
+function = { value = "A short pole with a small head, as the photographed tower has [5]. What it measures is not stated; the weather is likely." }
+material = "Steel tube"
+removable = false
+
+# ---- what is inside
+[types.mast]
+is = "machine-part"
+label = "Lattice mast"
+[types.mast.properties]
+function = { value = "Two uprights with bars between them. The carriage rides up and down on it with the ship." }
+material = "Steel, hot-dip galvanised"
+removable = false
+
+[types.carriage]
+is = "machine-part"
+label = "Carriage"
+[types.carriage.properties]
+function = { value = "Holds the arm in front of the mast and hangs on two chains. It goes to the height of the ship's socket and follows it while the ship charges. Here it is drawn at one height." }
+material = "Steel"
+removable = false
+
+[types.supply-cables]
+is = "machine-part"
+label = "Supply cables"
+[types.supply-cables.properties]
+function = { value = "Bring the current from the building on land to the arm." }
+material = "Copper, red rubber sheath"
+count = "3 count"
+removable = false
+
+[types.arm-middle]
+is = "machine-part"
+label = "Arm, middle length"
+[types.arm-middle.properties]
+function = { value = "Slides out of the carriage half as far as the inner length, so that a short house holds a long arm." }
+material = "Steel tube"
+removable = false
+
+[types.arm]
+is = "machine-part"
+label = "Arm, inner length"
+[types.arm.properties]
+function = { value = "Carries the plug out to the ship and back. While it is connected it gives with the ship's movement." }
+material = "Steel tube"
+removable = false
+
+[types.plug]
+is = "machine-part"
+label = "Plug"
+[types.plug.properties]
+function = { value = "Goes into the socket behind the ship's hatch. Two plates that taper forward lead it in; the contacts carry current only when it sits." }
+material = "Copper contacts in an insulating housing"
+removable = false
+daily-check = "Contacts clean and dry; no burn marks."
+
+# ---- the gate and the lamps
+[types.gate-guides]
+is = "machine-part"
+label = "Gate guides"
+[types.gate-guides.properties]
+function = { value = "Lead the leaves of the gate at both sides of the opening." }
+material = "Steel, hot-dip galvanised"
+removable = false
+
+[types.gate-leaf]
+is = "machine-part"
+label = "Gate leaf"
+[types.gate-leaf.properties]
+function = { value = "One of three ribbed sheets that close the opening. They slide up behind one another before the arm comes out. The real gate rolls up [4]; that it is in three leaves is ours." }
+material = "Coated sheet"
+removable = false
+
+[types.position-sensors]
+is = "machine-part"
+label = "Position sensors"
+[types.position-sensors.properties]
+function = { value = "Find the socket in the ship's side, so that the arm goes to it by itself [1]. Where they sit is ours." }
+material = "Housing with a lens"
+count = "2 count"
+removable = false
+
+[types.lamp-channels]
+is = "machine-part"
+label = "Lamp channels"
+[types.lamp-channels.properties]
+function = { value = "Dark channels in the walls that the strips of light lie in." }
+material = "Aluminium"
+count = "4 count"
+removable = false
+
+[types.charging-lamps]
+is = "machine-part"
+label = "Charging lamps"
+[types.charging-lamps.properties]
+function = { value = "Four upright strips of light, on both sides and beside the gate. They glow green while current flows, for the crew on the ship and people on the quay." }
+material = "Light-emitting diodes behind a cover"
+count = "4 count"
+removable = false
+
+[parts]
+base-frame = { is = "./base-frame" }
+housing = { is = "./housing" }
+roof = { is = "./roof" }
+service-doors = { is = "./service-doors" }
+service-platform = { is = "./service-platform" }
+sensor-pole = { is = "./sensor-pole" }
+mast = { is = "./mast" }
+carriage = { is = "./carriage" }
+supply-cables = { is = "./supply-cables" }
+arm-middle = { is = "./arm-middle" }
+arm = { is = "./arm" }
+plug = { is = "./plug" }
+gate-guides = { is = "./gate-guides" }
+gate-upper = { is = "./gate-leaf", label = "Gate, upper leaf" }
+gate-middle = { is = "./gate-leaf", label = "Gate, middle leaf" }
+gate-lower = { is = "./gate-leaf", label = "Gate, lower leaf" }
+position-sensors = { is = "./position-sensors" }
+lamp-channels = { is = "./lamp-channels" }
+charging-lamps = { is = "./charging-lamps" }

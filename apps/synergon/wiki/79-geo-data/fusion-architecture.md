@@ -13,9 +13,9 @@ tags: [geo-data, architecture, data-model, fusion]
 
 ## TL;DR
 
-- **Three places:** baked once and served from our host (`facts`, coarse ground, `sites.json`); fetched near the visitor (fine ground); made in the browser and on the server, never stored (everything drawn).
+- **Three places:** baked once and served from our host (`facts`, coarse ground); fetched near the visitor (fine ground); made in the browser and on the server, never stored (everything drawn).
 - **One source of map data:** `facts`. Every source is filtered and merged at the bake. A browser reads one small blob per square kilometre; nothing is joined or filtered while anyone plays.
-- **Beside it:** the ground pyramid (far larger, and changing on another rhythm), custom sites and regional layers keyed by id, and the 2-D map, kept apart so 2-D users load nothing extra.
+- **Beside it:** the ground pyramid (far larger, and changing on another rhythm), special places (files of the page's release) and regional layers keyed by id, and the 2-D map, kept apart so 2-D users load nothing extra.
 - **One grid:** 1 km squares on one national grid, both for storing `facts` and for building. Only the ground keeps the web map's tiles, because it comes that way. Three seam rules make neighbours agree exactly.
 - **One ground and one set of rules** for the picture, the simulation and the 2-D map, equal to the bit in Bun, Chrome, WebKit and Firefox (*measured*, E and N3; Safari itself and phones not yet checked).
 
@@ -23,7 +23,7 @@ tags: [geo-data, architecture, data-model, fusion]
 
 | Where | What | Why there |
 |---|---|---|
-| **Baked once, served from our host by digest** | `facts` (with the class field inside), coarse ground z0–z12, `sites.json` and site files | These are national, change slowly, and must be the same for every viewer. A file named by its SHA-256 is never changed, only replaced, between plays |
+| **Baked once, served from our host by digest** | `facts` (with the class field inside), coarse ground z0–z12 | These are national, change slowly, and must be the same for every viewer. A file named by its SHA-256 is never changed, only replaced, between plays |
 | **Fetched on demand** | Fine ground z13–z15 from the Mapterhorn CDN; `facts` blobs and ground tiles by range read; photo-made models by digest | Only what lies near the visitor is fetched: about 25 z15 tiles for the first view, 1–2 s of fetching (*estimate* from P1's single-tile timings; no `facts` blob has been fetched yet) |
 | **Made, never stored** | In the visitor's worker: `height()`, the ground evened out under roads and lowered under houses, houses at rule heights, trees by seed, hedges, poles, parked cars, three levels of detail. In the server's scene process: the same, plus cars, people, signals and dug ground | A new look then needs no national rebuild. Stored finished shapes would cost 1.3–2.7 GB for houses alone, rebuilt at every change (*estimate*) |
 
@@ -60,7 +60,7 @@ Some data stays beside `facts` on purpose, served the same way (by digest):
 | Kept beside | Why not inside `facts` |
 |---|---|
 | **The ground pyramid** (Terrarium heights, z0–z15) | It is a grid of heights, not things. It is far larger: z15 for all of Norway is 50–70 GB, against up to about 1.5 GB for an edition of `facts` (*estimates*). It also changes on another rhythm: with new laser flights, not monthly map edits |
-| **Custom sites** (`sites.json`, for example the Halden quarry) | Authored by hand or by agents, not baked. A site's mask is applied when data is read, so adding or removing a site changes no archive |
+| **Special places** ([the register](data-types.md#a-special-place-one-entry-in-the-register) and its scene files) | Authored by hand or by agents, not baked. What a place clears and changes is applied when a square is read, so adding or removing a place changes no archive |
 | **Optional regional layers** (street trees, a city model) | They exist only in some places. Each keys into `facts` by id and is read in "measured beats rule" order. Delete one, and the scene is what it was |
 | **The 2-D map** (its own 1.66 GB archive) | A 2-D map tile carries every layer in it, so 3-D data inside would ride on every 2-D request. The 3-D bake reads the raw OSM extract and never the 2-D tiles. The two share only the extract's checksum, so map, router and world are of one date |
 | **What moves** (cars, people, machines) | Not map data. It lives in the shared world's scenes on the server |

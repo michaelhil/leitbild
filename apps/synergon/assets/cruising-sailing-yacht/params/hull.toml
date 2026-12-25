@@ -1,0 +1,63 @@
+# The hull, deck, cabin roof and cockpit, the keel and the windscreen. x is metres ahead of the middle of the hull's length, y to port,
+# z above the waterline of the empty boat. Places along the boat are shares of half the hull's length: -1 the stern, 1 the stem.
+# "Drawing": the builder's side view, deck plan and sail plan (the component's sources [2] and [15]), scaled by their bar and read to about
+# 0.1 m. "Own": our own judgement.
+
+[hull]
+length = { value = 10.36, unit = "m", fact = "hull-length", class = "document", tier = "critical", evidence = "The component's fact." }
+beam = { value = 3.47, unit = "m", fact = "width", class = "document", tier = "critical", evidence = "The component's fact." }
+over_all = { value = 10.95, unit = "m", fact = "length", class = "document", tier = "critical", evidence = "The component's fact: with the fixed bowsprit." }
+freeboard = { value = [1.22, 1.47], unit = "m", range = 0.1, fact = ["freeboard-stern", "freeboard-bow"], class = "photo", tier = "layout", evidence = "The component's facts: the deck's edge above the water at the stern and at the bow." }
+breadth = { value = [[-1, 0.801], [-0.772, 0.905], [-0.483, 0.98], [-0.29, 1], [0, 0.974], [0.29, 0.865], [0.579, 0.622], [0.811, 0.323], [0.946, 0.11], [1, 0.017]], unit = "ratio", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Drawing, deck plan: half the breadth at the deck's edge as a share of half the beam, along the boat. Widest at two thirds of the length from the stem; the stern four fifths as wide." }
+sheer = { value = [[-0.579, 1.2], [0, 1.27], [0.579, 1.38]], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Drawing, side view: the deck's edge above the water between its two ends; each pair a place along the boat, then metres." }
+keel_line = { value = [[-1, 0.1], [-0.965, 0], [-0.772, -0.15], [-0.483, -0.36], [-0.193, -0.47], [0, -0.49], [0.29, -0.44], [0.579, -0.31], [0.811, -0.16], [0.946, -0.04], [0.9846, 0], [0.9923, 0.5], [0.9981, 1.1], [1, 1.42]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Drawing, side view: the bottom's middle line; each pair a place along the boat, then metres. It leaves the water 0.18 m ahead of the stern and 0.08 m behind the stem: 10.10 m in the water, the component's fact. Deepest 0.49 m; the drawing shows 0.50 to 0.55, and with that the hull would carry 400 kg more than the boat weighs." }
+fullness = { value = [[-1, 3.25], [-0.386, 2.85], [0.193, 2.55], [0.676, 2], [1, 1.5]], unit = "1", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how boxy a section is, along the boat: 2 is half an ellipse, more is a flatter bottom and a harder turn. Set so that the hull under water has the volume of water that weighs what the boat weighs." }
+stations = { value = [-1, -0.93, -0.8722, -0.8699, -0.8, -0.72, -0.6984, -0.6961, -0.63, -0.56, -0.49, -0.42, -0.3884, -0.3861, -0.33, -0.26, -0.19, -0.12, -0.05, 0.02, 0.09, 0.16, 0.23, 0.3, 0.37, 0.44, 0.51, 0.58, 0.65, 0.72, 0.79, 0.86, 0.92, 0.96, 0.9846, 0.9923, 1], unit = "ratio", fine = true, class = "invented", tier = "cosmetic", evidence = "Where sections are drawn. Two close together make a wall across the boat: the cockpit's front and the ends of its benches." }
+cells = { value = [8, 5], unit = "count", fine = true, class = "invented", tier = "cosmetic", evidence = "Facets of half a section: under the paint line, and between it and the stripe." }
+paint = { value = 0.05, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the bottom paint reaches this far above the water." }
+stripe = { value = [0.17, 0.1], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Drawing: one dark stripe along the hull, between these depths below the deck's edge." }
+shell = { value = 0.025, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: thickness of hull and deck as drawn. Glass fibre on both sides of a foam core." }
+camber = { value = 0.05, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the deck rises this much to its middle." }
+sprit = { value = [0.3, 0.3, 0.16, 0.07], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Drawing: the fixed bowsprit: how far it reaches back over the deck, its width there and at its tip, its thickness. It carries the anchor and the tack of a downwind sail." }
+
+[roof]
+height = { value = [[-0.386, 0.39], [0.058, 0.38], [0.27, 0.28], [0.444, 0], [1, 0]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Drawing, side view: the cabin roof above the deck, along the boat: about 1.70 m above the water, fading into the foredeck." }
+deck = { value = [[-1, 0.36], [-0.386, 0.44], [0.193, 0.42], [0.579, 0.3], [1, 0.05]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Drawing, deck plan: width of the side deck, along the boat." }
+lean = { value = 0.1, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the roof's side leans in by this much." }
+crown = { value = 0.05, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the roof rises this much to its middle." }
+windows = { value = [-0.29, 0.25], unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Drawing, side view: one long dark window in each side of the roof, from here to here." }
+
+[pit]
+from = { value = -0.3873, unit = "ratio", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Drawing: the cockpit begins where the cabin roof ends, 7.2 m behind the stem, and reaches the stern." }
+levels = { value = [0.85, 1.23, 1.5], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Drawing, side view: cockpit sole, seats and top of the coaming above the water." }
+deck = { value = 0.3, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Drawing, deck plan: width of the side deck beside the cockpit." }
+rim = { value = [0.11, 0.03, 0.04], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the coaming's width on top, and how far its outer and its inner face lean." }
+benches = { value = [[-2, -0.871, 0.35], [-0.697, -0.38, 0.47]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Drawing, deck plan: where there is a bench on each side, from and to along the boat, and how far from the middle its front edge is, in metres: the helm's bench across the stern with a way through its middle, and the crew's benches forward. Between them the two wheels stand." }
+
+[keel]
+draught = { value = 1.9, unit = "m", fact = "draught", class = "document", tier = "critical", evidence = "The component's fact: the keel's foot below the water." }
+root = { value = -0.46, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The fin begins here, just inside the hull's bottom." }
+fin = { value = [[0, 0.85, 1.37, 0.13], [1.31, 0.72, 1.13, 0.125]], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Drawing, side view: the fin at its root and at its foot: depth below the root, its front edge along the boat, its length, its thickness. The thickness is ours: with it the keel has the volume of 2,300 kg of lead." }
+bulb = { value = [1.65, -0.81, 0.165, 0.13], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Drawing: the bulb at the fin's foot: its length, where it begins aft, half its width, half its height. It reaches 0.4 m behind the fin." }
+bulb_shape = { value = [[0, 0], [0.04, 0.38], [0.12, 0.66], [0.25, 0.9], [0.4, 1], [0.6, 0.93], [0.8, 0.68], [0.93, 0.36], [1, 0]], unit = "ratio", class = "invented", tier = "cosmetic", evidence = "Own: the bulb's thickness along its length, from its tail to its nose, as shares." }
+facets = { value = [10, 14], unit = "count", fine = true, class = "invented", tier = "cosmetic", evidence = "Points along each side of the fin's section, and facets round the bulb." }
+
+[windscreen]
+height = { value = 2.25, unit = "m", fact = "windscreen-height", class = "document", tier = "layout", evidence = "The component's fact: its top above the water." }
+foot = { value = [[-1.5, 0, 1.69], [-1.62, 1.04, 1.66], [-2.55, 1.22, 1.5]], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Drawing: its foot on the cabin roof and on the coaming, port half: the middle of the front, the corner, the end of the side." }
+head = { value = [[-1.8, 0], [-1.9, 0.98], [-2.55, 1.17]], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Drawing: its upper edge above those three places, along and across the boat. The side falls to 2.0 m at its end." }
+side_end = { value = 2.0, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Drawing: the side pane's upper edge at its aft end, above the water." }
+glass = { value = 0.008, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: toughened glass." }
+frame = { value = 0.018, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half the width of its frame of tube." }
+
+[way]
+board = { value = [0.62, 1.2, 0.03], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Drawing, deck plan: the way down into the cabin in the cockpit's front wall: its width. Own: its sill above the water and how thick its boards are." }
+slide = { value = [0.42, 0.1, 0.55, 0.05], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Drawing, deck plan: the sliding hatch over it, a gap where the windscreen stands, and the housing it slides into: their lengths. Own: their height above the roof." }
+hatches = { value = [[0.15, 0.5], [3.1, 0.5]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Drawing, deck plan: a hatch over the saloon and one in the foredeck: ahead of the middle of the hull, and its size." }
+
+[anchor]
+shank = { value = [[4.95, 0, 1.6], [5.58, 0, 1.6], [5.74, 0, 1.5]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the anchor hangs over the end of its sprit, its shank along the top." }
+plough = { value = [0.018, 0.34, 0.13, 0.2], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: half the shank's thickness, and the plough's length, half its width and how far its point hangs down; the size of a 15 kg anchor." }
+
+[skin]
+inside = { value = 1, unit = "1", fine = true, class = "invented", tier = "cosmetic", evidence = "1: the shell has an inner skin and can be cut open. 0: its outer skin alone." }

@@ -1,0 +1,8 @@
+# The obstacle light. That the tower carries a fixed red one is on the open map; how many and where is the rule's: on the top, and between, at most 75 m apart, four to a square.
+[lights]
+lens = { value = [0.2, 0.4, 0.12], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: a lens's radius and height, and its post." }
+top = { value = [[-0.8, 5.5, 122.0], [7.3, 7.3, 119.1], [-7.3, 7.3, 119.1], [-7.3, -7.3, 119.1], [7.3, -7.3, 119.1]], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: one on the lift head and one at each corner of the roof, over the rail." }
+foot = { value = [121.9, 117.8, 117.8, 117.8, 117.8], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "What each of them stands on." }
+side = { value = [[0.0, 0.0, 58.5], [1.0, 0.0, 58.5], [2.0, 0.0, 58.5], [3.0, 0.0, 58.5]], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: [face, across, height]: one on each face at half height, as the rule asks over 75 m." }
+arm = { value = 0.55, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far a bracket stands out of the wall." }
+round = { value = 16, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Facets round a lens." }

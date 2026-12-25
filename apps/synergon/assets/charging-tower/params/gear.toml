@@ -1,0 +1,38 @@
+# Mast, carriage, arm and plug. Metres in the tower's frame; the arm's and the carriage's heights are told from the arm's middle line.
+# What is published: the arm's travel and reach [1] [2]. How the arm is built is own: the maker calls it telescopic [1], and one length alone would not go into the house.
+
+[mast]
+span = { value = [-2.2, -2.0], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: before the back wall [back, front]." }
+uprights = { value = [0.75, 0.14], unit = "m", range = 0.1, class = "photo", tier = "layout", evidence = "[6] Two uprights as far apart as the opening; how wide one is." }
+levels = { value = [1.2, 2.6, 4.0, 5.4, 6.8, 8.2, 9.6, 10.3], unit = "m", range = 0.2, class = "photo", tier = "layout", evidence = "[6] Cross bars about 1.4 m apart, a slanting one between each two." }
+bars = { value = [0.09, 0.03], unit = "m", range = 0.02, class = "photo", tier = "cosmetic", evidence = "[6] A cross bar's thickness, a slanting bar's radius." }
+head = { value = [[-2.0, -1.86, -0.82, 0.82, 10.25, 10.3]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the beam at the top that the carriage's chains hang from." }
+
+[carriage]
+frame = { value = [[-1.96, -1.88, -0.695, 0.695, -0.6, 0.6], [-1.88, -0.9, -0.31, -0.21, -0.3, 0.3], [-1.88, -0.9, 0.21, 0.31, -0.3, 0.3], [-1.88, -1.5, -0.62, -0.36, -0.28, 0.04]], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a plate before the mast, two cheeks that hold the arm, the arm's motor." }
+wheels = { value = [0.08, 0.05, -1.92, 0.72, 0.5], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: rollers on the mast's uprights: radius, width, and where: towards the ship, across, up and down." }
+chain = { value = [0.02, 0.5, 10.25], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the two chains it hangs on: radius, how far aside, top." }
+
+[arm]
+high = { value = 5.8, unit = "m", range = 0.5, fact = "arm-height", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's fact: the middle of the ship's hatch at mean sea level, over the quay." }
+stroke = { value = 2.45, unit = "m", range = 0.1, fact = "arm-stroke", class = "assumed", basis = "by_eye", tier = "critical", evidence = "The component's fact: from inside the gate to 1.8 m before the tower's front." }
+outer = { value = [0.21, -1.88, -0.15], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the length that stays in the carriage: half its width, from, to." }
+middle = { value = [0.17, -1.8, -0.1], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the middle length, which goes half as far as the inner one. Out, 0.42 m of it is still in the outer." }
+inner = { value = [0.13, -1.75, -0.1], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the inner length, with the plug at its end. Out, 0.42 m of it is still in the middle one." }
+wall = { value = 0.03, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the wall of the outer and the middle length; each leaves 10 mm to the next." }
+bevel = { value = 0.008, unit = "m", range = 0.004, class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: rounding of an edge." }
+corners = { value = 16, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Corners of a round thing." }
+
+[plug]
+tip = { value = 0.35, unit = "m", label = "Tip of the plug with the arm in, towards the ship", range = 0.05, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: the plug's tip with the arm in: 0.41 m behind the gate." }
+body = { value = [[-0.1, -0.05, -0.26, 0.26, -0.3, 0.3], [-0.05, 0.18, -0.2, 0.2, -0.23, 0.23]], unit = "m", range = 0.05, class = "photo", tier = "layout", evidence = "[6] A pale housing on a plate, about half a metre across." }
+horn = { value = [[-0.05, -0.2], [0.18, -0.16], [0.35, -0.05], [0.35, 0.05], [0.18, 0.16], [-0.05, 0.2]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "[6] Two plates that taper forward and lead the plug into the socket; their outline is own [towards the ship, up]." }
+horns = { value = [0.225, 0.03], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far aside a plate stands, its thickness." }
+pins = { value = [0.03, 0.18, 0.31], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a contact pin's radius, from, to." }
+pin_at = { value = [[-0.12, 0.08], [0, 0.08], [0.12, 0.08], [-0.06, -0.09], [0.06, -0.09]], unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: three phases over earth and signals [to the left, up]." }
+
+[cables]
+path = { value = [[-1.55, 1.2], [-1.55, 2.0], [-1.1, 2.8], [-1.1, -0.21]], unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "[6] Dark red cables in a loose bow at the carriage; their way is own [towards the ship, up; the last height from the arm's middle]." }
+across = { value = [-0.12, 0, 0.12], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: three cables beside one another." }
+radius = { value = 0.035, unit = "m", range = 0.01, class = "photo", tier = "cosmetic", evidence = "[6] About as thick as a wrist." }
+bend = { value = 0.5, unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how tightly a cable turns." }

@@ -1,4 +1,4 @@
-// The crushing plant of a quarry as it is drawn (places/halden-quarry-plant.json): belts, machines, huts and boulders. A vehicle stops before it (./drive.ts); the exercise there knows nothing of it.
+// The crushing plant of a quarry as it is drawn (`plant` of its `works`, ./register.ts): belts, machines, huts and boulders. A vehicle stops before it (./drive.ts); the exercise there knows nothing of it.
 // A belt is the library's conveyor at a length, slope and foot of its own: its pieces are taken out of its model once, and every belt sets copies of them (shared/copies.ts), so that
 // all belts together are one drawing a piece. Near the eye they are the full pieces, farther off those of its light version. Stone goes along the belts that run.
 import * as THREE from "three"; import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";

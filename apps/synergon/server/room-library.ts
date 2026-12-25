@@ -71,10 +71,40 @@ export const editions = [
   { asset: "safety-injection-accumulator", version: "1" },
   { asset: "electric-regional-train", version: "1" },
   { asset: "belt-conveyor", version: "1" },
+  { asset: "ferry-berth", version: "1" },
+  { asset: "ferry-berth-right", version: "1" },
+  { asset: "charging-tower", version: "1" },
+  { asset: "berthing-dolphin", version: "1" },
+  { asset: "guide-wall", version: "1" },
+  { asset: "toll-gantry", version: "1" },
+  { asset: "ticket-roof", version: "1" },
+  { asset: "double-ended-car-ferry", version: "1" },
+  { asset: "freight-container-40", version: "1" },
+  { asset: "freight-container-20", version: "1" },
+  { asset: "reach-stacker", version: "1" },
+  { asset: "security-fence", version: "1" },
+  { asset: "sliding-gate", version: "1" },
+  { asset: "guard-booth", version: "1" },
+  { asset: "yard-light-mast", version: "1" },
+  { asset: "quay-gantry-crane", version: "1" },
+  { asset: "portal-slewing-crane", version: "1" },
+  { asset: "mobile-harbour-crane", version: "1" },
+  { asset: "open-motor-boat", version: "1" },
+  { asset: "cruising-sailing-yacht", version: "1" },
+  { asset: "container-feeder-ship", version: "1" },
+  { asset: "ferry-quay-barrier", version: "1" },
+  { asset: "cable-tower-122", version: "1" },
+  { asset: "cable-tower-153", version: "1" },
+  { asset: "cable-reel", version: "1" },
+  { asset: "cable-turntable", version: "1" },
+  { asset: "cable-turntable-22", version: "1" },
+  { asset: "turntable-barge", version: "1" },
+  { asset: "cable-roller-way", version: "1" },
+  { asset: "cable-hall", version: "1" },
 ] as const;
-/** The one asset a part check is about (tools/check.ts --asset names it for its own tools), and the editions a run builds: that asset's,
- *  and without one all of them. */
-export const PART = process.env.SYNERGON_ASSET, toBuild = editions.filter((e) => !PART || e.asset === PART);
+/** The one asset a part check is about (tools/check.ts --asset names it for its own tools), or a few with commas between (the Norway page's lab), and the
+ *  editions a run builds: those assets', and without any all of them. */
+export const PART = process.env.SYNERGON_ASSET, toBuild = editions.filter((e) => !PART || PART.split(",").includes(e.asset));
 
 /** Where an edition is built from: assets/<asset>/releases/<version>/params and /spec where those folders exist, else the
  *  asset's own params and spec. Both paths are absolute. */
@@ -173,6 +203,6 @@ export async function loadRoomLibrary(buildDir: string) {
   };
   const store = openEditions(releasesFolder(archive), frozen);
   library.catalog.editions = store.editions;
-  const cards = componentCards(made, PART); if (cards.length) await addSimulations(cards, made, PART);
+  const only = PART ? PART.split(",") : undefined, cards = componentCards(made, only); if (cards.length) await addSimulations(cards, made, only);
   return Object.assign(library, { shipped: frozen, cards });
 }

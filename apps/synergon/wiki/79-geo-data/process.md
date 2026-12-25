@@ -83,6 +83,9 @@ drawn, crossings with their barriers). What the map does not say is absent and c
 writes `rail-heights.json`: the ground's height every ten metres along the pieces a list names, for exactly that `rails.json`. Pieces it has are kept, and with `--tiles` no
 height tile is asked for twice. Of a tunnel only the two ends are asked; whoever lays a line evens the heights out.
 
+**The sea file, a step of its own (24 December 2026; made once on this Mac as a trial; not published).** `bun worlds/norway/bake/sea-fetch.ts <downloads folder>` fetches the open data of the sea once, and
+`bun worlds/norway/bake/sea.ts <downloads folder> <out folder>` makes the edition from it: three files for the whole country, read by `packages/sea`. [The sea file](sea-file.md) says what it holds, how it is proved and what is left out.
+
 ## 3. Check before serving
 
 | Check | Passes when |
@@ -137,7 +140,7 @@ height tile is asked for twice. Of a tunnel only the two ends are asked; whoever
 | `facts` | monthly | re-bake from fresh downloads; serve as a new digest; swap between plays |
 | Coarse ground | yearly | re-cut from Mapterhorn |
 | Fine ground | whatever Mapterhorn serves | recorded by each tile's SHA-256 as first fetched; a server and a browser that disagree are reported, never hidden |
-| Custom sites | when the site changes | a new entry and files by digest; no archive changes |
+| Special places | when the place changes | a new entry or file in `worlds/norway/places`, and a release of the page; no archive changes |
 
 ## 8. Adding a new source: a checklist
 

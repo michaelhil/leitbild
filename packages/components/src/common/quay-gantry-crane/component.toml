@@ -1,0 +1,329 @@
+# A small ship-to-shore container crane on rails, as it stands on the container quay of a feeder port: one box girder through a trestle of four legs, a boom that is let down
+# over the ship and folded up when the ship is gone. A trolley with the driver's cab runs under girder and boom and lifts one container at a time.
+# Fictional in name: it stands in for the crane on the quay at Moss, of which the port publishes three numbers (built 2011, 40 t, a height of 27 m). Its lengths are measured in
+# the national laser survey, which caught it with its boom down over a ship [7]; the rest is scaled from a photograph [2] or taken from sheets of the class, and says so. For
+# understanding, planning and practice; nothing here replaces the manual of a real crane.
+#
+# Heights are told from the top of the rails, lengths across the quay from the waterside rail or midway between the rails.
+#
+# Does the value set fit together? (own arithmetic)
+#   27 m        cannot be the crane's top: the girder's underside is at about 31 m and the apex at about 43. As lifting height it fits: trolley, headblock and
+#               spreader take 4 m under the girder, and the class lifts 24 to 30 m [3].
+#   reach       the boom's tip is 41.0 m out from the waterside rail (9.4 + 39.1 - 7.5); the spreader's middle stops a metre short of it: 40 m, the class's upper end [3].
+#   legs        2 x 9.8 m between the legs' middles, less a leg of 0.9: 18.7 m clear. A 40-foot container is 12.19 m long, a 45-foot one 13.72: both pass lengthwise.
+#   wheels      480 t on 24 wheels are 20 t each, standing empty. The empty crane's middle lies 0.3 m landward of the middle between the rails. With 40 t, trolley, cab
+#               and spreader 40 m out it moves 5.5 m to the water: 85 % then lie on the waterside rail, 37 t a wheel; over 0.86 m of rail that is 43 t a metre, near the upper end of the
+#               30 to 45 of the class [3].
+#   raised      33.35 m to the hinge and 39.1 m of boom at 80 degrees end at 71.9 m; the light on its arm at the tip ends at 72.4.
+#   an hour     35 containers [1] are one in 103 s. Out and back 2 x 35 m at 2.5 m/s, up and down 4 x 15 m at 0.8 to 2 m/s, partly at the same time, and 25 s to lock and unlock: about 100 s.
+label = "Quay gantry crane"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight."
+
+[properties]
+function = { value = "Lifts containers between a ship at the quay and the ground behind it, one at a time.", label = "What it does" }
+make = { value = "Grovberg", label = "Make", class = "decided", evidence = "A fictional make and model that stands in for the real ones." }
+model = { value = "BUKK 40", label = "Model", class = "decided", evidence = "Bukk is Norwegian for a trestle; 40 is the load in tonnes. A fictional make and model that stands in for the real ones." }
+drawn = { value = "Lengths by the national laser survey, the rest by a photograph and the sheets of the class; colours, houses and fittings are the make's own. The boom goes up and down with its stays. Trolley, cab and spreader are drawn parked; travel, trolley and hoist do not move.", label = "What is drawn", class = "decided", evidence = "What this component is for: to be recognised on its quay, near and from far away." }
+not-drawn = { value = "The ropes that raise the boom, which grow shorter as it rises, and those that pull the trolley; the cable loops of the boom's half of the trolley's way; the machines inside the houses, cables and pipes, the rail and the slot for the cable in the quay", label = "What is not drawn", class = "decided", evidence = "The boom's ropes are seen near by, as a bundle between the stays, and are left out for simplicity; the trolley does not move here; the rest is thin or out of sight, and the rail belongs to the quay." }
+# what people look up first
+load = { value = "40 t", label = "Load under the spreader, at most", class = "document", evidence = "[1] The port: 40 tonnes. One loaded 40-foot container weighs up to 30.5." }
+lift-height = { value = "27 m", range = 1, label = "Lifting height above the quay, under the spreader", class = "document", evidence = "[1] The port writes only a height of 27 metres; that it is the lifting height is our reading. The class lifts 24 to 30 m [3]." }
+reach = { value = "40 m", range = 1.5, label = "Reach from the waterside rail over the water", class = "computed", evidence = "[7]: the boom's tip at 41 m, less the trolley's stop. The class reaches 30 to 40 m [3]." }
+per-hour = { value = "35 1/h", unit = "1/h", label = "Containers in an hour", class = "document", evidence = "[1] About 35." }
+length = { value = "85 m", range = 1.5, label = "Across the quay, boom down: from the rear platform to the boom's tip", class = "document", evidence = "[7] 29 m behind the landside rail, 15 m between the rails, 41 m over the water." }
+width = { value = "26 m", range = 2, label = "Along the quay, over the buffers", class = "computed", evidence = "[7]: 19.6 m between the legs' middles; and 3.2 m of bogie and buffer at each end, scaled from [2]. Larger cranes have 27 m [3] [4]." }
+height = { value = "45.1 m", range = 1.5, label = "Height, boom down, with the light on top", class = "computed", evidence = "Scaled from [2]: the apex at 43 m, its light above it. The survey's highest cell there is 42.2 m over the quay [7]. A crane for 14 rows of containers is 45 m high [6]." }
+height-raised = { value = "72.4 m", range = 3, label = "Height, boom up", class = "computed", evidence = "33.35 m to the hinge, 39.1 m of boom at 80 degrees, and the light on an arm at its tip." }
+mass = { value = "480 t", range = 60, label = "Weight", evidence = "Own estimate. A crane for 14 rows, about as high, weighs 524 t [6]." }
+in-service = { value = 2011, label = "The real crane was built", class = "document", evidence = "[1] The port's own account of its cranes." }
+# where it stands
+gauge = { value = "15 m", range = 0.7, label = "Between the rails", class = "document", evidence = "[7] The two rows of legs. The class has 15 to 35 m [3]." }
+quay-edge = { value = "3.5 m", range = 0.5, label = "From the waterside rail to the quay's edge", class = "document", evidence = "[7] The ground ends 3.0 to 4.2 m in front of the rail along the berth, 3.5 m in the middle of the readings." }
+clear-legs = { value = "18.7 m", range = 1, label = "Clear between the legs, along the quay", class = "computed", evidence = "[7]: 19.6 m between the legs' middles, less a leg. A container passes here lengthwise." }
+clear-under = { value = "13 m", range = 1, label = "Clear under the level ties between the rails", class = "computed", evidence = "Scaled from [2]. The class has 12 to 18 m [3]. Reach stackers and lorries drive under it." }
+girder-height = { value = "31 m", range = 1.5, label = "Underside of girder and boom above the rails", class = "computed", evidence = "Scaled from [2]; their top with walkways and rails is at 33.6 to 34.6 m [7]. That is 4 m above the highest place of the spreader; on much larger cranes it is 5.5 to 9.4 m [5]." }
+wheels = { value = 24, label = "Wheels, six at each corner", evidence = "Own estimate; the class has 6 or 12 at a corner [3]." }
+wheel-load = { value = "20 t", range = 3, label = "On each wheel, crane standing empty, on average", class = "computed", evidence = "480 t on 24 wheels." }
+rail-load = { value = ["30 t", "45 t"], label = "On a metre of rail at work, in this class", class = "document", evidence = "[3] The class, feeder to Panamax." }
+# how it moves
+boom-raised = { value = "80 deg", range = 5, label = "Boom fully up", evidence = "Own estimate; about 80 degrees is usual. With no ship alongside the boom stands up, clear of masts and wheelhouses." }
+boom-time = { unit = "min", label = "Time to raise the boom" }
+hoist-speed = { value = "0.83 m/s", range = 0.2, label = "Hoisting with a full load", class = "document", evidence = "[3] 50 m a minute in the class; the real crane's is not published." }
+hoist-speed-empty = { value = "2.08 m/s", range = 0.4, label = "Hoisting the empty spreader", class = "document", evidence = "[3] 125 m a minute in the class." }
+trolley-speed = { value = "2.5 m/s", range = 0.5, label = "Trolley", class = "document", evidence = "[3] 150 to 180 m a minute in the class." }
+travel-speed = { value = "0.75 m/s", range = 0.2, label = "Crane along the quay", class = "document", evidence = "[3] 45 m a minute in the class." }
+wind-work = { value = "20 m/s", label = "Wind at which work stops", class = "document", evidence = "[3] The class." }
+wind-stowed = { value = "42 m/s", label = "Wind it is built to stand, pinned to the quay", class = "document", evidence = "[3] The class." }
+power-supply = { value = "Mains, through a cable that lies in a slot in the quay and is wound on the reel at the waterside leg", label = "Power", class = "document", evidence = "[2] shows the reel." }
+eye-height = { value = "28.6 m", range = 1, label = "Driver's eye above the rails", class = "computed", evidence = "Scaled from [2]: the cab's floor at 27.2 m, and a seated person." }
+lights = { value = "A red light on the apex and one on the boom's tip, burning in the dark. With the boom up the second is the highest point", label = "Obstacle lights", class = "decided", evidence = "Own: no photograph shows them and the port does not tell; a structure this high beside a fairway carries them by custom." }
+mass-beside-parts = { value = "2.96 t", range = 2.5, label = "Not among the parts: cables, oil, ladders, small fittings", class = "computed", evidence = "What is left of the weight." }
+sources = { value = [
+  "[1] The port's own page on its cranes, https://www.moss-havn.no/nyheter/kranene-hos-moss-havn, read",
+  "[2] A photograph of the crane at work, from the quay, scaled by the container that hangs in it, a tenth more or less, https://cdn.prod.website-files.com/60225928096cfe1d1bf96088/609bb7ed1412b41c7aea50d2__Q1A8177.jpeg, read",
+  "[3] A maker's technical description of quay cranes, 2020, p. 4: feeder to Panamax class, https://www-assets.liebherr.com/media/bu-media/lhbu-mcc/downloads-and-brochures/brochures/lcc/liebherr-sts-cranes-technical-description.pdf, read",
+  "[4] Another maker's description of a larger crane with one box girder, https://www.konecranes.com/system/files/2024-04/7593_sts_monobox_technical_doc_v2.pdf, read",
+  "[5] A port's table of its quay cranes, all much larger, January 2026, https://porthouston.com/wp-content/uploads/2026/01/BPT_Crane_Spec_Table_2026.pdf, read",
+  "[6] News of a crane for 14 rows of containers, 2018, https://harboursreview.com/grangemouths-new-sts-arrives.html, read",
+  "[7] The national surface model from laser scanning, a height for every square metre, good to about a metre along the ground, thin things missed (Kartverket, CC BY 4.0): its cells at the crane's place, https://wcs.geonorge.no/skwms1/wcs.hoyde-dom-nhm-25833, read",
+], label = "Sources" }
+
+[carried.synergon]   # the heading it stands under
+group = "Ships and harbours"
+
+[parts]
+trestle = { is = "./trestle" }
+girder = { is = "./girder" }
+boom = { is = "./boom" }
+upper-stay = { is = "./upper-stay" }
+lower-stay = { is = "./lower-stay" }
+bogie-set = { is = "./bogie-set" }
+machinery-house = { is = "./machinery-house" }
+electrical-houses = { is = "./electrical-houses" }
+service-frame = { is = "./service-frame" }
+trolley = { is = "./trolley" }
+operator-cab = { is = "./operator-cab" }
+spreader = { is = "./spreader" }
+hoist-ropes = { is = "./hoist-ropes" }
+stairs = { is = "./stairs" }
+walkways = { is = "./walkways" }
+boom-walkway = { is = "./boom-walkway" }
+lift = { is = "./lift" }
+cable-reel = { is = "./cable-reel" }
+festoon = { is = "./festoon" }
+rear-platform = { is = "./rear-platform" }
+handrails = { is = "./handrails" }
+boom-handrails = { is = "./boom-handrails" }
+
+[types.trestle]
+is = "machine-part"
+label = "Trestle"
+[types.trestle.properties]
+function = { value = "Four box legs with their beams, level ties and tubes. Over the waterside pair two members lean in to the apex, from which the boom hangs; tubes run from the landside legs' tops to the apex and back to the girder's rear." }
+material = "Welded steel plate and tube"
+mass = { value = "150000 kg", range = 30000 }
+density = { value = "489 kg/m3", class = "computed", evidence = "150000 kg over the 306619 l its closed shapes hold: its boxes and tubes are drawn full; they are hollow." }
+removable = false
+daily-check = "No loose bolts at the ties' flanges; no new cracks or rust at the knees."
+
+[types.girder]
+is = "machine-part"
+label = "Girder"
+[types.girder.properties]
+function = { value = "The fixed half of the trolley's way: one steel box hung under the cross beams, with the houses on it and the trolley's rails on its wide lower plate." }
+material = "Welded steel plate"
+mass = { value = "73000 kg", range = 15000 }
+density = { value = "507 kg/m3", class = "computed", evidence = "73000 kg over the 144078 l its closed shapes hold: the box is drawn full; it is hollow." }
+removable = false
+
+[types.boom]
+is = "machine-part"
+label = "Boom"
+[types.boom.properties]
+function = { value = "The half of the trolley's way that reaches over the ship. It turns up about its hinge when the ship is gone." }
+material = "Welded steel plate"
+mass = { value = "58000 kg", range = 12000 }
+density = { value = "399 kg/m3", class = "computed", evidence = "58000 kg over the 145475 l its closed shapes hold: the box is drawn full; it is hollow." }
+removable = false
+daily-check = "Before it goes down: nobody and nothing under it, no mast in its way."
+
+[types.upper-stay]
+is = "machine-part"
+label = "Forestay, upper links"
+[types.upper-stay.properties]
+function = { value = "The short bars that hang from the apex, for an outer and an inner forestay. They fold down as the boom rises." }
+material = "Steel bar"
+count = "2 count"
+mass = { value = "1500 kg", range = 500 }
+density = { value = "2900 kg/m3", class = "computed", evidence = "1500 kg each, 2 of them, over the 1036 l their closed shapes hold: all four bars with their pins." }
+removable = false
+
+[types.lower-stay]
+is = "machine-part"
+label = "Forestay, lower links"
+[types.lower-stay.properties]
+function = { value = "The long bars that carry the boom when it is down, one pair two thirds and one half of the way out; with the boom up they lie along it." }
+material = "Steel bar"
+count = "2 count"
+mass = { value = "4500 kg", range = 1800 }
+density = { value = "2640 kg/m3", class = "computed", evidence = "4500 kg each, 2 of them, over the 3403 l their closed shapes hold: all four bars." }
+removable = false
+
+[types.bogie-set]
+is = "machine-part"
+label = "Bogie set"
+[types.bogie-set.properties]
+function = { value = "Six wheels in two trucks under a balance beam, so that each carries the same. A motor on each truck drives the crane along the quay; the buffer meets the rail's end stop." }
+material = "Steel"
+count = "4 count"
+mass = { value = "18000 kg", range = 4000 }
+density = { value = "6170 kg/m3", class = "computed", evidence = "18000 kg each, 4 of them, over the 11661 l their closed shapes hold: motors, gears and brakes are weighed with it." }
+removable = false
+daily-check = "Rails free of stones and boxes; the pins that hold the crane to the quay are out before it travels, in after."
+
+[types.machinery-house]
+is = "machine-part"
+label = "Machinery house"
+[types.machinery-house.properties]
+function = { value = "Holds the drums, motors and brakes for hoist, trolley and boom." }
+material = "Sheet on a steel frame"
+mass = { value = "45000 kg", range = 10000 }
+density = { value = "749 kg/m3", class = "computed", evidence = "45000 kg over the 60110 l its closed shapes hold: drawn as a full block; it is a hall with the machines in it." }
+removable = false
+
+[types.electrical-houses]
+is = "machine-part"
+label = "Electrical houses"
+[types.electrical-houses.properties]
+function = { value = "Three houses with transformers, drives and controls." }
+material = "Sheet on a steel frame"
+mass = { value = "14000 kg", range = 4000 }
+density = { value = "144 kg/m3", class = "computed", evidence = "14000 kg over the 97209 l its closed shapes hold: drawn as full blocks; they are rooms with cabinets." }
+removable = false
+
+[types.service-frame]
+is = "machine-part"
+label = "Service hoist frame"
+[types.service-frame.properties]
+function = { value = "Carries a hoist over the machinery house, by which its machines are lifted out through the roof and let down behind the crane." }
+material = "Steel"
+mass = { value = "5000 kg", range = 2000 }
+density = { value = "842 kg/m3", class = "computed", evidence = "5000 kg over the 5940 l its closed shapes hold: the posts are drawn full; they are hollow." }
+removable = false
+
+[types.trolley]
+is = "machine-part"
+label = "Trolley"
+[types.trolley.properties]
+function = { value = "Runs on the girder's lower plate and carries cab, ropes and spreader. Ropes from the machinery house pull it." }
+material = "Steel"
+mass = { value = "8000 kg", range = 2000 }
+density = { value = "1300 kg/m3", class = "computed", evidence = "8000 kg over the 6155 l its closed shapes hold: its beams are drawn full; they are hollow." }
+removable = false
+
+[types.operator-cab]
+is = "machine-part"
+label = "Operator's cab"
+[types.operator-cab.properties]
+function = { value = "Hangs under the trolley and goes with it, so that the driver always looks down on the container, through a glass floor." }
+material = "Steel and glass"
+mass = { value = "2200 kg", range = 600 }
+density = { value = "1100 kg/m3", class = "computed", evidence = "2200 kg over the 2005 l its closed shapes hold: with seat, consoles and cooling." }
+removable = false
+
+[types.spreader]
+is = "machine-part"
+label = "Headblock and spreader"
+[types.spreader.properties]
+function = { value = "Takes the container by its four upper corners with twistlocks. The two arms slide out for 40 and in for 20 feet; the drawing shows 40." }
+material = "Steel"
+mass = { value = "10500 kg", range = 2000 }
+density = { value = "1640 kg/m3", class = "computed", evidence = "10500 kg over the 6398 l its closed shapes hold: its beams are drawn full; they are hollow." }
+removable = false
+daily-check = "Twistlocks turn and show it; the flaps go down and up."
+
+[types.hoist-ropes]
+is = "machine-part"
+label = "Hoist ropes"
+[types.hoist-ropes.properties]
+function = { value = "Eight falls of wire rope between trolley and headblock." }
+material = "Steel wire"
+mass = { value = "90 kg", range = 40 }
+density = { value = "4770 kg/m3", class = "computed", evidence = "90 kg over the 18.9 l its closed shapes hold: only the falls that hang are drawn." }
+removable = false
+daily-check = "No broken strands, no kinks."
+
+[types.stairs]
+is = "machine-part"
+label = "Stair tower"
+[types.stairs.properties]
+function = { value = "A ladder, then thirteen flights to the girder, with a landing at each turn." }
+material = "Steel, open grating"
+mass = { value = "5500 kg", range = 2000 }
+density = { value = "1320 kg/m3", class = "computed", evidence = "5500 kg over the 4163 l its closed shapes hold: gratings and posts are drawn full." }
+removable = false
+
+[types.walkways]
+is = "machine-part"
+label = "Walkways"
+[types.walkways.properties]
+function = { value = "Along the girder to the houses and to the ladder that leads down to the parked trolley and its cab, and along the level tie to the waterside leg." }
+material = "Steel, open grating"
+mass = { value = "6000 kg", range = 2000 }
+density = { value = "1350 kg/m3", class = "computed", evidence = "6000 kg over the 4443 l its closed shapes hold: the grating is drawn full." }
+removable = false
+
+[types.boom-walkway]
+is = "machine-part"
+label = "Boom walkway"
+[types.boom-walkway.properties]
+function = { value = "Along the boom to its tip, for upkeep with the boom down." }
+material = "Steel, open grating"
+mass = { value = "2400 kg", range = 800 }
+density = { value = "1330 kg/m3", class = "computed", evidence = "2400 kg over the 1809 l its closed shapes hold: the grating is drawn full." }
+removable = false
+
+[types.lift]
+is = "machine-part"
+label = "Lift"
+[types.lift.properties]
+function = { value = "A small lift with a rack mast on the landside leg." }
+material = "Steel"
+mass = { value = "3000 kg", range = 1000 }
+density = { value = "748 kg/m3", class = "computed", evidence = "3000 kg over the 4011 l its closed shapes hold: the car is drawn as a full block." }
+removable = false
+
+[types.cable-reel]
+is = "machine-part"
+label = "Cable reel"
+[types.cable-reel.properties]
+function = { value = "Winds the mains cable up and lays it back into its slot as the crane travels." }
+material = "Steel; copper cable"
+mass = { value = "4000 kg", range = 1200 }
+density = { value = "1820 kg/m3", class = "computed", evidence = "4000 kg over the 2198 l its closed shapes hold: cable, drive and slip rings are weighed with it." }
+removable = false
+daily-check = "The cable lies in its slot and runs true."
+
+[types.festoon]
+is = "machine-part"
+label = "Cable loops"
+[types.festoon.properties]
+function = { value = "Carry power and signals to the trolley in loops that open and close as it runs." }
+material = "Copper cable on a steel rail"
+mass = { value = "2000 kg", range = 700 }
+density = { value = "2050 kg/m3", class = "computed", evidence = "2000 kg over the 976 l its closed shapes hold: cables, rail and arms together." }
+removable = false
+
+[types.rear-platform]
+is = "machine-part"
+label = "Rear platform"
+[types.rear-platform.properties]
+function = { value = "An open platform behind the girder, for the ropes' sheaves." }
+material = "Steel bar"
+mass = { value = "1800 kg", range = 600 }
+density = { value = "1240 kg/m3", class = "computed", evidence = "1800 kg over the 1456 l its closed shapes hold: its bars are drawn full." }
+removable = false
+
+[types.handrails]
+is = "machine-part"
+label = "Handrails"
+[types.handrails.properties]
+function = { value = "On stairs and walkways: a rail at 1.1 m and one half way." }
+material = "Steel tube"
+mass = { value = "2000 kg", range = 800 }
+density = { value = "1450 kg/m3", class = "computed", evidence = "2000 kg over the 1378 l its closed shapes hold: the tubes are drawn as full bars." }
+removable = false
+
+[types.boom-handrails]
+is = "machine-part"
+label = "Boom handrails"
+[types.boom-handrails.properties]
+function = { value = "On the boom's walkway." }
+material = "Steel tube"
+mass = { value = "550 kg", range = 200 }
+density = { value = "2020 kg/m3", class = "computed", evidence = "550 kg over the 273 l its closed shapes hold: the tubes are drawn as full bars." }
+removable = false

@@ -1,0 +1,22 @@
+# A car ferry that is the same at both ends and never turns round. Its figures, with their sources, are those of the shared component it is.
+is = "double-ended-car-ferry"
+label = "Car ferry"
+roles = ["vessel"]
+
+[origin]
+made = "agent"
+class = "decided"
+evidence = "What World does with the shared component."
+
+[properties]
+described-by = { value = "double-ended-car-ferry", label = "Which shared component shows it", class = "decided", evidence = "The shared component it is." }
+
+# A scene may set each of these on a vessel of its own.
+[offers]
+length = { property = "length", label = "Length over all" }
+width = { property = "width", label = "Breadth of the hull" }
+displacement = { property = "displacement", label = "Weight of the water it pushes away" }
+top-speed = { property = "top-speed", label = "Top speed" }
+service-speed = { property = "service-speed", label = "Speed in service" }
+power = { property = "power", label = "Power of its propulsion together" }
+described-by = { property = "described-by", holds = "component", label = "Which shared component shows it" }

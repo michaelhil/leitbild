@@ -1,0 +1,21 @@
+# The light version for vessels seen from a distance (spec/rig.toml [light], generator/light.ts): other numbers, in each record's own unit,
+# only for records that say how finely something is drawn (`fine = true` there). A size or a place cannot be given here; the build refuses it.
+
+[hull]
+stations = [-1, -0.8722, -0.8699, -0.6984, -0.6961, -0.55, -0.3884, -0.3861, -0.26, 0, 0.23, 0.35, 0.6, 0.8, 0.93, 0.9846, 1]
+cells = [4, 2]
+
+[skin]
+inside = 0
+
+[keel]
+facets = [5, 8]
+
+[mast]
+facets = 8
+
+[main]
+stowed_facets = [3, 8]
+
+[jib]
+rolled_facets = 8

@@ -1,21 +1,23 @@
 // The roads of the squares about a visitor, as the street engine takes them (Leitbild's package, packages/street in the house), read once for whoever
 // has cars drive on them: the visitor's own (./drive.ts), and those about somebody who walks or flies (`Among`, below).
-import { addRoads, network, street, type Box, type Parcel, type Stepper, type Stretch } from "@leitbild/street"; import { now, span } from "./trace.ts"; import { ALONE, DRIVEN, ENDS_A, ENDS_B, SIDE, YIELD_A, YIELD_B } from "./facts.ts"; import { overNet, Packs } from "./packs.ts"; import type { Place } from "./along.ts"; import type { Folk } from "./folk.ts"; import { Cars, PER_KM } from "./traffic.ts"; import type { Spot } from "./visit.ts"; import { walled, walledWay } from "./walled.ts"; import { wayOf, type Way } from "./ways.ts"; import type { World } from "./world.ts";
+import { addRoads, network, street, type Box, type Parcel, type Stepper, type Stretch } from "@leitbild/street"; import { now, span } from "./trace.ts"; import { ALONE, DRIVEN, ENDS_A, ENDS_B, SIDE, YIELD_A, YIELD_B } from "./facts.ts"; import { overNet, Packs } from "./packs.ts"; import { atPlace, changer } from "./register.ts"; import type { Place } from "./along.ts"; import type { Folk } from "./folk.ts"; import { Cars, PER_KM } from "./traffic.ts"; import type { Spot } from "./visit.ts"; import { walled, walledWay } from "./walled.ts"; import { wayOf, type Way } from "./ways.ts"; import type { World } from "./world.ts";
 
 /** Metres round the start whose junctions the engine begins with, and milliseconds a picture it is given for more of them while nobody looks yet. */
 export const BEGIN = 250, FILL_MS = 16;
 /** The same while somebody looks: after this many no further part is begun, and a part takes about one (measured in Oslo, three junctions each). */
 export const SEEN_MS = 2;
 const TICK = street.step, CM = SIDE * 100;
+const PLACE = atPlace();
 /** A square's roads as the engine takes them: every road ordinary cars may use and traffic keeps, whole, in the order of id and `from`; the
- *  nodes that lie in the square (south-west edges in, north-east edges out), named by their whole centimetres; lines in metres of the grid. */
-export function parcelOf(i: number, j: number, ways: readonly Way[]): Parcel {
+ *  nodes that lie in the square (south-west edges in, north-east edges out), named by their whole centimetres; lines in metres of the grid.
+ *  A road that only ends, and ends at a special place, is quiet on the way there: a car that came by chance would turn round across the gate. */
+export function parcelOf(i: number, j: number, ways: readonly Way[], place = PLACE): Parcel {
   const roads: Stretch[] = [], nodes = new Set<string>(), mine = (e: number, n: number) => Math.floor(e / CM) === i && Math.floor(n / CM) === j;
   for (const w of ways) {
     const s = w.street ?? 0, l = w.line, m = l.length; if (w.closed || s & ALONE || m < 4 || !DRIVEN.test(w.kind)) continue; const a = `${l[0]},${l[1]}`, b = `${l[m - 2]},${l[m - 1]}`, line: [number, number][] = [];
     for (let k = 0; k < m; k += 2) line.push([l[k]! / 100, l[k + 1]! / 100]);
     roads.push({ id: [w.id, w.from], a, b, line, kind: w.kind, ...(w.speed ? { speed: w.speed } : {}), oneway: w.oneway, round: w.round, level: w.bridge ? Math.max(1, w.layer) : w.tunnel ? Math.min(-1, w.layer) : 0,
-      signs: [s & YIELD_B ? "give_way" : undefined, s & YIELD_A ? "give_way" : undefined], ends: [!!(s & ENDS_B), !!(s & ENDS_A)] });
+      signs: [s & YIELD_B ? "give_way" : undefined, s & YIELD_A ? "give_way" : undefined], ends: [!!(s & ENDS_B), !!(s & ENDS_A)], ...(place ? { quiet: [!!(s & ENDS_B) && place(...line.at(-1)!), !!(s & ENDS_A) && place(...line[0]!)] as const } : {}) });
     if (mine(l[0]!, l[1]!)) nodes.add(a); if (mine(l[m - 2]!, l[m - 1]!)) nodes.add(b);
   }
   roads.sort((p, q) => p.id[0]! - q.id[0]! || p.id[1]! - q.id[1]!); return { roads, nodes: [...nodes] };
@@ -40,7 +42,7 @@ export function endsOf(p: Parcel, i: number, j: number): [number, number][] {
 }
 /** Every square's roads, once each (a square that comes again is the same), in the order they first came. */
 export class Streets {
-  readonly parcels = new Map<string, Parcel>(); /** All ways of those squares, for whoever goes on foot. */ readonly ways = new Map<string, readonly Way[]>(); /** The squares that are drawn or were; those read for their roads alone, while they are on their way. */ private readonly drawn = new Set<string>(); private readonly asked = new Map<string, Promise<void>>(); private packs?: Packs; private readonly told: ((p: Parcel) => void)[] = [];
+  readonly parcels = new Map<string, Parcel>(); /** All ways of those squares, for whoever goes on foot. */ readonly ways = new Map<string, readonly Way[]>(); /** The squares that are drawn or were; those read for their roads alone, while they are on their way. */ private readonly drawn = new Set<string>(); private readonly asked = new Map<string, Promise<void>>(); private packs?: Packs; /** What the special places change, as the builders have it: a road that ends at a pit ends there for the engine too. The builders say what is amiss with it. */ private readonly change = changer(undefined, () => {}); private readonly told: ((p: Parcel) => void)[] = [];
   /** `f` is told of the roads of every square that comes from now on. */
   hear(f: (p: Parcel) => void) { this.told.push(f); }
   /** Joined to the world at a go, before the go waits for any square; from then on it keeps the roads of every square that comes. */
@@ -49,7 +51,7 @@ export class Streets {
   private stood(i: number, j: number, p: Parcel) { this.drawn.add(i + "/" + j); return Promise.allSettled(endsOf(p, i, j).map(([a, b]) => this.roads(a, b))); }   // one that fails is asked for again with the next square that needs it
   private take(i: number, j: number, ways: readonly Way[]) { const key = i + "/" + j, had = this.parcels.get(key); if (had) return had; const p = parcelOf(i, j, ways); this.parcels.set(key, p); this.ways.set(key, ways); for (const f of this.told) f(p); return p; }
   /** Reads a square's roads, unless they are here or on their way. */
-  roads(i: number, j: number) { const key = i + "/" + j; if (this.parcels.has(key)) return Promise.resolve(); let a = this.asked.get(key); if (!a) { a = this.packs!.facts(i, j).then((f) => { const w = f && walled(f); this.take(i, j, f?.roads.map((r) => walledWay(wayOf(r, i, j), w!)) ?? []); }).finally(() => this.asked.delete(key)); this.asked.set(key, a); } return a; }
+  roads(i: number, j: number) { const key = i + "/" + j; if (this.parcels.has(key)) return Promise.resolve(); let a = this.asked.get(key); if (!a) { a = this.packs!.facts(i, j).then((raw) => { const f = raw && this.change(raw), w = f && walled(f); this.take(i, j, f?.roads.map((r) => walledWay(wayOf(r, i, j), w!)) ?? []); }).finally(() => this.asked.delete(key)); this.asked.set(key, a); } return a; }
   /** The squares that stood before anybody asked for their roads are read for them as a square on its way is. */
   before(world: World) { return Promise.allSettled(world.country.state.squares.filter((k) => !this.drawn.has(k)).map((k) => { const [i, j] = k.split("/").map(Number) as [number, number]; return this.roads(i, j).then(() => this.stood(i, j, this.parcels.get(k)!)); })); }
   /** All that are on their way now are here. */

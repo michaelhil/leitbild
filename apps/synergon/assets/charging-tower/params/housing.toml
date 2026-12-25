@@ -1,0 +1,48 @@
+# The house of the charging tower: posts, walls, roof, doors, platform. Metres in the tower's frame: towards the ship, to the left, up from the quay's deck.
+# No drawing of such a tower is published. Its outline is scaled from photographs [5] [6], against the railing and the ship beside it, and is good to about a tenth.
+
+[body]
+span = { value = [-2.4, 1.0], unit = "m", range = 0.35, class = "photo", tier = "critical", evidence = "[5] Seen along the quay, the tower is 3.4 m deep against the railing of the platform before it, taken as 1.1 m high. Its front stands at the quay's edge [back, front]." }
+half = { value = 1.5, unit = "m", range = 0.3, class = "photo", tier = "critical", evidence = "[6] Seen from the ship, the opening takes about half the front: about 3 m, the least certain of the three measures; half of it here." }
+levels = { value = [1.2, 10.5, 11.0], unit = "m", range = 1.0, fact = ["", "", "height"], class = "assumed", basis = "by_eye", tier = "critical", evidence = "[5] The house stands on posts of about 1.2 m, and its roof falls away from the ship. The tower in the picture is about 9.5 m high; another's arm is stated as about 12 m over the pier [3]: 11.0 m lies between, and leaves room over the arm's highest place [floor, roof at the back, roof at the front]." }
+rows = { value = [1.2, 3.2, 4.6, 6.0, 7.4, 8.8], unit = "m", range = 0.3, class = "photo", tier = "layout", evidence = "[5] [6] Sheet panels in rows of about 1.4 m over a taller row with the doors; the last row reaches to the roof." }
+columns = { value = 3, unit = "count", class = "photo", tier = "layout", evidence = "[5] Three panels side by side on the tower's side." }
+end_columns = { value = 2, unit = "count", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: two panels side by side at front and back." }
+seam = { value = 0.012, unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the gap between two panels." }
+thick = { value = [0.03, 0.05], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a panel, and the wall behind it." }
+corner = { value = 0.07, unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: metal trims at the four corners; the maker's own picture of a newer tower has them [2]." }
+proud = { value = 0.01, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far a trim stands out of the panels." }
+gate = { value = [3.2, 8.8], unit = "m", range = 0.5, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: the opening towards the ship, 5.6 m high, so that a plug that travels about 5 m up and down [1] [2] passes at any height." }
+opening = { value = 0.75, unit = "m", range = 0.2, class = "photo", tier = "critical", evidence = "[6] Half the opening's width: a plug's housing and 0.3 m to either side of it [2]." }
+roof = { value = [0.08, 0.04, 0.12], unit = "m", range = 0.04, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far the roof reaches over the walls, its thickness, its lip." }
+close = { value = 1, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "1: what is seen from close is drawn (hinges, the bars of the platform's grating); 0: it is left out." }
+
+[base]
+posts = { value = [0.2, 0.16, 0.03, 0.4], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "[5] Four steel posts; their size is own: post, height of the floor frame, foot plate's thickness and width." }
+at = { value = [-2.1, 0.55], unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the front posts stand back from the quay's edge, clear of a kerb of 0.15 m." }
+across = { value = 1.25, unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the posts' middles, to either side." }
+pipe = { value = [0.08, 0.25], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: cable pipes up from the quay: radius, how far apart." }
+pipes = { value = [[-1.6, -1], [-1.6, 0], [-1.6, 1], [-1.35, -0.5], [-1.35, 0.5]], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where the five pipes stand [towards the ship, counted across]." }
+supply = { value = [-1.5, 0], unit = "m", label = "Where the supply comes up: towards the ship, to the left", range = 0.2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the middle of the pipes." }
+corners = { value = 12, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Corners of a round bar." }
+
+[doors]
+at = { value = [-2.2, -0.3, 1.28, 3.12], unit = "m", range = 0.2, class = "photo", tier = "layout", evidence = "[5] [6] A pair of doors in the row at the foot, on the side along the quay [from, to, sill, head]." }
+leaf = { value = [0.03, 0.01], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far a leaf stands out of the panels, and the gap round it." }
+handle = { value = [0.03, 0.22, 2.1, 0.04], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width, height, how high it sits, how far it stands out." }
+hinges = { value = 3, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: three hinges a leaf." }
+plate = { value = [0.12, 0.004], unit = "m", range = 0.03, class = "photo", tier = "cosmetic", evidence = "[6] A yellow warning plate on each leaf, drawn plain: width, thickness." }
+
+[platform]
+deck = { value = [-2.4, 0.2, 1.0], unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "[5] A platform with a railing at the level of the tower's floor; its size is own [from, to, how wide]." }
+thick = { value = [0.03, 0.05], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the grating, the frame's beams." }
+bars = { value = 52, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: bars of the grating, one every 50 mm." }
+posts = { value = 4, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: posts of the railing along the platform." }
+railing = { value = [0.021, 1.1, 0.55, 0.1], unit = "m", range = 0.05, class = "assumed", basis = "standard_default", tier = "layout", evidence = "The usual railing of 1.1 m with a middle rail and a kick plate: radius of a tube, height, middle rail, kick plate." }
+leg = { value = 0.08, unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a leg of the platform." }
+steps = { value = [1.1, 5, 0.8, 0.24, 0.04], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far out the steps begin, how many treads, how wide, how deep a tread, thickness of a stringer." }
+
+[pole]
+at = { value = [0.3, -1.1], unit = "m", range = 0.3, class = "photo", tier = "cosmetic", evidence = "[5] Near the front of the roof." }
+size = { value = [0.025, 1.0], unit = "m", range = 0.2, class = "photo", tier = "cosmetic", evidence = "[5] Its radius and height." }
+head = { value = [0.07, 0.14], unit = "m", range = 0.03, class = "photo", tier = "cosmetic", evidence = "[5] A small head on top: radius, height." }

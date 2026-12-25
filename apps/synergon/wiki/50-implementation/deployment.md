@@ -368,6 +368,11 @@ new bake. The page reads where it lies from `worlds/norway/public.json`, and tak
 Leitbild's server does, once after each start, on the first trip somebody asks for. So it is there before the Leitbild that asks for it, and it is taken away only after that Leitbild has gone. Like every edition it is never changed: more
 heights are a new folder, and a Leitbild release that names it. Without it Leitbild refuses a scene with a trip, with the file's name and the answer it got, and everything else runs as before.
 
+**The sea file** ([what it is](../79-geo-data/sea-file.md); made 24 December 2026 as a trial, not published) would lie beside it in a folder of its own, `/srv/synergon/data/maps/norway-sea-<when made>/`: `edition.json`, `sea.rows` and `sea.cells`.
+Publishing it takes the same steps as the map: the edition made through the gate with its proof at two places far apart and no banned name found; the owner's yes; `trial: false` set by hand; an administrator's upload with `edition.json` last, and the
+SHA-256 of both files on the server compared with the ones `edition.json` states; the wiki and `NOTICE.md`; and only then a release of whatever names the edition. It is read by range requests, which `/maps` answers. `/maps` answers no other site: a chart in Leitbild's own page
+gets its water from World, or an administrator adds a header for that one folder. Free disk while two editions lie side by side: twice the edition's size.
+
 The heights are read by the visitor's browser from `tiles.mapterhorn.com`, which answers any site; a missing tile (404 or 204) is a hole that the
 coarser one fills. A lost connection, a busy server or its fault is asked again for as long as the page is open, every few seconds, and the page names the file (`packages/ground/ask.ts`).
 
@@ -456,7 +461,8 @@ Since 23 December 2026 a visitor of `/worlds/norway/` picks a spot on **Leitbild
 
 ### The Halden quarry in the Norway page
 
-A place with machines of its own in the country (`worlds/norway/works.ts`, `packages/place`): marked on the map to pick a spot on, and found by its name.
+A place with machines of its own in the country (`worlds/norway/works.ts`, `packages/place`): marked on the map to pick a spot on, and found by its name. All that is said of it is its entry in
+[the register of special places](../79-geo-data/data-types.md#a-special-place-one-entry-in-the-register), under `works`, and its files; page and server read them when they are built or started, so another such place needs no code.
 
 - **Its ground is the country's ground,** for walking, driving and flying too. The heights lie beside the page (`halden-quarry-heights.<hash>.json`) and are fetched with the first
   square that touches the quarry.

@@ -9,7 +9,7 @@ import * as THREE from "three"; import { GLTFLoader } from "three/addons/loaders
 import { Load } from "./load.ts"; import { near } from "./lighter.ts"; import { LAMP_ON, shines } from "../../shared/lamps.ts"; import { followed, poseFromRest, withFollowers, type JointKinematics, type JointValue, type Trs } from "../../shared/pose.ts"; import type { Values } from "../../shared/simulation.ts";
 
 interface Joint extends JointKinematics { id: string; origin?: number[]; signal?: string | null; says?: string[] | null; follows?: { joint: string; points: [number, number][] } }
-interface Manifest { joints: Joint[]; datums: { id: string; origin: number[]; view?: { head?: boolean } }[]; components: { id: string; lamp?: string; lit?: string }[] }
+interface Manifest { joints: Joint[]; datums: { id: string; origin: number[]; x_axis?: number[]; view?: { head?: boolean } }[]; components: { id: string; lamp?: string; lit?: string }[] }
 interface Release { id: string; asset: string; roles?: readonly string[]; modelUrl: string; lightUrl?: string; manifestUrl: string; footprint: { min: [number, number]; max: [number, number] } }
 type Fact = { name: string; value?: unknown; unit?: string };
 interface Card { release?: string; facts: Fact[]; simulation?: { values: Values } }
@@ -21,15 +21,15 @@ type C3 = [number, number, number];
 export class Vehicle {
   /** In the scene, its origin where `put` sets it. */ readonly root = new THREE.Group();
   /** m, its facts' */ readonly length: number; /** m/s, its facts', if they give one. */ readonly top?: number; /** m, its facts' body without mirrors, if they give one. */ readonly width?: number; /** m ahead of the origin to the middle of its length, the point the street engine moves. */ readonly mid: number;
-  /** m from the rear axle to the steered one. */ readonly wheelbase: number; /** m from its middle line to the middle of a wheel. */ readonly half: number; /** The driver's eye in its own frame. */ readonly eye: C3;
+  /** m from the rear axle to the steered one. */ readonly wheelbase: number; /** m from its middle line to the middle of a wheel. */ readonly half: number; /** The driver's eye in its own frame. */ readonly eye: C3; /** The eye of the seat that looks back, of one that is driven from both ends. */ readonly back?: C3;
   private readonly joints: Joint[]; private readonly nodes = new Map<string, THREE.Object3D[]>(); private readonly rest = new Map<string, Trs>();
   private readonly wheels: { j: Joint; r: number; turned: number }[] = []; /** An aircraft's rotors and propellers. */ private readonly rotors: Joint[] = []; private spun = 0; private readonly steer?: Joint; private readonly steered: Joint[] = [];
   private readonly lamps = new Map<string, { id: string; mesh: THREE.Mesh; off: THREE.Material; on: THREE.Material }[]>(); private burns = 0; private readonly calm = !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   /** What it carries, of one whose body tips: its card's simulation says how. */ readonly load?: Load;
   /** Whether it has blue lights to switch on. */ get blue() { return this.lamps.has("blue"); }
   constructor(r: Release, /** What its build says of it. */ readonly manifest: Manifest, model: THREE.Object3D, length: number, top?: number, width?: number, light?: THREE.Object3D, runs?: Values, private readonly facts: readonly Fact[] = []) {
-    this.root.add(light ? near(model, light) : model); const m = manifest; this.joints = m.joints; this.length = length; if (top !== undefined) this.top = top; if (width !== undefined) this.width = width; this.mid = r.footprint.max[0] - length / 2;
-    const seat = (m.datums.find((d) => d.view?.head) ?? m.datums.find((d) => d.view))?.origin ?? [this.mid, 0, 1.2]; this.eye = [seat[0]!, seat[1]!, seat[2]!];
+    this.root.add(light ? near(model, light, length / 2) : model); const m = manifest; this.joints = m.joints; this.length = length; if (top !== undefined) this.top = top; if (width !== undefined) this.width = width; this.mid = r.footprint.max[0] - length / 2;
+    const seat = (m.datums.find((d) => d.view?.head) ?? m.datums.find((d) => d.view))?.origin ?? [this.mid, 0, 1.2]; this.eye = [seat[0]!, seat[1]!, seat[2]!]; const back = m.datums.find((d) => d.view?.head && (d.x_axis?.[0] ?? 1) < -.9)?.origin; if (back) this.back = [back[0]!, back[1]!, back[2]!];
     const lit = new Map(m.components.filter((c) => c.lamp && c.lit).map((c) => [c.id, c]));
     for (const one of light ? [model, light] : [model]) one.traverse((o) => {
       const id = (o.userData.id as string | undefined) ?? o.name; if (id) (this.nodes.get(id) ?? this.nodes.set(id, []).get(id)!).push(o); o.castShadow = o.receiveShadow = true;
@@ -81,7 +81,7 @@ export async function choices(): Promise<{ asset: string; label: string }[]> {
 }
 /** The vehicle of the server's library with this name, or (`usual`) else the usual one, with its card; nothing where neither is there, or its facts give no length. */
 export async function vehicle(asset: string = USUAL, usual = true): Promise<Vehicle | undefined> {
-  let made = had.get(asset); if (!made) had.set(asset, made = fetched(asset, usual)); const m = await made; if (!m) { had.delete(asset); return undefined; }
+  const key = usual ? asset : asset + " alone"; let made = had.get(key); if (!made) had.set(key, made = fetched(asset, usual)); const m = await made; if (!m) { had.delete(key); return undefined; }
   const [r, manifest, model, length, top, width, light, runs, facts] = m; return new Vehicle(r, manifest, model.clone(), length, top, width, light?.clone(), runs, facts);
 }
 async function fetched(asset: string, usual: boolean): Promise<Made | undefined> {

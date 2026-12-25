@@ -16,6 +16,7 @@
     "test": "bun test generator"
   },
   "dependencies": {
+    "@leitbild/sea": "workspace:*",
     "@leitbild/street": "workspace:*",
     "@shared/components": "workspace:*",
     "@shared/map": "workspace:*",

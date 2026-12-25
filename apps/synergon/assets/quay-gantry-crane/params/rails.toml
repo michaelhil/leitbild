@@ -1,0 +1,6 @@
+# Handrails: a top rail, a knee rail and posts. They stand on the decks of params/access.toml.
+[handrail]
+size = { value = [1.1, 0.55, 0.05, 1.6], unit = "m", class = "document", tier = "layout", evidence = "Height of a handrail in EN 13586 and EN ISO 14122: 1.1 m, with a rail half way; and own: a bar's thickness, distance of the posts." }
+inset = { value = 0.04, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far inside a deck's edge they stand." }
+open = { value = 0.32, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the opening at a ladder's head, to each side." }
+rear = { value = -1.85, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far in the rail across the rear end of the girder's walkway goes: to the floor frame of the machinery house, which closes the rest." }

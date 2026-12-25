@@ -21,7 +21,9 @@ export const NAME_PATTERN = /^(C|J|D|S)_[a-z0-9]+(_([a-z0-9]+|[LR]))*$/;
 
 /** `from`: where the component page looks at a part from at first, where that is not the front right: degrees round the model and up, as `view`
  *  in the page's address. */
-export interface NodeSpec { from?: [number, number]; parent?: string; group?: string; label?: string; pos?: (string | number)[]; rpy?: (string | number)[]; joints?: string[]; assembly?: boolean; tags?: string[]; profile?: ProfileSpec; surface?: SurfaceSpec; port?: PortSpec; view?: ViewSpec; lit?: string; lamp?: string }
+export interface NodeSpec { from?: [number, number]; parent?: string; group?: string; label?: string; pos?: (string | number)[]; rpy?: (string | number)[]; joints?: string[]; assembly?: boolean; tags?: string[]; profile?: ProfileSpec; surface?: SurfaceSpec; port?: PortSpec; view?: ViewSpec; lit?: string; lamp?: string;
+  /** The part is there only while this joint stands at `from` or beyond it and short of `to` (expressions; one of the two may be left out): shared/pose.ts Seen. */
+  seen?: { joint: string; from?: string | number; to?: string | number } }
 /** On a D_ node: a connection point of the product (layer data). `class` is <system>.<connector> (power.c14, data.rj45),
  *  `dir` in | out | both, `wiring` the cables it takes (cord, the default; fixed; both), `count` identical sockets on the datum
  *  (a positive integer, default 1). `load` (W) and `rating` (A) name parameter keys, so their values carry class and evidence. */
@@ -161,6 +163,13 @@ export function loadSpec(dir: string): Spec {
       if (!id.startsWith("D_")) errs.push(`node '${id}': a view belongs on a D_ node`);
       const wrong = viewProblems(n.view); for (const m of wrong) errs.push(`node '${id}': view ${m}`);
       if (!wrong.length) { const name = viewId(n.view.label); if (views.has(name)) errs.push(`node '${id}': its view has the name of that of '${views.get(name)}'`); views.set(name, id); }
+    }
+    if (n.seen !== undefined) {
+      const s = n.seen as unknown as Record<string, unknown>, lead = spec.joints[String(s?.joint)], expr = (x: unknown) => typeof x === "string" || typeof x === "number";
+      if (!id.startsWith("C_") || !n.parent) errs.push(`node '${id}': seen belongs on a part (a C_ node), not on the root`);
+      if (!s || typeof s !== "object" || Object.keys(s).some((k) => !["joint", "from", "to"].includes(k)) || typeof s.joint !== "string" || (s.from === undefined && s.to === undefined) || [s.from, s.to].some((x) => x !== undefined && !expr(x))) errs.push(`node '${id}': seen is { joint, from, to }: the joint, and where on it the part is there: at from or beyond, short of to; one of the two may be left out`);
+      else if (!lead || lead.type === "ball") errs.push(`node '${id}': seen names '${s.joint}', which is not a joint with one value`);
+      else if (lead.follows || Object.values(spec.loops ?? {}).some((l) => l.moves?.includes(String(s.joint)))) errs.push(`node '${id}': seen names '${s.joint}', which another joint moves: name one that somebody sets`);
     }
     if (n.surface && (!id.startsWith("D_") || !spec.nodes[n.surface.of]?.group || !n.surface.step || !n.surface.band || !n.surface.edge)) errs.push(`node '${id}': a surface belongs on a D_ node and needs 'of' (a component), 'step', 'band' and 'edge'`);
   }
@@ -380,6 +389,7 @@ export async function assemble(spec: Spec, params: ParamTable, opts: { srcDir: s
       }
       const rec: BuiltComponent = {
         id, kind: isSurface ? "surface" : "component", group, parent: n.parent ?? null, label: n.label ?? id, tags: n.tags ?? [], assembly: !!n.assembly, ...(n.from ? { from: n.from } : {}), ...(n.lit ? { lit: n.lit.toLowerCase(), lamp: n.lamp } : {}),
+        ...(n.seen ? { seen: { joint: n.seen.joint, ...(n.seen.from !== undefined ? { from: r6(ev(n.seen.from, reader, `${id} seen from`)) } : {}), ...(n.seen.to !== undefined ? { to: r6(ev(n.seen.to, reader, `${id} seen to`)) } : {}) } } : {}),
         class: null, class_counts: {}, params: [], triangles: tris, primitives: parts.length, materials: parts.map((p) => p.material), bbox, origin: originOf(W),
       };
       (isSurface ? surfaces : components).push(rec);
@@ -468,12 +478,18 @@ export async function assemble(spec: Spec, params: ParamTable, opts: { srcDir: s
     } catch (e: any) { errors.push(`work ${id}: ${e.message}`); }
   }
 
+  // a part that is there only in some states: its joint reaches a place where it is, or it would never be there
+  for (const rec of components) if (rec.seen) {
+    const j = joints.find((x) => x.id === rec.seen!.joint), { from = -Infinity, to = Infinity } = rec.seen;
+    if (j && (from >= to || to <= j.lower + 1e-9 || from > j.upper + 1e-9)) errors.push(`${rec.id}: seen${rec.seen.from === undefined ? "" : ` from ${from}`}${rec.seen.to === undefined ? "" : ` to ${to}`} must be a range that ${j.id} reaches (${j.lower} to ${j.upper}); the part is not there at 'to' itself`);
+  }
+
   // parameter provenance per component (after all nodes: surfaces add to their parent's readers)
   for (const rec of [...components, ...surfaces]) {
     const keys = [...(params.usage.get(ownerOf(rec.id)) ?? [])].sort();
     rec.params = keys; rec.class_counts = params.classCounts(keys); rec.class = params.weakestClass(keys) as ParamClass | null;
     const node = out.get(rec.id);
-    if (node) node.extras = { id: rec.id, kind: rec.kind, group: rec.group, class: rec.class, label: rec.label, ...(rec.assembly ? { assembly: true } : {}), ...(rec.lit ? { lit: rec.lit, lamp: rec.lamp } : {}), ...(node.lamps ? { lamps: node.lamps } : {}) };
+    if (node) node.extras = { id: rec.id, kind: rec.kind, group: rec.group, class: rec.class, label: rec.label, ...(rec.assembly ? { assembly: true } : {}), ...(rec.lit ? { lit: rec.lit, lamp: rec.lamp } : {}), ...(rec.seen ? { seen: rec.seen } : {}), ...(node.lamps ? { lamps: node.lamps } : {}) };
   }
   const rootId = Object.keys(spec.nodes).find((id) => !spec.nodes[id].parent)!;
   const root = out.get(rootId)!;

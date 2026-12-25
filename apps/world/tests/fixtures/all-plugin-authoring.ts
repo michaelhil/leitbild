@@ -6,7 +6,7 @@ import { builtinScene } from '../../src/scenes/definitions.ts'
  * Authored test example, not an alternate production startup or default catalog: a scene of every plugin. The
  * offsite-power scene's plants, drawings and grid without its events, the supply run's depots, trucks, calls and their
  * kinds with its desk's words, a weather area and probe, a feed the monitor does not read, a machine of a shared
- * place that this server does not have, a train on a line, and a bin that is lit at one of the calls after ten
+ * place that this server does not have, a train on a line, a ferry between two berths, and a bin that is lit at one of the calls after ten
  * minutes, with the truth of its fire recorded.
  */
 export const allPluginAuthoringExample = (): GivenScene => {
@@ -24,6 +24,7 @@ export const allPluginAuthoringExample = (): GivenScene => {
         'example-loader': { is: 'place-machine', label: 'Example machine at a shared place', at: { lon: 11.474, lat: 59.0042 }, set: { place: 'halden-quarry', machine: 'loader' } },
         'example-line': { is: 'railway-line', label: 'Example line', set: { line: 'sarpsborg-halden' } },
         'example-train': { is: 'regional-train', label: 'Example train', set: { direction: 'down', from: 'skjeberg-1' } },
+        'example-ferry': { is: 'car-ferry', label: 'Example ferry', set: { route: [{ at: [10.49, 59.41], berth: { name: 'West', out: 90, stands: 60 } }, { at: [10.6, 59.41], berth: { name: 'East', out: 270, stands: 60 } }] } },
       },
       types: { ...power.types, ...supply.types },
       events: { 'example-fire': { at: 600, label: 'A bin burns at the field kitchen', do: [{ tell: 'ignite', by: 'fire', with: { at: [11.3381, 59.1491], call: 'field-kitchen', kind: 'bin' } }] } },

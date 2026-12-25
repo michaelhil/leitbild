@@ -1,22 +1,22 @@
 ---
 title: Geo data types and formats
-tldr: The kinds of data the Norway scenery would use and how each would be stored, as designed in December 2026. `facts` is one archive of map things with their source ids, the ground is height tiles in lossless WebP, the class field is one byte per 100 m cell, and a custom site is one JSON entry plus files by digest.
+tldr: The kinds of data the Norway scenery would use and how each would be stored, as designed in December 2026. `facts` is one archive of map things with their source ids, the ground is height tiles in lossless WebP, the class field is one byte per 100 m cell, and a special place is one entry in a register plus its scene files.
 status: living
-updated: 2026-12-17
+updated: 2026-12-25
 order: 4
 tags: [geo-data, data-model, formats]
 ---
 
 # Geo data types and formats
 
-**Status:** the formats of a design made and partly proven on 16–17 December 2026. The ground tiles and the Halden quarry's site files exist; `facts` and the class field for all of Norway are not built yet. The special words are explained in [start here](overview.md#words-used-here).
+**Status:** the formats of a design made and partly proven on 16–17 December 2026. The ground tiles exist, and the special places as described here since 24 December; `facts` and the class field for all of Norway are not built yet. The special words are explained in [start here](overview.md#words-used-here).
 
 ## TL;DR
 
 - **Archives are PMTiles:** one file per layer, read tile by tile with HTTP range requests, and served under the SHA-256 of its bytes.
 - **`facts`** holds things, not pictures: buildings, ways, areas, furniture, signs and signals, each with its source id, plus the class field. Its exact byte encoding is chosen at the bake (plan step N4).
 - **Ground tiles** are 512-pixel, Terrarium-encoded, lossless WebP. They are decoded by our own code and sampled bilinearly.
-- **A custom site** is one entry in `sites.json` plus a few files by digest. The Halden quarry is 2.7 MB gzipped.
+- **A special place** (a harbour, a works) is [one entry in a register](#a-special-place-one-entry-in-the-register) and up to three scene files beside it.
 - **Things keep one id for life.** Positions are national whole centimetres or metres; the drawing frame comes last.
 
 ## Archives
@@ -98,34 +98,50 @@ Planned for links such as `?place=Halden&traffic=busy&roads=wet`, which open a s
   - Never a guess by population or distance.
 - **What a scene keeps:** the place's OSM id and point and the edition's digest, never the word, so a replay never looks the name up again.
 
-## A custom site: one entry in sites.json
+## A special place: one entry in the register
 
-| Field | What it holds |
+*Built 24 December 2026.* A harbour, a works, a quarry: what stands there is said in files, not generated. No code names a place, and `worlds/norway/places.test.ts` searches the program for their ids and names.
+
+- **The register** is `worlds/norway/places/register.json`; what each word means stands in `worlds/norway/register.ts`. The page and its builders carry it, so a changed register is a new release of the page and no new map edition.
+- **The standing parts** are plain scenes (`scene/1`, the same form as a control room) beside it, one file a set. The page fetches a file when the eye comes within the place's reach.
+
+| Word of an entry | What it says |
 |---|---|
-| anchor | longitude, latitude, height, heading: the truth |
-| outline | the one polygon for ground, kinds, edge band, thinning and roads |
-| grow, removes | how far beyond the outline generated things give way, and which things. Compact things go whole by their middle; lines are cut at the outline |
-| ground | the measured patch at its own cell (1 m), blended in over 3 m |
-| edge | a soil band (4 m) and forest thinning (10 m) |
-| kinds | one row per kind of ground: tile, tint, steepness for rock (over 45°), diggable or not, angle of repose, loose depth |
-| gates | where the site's own ways cross its outline; public roads end there |
-| dig | cell 0.1 m; pages of 128 × 128 cells (12.8 m); heights in whole units of 10⁻⁵ m; seed; a hard level that cannot be dug |
-| things, models, replaces | the site's own shapes; GLB models by digest; the building numbers a photo-made model replaces |
+| `name` | what a person reads |
+| `outline` | the place's own ground: a ring of longitudes and latitudes, not closed |
+| `reach` | metres from the outline within which the place's files are asked for, 4,000 at most |
+| `clears` | what the generator leaves out inside the outline. Today one word: `growth` |
+| `houses` | the buildings of the map that differ here, each found by a point inside it: its height, roof, kind or wall colour, or that it is gone; its walls go down to the ground however tall it is, where a building of the map has twelve storeys at most |
+| `ground` | rings of ground that differs: a `quay` is a deck `up` m above the sea (NN2000), or sloping evenly from `up[0]` at its ring's first corner to `up[1]` at its second, with a straight wall and coping along its ring wherever water lies against it; no small boat is moored within 8 m of that wall; `water` is the sea, dug in where the survey or a road says otherwise (the pit under a ferry berth's bridge) |
+| `piers` | piers of the map that are not there, each by a point on it (within 3 m of its line). The small boats at it go too |
+| `sets` | the files: `base` always stands; `afloat` (what lies at the quay) and `incident` (an exercise's state) are shown only where they are asked for |
+| `awaits` | components its files name that the library does not have yet. The check refuses one that is missing and not listed, and one that is listed and has arrived |
+| `works` | only of a place that people work in together (today the Halden quarry): the files of its loose ground and its hard floor, and of the plant that stands in it where there is one, where one arrives, its machines and what is said of it near it. Its `base` is then drawn as the program that runs it says ([how](../50-implementation/deployment.md#the-halden-quarry-in-the-norway-page)) |
 
-**Its files** (the Halden quarry; raw, then gzipped; *measured*):
+**How a part is placed:**
 
-| File | Raw | Gzipped |
-|---|---|---|
-| signed-distance edges, 1 m | 1.41 MB | 118 kB |
-| map of kinds | 353 kB | 8.7 kB |
-| site entry | 18 kB | 3.6 kB |
-| measured ground patch | 1.41 MB | 1.19 MB |
-| depth of loose ground | 1.41 MB | 1.19 MB |
-| the site's things | 0.96 MB | 0.20 MB |
-| **All** | **5.6 MB** | **2.7 MB** |
+- By longitude, latitude and turn, or by metres east and north of the file's own `place`.
+- It stands on the ground the page draws, or on a pier's deck. A component with the role `vessel` floats on the page's water. Only a part that says `up` beside its longitude and latitude has a height above the sea of its own.
+- Its settings are the component's joints, and three words of the page: `block`, `colours` and `lit`.
 
-- A regional layer is listed the same way: an outline, its source, licence and date (*design*).
-- A dig page is made on first touch by a pure function: 164 kB a page. A 10-minute session made 39 pages, 6.1 MB. Dug pages are the server's truth.
+**The same name in two sets:** a part of `afloat` or `incident` stands in place of the part of that name in `base`, with all that belongs to it: a crane whose boom is down while its ship lies there.
+
+**Cars at its gate:** a road that only ends, and ends in a place or within 30 m of it, is *quiet*. No car of the page's traffic drives there by chance, as far back as nothing but service roads leads on beside it, since one that turned round would stand across the gate. A visitor drives there as anywhere.
+
+**A block is one statement,** never a list: `{ "long": 80, "wide": 13, "tiers": 3, "fill": 0.8, "seed": 11 }` is a yard of boxes. `gap` says the metres between them along and across; along it may be down to −0.25, for a fence whose bays share a post. The page lays it, the same on every computer (`worlds/norway/blocks.ts`).
+
+**How it is drawn** (`worlds/norway/standing.ts`):
+
+- Each part appears when its model has come; the first picture waits for none.
+- It is seen from 150 times its largest measure, and nothing else says how far: a tower of 150 m as far as the place reaches, a machine of 6 m from 900 m.
+- Beyond the squares (about 1 km from the eye) it stands on [the far land](process.md#5-at-the-visitor), its foot a little under the lowest place there. So towers, cranes and ships are landmarks. A part with a height of its own keeps that. When its square comes, it moves to the true ground by a tenth of a pixel a picture. What is nearer than 800 m waits for its square.
+- **What stays out beyond the squares:** the map's buildings, quays and sheds, also those a place changes.
+- Nearer than about 40 m a unit is drawn by its full model, farther by its light one. A model that stands is one mesh for each of its materials, and a block draws all its units with them.
+- A component that the library does not have is not drawn, and the browser's console says so.
+
+**The check** is `worlds/norway/places.test.ts`: the entry's form, each file as a scene, every component, joint, lamp and datum it names. Whether a building stands at a point, and whether a part stands in water, needs the map: the page's console says the first, and `lab.stands()` ([the lab](../../worlds/norway/lab/README.md)) shows the ground and the water under every part.
+
+**What the design of 17 December had more,** and nobody has needed yet: more kinds of ground of a site's own, a soil edge, forest thinned towards the outline, and gates where its ways cross it. The quarry of that proof took 5.6 MB of files, 2.7 MB gzipped (*measured*), most of it two height grids of 1 m.
 
 ## Ids, units and frames
 

@@ -1,0 +1,9 @@
+{"parts":{
+"C_island kerb_concrete":[30.89,0,3.2,0.0745,1.6225,0.276,0.0028,0,0,0],
+"C_booth wall_light":[27.82,-1.72,3.3474,1.079,0.5732,0.4271,0.3916,0,0.0083,0],
+"C_windows window_dark":[15.401,-1.72,3.0986,1.655,0.7571,0.404,0.0839,0,0,0],
+"C_roof roof_dark":[13.342,-1.72,3.215,2.52,0.6555,0.4084,0.0032,0,0,0],
+"C_barrier barrier_grey":[1.4245,-0.215,2.28,0.6075,0.044,0.054,0.2556,0,0,0],
+"C_arm arm_white":[0.88592,-0.0013,0.0958,0.96,0.0005,1.4513,0.001,-0.0019,0,0],
+"C_arm arm_red":[0.688,0,0.03,0.96,0.0006,1.1277,0.0013,0,0,0]},
+"materials":{"kerb_concrete":"d070398f4ecf","wall_light":"a2dfef9a79be","window_dark":"6d9e1d4ffe39","roof_dark":"f1f6ba4c27af","barrier_grey":"edc8993d3dab","arm_white":"0f51c4fccea0","arm_red":"67753ebffcc9"}}

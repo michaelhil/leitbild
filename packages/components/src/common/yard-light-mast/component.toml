@@ -1,0 +1,64 @@
+# A high mast that lights a container yard. Fictional in name. Height, shaft and weight are those of one maker's 30 m mast [1].
+label = "Yard light mast"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own words; whatever comes from a source names it."
+
+[properties]
+function = { value = "Lights a large yard from few places, over the tops of the stacks. The ring with the lights comes down the shaft on wire ropes, so that nobody climbs up to mend them.", label = "What it does" }
+make = { value = "Grovberg", label = "Make", class = "decided", evidence = "A fictional make that stands in for the real ones." }
+model = { value = "MAST 30", label = "Model", class = "decided", evidence = "30 for its height in metres. A fictional model that stands in for the real ones." }
+not-drawn = { value = ["Winch, ropes and door", "Lightning rod", "Lowering of the ring"], label = "Left out", class = "decided", evidence = "Too small to be seen from fifty metres." }
+height = { value = "30 m", label = "Height", class = "document", evidence = "[1] p. 9" }
+foot-width = { value = "720 mm", label = "Shaft at the foot, across", class = "document", evidence = "[1] p. 9" }
+top-width = { value = "230 mm", label = "Shaft at the top, across", class = "document", evidence = "[1] p. 9" }
+ring-width = { value = "1.2 m", label = "Ring that carries the lights, across", class = "document", evidence = "[2] p. 1: at least 1.2 m for a mast of this height. The maker's own has 0.86 m [1]." }
+floodlights = { value = "8 count", label = "Floodlights", class = "decided", evidence = "Own. The maker shows layouts for 3 to 12 [1] p. 8." }
+mass = { value = "2708 kg", label = "Weight with its lights", class = "document", evidence = "[1] p. 9; 2,432 kg without." }
+sources = { value = [
+  "[1] A maker's brochure of high masts, 2023, https://www.holophane.co.uk/ProductData/PDFs/High-Mast-Solutions-oct2023.pdf, read",
+  "[2] A buyer's specification for masts of 20 and 30 m, https://tenders.bhel.com/sites/default/files/tech-spech-highmast-light-1510908526.pdf, read",
+], label = "Sources" }
+
+[carried.synergon]   # the heading it stands under
+group = "Ships and harbours"
+
+[types.shaft]
+is = "machine-part"
+label = "Shaft on its plinth"
+[types.shaft.properties]
+function = { value = "A steel tube of many sides that tapers to the top, bolted to its foundation." }
+material = "Steel, galvanized; concrete plinth"
+removable = false
+
+[types.head-ring]
+is = "machine-part"
+label = "Head ring"
+[types.head-ring.properties]
+function = { value = "Carries the floodlights." }
+material = "Steel, galvanized"
+removable = false
+
+[types.floodlights]
+is = "machine-part"
+label = "Floodlights"
+[types.floodlights.properties]
+function = { value = "Look down and outwards on all sides." }
+material = "Aluminium"
+removable = false
+
+[types.flood]
+is = "machine-part"
+label = "Glasses of the floodlights"
+[types.flood.properties]
+function = { value = "What shines when the yard is lit." }
+material = "Glass"
+removable = false
+
+[parts]
+shaft = { is = "./shaft" }
+head-ring = { is = "./head-ring" }
+floodlights = { is = "./floodlights" }
+flood = { is = "./flood" }

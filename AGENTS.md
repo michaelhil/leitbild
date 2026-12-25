@@ -28,7 +28,7 @@ These rules apply across the repository. Module-local `AGENTS.md` files may add 
 
 - Synergon is a site of its own (synergon.mightwork.ai), not a Module of the Host. Its instructions, skills and agents are in `apps/synergon/CLAUDE.md` and `apps/synergon/.claude/`; start an agent that works on it in that folder.
 - It has its own whole check (`bun run check` there), receipt and release (`bun run deploy` there). Leitbild's checks, receipt and release leave the folder to it (`scripts/own-check.ts`).
-- It may use `packages/components`, `packages/street` and `packages/map`, never another app, and no app uses it (`bun run check:boundaries`). A change to those packages or to a root file of the install needs both short checks: `bun run check:short` here and `bun run check --short` in `apps/synergon`.
+- It may use `packages/components`, `packages/street`, `packages/map` and `packages/sea`, never another app, and no app uses it (`bun run check:boundaries`). A change to those packages or to a root file of the install needs both short checks: `bun run check:short` here and `bun run check --short` in `apps/synergon`.
 - Its `private/` and `work/` are never committed; no file under any `private/` folder may be tracked.
 
 ## Checking and releasing

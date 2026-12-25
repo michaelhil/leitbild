@@ -1,0 +1,25 @@
+# The signal: a post behind the box and a head with two red lamps. Millimetres as in params/box.toml unless a record says metres.
+# Sources as in the shared component: [4] lamps of 200 mm, 300 mm apart, on a black board 600 mm high with a white edge of 35 mm, its underside 2 m above the road;
+# [11] a post of 114 mm. The signal itself is our addition: no ferry handbook asks for one.
+
+[post]
+d = { value = 114, unit = "mm", fact = "post", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "As the facts say." }
+wall = { value = 4, unit = "mm", range = 0.5, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "As the facts say." }
+x = { value = -1120, unit = "mm", range = 50, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: behind the box, in line with the arm." }
+top = { value = 1720, unit = "mm", range = 50, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: just above the head." }
+foot = { value = [250, 12], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its foot plate: across, thick." }
+nuts = { value = [24, 14, 35], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the nuts on the foot plate: across, high, and from its edges." }
+
+[head]
+board = { value = [900, 600, 3], unit = "mm", fact = ["", "board-height", ""], range = 20, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "As high as the facts say; wide and thick: own." }
+edge = { value = 35, unit = "mm", range = 3, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "As the facts say: a white edge of 35 mm." }
+under = { value = 2, unit = "m", fact = "head-height", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "As the facts say: its underside above the road." }
+off = { value = 75, unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the board's back in front of the post's middle." }
+saddle = { value = [30, 80, 140], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the two saddles between board and post: half as wide, high, and from the board's upper and lower edge." }
+housing = { value = [230, 110], unit = "mm", range = 15, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a lamp's housing: across, deep." }
+visor = { value = [3, 170], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the hood round each lamp: wall, long." }
+lens = { value = 200, unit = "mm", fact = "lens", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "As the facts say." }
+spacing = { value = 300, unit = "mm", fact = "lamp-spacing", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "As the facts say." }
+glass = { value = 8, unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how thick a lens is drawn." }
+shown = { value = 179, unit = "deg", range = 1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how the page shows it, to the door's side, so that the lamps are seen. A degree short of its limit: written down with six decimals, half a turn is a hair more than half a turn." }
+turn = { value = 180, unit = "deg", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the head is clamped on a round post and can face either side." }

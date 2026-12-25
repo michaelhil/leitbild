@@ -1,0 +1,42 @@
+# How people get up, and what feeds the crane. X, Y and Z as in the whole crane; the side of -Y is the one with the stair tower, the lift and the reel.
+[stairs]
+tower = { value = [-6.5, -2.6, -12.2, -10.7], unit = "m", range = 0.6, class = "photo", tier = "layout", evidence = "[2] scaled: the zigzag stair beside a landside leg: from and to along X, from and to along Y." }
+flights = { value = 13, unit = "count", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: how many flights. The tie's walkway is reached after five, the girder's after thirteen." }
+flight = { value = [2.275, 2.825], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the rise of each, the lowest landing's height; [2] shows a ladder under it." }
+landing = { value = [0.9, 0.05], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a landing along X, thickness." }
+lane = { value = [-11.05, -11.85, 0.7], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: middle of the flights that rise to the water and of those that rise to the land, width of a flight." }
+stringer = { value = [0.05, 0.2], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a flight's side plate: thickness, depth." }
+treads = { value = 9, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how many treads a flight has." }
+tread = { value = [0.24, 0.03], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a tread's depth and thickness." }
+post = { value = [0.12, 0.45], unit = "m", class = "photo", tier = "cosmetic", evidence = "[2]: the tower's corner posts: thickness, and how far they come under the lowest landing." }
+ladder = { value = [0.3, 0.45, 0.05, 0.3], unit = "m", class = "photo", tier = "cosmetic", evidence = "[2]: the ladder from the quay to the lowest landing; own: its foot's height, width, thickness, distance of the rungs." }
+[walk]
+tie = { value = [-6.95, 6.85, -10.3, -9.35, 14.15, 14.2], unit = "m", range = 0.8, class = "photo", tier = "layout", evidence = "[2] scaled: the walkway on the level beam: from and to along X, along Y and up." }
+girder = { value = [-29.5, 8.6, -2.4, -0.92, 32.35, 32.4], unit = "m", range = 1.0, class = "photo", tier = "layout", evidence = "[2], [7]: the walkway beside the girder, the same; wide enough to pass outside the houses' floors." }
+boom = { value = [0.6, 38.9, -1.75, -0.92, -1.0, -0.95], unit = "m", range = 1.0, class = "photo", tier = "layout", evidence = "[2]: the walkway beside the boom, the same, from the hinge." }
+bridge = { value = [-3.5, -2.6, -10.7, -2.4, 0.14], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the bridge from the stair tower to the girder: from and to along X and along Y, depth of its beams." }
+bracket = { value = [0.08, 0.30], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the brackets under a walkway, one at each stiffener of the girder's or the boom's side: thickness, depth." }
+[lift]
+mast = { value = [-7.65, -7.35, -10.65, -10.35, 3.7, 38.8], unit = "m", range = 1.0, class = "photo", tier = "layout", evidence = "[2] scaled: the mast on the landside leg, which stands out over it: from and to along X, along Y and up." }
+car = { value = [-8.1, -6.9, -11.75, -10.65, 7.375, 9.675], unit = "m", range = 0.6, class = "photo", tier = "layout", evidence = "[2] scaled: the car, low on its mast; own: it stands level with the third landing of the stair tower. It stops there, at the walkway on the tie and at the top, where the landing's rail toward it is a gate." }
+tie = { value = [0.1, 4.8], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: what holds the mast to the leg: thickness, distance." }
+rack = { value = [0.08, 0.4], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the mast's posts, and the distance of its rungs." }
+[reel]
+at = { value = [4.4, -10.75, 15.1], unit = "m", range = 0.6, class = "photo", tier = "layout", evidence = "[2] scaled: the middle of the cable reel, outside the level beam beside the waterside leg." }
+size = { value = [1.85, 1.25, 0.35, 0.34, 0.05], unit = "m", range = 0.2, class = "photo", tier = "layout", evidence = "[2] scaled: radius of its rims, outer radius of the cable on it, radius of its hub, width, thickness of a rim." }
+spokes = { value = 12, unit = "count", class = "photo", tier = "cosmetic", evidence = "[2]: how many spokes a rim has." }
+spoke = { value = [0.07, 0.10], unit = "m", class = "photo", tier = "cosmetic", evidence = "[2]: a spoke's width, width of a rim's band." }
+arm = { value = [0.5, 13.45, 13.85, 0.17], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the bracket that carries it from the beam: along X, from and to, thickness of its post." }
+cable = { value = [0.03, 0.9], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the cable down to the quay: radius, where it goes into the quay's slot is not drawn: its lower end's height." }
+[festoon]
+track = { value = [-29.2, 9.2, 2.25, 0.08, 30.72, 30.8], unit = "m", class = "photo", tier = "layout", evidence = "[2]: the rail the cable loops run on, beside the girder: from and to along X, middle along Y, width, from and to." }
+arm = { value = [0.1, 32.3], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the arms that carry it from the girder's stiffeners, over the trolley's wheels: thickness, height." }
+end = { value = -4.3, unit = "m", class = "photo", tier = "layout", evidence = "[2]: X where the loops end, at the arm of the parked trolley." }
+loops = { value = 9, unit = "count", class = "photo", tier = "layout", evidence = "[2]: how many loops." }
+loop = { value = [1.7, 0.06], unit = "m", range = 0.3, class = "photo", tier = "layout", evidence = "[2]: how deep they hang, radius of the bundle." }
+[rear]
+cage = { value = [-36.5, -29.5, 1.1, 29.6, 32.2], unit = "m", range = 0.7, class = "photo", tier = "layout", evidence = "[7]: the open platform behind the girder ends 29 m behind the landside rail and is about 2 m wide; [2] scaled: from and to along X, half its width, from and to." }
+bar = { value = 0.09, unit = "m", class = "photo", tier = "cosmetic", evidence = "[2]: thickness of its bars." }
+lace = { value = 0.063, unit = "m", class = "photo", tier = "cosmetic", evidence = "[2]: thickness of the slanting bars between them." }
+[fine]
+loop = { value = 10, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Pieces of a hanging cable loop." }

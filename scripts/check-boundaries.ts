@@ -23,6 +23,7 @@ const boundaries: ReadonlyArray<Boundary> = [
   { owner: 'Components', root: resolve(repositoryRoot, 'packages/components'), forbidden: [appImport('world|agents|leitbild|planning|synergon'), packageImport('world|agents|host|planning|contracts|module-runtime|procmd|knowledge')] },
   { owner: 'Procmd', root: resolve(repositoryRoot, 'packages/procmd'), forbidden: [appImport('world|agents|leitbild|planning|synergon'), packageImport('world|agents|host|planning|contracts|module-runtime')] },
   { owner: 'Street', root: resolve(repositoryRoot, 'packages/street'), forbidden: [appImport('world|agents|leitbild|planning|synergon'), packageImport('world|agents|host|planning|contracts|module-runtime|procmd|components|knowledge')] },
+  { owner: 'Sea', root: resolve(repositoryRoot, 'packages/sea'), forbidden: [appImport('world|agents|leitbild|planning|synergon'), packageImport('world|agents|host|planning|contracts|module-runtime|procmd|components|knowledge|street'), /(?:from\s*|import\s*)[('"\x60](?:@shared\/|(?:\.\.\/)+(?:components|map|street|contracts|knowledge|procmd)\/)/] },
   { owner: 'Map', root: resolve(repositoryRoot, 'packages/map'), forbidden: [appImport('world|agents|leitbild|planning|synergon'), packageImport('world|agents|host|planning|contracts|module-runtime|procmd|components|knowledge|street')] },
   // Synergon uses the packages and no app. Its component page reads the plant simulation's types as files where World keeps them
   // (apps/synergon/generator/component-cards.ts, at build time): data, not code.

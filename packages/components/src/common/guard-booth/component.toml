@@ -1,0 +1,87 @@
+# A guard booth with a lane barrier, at the entrance of a port. Fictional in name. The booth has a common size of one maker's catalogue [1], the barrier that of a
+# light barrier for lanes up to 5 m [2].
+label = "Guard booth with barrier"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own words; whatever comes from a source names it."
+
+[properties]
+function = { value = "Where somebody checks who drives in. The arm stops cars until the guard or a card opens it; it stops nobody on foot and nobody who means to break through.", label = "What it does" }
+make = { value = "Grovberg", label = "Make", class = "decided", evidence = "A fictional make that stands in for the real ones." }
+model = { value = "VAKT", label = "Model", class = "decided", evidence = "Norwegian for guard. A fictional model that stands in for the real ones." }
+not-drawn = { value = ["Desk and chair", "Card reader and intercom", "Rest for the arm's tip", "Lamps on the arm"], label = "Left out", class = "decided", evidence = "Too small to be seen from fifty metres; the windows are drawn dark." }
+lane-width = { value = "4 m", label = "Width of the lane", class = "decided", evidence = "Own: a lorry of 2.55 m with room on both sides." }
+booth-length = { value = "2.44 m", label = "Booth, along the lane", class = "document", evidence = "[1] p. 3: 8 ft; the catalogue has booths of 3 by 5 to 8 by 16 ft." }
+booth-width = { value = "1.83 m", label = "Booth, across the lane", class = "document", evidence = "[1] p. 3: 6 ft" }
+booth-height = { value = "2.31 m", label = "Booth, high to under the roof", class = "document", evidence = "[1] p. 4: 91 in" }
+arm-length = { value = "4.5 m", range = 0.2, label = "Length of the arm", class = "decided", evidence = "Own: over the whole lane. The barrier is made for lanes of up to 5 m [2]." }
+arm-height = { value = "0.96 m", range = 0.05, label = "Middle of the arm over the road", class = "computed", evidence = "Own drawing: the island's kerb and the pivot's 0.81 m over it." }
+housing-length = { value = "315 mm", label = "Barrier housing, along the lane", class = "document", evidence = "[2] p. 3" }
+housing-width = { value = "360 mm", label = "Barrier housing, across the lane", class = "document", evidence = "[2] p. 3" }
+housing-height = { value = "915 mm", label = "Barrier housing, high", class = "document", evidence = "[2] p. 3" }
+opening-time = { value = "4 s", label = "The arm rises in", class = "document", evidence = "[2] p. 2" }
+sources = { value = [
+  "[1] A maker's catalogue of guard booths, https://www.southwestsolutions.com/wp-content/uploads/2023/04/guard-booths-catalog.pdf, read",
+  "[2] A maker's data sheet of a lane barrier, https://cdn.shopify.com/s/files/1/0537/7916/9453/files/Magnetic-Autocontrol-Access-Barrier-Pro-L-Right-Hand-Datasheet.pdf, read",
+], label = "Sources" }
+
+[carried.synergon]   # the heading it stands under
+group = "Ships and harbours"
+
+[types.island]
+is = "machine-part"
+label = "Island"
+[types.island.properties]
+function = { value = "A kerbed island that keeps cars off booth and barrier." }
+material = "Concrete"
+removable = false
+
+[types.booth]
+is = "machine-part"
+label = "Booth"
+[types.booth.properties]
+function = { value = "Room for one guard, with windows on all four sides." }
+material = "Steel sheet, painted"
+removable = false
+
+[types.windows]
+is = "machine-part"
+label = "Windows"
+[types.windows.properties]
+function = { value = "Let the guard see both ways along the lane." }
+material = "Glass"
+removable = false
+
+[types.roof]
+is = "machine-part"
+label = "Roof"
+[types.roof.properties]
+function = { value = "Reaches over the walls, so that a paper passed through the window stays dry." }
+material = "Steel sheet"
+removable = false
+
+[types.barrier]
+is = "machine-part"
+label = "Barrier housing"
+[types.barrier.properties]
+function = { value = "Holds the motor and the springs that balance the arm." }
+material = "Aluminium sheet, painted"
+removable = false
+
+[types.arm]
+is = "machine-part"
+label = "Barrier arm"
+[types.arm.properties]
+function = { value = "Lies across the lane and rises to upright." }
+material = "Aluminium, white and red"
+removable = false
+
+[parts]
+island = { is = "./island" }
+booth = { is = "./booth" }
+windows = { is = "./windows" }
+roof = { is = "./roof" }
+barrier = { is = "./barrier" }
+arm = { is = "./arm" }

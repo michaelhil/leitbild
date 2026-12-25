@@ -19,6 +19,7 @@ on:
       - '!apps/synergon/wiki/**'
       - packages/components/**
       - packages/street/**
+      - packages/sea/**
       - packages/map/**
       - package.json
       - bun.lock
