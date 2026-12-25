@@ -134,6 +134,16 @@ describe('route-owned procedure session', () => {
       expect(calls).toBe(2)
     } finally { session.dispose() }
   })
+
+  test('a unit that names its procedure source gets that catalogue; one that names none asks as before', async () => {
+    const asked: unknown[] = []
+    const session = createProcedureSession({ sceneId: procedureTestRunId, onError: () => {},
+      readCatalog: async (_scene, config) => { const { signal, ...request } = config!; asked.push(request); return procedureTestCatalog() } })
+    try {
+      for (const refresh of [false, false, true]) { await session.readCatalog(refresh); await session.readCatalog(refresh, 'second-source') }
+      expect(asked).toStrictEqual([{ refresh: false }, { refresh: false, sourceId: 'second-source' }, { refresh: true }, { refresh: true, sourceId: 'second-source' }])
+    } finally { session.dispose() }
+  })
 })
 
 test('view state is isolated by unit, document and revision; categories come from metadata, not ID prefixes', () => {

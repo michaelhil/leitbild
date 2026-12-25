@@ -32,6 +32,7 @@ const document = (tags: ReadonlyArray<string>) => parseProcedureMarkdown({
 const port = () => createProcedureObservationPort({
   scopeId: plantId,
   provider: {
+    sourceId: 'example-procedures',
     scopeIdForObject: () => plantId,
     signalReadQuery: (_scope, tags) => ({ capabilityId: 'read', input: tags.map(tag => tag.id) }),
     tagValidationQuery: (_scope, tags) => ({ capabilityId: 'validate', input: tags.map(tag => tag.id) }),

@@ -814,6 +814,8 @@ export interface PluginUiContribution {
 /** Plugin-owned inputs to shared procedure observation queries. The generic UI
  * discovers these operations through the target object's owning plugin. */
 export interface PluginProcedureContribution {
+  /** The procedure source written for this plugin's units: their window asks for it, and a start for one of them or a read in their scene that names no source means it. */
+  readonly sourceId: string
   readonly scopeIdForObject: (object: OperationalObject) => string | null
   /** The declared Capability must return PluginProcedureSignalReadResult. */
   readonly signalReadQuery: (scopeId: string, tags: ReadonlyArray<ProcedureTag>) => PluginProcedureQuery

@@ -10,6 +10,7 @@ import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { createProcedureSourceService } from '../src/features/procedures/source.ts'
 import { procedureRunReadViewSchema, procedureStepReadViewSchema, projectProcedureStepGuidance } from '../src/features/procedures/step-view.ts'
+import { processPlantProcedureSourceId as own } from '../src/plugins/process-plant/model.ts'
 import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 
 const registries: WorldWorkspaceRuntimeRegistry[] = []
@@ -82,7 +83,7 @@ const setup = async (sourceCount = 1, preparedId = 'test-plant', secondarySource
   directories.push(dataDir)
   const knowledge = createKnowledge({ revision, documents: [{ path: 'procedures/E-0.md', content: e0 }, { path: 'procedures/ES-0.1.md', content: secondarySource }, { path: 'basis.md', content: '# Basis\n## Runner fixture\nRepresentative positive pressure diagnostic for framework tests, not an E-0 operating criterion.' }] })
   const procedureSourceService = createProcedureSourceService({
-    sources: ['runner-test', 'runner-other'].slice(0, sourceCount).map(sourceId => ({ sourceId, label: 'Runner fixture', repository: 'test', ref: 'publication', procedurePath: 'procedures' })),
+    sources: [own, 'runner-other'].slice(0, sourceCount).map(sourceId => ({ sourceId, label: 'Runner fixture', repository: 'test', ref: 'publication', procedurePath: 'procedures' })),
     retentionDirectory: join(dataDir, 'procedure-publications'), loadKnowledge: async () => knowledge,
   })
   const registry = createWorldWorkspaceRuntimeRegistry({
@@ -216,7 +217,7 @@ describe('the AI procedure runner through the World Module API', () => {
       const original = scene.invokeCapability.bind(scene)
       const afterCommit = spyOn(scene, 'invokeCapability').mockImplementationOnce(async (actor, request) => {
         const result = await original(actor, request)
-        if (remove) await invoke('world.procedure.run.reset', { sourceId: 'runner-test', procedureId: 'E-0', scope: { plantId } }, human)
+        if (remove) await invoke('world.procedure.run.reset', { sourceId: own, procedureId: 'E-0', scope: { plantId } }, human)
         else await invoke('world.procedure.run.drive', { runId, action: 'claim' }, human)
         return result
       })
@@ -288,7 +289,7 @@ describe('the AI procedure runner through the World Module API', () => {
       try {
         const pending = invoke('world.procedure.run.read', { runId }, ai)
         await entered.promise
-        if (remove) await invoke('world.procedure.run.reset', { sourceId: 'runner-test', procedureId: 'E-0', scope: { plantId } }, human)
+        if (remove) await invoke('world.procedure.run.reset', { sourceId: own, procedureId: 'E-0', scope: { plantId } }, human)
         else await invoke('world.procedure.step.update', { runId, stepId: 'verify-reactor-trip', comment: 'Human changed this while the retained source loaded.' }, human)
         release.resolve()
         const result = await pending
@@ -443,7 +444,7 @@ describe('the AI procedure runner through the World Module API', () => {
     expect(criterion.status).toBe('supported')
     expect(criterion.readings[0]).toMatchObject({ tagId: 'PT-455', evidence: 'engineering-diagnostic', writable: false, provenance: 'runtime-model' })
     expect(Date.parse(criterion.simulationTime)).toBeGreaterThanOrEqual(Date.parse(criterion.readings[0]!.sampledAt!))
-    expect(selected.body.result.next.run).toMatchObject({ sourceId: 'runner-test', sourceRevision: revision, sourcePath: 'procedures/E-0.md' })
+    expect(selected.body.result.next.run).toMatchObject({ sourceId: own, sourceRevision: revision, sourcePath: 'procedures/E-0.md' })
     await scene.setClock({ paused: true })
   })
 
@@ -461,7 +462,7 @@ describe('the AI procedure runner through the World Module API', () => {
     const receipt = first.body.result.decision
     const recorded = scene.events().find(event => event.type === 'procedure.branch.selected' && event.provenance.causedByCommandId === first.body.result.commandId)
     expect(receipt).toMatchObject({
-      run: { runId, procedureId: 'E-0', sourceId: 'runner-test', sourceRevision: revision, sourcePath: 'procedures/E-0.md', scope: { plantId, label: 'Unit A1' } },
+      run: { runId, procedureId: 'E-0', sourceId: own, sourceRevision: revision, sourcePath: 'procedures/E-0.md', scope: { plantId, label: 'Unit A1' } },
       event: { sceneId: scene.id, runId, stepId: 'verify-reactor-trip', branchIndex: 0,
         selectedBy: 'actor:ai:assistant', criterionStatus: 'supported' },
     })
@@ -506,7 +507,7 @@ describe('the AI procedure runner through the World Module API', () => {
     }
 
     expect((await invoke('world.procedure.decision.read', locator, human)).body.result.event).toEqual(recorded)
-    expect((await invoke('world.procedure.run.reset', { sourceId: 'runner-test', procedureId: 'E-0', scope: { plantId, label: 'Unit A1' } }, human)).status).toBe(200)
+    expect((await invoke('world.procedure.run.reset', { sourceId: own, procedureId: 'E-0', scope: { plantId, label: 'Unit A1' } }, human)).status).toBe(200)
     expect(scene.snapshot().procedures!.runs.some(run => run.runId === runId)).toBe(false)
     expect((await invoke('world.procedure.decision.read', locator, human)).body.result.event).toEqual(recorded)
   })
@@ -528,7 +529,7 @@ describe('the AI procedure runner through the World Module API', () => {
     const started = await invoke('world.procedure.run.start', { procedureId: 'E-0', scope: { plantId, label: 'Unit A1' } }, ai)
     expect(started.status).toBe(200)
     const runId = scene.snapshot().procedures!.runs[0]!.runId
-    expect(started.body.result).toMatchObject({ ok: true, pinned: { runId, sourceId: 'runner-test', sourceRevision: revision, sourcePath: 'procedures/E-0.md' },
+    expect(started.body.result).toMatchObject({ ok: true, pinned: { runId, sourceId: own, sourceRevision: revision, sourcePath: 'procedures/E-0.md' },
       next: { run: { runId, currentStepId: 'verify-reactor-trip', stepNumber: 1 }, step: { id: 'verify-reactor-trip' } } })
     expect(scene.snapshot().procedures!.runs[0]).toMatchObject({ sourceRevision: revision, driver: { kind: 'ai', actorId: 'actor:ai:assistant', label: 'Assistant' } })
 
@@ -588,7 +589,7 @@ describe('the AI procedure runner through the World Module API', () => {
     const refused = await invoke('world.procedure.step.update', { runId, stepId: 'verify-turbine-trip', comment: 'Stop valves?' }, ai)
     expect(refused.status).toBe(409)
     expect(refused.body.error.message).toContain('A person drives E-0 on Unit A1')
-    expect((await invoke('world.procedure.run.reset', { sourceId: 'runner-test', procedureId: 'E-0', scope: { plantId } }, ai)).body.error.message).toContain('A person drives')
+    expect((await invoke('world.procedure.run.reset', { sourceId: own, procedureId: 'E-0', scope: { plantId } }, ai)).body.error.message).toContain('A person drives')
 
     // The step read reports unknown steps and runs as such.
     expect((await invoke('world.procedure.run.step.read', { runId, stepId: 'no-such-step' }, ai)).body.error.code).toBe('procedure_step_not_found')
@@ -606,7 +607,7 @@ describe('the AI procedure runner through the World Module API', () => {
     expect(updated.status).toBe(200)
     expect(scene.snapshot().procedures!.runs[0]!.stepStates[0]).toMatchObject({ assessment: 'unknown', favorite: true, updatedBy: 'actor:ai:assistant' })
     expect(scene.snapshot().procedures!.runs[0]!.stepStates[0]!.decision).toBeUndefined()
-    const reset = await invoke('world.procedure.run.reset', { sourceId: 'runner-test', procedureId: 'E-0', scope: { plantId } }, ai)
+    const reset = await invoke('world.procedure.run.reset', { sourceId: own, procedureId: 'E-0', scope: { plantId } }, ai)
     expect(reset.status).toBe(200)
     expect(scene.snapshot().procedures!.runs).toEqual([])
     expect(scene.events().filter(event => event.type === 'procedure.run.reset').at(-1)).toMatchObject({ resetBy: 'actor:ai:assistant' })
@@ -672,7 +673,7 @@ describe('the AI procedure runner through the World Module API', () => {
     expect(destination).toMatchObject({ status: 'active', driver: { kind: 'ai', actorId: 'actor:ai:assistant' } })
     expect(transfer.body.result.next).toMatchObject({ run: { runId: destination.runId, procedureId: 'ES-0.1', currentStepId: 'monitor', stepNumber: 1 }, step: { id: 'monitor' } })
     expect(transfer.body.result.decision).toMatchObject({
-      run: { runId, procedureId: 'E-0', sourceId: 'runner-test', sourceRevision: revision, sourcePath: 'procedures/E-0.md', scope: { plantId } },
+      run: { runId, procedureId: 'E-0', sourceId: own, sourceRevision: revision, sourcePath: 'procedures/E-0.md', scope: { plantId } },
       event: { runId, stepId: 'verify-turbine-trip', targetKind: 'procedure', target: 'ES-0.1', criterionStatus: 'supported' },
     })
     const historical = await invoke('world.procedure.decision.read', JSON.parse(transfer.body.result.view.state), ai)
@@ -714,7 +715,7 @@ describe('the AI procedure runner through the World Module API', () => {
     expect((await invoke('world.process-plant.control.write', write, ai)).status).toBe(200)
   })
 
-  test('a step read without runId names the runs when the caller drives none or several; a start without sourceId needs a sole source', async () => {
+  test('a step read without runId names the runs when the caller drives none or several; a start without sourceId is from the unit\'s own', async () => {
     const { registry, workspaceId, scene, plantId } = await setup()
     const invoke = invoker(registry, workspaceId, scene.id)
     const ai = access(workspaceId, { kind: 'ai', id: 'assistant', displayName: 'Assistant' })
@@ -736,9 +737,8 @@ describe('the AI procedure runner through the World Module API', () => {
 
     const several = await setup(2)
     const severalAi = access(several.workspaceId, { kind: 'ai', id: 'assistant' })
-    const refused = await invoker(several.registry, several.workspaceId, several.scene.id)('world.procedure.run.start', { procedureId: 'E-0', scope: { plantId: several.plantId } }, severalAi)
-    expect(refused.status).toBe(409)
-    expect(refused.body.error.message).toContain('This scene has 2 procedure sources (runner-test, runner-other): name sourceId.')
+    const unnamed = await invoker(several.registry, several.workspaceId, several.scene.id)('world.procedure.run.start', { procedureId: 'ES-0.1', scope: { plantId: several.plantId } }, severalAi)
+    expect(unnamed.body.result.pinned).toMatchObject({ sourceId: own, sourceRevision: revision })
     const named = await invoker(several.registry, several.workspaceId, several.scene.id)('world.procedure.run.start', { sourceId: 'runner-other', procedureId: 'E-0', scope: { plantId: several.plantId } }, severalAi)
     expect(named.body.result.pinned).toMatchObject({ sourceId: 'runner-other', sourceRevision: revision })
   })

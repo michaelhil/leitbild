@@ -1108,7 +1108,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SceneRegistry, Response
       kind: 'query',
       scope: { kind: 'resource', resourceType: 'world.scene' },
       title: 'List procedure catalog',
-      description: 'Lists the procedure documents available to this scene from its configured sources.',
+      description: 'Lists the procedures of one source: the one named, or without sourceId the one written for the units of this scene. Units of several sources are refused with the sourceId of each.',
       risk: 'read',
       idempotent: true,
       inputSchema: z.toJSONSchema(procedureCatalogInputSchema, { io: 'input' }),

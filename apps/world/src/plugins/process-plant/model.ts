@@ -13,6 +13,8 @@ import {
 } from './config.ts'
 
 export const processPlantPluginId = 'process-plant' as const
+/** The procedure source written for its units (procedure-sources.ts). */
+export const processPlantProcedureSourceId = 'leitbild' as const
 
 export const processPlantUnitProjectionFieldSchema = z.object({
   key: idSchema,

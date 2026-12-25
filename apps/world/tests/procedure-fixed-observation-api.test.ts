@@ -10,6 +10,7 @@ import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { createProcedureSourceService } from '../src/features/procedures/source.ts'
 import { compileProcessPlant, createPwrReferencePlantDefinition } from '../src/plugins/process-plant/index.ts'
+import { processPlantProcedureSourceId } from '../src/plugins/process-plant/model.ts'
 import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testPlugins, testSceneAuthoring } from './helpers.ts'
 import { steadyPlantScene } from './steady-plant-run.ts'
 
@@ -18,7 +19,7 @@ afterEach(async () => { for (const close of cleanup.splice(0).reverse()) await c
 
 // This small protocol fixture exercises the actual Plant and historian through
 // the World API. It is deliberately not another copy of an operating procedure.
-const revision = 'f'.repeat(40), sourceId = 'fixed-observation-fixture', procedureId = 'FIXED-OBSERVATION'
+const revision = 'f'.repeat(40), sourceId = processPlantProcedureSourceId, procedureId = 'FIXED-OBSERVATION'
 const sourcePath = `procedures/${procedureId}.md`, basisSource = '../basis.md#protocol'
 const model = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'fixed-observation-test', loopCount: 4 }))
 const basis = { modelRef: model.modelRef, modelDigest: model.modelDigest, source: basisSource,

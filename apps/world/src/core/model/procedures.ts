@@ -278,7 +278,7 @@ export const procedureControlStateSchema = z.object({
 })
 export type ProcedureControlState = z.infer<typeof procedureControlStateSchema>
 
-/** Without sourceId and sourceRevision, the scene's only procedure source at its current publication, which the run pins. */
+/** Without sourceId and sourceRevision, the source written for the unit in scope at its current publication, which the run pins. */
 export const procedureRunStartPayloadSchema = z.object({
   sourceId: procedureSourceIdSchema.optional(),
   sourceRevision: sourceRevisionSchema.optional(),

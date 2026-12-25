@@ -259,6 +259,8 @@
   let disposed = false
   let scrollFrame: number | null = null
   let catalogRequest = 0
+  /** The source the catalogue was last asked of: the unit's own. */
+  let catalogSourceId: string | undefined
   let procedureDocumentBodyElement = $state<HTMLDivElement | null>(null)
   let procedureWindowElement = $state<HTMLDivElement | null>(null)
   /** The unit the shown document was loaded for; its scroll position is remembered under that unit. */
@@ -693,8 +695,9 @@
   const assessmentClass = (state: ProcedureStepRunState | undefined): string =>
     state?.assessment ?? 'blank'
 
-  const loadCatalogAndRuns = async (refresh = false): Promise<void> => {
+  const loadCatalogAndRuns = async (refresh = false, openAt: ProcedureId | null | undefined = initialProcedureId): Promise<void> => {
     const request = ++catalogRequest
+    catalogSourceId = currentProvider.sourceId
     try {
       loading = document === null
       refreshing = refresh
@@ -702,12 +705,12 @@
       loadStages = createLoadStages()
       setLoadStage('source', 'running', refresh ? 'Refreshing manifest' : 'Reading manifest')
       setLoadStage('runs', 'running')
-      const [nextCatalog] = await Promise.all([session.readCatalog(refresh), session.refreshRuns()])
+      const [nextCatalog] = await Promise.all([session.readCatalog(refresh, catalogSourceId), session.refreshRuns()])
       if (disposed || request !== catalogRequest) return
       catalog = nextCatalog
       setLoadStage('source', 'done', `${nextCatalog.procedures.length} procedures available`)
       setLoadStage('runs', 'done', `${runs.length} tracked runs`)
-      selectedProcedureId = selectedProcedureId ?? initialProcedureId ?? procedureRunInEffect(runs, currentScope)?.procedureId ?? nextCatalog.procedures[0]?.procedureId ?? null
+      selectedProcedureId = selectedProcedureId ?? openAt ?? procedureRunInEffect(runs, currentScope)?.procedureId ?? nextCatalog.procedures[0]?.procedureId ?? null
       // Exact input activation owns its pinned load and focuses only after revalidation.
       if (selectedProcedureId && inputFocus === undefined) await loadProcedure(selectedProcedureId, !loading)
       if (disposed || request !== catalogRequest) return
@@ -1628,7 +1631,12 @@
       closeTag()
       closeBasis()
       openStepInfoId = null
-      if (selectedProcedureId) void loadProcedure(selectedProcedureId)
+      // Another plugin's unit has procedures of its own: none of this unit's is there to stay with.
+      if (currentProvider.sourceId !== catalogSourceId) {
+        document = null
+        selectedProcedureId = null
+        void loadCatalogAndRuns(false, null)
+      } else if (selectedProcedureId) void loadProcedure(selectedProcedureId)
     })
   })
 

@@ -33,8 +33,9 @@ export const createProcedureSession = (config: {
   const documentLoads = new Map<string, Promise<ProcedureDocument>>()
   const listeners = new Set<(state: SessionSnapshot) => void>()
   let runs: ReadonlyArray<ProcedureRunState> = []
-  let catalog: ProcedureCatalog | null = null
-  let catalogLoad: Promise<ProcedureCatalog> | null = null
+  // By source; undefined is the one World takes for the units of the scene.
+  const catalogs = new Map<string | undefined, ProcedureCatalog>()
+  const catalogLoads = new Map<string | undefined, Promise<ProcedureCatalog>>()
   let runsLoad: Promise<void> | null = null
   let refreshQueued = false
   let disposed = false
@@ -78,14 +79,16 @@ export const createProcedureSession = (config: {
     try { return checkPath(await loading, request) }
     finally { if (documentLoads.get(key) === loading) documentLoads.delete(key) }
   }
-  const readCatalog = async (refresh = false): Promise<ProcedureCatalog> => {
+  const readCatalog = async (refresh = false, sourceId?: string): Promise<ProcedureCatalog> => {
     assertOpen()
-    if (catalogLoad) return await catalogLoad
+    const underWay = catalogLoads.get(sourceId)
+    if (underWay) return await underWay
+    const catalog = catalogs.get(sourceId)
     if (catalog && !refresh) return catalog
-    const loading = fetchCatalog(config.sceneId, { refresh, signal: abort.signal })
-    catalogLoad = loading
-    try { const loaded = await loading; assertOpen(); catalog = loaded; return loaded }
-    finally { if (catalogLoad === loading) catalogLoad = null }
+    const loading = fetchCatalog(config.sceneId, { refresh, signal: abort.signal, ...(sourceId === undefined ? {} : { sourceId }) })
+    catalogLoads.set(sourceId, loading)
+    try { const loaded = await loading; assertOpen(); catalogs.set(sourceId, loaded); return loaded }
+    finally { if (catalogLoads.get(sourceId) === loading) catalogLoads.delete(sourceId) }
   }
   const refreshRuns = async (): Promise<void> => {
     assertOpen()
