@@ -183,8 +183,8 @@ tags: [meta, generated]
 
 ## Cable plant
 
-- [Cable plant: towers, turntable, reel, barge and cable way](97-cable-plant/components.md): Seven components for a works that makes sea cable and the quays that ship it - two concrete towers seen from kilometres away, two outdoor turntables, a barge that carries one, a 9.2 m reel and a piece of cable way; sizes come from open maps, the laser map and published sheets, the names are fictional. *(draft, updated 2026-12-24)*
-- [Cable plant: hand-over to the sites](97-cable-plant/hand-over.md): What a site or page needs to place the seven cable plant components - where each stands from, which way it points, what turns, which lamps are lit, how much ground to keep clear, and what is still open. *(draft, updated 2026-12-25)*
+- [Cable plant: towers, turntable, reel, barge, cable way and hall](97-cable-plant/components.md): Eight components for a works that makes sea cable and the quays that ship it - two concrete towers seen from kilometres away, two outdoor turntables, a barge that carries one, a 9.2 m reel, a piece of cable way and the orange and white hall by the quay; sizes come from open maps, the laser map and published sheets, the names are fictional. *(draft, updated 2026-12-25)*
+- [Cable plant: hand-over to the sites](97-cable-plant/hand-over.md): What a site or page needs to place the eight cable plant components - where each stands from, which way it points, what turns, which lamps are lit, how much ground to keep clear, and what is still open. *(draft, updated 2026-12-25)*
 
 ## About this wiki
 

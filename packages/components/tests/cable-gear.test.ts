@@ -1,4 +1,4 @@
-// Reel, turntable and turntable barge (src/common): numbers that say the same thing twice agree.
+// Reel, turntable, turntable barge, cable way and the hall by the quay (src/common): numbers that say the same thing twice agree.
 import { expect, test } from 'bun:test'
 import { COMMON, read, resolve } from '../src/index.ts'
 
@@ -19,3 +19,9 @@ test('the barge floats as deep as what it carries makes it', () => {
   near(at(b, 'bare-mass') + at(b, 'cable-aboard') + 600, at(b, 'displacement'), 0.01); expect(at(b, 'draught')).toBeLessThan(at(b, 'hull-depth')); expect(at(b, 'table-diameter')).toBeLessThan(at(b, 'width'))
 })
 test('a lorry passes under the cable way', () => { const w = 'cable-roller-way'; expect(at(w, 'clear-height')).toBeGreaterThan(5); expect(at(w, 'clear-height')).toBeLessThan(at(w, 'run-height')) })
+test('the hall by the quay stands over its neighbours, and its bays are of one width on both sides', () => {
+  const h = 'cable-hall', bay = at(h, 'length') / at(h, 'bays-long')
+  near(at(h, 'width') / at(h, 'bays-short'), bay, 0.03); expect(at(h, 'band-height')).toBeLessThan(bay)
+  for (const low of ['front-height', 'annex-height']) expect(at(h, low)).toBeLessThan(at(h, 'height') / 2)
+  near(at(h, 'front-width'), at(h, 'width'), 0.01); expect(at(h, 'annex-length')).toBeLessThan(at(h, 'length') / 2)
+})
