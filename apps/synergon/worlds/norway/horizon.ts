@@ -14,7 +14,7 @@ export class Horizon {
   private readonly stands = new THREE.DataTexture(new Uint8Array(N * N), N, N, THREE.RedFormat); private readonly base = { value: new THREE.Vector2() }; /** 1: it lies whole, under what stands as well. */ readonly whole = { value: 0 }; private mesh?: THREE.Mesh; private around = 1; /** Its middle on the national grid. */ at?: [number, number];
   /** `into`: from the national grid into the scene, as the country has it now. */
   constructor(private readonly scene: THREE.Scene, private readonly into: (e: number, n: number) => [number, number], readonly look = Horizon.material()) {
-    Object.assign(this.stands, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, needsUpdate: true }); look.userData.own = { stands: { value: this.stands }, base: this.base, whole: this.whole };
+    Object.assign(this.stands, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, needsUpdate: true }); look.userData.own = { stands: { value: this.stands }, base: this.base, whole: this.whole }; this.lay();   // pieces stand before the land comes, and their marks need their place at once
   }
   private static material() {
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 });
