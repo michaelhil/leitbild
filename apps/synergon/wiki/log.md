@@ -4756,3 +4756,9 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - **Tall parts are seen from kilometres away,** on the coarse land beyond the detailed squares, and no chance traffic drives up to a place's gate.
 - **Twenty-three components more,** for the [container yard](95-container-yard/overview.md), the [quay cranes](96-harbour-cranes/overview.md), the [cable plant](97-cable-plant/components.md) and the [ferry shore](98-ferry-shore/overview.md).
 - **Not there yet:** the page does not read which part is seen in which state (`seen`), so no yacht stands at a place. Horten harbour and Halden harbour have no exercise of their own.
+
+## 2026-12-25 · Four small faults mended at the new places
+
+- **Lamps and trees keep off the railway.** A street lamp is not set on a mapped track any more, and a tree stands as far from it as its boughs reach. The rule is the page's own, for the whole country (`worlds/norway/squares.ts`).
+- **A place can tell of a steel wall** that the map has: how high it is, and its colour (`walls`). [Moss harbour](92-moss-harbour/overview.md) does so for the rusty wall beside the railway, 3.1 m high by the survey.
+- **The orange hall** of the [cable plant](97-cable-plant/components.md) has the orange roof edge on its annex and the level joint in its west side.
