@@ -2,7 +2,7 @@
 // against the facts the library states. No component is named: what holds, holds for all of them. `some`: how many at least the whole library
 // has of a thing; a part check builds one asset, which may have none of it.
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadRoomLibrary, PART } from "../server/room-library.ts";
@@ -12,7 +12,8 @@ import type { Manifest } from "../shared/manifest.ts";
 import { BODIES } from "../shared/reach.ts";
 import { SIMULATIONS } from "../simulations/index.ts";
 import { hrefOf, readAt, type At } from "../viewer/src/component-address.ts";
-import { card, cardFiles, cardList, pictureOf, pictures, taken } from "./component-cards.ts";
+import { card, cardFiles, cardList, taken } from "./component-cards.ts";
+import { changes, drawn, pictureOf, PICTURES, shapeOf } from "./gallery-shape.ts";
 
 const tmp = mkdtempSync(join(tmpdir(), "synergon-cards-")); let cards: ComponentCard[], library: Awaited<ReturnType<typeof loadRoomLibrary>>;
 beforeAll(async () => { library = await loadRoomLibrary(join(tmp, "build")); cards = library.cards; }, 400_000);   // builds the whole library: a safety net, not a speed limit
@@ -28,11 +29,14 @@ test("every asset has one card, each id is there once, and the list and the file
   expect(cardFiles(cards).map(([name]) => name)).toEqual(["index.json", ...cards.map((c) => c.id + ".json")]);
 });
 
-// Another system's arithmetic may differ in the last digit, and so a model's digest. Where a release is made (a Mac, the Windows PC) an unchanged model is the
-// live one (tools/live-models.ts), and its picture's name holds there; GitHub's Linux machine has no live copy.
-test.if(process.platform !== "linux")("every component with a model has its picture in the gallery, of this model and no earlier one", () => {
-  const want = cards.flatMap((c) => pictureOf(c) ?? []), there = pictures(); some(want.length);
-  expect({ "missing, made by bun tools/component-pictures.ts": want.filter((f) => !there.includes(f)), "of an earlier model": PART ? [] : there.filter((f) => !want.includes(f)) }).toEqual({ "missing, made by bun tools/component-pictures.ts": [], "of an earlier model": [] });
+// The model as this computer builds it, held against the shape its picture was drawn of (gallery-shape.ts): another computer's last digit is no other model.
+test("every component with a model has its picture in the gallery, of this model and no earlier one", () => {
+  const missing: string[] = [], earlier: string[] = [], want = new Set<string>(), there = readdirSync(PICTURES).filter((f) => /\.(webp|json)$/.test(f)), shown = cards.filter((c) => c.release); some(shown.length);
+  for (const c of shown) {
+    const was = drawn(c.id), file = was && pictureOf(c.id, was); if (!file || !there.includes(file)) { missing.push(c.id); continue; }
+    want.add(file).add(c.id + ".shape.json"); const other = changes(was, shapeOf(library.files.get(library.catalog.releases.find((r) => r.id === c.release)!.modelUrl)!, c.root)); if (other.length) earlier.push(`${c.id}: ${other.slice(0, 4).join(", ")}${other.length > 4 ? ` and ${other.length - 4} more` : ""}`);
+  }
+  expect({ "missing, made by bun tools/component-pictures.ts": missing, "of an earlier model": earlier, "of nothing there is": PART ? [] : there.filter((f) => !want.has(f) && !missing.includes(f.split(".")[0]!)) }).toEqual({ "missing, made by bun tools/component-pictures.ts": [], "of an earlier model": [], "of nothing there is": [] });
 });
 
 test("no card shows a value that cannot be used, and every value says how it is known", () => {

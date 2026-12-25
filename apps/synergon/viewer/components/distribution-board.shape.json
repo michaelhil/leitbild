@@ -1,0 +1,7 @@
+{"parts":{
+"C_board_body enclosure_grey":[0.78099,-0.06,0,1.4,0.0112,0.0905,0.1503,0,0,0],
+"C_board_door enclosure_grey":[0.51183,-0.1275,0,1.4,0.0003,0.0751,0.1356,0,0,0],
+"C_board_door glass_black":[0.0901,-0.1275,0,1.485,0.0006,0.0962,0.0117,0,0,0],
+"C_board_door plastic_black":[0.0042159,-0.141,-0.19,1.405,0.001,0.0021,0.0197,0,0,0],
+"C_board_trunking enclosure_grey":[0.37525,-0.03,0,0.55,0.002,0.005,0.3237,0,0,0]},
+"materials":{"enclosure_grey":"25050443d4e6","glass_black":"ffa05faa3ff0","plastic_black":"af2be40be40b"}}

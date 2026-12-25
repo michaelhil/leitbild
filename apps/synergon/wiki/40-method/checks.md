@@ -2,7 +2,7 @@
 title: Checks
 tldr: Every automatic check of an asset and of the platform, C-01 to C-140, with what each verifies, the real failure it exists to catch and its result. 
 status: living
-updated: 2026-12-24
+updated: 2026-12-25
 tags: [checks, quality, method, viewer]
 ---
 
@@ -384,10 +384,28 @@ Until then no browser check opened [the component page](../50-implementation/com
 
 | ID | Where | Verifies, and how | The failure it exists to catch |
 |---|---|---|---|
+| C-138 | `kit tests`: the first test of the pictures in `generator/component-cards.test.ts`, and `generator/gallery-shape.test.ts`, 4 tests | Every component with a model has its gallery picture, of the model as it is built now. [How it tells](#whether-a-gallery-picture-is-of-this-model) | a picture of an earlier model; until 2026-12-25 also a red line for nothing, on whichever computer had not made the picture |
 | C-127 | `component links` (`tools/component-links-check.ts`, headless Chromium) | Every component of the library is walked by pressing what its page offers; no component, part or job is named in the check. One address is one picture: the same state, links, camera and, for one of each sort, pixels after the press, after Back, opened cold, reached from another address, in a window of another size and asked for while the model loads. The tabs always keep what the address says now. What the page writes reads back to itself; a link makes a Back step, a tool none. Nothing moves once the page is ready. An address of something that is not there ends at the nearest thing that is, corrected, with a line that says what is gone; a number out of range is corrected without one. The copy icon hands over the address in every mode. The panel is resized, folded and opened again, also while the picture moves, and the picture is never empty. The gallery shows every component that has a model and no other, each with its picture, and Back ends where it stood | a link clicked while the model loaded left the page loading for ever; the camera moved by itself 6 to 10 s after the model was there; a cut, a tab or a person stayed on at an address that said nothing of them; a resized picture was empty at every step |
 | C-131 | `component move` (`tools/component-move-check.ts`, headless Chromium) | Every component that moves, with the panel closed: by words, by values, and by drags on the part and beside it. Each step waits until the page is ready and has drawn the frame it asked for (since 2026-12-20): in the instant between, its hit test can miss the whole model, and a fresh page at the caged inspection drone's camera drum had "nothing to touch" in 2 to 8 of 30 tries | A thing that can move, and nobody finds how |
 | C-132 | `component drive` (`tools/component-drive-check.ts`, headless Chromium) | Every machine that is steered, driven in the real page by each hand alone: the keys, a made-up controller (from the press that wakes it to the moment it goes), and the arrows and digits where its table has them; where it has a guest's lesson, that too with a controller alone, nothing pressed first; the line shows the signs of the hand in use; nothing overlaps, no button is under 24 px and the closed line stays under its share of the picture at three window sizes | A machine that does not answer a hand, signs of another hand, a run that goes on when the controller has gone, or controls that lie over one another |
 | – | `kit tests` (C-02): `generator/component-cards.test.ts`, 2 tests | For every part, fact, job, step, work, joint, start and setting of every card: the address reads back as what was put in, and every id in it uses only letters, digits and `- _ . /`. Broken text never throws; a plain `#<component>`, as Leitbild links to it, still works | an id that a mail or chat program cuts or rewrites |
+
+#### Whether a gallery picture is of this model
+
+C-138 gives the same answer on every computer that has the same commit.
+
+- **Two computers never build quite the same file.** Their mathematics differs in the last digit, and where two parts graze a few triangles come out
+  otherwise: 16 of the 52 models of 24 December 2026, built from the same sources on a Mac and on the Windows PC. The picture's name was the digest of the
+  model file, so a picture made on one could be "of an earlier model" on the other.
+- **So a picture is held against the model's shape.** `viewer/components/<component>.shape.json`, written with the picture, has for each part and
+  material its area, the middle of that area and how it spreads, in the pose the page first shows, and for each material a digest of its looks, screen pictures
+  included (`generator/gallery-shape.ts`). The test measures the model as it is built here and compares.
+- **How much may differ:** 0.2 % of a part's area, and 0.2 % of its size plus 0.3 mm in its place and spread. Between the Mac and the PC it was at most 0.06 %. A
+  change smaller than that, or one that no picture shows (a label, a note, a joint's limit), asks for no new picture.
+- **The name** `<component>.<shape>.webp` is the digest of the committed numbers, not of anything built, so it is the same everywhere; line ends do not count.
+- **When it fails** it names the component and the parts that changed: look at them, then `bun tools/component-pictures.ts <component>`, and commit both files.
+- **Not by the sources,** though `tools/live-models.ts` lists them for each model: every edit of the generator, also of a comment, would call for all the pictures again, and two
+  branches that each made one could not be merged without making them a third time.
 
 ## Check of the distribution build (`bun run dist`)
 

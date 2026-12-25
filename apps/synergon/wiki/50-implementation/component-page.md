@@ -2,7 +2,7 @@
 title: The component page
 tldr: The page /components/ is a gallery with a picture of every component that has a 3-D model of its own, and shows each on its own - its facts with how each is known, its parts, its connections and its 3-D model, which can be turned, cut open and taken apart - plays the jobs done on it step by step, with a briefing view, says who can see and reach the work, and runs its simulation. Its address says all that is shown, so any view can be sent as a link.
 status: living
-updated: 2026-12-24
+updated: 2026-12-25
 tags: [components, viewer, links, jobs, briefing, reach, simulation, headset]
 ---
 
@@ -51,12 +51,9 @@ group comes first, and groups of a single component share a row. The search goes
   the things of the shared library that have no shape of their own (plants, grids, another scene, a web page, a person, a workstation, a cable way). Their own
   addresses still open, and `/components/index.json` still lists them, with `model: false`.
 - **The pictures** are made by `bun tools/component-pictures.ts`: each component alone, whole, from the side its page shows first, as large as every other's.
-  They are committed, `viewer/components/<component>.<model>.webp`, about 17 kB each. The name carries the first signs of the model's fingerprint, so a changed model
-  needs a new picture, and a browser never shows the old one. The fingerprint is that of the model as the page serves it. Two computers build the same
-  sources into files that differ in a few triangles, so a model whose sources are those of the live release is served from the kept copy of that release and
-  not built again (`tools/live-models.ts`). The pictures are therefore made on the machine that makes the release. A test (`generator/component-cards.test.ts`)
-  fails while a picture is missing or shows an earlier model; on another machine the name of a picture can differ from the model built there, for a
-  component that is not yet in the live release.
+  They are committed, `viewer/components/<component>.<shape>.webp`, about 17 kB each, with `<component>.shape.json` beside it, which says in numbers what the
+  picture shows. The name carries the first signs of that file's digest, so a changed model needs a new picture, and a browser never shows the old one. A test
+  fails while one is missing or shows an earlier model, on every computer alike ([how it tells](../40-method/checks.md#whether-a-gallery-picture-is-of-this-model)).
 
 ## Links
 
