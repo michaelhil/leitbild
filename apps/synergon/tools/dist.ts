@@ -87,7 +87,10 @@ export function buildServer(out: string, entry = "server/room-public.ts"): { fil
     const foreign = Object.keys(inputs).filter((p) => !allowed.some((r) => r.test(p)));
     const builtin = new Set(builtinModules);
     const externals = [...new Set(Object.values(inputs).flatMap((i) => i.imports.filter((x) => x.external).map((x) => x.original ?? x.path)))];
-    const strange = externals.filter((p) => !(p === "bun" || p.startsWith("bun:") || p.startsWith("node:") || builtin.has(p)));
+    // a macro's import (packages/place/host.ts) stays in this list though what it returned stands in the program in its place: the program itself says
+    // what it still imports, and only a file of our own that is no longer among that is let go
+    const kept = new Set(new Bun.Transpiler({ loader: "js" }).scanImports(readFileSync(file, "utf8")).map((i) => i.path));
+    const strange = externals.filter((p) => !(p === "bun" || p.startsWith("bun:") || p.startsWith("node:") || builtin.has(p) || (p.startsWith("./") && !kept.has(p))));
     if (foreign.length || strange.length) {
       rmSync(join(out, "server"), { recursive: true, force: true });
       throw new Error(`the server bundle must contain only code from server/ and shared/ and import only what Bun provides;${foreign.length ? ` it takes code from ${foreign.join(", ")}` : ""}${strange.length ? ` it imports ${strange.join(", ")}` : ""}`);
