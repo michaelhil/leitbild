@@ -5,6 +5,7 @@ import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { Skin, TAU, mix, polar, turned } from "../../../generator/skin.ts";
 import { lattice } from "../../../generator/lattice.ts";
 import { bladeRow } from "../../../generator/blades.ts";
+import { liftingEye, weldBead } from "../../../generator/machine-dress.ts";
 import { HAND, heads, lathe, look, points, ring, slab, through } from "./lib/shapes.ts";
 
 /** The column's tube: the window towards the steam generator (-X), and gas holes on the other three sides above the lead. */
@@ -41,7 +42,9 @@ export const components: GroupModule["components"] = {
     // two lugs to lift it by: each an upright plate with an eye, along the radius
     const [l0, l1, top, thick, eye] = c.arr("column.lug") as number[], wide = l1! - l0!, a = c.p("column.lug_at"), up = top! - z1!;
     const plate = k.translate(k.rotate(lattice(24, 1, (i, j, s) => { const q = i / 24 * TAU, x = Math.cos(q), y = Math.sin(q), far = 1 / Math.max(Math.abs(x) / (wide / 2), Math.abs(y) / (up / 2)), r = j ? Math.min(far, wide * 0.62) : eye! * 0.8; return [x * r, y * r, s ? thick! / 2 : -thick! / 2]; }, { wrap: true }), [1, 0, 0], TAU / 4), [(l0! + l1!) / 2, 0, z1! + up / 2 - c.p("look.gap")]);
-    return k.part("column_steel", head, tube(c), end, k.rotate(plate, [0, 0, 1], a), k.rotate(plate, [0, 0, 1], a + TAU / 2));
+    // the seams between the lengths the column is welded of; the light version has none
+    const [bead, proud] = c.arr("column.weld") as Vec2, welds = fine ? (c.arr("column.welds") as number[]).map((z) => k.translate(weldBead(k, ro, bead, proud, big), [0, 0, z])) : [];
+    return k.part("column_steel", head, tube(c), end, k.rotate(plate, [0, 0, 1], a), k.rotate(plate, [0, 0, 1], a + TAU / 2), ...welds);
   },
   C_bowl: bowl,
   C_bearing_stand(c) {
@@ -62,7 +65,9 @@ export const components: GroupModule["components"] = {
     const { k, e, soft, big, fine } = look(c), g = c.p("look.gap"), [ro, ri, z0, z1] = c.arr("motor.frame") as number[], [far, thick, f0, f1] = c.arr("motor.fins") as number[], n = c.p("motor.fin_count"), [bore, e0, e1] = c.arr("motor.end") as Vec3, [ho, hi, h0, h1] = c.arr("motor.hood") as number[], [so, si, s0, s1] = c.arr("motor.stator") as number[], [wo, wi, out] = c.arr("motor.ends") as Vec3;
     const [b0, b1, wide, l0, l1] = c.arr("motor.box") as number[], at = c.p("motor.box_at"), fin = slab(k, [ro! - e, -thick! / 2, f0!], [far!, thick! / 2, f1!]), step = TAU / n, free = Array.from({ length: n }, (_, i) => i * step).filter((a) => Math.abs(Math.sin((a - at) / 2)) > wide! / ro! / 3);
     const box = k.rotate(slab(k, [b0!, -wide! / 2, l0!], [b1!, wide! / 2, l1!], soft), [0, 0, 1], at), door = k.rotate(slab(k, [b1! + g, -wide! / 2 + soft * 2, l0! + soft * 2], [b1! + soft, wide! / 2 - soft * 2, l1! - soft * 2], e), [0, 0, 1], at);
-    return [k.part("motor_paint", lathe(k, (c.arr("motor.bell") as Vec2[]).map(([r, z]) => [r, z, e]), big), ring(k, ri!, ro!, z0! - g, z1! + g, e, big), ...free.map((a) => k.rotate(fin, [0, 0, 1], a)), ring(k, bore, ro!, e0, e1, e, big), lathe(k, [[ho!, h0!, e], [ho!, h1!, soft * 2], [bore, h1!, e], [bore, h1! - (ho! - hi!), e], [hi!, h1! - (ho! - hi!), 0], [hi!, h0!, e]], big)),
+    // two lifting eyes on the housing, standing out between the ribs; the light version has none
+    const [bar, hole, stem, high] = c.arr("motor.eyes") as number[], eyes = fine ? (c.arr("motor.eyes_at") as number[]).map((a) => k.rotate(k.translate(k.rotate(liftingEye(k, bar!, hole!, stem!), [0, 1, 0], TAU / 4), [ro! - e, 0, high!]), [0, 0, 1], a)) : [];
+    return [k.part("motor_paint", lathe(k, (c.arr("motor.bell") as Vec2[]).map(([r, z]) => [r, z, e]), big), ring(k, ri!, ro!, z0! - g, z1! + g, e, big), ...free.map((a) => k.rotate(fin, [0, 0, 1], a)), ...eyes, ring(k, bore, ro!, e0, e1, e, big), lathe(k, [[ho!, h0!, e], [ho!, h1!, soft * 2], [bore, h1!, e], [bore, h1! - (ho! - hi!), e], [hi!, h1! - (ho! - hi!), 0], [hi!, h0!, e]], big)),
       ...(fine ? [k.part("stator_iron", ring(k, si!, so!, s0!, s1!, e)), k.part("copper", ring(k, wi, wo, s0! - out, s0! - g, soft), ring(k, wi, wo, s1! + g, s1! + out, soft))] : []), k.part("box_paint", box, door)];
   },
 };

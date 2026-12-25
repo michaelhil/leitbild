@@ -13,6 +13,8 @@ joint = { value = [-4080, -4052, 185], unit = "mm", range = 5, class = "assumed"
 vents = { value = [-860, -780, 40], unit = "mm", range = 40, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: four holes above the lead, so that the gas inside and outside the column is the same." }
 lug = { value = [342, 395, 150, 60, 22], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the two lifting lugs: from and to, how high, how thick, radius of the eye." }
 lug_at = { value = 105, unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: between two bolts." }
+welds = { value = [-1150, -2150, -3150], unit = "mm", range = 150, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the column is welded of lengths of about a metre: where the seams lie. One above the lead, two in it; none where the gas holes, the lead's surface or the window are." }
+weld = { value = [16, 2.5], unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a seam, wide and how far it stands proud. Ground nearly flat, so that the column still goes through the opening in the lid." }
 
 [shaft]
 tube = { value = [125, 105, -4075, -130], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's parts page: hollow, 250/210 mm: stiff enough to turn below its own speed." }
@@ -23,9 +25,8 @@ nut = { value = [45.2, -4582, -4552, 57], unit = "mm", range = 3, class = "assum
 
 [wheel]
 z = { value = [-4240, -4360], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout: wheel at +1.70 m above the middle of the fuel. The lead goes down through it." }
-diameter = { value = 300, unit = "mm", fact = "wheel-diameter", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts say." }
-tip = { value = [150, 150, 150], unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: outer edge of the blades where the lead comes in, halfway, where it leaves." }
-hub = { value = [58, 66, 78], unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the hub at the same places. 922 kg/s go through at 1.5 to 1.7 m/s." }
+diameter = { value = 300, unit = "mm", fact = "wheel-diameter", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts say. The outer edge of the blades is drawn at half of it, from where the lead comes in to where it leaves." }
+hub = { value = [58, 66, 78], unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the hub where the lead comes in, halfway, where it leaves. 922 kg/s go through at 1.5 to 1.7 m/s." }
 blades = { value = 5, unit = "count", fact = "wheel-blades", class = "assumed", basis = "convention", tier = "layout", evidence = "Own; four to seven are usual for this kind." }
 blade_angles = { value = [[30, 65], [13, 20]], unit = "deg", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own sum: at the hub and at the outer edge, where the lead comes in and where it leaves; from 450 rpm, 1.6 m/s and a head of 1.35 m." }
 blade = { value = 9, unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: thick, for lead wears it." }

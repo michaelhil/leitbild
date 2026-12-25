@@ -37,7 +37,7 @@ export const components: GroupModule["components"] = {
   },
   C_clutch_rollers(c) { const { k, e } = look(c), [r, pitch, z0, z1] = c.arr("clutch.rollers") as number[]; return k.part("roller_red", around(k, k.translate(k.cylinder(r!, z1! - z0!, { segments: SMALL * 2, bevel: e }), [pitch!, 0, z0!]), c.p("clutch.count"))); },
   C_flywheel(c) {
-    const { k, e, soft } = look(c), [R, z0, z1] = c.arr("flywheel.disc") as Vec3, [bore, rh, h0, h1] = c.arr("flywheel.hub") as number[], [m0, m1, wide, t] = c.arr("flywheel.mark") as number[], g = c.p("look.gap");
+    const { k, e, soft } = look(c), R = c.p("flywheel.diameter") / 2, [z0, z1] = c.arr("flywheel.disc") as Vec2, [bore, rh, h0, h1] = c.arr("flywheel.hub") as number[], [m0, m1, wide, t] = c.arr("flywheel.mark") as number[], g = c.p("look.gap");
     const stripe = slab(k, [m0!, -wide! / 2, z1 + g], [m1!, wide! / 2, z1 + t!]), down = slab(k, [R + g / 2, -wide! / 2, z0 + soft * 2], [R + t!, wide! / 2, z1 - soft * 2]);
     return [k.part("flywheel_steel", lathe(k, [[bore!, h0!, e], [rh!, h0!, e], [rh!, z0, soft], [R, z0, soft], [R, z1, soft], [rh!, z1, soft], [rh!, h1!, e], [bore!, h1!, e]])), k.part("mark_white", ...[0, TAU / 2].flatMap((a) => [k.rotate(stripe, [0, 0, 1], a), k.rotate(down, [0, 0, 1], a)]))];
   },

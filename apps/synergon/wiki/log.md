@@ -4747,3 +4747,9 @@ All 49 assets were audited against one list of questions, each family by its own
 - Beside each picture now lies what it shows, in numbers (`viewer/components/<component>.shape.json`), and the test compares the model as built with those, within what no picture shows. The name comes from the committed numbers ([how it tells](40-method/checks.md#whether-a-gallery-picture-is-of-this-model)).
 - The 60 pictures were renamed, none drawn again. For each the shape was read from the very model it shows and held against this Mac's own build: no difference, also for the 16 models whose files differ.
 - The test also runs on GitHub's Linux machine again, where it was left out.
+
+## 2026-12-25 · The lead pump, on top of its light version
+
+- **The lead pump has the seams of its column and two lifting eyes on its motor** (`assets/lead-coolant-pump/src/outside.ts`); its light version leaves both out and stays at 8,532 triangles. What sits on the shaft now follows it, so the wheel, the sleeve, the flywheel and the rotor turn together wherever the shaft is turned. Parts that are drawn only to show where the pump hangs say so by name.
+- **Its job** has a step more: a glove tent full of argon stands over the opening before the old seal is taken away. The flask has a hoist and a scale of its own, and the job says who frees the pump and what lifts each part. What rests on no published source is called our own.
+- **The gallery pictures** of every model changed since 24 December are made anew, each with its shape file beside it ([checks](40-method/checks.md#whether-a-gallery-picture-is-of-this-model), C-141).

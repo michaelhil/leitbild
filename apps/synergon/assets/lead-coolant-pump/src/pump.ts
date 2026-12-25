@@ -14,7 +14,7 @@ export const components: GroupModule["components"] = {
   },
   C_impeller(c) {
     const { k, e } = look(c), s = new Skin(), [z0, z1] = c.arr("wheel.z") as Vec2, line = (key: string) => (c.arr(key) as number[]).map((r, i, a): Vec2 => [r, z0 + (z1 - z0) * i / (a.length - 1)]), hub = line("wheel.hub"), [bore, foot] = c.arr("wheel.bore") as Vec2;
-    const row = bladeRow(s, { count: c.p("wheel.blades"), low: through(hub), high: through(line("wheel.tip")), angles: c.arr("wheel.blade_angles") as [Vec2, Vec2], turn: -1, thickness: c.p("wheel.blade"), along: 14, across: 4, between: 5, free: true });
+    const row = bladeRow(s, { count: c.p("wheel.blades"), low: through(hub), high: through([0, 1 / 2, 1].map((t): Vec2 => [c.p("wheel.diameter") / 2, z0 + (z1 - z0) * t])), angles: c.arr("wheel.blade_angles") as [Vec2, Vec2], turn: -1, thickness: c.p("wheel.blade"), along: 14, across: 4, between: 5, free: true });
     const rest = s.lathe([[hub[0]![0] - e, z0 + e / 2], [bore, z0 + e / 2], [bore, foot], [hub.at(-1)![0] - e, foot]], BIG);
     s.zip(row.low[0], rest[0]); s.zip(row.low[1], rest[1]);
     return k.part("wheel_steel", s.solid(k, 40));
