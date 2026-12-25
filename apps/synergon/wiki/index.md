@@ -174,7 +174,7 @@ tags: [meta, generated]
 
 ## Open motor boat
 
-- [Open motor boat: the small fast traffic of the fjord](88-open-motor-boat/overview.md): The Grovberg HOLM 6, a fictional open motor boat of 6.1 m with a steering console and one outboard engine of 115 hp, is a component with a model that steers, tilts its engine and shows its lamps; sizes, weights and speeds come from published documents of real boats and engines, the shape is our own, and it has no motion of its own yet. *(stable, updated 2026-12-24)*
+- [Open motor boat: the small fast traffic of the fjord](88-open-motor-boat/overview.md): The Grovberg HOLM 6, a fictional open motor boat of 6.1 m with a steering console and one outboard engine of 115 hp, is a component with a model that steers, tilts its engine and shows its lamps; sizes, weights and speeds come from published documents of real boats and engines, the shape is our own, and it is sailed on the practice water by the vessel run. *(stable, updated 2026-12-24)*
 
 ## Next
 
