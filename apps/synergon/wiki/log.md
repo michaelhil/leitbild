@@ -4799,3 +4799,13 @@ All 49 assets were audited against one list of questions, each family by its own
 - A scene keeps the settings of a model whose size is set, for each placement, with its other joint settings; no new field. It was refused before.
 - The 3D view, the plan, picking, free places and doorway clearance go by the size that is set. While the length of a 60 m conveyor is dragged, a picture takes 20 to 30 ms in the plan and 100 to 140 ms in 3D (this PC, busy with other work).
 - See [82-belt-conveyor/overview.md](82-belt-conveyor/overview.md).
+
+## 2026-12-25 · The car above the tunnel at Smestad is seen to be hidden, and the railway file of the whole country is out
+
+- Seen on the live page at 258706, 6652228 in Oslo: with a car on the street 5.5 m over the tunnel's floor, nothing shows inside. With the repair (`country.ts`, `overTube`) switched off in the browser for one picture, a corner of that car came through the vault. One car at one place; until now only the test had shown it.
+- `norway-railway-20261008-whole/` lies beside the map since 25 December and is what Leitbild reads: [the map data](50-implementation/deployment.md#the-map-data-of-the-norway-page).
+
+## 2026-12-25 · Whoever comes back to a ride sees the land, not the open sky
+
+- A browser asks a hidden tab for no pictures, so the page built nothing while a train rode on. After 40 s at 157 km/h it came back 1.7 km further: the first pictures showed rails, or nothing, in the open sky, for up to half a second on this PC with the map beside it. It was first seen on 24 December in the tunnel after Finse and taken for a tunnel whose walls come late; a ride that begins in that tunnel has its walls in the first picture, on one processor core too.
+- After more than a second without a picture the page now waits until what is near the eye stands, as after a go: the last picture stays, and over it "Building the place from the map …" (`worlds/norway/back.ts`). Seen at Finse in a page whose pictures were stopped by script for 40 s, not with a real hidden tab.

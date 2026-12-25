@@ -364,7 +364,7 @@ new bake. The page reads where it lies from `worlds/norway/public.json`, and tak
    both.
 4. The old folder goes by hand, once nobody can have a page open that reads it. Free disk while two lie side by side: 4.5 GB.
 
-**The railway file** lies beside it in a folder of its own for each edition: `/srv/synergon/data/maps/norway-railway-20261008/` (24 December 2026: heights from Oslo S to Halden only) and `norway-railway-20261008-whole/` (prepared the same day, not published: heights of the whole country). In each are `rails.json` (5.3 MB, the same in both) and `rail-heights.json` (78 KB and 3.0 MB). No page of Synergon reads it;
+**The railway file** lies beside it in a folder of its own for each edition: `/srv/synergon/data/maps/norway-railway-20261008/` (24 December 2026: heights from Oslo S to Halden only) and `norway-railway-20261008-whole/` (since 25 December 2026: heights of the whole country; Leitbild reads this one). In each are `rails.json` (5.3 MB, the same in both) and `rail-heights.json` (78 KB and 3.0 MB). No page of Synergon reads it;
 Leitbild's server does, once after each start, on the first trip somebody asks for. So it is there before the Leitbild that asks for it, and it is taken away only after that Leitbild has gone. Like every edition it is never changed: more
 heights are a new folder, and a Leitbild release that names it. Without it Leitbild refuses a scene with a trip, with the file's name and the answer it got, and everything else runs as before.
 
