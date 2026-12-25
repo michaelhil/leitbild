@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { compileProcessPlant, compileResolvedProcessPlant, createProcessPlantProtectionRunner, createProcessPlantRuntime, createPwrReferencePlantDefinition, type VariablePath } from '../src/plugins/process-plant/index.ts'
+import { compileProcessPlant, compileResolvedProcessPlant, processPlantComponentRegistry, createProcessPlantProtectionRunner, createProcessPlantRuntime, createPwrReferencePlantDefinition, type VariablePath } from '../src/plugins/process-plant/index.ts'
 import { valvePositionController, operatorControllerBindings } from '../src/plugins/process-plant/graph/valve-controller.ts'
 import { validateOperatorWrite } from '../src/plugins/process-plant/operations/command-guard.ts'
 import { createProcessPlantRuntimeInstances } from '../src/plugins/process-plant/sim/runtime-instance-factory.ts'
@@ -194,6 +194,7 @@ describe('operator authority on the existing proportional valve controller', () 
 
   test('the controller declaration rejects mismatched native units and out-of-span initial settings', () => {
     const changed = (change: (controller: any) => any) => compileResolvedProcessPlant({
+      componentRegistry: processPlantComponentRegistry,
       id: 'bad-controller', modelRef: 'test.controller', operatingPointRef: 'test.point', automationRef: 'test.automation',
       graph: { ...plant.sourceGraph, components: plant.sourceGraph.components.map(component => String(component.id) !== 'feedwaterControlValveA' ? component : {
         ...component, parameters: { ...(component.parameters as any), controller: change((component.parameters as any).controller) },

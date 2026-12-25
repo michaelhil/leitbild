@@ -205,3 +205,7 @@ export const nativeUnitComponentDefinitions: ReadonlyArray<ComponentDefinition> 
     resolveAdditionalVariables: observedVariables,
   }),
 ]
+
+export const nativeUnitComponentRegistry: ReadonlyMap<ComponentKind, ComponentDefinition> = new Map(
+  nativeUnitComponentDefinitions.map(definition => [definition.kind, definition]),
+)

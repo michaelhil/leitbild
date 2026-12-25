@@ -9,6 +9,7 @@ import {
   compileProcessPlant,
   compileProcessPlants,
   compileResolvedProcessPlant,
+  processPlantComponentRegistry,
   createProcessPlantRampRunner,
   createProcessPlantRuntime,
   createPwrReferencePlantDefinition,
@@ -124,6 +125,7 @@ describe('process plant model composition', () => {
     invalid.publishedVariables = invalid.publishedVariables.filter(path => !String(path).startsWith('rcs-hot-leg-a.'))
 
     expect(() => compileResolvedProcessPlant({
+      componentRegistry: processPlantComponentRegistry,
       id: 'invalid-model',
       modelRef: 'test.invalid-model',
       operatingPointRef: 'test.operating-point',

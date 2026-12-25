@@ -171,7 +171,7 @@ const actorKind = (actorId: string): NonNullable<AlertState['acknowledgedBy']> =
  * `raisedAt` is the occurrence's plant time (`lastActiveElapsedMs`) at the scene
  * time the Plant started, so an entry holds while its state does (A3).
  */
-const alertsOf = (objectId: string, plant: ProcessPlantRuntimeInstance, simulationTime: IsoTimestamp): ReadonlyArray<AlertState> => {
+export const alertsOf = (objectId: string, plant: ProcessPlantRuntimeInstance, simulationTime: IsoTimestamp): ReadonlyArray<AlertState> => {
   const snapshot = plant.protection?.snapshot()
   if (snapshot === undefined) return []
   const compiled = plant.plant

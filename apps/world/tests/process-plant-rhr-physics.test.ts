@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { component, connect, plantGraph, compileResolvedProcessPlant, createProcessPlantRuntime, processLinkVariableDescriptorSchema, compileProcessPlant, createPwrReferencePlantDefinition, createProcessPlantProtectionRunner, type PlantGraphSpec, type VariablePath } from '../src/plugins/process-plant/index.ts'
+import { component, connect, plantGraph, compileResolvedProcessPlant, processPlantComponentRegistry, createProcessPlantRuntime, processLinkVariableDescriptorSchema, compileProcessPlant, createPwrReferencePlantDefinition, createProcessPlantProtectionRunner, type PlantGraphSpec, type VariablePath } from '../src/plugins/process-plant/index.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 import { mixedLiquidTemperatureStep } from '../src/plugins/process-plant/runtime/thermal-inventory.ts'
 
@@ -20,6 +20,7 @@ const tank = (id: string, temperature: number, maxFlow: number, inventory = 100_
 })
 const pump = (id: string, flow: number, running = true) => component(id, 'centrifugalPump', id, { nominalFlowKgPerS: flow, nominalHeadPa: 800_000, initialRunning: running })
 const runtimeFor = (graph: PlantGraphSpec) => createProcessPlantRuntime({ system: compileResolvedProcessPlant({
+  componentRegistry: processPlantComponentRegistry,
   id: 'thermal-test', modelRef: 'test.model', operatingPointRef: 'test.operating-point', automationRef: 'test.automation', graph,
   automationForGraph: () => ({ operatingModes: [], annunciatorSystems: [], firstOutGroups: [], safetyFunctions: [], rules: [] }),
 }) })
@@ -159,7 +160,7 @@ describe('RHR physical prerequisites', () => {
     run(runtime, 120)
     expect(number(runtime, 'coldTank.temperatureC')).toBe(held)
     expect(number(runtime, 'hx.heatTransferMw')).toBe(0)
-    const restored = createProcessPlantRuntime({ system: compileResolvedProcessPlant({ id: 'thermal-test', modelRef: 'test.model', operatingPointRef: 'test.operating-point', automationRef: 'test.automation', graph, automationForGraph: () => ({ operatingModes: [], annunciatorSystems: [], firstOutGroups: [], safetyFunctions: [], rules: [] }) }), restoredCheckpoint: runtime.checkpoint() })
+    const restored = createProcessPlantRuntime({ system: compileResolvedProcessPlant({ componentRegistry: processPlantComponentRegistry, id: 'thermal-test', modelRef: 'test.model', operatingPointRef: 'test.operating-point', automationRef: 'test.automation', graph, automationForGraph: () => ({ operatingModes: [], annunciatorSystems: [], firstOutGroups: [], safetyFunctions: [], rules: [] }) }), restoredCheckpoint: runtime.checkpoint() })
     runtime.writeCommand({ type: 'setVariable', path: path('coldPump.running'), value: true })
     restored.writeCommand({ type: 'setVariable', path: path('coldPump.running'), value: true })
     run(runtime, 10); run(restored, 10)

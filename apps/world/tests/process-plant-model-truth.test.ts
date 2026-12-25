@@ -5,6 +5,7 @@ import {
   commandsForProcessPlantAction,
   compileProcessPlant,
   compileResolvedProcessPlant,
+  processPlantComponentRegistry,
   pressurizedWaterReactorReferenceIcForGraph,
   createProcessPlantProtectionRunner,
   createProcessPlantRuntime,
@@ -619,6 +620,7 @@ describe('annunciators', () => {
     }
     const message = 'process plant I&C rule main-feedwater-pump-trip annunciates main-feedwater-pump-unavailable on equipment mainFeedwaterHeader, which is not a component of the Plant'
     expect(() => compileResolvedProcessPlant({
+      componentRegistry: processPlantComponentRegistry,
       id: 'misnamed',
       modelRef: 'test.model',
       operatingPointRef: 'test.operating-point',

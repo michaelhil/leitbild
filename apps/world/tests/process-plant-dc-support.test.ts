@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test'
-import { component, connect, plantGraph, plantGraphSpecSchema, compileResolvedProcessPlant, compileProcessPlant, createPwrReferencePlantDefinition, createProcessPlantRuntime, createProcessPlantProtectionRunner, commandsForProcessPlantAction, type PlantGraphSpec, type VariablePath } from '../src/plugins/process-plant/index.ts'
+import { component, connect, plantGraph, plantGraphSpecSchema, compileResolvedProcessPlant, processPlantComponentRegistry, compileProcessPlant, createPwrReferencePlantDefinition, createProcessPlantRuntime, createProcessPlantProtectionRunner, commandsForProcessPlantAction, type PlantGraphSpec, type VariablePath } from '../src/plugins/process-plant/index.ts'
 import { dcSupplyStep } from '../src/plugins/process-plant/runtime/dc-supply.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()
 const path = (value: string) => value as VariablePath
-const runtimeFor = (graph: PlantGraphSpec) => createProcessPlantRuntime({ system: compileResolvedProcessPlant({ id: 'dc-test', modelRef: 'test.model', operatingPointRef: 'test.point', automationRef: 'test.automation', graph,
+const runtimeFor = (graph: PlantGraphSpec) => createProcessPlantRuntime({ system: compileResolvedProcessPlant({ componentRegistry: processPlantComponentRegistry, id: 'dc-test', modelRef: 'test.model', operatingPointRef: 'test.point', automationRef: 'test.automation', graph,
   automationForGraph: () => ({ operatingModes: [], annunciatorSystems: [], firstOutGroups: [], safetyFunctions: [], rules: [] }),
 }) })
 const graph = (powerLossBehavior: 'hold' | 'close' = 'hold', initialCharge = 1) => plantGraph({ id: 'dc-fixture', title: 'Finite DC support', fixedStepMs: 100,

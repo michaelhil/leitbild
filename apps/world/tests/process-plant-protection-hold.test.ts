@@ -10,6 +10,7 @@ import {
 import { resolveProcessPlantSignalBinding } from '../src/plugins/process-plant/signals.ts'
 import { actuationHold, againstActuation, protectionHoldRefusal, throttledUnder, validateOperatorWrite } from '../src/plugins/process-plant/operations/command-guard.ts'
 import { compileResolvedProcessPlant } from '../src/plugins/process-plant/plant-compiler.ts'
+import { processPlantComponentRegistry } from '../src/plugins/process-plant/graph/component-registry.ts'
 import { minimumFeedFlowKgPerS } from '../src/plugins/process-plant/specs/reference-ic-safety-functions.ts'
 import { processPlantAutomationDigest } from '../src/plugins/process-plant/evidence-frame.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
@@ -127,6 +128,7 @@ describe('a throttle under an actuation that drove a demand to an end of its spa
     // Compare the actual model with and without I&C-only metadata, so unrelated
     // additions to the Plant do not replace this boundary test with a stale pin.
     const withoutFloors = compileResolvedProcessPlant({
+      componentRegistry: processPlantComponentRegistry,
       id: plant.id, modelRef: plant.modelRef, operatingPointRef: plant.operatingPointRef, automationRef: plant.automationRef,
       graph: plant.sourceGraph,
       automationForGraph: () => ({ ...plant.automation, rules: plant.automation.rules.map(({ throttleFloor: _floor, ...rule }) => rule) }),
