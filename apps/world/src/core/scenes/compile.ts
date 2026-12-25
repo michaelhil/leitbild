@@ -37,6 +37,9 @@ import { fieldsOf, lacking } from './words.ts'
 
 type Raw = Record<string, unknown>
 type Issue = { readonly code: 'custom'; readonly path: Array<string | number>; readonly message: string; readonly params?: { readonly code: string } }
+/** Why a plugin refuses something of a scene, in its own words. */
+const whyOf = (error: unknown): string =>
+  error instanceof z.ZodError ? error.issues.map(issue => `${issue.path.map(String).join('.')}: ${issue.message}`).join('; ') : error instanceof Error ? error.message : String(error)
 const refused = (issues: ReadonlyArray<Issue>): void => { if (issues.length > 0) throw new z.ZodError([...issues]) }
 
 const compileElectricalConnections = (
@@ -490,10 +493,7 @@ export const compileScene = async (
     if (make === undefined) throw sceneFormRefusal(`${where}: ${plugin.descriptor.id} makes nothing of the things it plays`)
     let made: ReadonlyArray<OperationalObject>
     try { made = (await make(thing, context)).objects }
-    catch (error) {
-      const why = error instanceof z.ZodError ? error.issues.map(issue => `${issue.path.map(String).join('.')}: ${issue.message}`).join('; ') : error instanceof Error ? error.message : String(error)
-      throw sceneFormRefusal(`${where}: ${why}`)
-    }
+    catch (error) { throw sceneFormRefusal(`${where}: ${whyOf(error)}`) }
     for (const object of made) {
       if (objectMap.has(object.id)) throw new Error(`scene ${scene.id} has duplicate object id: ${object.id}`)
       objectMap.set(object.id, object)
@@ -505,7 +505,11 @@ export const compileScene = async (
   const specs = Object.entries(scene.connections ?? {}).map(([id, link]) =>
     parsedAt(electricalConnectionSpecSchema, { id, type: link.by, system: { objectId: link.a.part, portId: link.a.port }, network: { objectId: link.b.part, portId: link.b.port } }, ['connections', id]))
   const connections = compileElectricalConnections(specs, objectMap)
-  for (const plugin of order) plugin.scene?.validateInitialObjects?.(initialObjects, pluginConfigs[plugin.descriptor.id], startsAt, sides ?? [], connections)
+  // What a plugin says against the things together is a fault of the scene, told to whoever makes it, as what it says against one thing is.
+  for (const plugin of order) {
+    try { plugin.scene?.validateInitialObjects?.(initialObjects, pluginConfigs[plugin.descriptor.id], startsAt, sides ?? [], connections) }
+    catch (error) { throw sceneFormRefusal(whyOf(error)) }
+  }
 
   if (scene.opens === undefined) throw sceneFormRefusal('opens: a scene World plays says where its map first looks')
   const cues = sceneCues(scene, texts, cast, new Set([...objectMap.keys()].map(String)))
