@@ -448,6 +448,14 @@ describe('Agents Workspace Module API', () => {
     expect((await request('POST', path, body)).status).toBe(201)
   })
 
+  test('a Room Capability called without a Resource is the caller\'s mistake: 400, not retryable', async () => {
+    const workspaceId = newWorkspaceId()
+    await request('PUT', `/internal/workspaces/${workspaceId}`, { workspaceId })
+    const refused = await request('POST', `/internal/workspaces/${workspaceId}/capabilities/agents.room.read/invoke`, invokeBody(workspaceId, 'agents.room.read', {}))
+    expect(refused.status).toBe(400)
+    expect(await refused.json()).toMatchObject({ error: { code: 'capability_scope_mismatch', message: expect.stringContaining('requires a Resource'), retryable: false } })
+  })
+
   test('resource discovery stays lazy and keyed retries are rejected before loading', async () => {
     const workspaceId = newWorkspaceId()
     await request('PUT', `/internal/workspaces/${workspaceId}`, { workspaceId })

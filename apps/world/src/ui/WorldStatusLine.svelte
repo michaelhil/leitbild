@@ -12,13 +12,16 @@
     readonly placementHint: string
     /** Why this screen's view is not live now (its channel is down or reconnecting); null while it is. */
     readonly connectionProblem: string | null
+    /** Why the scene began again by itself (begun-again.ts), until it is dismissed; null when it did not. */
+    readonly begunAgain?: string | null
+    readonly dismissBegunAgain?: () => void
     readonly mapFocusLabel?: string | null
     readonly planningDemoHref?: string | null
     /** The page is out of sight (an external screen at rate 0): the clock stands until it is in sight again. */
     readonly paused?: boolean
   }
 
-  const { clock, execution, feedback, placementHint, connectionProblem, mapFocusLabel = null, planningDemoHref = null, paused = false }: Props = $props()
+  const { clock, execution, feedback, placementHint, connectionProblem, begunAgain = null, dismissBegunAgain, mapFocusLabel = null, planningDemoHref = null, paused = false }: Props = $props()
 
   // The line reads the wall clock when the time it shows changes: it wakes at each new second of a playing scene, never
   // while the scene is paused or steps at maximum pace, nor out of sight, and reads the time again when back in sight.
@@ -44,6 +47,12 @@
     </span>
   {/if}
   <UpdateNotice placement="inline" />
+  {#if begunAgain}
+    <p class="command-feedback begun-again" data-tone="notice" role="status">
+      <span class="command-feedback-subject">{begunAgain}</span>
+      <button type="button" aria-label="Dismiss" onclick={dismissBegunAgain}>×</button>
+    </p>
+  {/if}
   {#if connectionProblem}<p class="command-feedback" data-tone="failed" role="status"><span class="command-feedback-subject">{connectionProblem}</span></p>{/if}
   <div class="command-feedback-region" role="status" aria-live="polite">
     {#if placementHint}
@@ -126,6 +135,18 @@
     align-items: baseline;
     gap: 2px 6px;
     overflow-wrap: anywhere;
+  }
+
+  .begun-again { flex-wrap: nowrap; }
+
+  .begun-again button {
+    padding: 0 6px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
   }
 
   .planning-return {

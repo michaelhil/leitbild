@@ -3,9 +3,10 @@ import { geoJsonPosition2DSchema, idSchema, meters, type AlertState, type IsoTim
 import type { FieldworkConfig } from '../config-schema.ts'
 import { fieldworkPluginId } from '../ids.ts'
 import { combatRuntimeSchema } from './combat-model.ts'
+import { takesExtraUnits } from './coverage.ts'
 import { fieldworkDataSchema, emptyEngineState, motionOf, templateOf, unitTypeOf, type EngineState, type Leg, type RecordAlert, type TaskRecord, type Transition, type UnitMotion, type UnitRecord } from './model.ts'
 import { legPosition, offWay, paceOf } from './movement.ts'
-import { committedPhases, isMoving, isSite, linksToSite, linksToTask, movingPhases } from './rules.ts'
+import { committedPhases, isMoving, isSite, isStandingBy, linksToSite, linksToTask, movingPhases } from './rules.ts'
 import { combatRuntimeOf, isTrackObject, readCombatState, trackIndexObject, trackObject, trackObjects } from './track-objects.ts'
 import { sameValue } from './values.ts'
 import { capabilityOf, hasCapability } from '../unit-capabilities.ts'
@@ -104,7 +105,9 @@ const assertConsistent = (state: EngineState): void => {
     }
     if (unit.taskId !== undefined ? !committedPhases.includes(unit.phase) : unit.phase === 'mobilizing' || unit.phase === 'on-task') fail(unit.id, `phase ${unit.phase} does not match its task`)
     if ((movingPhases.includes(unit.phase) || unit.phase === 'mobilizing') !== (unit.leg !== undefined)) fail(unit.id, `phase ${unit.phase} does not match its leg`)
-    if ((['mobilizing', 'on-task'] as const).some(phase => phase === unit.phase) && unit.phaseDueMs === undefined) fail(unit.id, `timed phase ${unit.phase} has no deadline`)
+    // A unit stands by, on task with no deadline, only at a task that takes extra units.
+    const standsBy = isStandingBy(unit) && unit.taskId !== undefined && takesExtraUnits(state.catalog, state.tasks.get(unit.taskId)!)
+    if ((['mobilizing', 'on-task'] as const).some(phase => phase === unit.phase) && unit.phaseDueMs === undefined && !standsBy) fail(unit.id, `timed phase ${unit.phase} has no deadline`)
     if ((unit.phase === 'transporting' || unit.phase === 'at-site') !== (unit.siteId !== undefined)) fail(unit.id, `phase ${unit.phase} does not match its site`)
     if (unit.siteId !== undefined) {
       const site = state.units.get(unit.siteId) ?? fail(unit.id, `delivering to missing site ${unit.siteId}`)

@@ -25,6 +25,7 @@ const run = () => {
     snapshot: () => ({ seq, scene: { preparedId: 'scene-rest' }, objects: [] }),
     roles: () => null,
     plugins: () => [],
+    events: () => [],
   }
   const registry = {
     workspaceId: 'workspace-rest',

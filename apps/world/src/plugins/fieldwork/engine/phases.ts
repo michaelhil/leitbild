@@ -1,11 +1,12 @@
 import { afterActive, refreshChains, skipSteps } from './chain-steps.ts'
 import { engagementActive, engagementDue, runEngagement } from './combat.ts'
-import { assignedTo, coverageOf, isDone, loadAllocation } from './coverage.ts'
+import { assignedTo, coverageOf, hasWorkAt, isDone, loadAllocation, takesExtraUnits } from './coverage.ts'
+import { deskDue, nextDeskMs } from './desk.ts'
 import { closeDraft, openDraft, putUnit, recordTask, setMotion, stageTask, taskIn, unitIn, type Draft } from './draft.ts'
 import { clearAlerts, raiseAlert, templateOf, unitTypeOf, workReturnedCode, type EngineState, type LastAction, type TaskRecord, type Transition, type UnitRecord } from './model.ts'
 import { advanceProgress, hasArrived, legEnd, legPosition, msToArrival, paceOf } from './movement.ts'
 import { dueReflexes, nextBoundaryMs, reflexDueMs, type DueReflex } from './reflexes.ts'
-import { isDestroyed, isMoving, meetsRequirement } from './rules.ts'
+import { isDestroyed, isMoving, isStandingBy, meetsRequirement } from './rules.ts'
 import { addCounts, byId, countOf, countsOf, patch, total } from './values.ts'
 import { loadText } from './wording.ts'
 import { capabilityOf } from '../unit-capabilities.ts'
@@ -15,7 +16,9 @@ import { capabilityOf } from '../unit-capabilities.ts'
  * finished task, handover or move ends that step, and the next one starts as
  * a reflex. Units move through the closed phases: `mobilizing`
  * (turnout, from its mobilize-time), `en-route`, `on-task` (from its
- * on-scene-time; a unit without a service spends no time on task),
+ * on-scene-time; a unit without a service spends no time on task; at a task
+ * that takes extra units, a unit with no work there stands by: on task with no
+ * end, until the task is closed, it is ordered elsewhere or work comes up),
  * `holding` (stopped at the end of a move or an engagement order, or waiting
  * with load to deliver),
  * `transporting`, `at-site` (queued, then handing over for
@@ -36,14 +39,16 @@ const maxAdvanceMs = 86_400_000
 export const releaseFromTask = (draft: Draft, unit: UnitRecord, action: LastAction, undone = false): UnitRecord => {
   if (unit.taskId === undefined) return unit
   const task = taskIn(draft, unit.taskId)
-  if (task.closedAtMs === undefined && !undone) {
-    const waiting = total(task.loads) > 0 ? ` · ${loadText(draft.catalog, task.loads)} waiting` : ''
+  // A unit that stood by did none of the task's work, so none returns.
+  if (task.closedAtMs === undefined && !undone && !isStandingBy(unit)) {
+    // Where the scene hides what calls need, the alert names no waiting load.
+    const waiting = total(task.loads) > 0 && draft.catalog.config.needsHidden !== true ? ` · ${loadText(draft.catalog, task.loads)} waiting` : ''
     stageTask(draft, patch(task, { alerts: raiseAlert(task.alerts, { code: workReturnedCode, message: `${unit.label} released from ${task.label}${waiting}`, sinceMs: draft.timeMs }) }))
   }
   return patch(unit, { taskId: undefined, lastAction: action })
 }
 
-/** Recomputes coverage of open tasks, closes done ones and records every task that changed. */
+/** Recomputes coverage of open tasks, says what the desk has to say on them by now, closes done ones and records every task that changed. */
 export const refreshTasks = (draft: Draft): void => {
   for (const task of [...draft.tasks.values()].sort(byId)) {
     if (task.closedAtMs !== undefined) {
@@ -51,7 +56,7 @@ export const refreshTasks = (draft: Draft): void => {
       continue
     }
     const assigned = assignedTo(draft.units.values(), task)
-    const current = patch(task, { coverage: coverageOf(draft.catalog, task, assigned) })
+    const current = patch(deskDue(draft.catalog, task, draft.timeMs), { coverage: coverageOf(draft.catalog, task, assigned) })
     if (!isDone(draft.catalog, current, current.coverage)) {
       recordTask(draft, current)
       continue
@@ -96,6 +101,12 @@ const finishHandover = (draft: Draft, unit: UnitRecord): void => {
   putUnit(draft, patch(unit, { load: {}, siteId: undefined, orders: afterActive(unit), phase: 'available', phaseSinceMs: draft.timeMs, phaseDueMs: undefined }))
 }
 
+const onTaskMs = (draft: Draft, unit: UnitRecord): number => (capabilityOf(unitTypeOf(draft.catalog, unit), 'service')?.['on-scene-time'] ?? 0) * 1_000
+
+/** Whether a unit at its task has nothing to do there and the task keeps it all the same (`extra-units`). */
+const standsBy = (draft: Draft, unit: UnitRecord, task: TaskRecord): boolean =>
+  takesExtraUnits(draft.catalog, task) && !hasWorkAt(draft.catalog, task, assignedTo(draft.units.values(), task), unit)
+
 const arrive = (draft: Draft, unit: UnitRecord): void => {
   setMotion(draft, unit.id, { point: legEnd(unit.leg!), progressMs: 0 })
   const arrived = { leg: undefined, phaseSinceMs: draft.timeMs, phaseDueMs: undefined }
@@ -104,8 +115,8 @@ const arrive = (draft: Draft, unit: UnitRecord): void => {
   // A move is done on arrival; the unit holds there unless its chain goes on.
   else if (unit.taskId === undefined) putUnit(draft, patch(unit, { ...arrived, phase: 'holding', orders: afterActive(unit) }))
   else {
-    const onTaskMs = (capabilityOf(unitTypeOf(draft.catalog, unit), 'service')?.['on-scene-time'] ?? 0) * 1_000, task = taskIn(draft, unit.taskId)
-    putUnit(draft, patch(unit, { ...arrived, phase: 'on-task', phaseDueMs: draft.timeMs + onTaskMs }))
+    const task = taskIn(draft, unit.taskId)
+    putUnit(draft, patch(unit, { ...arrived, phase: 'on-task', phaseDueMs: standsBy(draft, unit, task) ? undefined : draft.timeMs + onTaskMs(draft, unit) }))
     stageTask(draft, patch(task, { arrivedAtMs: [...task.arrivedAtMs ?? [], draft.timeMs] }))
   }
 }
@@ -116,6 +127,8 @@ const stepUnit = (draft: Draft, unit: UnitRecord): boolean => {
   const due = unit.phaseDueMs !== undefined && unit.phaseDueMs <= draft.timeMs
   if (unit.phase === 'mobilizing' && due) putUnit(draft, patch(unit, { phase: 'en-route', atBase: false, phaseSinceMs: draft.timeMs, phaseDueMs: undefined }))
   else if (unit.phase === 'on-task' && due) finishTask(draft, unit)
+  // Work came up for a unit standing by (a working unit left, load arrived): its time on task starts now.
+  else if (isStandingBy(unit) && !standsBy(draft, unit, taskIn(draft, unit.taskId!))) putUnit(draft, patch(unit, { phaseDueMs: draft.timeMs + onTaskMs(draft, unit) }))
   else if (unit.phase === 'at-site' && due) finishHandover(draft, unit)
   else if (isMoving(unit) && unit.leg !== undefined && hasArrived(unit.leg, draft.motion.get(unit.id)!.progressMs)) arrive(draft, unit)
   else return false
@@ -162,9 +175,13 @@ export const settle = (draft: Draft): void => {
   }
 }
 
-/** The next scene time something happens: a timed phase ends, a unit arrives, a standing order falls due, or an engagement step runs. */
+/** The next scene time something happens: a timed phase ends, a unit arrives, a standing order falls due, the desk has something to say on a call, or an engagement step runs. */
 const nextEventMs = (draft: Draft, targetMs: number): number => {
   let next = engagementActive(draft) ? Math.min(targetMs, nextBoundaryMs(draft.timeMs)) : targetMs
+  for (const task of draft.tasks.values()) {
+    const due = nextDeskMs(draft.catalog, task)
+    if (due !== undefined && due > draft.timeMs) next = Math.min(next, due)
+  }
   for (const unit of draft.units.values()) {
     if (isDestroyed(unit)) continue
     const motion = draft.motion.get(unit.id)!

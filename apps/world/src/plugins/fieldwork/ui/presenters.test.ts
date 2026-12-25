@@ -3,7 +3,7 @@ import { geoPointFromLonLat, objectIdSchema, type OperationalObject } from '../.
 import { assertMapTargeting, mapTargetingMaxTags } from '../../../ui/surface-panel-interaction.ts'
 import { fieldworkPluginId } from '../ids.ts'
 import { recommendAnswerSchema, type RecommendAnswer } from '../recommendation-schema.ts'
-import { situationSchema, unitOptionsSchema, type Situation, type UnitOptions } from '../situation/schema.ts'
+import { situationSchema, unitOptionsSchema, type Situation, type SituationUnit, type UnitOptions } from '../situation/schema.ts'
 import {
   callCard,
   cardFor,
@@ -547,5 +547,103 @@ describe('Contacts', () => {
     expect(fieldworkRecordsKey([record, { ...record, id: 'w1', pluginId: 'weather' } as unknown as OperationalObject])).toBe(key)
     expect(fieldworkRecordsKey([{ ...record, pluginData: { type: 'unit', phase: 'en-route' } } as unknown as OperationalObject])).not.toBe(key)
     expect(fieldworkRecordsKey([{ ...record, lifecycle: 'inactive' } as OperationalObject])).not.toBe(key)
+  })
+})
+
+describe('Hidden needs', () => {
+  const hidden = situationOf({ features: { ...baseSituation.features, needsHidden: true } })
+  const [first, second] = hidden.calls as [Situation['calls'][number], Situation['calls'][number]]
+
+  test('the call card lists no need, no cover and no reason that tells of either; the suggested units stay', () => {
+    const card = callCard(hidden, first, pinnedOf({}, hidden), opened, 0)
+    expect(card.needs).toEqual([])
+    expect(card.proposal).toMatchObject({ covers: null, remainder: null, units: [{ unitId: 'r1' }, { unitId: 'k1' }] })
+    expect(card.proposal.button).toMatchObject({ enabled: true })
+    expect(card.whyNot).toEqual([])
+    expect(card.alternatives).toEqual([{ heading: dispatchWords.otherUnits, units: [{ unitId: 'r3', text: 'Task R3 · 9 min', order: { units: ['r3'], stops: [{ taskId: 'job-1' }] } }] }])
+    // Shown as before where needs are not hidden.
+    const plain = callCard(situation, situation.calls[0]!, pinnedOf(), opened, 0)
+    expect(plain.needs).toHaveLength(2)
+    expect(plain.proposal).toMatchObject({ covers: 'covers 2 of 3', remainder: 'still needs 1 crate' })
+    expect(plain.alternatives.map(entry => entry.heading)).toEqual(['Other: crates'])
+  })
+
+  test('with nothing suggested the card says only that, and a call\'s state that tells of cover is left out', () => {
+    const card = callCard(hidden, second, { ...pinnedOf({ answer: answer({ taskId: 'job-2', proposal: null, alternatives: [], whyNot: [], deliverTo: [] }) }, hidden), callId: 'job-2' }, opened, 0)
+    expect(card.proposal.button).toEqual({ label: 'Task', enabled: false, reason: dispatchWords.noSuggestion })
+    expect(card.states).toEqual([])
+    expect(callCard(situation, situation.calls[1]!, null, opened, 0).states).toEqual(['No free crew can serve'])
+  })
+
+  test('a unit on task shows no time left, which only one the call needs has; one under way shows its own', () => {
+    const onTask = situation.units.find(entry => entry.id === 'r1')!
+    const at = (phase: string): SituationUnit => ({ ...onTask, phase, phaseDueInS: 90 }) as SituationUnit
+    expect(unitCard(situation, at('on-task'), null, 0)).toMatchObject({ status: { due: '1:30' } })
+    expect(unitCard(hidden, at('on-task'), null, 0)).toMatchObject({ status: { due: null } })
+    expect(unitCard(hidden, at('mobilizing'), null, 0)).toMatchObject({ status: { due: '1:30' } })
+  })
+
+  test('a call\'s row names no need and never shows as covered', () => {
+    const rows = overview(hidden, none, opened, 0).calls.rows
+    expect(rows.map(row => [row.needs, row.assigned, row.progress, row.states])).toEqual([['', null, null, []], ['', 'R2', null, []]])
+    expect(overview(situation, none, opened, 0).calls.rows.map(row => row.needs)).toEqual(['2 crates 0/2 · 1 kite (Camera = yes) 0/1', '1 crate 1/1'])
+  })
+})
+
+describe('Scripted advice', () => {
+  const scripted = (advice?: { text: string; shown: boolean }): Situation => {
+    const base = situationOf({ features: { ...baseSituation.features, scriptedAdvice: true } })
+    return advice === undefined ? base : { ...base, calls: base.calls.map((call, index) => index === 0 ? { ...call, advice } : call) }
+  }
+  const adviceOf = (at: Situation) => callCard(at, at.calls[0]!, null, opened, 0).advice
+
+  test('the card carries the advice in place of a suggestion: none yet, then its text, to be reported once', () => {
+    expect(adviceOf(scripted())).toEqual({ text: null, unreported: false })
+    expect(adviceOf(scripted({ text: 'Send two crews', shown: false }))).toEqual({ text: 'Send two crews', unreported: true })
+    expect(adviceOf(scripted({ text: 'Send two crews', shown: true }))).toEqual({ text: 'Send two crews', unreported: false })
+  })
+
+  test('where the desk suggests itself the card has no advice', () => {
+    expect(callCard(situation, situation.calls[0]!, pinnedOf(), opened, 0).advice).toBeNull()
+  })
+})
+
+describe('Questions on a call', () => {
+  const asking = (questions: NonNullable<Situation['calls'][number]['questions']>): Situation => ({ ...situation, calls: situation.calls.map((call, index) => index === 0 ? { ...call, questions } : call) })
+  const where = { id: 'where', text: 'Where exactly?' }
+
+  test('a question is a button until it is asked; then the card says when, and the answer with its scene time once it has come', () => {
+    const card = (at: Situation) => callCard(at, at.calls[0]!, pinnedOf(), opened, 0).questions
+    expect(card(asking([where]))).toEqual([{ id: 'where', text: 'Where exactly?', times: null, answer: null }])
+    expect(card(asking([{ ...where, askedAt: '2030-03-04T08:02:10.000Z' }]))).toEqual([{ id: 'where', text: 'Where exactly?', times: 'Asked 08:02:10 UTC · waiting for the answer', answer: null }])
+    expect(card(asking([{ ...where, askedAt: '2030-03-04T08:02:10.000Z', answer: { text: 'Behind the depot', at: '2030-03-04T08:02:40.000Z' } }])))
+      .toEqual([{ id: 'where', text: 'Where exactly?', times: 'Asked 08:02:10 UTC · answered 08:02:40 UTC', answer: 'Behind the depot' }])
+  })
+
+  test('a call whose kind states no questions has none on its card', () => {
+    expect(callCard(situation, situation.calls[0]!, pinnedOf(), opened, 0).questions).toEqual([])
+  })
+})
+
+describe('Incident types', () => {
+  const incidentTypes = [
+    { id: 'small', label: 'Small', package: [{ type: 'crew', label: 'Crew', count: 1 }] },
+    { id: 'large', label: 'Large', package: [{ type: 'crew', label: 'Crew', count: 2 }, { type: 'kite', label: 'Kite', count: 1 }] },
+  ]
+  const typed = (incidentType?: string): Situation => {
+    const base = situationOf({ features: { ...baseSituation.features, incidentTypes } })
+    return incidentType === undefined ? base : { ...base, calls: base.calls.map((call, index) => index === 0 ? { ...call, incidentType } : call) }
+  }
+  const incidentOf = (at: Situation) => callCard(at, at.calls[0]!, null, opened, 0).incident
+  const picker = [{ id: 'small', label: 'Small' }, { id: 'large', label: 'Large' }]
+
+  test('a call shows no type until one is picked; then the card lists what the type proposes', () => {
+    expect(incidentOf(typed())).toEqual({ types: picker, picked: null, proposed: null })
+    expect(incidentOf(typed('small'))).toEqual({ types: picker, picked: 'small', proposed: '1 × Crew' })
+    expect(incidentOf(typed('large'))).toEqual({ types: picker, picked: 'large', proposed: '2 × Crew · 1 × Kite' })
+  })
+
+  test('where the scene states no incident types the card has no picker', () => {
+    expect(callCard(situation, situation.calls[0]!, pinnedOf(), opened, 0).incident).toBeNull()
   })
 })

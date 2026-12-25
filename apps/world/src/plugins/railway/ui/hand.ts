@@ -1,3 +1,4 @@
+import { DISTANT_LAMPS, DISTANT_SAYS, distantLamps, MAIN_LAMPS, MAIN_SAYS, mainLamps, type Lamp, type LampColour } from '../run/lamps.ts'
 import type { DriverView } from '../run/views.ts'
 
 /** What a hand asks of a train at its desk or in the picture from the cab: a step of the handle, or one of the buttons. */
@@ -75,4 +76,24 @@ export const protectionSays = ({ stop, awake, speedKmh, notch }: Pick<DriverView
         : stop.state === 'slows' ? 'Faster than allowed: slowing'
           : stop.state === 'warns' ? 'Brake now for the signal ahead'
             : stop.shows === 0 ? 'Expect stop' : stop.shows !== null ? `Expect ${stop.shows} km/h` : 'Nothing to report'
+}
+
+/** One row of a screen on the desk in the picture: a word, its figure, what goes with it, and a signal's lamps, one letter each. */
+export interface ScreenRow { readonly says: string; readonly is: string; readonly more?: string; readonly lamps?: { readonly colours: ReadonlyArray<LampColour>; readonly lit: string }; readonly marked?: true }
+/**
+ * What stands on the two screens before the driver: how the train runs on the left, the signals and the next stop on the
+ * right. All of it is what the desk page says too; how far off a signal is, a driver is not told.
+ */
+export const deskSays = (view: Pick<DriverView, 'speedKmh' | 'limitKmh' | 'board' | 'lamps' | 'stop' | 'next' | 'timetable'> & { readonly stations: Readonly<Record<string, string>>; readonly began: string }, notch: number, clock: (began: string, ms: number) => string): readonly [ReadonlyArray<ScreenRow>, ReadonlyArray<ScreenRow>] => {
+  const { main, distant } = view.lamps, { board, next } = view, letters = (all: ReadonlyArray<Lamp>): string => all.map(lamp => lamp[0]).join(''), holds = holdsTo(view), over = view.speedKmh > view.limitKmh + 1
+  return [[
+    { says: 'Speed', is: `${Math.round(view.speedKmh)} km/h`, more: handleSays(notch), ...(over ? { marked: true as const } : {}) },
+    { says: 'Allowed', is: `${view.limitKmh} km/h`, ...(board === null ? {} : { more: `${board.kmh} in ${board.km.toFixed(1)} km` }) },
+    ...(holds === undefined ? [] : [{ says: 'Train stop', is: holds, marked: true as const }]),
+  ], [
+    { says: main === null ? 'Main signal' : `Main signal ${main.label}`, is: main === null ? 'None in sight' : MAIN_SAYS[main.aspect], lamps: { colours: MAIN_LAMPS, lit: main === null ? 'ddd' : letters(mainLamps(main.aspect, main.kind)) } },
+    { says: distant === null ? 'Distant signal' : `Distant signal for ${distant.label}`, is: distant === null ? 'None in sight' : DISTANT_SAYS[distant.aspect], lamps: { colours: DISTANT_LAMPS, lit: distant === null ? 'dd' : letters(distantLamps(distant.aspect)) } },
+    next === null ? { says: 'Next station', is: 'None' }
+      : { says: `${arrivedAt(view) ? 'Arrived at' : next.stops ? 'Stop at' : 'Drive through'}${next.at === null ? '' : `, due ${clock(view.began, next.at * 1_000)}`}`, is: view.stations[next.station] ?? next.station, more: next.km < 0.1 ? 'here' : `${next.km.toFixed(1)} km` },
+  ]]
 }

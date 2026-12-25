@@ -5,11 +5,12 @@ import { countedWithPlanned, plannedStops } from './engine/planned.ts'
 import { committedText, loadedText } from './engine/intent-support.ts'
 import { templateOf, unitTypeOf, type EngineState, type TaskCoverage, type TaskRecord, type UnitRecord } from './engine/model.ts'
 import { acceptingSitesFor } from './engine/delivery.ts'
-import { conditionReasons, hasLoad, isDestroyed, linksToTask, providesFor } from './engine/rules.ts'
+import { conditionReasons, hasLoad, isDestroyed, isFree, linksToTask, providesFor } from './engine/rules.ts'
 import { byId, countOf, total } from './engine/values.ts'
 import { classCode, loadText, unitWord } from './engine/wording.ts'
 import { etaSeconds, etasFrom, etasTo, type TablePort } from './eta.ts'
 import { refusal } from './refusal.ts'
+import type { PackageAnswer } from './situation/schema.ts'
 import { priorityRefOf } from './situation/situation.ts'
 import { commandsUnit, inPicture, taskAuthority, type FieldworkViewer } from './viewer.ts'
 import { motionOf } from './engine/model.ts'
@@ -201,6 +202,57 @@ const coversOf = (coverage: TaskCoverage): { readonly covered: number; readonly 
   needed: coverage.requirements.reduce((sum, entry) => sum + entry.count, 0) + coverage.loads.reduce((sum, entry) => sum + entry.waiting, 0),
 })
 
+/** An open task in the viewer's queue; one outside its picture is not in it, one outside its queue or closed is refused. */
+const openTaskFor = (state: EngineState, viewer: FieldworkViewer, taskId: string): TaskRecord => {
+  const task = state.tasks.get(taskId)
+  if (task === undefined) throw rejected({ reason: refusal('not_in_picture', 'Not in your picture') }, 'capability_target_not_found')
+  const unauthorized = taskAuthority(state, viewer, task)
+  if (unauthorized) throw rejected(unauthorized, unauthorized.reason.startsWith('not_in_picture') ? 'capability_target_not_found' : 'capability_input_rejected')
+  if (task.closedAtMs !== undefined) throw rejected({ reason: refusal('task_closed', `${task.label} is closed`) }, 'capability_input_rejected')
+  return task
+}
+
+/**
+ * The units to send for a call's incident type (the scene's `incidentTypes`): for each unit type of its package the
+ * nearest free units the viewer commands, by ETA as a recommendation takes them, beyond the units of that type already
+ * on the call or holding it as a later stop. All or nothing: where a type has too few free, there is no order and the refusal names what is not
+ * free. The package is a proposal: the engine judges the order as any other, by what the call needs and takes.
+ */
+export const proposePackage = async (input: {
+  readonly state: EngineState
+  readonly viewer: FieldworkViewer
+  readonly taskId: string
+  readonly routing: TablePort
+}): Promise<PackageAnswer> => {
+  const { state, viewer } = input
+  const task = openTaskFor(state, viewer, input.taskId)
+  const type = state.catalog.config.incidentTypes?.find(entry => entry.id === task.incident?.type)
+  if (type === undefined) throw rejected({ reason: refusal('no_incident_type', `${task.label} has no incident type yet`) }, 'capability_input_rejected')
+  const onCall = countedWithPlanned(state, task, plannedStops(state, task).filter(entry => inPicture(state.catalog, viewer, entry.unit)))
+  const wanted = type.package.map(entry => ({
+    type: entry.type,
+    label: state.catalog.types.get(entry.type)!.label,
+    more: Math.max(0, entry.count - onCall.filter(unit => unit.unitType === entry.type).length),
+  }))
+  const free = [...state.units.values()].filter(unit => commandsUnit(state.catalog, viewer, unit) && isFree(unit) && linksToTask(unit, task)
+    && hasCapability(unitTypeOf(state.catalog, unit), 'mobility') && wanted.some(entry => entry.more > 0 && entry.type === unit.unitType)).sort(byId)
+  const etas = await etasTo(state, free, task.point, input.routing)
+  const nearest = free.map((unit): Candidate => ({ unit, eta: etas.get(unit.id)! })).sort(byEta)
+  const chosen = wanted.flatMap(entry => nearest.filter(candidate => candidate.unit.unitType === entry.type).slice(0, entry.more))
+  const notFree = wanted.flatMap(entry => {
+    const short = entry.more - chosen.filter(candidate => candidate.unit.unitType === entry.type).length
+    return short > 0 ? [`${short} × ${entry.label}`] : []
+  })
+  const refused = notFree.length > 0 ? `Not free: ${notFree.join(', ')}` : chosen.length === 0 ? `${task.label} already has the proposed units` : null
+  return {
+    taskId: task.id,
+    type: { id: type.id, label: type.label },
+    units: refused === null ? chosen.map(entry => ({ unitId: entry.unit.id, label: entry.unit.label, eta: entry.eta })) : [],
+    order: refused === null ? { units: chosen.map(entry => entry.unit.id), stops: [{ taskId: task.id }] } : null,
+    refusal: refused,
+  }
+}
+
 /**
  * The recommendation for a task as the viewer sees it. A task outside the
  * viewer's picture is not in it; one outside its queue or closed is refused.
@@ -212,11 +264,7 @@ export const recommend = async (input: {
   readonly routing: TablePort
 }): Promise<RecommendAnswer> => {
   const { state, viewer } = input
-  const task = state.tasks.get(input.taskId)
-  if (task === undefined) throw rejected({ reason: refusal('not_in_picture', 'Not in your picture') }, 'capability_target_not_found')
-  const unauthorized = taskAuthority(state, viewer, task)
-  if (unauthorized) throw rejected(unauthorized, unauthorized.reason.startsWith('not_in_picture') ? 'capability_target_not_found' : 'capability_input_rejected')
-  if (task.closedAtMs !== undefined) throw rejected({ reason: refusal('task_closed', `${task.label} is closed`) }, 'capability_input_rejected')
+  const task = openTaskFor(state, viewer, input.taskId)
 
   const commandable = (unit: UnitRecord): boolean => commandsUnit(state.catalog, viewer, unit)
   const view = roleViewFor(state, commandable, task)

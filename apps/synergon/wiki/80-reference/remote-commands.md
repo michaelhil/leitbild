@@ -2,7 +2,7 @@
 title: Remote commands
 tldr: Make a scene, send it with its edit token, start sessions, edit or measure a scene or session and configure what its screens show over HTTP, MCP or the command line. The same paths work locally and on the public site.
 status: living
-updated: 2026-12-21
+updated: 2026-12-24
 tags: [reference, agents, mcp, commands, discovery]
 ---
 
@@ -71,7 +71,7 @@ POST /api/scenes/{scene}/command
 | `assessment.profiles`, `assessment.configure`, `assessment.run`, `assessment.replay` | the screening, which needs site evidence: [assessment](../50-implementation/room-layout.md) |
 | `undo` | undo a recorded edit by its version, or the latest. There is no redo: an undo cannot be undone; make the edit again |
 
-Part ids are unique in the scene, ignoring case. A new part never takes an id the undo history names anywhere (an edit, an undone one or an undo), and a new tray, door or window never takes one it names as another kind of part (a tray may take a removed tray's id, an opening a removed opening's): `duplicate_part`. When an undo on offer brings the earlier one back, the hint names it; otherwise it says to choose another id. Nor does a new part or person take an id that a person's look or aim, a cable end or a screen's content in the scene still names: they wait for the part that had it, so this is `duplicate_part` too, and the message says what names it (point those elsewhere, or choose another id); a generated id skips such ids. An undo that would put something back under an id another kind of part holds now is refused with `id_taken`.
+Part ids are unique in the scene, ignoring case. A new part never takes an id the undo history names anywhere (an edit, an undone one or an undo), and a new tray, door or window never takes one it names as another kind of part (a tray may take a removed tray's id, an opening a removed opening's): `duplicate_part`. When an undo on offer brings the earlier one back, the hint names it; otherwise it says to choose another id. Nor does a new part or person take an id that a person's look or aim, a cable end or a screen's content in the scene still names: they wait for the part that had it, so this is `duplicate_part` too, and the message says what names it (point those elsewhere, or choose another id); a generated id skips such ids. An undo that would put something back under an id another kind of part holds now is refused with `undo_unavailable`.
 
 A scene is always read with the library of today ([scenes and sessions](../50-implementation/scenes-and-sessions.md#housekeeping)). When that library changes it (a new name, a setting set to a new limit, or something its components no longer have taken out), the scene is seen so at once and its undo history up to then is cleared, so nothing in a history spans such a change. The scene has one new revision whose entry (`builds.current`) is the only one and says why: `history.list` answers `cleared: {version, at, lost?, note}` (`lost`: what the scene used that its components no longer have, a line for each; `note`: that the undo history was cleared), and `undo` answers `undo_unavailable` "Nothing to undo." with the same note; `GET /api/scenes/{scene}/meta` gives `lost: {version, what}`, which the page says once. The scene's next change writes it so; edits from then on undo as usual. A scene the library does not change keeps its history. Undoing an undo is refused: "Version <n> is an undo (of version <m>): an undo cannot be undone."
 

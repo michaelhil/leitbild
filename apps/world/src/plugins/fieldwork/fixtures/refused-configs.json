@@ -430,6 +430,34 @@
         { "code": "incomplete_capability", "path": ["unitTypes", 2, "carry-capacity"] },
         { "code": "incomplete_capability", "path": ["unitTypes", 2, "accepting"] }
       ]
+    },
+    {
+      "name": "scripted advice that proposes an undeclared unit type, and one type twice",
+      "config": {
+        "priorities": [{ "id": "p", "label": "Routine", "code": "P" }],
+        "unitTypes": [{ "id": "mover", "label": "Mover", "icon": "circle", "tags": [], "public": false, "mobility-mode": "direct", "speed": 10, "mobilize-time": 0 }],
+        "taskTemplates": [
+          { "id": "job", "label": "Job", "icon": "flag", "advice": { "text": "Send two movers", "after": 0, "units": [{ "type": "mover", "count": 1 }, { "type": "glider", "count": 1 }, { "type": "mover", "count": 1 }] } }
+        ]
+      },
+      "issues": [
+        { "code": "unknown_unit_type", "path": ["taskTemplates", 0, "advice", "units", 1, "type"] },
+        { "code": "duplicate_id", "path": ["taskTemplates", 0, "advice", "units", 2, "type"] }
+      ]
+    },
+    {
+      "name": "incident types beside hidden needs, with a kind of call that takes no extra units",
+      "config": {
+        "priorities": [{ "id": "p", "label": "Routine", "code": "P" }],
+        "unitTypes": [{ "id": "mover", "label": "Mover", "icon": "circle", "tags": [], "public": false, "mobility-mode": "direct", "speed": 10, "mobilize-time": 0 }],
+        "taskTemplates": [
+          { "id": "open", "label": "Open", "icon": "flag", "extra-units": true },
+          { "id": "job", "label": "Job", "icon": "flag" }
+        ],
+        "needsHidden": true,
+        "incidentTypes": [{ "id": "small", "label": "Small", "package": [{ "type": "mover", "count": 1 }] }]
+      },
+      "issues": [{ "code": "extra_units_required", "path": ["taskTemplates", 1, "extra-units"] }]
     }
   ],
   "structural": [

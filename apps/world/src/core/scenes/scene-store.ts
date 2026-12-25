@@ -50,8 +50,9 @@ export interface SceneStore {
   readonly send: (scene: string, token: string | null, body: unknown) => Promise<{ readonly version: number; readonly changes: Changes }>
   /** Session `session` of scene `scene`, its record as it stands. */
   readonly session: (scene: string, session: string) => Promise<StoredScene>
-  /** The scenes of the store whose `told.notes.author` is exactly `author`, the most recently sent first. */
-  readonly byAuthor: (author: string) => Promise<ReadonlyArray<AuthorsScene>>
+  /** The scenes of the store whose `told.notes.author` is exactly `author`, the most recently sent first; and those of
+   *  that author this release cannot read, by id. */
+  readonly byAuthor: (author: string) => Promise<{ readonly scenes: ReadonlyArray<AuthorsScene>; readonly unreadable: ReadonlyArray<string> }>
 }
 
 const sceneUuid = z.string().uuid()
@@ -98,11 +99,26 @@ export const createSceneStore = (config: {
     await writeStoredScene(paths(scene).record, record)
   }
 
+  /** A kept file as its record. One this release cannot read (not JSON, or not of the form) is refused saying what is
+   *  wrong with it; it is never converted, and stays as it is until its author sends the scene again. */
+  const kept = async (what: string, path: string, mend = ''): Promise<StoredScene | null> => {
+    try { return await readStoredScene(path) }
+    catch (error) {
+      const faults = error instanceof SyntaxError ? [{ code: 'not_json', text: `the file is not JSON: ${error.message}` }] : sceneFaultsOf(error)
+      if (faults === null) throw error
+      throw refusal(409, 'scene_unreadable', `${what} is kept in a form this release of World cannot read; the file is left as it is${mend}`, { faults })
+    }
+  }
+  const unreadable = (error: unknown): boolean => isSceneStoreRefusal(error) && error.code === 'scene_unreadable'
+  /** A scene's record as it is now. Its author can replace an unreadable one: a send at the newest version listed. */
+  const recordOf = (scene: string): Promise<StoredScene | null> =>
+    kept(`Scene ${scene}`, paths(scene).record, '. Whoever holds its edit token can replace it: send the scene whole, with told.version the newest version listed')
+
   const read = async (scene: string): Promise<StoredScene | null> => {
     const own = shipped(scene)
     if (own !== undefined) return own
     await known(scene)
-    return await readStoredScene(paths(scene).record)
+    return await recordOf(scene)
   }
 
   const withoutAuthor = (texts: ReturnType<typeof textsOf>): ReturnType<typeof textsOf> => {
@@ -137,14 +153,14 @@ export const createSceneStore = (config: {
     const own = shipped(scene)
     if (own !== undefined) { if (own.told.version === n) return own; throw noVersion(scene, n) }
     await known(scene)
-    const record = await readStoredScene(paths(scene).version(n))
+    const record = await kept(`Version ${n} of scene ${scene}`, paths(scene).version(n))
     if (record === null) throw noVersion(scene, n)
     return record
   }
 
   const session = async (scene: string, id: string): Promise<StoredScene> => {
     const parsed = sceneIdSchema.safeParse(id)
-    const record = parsed.success ? await readStoredScene(scenePaths(sessionsRoot, parsed.data).scene) : null
+    const record = parsed.success ? await kept(`Session ${id}`, scenePaths(sessionsRoot, parsed.data).scene) : null
     if (record === null || record.arranged.from?.scene !== scene) throw refusal(404, 'session_not_found', `Scene ${scene} has no session ${id}`)
     return record
   }
@@ -162,8 +178,8 @@ export const createSceneStore = (config: {
   }
 
   /** The record a send gives, checked against what is stored now: the record sent, or the session's made the scene's. */
-  const given = async (scene: string, body: unknown, stored: StoredScene | null): Promise<StoredScene> => {
-    const version = stored?.told.version ?? 0
+  const given = async (scene: string, body: unknown, stored: StoredScene | null, replaces?: number): Promise<StoredScene> => {
+    const version = replaces ?? stored?.told.version ?? 0
     if (isObj(body) && 'session' in body) {
       const asked = sessionBody.safeParse(body)
       if (!asked.success) throw refusal(400, 'invalid_request', 'A session is sent to its scene as {"session": "<its id>"} and nothing else')
@@ -182,7 +198,8 @@ export const createSceneStore = (config: {
     }
     const own: SceneFault[] = [
       ...record.arranged.id === scene ? [] : [{ code: 'id', text: `arranged.id: this scene's id is ${scene}` }],
-      ...Bun.deepEquals(record.arranged.from, stored?.arranged.from) ? [] : [{ code: 'from', text: `arranged.from: World says which scene this one was made from; send it as read${stored?.arranged.from === undefined ? ', without from' : ''}` }],
+      // Which scene an unreadable record was made from World can no longer say: its author's word is taken.
+      ...replaces !== undefined || Bun.deepEquals(record.arranged.from, stored?.arranged.from) ? [] : [{ code: 'from', text: `arranged.from: World says which scene this one was made from; send it as read${stored?.arranged.from === undefined ? ', without from' : ''}` }],
     ]
     if (own.length > 0) throw refusal(422, 'faults', 'The record has faults; nothing was stored', { faults: own })
     return record
@@ -194,8 +211,11 @@ export const createSceneStore = (config: {
     if (held === null || token !== held) {
       throw refusal(403, 'edit_token', `Scene ${scene} is changed only with its edit token, in the Edit-Token header. To change a copy of your own, make one: POST /api/scenes {"from": "${scene}"}`)
     }
-    const stored = await readStoredScene(paths(scene).record)
-    const record = await given(scene, body, stored)
+    // A record this release cannot read is replaced by its author's send, at the newest version kept: the next is one higher.
+    let stored: StoredScene | null = null, replaces: number | undefined
+    try { stored = await recordOf(scene) }
+    catch (error) { if (!unreadable(error)) throw error; replaces = (await versions(scene)).at(-1)?.version ?? 0 }
+    const record = await given(scene, body, stored, replaces)
     if (stored !== null && sceneDigest(record) === sceneDigest(stored)) return { version: stored.told.version, changes: nothingChanged }
     if (otherSite(record.arranged)) {
       throw refusal(422, 'other_site', `This site plays none of the things in this scene; ${COMPONENT_SITE} does: ask that site for a new scene and send the file there`, { site: COMPONENT_SITE })
@@ -207,16 +227,33 @@ export const createSceneStore = (config: {
     return { version: next.told.version, changes: changed(stored ?? { arranged: emptied(record.arranged), told: { version: 0 } }, next) }
   })
 
-  const byAuthor = async (author: string): Promise<ReadonlyArray<AuthorsScene>> => {
+  /** The author a record this release cannot read still names: only to name the scene in that author's list. */
+  const authorOfUnreadable = async (scene: string): Promise<unknown> => {
+    try { const raw: unknown = await Bun.file(paths(scene).record).json(); return isObj(raw) && isObj(raw.told) && isObj(raw.told.notes) ? raw.told.notes.author : undefined }
+    catch (error) { if (error instanceof SyntaxError) return undefined; throw error } // no JSON: it names nobody, and is in the log only
+  }
+  const loggedUnreadable = new Set<string>()
+
+  const byAuthor = async (author: string): Promise<{ readonly scenes: ReadonlyArray<AuthorsScene>; readonly unreadable: ReadonlyArray<string> }> => {
     let names: string[]
     try { names = await readdir(root) }
-    catch (error) { if (missing(error)) return []; throw error }
+    catch (error) { if (missing(error)) return { scenes: [], unreadable: [] }; throw error }
+    const unreadableOnes: string[] = []
     const found = await Promise.all(names.filter(name => sceneUuid.safeParse(name).success).map(async scene => {
-      const record = await readStoredScene(paths(scene).record)
+      let record: StoredScene | null
+      try { record = await recordOf(scene) }
+      catch (error) {
+        // One unreadable record is skipped, never the whole list: the log is told once, its author each time.
+        if (!unreadable(error)) throw error
+        if (!loggedUnreadable.has(scene)) console.error(`${(error as Error).message}: ${JSON.stringify((error as SceneStoreRefusal).details)}`)
+        loggedUnreadable.add(scene)
+        if (await authorOfUnreadable(scene) === author) unreadableOnes.push(scene)
+        return []
+      }
       if (record?.told.notes?.author !== author) return []
       return [{ sent: (await stat(paths(scene).record)).mtimeMs, scene, label: record.arranged.label, version: record.told.version }]
     }))
-    return found.flat().sort((a, b) => b.sent - a.sent || a.scene.localeCompare(b.scene)).map(({ sent: _, ...scene }) => scene)
+    return { scenes: found.flat().sort((a, b) => b.sent - a.sent || a.scene.localeCompare(b.scene)).map(({ sent: _, ...scene }) => scene), unreadable: unreadableOnes.sort() }
   }
 
   return { create, read, versions, version, send, session, byAuthor }

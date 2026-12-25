@@ -18,6 +18,7 @@ export interface DiagnosticsCapability {
       readonly agentCount: number
       readonly generatingAgentCount: number
       readonly lastBroadcastAt: number | null
+      readonly saveFailed: boolean
     }>
     readonly wsSessions: number
     readonly configuredIdleMs?: number

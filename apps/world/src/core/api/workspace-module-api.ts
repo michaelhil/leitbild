@@ -20,7 +20,7 @@ import {
   type ModuleResourceDescriptor,
   publishedContextSchema,
 } from '@leitbild/contracts'
-import { createModuleCapabilityRegistry } from '@leitbild/module-runtime'
+import { CAPABILITY_SCOPE_MISMATCH, createModuleCapabilityRegistry, isCapabilityScopeMismatch } from '@leitbild/module-runtime'
 import { isObj } from '@shared/components'
 import { mapSymbolsInput, mapSymbolsOutput, searchMapSymbols } from '../map-symbols/catalog.ts'
 import { z } from 'zod'
@@ -1634,6 +1634,7 @@ export const handleWorldModuleApi = async (
     if (isQueryReadRefusal(error)) return apiError(error.status, error.code, error.message)
     if (isGuidanceFailure(error)) return apiError(error.status, error.code, error.message)
     if (isCapabilityRejection(error)) return apiError(error.status, error.code, error.message)
+    if (isCapabilityScopeMismatch(error)) return apiError(400, CAPABILITY_SCOPE_MISMATCH, error.message)
     if (isRoleGateRefusal(error)) return apiError(error.status, error.code, error.message, error.details)
     if (error instanceof Error && 'code' in error && error.code === 'storage_budget_exceeded') return apiError(507, 'storage_budget_exceeded', error.message)
     if (error instanceof Error && 'code' in error && error.code === 'history_unavailable') return apiError(503, 'history_unavailable', error.message)
