@@ -105,6 +105,10 @@ export const step = (f: Figures, m: Motion, hands: Hands): Motion => {
 /** How long the steersman takes to have all but a third of a turn behind him, s: he asks for as much turn as would bring him round in that time, so that he comes to a course
  *  without swinging past. Whoever gives him courses must allow for it. */
 export const settles = (f: Figures) => 4 * (f.answers + f.helms / 4);
+/** How far off the ordered speed the steersman uses all the thrust there is, m/s: nearer to it he takes it off, in time for it to reverse. */
+const nears = (f: Figures) => Math.max(f.gains, f.loses) * f.reverses / 2 + .02 * f.top;
+/** How long a vessel comes behind an order that falls evenly, s. Whoever orders it slower must allow for it. */
+export const lags = (f: Figures) => nears(f) / f.loses;
 
 /** The steersman: the handles that hold the orders in effect. Where nothing is ordered, the caller's own hand stays (`own`: the helm
  *  amidships and the thrust as it is, unless said). He uses no more than half the helm, presses nobody sideways harder than EASY, and eases
@@ -112,9 +116,9 @@ export const settles = (f: Figures) => 4 * (f.answers + f.helms / 4);
  *  figures, as a pilot does. */
 export const steersman = (f: Figures, m: Motion, own: Hands = { thrust: m.thrust, helm: 0 }): Hands => {
   const { course, speed } = m.ordered;
-  const way = (m.speed < 0 ? -1 : 1) * Math.max(Math.abs(m.speed), .05 * f.top), ease = Math.max(f.gains, f.loses) * f.reverses / 2 + .02 * f.top;
+  const way = (m.speed < 0 ? -1 : 1) * Math.max(Math.abs(m.speed), .05 * f.top);
   return {
     helm: course === undefined ? own.helm : clamp(clamp(turnTo(m.heading, course) / settles(f) * RAD, -EASY / Math.abs(way), EASY / Math.abs(way)) * (f.circle / 2) / way, -HALF, HALF),
-    thrust: speed === undefined ? own.thrust : clamp(holds(f, speed) + (speed - m.speed) / ease),
+    thrust: speed === undefined ? own.thrust : clamp(holds(f, speed) + (speed - m.speed) / nears(f)),
   };
 };
