@@ -1,0 +1,66 @@
+# What hangs in the lead: the column, the shaft in it, the wheel, the bowl with its vanes, the bearing in the lead. Millimetres; heights count from the top of the
+# vessel's lid, radii from the shaft. Heights and radii of column, wheel, window and lid are LFR-01's layout to scale (6.0 m vessel, middle of the fuel = -6.0 m);
+# the rest are our own sizes, worked out from flow and head (the shared component says how). No drawing of a real pump was followed.
+[look]
+edge = { value = [1.5, 5, 16], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a broken edge, a soft one, the fillet of a neck." }
+gap = { value = 0.25, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: air between parts that touch." }
+
+[column]
+r = { value = [230, 210], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout: pump well 0.46 m outside, 0.42 inside; it goes through an opening of 0.50." }
+flange = { value = [400, 3, 63, 140], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout: head 0.80 m across. Own: thickness, and the hole for the shaft." }
+window = { value = [-4050, -3700, 175], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout: +1.95 to +2.30 m above the middle of the fuel, 0.35 wide." }
+joint = { value = [-4080, -4052, 185], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the ring at its lower end to which the bowl is bolted: from, to, bore." }
+vents = { value = [-860, -780, 40], unit = "mm", range = 40, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: four holes above the lead, so that the gas inside and outside the column is the same." }
+lug = { value = [342, 395, 150, 60, 22], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the two lifting lugs: from and to, how high, how thick, radius of the eye." }
+lug_at = { value = 105, unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: between two bolts." }
+welds = { value = [-1150, -2150, -3150], unit = "mm", range = 150, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the column is welded of lengths of about a metre: where the seams lie. One above the lead, two in it; none where the gas holes, the lead's surface or the window are." }
+weld = { value = [16, 2.5], unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a seam, wide and how far it stands proud. Ground nearly flat, so that the column still goes through the opening in the lid." }
+
+[shaft]
+tube = { value = [125, 105, -4075, -130], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's parts page: hollow, 250/210 mm: stiff enough to turn below its own speed." }
+plug = { value = 60, unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the solid ends reach into the tube." }
+low = { value = [[125, -4075], [104, -4130], [76, -4190], [58, -4236], [45, -4236], [45, -4584]], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: how it narrows to the wheel, the seat of the wheel, the journal in the lead bearing. The lead's passage beside it stays under 1.6 m/s." }
+high = { value = [[125, -130], [70, -50], [70, 236], [66, 236], [66, 434], [60, 434], [60, 560], [55, 560], [55, 780]], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: neck to the seal, seat of the top bearing and the clutch, seat of the flywheel." }
+nut = { value = [45.2, -4582, -4552, 57], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: nut under the sleeve of the lead bearing: bore, from, to, radius." }
+
+[wheel]
+z = { value = [-4240, -4360], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout: wheel at +1.70 m above the middle of the fuel. The lead goes down through it." }
+diameter = { value = 300, unit = "mm", fact = "wheel-diameter", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts say. The outer edge of the blades is drawn at half of it, from where the lead comes in to where it leaves." }
+hub = { value = [58, 66, 78], unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the hub where the lead comes in, halfway, where it leaves. 922 kg/s go through at 1.5 to 1.7 m/s." }
+blades = { value = 5, unit = "count", fact = "wheel-blades", class = "assumed", basis = "convention", tier = "layout", evidence = "Own; four to seven are usual for this kind." }
+blade_angles = { value = [[30, 65], [13, 20]], unit = "deg", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own sum: at the hub and at the outer edge, where the lead comes in and where it leaves; from 450 rpm, 1.6 m/s and a head of 1.35 m." }
+blade = { value = 9, unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: thick, for lead wears it." }
+bore = { value = [45.2, -4364], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: on the shaft, and the hub's lower end." }
+
+[bowl]
+inner = { value = [[185, -4080], [170, -4130], [156, -4190], [152, -4240], [152, -4362], [157, -4376]], unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: inside of the wall from the column down past the wheel: 2 mm of play at the blades." }
+spread = { value = [[157, -4376], [164, -4470], [184, -4580], [207, -4680]], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: inside of the wall along the vanes: slowly wider, so that the lead slows down and presses." }
+core = { value = [[80, -4376], [88, -4470], [84, -4580], [46, -4680]], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the body in the middle that holds the bearing." }
+core_end = { value = [-4712, 74, -4600], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its lower tip; the room for the bearing in it: radius and depth." }
+outer = { value = [[210, -4800], [230, -4800], [230, -4640], [178, -4430], [178, -4080]], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout: the lead leaves the well at +1.20 m. Own: the waist, where the bolts are reached." }
+flange = { value = [177, 230, -4112, -4080], unit = "mm", range = 4, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the ring bolted to the column." }
+bolts = { value = [208, 16, 24, 10, 26], unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: circle, thread, across the flats, height of the head, how deep in the column." }
+bolt_count = { value = 12, unit = "count", class = "assumed", basis = "convention", tier = "layout", evidence = "Own." }
+vanes = { value = 7, unit = "count", fact = "fixed-vanes", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: not the number of the wheel's blades, or both would beat together." }
+vane = { value = 9, unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+vane_angles = { value = [[38, 88], [30, 88]], unit = "deg", range = 6, class = "assumed", basis = "convention", tier = "layout", evidence = "Own sum: they take the lead as it leaves the wheel and send it straight down." }
+
+[lead_bearing]
+z = { value = [-4550, -4386], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: 1.3 times as long as it is wide." }
+r = { value = [45.2, 60, 60.3, 73.7], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: sleeve on the shaft inside and outside, ring round it inside and outside. The film of lead between them is drawn wider than it is." }
+
+# spec/rig.toml [ways]. The pump leaves the vessel in one piece and is set down in front; there it comes apart. The last moves only lay a part where it can be seen.
+[ways]
+head_bolts = { value = [[0, 0, 170]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up; there is no more room under the plate of the stand, so in truth each is then taken out sideways." }
+column = { value = [[0, 0, 5200], [0, -2400, 0]], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own. The whole pump, 4.8 m under its flange: out of the lid, then aside." }
+head_gasket = { value = [[0, 0, 60], [0, -900, 0]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off the lid." }
+motor = { value = [[0, 0, 1330]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up." }
+flywheel_casing = { value = [[0, 0, 1210]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up, off the disc." }
+flywheel = { value = [[0, 0, 950]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up, off the end of the shaft." }
+bearing_stand = { value = [[0, 0, 750]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up, off the shaft, with the bearing and the clutch in it." }
+gas_seal = { value = [[0, 0, 500]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up along the shaft." }
+bowl = { value = [[0, 0, -1100], [700, 0, 0]], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own. Down, off the wheel, with the ring of the bearing in it, and aside." }
+lead_bearing_sleeve = { value = [[0, 0, -560], [700, 0, 0]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Down, off the end of the shaft, and aside." }
+impeller = { value = [[0, 0, -420], [700, 0, 0]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Down, off its seat, and aside." }
+shaft = { value = [[0, 0, -4900]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Down out of the column, so that it can be seen. In a workshop the pump lies, and the shaft is drawn out along the floor." }
+clutch_rollers = { value = [[0, 0, 260]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up, out of their ring and through the deck of the stand." }

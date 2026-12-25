@@ -1,0 +1,13 @@
+# Doors: two to a side in each car, of two leaves that come out a little and slide along the wall.
+
+[door]
+places = { value = [10.2,18.45,26.35,36.25,51.25,61.15,69.25,79.15,87.05,95.3], unit = "m", range = 0.2, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's fact: middles of the doors, from the front coupler." }
+clear = { value = 1.3, unit = "m", range = 0.02, fact = "door-width", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's fact." }
+opening = { value = [0.8,0.66,3.1], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the hole in the wall [half its width, bottom, top]." }
+frame = { value = [2.9,0.05,0.1], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the frame behind the leaves, as far apart as a door is clear [top of the opening, 2.10 m over the floor, how deep it begins and ends]. The leaves lie on it when shut." }
+leaf = { value = [0.003,0.72,0.72,3.05,0.04], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a leaf [from the middle of the door, to, bottom, top, thickness]." }
+pane = { value = [0.09,0.6,1.55,2.85], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its window [from the middle of the door, to, bottom, top]." }
+step = { value = [0.65,0.47,0.55,1.25], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own shape: the step under the door, drawn in [half its length, bottom, top, how far aside]. Its top is at the height in the component's facts." }
+slide = { value = 0.68, unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: how far a leaf slides; half the clear width and a little." }
+out = { value = 0.06, unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: how far it first comes out of the wall." }
+first = { value = 0.05, unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far it has slid when it is out. Its edge keeps clear of the hole's." }

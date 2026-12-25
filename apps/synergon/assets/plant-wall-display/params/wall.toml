@@ -1,0 +1,30 @@
+# One picture of the overview wall. Lists name their numbers in the evidence, in order. "Own" means our own choice.
+
+[wall]
+size = { value = [3.247, 1.37], unit = "m", class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: a third of a wall of 9.74 m; two rows of 55-inch panels are as high." }
+low = { value = 1.65, unit = "m", label = "Lower edge of the picture", class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: the lower edge, seen over both rows of consoles by a small seated person." }
+deep = { value = 0.3, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from the wall behind to the picture; room for cables and hands." }
+thick = { value = 0.08, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the display itself." }
+rim = { value = [0.0005, 0.02], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: rim at the sides, hardly there, and above and below." }
+bevel = { value = 0.0004, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+lift = { value = 0.0007, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+
+[mount]
+posts = { value = 4, unit = "count", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+post = { value = [0.06, 0.08], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a post of the frame." }
+over = { value = 0.05, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the posts end short of its upper edge." }
+stays = { value = [0.3, 1.2], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: heights of the two rails that hold the panels below the picture." }
+plate = { value = 0.2, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: height of the dark plate behind the gap under the picture." }
+
+[cladding]
+panels = { value = 3, unit = "count", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+size = { value = [0.02, 0.008, 0.002], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness, gap, broken edge." }
+back = { value = 0.03, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far it stands behind the picture." }
+foot = { value = [0.1, 0.02], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the dark foot: height, and how far it stands back." }
+gap = { value = 0.03, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: shadow gap under the picture." }
+
+[ports]
+power_y = { value = -0.5, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+video_y = { value = 0.5, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+up = { value = 0.2, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+power_load = { value = 900, unit = "W", label = "Power drawn", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own estimate: about 200 W for each square metre of picture." }

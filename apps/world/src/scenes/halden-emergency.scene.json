@@ -11,7 +11,21 @@
         {"id": "p2", "label": "Urgent", "code": "P2", "responseTargetS": 720},
         {"id": "p3", "label": "Non-urgent", "code": "P3"}
       ],
-      "gridResolution": 7
+      "gridResolution": 7,
+      "traffic": {
+        "level": "normal",
+        "area": {"at": [11.39, 59.125], "radiusM": 2000},
+        "trips": {
+          "taxi": {
+            "label": "Taxi",
+            "leave": 20,
+            "from": [11.41, 59.138],
+            "via": [{"at": [11.392, 59.126], "waitS": 40}],
+            "to": [11.384, 59.121]
+          },
+          "visitor": {"label": "Visitor's car", "leave": 60, "from": [11.384, 59.121], "to": [11.41, 59.138]}
+        }
+      }
     },
     "parts": {
       "ambulance": {"is": "group", "label": "Ambulances", "set": {"category": "Medical"}},

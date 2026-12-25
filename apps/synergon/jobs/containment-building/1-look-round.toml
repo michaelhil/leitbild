@@ -1,0 +1,78 @@
+# A tour of the containment: from the loop floor to the water on the roof. Nothing is worked on.
+job = "Look round the building"
+about = "From the lowest floor to the water on the roof in seven steps: what each part is for when a pipe breaks."
+basis = "Floor heights, walls, water and the load of the crane are published figures for this type of plant. Places on the floors, and the time for each step, are our own choice."
+note = "People go in here when the reactor is shut down. The machines stand in the scene of the containment, which this page leads to."
+start = ["The reactor is shut down", "The crane is empty"]
+set = { J_crane = "0 deg" }
+leaves = { J_crane = "90 deg" }
+
+[[step]]
+id = "tower"
+who = ["Guide"]
+hours = [0.1, 0.2]
+do = "Look at the tower from outside."
+say = "The concrete outside does not hold the pressure: a steel vessel inside it does. The tower shields it, carries the water on the roof, and leads the air along the steel."
+show = ["storey-4"]
+facts = ["height", "diameter", "wall"]
+
+[[step]]
+id = "loop-floor"
+who = ["Guide"]
+hours = [0.1, 0.2]
+do = "Begin on the loop floor."
+say = "The reactor vessel stands in a pit below it. The four coolant pumps hang under the steam generators, so there is no long pipe between them that could break."
+show = ["storey-1"]
+cut = true
+facts = ["floor-1"]
+
+[[step]]
+id = "tank"
+who = ["Guide"]
+hours = [0.1, 0.2]
+do = "Go up to the maintenance floor."
+say = "One steam generator stands beside a large water tank. The passive cooler hangs in that tank and takes heat from the reactor without a pump. The tank stands above the reactor, so its water can also run down into it by its own weight."
+show = ["storey-2"]
+cut = true
+facts = ["floor-2", "inner-water", "hatches"]
+
+[[step]]
+id = "deck"
+who = ["Guide"]
+hours = [0.1, 0.2]
+do = "Go up to the operating deck."
+say = "The vessel is opened from here, and fuel is moved under water. Above the deck nearly everything is free space: steam from a broken pipe has room to spread, and the pressure rises more slowly."
+show = ["storey-3"]
+cut = true
+facts = ["floor-3", "free-volume"]
+
+[[step]]
+id = "steel"
+who = ["Guide"]
+hours = [0.1, 0.2]
+do = "Look up along the steel wall."
+say = "Steam turns to water on its cool inner side and runs down into the building again. The heat goes through the steel to the outside."
+show = ["storey-4"]
+cut = true
+facts = ["steel-diameter", "steel-height", "steel-wall", "design-pressure"]
+
+[[step]]
+id = "roof"
+who = ["Guide"]
+hours = [0.1, 0.2]
+do = "Follow the air and the water at the top."
+say = "Air comes in at the ring of pipes, goes down behind a thin sheet, turns and rises along the warm steel. Water from the roof runs down over the steel and takes far more heat with it as it evaporates. The run on this page shows both."
+show = ["roof"]
+cut = true
+facts = ["roof-water", "air-inlets"]
+
+[[step]]
+id = "crane"
+who = ["Guide"]
+hours = [0.1, 0.2]
+do = "Turn the crane a quarter round."
+say = "It runs on a ring on the steel wall, so its hook reaches every place on the deck. It lifts the head off the vessel when fuel is changed."
+show = ["crane"]
+cut = true
+set = { J_crane = "90 deg" }
+facts = ["crane-load", "crane-ring"]

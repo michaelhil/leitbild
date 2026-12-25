@@ -102,6 +102,8 @@ export function addLanes(R: Roads, L: Lanes): void {
   const from = new Set<number>(); for (const id of fresh) { from.add(id); for (const i of R.nodes[R.edges[id]!.from]!.in) from.add(i); }
   for (const id of [...from].filter((e) => laneOf[e]! >= 0).sort((a, b) => a - b)) {
     const e = R.edges[id]!, a = pieces[laneOf[e.id]!]!, sign = !!e.sign && /give_way|yield|stop/.test(e.sign);
+    // the roads of a junction meet on one level: that of all of them, else the ground, where a bridge or a tunnel ends (also for who turns round there)
+    const node = R.nodes[e.to]!, level = [...node.in, ...node.out].every((o) => R.edges[o]!.level === e.level) ? e.level : 0;
     for (const w of ways(R, e.id)) {
       if (laneOf[w.edge]! < 0 || turnOf.has(`${e.id}:${w.edge}`)) continue;
       const b = pieces[laneOf[w.edge]!]!, n0 = a.pts.length / 2, p0: XY = [a.pts[(n0 - 1) * 2]!, a.pts[(n0 - 1) * 2 + 1]!], p1: XY = [b.pts[0]!, b.pts[1]!];
@@ -109,7 +111,7 @@ export function addLanes(R: Roads, L: Lanes): void {
       const d = dist(p0, p1), k = w.back ? Math.max(3, d) : Math.max(0.5, d * 0.45);
       const line = cubic(p0, [p0[0] + Math.cos(h0) * k, p0[1] + Math.sin(h0) * k], [p1[0] - Math.cos(h1) * k, p1[1] - Math.sin(h1) * k], p1);
       const into = R.edges[w.edge]!, rank = sign ? 0 : e.round ? RING : rankOf(e);
-      const t = add({ kind: "turn", edge: e.id, to: w.edge, node: e.to, rank, yields: sign, level: e.level === into.level ? e.level : 0, bend: w.back ? Math.PI : turn(h0, h1), s0: 0, s1: 0 }, line, Math.min(e.limit, into.limit));
+      const t = add({ kind: "turn", edge: e.id, to: w.edge, node: e.to, rank, yields: sign, level, bend: w.back ? Math.PI : turn(h0, h1), s0: 0, s1: 0 }, line, Math.min(e.limit, into.limit));
       turnOf.set(`${e.id}:${w.edge}`, t.id); a.next.push(t.id); t.next.push(b.id);
     }
     // the ways on in the map's order of the roads they go into, however the map came: a choice among them is then the same

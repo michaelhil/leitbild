@@ -1,0 +1,12 @@
+{
+  "name": "@leitbild/leitfaden",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "bun run typecheck && bun test tests",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "leitfaden": "bun tools/leitfaden.ts",
+    "release": "bun tools/leitfaden.ts release"
+  }
+}

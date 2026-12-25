@@ -1,0 +1,68 @@
+# The steam generator without its tubes: head, shell, collector, feed ring and pipes, caps. Millimetres; heights count from the top of the vessel's lid, radii from the
+# unit's own axis. Heights and outer sizes are LFR-01's layout to scale; the rest are our own sizes. No drawing of a real steam generator was followed.
+
+[look]
+edge = { value = [1.5, 5, 16], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a broken edge, a soft one, the fillet of a neck." }
+gap = { value = 0.25, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: air between parts that touch." }
+
+round = { value = [72, 40, 16], unit = "count", fine = true, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: into how many flat pieces a round thing is drawn: a large one, one a hand spans, a small one." }
+inside = { value = 1, unit = "count", fine = true, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: 1 draws what lies inside too; 0, in the light version, only the closed outside." }
+
+[head]
+plate = { value = [3, 63], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout to scale: it lies on the lid. Own: from and to." }
+across = { value = 1200, unit = "mm", fact = "flange-diameter", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts say." }
+sheets = { value = [503, 3, -403, -550], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "LFR-01's layout: 0.15 m of insulation hangs under the head, as high as that under the lid. Own: thin steel sheets, with argon between them: radius, thickness, first, last." }
+sheet_count = { value = 5, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+rods = { value = [300, 9], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the rods that carry the sheets: circle, radius." }
+rod_count = { value = 4, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+bolts = { value = [573, 24, 36, 15, 21], unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: circle, thread, across the flats, height of the head, washer (radius)." }
+bolt_count = { value = 24, unit = "count", class = "assumed", basis = "convention", tier = "layout", evidence = "Own." }
+gasket = { value = [543, 557, 2.8], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from and to, thickness." }
+
+[shell]
+wall = { value = 20, unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "critical", evidence = "Own." }
+across = { value = 1050, unit = "mm", fact = "shell-diameter", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts say." }
+z = { value = [-4600, 2.5, 12], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout to scale: ends 1.40 m above the middle of the fuel. Own: thickness of its bottom." }
+inlet = { value = [-2490, -2100, 250], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout to scale: hot lead stands to 3.90 m above the middle of the fuel; the duct from the core is 0.50 wide and 0.40 high. From, to, half width." }
+inlet_at = { value = 80.3, unit = "deg", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout to scale: the way to the core, when the pump stands at 180 degrees." }
+window = { value = [-4050, -3700, 175], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout to scale: window to the pump, 1.95 to 2.30 m above the middle of the fuel, 0.35 wide. From, to, half width." }
+vents = { value = [-860, -780, 25], unit = "mm", range = 40, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: four holes above the lead, so that the gas inside and outside is the same. From, to, half width." }
+vents_at = { value = [20, 125, 215, 325], unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+
+[collector]
+r = { value = [80, 55], unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: 160 mm outside, 25 of wall against 165 bar at 530 degrees." }
+z = { value = [-4472, 800, 26], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: from, to, thickness of its bottom." }
+flange = { value = [104, 758], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the ring at its upper end: radius, from." }
+steam = { value = [43, 620, 740], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: its bore, height, how far out it is drawn." }
+steam_across = { value = 114, unit = "mm", fact = "steam-pipe-diameter", range = 2, class = "assumed", basis = "convention", tier = "layout", evidence = "As the facts say." }
+steam_at = { value = 46, unit = "deg", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: between two feed pipes, away from the pumps beside it." }
+mouth = { value = [5.5, 0.2], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the tubes' mouths in its bore, drawn as dark spots: radius, thickness." }
+cap = { value = [104, 800.5, 856, 54.5, 775], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius, from, to; the lip that reaches into the bore: radius, down to." }
+cap_bolts = { value = [84, 24, 15], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: circle, across the flats, height." }
+cap_bolt_count = { value = 8, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+cap_eye = { value = [16, 9, 40], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the eye to lift it by: radius outside, inside, height." }
+
+[feed]
+pipe = { value = [14, 10, -4472, 330], unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: a feed pipe outside and inside, from, to. 1.2 kg of water a second at 6 m/s." }
+pipe_at = { value = 490.5, unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: in the middle of the ring between the bundle and the shell." }
+neck = { value = [20, 63.5], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the thicker neck above the head: radius, from." }
+ring = { value = [330, 200, 36], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius of the ring, height, bore." }
+ring_across = { value = 89, unit = "mm", fact = "feed-pipe-diameter", range = 2, class = "assumed", basis = "convention", tier = "layout", evidence = "As the facts say." }
+branch = { value = [11, 7.5], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from the ring into the side of each neck: radius outside and inside." }
+inlet = { value = 740, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far out the feedwater pipe is drawn." }
+inlet_at = { value = 75, unit = "deg", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: between two feed pipes, away from the pumps beside it." }
+flange = { value = [78, 26], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: flange at the end of the feedwater and the steam pipe: more than the pipe's radius by a third, thickness." }
+cap = { value = [31, 272, 352, 20.4, 330.5], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a cap: radius, from, to; its bore: radius, up to." }
+
+[thermometer]
+at = { value = 178.4, unit = "deg", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: before the window to the pump; a little behind the plane in which the page cuts, so that it is seen whole." }
+sleeve = { value = [6, 4, -3860, 150], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a thin tube closed below: radius outside and inside, down to before the middle of the window, up to." }
+head = { value = [22, 150, 200], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its box: radius, from, to." }
+
+[ways]
+caps = { value = [[0, 0, 420]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up." }
+collector_cap = { value = [[0, 0, 520]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up." }
+head_bolts = { value = [[0, 0, 300]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up." }
+head = { value = [[0, 0, 5000], [0, -2400, 0]], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own. The whole unit, 4.6 m under its flange: out of the lid, then aside." }
+head_gasket = { value = [[0, 0, 60], [0, -900, 0]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off the lid." }
+shell = { value = [[0, 0, -4700]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Down off the bundle, so that this is seen. In a workshop the unit lies, and the shell is drawn off along the floor." }

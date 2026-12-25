@@ -10,6 +10,7 @@ import type { Manifest } from "./manifest.ts";
 import type { KNode } from "./kinematics.ts";
 import type { Release } from "@shared/components/release";
 import { compose } from "@shared/components/place";
+import type { Storey } from "./building.ts";
 
 /** An opening in a wall. Without `wall`: the door on the south wall and the window on the north wall, the offset measured
  *  east from the west corner. With `wall` (a wall number of the outline, see shared/room-shape.ts): on that wall, the
@@ -27,12 +28,13 @@ export interface RoomDimensions {
   /** The room's outline when it is not the rectangle: its corners [x, y] counter-clockwise (shared/room-shape.ts). */
   outline?: [number, number][];
 }
-/** A placed asset in room coordinates: its part id, label, release, position, yaw and joint pose. */
+/** A placed asset in room coordinates: its part id, label, release, position, yaw and joint pose. z: the height its floor anchor
+ *  stands or hangs at, in metres above the scene's ground; left out at 0, as for everything in a room. */
 export interface AssetPlace {
   id: string;
   label: string;
   release: string;
-  x: number; y: number; yaw: number;
+  x: number; y: number; z?: number; yaw: number;
   pose: Record<string, JointValue>;
 }
 /** Where a standing person aims: a member of a placed asset (a screen's centre for an S_ screen) or another person (its eyes). */
@@ -44,7 +46,7 @@ export interface StandPoints { look?: RoomPoint; left?: RoomPoint; right?: RoomP
 /** A person standing on the room floor at x, y (east, north metres) facing heading (degrees, the yaw sense: 0 east, 90 north).
  *  release: the installed station release whose person package draws and measures this person (a dependency like an
  *  asset's release). */
-export interface StandSpot { x: number; y: number; heading: number; release: string; aims?: StandAims }
+export interface StandSpot { x: number; y: number; /** the height of the floor stood on, left out at 0 */ z?: number; heading: number; release: string; aims?: StandAims }
 /** A hand of a person seated in a plain chair: on its armrest pad, in the lap, resting palm down on a member of a placed
  *  asset (a desk's keyboard or worktop), or pointing at or touching one. Without an aim it rests on the desk the chair stands
  *  at when that is within reach, else on its armrest. */
@@ -123,7 +125,9 @@ export function effectiveLighting(scene: { lighting?: RoomLighting }): RoomLight
 export const ROOM_PEOPLE_MAX = 8;
 export interface RoomRef { part: string; member: string }
 export type RoomPoint = [number, number, number];
-export interface RoomMember { id: string; label: string; controls?: string[]; kind?: "datum" | "part" | "joint" }
+export interface RoomMember { id: string; label: string; controls?: string[]; kind?: "datum" | "part" | "joint"; /** drawn on its own page only: no part of the thing (shared/surroundings.ts) */ around?: true }
+/** How a setting of a whole model is offered: in steps of `step` metres or degrees, or as named choices with their values. */
+export interface Setting { step?: number; choices?: [string, number][] }
 export interface RoomJoint {
   id: string; label?: string; type: JointType; lower: number; upper: number;
   neutral: JointValue; locked?: boolean; assumed?: boolean;
@@ -134,18 +138,21 @@ export interface RoomJoint {
   /** As in the description file (shared/manifest.ts): what moves it, the words for its two ends, and where the component's own page
    *  first shows it when that is not where it is stored. */
   follows?: Follows; says?: [string, string]; shown?: number;
+  /** It is a setting of the whole model (simulations/layouts/index.ts). */
+  setting?: Setting;
 }
 /** A connection point of a release (a D_ datum with a port, shared/manifest.ts ManifestPort); its position is the datum's. */
 export interface RoomPort { id: string; label: string; class: string; dir: "in" | "out" | "both"; wiring: "cord" | "fixed" | "both";
   count: number; load?: number; rating?: number }
 /** The kinds a release is placed as: its first role (assets/<asset>/component.toml). */
-export const KINDS = ["station", "display", "desk", "equipment", "furniture"] as const;
+export const KINDS = ["station", "display", "desk", "equipment", "furniture", "building"] as const;
 /** Whether a release states a role: how general code finds what it needs, never by an asset's name. */
 export const hasRole = (release: Pick<RoomRelease, "roles">, role: string) => !!release.roles?.includes(role);
 /** What Synergon reads of an asset beside its roles: its component.toml's [carried.synergon] table. display-centre: the
  *  member a reading of its display is bound to (shared/assessment.ts); located-by: the parameter records that locate an end
- *  of a sight line, "eye" for the seated eye and a screen's id for that screen (server/assess.ts). */
-export interface RoomCarried { "display-centre"?: string; "located-by"?: Record<string, readonly string[]> }
+ *  of a sight line, "eye" for the seated eye and a screen's id for that screen (server/assess.ts); carries: the asset of the boxes it carries (packages/place/cargo.ts);
+ *  in-a-scene: the parts tagged "surroundings" that a scene shows all the same (shared/surroundings.ts). */
+export interface RoomCarried { carries?: string; "display-centre"?: string; "located-by"?: Record<string, readonly string[]>; "in-a-scene"?: readonly string[] }
 export interface RoomRelease {
   /** kind: the release's first role. variant: "wall" or "freestanding", from the roles wall-mounted and freestanding. roles:
    *  all its asset's roles, in order; carried: what Synergon reads of its asset beside them. */
@@ -157,7 +164,8 @@ export interface RoomRelease {
    *  role seat; the chair binding), when its build has what that binding reads. people: the release is a station and carries
    *  the person packages. A seat without people takes the chair binding, and its person names a release with
    *  people (SitSpot.release). */
-  footprint: { min: [number, number]; max: [number, number] }; seat?: boolean; people?: boolean;
+  footprint: { min: [number, number]; max: [number, number] }; /** its lowest point below its floor anchor, metres, when it hangs below it */ low?: number;
+  /** the floors of a building, from the lowest up (shared/building.ts) */ storeys?: Storey[]; /** the box a building's walls and roof close, over its floor anchor */ inside?: { min: RoomPoint; max: RoomPoint }; /** what one comes to see in a building, for a close view */ near?: { /** where it is looked at from, if the building says: a direction in its own frame */ from?: RoomPoint; label: string; min: RoomPoint; max: RoomPoint }; /** where the front that is taken off a building ends, and the way out of it */ front?: { at: [number, number]; out: [number, number] }; seat?: boolean; people?: boolean;
   /** Where the person packages of a release that has them are served (operator-m/operator-m.avatar.json under it): the digest
    *  of those files, so that a station built again does not make every browser fetch the people again. */
   peopleUrl?: string;
@@ -245,6 +253,6 @@ export function roomVector(yaw:number, local:RoomPoint): RoomPoint {
   return compose({ pos: [0, 0, 0], turn: yaw }, { pos: local }).pos as RoomPoint;
 }
 /** A point of a placed asset's frame in the room: the package's compose, bit for bit the formula before step 5. */
-export function roomPoint(asset: Pick<AssetPlace, "x" | "y" | "yaw">, local: RoomPoint): RoomPoint {
-  return compose({ pos: [asset.x, asset.y, 0], turn: asset.yaw }, { pos: local }).pos as RoomPoint;
+export function roomPoint(asset: Pick<AssetPlace, "x" | "y" | "z" | "yaw">, local: RoomPoint): RoomPoint {
+  return compose({ pos: [asset.x, asset.y, asset.z ?? 0], turn: asset.yaw }, { pos: local }).pos as RoomPoint;
 }

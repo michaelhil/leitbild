@@ -1,0 +1,130 @@
+# One of the transformers that feed a power station's own pumps, fans and lights from the generator's voltage. Fictional: power from a published summary, sizes our own.
+# For understanding and planning, not for carrying out work.
+#
+# Does the value set fit together? (own arithmetic)
+#   current    70 MVA / (1.732 x 24 kV) = 1,684 A in; 35 MVA / (1.732 x 6.9 kV) = 2,929 A out of each low winding.
+#   mass       core and windings 68 + tank and cover 23 + oil 26 + the rest 8 = 125 t.
+#   oil        26 t at 875 kg/m3 = 30 m3.
+#   pit        a fifth of the height of 5.7 m is 1.14 m: 9 + 2 x 1.2 by 5 + 2 x 1.9 m, the sides wider for the walk past the coolers.
+label = "Unit auxiliary transformer"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+limits = { value = "A fictional transformer. Its power follows a published summary; its sizes are our own choice. It is no drawing of a real machine.", label = "Our own, no real plant" }
+function = { value = "Feeds the station's own pumps, fans and lights, either from its generator or, when the turbine has stopped, from the grid through the large transformers. Two equal ones share the load; a third serves the electric boiler and the site.", label = "What it does" }
+sources = { value = [
+  "[1] Maker's summary of the target plant's design, 2003, https://www.apcnean.org.ar/arch/3e139fc91ebe2e675db2194460badc7c.pdf, extract",
+  "[2] Regulator's review of a passive pressurized water reactor, chapter 8, https://www.nrc.gov/reading-rm/doc-collections/nuregs/staff/sr1793/, read",
+  "[3] Page on oil pits for transformers, https://www.powerandcables.com/transformer-bunds, extract",
+], label = "Sources" }
+length = { value = "9 m", range = 0.6, label = "Length", class = "decided", evidence = "Own; found in no open source." }
+width = { value = "5 m", range = 0.5, label = "Width", class = "decided", evidence = "Own, as the length." }
+height = { value = "5.7 m", range = 0.6, label = "Height to the top of the oil conservator", class = "decided", evidence = "Own; 24 kV needs only short bushings." }
+mass = { value = "125 t", range = 15, unit = "t", label = "Mass, filled with oil", class = "computed", evidence = "From 162 t at 100 MVA, a page on a station transformer, extract; the mass goes with the power to the three quarters." }
+rated-power = { value = "70 MVA", label = "Power it may carry all the time", class = "document", evidence = "[1] states it; not confirmed for the latest revision." }
+high-voltage = { value = "24 kV", label = "Voltage of the generator", class = "document", evidence = "[1] states it." }
+low-voltage = { value = "6.9 kV", label = "Voltage of the house", class = "document", evidence = "[1] states it." }
+high-current = { value = "1684 A", unit = "A", label = "Current on the generator side", class = "computed", evidence = "70 MVA at 24 kV." }
+low-current = { value = "2929 A", unit = "A", label = "Current of each low winding", class = "computed", evidence = "Half of 70 MVA at 6.9 kV." }
+low-windings = { value = "2 count", label = "Windings on the house side", class = "document", evidence = "[2] states it." }
+wall-height = { value = "8 m", label = "Height of the fire walls", class = "decided", evidence = "Higher than the oil conservator." }
+spacing = { value = "12 m", label = "From one unit to the next, wall between them", class = "decided", evidence = "As the large transformers beside them." }
+pit = { value = [11.4, 8.8], unit = "m", label = "Length and width of the stone-filled oil pit", class = "computed", evidence = "At least a fifth of the height beyond the transformer on every side ([3])." }
+
+[ports.generator-side]
+kind = "electricalAc"
+dir = "both"
+[ports.house-side]
+kind = "electricalAc"
+dir = "both"
+count = 2
+
+[types.tank]
+is = "machine-part"
+label = "Tank"
+[types.tank.properties]
+function = { value = "Holds the windings under oil. Ribs keep its flat walls straight when it is lifted full and when it is pumped empty." }
+material = { value = "Steel plate, welded, painted" }
+mass = { value = "17 t", range = 5 }
+removable = false
+
+[types.cover]
+is = "machine-part"
+label = "Cover"
+[types.cover.properties]
+function = { value = "Closes the tank and carries the bushings." }
+material = { value = "Steel plate, painted" }
+mass = { value = "6 t", range = 1.5 }
+removable = true
+off-first = { value = ["high-voltage-bushings", "conservator"] }
+before-lifting = { value = ["Dead and earthed on both sides", "Oil pumped out"] }
+
+[types.core-and-windings]
+is = "machine-part"
+label = "Core and windings"
+[types.core-and-windings.properties]
+function = { value = "Three limbs, one for each phase. Round each lie the winding for 24 kV and two separate ones for 6.9 kV, so that a fault behind one leaves the other working." }
+material = { value = "Silicon steel sheet, copper, pressed paper" }
+mass = { value = "68 t", range = 12, class = "computed", evidence = "About what is left of the 125 t after oil, tank and the rest." }
+density = { value = "4800 kg/m3", class = "computed", evidence = "Iron and copper with paper and oil ducts between them, over the volume drawn." }
+removable = true
+off-first = { value = ["cover"] }
+
+[types.high-voltage-bushings]
+is = "machine-part"
+label = "High-voltage bushings"
+[types.high-voltage-bushings.properties]
+function = { value = "Bring in the three phases of the generator, 24 kV and 1.7 kA." }
+material = { value = "Porcelain round copper" }
+mass = { value = "80 kg", range = 25 }
+density = { value = "3000 kg/m3", class = "computed", evidence = "Porcelain with a copper rod in it." }
+count = { value = "3 count" }
+removable = true
+
+[types.cable-boxes]
+is = "machine-part"
+label = "Cable boxes of the house side"
+[types.cable-boxes.properties]
+function = { value = "One for each low winding. From here cables go in the ground to the switchgear of the house." }
+material = { value = "Steel plate; copper cables" }
+mass = { value = "300 kg", range = 100 }
+density = { value = "470 kg/m3", class = "computed", evidence = "300 kg over the 0.64 m3 of the closed box, which is mostly air." }
+count = { value = "2 count" }
+removable = true
+
+[types.conservator]
+is = "machine-part"
+label = "Oil conservator"
+[types.conservator.properties]
+function = { value = "Takes the oil that no longer fits when it warms up, and keeps the tank full when it cools." }
+material = { value = "Steel plate, painted" }
+mass = { value = "900 kg", range = 300 }
+removable = true
+
+[types.coolers]
+is = "machine-part"
+label = "Coolers with their fans"
+[types.coolers.properties]
+function = { value = "Pumps push the hot oil through finned tubes, fans blow air past them. One can fail or be cleaned while the others carry on." }
+material = { value = "Steel frames, tubes with aluminium fins" }
+mass = { value = "1200 kg", range = 350 }
+count = { value = "4 count", class = "decided", evidence = "Four on each of the two sides." }
+density = { value = "1200 kg/m3", class = "computed", evidence = "1,200 kg over the 1 m3 of the finned block, which is mostly air." }
+removable = true
+
+[parts]
+tank = { is = "./tank" }
+cover = { is = "./cover" }
+core-and-windings = { is = "./core-and-windings" }
+high-voltage-bushings = { is = "./high-voltage-bushings" }
+cable-boxes = { is = "./cable-boxes" }
+conservator = { is = "./conservator" }
+coolers-left = { is = "./coolers", label = "Coolers with their fans, left side" }
+coolers-right = { is = "./coolers", label = "Coolers with their fans, right side" }
+
+[carried.synergon]   # the scene it stands in (apps/synergon/scenes/standing.ts)
+scene = "1f0c5a52-7c1e-4b7a-9d53-0a6e2b9c4d03"

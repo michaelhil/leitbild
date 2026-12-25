@@ -25,7 +25,7 @@ make = { value = "Grovberg", label = "Make", class = "decided", evidence = "A fi
 model = { value = "LIV-180", label = "Model", class = "decided", evidence = "Liv is a Norwegian name and means life. 180 is the weight it may have on the road, 18.0 t. A fictional make and model that stands in for the real ones." }
 drawn = { value = "Outline, axles, doors, shutters and lights by pictures of a real one. The marking is general: it is no real fire service's. The equipment behind the shutters, pipes and cables are not drawn.", label = "What is drawn", class = "decided", evidence = "What is looked at from outside and from the driver's seat." }
 # what people look up first
-water = { value = "3000 l", label = "Water in the tank", class = "document", evidence = "[1] As on most Norwegian crew engines of the last years [2] [3]." }
+water = { value = "3000 l", label = "Water in the tank", class = "document", evidence = "[1] As on most Norwegian crew fire engines of the last years [2] [3]." }
 pump-flow = { value = "3500 l/min", label = "Pump, at most, at 10 bar", class = "document", evidence = "[1] It also gives 400 l/min at 40 bar for the hose reel." }
 crew = { value = "4 count", label = "Crew", class = "document", evidence = "[4] The Norwegian rule for a first crew: one leader and three more, one of them the driver." }
 seats = { value = "5 count", label = "Seats", class = "document", evidence = "[1] Two in front, three behind." }
@@ -56,7 +56,7 @@ eye-height = { value = "2.4 m", range = 0.1, label = "Driver's eye above the gro
 reel-flow = { value = "150 l/min", allowed = [100, 200], label = "Hose reel, high pressure", class = "decided", evidence = "[9] Reels of this kind give 100 to 200." }
 nozzle-flow = { value = "230 l/min", allowed = [75, 300], label = "One nozzle on a 38 mm hose", class = "decided", evidence = "[9] A step of the usual nozzles. A crew should be able to reach 200 to 300." }
 hydrant-flow = { value = "1200 l/min", allowed = [1200, 3000], label = "What a hydrant gives", class = "document", evidence = "[10] The least the Norwegian guidance asks for among small houses; 3,000 in towns." }
-mass-beside-parts = { value = "2240 kg", label = "Not among the parts: equipment, fuel, oil", class = "computed", evidence = "What is left of the weight: some 1,800 kg of hoses, breathing sets and tools, and 440 of fuel and oil." }
+mass-beside-parts = { value = "2240 kg", label = "Not among the parts: equipment, fuel, oil", class = "computed", evidence = "What is left of the weight: 1,900 kg of equipment (hoses, breathing sets and tools) and 340 of fuel and oil." }
 sources = { value = [
   "[1] Body maker's page on a crew engine delivered in 2026, with pictures, https://www.egenes.as/ny-mannskapsbil-til-fitjar-brann-og-redning, read",
   "[2] The same maker's page on another one of 2026, https://www.egenes.as/mannskapsbil-til-bergen, read",
@@ -80,7 +80,7 @@ label = "Cab"
 function = { value = "Seats for five, four doors. The driver sits on the left. The crew put on their breathing sets on the way: belts stay on while it drives." }
 material = "Steel, glass"
 mass = { value = "1900 kg", range = 300, evidence = "With seats and what the driver works." }
-density = { value = "480 kg/m3", class = "computed", evidence = "1,900 kg over the 3.98 m³ its shapes hold: the roof and the seats are drawn solid." }
+density = { value = "474 kg/m3", class = "computed", evidence = "1,900 kg over the 4.01 m³ its shapes hold: the roof and the seats are drawn solid." }
 removable = false
 daily-check = "Windows and mirrors clean, belts, horn, radio."
 
@@ -91,7 +91,7 @@ label = "Body"
 function = { value = "Lockers with three shutters on each side for hoses, breathing sets and tools; the tank and the pump stand inside it. Shut before it drives off." }
 material = "Aluminium"
 mass = { value = "2500 kg", range = 400, evidence = "With shutters, shelves and the steps." }
-density = { value = "840 kg/m3", class = "computed", evidence = "2,500 kg over the 2.98 m³ its shapes hold: the box on the roof is drawn solid." }
+density = { value = "837 kg/m3", class = "computed", evidence = "2,500 kg over the 2.99 m³ its shapes hold: the box on the roof is drawn solid." }
 removable = false
 daily-check = "Shutters shut and locked, equipment fast."
 
@@ -99,7 +99,7 @@ daily-check = "Shutters shut and locked, equipment fast."
 is = "machine-part"
 label = "Water tank"
 [types.water-tank.properties]
-function = { value = "The first water, on the vehicle from the start. Walls inside keep it from rushing about. Full, it weighs three tonnes: the engine leans more in a bend and stops later than an empty one." }
+function = { value = "The first water, on the vehicle from the start. Walls inside keep it from rushing about. Full, it weighs three tonnes: the vehicle leans more in a bend and stops later than with an empty tank." }
 material = "Plastic"
 mass = { value = "250 kg", range = 50, evidence = "Empty." }
 density = { value = "83 kg/m3", class = "computed", evidence = "250 kg over the 3.0 m³ it holds: an empty tank of plastic, drawn solid." }
@@ -151,10 +151,10 @@ removable = false
 is = "machine-part"
 label = "Blue light bar"
 [types.blue-light-bar.properties]
-function = { value = "Flashes to all sides: gives way to an engine on an emergency run and warns others at the scene. Smaller blue lights sit in front, on the sides and at the back." }
+function = { value = "Flashes to all sides: asks others to give way on an emergency run and warns others at the scene. Smaller blue lights sit in front, on the sides and at the back." }
 material = "Plastic"
 mass = { value = "20 kg", range = 5, evidence = "With its feet." }
-density = { value = "310 kg/m3", class = "computed", evidence = "20 kg over the 65 l its lamps hold: hollow, drawn solid." }
+density = { value = "299 kg/m3", class = "computed", evidence = "20 kg over the 67 l its lamps hold: hollow, drawn solid." }
 removable = false
 daily-check = "All lights tried."
 
@@ -192,7 +192,7 @@ removable = false
 is = "machine-part"
 label = "Rear axle"
 [types.rear-axle.properties]
-function = { value = "Drives. On snow it spins early; most engines in Norway carry chains, some that swing in by themselves." }
+function = { value = "Drives. On snow it spins early; most fire engines in Norway carry chains, some that swing in by themselves." }
 material = "Steel"
 mass = { value = "1100 kg", range = 200, evidence = "With springs and brakes." }
 removable = false

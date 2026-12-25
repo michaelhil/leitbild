@@ -4,13 +4,15 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RectAreaLightUniformsLib } from "three/addons/lights/RectAreaLightUniformsLib.js";
 import { nodesFromGlb, type KNode } from "../../shared/kinematics.ts";
 import type { Manifest } from "../../shared/manifest.ts";
-import { poseFromRest, withFollowers, type JointValue, type Trs } from "../../shared/pose.ts";
+import { poseFromRest, unseen, withFollowers, type JointValue, type Trs } from "../../shared/pose.ts";
 import type { AssetPlace, RoomLighting, RoomRelease } from "../../shared/room.ts";
 import { LIGHTING } from "./room-lighting-params.ts";
 import { patchLightChunks } from "./light-chunks.ts";
 import { LeanPictures, dropImage } from "./lean-pictures.ts";
+import { layoutOf, settingRows, type SettingRows } from "./setting-rows.ts";
+import type { Layout } from "../../shared/copies.ts";
 
-export interface RoomAsset { source: THREE.Group; manifest: Manifest; nodes: KNode[]; /** its decoded pictures, let go of once the chip has them */ pictures?: LeanPictures }
+export interface RoomAsset { source: THREE.Group; manifest: Manifest; nodes: KNode[]; /** its decoded pictures, let go of once the chip has them */ pictures?: LeanPictures; /** what lays its parts out, for a model whose size is set */ layout?: Layout }
 /** What a screen sheet draws: its built-in picture, a depth-correct hole for the live page under the canvas, or a
  *  texture in the sheet's own material as its glowing picture (a status plate, or a live page's picture), so the
  *  screen glow, the lamps view and tone mapping apply, the curve is followed and nearer things hide it. */
@@ -44,12 +46,19 @@ function edges(mesh: THREE.Mesh, edge: DesignEdges | undefined) {
   let lines = mesh.userData.designEdges as THREE.LineSegments | undefined;
   if (edge && !lines) {
     let g = EDGES.get(mesh.geometry);
-    if (!g) EDGES.set(mesh.geometry, g = new THREE.EdgesGeometry(mesh.geometry, edge.angle));
+    if (!g) { const lined = g = new THREE.EdgesGeometry(mesh.geometry, edge.angle); EDGES.set(mesh.geometry, g); mesh.geometry.addEventListener("dispose", () => lined.dispose()); }
     lines = new THREE.LineSegments(g, edge.material);
     lines.name = "design-edges"; lines.raycast = () => {}; lines.matrixAutoUpdate = false;
     mesh.add(lines); mesh.userData.designEdges = lines;
   }
   if (lines) lines.visible = !!edge;
+}
+/** A mesh with another shape than before: its lines are drawn anew. */
+function relined(mesh: THREE.Mesh) {
+  const lines = mesh.userData.designEdges as THREE.LineSegments | undefined;
+  if (!lines) return;
+  lines.removeFromParent(); delete mesh.userData.designEdges;
+  edges(mesh, (mesh.userData.designLook as THREE.Material | undefined)?.userData.edges as DesignEdges | undefined);
 }
 export interface PlanPart { id: string; path: string; fill: string; top: number }
 
@@ -84,16 +93,17 @@ function leanModel(release: RoomRelease, data: ArrayBuffer, textures: THREE.Text
   return pictures;
 }
 
-export async function loadRoomAsset(release: RoomRelease): Promise<RoomAsset> {
-  const [model, description] = await Promise.all([fetch(release.modelUrl), fetch(release.manifestUrl)]);
+/** Loads a release's model, or with `light` its lighter version (the same frames, joints and manifest), which the release must have. */
+export async function loadRoomAsset(release: RoomRelease, light = false): Promise<RoomAsset> {
+  const [model, description, layout] = await Promise.all([fetch(light ? release.lightUrl! : release.modelUrl), fetch(release.manifestUrl), layoutOf(release.asset)]);
   if (!model.ok || !description.ok) throw new Error(`Cannot load ${release.label} ${release.version} (${model.status}/${description.status}).`);
   const [data, manifest]: [ArrayBuffer, Manifest] = await Promise.all([model.arrayBuffer(), description.json()]);
   if (crypto.subtle) {
     const hash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", data)), b => b.toString(16).padStart(2, "0")).join("");
-    if (hash !== manifest.glb.sha256) throw new Error(`Geometry and manifest disagree for ${release.label} ${release.version}.`);
+    if (hash !== (light ? (manifest as Manifest & { light?: { sha256: string } }).light?.sha256 : manifest.glb.sha256)) throw new Error(`Geometry and manifest disagree for ${release.label} ${release.version}.`);
   }
   const source = await parseModel(release, data);
-  return { source, manifest, nodes: nodesFromGlb(new Uint8Array(data)), pictures: leanModel(release, data, modelTextures(source)) };
+  return { source, manifest, nodes: nodesFromGlb(new Uint8Array(data)), pictures: leanModel(release, data, modelTextures(source)), layout };
 }
 
 export function disposeRoomAsset(asset: RoomAsset) {
@@ -109,7 +119,7 @@ export function disposeRoomAsset(asset: RoomAsset) {
     for (const value of Object.values(mat)) if (value instanceof THREE.Texture) textures.add(value);
     mat.dispose();
   }
-  for (const g of geometry) { EDGES.get(g)?.dispose(); g.dispose(); }
+  for (const g of geometry) g.dispose();
   for (const t of textures) t.dispose();
 }
 
@@ -176,12 +186,19 @@ export class PlacedAsset {
   /** Lamp surfaces (materials named light_*) whose glow follows a lamp colour set in the scene's lighting. */
   private readonly lampGlow: THREE.MeshStandardMaterial[] = [];
   readonly rest = new Map<string, Trs>();
+  /** The parts that are not there in the pose it stands in (the manifest's `seen`, shared/pose.ts unseen). Their meshes are off three's layer 0,
+   *  which the camera, a raycaster and the shadows all ask for: not drawn, not picked, no shadow, and `visible` stays what a page or a user made it. */
+  private gone = new Set<string>();
+  /** Counts up whenever other parts are there than before: a page that keeps more than the meshes by a part's state looks again then. */
+  shift = 0;
   planParts: PlanPart[] = [];
+  /** Of a model whose size is set. */
+  readonly rows?: SettingRows;
   private poseKey?: string;
   private planKey?: string;
   private projections=new Map<THREE.Mesh,{matrix:THREE.Matrix4;part:PlanPart}>();
 
-  constructor(readonly asset: RoomAsset, readonly release: RoomRelease, readonly id: string) {
+  constructor(readonly asset: RoomAsset, readonly release: RoomRelease, readonly id: string, /** drawn from its lighter version */ readonly light = false) {
     this.model = asset.source.clone(true);
     this.holder.name = id;
     this.holder.add(this.modelFrame);
@@ -213,14 +230,26 @@ export class PlacedAsset {
       const light = screenLight(mesh);
       if (light) { mesh.add(light); this.screenLights.push(light); }
     }
+    if (asset.layout) this.rows = settingRows(this, asset.layout, new Set(release.joints.flatMap(j => j.setting ? [j.id] : [])));
     for (const j of asset.manifest.joints) {
       const o = this.objects.get(j.id);
       if (o) this.rest.set(j.id, { t: o.position.toArray(), q: o.quaternion.toArray() });
     }
+    this.see({});
+  }
+
+  /** Whether a mesh's part is there in the pose it stands in. */
+  there(mesh: THREE.Object3D) { return !this.gone.has(mesh.userData.roomMember); }
+  private see(values: Record<string, JointValue>) {
+    const { components, surfaces, joints } = this.asset.manifest;
+    const now = unseen([...components ?? [], ...surfaces ?? []], joints ?? [], values);
+    if (now.size !== this.gone.size || [...now].some(id => !this.gone.has(id))) this.shift++;
+    this.gone = now;
+    for (const mesh of this.parts) if (this.there(mesh)) mesh.layers.enable(0); else mesh.layers.disable(0);
   }
 
   apply(i: AssetPlace,project=true) {
-    this.holder.position.set(i.x, 0, -i.y);
+    this.holder.position.set(i.x, i.z ?? 0, -i.y);
     this.holder.rotation.y = THREE.MathUtils.degToRad(i.yaw);
     const nextPose = JSON.stringify(i.pose);
     if (this.poseKey !== nextPose) {
@@ -233,6 +262,11 @@ export class PlacedAsset {
     }
   }
 
+  /** A model whose size is set: its parts are laid anew for these settings. */
+  size(pose: AssetPlace["pose"]) {
+    for (const mesh of this.rows?.set(pose as Record<string, number>) ?? []) { this.projections.delete(mesh); relined(mesh); }
+  }
+
   private pose(given: Record<string, JointValue>) {
     const values = withFollowers(this.asset.manifest.joints, given);
     for (const joint of this.asset.manifest.joints) {
@@ -242,12 +276,13 @@ export class PlacedAsset {
       o.position.fromArray(trs.t);
       o.quaternion.fromArray(trs.q);
     }
+    this.see(values);
   }
 
   private plan(): PlanPart[] {
     this.holder.updateWorldMatrix(true, true);
     const inverse = this.holder.matrixWorld.clone().invert(), mat = new THREE.Matrix4();
-    return this.parts.map(mesh => {
+    return this.parts.filter(mesh => this.there(mesh)).map(mesh => {
       mat.multiplyMatrices(inverse, mesh.matrixWorld);
       const cached=this.projections.get(mesh);
       if (cached?.matrix.equals(mat)) return cached.part;
@@ -365,6 +400,7 @@ export class PlacedAsset {
 
   dispose() {
     this.holder.removeFromParent();
+    this.rows?.dispose();
     for (const l of this.lamps) if (l instanceof THREE.SpotLight) l.shadow.dispose();
     for (const mesh of this.parts) {
       for (const m of ownList(mesh)) m.dispose();

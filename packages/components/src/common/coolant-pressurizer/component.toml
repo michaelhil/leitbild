@@ -22,7 +22,7 @@ mass = { value = "88.7 t", range = 5, unit = "t", label = "Mass, empty, with hea
 operating-pressure = { value = "15.5 MPa", range = 0.1, label = "Pressure in service, absolute", class = "document", evidence = "[3] 2,250 psi, absolute; the plant simulation holds the same." }
 operating-temperature = { value = "618 K", range = 1, label = "Temperature of water and steam in service", class = "computed", evidence = "345 °C: water boils there at 15.5 MPa. The water in the loops is some 20 to 55 K cooler and does not boil." }
 design-pressure = { value = "17.13 MPa(g)", unit = "MPa(g)", range = 0.1, label = "Design pressure, gauge", class = "document", evidence = "[1] 2,485 psi, gauge." }
-heat-loss = { value = "150 kW", unit = "kW", allowed = [80, 215], label = "Heat it loses to the room", evidence = "One plant measured 183 kW where its papers had said 83, and another reckons with 213 at most; seen in search extracts only. Some heaters stay on all the time to make up for it. The plant simulation loses none." }
+heat-loss = { value = "150 kW", unit = "kW", allowed = [80, 215], label = "Heat it loses to the room", evidence = "One plant measured 183 kW where its papers had said 83, and another reckons with 213 at most. Neither was read in the document itself: both are known only from a line of it in a search result. Some heaters stay on all the time to make up for it. The plant simulation loses none." }
 # the level, as the plant's control room reads it
 level = { value = "55 %", unit = "%", allowed = [25, 60], label = "Level at full power", class = "decided", evidence = "As the plant simulation's pressurizer, which counts the share of the room inside; published: 60 % of the room is water at full power [1]." }
 level-zero-power = { value = "25 %", unit = "%", range = 1, label = "Level with the reactor shut down and hot", class = "document", evidence = "[1] The set point then; the plant simulation has the same. In between it rises with the temperature of the loops, whose water takes more room as it warms." }
@@ -36,12 +36,12 @@ heaters-backup = { value = "1.4 MW", range = 0.02, label = "Backup heaters, toge
 heater-rod-diameter = { value = "22 mm", unit = "mm", range = 1, label = "Heater rod, thickness", class = "document", evidence = "[2] And the same in a patent [5]." }
 heater-heated-length = { value = "1.1 m", range = 0.1, label = "Part of the rod that heats", class = "document", evidence = "[5] For a rod that reaches 2.15 m into the vessel." }
 # spray
-spray-flow = { value = "39 kg/s", range = 3, label = "Spray, both valves open", class = "document", evidence = "[1] 840 gallons a minute, at the temperature of the cold leg; [3] states 900. The plant simulation can ask for 120, which is more than we found for any plant." }
+spray-flow = { value = "39 kg/s", range = 3, label = "Spray, both valves open", class = "document", evidence = "[1] 840 gallons a minute, at the temperature of the cold side of the loops; [3] states 900. The plant simulation can ask for 120, which is more than was found for any plant." }
 spray-bypass = { value = "0.09 kg/s", allowed = [0.05, 0.2], label = "Spray that always runs", class = "document", evidence = "[1] One gallon a minute past each of the two valves. It keeps the pipe and the nozzle warm." }
 # relief and safety
 relief-opens = { value = "16.2 MPa", range = 0.1, label = "Relief valve opens, absolute", class = "document", evidence = "[9] 2,335 psi, gauge; the plant simulation's relief path has the same." }
-relief-closes = { value = "15.85 MPa", allowed = [15.8, 16.07], label = "Relief valve closes again, absolute", class = "decided", evidence = "As the plant simulation's relief path. A published four-loop plant has 2,315 psi, gauge, 16.06 MPa: a much smaller step." }
-relief-flow = { value = "26.5 kg/s", range = 0.5, label = "Steam through one open relief valve", class = "document", evidence = "[1] 210,000 pounds an hour. Published plants have two such valves; the plant simulation has one path, and one is drawn here." }
+relief-closes = { value = "15.85 MPa", allowed = [15.8, 16.07], label = "Relief valve closes again, absolute", class = "decided", evidence = "As the plant simulation's relief path. One published four-loop plant has 2,315 psi, gauge, 16.06 MPa (its source was not noted): a much smaller step." }
+relief-flow = { value = "26.5 kg/s", range = 0.5, label = "Steam through one open relief valve", class = "document", evidence = "[1] 210,000 pounds an hour. Published plants have two such valves; the plant simulation has one path, and one line to it is drawn here, without the valve." }
 block-valve-time = { value = "10 s", allowed = [8, 25], label = "Time the block valve takes to shut", class = "decided", evidence = "As the plant simulation's block valve." }
 safety-opens = { value = "17.24 MPa", range = 0.17, label = "Safety valves open, absolute", class = "document", evidence = "[1] 2,485 psi, gauge; the plant simulation has the same." }
 safety-flow = { value = "158.8 kg/s", range = 1, label = "Steam through the three safety valves together", class = "document", evidence = "[1] 420,000 pounds an hour each; the plant simulation has the same." }
@@ -81,7 +81,7 @@ surge-line-cycles = { unit = "count", label = "How often the surge line may be s
 [carried.leitbild]
 plant = ["pressurizer"]
 name = "The pressurizer, with its heaters, spray, relief path and safety valves"
-note = "The plant opens one relief valve, published plants have two of this size. Its spray can reach 120 kg/s, this one 39."
+note = "The plant simulation opens one relief valve; published plants have two of this size. Its spray can reach 120 kg/s, the spray of this pressurizer 39."
 [carried.leitbild.values]
 operating-pressure = { plant = 15.5, key = "nominalPressureMPa" }
 volume = { plant = 51, key = "volumeM3" }
@@ -144,7 +144,7 @@ label = "Heater support plates"
 [types.support-plates.properties]
 function = { value = "Hold the long heater rods apart, so that the water rushing in and out does not shake them. The open middle lets the water pass." }
 material = "Stainless steel"
-count = { value = "2 count", evidence = "[1] Two plates in its figure 3.2-7." }
+count = { value = "2 count", class = "document", evidence = "[1] Two plates in its figure 3.2-7." }
 mass = { value = "300 kg", range = 100, class = "computed", evidence = "From the sizes drawn." }
 removable = false
 
@@ -171,12 +171,12 @@ removable = true
 off-first = ["heater-plug"]
 holds-pressure = true
 leaves-open = true
-before-lifting = { value = ["Heater breakers locked off", "Every line that can bring water or gas in locked off", "Vessel drained and dry", "Surge nozzle plugged", "The right heater marked, found by measuring"] }
+before-lifting = { value = ["Heater breakers locked off", "Every line that can bring water or gas in locked off", "Vessel drained and dry", "Surge nozzle shuttered", "The right heater marked, found by measuring"] }
 before-refitting = { value = ["Sleeve clean, measured and without a crack", "New heater tested on the bench"] }
 
 [types.heater-sleeve]
 is = "machine-part"
-label = "Its sleeve"
+label = "Sleeve of the heater"
 [types.heater-sleeve.properties]
 function = { value = "The short pipe under the bottom into which this heater is welded. It is part of the vessel and stays there; its end is cut to shape for the new weld." }
 material = "Stainless steel"
@@ -185,14 +185,14 @@ removable = false
 
 [types.heater-plug]
 is = "machine-part"
-label = "Its plug"
+label = "Plug of the heater"
 [types.heater-plug.properties]
 function = { value = "Brings the current. It has to stand the heat under the vessel." }
 material = "Steel, ceramic, copper"
 mass = { value = "1 kg", range = 0.5 }
 density = { value = "5000 kg/m3", range = 1500, evidence = "Steel and copper round ceramic." }
 removable = true
-before-lifting = { value = ["Heater breakers locked off"] }
+before-lifting = { value = ["Heater breakers locked off", "Cables of this heater and its neighbours tested dead at their plugs"] }
 
 [types.manway-cover]
 is = "machine-part"
@@ -257,7 +257,7 @@ label = "Safety valves"
 [types.safety-valves.properties]
 function = { value = "The last guard of the whole reactor system against too much pressure. A spring holds each shut; nobody can hold them shut or block them off. Drawn plainly, without what holds them up and without the pipes behind them, which lead to a tank half full of cold water." }
 material = "Steel"
-count = { value = "3 count", evidence = "[1]" }
+count = { value = "3 count", class = "document", evidence = "[1] The number it states." }
 mass = { value = "480 kg", range = 150 }
 density = { value = "5500 kg/m3", range = 1500, evidence = "What such a valve weighs over the room it takes; drawn as a closed body." }
 removable = false
@@ -268,7 +268,7 @@ label = "Safety valve lines"
 [types.safety-lines.properties]
 function = { value = "One from the vessel to each safety valve. Each dips below its valve: the water that stays in the dip keeps the steam off the valve's seat." }
 material = "Stainless steel"
-count = { value = "3 count", evidence = "[1]" }
+count = { value = "3 count", class = "document", evidence = "[1] The number it states." }
 removable = false
 
 [types.level-lines]

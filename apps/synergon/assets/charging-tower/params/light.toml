@@ -1,0 +1,16 @@
+# The light version, for a tower seen from across the berth (spec/rig.toml [light], generator/light.ts): other numbers, in each record's own unit,
+# only for records that say how finely something is drawn (`fine = true` there).
+
+[body]
+close = 0
+
+[base]
+corners = 6
+
+[arm]
+bevel = 0
+corners = 6
+
+[gate]
+ribs = 6
+corners = 6

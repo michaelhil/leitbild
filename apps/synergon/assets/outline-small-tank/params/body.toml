@@ -1,0 +1,7 @@
+# Feed tank in outline. Metres.
+[body]
+shell = { value = [10.5, 1.4], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: length, radius, for 40 cubic metres of water with room above it." }
+axis = { value = 2.0, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: height of its axis." }
+head = { value = [1.6, 0.7, 4.8], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the head on top: place, radius, upper end." }
+saddles = { value = [-3, 3], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: places." }
+saddle = { value = [0.5, 2.2], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: length along and width." }

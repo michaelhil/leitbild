@@ -1,0 +1,6 @@
+# The lights of a vessel that is towed: sidelights and a sternlight (the collision regulations, rule 24 e).
+[lamps]
+side = { value = [43.0, 13.2], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: at the bow, near each side." }
+stern = { value = [-44.5, 0.0], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: at the stern, in the middle." }
+up = { value = 2.0, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: over the deck, on a post." }
+lens = { value = [0.12, 0.25, 0.07], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a lens's radius and height, and its post's side." }

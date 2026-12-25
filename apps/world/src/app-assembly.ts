@@ -5,8 +5,19 @@ import { electricGridReferenceDatasetBuilders } from './plugins/electric-grid/re
 import { processPlantPlugin } from './plugins/process-plant/plugin.ts'
 import { physicalLayoutPlugin } from './plugins/physical-layout/plugin.ts'
 import { weatherPlugin } from './plugins/weather/plugin.ts'
+import { trafficPlugin } from './plugins/traffic/plugin.ts'
+import { createTrafficRuntimeAdapter } from './plugins/traffic/runtime.ts'
 import { situationMonitorPlugin } from './plugins/situation-monitor/plugin.ts'
 import { createSituationMonitorRuntimeAdapter } from './plugins/situation-monitor/runtime.ts'
+import { maritimePlugin } from './plugins/maritime/plugin.ts'
+import { createMaritimeRuntimeAdapter } from './plugins/maritime/runtime.ts'
+import { sharedPlacePlugin } from './plugins/shared-place/plugin.ts'
+import { createSharedPlaceRuntimeAdapter } from './plugins/shared-place/runtime.ts'
+import { railwayPlugin } from './plugins/railway/plugin.ts'
+import { publishedLines } from './plugins/railway/line/published.ts'
+import { createRailwayRuntimeAdapter } from './plugins/railway/runtime.ts'
+import { firePlugin } from './plugins/fire/plugin.ts'
+import { createFireRuntimeAdapter } from './plugins/fire/runtime.ts'
 import type { RoutingAdapter } from './routing/protocol.ts'
 import type { PluginRuntimeAdapter } from './simulation/protocol.ts'
 import { validateWorldAssembly } from './core/plugins/assembly.ts'
@@ -30,8 +41,13 @@ export const worldPlugins: ReadonlyArray<WorldPlugin> = [
   fieldworkPlugin,
   weatherPlugin,
   situationMonitorPlugin,
+  sharedPlacePlugin,
   processPlantPlugin,
   physicalLayoutPlugin,
+  trafficPlugin,
+  railwayPlugin,
+  firePlugin,
+  maritimePlugin,
   withReferenceDatasetBuilders(electricGridPlugin, electricGridReferenceDatasetBuilders),
 ]
 
@@ -47,8 +63,13 @@ export const createWorldApplicationAssembly = (config: {
       createFieldworkPluginRuntimeAdapter({ routing: config.routing }),
       createLocalWeatherPluginRuntimeAdapter(),
       createSituationMonitorRuntimeAdapter(),
+      createSharedPlaceRuntimeAdapter(),
       createLocalProcessPlantPluginRuntimeAdapter(),
       createLocalElectricGridPluginRuntimeAdapter(),
+      createTrafficRuntimeAdapter(),
+      createRailwayRuntimeAdapter(publishedLines),
+      createFireRuntimeAdapter(),
+      createMaritimeRuntimeAdapter(),
     ]
   return validateWorldAssembly({ plugins: worldPlugins, runtimeAdapters })
 }

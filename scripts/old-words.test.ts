@@ -7,14 +7,13 @@ import { hasOwnCheck } from './own-check.ts'
  */
 const oldWords: ReadonlyArray<{ readonly old: RegExp; readonly now: string; readonly except?: RegExp }> = [
   { old: /einsatz/i, now: 'Fieldwork' },
-  { old: /simulation[ -]?runs?(?!ning|time)/i, now: 'scene', except: /\.rs$|wipe-old-runs|AGENTS\.md$/ },
+  { old: /simulation[ -]?runs?(?!ning|time)/i, now: 'scene', except: /\.rs$|AGENTS\.md$/ },
   // The English word stays where it is not ours: the procedures' own examples, Planning's frozen
-  // case, the reactor's Rust (its text is part of its digest), the script that removes the old folders by the names they have, and
-  // the instructions for assistants, which only the owner changes.
-  { old: /scenario/i, now: 'scene, prepared scene or compiled scene', except: /^packages\/procmd\/|train-a-case-v0\.2\.json$|\.rs$|wipe-old-runs|AGENTS\.md$/ },
+  // case, the reactor's Rust (its text is part of its digest), and the instructions for assistants, which only the owner changes.
+  { old: /scenario/i, now: 'scene, prepared scene or compiled scene', except: /^packages\/procmd\/|train-a-case-v0\.2\.json$|\.rs$|AGENTS\.md$/ },
   // A battery pack or the pressed pack of plates in a heat exchanger is another thing. The reference designs keep their text and
   // their wiki address, world/packs/process-plant/reference-designs: LD-01's evidence names wiki commits that hold its pages there.
-  { old: /(?<![a-zA-Z])packs?(?![a-z]|(?:\/|%2F)process-plant(?:\/|%2F)reference-designs)|Packs?(?![a-z])|(?<![A-Z])PACKS?(?![A-Z])/, now: 'plugin', except: /^packages\/(components\/src\/common|street)\/|^packages\/components\/tests\/cooling-water-heat-exchanger|reference-design|scripts\/ld01-|map-symbols\/catalog\.json$|^apps\/world\/native\/|AGENTS\.md$|packs-to-plugins/ },
+  { old: /(?<![a-zA-Z])packs?(?![a-z]|(?:\/|%2F)process-plant(?:\/|%2F)reference-designs)|Packs?(?![a-z])|(?<![A-Z])PACKS?(?![A-Z])/, now: 'plugin', except: /^packages\/(components\/src\/common|street|sea)\/|^packages\/components\/tests\/cooling-water-heat-exchanger|reference-design|scripts\/ld01-|map-symbols\/catalog\.json$|^apps\/world\/native\/|AGENTS\.md$/ },
 ]
 /** This test names them, and bun.lock holds other people's names. An app with a check of its own keeps its own words (OWN_CHECK). */
 const speakOfThem = new Set(['scripts/old-words.test.ts', 'bun.lock'])

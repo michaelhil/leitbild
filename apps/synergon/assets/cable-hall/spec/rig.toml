@@ -1,0 +1,38 @@
+# The orange and white hall by the quay of a cable works: a tall hall, a low front before its south end, an annex against its west side. The outside only.
+# Its facts are the shared component's (packages/components/src/common/cable-hall). Fictional in name: it bears no mark and no word.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the floor under the middle of the TALL hall; X points along it, away from the low front.
+# At Halden X is north: the low front lies at -X, the annex at +Y, the side to the water is -Y. All walls go 2 m down under the floor, for a yard that is not level.
+# No [ways] and no clearance: nothing of it moves or comes off.
+
+asset = "cable-hall"
+title = "Hall by the quay, orange and white"
+frame = "Metres, right-handed, Z up. The origin is on the floor under the middle of the tall hall; X points along it, away from the low front."
+groups = ["hall"]
+stage = { min = [-52, -20, -2], max = [32, 32, 35] }
+
+[light]
+groups = ["hall"]
+triangles = 3500
+
+[materials]
+sheet_orange = { color = "#e6641c", metallic = 0.0, roughness = 0.60 }
+sheet_white  = { color = "#e8eae9", metallic = 0.0, roughness = 0.55 }
+steel_white  = { color = "#f1f1ee", metallic = 0.0, roughness = 0.55 }
+wall_dark    = { color = "#6f767b", metallic = 0.1, roughness = 0.70 }
+gate_dark    = { color = "#2a2e31", metallic = 0.1, roughness = 0.60 }
+glass_dark   = { color = "#22282d", metallic = 0.0, roughness = 0.15 }
+roof_grey    = { color = "#8d8b86", metallic = 0.0, roughness = 0.95 }
+
+[nodes]
+C_cable_hall = { label = "Hall by the quay, orange and white", assembly = true }
+D_floor = { parent = "C_cable_hall", label = "On the floor, under the middle of the tall hall" }
+D_top = { parent = "C_cable_hall", label = "Middle of the tall hall's roof", pos = ["0", "0", "main.roof"] }
+C_walls = { parent = "C_cable_hall", group = "hall", label = "Walls" }
+C_panels = { parent = "C_cable_hall", group = "hall", label = "White panels" }
+C_orange_bays = { parent = "C_cable_hall", group = "hall", label = "Orange end bays and roof band" }
+C_bracing = { parent = "C_cable_hall", group = "hall", label = "White posts and bracing" }
+C_roof = { parent = "C_cable_hall", group = "hall", label = "Roof" }
+C_low_front = { parent = "C_cable_hall", group = "hall", label = "Low front" }
+C_openings = { parent = "C_low_front", group = "hall", label = "Windows and gate of the low front" }
+C_annex = { parent = "C_cable_hall", group = "hall", label = "Annex" }

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import type { OperationalObject } from '../../../core/model/index.ts'
 import { minMapWidthPx, minRideWidthPx, rideLayoutFor, panelBottomClearancePx } from './dispatch-layout.ts'
-import { createPlaceTeller, RIDE_ORIGIN, rideMessage, rideWordOf, type HandPlace } from './ride-along.ts'
+import { carRideMessage, createPlaceTeller, RIDE_ORIGIN, rideMessage, restMessage, rideWordOf, type HandPlace } from './ride-along.ts'
 
 const unit = (spatial: object): OperationalObject => ({ id: 'a1', kind: 'mobile_entity', label: 'A1', pluginData: { type: 'unit', side: 'blue', load: { crate: 2 } }, spatial: { frame: { kind: 'wgs84' }, ...spatial } }) as unknown as OperationalObject
 const position = { point: { type: 'Point', coordinates: [11.4, 59.1] }, observedAt: '2026-12-22T10:00:00.000Z', speedMps: 14 }
@@ -27,6 +27,7 @@ describe('What the ride tells the framed page', () => {
     expect(rideMessage(unit({ position }), false)!.vehicles[0]).toEqual({ id: 'a1', at: [11.4, 59.1], when: Date.parse(position.observedAt), speed: 14, flies: false })
     expect(rideMessage(unit({}), false)).toBeNull()
   })
+  test('that nobody looks is one word alone', () => { expect(restMessage).toEqual({ type: 'rest' }) })
   test('only the frame itself, at Synergon\'s address, is heard', () => {
     const frame = {}
     const said = { origin: RIDE_ORIGIN, source: frame, data: { type: 'ready' } }
@@ -63,6 +64,18 @@ describe('What the ride tells the framed page', () => {
     answer()
     await teller.settled()
   })
+})
+
+describe('The ride with a car of the background traffic', () => {
+  const marks = [['car1', 11.39, 59.125, 90, 10], ['car2', 11.391, 59.125, 270, 10], ['far', 11.41, 59.125, 0, 10]] as const
+  const moved = { pluginId: 'traffic', at: '2026-12-23T04:00:00.000Z', marks: marks.map(mark => [...mark] as [string, number, number, number, number]), people: [['person1', 11.3901, 59.125, 0, 1.3], ['person2', 11.4, 59.125, 0, 1.3]] as [string, number, number, number, number][], labels: {} }
+  test('the page is told of the cars near it, the nearest first, and which one to be behind', () => {
+    expect(carRideMessage('car1', moved, [], () => undefined)).toEqual({
+      type: 'set', eye: { from: 'behind', car: 'car1' }, vehicles: [], cars: { when: Date.parse(moved.at), marks: [moved.marks[0]!, moved.marks[1]!], people: [moved.people[0]!] },
+    })
+  })
+  test('one walks along with a person as one rides along with a car', () => { expect(carRideMessage('person1', moved, [], () => undefined)!.eye).toEqual({ from: 'behind', car: 'person1' }) })
+  test('nothing is told once it is gone', () => { expect(carRideMessage('car9', moved, [], () => undefined)).toBeNull() })
 })
 
 describe('Where the ride lies', () => {

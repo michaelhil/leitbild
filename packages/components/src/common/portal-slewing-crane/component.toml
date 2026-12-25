@@ -1,0 +1,212 @@
+# A small harbour crane on a rail portal, as it stands on the cargo pier of a small port: four bent legs astride a lorry lane, a turning house with the driver's cab, and a lattice
+# boom held by ropes from a frame on the house. Fictional in name: it stands in for the crane on the cargo pier at Horten, of which the port publishes one number, 20 t [1]. Its
+# sizes are those of the class [2] [3], fitted to a photograph [4] whose scale the national laser survey gives [5]. For understanding, planning and practice; nothing here
+# replaces the manual of a real crane.
+#
+# Heights are told from the top of the rails, reach from the axis it turns about.
+#
+# Does the value set fit together? (own arithmetic)
+#   reach      foot 2.0 m before the axis and 27 m of boom: 2.0 + 27 cos 26 = 26.3 m, and 2.0 + 27 cos 79 = 7.2 m.
+#   head       13.3 + 27 sin 26 = 25.1 m and 13.3 + 27 sin 79 = 39.8 m. The photograph shows it luffed in at about 39.7 m.
+#   standing   it tips about a rail, 5.25 m from the axis. At full reach 20 t pull outwards with 20 x (26.3 - 5.25) = 421 tm and the boom (8.5 t, middle at 14 m) with 75 tm; the
+#              other 149 t hold with at least 5.25 x 149 = 782 tm, the counterweight behind the axis with more: about 1.6 times what pulls.
+#   wheels     158 t on 16 wheels are 9.9 t each, standing empty.
+label = "Portal slewing crane"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight."
+
+[properties]
+function = { value = "Lifts steel, timber, boxes and machines between a ship at the quay and lorries or the ground: it turns, and its boom goes up and down.", label = "What it does" }
+make = { value = "Grovberg", label = "Make", class = "decided", evidence = "A fictional make and model that stands in for the real ones." }
+model = { value = "SVING 20", label = "Model", class = "decided", evidence = "Sving is Norwegian for a turn; 20 is the load in tonnes. A fictional make and model that stands in for the real ones." }
+drawn = { value = "Outline and sizes by a photograph, the laser survey and the sheets of the class; colours, house and fittings are the make's own. It turns and its boom goes up and down with its ropes; the hook hangs on a short rope and stays upright. Travel and hoist do not move.", label = "What is drawn", class = "decided", evidence = "What this component is for: to be recognised on its pier, near and from far away." }
+not-drawn = { value = "The machines inside the house, cables and pipes, the long rope a load would hang on, the bars by which the boom hangs over its outer quarter, the rail in the quay", label = "What is not drawn", class = "decided", evidence = "Out of sight or too thin to be seen; the rail belongs to the quay." }
+# what people look up first
+load = { value = "20 t", label = "Load on the hook, at most", class = "document", evidence = "[1] The port: a portal crane of 20 tonnes at quay 1." }
+reach = { value = "26 m", range = 3, label = "Reach from the axis it turns about", class = "computed", evidence = "From the boom's length and lowest angle. The class carries 20 t out to 25 m and reaches 32 to 36 m [2] [3]." }
+reach-least = { value = "7 m", range = 1, label = "Nearest reach, boom luffed in", class = "computed", evidence = "From the boom's length and steepest angle; the class 8 to 10 m [2] [3]." }
+boom-length = { value = "27 m", range = 3, label = "Boom, from its foot to the hoist's sheave", class = "computed", evidence = "Scaled from [4]: luffed in, its head stands about 39.7 m over the quay." }
+height = { value = "23 m", range = 1.5, label = "Height of the frame on the house, with its light", class = "computed", evidence = "Scaled from [4]." }
+height-raised = { value = "40.7 m", range = 2, label = "Height, boom luffed in, with the light on its head", class = "computed", evidence = "13.3 m to the boom's foot and 27 m of boom at 79 degrees, and its head." }
+mass = { value = "158 t", range = 30, label = "Weight", evidence = "Own estimate. A larger one for 64 t weighs 165 t [6]." }
+# where it stands
+gauge = { value = "10.5 m", range = 1.5, label = "Between the rails", class = "document", evidence = "[2] [3], the usual gauge of the class; in the survey the real crane's feet stand 9 to 10.5 m apart [5]." }
+length = { value = "14.6 m", range = 1.5, label = "Along the quay, over the buffers", class = "computed", evidence = "10.5 m between the corners [2]; bogies and buffers own." }
+quay-edge = { value = "2.5 m", range = 1, label = "From the waterside rail to the quay's edge", evidence = "Own estimate; in the survey the real crane's feet stand 1 to 3 m behind the edge [5]." }
+clear-under = { value = "6.8 m", range = 0.6, label = "Clear in the middle of the lane under the portal", class = "computed", evidence = "Scaled from [4]: the underside of the level table in which the legs meet. Lorries pass between the rails." }
+tail = { value = "6.4 m", range = 0.7, label = "Tail swing: the farthest its back reaches from the axis", class = "computed", evidence = "From the drawing; 7 m in the class [2]." }
+wheels = { value = 16, label = "Wheels, four at each corner", evidence = "Own estimate." }
+wheel-load = { value = "9.88 t", range = 2, label = "On each wheel, crane standing empty, on average", class = "computed", evidence = "158 t on 16 wheels." }
+# how it moves
+slewing = { value = "1.6 rpm", label = "Turning, at most", class = "document", evidence = "[2] The class." }
+luffing = { value = "1.05 m/s", label = "Change of reach, at most", class = "document", evidence = "[2] 63 m a minute in the class." }
+hoist-speed = { value = "0.83 m/s", label = "Hoisting, at most", class = "document", evidence = "[2] 50 m a minute in the class." }
+travel-speed = { value = "0.33 m/s", label = "Along the quay, at most", class = "document", evidence = "[2] 20 m a minute in the class." }
+eye-height = { value = "14.5 m", range = 0.7, label = "Driver's eye above the rails", class = "computed", evidence = "From the drawing: the cab's floor at 13.1 m, and a seated person." }
+lights = { value = "A red light on the frame and one on the boom's head, burning in the dark", label = "Obstacle lights", class = "decided", evidence = "Own: the photograph shows none clearly; a structure this high beside a fairway carries them by custom." }
+mass-beside-parts = { value = "5.19 t", range = 3, label = "Not among the parts: cables, oil, small fittings", class = "computed", evidence = "What is left of the weight." }
+sources = { value = [
+  "[1] The port's pages on its cargo quay, https://www.hortenhavn.no/godshavn/, read",
+  "[2] A maker's sheet of a portal crane for 32 t, https://azovmash.com/en/catalog/201, read",
+  "[3] The same maker's sheet of one for 16, 20 and 32 t, https://azovmash.com/en/catalog/182, read",
+  "[4] A photograph of the pier from the sea, 2019 (CC BY-SA 3.0 DE), scaled by the house's roof in [5], https://commons.wikimedia.org/wiki/File:2019-08-24_Horten_Norway_by_OlafKosinsky_9777.jpg, read",
+  "[5] The national surface model from laser scanning, a height for every square metre, good to about a metre along the ground, thin things missed (Kartverket, CC BY 4.0): its cells at the crane's place, https://wcs.geonorge.no/skwms1/wcs.hoyde-dom-nhm-25833, read",
+  "[6] Another maker's page on a larger crane of the kind, https://www.liebherr.com/en-us/p/lps180-4433181, read",
+], label = "Sources" }
+
+[carried.synergon]   # the heading it stands under
+group = "Ships and harbours"
+
+[parts]
+portal = { is = "./portal" }
+bogie-set = { is = "./bogie-set" }
+house = { is = "./house" }
+counterweight = { is = "./counterweight" }
+frame = { is = "./frame" }
+operator-cab = { is = "./operator-cab" }
+boom = { is = "./boom" }
+rope-falls = { is = "./rope-falls" }
+rope-pendants = { is = "./rope-pendants" }
+hook = { is = "./hook" }
+ladder = { is = "./ladder" }
+platform-rails = { is = "./platform-rails" }
+roof-rails = { is = "./roof-rails" }
+
+[types.portal]
+is = "machine-part"
+label = "Portal"
+[types.portal.properties]
+function = { value = "Four bent box legs that carry the turning crane over a lorry lane. They meet in a deep level table and go on from it, more steeply, to a round neck with the slewing ring; a sill beam lies over the wheels on each side." }
+material = "Welded steel plate"
+mass = { value = "54000 kg", range = 12000 }
+density = { value = "528 kg/m3", class = "computed", evidence = "54000 kg over the 102228 l its closed shapes hold: its boxes are drawn full; they are hollow." }
+removable = false
+daily-check = "No new cracks at the legs' bends; rails and lane free."
+
+[types.bogie-set]
+is = "machine-part"
+label = "Bogie set"
+[types.bogie-set.properties]
+function = { value = "Four wheels in two trucks under a balance beam, so that each carries the same. A motor on each truck drives the crane along the quay; the buffer meets the rail's end stop." }
+material = "Steel"
+count = "4 count"
+mass = { value = "5500 kg", range = 1500 }
+density = { value = "5300 kg/m3", class = "computed", evidence = "5500 kg each, 4 of them, over the 4149 l their closed shapes hold: motors, gears and brakes are weighed with it." }
+removable = false
+daily-check = "Rail clamps off before it travels, on after."
+
+[types.house]
+is = "machine-part"
+label = "House"
+[types.house.properties]
+function = { value = "Turns on the ring with everything above it, and holds the winches for hoist and boom, their motors and the drives." }
+material = "Sheet on a steel frame; the deck is welded plate"
+mass = { value = "33000 kg", range = 8000 }
+density = { value = "297 kg/m3", class = "computed", evidence = "33000 kg over the 111254 l its closed shapes hold: drawn as a full block; it is a hall with the winches in it." }
+removable = false
+
+[types.counterweight]
+is = "machine-part"
+label = "Counterweight"
+[types.counterweight.properties]
+function = { value = "Balances boom and load behind the axis." }
+material = "Steel and concrete"
+mass = { value = "28000 kg", range = 8000 }
+density = { value = "2590 kg/m3", class = "computed", evidence = "28000 kg over the 10798 l its closed shapes hold: steel and concrete." }
+removable = false
+
+[types.frame]
+is = "machine-part"
+label = "Rope frame"
+[types.frame.properties]
+function = { value = "Carries, high over the house, the sheaves of the ropes that hold the boom." }
+material = "Steel tube"
+mass = { value = "4500 kg", range = 1500 }
+density = { value = "2610 kg/m3", class = "computed", evidence = "4500 kg over the 1722 l its closed shapes hold: its tubes are drawn full; they are hollow." }
+removable = false
+
+[types.operator-cab]
+is = "machine-part"
+label = "Operator's cab"
+[types.operator-cab.properties]
+function = { value = "Beside the boom's foot, so that the driver sees load, hook and quay past the boom." }
+material = "Steel and glass"
+mass = { value = "1400 kg", range = 500 }
+density = { value = "595 kg/m3", class = "computed", evidence = "1400 kg over the 2352 l its closed shapes hold: with seat, consoles and heating." }
+removable = false
+
+[types.boom]
+is = "machine-part"
+label = "Boom"
+[types.boom.properties]
+function = { value = "A lattice of four chords. It turns up and down about its foot and so moves the hook nearer or farther." }
+material = "Steel tube"
+mass = { value = "8500 kg", range = 2500 }
+density = { value = "3020 kg/m3", class = "computed", evidence = "8500 kg over the 2814 l its closed shapes hold: its tubes are drawn full; they are hollow." }
+removable = false
+daily-check = "No bent or cracked bar; ropes in their sheaves."
+
+[types.rope-falls]
+is = "machine-part"
+label = "Boom ropes at the frame"
+[types.rope-falls.properties]
+function = { value = "The half of the boom's ropes that leaves the frame's sheaves. They are one set of ropes with those at the head; drawn in two halves that pass each other as the boom moves." }
+material = "Steel wire"
+mass = { value = "80 kg", range = 35 }
+density = { value = "5500 kg/m3", class = "computed", evidence = "80 kg over the 14.5 l its closed shapes hold: a rope is drawn as a full bar." }
+removable = false
+daily-check = "No broken strands, no kinks."
+
+[types.rope-pendants]
+is = "machine-part"
+label = "Boom ropes at the head"
+[types.rope-pendants.properties]
+function = { value = "The half that comes from the boom's head." }
+material = "Steel wire"
+mass = { value = "80 kg", range = 35 }
+density = { value = "5500 kg/m3", class = "computed", evidence = "80 kg over the 14.5 l its closed shapes hold: a rope is drawn as a full bar." }
+removable = false
+
+[types.hook]
+is = "machine-part"
+label = "Hook block"
+[types.hook.properties]
+function = { value = "Hangs on the hoist rope from the boom's head and carries the slings." }
+material = "Steel"
+mass = { value = "600 kg", range = 250 }
+density = { value = "3290 kg/m3", class = "computed", evidence = "600 kg over the 182 l its closed shapes hold: with the sheaves inside the block." }
+removable = false
+daily-check = "The hook's latch closes; it turns freely."
+
+[types.ladder]
+is = "machine-part"
+label = "Ladders"
+[types.ladder.properties]
+function = { value = "From the quay to the sill, to the level table and to the platform under the ring." }
+material = "Steel"
+mass = { value = "250 kg", range = 100 }
+density = { value = "2890 kg/m3", class = "computed", evidence = "250 kg over the 86.6 l its closed shapes hold: the bars are drawn full." }
+removable = false
+
+[types.platform-rails]
+is = "machine-part"
+label = "Handrail of the platform"
+[types.platform-rails.properties]
+function = { value = "Keep people from falling off the level table and off the platform under the ring." }
+material = "Steel tube"
+mass = { value = "200 kg", range = 80 }
+density = { value = "819 kg/m3", class = "computed", evidence = "200 kg over the 244 l its closed shapes hold: the tubes are drawn as full bars." }
+removable = false
+
+[types.roof-rails]
+is = "machine-part"
+label = "Handrail of the roof"
+[types.roof-rails.properties]
+function = { value = "Handrails of the house's roof and of the deck beside the boom's foot, and the ladder by which one gets on to that deck; they turn with the house." }
+material = "Steel tube"
+mass = { value = "200 kg", range = 80 }
+density = { value = "1380 kg/m3", class = "computed", evidence = "200 kg over the 145 l its closed shapes hold: the tubes are drawn as full bars." }
+removable = false

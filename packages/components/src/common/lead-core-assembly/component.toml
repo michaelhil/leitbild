@@ -1,0 +1,195 @@
+# One of the 84 fuel assemblies of LFR-01, a simulated lead-cooled plant, with the latch below it and the fingers of the lid's plug above it.
+# The plant is fictional and our own, and so is this assembly. For understanding and planning, not for carrying out work.
+#
+# Does the value set fit together? (own arithmetic; the test of the same name repeats it. Lead of 400 °C weighs 10,580 kg/m3, of 420 °C 10,554)
+#   rods      169 rods: one in the middle and seven rings round it. 14 rows of 16.0 mm x 0.866 = 194.0, one rod 14.0, twice 2.0 of room: 212.0 inside, 3.5 of wall: 219.0.
+#   fuel      24 t in 84 assemblies: 286 kg. 169 pellets of 12.6 mm over 1.30 m are 27.4 litres: 10.4 kg/l, 95 % of solid oxide.
+#   floats    rods 43.9 litres, can 4.6, foot, head, grids and strainer 4.0: 52.5 litres push 555 kg of lead of 400 °C aside. The assembly weighs 425. Left: 130 kg = 1.3 kN upwards.
+#   pumps     0.80 bar on 415 cm2: 3.3 kN more. Together 4.6 kN, against which the fingers of the plug press. The latch holds 4 kN: enough for one that floats, not for the pumps.
+#   turns     when 0.5 m of it stands out of the lead, the lead it still pushes aside weighs as much as it does. From there on it hangs.
+#   lead in it   129 cm2 between rods and can, over 1.7 m: 22 litres, 230 kg.
+#   rods float too   one weighs 2.08 kg and pushes 0.26 litres = 2.75 kg of lead aside: 6.5 N upwards, 169 of them 1.1 kN.
+#   strainer  511 holes of 4 mm, 4.8 mm apart: 64 cm2 open. 132 kg/s are 12.5 litres a second: 1.9 m/s, and 0.50 x 19.9 kPa = 10 kPa. The foot has 30 % of 80 kPa: 24.
+#   slag      8 kg in the core: the worst foot takes one share, 83 others a third of one each: 8 / 28.7 = 0.28 kg, a layer of 5 mm if crumbs weigh 5 kg a litre.
+#   flask     tube of 0.38 m inside, 0.4 of wall, 3.6 high: 27.7 t; plastic outside 1.4, lining and gate the rest: 30.
+#   heat      after 90 days the core makes 0.112 MW; this assembly 1.5 times the average of 84: 2.0 kW.
+label = "Fuel assembly in lead"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+how-it-works = { value = "The heat of the reactor is made here. 169 thin steel rods, full of mixed oxide of uranium and plutonium, stand in a six-sided steel can. Lead comes in through the foot, rises between the rods and leaves through the head 130 °C hotter. No lead passes from one can to the next: each assembly lives on what comes through its own foot.", label = "How it works" }
+what-is-drawn = { value = "One assembly between two of its neighbours, to scale. Cut it open, and you see seven rods with their pellets. The lead is drawn as thin coloured sheets, or it would hide everything. On the left stands the foot, two and a half times as large. The scale on the right is for the job: it shows how hard the mast pulls or pushes.", label = "What you see here" }
+one-starves = { value = "Lead that takes up too much oxygen makes slag: orange-brown crumbs of lead oxide, lighter than lead. They drift under the core, rise into a foot and stay under its strainer. This one assembly gets less lead and grows hotter, but the mean of all 84 does not move. The power falls a little, from 140 to 130 MW at the end. That is the first sign, and it does not say where. In clean lead slag dissolves again within days.", label = "One starves, and the mean says fine" }
+what-is-seen = { value = "Over every head hangs a thermometer. It feels the mixed lead that leaves this one assembly. It does not see a single shut channel between two rods. It does not see the steel of the rods, which is up to 25 °C hotter still. It does not measure the flow: less lead and more heat give the same reading. And when the pumps run slowly, it feels its neighbours too.", label = "What the thermometer sees, and what not" }
+floats = { value = "Lead is so heavy that an assembly of 425 kg floats in it: it pushes 555 kg of lead aside. The lead lifts it with 1.3 kN, and the pumps with up to 3.3 more. In service the fingers of the lid's plug hold it down. When the plug is away, only the latch in the plate below does. The rods float too, inside the can, with 1.1 kN in all. So each is held at its lower end.", label = "It floats", class = "computed", evidence = "Own sum from the parts drawn, in lead of 400 °C." }
+half-the-load = { value = "Less power helps only if the pumps keep running fast. Usually they slow down with the reactor. Then the starving assembly stays as far above the others as it was. With half the power and full pumps the difference is halved.", label = "Why less power alone does not help", class = "computed", evidence = "By the plant's laws; the run on this page shows it." }
+sources = { value = [
+  "[1] Calculation of a lead-cooled reactor of 100 MW without pumps, whose hottest assembly is shut in part, 2021, https://www.frontiersin.org/journals/energy-research/articles/10.3389/fenrg.2021.678939/full, read",
+  "[2] Study of ways to take polonium out of lead-bismuth, 2004, abstract, https://ans.org/pubs/journals/nt/article-3539, extract",
+], label = "Sources" }
+# the assembly
+assemblies = { value = "84 count", unit = "count", label = "Assemblies with fuel in the core", class = "decided", evidence = "As the plant simulation. Sixteen more places hold absorbers." }
+rods-in-one = { value = "169 count", unit = "count", label = "Rods in one", class = "decided", evidence = "As the plant simulation: one in the middle and seven rings round it." }
+rod-diameter = { value = "14 mm", unit = "mm", label = "A rod, outside", class = "decided", evidence = "As the plant simulation. The pellet in it has 12.6 mm, the wall 0.6." }
+rod-pitch = { value = "16 mm", unit = "mm", label = "From the middle of one rod to the next", class = "decided", evidence = "As the plant simulation. So 2 mm are left for the lead between two rods." }
+fuel-length = { value = "1.3 m", unit = "m", label = "Length of the fuel in a rod", class = "decided", evidence = "As the plant simulation." }
+fuel-mass = { value = "286 kg", unit = "kg", range = 5, label = "Mixed oxide in one", class = "computed", evidence = "24 tonnes in 84 assemblies, as the plant simulation." }
+across-flats = { value = "219 mm", unit = "mm", label = "The can, from flat to flat", class = "computed", evidence = "Fourteen rows of rods, 2 mm of room on each side, and a wall of 3.5 mm, our choice." }
+place-pitch = { value = "223 mm", unit = "mm", label = "From one assembly to the next", class = "decided", evidence = "Own: 4 mm stay free between two cans." }
+length = { value = "2.09 m", unit = "m", label = "Length", class = "decided", evidence = "Own layout of the plant." }
+mass = { value = "425 kg", unit = "kg", range = 20, label = "Weight of one", class = "computed", evidence = "286 of fuel and 139 of steel, added up from the parts drawn." }
+volume = { value = "52.5 l", unit = "l", range = 2, label = "Lead it pushes aside", class = "computed", evidence = "Rods with the gas in them 43.9 litres, can 4.6, the rest 4." }
+float-force = { value = "1.3 kN", unit = "kN", range = 0.3, label = "It wants up with", class = "computed", evidence = "555 kg of lead of 400 °C less its own weight." }
+pump-force = { value = "3.3 kN", unit = "kN", label = "The pumps at full speed press up with, at most", class = "computed", evidence = "0.80 bar on all of 415 cm². How much depends on the pressure between the cans; if the foot sealed in its hole, 1.3 kN. At a fifth of the speed at most 0.15." }
+latch-force = { value = "4 kN", unit = "kN", range = 1, label = "The latch lets go at", class = "decided", evidence = "Own choice, three times what the lead lifts with; not calculated for heat and years in lead. Lead and pumps together can be more: with the plug away no pump may run fast." }
+lead-inside = { value = "230 kg", unit = "kg", range = 15, label = "Lead between its rods", class = "computed", evidence = "129 cm² over 1.7 m: 22 litres. It has to run out through the foot." }
+hangs-from = { value = "0.5 m", unit = "m", range = 0.1, label = "It stops floating when so much of it stands out of the lead", class = "computed", evidence = "From there on the lead it still pushes aside weighs less than it does." }
+# lead and heat
+reactor-power = { value = "140 MW", unit = "MW", label = "Heat of the whole core", class = "decided", evidence = "As the plant simulation." }
+inlet-temperature = { value = "693.15 K", unit = "K", label = "Lead that comes in", class = "decided", evidence = "420 °C, as the plant simulation." }
+outlet-temperature = { value = "823.15 K", unit = "K", label = "Lead that leaves, the mean of all", class = "decided", evidence = "550 °C, as the plant simulation." }
+lead-flow = { value = "7377 kg/s", unit = "kg/s", label = "Lead through the whole core", class = "computed", evidence = "As the plant simulation: 140 MW and 130 °C." }
+hottest-share = { value = 1.5, label = "This assembly makes so many times the heat of an average one", class = "decided", evidence = "As the plant simulation. It also gets 1.5 times the lead, so that lead leaves as hot as that of the others." }
+core-loss = { value = "80 kPa", unit = "kPa", label = "Pressure the pumps need to press lead through the core", class = "decided", evidence = "0.80 bar, as the plant simulation." }
+clad-temperature = { value = "848 K", unit = "K", range = 10, label = "Hottest steel of a rod, inlet clear", class = "computed", evidence = "575 °C, by the plant's laws; the run on this page shows it." }
+published-half = { value = 0.6, label = "Published: share of an inlet that is shut when half the lead is left", class = "document", evidence = "[1] Another lead reactor, without pumps and with other losses. Here half the lead is left at about 0.72: our foot takes a smaller part of the loss." }
+strainer-speed = { value = "1.9 m/s", unit = "m/s", range = 0.2, label = "Lead in the holes of the strainer", class = "computed", evidence = "12.5 litres a second through 511 holes of 4 mm. We allow about 2 m/s: faster lead wears the thin skin of oxide off the steel." }
+strainer-loss = { value = "10 kPa", unit = "kPa", range = 4, label = "Pressure lost in the clear strainer", class = "computed", evidence = "Usual rule for a plate that is 57 % open. The foot has 24 of the 80 kPa." }
+# the slag
+slag-closes = { value = "8 kg", unit = "kg", range = 4, label = "Slag in the whole core that shuts its worst inlet", class = "assumed", evidence = "Own guess, as the plant simulation: we found no measurement. About 0.3 kg of it lie under this foot, a layer of 5 mm. If half as much did it, all would go twice as fast." }
+slag-rate = { value = "6 kg/h", unit = "kg/h", label = "Slag that comes when it breaks loose", class = "decided", evidence = "Own choice of a mishap, as the plant simulation." }
+slag-there = { value = "10 kg", unit = "kg", label = "Slag on the walls at the start", class = "decided", evidence = "Own, as the plant simulation." }
+slag-alarm = { value = "20 dK", unit = "dK", label = "Alarm: hottest assembly above the mean", class = "decided", evidence = "Own, as the plant simulation: reached when 35 % of the inlet are shut." }
+slag-trip = { value = "50 dK", unit = "dK", label = "The reactor shuts down: hottest assembly above the mean", class = "decided", evidence = "Own, as the plant simulation: reached when 54 % are shut." }
+clad-alarm = { value = "873.15 K", unit = "K", label = "Alarm: hottest steel of a rod", class = "decided", evidence = "600 °C, as the plant simulation. Nobody measures it." }
+pumps-after = { value = "20 %", unit = "%", label = "Pumps after a shutdown", class = "decided", evidence = "As the plant simulation: slower, so that the lead does not cool too fast." }
+standby-low = { value = "663.15 K", unit = "K", label = "While shut down, lead is kept at least this hot", class = "decided", evidence = "390 °C: there the heaters come on. The air cooling keeps it below 400." }
+lead-freezes = { value = "600.6 K", unit = "K", label = "Lead freezes at", class = "decided", evidence = "327.45 °C, as the plant simulation." }
+gas-pressure = { value = "0.105 MPa", unit = "MPa", label = "Argon over the lead", class = "decided", evidence = "As the plant simulation: a little above the air outside, so that a leak goes outwards." }
+# out of the reactor
+wait = { value = "Ninety days", label = "Wait after the shutdown before it is lifted", class = "decided", evidence = "Own. After 30 days it still makes 3.7 kW, and in still argon its middle rods would reach about 700 °C." }
+heat-then = { value = "2 kW", unit = "kW", range = 0.2, label = "Heat it still makes then", class = "computed", evidence = "By the plant's law of decay: 0.112 MW in the whole core after 90 days, and 1.5 times the average for this one." }
+hot-in-flask = { value = "840 K", unit = "K", range = 80, label = "Its hottest rod in the flask when no blower runs", class = "computed", evidence = "About 570 °C, rough own sum: heat only shines, from rod to rod and from the can to walls of 380 °C. That can pass the limit of 600, so the flask has two blowers. We found no measurement." }
+blown = { value = "715 K", unit = "K", range = 30, label = "The same with the blower on", class = "computed", evidence = "About 440 °C, own sum: 80 g of argon a second warm by 50 °C on their way up; the rods are 10 hotter." }
+flask-wall = { value = "653.15 K", unit = "K", label = "Inner wall of the flask while the lead runs off", class = "decided", evidence = "380 °C, own: a thin heated wall, so that no lead freezes on the can. Insulation parts it from the thick wall, which one can touch." }
+flask-mass = { value = "30 t", unit = "t", range = 3, label = "Flask, empty", class = "decided", evidence = "Own: 3.6 m high, 0.4 m of steel, and outside plastic with boron against neutrons. How much radiation gets through has not been calculated; it is measured at every step." }
+lift-height = { value = "2.2 m", unit = "m", label = "Lift until its foot is free of the others", class = "computed", evidence = "Own layout of the plant. There is still a metre of lead over its head then." }
+dust = { value = "Lead dust is a poison. Lead from a reactor also holds a trace of polonium, which must not be breathed in. For pure lead we have no number.", label = "Dust of lead", class = "document", evidence = "[2] It names 1 to 10 curies in a kilogram of lead-bismuth. That pure lead makes far less is our own knowledge." }
+dose-limit = { value = "0.1 millisievert an hour, 2 m from the flask", label = "Work stops at more than this", class = "decided", evidence = "Own choice for this job. A plant sets its own." }
+# putting it together
+before-running = { value = ["New assembly latched: pulled at with 2 kN, and it stayed", "Flask away and the gate shut, argon tight for an hour", "Plug back on, its fingers press on all assemblies, every thermometer gives a reading", "All shutdown rods let go and in within 3 s, by the clock"], label = "Before the pumps get current again, in this order" }
+over-before-running = { value = ["All eight pumps switched off, locked and tagged"], label = "Must be over before a pump turns" }
+# looked for, and not found
+measured-blocked = { unit = "K", label = "Measured temperature of an assembly in lead whose inlet slag has shut in part" }
+
+[carried.synergon]   # the heading it stands under
+group = "Lead-cooled power plant"
+
+[ports.outlet-signal]
+kind = "analogSignal"
+dir = "out"
+
+# ---- the assembly
+[types.fuel-assembly]
+is = "machine-part"
+label = "Fuel assembly"
+[types.fuel-assembly.properties]
+function = { value = "Goes in and out in one piece, after years, straight up. Nobody takes it apart in the plant: head and rods come out of the can on this page only." }
+material = "Mixed oxide of uranium and plutonium, in steel"
+mass = { value = "425 kg", unit = "kg", class = "computed", evidence = "286 of fuel and 139 of steel." }
+removable = true
+off-first = ["plug-fingers"]
+before-lifting = { value = ["The reactor stays shut down with this place empty and any one absorber missing, confirmed by the reactor engineer", "Ninety days since the shutdown", "All eight pumps switched off, locked and tagged", "Flask bolted on, full of argon, its inner wall at 380 °C", "The mast holds this assembly down, and its scale has been tried"] }
+before-refitting = { value = ["The place is free and the claws are whole, felt with the gauge", "New assembly dry, clean and at 380 °C in argon"] }
+
+[types.head]
+is = "machine-part"
+label = "Head"
+[types.head.properties]
+function = { value = "The hot lead leaves through its middle. The lip inside is what the gripper takes hold of. The fingers of the plug press on its rim." }
+material = "Alumina-forming steel: our choice"
+mass = { value = "10 kg", unit = "kg", class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+
+[types.can]
+is = "machine-part"
+label = "Six-sided can"
+[types.can.properties]
+function = { value = "Keeps the lead of this assembly to itself. That is good for the others when one is shut, and bad for the one." }
+material = "Alumina-forming steel: our choice"
+mass = { value = "36 kg", unit = "kg", class = "computed", evidence = "From the sizes drawn: 3.5 mm of wall." }
+removable = false
+
+[types.rods]
+is = "machine-part"
+label = "Fuel rods"
+[types.rods.properties]
+function = { value = "Thin steel tubes, closed at both ends, with pellets of oxide on top of each other. A spring holds them down. Above them is room for the gas that the fuel sets free. Each rod floats too, with 6.5 N: its lower end is pinned in a socket. The pin is not drawn. Only the seven at the cut show what is in them." }
+material = "Mixed oxide of uranium and plutonium, in tubes of steel"
+mass = { value = "2.08 kg", unit = "kg", class = "computed", evidence = "One: 1.69 of fuel, 0.37 of tube, the rest spring and ceramic. All together 352 kg." }
+count = "169 count"
+removable = true
+off-first = ["head"]
+
+[types.grids]
+is = "machine-part"
+label = "Grids between the rods"
+[types.grids.properties]
+function = { value = "Keep the rods 2 mm apart, so that lead gets between all of them. Of the strips only those at the cut are drawn." }
+material = "Alumina-forming steel: our choice"
+mass = { value = "1 kg", unit = "kg", class = "computed", evidence = "One, with all its strips; own estimate." }
+count = "5 count"
+removable = false
+
+[types.foot]
+is = "machine-part"
+label = "Foot"
+[types.foot.properties]
+function = { value = "Stands in the plate under the core. All the lead of this assembly comes in here: 132 kg every second. The bars at its upper end hold the rods, which would float away. The groove outside takes the claws of the latch." }
+material = "Alumina-forming steel: our choice"
+mass = { value = "21 kg", unit = "kg", class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = false
+
+[types.strainer]
+is = "machine-part"
+label = "Strainer in the foot"
+[types.strainer.properties]
+function = { value = "A disc with 511 holes of 4 mm. Between three rods a ball of 4.5 mm goes through, so what passes here gets stuck nowhere above. What it stops stays under it. Only the holes near the cut are drawn, in true size." }
+material = "Alumina-forming steel: our choice"
+mass = { value = "0.3 kg", unit = "kg", class = "computed", evidence = "With all its holes; the picture shows few of them." }
+removable = false
+
+# ---- what holds it
+[types.latch]
+is = "machine-part"
+label = "Latch in the plate under the core"
+[types.latch.properties]
+function = { value = "Six claws that spring into the groove of the foot. A pull of 4 kN opens them. It holds while the plug is away. Our own idea: nobody has shown that it still springs after years in hot lead." }
+material = "Heat-resistant steel: our choice"
+mass = { value = "0.2 kg", unit = "kg", class = "computed", evidence = "Six claws, as drawn." }
+removable = false
+
+[types.plug-fingers]
+is = "machine-part"
+label = "Fingers of the lid's plug, with the thermometers"
+[types.plug-fingers.properties]
+function = { value = "Three posts press on each head and keep it down. Between them hangs the thermometer of this assembly. They go away with the plug. Drawn 0.6 m long; in truth 4 m." }
+material = "Heat-resistant steel: our choice"
+mass = { value = "75 kg", unit = "kg", range = 5, class = "computed", evidence = "What is drawn, for three assemblies. The whole plug weighs many tonnes." }
+removable = true
+before-lifting = { value = ["The reactor stays shut down with this place empty and any one absorber missing, confirmed by the reactor engineer", "All eight pumps switched off, locked and tagged"] }
+
+[parts]
+fuel-assembly = { is = "./fuel-assembly" }
+head = { is = "./head" }
+can = { is = "./can" }
+rods = { is = "./rods" }
+grids = { is = "./grids" }
+foot = { is = "./foot" }
+strainer = { is = "./strainer" }
+latch = { is = "./latch" }
+plug-fingers = { is = "./plug-fingers" }

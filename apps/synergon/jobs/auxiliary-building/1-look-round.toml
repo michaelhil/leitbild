@@ -1,0 +1,74 @@
+# A tour of the auxiliary building: from the batteries to the fuel floor. Nothing is worked on.
+job = "Look round the building"
+about = "From the batteries to the fuel floor in seven steps: what has to work after an accident, and where it stands."
+basis = "Floor heights, roofs and the air of the control rooms are published figures for this type of plant. The plan of the rooms, and the time for each step, are our own choice."
+note = "Desks, displays and panels are not drawn here. They stand in the scene of the control room, which this page leads to."
+start = ["The plant is running"]
+
+[[step]]
+id = "outside"
+who = ["Guide"]
+hours = [0.1, 0.2]
+do = "Look at the building from outside."
+say = "It lies round the tower of the containment on three sides, so that pipes and cables between the two are short."
+show = ["roof"]
+facts = ["length", "width-south"]
+
+[[step]]
+id = "batteries"
+who = ["Guide"]
+hours = [0.1, 0.2]
+do = "Begin on the lowest floor."
+say = "Four battery rooms, one for each division, with walls between them: a fire in one leaves the other three. They feed the instruments and the valves when there is no other current."
+show = ["storey-1"]
+cut = true
+facts = ["floor-1", "battery-rooms"]
+
+[[step]]
+id = "switchgear"
+who = ["Guide"]
+hours = [0.1, 0.2]
+do = "Go up to the switchgear of the batteries."
+say = "Each division has its room right above its own batteries, so the cables of one never pass through the room of another."
+show = ["storey-2"]
+cut = true
+facts = ["floor-2"]
+
+[[step]]
+id = "ground"
+who = ["Guide"]
+hours = [0.1, 0.2]
+do = "Go up to the ground floor."
+say = "The remote shutdown room is here. If the control room has to be left, the reactor is shut down and watched from this place."
+show = ["storey-3"]
+cut = true
+facts = ["floor-3"]
+
+[[step]]
+id = "control-room"
+who = ["Guide"]
+hours = [0.1, 0.2]
+do = "Go up to the control room."
+say = "It has its own air, and two doors one behind the other keep it in. When the air outside is bad, bottles keep the rooms supplied without a fan."
+show = ["storey-4"]
+cut = true
+facts = ["floor-4", "control-volume", "control-people"]
+
+[[step]]
+id = "fuel"
+who = ["Guide"]
+hours = [0.1, 0.2]
+do = "Go up to the fuel floor."
+say = "Used fuel cools down in the pool. The water carries the heat away and shields the people beside it, which is why the pool is so deep."
+show = ["storey-5"]
+cut = true
+facts = ["floor-5", "pool-depth"]
+
+[[step]]
+id = "roofs"
+who = ["Guide"]
+hours = [0.1, 0.2]
+do = "End on the roofs."
+say = "Three roofs at three heights. The one over the pool is the highest, because a crane has to lift heavy casks there."
+show = ["roof"]
+facts = ["roof-south", "roof-east", "roof-north"]

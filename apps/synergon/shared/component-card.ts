@@ -27,9 +27,9 @@ export interface ComponentCard {
   /** The edition whose model shows it (the catalogue's release id), and the model's outer size in metres. `root`: it has no model
    *  of its own and is this node of another's; only that node and what is under it are drawn. */
   release?: string; root?: string; size?: [number, number, number];
-  /** The model file that shows it, by the first signs of its digest: a picture of it is of this model and of no earlier one. */
-  glb?: string;
   facts: Fact[]; parts: CardPart[]; ports: CardPort[];
+  /** The component it carries many of, which is no part of it (a ship's container), with its facts. */
+  carries?: { id: string; facts: Fact[] };
   /** How its model is taken apart: one part a step, in this order. */
   ways?: ManifestWay[];
   /** Parts its cut goes round, left whole as a drawing leaves a shaft: nodes. */
@@ -43,8 +43,10 @@ export interface ComponentCard {
   simulation?: { label: string; values: Values; own: Fact[]; joints?: Record<string, { by: string; times: number; node: string }> };
   /** Where it runs in a whole plant, in another app. */
   runs?: { label: string; href: string }[];
-  /** What it is in Leitbild's reference plant: which of its parts, a remark, and the facts both state, `plant` in the fact's unit, with `why` where they differ. */
-  plant?: { name?: string; note?: string; values: { fact: string; plant: number; why?: string }[] };
+  /** The scene it stands in with what belongs to it, one that every installation holds (scenes/standing.ts). */
+  scene?: string;
+  /** What it is in Leitbild's plants, the reference plant first, which has no `title`: which of its parts, a remark, and the facts both state, `plant` in the fact's unit, with `why` where they differ. */
+  plants?: { title?: string; name?: string; note?: string; values: { fact: string; plant: number; why?: string }[] }[];
   /** Components that have this one as a part, by id. */
   within?: { id: string; label: string; part: string }[];
 }

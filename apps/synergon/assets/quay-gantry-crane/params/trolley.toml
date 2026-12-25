@@ -1,0 +1,39 @@
+# The trolley, parked between the legs over the quay, with the cab and the spreader. X and Z as in the whole crane; the cab's and the spreader's own numbers from their origins.
+[trolley]
+frame = { value = [-4.2, 3.9, 1.30, 1.70, 29.9, 30.4], unit = "m", range = 0.6, class = "photo", tier = "layout", evidence = "[2] scaled: two long beams: from and to along X, inner and outer side, from and to." }
+cross = { value = [-4.05, -1.55, 0.95, 2.85, 3.75], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: X of the beams across." }
+beam = { value = 0.3, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width of a beam across." }
+hanger = { value = [-3.1, 3.2, 0.5, 1.36, 1.46, 31.65], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the plates that carry the wheels, round the girder's lower plate: X of the rear and front ones, length, inner and outer side, top." }
+wheel = { value = [0.25, 1.06, 1.18, 31.39], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a wheel: radius, inner and outer side, height of its axle: it stands on the trolley's rail." }
+axle = { value = 0.07, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of an axle." }
+landing = { value = [-1.75, -0.8, -2.9, 0.05], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a landing at the trolley's side, level with its frame: from and to along X, its outer edge, thickness." }
+ladders = { value = [[-1.25, -2.5, 30.4, 32.4], [-2.1, -1.9, 27.3, 30.4]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how the driver gets to the cab: from the girder's walkway down to that landing, where the trolley is parked, and from there to the cab's step: X, Y, from and to." }
+ladder = { value = [0.45, 0.05, 0.3], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a ladder's width, thickness of a side bar, distance of the rungs." }
+deck = { value = [-1.4, 0.8, 0.05], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a floor between the beams: from and to along X, thickness." }
+sheave = { value = [0.42, 0.10, 0.62, 1.05, 30.45], unit = "m", class = "photo", tier = "cosmetic", evidence = "[2]: the four sheaves the ropes hang from: radius, thickness, from the spreader's middle along X and Y, height." }
+tow = { value = [0.2, 2.35, 0.2], unit = "m", class = "photo", tier = "cosmetic", evidence = "[2]: the arm that pulls the cable loops: along X, how far out, height." }
+[cab]
+at = { value = [-2.8, 0.0, 27.2], unit = "m", range = 0.8, class = "photo", tier = "layout", evidence = "[2] scaled: the cab's floor under the trolley's landward end." }
+size = { value = [2.2, 2.1, 2.5], unit = "m", range = 0.2, class = "photo", tier = "layout", evidence = "[2] scaled: along X, across, high." }
+shell = { value = [0.10, 0.12, 0.10, 0.06, 0.02], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: floor, roof, posts, rear wall, panes: thickness." }
+window = { value = [0.15, 0.85], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the glass floor in front begins, from the cab's middle; height of the closed part of the side walls' rear half. The driver looks down past the feet." }
+hanger = { value = [0.85, 0.9, 0.12], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the four posts it hangs by: from its middle along X and Y, thickness." }
+step = { value = [-2.5, -1.7, -2.15, 27.25, 27.3], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the step outside the cab's side, by which it is entered: from and to along X, its outer edge, from and to. X and Z as in the whole crane." }
+down = { value = 35, unit = "deg", label = "The driver looks down by", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a driver over a ship leans forward and looks down past the feet, at spreader and quay." }
+seat = { value = [-0.15, 0.55, 0.55, 0.42, 0.14, 0.75], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the seat: X of its middle, length, width, height of the cushion's underside over the floor, cushion, backrest's height." }
+console = { value = [0.75, 0.22, 0.62, 0.42], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the two consoles beside the seat: length, width, height, middle from the middle line." }
+eye = { value = [0.0, 0.0, 1.40], unit = "m", range = 0.1, label = "Eye of a crane driver of middle size, seated, above the cab's underside", class = "assumed", basis = "convention", tier = "critical", evidence = "Own: floor 0.10, cushion 0.56 over it and 0.74 from a seat to the eye." }
+across = { value = 90, unit = "deg", label = "Picture from the cab, from side to side", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: looking down, the parked spreader and the quay from under the cab to beyond its edge are in it." }
+high = { value = [50, 64], unit = "deg", label = "Picture from the cab, lowest and highest angle up and down", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how high that picture is at least and at most." }
+[spreader]
+at = { value = [1.9, 0.0, 25.0], unit = "m", range = 0.8, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: hoisted near the top and parked: the underside of the spreader. It can rise to 27 m." }
+beam = { value = [0.9, 3.2, 0.30, 0.75], unit = "m", class = "photo", tier = "layout", evidence = "[2]: the spreader's middle frame: along X, half its length, from and to." }
+arm = { value = [0.36, 5.95, 0.34, 0.68], unit = "m", class = "photo", tier = "cosmetic", evidence = "[2]: its two sliding arms: width, how far out, from and to." }
+arms = { value = 0.24, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from the middle line to a sliding arm's middle." }
+end = { value = [2.44, 5.75, 6.10, 0.06, 0.40], unit = "m", range = 0.02, class = "document", tier = "layout", evidence = "A 40-foot container is 12.19 by 2.44 m: an end beam: along X, from and to along Y, from and to." }
+lock = { value = [0.05, 1.13, 5.99, 0.06], unit = "m", class = "document", tier = "cosmetic", evidence = "The twistlocks sit in a container's corner castings, 2.26 by 11.99 m apart: radius, half of each, length." }
+guide = { value = [0.30, 0.05, 0.75], unit = "m", class = "photo", tier = "cosmetic", evidence = "[2]: the corner flaps that guide it, folded up: width, thickness, height." }
+block = { value = [1.7, 2.6, 0.95, 1.35], unit = "m", class = "photo", tier = "layout", evidence = "[2]: the headblock: along X, along Y, from and to." }
+links = { value = [0.16, 0.6, 1.0], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the four posts between headblock and spreader: thickness, from the middle along X and Y." }
+[ropes]
+wire = { value = [0.016, 0.07], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radius of a hoist rope, and half the distance of the two falls at a sheave." }

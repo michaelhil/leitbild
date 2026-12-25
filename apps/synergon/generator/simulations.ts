@@ -23,7 +23,7 @@ function value(words: Words, f: Fact | undefined, n: Need): number | readonly nu
 export function simulationValues(sim: Simulation, card: ComponentCard, own: readonly Fact[], words: Words): Values {
   const out: Record<string, number | readonly number[]> = {}, wrong: string[] = [];
   for (const [k, n] of Object.entries(sim.needs)) {
-    const at = n.fact.lastIndexOf("/"), among = n.own ? own : at < 0 ? card.facts : card.parts.find((p) => p.id === n.fact.slice(0, at))?.facts ?? [], v = value(words, among.find((f) => f.name === n.fact.slice(at + 1)), n);
+    const at = n.fact.lastIndexOf("/"), among = n.own ? own : at < 0 ? card.facts : n.fact.startsWith("carries/") ? card.carries?.facts ?? [] : card.parts.find((p) => p.id === n.fact.slice(0, at))?.facts ?? [], v = value(words, among.find((f) => f.name === n.fact.slice(at + 1)), n);
     if (typeof v === "string") wrong.push(v); else out[k] = v;
   }
   if (wrong.length) throw new Error(`${card.id}: the simulation "${sim.label}" cannot run:\n  ${wrong.join("\n  ")}`);
@@ -57,12 +57,12 @@ export function traced(sim: Simulation, nodes: KNode[]): Values {
   }));
 }
 
-/** Gives every simulated component its values, and the joints of its model that the run moves, and holds its driven jobs against the run; or `only` one (componentCards). */
-export async function addSimulations(cards: ComponentCard[], editions: readonly BuiltEdition[], only?: string): Promise<void> {
+/** Gives every simulated component its values, and the joints of its model that the run moves, and holds its driven jobs against the run; or `only` some (componentCards). */
+export async function addSimulations(cards: ComponentCard[], editions: readonly BuiltEdition[], only?: readonly string[]): Promise<void> {
   const lib = read([join(ROOT, "simulations"), COMMON]), fault = lib.findings.find((f) => f.level === "error"); if (fault) throw new Error(`simulations: ${fault.where}: ${fault.text}`);
   const built = (c: ComponentCard) => c.root ? undefined : editions.find((e) => e.release === c.release);
   for (const [id, { name, load }] of Object.entries(SIMULATIONS)) {
-    if (only && id !== only) continue;
+    if (only && !only.includes(id)) continue;
     const card = cards.find((c) => c.id === id); if (!card) throw new Error(`simulations/${name}: there is no component "${id}"`);
     const { simulation } = await load(), own = facts(lib, lib.comps.get(name)!), made = built(card);
     const values = { ...simulationValues(simulation, card, own, lib.words), ...(simulation.traces && made ? traced(simulation, nodesFromGlb(readFileSync(join(made.lifted, "..", made.asset + ".glb")))) : {}) };

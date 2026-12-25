@@ -1,0 +1,36 @@
+# The ground the station LFR-01 stands on, between the sea in the south and the yard in the north, with roads, the ways between its houses, and the smaller houses as
+# plain blocks. Fictional; no plan of a real site was followed. Its large houses are models of their own and stand in the holes left for them.
+asset = "outline-lead-station-ground"
+title = "Ground of the station (outline)"
+frame = "Metres, right-handed, Z up, X to the east, Y to the north. The origin is on the ground, in the middle of the row of six reactors."
+groups = ["ground"]
+stage = { min = [-200, -240, -8], max = [200, 170, 16] }
+
+[budget]
+triangles = 12000
+primitives = 20
+
+[materials]
+grass       = { color = "#8f9d78", roughness = 0.95 }
+road        = { color = "#6d7174", roughness = 0.9 }
+gravel      = { color = "#a9a69c", roughness = 0.95 }
+rock        = { color = "#8b8985", roughness = 0.95 }
+water       = { color = "#4f8297", roughness = 0.2 }
+house_pale  = { color = "#cfcdc5", roughness = 0.8 }
+roof_grey   = { color = "#a5a8a6", roughness = 0.85 }
+tank_pale   = { color = "#dfe1dd", metallic = 0.2, roughness = 0.5 }
+face_metal  = { color = "#dfe3e3", metallic = 0.35, roughness = 0.5 }
+transformer = { color = "#6b7880", metallic = 0.3, roughness = 0.5 }
+
+[nodes]
+C_station = { label = "Ground of the station (outline)", assembly = true }
+D_floor = { parent = "C_station", label = "Its origin", pos = ["0", "0", "0"] }
+C_ground = { parent = "C_station", group = "ground", label = "Ground, roads and sea" }
+C_links = { parent = "C_station", group = "ground", label = "Closed ways for steam and people between the houses" }
+C_transformers = { parent = "C_station", group = "ground", label = "Six transformers between fire walls" }
+C_houses = { parent = "C_station", group = "ground", label = "Smaller houses: diesels, workshop, fuel store, water treatment, sea pumps" }
+C_tanks = { parent = "C_station", group = "ground", label = "Water tanks" }
+
+[symmetry]
+single = []
+free = []

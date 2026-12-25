@@ -299,7 +299,7 @@ export const invokePeopleCapability = async (
     return refuse(403, 'people_human_required', 'People and direct messages are for human actors only')
   }
   if (invocation.resource !== undefined || invocation.definition !== undefined) {
-    return refuse(409, 'capability_scope_invalid', 'People Capabilities take no Resource or Definition')
+    return refuse(400, 'capability_scope_mismatch', 'People Capabilities take no Resource or Definition')
   }
   if (invocation.expectedRevision !== undefined) {
     return refuse(400, 'invalid_request', 'People Capabilities take no expectedRevision')

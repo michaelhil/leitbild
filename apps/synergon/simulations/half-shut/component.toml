@@ -12,7 +12,7 @@ evidence = "Own engineering judgement; read from no source."
 # the steam generator, hot and without load: the numbers of this library's steam generator
 room = { value = "160 m3", unit = "m3", label = "Room for steam and water in the steam generator", class = "decided", evidence = "As this library's steam generator." }
 water = { value = "73 t", unit = "t", allowed = [60, 80], label = "Water in it, hot and without load", class = "decided", evidence = "As this library's steam generator. At full power it holds only 45 t." }
-throat = { value = "0.13 m2", unit = "m2", label = "Narrowest place on the way out of the steam generator", class = "decided", evidence = "As this library's steam generator: seven small throats in its steam outlet. A training manual states 9.68 million pounds an hour, 1,220 kg/s, as the most that gets through such a restrictor (https://www.nrc.gov/docs/ml1122/ML11223A244.pdf)." }
+throat = { value = "0.13 m2", unit = "m2", label = "Narrowest place on the way out of the steam generator", class = "decided", evidence = "As this library's steam generator: seven small throats in its steam outlet. A training manual states 9.68 million pounds an hour, 1,220 kg/s, as the most that gets through such a restrictor (source [4] of the valve)." }
 coolant-heat = { value = "23 MJ/K", unit = "MJ/K", label = "Heat that the reactor water through its tubes brings each second, for each degree", class = "computed", evidence = "4,250 kg/s, the flow of the plant simulation's coolant pump, at 5.4 kJ/kg K (steam tables, 292 °C and 15.5 MPa)." }
 heat-transfer = { value = "8560 W/(m2.K)", unit = "W/(m2.K)", label = "Heat through its tubes", class = "decided", evidence = "As this library's steam generator." }
 tube-surface = { value = "5114 m2", unit = "m2", label = "Surface of its tubes", class = "decided", evidence = "As this library's steam generator." }
@@ -24,17 +24,17 @@ carried-over = { value = 0.7, allowed = [0.4, 0.85], label = "Share of water in 
 wet-above = { value = "35 t", unit = "t", allowed = [25, 45], label = "Water below which only steam goes out", evidence = "Own: in the published test, steam alone left after about 30 s." }
 bare-below = { value = "20 t", unit = "t", allowed = [10, 30], label = "Water below which the tubes begin to stand bare", evidence = "Own choice." }
 # the published test, a full break of the steam pipe of a model generator: held against, not used
-test-times = { value = [0, 3.5, 8.5, 19.5, 30, 39, 51, 60.5, 70, 79, 90], unit = "s", label = "Published test of a full break: time", class = "document", evidence = "Conference paper on computer predictions of steam line breaks in a model steam generator, https://www.osti.gov/servlets/purl/10106485, figure 2, read by eye. The reactor water of the test was held at 292 °C." }
+test-times = { value = [0, 3.5, 8.5, 19.5, 30, 39, 51, 60.5, 70, 79, 90], unit = "s", label = "Published test of a full break: time", class = "document", evidence = "Source [9] of the valve, a conference paper on computer predictions of steam line breaks in a model steam generator: figure 2, read by eye. The reactor water of the test was held at 292 °C." }
 test-pressures = { value = [7.62, 6.61, 6.02, 4.69, 3.96, 3.67, 3.6, 3.48, 2.36, 1.24, 0.69], unit = "MPa", label = "Published test of a full break: pressure in the generator, absolute", class = "document", evidence = "As the times: 1105, 958, 873, 680, 575, 533, 522, 505, 343, 180 and 100 psi." }
 # the story
 test-at = { value = "1 s", label = "The usual test begins", evidence = "Own choice." }
 break-at = { value = "15 s", label = "The steam pipe breaks", evidence = "Own choice: after the test." }
-protection-time = { value = "1 s", allowed = [0.5, 2], label = "Time from the break to the order to shut", evidence = "Own: 0.5 s of it is the delay a training manual states, against false alarms (https://www.nrc.gov/docs/ml1122/ML11223A244.pdf)." }
+protection-time = { value = "1 s", allowed = [0.5, 2], label = "Time from the break to the order to shut", evidence = "Own: 0.5 s of it is the delay a training manual states, against false alarms (source [4] of the valve)." }
 gas-left = { value = 0.35, allowed = [0.2, 0.6], label = "Share of the gas that is left when it has leaked", evidence = "Own choice: enough for the test, too little for the break. Three quarters of the charge would shut the gate." }
 refill-time = { value = "5 s", label = "Time to fill the gas up again", evidence = "Own choice, so that nobody waits. In truth it takes an hour or more, with bottles." }
 raise-time = { value = "100 s", allowed = [60, 600], label = "Time the pump needs to raise the gate all the way", evidence = "Own choice; a real one takes some minutes." }
 test-time = { value = "2 s", label = "Time in which the gate goes down its tenth in the test", evidence = "Own choice." }
-gas-exponent = { value = 1.4, allowed = [1, 1.6], label = "How fast the gas loses pressure as it expands", class = "document", evidence = "Nitrogen that has no time to take in heat; at this pressure real nitrogen is a little steeper." }
+gas-exponent = { value = 1.4, allowed = [1, 1.6], label = "How fast the gas loses pressure as it expands", class = "assumed", evidence = "The textbook value for nitrogen that has no time to take in heat, read in no source of the valve; at this pressure real nitrogen is a little steeper." }
 gate-flow-share = { value = 0.8, allowed = [0.6, 1], label = "Share of the open gap that the steam uses", evidence = "Own: between a sharp edge and a smooth nozzle." }
 weight = { value = "16 kN", unit = "kN", allowed = [9, 20], label = "Weight of all that goes down with the gate", class = "computed", evidence = "The masses of gate, stem, coupling and piston." }
 broken-end = { value = "0.1 MPa", unit = "MPa", label = "Air outside the broken pipe", evidence = "Rounded." }

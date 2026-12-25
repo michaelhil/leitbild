@@ -1,0 +1,145 @@
+# A reach stacker of the 45 t class: a machine on six wheels that lifts a loaded container by its top with a boom reaching over its front axle, and sets it into the first,
+# second or third row of a stack. Fictional in name only: sizes, weights and speeds are one maker's data sheet [1]; the places it does not give are scaled from another
+# maker's side view of the same class [2]. For understanding, planning and practice; nobody learns to drive one from it.
+#
+# Does the value set fit together? (own arithmetic; packages/components/tests/reach-stacker.test.ts)
+#   rows          the load centres lie 1.965, 3.815 and 6.315 m ahead of the front tyres' face: a container 2.438 m wide in the first row stays 0.75 m clear of them.
+#   axles         front and rear axle empty, 35.0 + 34.5 t, are the 69.5 t it weighs; with 45 t in the first row 99.4 + 15.1 t are 114.5 t.
+#   boom          with its pin 3.6 m up, 60 degrees steep and 7 m out, the drawn boom's top is 18.2 m up, as stated.
+label = "Reach stacker"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own words; whatever comes from a source names it. What single parts weigh is not published and not stated."
+
+[properties]
+function = { value = "Lifts loaded containers by their top corners, carries them across the yard and stacks them up to five high, three rows deep. It loads lorries and railway wagons as well.", label = "What it does" }
+make = { value = "Grovberg", label = "Make", class = "decided", evidence = "A fictional make that stands in for the real ones." }
+model = { value = "STABLER 45", label = "Model", class = "decided", evidence = "Norwegian for one that stacks; 45 for its greatest load in tonnes. A fictional model that stands in for the real ones." }
+not-drawn = { value = ["Driving, steering and the sliding cab", "Turning, shifting and shortening the spreader", "Dashboard and levers", "Ladders, railings, mirrors, lamps", "Hoses"], label = "Left out", class = "decided", evidence = "It is seen from fifty metres and more, and posed, not driven." }
+# what people look up first
+length = { value = "11.7 m", label = "Length with the boom level", class = "document", evidence = "[1] p. 14. The other maker states 11.875 m [2]." }
+width = { value = "4.15 m", label = "Width over the front wheels", class = "document", evidence = "[1] p. 14" }
+spreader-width = { value = "12.19 m", label = "Width over the spreader, set to forty feet", class = "document", evidence = "[2] It goes from 6.1 to 12.2 m; drawn as wide as the container." }
+height = { value = "4.6 m", label = "Height with the boom level", class = "document", evidence = "[1] p. 14" }
+height-boom-up = { value = "18.2 m", label = "Height with the boom right up and out", class = "document", evidence = "[1] p. 14" }
+mass = { value = "69.5 t", label = "Weight, ready for work", class = "document", evidence = "[1] p. 14. Others of this class weigh 62 to 87 t [1] [2]." }
+load-limit = { value = "45 t", label = "Greatest load, first row", class = "document", evidence = "[1] p. 14: the spreader is not part of it." }
+load-second-row = { value = "32 t", label = "Greatest load, second row", class = "document", evidence = "[1] p. 14" }
+load-third-row = { value = "16 t", label = "Greatest load, third row", class = "document", evidence = "[1] p. 14" }
+stack-first-row = { value = "5 count", label = "Containers one on another, first row", class = "document", evidence = "[1] p. 14: boxes of 8 ft 6 in. The second row five, the third four." }
+lift-height = { value = "15.1 m", range = 0.7, label = "Lift height under the spreader", class = "document", evidence = "[1] p. 14. The drawn spreader comes to 15.7 m: its hang is scaled from another machine. Do not set a sixth container with it." }
+seat-height = { value = "2.575 m", label = "Driver's seat over the ground", class = "document", evidence = "[1] p. 14" }
+eye-height = { value = "3.36 m", range = 0.06, label = "Driver's eye over the ground (our own sum)", evidence = "No maker states it. Seat height and the 0.79 m from the seat to the eye of a person of middle size." }
+# how it stands and reaches
+wheelbase = { value = "6.5 m", label = "Wheelbase", class = "document", evidence = "[1] p. 14, and the same in [2]" }
+track-front = { value = "3.03 m", label = "Track, front: between the middles of the wheel pairs", class = "document", evidence = "[1] p. 14" }
+track-rear = { value = "2.6 m", label = "Track, rear", class = "document", evidence = "[1] p. 14" }
+ground-clearance = { value = "0.25 m", label = "Ground clearance", class = "document", evidence = "[1] p. 14" }
+axle-to-tyre-face = { value = "0.835 m", label = "From the front axle to the front tyres' face, from where reach is told", class = "document", evidence = "[1] p. 14, and the same in [2]" }
+reach-first-row = { value = "1.965 m", label = "Middle of the load from the front tyres' face, first row", class = "document", evidence = "[1] p. 14: with the axle 0.835 m behind that face. Its sisters with 0.935 m state 1.865 m, the same place." }
+reach-second-row = { value = "3.815 m", label = "The same, second row", class = "document", evidence = "[1] p. 14" }
+reach-third-row = { value = "6.315 m", label = "The same, third row", class = "document", evidence = "[1] p. 14" }
+boom-angle = { value = "60 deg", label = "Boom, from level to its steepest", class = "document", evidence = "[1] p. 14. The other maker: 59 degrees [2]." }
+telescope = { value = "7 m", label = "Boom comes out by", class = "document", evidence = "[1] p. 14" }
+spreader-turn = { value = ["-105 deg", "195 deg"], label = "Spreader turns", class = "document", evidence = "[1] p. 14. Not shown." }
+turning-circle = { value = "9.4 m", label = "Outer turning radius with a forty-foot container", class = "document", evidence = "[1] p. 14; 8.5 m with a twenty-foot one." }
+aisle = { value = "13.6 m", label = "Aisle it needs to set down a forty-foot container", class = "document", evidence = "[1] p. 14; 11.6 m for a twenty-foot one." }
+axle-front-empty = { value = "35 t", label = "On the front axle, empty", class = "document", evidence = "[1] p. 14" }
+axle-rear-empty = { value = "34.5 t", label = "On the rear axle, empty", class = "document", evidence = "[1] p. 14" }
+axle-front-loaded = { value = "99.4 t", label = "On the front axle with 45 t in the first row", class = "document", evidence = "[1] p. 14" }
+axle-rear-loaded = { value = "15.1 t", label = "On the rear axle with 45 t in the first row", class = "document", evidence = "[1] p. 14" }
+top-speed = { value = "28 km/h", unit = "km/h", label = "Top speed, without a load", class = "document", evidence = "[1] With a load 18 km/h." }
+lifting-speed = { value = "0.25 m/s", label = "Lifting speed with seven tenths of the load", class = "document", evidence = "[1] Without a load 0.42 m/s." }
+tyres = { value = "18.00-25, four in front, two behind", label = "Tyres", class = "document", evidence = "[1] p. 14" }
+sources = { value = [
+  "[1] A maker's brochure of reach stackers for 45 t and more, 2025, https://www.kalmarglobal.com/49fb8d/globalassets/media/341768/341768_NB-Kalmar-Gloria---Reachstackers---DRG450-1300-EN-Web.pdf.pdf, read",
+  "[2] Another maker's technical guide to its 45 t reach stackers, 2026, https://www.hyster.com/4a4384/globalassets/coms/hyster/apac/product%20brochures/container-handler/rs45-b921-tg-v1r1-apic-0826-rev.pdf, read",
+], label = "Sources" }
+
+[carried.synergon]   # the heading it stands under
+group = "Ships and harbours"
+
+[types.frame]
+is = "machine-part"
+label = "Frame with counterweight and boom towers"
+[types.frame.properties]
+function = { value = "Carries everything. The heavy counterweight over the rear wheels keeps it from tipping forward under the load; two plates at the back hold the boom's pin." }
+material = "Welded steel; the counterweight cast"
+removable = false
+
+[types.wheels]
+is = "machine-part"
+label = "Wheels"
+[types.wheels.properties]
+function = { value = "Four in front drive it and carry nearly all of the load, two behind steer. They do not turn here." }
+material = "Rubber on steel rims"
+removable = false
+
+[types.cab]
+is = "machine-part"
+label = "Cab"
+[types.cab.properties]
+function = { value = "The driver sits in the middle under the boom, behind the front wheels, and looks ahead under the spreader and up through the roof. On the real machine the cab slides forward and back." }
+material = "Steel and glass"
+removable = false
+
+[types.boom]
+is = "machine-part"
+label = "Outer boom"
+[types.boom.properties]
+function = { value = "Turns up and down about its pin at the back of the machine. With the telescope in, a container on the spreader stands on the ground at 9 degrees; the boom goes lower only without one, or farther out." }
+material = "Welded box of steel plate"
+removable = false
+
+[types.inner-boom]
+is = "machine-part"
+label = "Inner boom"
+[types.inner-boom.properties]
+function = { value = "Slides out of the outer boom by up to 7 m, pushed by a cylinder inside, and so reaches the second and third row." }
+material = "Welded box of steel plate"
+removable = false
+
+[types.lift-cylinders]
+is = "machine-part"
+label = "Lift cylinders"
+[types.lift-cylinders.properties]
+function = { value = "Two of them, one on each side of the cab, push the boom up. They follow the boom by themselves." }
+material = "Steel"
+removable = false
+
+[types.lift-rods]
+is = "machine-part"
+label = "Rods of the lift cylinders"
+[types.lift-rods.properties]
+function = { value = "Come out of the cylinders as the boom rises." }
+material = "Steel, chromed"
+removable = false
+
+[types.lift-pins]
+is = "machine-part"
+label = "Upper pins of the lift cylinders"
+[types.lift-pins.properties]
+function = { value = "Join the rods of the lift cylinders to the boom, one on each side." }
+material = "Steel"
+removable = false
+
+[types.spreader]
+is = "machine-part"
+label = "Spreader"
+[types.spreader.properties]
+function = { value = "Takes hold of a container by four twist locks that turn in its upper corner fittings. It hangs level whatever the boom does. Set to forty feet here." }
+material = "Welded steel"
+removable = false
+
+[parts]
+frame = { is = "./frame" }
+wheels = { is = "./wheels" }
+cab = { is = "./cab" }
+boom = { is = "./boom" }
+inner-boom = { is = "./inner-boom" }
+lift-cylinders = { is = "./lift-cylinders" }
+lift-rods = { is = "./lift-rods" }
+lift-pins = { is = "./lift-pins" }
+spreader = { is = "./spreader" }

@@ -1,0 +1,36 @@
+# The window, drawn as a thing one sees: a ball between two walls. Below, a piece of the hottest steel whose pale skin goes bare; above, the narrow way into the fuel, which slag closes.
+# Half a metre is a factor of ten. No part of the station. Millimetres; heights from the top of the lid, across from the middle of the window.
+
+[window]
+at = { value = -930, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where it stands." }
+foot = { value = -1620, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: height of the ball at 0.03 of the goal." }
+way = { value = 1770, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own sum: up to 100 times the goal." }
+goal = { value = 761.4, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own sum: from 0.03 to 1." }
+edges = { value = [-1700, -1358.6, -509.1, -85.1, 180], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own sum: lower end; the low alarm at a tenth; the high alarm at five times; slag from 35 times on; upper end." }
+sheet = { value = [200, 104, 112], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half its width, front, back." }
+rail = { value = [6, 52], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: rod on which the ball slides: radius, how far behind the cut." }
+ball = { value = 46, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its radius." }
+mark = { value = [5, 100], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: lines at the alarms and the goal: thickness, front." }
+words = { value = [-185, 92, 100, 14, 32], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: names left of the sheet: where their plates end, front, back, how much wider than the word on each side, half their height." }
+pointer = { value = [204, 262, 26, 40, 60], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from, to, half its height, front, back." }
+
+[steel]
+block = { value = [300, 20, 200, -2300, -1720], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half its width, front, back, heights." }
+pit = { value = [17, 17.3], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: dents in the bare steel: radius, how far behind the cut they begin." }
+words = { value = -2362, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+
+[skin]
+tile = { value = [96, 92.5, 8.4, 17], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from one to the next sideways and upwards, front, back." }
+net = { value = [6, 6], unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: tiles sideways, upwards." }
+sinks = { value = 14, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far a piece goes back into the steel when it is gone." }
+
+[inlet]
+block = { value = [300, 80, 78, 118, 215, 700], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half its width, half the way that is left free, front, back, heights." }
+back = { value = [205, 215], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the lead behind it." }
+cheek = { value = 14, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thin wall at the outer side, behind which the slag waits unseen." }
+words = { value = 755, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+
+[slag]
+piece = { value = [168, 252, 122, 198, 225, 690], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from, to, front, back, heights; it waits behind the steel." }
+lump = { value = 11, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the lumps at its edge." }
+way = { value = 160, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: 80 from its hiding place to the edge, and half the free way of 160." }

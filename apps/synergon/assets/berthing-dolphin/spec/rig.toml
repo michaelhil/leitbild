@@ -1,0 +1,44 @@
+# A dolphin that a ferry berth ends in, with the walkway that leads to it. Its facts are the shared component's (packages/components/src/common/berthing-dolphin); a size that is drawn
+# too names its fact (`fact` in params/).
+#
+# Frame: metres, radians, right-handed, Z up. The origin is at mean sea level under the middle of the cap; X points along the walkway, towards land; Y to the left of somebody who looks
+# to land. Ferries may lie on either long side. Everything below zero is under water: the piles and the fenders' legs reach down to a dredged bottom.
+# Two of them stand in a row by placing them so far apart that the outer one's walkway lies on the inner one's cap: its sea end is open there.
+
+asset = "berthing-dolphin"
+title = "Berthing dolphin"
+frame = "Metres, right-handed, Z up. The origin is at mean sea level under the middle of the cap; X points along the walkway towards land, Y to the left."
+groups = ["dolphin", "walkway"]
+stage = { min = [-4.4, -4.6, -7.6], max = [27.6, 4.6, 5.3] }
+
+[light]
+groups = ["dolphin", "walkway"]
+materials = { mesh_zinc = "zinc_grey" }
+triangles = 3500
+
+[materials]
+concrete      = { color = "#b4b1a8", metallic = 0.0, roughness = 0.90 }
+zinc_grey     = { color = "#9aa0a3", metallic = 0.5, roughness = 0.55 }   # hot-dip galvanised steel
+pile_steel    = { color = "#5b5249", metallic = 0.3, roughness = 0.80 }   # steel piles, weathered
+signal_yellow = { color = "#e0a81c", metallic = 0.0, roughness = 0.55 }   # kerb, bollard, ladder
+mesh_zinc     = { color = "#9aa0a3", metallic = 0.5, roughness = 0.55 }   # the walkway's grating
+lamp_red      = { color = "#8e1512", metallic = 0.0, roughness = 0.25 }
+
+[nodes]
+C_berthing_dolphin = { label = "Berthing dolphin", assembly = true }
+D_floor = { parent = "C_berthing_dolphin", label = "Mean sea level under the middle of the cap" }
+D_fender_line = { parent = "C_berthing_dolphin", label = "The fenders' face on the left, at mean sea level", pos = ["0","panel.face","0"] }
+D_walkway_end = { parent = "C_berthing_dolphin", label = "Far end of the walkway's floor, in its middle", pos = ["walkway.span[1]","0","walkway.levels[0]"] }
+C_piles = { parent = "C_berthing_dolphin", group = "dolphin", label = "Piles", from = [40, -5] }
+C_cap = { parent = "C_berthing_dolphin", group = "dolphin", label = "Cap", from = [140, 25] }
+C_fender_panels = { parent = "C_berthing_dolphin", group = "dolphin", label = "Fender panels", from = [120, 10] }
+C_bollard = { parent = "C_berthing_dolphin", group = "dolphin", label = "Double bollard", from = [140, 25] }
+C_railing = { parent = "C_berthing_dolphin", group = "dolphin", label = "Railing", from = [140, 20] }
+C_rescue_ladder = { parent = "C_berthing_dolphin", group = "dolphin", label = "Rescue ladder", from = [90, 5] }
+C_marker_light = { parent = "C_berthing_dolphin", group = "dolphin", label = "Marker light", from = [150, 10] }
+# lit: the colour the lamp glows in when it is switched on, lamp: the word that switches it on
+C_marker_lamp = { parent = "C_marker_light", group = "dolphin", label = "Marker light, the lamp", lit = "#ff2010", lamp = "marker" }
+C_walkway = { parent = "C_berthing_dolphin", group = "walkway", label = "Walkway girders", from = [50, 15] }
+C_walkway_deck = { parent = "C_walkway", group = "walkway", label = "Walkway grating", from = [50, 35] }
+C_walkway_feet = { parent = "C_walkway", group = "walkway", label = "Walkway feet", from = [30, -5] }
+C_walkway_steps = { parent = "C_walkway", group = "walkway", label = "Walkway steps", from = [30, 20] }

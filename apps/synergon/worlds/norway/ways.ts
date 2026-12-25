@@ -7,7 +7,7 @@ export const WIDE: Record<string, number> = { motorway: 11, motorway_link: 6, tr
 /** A drive or a parking aisle: painted on the ground as a path is, not let down a kerb as a road is. */
 export const isDrive = (kind: string, service?: string) => kind === "service" && (service === "driveway" || service === "parking_aisle");
 /** A road whole from one junction to the next; `from` and `long`: where on its way it begins and how long the way is, cm. A tunnel is `closed` where its floor is not known under every point: the page draws only those it knows (./tunnel.ts). */
-export interface Way extends Omit<RoadFact, "line" | "service"> { /** East, north, whole centimetres of the national grid. */ line: Int32Array; /** Drawn a kerb lower than the ground beside it, as every road is; drives and paths lie on the ground. */ low: boolean; /** Where a road deck ends at this stretch's first or last point (./make.ts deckEnds). */ decks?: DeckEnd[]; /** Of a way drawn on the ground: a road drawn a kerb lower ends at its first point (1), its last (2) or both (`kerbsOf`). */ kerbs?: number }
+export interface Way extends Omit<RoadFact, "line" | "service"> { /** East, north, whole centimetres of the national grid. */ line: Int32Array; /** Drawn a kerb lower than the ground beside it, as every road is; drives and paths lie on the ground. */ low: boolean; /** Where a road deck ends at this stretch's first or last point (./make.ts deckEnds). */ decks?: DeckEnd[]; /** Where somebody on foot would come through a house's wall (./walled.ts). */ walled?: number; /** Of a way drawn on the ground: a road drawn a kerb lower ends at its first point (1), its last (2) or both (`kerbsOf`). */ kerbs?: number }
 /** A road deck's end at a stretch's first or last point, and how the wheels slide from it onto the road as drawn. */
 export interface DeckEnd { /** Metres along the stretch from its first point: 0, or its length. */ at: number; /** The deck's height there, metres above the sea. */ h: number; /** How the deck climbs going on from its end along the road, metres a metre. */ slope: number; /** Over how many metres the wheels slide from the deck onto the road as drawn, 6 to 40. */ reach: number }
 /** Centimetres in a kilometre: a square's lines are counted from its south-west corner. */
@@ -16,7 +16,7 @@ export const wayKey = (w: { id: number; from: number }) => w.id + ":" + w.from;
 /** A square's road as the engine gets it. */
 export function wayOf(r: RoadFact, i: number, j: number): Way {
   const line = new Int32Array(r.line.length); for (let k = 0; k < line.length; k += 2) { line[k] = r.line[k]! + i * KM; line[k + 1] = r.line[k + 1]! + j * KM; }
-  const { service: _, line: __, ...rest } = r; return { ...rest, closed: r.closed || (r.tunnel && !(WIDE[r.kind] && r.heights?.length && r.heights.every((h) => h !== undefined))), line, low: !!WIDE[r.kind] && !isDrive(r.kind, r.service) };
+  const { service: _, line: __, ...rest } = r; return { ...rest, closed: r.closed || (r.tunnel && !((WIDE[r.kind] || r.kind === "rail") && r.heights?.length && r.heights.every((h) => h !== undefined))), line, low: !!WIDE[r.kind] && !isDrive(r.kind, r.service) };
 }
 /** The point `along` metres from a line's first point (cm in, metres out), the segment it lies on and how far into it, 0 to 1. Before the start or past the end: the end. */
 export function pointAlong(line: ArrayLike<number>, along: number): { e: number; n: number; k: number; u: number } {

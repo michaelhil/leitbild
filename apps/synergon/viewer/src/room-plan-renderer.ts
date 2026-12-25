@@ -3,6 +3,7 @@ import { openingLabel, roomArea, shapeRuns, wallRunOn, type OpeningSpan } from "
 import { PERSON_SELECTION, roomPoint, seatedAt, type AssetPlace, type RoomPerson, type RoomPoint, type RoomRelease } from "../../shared/room.ts";
 import type { SceneView, ViewAsset } from "../../shared/scene-view.ts";
 import type { PlanCamera } from "./room-camera-state.ts";
+import { outline } from "../../shared/room-geometry.ts";
 import type { PlacedAsset } from "./room-assets-renderer.ts";
 import type { JointValue } from "../../shared/pose.ts";
 import { CABLING, planCabling, shownRelease, type CablingList } from "./room-cabling.ts";
@@ -57,7 +58,7 @@ export interface DesignShown { statuses: ReadonlyMap<string, { status: DesignSta
 export interface Drawing {
   focused?:string|null;
   scene: SceneView; releases: RoomRelease[]; models: Map<string, PlacedAsset>;
-  selected: string | null; member: string | null; measurement: RoomMeasurement | null; hiddenParts?: ReadonlySet<string>; colours?:"natural"|"parts"|"evidence";
+  selected: string | null; member: string | null; measurement: RoomMeasurement | null; hiddenParts?: ReadonlySet<string>; /** what a building hides, by id (shared/building.ts unseen) */ away?: ReadonlySet<string>; /** the corners of a close view (shared/building.ts nearIn), in place of the whole scene */ near?: readonly RoomPoint[]; /** where one sees best into the scene's open building, east, north and up; unsaid: the usual overview */ from?: RoomPoint; colours?:"natural"|"parts"|"evidence";
   /** day: the room's daylight; lamps: the room dimmed and the assets' lamps lit, so their light shows. */
   lighting?: Lighting;
   /** The information layers this viewer shows ("cabling"): an asset of a layer (cabling equipment) is drawn only then. */
@@ -194,7 +195,7 @@ export class RoomPlan {
     if (g.person && this.callbacks.onPersonPlace) {
       const [px, py] = this.local(p), st = g.person.stand!;
       this.personPreview = { id: g.person.id, x: meter(st.x + px - g.local[0]), y: meter(st.y + py - g.local[1]) };
-    } else if (g.person || !g.object || !this.callbacks.onPlace) this.pan = [g.pan[0] + dx, g.pan[1] + dy];
+    } else if (g.person || !g.object || !this.callbacks.onPlace || this.drawing?.releases.find(r => r.id === g.object!.release)?.kind === "building") this.pan = [g.pan[0] + dx, g.pan[1] + dy];
     else {
       const [px, py] = this.local(p), i = g.object;
       if (g.rotate) {
@@ -250,7 +251,7 @@ export class RoomPlan {
     let [x0, y0, x1, y1] = floorBox(this.drawing.scene.rooms);
     for (const i of assets) {
       // every asset, shown or not, so that switching a layer does not move the drawing
-      const box = this.drawing.releases.find(r => r.id === i.release)?.footprint;
+      const rel = this.drawing.releases.find(r => r.id === i.release), box = rel && outline(i, rel);
       if (!box) continue;
       for (const x of [box.min[0], box.max[0]]) for (const y of [box.min[1], box.max[1]]) {
         const [wx, wy] = roomPoint(i, [x, y, 0]);
@@ -364,7 +365,7 @@ export class RoomPlan {
         label([mid[0],mid[1]+12], Math.round(roomArea(rooms[0]!.room)*100)/100 + " m²", "rv-area"));
     }
     const labels = element("g"), handles = element("g");
-    const assets = scene.assets.map(i => this.moving.get(i.id) ?? i);
+    const assets = scene.assets.filter(i => !this.drawing!.away?.has(i.id)).map(i => this.moving.get(i.id) ?? i);
     // what a drag moves, outlined: the workstation a dragged or picked part belongs to as a whole, or the part alone (the
     // panel's switch on for the picked part, or a drag that moves it alone)
     const dragged = this.gesture?.moved ? this.gesture.object : undefined, picked = scene.assets.find(i => i.id === selected);
@@ -375,7 +376,7 @@ export class RoomPlan {
     for (const i of assets) {
       const rel = releases.find(r => r.id === i.release);
       if (!rel || !shownRelease(rel, this.drawing.layers)) continue;
-      const { min, max } = rel.footprint, [cx,cy] = P(i.x,i.y);
+      const { min, max } = outline(i, rel), [cx,cy] = P(i.x,i.y);
       const sel = i.id === selected, group = element("g", { "data-instance": i.id, role: "button", "aria-label": i.label, class: "rv-object",
         transform: `translate(${cx},${cy}) scale(${s},${-s}) rotate(${i.yaw})` });
       group.append(element("title", {}, i.label + " · " + rel.label));
@@ -503,7 +504,7 @@ export class RoomPlan {
     const turn = (parts.length > 1 ? first.yaw - local : first.yaw) * Math.PI / 180, c = Math.cos(turn), s = Math.sin(turn);
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const i of parts) {
-      const box = releases.find(r => r.id === i.release)?.footprint;
+      const rel = releases.find(r => r.id === i.release), box = rel && outline(i, rel);
       if (!box) continue;
       for (const x of [box.min[0], box.max[0]]) for (const y of [box.min[1], box.max[1]]) {
         const [wx, wy] = roomPoint(i, [x, y, 0]), u = c * wx + s * wy, v = -s * wx + c * wy;

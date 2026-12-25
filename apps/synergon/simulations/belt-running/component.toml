@@ -1,0 +1,25 @@
+# What the run of the belt conveyor needs beside the conveyor: its motor, what rubs at its ends, and the published example it is held against.
+label = "Motor, ends and hopper of one belt conveyor"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+end-resistance = { value = "0.7 kN", unit = "kN", allowed = [0.3, 1.5], label = "Force it takes at the ends when the belt is empty", evidence = "Own estimate: the scraper, the belt bending round two drums, their bearings." }
+end-resistance-stone = { value = "0.9 kN", unit = "kN", allowed = [0.3, 1.8], label = "What the stone adds to that", evidence = "Own estimate: bringing 111 kg a second up to speed takes 0.18 kN, the rest is stone rubbing along the skirts. With the 0.7 it is 1.6 kN; in the published example all of it is 2.2 kN, on a belt of 200 m." }
+drive-efficiency = { value = 0.93, allowed = [0.88, 0.96], label = "Share of the motor's power that reaches the drum", evidence = "Own estimate for a gear of two steps." }
+slip = { value = 0.03, allowed = [0.015, 0.05], label = "How much slower the motor turns at full power", evidence = "Usual for a motor of this size." }
+start-ratio = { value = 2.2, allowed = [1.8, 2.8], label = "Most it can push, as a multiple of its rated force", evidence = "Usual for a motor of this size." }
+motor-inertia = { value = "0.9 t", unit = "t", allowed = [0.4, 1.6], label = "Motor and gear, as if they were mass on the belt", evidence = "Own estimate: a rotor of 0.09 kg.m2 at 1,500 turns a minute." }
+gravity = { value = "9.81 m/s2", unit = "m/s2", label = "Pull of the Earth", class = "document", evidence = "Usual." }
+stone-begins = { value = "0.6 m", unit = "m", label = "Where stone first lies, from the tail drum", evidence = "The size of the model." }
+stone-ends = { value = "0.9 m", unit = "m", label = "Where it leaves the belt, before the head drum", evidence = "The size of the model." }
+stone-step = { value = "1.5 m", unit = "m", label = "Length after which the drawn stone repeats", evidence = "The size of the model." }
+# the published example (source [1] of the conveyor)
+example-length = { value = "201.4 m", unit = "m", label = "Published example: length", class = "document", evidence = "200 m on the level and 24 m up." }
+example-lift = { value = "24 m", unit = "m", label = "Published example: lift", class = "document", evidence = "Source [1] of the conveyor." }
+example-return-rollers = { value = "6.5 kg/m", unit = "kg/m", label = "Published example: what turns under the empty belt", class = "document", evidence = "Source [1]." }
+example-end-resistance = { value = "2.2 kN", unit = "kN", label = "Published example: force at the ends", class = "computed", evidence = "Its factor of 1.45 on a rubbing force of 4.8 kN." }
+example-power = { value = [35.8, 37, 37, 39], unit = "kW", label = "Published example: power at the drum by four methods", class = "document", evidence = "Source [1]." }

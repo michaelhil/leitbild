@@ -1,14 +1,17 @@
 # Every lamp that lights by itself. Pieces of the cab's skin as in cab.toml, blocks as in chassis.toml.
 
 [lamps]
-head = { value = [[[-0.018, -0.004, 1], [0.82, 0.71, 0.85], [1, 0.71, 0.85], [1.62, 0.71, 0.85]]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: headlamps round the corner." }
-head_rounds = { value = [[0.9, 0.78, 0.062], [1.12, 0.78, 0.062], [1.45, 0.78, 0.045]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: dipped and main beam, the lamp for the bend [place, height, radius]." }
-head_out = { value = [-0.004, 0.004], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from, to outward." }
-turn_front = { value = [[[-0.018, -0.004, 1], [1.68, 0.71, 0.85], [1.82, 0.71, 0.85]]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: indicator beside the headlamp." }
+head = { value = [[[-0.022, -0.002, 1], [0.83, 0.845, 0.875], [1, 0.845, 0.875], [1.62, 0.845, 0.875]]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the strip of daylight running lamps over the headlamps, round the corner." }
+head_rounds = { value = [[0.895, 0.765, 0.066], [1.13, 0.765, 0.066], [1.46, 0.765, 0.05]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: dipped and main beam, the lamp for the bend [place, height, radius]." }
+head_out = { value = -0.024, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where their bowls begin, outward of the skin: on the housing behind them." }
+lens = { value = [0.03, 0.006, 0.014, 0.01, 0.72], unit = "1", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: such a lamp [height of its bowl, width of the bright rim, how far under it the glass begins, how far the glass's middle stands out, the glass's radius as a share of the bowl's inside]." }
+lens_steps = { value = 2, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: steps in which the bowl goes down to the glass." }
+turn_front = { value = [[[-0.022, -0.002, 1], [1.68, 0.71, 0.875], [1.82, 0.71, 0.875]]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: indicator beside the headlamp." }
 turn_rear = { value = [[-2.2, -2.182, 1.04, 1.2, 0.86, 0.96]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
 tail = { value = [[-2.2, -2.182, 1.04, 1.2, 0.74, 0.84], [-2.2, -2.182, 1.1, 1.24, 2.72, 2.755]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: tail lamps, and the small red ones on top." }
 brake = { value = [[-2.2, -2.182, 1.04, 1.2, 0.98, 1.08]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
 reverse = { value = [[-2.2, -2.182, 1.04, 1.2, 1.1, 1.2]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+marker = { value = [[3.35, 3.45, 1.245, 1.262, 0.72, 0.76], [1.3, 1.4, 1.27, 1.283, 0.72, 0.76], [-1.55, -1.45, 1.27, 1.283, 0.72, 0.76]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", range = 0.05, evidence = "Own: three amber marker lamps along each side, as a vehicle longer than 6 m carries them; they burn with the headlamps. How far apart the rules want them is not looked up." }
 blue = { value = [[4.97, 5.23, 0.115, 0.89, 2.99, 3.15], [-2.23, -2.182, 0.98, 1.22, 2.5, 2.66]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: on the cab's roof and high at the tail; the highest point is the component's height." }
 blue_front = { value = [[[0.009, 0.03, 1], [0.5, 1.29, 1.42], [0.7, 1.29, 1.42]]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: two in the grille." }
-round = { value = 0.03, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: rounding of a blue lamp." }
+round = { value = [0.06, 0.025, 0.02], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a blue lamp's hood [rounding of the corners and of the upper edge on the roof; rounding of the corners at the tail]." }

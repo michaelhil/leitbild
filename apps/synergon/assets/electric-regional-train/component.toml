@@ -1,0 +1,3 @@
+# The 3-D shape of the shared component of the same name (../../packages/components/src/common): its facts are stated there, once.
+# It is not a road vehicle: it stands on rails, on seven bogies, and a program lays its five cars on the track one by one.
+roles = ["equipment"]

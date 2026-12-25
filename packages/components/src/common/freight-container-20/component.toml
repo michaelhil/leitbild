@@ -1,0 +1,21 @@
+# The twenty-foot freight container. What it shares with the forty-foot one stands in freight-container; here is what differs. The numbers in brackets are the sources listed there.
+is = "freight-container"
+label = "Twenty-foot freight container"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own words; whatever comes from a source names it."
+
+[properties]
+function = { value = "Carries goods by ship, train and truck without being unpacked: heavy goods above all, for it may weigh nearly as much as the forty-foot box.", label = "What it does" }
+model = { value = "KASSE 20", label = "Model", class = "decided", evidence = "Kasse is Norwegian for box; the number is its length in feet. A fictional model that stands in for the real ones." }
+length = { value = "6.058 m", label = "Length", class = "document", evidence = "[1] It may be up to 6 mm shorter, never longer." }
+inside-length = { value = "5.898 m", label = "Length inside", class = "document", evidence = "[6]" }
+tare-mass = { value = "2150 kg", range = 150, label = "Weight empty", class = "document", evidence = "[6]" }
+gross-mass = { value = "30480 kg", label = "Weight fully loaded, at most", class = "document", evidence = "[6] The standard now allows 36,000 kg [1]." }
+load-limit = { value = "28330 kg", label = "Greatest load", class = "document", evidence = "[6] The difference of the two weights." }
+volume = { value = "33.2 m3", label = "Room inside", class = "document", evidence = "[6]" }
+teu = { value = "1 count", label = "Counts as so many twenty-foot boxes (TEU)", class = "document", evidence = "[1] Two twenty-foot boxes and the gap between them take the length of one forty-foot box." }
+fork-pockets = { value = "Two, right through, for the forks of a truck", label = "Fork pockets", class = "document", evidence = "[4] p. 29: 2,050 mm from middle to middle, each at least 355 mm wide and 115 mm high." }
+size-type-code = { value = "22G1", label = "Size and type code painted on it", class = "document", evidence = "[5]" }

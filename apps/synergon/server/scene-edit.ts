@@ -199,7 +199,7 @@ export function ownAims(t: Pick<Thing, "set">, parent: string | undefined): unkn
 export function writePerson(scene: { parts: Table }, p: RoomPerson) {
   const { preset, aims: own, ...state } = structuredClone(p.state) as RoomPerson["state"] & { aims?: unknown }, spot = p.sit ?? p.stand, parent = p.seat;
   const aims = spot?.aims ?? own, drawnBy = spot && (releaseOf(spot.release) || spot.release);
-  const t: OpenThing = { is: "person", ...(p.label !== undefined && { label: p.label }), ...(p.stand && { at: { pos: [p.stand.x, p.stand.y, 0], turn: p.stand.heading } }),
+  const t: OpenThing = { is: "person", ...(p.label !== undefined && { label: p.label }), ...(p.stand && { at: { pos: [p.stand.x, p.stand.y, p.stand.z ?? 0], turn: p.stand.heading } }),
     set: { ...setting(state), ...(preset !== null && preset !== undefined && { preset }), ...(drawnBy && { drawn_by: drawnBy }), ...(aims && { reaches: setting(reachesOf(structuredClone(aims) as never, parent)) }) } };
   const was = spotOf(scene, p.id);
   if (was && was.parent === parent) was.holder[p.id] = t;

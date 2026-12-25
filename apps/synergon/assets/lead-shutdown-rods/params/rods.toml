@@ -1,0 +1,46 @@
+# The two rods with their stems, and what they run in. Millimetres. Two pictures stand side by side, each to scale: the lower end on the left, its heights counted from the middle of
+# the fuel; the upper end on the right, its heights counted from the top of the lid. In the plant the lid is 6.00 m above the middle of the fuel. Rods are drawn where they hang when out; stored is the pose with both in.
+[look]
+edge = { value = 1, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: broken edges." }
+gap = { value = 0.3, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: air between parts that touch." }
+behind = { value = 0.5, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: every half body begins so far behind the plane at which the page cuts, so that no face lies in that plane." }
+
+[place]
+low = { value = [-1093, -707], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the two rods stand in the lower picture. Their distance is the layout's: places in the core 223 mm apart, the next rod one place further across a corner." }
+high = { value = [707, 1093], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the same in the upper picture." }
+pitch = { value = 386, unit = "mm", fact = "drive-pitch", class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout: 223 mm between places, times the root of three." }
+
+[rod]
+stroke = { value = 1.4, unit = "m", fact = "stroke", class = "assumed", basis = "convention", tier = "critical", evidence = "1.3 m of core and 0.1 m above it." }
+pins = { value = [13, 31, 17], unit = "mm", range = 0.5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius of a pin, distance from one to the next, clearance hole for the stem. With the steel of the ends the section is the 100 cm² of the facts." }
+absorber = { value = [750, 2050], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "1.3 m, as long as the core, hanging 0.1 m above it." }
+ballast = { value = [2050, 2450], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "4 litres on 100 cm²: 0.4 m." }
+plate = { value = [80, 12, 18, 48], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: end plates: radius, thickness; the collar round the stem: radius, height." }
+sleeve = { value = [12.3, 15, 60], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thin tube round the stem over the heavy absorber, bore and outside, and how far it stands out above the ballast." }
+nose = { value = [505, 545, 30, 705], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: tip, where it is as thick as it gets, its radius, floor of the hole for the stem. It dips into the throttle when the rod is in." }
+
+[stem]
+r = { value = 12, unit = "mm", range = 1, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: 24 mm outside, a closed tube." }
+head = { value = [56, 40, 1290, 1305, 1325, 1350], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the iron at its head: radius, radius of its groove, heights of its lower disc, its groove and its upper disc." }
+high = { value = [-150, 1291], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: upper piece, from and to. Its lower end stays hidden in the guide tube." }
+low = { value = [1112, 712], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: lower piece, where it begins over the heavy and over the light rod when they are in. It is drawn standing still: a smooth stem that slides looks the same." }
+
+[tube]
+bore = { value = 209.9, unit = "mm", fact = "tube-bore", range = 1, class = "assumed", basis = "convention", tier = "critical", evidence = "346 cm² inside." }
+outer = { value = [109.5, 126.44], unit = "mm", range = 1, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout: a place in the core is 219 mm across the flats; corner radius of that six-sided tube." }
+channel = { value = [-750, 1040], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout: head of the assemblies 1.04 m above the middle of the fuel. Own: where the foot begins." }
+upper = { value = [1055, 2700], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout: the guide tubes that hang from the lid end 4.95 m below its top. Own: where the picture ends." }
+closed = { value = [-1600, -121], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: piece of the same tube below the lid, drawn whole." }
+neck = { value = [62, 100, -120, -98, -72], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: opening in the lid under the gate, the pocket of the latch in it, heights." }
+bush = { value = [14, 12], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: closing disc with a bush for the stem: bore, thickness." }
+
+[foot]
+profile = { value = [[36, -752], [104, -752], [104, -790], [80, -830], [80, -1050], [20, -1050], [20, -960], [36, -930]], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "LFR-01's layout: foot of the assemblies 1.05 m below the middle of the fuel. Own: the narrow hole and the room for the nose." }
+coil = { value = [81, 95, -905, -855], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: coil that feels the nose: inner and outer radius, from, to." }
+coil_high = { value = [110, 124, 1880, 1930], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: coil that feels the rod when it is out." }
+can = { value = 3, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: steel rings above and below a coil." }
+
+[latch]
+pawl = { value = [44, 82, 12, -94, -76], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from and to, half its width, from height to height. It reaches into the groove of the head." }
+travel = { value = 15, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far it is pushed back." }
+

@@ -11,16 +11,16 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createViewingCheck } from "./assess.ts";
 import { createRoomLibrary, releaseInventory, type Roles } from "./room-installed.ts";
-import { assetRoles, editions, loadRoomLibrary } from "./room-library.ts";
+import { assetRoles, editions, loadEditions } from "./room-library.ts";
 import { newRoom, roomCommand, type RoomRecord } from "./room-model.ts";
 import { bindScene } from "../shared/assessment.ts";
 import type { RoomCatalog, RoomRelease } from "../shared/room.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "unseen-edition-"));
-let library: Awaited<ReturnType<typeof loadRoomLibrary>>;
+let library: Awaited<ReturnType<typeof loadEditions>>;
 const files = new Map<string, Map<string, Buffer>>();
 beforeAll(async () => {
-  library = await loadRoomLibrary(join(dir, "build"));
+  library = await loadEditions(join(dir, "build"));
   for (const [path, bytes] of library.onDisk()) {
     const [digest, ...rest] = path.split("/"), name = rest.join("/");
     if (name !== "inventory.json") (files.get(digest!) ?? files.set(digest!, new Map()).get(digest!)!).set(name, bytes);

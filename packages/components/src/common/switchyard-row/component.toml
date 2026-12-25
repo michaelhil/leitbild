@@ -1,0 +1,105 @@
+# One row of an open-air switchyard for 420 kV: three breakers in line between two busbars, two circuits joined between them. Two such rows make the yard of a
+# single-unit power station with its unit and three lines. Fictional: spacings are published ones, the arrangement along the row is our own.
+# For understanding and planning, not for carrying out work.
+#
+# Does the value set fit together? (own arithmetic)
+#   under the bars   bars at 12.5 m, tube 0.2 m across, sag 0.19 m: 12.21 m; wires below them at 7.5 m: 4.7 m free between phases, 4.2 needed.
+#   over the bars    wires at 20 m sag about 1 m: 6.4 m above the bars.
+#   over people      wires at 7.5 m: 5.9 m needed.
+label = "Switchyard row, 420 kV"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+limits = { value = "A fictional switchyard. Its spacings follow published figures; how the row is arranged is our own choice. It is no drawing of a real station.", label = "Our own, no real plant" }
+function = { value = "Joins two circuits, such as a power station and a line, to two busbars through three breakers. Any one breaker can be taken out for work, and either busbar can fail, and both circuits stay joined to the grid when a second row stands beside this one.", label = "What it does" }
+sources = { value = [
+  "[1] Guide to the design of open-air substations, quoting IEC 61936-1, https://electrical-equipment-factory.com/blog/air-insulated-substation-design-guide, read",
+  "[2] Paper on the size of open-air and gas-insulated substations, https://www.mdpi.com/1996-1073/11/9/2492, read",
+  "[3] Technical rules of a Nordic grid owner for substations of 420 kV, edition 12 and an older one, https://docplayer.se/68664980, extract",
+], label = "Sources" }
+length = { value = "164 m", label = "Length, from arrester to arrester", class = "decided", evidence = "Sum of the steps along the row, all our own." }
+width = { value = "21 m", label = "Width of a row", class = "document", evidence = "[3] the older edition. 17.5 to 27 m in other countries." }
+voltage = { value = "420 kV", label = "Highest voltage between two phases", class = "decided", evidence = "The voltage of the grid the plant feeds." }
+current = { value = "4000 A", unit = "A", label = "Current it can carry all the time", class = "decided", evidence = "The usual size above the 1,720 A of the unit and the 3,560 A of a full line." }
+breakers = { value = "3 count", label = "Breakers", class = "decided", evidence = "One and a half for each circuit." }
+disconnectors = { value = "8 count", label = "Disconnectors", class = "decided", evidence = "One on each side of a breaker and one for each circuit; each has three poles." }
+clearance-earth = { value = "3.4 m", label = "Least distance in air from a live part to anything earthed", class = "document", evidence = "[1] for an impulse of 1,425 kV." }
+clearance-phases = { value = "4.2 m", label = "Least distance in air between two phases", class = "document", evidence = "[1] for an impulse of 1,425 kV." }
+clearance-people = { value = "5.9 m", label = "Least height of a live part where people walk", class = "computed", evidence = "3.4 m and 2.5 m for a person with a raised arm." }
+phase-step = { value = "5.5 m", label = "From one phase to the next along the row", class = "document", evidence = "[3] the older edition." }
+bar-step = { value = "5 m", label = "From one phase to the next in a busbar", class = "document", evidence = "[3] the older edition." }
+bar-height = { value = "12.5 m", label = "Height of the busbars", class = "decided", evidence = "The most that [2] recommends; at the usual 11.8 m the wires below would come too near." }
+live-height = { value = "7.5 m", label = "Height of the wires between the apparatus", class = "decided", evidence = "Between the 7.0 m drawn in Britain ([2]) and the 8.0 m in India." }
+portal-height = { value = "20 m", label = "Height of the wires at the portals", class = "document", evidence = "[3] at least 20 m." }
+
+[types.breaker-1]
+is = "machine-part"
+label = "First breaker, towards the station"
+[types.breaker-1.properties]
+function = { value = "Switches the current off, also many times the normal one when something has failed." }
+
+[types.breaker-2]
+is = "machine-part"
+label = "Middle breaker, between the two circuits"
+[types.breaker-2.properties]
+function = { value = "Joins the two circuits directly, so that neither needs a busbar." }
+
+[types.breaker-3]
+is = "machine-part"
+label = "Third breaker, towards the lines"
+[types.breaker-3.properties]
+function = { value = "As the first one, to the other busbar." }
+
+[types.disconnectors]
+is = "machine-part"
+label = "Disconnectors"
+[types.disconnectors.properties]
+function = { value = "Make a gap that can be seen, so that people can work on a dead breaker. They cannot switch a current off." }
+
+[types.instruments]
+is = "machine-part"
+label = "Arresters and measuring transformers"
+[types.instruments.properties]
+function = { value = "Arresters lead lightning to earth. The measuring transformers tell the protection the voltage and the current." }
+
+[types.bar-1]
+is = "machine-part"
+label = "First busbar"
+[types.bar-1.properties]
+function = { value = "One tube for each phase, which all rows share." }
+
+[types.bar-2]
+is = "machine-part"
+label = "Second busbar"
+[types.bar-2.properties]
+function = { value = "The same again; either can fail or be worked on." }
+
+[types.portals]
+is = "machine-part"
+label = "Portals"
+[types.portals.properties]
+function = { value = "Carry the wires that come in and those that pass over a busbar. Their tips catch lightning." }
+
+[types.wires]
+is = "machine-part"
+label = "Wires and their insulators"
+[types.wires.properties]
+function = { value = "Carry the current between the apparatus and over the busbars." }
+
+[parts]
+breaker-1 = { is = "./breaker-1" }
+breaker-2 = { is = "./breaker-2" }
+breaker-3 = { is = "./breaker-3" }
+disconnectors = { is = "./disconnectors" }
+instruments = { is = "./instruments" }
+bar-1 = { is = "./bar-1" }
+bar-2 = { is = "./bar-2" }
+portals = { is = "./portals" }
+wires = { is = "./wires" }
+
+[carried.synergon]   # the scene it stands in (apps/synergon/scenes/standing.ts)
+scene = "1f0c5a52-7c1e-4b7a-9d53-0a6e2b9c4d03"

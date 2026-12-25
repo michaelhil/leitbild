@@ -1,0 +1,318 @@
+# The last feedwater heater of LFR-01, a simulated lead-cooled plant. That plant is fictional and our own; so is this heater.
+# For understanding and planning, not for carrying out work.
+#
+# Does the value set fit together? (own arithmetic; water of 165 to 182 bar; steel 7,850 kg/m3)
+#   heat        77.5 kg/s x (1,579 - 1,267 kJ/kg) = 24.2 MW. Each kilogram of steam gives 3,378 - 1,634 = 1,744 kJ: 13.9 kg/s.
+#   how well    inside 17,900 W/m2K, on the outer surface 13,400; wall 7.7e-5 m2K/W; outside 6,000; allowance 3e-5: together 2,870, taken as 2,900.
+#   area        504 x 15.8 m x 16 mm x pi = 400 m2. With 320 m2 the valve would have to stand wide open to reach 340 °C.
+#   tubes       504 x 15.8 m x 88 mm2 x 7,850 = 5.5 t.
+#   walls       shell 18.5 MPa x 495 / 70 mm = 131 MPa; channel 19 x 488 / 85 = 109 MPa.
+#   pipe        1,100 kg at 77.5 kg/s last 14 s; its 8 t of steel hold as much heat as 810 kg of water: 25 s until the middle of the cold arrives.
+#   plug        19 MPa on a bore of 12 mm push with 2.1 kN.
+# Pressures are absolute unless they say otherwise.
+label = "Feedwater heater with live steam"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+function = { value = "The last heater before the steam generators. It warms all the feedwater from 287 to 340 °C, with steam straight from the steam line. LFR-01 has one. It stands in the turbine hall.", label = "What it does" }
+how-it-works = { value = "Water runs through 504 bent tubes: in below, along the shell, round the bend and back above. Steam comes in on top and fills the shell. It turns to water on the tubes and gives them its heat. This water runs out below, through a valve that holds its level. At the end a thick plate holds all the tubes. Before it lies the channel, with a wall between cold water below and hot water above.", label = "How it works" }
+running-warning = { value = "Lead freezes at 327 °C. When a water-cooled plant loses such a heater, the water comes colder. There the reactor's power rises a little, and the plant is laid out for that. Here the same loss can freeze lead on the tubes of the steam generators. So this heater also protects the lead of the reactor.", label = "What lead makes special" }
+hidden-loss = { value = "When the steam is lost, the water behind the heater is colder than freezing lead after 19 seconds. But the pipe to the steam generators is still full of hot water. At full power the cold arrives there after 42 seconds. The alarm at the heater comes after 8: that leaves about half a minute.", label = "Why the steam generators notice nothing at first", class = "computed", evidence = "As the plant simulation." }
+pressure-guards = { value = "Steam turns to water at a temperature that its pressure sets: 350 °C at 165 bar, 335 at 137. The feedwater cannot get hotter than that. So the pressure in the steam line is a guard against freezing as well.", label = "Why the steam pressure matters", class = "computed", evidence = "From tables of water and steam." }
+what-else = { value = "At full power no lead freezes at all when only this heater is lost: the heaters before it still bring 287 °C, and the lead is hot and fast. It becomes serious at half power without the turbine. Then those heaters are cold too, and the water comes with 170 °C.", label = "When it is serious", class = "computed", evidence = "As the plant simulation." }
+sources = { value = [
+  "[1] A heater that mixes live steam into the feedwater of a lead-cooled plant, tests at 50 to 150 bar, 2021, abstract, https://link.springer.com/article/10.1134/S0040601521120090, extract",
+  "[2] Accidents that freeze the lead of a lead-cooled plant: broken steam header, lost feedwater heating, 2019, abstract, https://link.springer.com/article/10.1134/S0040601519080019, extract",
+  "[3] Guide to plugging feedwater heaters, 1995, abstract, https://www.osti.gov/biblio/227012, read",
+  "[4] How to plug a leaking heat exchanger tube, trade magazine, https://www.bicmagazine.com/departments/maintenance-reliability/how-to-plug-a-leaking-heat-exchanger-tube/, read",
+  "[5] Patent on telling a broken tube in a feedwater heater, https://patents.google.com/patent/US4583369A/en, read",
+  "[6] Manual for investigation and correction of feedwater heater failures, 1991, abstract, https://www.osti.gov/biblio/6368471, read",
+], label = "Sources" }
+# what it does
+heat = { value = "24.2 MW", unit = "MW", range = 0.4, label = "Heat it gives to the feedwater at full power", class = "computed", evidence = "77.5 kg/s, each kilogram from 1,267 to 1,579 kJ." }
+feed-flow = { value = "77.5 kg/s", unit = "kg/s", range = 0.5, label = "Feedwater at full power", class = "decided", evidence = "As the plant simulation." }
+water-in-temperature = { value = "560.15 K", unit = "K", label = "Water comes in at, at full power", class = "computed", evidence = "287 °C, as the plant simulation. At half power it is 241 °C, and without the turbine 170." }
+water-out-temperature = { value = "613.15 K", unit = "K", label = "Water leaves at", class = "decided", evidence = "340 °C, as the plant simulation: above the freezing point of lead on purpose." }
+steam-flow = { value = "14 kg/s", unit = "kg/s", range = 0.4, label = "Steam it takes at full power", class = "computed", evidence = "24.2 MW, and 1,744 kJ from each kilogram: 13.9, rounded as in the plant simulation. That is 18 % of all steam." }
+most-steam = { value = "18.6 kg/s", unit = "kg/s", range = 0.6, label = "Steam it takes at half power without the turbine", class = "computed", evidence = "What the plant is laid out for, with water of 170 °C: nearly half of all steam that is made then. Its simulation settles at 17.6, for the water then comes a little warmer." }
+steam-pressure = { value = "16.5 MPa", unit = "MPa", label = "Pressure of the steam line", class = "decided", evidence = "165 bar, as the plant simulation." }
+steam-temperature = { value = "803.15 K", unit = "K", label = "Steam comes in at", class = "decided", evidence = "530 °C, as the plant simulation." }
+shell-pressure = { value = "15.6 MPa", unit = "MPa", range = 0.3, label = "Pressure in the shell at full power", class = "computed", evidence = "Steam that turns to water at 345.3 °C. The other 9 bar are lost in the steam valve, on purpose: so the valve has something left to give." }
+shell-temperature = { value = "618.45 K", unit = "K", range = 1.5, label = "Steam turns to water in it at", class = "computed", evidence = "As the plant simulation, at full power." }
+water-pressure = { value = "19 MPa", unit = "MPa", label = "Highest pressure of the feedwater", class = "computed", evidence = "Behind the feed pump, as the plant simulation. So a leak goes from the water into the steam." }
+valve-flow = { value = "22 kg/s", unit = "kg/s", label = "Steam that its valve lets through, wide open, with 5 bar across it", class = "decided", evidence = "As the plant simulation: enough for half power without the turbine." }
+valve-opens = { value = "5 s", unit = "s", label = "The steam valve opens within", class = "decided", evidence = "Own, as the plant simulation. When its drive fails it opens, for the water can never get hotter than 350 °C." }
+valve-shuts = { value = "2 s", unit = "s", label = "It shuts within, when a wrong signal shuts it", class = "decided", evidence = "Own, as the plant simulation." }
+# the tubes
+tubes = { value = "504 count", unit = "count", label = "Bent tubes", class = "decided", evidence = "Own." }
+tube-length = { value = "15.8 m", unit = "m", range = 0.2, label = "Length of a tube between its two holes, on average", class = "computed", evidence = "400 m² shared out among 504 tubes." }
+tube-outside = { value = "16 mm", unit = "mm", label = "A tube, outside", class = "decided", evidence = "Own." }
+tube-inside = { value = "12 mm", unit = "mm", label = "A tube, inside", class = "decided", evidence = "Own." }
+tube-spacing = { value = "21 mm", unit = "mm", range = 1, label = "From tube to tube", class = "decided", evidence = "Own." }
+area = { value = "400 m2", unit = "m2", range = 2, label = "Tube surface", class = "decided", evidence = "Own, as the plant simulation: a quarter more than what would only just do." }
+least-area = { value = "320 m2", unit = "m2", range = 10, label = "Tube surface that would only just do", class = "computed", evidence = "Our own sum: with the steam valve wide open at full power." }
+coefficient = { value = "2900 W/(m2.K)", unit = "W/(m2.K)", label = "How well heat passes from the steam to the water", class = "computed", evidence = "As the plant simulation: usual laws for water in pipes and for steam that turns to water on them, written from memory. We found no measurement for just this heater." }
+water-speed = { value = "2 m/s", unit = "m/s", range = 0.1, label = "Speed of the water in the tubes", class = "computed", evidence = "77.5 kg/s through 504 bores of 12 mm." }
+# the pipe behind it, and how long it hides the loss
+pipe-water = { value = "1100 kg", unit = "kg", label = "Water in the pipe from here to the steam generators", class = "decided", evidence = "Own layout, as the plant simulation: 60 m of pipe and eight branches. We guessed this length. Half of the warning time hangs on it." }
+pipe-steel = { value = "8 t", unit = "t", label = "Steel of that pipe", class = "decided", evidence = "Own, as the plant simulation. It gives heat to the cold water, and so holds the change up by about 10 seconds." }
+cold-at-heater = { value = "19 s", unit = "s", range = 3, label = "Steam lost: water leaves the heater colder than freezing lead after", class = "computed", evidence = "As the plant simulation, at full and at half power. Without the turbine it takes 13 s." }
+cold-at-generators = { value = "42 s", unit = "s", range = 4, label = "The same water is at the steam generators after, at full power", class = "computed", evidence = "As the plant simulation." }
+cold-at-half = { value = "68 s", unit = "s", range = 5, label = "The same at half power", class = "computed", evidence = "As the plant simulation. The water runs half as fast, so the pipe hides the loss for longer." }
+cold-without-turbine = { value = "59 s", unit = "s", range = 6, label = "The same at half power without the turbine", class = "computed", evidence = "As the plant simulation. Here the water goes on cooling, towards 170 °C, and lead begins to freeze between two and three minutes after the loss." }
+# limits
+freezes-at = { value = "600.6 K", unit = "K", label = "Lead freezes at", class = "decided", evidence = "327.45 °C, as the plant simulation; the melting point of lead, in every table of materials." }
+cold-notice = { value = "608.15 K", unit = "K", label = "Alarm when the water that leaves falls below", class = "decided", evidence = "335 °C, own setting of the plant simulation." }
+cold-urgent = { value = "600.15 K", unit = "K", label = "Urgent alarm when the water at the steam generators falls below", class = "decided", evidence = "327 °C, own setting of the plant simulation. It means that the water is colder than freezing lead, not that lead is frozen: the tubes are warmer than the water in them." }
+least-pressure = { value = "15.5 MPa", unit = "MPa", label = "Alarm when the steam line falls below", class = "decided", evidence = "155 bar, own setting of the plant simulation: below it the heater cannot hold 340 °C at full power." }
+water-without-heaters = { value = "443.15 K", unit = "K", label = "Water that comes when the turbine gives the other heaters no steam", class = "computed", evidence = "170 °C, what the plant is laid out for. Its simulation settles at 177, for the water that condenses here warms the heater before this one." }
+most-feed = { value = "55 %", unit = "%", label = "Most feedwater it keeps hot then", class = "computed", evidence = "As the plant simulation." }
+others-note = { value = "A lead-cooled plant of 300 MW was planned with feedwater of at least 340 °C at all times, for the same reason. Its heater mixes the steam into the water, and was tested at 50 to 150 bar ([1], abstract only). Others have calculated that lost feedwater heating freezes the lead there ([2], abstract only). We found no published size of a heater with tubes for this duty, and no measured record of one that loses its steam.", label = "What others found", class = "document", evidence = "[1] and [2], from their abstracts." }
+# when a tube leaks
+small-leak = { value = "0.25 kg/s", unit = "kg/s", range = 0.05, label = "Water into the steam through a hole of 3 mm", class = "computed", evidence = "Our own sum: 28 bar of difference, 95 m/s. Such a hole is hard to see: the drain valve opens by some 2 % more. As it grows, it shows." }
+broken-tube-flow = { value = "5.5 kg/s", unit = "kg/s", range = 1.5, label = "The same when a tube breaks right through at the tube plate", class = "computed", evidence = "Our own sum: 4 from the short end, 1.5 through the whole length of the tube." }
+relief-flow = { value = "10 kg/s", unit = "kg/s", label = "Steam that its relief valve lets off", class = "decided", evidence = "Own: more than a broken tube can bring." }
+safety-pressure = { value = "18.5 MPa", unit = "MPa", label = "Relief valve opens at", class = "decided", evidence = "Own: as the safety valves of the steam generators. The shell has to stand the full pressure of the steam line anyway." }
+failure-note = { value = "Such heaters fail often, for steam and water run fast in them at high pressure ([6], abstract). When a tube breaks in many heaters, the water flashes in the shell, and wet steam can run back into the steam line ([5], a patent). Here it stays water, for the shell is hotter than the water ever gets: the level rises, and if the drain valve cannot follow, water reaches the steam pipe. Where along the tube the hole is should be found before it is plugged ([3], abstract).", label = "What is known of such heaters", class = "document", evidence = "[6] for how often they fail and [3] for the last sentence, from their abstracts only; [5] for the broken tube." }
+# taking one tube out of service
+cooling-time = { value = "8 h", unit = "h", range = 2, label = "Least time to cool it down for work", class = "decided", evidence = "Own: 40 °C an hour. The thick tube plate cools far more slowly than the thin tubes, and their joints would be pulled." }
+work-temperature = { value = "313.15 K", unit = "K", label = "Colder than this before anybody reaches in", class = "decided", evidence = "40 °C, own." }
+test-air = { value = "0.6 MPa", unit = "MPa", label = "Air in the shell while the leak is looked for", class = "decided", evidence = "Own: 5 bar more than the air outside. Enough for bubbles, and far below what the shell stands." }
+area-left = { value = "399 m2", unit = "m2", range = 2, label = "Tube surface with one tube plugged", class = "computed", evidence = "503 of 504 tubes. By our own sum about 100 tubes could go before the heater can no longer do its work at full power." }
+plug-push = { value = "2.1 kN", unit = "kN", range = 0.1, label = "Force of the feedwater on a plug", class = "computed", evidence = "190 bar on a bore of 12 mm." }
+plug-pull = { value = "3 kN", unit = "kN", label = "Pull with which each plug is tried", class = "decided", evidence = "Own. It shows that the plug has bitten: steam or water push with 2.1 kN at most." }
+manway = { value = "450 mm", unit = "mm", label = "Opening of the channel", class = "decided", evidence = "Own: head, arms and shoulders go in, and the tube plate is 1.3 m behind it." }
+cover-force = { value = "3700 kN", unit = "kN", range = 400, label = "Force of the feedwater on the cover", class = "computed", evidence = "190 bar inside the seal of 0.5 m. That is the weight of 380 t." }
+# how big it is
+length = { value = "10.2 m", unit = "m", range = 0.1, label = "Length", class = "decided", evidence = "Own layout: 8.5 m of shell, the tube plate and the channel." }
+shell-diameter = { value = "1060 mm", unit = "mm", label = "Shell, across", class = "decided", evidence = "Own layout." }
+shell-wall = { value = "70 mm", unit = "mm", label = "Its wall", class = "computed", evidence = "Own: 185 bar in it stress it with 131 MPa." }
+height = { value = "1.75 m", unit = "m", label = "Height to the top of the shell", class = "decided", evidence = "Own layout, on two saddles." }
+draw-off = { value = "8.5 m", unit = "m", label = "Room at the end of the shell, to draw it off", class = "decided", evidence = "Own layout: as long as the tubes." }
+grows = { value = "28 mm", unit = "mm", range = 4, label = "Grows between its saddles when it gets warm", class = "computed", evidence = "6.7 m of steel, 320 °C warmer: 0.013 mm for each metre and degree. So one saddle slides." }
+mass = { value = "26 t", unit = "t", range = 3, label = "Mass, empty", class = "computed", evidence = "The parts listed here added up." }
+mass-full = { value = "32 t", unit = "t", range = 3, label = "Mass, full of water", class = "computed", evidence = "Our own sum, for the test with cold water: 6 t of water." }
+# putting it together
+before-running = { value = ["Both ends of the same tube plugged, and tight under air from the shell", "Tools, plugs and rags counted, none left inside", "Channel closed, tight under the full pressure of the feedwater", "Heater cold, its locks still on, and those who start the plant know it"], label = "Before it counts as ready again, in this order" }
+before-plugging = { value = ["Leaking tube named twice, by two people"], label = "Before a tube is plugged" }
+
+[carried.synergon]   # the heading it stands under
+group = "Lead-cooled power plant"
+
+[ports.feedwater-in]
+kind = "hydraulicThermal"
+dir = "in"
+values = { flow = "feed-flow", temperature = "water-in-temperature" }
+[ports.feedwater-out]
+kind = "hydraulicThermal"
+dir = "out"
+values = { flow = "feed-flow", temperature = "water-out-temperature" }
+[ports.steam-in]
+kind = "hydraulicThermal"
+dir = "in"
+values = { flow = "steam-flow", temperature = "steam-temperature", pressure = "steam-pressure" }
+[ports.drain-out]
+kind = "hydraulicThermal"
+dir = "out"
+values = { flow = "steam-flow", temperature = "shell-temperature" }
+
+[types.shell]
+is = "machine-part"
+label = "Shell"
+[types.shell.properties]
+function = { value = "Holds the steam round the tubes. Its short pipes are for steam and gas on top and for the condensed water below. It is welded to the tube plate. To see the tubes one has to cut that weld and draw the shell off to the end. In service it lies under 0.2 m of insulation, which is not drawn." }
+material = "Low-alloy chromium steel: our choice"
+mass = { value = "14.6 t", unit = "t", range = 1.4, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+off-first = ["foot-bolts", "relief-valve"]
+leaves-open = true
+before-lifting = { value = ["Feedwater, steam and drain shut, locked and tagged", "Both sides proved empty: no steam, no water, no pressure", "Tubes carried on blocks before the weld is cut"] }
+
+[types.channel]
+is = "machine-part"
+label = "Channel"
+[types.channel.properties]
+function = { value = "The room before the tube plate. Cold water comes in below and hot water leaves above. It holds the pressure of the feed pump, so its wall is thicker than that of the shell." }
+material = "Low-alloy steel"
+mass = { value = "2800 kg", unit = "kg", range = 300, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = false
+
+[types.partition]
+is = "machine-part"
+label = "Wall between cold and hot water"
+[types.partition.properties]
+function = { value = "Makes the water go through the tubes and not straight from one pipe to the other. It only has to stand the pressure that the tubes cost, less than half a bar." }
+material = "Steel"
+mass = { value = "115 kg", unit = "kg", range = 25, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = false
+
+[types.partition-cover]
+is = "machine-part"
+label = "Small door in that wall"
+[types.partition-cover.properties]
+function = { value = "The opening of the channel leads into the hot half. Behind this bolted plate are the lower tube ends, in the cold half." }
+material = "Steel"
+mass = { value = "13 kg", unit = "kg", range = 4, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+off-first = ["channel-cover"]
+before-lifting = { value = ["Feedwater, steam and drain shut, locked and tagged", "Air in the channel measured, good to breathe"] }
+before-refitting = { value = ["Both ends of the same tube plugged, and tight under air from the shell", "Tools, plugs and rags counted, none left inside"] }
+
+[types.channel-cover]
+is = "machine-part"
+label = "Cover of the channel"
+[types.channel-cover.properties]
+function = { value = "Closes the only opening that a person can reach in by. The feedwater presses on it with the weight of 380 t." }
+material = "Low-alloy steel"
+mass = { value = "510 kg", unit = "kg", range = 60, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+off-first = ["cover-nuts"]
+holds-pressure = true
+before-lifting = { value = ["Valves to the steam generators shut and tagged", "Feedwater, steam and drain shut, locked and tagged", "Heater colder than 40 °C", "Drained, and the cocks of both sides left open", "Both sides proved empty: no steam, no water, no pressure"] }
+before-refitting = { value = ["Both ends of the same tube plugged, and tight under air from the shell", "Tools, plugs and rags counted, none left inside"] }
+
+[types.cover-nuts]
+is = "machine-part"
+label = "Nut of the cover"
+[types.cover-nuts.properties]
+function = { value = "Sixteen of them hold the cover. The bolts are stretched with a hydraulic tool, and then the nuts are only turned down." }
+material = "High-strength steel"
+mass = { value = "2 kg", unit = "kg", range = 0.5, class = "computed", evidence = "From the sizes drawn, which are our own." }
+count = "16 count"
+removable = true
+holds-pressure = true
+before-lifting = { value = ["Valves to the steam generators shut and tagged", "Feedwater, steam and drain shut, locked and tagged", "Heater colder than 40 °C", "Drained, and the cocks of both sides left open", "Both sides proved empty: no steam, no water, no pressure"] }
+
+[types.cover-gasket]
+is = "machine-part"
+label = "Seal of the cover"
+[types.cover-gasket.properties]
+function = { value = "Keeps 190 bar in. A new one each time." }
+material = "Steel with soft layers"
+mass = { value = "0.8 kg", unit = "kg", range = 0.4, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+off-first = ["channel-cover"]
+
+[types.tube-plate]
+is = "machine-part"
+label = "Tube plate"
+[types.tube-plate.properties]
+function = { value = "Both ends of every tube are welded into it: 1,008 holes. On one side stands the feedwater, on the other the steam. It is so thick that it stays flat even when one side has no pressure." }
+material = "Low-alloy steel"
+mass = { value = "1600 kg", unit = "kg", class = "computed", evidence = "0.3 m thick, 1.06 m across, less its 1,008 holes. The model shows real holes only where the page cuts; the other tube ends are dark spots." }
+removable = false
+
+[types.tube-bundle]
+is = "machine-part"
+label = "Tubes"
+[types.tube-bundle.properties]
+function = { value = "504 bent tubes. The run colours them by the water in them. In the middle row, which the page cuts, only three tubes are drawn in full length, so that one sees those behind. The two rows behind it are drawn tube by tube, all others as ribbed bodies of the same outline." }
+material = "Chromium steel: our choice"
+mass = { value = "5500 kg", unit = "kg", class = "computed", evidence = "504 tubes of 15.8 m, 16 mm outside and 12 inside." }
+removable = false
+
+[types.support-plates]
+is = "machine-part"
+label = "Support plates"
+[types.support-plates.properties]
+function = { value = "Nine thin plates carry the tubes and keep them from shaking in the steam. In truth each has a hole for every tube." }
+material = "Steel"
+mass = { value = "40 kg", unit = "kg", class = "computed", evidence = "12 mm thick, less the holes, which the model leaves out where tubes are drawn as one body." }
+count = "9 count"
+removable = false
+
+[types.steam-guard]
+is = "machine-part"
+label = "Plate under the steam pipe"
+[types.steam-guard.properties]
+function = { value = "The steam comes in fast, at 530 °C. This plate takes the jet and spreads it to both sides. Without it the uppermost tubes would be worn thin and shaken, and just those would leak." }
+material = "Hard chromium steel"
+mass = { value = "35 kg", unit = "kg", range = 8, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+off-first = ["shell"]
+
+[types.drain-valve]
+is = "machine-part"
+label = "Drain valve"
+[types.drain-valve.properties]
+function = { value = "Lets the condensed steam out, just so much that a little always stands below and no steam gets away. When it sticks shut, water rises over the tubes and hides them from the steam. This water goes on to the heater before this one." }
+material = "Steel"
+mass = { value = "125 kg", unit = "kg", range = 30, class = "computed", evidence = "From the sizes drawn, which are our own, with a piece of pipe. Its drive is drawn as a full block and weighs less than that." }
+removable = true
+holds-pressure = true
+leaves-open = true
+before-lifting = { value = ["Feedwater, steam and drain shut, locked and tagged", "Both sides proved empty: no steam, no water, no pressure"] }
+
+[types.vent-valve]
+is = "machine-part"
+label = "Vent valve"
+[types.vent-valve.properties]
+function = { value = "A little gas comes with the steam and does not turn to water. It gathers at the far end and lies round the tubes like a blanket. This small valve lets it go all the time." }
+material = "Steel"
+mass = { value = "3 kg", unit = "kg", range = 1.5, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+holds-pressure = true
+before-lifting = { value = ["Feedwater, steam and drain shut, locked and tagged", "Both sides proved empty: no steam, no water, no pressure"] }
+
+[types.relief-valve]
+is = "machine-part"
+label = "Relief valve"
+[types.relief-valve.properties]
+function = { value = "Opens by itself when a broken tube, or water that is shut in and warmed, raises the pressure in the shell too far." }
+material = "Steel"
+mass = { value = "31 kg", unit = "kg", range = 8, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+holds-pressure = true
+before-lifting = { value = ["Feedwater, steam and drain shut, locked and tagged", "Both sides proved empty: no steam, no water, no pressure"] }
+
+[types.fixed-saddle]
+is = "machine-part"
+label = "Saddle that stands fast"
+[types.fixed-saddle.properties]
+function = { value = "Carries the tube plate and holds this end in its place, for here the large water pipes are joined." }
+material = "Steel"
+mass = { value = "240 kg", unit = "kg", range = 40, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = false
+
+[types.sliding-saddle]
+is = "machine-part"
+label = "Saddle that slides"
+[types.sliding-saddle.properties]
+function = { value = "The heater gets 28 mm longer when it is hot. So the holes in this foot are long, and its nuts are not drawn tight. If somebody tightens them, the heater pushes against its own pipes." }
+material = "Steel"
+mass = { value = "240 kg", unit = "kg", range = 40, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = false
+
+[types.foot-bolts]
+is = "machine-part"
+label = "Bolt of the sliding saddle"
+[types.foot-bolts.properties]
+function = { value = "Four of them keep the foot from lifting and let it slide." }
+material = "Steel"
+mass = { value = "0.2 kg", unit = "kg", range = 0.1, class = "computed", evidence = "From the sizes drawn, which are our own." }
+count = "4 count"
+removable = true
+before-lifting = { value = ["Both sides proved empty: no steam, no water, no pressure"] }
+
+[parts]
+shell = { is = "./shell" }
+channel = { is = "./channel" }
+partition = { is = "./partition" }
+partition-cover = { is = "./partition-cover" }
+channel-cover = { is = "./channel-cover" }
+cover-nuts = { is = "./cover-nuts" }
+cover-gasket = { is = "./cover-gasket" }
+tube-plate = { is = "./tube-plate" }
+tube-bundle = { is = "./tube-bundle" }
+support-plates = { is = "./support-plates" }
+steam-guard = { is = "./steam-guard" }
+drain-valve = { is = "./drain-valve" }
+vent-valve = { is = "./vent-valve" }
+relief-valve = { is = "./relief-valve" }
+fixed-saddle = { is = "./fixed-saddle" }
+sliding-saddle = { is = "./sliding-saddle" }
+foot-bolts = { is = "./foot-bolts" }

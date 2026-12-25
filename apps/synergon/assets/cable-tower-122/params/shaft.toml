@@ -1,0 +1,22 @@
+# The body of the tower and what stands on its roof. Sources: work/ports-c3-cable/SOURCES.md. "Pictures": free photographs of the tower, measured by the face's 15.8 m.
+[shaft]
+side = { value = 15.8, unit = "m", range = 0.2, fact = "side", class = "document", tier = "critical", evidence = "The component's fact: the outline on the open map." }
+wall = { value = 0.5, unit = "m", range = 0.15, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Not published. Own estimate from the newer tower's concrete: about 45 m3 for a metre of height, with inner walls." }
+roof = { value = 117.8, unit = "m", range = 1.0, class = "assumed", basis = "by_eye", tier = "critical", evidence = "The town's plan lets the top stand at +128 m over the sea, the laser map has the ground at +5.6: 122.4 m with the lamp. Less the lift head of 4.2 m (pictures: 4.1 to 5.0). The laser map's lowest roof reading would put it at 119.4." }
+levels = { value = [0.0, 92.2, 98.1, 117.4], unit = "m", range = 0.7, class = "photo", tier = "layout", evidence = "Pictures: the raised part begins 19.7 m under the roof, the white band 25.6 m; the roof slab is our own 0.4 m." }
+[concrete]
+tile = { value = [24.0, 7.0], unit = "m", class = "invented", tier = "cosmetic", evidence = "One tile of the painted concrete, and how far each face is shifted along it, so that no two faces look alike." }
+[rail]
+size = { value = [1.1, 0.05, 0.15], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a rail's height, its bars' thickness, how far inside the edge it stands." }
+posts = { value = [1.4, 2.0], unit = "m", class = "invented", tier = "cosmetic", fine = true, evidence = "How far apart the posts stand, and how many bars run along them." }
+path = { value = [[1.0, -1.35, 5.0, -3.65]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from [face, across] round to [face, across]: open where the stair arrives." }
+[lift_head]
+box = { value = [-0.8, 5.5, 4.1, 4.1, 121.9], unit = "m", range = 0.5, class = "photo", tier = "layout", evidence = "Pictures: a clad house 4.1 m wide and 4 to 5 m high at the stair's face, beside the stair: its middle, its sides, its top. Its depth is our own." }
+ribs = { value = [14.0, 0.05, 0.5], unit = "ratio", class = "invented", tier = "cosmetic", evidence = "How many ribs its cladding has on a side, their depth in metres, and their share of the pitch." }
+door = { value = [0.06, 0.95, 2.1, -1.0], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the door to the roof: its depth, width, height, and how far beside the middle." }
+[plant]
+box = { value = [-4.95, 5.4, 3.9, 3.8, 1.0], unit = "m", range = 0.5, class = "photo", tier = "cosmetic", evidence = "Pictures: a low box beside the lift head: its middle, its sides, its height. Its depth is our own." }
+[mast]
+at = { value = [5.0, -3.0, 0.7, 121.6], unit = "m", range = 0.5, class = "photo", tier = "cosmetic", evidence = "Pictures: a small lattice mast on the far side of the roof, a little lower than the lift head; its foot's radius." }
+tubes = { value = [0.05, 0.03, 0.8], unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the radius of its legs and of its bars in metres, and the share of its height where the legs meet." }
+fine = { value = [6.0, 5.0], unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Facets round a tube, and how many rows of bars." }

@@ -79,7 +79,7 @@ test('production artifact includes every local workspace dependency', async () =
 })
 
 test('production install includes manifests for development-only lockfile workspaces', () => {
-  expect(INSTALL_MANIFEST_ONLY_WORKSPACE_PATHS).toEqual(['packages/integration-tests', 'packages/street'])
+  expect(INSTALL_MANIFEST_ONLY_WORKSPACE_PATHS).toEqual(['packages/integration-tests'])
   const included = new Set<string>([...productionAppPaths, ...PRODUCTION_DEPENDENCY_WORKSPACE_PATHS, ...INSTALL_MANIFEST_ONLY_WORKSPACE_PATHS, ...RELEASED_BY_THEMSELVES_WORKSPACE_PATHS])
   for (const pattern of ['apps/*/package.json', 'packages/*/package.json']) {
     for (const path of new Bun.Glob(pattern).scanSync({ cwd: workspaceRoot })) expect(included.has(path.replaceAll('\\', '/').slice(0, -'/package.json'.length))).toBe(true)
@@ -124,7 +124,6 @@ test('production artifact excludes development-only files', () => {
   expect(isProductionSourcePath('agents', 'src/api/__fixtures__/stub-gateway.ts')).toBe(false)
   expect(isProductionSourcePath('agents', 'docs/plugins.md')).toBe(false)
   expect(isProductionSourcePath('world', 'tests/api.test.ts')).toBe(false)
-  expect(isProductionSourcePath('host', 'deploy/backup/backup-production.sh')).toBe(false)
   expect(isProductionSourcePath('host', 'deploy/Caddyfile')).toBe(true)
   expect(isProductionSourcePath('host', 'manual/llms.txt')).toBe(true)
   expect(isProductionSourcePath('host', 'deploy/leitbild-planning.service')).toBe(true)
@@ -175,7 +174,7 @@ test('a release logs in twice, and a script and the file behind it arrive whole 
   expect(await cut.exited).not.toBe(0)
 })
 
-test('Planning service keeps its writer, internal routing and backup boundaries explicit', async () => {
+test('Planning service keeps its writer and internal routing boundaries explicit', async () => {
   const read = (path: string) => Bun.file(resolve(workspaceRoot, 'apps/leitbild/deploy', path)).text()
   const unit = await read('leitbild-planning.service')
   expect(unit).toContain('Environment=PORT=3102')
@@ -185,13 +184,6 @@ test('Planning service keeps its writer, internal routing and backup boundaries 
   expect(unit).toContain('ReadWritePaths=/var/lib/leitbild/planning')
   expect(unit).not.toContain('EnvironmentFile=')
   expect(await read('leitbild-host.service')).toMatch(/^Requires=.*leitbild-planning.service/m)
-  const backup = await read('backup/stream-production.sh')
-  expect(backup).toMatch(/^backup_services=.*leitbild-planning.service/m)
-  expect(backup).toContain('4177 3000 3102 3100')
-  expect(backup).toContain('etc/systemd/system/leitbild-planning.service')
-  const restore = await read('backup/verify-restore.sh')
-  expect(restore).toContain('/var/lib/leitbild/planning')
-  expect(restore).toContain('/etc/systemd/system/leitbild-planning.service')
 })
 
 test('public routing exposes only the bundled Agents UI asset namespace', async () => {

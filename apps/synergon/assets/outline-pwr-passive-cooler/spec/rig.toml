@@ -1,0 +1,22 @@
+# The passive cooler of LD-01 in outline: a bundle of tubes in the water tank that takes the heat of the shut-down reactor away without a pump. A few of its 689 tubes are drawn. Fictional; no drawing was followed.
+asset = "outline-pwr-passive-cooler"
+title = "Passive cooler (outline)"
+frame = "Metres, right-handed, Z up. The origin is on the floor of the tank under its middle; its two heads stand on the side where x is lower."
+groups = ["body"]
+stage = { min = [-2, -2.4, -0.2], max = [2, 2.4, 8] }
+[budget]
+triangles = 12000
+primitives = 8
+[materials]
+steel = { color = "#b9c1c4", metallic = 0.5, roughness = 0.4 }
+warm = { color = "#c98f6b", metallic = 0.4, roughness = 0.45 }
+dark = { color = "#3d454a", metallic = 0.3, roughness = 0.6 }
+[nodes]
+C_machine = { label = "Passive cooler (outline)", assembly = true }
+D_floor = { parent = "C_machine", label = "Its origin", pos = ["0", "0", "0"] }
+C_heads = { parent = "C_machine", group = "body", label = "Upper and lower head" }
+C_tubes = { parent = "C_machine", group = "body", label = "Tubes" }
+C_frame = { parent = "C_machine", group = "body", label = "Frame" }
+[symmetry]
+single = []
+free = []

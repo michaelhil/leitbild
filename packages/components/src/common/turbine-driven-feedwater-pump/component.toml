@@ -45,10 +45,10 @@ sources = { value = [
 ], label = "Sources" }
 # how big it is
 length = { value = "3610 mm", unit = "mm", range = 100, label = "Length of all that is shown", class = "decided", evidence = "Own: from the cut end of the steam pipe to the end of the return pipe." }
-shaft-height = { value = "900 mm", unit = "mm", label = "Middle of the shaft above the floor", class = "decided", evidence = "Own; the same as at the trip valve of this library." }
+shaft-height = { value = "900 mm", unit = "mm", label = "Middle of the shaft above the floor", class = "decided", evidence = "Own; the same as at the trip-and-throttle valve of this library." }
 wheel-diameter = { value = "610 mm", unit = "mm", label = "Turbine wheel", class = "document", evidence = "[10] 24 inches." }
 wheel-gap = { value = "8 mm", unit = "mm", allowed = [3, 10], label = "Gap between the wheel and the ring round it", class = "decided", evidence = "[13] about 1 cm or less." }
-impeller-diameter = { value = "240 mm", unit = "mm", range = 20, label = "Impellers of the pump", class = "computed", evidence = "From the head of each and the speed; see the top of this file." }
+impeller-diameter = { value = "240 mm", unit = "mm", range = 20, label = "Impellers of the pump", class = "computed", evidence = "From the head of each and the speed: six impellers at 4,350 rpm, 54.7 m/s at the rim, add 138 m each." }
 # what it has to do
 rated-flow = { value = "55.2 kg/s", unit = "kg/s", allowed = [55, 57], label = "Water it brings, rated", class = "decided", evidence = "As the plant simulation's pump. Published: 880 US gallons a minute, 55.5 l/s ([2]), and 900, 56.8 l/s ([1])." }
 rated-head = { value = "8.1 MPa", unit = "MPa", allowed = [8.0, 8.3], label = "Pressure it adds at that flow", class = "document", evidence = "[1] 2,714 feet. Others 2,696 and 2,730 feet ([3], [15]), and about 1,200 psi ([2]). The plant simulation's pump has 9.0 MPa." }
@@ -68,11 +68,11 @@ full-power-down-to = { value = "4.24 MPa", unit = "MPa", label = "Steam pressure
 steam-flow = { value = "3.9 kg/s", unit = "kg/s", allowed = [3, 5], label = "Steam it takes at the rated load", class = "document", evidence = "[17] 31,000 pounds an hour, at a three-loop plant. The run needs 3.1." }
 # speed
 idle-speed = { value = "1000 rpm", unit = "rpm", label = "Speed the governor holds first, before it climbs", class = "document", evidence = "[4] About 1,000." }
-electric-trip-speed = { value = "5003 rpm", unit = "rpm", allowed = [4610, 5438], label = "Speed at which the electric trip acts", class = "computed", evidence = "115 % ([5]), as at the trip valve of this library. Other plants have 106 % ([4]) and 125 % ([6])." }
-mechanical-trip-speed = { value = "5438 rpm", unit = "rpm", allowed = [5438, 6525], label = "Speed at which the mechanical trip acts", class = "computed", evidence = "125 % ([5]), as at the trip valve of this library. Others have 150 % ([6])." }
+electric-trip-speed = { value = "5003 rpm", unit = "rpm", allowed = [4610, 5438], label = "Speed at which the electric trip acts", class = "computed", evidence = "115 % ([5]), as at the trip-and-throttle valve of this library. Other plants have 106 % ([4]) and 125 % ([6])." }
+mechanical-trip-speed = { value = "5438 rpm", unit = "rpm", allowed = [5438, 6525], label = "Speed at which the mechanical trip acts", class = "computed", evidence = "125 % ([5]), as at the trip-and-throttle valve of this library. Others have 150 % ([6])." }
 governor-stroke = { value = "51 mm", unit = "mm", label = "Stem of the governor valve that shows when it is fully open", class = "document", evidence = "[12] 2 inches. We take it for the whole stroke." }
-trip-valve-stroke = { value = "45 mm", unit = "mm", range = 15, label = "How far the trip valve opens", class = "assumed", evidence = "As the trip valve of this library, whose stroke is our own." }
-spin = { value = "40 kg.m2", unit = "kg.m2", allowed = [10, 45], label = "Moment of inertia of wheel and pump", class = "document", evidence = "[9] 10 for the wheel and 30 for the pump: values of a model, not measured. The wheel drawn here has 10 too; the pump rotor drawn here has far less than 30." }
+trip-valve-stroke = { value = "45 mm", unit = "mm", range = 15, label = "How far the trip valve opens", class = "assumed", evidence = "As the trip-and-throttle valve of this library, whose stroke is our own." }
+spin = { value = "40 kg.m2", unit = "kg.m2", allowed = [10, 45], label = "Moment of inertia of wheel and pump", class = "assumed", evidence = "[9] pages 25 and 26: a computer model of a smaller machine of this kind takes 10 for the wheel and 30 for the pump. Neither is measured, and both are taken over here for a larger machine. What is drawn here has about 11: the wheel 9.6 and the rotor of the pump about 1.5, our own sums from the sizes drawn. The run takes 40, and its test shows that 12 ends in the same trip." }
 friction = { value = "10 N.m", unit = "N.m", label = "Friction of the bearings", class = "document", evidence = "[9] A value of a model." }
 # oil
 oil-band = { value = "6 mm", unit = "mm", label = "Good band of the oil level in a sight glass", class = "document", evidence = "[14] About a quarter of an inch, in a glass of about 3 inches." }
@@ -144,7 +144,7 @@ function = { value = "Opened before a start by hand, until only steam comes out.
 material = "Cast iron"
 [types.trip-valve]
 is = "machine-part"
-label = "Trip valve, outline"
+label = "Trip valve"
 [types.trip-valve.properties]
 function = { value = "Falls shut when the turbine runs too fast. Turned by its hand wheel it also sets the steam by hand. Only its outline is shown here: what is inside, its latch and how it is reset are shown at the trip-and-throttle valve of this library." }
 material = "Cast steel"
@@ -227,7 +227,7 @@ function = { value = "One on each side of the wheel, each with its own small oil
 material = "Cast iron, bearing shells lined with white metal"
 [types.turbine-bearing-caps]
 is = "machine-part"
-label = "Bearing cap of the turbine"
+label = "Bearing caps of the turbine"
 [types.turbine-bearing-caps.properties]
 function = { value = "Closes the bearing housing and holds the upper bearing shell." }
 material = "Cast iron, shell lined with white metal"
@@ -236,7 +236,7 @@ count = "2 count"
 removable = true
 [types.turbine-oil-rings]
 is = "machine-part"
-label = "Oil ring of the turbine"
+label = "Oil rings of the turbine"
 [types.turbine-oil-rings.properties]
 function = { value = "Hangs loose on the shaft, is turned by it and brings oil up from the sump. So the bearing has oil without any pump." }
 material = "Bronze"
@@ -313,7 +313,7 @@ function = { value = "As on the turbine: shells, sump and oil glass; its oil rin
 material = "Cast iron, bearing shells lined with white metal"
 [types.pump-bearing-caps]
 is = "machine-part"
-label = "Bearing cap of the pump"
+label = "Bearing caps of the pump"
 [types.pump-bearing-caps.properties]
 function = { value = "Closes the bearing housing and holds the upper bearing shell." }
 material = "Cast iron, shell lined with white metal"

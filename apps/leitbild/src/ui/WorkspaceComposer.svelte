@@ -347,6 +347,7 @@
       inert={planningPath !== null}
       src={`/workspaces/${encodeURIComponent(workspaceId)}/world/scenes/${encodeURIComponent(worldSceneId)}${worldQuery === '' ? '' : `?${worldQuery}`}`}
       title="World simulations"
+      allowfullscreen
       onload={worldFrameLoaded}
     ></iframe>
     {/if}

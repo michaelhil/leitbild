@@ -1,0 +1,217 @@
+# The relief system of LFR-01, our own fictional lead-cooled plant: two foils on standpipes on the lid of the reactor vessel, two pipes, and a tank of
+# water beside the reactor with its filter. Its outer sizes are that plant's, worked out by us; no maker's drawing was followed.
+# Its facts (pressures, masses, what must be off first) are the shared component's (packages/components/src/common/lead-relief-system); the build does not read them; a test
+# compares the sizes that are drawn too (`fact` in params/).
+#
+# Names: a part of the shared component called "first-foil" is the node C_first_foil here, its connection "gas-in" is at D_gas_in. The leaves of the first foil and the flap of the
+# first pipe are nodes of their own, so that they can move; the facts know them as pieces of "first-foil" and "breaker". What stands round (a piece of the lid, the lead, beads, the
+# foil and the flap drawn large) is no part of the system.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the tank's axis, at the foot of its legs. The reactor stands towards -X, the filter towards +X. True to scale, but
+# for the pipes, which are broken off: some ten metres of each and 2.4 m of height are left out there.
+asset = "lead-relief-system"
+title = "Relief system over the lead"
+frame = "Metres, right-handed, Z up. The origin is on the tank's axis, at the foot of its legs; the reactor stands towards -X, the filter towards +X."
+groups = ["tank", "fittings", "pipes", "around"]
+stage = { min = [-4.75, -0.55, 0.0], max = [2.6, 1.1, 5.0] }
+whole = ["C_beads_up", "C_beads_first_bend", "C_beads_along", "C_beads_second_bend", "C_beads_down", "C_more_up", "C_more_first_bend", "C_more_along", "C_more_second_bend", "C_more_down", "C_beads_vent", "C_beads_vent_bend", "C_beads_vent_down", "C_bubbles", "C_steam", "C_climb_1", "C_climb_2", "C_climb_3", "C_climb_4", "C_climb_5", "C_climb_6", "C_climb_7", "C_large_leaf_1", "C_large_leaf_2", "C_large_leaf_3"]
+
+# The light version for the room in which the tank stands (generator/light.ts): the closed tank with its vent and its filter. The holders stand on the lid, in the vessel's own model.
+[light]
+groups = ["tank"]
+triangles = 5000
+
+[materials]
+tank_steel      = { color = "#a9b0b2", metallic = 0.5, roughness = 0.42 }
+pipe_steel      = { color = "#8e999f", metallic = 0.55, roughness = 0.4 }
+holder_steel    = { color = "#c3c7c6", metallic = 0.65, roughness = 0.34 }
+foil_metal      = { color = "#d9a441", metallic = 0.55, roughness = 0.32 }     # the foils: a colour that nothing else has
+valve_steel     = { color = "#5f7f8c", metallic = 0.45, roughness = 0.45 }
+flap_yellow     = { color = "#e4bf3a", metallic = 0.1, roughness = 0.45 }
+guide_steel     = { color = "#767f84", metallic = 0.5, roughness = 0.5 }
+filter_media    = { color = "#d8d2c1", metallic = 0.05, roughness = 0.85 }
+gauge_steel     = { color = "#d8dcde", metallic = 0.6, roughness = 0.35 }
+gauge_blue      = { color = "#2f5d86", metallic = 0.05, roughness = 0.5 }
+flag_blue       = { color = "#2a6fae", metallic = 0.0, roughness = 0.5 }
+flag_white      = { color = "#eef0ef", metallic = 0.0, roughness = 0.55 }
+fastener        = { color = "#4c5054", metallic = 0.6, roughness = 0.48 }
+wool            = { color = "#cfc3a4", metallic = 0.0, roughness = 0.95 }
+wool_skin       = { color = "#c9cdcd", metallic = 0.5, roughness = 0.45 }
+heating_cable   = { color = "#b5482f", metallic = 0.1, roughness = 0.6 }
+lid_steel       = { color = "#a0a5a4", metallic = 0.3, roughness = 0.6 }
+lead_hot        = { color = "#b5705a", metallic = 0.4, roughness = 0.3 }       # as with the lead pump
+tank_water      = { color = "#4b97c9", metallic = 0.0, roughness = 0.4 }
+steam_white     = { color = "#fbfbf6", metallic = 0.0, roughness = 0.5 }
+argon_green     = { color = "#3fa34d", metallic = 0.0, roughness = 0.45 }
+ink             = { color = "#23282b", metallic = 0.0, roughness = 0.6 }
+
+[nodes]
+C_lead_relief_system = { label = "Relief system over the lead", assembly = true }
+D_floor = { parent = "C_lead_relief_system", label = "Floor under the tank", pos = ["0", "0", "0"] }
+
+# ---- the tank and what stands beside it: the light version
+C_tank = { parent = "C_lead_relief_system", group = "tank", label = "Relief tank" }
+D_blowdown_in = { parent = "C_tank", label = "Steam from a shut steam generator: inlet on the tank", pos = ["(tank.across / 2 + tank.wall + tank.blowdown[4] + tank.nozzle[0]) * cos(tank.blowdown_at)", "(tank.across / 2 + tank.wall + tank.blowdown[4] + tank.nozzle[0]) * sin(tank.blowdown_at)", "tank.blowdown[0]"], rpy = ["0", "pi / 2", "tank.blowdown_at"] }
+C_tank_vent = { parent = "C_lead_relief_system", group = "tank", label = "Vent of the tank" }
+C_vent_filter = { parent = "C_lead_relief_system", group = "tank", label = "Filter of the vent" }
+D_vent_out = { parent = "C_vent_filter", label = "Filtered argon to the air of the building", pos = ["filter.at + filter.outlet[4]", "0", "filter.outlet[0]"], rpy = ["0", "pi / 2", "0"] }
+
+# ---- in and on the tank
+C_tank_water = { parent = "C_lead_relief_system", group = "fittings", label = "Water in the tank" }
+C_spreaders = { parent = "C_lead_relief_system", group = "fittings", label = "Spreaders under the water" }
+C_breaker = { parent = "C_lead_relief_system", group = "fittings", label = "Vacuum breakers" }
+C_flap = { parent = "C_breaker", group = "fittings", label = "Flap of the first vacuum breaker", joints = ["J_flap"], tags = ["surroundings"] }
+C_level_gauge = { parent = "C_lead_relief_system", group = "fittings", label = "Level gauge" }
+C_tank_thermometer = { parent = "C_lead_relief_system", group = "fittings", label = "Thermometer in the water" }
+
+# ---- on the lid, and the pipes
+C_standpipes = { parent = "C_lead_relief_system", group = "pipes", label = "Standpipes on the lid" }
+D_gas_in = { parent = "C_standpipes", label = "Gas over the lead: foot of the first standpipe", pos = ["stand.first", "0", "lid.top - stand.foot"], rpy = ["pi", "0", "0"] }
+C_standpipe_insulation = { parent = "C_lead_relief_system", group = "pipes", label = "Insulation and heating cables of the standpipes" }
+C_first_bolts = { parent = "C_lead_relief_system", group = "pipes", label = "Bolts of the first holder" }
+C_first_spool = { parent = "C_lead_relief_system", group = "pipes", label = "Loose piece of the first pipe" }
+C_first_ring = { parent = "C_lead_relief_system", group = "pipes", label = "Upper ring of the first holder" }
+C_first_foil = { parent = "C_lead_relief_system", group = "pipes", label = "First foil, bursts at 1.51 bar", pos = ["stand.first", "0", "lid.top + holder.seat[1] + look.gap"] }
+C_leaf_1 = { parent = "C_first_foil", group = "pipes", label = "Leaf 1 of the first foil", joints = ["J_leaf_1"], tags = ["surroundings"] }
+C_leaf_2 = { parent = "C_first_foil", group = "pipes", label = "Leaf 2 of the first foil", joints = ["J_leaf_2"], tags = ["surroundings"] }
+C_leaf_3 = { parent = "C_first_foil", group = "pipes", label = "Leaf 3 of the first foil", joints = ["J_leaf_3"], tags = ["surroundings"] }
+C_leaf_4 = { parent = "C_first_foil", group = "pipes", label = "Leaf 4 of the first foil", joints = ["J_leaf_4"], tags = ["surroundings"] }
+C_first_seat = { parent = "C_lead_relief_system", group = "pipes", label = "Lower ring of the first holder" }
+C_second_holder = { parent = "C_lead_relief_system", group = "pipes", label = "Second holder with its bolts" }
+C_second_foil = { parent = "C_lead_relief_system", group = "pipes", label = "Second foil, bursts at 1.71 bar", pos = ["stand.second", "0", "lid.top + holder.seat[1] + look.gap"] }
+C_first_pipe = { parent = "C_lead_relief_system", group = "pipes", label = "First pipe to the tank" }
+C_second_pipe = { parent = "C_lead_relief_system", group = "pipes", label = "Second pipe to the tank" }
+
+# ---- what stands round it, or shows what cannot be seen; no part of the system
+C_lid = { parent = "C_lead_relief_system", group = "around", label = "Lid of the vessel (not a part)", tags = ["surroundings"] }
+C_lead = { parent = "C_lead_relief_system", group = "around", label = "Hot lead (not a part)", tags = ["surroundings"] }
+C_beads_up = { parent = "C_lead_relief_system", group = "around", label = "Steam (white) and argon (green) on the way up to the foil", joints = ["J_beads_up_away", "J_beads_up"], tags = ["surroundings"] }
+C_beads_first_bend = { parent = "C_lead_relief_system", group = "around", label = "Steam and argon in the first bend", joints = ["J_beads_first_bend_away", "J_beads_first_bend"], tags = ["surroundings"] }
+C_beads_along = { parent = "C_lead_relief_system", group = "around", label = "Steam and argon along the pipe", joints = ["J_beads_along_away", "J_beads_along"], tags = ["surroundings"] }
+C_beads_second_bend = { parent = "C_lead_relief_system", group = "around", label = "Steam and argon in the second bend", joints = ["J_beads_second_bend_away", "J_beads_second_bend"], tags = ["surroundings"] }
+C_beads_down = { parent = "C_lead_relief_system", group = "around", label = "Steam and argon down into the tank", joints = ["J_beads_down_away", "J_beads_down"], tags = ["surroundings"] }
+C_more_up = { parent = "C_lead_relief_system", group = "around", label = "Steam (white) and argon (green) on the way up to the foil, second set", joints = ["J_more_up_away", "J_more_up"], tags = ["surroundings"] }
+C_more_first_bend = { parent = "C_lead_relief_system", group = "around", label = "Steam and argon in the first bend, second set", joints = ["J_more_first_bend_away", "J_more_first_bend"], tags = ["surroundings"] }
+C_more_along = { parent = "C_lead_relief_system", group = "around", label = "Steam and argon along the pipe, second set", joints = ["J_more_along_away", "J_more_along"], tags = ["surroundings"] }
+C_more_second_bend = { parent = "C_lead_relief_system", group = "around", label = "Steam and argon in the second bend, second set", joints = ["J_more_second_bend_away", "J_more_second_bend"], tags = ["surroundings"] }
+C_more_down = { parent = "C_lead_relief_system", group = "around", label = "Steam and argon down into the tank, second set", joints = ["J_more_down_away", "J_more_down"], tags = ["surroundings"] }
+C_beads_vent = { parent = "C_lead_relief_system", group = "around", label = "Argon in the vent", joints = ["J_beads_vent_away", "J_beads_vent"], tags = ["surroundings"] }
+C_beads_vent_bend = { parent = "C_lead_relief_system", group = "around", label = "Argon in the bend of the vent", joints = ["J_beads_vent_bend_away", "J_beads_vent_bend"], tags = ["surroundings"] }
+C_beads_vent_down = { parent = "C_lead_relief_system", group = "around", label = "Argon on its way into the filter", joints = ["J_beads_vent_down_away", "J_beads_vent_down"], tags = ["surroundings"] }
+C_bubbles = { parent = "C_lead_relief_system", group = "around", label = "Argon that rises through the water", joints = ["J_bubbles_away", "J_bubbles"], tags = ["surroundings"] }
+C_steam = { parent = "C_lead_relief_system", group = "around", label = "Steam that rises through the lead", joints = ["J_steam_away", "J_steam"], tags = ["surroundings"] }
+C_climb_1 = { parent = "C_lead_relief_system", group = "around", label = "Water in the first pipe: sheet 1", joints = ["J_climb_1"], tags = ["surroundings"] }
+C_climb_2 = { parent = "C_lead_relief_system", group = "around", label = "Water in the first pipe: sheet 2", joints = ["J_climb_2"], tags = ["surroundings"] }
+C_climb_3 = { parent = "C_lead_relief_system", group = "around", label = "Water in the first pipe: sheet 3", joints = ["J_climb_3"], tags = ["surroundings"] }
+C_climb_4 = { parent = "C_lead_relief_system", group = "around", label = "Water in the first pipe: sheet 4", joints = ["J_climb_4"], tags = ["surroundings"] }
+C_climb_5 = { parent = "C_lead_relief_system", group = "around", label = "Water in the first pipe: sheet 5", joints = ["J_climb_5"], tags = ["surroundings"] }
+C_climb_6 = { parent = "C_lead_relief_system", group = "around", label = "Water in the first pipe: sheet 6", joints = ["J_climb_6"], tags = ["surroundings"] }
+C_climb_7 = { parent = "C_lead_relief_system", group = "around", label = "Water in the first pipe: sheet 7", joints = ["J_climb_7"], tags = ["surroundings"] }
+C_closeup = { parent = "C_lead_relief_system", group = "around", label = "Holder and flap drawn larger (not a part)", tags = ["surroundings"] }
+C_large_leaf_1 = { parent = "C_lead_relief_system", group = "around", label = "Leaf 1 of the foil, three times as large", joints = ["J_large_leaf_1"], tags = ["surroundings"] }
+C_large_leaf_2 = { parent = "C_lead_relief_system", group = "around", label = "Leaf 2 of the foil, three times as large", joints = ["J_large_leaf_2"], tags = ["surroundings"] }
+C_large_leaf_3 = { parent = "C_lead_relief_system", group = "around", label = "Leaf 3 of the foil, three times as large", joints = ["J_large_leaf_3"], tags = ["surroundings"] }
+C_large_flap = { parent = "C_lead_relief_system", group = "around", label = "Flap, four times as large", joints = ["J_large_flap"], tags = ["surroundings"] }
+
+[joints]
+J_leaf_1 = { type = "revolute", axis = [0, 1, 0], pos = ["foil.hinge", "0", "foil.dome[1] * (1 - foil.hinge * foil.hinge / foil.dome[0] / foil.dome[0])"], rpy = ["0", "0", "0"], lower = "0", upper = "foil.open", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_large_leaf_1", points = [["0", "0"], ["foil.open", "foil.open"]] } }
+J_leaf_2 = { type = "revolute", axis = [0, 1, 0], pos = ["0", "foil.hinge", "foil.dome[1] * (1 - foil.hinge * foil.hinge / foil.dome[0] / foil.dome[0])"], rpy = ["0", "0", "pi / 2"], lower = "0", upper = "foil.open", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_large_leaf_1", points = [["0", "0"], ["foil.open", "foil.open"]] } }
+J_leaf_3 = { type = "revolute", axis = [0, 1, 0], pos = ["-foil.hinge", "0", "foil.dome[1] * (1 - foil.hinge * foil.hinge / foil.dome[0] / foil.dome[0])"], rpy = ["0", "0", "pi"], lower = "0", upper = "foil.open", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_large_leaf_1", points = [["0", "0"], ["foil.open", "foil.open"]] } }
+J_leaf_4 = { type = "revolute", axis = [0, 1, 0], pos = ["0", "-foil.hinge", "foil.dome[1] * (1 - foil.hinge * foil.hinge / foil.dome[0] / foil.dome[0])"], rpy = ["0", "0", "-pi / 2"], lower = "0", upper = "foil.open", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_large_leaf_1", points = [["0", "0"], ["foil.open", "foil.open"]] } }
+J_beads_up_away = { type = "prismatic", axis = [0.983243, 0.172067, -0.060224], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "beads.away[0]", neutral = "beads.away[0]", kind = "adjustment", evidence = "assumed", locked = true }
+J_beads_up = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "2 * beads.step", neutral = "0 * beads.step", kind = "adjustment", evidence = "assumed", locked = true }
+J_beads_first_bend_away = { type = "prismatic", axis = [0.732639, 0.069286, -0.677082], pos = ["stand.first + pipe.bend", "0", "lid.top + spool.run - pipe.bend"], rpy = ["0", "0", "0"], lower = "0", upper = "3.896871", neutral = "3.896871", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_beads_up_away", points = [["0", "0"], ["beads.away[0]", "3.896871"]] } }
+J_beads_first_bend = { type = "revolute", axis = [0, 1, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "2 * pi / 4", neutral = "0 * pi / 4", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_beads_up", points = [["0", "0 * pi / 4"], ["2 * beads.step", "2 * pi / 4"]] } }
+J_beads_along_away = { type = "prismatic", axis = [-0.444178, 0.110793, -0.889062], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "4.964223", neutral = "4.964223", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_beads_up_away", points = [["0", "0"], ["beads.away[0]", "4.964223"]] } }
+J_beads_along = { type = "prismatic", axis = [1, 0, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "2 * beads.step", neutral = "0 * beads.step", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_beads_up", points = [["0", "0 * beads.step"], ["2 * beads.step", "2 * beads.step"]] } }
+J_beads_second_bend_away = { type = "prismatic", axis = [0.086968, 0.085387, -0.992545], pos = ["tank.first[0] - pipe.bend", "0", "lid.top + spool.run - pipe.bend"], rpy = ["0", "0", "0"], lower = "0", upper = "3.162073", neutral = "3.162073", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_beads_up_away", points = [["0", "0"], ["beads.away[0]", "3.162073"]] } }
+J_beads_second_bend = { type = "revolute", axis = [0, 1, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "2 * pi / 4", neutral = "0 * pi / 4", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_beads_up", points = [["0", "0 * pi / 4"], ["2 * beads.step", "2 * pi / 4"]] } }
+J_beads_down_away = { type = "prismatic", axis = [-0.617822, 0.786318, 0.0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "0.534135", neutral = "0.534135", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_beads_up_away", points = [["0", "0"], ["beads.away[0]", "0.534135"]] } }
+J_beads_down = { type = "prismatic", axis = [0, 0, -1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "2 * beads.step", neutral = "0 * beads.step", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_beads_up", points = [["0", "0 * beads.step"], ["2 * beads.step", "2 * beads.step"]] } }
+J_more_up_away = { type = "prismatic", axis = [0.983243, 0.172067, -0.060224], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "beads.away[0]", neutral = "beads.away[0]", kind = "adjustment", evidence = "assumed", locked = true }
+J_more_up = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "2 * beads.step", neutral = "1 * beads.step", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_beads_up", points = [["0", "1 * beads.step"], ["beads.step - 0.0001", "2 * beads.step"], ["beads.step", "0 * beads.step"], ["2 * beads.step", "1 * beads.step"]] } }
+J_more_first_bend_away = { type = "prismatic", axis = [0.732639, 0.069286, -0.677082], pos = ["stand.first + pipe.bend", "0", "lid.top + spool.run - pipe.bend"], rpy = ["0", "0", "0"], lower = "0", upper = "3.896871", neutral = "3.896871", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_more_up_away", points = [["0", "0"], ["beads.away[0]", "3.896871"]] } }
+J_more_first_bend = { type = "revolute", axis = [0, 1, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "2 * pi / 4", neutral = "1 * pi / 4", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_beads_up", points = [["0", "1 * pi / 4"], ["beads.step - 0.0001", "2 * pi / 4"], ["beads.step", "0 * pi / 4"], ["2 * beads.step", "1 * pi / 4"]] } }
+J_more_along_away = { type = "prismatic", axis = [-0.444178, 0.110793, -0.889062], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "4.964223", neutral = "4.964223", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_more_up_away", points = [["0", "0"], ["beads.away[0]", "4.964223"]] } }
+J_more_along = { type = "prismatic", axis = [1, 0, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "2 * beads.step", neutral = "1 * beads.step", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_beads_up", points = [["0", "1 * beads.step"], ["beads.step - 0.0001", "2 * beads.step"], ["beads.step", "0 * beads.step"], ["2 * beads.step", "1 * beads.step"]] } }
+J_more_second_bend_away = { type = "prismatic", axis = [0.086968, 0.085387, -0.992545], pos = ["tank.first[0] - pipe.bend", "0", "lid.top + spool.run - pipe.bend"], rpy = ["0", "0", "0"], lower = "0", upper = "3.162073", neutral = "3.162073", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_more_up_away", points = [["0", "0"], ["beads.away[0]", "3.162073"]] } }
+J_more_second_bend = { type = "revolute", axis = [0, 1, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "2 * pi / 4", neutral = "1 * pi / 4", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_beads_up", points = [["0", "1 * pi / 4"], ["beads.step - 0.0001", "2 * pi / 4"], ["beads.step", "0 * pi / 4"], ["2 * beads.step", "1 * pi / 4"]] } }
+J_more_down_away = { type = "prismatic", axis = [-0.617822, 0.786318, 0.0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "0.534135", neutral = "0.534135", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_more_up_away", points = [["0", "0"], ["beads.away[0]", "0.534135"]] } }
+J_more_down = { type = "prismatic", axis = [0, 0, -1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "2 * beads.step", neutral = "1 * beads.step", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_beads_up", points = [["0", "1 * beads.step"], ["beads.step - 0.0001", "2 * beads.step"], ["beads.step", "0 * beads.step"], ["2 * beads.step", "1 * beads.step"]] } }
+J_beads_vent_away = { type = "prismatic", axis = [-0.817812, 0.215214, -0.53373], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "beads.away[1]", neutral = "beads.away[1]", kind = "adjustment", evidence = "assumed", locked = true }
+J_beads_vent = { type = "prismatic", axis = [1, 0, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "1 * beads.step", neutral = "0 * beads.step", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_beads_up", points = [["0", "0 * beads.step"], ["beads.step - 0.0001", "1 * beads.step"], ["beads.step", "0 * beads.step"], ["2 * beads.step", "1 * beads.step"]] } }
+J_beads_vent_bend_away = { type = "prismatic", axis = [-0.542282, 0.105358, -0.833565], pos = ["filter.at - pipe.bend", "0", "vent.z - pipe.bend"], rpy = ["0", "0", "0"], lower = "0", upper = "1.613552", neutral = "1.613552", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_beads_vent_away", points = [["0", "0"], ["beads.away[1]", "1.613552"]] } }
+J_beads_vent_bend = { type = "revolute", axis = [0, 1, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "1 * pi / 4", neutral = "0 * pi / 4", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_beads_up", points = [["0", "0 * pi / 4"], ["beads.step - 0.0001", "1 * pi / 4"], ["beads.step", "0 * pi / 4"], ["2 * beads.step", "1 * pi / 4"]] } }
+J_beads_vent_down_away = { type = "prismatic", axis = [-0.974774, 0.157821, -0.157821], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "1.077172", neutral = "1.077172", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_beads_vent_away", points = [["0", "0"], ["beads.away[1]", "1.077172"]] } }
+J_beads_vent_down = { type = "prismatic", axis = [0, 0, -1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "1 * beads.step", neutral = "0 * beads.step", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_beads_up", points = [["0", "0 * beads.step"], ["beads.step - 0.0001", "1 * beads.step"], ["beads.step", "0 * beads.step"], ["2 * beads.step", "1 * beads.step"]] } }
+J_bubbles_away = { type = "prismatic", axis = [0, 0.742961, -0.669334], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "bubbles.away", neutral = "bubbles.away", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_beads_vent_away", points = [["0", "0"], ["beads.away[1]", "bubbles.away"]] } }
+J_bubbles = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "beads.step", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_beads_up", points = [["0", "0 * beads.step"], ["beads.step - 0.0001", "1 * beads.step"], ["beads.step", "0 * beads.step"], ["2 * beads.step", "1 * beads.step"]] } }
+J_steam_away = { type = "prismatic", axis = [0.982229, 0.067094, 0.17529], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "beads.away[2]", neutral = "beads.away[2]", kind = "adjustment", evidence = "assumed", locked = true }
+J_steam = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "bubbles.lead_step", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_climb_1 = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "climb.most", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_climb_2 = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "climb.most - 1 * climb.plate[2]", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_climb_1", points = [["0", "0"], ["1 * climb.plate[2]", "0"], ["climb.most", "climb.most - 1 * climb.plate[2]"]] } }
+J_climb_3 = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "climb.most - 2 * climb.plate[2]", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_climb_1", points = [["0", "0"], ["2 * climb.plate[2]", "0"], ["climb.most", "climb.most - 2 * climb.plate[2]"]] } }
+J_climb_4 = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "climb.most - 3 * climb.plate[2]", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_climb_1", points = [["0", "0"], ["3 * climb.plate[2]", "0"], ["climb.most", "climb.most - 3 * climb.plate[2]"]] } }
+J_climb_5 = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "climb.most - 4 * climb.plate[2]", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_climb_1", points = [["0", "0"], ["4 * climb.plate[2]", "0"], ["climb.most", "climb.most - 4 * climb.plate[2]"]] } }
+J_climb_6 = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "climb.most - 5 * climb.plate[2]", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_climb_1", points = [["0", "0"], ["5 * climb.plate[2]", "0"], ["climb.most", "climb.most - 5 * climb.plate[2]"]] } }
+J_climb_7 = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "climb.most - 6 * climb.plate[2]", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_climb_1", points = [["0", "0"], ["6 * climb.plate[2]", "0"], ["climb.most", "climb.most - 6 * climb.plate[2]"]] } }
+J_large_leaf_1 = { type = "revolute", axis = [0, 1, 0], pos = ["closeup.foil_at[0] + closeup.foil_times * foil.hinge", "closeup.behind", "closeup.foil_at[1] + closeup.foil_times * foil.dome[1] * (1 - foil.hinge * foil.hinge / foil.dome[0] / foil.dome[0])"], rpy = ["0", "0", "0"], lower = "0", upper = "foil.open", neutral = "0", kind = "control", evidence = "assumed", locked = false, signal = "foil" }
+J_large_leaf_2 = { type = "revolute", axis = [0, 1, 0], pos = ["closeup.foil_at[0]", "closeup.behind + closeup.foil_times * foil.hinge", "closeup.foil_at[1] + closeup.foil_times * foil.dome[1] * (1 - foil.hinge * foil.hinge / foil.dome[0] / foil.dome[0])"], rpy = ["0", "0", "pi / 2"], lower = "0", upper = "foil.open", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_large_leaf_1", points = [["0", "0"], ["foil.open", "foil.open"]] } }
+J_large_leaf_3 = { type = "revolute", axis = [0, 1, 0], pos = ["closeup.foil_at[0] - closeup.foil_times * foil.hinge", "closeup.behind", "closeup.foil_at[1] + closeup.foil_times * foil.dome[1] * (1 - foil.hinge * foil.hinge / foil.dome[0] / foil.dome[0])"], rpy = ["0", "0", "pi"], lower = "0", upper = "foil.open", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_large_leaf_1", points = [["0", "0"], ["foil.open", "foil.open"]] } }
+J_large_flap = { type = "revolute", axis = [0, 1, 0], pos = ["closeup.flap_at[0] + closeup.flap_times * (breaker.flap[2] - (breaker.housing[0] + breaker.housing[1]) / 2)", "0", "closeup.flap_at[1] + closeup.flap_times * breaker.flap[3]"], rpy = ["0", "0", "0"], lower = "0", upper = "breaker.swing", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_flap = { type = "revolute", axis = [0, 1, 0], pos = ["breaker.flap[2]", "0", "breaker.z + breaker.flap[3]"], rpy = ["0", "0", "0"], lower = "0", upper = "breaker.swing", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_large_flap", points = [["0", "0"], ["breaker.swing", "breaker.swing"]] } }
+
+[motion]
+J_leaf_1 = ["C_leaf_1"]
+J_leaf_2 = ["C_leaf_2"]
+J_leaf_3 = ["C_leaf_3"]
+J_leaf_4 = ["C_leaf_4"]
+J_beads_up_away = ["C_beads_up"]
+J_beads_up = ["C_beads_up"]
+J_beads_first_bend_away = ["C_beads_first_bend"]
+J_beads_first_bend = ["C_beads_first_bend"]
+J_beads_along_away = ["C_beads_along"]
+J_beads_along = ["C_beads_along"]
+J_beads_second_bend_away = ["C_beads_second_bend"]
+J_beads_second_bend = ["C_beads_second_bend"]
+J_beads_down_away = ["C_beads_down"]
+J_beads_down = ["C_beads_down"]
+J_more_up_away = ["C_more_up"]
+J_more_up = ["C_more_up"]
+J_more_first_bend_away = ["C_more_first_bend"]
+J_more_first_bend = ["C_more_first_bend"]
+J_more_along_away = ["C_more_along"]
+J_more_along = ["C_more_along"]
+J_more_second_bend_away = ["C_more_second_bend"]
+J_more_second_bend = ["C_more_second_bend"]
+J_more_down_away = ["C_more_down"]
+J_more_down = ["C_more_down"]
+J_beads_vent_away = ["C_beads_vent"]
+J_beads_vent = ["C_beads_vent"]
+J_beads_vent_bend_away = ["C_beads_vent_bend"]
+J_beads_vent_bend = ["C_beads_vent_bend"]
+J_beads_vent_down_away = ["C_beads_vent_down"]
+J_beads_vent_down = ["C_beads_vent_down"]
+J_bubbles_away = ["C_bubbles"]
+J_bubbles = ["C_bubbles"]
+J_steam_away = ["C_steam"]
+J_steam = ["C_steam"]
+J_climb_1 = ["C_climb_1"]
+J_climb_2 = ["C_climb_2"]
+J_climb_3 = ["C_climb_3"]
+J_climb_4 = ["C_climb_4"]
+J_climb_5 = ["C_climb_5"]
+J_climb_6 = ["C_climb_6"]
+J_climb_7 = ["C_climb_7"]
+J_large_leaf_1 = ["C_large_leaf_1"]
+J_large_leaf_2 = ["C_large_leaf_2"]
+J_large_leaf_3 = ["C_large_leaf_3"]
+J_large_flap = ["C_large_flap"]
+J_flap = ["C_flap"]
+
+# ---- the order in which it comes apart (params/pipes.toml, at the end): as far as the foil, from above
+[ways]
+C_first_bolts = { moves = "ways.bolts", with = "C_first_spool" }
+C_first_spool = { moves = "ways.spool" }
+C_first_ring = { moves = "ways.ring" }
+C_first_foil = { moves = "ways.foil" }

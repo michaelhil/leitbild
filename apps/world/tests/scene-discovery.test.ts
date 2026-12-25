@@ -14,16 +14,20 @@ describe('bundled scene discovery', () => {
     expect(builtinScenes.map(scene => scene.arranged.id)).toEqual([
       'engineering-grid',
       'engineering-thermal',
+      'fire-desk',
       'halden-border',
       'halden-cold-leg-recirculation',
       'halden-emergency',
       'halden-normal-operation',
       'halden-offsite-power-restoration',
+      'halden-quarry',
+      'horten-moss-ferry',
       'nordic-frequency-event',
       'nordland-corridor-security',
       'norway-situation-monitor',
       'nuclear-maintenance-planning',
       'supply-run',
+      'two-trains-one-track',
     ])
     // A scene has no order of plugins: which it needs follows from its parts and rules.
     const needed = new Map(await Promise.all(builtinScenes.map(async scene => [scene.arranged.id, [...(await compileScene(scene, worldPlugins, { routing: createDirectRoutingAdapter() })).plugins].sort()] as const)))
@@ -40,7 +44,9 @@ describe('bundled scene discovery', () => {
     for (const id of ['halden-border', 'supply-run']) {
       expect(plugins(id)).toEqual(['fieldwork'])
     }
-    expect(plugins('halden-emergency')).toEqual(['fieldwork', 'weather'])
+    expect(plugins('halden-emergency')).toEqual(['fieldwork', 'traffic', 'weather'])
+    expect(plugins('fire-desk')).toEqual(['fieldwork', 'fire'])
+    expect(plugins('horten-moss-ferry')).toEqual(['maritime'])
     expect(plugins('norway-situation-monitor')).toEqual(['situation-monitor'])
   })
   test('accepts an empty catalog and discovers new files without a registry edit', async () => {

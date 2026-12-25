@@ -1,0 +1,13 @@
+# The light version (spec/rig.toml [light], generator/light.ts): other numbers, in each record's own unit, only for records that say how finely something is drawn.
+[rail]
+posts = [2.8, 2.0]
+[mast]
+fine = [4.0, 2.0]
+[windows]
+ring = 0
+[walkways]
+bend = 3
+[stair]
+fine = [8.0, 5.0, 0.0, 1.0]
+[lights]
+round = 8

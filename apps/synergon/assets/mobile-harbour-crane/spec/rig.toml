@@ -1,0 +1,79 @@
+# A large wheeled harbour crane: a carrier with five axles that stands on four pads when it works, a turning platform with machinery house and counterweight, a tall box tower
+# with the driver's cab high up, and a long lattice boom pushed up by one cylinder. Its facts are the shared component's (packages/components/src/common/mobile-harbour-crane);
+# a size that is drawn too names its fact (`fact` in params/). Fictional in name: it bears no maker's mark. Boom, ropes, hook, cab and lights are built by the portal slewing
+# crane's source files with this crane's numbers.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the ground, on the axis it turns about; X points to the water, Y along the quay. The carrier lies along Y.
+# What moves: everything above the ring (J_slew) and the boom (J_boom). Driving, stabilisers and hoist do not: it stands on its pads. Ropes, cylinder and hook follow the boom by
+# the table `luff.table` (made by a scratch program from the points they hang between); the hook always hangs straight down.
+
+asset = "mobile-harbour-crane"
+title = "Mobile harbour crane"
+frame = "Metres, right-handed, Z up. The origin is on the ground, on the axis the crane turns about; X points to the water, Y along the quay, along which the carrier lies."
+groups = ["carrier", "upper", "boom", "ropes", "cab", "rails", "lamps"]
+stage = { min = [-8.0, -9.0, -0.1], max = [27.5, 9.0, 58.0] }
+
+# The light version for a distance (generator/light.ts): every part, with round things drawn coarser and without wall panels, inner cross bars and the cab's inside. The page of Norway shows it from 40 m.
+[light]
+groups = ["carrier", "upper", "boom", "ropes", "cab", "rails", "lamps"]
+materials = { glass_clear = "glass_dark" }
+triangles = 9000
+
+[materials]
+grating     = { color = "#8d9290", metallic = 0.5, roughness = 0.70 }   # the landing at the house's door
+steel_pale  = { color = "#cdd1ce", metallic = 0.0, roughness = 0.55 }   # carrier, platform, tower
+boom_yellow = { color = "#dfa923", metallic = 0.0, roughness = 0.45 }   # the make's yellow
+house_dark  = { color = "#4b5358", metallic = 0.1, roughness = 0.60 }
+rail_orange = { color = "#d4692c", metallic = 0.0, roughness = 0.55 }   # pads, counterweight, hook block, handrails
+steel_dark  = { color = "#3d4144", metallic = 0.4, roughness = 0.60 }   # ring, sheaves, ropes, windows, axles
+tyre_black  = { color = "#35373a", metallic = 0.0, roughness = 0.90 }
+rod_bright  = { color = "#c9cdd0", metallic = 0.9, roughness = 0.20 }   # rods of the cylinders
+cab_light   = { color = "#bfbab0", metallic = 0.0, roughness = 0.60 }
+glass_clear = { color = "#1f2c2e", metallic = 0.0, roughness = 0.08, opacity = 0.18 }
+glass_dark  = { color = "#3c474c", metallic = 0.0, roughness = 0.20 }   # the windows of the light version, not seen through
+lamp_red    = { color = "#8e1512", metallic = 0.0, roughness = 0.25 }   # dark until it is lit
+
+[nodes]
+C_mobile_harbour_crane = { label = "Mobile harbour crane", assembly = true }
+D_floor = { parent = "C_mobile_harbour_crane", label = "On the ground, on the axis it turns about; x to the water" }
+C_carrier = { parent = "C_mobile_harbour_crane", group = "carrier", label = "Carrier" }
+C_axles = { parent = "C_mobile_harbour_crane", group = "carrier", label = "Axles with twin tyres" }
+C_stabilisers = { parent = "C_mobile_harbour_crane", group = "carrier", label = "Stabilisers on their pads" }
+C_carrier_ladder = { parent = "C_mobile_harbour_crane", group = "carrier", label = "Ladder to the carrier" }
+C_platform = { parent = "C_mobile_harbour_crane", group = "upper", label = "Turning platform", joints = ["J_slew"] }
+C_machinery_house = { parent = "C_platform", group = "upper", label = "Machinery house" }
+C_counterweight = { parent = "C_platform", group = "upper", label = "Counterweight" }
+C_tower = { parent = "C_platform", group = "upper", label = "Tower" }
+C_platform_rails = { parent = "C_platform", group = "rails", label = "Handrails" }
+C_operator_cab = { parent = "C_tower", group = "cab", label = "Driver's cab", pos = ["cab.at[0]", "cab.at[1]", "cab.at[2]"] }
+C_boom = { parent = "C_tower", group = "boom", label = "Boom", joints = ["J_boom"] }
+C_cable_drum = { parent = "C_boom", group = "boom", label = "Cable drum on the boom" }
+C_cylinder_bracket = { parent = "C_boom", group = "boom", label = "Cylinder's bracket under the boom" }
+C_cylinder_barrel = { parent = "C_platform", group = "boom", label = "Luffing cylinder, barrel", joints = ["J_cylinder_barrel"] }
+C_cylinder_rod = { parent = "C_boom", group = "boom", label = "Luffing cylinder, rod", joints = ["J_cylinder_rod"] }
+C_rope_falls = { parent = "C_tower", group = "ropes", label = "Hoist ropes at the tower", joints = ["J_rope_falls"] }
+C_rope_pendants = { parent = "C_boom", group = "ropes", label = "Hoist ropes at the boom's head", joints = ["J_rope_pendants"] }
+C_hook = { parent = "C_boom", group = "ropes", label = "Hook block on its ropes", joints = ["J_hook"] }
+C_obstacle_light_apex = { parent = "C_tower", group = "lamps", label = "Obstacle light on the tower (red)", lit = "#ff2414", lamp = "obstacle" }
+C_obstacle_light_boom = { parent = "C_boom", group = "lamps", label = "Obstacle light on the boom's head (red)", lit = "#ff2414", lamp = "obstacle" }
+D_eye_cab = { parent = "C_operator_cab", label = "Eye of the crane driver, seated; x the way they look, z up", pos = ["cab.eye[0]", "cab.eye[1]", "cab.eye[2]"], view = { label = "Crane driver", across = "cab.across", high = ["cab.high[0]", "cab.high[1]"], head = true } }
+D_top = { parent = "C_tower", label = "Top of the light on the tower, the highest point that does not luff", pos = ["lamps.apex[0]", "lamps.apex[1]", "lamps.apex[2] + lamps.size[1]"] }
+D_boom_head = { parent = "C_boom", label = "The hoist's sheave at the boom's head", pos = ["boom.length", "0", "0"] }
+
+[joints]
+J_slew = { type = "revolute", axis = [0, 0, 1], lower = "-slew.turn", upper = "slew.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Turned to the land, by the right", "Turned to the land, by the left"] }
+J_boom = { type = "revolute", axis = [0, -1, 0], pos = ["boom.foot[0]", "0", "boom.foot[1]"], lower = "luff.table[0][0]", upper = "luff.table[12][0]", neutral = "luff.table[8][0]", kind = "adjustment", evidence = "seen", locked = false, says = ["Farthest out", "Luffed in"] }
+J_rope_falls = { type = "revolute", axis = [0, -1, 0], pos = ["ropes.frame[0]", "0", "ropes.frame[1]"], lower = "luff.table[0][1]", upper = "luff.table[12][1]", neutral = "luff.table[8][1]", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_boom", points = [["luff.table[0][0]", "luff.table[0][1]"], ["luff.table[1][0]", "luff.table[1][1]"], ["luff.table[2][0]", "luff.table[2][1]"], ["luff.table[3][0]", "luff.table[3][1]"], ["luff.table[4][0]", "luff.table[4][1]"], ["luff.table[5][0]", "luff.table[5][1]"], ["luff.table[6][0]", "luff.table[6][1]"], ["luff.table[7][0]", "luff.table[7][1]"], ["luff.table[8][0]", "luff.table[8][1]"], ["luff.table[9][0]", "luff.table[9][1]"], ["luff.table[10][0]", "luff.table[10][1]"], ["luff.table[11][0]", "luff.table[11][1]"], ["luff.table[12][0]", "luff.table[12][1]"]] } }
+J_rope_pendants = { type = "revolute", axis = [0, -1, 0], pos = ["ropes.head[0]", "0", "ropes.head[1]"], lower = "luff.table[0][2]", upper = "luff.table[12][2]", neutral = "luff.table[8][2]", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_boom", points = [["luff.table[0][0]", "luff.table[0][2]"], ["luff.table[1][0]", "luff.table[1][2]"], ["luff.table[2][0]", "luff.table[2][2]"], ["luff.table[3][0]", "luff.table[3][2]"], ["luff.table[4][0]", "luff.table[4][2]"], ["luff.table[5][0]", "luff.table[5][2]"], ["luff.table[6][0]", "luff.table[6][2]"], ["luff.table[7][0]", "luff.table[7][2]"], ["luff.table[8][0]", "luff.table[8][2]"], ["luff.table[9][0]", "luff.table[9][2]"], ["luff.table[10][0]", "luff.table[10][2]"], ["luff.table[11][0]", "luff.table[11][2]"], ["luff.table[12][0]", "luff.table[12][2]"]] } }
+J_hook = { type = "revolute", axis = [0, -1, 0], pos = ["boom.length", "0", "0"], lower = "-luff.table[12][0]", upper = "-luff.table[0][0]", neutral = "-luff.table[8][0]", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_boom", points = [["luff.table[0][0]", "-luff.table[0][0]"], ["luff.table[12][0]", "-luff.table[12][0]"]] } }
+J_cylinder_barrel = { type = "revolute", axis = [0, -1, 0], pos = ["cylinder.base[0]", "0", "cylinder.base[1]"], lower = "luff.table[0][3]", upper = "luff.table[12][3]", neutral = "luff.table[8][3]", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_boom", points = [["luff.table[0][0]", "luff.table[0][3]"], ["luff.table[1][0]", "luff.table[1][3]"], ["luff.table[2][0]", "luff.table[2][3]"], ["luff.table[3][0]", "luff.table[3][3]"], ["luff.table[4][0]", "luff.table[4][3]"], ["luff.table[5][0]", "luff.table[5][3]"], ["luff.table[6][0]", "luff.table[6][3]"], ["luff.table[7][0]", "luff.table[7][3]"], ["luff.table[8][0]", "luff.table[8][3]"], ["luff.table[9][0]", "luff.table[9][3]"], ["luff.table[10][0]", "luff.table[10][3]"], ["luff.table[11][0]", "luff.table[11][3]"], ["luff.table[12][0]", "luff.table[12][3]"]] } }
+J_cylinder_rod = { type = "revolute", axis = [0, -1, 0], pos = ["cylinder.head[0]", "0", "cylinder.head[1]"], lower = "luff.table[12][4]", upper = "luff.table[0][4]", neutral = "luff.table[8][4]", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_boom", points = [["luff.table[0][0]", "luff.table[0][4]"], ["luff.table[1][0]", "luff.table[1][4]"], ["luff.table[2][0]", "luff.table[2][4]"], ["luff.table[3][0]", "luff.table[3][4]"], ["luff.table[4][0]", "luff.table[4][4]"], ["luff.table[5][0]", "luff.table[5][4]"], ["luff.table[6][0]", "luff.table[6][4]"], ["luff.table[7][0]", "luff.table[7][4]"], ["luff.table[8][0]", "luff.table[8][4]"], ["luff.table[9][0]", "luff.table[9][4]"], ["luff.table[10][0]", "luff.table[10][4]"], ["luff.table[11][0]", "luff.table[11][4]"], ["luff.table[12][0]", "luff.table[12][4]"]] } }
+
+[motion]
+J_slew = ["C_platform", "C_machinery_house", "C_counterweight", "C_tower", "C_platform_rails", "C_operator_cab", "C_boom", "C_cable_drum", "C_cylinder_bracket", "C_cylinder_barrel", "C_cylinder_rod", "C_rope_falls", "C_rope_pendants", "C_hook", "C_obstacle_light_apex", "C_obstacle_light_boom", "D_eye_cab", "D_top", "D_boom_head"]
+J_boom = ["C_boom", "C_cable_drum", "C_cylinder_bracket", "C_cylinder_rod", "C_rope_pendants", "C_hook", "C_obstacle_light_boom", "D_boom_head"]
+J_rope_falls = ["C_rope_falls"]
+J_rope_pendants = ["C_rope_pendants"]
+J_hook = ["C_hook"]
+J_cylinder_barrel = ["C_cylinder_barrel"]
+J_cylinder_rod = ["C_cylinder_rod"]

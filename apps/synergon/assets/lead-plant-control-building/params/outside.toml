@@ -1,0 +1,13 @@
+# The face of the control building and the ground round it. Metres.
+[face]
+base = { value = 0.5, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how high the dark foot reaches." }
+skin = { value = 0.12, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness of the metal face." }
+band = { value = [0.9, 2.5, 1.2], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: bands of windows: lower and upper edge over the floor, and how far from the corners they end." }
+fins = { value = [1.35, 0.08, 0.22], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: upright fins before the windows: from one to the next, width, how far they stand out." }
+entrance = { value = [-6, 6, 3.7], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: glass of the entrance in the south wall: from and to along x, height." }
+canopy = { value = [15, 3.2, 0.3], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: roof over the entrance: wide, deep, thick." }
+plant = { value = [-9, 3, 9, 9, 1.1], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: air handling on the roof behind slats: west, south, east, north, height." }
+
+[ground]
+patch = { value = [-24, -21, 24, 19], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the ground drawn with the house." }
+layers = { value = [0.15, 3.2, 5.6], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: gravel, earth, rock: how deep each reaches." }

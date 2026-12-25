@@ -1,0 +1,20 @@
+# The main coolant pipes of LD-01 in outline: from the reactor vessel one hot pipe to each steam generator, from each pump one cold pipe back. Fictional; no drawing was followed.
+asset = "outline-pwr-coolant-pipes"
+title = "Coolant pipes (outline)"
+frame = "Metres, right-handed, Z up. The origin is on the axis of the reactor vessel, at the height of the hot pipes."
+groups = ["body"]
+stage = { min = [-9.6, -3, -0.8], max = [9.6, 3, 2.4] }
+[budget]
+triangles = 12000
+primitives = 8
+[materials]
+warm = { color = "#c98f6b", metallic = 0.4, roughness = 0.45 }
+steel = { color = "#b9c1c4", metallic = 0.5, roughness = 0.4 }
+[nodes]
+C_machine = { label = "Coolant pipes (outline)", assembly = true }
+D_floor = { parent = "C_machine", label = "Its origin", pos = ["0", "0", "0"] }
+C_hot = { parent = "C_machine", group = "body", label = "Two hot pipes" }
+C_cold = { parent = "C_machine", group = "body", label = "Four cold pipes" }
+[symmetry]
+single = []
+free = []

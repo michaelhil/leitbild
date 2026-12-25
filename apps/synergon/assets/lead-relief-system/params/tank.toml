@@ -1,0 +1,52 @@
+# The relief tank with its vent and filter. Millimetres; heights count from the feet of the tank, radii from its own axis. Outer sizes are LFR-01's, as promised to its buildings;
+# the rest are our own sizes. No drawing of a real relief tank was followed.
+
+[look]
+edge = { value = [1.5, 5, 16], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a broken edge, a soft one, a large one." }
+gap = { value = 0.25, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: air between parts that touch." }
+round = { value = [72, 40, 16], unit = "count", fine = true, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: into how many flat pieces a round thing is drawn: a large one, one a hand spans, a small one." }
+inside = { value = 1, unit = "count", fine = true, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: 1 draws what lies inside too; 0, in the light version, only the closed outside." }
+
+[tank]
+across = { value = 2000, unit = "mm", fact = "tank-inside", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts say." }
+wall = { value = 10, unit = "mm", range = 1, class = "assumed", basis = "convention", tier = "critical", evidence = "Own." }
+straight = { value = [960, 3030], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: the straight wall, 2.07 m, on legs that leave 0.45 m under it. With both ends it makes 8.60 m3." }
+dome = { value = 500, unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: height of each end inside, half its radius: a usual shape." }
+rows = { value = [10, 4], unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: into how many rings an end and the straight wall are drawn." }
+nozzle = { value = [26, 202.5], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: flanges on it: thickness, radius." }
+top = { value = 3700, unit = "mm", fact = "tank-height", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts say: upper face of its flanges." }
+first = { value = [0, 0], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the first pipe comes in: x and y." }
+second = { value = [-380, 450], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the same for the second pipe, behind the first." }
+legs = { value = [800, 57], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: circle, radius of a leg." }
+legs_at = { value = 45, unit = "deg", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the first of them." }
+foot = { value = [110, 15], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: plate under each leg: radius, thickness." }
+manhole = { value = [2580, 250, 300, 70, 25], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: height of its middle, radius, radius of its cover, how far out, thickness of the cover." }
+manhole_at = { value = 122, unit = "deg", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+blowdown = { value = [1300, 57, 52, 110, 90], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: inlet for steam from a shut steam generator: height, radius outside, inside, flange, how far out." }
+blowdown_at = { value = 158, unit = "deg", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+leg_count = { value = 4, unit = "count", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+bolt = { value = [18, 30, 175], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: heads of the flange bolts: height, across the flats, circle." }
+bolt_count = { value = 12, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+
+[pipe]
+outside = { value = 273, unit = "mm", fact = "pipe-outside", range = 1, class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts say." }
+inside = { value = 260, unit = "mm", fact = "pipe-bore", range = 1, class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts say." }
+bend = { value = 375, unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of a bend." }
+bend_steps = { value = 7, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: into how many pieces a bend is drawn." }
+
+[vent]
+z = { value = 2720, unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: leaves the wall of the tank near its top." }
+bore = { value = 250, unit = "mm", fact = "vent-bore", range = 2, class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts say." }
+collar = { value = [172, 12], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a plate round it on the wall of the tank: radius, how far out." }
+
+[filter]
+at = { value = 1750, unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its axis, beside the tank. In a real room it may stand farther off." }
+across = { value = 800, unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: 0.8 m across." }
+z = { value = [120, 1620], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: 1.5 m high, on short legs." }
+wall = { value = 5, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+lid = { value = [430, 14, 1480], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: flange of its lid: radius, half its thickness, height." }
+legs = { value = [330, 35], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: circle and radius of its legs." }
+plate = { value = [1300, 10], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the plate in which the cartridges hang: height, thickness." }
+cartridge = { value = [195, 135, 105, 420], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: circle, radius outside and inside, lower end." }
+cartridge_count = { value = 4, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+outlet = { value = [330, 109.5, 100, 160, 700], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: height of its middle, radius outside, inside, flange, how far from the axis it is drawn." }

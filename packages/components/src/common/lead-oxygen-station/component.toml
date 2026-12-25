@@ -1,0 +1,235 @@
+# One of the two oxygen stations of LFR-01, a simulated lead-cooled plant: a doser and a sensor on one flange in the lid. The plant is fictional and our own, and so is this
+# station. For understanding and planning, not for carrying out work.
+#
+# Does the value set fit together? (own arithmetic; the test of the same name repeats it)
+#   the goal    one part in a hundred million of 1,330 t: 13.3 g.
+#   the sensor  four electrons for each molecule of oxygen: at 420 °C a factor of ten in the oxygen gives 2.303 R T / 2F = 68.8 mV. 35 mV: a factor of 3.2.
+#   the slag    lead of 383 °C, the coldest surface at full power, holds 466 g: 35 times the goal. Lead of 420 °C holds 1.2 kg: 90 times.
+#               The same 13.3 g give 298 mV in lead of 468 °C and 372 at 550 °C.
+#   the bed     4.8 l, six tenths of it grains of 9,530 kg/m3: 27 kg, of which 7.17 % is oxygen: 1.94 kg. Both beds: 3.9 kg. The steel takes 0.05 g/h: nine years.
+#   the heater  0.4 kg/s warmed by 20 K: 1.2 kW. Lead 20 K warmer is 26 kg/m3 lighter: over 1 m it lifts with 250 Pa.
+#   the sensor's lift   a closed steel tube of 40 mm, 1.5 m deep in the lead, pushes 19.8 kg of lead aside and weighs 12: it would rise with 77 N. 0.9 m deep it floats, so it pushes for 0.6 m.
+label = "Oxygen station for lead"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+function = { value = "Keeps a trace of oxygen in the lead of a reactor: enough to give the steel a thin skin of oxide that protects it, too little to make slag. Fictional, for understanding, not for work.", label = "What it does" }
+two-walls = { value = "A water plant keeps oxygen out. This plant keeps 13 grams of it in 1,330 tonnes of lead, about what three lumps of sugar weigh. With too little, the thin skin on the steel does not heal, and the hot lead dissolves the bare steel. With too much, the lead itself turns to orange slag. It falls out at the coolest place and is carried into the narrow ways of the fuel.", label = "Not too little, not too much" }
+how-it-works = { value = "The left tube is the doser. Its heater warms the lead a little. Warm lead is lighter, so it rises through a basket of orange grains, lead oxide, and takes a little oxygen along. No pump and no valve: current on, oxygen; current off, none. The right tube holds the sensor.", label = "How it works" }
+what-it-measures = { value = "The sensor gives a voltage, and nothing else. Its foot is a small ceramic tube that lets only oxygen through. Inside, the oxygen is known. Outside is the lead. The less oxygen the lead has, the higher the voltage. All else is calculated from that and from the temperature.", label = "What the sensor really measures" }
+drifts = { value = "A sensor grows old, and its voltage creeps. 35 mV sound like little, but they are a factor of three in the oxygen. One sensor alone cannot tell you that it is wrong. So the plant has four, and takes the mean of the two in the middle.", label = "Why four sensors", class = "computed", evidence = "From the voltage for a factor of ten below." }
+still-third = { value = "A third of the lead, 471 tonnes, stands almost still: all that lies above the outlets of the pumps. Two of the four sensors and both dosers hang in it. What they give reaches the rest after hours, perhaps half a day: an estimate, not calculated. While they dose, the two sensors here read more than the two in the hot lead. That is a weakness of this plant, not a recommendation.", label = "A third of the lead stands still", class = "computed", evidence = "From the plant's layout: the lead above the pump outlets, 471 of 1,330 t." }
+what-is-drawn = { value = "The station is 4.4 m long and as wide as a hand. Where the breaks are drawn, plain tube is left out. On the right the foot of the sensor stands 6 times as large, and the whole pool 9 times smaller. On the left a ball shows the oxygen: bare steel below, slag above, the green window between. It is a picture of a number, not a thing in the plant.", label = "What you see here" }
+sources = { value = [
+  "[1] Handbook on lead and lead-bismuth, 2015 edition, chapter 4, https://www.oecd.org/content/dam/oecd/en/publications/reports/2015/11/handbook-on-lead-bismuth-eutectic-alloy-and-lead-properties-materials-compatibility-thermalhydraulics-and-technologies_44193663/42dcd531-en.pdf, extract",
+  "[2] Report on liquid metal coolants for fast reactors, 2012, https://www-pub.iaea.org/MTCD/Publications/PDF/P1567_web.pdf, extract",
+  "[3] Patent on lead moved through a bed of its oxide by a heater, https://patents.google.com/patent/US10902959B2/en, read",
+  "[4] Study of oxygen sensors for lead, 2026, https://www.mdpi.com/2673-3978/7/3/22, read",
+], label = "Sources" }
+# the window
+goal = { value = "13.3 g", unit = "g", range = 9, label = "Oxygen the plant wants in all its lead", class = "computed", evidence = "One part in a hundred million of 1,330 t, a millionth of a percent. [2] gives about that as the best for lead, from tests of about 15,000 h. The spread is that of one good sensor: about a factor of 1.5." }
+goal-share = { value = "0.000001 %", unit = "%", label = "The same, as a share of the lead", class = "document", evidence = "[2] Found in long tests; ten times more or less for hundreds of hours did no harm there." }
+low-share = { value = "10 %", unit = "%", label = "Low alarm, share of the goal", class = "document", evidence = "[2] A tenth for a few hundred hours is still allowed. Below it the skin of steel at 550 °C is no longer sure to hold." }
+high-share = { value = "500 %", unit = "%", label = "High alarm, share of the goal", class = "decided", evidence = "Own: below it no slag can form as long as the lead is liquid. Lead that is about to freeze holds 6.8 times the goal." }
+slag-from = { value = "466 g", unit = "g", range = 70, label = "Oxygen from which slag falls out at the coolest place", class = "computed", evidence = "By the law of [1] for lead of 383 °C, the coolest surface at full power: 35 times the goal. 15 % for 5 °C more or less." }
+holds-warm = { value = "1200 g", unit = "g", range = 180, label = "Oxygen that lead of 420 °C can hold", class = "computed", evidence = "By the same law." }
+coldest-surface = { value = "656.15 K", unit = "K", label = "Coolest surface in the lead at full power", class = "computed", evidence = "383 °C, in the steam generators, as the plant simulation calculates it: 382 to 383." }
+steel-takes = { value = "0.05 g/h", unit = "g/h", range = 0.045, label = "Oxygen the skin of the steel takes", class = "decided", evidence = "Own guess, for steel with aluminium whose skin grows by 100 nm in a year on 2,500 m². A new plant may take ten times as much. Above 0.8 g/h the two dosers cannot keep up." }
+turn-time = { value = "3 min", unit = "min", label = "Time in which all the lead goes round once", class = "computed", evidence = "1,330 t at 7,377 kg/s, as if none stood still." }
+lead-flow = { value = "7377 kg/s", unit = "kg/s", label = "Lead that the pumps move", class = "decided", evidence = "As the plant simulation." }
+lead-mass = { value = "1330 t", unit = "t", label = "Lead in the pool", class = "decided", evidence = "As the plant simulation." }
+still-mass = { value = "471 t", unit = "t", label = "Of it standing almost still", class = "computed", evidence = "As the plant simulation." }
+# the sensor
+voltage = { value = "255 mV", unit = "mV", range = 13, label = "Voltage at the goal, in lead of 420 °C", class = "computed", evidence = "From the published heats of formation of both oxides ([1]). 5 % is what [1] allows a good sensor; that alone is a factor of 1.5 in the oxygen." }
+voltage-tenth = { value = "69 mV", unit = "mV", label = "Added to it when there is ten times less oxygen", class = "computed", evidence = "Four electrons for each molecule of oxygen, at 420 °C: 68.8 mV." }
+voltage-slag = { value = "120 mV", unit = "mV", range = 8, label = "Voltage when the lead can hold no more", class = "computed", evidence = "The same sum, at 420 °C. A sensor at the coolest place would tell of slag at once; at 420 °C it still reads 149 when slag begins there." }
+drift = { value = "35 mV", unit = "mV", label = "Drift that the run gives to one sensor", class = "decided", evidence = "Own. [1]: errors of several tens of millivolts are found, and grow after some hundred hours when dirt settles on the ceramic." }
+sensor-warm = { value = "623.15 K", unit = "K", label = "Below this a sensor cannot be believed", class = "document", evidence = "[1] 350 °C. The ceramic then hardly lets oxygen through. Good from 370 °C on." }
+sensors = { value = "4 count", unit = "count", label = "Sensors in the plant", class = "decided", evidence = "Own: two here in the still lead, two in the hot lead through the plug in the middle of the lid. The latter stand at 550 °C, and [1] knows long use only up to about 450 °C." }
+# the doser
+doser-flow = { value = "0.4 kg/s", unit = "kg/s", range = 0.1, label = "Lead through one doser", class = "computed", evidence = "Lifted by its warmth alone: 250 Pa against about 175 Pa in the bed." }
+warming = { value = "20 dK", unit = "dK", label = "How much the heater warms it", class = "decided", evidence = "Own." }
+heater-power = { value = "1.2 kW", unit = "kW", label = "Power of the heater then", class = "computed", evidence = "0.4 kg/s, 20 °C warmer. It can give 3 kW." }
+doses = { value = "0.4 g/h", unit = "g/h", range = 0.2, label = "Oxygen that one doser gives while it is on", class = "computed", evidence = "Calculated from how fast grains of 10 mm dissolve; good to about half. As the plant simulation." }
+bed-oxide = { value = "27 kg", unit = "kg", label = "Lead oxide in one basket", class = "computed", evidence = "4.8 litres, six tenths of it grains." }
+bed-oxygen = { value = "1.95 kg", unit = "kg", label = "Oxygen in it", class = "computed", evidence = "7.17 % of its mass." }
+oxygen-stock = { value = "3.9 kg", unit = "kg", label = "Oxygen in both dosers", class = "computed", evidence = "As the plant simulation." }
+lasts = { value = "9 y", unit = "y", label = "Both last for", class = "computed", evidence = "At 0.05 g/h. If the steel takes ten times as much, less than one year." }
+oxide-density = { value = "9530 kg/m3", unit = "kg/m3", label = "Density of lead oxide", class = "decided", evidence = "A usual value from tables. Lighter than lead: the grains float, and a grid holds them down." }
+dosers = { value = "2 count", unit = "count", label = "Dosers in the plant", class = "decided", evidence = "One in each station." }
+# what the plant has besides
+air-gives = { value = "18 g/h", unit = "g/h", label = "Oxygen from one litre of air a minute", class = "computed", evidence = "Air has about 0.3 g of oxygen in a litre. As much as 45 dosers. It comes with impure argon for the seals of the pumps." }
+hydrogen-takes = { value = "6 g/h", unit = "g/h", label = "Oxygen the hydrogen lance takes out at most", class = "decided", evidence = "Own guess: it may be 1 or 30. Argon with 3 % of hydrogen, through a tube in the middle of the lid. It is not drawn." }
+# the lead round it
+cold-temperature = { value = "693.15 K", unit = "K", label = "Lead that the pumps send into the core", class = "decided", evidence = "420 °C, as the plant simulation." }
+still-temperature = { value = "741.15 K", unit = "K", label = "Lead that stands still round the station, at full power", class = "computed", evidence = "468 °C, as the plant simulation. The same oxygen gives a higher voltage in hotter lead: 298 mV here, 372 in the hot lead. So each sensor has its own thermometer, and only the oxygen calculated from both is compared." }
+cold-alarm = { value = "653.15 K", unit = "K", label = "Below this the dosers are blocked", class = "decided", evidence = "380 °C, the plant's alarm for cold lead: cold lead holds little oxygen." }
+gas-pressure = { value = "0.105 MPa", unit = "MPa", label = "Argon over the lead", class = "decided", evidence = "As the plant simulation: a little above the air outside, so that a leak goes outwards." }
+# how big it is
+length = { value = "4.4 m", unit = "m", range = 0.2, label = "From the foot of the doser to the end of the cable", class = "computed", evidence = "3.8 m below the top of the lid, 0.6 above." }
+left-out = { value = "1.4 m", unit = "m", label = "Of it left out in the picture", class = "decided", evidence = "0.6 m in the gas, 0.8 m in the lead: plain tube and nothing else." }
+height-above = { value = "0.6 m", unit = "m", range = 0.2, label = "Station above the lid", class = "decided", evidence = "From the layout of the plant to scale." }
+flange-width = { value = "350 mm", unit = "mm", label = "Flange, across", class = "decided", evidence = "The same; its opening in the lid has 250." }
+doser-width = { value = "160 mm", unit = "mm", label = "Tube of the doser, across", class = "decided", evidence = "The same." }
+bed-width = { value = "110 mm", unit = "mm", label = "Basket, across", class = "decided", evidence = "Own; 0.5 m of it is filled." }
+guard-width = { value = "60 mm", unit = "mm", label = "Guard tube of the sensor, across", class = "decided", evidence = "The same as the layout." }
+sensor-width = { value = "40 mm", unit = "mm", label = "Sensor, across", class = "decided", evidence = "The same." }
+ceramic-width = { value = "10 mm", unit = "mm", label = "Its ceramic foot, across", class = "decided", evidence = "Own; 30 mm of it stand in the lead." }
+sensor-length = { value = "3.4 m", unit = "m", range = 0.1, label = "Sensor, from foot to head", class = "computed", evidence = "2.9 m below the top of the lid, 0.5 above." }
+sensor-depth = { value = "1.5 m", unit = "m", range = 0.05, label = "Its foot below the surface of the lead", class = "decided", evidence = "Own: half a metre lower than the holes of the doser." }
+sensor-lift = { value = "77 N", unit = "N", range = 20, label = "Force with which the lead pushes it up", class = "computed", evidence = "It pushes 19.8 kg of lead aside and weighs 12. A closed tube of steel floats in lead." }
+mass = { value = "0.16 t", unit = "t", range = 0.02, label = "The whole station", class = "computed", evidence = "Sum of its parts, in their true length." }
+# putting it together
+before-sleeve-off = { value = ["Slide shut behind the sensor, and tight for ten minutes"], label = "Before the sleeve is lifted off with the old sensor in it" }
+before-opening = { value = ["Sleeve with the new sensor tight on the valve", "Air washed out of the sleeve again, less than 0.01 % of oxygen left"], label = "Before the slide is opened under the new sensor, in this order" }
+before-running = { value = ["New sensor warm for a day, its voltage no longer creeps", "It agrees with the other three within a factor of 1.5, at two levels of oxygen"], label = "Before the plant believes the new sensor, in this order" }
+over-before-running = { value = ["Fuse of this heater out and tagged", "Sensor 1 taken out of the mean, written in the log", "Dosers on hand, not automatic"], label = "Must be over before the dosers run by themselves again" }
+# looked for, and not found
+mixing-time = { unit = "h", label = "Time until the still lead has mixed with the rest" }
+
+[carried.synergon]   # the heading it stands under
+group = "Lead-cooled power plant"
+
+[ports.heater-power]
+kind = "electricalAc"
+dir = "in"
+[ports.sensor-signal]
+kind = "electricalDc"
+dir = "out"
+
+# ---- on the lid
+[types.station-flange]
+is = "machine-part"
+label = "Flange of the station"
+[types.station-flange.properties]
+function = { value = "Closes one opening in the lid and carries both tubes. When the basket is empty, after about nine years, the whole station is drawn out here, into a sleeve as long as itself." }
+material = "Stainless steel"
+mass = { value = "23 kg", unit = "kg", class = "computed", evidence = "Twice what is drawn, because the front half is left out." }
+removable = false
+
+[types.sensor-valve]
+is = "machine-part"
+label = "Slide valve of the sensor"
+[types.sensor-valve.properties]
+function = { value = "A lock with one door. When the sensor is out, its slide keeps the air away from the lead. So a sensor can be changed without letting the lead freeze or opening the lid. In its neck sits the seal round the sensor." }
+material = "Stainless steel"
+mass = { value = "6.4 kg", unit = "kg", class = "computed", evidence = "Twice what is drawn, because the front half is left out." }
+removable = false
+
+[types.valve-slide]
+is = "machine-part"
+label = "Slide of the valve"
+[types.valve-slide.properties]
+function = { value = "A steel plate, pushed in by hand with a spindle that is not drawn. It cannot go in while the sensor stands in its way." }
+material = "Stainless steel"
+mass = { value = "0.6 kg", unit = "kg", class = "computed", evidence = "Twice what is drawn." }
+removable = false
+
+[types.doser-head]
+is = "machine-part"
+label = "Head of the doser, with the heater's cables"
+[types.doser-head.properties]
+function = { value = "Closes the doser at the top. In the box the cables of the heater end." }
+material = "Steel, painted box"
+mass = { value = "5 kg", unit = "kg", class = "computed", evidence = "From the sizes drawn, which are our own, the box counted as hollow." }
+removable = true
+before-lifting = { value = ["The whole station stands in the workshop, drawn out into its sleeve"] }
+
+[types.sensor-clamp]
+is = "machine-part"
+label = "Clamp that holds the sensor down"
+[types.sensor-clamp.properties]
+function = { value = "Holds the sensor down, not up: a closed steel tube floats in lead, and without the clamp the sensor would rise by itself. Two halves; the back one is drawn." }
+material = "Steel"
+mass = { value = "0.7 kg", unit = "kg", class = "computed", evidence = "Both halves, twice what is drawn." }
+removable = true
+before-lifting = { value = ["Sleeve tight on the valve, tried at 2 bar for half an hour", "Air washed out of the sleeve with argon, less than 0.01 % of oxygen left"] }
+
+[types.sensor-plug]
+is = "machine-part"
+label = "Plug of the sensor"
+[types.sensor-plug.properties]
+function = { value = "Two thin wires go out here: one from inside the ceramic, one from its steel tube. Between them lies the voltage." }
+material = "Ceramic and steel"
+mass = { value = "0.3 kg", unit = "kg", class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+before-lifting = { value = ["Sensor 1 taken out of the mean, written in the log"] }
+
+# ---- in the lead
+[types.lead-sensor]
+is = "machine-part"
+label = "Sensor"
+[types.lead-sensor.properties]
+function = { value = "A closed steel tube with the ceramic at its foot and the ends of the wires in its head. Dirt on the ceramic makes it drift. Then the whole sensor is drawn out and changed." }
+material = "Heat-resistant steel"
+mass = { value = "12 kg", unit = "kg", class = "computed", evidence = "In its true length of 3.4 m, where 1.4 m less are drawn; the head counted with half its volume. Good to about 1 kg." }
+removable = true
+off-first = ["sensor-plug", "sensor-clamp"]
+before-lifting = { value = ["The heater of this doser proved dead", "Sleeve tight on the valve, tried at 2 bar for half an hour", "Air washed out of the sleeve with argon, less than 0.01 % of oxygen left"] }
+before-refitting = { value = ["New sensor tried in the workshop: its ceramic is whole and it gives a voltage", "New sensor dried at 200 °C for a night"] }
+
+[types.sensor-tip]
+is = "machine-part"
+label = "Ceramic foot of the sensor"
+[types.sensor-tip.properties]
+function = { value = "A tube of zirconia, shut at its foot, as thick as a finger. Oxygen can creep through it, electrons cannot: that makes the voltage. Inside lies bismuth with its oxide, and a wire of molybdenum stands in it. Ceramic breaks like a cup: a knock, or a jump from cold to hot, is enough." }
+material = "Zirconia with a little yttria, bismuth, molybdenum"
+mass = { value = "0.03 kg", unit = "kg", class = "computed", evidence = "From the sizes drawn." }
+removable = false
+
+[types.guard-tube]
+is = "machine-part"
+label = "Guard tube of the sensor"
+[types.guard-tube.properties]
+function = { value = "Keeps knocks away from the ceramic and stays in the lead when the sensor is changed. The lead comes in through small holes; they are drawn larger and fewer than they are." }
+material = "Alumina-forming steel: our choice"
+mass = { value = "12.5 kg", unit = "kg", class = "computed", evidence = "In its true length of 2.95 m, without its holes." }
+removable = false
+
+[types.doser-tube]
+is = "machine-part"
+label = "Tube of the doser"
+[types.doser-tube.properties]
+function = { value = "A chimney in the lead. Lead comes in through the holes at its foot, is warmed, rises through the grains and leaves through the holes 1 m below the surface." }
+material = "Alumina-forming steel: our choice"
+mass = { value = "60 kg", unit = "kg", class = "computed", evidence = "In its true length of 3.86 m." }
+removable = false
+
+[types.oxide-bed]
+is = "machine-part"
+label = "Grains of lead oxide in their basket"
+[types.oxide-bed.properties]
+function = { value = "Grains as large as a pea. Each kilogram that the lead dissolves gives it 72 g of oxygen. They are lighter than lead and would float away, so the upper grid holds them down. If the lead is dirty, a film of iron can cover them; then the heater runs and nothing comes." }
+material = "Lead oxide, pressed; steel basket"
+mass = { value = "30 kg", unit = "kg", class = "computed", evidence = "27 kg of grains and 3 of steel, good to about 2 kg; only the back half is drawn." }
+removable = true
+off-first = ["doser-head"]
+before-lifting = { value = ["The whole station stands in the workshop, drawn out into its sleeve"] }
+
+[types.doser-heater]
+is = "machine-part"
+label = "Heater of the doser"
+[types.doser-heater.properties]
+function = { value = "Its rods warm the lead by about 20 °C, and that is all that moves the lead here. It is the switch of the doser. If a contact sticks, it goes on dosing." }
+material = "Heating wire in ceramic, in steel tubes"
+mass = { value = "7 kg", unit = "kg", class = "computed", evidence = "Six rods with the tube for their cables; three rods are drawn." }
+removable = true
+off-first = ["oxide-bed"]
+
+[parts]
+station-flange = { is = "./station-flange" }
+doser-head = { is = "./doser-head" }
+sensor-valve = { is = "./sensor-valve" }
+valve-slide = { is = "./valve-slide" }
+sensor-clamp = { is = "./sensor-clamp" }
+sensor-plug = { is = "./sensor-plug" }
+lead-sensor = { is = "./lead-sensor" }
+sensor-tip = { is = "./sensor-tip" }
+guard-tube = { is = "./guard-tube" }
+doser-tube = { is = "./doser-tube" }
+oxide-bed = { is = "./oxide-bed" }
+doser-heater = { is = "./doser-heater" }

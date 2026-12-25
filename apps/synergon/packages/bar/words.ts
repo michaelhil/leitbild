@@ -1,7 +1,7 @@
 // How a key of a simulation's table, a time and a reading are written: for the component's page and for the bar of whatever is driven (bar.ts).
 import type { Read, Reading } from "../../shared/simulation.ts";
 
-const SIGNS: Record<string, string> = { count: "", "1/y": "a year", "1/h": "an hour", "kg/m3": "kg/m³", m2: "m²", m3: "m³", mm3: "mm³", "m3/s": "m³/s", "m3/h": "m³/h", "kg.m2": "kg·m²", "N.m": "N·m", "kN.m": "kN·m", "W/(m2.K)": "W/(m²·K)", "A.h": "Ah", dK: "K", deg: "°", turn: "turns", degC: "°C", Ohm: "Ω" };
+const SIGNS: Record<string, string> = { count: "", "1/y": "a year", "1/h": "an hour", "kg/m3": "kg/m³", m2: "m²", m3: "m³", mm3: "mm³", "m3/s": "m³/s", "m3/h": "m³/h", "kg.m2": "kg·m²", "N.m": "N·m", "kN.m": "kN·m", "W/(m2.K)": "W/(m²·K)", "A.h": "Ah", dK: "K", deg: "°", turn: "turns", degC: "°C", Ohm: "Ω", y: "years", "m/s2": "m/s²", "m/s3": "m/s³", "J/(kg.K)": "J/(kg·K)", "kN/(km/h)2": "kN/(km/h)²", "l/100km": "l/100 km" };
 /** Four digits that mean something, thousands set apart ("20,400", "0.787"). */
 export const number = (v: number) => {
   const digits = v === 0 ? 0 : Math.max(0, 3 - Math.floor(Math.log10(Math.abs(v)))), r = Number(v.toFixed(Math.min(digits, 6)));

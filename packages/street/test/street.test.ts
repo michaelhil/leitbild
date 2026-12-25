@@ -69,6 +69,36 @@ test("nobody stands for a minute: Halden, 45 cars, seed 29, where a waiting car'
   expect(worst).toBeLessThan(60);
 });
 
+/** A roundabout as small as the one in Halden's centre, 40 m round, whose three arms part round an island 25 m long. */
+const smallRing = () => {
+  const on = (deg: number, r = 6.5): [number, number] => [r * Math.cos(deg * Math.PI / 180), -r * Math.sin(deg * Math.PI / 180)], roads: RoadLine[] = [];
+  for (const d of [0, 120, 240]) {
+    const arc = (a: number, b: number) => Array.from({ length: (b - a) / 10 + 1 }, (_, i) => on(a + 10 * i)), tip = on(d, 32), far = on(d, 180), left = on(d + 25, 260), right = on(d - 25, 260);
+    roads.push({ line: arc(d - 40, d + 40), kind: "tertiary", round: true, oneway: 1 }, { line: arc(d + 40, d + 80), kind: "tertiary", round: true, oneway: 1 },
+      { line: [on(d - 40), tip], kind: "tertiary", oneway: 1 }, { line: [tip, on(d + 40)], kind: "tertiary", oneway: 1 },
+      { line: [tip, far], kind: "tertiary" }, { line: [far, left], kind: "tertiary" }, { line: [far, right], kind: "tertiary" }, { line: [left, right], kind: "tertiary" });
+  }
+  return roadsOf(roads);
+};
+test("a small roundabout with 40 cars never locks: nobody stands for good, and nobody turns back at an island's tip (two seeds, ten minutes each)", () => {
+  for (const seed of ["3", "4"]) {
+    const T = traffic({ roads: smallRing(), seed, cars: 40 }), still = new Float64Array(T.cars.length); let worst = 0, back = 0;
+    for (let i = 0; i < 6000; i++) {
+      T.step(); T.cars.forEach((c, k) => { still[k] = c.v < 0.05 ? still[k]! + 0.1 : 0; worst = Math.max(worst, still[k]!); if (c.v > 1 && Math.hypot(c.x, c.y) > 30 && Math.hypot(c.x, c.y) < 34 && Math.abs(T.lanes.pieces[c.path[0]!]!.bend) > 2.6) back++; });
+    }
+    expect(worst).toBeLessThan(150); expect(back).toBe(0);
+  }
+});
+
+test("somebody waiting at a small ring that others keep driving through is let in: whoever is on it stops for them where nobody is held up behind", () => {
+  const on = (deg: number, r: number): [number, number] => [r * Math.cos(deg * Math.PI / 180), -r * Math.sin(deg * Math.PI / 180)], half = (d: number) => Array.from({ length: 19 }, (_, i) => on(d + 10 * i, 6.5));
+  const T = traffic({ roads: roadsOf([{ line: half(0), kind: "tertiary", round: true, oneway: 1 }, { line: half(180), kind: "tertiary", round: true, oneway: 1 },
+    { line: [on(0, 6.5), on(0, 60)], kind: "tertiary" }, { line: [on(180, 6.5), on(180, 60)], kind: "tertiary" }, { line: [on(0, 60), on(90, 60), on(180, 60)], kind: "tertiary" }]), seed: "1", cars: 7 });
+  const still = new Float64Array(T.cars.length); let worst = 0; expect(T.cars.length).toBe(7);
+  for (let i = 0; i < 3000; i++) { T.step(); T.cars.forEach((c, k) => { still[k] = c.v < 0.05 ? still[k]! + 0.1 : 0; worst = Math.max(worst, still[k]!); }); }
+  expect(worst).toBeLessThan(60);
+});
+
 test("cars drive smoothly: no step sideways or forwards beyond what they drove, on any piece or joint (Aurland, 60 cars, 5 minutes)", async () => {
   const R = await place("aurland"), T = traffic({ roads: R, seed: "17", cars: 60 }); let worst = 0;
   for (let i = 0; i < 3000; i++) {
@@ -83,6 +113,13 @@ test("a crossroads with cars from every arm: everybody gets through, nobody touc
   const T = traffic({ roads: crossroads(), seed: "x", cars: 10 }); let worst = 0; const still = new Float64Array(T.cars.length);
   for (let i = 0; i < 6000; i++) { T.step(); T.cars.forEach((c, k) => { still[k] = c.v < 0.05 ? still[k]! + 0.1 : 0; worst = Math.max(worst, still[k]!); }); }
   expect(T.cars.length).toBe(10); expect(T.stats.touches).toBe(0); expect(worst).toBeLessThan(60); expect(T.stats.gave).toBeGreaterThan(0);
+});
+
+test("where a bridge ends in a junction, whoever turns round there and whoever comes along the road on the ground wait for each other (Halden)", () => {
+  // a one-way road reaches the end of a two-way bridge, whose cars can only turn round there
+  const R = roadsOf([{ line: [[0, 0], [60, 0]], kind: "residential", bridge: true }, { line: [[-150, 40], [0, 0]], kind: "residential", oneway: 1 }, { line: [[60, 0], [60, 150], [-150, 150], [-150, 40]], kind: "residential" }]), L = lanesOf(R), Z = zonesOf(R, L);
+  const end = R.nodes.find((n) => !n.at[0] && !n.at[1])!.id, round = L.pieces.find((p) => p.kind === "turn" && p.node === end && R.edges[p.edge]!.rev === p.to)!, comes = new Set(L.pieces.filter((p) => p.node === end && R.edges[p.edge]!.oneway).map((p) => p.id));
+  expect(R.edges[round.edge]!.level).toBe(1); expect(Z.zones.some((z) => { const s = z.side.map((q) => q.piece); return s.includes(round.id) && s.some((p) => comes.has(p)); })).toBe(true);
 });
 
 test("a car standing at the line of its next places holds none it has passed (Aurland, 60 cars, 10 minutes)", async () => {

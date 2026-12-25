@@ -2,8 +2,8 @@
 # (shared/job.ts) and its 3-D model (tools/ways.ts).
 job = "Replace one heater"
 about = "One heater out of 78 has failed. It is welded into its sleeve, so it is cut out from below, and a new one is welded in. The vessel is empty for it, and open at the top. From its bottom a pipe leads into one of the loops, the pipes in which the reactor's water goes round. Its parts give off radiation: the crew stands behind shields, and the work is planned so that people are near the vessel as briefly as possible."
-basis = "The main order follows the slides of an operator who replaced many heaters in one go (2021, https://sfrp.asso.fr/wp-content/uploads/2021/11/J-ACHARD.pdf): shields, wires off, cutting, machining the sleeve, checking it, welding, X-raying the weld, wires on, shields away, trying the heaters with power; the vessel empty, a shutter over the screen at the bottom, the manway opened to dry the vessel. For that whole job they expected a dose of 137 man-millisieverts for all people together, and stayed at 54. Finding the failed heater, cutting its weld and drawing it out are also in a patent (https://patents.google.com/patent/US4255840A/en). How the manway is opened and closed, the pressure test, the tools, the people and the hours are our own estimates."
-note = "Fictional vessel. No maintenance planner has read this job yet. For understanding and planning, not for carrying out work."
+basis = "Published: the main order, in the slides of an operator who replaced many heaters in one go ([4] in the sources of the pressurizer): shields, wires off, cutting, machining the sleeve, checking it, welding, X-raying the weld, wires on, shields away, trying the heaters with power; the vessel empty, a shutter over the screen at the bottom, the manway opened to dry the vessel; for that whole job 137 millisieverts for all its workers together were expected, and 54 were taken. Finding the failed heater, cutting its weld and drawing it out are also in a patent ([7]). Ours, and read in no source: how the manway is opened and closed, the test for voltage at the plugs, the locks on the four lines, the pressure test, the tools, the rigging and what it carries, the people and the hours. A plant has its own written steps for all of it."
+note = "Fictional vessel. No maintenance planner has read this job yet. For understanding and planning, not for carrying out work. The pictures of steps 7 and 9 show the heater in its sleeve: where it hangs once it is drawn out, 2.85 m lower, is not in them; steps 13 to 16 show the whole vessel from afar. Not drawn: the stand and the shields below, the cutting and welding machines, the shielded tube, the shutter over the screen, the jib with its sling and shackles, the tensioner, the rails on top, and the insulation under the bottom and round the manway."
 start = ["New heater on site, its number on the vessel's record", "Reactor shut down, and the loop drained to below this vessel"]
 without = ["water", "support-ring"]   # drained; and the floor would stand before the work below it
 through = ["skirt"]                   # the heaters stand behind it
@@ -26,9 +26,9 @@ do = "Set up under the vessel and on top of it"
 say = "The electrician opens the breakers of all heaters and locks them. Then two places of work are set up, 16 m apart, with a phone line between them. Below: a stand about 1.3 m high, for the plugs hang 3 m above the floor. Leave a gap in it under the heater, down to the floor: the rod comes out in one piece and needs 2.9 m. Take off the insulation under the bottom and round the manway (it is not drawn). On top: rails, a safe way up, and the jib tried with 800 kg."
 show = ["heaters", "manway-cover"]
 facts = ["heater-clearance"]
-hold = { ask = "Are both places surveyed and released, and has somebody seen on the spot that the breaker of every heater is open and locked?", by = "radiation protection and the control room", then = ["Heater breakers locked off"] }
+hold = { ask = "Are both places surveyed and released, and has somebody seen on the spot that the breaker of every heater is open and locked?", by = "the radiation protection technician and the control room", then = ["Heater breakers locked off"] }
 wrong = "The heaters are on many breakers. One that was forgotten keeps its plugs live."
-who = ["3 mechanics", "1 electrician", "1 radiation protection"]
+who = ["3 fitters", "1 electrician", "1 radiation protection technician"]
 hours = [8, 16]
 
 [[step]]
@@ -38,21 +38,21 @@ say = "Set the stud tensioner on, let it stretch the studs in turn, and run the 
 off = ["manway-studs"]
 hold = { ask = "Is the vent at the top open, does nothing come out of it, and will it stay open?", by = "the control room", then = ["No pressure in the vessel, proved at an open vent"] }
 critical = "The studs are all that holds the cover down. Once they are out, about a tenth of the pressure in a car tyre lifts it."
-wrong = "Zero on the gauge of the control room is no proof: a gauge made for 200 bar does not show so little."
-who = ["2 mechanics", "1 operator"]
+wrong = "Zero on the gauge of the control room is no proof: a gauge made for 20 MPa does not show so little."
+who = ["2 fitters", "1 operator"]
 hours = [3, 6]
 
 [[step]]
 id = "cover-off"
 do = "Lift the cover off and guard the opening"
-say = "Lift the cover straight up, then away from the opening. Do not let it pass over anybody. Put the guarded entry on at once: a rim and a lid that locks, with a person beside it who writes down everybody and everything that goes in. Blow in fresh air."
+say = "Put a shackle into each of the cover's two lifting eyes and hang it on a sling of two legs. Each leg and each shackle is rated for 1 t, our own choice: the cover can weigh 540 kg (440 kg and its range of 100), and one leg alone must hold it. The hook needs about 1.5 m of free height over the cover: 0.7 m for the lift, the rest for sling and shackles (assumed). Lift the cover straight up, then 1.1 m away from the opening. Do not let it pass over anybody. Put the guarded entry on at once: a rim and a lid that locks, with a person beside it who writes down everybody and everything that goes in. Blow in fresh air."
 off = ["manway-cover"]
 on = ["guarded-entry"]
 lift = "jib"
 hold = { ask = "Is everything above the opening tied on or taken away, are pockets empty, and is the guarded entry ready beside it?", by = "a second person", then = ["Nothing loose above the opening"] }
 critical = "The vessel is open. What falls in now can reach the pumps and the reactor through the surge line."
-wrong = "The air inside can lack oxygen, and it carries radioactive dust. Nobody puts his head in before it is measured."
-who = ["3 mechanics", "1 radiation protection"]
+wrong = "The air inside can lack oxygen, and it carries radioactive dust. Nobody puts their head in before it is measured."
+who = ["3 fitters", "1 radiation protection technician"]
 hours = [2, 4]
 
 [[step]]
@@ -63,17 +63,18 @@ show = ["surge-screen", "support-plates"]
 cut = true
 hold = { ask = "Are the filling of the loops, the spray, the auxiliary spray and the nitrogen of the relief tank all locked off, has somebody seen each lock, and is the air inside measured?", by = "the control room and the person at the entry", then = ["Every line that can bring water or gas in locked off"] }
 critical = "Water or nitrogen that comes in now reaches a person who cannot get out fast."
-wrong = "A person inside who faints cannot be lifted out fast through an opening of 410 mm. Rescue is prepared before he goes in."
+wrong = "A person inside who faints cannot be lifted out fast through an opening of 410 mm. Rescue is prepared before anybody goes in."
 facts = ["manway-bore"]
-then = ["Vessel drained and dry", "Surge nozzle plugged"]
-who = ["3 mechanics", "1 rescue watch", "1 radiation protection"]
+then = ["Vessel drained and dry", "Surge nozzle shuttered"]
+who = ["3 fitters", "1 rescue watch", "1 radiation protection technician"]
 hours = [6, 16]
 
 [[step]]
 id = "unplug"
 do = "Unplug the failed heater"
-say = "Pull the plug down and hang it out of the way. Look at its contacts: soot or green spots say that water has come out of the heater. The neighbours in the way are unplugged too; mark every cable."
+say = "Before a plug is touched, an electrician tests its cable for voltage right at the plug, with a tester that is tried on a live point before and after: the cable of the failed heater, and of each neighbour that has to be unplugged. A lock that somebody saw proves the lock, not this plug. Then pull the plug down and hang it out of the way. Look at its contacts: soot or green spots say that water has come out of the heater. The neighbours in the way are unplugged too; mark every cable."
 off = ["heater-plug"]
+hold = { ask = "Has the cable of the failed heater, and of each neighbour that will be unplugged, been tested for voltage at its plug, with a tester tried on a live point before and after, and was each one dead?", by = "the second electrician", then = ["Cables of this heater and its neighbours tested dead at their plugs"] }
 wrong = "Seventy-eight plugs look the same. A cable without a mark goes back to the wrong one."
 who = ["2 electricians"]
 hours = [1, 3]
@@ -91,15 +92,15 @@ hours = [1, 2]
 [[step]]
 id = "heater-out"
 do = "Cut the weld and draw the heater out"
-say = "Clamp the cutting machine on the sleeve and work it from behind the shield. Hold the rod before the last cut: it weighs about 9 kg and comes down by itself. Draw it straight down into a shielded tube; the part that stood in the water gives off the most radiation. If it sticks, it has swollen: stop, and do not pull harder, for the plates and the sleeve would suffer. Then cap the sleeve."
+say = "Clamp the cutting machine on the sleeve and work it from behind the shield. Hold the rod before the last cut: it weighs about 9 kg and comes down by itself. Draw it straight down into a shielded tube; the part that stood in the water gives off the most radiation. If it sticks, it has swollen: stop, and do not pull harder, for the plates and the sleeve would suffer. Then cap the sleeve. (In the picture the heater still stands in its sleeve.)"
 off = ["heater"]
 on = ["sleeve-cap"]
 cut = true
 facts = ["heater-clearance"]
-hold = { ask = "Do the paint, the drawing and the measured values name the same heater, and is the shielded tube under it?", by = "a second electrician and the engineer", then = ["The right heater marked, found by measuring"] }
+hold = { ask = "Do the paint, the drawing and the measured values name the same heater, and is the shielded tube under it?", by = "one of the electricians who measured it, and the engineer", then = ["The right heater marked, found by measuring"] }
 critical = "A cut cannot be taken back. From here on there is a hole in the bottom of the vessel."
 wrong = "The wrong heater cut: two holes instead of one, and the failed heater still in."
-who = ["2 mechanics", "1 engineer", "1 radiation protection"]
+who = ["2 fitters", "1 engineer", "1 radiation protection technician"]
 hours = [4, 12]
 
 [[step]]
@@ -108,8 +109,8 @@ do = "Machine the end of the sleeve and look for cracks"
 say = "Cut the end of the sleeve square and give it the shape for the new weld. Catch the chips below. Lift the cap only for this. Then search the sleeve inside and out for cracks with an eddy current probe, and measure its bore from end to end."
 show = ["heater-sleeve"]
 cut = true
-wrong = "A crack that is found now costs days. One that is not found leaks at 155 bar."
-who = ["2 mechanics", "1 inspector", "1 radiation protection"]
+wrong = "A crack that is found now costs days. One that is not found leaks at 15.5 MPa."
+who = ["2 fitters", "1 inspector", "1 radiation protection technician"]
 hours = [4, 10]
 
 [[step]]
@@ -118,21 +119,22 @@ do = "Put in the new heater"
 say = "Take the cap off and lead the rod up by hand, one person guiding and one lifting, through the sleeve and the holes of both plates, until its collar meets the sleeve. It must slide. Turn it if it touches; never hammer it."
 off = ["sleeve-cap"]
 on = ["heater"]
+cut = true
 hold = { ask = "Is the sleeve accepted, and has the new heater passed its tests today: resistance, insulation, straightness?", by = "the inspector", then = ["Sleeve clean, measured and without a crack", "New heater tested on the bench"] }
 critical = "The hole in the bottom is open until the rod stands in it. Once it is welded in, a bad heater means the whole job again."
 wrong = "A bent rod scratches the sleeve, or misses the upper plate and stands beside its hole."
-who = ["2 mechanics", "1 inspector"]
+who = ["2 fitters", "1 inspector"]
 hours = [1, 3]
 
 [[step]]
 id = "weld"
 do = "Weld it in, and X-ray the weld"
-say = "Fill the gap round the rod with argon, so that the weld does not burn inside. Weld round the collar with the machine, in several thin layers. Before the X-ray everybody leaves both places of work, and somebody checks that they have. Then look for cracks at its surface with dye."
+say = "Fill the gap round the rod with argon, so that the weld does not burn inside. Weld round the collar with the machine, in several thin layers. Before the X-ray everybody leaves both places of work, and somebody checks that they have. Then look for cracks at the surface of the weld with dye."
 show = ["heater"]
 cut = true
 then = ["Every new weld tested and accepted"]
 wrong = "Somebody still inside the vessel or under it when the X-ray source is out."
-who = ["2 welders", "1 inspector", "1 radiation protection"]
+who = ["2 welders", "1 inspector", "1 radiation protection technician"]
 hours = [6, 16]
 
 [[step]]
@@ -151,9 +153,9 @@ say = "The locks on the four lines still hold: look at each again before anybody
 show = ["surge-screen"]
 cut = true
 then = ["Surge nozzle open again"]
-ends = ["Surge nozzle plugged"]
+ends = ["Surge nozzle shuttered"]
 wrong = "The shutter left in: the vessel would be cut off from the reactor, with nothing to hold the pressure."
-who = ["3 mechanics", "1 rescue watch", "1 radiation protection"]
+who = ["3 fitters", "1 rescue watch", "1 radiation protection technician"]
 hours = [4, 10]
 
 [[step]]
@@ -166,28 +168,27 @@ lift = "jib"
 hold = { ask = "Is everybody who went in out again, is everything on the list of the entry back, and has the camera shown the bottom and the open screen?", by = "the person at the entry and the inspector", then = ["Nothing left inside, and nobody"] }
 critical = "After this nobody looks into the vessel for years."
 wrong = "A cloth left inside is found by the surge line."
-who = ["3 mechanics", "1 inspector"]
+who = ["3 fitters", "1 inspector"]
 hours = [2, 4]
 
 [[step]]
 id = "studs-on"
 do = "Put in the studs and stretch them"
-say = "Set all studs and run the nuts down by hand. Stretch each to 250 kN in three rounds, always the one opposite next, and turn its nut down before the pull is let off. Measure how much longer each stud has become: that is the proof of its pull, and the force on the key is not. Nobody leans over a stretched stud."
+say = "Set all studs and run the nuts down by hand. Stretch each in three rounds to the pull that the maker of the manway states (reckoned here as about 250 kN, our own sum), always the one opposite next, and turn its nut down before the pull is let off. Measure how much longer each stud has become: that is the proof of its pull, and the pressure on the tensioner's gauge is not. Nobody leans over a stretched stud."
 on = ["manway-studs"]
 facts = ["manway-stud-tension"]
-ends = ["Every line that can bring water or gas in locked off"]
 wrong = "Pulled down on one side first, the cover sits askew. It looks tight and leaks when it is hot."
-who = ["2 mechanics", "1 inspector"]
+who = ["2 fitters", "1 inspector"]
 hours = [3, 6]
 
 [[step]]
 id = "pressure"
 do = "Fill the vessel and put it under pressure"
-say = "The surge line has no valve. So the loops and the reactor are under the same pressure: they are closed and filled first, and the test is one of the whole reactor system. Let the water rise and the air out at the top, then shut the vent. Raise the pressure in steps, with everybody away from the vessel and from the loops, and wait at each step. When it has stood long enough, the inspector looks at the new weld and the manway, and at nothing else that he does not have to be near."
+say = "First the four locks of step 4 come off, each taken off by the person who hung it and reported to the control room by its number: the nitrogen of the relief tank and the two sprays, and last the filling of the loops. The surge line has no valve. So the loops and the reactor are under the same pressure: they are closed and filled first, and the test is one of the whole reactor system. Let the water rise and the air out at the top, then shut the vent. Raise the pressure in steps, with everybody away from the vessel and from the loops, and wait at each step. When it has stood long enough, the inspector looks at the new weld and the manway, and at nothing else that they do not have to be near."
 show = ["heater", "manway-cover"]
 then = ["Vessel tight under test pressure"]
-ends = ["Vessel drained and dry", "No pressure in the vessel, proved at an open vent"]
-hold = { ask = "Do the measured lengths of the studs show the right pull, are the loops and the reactor closed, filled and agreed for this pressure, is everybody away from all of it, and is the test pressure for this temperature there in writing?", by = "the engineer and the control room", then = ["Manway closed, its studs stretched to the right pull"] }
+ends = ["Every line that can bring water or gas in locked off", "Vessel drained and dry", "No pressure in the vessel, proved at an open vent"]
+hold = { ask = "Do the measured lengths of the studs show the right pull, so that the four locks of step 4 may come off, are the loops and the reactor closed and agreed for this pressure, is everybody away from all of it, and is the test pressure for this temperature there in writing?", by = "the engineer and the control room", then = ["Manway closed, its studs stretched to the right pull"] }
 wrong = "The steel of a vessel is brittle when it is cold. Too much pressure at too low a temperature can break it."
 who = ["2 operators", "1 inspector", "1 engineer"]
 hours = [8, 24]
@@ -195,9 +196,9 @@ hours = [8, 24]
 [[step]]
 id = "let-down"
 do = "Let the pressure down again"
-say = "Let the pressure of the whole reactor system down slowly, by the control room's way of cooling and pressure for this temperature. Then open the vent at the top and see that nothing is pushed out of it. Until then nobody goes under the vessel: the test has shown that the weld holds, not that it always will."
+say = "Let the pressure of the whole reactor system down slowly, by the control room's rules for this temperature. Then open the vent at the top and see that nothing is pushed out of it. Until then nobody goes under the vessel: the test has shown that the weld holds, not that it always will."
 show = ["heater"]
-wrong = "Somebody takes the shields down while the vessel is still under pressure. A leak at a heater comes straight down on him."
+wrong = "Somebody takes the shields down while the vessel is still under pressure. A leak at a heater comes straight down on them."
 who = ["2 operators", "1 engineer"]
 hours = [2, 8]
 
@@ -210,7 +211,7 @@ say = "Take down the shields, the stand and the jib. Put the insulation back. Ho
 show = ["insulation"]
 then = ["Tools and parts counted, none missing"]
 wrong = "A tool that is missing now may be in the vessel, and the vessel is shut."
-who = ["3 mechanics", "1 radiation protection"]
+who = ["3 fitters", "1 radiation protection technician"]
 hours = [6, 12]
 
 [[step]]

@@ -4,44 +4,14 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { Sky } from "three/addons/objects/Sky.js";
-import type { World } from "../../shared/simulation.ts";
+import type { World } from "../../shared/simulation.ts"; import { chance, CHIPS_GLSL, gravel, METRES } from "../../packages/place/chips.ts";
 
-/** The same numbers from nought to one for the same seed (mulberry32). */
-export const chance = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 /** Smooth noise from nought to one, and several sizes of it over each other. */
 function noise(x: number, y: number) {
   const f = (a: number, b: number) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); }, i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, U = u * u * (3 - 2 * u), V = v * v * (3 - 2 * v);
   return (f(i, j) * (1 - U) + f(i + 1, j) * U) * (1 - V) + (f(i, j + 1) * (1 - U) + f(i + 1, j + 1) * U) * V;
 }
 const rough = (x: number, y: number) => noise(x, y) * .52 + noise(x * 2.1 + 7, y * 2.1) * .27 + noise(x * 4.3, y * 4.3 + 3) * .14 + noise(x * 9.1, y * 9.1) * .07;
-
-// ---- gravel: some ten thousand flat-faced chips thrown on a tile that repeats. One height map gives colour, slope and the dark between the chips.
-const PIXELS = 1024, METRES = 2.4, CHIPS = 21000, SMALL = .006, LARGE = .05;
-const CHIP_COLOURS = [[158, 149, 136], [141, 134, 124], [174, 165, 150], [119, 115, 110], [150, 137, 120], [132, 125, 117], [101, 98, 95], [165, 150, 138]];
-function gravel(): { colour: THREE.DataTexture; shape: THREE.DataTexture } {
-  const n = PIXELS, rnd = chance(11), high = new Float32Array(n * n), whose = new Float32Array(n * n), side = new Float64Array(32), most = LARGE / METRES * n;
-  for (let k = 0; k < CHIPS; k++) {
-    const r = (SMALL + (LARGE - SMALL) * rnd() ** 4) / METRES * n, cx = Math.floor(rnd() * n), cy = Math.floor(rnd() * n), turn = rnd() * 6.283, long = .75 + rnd() * .5, c = Math.cos(turn) / r, s = Math.sin(turn) / r, wide = Math.ceil(r * 1.35);
-    const tx = (rnd() - .5) * 1.1, ty = (rnd() - .5) * 1.1, ux = (rnd() - .5) * 1.6, uy = (rnd() - .5) * 1.6, lift = rnd() * .45, me = rnd(), sides = 5 + Math.floor(rnd() * 3);
-    for (let i = 0; i < sides; i++) { const t = (i + rnd() * .7) / sides * 6.283; side[i * 4] = Math.cos(t); side[i * 4 + 1] = Math.sin(t); side[i * 4 + 2] = .72 + rnd() * .28; side[i * 4 + 3] = .9 + rnd() * 1.8; }
-    for (let y = -wide; y <= wide; y++) { const row = ((cy + y + n) % n) * n; for (let x = -wide; x <= wide; x++) {
-      const X = (x * c + y * s) / long, Y = (y * c - x * s) * long; let z = Math.min(.55 + X * tx + Y * ty, .72 + X * ux + Y * uy);
-      for (let i = 0; i < sides; i++) { const v = (side[i * 4 + 2]! - X * side[i * 4]! - Y * side[i * 4 + 1]!) * side[i * 4 + 3]!; if (v < z) { z = v; if (v <= 0) break; } }
-      if (z <= 0) continue; z = r * (z + lift); const at = row + (cx + x + n) % n; if (z > high[at]!) { high[at] = z; whose[at] = me; }
-    } }
-  }
-  // how high the ground is round each point, on average: what lies lower than that is dark
-  const soften = (from: Float32Array, reach: number) => { const to = new Float32Array(n * n); for (let y = 0; y < n; y++) { let sum = 0; for (let x = -reach; x <= reach; x++) sum += from[y * n + (x + n) % n]!; for (let x = 0; x < n; x++) { to[x * n + y] = sum / (2 * reach + 1); sum += from[y * n + (x + reach + 1) % n]! - from[y * n + (x - reach + n) % n]!; } } return to; };
-  const round = soften(soften(high, Math.round(most * .7)), Math.round(most * .7)), colour = new Uint8Array(n * n * 4), shape = new Uint8Array(n * n * 4);
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-    const i = y * n + x, e = high[y * n + (x + 1) % n]! - high[y * n + (x + n - 1) % n]!, f = high[(y + 1) % n * n + x]! - high[(y + n - 1) % n * n + x]!, l = Math.sqrt(e * e + f * f + 4), me = whose[i]!;
-    const open = Math.max(.35, Math.min(1.12, 1 + (high[i]! - round[i]!) / most * 1.6)), own = CHIP_COLOURS[Math.floor(me * CHIP_COLOURS.length * .999)]!, tone = (.84 + .32 * ((me * 7919) % 1)) * open;
-    for (let k = 0; k < 3; k++) colour[i * 4 + k] = Math.min(255, own[k]! * tone); colour[i * 4 + 3] = 255;
-    shape[i * 4] = 127.5 - e / l * 127; shape[i * 4 + 1] = 127.5 - f / l * 127; shape[i * 4 + 2] = 127.5 + 2 / l * 127; shape[i * 4 + 3] = Math.min(255, open * 220);
-  }
-  const texture = (data: Uint8Array<ArrayBuffer>, space: THREE.ColorSpace) => Object.assign(new THREE.DataTexture(data, n, n, THREE.RGBAFormat), { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, anisotropy: 8, colorSpace: space, needsUpdate: true });
-  return { colour: texture(colour, THREE.SRGBColorSpace), shape: texture(shape, THREE.NoColorSpace) };
-}
 
 /** What keeps the sky's light off the ground: a machine or a lorry over it, at most four, as they stand: middle, heading; half length and width, the share of the light
  *  that is kept off, and how far that fades at the edge (1: about a metre). `DARK`: that share under what stands on the ground. */
@@ -85,26 +55,16 @@ const high = (heap: boolean) => `uniform sampler2D tHigh; uniform float cell; un
   float most(vec2 p) { vec2 d = clearEye.xz - clearAt.xz; float l = length(d); d /= max(l, .01); p -= clearAt.xz; float along = dot(p, d), aside = abs(p.x * d.y - p.y * d.x), r = clearAt.w;
     return clearAt.y + .3 + max(0., along - r) * (clearEye.y - clearAt.y) / max(l - r, 1.) + 30. * (smoothstep(r, r + 5., aside) + smoothstep(0., -r, along)); }
   vec3 lies(vec3 p) { vec3 q = vec3((p.x + .5) * cell, high(ivec2(p.xz)).x, -(p.z + .5) * cell); ${heap ? "" : "if (clearAt.w > 0.) q.y = min(q.y, most((modelMatrix * vec4(q, 1.)).xz) - modelMatrix[3].y);"} return q; }`;
-const GROUND = `uniform mat3 normalMatrix; varying vec3 vAt, vUp, vWorld; varying vec2 vLies; uniform sampler2D tColour, tShape; uniform vec4 overAt[4], overSize[4];
-  float dice(vec2 p) { p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 43.7); }
-  float soft(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(dice(i), dice(i + vec2(1, 0)), f.x), mix(dice(i + vec2(0, 1)), dice(i + 1.), f.x), f.y); }
+const GROUND = `uniform mat3 normalMatrix; varying vec3 vAt, vUp, vWorld; varying vec2 vLies; uniform vec4 overAt[4], overSize[4]; ${CHIPS_GLSL}
   float under() { float light = 1.; for (int i = 0; i < 4; i++) { if (overSize[i].x <= 0.) continue; vec2 p = vWorld.xz - overAt[i].xy, q = abs(vec2(p.x * overAt[i].z - p.y * overAt[i].w, p.x * overAt[i].w + p.y * overAt[i].z)) - overSize[i].xy; light *= 1. - overSize[i].z * smoothstep(1.1 * overSize[i].w, -1.3 * overSize[i].w, length(max(q, 0.)) + min(max(q.x, q.y), 0.)); } return light; }
-  vec3 ground(out vec3 slope, out float open, float away, float heap) {
-    vec3 up = normalize(vUp), share = pow(abs(up), vec3(6.)), c = vec3(0.), n = vec3(0.); share /= share.x + share.y + share.z; open = 0.;
-    float far = smoothstep(10., 60., away), mixed = .16 + .5 * far;
-    for (int a = 0; a < 3; a++) { if (share[a] < .03) continue; vec2 uv = (a == 0 ? vAt.zy : a == 1 ? vAt.xz : vAt.xy) / ${METRES.toFixed(2)}, big = mat2(.8, -.6, .6, .8) * uv * .23 + 3.7;
-      vec4 s = mix(texture2D(tShape, uv), texture2D(tShape, big), mixed); vec3 t = s.xyz * 2. - 1.; c += share[a] * mix(texture2D(tColour, uv).rgb, texture2D(tColour, big).rgb, mixed); open += share[a] * s.a * 1.16;
-      n += share[a] * (a == 0 ? vec3(0., t.y, t.x) : a == 1 ? vec3(t.x, 0., t.y) : vec3(t.x, t.y, 0.)); }
-    float wide = soft(vAt.xz * .09) * .55 + soft(vAt.xz * .31 + 9.) * .3 + soft(vAt.xz * 1.3) * .15, near = soft(vAt.xz * 3.1 + 5.) * .6 + soft(vAt.xz * 9.7) * .4;
-    // how deep it lies says whether it is loose stone or a floor that wheels have packed: there fines fill the gaps and only the tops stand out
-    float loose = max(heap, smoothstep(.015, .16, vLies.x + (near - .5) * .05)), fill = mix(.22 + 1.05 * smoothstep(.25, .72, wide) + .2 * near, .10 + .30 * near * wide, loose) * (1. - .45 * vLies.y);
-    float fines = smoothstep(open - .16, open + .16, fill); vec3 dust = mix(vec3(.270, .245, .208), vec3(.355, .330, .290), wide) * (.86 + .28 * near);
-    c = mix(c, dust, fines * .86); c *= mix(vec3(.86, .815, .75), vec3(1.17, 1.10, 1.0), wide); c *= 1. - .34 * vLies.y * (.65 + .35 * near);
-    slope = normalize(up + n * mix(1.15, .22, fines) * mix(1., .75, far)); open = mix(clamp(open, 0., 1.), 1., fines * .8); return c * mix(.74, 1., open);
-  }`;
+  // how deep it lies says whether it is loose stone or a floor that wheels have packed
+  vec3 ground(out vec3 slope, out float open, float away, float heap) { return chips(vAt, normalize(vUp), away, ${METRES.toFixed(2)}, max(heap, smoothstep(.015, .16, vLies.x + (chNear(vAt.xz) - .5) * .05)), vLies.y, 0., slope, open); }`;
 
 // ---- what is far away
 const SUN = new THREE.Vector3(-.42, .56, .71).normalize(), HAZE = 0xc3cbd0, THICK = .0021;
+/** How far is drawn from the ground, m. Water: its colour; how far out its shore lies, in widths of the yard; and how thick the haze is, as a share of one over that
+ *  width, so that the far side of a wide water is seen as faintly as the far end of a yard on land. */
+const FAR = 3000, SEA = 0x1c4856, SHORE = 2.15, ACROSS = 1.1;
 /** The light from the sky: what shines from all round, and from above. */
 const ROUND = .4, ABOVE = .5;
 /** Half of what the shadow reaches round the machine, metres; how far it is from the near to the far end of the sun's rays that are looked at; the points along each side of its map. */
@@ -117,12 +77,13 @@ export interface Around {
   dispose(): void;
 }
 /** Sky, sun and its light, hills with trees round a yard of `wide` metres. `scale`: how much smaller or larger than usual the machine is; a small one has fine parts, and
- *  throws its shadow on a finer map. */
-export function surroundings(scene: THREE.Scene, renderer: THREE.WebGLRenderer, ground: Ground, wide: number, middle: THREE.Vector3, scale = 1): Around {
+ *  throws its shadow on a finer map. `water`: the yard is water as far as the hills; it can be miles wide, so the haze lets its far side be seen, and so far is drawn. */
+export function surroundings(scene: THREE.Scene, renderer: THREE.WebGLRenderer, ground: Ground, wide: number, middle: THREE.Vector3, scale = 1, water = false): Around {
+  const thick = water ? Math.min(THICK, ACROSS / wide) : THICK, sight = water ? Math.max(FAR, SHORE * 1.5 * wide) : FAR;
   const sky = new Sky(), u = (sky.material as THREE.ShaderMaterial).uniforms; sky.scale.setScalar(1600); sky.frustumCulled = false;
   for (const [k, v] of Object.entries({ turbidity: 5, rayleigh: .62, mieCoefficient: .004, mieDirectionalG: .76, cloudCoverage: .52, cloudDensity: .42, cloudElevation: .55, showSunDisc: 0 })) u[k]!.value = v; u.sunPosition!.value.copy(SUN);
   const studio = new THREE.Scene(), floor = new THREE.Mesh(new THREE.CircleGeometry(400, 24).rotateX(-Math.PI / 2).translate(0, -3, 0), new THREE.MeshBasicMaterial({ color: 0x6f6a62 })), light = new THREE.PMREMGenerator(renderer); studio.add(sky, floor);
-  const round = light.fromScene(studio, 0, .1, 3000); light.dispose(); floor.geometry.dispose(); floor.material.dispose(); scene.environment = round.texture; scene.environmentIntensity = ROUND; scene.add(sky); const fog = scene.fog = new THREE.FogExp2(HAZE, THICK);
+  const round = light.fromScene(studio, 0, .1, 3000); light.dispose(); floor.geometry.dispose(); floor.material.dispose(); scene.environment = round.texture; scene.environmentIntensity = ROUND; scene.add(sky); const fog = scene.fog = new THREE.FogExp2(HAZE, thick);
   const sun = new THREE.DirectionalLight(0xfff0da, 4.6), box = sun.shadow.camera; sun.castShadow = true; sun.shadow.mapSize.setScalar(scale === 1 ? SHARP : 2 * SHARP); box.near = 1; sun.shadow.radius = 2.2;
   const above = new THREE.HemisphereLight(0xd5dbe0, 0x8b8072, ABOVE); scene.add(sun, sun.target, above);
   // hills: rings further and further out; the yard is cut out of a wood
@@ -137,8 +98,9 @@ export function surroundings(scene: THREE.Scene, renderer: THREE.WebGLRenderer, 
   for (let k = 0; k < 16000 && places.length < 5200; k++) { const a = rnd() * 6.283, r = wide * (2.35 + 8 * rnd() ** 2.1), x = Math.cos(a) * r, z = Math.sin(a) * r; if (rough(x * .012 + 4, z * .012) < .4) continue; const tall = 5 + 9 * rnd() ** .8; o.position.set(x, rise(x, z) - .5, z); o.rotation.y = rnd() * 6; o.scale.set(tall * (.75 + .5 * rnd()), tall, tall * (.75 + .5 * rnd())); o.updateMatrix(); places.push(o.matrix.clone()); }
   const wood = new THREE.InstancedMesh(tree, new THREE.MeshLambertMaterial({ color: 0xffffff }), places.length), c = new THREE.Color(); places.forEach((m, i) => { wood.setMatrixAt(i, m); wood.setColorAt(i, c.setHSL(.22 + .1 * rnd(), .13 + .08 * rnd(), .07 + .06 * rnd())); }); wood.frustumCulled = false; scene.add(wood);
   // the hard ground goes on beyond the loose, and other heaps stand on it
-  const flat = new THREE.Mesh(new THREE.RingGeometry(wide * .3, wide * 2.1, 96, 24).rotateX(-Math.PI / 2), ground.material()); flat.position.y = -.015; flat.receiveShadow = true; scene.add(flat);
-  const heaps = ([[-.95, -1.15, 8.5], [.35, -1.5, 11], [1.35, -.75, 7], [1.5, .5, 9]] as const).map(([x, z, r]) => {
+  // or, where the yard is water, the water: calm, and as far as the hills
+  const flat = water ? new THREE.Mesh(new THREE.CircleGeometry(wide * SHORE, 96).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: SEA, roughness: .16, metalness: 0 })) : new THREE.Mesh(new THREE.RingGeometry(wide * .3, wide * 2.1, 96, 24).rotateX(-Math.PI / 2), ground.material()); flat.position.y = water ? 0 : -.015; flat.receiveShadow = true; scene.add(flat);
+  const heaps = (water ? [] : [[-.95, -1.15, 8.5], [.35, -1.5, 11], [1.35, -.75, 7], [1.5, .5, 9]] as const).map(([x, z, r]) => {
     const g = new THREE.CylinderGeometry(.02, 1, 1, 72, 26, true).translate(0, .5, 0), p = g.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { const a = p.getX(i), b = p.getZ(i), l = Math.hypot(a, b), k = 1 + (rough(a / l * 1.6 + x * 9, b / l * 1.6) - .5) * .5, d = Math.min(1.1, l * 1.02); p.setXYZ(i, a * r * k, Math.max(0, (1 - d - .06 * Math.exp(-l * 14)) * r * .7 + (rough(a * 5 + x, b * 5) - .5) * .5 * Math.min(1, (1 - l) * 5)), b * r * k); }
     g.computeVertexNormals(); const m = new THREE.Mesh(g, ground.material()); m.position.set(x * wide, 0, z * wide); m.castShadow = m.receiveShadow = true; scene.add(m); return m;
   });
@@ -152,9 +114,9 @@ export function surroundings(scene: THREE.Scene, renderer: THREE.WebGLRenderer, 
   }; const usual = REACH * Math.max(1, scale); fit(usual, DEEP * usual / REACH);
   return {
     rise(up, eye) {
-      sky.position.copy(eye); fog.density = THICK / (1 + up / 60); beyond.visible = up > 0;
+      sky.position.copy(eye); fog.density = thick / (1 + up / 60); beyond.visible = up > 0;
       // three grounds lie a few centimetres apart: from far up the chip cannot tell that, and is told which is the lowest
-      for (const [m, k] of [[flat, 1], [land, 2]] as const) Object.assign(m.material, { polygonOffset: up > 0, polygonOffsetFactor: k, polygonOffsetUnits: 8 * k }); return 3000 + 20 * up;
+      for (const [m, k] of [[flat, 1], [land, 2]] as const) Object.assign(m.material, { polygonOffset: up > 0, polygonOffsetFactor: k, polygonOffsetUnits: 8 * k }); return sight + 20 * up;
     },
     shine(at, up) {
       // the machine and its shadow on the ground lie on one ray. The higher it is the wider the square, in steps, so that what lies under it has its shadow too
@@ -173,7 +135,7 @@ const matt = (color: number, roughness = .7, metalness = 0) => new THREE.MeshSta
 /** What is drawn plainly, as its boxes: colour, roughness, metal. */
 const PLAIN: Readonly<Record<string, readonly [number, number, number]>> = {
   room: [0x85827b, .95, 0], pad: [0xb4b6b1, .9, 0], mast: [0x9aa0a2, .55, .6], wire: [0x2c3033, .6, .4], insulator: [0x5d3527, .25, 0], crate: [0x8f7048, .85, 0], load: [0xd3d5d2, .6, 0], mark: [0xe9eae6, .7, 0],
-  road: [0x45474a, .92, 0], line: [0xe4e5e0, .8, 0], house: [0xb7a68c, .9, 0], hydrant: [0xb3261c, .5, .1],
+  road: [0x45474a, .92, 0], line: [0xe4e5e0, .8, 0], house: [0xb7a68c, .9, 0], hydrant: [0xb3261c, .5, .1], buoy: [0xc8321e, .5, 0], quay: [0x8d8a83, .95, 0],
 };
 /** One box of concrete, or, where it is large, as many as it takes: blocks in bond, each a little off its neighbours in tone and place. */
 function blocks({ at, size }: Boxes[number]): THREE.Object3D {

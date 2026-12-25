@@ -20,13 +20,14 @@ const say = (j: Job, id: string, was: string, is: string) => { const x = s(j, id
 
 const SEEN: [string, (j: Job) => void, RegExp][] = [
   ["the air not shut off", (j) => drop(j, "air-off"), /"Air shut off, vented, locked and tagged", and no step or hold/],
+  ["nobody measures how hot the valve is", (j) => drop(j, "measure"), /"Body, bonnet and pipe measured, none hotter than 50 °C", and no step or hold/],
   ["the spring still pressed when the bolts come out", (j) => drop(j, "spring-off"), /"Spring relieved, its turns counted", and no step or hold/],
-  ["nobody looks at the gauges", (j) => { delete s(j, "bolts-off").hold; }, /"Gauge of the casing at zero, its vent open", and no step or hold/],
-  ["the lid lifted before its bolts are out", (j) => move(j, "open-up", "bolts-off"), /cannot come off with the bolt of the casing still on/],
-  ["fingers in the joint", (j) => { delete s(j, "open-up").hold; }, /"Two people hold the casing, fingers out of the joint", and no step or hold/],
+  ["nobody looks at the gauges", (j) => { delete s(j, "bolts-off").hold; }, /"Gauges at zero, the drain of the air open", and no step or hold/],
+  ["the upper half lifted before its bolts are out", (j) => move(j, "open-up", "bolts-off"), /cannot come off with the bolt of the casing still on/],
+  ["fingers in the joint", (j) => { delete s(j, "open-up").hold; }, /"Two people hold the upper half of the casing, fingers out of the joint", and no step or hold/],
   ["the joint not cleaned", (j) => { delete s(j, "look").then; }, /"Faces of both casings clean and dry, without sealant", and no step or hold/],
   ["an old diaphragm put in unseen", (j) => { delete s(j, "close-up").hold; }, /"New diaphragm checked for type, age and cracks", and no step or hold/],
-  ["the diaphragm forgotten when the lid goes on", (j) => { s(j, "close-up").on = s(j, "close-up").on!.filter((x) => x !== "diaphragm"); }, /diaphragm/],
+  ["the diaphragm forgotten when the upper half goes on", (j) => { s(j, "close-up").on = s(j, "close-up").on!.filter((x) => x !== "diaphragm"); }, /diaphragm/],
   ["the bolts not tightened to their torque", (j) => { delete s(j, "bolts-on").then; }, /"Casing bolts tightened crosswise to their torque"/],
   ["the spring not set back", (j) => drop(j, "spring-on"), /"Spring set back by the counted turns"/],
   ["the demand never compared with the stem", (j) => { delete s(j, "stroke").then; }, /"Stem follows the demand, compared at the valve at five places"/],
@@ -36,7 +37,9 @@ const SEEN: [string, (j: Job) => void, RegExp][] = [
 const MISSED: [string, (j: Job) => void][] = [
   ["sealant smeared on the joint", (j) => say(j, "look", "No grease, no sealant: they let the rubber slide out of the joint.", "A little sealant helps.")],
   ["the demand read twice, and the stem never", (j) => say(j, "stroke", "reads the pointer", "reads the demand")],
-  ["the second look left to the mechanic who did the work", (j) => { s(j, "close-up").hold!.by = "the mechanic"; }],
+  ["the second look left to the fitter who did the work", (j) => { s(j, "close-up").hold!.by = "the fitter"; }],
+  ["a limit three times too hot", (j) => say(j, "measure", "None may be hotter than 50 °C", "None may be hotter than 150 °C")],
+  ["the bolts undone from the pipe, without the platform", (j) => say(j, "bolts-off", "work from there, one of you on each side, never from the pipe", "stand on the pipe")],
 ];
 const spoilt = (spoil: (j: Job) => void) => { const j = structuredClone(job); spoil(j); return faults(j, card); };
 test("the job itself has no fault", () => expect(faults(job, card)).toEqual([]));

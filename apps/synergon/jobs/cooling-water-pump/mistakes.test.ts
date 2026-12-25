@@ -38,6 +38,7 @@ const SEEN: [string, (j: Job) => void, RegExp][] = [
   ["the sheet left in the casing", (j) => { s(j, "rotor-in").off = []; }, /rotor-in: the .+ goes back, and "Clean sheet over the empty lower half, tied down" is still there/],
   ["the guard forgotten", (j) => drop(j, "guard-on"), /at the end: still off: .*guard/],
   ["the shafts never lined up", (j) => drop(j, "line-up"), /nobody has said yet: "Shafts run true"/],
+  ["water let into the pump, and nobody asked whether it is shut and the guard on", (j) => { delete s(j, "fill").hold; }, /nobody has said yet: "Coupling guard on"/],
   ["unlocked before it is filled", (j) => move(j, "start", "fill"), /"Motor locked off" ends before "Pump shut off and drained", which has to end first/],
   ["unlocked with nobody asked", (j) => { delete s(j, "start").hold; }, /start: "Motor locked off" begins or ends here, and nobody is asked before it/],
 ];
@@ -49,6 +50,7 @@ const MISSED: [string, (j: Job) => void][] = [
   ["the bearings heated until they are spoilt", (j) => { s(j, "ends-on").say = s(j, "ends-on").say.replace("100 °C", "200 °C"); }],
   ["the joint bolts tightened in one round, one after the other", (j) => { s(j, "bolts-in").say = "Put in the bolts and tighten each nut in turn, to the torque."; }],
   ["the upper half swung sideways at once", (j) => { s(j, "casing-off").say = "Lift the half and swing it aside."; }],
+  ["the suction valve opened with its lock still on: the step no longer takes it off", (j) => { s(j, "fill").say = "Close both drains and open the suction valve."; }],
   ["no engineer anywhere", (j) => { for (const x of j.steps) x.who = x.who?.map((w) => (w === "1 engineer" ? "1 fitter" : w)); }],
 ];
 const spoilt = (spoil: (j: Job) => void) => { const j = structuredClone(job); spoil(j); return faults(j, card); };

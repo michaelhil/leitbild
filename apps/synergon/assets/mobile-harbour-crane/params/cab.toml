@@ -1,0 +1,12 @@
+# The driver's cab, beside the boom's foot. X and Z as in the whole crane for its place and bracket's reach; the rest from the middle of the cab's underside.
+[cab]
+at = { value = [1.6, 2.5, 17.5], unit = "m", range = 0.6, class = "photo", tier = "layout", evidence = "[2], pictures: beside the boom's foot, on the left. The driver's eye is 18.7 m up in the class that followed [4]." }
+size = { value = [1.9, 1.7, 2.4], unit = "m", range = 0.2, class = "photo", tier = "layout", evidence = "[2], pictures: along X, across, high." }
+bracket = { value = [-2.6, 0.95, -0.9, 0.95, -0.25, 0.0], unit = "m", class = "photo", tier = "cosmetic", evidence = "[2], pictures: the platform it stands on, with a place to stand behind it: from and to along X, along Y and up." }
+shell = { value = [0.10, 0.12, 0.09, 0.06, 0.02], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: floor, roof, posts, rear wall, panes: thickness." }
+window = { value = [0.35, 0.85], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the glass floor in front begins, from the cab's middle; height of the closed part of the side walls' rear half." }
+seat = { value = [-0.15, 0.5, 0.5, 0.42, 0.14, 0.7], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the seat: X of its middle, length, width, height of the cushion's underside over the floor, cushion, backrest's height." }
+console = { value = [0.65, 0.2, 0.62, 0.38], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the two consoles beside the seat: length, width, height, middle from the middle line." }
+eye = { value = [0.0, 0.0, 1.40], unit = "m", range = 0.1, label = "Eye of a crane driver of middle size, seated, above the cab's underside", class = "assumed", basis = "convention", tier = "critical", evidence = "Own: floor 0.10, cushion 0.56 over it and 0.74 from a seat to the eye." }
+across = { value = 90, unit = "deg", label = "Picture from the cab, from side to side", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: looking level, quay, ship and the boom's foot are in it; the hook only when it hangs low, for it is drawn hoisted high." }
+high = { value = [50, 64], unit = "deg", label = "Picture from the cab, lowest and highest angle up and down", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how high that picture is at least and at most." }

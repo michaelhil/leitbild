@@ -1,0 +1,65 @@
+# The control building of LFR-01, our own fictional lead-cooled plant: the house in the middle of the station with one control room for all six units.
+# Fictional: no drawing of a real building was followed, no strength is calculated. The desks and displays are not part of it: they stand beside it in a scene
+# (shared/building.ts), at heights over the ground outside.
+#
+# Names: D_storey_n is a floor, C_storey_n what stands between it and the next, C_…_front what is taken off to look in; the cut goes along the control room's south wall.
+asset = "lead-plant-control-building"
+title = "Control building"
+frame = "Metres, right-handed, Z up, X to the east, Y to the north. The origin is on the ground outside, in the middle of the house."
+groups = ["storeys", "inside", "outside"]
+stage = { min = [-24, -21, -5.6], max = [24, 19, 17] }
+
+[budget]
+triangles = 40000
+primitives = 80
+
+[materials]
+concrete      = { color = "#c9c8c2", roughness = 0.85, note = "walls inside, painted light" }
+concrete_dark = { color = "#5a5f63", roughness = 0.9, note = "rough concrete at the foot of the house" }
+opened        = { color = "#39434b", roughness = 0.8, note = "walls and floors where the cut opens them: no real surface" }
+room_wall     = { color = "#e7e5de", roughness = 0.7, note = "painted walls of the control room" }
+carpet        = { color = "#7f8b8d", roughness = 0.95, note = "floor of the control room" }
+floor_pale    = { color = "#dcdcd3", roughness = 0.45, note = "sealed floors" }
+face_metal    = { color = "#dfe3e3", metallic = 0.35, roughness = 0.5, note = "metal face" }
+window_dark   = { color = "#35505c", metallic = 0.3, roughness = 0.15, note = "windows seen from outside" }
+glazing       = { color = "#a9c4cc", roughness = 0.1, opacity = 0.35 }
+louvre        = { color = "#30373c", metallic = 0.4, roughness = 0.6 }
+steel         = { color = "#8d969b", metallic = 0.6, roughness = 0.45 }
+gravel        = { color = "#a9a69c", roughness = 0.95 }
+earth         = { color = "#7a644c", roughness = 1.0 }
+rock          = { color = "#8b8985", roughness = 0.95 }
+
+[nodes]
+C_control_building = { label = "Control building", assembly = true }
+D_floor = { parent = "C_control_building", label = "Ground outside, in the middle of the house", pos = ["0", "0", "0"] }
+D_front = { parent = "C_control_building", label = "Where the front ends that is taken off", pos = ["0", "plan.cut", "0"], rpy = ["0", "0", "-pi / 2"] }
+D_inside_low = { parent = "C_control_building", label = "Lowest corner inside", pos = ["plan.outside[0] + plan.wall", "plan.outside[1] + plan.wall", "level.floors[0]"] }
+D_inside_high = { parent = "C_control_building", label = "Highest corner inside", pos = ["plan.outside[2] - plan.wall", "plan.outside[3] - plan.wall", "level.roof[0]"] }
+D_near_low = { parent = "C_control_building", label = "Control room, near", pos = ["plan.room[0]", "plan.room[1]", "level.floors[2]"] }
+D_near_high = { parent = "C_control_building", label = "Control room, near: highest corner", pos = ["plan.room[2]", "plan.room[3]", "level.floors[3]"] }
+D_storey_1 = { parent = "C_control_building", label = "Cables and batteries, 4.5 m below ground", pos = ["0", "0", "level.floors[0]"] }
+D_storey_2 = { parent = "C_control_building", label = "Entrance, level with the ground", pos = ["0", "0", "level.floors[1]"] }
+D_storey_3 = { parent = "C_control_building", label = "Control room, 5 m up", pos = ["0", "0", "level.floors[2]"] }
+D_storey_4 = { parent = "C_control_building", label = "Offices and visitors' gallery, 10.5 m up", pos = ["0", "0", "level.floors[3]"] }
+
+C_foundation = { parent = "C_control_building", group = "storeys", label = "Foundation" }
+C_foundation_front = { parent = "C_foundation", group = "storeys", label = "Foundation, front part" }
+C_storey_1 = { parent = "C_control_building", group = "storeys", label = "Cables and batteries: walls" }
+C_storey_1_front = { parent = "C_storey_1", group = "storeys", label = "Cables and batteries, front part" }
+C_storey_2 = { parent = "C_control_building", group = "storeys", label = "Entrance level: floor and walls" }
+C_storey_2_front = { parent = "C_storey_2", group = "storeys", label = "Entrance level, front part" }
+C_storey_3 = { parent = "C_control_building", group = "storeys", label = "Control room level: floor and walls" }
+C_storey_3_front = { parent = "C_storey_3", group = "storeys", label = "Control room level, front part" }
+C_storey_4 = { parent = "C_control_building", group = "storeys", label = "Office level: floor and walls" }
+C_storey_4_front = { parent = "C_storey_4", group = "storeys", label = "Office level, front part" }
+C_roof = { parent = "C_control_building", group = "storeys", label = "Roof" }
+C_roof_front = { parent = "C_roof", group = "storeys", label = "Roof, front part" }
+
+C_ceiling_front = { parent = "C_storey_4", group = "inside", label = "Ceiling of the control room; it comes off with the front, so that the wall of displays is seen" }
+C_glass_front = { parent = "C_storey_3", group = "inside", label = "Glass between the control room, the handover room and the gallery" }
+C_canopy_front = { parent = "C_storey_2", group = "outside", label = "Roof over the entrance" }
+C_plant = { parent = "C_roof", group = "outside", label = "Air handling on the roof" }
+
+[symmetry]
+single = []
+free = []

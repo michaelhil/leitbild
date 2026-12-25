@@ -3,6 +3,7 @@
 // All of it comes from the component's card (generator/component-cards.ts); nothing here knows a component by name.
 // One address, one picture: the address says all that is shown (component-address.ts), and what it leaves out is as the component first
 // opens. A link goes to another address. What is set on the page is said in it: by `set`, which tells the panel again, or by `say`.
+import { boxOr } from "../../packages/place/cargo.ts";
 import { comesOut, type CardList, type CardPart, type ComponentCard, type Fact } from "../../shared/component-card.ts";
 import type { Job } from "../../shared/job.ts";
 import type { Simulation } from "../../shared/simulation.ts";
@@ -12,7 +13,7 @@ import type { RoomJoint, RoomRelease } from "../../shared/room.ts";
 import { adjWords } from "../../shared/words.ts";
 import { hrefOf, readAt, type At } from "./component-address.ts";
 import { outSide, PLAIN, sideAt, type Axis, type ComponentView, type Look, type Out, type Side } from "./component-view.ts";
-import { holdPart, leaders, moveCard, moveRow, type Change, type Values } from "./component-move.ts";
+import { holdPart, leaders, moveCard, moveRow, settingRow, type Change, type Values } from "./component-move.ts";
 import { Lesson } from "./component-lesson.ts";
 import { startRun, type Running } from "./component-run.ts";
 import { brief, startReach, type Reaching, type Scene } from "./component-reach.ts";
@@ -47,6 +48,9 @@ const GONE: Record<string, string> = { tab: "view", reach: "piece of work", apar
 const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
 /** In another page's frame (`?framed`): the picture and its bar alone, and the chosen part's words over it. It says two words to the page round it, and hears none (wiki 50-implementation, framed-page). */
 const FRAMED = new URLSearchParams(location.search).has("framed"), toFrame = (type: "ready" | "leave") => window.parent.postMessage({ type }, "*");
+
+/** The scene a component stands in, opened so that one sees into it. */
+const sceneOf = (scene: string) => "/?scene=" + encodeURIComponent(scene) + (FRAMED ? "&framed=" : "") + "#open=cut";
 
 export async function startComponentApp() {
   document.title = "Components · Synergon"; document.body.className = "room-app"; document.body.replaceChildren();
@@ -112,7 +116,7 @@ export async function startComponentApp() {
     stage.dataset.state = "loading";
     try {
       const v = await viewer(); v.partOf = (node) => { let o = v.placed?.objects.get(node) ?? null; while (o && !card!.parts.some((p) => p.node === o!.userData.id)) o = o.parent; return o?.userData.id as string | undefined; };
-      if (!await v.show(r, () => card === c, c.root, sideOf(r), c.ways)) return false;
+      if (!await v.show(r, () => card === c, c.root, sideOf(r), c.ways, boxOr(r, releases))) return false;
       note.replaceChildren(); return true;
     } catch (e) { if (card === c) { note.replaceChildren(h("p", null, "The model did not load. " + (e instanceof Error ? e.message : ""))); stage.dataset.state = "failed"; } return false; }
   }
@@ -127,14 +131,16 @@ export async function startComponentApp() {
   const standing = (): Values => { const now = withFollowers(view?.placed?.asset.manifest.joints ?? [], look.pose ?? {}); return Object.fromEntries(joints().map((j) => [j.id, Number(now[j.id] ?? j.neutral)])); };
   /** Joints moved: shown while a hand is on them; in the address when it lets go, or at once, and then the picture goes there. The camera stays. */
   const moveTo: Change = (values, how) => {
+    // a setting makes the model another size: it is there at once, and seen whole again unless somebody has chosen from where
+    const sets = joints().some((j) => j.setting && j.id in values); if (sets) draw({ pose: { ...look.pose, ...values } }); if (sets && how === "go") how = "rest";
     if (how === "live") { draw({ pose: { ...look.pose, ...values } }); return; }
     const from = standing(), all = new Map(joints().map((j) => [j.id, j])), ids = Object.keys(values), far = Math.max(...ids.map((id) => Math.abs(values[id]! - from[id]!) / (all.get(id)!.upper - all.get(id)!.lower)));
-    say({ ...Object.fromEntries(ids.map((id) => ["set." + id, Math.abs(values[id]! - Number(all.get(id)!.shown ?? all.get(id)!.neutral)) < 1e-4 ? undefined : String(clamp(Number(values[id]!.toFixed(4)), all.get(id)!.lower, all.get(id)!.upper))])), view: here() }); drawMove();
+    say({ ...Object.fromEntries(ids.map((id) => ["set." + id, Math.abs(values[id]! - Number(all.get(id)!.shown ?? all.get(id)!.neutral)) < 1e-4 ? undefined : String(clamp(Number(values[id]!.toFixed(4)), all.get(id)!.lower, all.get(id)!.upper))])), view: sets && !at.view ? undefined : here() }); drawMove();
     const there = standing(); if (how === "go") view?.play(GO_MS * far, (t) => draw({ pose: t === 1 ? poseOf() : { ...look.pose, ...Object.fromEntries(ids.map((id) => [id, from[id]! + (there[id]! - from[id]!) * t * t * (3 - 2 * t)])) } }));
   };
   /** The card over the picture: the joints that move the chosen part, its own or those of what leads them; with none chosen, or one that stands still, the parts that move. */
   function drawMove() {
-    if (!view?.placed) return; const v = view, r = release()!, node = part?.node, all = joints(), now = standing(), own = r.joints.filter((j) => r.members.find((m) => m.id === node)?.controls?.includes(j.id)), rows = [...new Set(own.flatMap((j) => leaders(j, r.joints)))].filter((j) => all.includes(j)), moved = rows.filter((j) => at["set." + j.id]);
+    if (!view?.placed) return; const v = view, r = release()!, node = part?.node, all = joints().filter((j) => !j.setting), now = standing(), own = r.joints.filter((j) => !j.setting && r.members.find((m) => m.id === node)?.controls?.includes(j.id)), rows = [...new Set(own.flatMap((j) => leaders(j, r.joints)))].filter((j) => all.includes(j)), moved = rows.filter((j) => at["set." + j.id]);
     // a part picked here is seen among the rest, from where it is not hidden; one that is small, or hidden all round, with the rest faded, as anywhere
     const name = (p: CardPart) => { const a = partLink(p); a.onclick = (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); const { turn, among } = v.handy(p.node!), there = to({ ...onto(p), ...(at.cut ? {} : { ...(turn ? { view: turn } : {}), rest: among ? "shown" : undefined }) }); if (FRAMED) location.replace(there); else location.hash = there; }; return a; };
     const hand: Change = (values, how) => { moveTo(values, how); if (how === "live") drawMove(); }, holds = (j: RoomJoint) => partOn(v.partOf(v.placed!.asset.manifest.joints.find((x) => x.id === j.id)!.child));
@@ -160,7 +166,7 @@ export async function startComponentApp() {
     const w = work!, v = view!, { about, outs, poses, moving, from, settled } = lookAt(card!, w, 1), own = partsOf(card!, w).find((p) => p.from), side = own || !from ? sideOn(own) : from;
     const asked = covered(w, seen), cut = w.job.steps[w.at - 1]?.cut, t0 = (moves && moving) || asked ? 0 : 1;
     const stand = (t: number) => { const l = lookAt(card!, w, t).look; show(cut ? { ...l, cut: v.cutAt(undefined, about[0], side) } : l); if (t === 1 && settled && !at.view) v.fit(settled.nodes, settled.from ?? side, [settled.out]); };
-    v.halt(); stand(t0); if (cut) v.face(look.cut!, about[0], side, poses); else if (!(t0 === 1 && settled)) v.fit(about, side, outs, poses);
+    v.halt(); stand(t0); if (cut) v.face(look.cut!, about[0], side, poses, outs); else if (!(t0 === 1 && settled)) v.fit(about, side, outs, poses);
     if (t0 === 0 && !asked) v.play(moving * MOVE_MS, stand);
   }
   const replay = () => { seenFrom(); playStep(); };
@@ -192,7 +198,7 @@ export async function startComponentApp() {
       refill(tools, h("div", "cp-bar", go("Back", -1), h("output", "cp-count", `${all.indexOf(work.at)} of ${all.length - 1}`), go("Next", 1, true), again, fit, ...headsetButtons())); lift(); return;
     }
     const cut = look.cut, cutAs = (axis?: Axis) => set({ cut: cutText(v.cutAt(axis, part?.node), false), apart: undefined, view: undefined });
-    const row = h("div", "cp-bar", joints().length && !farOf() ? press("Move", !!at.move, () => set({ move: at.move ? undefined : "yes" }), "Open, turn or lift what moves; the chosen part can be dragged as well") : null, press("Cut open", !!cut, () => cut ? set({ cut: undefined, view: undefined }) : cutAs()));
+    const row = h("div", "cp-bar", joints().some((j) => !j.setting) && !farOf() ? press("Move", !!at.move, () => set({ move: at.move ? undefined : "yes" }), "Open, turn or lift what moves; the chosen part can be dragged as well") : null, press("Cut open", !!cut, () => cut ? set({ cut: undefined, view: undefined }) : cutAs()));
     if (cut) {
       const slide = h("input"); slide.type = "range"; slide.min = "0"; slide.max = "1"; slide.step = ".002"; slide.value = String(cut.away > 0 ? 1 - cut.at : cut.at); slide.setAttribute("aria-label", "Where it is cut");
       slide.oninput = () => draw({ cut: { ...look.cut!, at: cut.away > 0 ? 1 - Number(slide.value) : Number(slide.value) } }); slide.onchange = () => say({ cut: cutText(look.cut!) });
@@ -293,11 +299,11 @@ export async function startComponentApp() {
     return out;
   }
   function adjusters(): Node[] {
-    const all = joints(); if (!all.length) return [];
+    const sets = joints().filter((j) => j.setting), all = joints().filter((j) => !j.setting), size = sets.length ? [h("h2", "cp-head2", "Settings"), h("div", "cp-adjust cp-rows", ...sets.map((j) => settingRow(j, upper((j.label ?? j.id).split(": ").at(-1)!), Number(poseOf()[j.id] ?? j.neutral), moveTo)))] : []; if (!all.length) return size;
     // "Seat position: height" stands under "Seat position"
     const words = (j: RoomJoint) => { const [section, name] = (j.label ?? j.id).split(": ") as [string, string?]; return name ? { section: section === "Other" ? "" : section, name: upper(name) } : { section: "", name: upper(section) }; };
     const sections = [...new Set(all.map((j) => words(j).section))];
-    return [h("h2", "cp-head2", "Adjustments"), ...sections.map((section) => h("div", "cp-adjust cp-rows", section ? h("h3", null, section) : null, ...all.filter((j) => words(j).section === section).map((j) => moveRow(j, words(j).name, Number(poseOf()[j.id] ?? j.neutral), moveTo))))];
+    return [...size, h("h2", "cp-head2", "Adjustments"), ...sections.map((section) => h("div", "cp-adjust cp-rows", section ? h("h3", null, section) : null, ...all.filter((j) => words(j).section === section).map((j) => moveRow(j, words(j).name, Number(poseOf()[j.id] ?? j.neutral), moveTo))))];
   }
   function tree(parent?: string): HTMLElement {
     return h("ul", "cp-tree", ...card!.parts.filter((p) => p.parent === parent).map((p) => {
@@ -313,16 +319,16 @@ export async function startComponentApp() {
     if (tab === "connections") return [h("div", "cp-ports", ...c.ports.map((p) => h("section", null, h("h3", null, p.label), h("p", "cp-fine", { in: "Into the component", out: "Out of the component", both: "Both ways" }[p.dir] ?? p.dir),
       h("div", "cp-facts", ...p.facts.flatMap((n) => c.facts.filter((f) => f.name === n)).map(factRow)))))];
     if (part) { const facts = factList(part.facts); return facts.length ? facts : [h("p", "cp-none", "Nothing is stated about this part yet.")]; }
-    const size = c.size && h("p", "cp-size", `As drawn: ${c.size.slice(0, 2).map((v) => v.toFixed(2)).join(" × ")} m, ${c.size[2].toFixed(2)} m high`);
-    return [...(size ? [size] : []), ...adjusters(), ...factList(c.facts), ...inPlant(c)];
+    // where a person sets its size, that line and the facts are those of the model as it is stored
+    const sets = joints().some((j) => j.setting), size = c.size && h("p", "cp-size", `${sets ? "What follows, and the run, are of the model as stored" : "As drawn"}: ${c.size.slice(0, 2).map((v) => v.toFixed(2)).join(" × ")} m, ${c.size[2].toFixed(2)} m high`);
+    return [...(size && !sets ? [size] : []), ...adjusters(), ...(size && sets ? [size] : []), ...factList(c.facts), ...(c.plants ?? []).flatMap((x) => inPlant(x, c.facts))];
   }
-  /** What it is in Leitbild's plant: which of its parts, and the numbers both state: those that differ side by side, the others by name. */
-  function inPlant({ plant, facts }: ComponentCard): Node[] {
-    if (!plant) return [];
-    const both = plant.values.flatMap((v) => { const f = facts.find((x) => x.name === v.fact); return f ? [{ ...v, f }] : []; }), same = both.filter((v) => !v.why).map((v) => v.f.label.toLowerCase());
+  /** What it is in one of Leitbild's plants: which of its parts, and the numbers both state: those that differ side by side, the others by name. */
+  function inPlant(plant: NonNullable<ComponentCard["plants"]>[number], facts: ComponentCard["facts"]): Node[] {
+    const both = plant.values.flatMap((v) => { const f = facts.find((x) => x.name === v.fact); return f ? [{ ...v, f }] : []; }), same = both.filter((v) => !v.why).map((v) => v.f.label.replace(/^[A-Z](?![A-Z0-9])/, (x) => x.toLowerCase()));
     const rows = both.filter((v) => v.why).map(({ f, plant, why }) => h("section", null, h("p", "cp-pair", h("span", "cp-name", f.label), h("span", "cp-value", quantity({ value: plant, unit: f.unit }) ?? "")), h("p", "cp-fine", `Here ${quantity(f)}. ${why}`)));
     if (same.length) rows.push(h("p", "cp-fine", `The same in both, within 3 %: ${same.join("; ")}.`));
-    return [h("h2", "cp-head2", "In Leitbild’s plant"), h("div", "cp-plant", ...[plant.name, plant.note].filter((x) => x).map((x) => h("p", "cp-about", x!)), ...rows)];
+    return [h("h2", "cp-head2", `In Leitbild’s plant${plant.title ? ` ${plant.title}` : ""}`), h("div", "cp-plant", ...[plant.name, plant.note].filter((x) => x).map((x) => h("p", "cp-about", x!)), ...rows)];
   }
   /** What can be told about what is chosen. */
   const tabsOf = () => { const c = card!, p = part; return ([["facts", "Facts", true], ["parts", "Parts", c.parts.length], ["connections", "Connections", c.ports.length], ["jobs", "Jobs", !p && (c.jobs?.length || c.work?.length)], ["run", "Run", !p && c.simulation]] as const).filter((t) => t[2]); };
@@ -336,6 +342,7 @@ export async function startComponentApp() {
     const other = p?.type && list.find((x) => x.id === p.type); if (other) fine("The same component on its own: ", link(other.label, hrefOf({ id: other.id })));
     if (!p && c.within?.length) fine("Part of: ", ...c.within.flatMap((w, i) => [i ? ", " : "", link(w.label, hrefOf({ id: w.id, part: w.part }))]));
     const about = p ? p.about : c.about; if (about) head.push(h("p", "cp-about", about));
+    if (!p && c.scene) fine("With everything in it: ", (() => { const a = link("Open the scene ↗", sceneOf(c.scene), "cp-out"); a.target = "_blank"; a.rel = "noopener"; return a; })());
     if (!p && c.runs) fine("At work in: ", ...c.runs.map((r) => { const a = link(r.label + " ↗", r.href, "cp-out"); a.target = "_blank"; a.rel = "noopener"; return a; }));
     tell([tab === "parts" ? "" : p?.id, tab], p?.label ?? c.label, [ALL, ...(p ? [undefined, ...above(p)].map((q): [string, () => At] => [q?.label ?? c.label, () => ({ ...at, ...onto(q) })]) : [])], head, body(tab),
       { name: tab === "facts" ? undefined : has.find((t) => t[0] === tab)?.[1], tabs: h("nav", "cp-tabs", ...has.map(([id, label]) => { const a = link(label, () => id === "run" ? hrefOf({ id: c.id, tab: id }) : to({ tab: id === "facts" ? undefined : id, fact: undefined })); if (id === tab) a.setAttribute("aria-current", "page"); return a; })) });
@@ -351,7 +358,7 @@ export async function startComponentApp() {
   function openRun(sim: Simulation, job?: Job) {
     const driven = card!.jobs?.filter((j) => j.begin) ?? [], after = job && driven[driven.indexOf(job) + 1], lesson = job && new Lesson(job, card!, sim, hrefOf({ id: at.id, tab: "jobs" }), after && hrefOf({ id: at.id, job: after.id }));
     let marked = "{}"; framed &&= "[]"; moving = [...nodes((sim.turns ?? []).flatMap((t) => t.parts)), ...Object.values(card!.simulation!.joints ?? {}).map((j) => j.node)]; look = PLAIN;
-    run = startRun(card!, sim, job ? { start: job.begin, eye: at.eye ?? job.view } : at, { stage, release: release(), lesson, row: factOf, note: job ? (c) => { if ("eye" in c) put({ eye: c.eye }); } : put, light: (parts) => draw({ lit: nodes(parts) }), warm: (parts) => view?.warmed(Object.fromEntries(Object.entries(parts).flatMap(([id, k]) => nodes([id]).map((n) => [n, k])))), move: (joints, angles) => view?.pose(joints, Object.fromEntries(Object.entries(angles).flatMap(([id, a]) => nodes([id]).map((n) => [n, a])))),
+    run = startRun(card!, sim, job ? { start: job.begin, eye: at.eye ?? job.view } : at, { stage, release: release(), box: () => boxOr(release()!, releases), lesson, row: factOf, note: job ? (c) => { if ("eye" in c) put({ eye: c.eye }); } : put, light: (parts) => draw({ lit: nodes(parts) }), warm: (parts) => view?.warmed(Object.fromEntries(Object.entries(parts).flatMap(([id, k]) => nodes([id]).map((n) => [n, k])))), move: (joints, angles) => view?.pose(joints, Object.fromEntries(Object.entries(angles).flatMap(([id, a]) => nodes([id]).map((n) => [n, a])))),
       mark: (parts) => { const now = JSON.stringify(parts); if (now === marked) return; marked = now; draw({ marks: Object.fromEntries(Object.entries(parts).flatMap(([id, grave]) => nodes([id]).map((n) => [n, grave]))) }); } });
     if (lesson) { tell([job.id, "drive"], job.label, home("jobs"), [h("p", "cp-about", job.about)], [lesson.panel()], { cls: "cp-jobscroll", foot: `${job.note} ${run.note}` }); return; }
     tell(["run"], sim.label, home(), run.head, run.body, { cls: "cp-jobscroll cp-run", foot: run.note }); if (run.aside) stage.append(run.aside);
@@ -406,11 +413,13 @@ export async function startComponentApp() {
     run?.stop(); run?.aside?.remove(); reaching?.aside.remove(); run = reaching = undefined; gone = "";
     if (card !== next || !next) { view?.halt(); card = next; look = PLAIN; apart = 0; framed = ""; beside = undefined; ready = undefined; }
     // where the gallery stands is read as it is left: a scroll event may come when it is gone
-    if (shell.classList.contains("cp-all")) left = inside.querySelector(".cp-scroll")?.scrollTop ?? 0; shell.classList.toggle("cp-all", !card);
+    if (shell.classList.contains("cp-all")) left = inside.querySelector(".cp-scroll")?.scrollTop ?? 0; shell.classList.toggle("cp-all", !card && !FRAMED);
     if (!card) {
       part = work = through = undefined; gone = at.id ? "component" : ""; if (gone) { at = {}; write(); } view?.hide(); canvas.hidden = true; delete stage.dataset.state; tools.replaceChildren(); move.hidden = true; note.replaceChildren(FRAMED ? h("p", null, "This component is not here (any more).") : ""); drawList(); return;
     }
     at = real(); if (gone) write(); else if (hrefOf(at) !== location.hash) put({});
+    // what stands in it is a scene: in a frame that is what is asked for
+    if (FRAMED && card.scene) { location.replace(sceneOf(card.scene)); return; }
     if (FRAMED) caption.replaceChildren(...(part ? [h("strong", null, part.label), ...(part.about ? [h("p", null, part.about)] : [])] : []));
     const job = work?.job; work = workAt(card, at); through = card.work?.find((w) => w.id === at.reach); if (job !== work?.job) seen = new Set();
     const driven = work?.job.begin ? work.job : undefined, sim = at.tab === "run" || driven ? (await SIMULATIONS[card.id]!.load()).simulation : undefined; if (mine !== turn) return;
@@ -427,7 +436,7 @@ export async function startComponentApp() {
   addEventListener("click", () => { if (later) write(); }, true); addEventListener("popstate", () => clearTimeout(later));
   addEventListener("hashchange", () => { clearTimeout(later); at = readAt(location.hash); void go(); });
   addEventListener("keydown", (e) => { if ((e as KeyboardEvent).key !== "Escape") return; if (part && card?.id === at.id) set({ ...onto(), view: held() }); else if (FRAMED) toFrame("leave"); });
-  await go(); if (FRAMED) toFrame("ready");
+  await go(); if (FRAMED && !card?.scene) toFrame("ready");
 }
 
 /** A curve's values as a small line. */

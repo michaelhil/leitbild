@@ -37,6 +37,9 @@ const SEEN: [string, (j: Job) => void, RegExp][] = [
   ["filled before the bolts are back", (j) => move(j, "fill", "long-bolts-in"), /fill: "Both sides shut off and drained, the drains open and dry" ends while a part is out that needs it/],
   ["the water left shut off at the end", (j) => { delete s(j, "fill").ends; }, /at the end: "Both sides shut off and drained, the drains open and dry" is still so/],
   ["a fact that is not there", (j) => { s(j, "close-to-length").facts = ["pack-length-closed"]; }, /close-to-length: the component has no fact "pack-length-closed"/],
+  ["the first test started with nobody asking who stands beside the pack", (j) => { delete s(j, "first-test").hold; }, /first-test: it needs "Nobody beside the pack, both splash guards on"/],
+  ["the second test started with nobody asking whether the guards are on again", (j) => { delete s(j, "second-test").hold; }, /second-test: it needs "Nobody beside the pack, both splash guards on"/],
+  ["the cover pushed forward with nobody counted out of the gap", (j) => { delete s(j, "cover-forward").hold; }, /cover-forward: before the movable cover goes back: "Everybody counted out of the gap, by name"/],
   ["the plates said to be clean before the last bad one is out", (j) => { s(j, "clean").then = ["Plate clean, gasket whole and in its groove"]; }, /clean: "Plate clean, gasket whole and in its groove" is said before the last part has come off/],
 ];
 const MISSED: [string, (j: Job) => void][] = [
@@ -46,6 +49,8 @@ const MISSED: [string, (j: Job) => void][] = [
   ["somebody beside the pack in a test", (j) => { s(j, "first-test").say = "Stand beside the pack and watch it."; }],
   ["the chain never taken off", (j) => { delete s(j, "cover-forward").ends; }],
   ["one person brings out a plate 3.9 m tall", (j) => { s(j, "test-plates").who = ["1 fitter"]; }],
+  ["the spool piece left off the service water side", (j) => drop(j, "spool-on")],
+  ["the test pump left on its vent", (j) => { s(j, "second-test").say = "Fill and vent the cooling water side, wait an hour and watch the drain."; s(j, "fill").hold!.ask = "After an hour, was the open drain still dry?"; }],
   ["the bolts all on one side first", (j) => { s(j, "short-bolts-out").say = "Take the bolts of one side out first, then the other."; }],
 ];
 const spoilt = (spoil: (j: Job) => void) => { const j = structuredClone(job); spoil(j); return faults(j, card); };
@@ -54,12 +59,12 @@ test("the numbers in its sentences are the component's facts", () => {
   const fact = (n: string) => card.facts.find((f) => f.name === n)!.value as number, part = (id: string, n: string) => card.parts.find((p) => p.id === id)!.facts.find((f) => f.name === n)!.value as number;
   const out = s(job, "short-bolts-out");
   expect(out.wrong).toContain(`${fact("out-of-parallel-sideways")} mm`); expect(out.wrong).toContain(`${fact("out-of-parallel-upright")} mm`);
-  expect(out.say).toContain(`${fact("bolt-torque").toLocaleString("en")} newton metres`);
+  expect(out.say).toContain(`${fact("bolt-torque").toLocaleString("en")} N·m`);
   expect(s(job, "drain").say).toContain(`${Math.round(fact("opening-temperature") - 273.15)} °C`);
   const close = s(job, "close-to-length").say!;
   expect(close).toContain(`${fact("pack-evenness")} %`); expect(close).toContain(`${fact("neighbour-evenness")} mm`); expect(close).toContain(`(${Math.round(fact("pack-length") * fact("pack-evenness") / 100)} mm)`);
-  expect(s(job, "first-test").wrong).toContain(`${(fact("water-content") / 1000).toFixed(1)} tonnes`);
-  expect(s(job, "cover-back").wrong).toContain(`${(part("movable-cover", "mass") / 1000).toFixed(1)} tonnes`);
+  expect(s(job, "first-test").wrong).toContain(`${(fact("water-content") / 1000).toFixed(1)} t of water`);
+  expect(s(job, "cover-back").wrong).toContain(`${(part("movable-cover", "mass") / 1000).toFixed(1)} t on wheels`);
   expect(s(job, "test-plates").wrong).toContain(`${Math.round(part("plates", "mass"))} kg`);
 });
 describe("mistakes it sees", () => { for (const [name, spoil, says] of SEEN) test(name, () => expect(spoilt(spoil).join("\n")).toMatch(says)); });

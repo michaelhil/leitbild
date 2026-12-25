@@ -2,7 +2,7 @@
 import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh, Part } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
-import { across, block, blocks, from, pair, six, sixes, wide, type Six } from "./lib/plain.ts";
+import { across, block, blocks, from, pair, six, sixes, wide, type Six } from "../../../generator/lorry-cab.ts";
 
 /** The nth tube, from its lower end up: each ends a little lower than the one round it, but the innermost reaches the upper pin. */
 function tube(c: Ctx, nth: number): Part {
@@ -24,7 +24,7 @@ export const components: GroupModule["components"] = {
       k.part("cab_yellow", ...from(k, [hx, 0, hz], pair(k, one("body.panel")))),
       k.part("edge_steel", ...from(k, [hx, 0, hz], [run([...lining, ...within], long), block(k, [front - t, front, -half, half, floor, floor + high]), ...pair(k, one("body.sill")), ...up("body.ladder").map((b) => block(k, b))]))];
   },
-  C_tailgate(c) { const [thick, high, half] = c.arr("gate.size") as Vec3; return c.kit.part("body_steel", block(c.kit, [-thick, 0, -half, half, 0, high], c.p("body.edge")), ...blocks(c, "gate.ribs")); },
+  C_tailgate(c) { const [thick, high, half] = c.arr("gate.size") as Vec3; return [c.kit.part("body_steel", block(c.kit, [-thick, 0, -half, half, 0, high], c.p("body.edge")), ...blocks(c, "gate.ribs", c.p("cab.close") * c.p("body.edge"))), c.kit.part("cab_yellow", ...blocks(c, "gate.fields"))]; },
   C_tipping_cylinder: (c) => tube(c, 0),
   ...Object.fromEntries([1, 2, 3, 4].map((n) => [`C_tipping_cylinder_tube_${n}`, (c: Ctx) => tube(c, n)])),
 };

@@ -1,13 +1,14 @@
-# Sit-stand desk, worktop. Blockout-plus level: a generic electrically height-adjustable office desk, not a product.
+# Sit-stand desk, worktop. A generic electrically height-adjustable office desk, not a product.
 # Frame: metres, Z up, X forward (user toward the far edge), Y to the user's left; origin on the floor under the centre of the worktop.
+# "Photo A" is the photograph of the rig lab looking north, described on wiki/76-rig-lab/measurements-and-accuracy.md.
 [top.width]
 value = 1.60
 unit = "m"
 range = 0.20
 class = "assumed"
-basis = "by_eye"
+basis = "standard_default"
 tier = "layout"
-evidence = "Width of the worktop. Office desks along the east and west walls of the rig lab (photo A, crop a-desk-black-sit-stand, a-desk-front-left/right; measurement table inventory desks_east x 3.8-4.57, y 2.6-6.0 for two or three desks, desk_west y 2.6-4.6) fit 1.4 to 1.8 m each; 1.60 is the usual size of the product kind. Not measured: the table's extents are layout boxes of several desks."
+evidence = "Width of the worktop: 1.60 m is the usual size of the product kind. Photo A shows two or three such desks in a row along 3.4 m of the rig lab's east wall and one along 2.0 m of the partition (the lab's scene, scenes/rig-lab.toml, places them), which leaves 1.4 to 1.8 m for each. Not measured: the photograph gives the rows, not one desk."
 
 [top.depth]
 value = 0.80
@@ -16,7 +17,7 @@ range = 0.10
 class = "assumed"
 basis = "standard_default"
 tier = "layout"
-evidence = "Depth of the worktop. Same crops and table rows; 0.70 to 0.80 m is the standard office desk depth. The desks' east-west extent in the table (0.77 m including a monitor) is consistent. Not measured."
+evidence = "Depth of the worktop: 0.70 to 0.80 m is the standard depth of an office desk. In photo A the east row reaches 0.77 m from the wall, a monitor included, which fits. Not measured."
 
 [top.thickness]
 value = 0.025
@@ -33,20 +34,27 @@ range = 0.02
 class = "assumed"
 basis = "convention"
 tier = "critical"
-evidence = "Worktop surface above the floor at the seated setting, the neutral value of J_desk_height. The task names 0.74 m. The photo (a-desk-black-sit-stand) shows the desk at a seated height, not measured."
+evidence = "Worktop surface above the floor at the seated setting, the neutral value of J_desk_height: 0.74 m is the usual height of an office desk that is not adjusted. Photo A shows the dark desk at a seated height. Not measured."
 
 [top.dark]
 value = 0
 unit = "1"
-range = 0
-class = "assumed"
-basis = "by_eye"
-tier = "cosmetic"
-evidence = "0 = white worktop (the task), 1 = dark worktop. CONFLICT recorded: the crop a-desk-black-sit-stand shows a black top on the desk at the near end of the east run; the task asks for white. Set to 1 for a colour edition."
-
-[top.bevel]
-value = 0.003
-unit = "m"
 class = "invented"
 tier = "cosmetic"
-evidence = "Edge chamfer so the edges catch light; modelling device."
+evidence = "A switch of the model, no size: 0 draws the white worktop, 1 the dark one. This edition is the white desk. The one desk photo A shows clearly, at the near end of the east run, has a dark top: that is the other edition."
+
+[top.edge_radius]
+value = 0.003
+unit = "m"
+class = "assumed"
+basis = "standard_default"
+tier = "cosmetic"
+evidence = "Radius of the worktop's edges and corners: the edge banding of a laminate board has 2 to 3 mm. Not seen in the photographs."
+
+[top.edge_facets]
+value = 3
+unit = "count"
+class = "invented"
+tier = "cosmetic"
+fine = true
+evidence = "Flats to a quarter turn of the worktop's rounded edge. It says only how finely the edge is drawn."

@@ -34,7 +34,7 @@ import type { AssessmentAttachment, Evidence, Settings } from "../shared/assessm
 import type { RoomCatalog } from "../shared/room.ts";
 import type { Written } from "../shared/scene-reader.ts";
 import { assessmentCommand, evaluate, validateAssessmentAttachment } from "./assessment.ts";
-import { loadRoomLibrary } from "./room-library.ts";
+import { loadEditions } from "./room-library.ts";
 import { newRoom } from "./room-model.ts";
 
 const FIXTURE = join(import.meta.dir, "fixtures", "assessment-v2-demo.json");
@@ -53,7 +53,7 @@ let catalog: RoomCatalog;
 let dir: string;
 beforeAll(async () => {
   dir = mkdtempSync(join(tmpdir(), "synergon-golden-"));
-  catalog = (await loadRoomLibrary(join(dir, "build"))).catalog;
+  catalog = (await loadEditions(join(dir, "build"))).catalog;
   if (process.env.SYNERGON_WRITE_FIXTURE === "1") {
     const { arranged, told } = newRoom(SCENE, "Control room", catalog, "small"), scene: Written = { arranged, told };
     let attachment: unknown;

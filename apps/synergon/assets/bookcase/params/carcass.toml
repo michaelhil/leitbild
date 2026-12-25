@@ -1,31 +1,30 @@
-# Bookcase: a tall white open shelving unit with a plinth and a back panel. Generic, blockout-plus.
+# Bookcase: a tall white open shelving unit with a plinth, a back panel and loose shelves. Generic, not a product.
 # Frame: metres, Z up, X toward the open front, Y to the left looking at the front; origin on the floor at the centre of the footprint.
+# "Photo A" and "photo C" are the photographs of the rig lab described on wiki/76-rig-lab/measurements-and-accuracy.md:
+# A looks north along the room, C shows the bookcase from its side.
 [case.width]
 value = 0.54
 unit = "m"
-range = 0.40
-class = "photo"
-basis = "cross_instance"
+class = "assumed"
+basis = "by_eye"
 tier = "layout"
-evidence = "Outer width (across the front). CONFLICT, both recorded: the measurer's table (inventory bookcase, photo A) gives 0.93 along the wall (y 6.25-7.18); an independent size check gave 0.54. Crop a-bookcase (photo C seen from the side, front opening narrow beside a broad side panel) favours a narrow unit, so 0.54 is modelled; the range 0.14-0.94 covers both. The photos cannot separate the two."
+evidence = "Outer width, across the open front. Not known: two readings of photo A, made apart, disagree. One gives 0.93 m, the length the unit takes along the wall; the other gives 0.54 m. Photo C shows a narrow open front beside a broad side panel, so the model takes 0.54 m. Units of this kind are mostly 0.80 to 1.00 m wide, which speaks for the other reading. The photographs cannot decide it; a tape on the real unit does."
 
 [case.depth]
 value = 0.41
 unit = "m"
-range = 0.11
-class = "photo"
-basis = "cross_instance"
+class = "assumed"
+basis = "by_eye"
 tier = "layout"
-evidence = "Outer depth front to back. CONFLICT, both recorded: the measurer's table gives 0.30 (x 4.27-4.57); the independent check gave 0.41. Crop a-bookcase shows a deep side panel against a narrow front, consistent with the larger figure. Range 0.30-0.52 covers both."
+evidence = "Outer depth, front to back. Not known: the same two readings of photo A give 0.30 m and 0.41 m. Photo C shows a deep side panel beside a narrow front, which fits the larger figure, so the model takes 0.41 m. Units of this kind are mostly 0.28 to 0.40 m deep. A tape on the real unit decides it."
 
 [case.height]
 value = 1.95
 unit = "m"
 range = 0.06
 class = "photo"
-basis = "cross_instance"
 tier = "layout"
-evidence = "Overall height. The measurer's table gives 2.0 (photo A); the independent check gave 1.95. Range 1.89-2.01 covers both."
+evidence = "Overall height, read from photo A: two readings made apart give 2.0 m and 1.95 m. The range, 1.89 to 2.01 m, covers both."
 
 [case.board]
 value = 0.018
@@ -34,7 +33,7 @@ range = 0.004
 class = "assumed"
 basis = "standard_default"
 tier = "cosmetic"
-evidence = "Thickness of the sides, top, bottom and shelves (18 mm board, the usual for this kind of unit); crop a-bookcase shows thin shelves."
+evidence = "Thickness of the sides, top, bottom, plinth and shelves: 18 mm board, the usual for this kind of unit. Photo C shows thin shelves."
 
 [case.back]
 value = 0.006
@@ -47,31 +46,83 @@ evidence = "Thickness of the back panel (thin hardboard)."
 [case.plinth]
 value = 0.06
 unit = "m"
-range = 0.03
 class = "assumed"
 basis = "by_eye"
 tier = "cosmetic"
-evidence = "Height of the plinth under the bottom board, set back from the front. Crop a-bookcase shows a low recessed base."
+evidence = "Height of the plinth under the bottom board, set back from the front. Photo C shows a low recessed base. Set by eye."
 
 [case.plinth_setback]
 value = 0.03
 unit = "m"
 class = "invented"
 tier = "cosmetic"
-evidence = "How far the plinth is set back from the front; modelling device."
+evidence = "How far the plinth is set back from the front; a device of the model."
 
 [shelves.count]
 value = 4
 unit = "count"
-range = 1
 class = "photo"
-basis = "by_eye"
 tier = "cosmetic"
-evidence = "Loose shelf boards between the bottom and the top board. Crop a-bookcase shows five compartments, hence four boards, spaced evenly (spacing of the lower ones is slightly irregular in the photo)."
+evidence = "Loose shelf boards between the bottom and the top board, counted in photo C: it shows five compartments, so four boards. The model spaces them evenly; in the photograph the lower ones are a little uneven."
 
-[detail.bevel]
-value = 0.002
+[shelves.setback]
+value = 0.015
+unit = "m"
+class = "assumed"
+basis = "standard_default"
+tier = "cosmetic"
+evidence = "How far the front edge of a loose shelf stands back from the front of the sides: loose shelves of such units are a little shallower than the carcass. Not seen in the photographs."
+
+[shelves.play]
+value = 0.001
+unit = "m"
+class = "assumed"
+basis = "standard_default"
+tier = "cosmetic"
+evidence = "Gap between each end of a loose shelf and the side, so that the shelf can be lifted out."
+
+[shelves.pin]
+value = [0.0025, 0.008, 0.05]
+unit = "m"
+class = "assumed"
+basis = "standard_default"
+tier = "cosmetic"
+evidence = "Steel pin under each corner of a loose shelf [radius, how far it stands out of the side, distance from the shelf's front and rear edge]: the 5 mm shelf pin of the usual fitting. Not seen in the photographs."
+
+[shelves.holes]
+value = [0.0025, 0.032]
+unit = "m"
+class = "assumed"
+basis = "convention"
+tier = "cosmetic"
+evidence = "Pin holes in the sides [radius, distance from one to the next]: 5 mm holes 32 mm apart, the furniture trade's usual row. Not seen in the photographs."
+
+[shelves.holes_spare]
+value = 2
+unit = "count"
+class = "invented"
+tier = "cosmetic"
+evidence = "Spare pin holes drawn above and below each pin, so that the shelves read as loose. A real side has a row over most of its height; the model draws only these."
+
+[shelves.hole_proud]
+value = 0.0003
 unit = "m"
 class = "invented"
 tier = "cosmetic"
-evidence = "Edge chamfer so the edges catch light; modelling device."
+evidence = "How far the dark disc that stands for a spare hole stands out of the board. A device of the model: the hole itself is not drilled."
+
+[detail.edge_radius]
+value = 0.002
+unit = "m"
+class = "assumed"
+basis = "standard_default"
+tier = "cosmetic"
+evidence = "Radius of the boards' edges: melamine board with edge banding has 1 to 2 mm."
+
+[detail.facets]
+value = 2
+unit = "count"
+class = "invented"
+tier = "cosmetic"
+fine = true
+evidence = "Flats to a quarter turn of each rounded edge, and a quarter of the sides round a shelf pin or a hole. It says only how finely they are drawn."

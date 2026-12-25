@@ -14,19 +14,22 @@ const appImport = (names: string): RegExp => new RegExp(`(?:from\\s*|import\\s*)
 const packageImport = (names: string): RegExp => new RegExp(`(?:from\\s*|import\\s*)[('"\\x60]@leitbild/(?:${names})(?:/|['"\\x60])`)
 
 const boundaries: ReadonlyArray<Boundary> = [
-  { owner: 'Knowledge', root: resolve(repositoryRoot, 'packages/knowledge'), forbidden: [appImport('world|agents|leitbild|planning|synergon'), packageImport('world|agents|host|planning|contracts|module-runtime')] },
-  { owner: 'World', root: resolve(repositoryRoot, 'apps/world'), forbidden: [appImport('agents|leitbild|planning|synergon'), packageImport('agents|host|planning')] },
-  { owner: 'Agents', root: resolve(repositoryRoot, 'apps/agents'), forbidden: [appImport('world|leitbild|planning|synergon'), packageImport('world|host|planning')] },
-  { owner: 'Planning', root: resolve(repositoryRoot, 'apps/planning'), forbidden: [appImport('world|agents|leitbild|synergon'), packageImport('world|agents|host')] },
-  { owner: 'Leitbild Host', root: resolve(repositoryRoot, 'apps/leitbild'), forbidden: [appImport('world|agents|planning|synergon'), packageImport('world|agents|planning')] },
-  { owner: 'Contracts', root: resolve(repositoryRoot, 'packages/contracts'), forbidden: [appImport('world|agents|leitbild|planning|synergon'), packageImport('world|agents|host|planning')] },
-  { owner: 'Components', root: resolve(repositoryRoot, 'packages/components'), forbidden: [appImport('world|agents|leitbild|planning|synergon'), packageImport('world|agents|host|planning|contracts|module-runtime|procmd|knowledge')] },
-  { owner: 'Procmd', root: resolve(repositoryRoot, 'packages/procmd'), forbidden: [appImport('world|agents|leitbild|planning|synergon'), packageImport('world|agents|host|planning|contracts|module-runtime')] },
-  { owner: 'Street', root: resolve(repositoryRoot, 'packages/street'), forbidden: [appImport('world|agents|leitbild|planning|synergon'), packageImport('world|agents|host|planning|contracts|module-runtime|procmd|components|knowledge')] },
-  { owner: 'Map', root: resolve(repositoryRoot, 'packages/map'), forbidden: [appImport('world|agents|leitbild|planning|synergon'), packageImport('world|agents|host|planning|contracts|module-runtime|procmd|components|knowledge|street')] },
+  { owner: 'Knowledge', root: resolve(repositoryRoot, 'packages/knowledge'), forbidden: [appImport('world|agents|leitbild|planning|synergon|leitfaden'), packageImport('world|agents|host|planning|contracts|module-runtime')] },
+  { owner: 'World', root: resolve(repositoryRoot, 'apps/world'), forbidden: [appImport('agents|leitbild|planning|synergon|leitfaden'), packageImport('agents|host|planning')] },
+  { owner: 'Agents', root: resolve(repositoryRoot, 'apps/agents'), forbidden: [appImport('world|leitbild|planning|synergon|leitfaden'), packageImport('world|host|planning')] },
+  { owner: 'Planning', root: resolve(repositoryRoot, 'apps/planning'), forbidden: [appImport('world|agents|leitbild|synergon|leitfaden'), packageImport('world|agents|host')] },
+  { owner: 'Leitbild Host', root: resolve(repositoryRoot, 'apps/leitbild'), forbidden: [appImport('world|agents|planning|synergon|leitfaden'), packageImport('world|agents|planning')] },
+  { owner: 'Contracts', root: resolve(repositoryRoot, 'packages/contracts'), forbidden: [appImport('world|agents|leitbild|planning|synergon|leitfaden'), packageImport('world|agents|host|planning')] },
+  { owner: 'Components', root: resolve(repositoryRoot, 'packages/components'), forbidden: [appImport('world|agents|leitbild|planning|synergon|leitfaden'), packageImport('world|agents|host|planning|contracts|module-runtime|procmd|knowledge')] },
+  { owner: 'Procmd', root: resolve(repositoryRoot, 'packages/procmd'), forbidden: [appImport('world|agents|leitbild|planning|synergon|leitfaden'), packageImport('world|agents|host|planning|contracts|module-runtime')] },
+  { owner: 'Street', root: resolve(repositoryRoot, 'packages/street'), forbidden: [appImport('world|agents|leitbild|planning|synergon|leitfaden'), packageImport('world|agents|host|planning|contracts|module-runtime|procmd|components|knowledge')] },
+  { owner: 'Sea', root: resolve(repositoryRoot, 'packages/sea'), forbidden: [appImport('world|agents|leitbild|planning|synergon|leitfaden'), packageImport('world|agents|host|planning|contracts|module-runtime|procmd|components|knowledge|street'), /(?:from\s*|import\s*)[('"\x60](?:@shared\/|(?:\.\.\/)+(?:components|map|street|contracts|knowledge|procmd)\/)/] },
+  { owner: 'Map', root: resolve(repositoryRoot, 'packages/map'), forbidden: [appImport('world|agents|leitbild|planning|synergon|leitfaden'), packageImport('world|agents|host|planning|contracts|module-runtime|procmd|components|knowledge|street')] },
   // Synergon uses the packages and no app. Its component page reads the plant simulation's types as files where World keeps them
   // (apps/synergon/generator/component-cards.ts, at build time): data, not code.
-  { owner: 'Synergon', root: resolve(repositoryRoot, 'apps/synergon'), forbidden: [appImport('world|agents|leitbild|planning'), packageImport('world|agents|host|planning')], skip: /^(node_modules|work|private|dist)\// },
+  { owner: 'Synergon', root: resolve(repositoryRoot, 'apps/synergon'), forbidden: [appImport('world|agents|leitbild|planning|leitfaden'), packageImport('world|agents|host|planning')], skip: /^(node_modules|work|private|dist)\// },
+  // Leitfaden stands alone: it knows the other two sites only as addresses.
+  { owner: 'Leitfaden', root: resolve(repositoryRoot, 'apps/leitfaden'), forbidden: [appImport('world|agents|leitbild|planning|synergon'), packageImport('.+')], skip: /^(node_modules|dist)\// },
 ]
 
 const sourceGlob = new Bun.Glob('**/*.{ts,tsx,svelte}')

@@ -1,0 +1,287 @@
+# One of the eight steam generators of LFR-01, a simulated lead-cooled plant. That plant is fictional and our own; so is this steam generator.
+# For understanding and planning, not for carrying out work.
+#
+# Does the value set fit together? (own arithmetic; lead of 420 °C weighs 10,554 kg/m3, steel 7,850)
+#   heat        922 kg/s of lead x 0.146 kJ/kgK x 130 K = 17.5 MW, an eighth of 140.
+#   area        80 tubes x 23.6 m x 16 mm x pi = 95 m2. Clean ones need 71: the rest is allowance for oxide and uneven lead.
+#   spiral      11.25 turns, 24 mm apart, from 0.194 to 0.464 m: 23.2 m, and 0.2 for the two ends. 80 of them 24 mm apart: 1.92 m high.
+#   lead        0.0874 m3/s through a mean gap of 1.35 m2 between the tubes: 0.07 m/s. Down the hollow middle 1.0, down the ring outside about 1.1: under the 2 m/s that a review gives as the limit.
+#   uncertain   at so low a speed (Peclet number 91) we found no measurement of how well lead gives heat to tubes: about 30 %, our estimate.
+#   ten less    70 tubes = 83 m2, still more than 71.
+#   argon       the lowest tube lies 2.7 m under the standing lead: 2.8 bar, and 1.05 of the gas above: 3.9 bar. 5 bar of argon in the tubes keep the lead out.
+#   leak        a hole of 0.3 mm with 2.8 bar and no argon: 7 m/s, 5 g of lead a second. With 5 bar of argon: 0.14 kg of argon an hour go out.
+#   floats      pushes aside 0.38 m3 of lead with its tubes, 0.19 with the shell, 0.09 with collector, feed pipes and inner shells: 6.9 t, and it weighs 5.4.
+#   plugs       165 bar on a tube of 11 mm: 1.6 kN. 174 to 190 bar on a feed pipe of 20 mm: 5.5 to 6.0 kN.
+#   chamber     4 bar over the air on 250 mm: 20 kN, the weight of 2 t. On 100 mm: 3 kN.
+# Pressures are absolute unless they say otherwise.
+label = "Lead-heated steam generator"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+function = { value = "Hot lead of 550 °C flows round 80 tubes and makes steam of 530 °C in them. Eight such units hang from the lid of a reactor that is cooled with lead. Each carries an eighth of its 140 MW, and has its own lead pump behind it.", label = "What it does" }
+how-it-works = { value = "Each tube is a flat spiral. 80 of them lie one above the other, like coils of rope. The lead falls down the hollow middle, creeps outwards between the tubes and gets colder on the way. The water comes the other way: in at the outer end of each spiral, out as steam at the inner end, into one thick pipe in the middle.", label = "How it works" }
+running-warning = { value = "Lead freezes at 327 °C. When the feedwater loses its heating, it comes with 170. Then lead freezes on the outermost tubes, where this water enters. The thermometer in the lead does not see it: at half power it still shows 358. So the plant also calculates the coldest tube, and has an alarm for it.", label = "What lead makes special" }
+leak-direction = { value = "The steam stands at 165 bar, the lead at hardly any. So a hole in a tube blows steam into the lead, and never lead into the steam. Only when the tubes have lost their pressure does the lead come in.", label = "Which way a leak goes" }
+little-water = { value = "Only 25 kg of water and steam are in it. When the feedwater stops, half the heat is gone after about 5 seconds and the last water after 13. The dry unit is safe: its tubes just take the heat of the lead.", label = "Why it reacts so fast", class = "computed", evidence = "As the plant simulation." }
+sources = { value = [
+  "[1] Heat from mercury to a bundle of sixty tubes that it flows across, 1961, abstract, https://www.osti.gov/biblio/4352430, extract",
+  "[2] Lead-bismuth across tube rows: a calculation, with a review of older tests and laws, 2023, https://www.mdpi.com/1996-1073/16/1/387, read",
+  "[3] Lead-bismuth freezing in a cooled tube, tests, 2025, abstract, https://scholar.xjtu.edu.cn/en/publications/experimental-study-on-flow-and-heat-transfer-characteristics-of-l/, extract",
+  "[4] Accidents that freeze the lead of a lead-cooled plant: broken steam header, lost feedwater heating, 2019, abstract, https://link.springer.com/article/10.1134/S0040601519080019, extract",
+  "[5] How large the holes at the inlet of steam generator tubes should be, 2021, abstract, https://koreascience.kr/article/JAKO202132238576789.page, extract",
+  "[6] Patent for a hollow tube plug that is spread by drawing a cone through it, https://patents.google.com/patent/US4369662A/en, read",
+], label = "Sources" }
+# what it does
+heat = { value = "17.5 MW", unit = "MW", range = 0.2, label = "Heat it takes from the lead at full power", class = "decided", evidence = "An eighth of the 140 MW of the plant simulation, which itself calculates 17.4." }
+lead-flow = { value = "922 kg/s", unit = "kg/s", range = 1, label = "Lead through it at full power", class = "computed", evidence = "An eighth of the 7,377 kg/s that carry 140 MW from 420 to 550 °C." }
+feed-flow = { value = "9.69 kg/s", unit = "kg/s", range = 0.05, label = "Water in, steam out, at full power", class = "decided", evidence = "An eighth of the 77.5 kg/s of the plant simulation." }
+lead-in-temperature = { value = "823.15 K", unit = "K", label = "Lead comes in at", class = "decided", evidence = "550 °C, as the plant simulation." }
+lead-out-temperature = { value = "693.15 K", unit = "K", label = "Lead leaves at, at full power", class = "decided", evidence = "420 °C, as the plant simulation." }
+feedwater-temperature = { value = "613.15 K", unit = "K", label = "Feedwater comes in at", class = "decided", evidence = "340 °C, as the plant simulation: above the freezing point of lead on purpose." }
+steam-temperature = { value = "803.15 K", unit = "K", label = "Steam leaves at", class = "decided", evidence = "530 °C, as the plant simulation. At half power it is as hot as the lead, and tells nothing any more." }
+steam-pressure = { value = "16.5 MPa", unit = "MPa", label = "Pressure of the steam", class = "decided", evidence = "165 bar, as the plant simulation." }
+water-inside = { value = "25 kg", unit = "kg", range = 3, label = "Water and steam in its tubes at full power", class = "computed", evidence = "As the plant simulation; 19 kg at half power. A steam generator of a water-cooled plant holds tens of tonnes." }
+# the tubes
+tubes = { value = "80 count", unit = "count", label = "Spiral tubes", class = "decided", evidence = "Own. 60 would cost the water too much pressure, 100 would make the bundle too high. We found no published number for such a plant." }
+tube-length = { value = "23.6 m", unit = "m", range = 0.3, label = "Length of one tube", class = "computed", evidence = "95 m² shared out among 80 tubes." }
+tube-outside = { value = "16 mm", unit = "mm", label = "A tube, outside", class = "decided", evidence = "Own." }
+tube-inside = { value = "11 mm", unit = "mm", label = "A tube, inside", class = "decided", evidence = "Own: 2.5 mm of wall against 165 bar." }
+tube-spacing = { value = "24 mm", unit = "mm", label = "From tube to tube, both ways", class = "decided", evidence = "Own. The gap of 8 mm is shut when 4 mm have frozen on each tube." }
+spiral-turns = { value = "11.25 count", unit = "count", label = "Turns of each spiral", class = "computed", evidence = "From the length of a tube and the spacing." }
+bundle-height = { value = "1.92 m", unit = "m", label = "Height of the tube bundle", class = "computed", evidence = "80 spirals, 24 mm apart." }
+area = { value = "95 m2", unit = "m2", range = 0.5, label = "Tube surface in the lead", class = "computed", evidence = "Number, length and thickness of the tubes. The surface needed could be off by about a tenth: see how unsure we are of the heat." }
+clean-area = { value = "71 m2", unit = "m2", label = "Of it needed while the tubes are clean", class = "computed", evidence = "As the plant's own sum. The rest is allowance for oxide and for lead that flows unevenly." }
+film-uncertainty = { value = "30 %", unit = "%", label = "How unsure we are of the heat that lead gives to the tubes", class = "decided", evidence = "Our own estimate. At 7 cm a second we found no measurement across tubes; our law comes from faster mercury ([1]). The lead's side is about a quarter of all that holds the heat back, so the surface needed could be off by about a tenth. The times until lead freezes are uncertain too." }
+gap-speed = { value = "0.066 m/s", unit = "m/s", range = 0.01, label = "Speed of the lead between the tubes", class = "computed", evidence = "0.0874 m³/s through 1.35 m² between the tubes, halfway out." }
+fouling-loss = { value = "7 dK", unit = "dK", label = "Allowance for oxide and uneven lead: a layer that costs so much warmth where 100 kW pass a square metre", class = "decided", evidence = "As the plant simulation. It brings the steam down to its rated temperature." }
+feed-pipes = { value = "8 count", unit = "count", label = "Feed pipes, each for ten tubes", class = "decided", evidence = "Own. So ten tubes can be shut off from above, without lifting the unit." }
+inlet-hole = { value = "3.2 mm", unit = "mm", label = "Hole at the inlet of each tube", class = "decided", evidence = "Own: so that the flow of parallel tubes does not swing. Such holes are the usual cure ([5])." }
+hole-loss = { value = "0.4 MPa", unit = "MPa", label = "Pressure lost in that hole at full flow", class = "decided", evidence = "As the plant simulation." }
+tube-loss = { value = "0.5 MPa", unit = "MPa", label = "Pressure lost in a tube at full flow", class = "computed", evidence = "As the plant simulation." }
+steady-feed = { value = "15 %", unit = "%", label = "Below this feed the flow of the tubes may begin to swing", class = "computed", evidence = "Our own sum for small disturbances, as the plant simulation states it." }
+# when lead freezes
+freezes-at = { value = "600.6 K", unit = "K", label = "Lead freezes at", class = "decided", evidence = "327.45 °C, as the plant simulation; the melting point of lead, in every table of materials." }
+melting-heat = { value = "23070 kJ", unit = "kJ", label = "Heat that melts a tonne of lead", class = "decided", evidence = "As the plant simulation, which has it from a handbook on lead. Water needs fourteen times as much." }
+crust-conductance = { value = "31000 W/(m2.K)", unit = "W/(m2.K)", label = "Heat that a crust of lead 1 mm thick lets through", class = "decided", evidence = "As the plant simulation: 31 W for each metre and kelvin, a general property of solid lead, written from memory." }
+cold-feedwater = { value = "443.15 K", unit = "K", label = "Feedwater when all heating by steam behind the tank is lost", class = "computed", evidence = "170 °C, as the plant simulation. With only the last heater lost: 230 to 287 °C, by the load." }
+cold-lead-out = { value = "631.15 K", unit = "K", range = 5, label = "Lead that leaves then, at half power", class = "computed", evidence = "358 °C, as the plant simulation: 31 °C above freezing, while lead is solid on the outermost tubes." }
+cold-tube = { value = "555 K", unit = "K", range = 12, label = "Coldest tube surface then", class = "computed", evidence = "270 to 294 °C, as the plant simulation." }
+lead-notice = { value = "653.15 K", unit = "K", label = "Alarm: lead that leaves below", class = "decided", evidence = "380 °C, own setting of the plant simulation. It rings here, but says only that the lead is cold, not that some of it is solid." }
+lead-action = { value = "623.15 K", unit = "K", label = "Act: lead that leaves below", class = "decided", evidence = "350 °C, own setting of the plant simulation. In the case shown here it is never reached." }
+tube-alarm = { value = "618.15 K", unit = "K", label = "Alarm: coldest tube below", class = "decided", evidence = "345 °C, own setting of the plant simulation. This temperature is calculated, not measured." }
+tube-urgent = { value = "608.15 K", unit = "K", label = "Act: coldest tube below", class = "decided", evidence = "335 °C, own setting." }
+accident-note = { value = "Others have calculated it for a lead-cooled plant of 300 MW: a broken steam line, or feedwater that has lost its heating, freezes lead in its steam generators ([4], abstract only). In a cooled tube a measured crust of lead-bismuth kept back a fifth to nearly two thirds of the heat ([3], abstract only). We found no such measurement for lead across a bundle of tubes.", label = "What others found", class = "document", evidence = "[4] and [3], from their abstracts." }
+# when water is brought back, when a tube leaks
+least-feed-temperature = { value = "608.15 K", unit = "K", label = "Feedwater has to be hotter than this before it comes back to a dry unit", class = "decided", evidence = "335 °C, own rule of the plant simulation." }
+refill-time = { value = "60 s", unit = "s", label = "Least time to bring the feedwater back", class = "decided", evidence = "Own. Faster, the hot tube ends cool by more than 100 °C in a second." }
+blowdown-flow = { value = "9.5 kg/s", unit = "kg/s", label = "Steam that leaves by its blowdown pipe in the first moment, at full pressure", class = "computed", evidence = "As the plant simulation: 165 bar through a pipe of 25 mm, into the relief tank." }
+safety-pressure = { value = "18.5 MPa", unit = "MPa", label = "Safety valve opens at", class = "decided", evidence = "As the plant simulation." }
+broken-tube-flow = { value = "2.3 kg/s", unit = "kg/s", range = 0.3, label = "Water and steam into the lead when a tube breaks right through", class = "computed", evidence = "Our own sum: the small hole at the inlet holds the water side back to 0.5 kg/s, and 1.8 come from the steam side." }
+small-leak = { value = "0.001 kg/s", unit = "kg/s", label = "Steam through a hole of 0.3 mm", class = "computed", evidence = "Our own sum. Moisture in the argon over the lead shows it long before the flow meters do." }
+# taking ten tubes out of service
+group-tubes = { value = "10 count", unit = "count", label = "Tubes on one feed pipe", class = "decided", evidence = "80 tubes on eight pipes." }
+area-left = { value = "83 m2", unit = "m2", range = 0.5, label = "Tube surface left without one group", class = "computed", evidence = "70 of 80 tubes. Clean tubes need 71 m², so the unit still gives its heat; there is less left for oxide." }
+hole-step = { value = "192 mm", unit = "mm", label = "From one of the ten holes in the collector to the next above it", class = "computed", evidence = "Every eighth spiral belongs to the same pipe. All ten holes lie on one upright line." }
+lead-pressure = { value = "0.39 MPa", unit = "MPa", range = 0.02, label = "Pressure of the lead at the lowest tube while the pumps stand", class = "computed", evidence = "2.7 m of lead and 1.05 bar of argon above it." }
+argon-pressure = { value = "0.5 MPa", unit = "MPa", range = 0.02, label = "Argon in the tubes during the work", class = "decided", evidence = "Own: 1.1 bar above the lead at the lowest tube, so that a leak goes outwards into the lead." }
+seep-rate = { value = "0.005 kg/s", unit = "kg/s", range = 0.002, label = "Lead that would run in through a hole of 0.3 mm without that argon", class = "computed", evidence = "Our own sum: 2.8 bar of lead, 7 m/s." }
+argon-used = { value = "0.14 kg", unit = "kg", range = 0.04, label = "Argon that goes out through a hole of 0.3 mm in an hour", class = "computed", evidence = "Our own sum: 5 bar inside, 3.9 outside." }
+work-temperature = { value = "668.15 K", unit = "K", range = 5, label = "Lead during the work, and so the tubes and the collector in it", class = "decided", evidence = "390 to 400 °C. The heaters come on at 390 and go off at 395, as the plant simulation." }
+plug-pull = { value = "2 kN", unit = "kN", label = "Pull with which each of the ten plugs in the collector is tried", class = "decided", evidence = "Own: 165 bar push on a tube of 11 mm with 1.6 kN." }
+feed-plug-pull = { value = "7 kN", unit = "kN", label = "The same for the plug in the feed pipe", class = "decided", evidence = "Own: 174 bar push on a pipe of 20 mm with 5.5 kN, 190 bar with 6." }
+chamber-tried = { value = "0.7 MPa", unit = "MPa", label = "Pressure at which the argon chambers are tried", class = "decided", evidence = "Own: 6 bar over the air, one and a half times what they hold. On a width of 250 mm those 4 bar press the tall one up with 2 t." }
+# how big it is
+length = { value = "5.5 m", unit = "m", range = 0.1, label = "Length in one piece", class = "computed", evidence = "4.6 m below the top of the lid, 0.9 above." }
+below-lid = { value = "4.6 m", unit = "m", range = 0.02, label = "Of it below the top of the lid", class = "computed", evidence = "From the layout of the plant to scale." }
+grows = { value = "30 mm", unit = "mm", range = 5, label = "Grows down when it gets warm", class = "computed", evidence = "4.2 m of stainless steel, 400 °C warmer: 0.0175 mm for each metre and degree." }
+shell-diameter = { value = "1050 mm", unit = "mm", label = "Shell, across", class = "decided", evidence = "From the layout of the plant to scale." }
+flange-diameter = { value = "1200 mm", unit = "mm", label = "Flange on the lid, across", class = "decided", evidence = "From the layout." }
+opening = { value = "1080 mm", unit = "mm", label = "Opening in the lid, across", class = "decided", evidence = "From the layout." }
+steam-pipe-diameter = { value = "114 mm", unit = "mm", label = "Steam pipe, outside", class = "decided", evidence = "Own." }
+feed-pipe-diameter = { value = "89 mm", unit = "mm", label = "Feedwater pipe, outside", class = "decided", evidence = "Own." }
+mass = { value = "5400 kg", unit = "kg", range = 550, label = "Mass of the whole unit, empty", class = "computed", evidence = "The parts listed here added up." }
+lead-aside = { value = "6900 kg", unit = "kg", range = 400, label = "Lead it pushes aside while the pumps stand", class = "computed", evidence = "Our own sum: tubes 4.0 t, shell 2.0, the rest 0.9. So it wants to rise, with 1.5 t, and a hook carries it only after the first metre. While the pumps run, higher lead outside adds about 6 t." }
+# putting it together
+before-running = { value = ["Ten holes and the feed pipe plugged, both ends tight under argon", "Both caps back on, tight for an hour under argon", "Unit dry, under argon and still locked"], label = "Before it counts as ready again, in this order" }
+over-before-running = { value = ["All eight pumps switched off, no unit fed, and the air cooling carries the heat"], label = "Must be over before it counts as ready again" }
+
+[carried.synergon]   # the heading it stands under
+group = "Lead-cooled power plant"
+
+[ports.lead-in]
+kind = "hydraulicThermal"
+dir = "in"
+values = { flow = "lead-flow", temperature = "lead-in-temperature" }
+[ports.lead-out]
+kind = "hydraulicThermal"
+dir = "out"
+values = { flow = "lead-flow", temperature = "lead-out-temperature" }
+[ports.feedwater-in]
+kind = "hydraulicThermal"
+dir = "in"
+values = { flow = "feed-flow", temperature = "feedwater-temperature" }
+[ports.steam-out]
+kind = "hydraulicThermal"
+dir = "out"
+values = { flow = "feed-flow", temperature = "steam-temperature", pressure = "steam-pressure" }
+
+[types.head]
+is = "machine-part"
+label = "Head of the unit"
+[types.head.properties]
+function = { value = "Closes the opening in the lid. The bundle, the collector and the shell hang on it. Under it hangs 0.15 m of insulation, level with the insulation under the lid: thin steel sheets with argon between them. The unit is held here and grows down when it gets warm. A little argon flows down the narrow gap between shell and lid and keeps the vapour of the lead out of it." }
+material = "Stainless steel"
+mass = { value = "640 kg", unit = "kg", range = 80, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+off-first = ["head-bolts"]
+leaves-open = true
+before-lifting = { value = ["All eight pumps switched off, no unit fed, and the air cooling carries the heat", "Two feedwater valves and two steam valves shut, locked and proved", "Held down until it hangs on the hook, for the lead pushes it up", "Flask tight on the lid, filled with argon"] }
+
+[types.head-bolts]
+is = "machine-part"
+label = "Bolt of the head"
+[types.head-bolts.properties]
+function = { value = "24 of them press the head on its seal and hold the unit down: it is lighter than the lead it pushes aside." }
+material = "Steel"
+mass = { value = "0.4 kg", unit = "kg", range = 0.1, class = "computed", evidence = "From the sizes drawn, which are our own." }
+count = "24 count"
+removable = true
+before-lifting = { value = ["All eight pumps switched off, no unit fed, and the air cooling carries the heat", "Two feedwater valves and two steam valves shut, locked and proved", "Held down until it hangs on the hook, for the lead pushes it up"] }
+
+[types.head-gasket]
+is = "machine-part"
+label = "Metal seal under the head"
+[types.head-gasket.properties]
+function = { value = "Keeps the argon in and the air out. A new one each time." }
+material = "Soft metal on a steel core"
+mass = { value = "1 kg", unit = "kg", range = 0.5, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+off-first = ["head"]
+
+[types.shell]
+is = "machine-part"
+label = "Shell"
+[types.shell.properties]
+function = { value = "Keeps the hot lead inside from the cold pool outside. Hot lead comes in high up on the side of the core, and the cooled lead leaves by a window to the pump. Four holes above the lead let the argon in." }
+material = "Stainless steel"
+mass = { value = "2360 kg", unit = "kg", range = 240, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+off-first = ["head"]
+
+[types.tube-bundle]
+is = "machine-part"
+label = "Tube bundle"
+[types.tube-bundle.properties]
+function = { value = "80 flat spirals, one above the other. Of most of them only the outermost turn, the inner end and the cut are drawn. The uppermost and the lowest are drawn whole. The water enters at the outer end through a hole of 3.2 mm and leaves the inner end as steam. Two thirds of each tube only make the steam hotter." }
+material = "Chromium steel that forms a thin skin of oxide (alumina) in lead: our choice"
+mass = { value = "1570 kg", unit = "kg", class = "computed", evidence = "80 tubes of 23.6 m, 16 mm outside and 11 inside. The model draws only a part of them." }
+removable = false
+
+[types.feed-pipes]
+is = "machine-part"
+label = "Feed pipe for ten tubes"
+[types.feed-pipes.properties]
+function = { value = "Eight of them hang in the narrow ring outside the bundle, where the lead is coldest. Each feeds every eighth spiral. None hangs before the window to the pump." }
+material = "The same steel as the tubes"
+mass = { value = "12.4 kg", unit = "kg", range = 2, class = "computed", evidence = "From the sizes drawn, which are our own." }
+count = "8 count"
+removable = false
+
+[types.steam-collector]
+is = "machine-part"
+label = "Steam collector"
+[types.steam-collector.properties]
+function = { value = "All 80 tubes end in this thick pipe. It rises through the lid, and above it the steam leaves to the side. So its top is free: with the cap off one can reach every tube end from above." }
+material = "Heat-resistant chromium steel"
+mass = { value = "470 kg", unit = "kg", range = 50, class = "computed", evidence = "From the sizes drawn, which are our own: 160 mm outside, 110 inside, with the start of the steam pipe." }
+removable = false
+
+[types.feed-ring]
+is = "machine-part"
+label = "Feed ring"
+[types.feed-ring.properties]
+function = { value = "Shares the feedwater out among the eight feed pipes, through a short branch into the side of each. So the pipe can be opened from above without touching the ring." }
+material = "Steel"
+mass = { value = "45 kg", unit = "kg", range = 10, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = false
+
+[types.lead-guide]
+is = "machine-part"
+label = "Shells with holes, inside and outside the bundle"
+[types.lead-guide.properties]
+function = { value = "Hot lead would run over the uppermost tubes only, for it is lighter. The holes cost it a little pressure and share it out evenly over the height. A plate above and one below keep the lead from going round the tubes. In truth the holes are many and small; here they are few and large." }
+material = "Stainless steel"
+mass = { value = "170 kg", unit = "kg", range = 40, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = false
+
+[types.outlet-thermometer]
+is = "machine-part"
+label = "Thermometer in the lead that leaves"
+[types.outlet-thermometer.properties]
+function = { value = "Stands before the window to the pump, where all the lead has mixed. It cannot feel that the lead on the outermost tubes is much colder, or solid." }
+material = "Steel sleeve, closed below"
+mass = { value = "2.5 kg", unit = "kg", range = 1, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = false
+
+[types.collector-cap]
+is = "machine-part"
+label = "Cap of the steam collector"
+[types.collector-cap.properties]
+function = { value = "Closes the collector above the steam pipe. In service it stands under 165 bar and 530 °C, under insulation that is not drawn. It comes off only inside a chamber full of argon." }
+material = "Heat-resistant steel"
+mass = { value = "17 kg", unit = "kg", range = 3, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+holds-pressure = true
+before-lifting = { value = ["Two feedwater valves and two steam valves shut, locked and proved", "Argon in the tubes, above the pressure of the lead", "Argon chamber tight over the cap of the collector"] }
+before-refitting = { value = ["Ten holes and the feed pipe plugged, both ends tight under argon", "Tools and plugs counted, none missing"] }
+
+[types.group-cap]
+is = "machine-part"
+label = "Cap of the feed pipe that is worked on"
+[types.group-cap.properties]
+function = { value = "One of eight. Under it the way into the feed pipe is straight, down to the tenth tube. It stands under the feedwater pressure, 174 bar." }
+material = "Steel"
+mass = { value = "1.3 kg", unit = "kg", range = 0.4, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+holds-pressure = true
+before-lifting = { value = ["Two feedwater valves and two steam valves shut, locked and proved", "Argon in the tubes, above the pressure of the lead", "Leaking group named twice, by two people", "Argon chamber tight over the cap of that feed pipe"] }
+before-refitting = { value = ["Ten holes and the feed pipe plugged, both ends tight under argon"] }
+
+[types.feed-caps]
+is = "machine-part"
+label = "Cap of a feed pipe"
+[types.feed-caps.properties]
+function = { value = "The other seven. They stay on." }
+material = "Steel"
+mass = { value = "1.3 kg", unit = "kg", range = 0.4, class = "computed", evidence = "From the sizes drawn, which are our own." }
+count = "7 count"
+removable = true
+holds-pressure = true
+before-lifting = { value = ["Two feedwater valves and two steam valves shut, locked and proved", "Argon in the tubes, above the pressure of the lead"] }
+
+[types.crust]
+is = "machine-part"
+label = "Lead frozen on the outermost tubes"
+[types.crust.properties]
+function = { value = "Grows in the run where the feedwater is colder than freezing lead. A few millimetres are enough to shut the gap. The same tubes are drawn again beside the unit, 16 times as large." }
+removable = false
+
+[parts]
+head = { is = "./head" }
+head-bolts = { is = "./head-bolts" }
+head-gasket = { is = "./head-gasket" }
+shell = { is = "./shell" }
+tube-bundle = { is = "./tube-bundle" }
+feed-pipes = { is = "./feed-pipes" }
+steam-collector = { is = "./steam-collector" }
+feed-ring = { is = "./feed-ring" }
+lead-guide = { is = "./lead-guide" }
+outlet-thermometer = { is = "./outlet-thermometer" }
+collector-cap = { is = "./collector-cap" }
+group-cap = { is = "./group-cap" }
+feed-caps = { is = "./feed-caps" }
+crust = { is = "./crust" }

@@ -7,3 +7,4 @@ turn = { of = "angle", factor = 6.283185307179586 }
 "N/m" = { of = "force for a length", factor = 1 }
 "kN/mm" = { of = "force for a length", factor = 1000000 }
 "m/s2" = { of = "acceleration", factor = 1 }
+"J/(m2.K.s0.5)" = { of = "heat soaked up", factor = 1 }

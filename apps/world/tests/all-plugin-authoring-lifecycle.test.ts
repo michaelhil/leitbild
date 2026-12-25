@@ -15,7 +15,7 @@ import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { currentPhysicalDesignRef } from '../src/plugins/physical-layout/design.ts'
 import { allPluginAuthoringExample } from './fixtures/all-plugin-authoring.ts'
 
-test('all six owner selections survive discovered schema, preview, making a scene, the scene it stores, live changes and restore', async () => {
+test('all seven owner selections survive discovered schema, preview, making a scene, the scene it stores, live changes and restore', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'world-all-plugin-authoring-')), workspaceId = newWorkspaceId(), routing = createDirectRoutingAdapter()
   const assembly = createWorldApplicationAssembly({ routing })
   let connections = 0
@@ -37,9 +37,9 @@ test('all six owner selections survive discovered schema, preview, making a scen
     const registry = (await workspaces.getOrLoad(workspaceId)).scenes, example = allPluginAuthoringExample()
     // A writer's edit: the weather area's label.
     const written = { ...example, arranged: { ...example.arranged, parts: { ...example.arranged.parts, 'example-weather': { ...example.arranged.parts['example-weather']!, label: 'Edited weather area' } } } }
-    // Every plugin plays a thing of it.
+    // Every plugin that has things plays one of it; the traffic has none, only its condition, and the fire only its event.
     const form = formGiven(assembly.plugins), cast = sceneCast(written.arranged, form), pluginIds = new Set(cast.things.map(({ plugin }) => plugin.descriptor.id))
-    expect(pluginIds).toEqual(new Set(assembly.plugins.map(plugin => plugin.descriptor.id)))
+    expect(pluginIds).toEqual(new Set(assembly.plugins.filter(plugin => plugin.plays !== undefined).map(plugin => plugin.descriptor.id)))
     // A plugin's config schema reads its config as the scene compiles it: the library's values in force, as at each beginning.
     const { pluginConfigs } = sceneConfigs(written.arranged, written.told, form, cast)
     for (const id of pluginIds) {
@@ -86,7 +86,8 @@ test('all six owner selections survive discovered schema, preview, making a scen
     const reads = [
       ['weather', 'world.weather.describe', {}], ['situation-monitor', 'world.situation-monitor.status', {}],
       ['fieldwork', 'world.fieldwork.configuration', {}], ['process-plant', 'world.process-plant.plants.list', {}],
-      ['electric-grid', 'world.electric-grid.catalog.list', {}], ['physical-layout', 'world.scene.read-object', { objectId: layout.id }],
+      ['electric-grid', 'world.electric-grid.catalog.list', {}], ['railway', 'world.railway.line', {}], ['maritime', 'world.maritime.vessels', {}], ['physical-layout', 'world.scene.read-object', { objectId: layout.id }],
+      ['shared-place', 'world.shared-place.view', {}],
     ] as const
     for (const [plugin, capabilityId, input] of reads) for (const actor of ['human', 'ai'] as const) {
       expect((await invoke(capabilityId, input, actor, { resource })).status).toBe(200)
@@ -96,6 +97,8 @@ test('all six owner selections survive discovered schema, preview, making a scen
       ['world.weather.set-enabled', { objectId: 'example-weather', enabled: false }],
       ['world.situation-monitor.configuration.replace', { expectedRevision: 0, config: { sources: [], areas: [] } }],
       ['world.fieldwork.unit.order', { units: ['truck-3'], stops: [{ point: { type: 'Point', coordinates: [11.36, 59.14] } }] }],
+      ['world.railway.seat.take', { seat: 'dispatcher', name: 'Example', holder: 'example-mark' }],
+      ['world.fire.ignite', { at: [11.36, 59.142], call: 'sports-hall-tank', kind: 'bin' }],
       ['world.process-plant.control.write', { plantId: 'halden-1', tagId: 'MOV-8000A', value: 0 }],
     ] as const) {
       const answer = await invoke(capabilityId, input, 'human', { resource })

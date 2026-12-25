@@ -1,5 +1,5 @@
-// A square's roads as the street engine takes them (drive.ts parcelOf).
-import { expect, test } from "bun:test"; import { Drive, endsOf, nearFirst, noseAlong, parcelOf, partsOf, seated, startOf } from "./drive.ts"; import { addRoads, network, street, type Parcel } from "@leitbild/street"; import { ALONE, ENDS_A, YIELD_B } from "./facts.ts"; import type { Way } from "./ways.ts";
+// A square's roads as the street engine takes them (streets.ts parcelOf).
+import { expect, test } from "bun:test"; import { Drive, facing, seated, startOf } from "./drive.ts"; import { endsOf, nearFirst, parcelOf, partsOf } from "./streets.ts"; import { addRoads, network, street, type Parcel } from "@leitbild/street"; import { noseAlong } from "./traffic.ts"; import { ALONE, ENDS_A, ENDS_B, YIELD_B } from "./facts.ts"; import { atPlace, type Register } from "./register.ts"; import { national } from "../../packages/ground/frame.ts"; import type { Way } from "./ways.ts";
 import { leanOf } from "./chase.ts";
 const way = (id: number, from: number, line: number[], more: Partial<Way> = {}): Way => ({ id, from, long: 0, kind: "residential", surface: "asphalt", width: 0, lanes: 0, speed: 0, oneway: 0, layer: 0, bridge: false, tunnel: false, lit: false, round: false, closed: false, low: true, line: Int32Array.from(line), ...more } as Way);
 
@@ -23,6 +23,15 @@ test("the car starts on the nearest street rather than in a car park, however fa
   expect(startOf([p], 10, 1)).toMatchObject({ east: 10, north: 30 }); expect(startOf([p], 10, 85)).toMatchObject({ east: 10, north: 90 });
   const far = parcelOf(0, 0, [way(1, 0, [0, 0, 2000, 0], { kind: "service" }), way(2, 0, [0, 8000, 10000, 8000])]); expect(startOf([far], 10, 1)).toMatchObject({ east: 10, north: 80 });
   expect(startOf([parcelOf(0, 0, [way(1, 0, [0, 0, 2000, 0], { kind: "service" })])], 10, 1)).toMatchObject({ east: 10, north: 0 }); expect(startOf([parcelOf(0, 0, [])], 10, 1)).toBeUndefined();
+});
+test("a car that begins just before the end of a street looks the other way, one before a street that goes on or on a one-way street does not", () => {
+  const end = [way(1, 0, [0, 3000, 10000, 3000])], goes = [...end, way(2, 0, [10000, 3000, 20000, 3000])], one = [way(1, 0, [0, 3000, 10000, 3000], { oneway: 1 })], faces = (ways: Way[], east: number, yaw: number) => { const p = [parcelOf(0, 0, ways)]; return Math.cos(facing(p, startOf(p, east, 30)!, yaw)); };
+  expect([faces(end, 95, 0), faces(end, 95, Math.PI), faces(end, 50, 0), faces(end, 5, Math.PI), faces(goes, 95, 0), faces(one, 95, 0)].map(Math.round)).toEqual([-1, -1, 1, 1, 1, 1]);
+});
+test("a road that only ends, and ends at the gate of a special place, is quiet on the way there; not one that goes on past it, nor a dead end elsewhere", () => {
+  const [e, n] = national(10.65, 59.42), i = Math.floor(e / 1000), j = Math.floor(n / 1000), near = [[10.65, 59.42], [10.654, 59.42], [10.654, 59.422], [10.65, 59.422]] as const, place = atPlace({ it: { name: "It", outline: near, reach: 1000, clears: [], houses: [], sets: { base: "it.json" } } } as unknown as Register)!;
+  const line = (...p: number[]) => p.map((v, k) => Math.round((v + (k % 2 ? n : e)) * 100)), roads = [way(1, 0, line(-200, 50, -20, 50), { street: ENDS_B }), way(2, 0, line(-20, 60, -200, 60), { street: ENDS_A }), way(3, 0, line(-200, 70, -20, 70)), way(4, 0, line(-200, 80, -60, 80), { street: ENDS_B })];
+  expect(parcelOf(i, j, roads, place).roads.map((r) => r.quiet)).toEqual([[true, false], [false, true], [false, false], [false, false]]); expect(place(e + 100, n + 100)).toBe(true); expect(place(e - 31, n + 100)).toBe(false); expect(atPlace({})).toBeUndefined();
 });
 test("only roads the engine drives go into a square's parcel, so a car never starts from a footway", () => {
   const p = parcelOf(0, 0, [way(1, 0, [0, 500, 10000, 500], { kind: "footway" }), way(2, 0, [0, 3000, 10000, 3000])]); expect(p.roads.map((r) => r.id[0])).toEqual([2]);
@@ -65,7 +74,7 @@ test("nothing of the car is asked for before a go by car: then the vehicle, once
     expect(asked).toEqual([]); expect(country.onSquare).toBeUndefined();   // a Drive made with the page: no request, no hook
     d.going(); d.going(); expect(asked).toEqual(["/api/catalog"]);
     d.see(world); const hook = country.onSquare; expect(hook).toBeDefined(); d.see(world); expect(country.onSquare).toBe(hook!);
-    hook!(3, 7, [way(9, 0, [350000, 750000, 450000, 750000])]); await Bun.sleep(10); expect(asked.slice(1)).toEqual(["facts/20_0.facts"]);   // its road ends in 4/7: that square's roads are read
+    hook!(3, 7, [way(9, 0, [350000, 750000, 450000, 750000])]); for (let k = 0; k < 200 && asked.length < 2; k++) await Bun.sleep(5); expect(asked.slice(1)).toEqual(["facts/20_0.facts"]);   // its road ends in 4/7: that square's roads are read
     await expect(d.begin(world, { east: 3500, north: 7500, turn: 0 })).rejects.toThrow("The library offers no vehicle for the road.");
   } finally { globalThis.fetch = was; }
 });

@@ -1,0 +1,55 @@
+# The box and what closes it. Millimetres from the shaft's axis in the middle of the box: x along the lowered arm, y along the shaft, z up.
+# Sources as in the shared component: [1] the handbook says a box of steel; its photograph gives about 1.0 m by 1.2 m. How it is divided is our own.
+
+[round]
+big = { value = 32, unit = "count", fine = true, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: corners round a shaft, a post or a lamp." }
+small = { value = 16, unit = "count", fine = true, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: corners round a pin, a rod or a duct." }
+
+[box]
+length = { value = 1000, unit = "mm", fact = "box-length", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "As the facts say." }
+width = { value = 660, unit = "mm", fact = "box-width", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "As the facts say." }
+height = { value = 1200, unit = "mm", fact = "box-height", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "As the facts say." }
+front = { value = 180, unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: from the shaft to the outside of the wall the arm leaves over. The lever needs the rest of the box behind the shaft." }
+sheet = { value = 4, unit = "mm", range = 1, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "As the facts say: steel sheet of 4 mm." }
+corner = { value = 20, unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the folded corners' outer radius." }
+lid = { value = [24, 3], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the lid's drip edge: how far it hangs down, and how far it stands out past the walls. The fork passes it with 12 mm to spare." }
+seal = { value = [50, 5], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the rubber ring round the shaft on each side wall: half across, and how far it stands out." }
+vent_rise = { value = 22, unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how much higher a slat is at the wall than at its lip, so that rain runs off outwards." }
+vent = { value = [180, 18, 3, 25, -420], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the vent in the rear wall: wide, how far its slats stand out, how thick a slat is, from slat to slat, and the lowest. The wall is open behind them." }
+vent_slats = { value = 5, unit = "count", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its slats." }
+junction = { value = [-816, -746, 60, 260, -700, -450], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the junction box on the rear wall, inside, from one corner to the other." }
+junction_wall = { value = 3, unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its wall." }
+cable = { value = [5, 9, 25], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half across a cable to the motor or the switches and half across the supply cable, and the radius they are bent with." }
+gland = { value = [14, 18], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a cable's gland on the junction box: half across, long." }
+cable_feed = { value = [-700, 200, -880, -700, 200, -790, -776, 200, -790, -776, 200, -700], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the supply cable from inside the duct to the junction box: the points it runs through." }
+cable_motor = { value = [-776, 220, -450, -776, 220, -395, -776, 302, -395, -776, 302, 24, -625, 302, 24, -625, 250, 24, -515, 250, 24], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the motor's cable up the rear wall, clear of where the crank goes in, to the gland on the motor's terminal box." }
+cable_switch = { value = [-776, 100, -700, -776, 100, -905, -776, -290, -905, 75, -290, -905, 75, -230, -905, 75, -230, -126, 75, -130, -126, 49, -130, -126], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the switches' cable along the foot and up before the post of the door's side, clear of the plates in every position." }
+rim = { value = [50, 6], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the angle round its foot: inwards, and thick." }
+nuts = { value = [30, 16, 25], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the nuts of the four anchors on the rim: across, high, and from the walls." }
+shaft_hole = { value = 70, unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the hole in each side wall for the shaft of 60 mm." }
+crank_hole = { value = [22, 35, 4], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the hole in the rear wall in line with the motor's shaft, where the hand crank goes in, and the round cover over it: half across each, and the cover's thickness." }
+crank_sign = { value = [100, 2, 60], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the warning sign over the hole: square, thick, how far above the hole's middle." }
+crank_switch = { value = [30, 30, 20], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the switch beside the hole, inside, that tells that a crank is in: long, how far to the side, and wide." }
+door_opening = { value = [-760, -100, -860, 170], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the opening behind the door: from and to along the box, from and to up. The plates and the limit switches come out through it." }
+cover_opening = { value = [-660, -90, -230, 170], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the opening behind the cover: from and to along the box, from and to up. The gear motor comes out through it." }
+cover_nuts = { value = [5, 3, 1, 8], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the eight rivet nuts for the cover's bolts: half across outside and inside, how far the collar stands proud, how deep." }
+cover_rim = { value = 12, unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the edges of the two openings are folded in." }
+cable_clips = { value = [-300, -180, 12, 14], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the two clips that hold the motor's cable to the rear wall: where up, half as high, half as wide." }
+crank_mark = { value = [70, 9, 1], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the black warning triangle on the crank's sign: wide, how broad its line is, thick." }
+
+[door]
+plate = { value = [-790, -75, -890, 200], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the door laps over its opening: from and to along the box, from and to up." }
+pan = { value = 14, unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far its edges are folded back: the plate stands so far off the wall." }
+seal = { value = [18, 2], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the rubber behind it round the opening: wide, and the play drawn to the opening's edge and to the wall." }
+lock = { value = [50, 190, 3, 9], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the plate under the handle: wide, high, thick, and half across the lock in it." }
+name_lines = { value = [90, 6, 15, 1], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: three dark bars on it that stand for its text: wide, high, from one to the next, thick." }
+name = { value = [130, 70, 60], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a name plate: wide, high, and its lower edge." }
+handle = { value = [-165, -350, 120, 26, 14], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its handle with the lock: where along the box, its foot, high, out, thick." }
+hinges = { value = [-700, -60], unit = "mm", range = 30, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the foot of each of its two hinges." }
+hinge = { value = [90, 9], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a hinge: long, and half as thick." }
+open = { value = [100, 115], unit = "deg", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far the page shows it open, and how far it goes." }
+
+[cover]
+seal = { value = [3, 1, 4], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the rubber strip it lies on, round the opening: thick, and from and to outside the opening's edge." }
+plate = { value = [-690, -68, -260, 200], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the cover lies on the wall and laps over its opening: from and to along the box, from and to up." }
+bolt = { value = [10, 5, 10], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its eight bolts: across, high, and from the edge." }

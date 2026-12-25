@@ -1,0 +1,30 @@
+# The lead as it is drawn: a colour, not a body. On the left it fills the cut as thin sheets behind the cut; on the right only the surface, the wall and the bottom are drawn,
+# so that the machines are seen. What moves with a level slides over what stays. Millimetres; heights count from the top of the lid.
+[lead]
+levels = { value = [-1400, -2100], unit = "mm", range = 30, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout to scale, at full flow: cold lead 4.60 m and hot lead 3.90 m above the middle of the fuel." }
+cold_travel = { value = [-1200, 100], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far the run may move the surface of the cold lead." }
+hot_travel = { value = [-380, 520], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the same for the hot lead." }
+still = { value = [-2650, -2550], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: below this the drawn cold lead stays, and below that the hot." }
+hang = { value = [1330, 1010], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the sheets that move with the surface hang down." }
+sheet = { value = [14, 3, 6], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far behind the cut the sheets stand, their thickness, and how much further back those that stay stand." }
+surface = { value = 14, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness of a drawn surface." }
+off = { value = 2, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the drawn lead keeps off the steel by so much." }
+wall = { value = 12, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness of the colour on the wall." }
+ends = { value = 0.5, unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far behind the cut round pieces end." }
+
+[leak]
+top = { value = -6237.4, unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: where the plain wall of the vessel begins. Below it the gap is round and fills as one piece." }
+rings = { value = 6, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the lead in the gap is drawn as so many rings, one above the other." }
+ring = { value = 660, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: height of one." }
+least = { value = 20, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from so much lead on it is drawn." }
+float = { value = [52, 90, 3115], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: float that tells of a leak: radius, height, distance from the axis." }
+rail = { value = [8, -6200, -560], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the rod on which it slides: radius, lower and upper end." }
+
+[beads]
+size = { value = 36, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius, far larger than anything in the lead, so that they are seen from afar." }
+step = { value = 300, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from one to the next; the run moves them by so much and begins again." }
+front = { value = 12, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: their flat back, just before the drawn lead and behind the cut." }
+thick = { value = 10, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: so much room is there between the cut and the drawn lead; from the front they look round." }
+cold = { value = [1848, -6550, -2950], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: down between the shield and the heaters: how far out, lowest and highest." }
+out = { value = [2680, -6300, -5100], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: out of the pumps and down." }
+hot = { value = [335, -4850, -2750], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: up between the guide tubes." }

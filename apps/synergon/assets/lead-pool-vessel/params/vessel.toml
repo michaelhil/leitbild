@@ -1,0 +1,23 @@
+# The vessel and the guard vessel round it. Millimetres; heights count from the top of the lid, radii from the axis of the vessel. Outer sizes are LFR-01's own layout
+# to scale (6.0 m inside, 7.0 m high, middle of the fuel at -6.0 m); what the layout leaves open is our own. No drawing of a real plant was followed.
+[look]
+edge = { value = [4, 14, 45], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a broken edge, a soft one, the fillet of a neck." }
+gap = { value = 0.4, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: air between parts that touch." }
+
+[vessel]
+r = { value = 3000, unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout to scale: 6.0 m inside." }
+wall = { value = 40, unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout to scale." }
+low = { value = -7400, unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout to scale: lowest point inside, 7.0 m under the underside of the lid." }
+dish = { value = [6000, 600], unit = "mm", range = 50, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: a dished end of the usual shape: a ball as wide as the vessel, and a knuckle of a tenth of that." }
+rim = { value = [3450, -520, -402], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: the rim on which the lid lies: how far out, lower and upper side." }
+guide = { value = [1486, 1566, -6950], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: eight blocks on the bottom that guide the foot of the barrel sideways: inner and outer side, upper end. LFR-01: the barrel hangs from the lid and grows down by about 36 mm." }
+guide_half = { value = 3, unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half the width of a block." }
+
+[guard]
+gap = { value = 150, unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout to scale: room between the two vessels. The lead of a leak fills it, and it is wide enough for a camera." }
+wall = { value = 30, unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout to scale." }
+rim = { value = [3550, -640, -520.4], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: its rim, on which the rim of the vessel rests: how far out, lower and upper side." }
+
+# The switch of the light version that stands in a building (params/light.toml): there one sector of the two vessels, the barrel and the lead is left out for good, and with it what nobody sees there.
+[scene]
+open = { value = [0, 0], unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", fine = true, evidence = "Own: from where to where it is open; not at all in the full model." }

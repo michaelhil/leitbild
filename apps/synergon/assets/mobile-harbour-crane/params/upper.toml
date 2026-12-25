@@ -1,0 +1,28 @@
+# What turns, but for the boom. X from the turning axis towards the boom, Z above the ground.
+[slew]
+turn = { value = 180, unit = "deg", class = "document", tier = "critical", evidence = "[1]: it turns all the way round; half a turn to each side reaches every place." }
+[platform]
+deck = { value = [-6.0, 3.4, 1.8, 3.5, 4.2], unit = "m", range = 0.4, class = "photo", tier = "layout", evidence = "[2], pictures: the platform on the ring: from and to along X, half its width, from and to." }
+landing = { value = [-3.3, -1.85, -1.0, -3.5, -2.78, 0.05], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the landing at the platform's right side, before the house's door: X where it begins, where it joins the platform and where it ends; its outer edge and the edge along the house; thickness." }
+ladder = { value = [-0.95, -3.1, 2.4], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the ladder at that landing, down to just over the carrier's deck: X, Y, its foot. The photographs show a zigzag stair, which is not drawn." }
+[house]
+box = { value = [-5.9, -1.95, 2.7, 4.2, 7.2, 0.3], unit = "m", range = 0.5, class = "photo", tier = "layout", evidence = "[2], pictures: the machinery house: from and to along X, half its width, from and to, how much its upright edges are cut off." }
+roof = { value = [0.06, 0.12], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the roof's overhang and thickness." }
+panels = { value = [[-4.4, 4.7, 1.7, 1.6, 0.04]], unit = "m", class = "photo", tier = "cosmetic", evidence = "[2], pictures: an air inlet on each side: X of its middle, foot, width, height, thickness." }
+door = { value = [-2.7, 4.35, 0.85, 2.0, 0.04], unit = "m", class = "photo", tier = "cosmetic", evidence = "[2], pictures: a door, on the right side: the same." }
+[counterweight]
+block = { value = [7.5, 2.9, -6.0, 3.5, 6.6], unit = "m", range = 0.5, class = "photo", tier = "layout", evidence = "[2], pictures: rounded at the back about the turning axis: radius, half its width, X of its front, from and to." }
+sides = { value = 8, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: flat pieces of that round." }
+[tower]
+from = { value = [4.2, 28.6, -0.4, -0.2], unit = "m", range = 1.5, class = "photo", tier = "critical", evidence = "[2], pictures, scaled by the boom's foot: the tower's foot and top, X of its middle there. A smaller crane's tower is 28.3 m high in all [3]." }
+half = { value = [1.3, 1.15, 0.75, 0.70], unit = "m", range = 0.2, class = "photo", tier = "layout", evidence = "[2], pictures: half its depth and half its width at the foot, and at the top: it tapers." }
+plate = { value = 0.05, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness of its walls, drawn thicker than they are." }
+holes = { value = [[7.4, 0.52], [9.4, 0.50], [11.4, 0.47], [13.4, 0.44], [20.2, 0.38], [22.4, 0.35], [24.6, 0.32], [26.8, 0.29]], unit = "m", class = "photo", tier = "layout", evidence = "[2], pictures: round holes in its two side walls: height, radius." }
+doors = { value = [[4.3, 6.2], [17.55, 19.4]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from and to of the door in its front, from the platform, and of the one in its left side, to the cab's platform. Between them one climbs a ladder inside the tower." }
+door = { value = [0.7, 0.05, -0.3], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a door's width, how far it stands out, X of the upper one." }
+foot = { value = 0.9, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the boom's plates reach down the tower's sides." }
+arms = { value = [-1.0, 0.45, 1.6, 17.25, 17.5], unit = "m", class = "photo", tier = "cosmetic", evidence = "[2], pictures: the platform that carries the cab beside the tower: from and to along X, how far out along Y, from and to." }
+rear = { value = -0.95, unit = "m", class = "photo", tier = "cosmetic", evidence = "[2], pictures: X of the rear sheaves on its head." }
+sheave = { value = [0.5, 0.10, 0.25], unit = "m", class = "photo", tier = "cosmetic", evidence = "[2], pictures: a sheave on its head: radius, thickness, from the middle line." }
+head = { value = [-1.35, 0.6, 0.62, 0.05, 30.0], unit = "m", class = "photo", tier = "cosmetic", evidence = "[2], pictures: the cheeks round the sheaves: from and to along X, half their distance, thickness, top." }
+winch = { value = [-3.2, 7.33], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: X and Z where the ropes go down through the roof to their winch." }

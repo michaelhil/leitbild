@@ -4,7 +4,7 @@
 // scene, no page and no vehicle by name, and takes nothing from them: the contract's types are written out here.
 import type { XY } from "./geo.ts";
 import type { Parcel, Roads } from "./roads.ts";
-import { SIGNALS, TICK, traffic, type Ahead, type Conditions, type Fact, type Traffic } from "./traffic.ts";
+import { SIGNALS, TICK, traffic, type Ahead, type Body, type Conditions, type Fact, type Traffic } from "./traffic.ts";
 
 /** Metres east and north of the scene's anchor; heading in radians, 0 east, to the left. */
 export interface At { east: number; north: number; yaw: number }
@@ -14,7 +14,7 @@ export interface Reading { id: string; label: string; unit: string; from: number
 /** A thing the scene gives it to play, with the facts of its component it needs. */
 export interface Played { id: string; at: At; /** m */ length: number; /** m/s */ top?: number; /** m, the body's without mirrors (they pass above a kerb): its sides keep inside the road */ width?: number }
 /** Anything else in the scene, as last written. */
-export interface Box { at: At; /** m */ long: number; /** m/s */ speed: number }
+export interface Box { at: At; /** m */ long: number; /** m/s */ speed: number; /** m; left out: a car's */ width?: number; /** It drives on the roads (`Body.road`): with blue lights; the points it comes to next, east and north. */ road?: { blue?: boolean; way?: readonly XY[] }; /** Somebody on foot (`Body.foot`). */ foot?: Body["foot"] }
 /** What is said at a step: a word with its values, or levers (`null`: nobody holds them any more). `key` comes back with the answer. */
 export interface Input { thing?: string; word?: string; with?: Readonly<Record<string, unknown>>; levers?: { steer: number; go: number } | null; key?: string }
 /** Taken, or refused and why. */
@@ -23,15 +23,17 @@ export interface Answer { key?: string; thing?: string; word?: string; refused?:
 export type Row = [id: string, at: At, readings: number[]];
 export interface Out { rows: Row[]; born: string[]; ended: string[]; facts: Fact[]; answers: Answer[] }
 export interface Word { label: string; /** Its values and what they are. */ with: Readonly<Record<string, string>> }
-export interface Begin { roads: Roads; seed: string; cars: number; conditions?: Conditions; things: readonly Played[]; /** How it stood (`Stepper.kept`): it goes on from there. */ kept?: Uint8Array }
+export interface Begin { roads: Roads; seed: string; cars: number; /** With `wake`: cars a km of lane on the smallest road, and never more than so many (`TrafficSetup`). */ perKm?: number; most?: number; conditions?: Conditions; things: readonly Played[]; /** How it stood (`Stepper.kept`): it goes on from there. */ kept?: Uint8Array }
 export interface Stepper {
   step(inputs: readonly Input[], others: readonly Box[]): Out;
   /** A thing it plays was put somewhere (there it stands until it is told to go), or taken away; why it cannot be, if so. */ edited(thing: Played | { id: string; removed: true }): string | undefined;
   kept(): Uint8Array;
   /** What a vehicle's driver sees ahead: its way, what the road allows, its set speed, the side chosen. */ ahead(id: string): Ahead | undefined;
   /** A parcel of a map: more roads (`Traffic.fill`). */ fill(parcel: Parcel): void;
-  /** Only the roads within these rings (and 50 m more) keep background traffic (`Traffic.wake`); its cars are born and end with them. */
-  wake(rings: readonly { east: number; north: number; radius: number }[]): void;
+  /** Background traffic is kept within these rings alone (`Traffic.wake`); within `sight` m of the middle of one, and in a circle of `eyes`, nobody sees a car come or go; `rides`: the car somebody goes along with, which is never taken for standing. */
+  wake(rings: readonly { east: number; north: number; radius: number; sight?: number }[], eyes?: readonly { east: number; north: number; radius: number; rides?: string }[]): void;
+  /** How many background cars were taken away because they stood too long out of sight (`Traffic.cleared`). */ cleared(): number;
+  /** How many where somebody may have seen it (`Traffic.lifted`). */ lifted(): number;
   /** The road a vehicle is on, as the map names it, and how far along its line, m: what the scene reads the height of the road from. */
   where(id: string): { road: string; along: number } | undefined;
 }
@@ -77,9 +79,9 @@ export const street = {
     };
     return {
       step(inputs, others) {
-        T.others(others.map((o) => ({ x: o.at.east, y: o.at.north, h: o.at.yaw, half: o.long / 2, v: o.speed })));
+        T.others(others.map((o) => ({ x: o.at.east, y: o.at.north, h: o.at.yaw, half: o.long / 2, v: o.speed, ...(o.width === undefined ? {} : { width: o.width }), ...(o.road ? { road: o.road } : {}), ...(o.foot ? { foot: o.foot } : {}) })));
         const answers = inputs.map(answer), had = new Set(T.cars.flatMap((c) => c.unit ? [] : [c.id])); T.step();
-        // the background traffic born and ended with the roads that wake and sleep
+        // the background traffic that came and went
         const has = new Set<string>(); for (const c of T.cars) if (!c.unit) { has.add(c.id); if (!had.has(c.id)) born.push(c.id); }
         for (const id of had) if (!has.has(id)) ended.push(id);
         const rows = T.cars.map((c): Row => [c.id, { east: c.x, north: c.y, yaw: c.h }, [c.v, c.blue ? 1 : 0, c.free ? 0 : T.lanes.pieces[c.path[0]!]!.level, T.signals(c)]]);
@@ -89,7 +91,9 @@ export const street = {
       kept: () => new TextEncoder().encode(T.kept()),
       ahead: (id) => T.ahead(id),
       fill: (parcel) => T.fill(parcel),
-      wake: (rings) => T.wake(rings.map((g) => ({ x: g.east, y: g.north, r: g.radius }))),
+      wake: (rings, eyes = []) => T.wake(rings.map((g) => ({ x: g.east, y: g.north, r: g.radius, ...(g.sight === undefined ? {} : { sight: g.sight }) })), eyes.map((g) => ({ x: g.east, y: g.north, r: g.radius, ...(g.rides === undefined ? {} : { rides: g.rides }) }))),
+      cleared: () => T.cleared,
+      lifted: () => T.lifted,
       where: (id) => T.where(id),
     };
   },

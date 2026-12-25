@@ -1,0 +1,29 @@
+# The boom, told from its foot and level; J_boom raises it. And the cylinder that pushes it up.
+[boom]
+foot = { value = [1.7, 16.0], unit = "m", range = 0.6, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The boom's foot 16.3 m up in the class that followed [4], 15.4 m in a smaller crane [3]; own: X." }
+length = { value = 46.0, unit = "m", range = 1.5, fact = "boom-length", class = "assumed", basis = "convention", tier = "critical", evidence = "Own sum: from the foot to the hoist's sheave, so that it reaches 44 m [1] [2] when it stands 23 degrees up; the joint goes a degree lower." }
+chords = { value = [[1.25, -0.6], [-1.25, -0.6], [0.0, 1.4]], unit = "m", range = 0.3, class = "photo", tier = "layout", evidence = "[2], pictures: three chords of tube, two below and one on top, where it is widest: across, up. A twentieth of its length deep; on a smaller crane of the kind it is a fifteenth [5]." }
+shape = { value = [[0.03, 0.64, 0.28], [0.22, 1.0, 1.0], [0.7, 0.95, 0.95], [0.965, 0.40, 0.38]], unit = "1", class = "photo", tier = "layout", evidence = "[2], pictures: along its length (a share of it), how wide and how deep it is as shares of the widest." }
+bays = { value = 28, unit = "count", class = "photo", tier = "cosmetic", evidence = "[2], pictures: how many bays the lattice has." }
+bar = { value = [0.11, 0.05], unit = "m", class = "photo", tier = "layout", evidence = "[2], pictures: radius of a chord and of a cross bar." }
+foot_eye = { value = [0.80, 0.12, 0.32, 0.2], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the plates at its foot: middle from the middle line, thickness, radius at the eye, half their depth." }
+pin = { value = [0.12, 0.12], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the foot's pins: radius; thickness of the tower's plates that hold them." }
+gap = { value = 0.004, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: play of a pin in its eye." }
+head = { value = [44.3, 46.5, 0.5, 0.06, -0.55, 1.4], unit = "m", class = "photo", tier = "cosmetic", evidence = "[2], pictures: the two cheeks of its head: from and to along the boom, half their distance over all, thickness, from and to." }
+light = { value = [0.15, 0.40, 0.05, 0.05], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the narrow arm that carries the light out from the head's upper end, so that it is the highest thing at every angle of the boom: how far back it begins on the cheeks, how far it stands out, half its width, thickness." }
+sheave = { value = [0.45, 0.10, 0.25], unit = "m", class = "photo", tier = "cosmetic", evidence = "[2], pictures: a sheave: radius, thickness, from the middle line." }
+[cylinder]
+base = { value = [2.4, 5.2], unit = "m", range = 0.6, class = "photo", tier = "critical", evidence = "[2], pictures: its foot on the platform's front: X, Z." }
+head = { value = [11.0, -1.4], unit = "m", range = 1.0, class = "photo", tier = "critical", evidence = "[2], pictures: where its rod takes the boom: along it, under its middle." }
+barrel = { value = [0.30, 0.235, 0.45, 14.2], unit = "m", range = 0.5, class = "photo", tier = "layout", evidence = "[2]: one cylinder, pushed together as it works; own: outer and inner radius, from and to along it." }
+gland = { value = [0.34, 0.3], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the collar at the barrel's end: radius, length." }
+rod = { value = [0.18, 8.2], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the rod's radius, and its end from its eye. The two eyes are 17.1 to 21.5 m apart, so it is always held in the barrel." }
+play = { value = 0.015, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: between the rod and the collar, for the small error of the table." }
+eye = { value = [0.30, 0.34, 0.46, 0.13], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the eye at each end: thickness, radius, length of its shank, radius of its pin." }
+root = { value = [0.8, 1.4], unit = "1", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half the width where an eye grows out of the cylinder, and out of the platform, in radii of the eye." }
+bracket = { value = [0.08, 0.13], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the plates that hold it: thickness; radius of the tube under the boom they hang from." }
+[drum]
+at = { value = [21.0, 1.75], unit = "m", range = 1.0, class = "photo", tier = "layout", evidence = "A picture of a like crane [5]: the round drum beside the boom that feeds the cable to spreader or grab: along the boom, and beside it, level with a lower chord." }
+size = { value = [0.95, 0.55, 0.26, 0.04], unit = "m", class = "photo", tier = "cosmetic", evidence = "[5]: radius of its rims and of the cable on it, width, thickness of a rim." }
+[fine]
+eye = { value = 16, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Sides of an eye." }

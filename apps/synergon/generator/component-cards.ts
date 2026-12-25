@@ -3,8 +3,10 @@
 // library is the model's node of the same name (seal-package is C_seal_package).
 import { assembly, body, COMMON, declOf, lineage, read, resolve, typeOf, type Comp, type Library } from "@shared/components";
 import type { CardList, CardPart, CardPort, ComponentCard, Fact } from "../shared/component-card.ts";
-import type { Box, Manifest } from "../shared/manifest.ts";
+import type { Manifest } from "../shared/manifest.ts";
+import { sizeOf } from "../shared/surroundings.ts";
 import { ROOT } from "../tools/timeline.ts";
+import { PICTURES } from "./gallery-shape.ts";
 import { readJobs, strangeJoints } from "./jobs.ts";
 import apps from "../server/live-apps.json" with { type: "json" };
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -18,8 +20,9 @@ export const worded = (name: string) => {
   const s = name.split(".").at(-1)!.replace(/^[JCDS]_/, "").replace(/([a-z\d])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").toLowerCase().trim();
   return s.charAt(0).toUpperCase() + s.slice(1);
 };
-/** A part's name and what its maker wrote after it: "Headrest (leans with the back)", "Gas lift: the upper sleeve". */
-const named = (label: string) => { const m = /^([^(:]{3,}?)\s*[:(]\s*(.+?)\)?$/s.exec(label) ?? (label.length > 40 ? /^([^,]{8,40}),\s*(.+)$/s.exec(label) : null); return m ? { label: m[1]!, about: m[2]!.charAt(0).toUpperCase() + m[2]!.slice(1) + "." } : { label }; };
+/** A part's name and what its maker wrote after it: "Headrest (leans with the back)", "Gas lift: the upper sleeve". Cut only where both come out whole: after a colon what
+ *  follows holds whole brackets or none, and a bracket is the one that ends the label. "Base (aluminium) with its hub" has no such place and stays the name. */
+const named = (label: string) => { const m = /^([^(:]{3,}?)\s*(?::\s*((?:[^()]|\([^()]*\))+)|\(([^()]+)\))$/s.exec(label) ?? (label.length > 40 ? /^([^,()]{8,40}),\s*([^()]+)$/s.exec(label) : null), about = m?.[2] ?? m?.[3]; return about ? { label: m![1]!, about: about.charAt(0).toUpperCase() + about.slice(1) + "." } : { label }; };
 /** What it does, as the library states it, is the sentence under the name and no row of the list. */
 const told = (facts: Fact[]): { about?: string; facts: Fact[] } => { const f = facts.find((x) => x.name === "function"); return { ...(typeof f?.value === "string" ? { about: f.value } : {}), facts: facts.filter((x) => x !== f) }; };
 /** Several alike: the mass is stated for one, what they weigh together is worked out here. */
@@ -79,7 +82,10 @@ export function card(lib: Library, id: string, from?: string, edition?: BuiltEdi
       if ("from" in x && x.from) p.from = x.from; uses.set(p.id, x.params); for (const k of x.params) used.add(k);
     }
   }
-  const paths = new Set(m?.ways?.map((w) => w.param)), all = facts(lib, c, (n) => joints.has(n.split(".")[0]!) || paths.has(n)), by = new Map(all.map((f) => [f.name, f]));
+  // what it leaves open and a machine states for it as its part (what must be off before it there) is no gap in its own facts: it stands on that machine's card, under this part
+  const built = [...lib.comps.values()].flatMap((x) => [x, ...Object.values(x.types)]).flatMap((x) => Object.values(assembly(lib, x).parts).flatMap((p) => typeOf(lib, x, p) ?? [])).filter((t) => lineage(lib, t).includes(c));
+  const theirs = (n: string) => resolve(lib, c, n).status === "unset" && built.some((t) => resolve(lib, t, n).status !== "unset");
+  const paths = new Set(m?.ways?.map((w) => w.param)), all = facts(lib, c, (n) => joints.has(n.split(".")[0]!) || paths.has(n) || theirs(n)), by = new Map(all.map((f) => [f.name, f]));
   for (const p of parts) for (const k of uses.get(p.id) ?? []) { const f = by.get(k); if (f) p.facts.push(f); }
   const datums = new Map(m?.datums.map((d) => [d.id, d]));
   const ports: CardPort[] = Object.entries(b.ports).map(([name, p]) => {
@@ -88,25 +94,22 @@ export function card(lib: Library, id: string, from?: string, edition?: BuiltEdi
   });
   // where it runs, as an app's own section of the library says it: [carried.<app>] demo = "<key>", label = "..."
   const runs = b.carried.flatMap(({ owner, data }) => { const app = apps.apps.find((a) => a.id === owner), d = data as { demo?: unknown; label?: unknown }; return app && typeof d.demo === "string" ? [{ label: String(d.label ?? app.label), href: `${app.origin}/?demos=${encodeURIComponent(d.demo)}` }] : []; });
-  const there = b.carried.find((x) => x.owner === "leitbild")?.data as { name?: string; note?: string; values?: Record<string, { plant: number; why?: string }> } | undefined;
-  const plant = there && (there.name || there.note) ? { ...(there.name ? { name: there.name } : {}), ...(there.note ? { note: there.note } : {}), values: Object.entries(there.values ?? {}).map(([fact, v]) => ({ fact, plant: v.plant, ...(v.why ? { why: v.why } : {}) })) } : undefined;
-  const group = b.carried.find((x) => x.owner === "synergon" && x.data.group)?.data.group;
+  // what it is in Leitbild's plants: the reference plant says it at the top of [carried.leitbild], any other in a table of its own
+  type InPlant = { title?: string; name?: string; note?: string; values?: Record<string, { plant: number; why?: string }> };
+  const inPlant = ({ title, name, note, values = {} }: InPlant) => name || note ? [{ ...(title ? { title } : {}), ...(name ? { name } : {}), ...(note ? { note } : {}), values: Object.entries(values).map(([fact, v]) => ({ fact, plant: v.plant, ...(v.why ? { why: v.why } : {}) })) }] : [];
+  const said = b.carried.find((x) => x.owner === "leitbild")?.data ?? {}, others = Object.entries(said).filter(([key, x]) => key !== "values" && !!x && typeof x === "object" && !Array.isArray(x)).map(([, x]) => x);
+  const plants = [said, ...others].flatMap((x) => inPlant(x as InPlant));
+  const group = b.carried.find((x) => x.owner === "synergon" && x.data.group)?.data.group, load = b.carried.find((x) => x.owner === "synergon" && x.data.carries)?.data.carries as string | undefined;
+  if (load && !lib.comps.has(load)) throw new Error(`${id} carries ${load}, which the library does not have`);
+  const scene = b.carried.find((x) => x.owner === "synergon" && x.data.scene)?.data.scene;
   const box = m && sizeOf(m), drawn = (f: Fact) => Number(!!m?.parameters[f.name]), own = told(all.filter((f) => !used.has(f.name) && !m?.parameters[f.name]?.fact).sort((p, q) => drawn(p) - drawn(q)));      // a size that repeats a fact stands in the list once, as the fact; what only the drawing states (what a camera sees) comes last
   // two parts of one short name keep their whole ones
   for (const p of parts) { const short = named(p.label); if (!p.about && short.about && parts.filter((q) => named(q.label).label === short.label).length === 1) Object.assign(p, short); }
   return {
-    id, label: c.label ?? worded(id), ...own, ...(from === undefined ? { from: String(group ?? "Power plant"), shared: true as const } : { from }), ...(edition ? { release: edition.release, glb: edition.manifest.glb.sha256.slice(0, 12) } : {}),
+    id, label: c.label ?? worded(id), ...own, ...(from === undefined ? { from: String(group ?? "Power plant"), shared: true as const } : { from }), ...(edition ? { release: edition.release } : {}),
     ...(box ? { size: [0, 1, 2].map((i) => Math.round((box.max[i]! - box.min[i]!) * 1000) / 1000) as [number, number, number] } : {}),
-    parts, ports, ...(m?.ways ? { ways: m.ways } : {}), ...(m?.whole ? { whole: m.whole } : {}), ...(m?.work ? { work: m.work } : {}), ...(runs.length ? { runs } : {}), ...(plant ? { plant } : {}),
+    parts, ports, ...(load ? { carries: { id: load, facts: facts(lib, lib.comps.get(load)!) } } : {}), ...(m?.ways ? { ways: m.ways } : {}), ...(m?.whole ? { whole: m.whole } : {}), ...(m?.work ? { work: m.work } : {}), ...(runs.length ? { runs } : {}), ...(scene ? { scene: String(scene) } : {}), ...(plants.length ? { plants } : {}),
   };
-}
-
-/** How big a thing is drawn: what it is drawn standing on, a node tagged "surroundings" and what hangs under it, is no part of its size. */
-export function sizeOf(m: Pick<Manifest, "components" | "surfaces" | "totals">): Box {
-  const nodes = [...m.components, ...m.surfaces], by = new Map(nodes.map((x) => [x.id, x]));
-  const around = (id: string | null): boolean => !!id && (!!by.get(id)?.tags.includes("surroundings") || around(by.get(id)?.parent ?? null));
-  const kept = nodes.filter((x) => x.bbox && !around(x.id)).map((x) => x.bbox!);
-  return kept.length === nodes.filter((x) => x.bbox).length || !kept.length ? m.totals.bbox : { min: [0, 1, 2].map((k) => Math.min(...kept.map((b) => b.min[k]!))), max: [0, 1, 2].map((k) => Math.max(...kept.map((b) => b.max[k]!))) };
 }
 
 /** The units the plant simulation writes at the end of a value's name ("liquidDensityKgPerM3"), as a person reads them. */
@@ -131,8 +134,8 @@ function simulated(lib: Library, id: string): ComponentCard | undefined {
 const PLANT = join(ROOT, "..", "world", "src", "plugins", "process-plant", "library");
 const plantKinds = () => new Set(readdirSync(PLANT).filter((id) => { const f = join(PLANT, id, "component.toml"); return existsSync(f) && /process-plant = \{ kind = "/.test(readFileSync(f, "utf8")); }));
 /** Every component the library can show: each asset's last edition, the shared components that no asset shows, then the types of the plant simulation.
- *  `only`: the editions are those of one asset, so the jobs of the others have no model here to be held against, and are left out. */
-export function componentCards(editions: readonly BuiltEdition[], only?: string): ComponentCard[] {
+ *  `only`: the editions are those of these assets, so the jobs of the others have no model here to be held against, and are left out. */
+export function componentCards(editions: readonly BuiltEdition[], only?: readonly string[]): ComponentCard[] {
   const common = read([COMMON]), last = new Map(editions.map((e) => [e.asset, e])), cards: ComponentCard[] = [];
   for (const e of last.values()) cards.push(card(read([join(ROOT, "assets"), e.lifted, COMMON]), e.asset, common.comps.has(e.asset) ? undefined : "Workplace", e));
   for (const [id, c] of common.comps) {
@@ -150,20 +153,19 @@ export function componentCards(editions: readonly BuiltEdition[], only?: string)
   for (const x of cards) for (const w of x.release ? [] : x.within ?? []) {
     const host = cards.find((y) => y.id === w.id)!, at = host.parts.find((p) => p.id === w.part);
     if (!host.release || host.root || !at?.node) continue;
-    x.release = host.release; x.root = at.node; x.glb = host.glb;
+    x.release = host.release; x.root = at.node;
     for (const p of x.parts) { const node = host.parts.find((q) => q.id === w.part + "/" + p.id)?.node; if (node) p.node = node; }
     // what only the model tells apart (the two halves of a guard) comes with the part it belongs to
     for (const q of host.parts) { const above = x.parts.find((p) => p.node && p.node === host.parts.find((o) => o.id === q.parent)?.node); if (above && !x.parts.some((p) => p.node === q.node)) x.parts.push({ ...q, parent: above.id }); }
     const inside = host.ways?.filter((y) => x.parts.some((p) => p.node === y.node)); if (inside?.length) x.ways = inside;
     break;
   }
-  for (const [id, jobs] of readJobs(join(ROOT, "jobs"))) { if (only && id !== only) continue; const x = cards.find((c) => c.id === id); if (!x) throw new Error(`jobs/${id}: there is no component of that name`); if (!jobs.length) continue;
+  for (const [id, jobs] of readJobs(join(ROOT, "jobs"))) { if (only && !only.includes(id)) continue; const x = cards.find((c) => c.id === id); if (!x) throw new Error(`jobs/${id}: there is no component of that name`); if (!jobs.length) continue;
     const joints = x.root ? [] : editions.find((e) => e.release === x.release)?.manifest.joints ?? [], wrong = jobs.flatMap((j) => strangeJoints(j, joints).map((w) => `${j.id}, ${w}`)); if (wrong.length) throw new Error(`jobs/${id} does not fit the model:\n  ${wrong.join("\n  ")}`); x.jobs = jobs;
   }
   return cards.sort((a, b) => a.label.localeCompare(b.label));
 }
-/** The gallery's pictures (tools/component-pictures.ts), <component>.<model>.webp: the name says which model it shows, so that a new one has a new address. */
-export const PICTURES = join(ROOT, "viewer", "components"), pictureOf = (c: ComponentCard): string | undefined => c.glb && `${c.id}.${c.glb}.webp`;
+/** The gallery's pictures (tools/component-pictures.ts). What each one shows lies beside it (generator/gallery-shape.ts). */
 export const pictures = (): string[] => existsSync(PICTURES) ? readdirSync(PICTURES).filter((f) => f.endsWith(".webp")).sort() : [];
 export function cardList(cards: readonly ComponentCard[]): CardList {
   const made = new Map(pictures().map((f) => [f.split(".")[0]!, f]));

@@ -1,0 +1,29 @@
+# The air as it is drawn: arrows that move with it, far larger than anything in the air. Those in the cut stand just behind it; those that rise stand in front of the ribs, so that they
+# are seen where the baffle is cut away. Millimetres; heights from the underside of the pit's floor.
+[arrows]
+step = { value = 600, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from one to the next; the run moves them by so much and begins again." }
+front = { value = 30, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: so far behind the cut." }
+thick = { value = 12, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+notch = { value = 0.32, unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how deep the back of an arrow is cut, share of its length." }
+# rows: distance out from the axis and height of the first, width, length; and how many arrows each row has, one step apart
+inwards = { value = [[8900, 15400, 900, 420], [4700, 6150, 560, 360]], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: in the first cold duct: before its inlet, and into the pit." }
+inwards_count = { value = [2, 2], unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+duct = { value = [5750, 7000, 620, 420], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: down the first cold duct." }
+duct_count = { value = 13, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+down = { value = [3575, 1650, 190, 330], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: down the outer ring, on both sides." }
+down_count = { value = 8, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+under = { value = [1500, 800, 420, 380], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: under the baffle and below the vessel, on both sides." }
+under_count = { value = 3, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+out = { value = [4300, 7000, 420, 400], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: on the way to the stack." }
+out_count = { value = 10, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+stack = { value = [8100, 1000, 480], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: up the stack: height of the first, width, length." }
+stack_count = { value = 13, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+
+[rising]
+r = { value = 3308, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: middle of an arrow, between the ribs and the baffle." }
+size = { value = [330, 340], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width and length." }
+angles = { value = [174, 12], unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the first column and the step to the next, on the side that the cut takes away, and one more at each end behind it: the page takes away what lies wholly in front of the cut." }
+columns = { value = 17, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+low = { value = [2850, 3450], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: heights of the lowest rows; every other column stands half a step higher." }
+middle = { value = [4050, 4650], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the next." }
+high = { value = [5250], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the highest." }

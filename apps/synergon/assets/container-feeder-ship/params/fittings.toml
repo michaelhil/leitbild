@@ -1,0 +1,22 @@
+# What is seen only from near (src/fittings.ts): sockets under the boxes, vents, rafts, the stairs behind the tower, ladders. Places are told from the transom; heights from the design waterline.
+
+[socket]
+size = { value = [0.3, 0.24, 0.03], unit = "m", range = 0.05, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Own: the plate with the socket a twist lock sits in, one under each corner of a lowest box [length, breadth, height]. The boxes are locked by hand on ships of this kind [1]; it has no lashing bridges." }
+
+[vents]
+posts = { value = [[60.7, 9.3, 4.0, 5.0, 0.2], [60.7, 9.3, 5.0, 5.3, 0.38], [63.4, 9.3, 4.0, 5.0, 0.2], [63.4, 9.3, 5.0, 5.3, 0.38], [62.0, 4.2, 4.0, 4.8, 0.3], [62.0, 4.2, 4.8, 5.15, 0.5], [25.6, 9.4, 2.17, 3.1, 0.2], [25.6, 9.4, 3.1, 3.4, 0.36]], unit = "m", range = 0.8, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: mushroom vents of the holds between two hatches and of the engine room in the well, each a pipe and its cap [from the transom, to port, foot, head, radius]." }
+round = { value = 10, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: pieces round a vent." }
+
+[rafts]
+at = { value = [[10.0, 9.6, 5.23], [12.2, 9.6, 5.23], [12.2, -9.6, 5.23]], unit = "m", range = 1.5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the sheet lists three life rafts [1]; their places beside the tower are assumed [from the transom, to port, the deck's height]." }
+size = { value = [0.32, 1.35], unit = "m", range = 0.1, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Own: the canister of a raft for the crew [radius, length]." }
+round = { value = 12, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: pieces round a canister." }
+
+[stairs]
+plan = { value = [7.65, 8.8, 2.02, 3.0, 5.65, 6.8], unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the stair behind the tower, beside the stair trunk [from its after edge to the tower's wall, told from the transom; the inner landing's inner edge, the foot and the head of a flight, the outer landing's outer edge, to port]." }
+build = { value = [0.05, 0.22, 11], unit = "1", range = 0.05, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Own: thickness of plates in m, depth of a flight's side in m, steps a flight." }
+door = { value = [0.8, 2.05, 0.05], unit = "m", range = 0.1, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Own: a weathertight door [breadth, height, how far it stands out]." }
+
+[ladder]
+at = { value = [[9.28, 24.15, 29.3], [128.24, 10.0, 17.2]], unit = "m", range = 0.3, class = "photo", tier = "cosmetic", evidence = "A picture of a ship of the type [1]: a ladder on the after side of the foremast; the one on the main mast is assumed [from the transom, foot, head]." }
+build = { value = [0.2, 0.04, 0.35], unit = "m", range = 0.05, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Own: half its breadth, the thickness of its bars, drawn square, and from rung to rung." }

@@ -1,0 +1,18 @@
+# The light version for a train seen from a distance (spec/rig.toml [light], generator/light.ts): other numbers, only for records that say how finely
+# something is drawn (`fine = true` there). A size or a place cannot be given here; the build refuses it.
+
+[draw]
+inside = 0
+detail = 0
+doors = 1
+
+[nose]
+tall = 9
+columns = [0, 0.16, 0.32, 0.55, 0.63, 0.82, 1]
+pieces = [3, 1]
+
+[plough]
+pieces = 4
+
+[bogie]
+corners = 4

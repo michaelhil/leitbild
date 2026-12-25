@@ -15,7 +15,7 @@ import { figureMarks, type Mark } from "../viewer/src/assess-figure.ts";
 import { sayValue } from "../viewer/src/assess-geometry.ts";
 import { roomShapes, sayMeasured } from "../viewer/src/assess-room.ts";
 import { createViewingCheck } from "./assess.ts";
-import { loadRoomLibrary } from "./room-library.ts";
+import { loadEditions } from "./room-library.ts";
 import { newRoom } from "./room-model.ts";
 import { viewOf } from "./test-stored.ts";
 
@@ -61,7 +61,7 @@ test("a value just past an end of a band is shown with the decimals that say so;
 let catalog: RoomCatalog;
 beforeAll(async () => {
   const dir = mkdtempSync(join(tmpdir(), "synergon-assess-say-"));
-  catalog = (await loadRoomLibrary(join(dir, "build"))).catalog;
+  catalog = (await loadEditions(join(dir, "build"))).catalog;
   rmSync(dir, { recursive: true, force: true });
 }, 120_000);
 

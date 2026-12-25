@@ -1,0 +1,97 @@
+# The gantry over the lanes at a ferry terminal, which reads the tag in a car and its number plate as it drives under: one lattice beam over three lanes, on two short cross beams and
+# four lattice legs, with cameras and readers on top. One stands over all the lanes. Fictional in name only ("Grovberg PORTAL 18"). No drawing of one was found: where the legs stand
+# and how high the beam lies is read from an open height survey of a real one, and how it is built was judged by eye from street pictures of the same place. What is ours says so.
+# For understanding, planning and practice.
+#
+# Does the value set fit together? (own arithmetic, held by tests)
+#   width       lines of legs 18 m apart, less a foot plate of 0.5 m: 17.5 m clear. Three lanes whose middles are 5.4 m apart take 16.2 m.
+#   height      a car or lorry may be 4.5 m high [2]; 5.9 m under the beam leaves 1.4 m.
+label = "Toll gantry"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own judgement, where no document is named. No drawing of such a gantry was found."
+
+[properties]
+function = { value = "Reads who drives under it, so that nobody has to stop to pay. A reader calls the tag behind the windscreen by radio; cameras take the number plate of a car without a tag. It stands over all the lanes at the head of a ferry's waiting place.", label = "What it does" }
+make = { value = "Grovberg", label = "Make", class = "decided", evidence = "A fictional make and model that stands in for the real ones." }
+model = { value = "PORTAL 18", label = "Model", class = "decided", evidence = "PORTAL is Norwegian for a gantry over a road; 18 is the distance between its legs in metres. A fictional make and model that stands in for the real ones." }
+drawn = { value = "The beam, its legs and feet, the readers, the cameras, a cabinet and a pole. The cables, the loops in the road and the foundations are not drawn.", label = "What is drawn", class = "decided", evidence = "The scope of the component." }
+# what people look up first
+lanes = { value = "3 count", label = "Lanes under it", class = "document", evidence = "[1] The map draws one gantry over each of three lanes. In street pictures they are one, over all three." }
+lane-pitch = { value = "5.4 m", range = 0.8, label = "From the middle of one lane to the next", class = "assumed", evidence = "Ours: the map has 5.4 and 6.2 m [1]." }
+clear-width = { value = "17.5 m", range = 1.4, label = "Clear between the feet", class = "computed", evidence = "The lines of legs stand about 18 m apart in the height survey [3], less a foot plate of 0.5 m." }
+over-width = { value = "18.6 m", range = 1, label = "Over all, across the lanes", class = "assumed", evidence = "Ours: the beam reaches 0.1 m past the legs." }
+clear-height = { value = "5.9 m", range = 0.4, label = "Clear under the beam", class = "assumed", evidence = "Ours: the height survey's points along the beam lie 5.5 to 6.6 m over the road [3]. For a public road the rules ask for 4.9 m under a bridge, and 6.2 m under a structure that cannot take a blow from a vehicle [2]." }
+height = { value = "6.3 m", range = 0.4, label = "Top of the beam over the road", class = "assumed", evidence = "Ours: the clear height and a beam 0.4 m thick. The cameras stand 0.3 m higher." }
+beam-size = { value = "0.4 m", range = 0.1, label = "Beam, across", class = "assumed", evidence = "By eye, from street pictures." }
+greatest-vehicle = { value = "4.5 m", label = "Highest vehicle the roads are made for", class = "document", evidence = "[2] Section 5.4, page 143." }
+sources = { value = [
+  "[1] Open map, a toll gantry at a ferry terminal; its neighbours are beside it, https://www.openstreetmap.org/node/845403893, read",
+  "[2] Road authority's rules for the shape of roads and streets, 2023, https://kudos.dfo.no/dokument/1ad2bab7-f70f-4079-bb56-bdffdfe09b42, read",
+  "[3] Mapping authority's height model of the ground and what stands on it, https://ws.geonorge.no/hoydedata/v1/, read",
+], label = "Sources" }
+
+[carried.synergon]   # the heading it stands under
+group = "Ships and harbours"
+
+[types.beam]
+is = "machine-part"
+label = "Beam"
+[types.beam.properties]
+function = { value = "A square lattice of four tubes and thin bars, light and stiff enough to span all the lanes. It is bolted together from pieces of about 3 m." }
+material = "Steel, hot-dip galvanised"
+removable = false
+
+[types.supports]
+is = "machine-part"
+label = "Legs and cross beams"
+[types.supports.properties]
+function = { value = "At each end the beam lies on the middle of a short cross beam, which stands on two legs. Two legs one behind the other keep the gantry from tipping along the road in the wind." }
+material = "Steel, hot-dip galvanised"
+removable = false
+
+[types.feet]
+is = "machine-part"
+label = "Feet"
+[types.feet.properties]
+function = { value = "Four plates, each held to its foundation by four bolts." }
+material = "Steel, hot-dip galvanised"
+count = "4 count"
+removable = false
+
+[types.tag-readers]
+is = "machine-part"
+label = "Tag readers"
+[types.tag-readers.properties]
+function = { value = "One over each lane. It sends a radio signal down to the lane, and hears the answer of the tag behind a car's windscreen. That the flat units on the beam are these is our reading of them." }
+material = "Plastic housing over an antenna"
+count = "3 count"
+removable = false
+
+[types.cameras]
+is = "machine-part"
+label = "Cameras"
+[types.cameras.properties]
+function = { value = "Four, one to either side of each lane, looking down at the cars that come. They take the number plate. Each stands on the end of a thin tube that lies across the beam; what the small unit at its other end does was not found." }
+material = "Metal housing with a hood against rain"
+count = "4 count"
+removable = false
+daily-check = "Glass clean; no snow under the hoods."
+
+[types.cabinet]
+is = "machine-part"
+label = "Cabinet"
+[types.cabinet.properties]
+function = { value = "Where the cables from the units meet the ones in the ground: power and network. A thin pole stands beside it." }
+material = "Metal housing"
+removable = false
+
+[parts]
+beam = { is = "./beam" }
+supports = { is = "./supports" }
+feet = { is = "./feet" }
+tag-readers = { is = "./tag-readers" }
+cameras = { is = "./cameras" }
+cabinet = { is = "./cabinet" }

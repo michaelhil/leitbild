@@ -13,7 +13,7 @@ These rules apply across the repository. Module-local `AGENTS.md` files may add 
 - Plugin descriptors declare provenance and contribution identities; exact callable operations belong to the owning Module's Capability Registry. Do not derive vague plugin capabilities from contribution kinds.
 - The Host launches Module Definitions only through their published Capabilities; the Host's scene page starts a session through World's scene requests. Do not add a separate Host-owned demo catalog or hidden cross-Module launch logic.
 - Definitions, Resources, and Capabilities are the common orchestration model. Modules own Definition schemas and compilation, Resource state, Capability handlers, and ongoing automation. A Module may hand the expansion of library types in its Definitions to the shared component library package (`packages/components`); the Module still owns its schema, its compilation and the expanded result.
-- Reusable composition fragments belong to one Module. Do not add a universal fragment runtime, arbitrary inheritance, merge-patch language, or cross-Module fragment. The one exception is the shared component library in `packages/components`: one base per type, a use states only its differences, and the owning Module expands it when a Revision is published, so stored Revisions stay self-contained. The package is a pure model and reader with no Module state, runtime or app types. A change to it also lands in Synergon's checked copy. Its earlier names (`was`) and `follow` (an explicit conversion between releases that counts what it changed) are the one named exception to the rule below against aliases and migrations; a Module uses them only with the owner's word.
+- Reusable composition fragments belong to one Module. Do not add a universal fragment runtime, arbitrary inheritance, merge-patch language, or cross-Module fragment. The one exception is the shared component library in `packages/components`: one base per type, a use states only its differences, and the owning Module expands it when a Revision is published, so stored Revisions stay self-contained. The package is a pure model and reader with no Module state, runtime or app types. Synergon reads the same folder, so a change to it changes both sites. Its earlier names (`was`) and `follow` (an explicit conversion between releases that counts what it changed) are the one named exception to the rule below against aliases and migrations; a Module uses them only with the owner's word.
 - Workspace identity is carried in canonical URL paths; a scene or session link carries no Workspace: sessions live in the reserved one. Cookies must not select or override a Workspace.
 - Expensive Module runtimes remain lazy even though all core Modules are provisioned for every Workspace.
 - Use Bun 1.4.0 and TypeScript. Prefer functional modules, factory functions, explicit ports, and validated boundaries.
@@ -21,15 +21,22 @@ These rules apply across the repository. Module-local `AGENTS.md` files may add 
 - Do not add silent fallbacks, mocks in production, compatibility behavior, API versions, migrations, aliases, or legacy parsing. The wiki Archive's reference procedures are served to people as reference documents, marked as not written for this plant; they are content, not a runtime compatibility layer.
 - Commit each logical phase separately.
 - Before every commit on a branch: `bun run check:short`, with the slow test files of what you touched named after it (`scripts/slow-tests.json` lists them; it leaves them out). It is an ordinary job, about two minutes.
-- `bun run validate` is the whole check: every type check, bundle and test file, of the commit, in a clean copy, with the machine to itself. "Checking and releasing" below says when it is run. It leaves a receipt for exactly those files, on that machine, and a deploy ships only files that have one and tests nothing again.
+- `bun run validate` is the whole check: every type check, bundle and test file, of the commit, in a clean copy, with the machine to itself. "Checking and releasing" below says when it is run. It leaves a receipt for exactly those files, on that machine, and a deploy ships only files that have one and tests nothing again. In place of that receipt a release may stand on GitHub's passed run on `main`: of the same code, when nothing has run on it here, and only with a wiki that has already passed a whole check here.
 - A test that holds the clock to a limit stands in `READS_THE_CLOCK` (`scripts/validate.ts`): everything else runs side by side.
 
 ## Synergon (`apps/synergon`)
 
 - Synergon is a site of its own (synergon.mightwork.ai), not a Module of the Host. Its instructions, skills and agents are in `apps/synergon/CLAUDE.md` and `apps/synergon/.claude/`; start an agent that works on it in that folder.
 - It has its own whole check (`bun run check` there), receipt and release (`bun run deploy` there). Leitbild's checks, receipt and release leave the folder to it (`scripts/own-check.ts`).
-- It may use `packages/components`, `packages/street` and `packages/map`, never another app, and no app uses it (`bun run check:boundaries`). A change to those packages or to a root file of the install needs both short checks: `bun run check:short` here and `bun run check --short` in `apps/synergon`.
+- It may use `packages/components`, `packages/street`, `packages/map` and `packages/sea`, never another app, and no app uses it (`bun run check:boundaries`). A change to those packages or to a root file of the install needs both short checks: `bun run check:short` here and `bun run check --short` in `apps/synergon`.
 - Its `private/` and `work/` are never committed; no file under any `private/` folder may be tracked.
+
+## Leitfaden (`apps/leitfaden`)
+
+- Leitfaden plays films and tutorials at leitfaden.mightwork.ai, each under its own link. It is a site of its own, not a Module of the Host: one page
+  and plain files, no server program. It imports nothing of any other app or package, and none imports it (`bun run check:boundaries`).
+- Its instructions are in `apps/leitfaden/README.md`; its check (`bun run check`) and its release (`bun run release`) are its own, and Leitbild's leave
+  the folder to it (`scripts/own-check.ts`). Films and pieces are not in the repository.
 
 ## Checking and releasing
 

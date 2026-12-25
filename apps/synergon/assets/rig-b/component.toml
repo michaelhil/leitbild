@@ -6,3 +6,12 @@ roles = ["station"]
 [carried.synergon]
 display-centre = "S_mon_screen"
 located-by = { eye = ["seat.cushion_top_z_rear", "seat.eye_cushion_compression"], S_mon_screen = ["stand.monitor_centre"], S_ts_screen = ["pods.ts_base_xy", "pods.ts_base_height", "pods.ts_arm_length"] }
+
+# What the thing is: the sentence its card on the component page opens with.
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Our own description of the model; read from no source."
+
+[properties]
+function = { value = "A seated station for operating a machine from a distance: a seat on a platform, a console at each hand with a joystick and buttons, a touchscreen at the right hand, three pedals, and a wide curved monitor on a stand. Modelled from photographs of one station and the makers' sheets of its bought devices; most sizes are estimated or assumed, none has been checked with a tape, and how far the seat and the pedal tray adjust is assumed.", label = "What it does" }

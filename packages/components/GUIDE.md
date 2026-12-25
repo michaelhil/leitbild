@@ -128,8 +128,9 @@ tier = { seat-height = "layout" }
 
 ### What a component is in the plant
 
-A component that is also a part of Leitbild's reference plant says which, so that both apps lead to each other. World's
-tests hold every number to the plant (apps/world/tests/process-plant-shared-components.test.ts):
+A component that is also a part of one of Leitbild's plants says which, so that both apps lead to each other. For the
+reference plant it does so at the top of `[carried.leitbild]`, and World's tests hold every number to that plant
+(apps/world/tests/process-plant-shared-components.test.ts):
 
 ```toml
 [carried.leitbild]
@@ -139,7 +140,14 @@ note = "..."                       # optional: a remark; alone where the plant h
 [carried.leitbild.values]          # a fact of this component = the plant's number, in the fact's unit
 rated-flow = { plant = 1620, key = "nominalFlowKgPerS", times = 3.6 }       # the plant's key, and what turns it into that unit
 efficiency = { plant = 0.6, key = "hydraulicEfficiencyFraction", why = "..." }   # they differ by more than 3 %: say why
+inlet-temperature = { plant = 561.15, key = "initialCoolantInletTemperatureC", less = -273.15 }   # less: taken off after times (°C to K)
 ```
+
+A part of another plant says the same in a table with the name of that plant's World plugin, `[carried.leitbild.lfr-1]`, with `title = "LFR-01"`, the plant's name for the heading on the component's page; a component may carry several.
+
+Two more things an app's table may say, both read by Synergon's component page. `[carried.<app>]` with `demo = "<key>"` and
+`label = "..."`: where the component runs in that app, a featured demo the page links to. `[carried.synergon]` with
+`group = "..."`: the heading the component stands under in the gallery (without one, "Power plant").
 
 A joint may say `locked = true` (it is not offered to a scene) and `assumed = true` (the joint is an assumption, not seen
 on the thing: a locked one is offered all the same, "What a component offers a scene"). A joint's position is a length
@@ -260,15 +268,17 @@ scene that uses it. A property that gets another unit gets a new name as well, w
 
 ## Shared components
 
-`src/common` is a root of its own: the components both apps use, each described once (`read([COMMON, ...])`). Leitbild holds
-the master; Synergon's copy comes with its copy of this package and is never edited there. An app adds what is its own
+`src/common` is a root of its own: the components both apps use, each described once (`read([COMMON, ...])`). Both apps read
+it here; a fact is changed here, with what uses it. An app adds what is its own
 beside it: a plant, a 3-D shape, a job and a simulation each name the component and keep their own list of the facts they
 need. The component never lists its uses, so a new fact for one of them changes nothing for the others.
 
-- Its name is the real thing's, as somebody from the trade would say it (`coolant-pump-motor`, `vacuum-circuit-breaker`). Never a general word that
+- Its name is the real thing's, as somebody from the trade would say it (`coolant-pump-motor`, `medium-voltage-breaker`). Never a general word that
   another machine's part would want too (`motor`), and never the name of a type a plant simulation already has (`steam-generator`, `battery`):
   Synergon lists those beside it and refuses a name that is there twice. A part inside a machine keeps its short name (`motor = { is = "./motor" }`).
 - Every value has a `label`, a plain name a person reads. A value nobody publishes is declared and left unset.
+- `function` says in a sentence or two what the thing does (label "What it does"): Synergon's page shows it under the name, of the
+  machine and of each part. A machine may add `how-it-works` and warnings as texts of their own, each with a label.
 - **A part of a machine is a component of its own only when two machines, or a machine and a scene, use it.** Otherwise it is a local type
   inside its machine, however many facts it has: one thing, one place, seen once. (Twelve parts older than this rule, from
   `coolant-pump-motor` to `diesel-injector`, still have a folder each; Synergon's gallery shows them inside their machine only.)
@@ -276,8 +286,10 @@ need. The component never lists its uses, so a new fact for one of them changes 
   (`[types.spool-piece] is = "machine-part"`), named under `[parts]`. `off-first` lists the parts beside it that must be off
   before it can come out; a part that is a component of its own (a motor, its seals) gets it the same way, from the
   machine it stands in. `mass` is the mass of one piece and `count` how many there are; what they weigh together is worked out by whoever needs it.
-  `density` is stated where the part is not of steel. `daily-check` says in a sentence or two what is looked at on it every day, and when not to start. `before-lifting` and `before-refitting` list what must be so first, each a short sentence, in the order in
-  which they have to come true; `before-running` and `over-before-running` do the same for the whole machine. A job that does the
+  `density` is stated where the part is not of steel. `material` names what it is made of. `removable` says whether it can be taken out on site,
+  `leaves-open = true` that taking it out leaves an opening, `holds-pressure = true` that it holds back pressure until that is let off. `daily-check` says in a sentence or two what is looked at on it every day, and when not to start. `before-lifting` and `before-refitting` list what must be so first, each a short sentence, in the order in
+  which they have to come true; `before-running` and `over-before-running` do the same for the whole machine. A machine may state further lists of the kind under a name of
+  its own (`before-racking`, `before-opening`, `before-power`), for a step of a job that needs the whole list to be true. A job that does the
   work (Synergon's `jobs/`) uses the same sentences, word for word, and is checked against them and their order.
 - `sources` lists what was read, each entry `"[1] <title>, <link>, read"`, or `extract` when only a search engine's extract was seen. The evidence of a
   value of class `document` then begins with the key of its source, `"[1] 650 °F, 343 °C"`; a test refuses one without. Any other evidence may name a key too.

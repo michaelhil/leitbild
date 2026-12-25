@@ -1,0 +1,5 @@
+# The 3-D shape of the shared component of the same name (packages/components/src/common): its facts are stated there, once.
+roles = ["equipment"]
+# Tagged as surroundings on its page, and shown in a scene all the same: what is built round it wherever it stands.
+[carried.synergon]
+in-a-scene = ["C_pit", "C_fire_wall"]

@@ -1,5 +1,5 @@
 // How it looks: twenty drawn tiles in one texture array, one material for all that stands, one for the ground, one for panes, one for leaves.
-import * as THREE from "three"; import { RELIEF } from "./facts.ts"; import { N, SIZE } from "./paint.ts"; import { KIND, Batch, At, type C3, type Rnd } from "./town.ts";
+import * as THREE from "three"; import { RELIEF } from "./facts.ts"; import { N, SIZE } from "./paint.ts"; import { KIND, SASH, Batch, At, type C3, type Rnd } from "./town.ts";
 /** The surface textures (./paint.ts), without their pixels: those come from the painter, and nothing is drawn before (./world.ts `painted`). */
 export const tiles = () => Object.assign(new THREE.DataArrayTexture(null, N, N, Object.keys(KIND).length), { format: THREE.RGBAFormat, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, anisotropy: 8 });
 const COMMON = `precision highp sampler2DArray; uniform sampler2DArray tTiles; varying vec3 vWorld; varying vec2 vLies; varying vec4 vHow;
@@ -65,17 +65,21 @@ export function wire(thick: number, dot: { value: number }): THREE.MeshBasicMate
   m.onBeforeCompile = (s) => { s.uniforms.uDot = dot; s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nuniform float uDot; varying float vThin;").replace("#include <project_vertex>", `float off = length((modelViewMatrix * vec4(transformed, 1.)).xyz), need = max(${thick.toFixed(4)}, off * uDot * .55); transformed += normal * (need - ${thick.toFixed(4)}); vThin = ${thick.toFixed(4)} / need;\n#include <project_vertex>`); s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vThin;").replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.a *= vThin;"); };
   return m;
 }
-/** A pane of dark glass with one shade a hand behind it: a blind down to a height of its own, a curtain drawn to one side, or nothing; the sky lies over it. */
+/** A window's sash and glass on one flat sheet, which is all it takes: frame and bars in their colour, with the edges that show where one looks past them, and a hand's width behind
+ * them dark glass with one shade behind it: a blind down to a height of its own, a curtain drawn to one side, or nothing; the sky lies over it. Which bars: ./town.ts `fill`. */
 export function pane(): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ color: 0x000000, roughness: .04, vertexColors: true });
-  m.onBeforeCompile = (s) => { VERT(s, "vWn = normalize(mat3(modelMatrix) * normal);"); s.vertexShader = s.vertexShader.replace("varying vec4 vHow;", "varying vec4 vHow; varying vec3 vWn;"); s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vWorld, vWn; varying vec2 vLies; float hash(float n) { return fract(sin(n * 127.1) * 43758.5453); }`)
-    .replace("#include <color_fragment>", "diffuseColor.rgb = vec3(0.);").replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\nmaterial.specularColor = vec3(.11); material.specularColorBlended = vec3(.11);")
-    .replace("#include <emissivemap_fragment>", `vec2 size = vColor.xy; float me = vColor.z; vec3 N = normalize(vWn), T = normalize(cross(vec3(0., 1., 0.), N)), v = normalize(vWorld - cameraPosition); vec3 r = vec3(dot(v, T), v.y, max(-dot(v, N), .05));
-      vec3 c = mix(vec3(.030, .034, .038), vec3(.052, .048, .043), hash(me + 1.)) * (1. + .4 * smoothstep(.2, 1., vLies.y / size.y));
-      float tc = .08 / r.z; vec2 k = vLies + r.xy * tc; float pick = hash(me + 10.); vec3 cloth = mix(vec3(.80, .78, .72), vec3(.60, .58, .54), hash(me + 12.)) * (.40 + .1 * hash(me + 13.));
+  m.onBeforeCompile = (s) => { VERT(s, "vWn = normalize(mat3(modelMatrix) * normal);"); s.vertexShader = s.vertexShader.replace("varying vec4 vHow;", "varying vec4 vHow; varying vec3 vWn;"); s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vWorld, vWn; varying vec2 vLies; varying vec4 vHow; float hash(float n) { return fract(sin(n * 127.1) * 43758.5453); }
+/* how much of a dot at p the sash covers, a dot being d wide and high there */ float sash(vec2 p, vec2 d, vec2 size, int o) { float thin = (o & 16) != 0 ? ${(SASH.wide * .42).toFixed(5)} : ${(SASH.wide * .6).toFixed(5)}; vec2 n = vec2(float(o & 3), float((o >> 2) & 3)), e = min(p, size - p) - ${SASH.wide.toFixed(4)}, at = size / (n + 1.), b = abs(p - at * clamp(floor(p / at + .5), vec2(1.), max(n, vec2(1.)))); if ((o & 32) != 0) b.x = abs(p.x - size.x * .7); if ((o & 16) == 0) b.y = abs(p.y - size.y * .68); d = max(d, vec2(1e-5));
+  vec2 c = max(clamp(.5 - e / d, 0., 1.), min(clamp(.5 + (thin - b) / d, 0., 1.), 2. * thin / d) * min(n, vec2(1.))); return 1. - (1. - c.x) * (1. - c.y); }`)
+    .replace("#include <color_fragment>", `vec2 size = vColor.xy; float me = floor(vColor.z * 4096. + .5) / 4096. /* the same at every dot of a pane: its last digits are not */; vec3 N = normalize(vWn), T = normalize(cross(vec3(0., 1., 0.), N)), v = normalize(vWorld - cameraPosition); vec3 r = vec3(dot(v, T), v.y, max(-dot(v, N), .05));
+      int bars = int(vHow.x + .5); vec2 dot1 = fwidth(vLies); float front = sash(vLies, dot1, size, bars), edge = max(front, max(sash(vLies + r.xy * ${(SASH.deep / 2).toFixed(4)} / r.z, dot1, size, bars), sash(vLies + r.xy * ${SASH.deep.toFixed(4)} / r.z, dot1, size, bars))); diffuseColor.rgb = vHow.yzw * mix(.62, 1., front / max(edge, 1e-4)) * edge;`)
+    .replace("#include <roughnessmap_fragment>", "float roughnessFactor = mix(roughness, .7, edge);").replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\nmaterial.specularColor = vec3(mix(.11, .04, edge)); material.specularColorBlended = material.specularColor;")
+    .replace("#include <emissivemap_fragment>", `vec3 c = mix(vec3(.030, .034, .038), vec3(.052, .048, .043), hash(me + 1.)) * (1. + .4 * smoothstep(.2, 1., vLies.y / size.y));
+      float tc = ${(.08 + SASH.deep).toFixed(4)} / r.z; vec2 k = vLies + r.xy * tc; float pick = hash(me + 10.); vec3 cloth = mix(vec3(.80, .78, .72), vec3(.60, .58, .54), hash(me + 12.)) * (.40 + .1 * hash(me + 13.));
       if (pick < .55) { float down = size.y * (.12 + .55 * hash(me + 11.)); if (k.y > size.y - down && k.x > -.02 && k.x < size.x + .02) c = cloth * (.85 + .15 * smoothstep(size.y - down, size.y, k.y)); }
       else if (pick < .8) { float wide = size.x * (.22 + .2 * hash(me + 11.)), side = hash(me + 14.) < .5 ? k.x : size.x - k.x; if (side < wide) c = cloth * (.8 + .12 * sin(k.x * 55.)); }
-      totalEmissiveRadiance = c * 1.6;`); };
+      totalEmissiveRadiance = c * 1.6 * (1. - edge);`); };
   return m;
 }
 export { At }; export type { Rnd };

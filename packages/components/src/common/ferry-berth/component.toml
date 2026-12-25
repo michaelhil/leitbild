@@ -1,0 +1,370 @@
+# A Norwegian ferry berth for a large double-ended car ferry: the ferry quay bridge of the road authority's standard, 12 m wide and 18 m long, which is hinged on the
+# land and lies with its nose on the ferry; the two towers and cylinders that lift it when no ferry is in; the abutment it pushes against; and the side quay whose fender
+# wall the ferry lies along. Fictional in name only: the bridge is the standard one [1] [2], the berth is laid out by the authority's handbooks [3] [4] and rules [5],
+# for the water levels of one crossing [6]. For understanding, planning and practice; nothing here replaces the drawings of a real berth.
+#
+# Places are told in the berth's own frame: from the nose of the bridge towards the land, and over mean sea level.
+#
+# The flap between ferry and bridge is the ferry's: the bridge ends in a rigid front beam with a round nose, and the ferry's flap with its locking hook lands on it.
+#
+# Does the value set fit together? (own arithmetic, held by tests)
+#   length      605 + 155 mm behind the bearings, 12,115 to the lifting beam, 4,095 + 512 + 1,370 to the nose: 18,852 mm.
+#   weight      deck 34,416, girders 23,754, front beam 8,765, rear beam 5,389, lifting beam 3,287, railings 1,895 and 980 kg: 78,485 kg hang on the bearings.
+#   cylinders   79,957 kg with its middle 8.93 m from the bearings hang 12.115 m out: 289 kN on each of two cylinders; the handbook has 295.
+#               295 kN on the ring between a bore of 180 and a rod of 80 mm are 144 bar, as the handbook has it.
+#   speed       2 m a minute on two such rings take 82 l a minute; the pump gives 90.
+#   stops       down to lowest tide + 1.0 m at the nose is 5.0 degrees; the rules allow 7 with traffic. The rod travels 2.5 m of its 3.3 between the stops.
+#   water       a car deck 1.7 to 2.8 m over the water, at the water levels of twenty years, asks for 4.7 degrees down to 6.3 up.
+label = "Ferry berth"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own judgement, where no document is named. The standard draws the bridge and leaves towers, quay and fenders to each place."
+
+[properties]
+function = { value = "Lets cars, lorries and people cross between the land and the deck of a car ferry at any tide. The bridge hangs in its cylinders until the ferry has pushed into the berth, is lowered onto the ferry, and then floats with it.", label = "What it does" }
+make = { value = "Grovberg", label = "Make", class = "decided", evidence = "A fictional make and model that stands in for the real ones." }
+model = { value = "KAI 18", label = "Model", class = "decided", evidence = "KAI is Norwegian for quay; 18 is the bridge's length in metres. A fictional make and model that stands in for the real ones." }
+drawn = { value = "Bridge, bearings, lifting beam, towers, cylinders and abutment by the standard's drawings and model; side quay, fender panels and lamps by the handbook's rules and sketches. The hydraulic unit, pipes and cables, the barrier on land and the ferry's flap are not drawn.", label = "What is drawn", class = "decided", evidence = "The scope of the component." }
+# what people look up first
+bridge-length = { value = "18.852 m", label = "Bridge, over all", class = "document", evidence = "[1] Drawing ALL-03 of the 12 x 18 bridge." }
+bridge-width = { value = "12 m", label = "Bridge, width of the deck", class = "document", evidence = "[1] The widest of the standard's three; the rules ask for it on large crossings [3]." }
+bearing-to-nose = { value = "18.092 m", label = "From the bearings to the tip of the nose", class = "computed", evidence = "[1] The drawing's chain of sizes without the 760 mm behind the bearings." }
+rear-overhang = { value = "0.76 m", label = "Bridge behind its bearings", class = "document", evidence = "[1] 605 and 155 mm." }
+bridge-mass = { value = "78485 kg", range = 1500, label = "Weight of the bridge that moves", class = "computed", evidence = "[1] The drawing's list without the steel cast into the abutment and the two gates. The hydraulics are sized for 79,957 kg [4], which is 1,472 kg more: the range reaches it." }
+bridge-mass-lifted = { value = "79957 kg", label = "Weight the hydraulics are sized for", class = "document", evidence = "[4] Table of the standard bridges." }
+mass-middle = { value = "8.93 m", label = "Middle of the bridge's weight, from the bearings", class = "document", evidence = "[4] Table of the standard bridges." }
+quay-level = { value = "2.2 m", range = 0.15, label = "Top of abutment and side quay, and the deck with the bridge level, over mean sea level", class = "document", evidence = "[3] Table 2-1, guide level for this part of the country, given to the national height datum of its time. It is taken as mean sea level here: the present datum lies within a few centimetres of it [6]." }
+slope-limit = { value = "7 deg", label = "Steepest slope of the bridge with traffic, up or down", class = "document", evidence = "[5] 13.9.5.2." }
+slope-down = { value = "4.98 deg", range = 0.1, label = "Slope at the lowest working position", class = "computed", evidence = "The deck at the nose 1.0 m over lowest astronomical tide [3], on 18.09 m. The safety beam catches the bridge just below." }
+slope-up = { value = "7 deg", label = "Slope at the upper stop", class = "decided", evidence = "The rules' limit. The handbook asks for at least highest astronomical tide + 3.5 m at the nose [3], which is 5.0 degrees here; a car deck 2.65 m over the water needs 5.8 at the high water of twenty years." }
+twist-limit = { value = "5 deg", label = "Twist about its length that the bridge takes as the ferry rolls", class = "document", evidence = "[5] 13.9.5.1; beyond it the ferry lets go or leaves. Not drawn." }
+roadway-width = { value = "10.6 m", range = 0.1, label = "Roadway, between the walkway's railing and the far edge", class = "computed", evidence = "12.0 m less the walkway." }
+walkway-width = { value = "1.4 m", label = "Walkway", class = "document", evidence = "[1] Behind its own railing, on either side of the bridge." }
+railing-height = { value = "1 m", label = "Railings over the deck", class = "document", evidence = "[2] Both edge railings and the walkway's." }
+# the bridge's steel
+girder-gap = { value = "3 m", label = "Between main girders", class = "document", evidence = "[1] Five of them, A to E." }
+girder-depth = { value = "0.89 m", label = "Depth of a main girder", class = "document", evidence = "[1] [2] A rolled H section of the 900 series." }
+front-beam-length = { value = "1.37 m", label = "Front beam, along the bridge", class = "document", evidence = "[1] Drawing FB." }
+nose-diameter = { value = "0.508 m", label = "Nose: a tube across the front", class = "document", evidence = "[1] 508 by 32 mm, 12.3 m long, its top level with the deck." }
+nose-length = { value = "12.3 m", label = "Length of the nose tube", class = "document", evidence = "[2] From 150 mm outside one edge girder's middle to 150 mm outside the other's." }
+slot = { value = "0.37 m", label = "Slot for the ferry's locking hook, width", class = "document", evidence = "[1] Drawing FB, section A: a trough across the front beam, just seaward of the girders' ends." }
+slot-floor = { value = "0.18 m", label = "Bars across the slot, below the deck", class = "document", evidence = "[2] Three angle bars that the hook lies over; the hook is 0.15 m deep [5]." }
+bearing-depth = { value = "0.928 m", label = "Bearing axis below the deck", class = "document", evidence = "[2] A half-round bar of 200 mm under each girder's end." }
+lifting-beam-out = { value = "12.115 m", label = "Lifting beam, from the bearings", class = "document", evidence = "[1] Drawing ALL-03." }
+lifting-beam-length = { value = "13.13 m", label = "Lifting beam, long", class = "document", evidence = "[2] An H section of the 600 series under the girders." }
+apron-length = { value = "1 m", label = "Hinged plate from the bridge's rear onto the abutment", class = "document", evidence = "[2] 30 mm thick, on rods of 20 mm." }
+# towers and cylinders
+tower-gap = { value = "14.643 m", label = "Between the two lifting towers", class = "document", evidence = "[2] Shown for orientation: the standard does not draw the towers." }
+tower-ahead = { value = "0.05 m", label = "Towers landward of the lifting beam's middle", class = "document", evidence = "[2] Measured in the building model, where the towers are shown for orientation." }
+tower-diameter = { value = [0.813, 0.61], unit = "m", label = "Tower: tube below, tube above", class = "document", evidence = "[2] The same tube as the quay's piles, narrowed over the deck." }
+tower-top = { value = "6.26 m", label = "Top of a tower over the quay's level", class = "document", evidence = "[2] Measured in the building model, where the towers are shown for orientation." }
+pin-height = { value = "5.4 m", label = "Upper pin of a cylinder over the quay's level", class = "document", evidence = "[2] Measured in the building model, where the towers are shown for orientation." }
+eye-height = { value = "0.13 m", label = "Lower pin of a cylinder over the deck, on the lifting beam's end", class = "document", evidence = "[2] Measured in the building model, where the towers are shown for orientation." }
+pin-gap = { value = "13.02 m", label = "Between the two cylinders", class = "document", evidence = "[2] Measured in the building model, where the towers are shown for orientation." }
+cylinder-bore = { value = "0.18 m", label = "Cylinder: bore", class = "document", evidence = "[4] Table of the standard bridges." }
+rod-diameter = { value = "0.08 m", label = "Cylinder: rod", class = "document", evidence = "[4] Hung with the rod down, which eases maintenance [3]." }
+stroke = { value = "3.3 m", label = "Cylinder: stroke", class = "decided", evidence = "[3] The shortest of the usual ones (3.3, 3.6, 4.0 m); the tide here is small." }
+stroke-spare = { value = "0.03 m", label = "Least stroke that must be left over at the lower stop", class = "document", evidence = "[3] Chapter 2.4: so that a burst hose does not wreck the cylinder. Here 0.71 m is left." }
+cylinder-dead-length = { value = [0.425, 0.46], unit = "m", label = "A cylinder's length beyond its stroke, pin to pin: least and most", class = "document", evidence = "[4] Table of the standard bridges; 0.44 m is taken here." }
+safety-beam-ahead = { value = "0.394 m", label = "Safety beam's middle, seaward of the lifting beam's", class = "document", evidence = "[2] The building model." }
+cylinder-load = { value = "295 kN", label = "Load on one cylinder, bridge alone", class = "document", evidence = "[4] 354 kN with snow." }
+working-pressure = { value = "144 bar", label = "Oil pressure lifting the bridge", class = "document", evidence = "[4] 174 bar with snow; the system is built for 180." }
+pump-flow = { value = "90 l/min", label = "Oil flow of the main pump", class = "document", evidence = "[4] Table of the standard bridges." }
+lifting-speed = { value = "0.0333 m/s", label = "Speed of the cylinders (2 m a minute)", class = "document", evidence = "[4] 0.5 to 1 m a minute on the emergency circuit." }
+safety-beam-top = { value = "0.185 m", range = 0.05, label = "Top of the safety beam over mean sea level", class = "computed", evidence = "22 mm under the girders at its seaward edge and 35 mm at its middle, at the lowest working position. The building model shows it lower, for no place in particular [2]." }
+# the ferry it takes
+ferry-length-limit = { value = "150 m", label = "Longest ferry of the class", class = "document", evidence = "[3] Table 2-1, large crossings. The rules allow a ferry 4/3 as long as the quay [5], which is 147 m for this quay: the handbook's table goes a little past the rule." }
+ferry-car-deck = { value = "2.65 m", label = "Car deck of the ferry it is laid out for, over the water", class = "decided", evidence = "The ferry of this library." }
+ferry-lower-ledge = { value = "1 m", label = "Lower ledge of that ferry, over the water", class = "decided", evidence = "The ferry of this library." }
+ferry-beam = { value = "21 m", label = "Beam of the ferry it is laid out for, over its belting", class = "decided", evidence = "The ferry of this library. The handbook's class ends at 19 m; wider berths are drawn for their ferry [3]." }
+draught-limit = { value = "5 m", label = "Deepest draught", class = "document", evidence = "[3] Large crossings." }
+depth = { value = "6.67 m", range = 0.1, label = "Least depth of water in the berth, below mean sea level", class = "computed", evidence = "[3] Lowest tide, draught, 0.3 m trim, 0.25 m swell and 0.75 m to spare." }
+deck-height = { value = [1.7, 2.8], unit = "m", label = "Car deck over the waterline at the ferry's end, allowed", class = "document", evidence = "[5] 13.9.2.7." }
+recess = { value = [0.51, 0.6], unit = "m", label = "Shelf on the ferry that the nose lies on: along the ferry, from and to", class = "document", evidence = "[5] 13.9.2.2: at least 0.60 m below the car deck and two thirds of the bridge's width." }
+flap-length = { value = "1.5 m", label = "The ferry's flap", class = "document", evidence = "[5] 1.5 or 2.7 m, the same on every ferry of a crossing; hinged at the back of the recess, level with the car deck." }
+hook-breaks = { value = "300 kN", label = "Pull at which the ferry's locking hook breaks", class = "document", evidence = "[5] 13.9.2.3." }
+push = { value = "1000 kN", label = "Push of a berthing ferry on the nose, no traffic on the bridge", class = "document", evidence = "[5] Table 13.1, ferries of 2,000 to 4,000 t; 300 kN with traffic. A heavier ferry is judged on its own, and this berth's is heavier: the loads here are the class's, not that ferry's." }
+# side quay and fenders
+centre-distance = { value = "10.5 m", label = "From the bridge's centreline to the fenders' face", class = "decided", evidence = "Half the ferry's beam, set for this berth. About 8.5 m for the ferries of the handbook's class [3]." }
+quay-length = { value = "110 m", label = "Fender wall, from the bridge's front seaward", class = "document", evidence = "[3] Table 2-1, large crossings. Its rule of at least three quarters of the longest ferry gives 112.5 m: the table stays a little under its own rule." }
+quay-width = { value = "6 m", label = "Side quay, width", class = "document", evidence = "[3] At least." }
+pile-diameter = { value = "0.813 m", label = "Steel pipe piles", class = "decided", evidence = "The towers' tube [2], taken for the piles too. The handbook asks for at least 0.80 m for a pile anchored in rock [3]." }
+fender-levels = { value = [-0.5, 4.5], unit = "m", label = "Fender panels: bottom and top over mean sea level", class = "decided", evidence = "By the handbook's rule [3], half a metre past the ledges of the ferry (its lower ledge and its car deck, stated here), at the water levels of twenty years, to the nearest tenth. The handbook's guide levels for this part of the country, for the tide alone, are +0.5 and +3.5 m." }
+fender-clear = { value = "5 m", label = "No ferry strikes the side quay nearer the bridge's front than", class = "document", evidence = "[5] 13.9.3.3." }
+side-impact = { value = "2000 kN", label = "Blow of the ferry on the side quay's outer end", class = "document", evidence = "[5] Table 13.2, ferries of 2,000 to 4,000 t; half of it further in." }
+fender-energy = { value = "500 kN.m", label = "Energy a fender takes", class = "document", evidence = "[5] Table 13.2." }
+bollard-pull = { value = "800 kN", label = "Pull on a bollard", class = "document", evidence = "[5] Table 13.2; the bollard breaks before the quay does." }
+# the water at the crossing, over mean sea level
+tide-high = { value = "0.29 m", label = "Highest tide the sun and moon alone can raise", class = "computed", evidence = "[6] The place's level over chart datum, less mean sea level's 0.574 m over it." }
+tide-low = { value = "-0.37 m", label = "Lowest tide the sun and moon alone can leave", class = "computed", evidence = "[6] The place's level over chart datum, less mean sea level's 0.574 m over it." }
+high-water-yearly = { value = "1 m", label = "High water once a year, with weather", class = "computed", evidence = "[6] The place's level over chart datum, less mean sea level's 0.574 m over it." }
+low-water-yearly = { value = "-0.71 m", label = "Low water once a year, with weather", class = "computed", evidence = "[6] The place's level over chart datum, less mean sea level's 0.574 m over it." }
+high-water-20 = { value = "1.38 m", label = "High water once in twenty years", class = "computed", evidence = "[6] The place's level over chart datum, less mean sea level's 0.574 m over it." }
+low-water-20 = { value = "-0.97 m", label = "Low water once in twenty years", class = "computed", evidence = "[6] The place's level over chart datum, less mean sea level's 0.574 m over it." }
+high-water-200 = { value = "1.63 m", label = "High water once in two hundred years", class = "document", evidence = "[6] 0.57 m under the quay's level." }
+sources = { value = [
+  "[1] Road authority's standard drawings of the ferry quay bridge 12 x 18, type A, 2017, https://www.vegvesen.no/globalassets/fag/teknologi/bruer/standard-ferjekaibrutegninger-til-v433/standard-ferjekaibru-12x18-type-a.pdf, read",
+  "[2] The same bridge as a building model, with towers and abutment shown for orientation, https://www.vegvesen.no/globalassets/fag/teknologi/bruer/standard-ferjekaibrutegninger-til-v433/12x18-a.ifc, read",
+  "[3] Road authority's handbook on designing ferry quays, edition of 2017 (a newer one exists and was not read), https://www.vegvesen.no/globalassets/fag/handboker/hb-v431.pdf, read",
+  "[4] Road authority's handbook on the hydraulics and controls of ferry quays, undated, https://www.vegvesen.no/globalassets/fag/handboker/hb-v432.pdf, read",
+  "[5] Road authority's rules for designing bridges, edition of 2015 (a newer one exists and was not read), chapter 13.9 on ferry quays, https://www.vegvesen.no/globalassets/fag/handboker/hb-n400-bruprosjektering.pdf, read",
+  "[6] Mapping authority's water levels at the berth, https://vannstand.kartverket.no/tideapi.php?tide_request=locationlevels&lat=59.4136&lon=10.4900&refcode=CD&lang=nb, read",
+], label = "Sources" }
+
+[carried.synergon]   # the heading it stands under
+group = "Ships and harbours"
+
+# ---- the bridge
+[types.main-girders]
+is = "machine-part"
+label = "Main girders"
+[types.main-girders.properties]
+function = { value = "Five steel girders that span from the bearings on land to the ferry, or to the lifting beam when no ferry is in. Under each girder's land end a round bar rocks in a seat on the abutment: that line is the bridge's hinge." }
+material = "Steel, hot-dip galvanised"
+count = "5 count"
+mass = { value = "4750.8 kg", range = 475, class = "document", evidence = "[1] 23,754.0 kg for the five with their stiffeners and bearings." }
+removable = false
+daily-check = "Nothing lies in the gap at the abutment."
+
+[types.plate-deck]
+is = "machine-part"
+label = "Plate deck"
+[types.plate-deck.properties]
+function = { value = "Steel plate with folded troughs underneath, in four panels bolted to the girders. A rough coating keeps tyres and shoes from sliding when it slopes." }
+material = "Steel, coated"
+mass = { value = "34415.8 kg", range = 3400, class = "document", evidence = "[1] The drawing's list of weights." }
+density = { value = "1940 kg/m3", class = "computed", evidence = "Mean of what is drawn: the folded stiffeners under the plate are drawn solid." }
+removable = false
+daily-check = "Coating whole; no ice."
+
+[types.front-beam]
+is = "machine-part"
+label = "Front beam"
+[types.front-beam.properties]
+function = { value = "The bridge's end towards the ferry: a box across all girders with a thick round tube as its nose. The nose lies on the ferry's shelf and takes its push; the ferry's flap lands on the flat plate behind it and its hook drops into the slot." }
+material = "Steel, hot-dip galvanised"
+mass = { value = "8765 kg", range = 880, class = "document", evidence = "[1] The drawing's list of weights." }
+density = { value = "880 kg/m3", class = "computed", evidence = "Mean of what is drawn: the box and the nose tube are drawn solid." }
+removable = false
+daily-check = "Slot free of stones and ice."
+
+[types.rear-cross-beam]
+is = "machine-part"
+label = "Rear cross beam"
+[types.rear-cross-beam.properties]
+function = { value = "Ties the girders together over the bearings and passes the ferry's push to the rubber fenders behind it. Carries the hinged plate that covers the gap to the land." }
+material = "Steel, hot-dip galvanised"
+mass = { value = "5388.8 kg", range = 540, class = "document", evidence = "[1] With the hinged plate." }
+density = { value = "4900 kg/m3", class = "computed", evidence = "Mean of what is drawn: the end plates and the plate across them are drawn as one block." }
+removable = false
+
+[types.lifting-beam]
+is = "machine-part"
+label = "Lifting beam"
+[types.lifting-beam.properties]
+function = { value = "Crosses under the girders two thirds of the way out. A cylinder holds each of its ends. With the bridge on the ferry the cylinders float and carry nothing, or a set share of the weight." }
+material = "Steel, hot-dip galvanised"
+mass = { value = "3286.5 kg", range = 330, class = "document", evidence = "[1] The drawing's list of weights." }
+density = { value = "5800 kg/m3", class = "computed", evidence = "Mean of what is drawn: the boxes at its ends are drawn solid." }
+removable = false
+
+[types.bridge-railing]
+is = "machine-part"
+label = "Edge railings"
+[types.bridge-railing.properties]
+function = { value = "Keep vehicles and people on the bridge. Posts every 1.8 m, three rails." }
+material = "Steel, hot-dip galvanised"
+mass = { value = "1895.2 kg", range = 190, class = "document", evidence = "[1] Both together." }
+density = { value = "2800 kg/m3", class = "computed", evidence = "Mean of what is drawn: posts and rails are tubes, drawn solid." }
+removable = false
+
+[types.walkway-railing]
+is = "machine-part"
+label = "Walkway railing"
+[types.walkway-railing.properties]
+function = { value = "Parts the walkway from the roadway: posts, rails and mesh over a yellow foot rail. It can stand on either side of the bridge." }
+material = "Steel, hot-dip galvanised"
+mass = { value = "979.9 kg", range = 100, class = "document", evidence = "[1] The drawing's list of weights." }
+density = { value = "2150 kg/m3", class = "computed", evidence = "Mean of what is drawn: posts and rails are tubes, drawn solid." }
+removable = false
+
+# ---- what carries and holds it
+[types.abutment]
+is = "machine-part"
+label = "Abutment"
+[types.abutment.properties]
+function = { value = "The concrete block on land that the bridge is hinged on. Its seat carries the bearings, its back wall the rubber fenders that take the ferry's push." }
+material = "Reinforced concrete"
+mass = { value = "93300 kg", range = 10000, class = "computed", evidence = "[2] 38.9 m3 as it is drawn here; every place founds its own." }
+density = { value = "2400 kg/m3", class = "computed", evidence = "Reinforced concrete." }
+removable = false
+
+[types.bridge-fender]
+is = "machine-part"
+label = "Bridge fender"
+[types.bridge-fender.properties]
+function = { value = "A rubber cone bolted behind each girder, whose face bears on the abutment's wall. Squeezed by a berthing ferry it takes the blow so that neither bridge nor ferry does; it is squeezed a little too when the bridge slopes up, which is drawn as the cone sinking into its seat. Changed on site, one at a time, with the apron lifted." }
+material = "Rubber on steel"
+count = "5 count"
+mass = { value = "370 kg", range = 120, class = "computed", evidence = "[2] 1,863 kg for the five with their plates, as modelled." }
+density = { value = "2760 kg/m3", class = "computed", evidence = "Mean of what is drawn: rubber with its steel plates." }
+before-lifting = "Bridge hung in the towers' maintenance chains, as for any work under it; no ferry due."
+daily-check = "No tears in the rubber."
+
+[types.lifting-tower]
+is = "machine-part"
+label = "Lifting tower"
+[types.lifting-tower.properties]
+function = { value = "A steel tube driven like a pile on each side of the bridge. Its head carries a cylinder; a plate on its inner side guides the bridge sideways. The inner one is tied to the side quay, the outer one stayed back to the abutment." }
+material = "Steel, hot-dip galvanised"
+count = "2 count"
+mass = { value = "3700 kg", range = 1200, class = "computed", evidence = "Tubes of 12.5 and 10 mm wall from the dredged bottom to the top, with head and guide plate." }
+density = { value = "510 kg/m3", class = "computed", evidence = "Mean of what is drawn: the tubes are drawn solid, from the dredged bottom up." }
+removable = false
+
+[types.safety-beam]
+is = "machine-part"
+label = "Safety beam"
+[types.safety-beam.properties]
+function = { value = "Joins the two towers under the bridge. If a hose bursts, the bridge comes to rest on this beam before the cylinders reach their ends; it also passes side blows from the outer tower to the quay." }
+material = "Steel, hot-dip galvanised"
+mass = { value = "3080 kg", range = 300, class = "computed", evidence = "[2] An H section of the 550 series, 15.5 m long." }
+removable = false
+
+[types.tower-stay]
+is = "machine-part"
+label = "Tower stay"
+[types.tower-stay.properties]
+function = { value = "A steel tube that holds the outer tower against the abutment along the berth." }
+material = "Steel, hot-dip galvanised"
+mass = { value = "900 kg", range = 300 }
+density = { value = "930 kg/m3", class = "computed", evidence = "Mean of what is drawn: a tube, drawn solid." }
+removable = false
+
+[types.lifting-cylinder]
+is = "machine-part"
+label = "Lifting cylinder"
+[types.lifting-cylinder.properties]
+function = { value = "Hangs from a tower's head with its rod down to the lifting beam. Oil under the piston, round the rod, lifts the bridge; with the bridge on the ferry the oil runs free and the rod follows." }
+material = "Steel"
+count = "2 count"
+mass = { value = "550 kg", range = 180, evidence = "Barrel, rod, heads and oil." }
+density = { value = "3520 kg/m3", class = "computed", evidence = "Mean of what is drawn: barrel and rod with the oil." }
+before-lifting = "Hydraulic unit off and the pressure let off; bridge down on the safety beam or hung in the towers' maintenance chains; both pins out, hoses off and plugged."
+holds-pressure = true
+daily-check = "Dry rod, dry hoses."
+
+# ---- side quay
+[types.side-quay]
+is = "machine-part"
+label = "Side quay"
+[types.side-quay.properties]
+function = { value = "A concrete deck on steel pipe piles along one side of the berth. The ferry lies against its fender wall; the crew's bollards, ladders and lights stand on it." }
+material = "Reinforced concrete on steel piles"
+removable = false
+
+[types.fender-panel]
+is = "machine-part"
+label = "Fender panel"
+[types.fender-panel.properties]
+function = { value = "A steel shield faced with slippery plates, on legs that stand on the bottom, with rubber elements between it and the quay. The ferry's ledges (its belting, the two rubbing strakes along its sides) slide along the shields as it comes in." }
+material = "Steel, polyethylene, rubber"
+count = "13 count"
+mass = { value = "4500 kg", range = 1500 }
+density = { value = "785 kg/m3", class = "computed", evidence = "Mean of what is drawn: the shield is a welded box and the legs are pipes, drawn solid; with the rubber elements." }
+before-lifting = "No ferry in the berth; chains and the elements' bolts off; lifted from the quay with a crane."
+daily-check = "No plate torn off."
+
+[types.bollard]
+is = "machine-part"
+label = "Bollard"
+[types.bollard.properties]
+function = { value = "For the ferry's ropes when it lies over or the weather is hard: one at the outer end, one in the middle and one at the bridge's front. The usual has been 50 t at the outer end and 30 t for the others [3]; the rules reckon with a pull of 800 kN [5]." }
+material = "Cast steel, yellow"
+count = "3 count"
+mass = { value = "350 kg", range = 115 }
+density = { value = "5480 kg/m3", class = "computed", evidence = "Mean of what is drawn: cast hollow, drawn solid." }
+removable = false
+
+[types.rescue-ladder]
+is = "machine-part"
+label = "Rescue ladder"
+[types.rescue-ladder.properties]
+function = { value = "Reaches a metre below the lowest tide, so that a person in the water can climb out." }
+material = "Steel, hot-dip galvanised"
+count = "3 count"
+mass = { value = "90 kg", range = 30 }
+removable = false
+
+[types.machine-house]
+is = "machine-part"
+label = "Machine house"
+[types.machine-house.properties]
+function = { value = "Holds the hydraulic unit, the control cabinet and the radio receiver by which the ferry's crew runs the bridge." }
+material = "Timber on concrete"
+removable = false
+
+[types.light-mast]
+is = "machine-part"
+label = "Light mast"
+[types.light-mast.properties]
+function = { value = "7 m high, on a hinged foot so that it can be laid down. One lights the bridge, the others the side quay; they stand on the side away from the ferry." }
+material = "Steel, hot-dip galvanised"
+count = "3 count"
+mass = { value = "120 kg", range = 40 }
+density = { value = "1420 kg/m3", class = "computed", evidence = "Mean of what is drawn: a tube, drawn solid." }
+removable = false
+
+[types.signal-lamps]
+is = "machine-part"
+label = "Signal lamps"
+[types.signal-lamps.properties]
+function = { value = "Four lamps in a row that the ferry's crew sees from the wheelhouse and the deck: white, the emergency current from the ferry is right; yellow, a command arrives, for as long as its button is held; green, the bridge floats on the ferry. The handbook names no fourth colour [4]: red for a fault is assumed. Set so that no driver can take them for a traffic light." }
+material = "Lamp housings"
+count = "4 count"
+removable = false
+
+[types.marker-light]
+is = "machine-part"
+label = "Marker light"
+[types.marker-light.properties]
+function = { value = "A red light at the side quay's outer end, about a metre over the deck." }
+material = "Lamp housing"
+removable = false
+
+[types.roll-gate]
+is = "machine-part"
+label = "Roll gate"
+[types.roll-gate.properties]
+function = { value = "A railing of 3.3 m on a hinge post, with a wheel under its free end. Two belong to a bridge. Where they stand is not drawn in the standard: here they are drawn parked along the edge railings, one at each side's seaward end, from where each swings across to the ferry's side." }
+material = "Steel, hot-dip galvanised"
+count = "2 count"
+mass = { value = "59.7 kg", range = 6, class = "document", evidence = "[1] 119.4 kg for the two." }
+density = { value = "2450 kg/m3", class = "computed", evidence = "Mean of what is drawn: tubes, drawn solid." }
+removable = false
+
+[parts]
+main-girders = { is = "./main-girders" }
+plate-deck = { is = "./plate-deck" }
+front-beam = { is = "./front-beam" }
+rear-cross-beam = { is = "./rear-cross-beam" }
+lifting-beam = { is = "./lifting-beam" }
+bridge-railing = { is = "./bridge-railing" }
+walkway-railing = { is = "./walkway-railing" }
+abutment = { is = "./abutment" }
+bridge-fender = { is = "./bridge-fender" }
+lifting-tower = { is = "./lifting-tower" }
+safety-beam = { is = "./safety-beam" }
+tower-stay = { is = "./tower-stay" }
+lifting-cylinder = { is = "./lifting-cylinder" }
+side-quay = { is = "./side-quay" }
+fender-panel = { is = "./fender-panel" }
+bollard = { is = "./bollard" }
+rescue-ladder = { is = "./rescue-ladder" }
+machine-house = { is = "./machine-house" }
+light-mast = { is = "./light-mast" }
+signal-lamps = { is = "./signal-lamps" }
+marker-light = { is = "./marker-light" }
+roll-gate = { is = "./roll-gate" }

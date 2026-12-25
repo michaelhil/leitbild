@@ -56,6 +56,7 @@ export type WSOutbound =
   | { readonly type: 'agent_renamed'; readonly id: string; readonly oldName: string; readonly newName: string }
   | { readonly type: 'snapshot'; readonly rooms: ReadonlyArray<RoomProfile>; readonly agents: ReadonlyArray<AgentProfile>; readonly roomStates?: Record<string, RoomState>; readonly sessionToken?: string }
   | { readonly type: 'error'; readonly message: string }
+  | { readonly type: 'save_failed' }
   | { readonly type: 'delivery_mode_changed'; readonly roomName: string; readonly mode: DeliveryMode; readonly paused: boolean }
   | { readonly type: 'mute_changed'; readonly roomName: string; readonly agentName: string; readonly muted: boolean }
   | { readonly type: 'turn_changed'; readonly roomName: string; readonly agentName?: string; readonly waitingForHuman?: boolean }

@@ -1,0 +1,209 @@
+# Change the drive of the heavy rod while the rod stays in the core, and prove at the end that it still goes in. Written for understanding and planning.
+# Checked against the facts of the rods (shared/job.ts) and their 3-D model (tools/ways.ts).
+job = "Change the drive of the heavy rod"
+about = "The magnet has let go too slowly in the last test, so the whole drive is changed. The rod stays where it is safest: in the core. That is why this can be done without opening the reactor. When the rod is quite in, the iron at the head of its stem lies just under the gate in the foot of the drive. Then the gate can be shut, and the drive comes off above it. The work is only done when the rod has gone in three times, by the clock."
+basis = "No published list of steps for such a drive was found, and none is claimed here. Known in general: rods that hang on magnets, and tests in which their fall is timed. The gate under the drive, the order, the pressures, the people and the hours are our own, worked out from the facts of these rods. A plant has its own written steps for all of it."
+note = "Fictional rods in a fictional plant. The pictures do not show the other ten rods, the cables, the hoses for argon, the spindle of the gate, the slings and the stand for the old drive. The rod is moved here in one go; in truth it takes almost five minutes to draw it out. No maintenance planner has read this job yet. For understanding and planning, not for carrying out work."
+start = ["Reactor shut down, its lead kept at 400 °C, pumps at 20 %", "The four control rods in too, their motors locked", "New drive on site, complete, with its papers", "Crane with its smaller hoist of 20 t, slings and scale checked and marked with what they carry"]
+set = { J_gate = "0 mm", J_heavy_magnet = "0 mm", J_heavy = "1400 mm" }
+
+[things.cap]
+label = "Steel cap, bolted on the gate as a second barrier"
+over = "heavy-drive"
+wide = "236 mm"
+
+[gear.crane]
+label = "Smaller hoist of the crane, 20 t, with a weighing hook"
+carries = "20000 kg"
+
+[[step]]
+id = "all-in"
+do = "Read that all twelve shutdown rods are in"
+say = "Read every rod on its own end switch below the core, not on its drive. The drive only knows where its magnet stands. The switch of this rod must say in, and the one above must say not out. Then compare with the chain reaction: it has to be as low as it was calculated for twelve rods."
+show = ["heavy-rod", "light-rod", "end-switches"]
+cut = true
+then = ["All twelve shutdown rods in, each read on its own end switch"]
+wrong = "Somebody reads the position of the drives. They all say in, although one rod has stuck half way."
+facts = ["stroke", "rods-of-a-kind", "bank-effect"]
+who = ["2 operators", "1 reactor engineer"]
+hours = [0.5, 1]
+
+[[step]]
+id = "lock"
+do = "Take the current away and prove it"
+say = "Open the trip breakers, lock them and hang tags on them. That takes the current from all twelve magnets, so no rod can be drawn out while people work here. Take out the fuses of this drive too: those of the magnet, the motor and the position sensor. Then the electrician opens the cable box and measures that the cables are dead, with a tester tried before and after. Mark the cables, take them off and cap them."
+show = ["heavy-motor", "heavy-magnet"]
+hold = { ask = "Are all twelve rods in, and may the current be taken from all their magnets until this drive is changed?", by = "the shift supervisor", then = ["Trip breakers open, locked and tagged", "This rod written out of service in the log"] }
+critical = "From here on the reactor is held down by the rods that are in, and nobody can draw one of the twelve out."
+then = ["Fuses of this drive out", "Magnet and motor proved dead at the connector"]
+wrong = "Only the fuse of the motor is taken out. The magnet has a supply of its own."
+facts = ["rods-of-a-kind", "bank-effect"]
+who = ["1 electrician", "2 operators", "1 shift supervisor"]
+hours = [1, 2]
+
+[[step]]
+id = "gate-shut"
+do = "Shut the gate under the drive"
+say = "Turn the spindle by hand and count the turns. The slide has to go in all the way, 139 mm. If it stops early, stop too: the head of the stem stands in its way, and then the rod is not quite in. Shut, it parts the drive from the gas of the reactor, which comes from over the hot lead and carries traces of it. Let the argon out of the drive through the filter and fill it with clean argon, three times. Then let it down to the pressure of the air and watch for half an hour that it does not rise."
+set = { J_gate = "139 mm" }
+show = ["heavy-gate", "gate-slide"]
+then = ["Gate shut and tight, clean argon above it, no pressure left"]
+wrong = "The slide sticks, and somebody takes a longer lever. It bends the stem, and later the rod does not run."
+facts = ["gas-pressure"]
+who = ["2 mechanics", "1 operator", "1 radiation protection technician"]
+hours = [1.5, 3]
+
+[[step]]
+id = "bolts"
+do = "Undo the twelve bolts"
+say = "Hang the drive on the hook first, with the slings just tight, so that it cannot tip: it is 2.5 m high and stands on a foot 30 cm wide. The next drive is only 86 mm away. Hang a thick mat over that one. Then loosen the bolts crosswise. Argon is heavier than air and has no smell: everybody wears a gauge for oxygen."
+off = ["heavy-drive-bolts"]
+wrong = "The bolts come out first and the hook is fetched afterwards. A drive that tips falls against the drives beside it."
+facts = ["drive-height", "drive-width", "drive-pitch"]
+who = ["2 mechanics", "1 crane driver", "1 rigger"]
+hours = [1, 2]
+
+[[step]]
+id = "lift-off"
+do = "Lift the old drive off and put a cap on the gate"
+say = "Lift slowly and read the scale: about 190 kg, and no more: 180 of the drive and 7 of its magnet. If it shows more, something holds: stop and lower again. The magnet is not on the stem any more, so nothing may come along from below. When the foot is a hand's breadth up, look under it with a mirror: the slide must be shut. Then lift the drive over its neighbours, carry it away and lay it on its stand. Bolt the steel cap on the gate at once."
+off = ["heavy-drive"]
+on = ["cap"]
+lift = "crane"
+hold = { ask = "Is the gate shut and tight, is there no pressure left in the drive, and does one person alone give the signs to the crane?", by = "the shift supervisor", then = ["Gate shut and tight, clean argon above it, no pressure left"] }
+critical = "Until the cap is on, the slide alone keeps the air out of the reactor. Air turns lead into slag, and slag clogs the narrow throttles in which the rods run."
+wrong = "The drive is swung aside as soon as it hangs free. It knocks the one beside it."
+facts = ["lift-mass", "drive-height", "drive-pitch", "gas-pressure"]
+who = ["2 mechanics", "1 crane driver", "1 rigger", "1 shift supervisor", "1 radiation protection technician"]
+hours = [1, 2]
+
+[[step]]
+id = "old-seal"
+do = "Take the old metal seal away"
+say = "It lies round the cap and comes off with two hooks. Wipe it with a wet cloth and put it into a bag: there may be dust of lead on it, and that is a poison. Never blow it away."
+off = ["heavy-gasket"]
+show = ["heavy-gate"]
+wrong = "A hook slips and scratches the seat."
+who = ["2 mechanics"]
+hours = [0.5, 0.5]
+
+[[step]]
+id = "seat"
+do = "Clean the seat and lay in a new seal"
+say = "Wipe the seat, look along it with a lamp and feel round it with a fingertip through the glove. A scratch across it lets argon out for years. Then lay in the new seal. The cap stays on."
+on = ["heavy-gasket"]
+then = ["Seat clean, new seal in place"]
+wrong = "The old seal still looks good and goes in once more."
+facts = ["gas-pressure"]
+who = ["2 mechanics"]
+hours = [0.5, 1]
+
+[[step]]
+id = "bench"
+do = "Try the new drive before it goes on"
+say = "Stand it in the test frame, with an iron disc like that of the stem. In the lead the rod pulls with about 30 kg. Hang on 45 kg and run the magnet all the way down and up: it has to hold them. Then hang on 25 kg, less than the rod, and cut the current ten times. It must let go within 0.2 s each time. A light weight lets go last, so this is the hard test. The old drive let go too slowly."
+show = ["heavy-gasket"]
+then = ["New drive tried on the bench: its magnet lets go within 0.2 s"]
+wrong = "The magnet is tried with the 45 kg only. They pull it off quickly, and a slow magnet passes."
+facts = ["heavy-force", "delay", "stroke"]
+who = ["1 electrician", "1 mechanic"]
+hours = [2, 4]
+
+[[step]]
+id = "lower"
+do = "Take the cap off and set the new drive on"
+say = "Bring its magnet right up and lock it there. Hang the drive over the gate first, and only then take the cap off: so the slide lies bare for minutes and not for hours. Lower it by hand signals, straight down, with the cable box to the right. Two pins in the gate lead it. Watch the gap to the drives beside it all the way."
+off = ["cap"]
+on = ["heavy-drive"]
+lift = "crane"
+hold = { ask = "Is the slide still shut, is the new seal in place, and has the new magnet let go in every trial?", by = "the shift supervisor", then = ["Gate shut and tight, clean argon above it, no pressure left"] }
+critical = "While the cap is off, the slide alone keeps the air out, and 190 kg hang over it."
+wrong = "The magnet stands low. It comes down on the slide before the foot is on its seat."
+facts = ["lift-mass", "drive-pitch"]
+who = ["2 mechanics", "1 crane driver", "1 rigger", "1 shift supervisor"]
+hours = [1, 2]
+
+[[step]]
+id = "bolts-on"
+do = "Bolt it down, fill it with argon and connect the cables"
+say = "Tighten the twelve bolts crosswise in three rounds, and only then take the slings off. Draw the air out of the drive and fill it with argon, three times, until less than 0.01 % of oxygen is left. Bring it to the pressure of the reactor, shut the supply and read for an hour whether it falls. Then connect the cables by their marks and measure their insulation."
+on = ["heavy-drive-bolts"]
+then = ["Argon tight at the foot of the drive, measured for an hour", "Cables on by their marks, and the insulation measured"]
+wrong = "The air is not drawn out, because it is so little. When the gate opens it goes down into the lead."
+facts = ["gas-pressure"]
+who = ["2 mechanics", "1 electrician", "1 operator"]
+hours = [3, 5]
+
+[[step]]
+id = "power"
+do = "Give the current back"
+say = "Count the tools and take the mat off the drive beside it. Everybody leaves the lid. Put the fuses back. Then the electrician takes locks and tags off the trip breakers and closes them, and says so to the control room. No magnet gets its current yet: the control room does that, one by one."
+hold = { ask = "Has everybody left the lid, are the tools counted, and is every line of the list signed?", by = "the shift supervisor", then = ["Nobody at the drives, tools counted"] }
+critical = "From now on rods can be drawn out again, all twelve."
+needs = ["before-running"]
+ends = ["Fuses of this drive out", "Trip breakers open, locked and tagged"]
+show = ["heavy-drive", "heavy-motor"]
+wrong = "Somebody is still on the lid to look for a spanner."
+who = ["1 electrician", "1 shift supervisor", "2 operators"]
+hours = [0.5, 1]
+
+[[step]]
+id = "gate-open"
+do = "Open the gate"
+show = ["heavy-gate", "gate-slide"]
+say = "Turn the spindle back until the slide stands at its mark, all 139 mm. The pressures above and below are the same, so it goes easily. Lock the spindle there: a slide that creeps shut would catch the rod on its way in. Read the pressure once more for ten minutes."
+set = { J_gate = "0 mm" }
+wrong = "The spindle is left a few turns short. The rod goes up past the slide, and hangs on it when it comes down."
+facts = ["gas-pressure"]
+who = ["2 mechanics", "1 operator"]
+hours = [0.5, 0.5]
+
+[[step]]
+id = "fetch"
+do = "Send the magnet down to the rod"
+say = "The motor turns the screw and lets the magnet down, 1.4 m in almost five minutes. When it touches the head of the stem, give it current. Raise it 5 cm and read how hard the motor has to turn. It has to carry about 23 kg, no more. Of the 209 kg of the rod 29 are left in lead of 400 °C, and the stem, which floats, takes 6 off. The lower end switch must now say that the rod is no longer quite in. Then lower it again."
+set = { J_heavy_magnet = "1400 mm" }
+then = ["Magnet carries the rod, and its weight is right"]
+wrong = "The motor turns easily, and everybody is glad. The magnet has come up without the rod."
+facts = ["heavy-mass", "heavy-force", "lift-speed"]
+who = ["2 operators", "1 reactor engineer"]
+hours = [0.5, 1]
+
+[[step]]
+id = "draw-out"
+do = "Draw this one rod out"
+say = "Only this one. The other eleven stay in, and nobody touches their switches. Somebody watches the counters of the chain reaction all the way, with a hand at the shutdown button. When the upper end switch says out, stop. Compare it with the position sensor: the two must agree within 1 cm."
+set = { J_heavy = "0 mm", J_heavy_magnet = "0 mm" }
+hold = { ask = "Has it been calculated that the reactor stays shut down with this rod all the way out, even if one more came out by mistake?", by = "the reactor engineer", then = ["The reactor stays shut down with this rod all the way out, confirmed by the reactor engineer"] }
+critical = "A rod that takes up to 0.45 % from the chain reaction leaves the core."
+needs = ["before-drawing-out"]
+ends = ["All twelve shutdown rods in, each read on its own end switch"]
+wrong = "A second rod is drawn out at the same time, because it is due for its test too."
+facts = ["best-rod-effect", "bank-effect", "lift-speed", "stroke"]
+who = ["2 operators", "1 reactor engineer"]
+hours = [0.5, 1]
+
+[[step]]
+id = "drop"
+do = "Let it go, three times, by the clock"
+say = "Give the order with the same button that shuts the reactor down, not with a switch on the test desk. The clock runs from the order until the lower end switch says in. In lead of 400 °C and with the pumps at 20 % that should be about 2.5 s; 3 s is the limit. Write the time down, fetch the rod and do it twice more. All three times have to be alike within 0.2 s."
+set = { J_heavy = "1400 mm" }
+then = ["Rod in within 3 s of the order, timed three times"]
+wrong = "The first time was 2.9 s, below the limit, and that is enough for them. Last year it was 2.5: something slows the rod."
+facts = ["test-fall", "limit", "delay", "heavy-fall"]
+who = ["2 operators", "1 reactor engineer"]
+hours = [1, 2]
+
+[[step]]
+id = "hand-back"
+do = "Hand the rod back"
+say = "All twelve rods are in again. The shift supervisor writes this one back into service. The three times go into the log beside those of the last years. One thing stays open: with the pumps at full speed and lead of 550 °C this drive has not let go yet. By our sum the rod needs as long as today, about 2.5 s. It is timed again when the reactor is next shut down."
+needs = ["before-startup"]
+ends = ["This rod written out of service in the log"]
+hold = { ask = "Are the three times alike, and not slower than those of the last years?", by = "the reactor engineer", then = ["Rod in within 3 s of the order, timed three times"] }
+critical = "From here on the plant counts on this rod."
+show = ["heavy-drive", "heavy-rod"]
+wrong = "Only the best of the three times is written down."
+facts = ["limit", "test-fall", "bank-effect"]
+who = ["1 shift supervisor", "1 reactor engineer", "2 operators"]
+hours = [0.5, 0.5]

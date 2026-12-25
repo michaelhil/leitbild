@@ -12,30 +12,30 @@
 
 asset = "safety-injection-accumulator"
 title = "Safety injection accumulator"
-frame = "Metres, right-handed, Z up. The origin is on the tank's axis, at the lower end of its straight part; X points along the line to the loop."
+frame = "Metres, right-handed, Z up. The origin is on the tank's axis, at the lower end of its straight part, 2.75 m above the floor; X points along the line to the loop."
 groups = ["tank", "line"]
 stage = { min = [-2.1, -1.9, -2.9], max = [6.4, 1.9, 5.9] }
 
 [materials]
-tank_paint     = { color = "#8fa0a6", metallic = 0.1, roughness = 0.55 }     # painted carbon steel
-skirt_paint    = { color = "#6b7f89", metallic = 0.05, roughness = 0.6 }
-concrete       = { color = "#a29f98", metallic = 0.0, roughness = 0.92 }
-stainless      = { color = "#b9bfc3", metallic = 0.7, roughness = 0.38 }     # pipes
+tank_paint     = { color = "#8a989d", metallic = 0.0, roughness = 0.55 }     # painted carbon steel
+skirt_paint    = { color = "#8a989d", metallic = 0.0, roughness = 0.55 }     # the tank's paint: one welded piece
+concrete       = { color = "#93918b", metallic = 0.0, roughness = 0.95 }
+stainless      = { color = "#b9c2c9", metallic = 0.75, roughness = 0.35 }     # pipes
 cast_steel     = { color = "#8d9394", metallic = 0.55, roughness = 0.55 }    # valve bodies
 cover_steel    = { color = "#a5a08f", metallic = 0.5, roughness = 0.5 }      # cover of the check valve, told apart from the body
-hard_facing    = { color = "#e0dccf", metallic = 0.8, roughness = 0.25 }     # what seals
-flap_steel     = { color = "#d08a2e", metallic = 0.2, roughness = 0.45 }     # the two flaps: tinted, so that they are found at once
-bright_steel   = { color = "#d3d7d9", metallic = 0.9, roughness = 0.22 }     # stem
-drive_paint    = { color = "#3f6f8f", metallic = 0.0, roughness = 0.55 }
-valve_paint    = { color = "#a8553f", metallic = 0.05, roughness = 0.55 }
-fastener       = { color = "#4c5054", metallic = 0.6, roughness = 0.48 }
+hard_facing    = { color = "#d0ccc0", metallic = 0.75, roughness = 0.36 }     # what seals
+flap_steel     = { color = "#c8913f", metallic = 0.2, roughness = 0.5 }     # the two flaps: tinted, so that they are found at once
+bright_steel   = { color = "#c3c8ca", metallic = 0.85, roughness = 0.34 }     # stem
+drive_paint    = { color = "#6f8794", metallic = 0.0, roughness = 0.55 }
+valve_paint    = { color = "#8f6a5e", metallic = 0.0, roughness = 0.55 }
+fastener       = { color = "#8f9294", metallic = 0.75, roughness = 0.42 }
 gasket         = { color = "#303234", metallic = 0.2, roughness = 0.6 }
 instrument     = { color = "#59656b", metallic = 0.1, roughness = 0.5 }
 loop_steel     = { color = "#7d8488", metallic = 0.5, roughness = 0.5 }
-water_blue     = { color = "#2f7fbf", metallic = 0.0, roughness = 0.4 }
-water_hot      = { color = "#b5483a", metallic = 0.0, roughness = 0.5 }      # the reactor's water
-arrow_blue     = { color = "#0f5fa8", metallic = 0.0, roughness = 0.5 }
-bead_white     = { color = "#eef3f5", metallic = 0.0, roughness = 0.4 }
+water_blue     = { color = "#5b8cab", metallic = 0.0, roughness = 0.45 }
+water_hot      = { color = "#a9594a", metallic = 0.0, roughness = 0.5 }      # the reactor's water
+arrow_blue     = { color = "#3f6f94", metallic = 0.0, roughness = 0.5 }
+bead_white     = { color = "#dfe0db", metallic = 0.0, roughness = 0.45 }
 
 [nodes]
 C_safety_injection_accumulator = { label = "Safety injection accumulator", assembly = true }

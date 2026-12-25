@@ -1,0 +1,33 @@
+# Mast, boom, the car at the mainsail's head and the motoring cone.
+# Places on the mast are metres along it from its foot, and behind its middle line. "Sail plan": the component's source [15].
+
+[mast]
+top = { value = 16.42, unit = "m", fact = "air-draught", class = "document", tier = "critical", evidence = "The component's fact: its top above the water." }
+foot = { value = [0.73, 1.69], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Sail plan: where the mast stands on the cabin roof: ahead of the middle of the hull, above the water. 4.45 m behind the stem." }
+rake = { value = 2.7, unit = "deg", range = 0.3, fact = "mast-rake", class = "photo", tier = "layout", evidence = "The component's fact." }
+section = { value = [0.095, 0.0625], unit = "m", class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "Own: half the mast's section along and across the boat. Sections of 190 by 125 mm carry rigs of this size; this one's is not published." }
+taper = { value = [2, 0.6], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: over its top 2 m the mast narrows to this share." }
+spreaders = { value = [[4.62, 0.51, 1.34], [9.02, 0.38, 0.98]], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Sail plan: each pair of spreaders: where on the mast, how far its tips lie behind the mast and how far out. Swept aft by 21 degrees; 6.3 and 10.7 m above the water." }
+spreader = { value = 0.02, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of a spreader as drawn." }
+hounds = { value = 15, unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Sail plan: the forestay and the upper shrouds meet the mast this high above the water: nine tenths of its height above the deck." }
+facets = { value = 14, unit = "count", fine = true, class = "invented", tier = "cosmetic", evidence = "Facets round the mast and round the boom." }
+
+[boom]
+high = { value = 2.95, unit = "m", fact = "boom-height", class = "photo", tier = "layout", evidence = "The component's fact: the boom's top above the water." }
+length = { value = 4.45, unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Sail plan: from the mast to the boom's end." }
+neck = { value = 0.06, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the pin the boom swings on stands this far behind the mast." }
+section = { value = [0.08, 0.05], unit = "m", class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "Own: half the boom's height and width." }
+swing = { value = 66, unit = "deg", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own geometry: a little before the mainsail lies on the spreaders, which are swept aft, and the boom on the shrouds behind them." }
+neutral = { value = 12, unit = "deg", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: drawn as on a close reach, the wind from starboard: the boom a little to port." }
+kicker = { value = [0.85, 1.25, 0.022], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Sail plan: the rod under the boom: how far below the boom it stands on the mast, how far along the boom it ends, its radius." }
+sheet = { value = [4.28, 0.13], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Sail plan: where the mainsheet holds the boom: from the mast, and below the boom's middle line." }
+
+[halyard]
+car = { value = [0.12, 0.02, 0.18], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the car at the mainsail's head that runs in the mast's groove: its size along and across the boat and in height." }
+low = { value = 0.3, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: with the sail lowered the car stands this far above the boom, on top of the folds." }
+
+[cone]
+size = { value = [0.165, 0.47], unit = "m", fact = ["", "cone-height"], class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The component's facts, our own estimate there: half its width and its height." }
+at = { value = [2.2, 1.46], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: lowered it lies on the foredeck here, ahead of the middle of the hull and above the water. The rule asks for it forward where it can best be seen." }
+hoist = { value = 3.5, unit = "m", range = 0.5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: it is hoisted on a spare halyard 2 to 4 m above the foredeck." }
+shown = { value = 0.5, unit = "m", class = "invented", tier = "cosmetic", evidence = "Lowered further than this the cone is not there: it is stowed below." }

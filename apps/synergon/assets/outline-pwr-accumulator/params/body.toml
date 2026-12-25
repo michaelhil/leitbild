@@ -1,0 +1,4 @@
+# A round tank of LD-01 in outline: water under gas pressure that pours into the reactor when its pressure falls. Lists name their numbers in the evidence, in order; "own" is our choice.
+[body]
+sphere = { value = [2.45, 4.15], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "radius published within 1 cm, for 56.6 m3 inside; height of its middle calculated." }
+leg = { value = [0.14, 1.5, 3], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: radius, distance from the middle, height." }

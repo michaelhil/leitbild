@@ -1,0 +1,13 @@
+# The light version, for a wall seen from a ferry far off (spec/rig.toml [light], generator/light.ts): only records with `fine = true` there.
+
+[deck]
+edge = 0
+
+[piles]
+corners = 8
+
+[panel]
+corners = 6
+
+[railing]
+corners = 4

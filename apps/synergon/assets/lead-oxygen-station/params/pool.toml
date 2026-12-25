@@ -1,0 +1,16 @@
+# The whole pool, 9 times smaller, so that one sees where the two stations stand and which third of the lead stands still. No part of the station. Sizes are LFR-01's layout in truth;
+# the source makes them smaller. Millimetres, heights from the top of the lid.
+
+[pool]
+at = { value = [1360, -760], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where the top of its lid stands." }
+scale = { value = 9, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: so many times smaller." }
+vessel = { value = [2990, 3040, -6660, -7400], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01 layout: 6.0 m inside; lowest point. Own: the bottom is drawn a little flatter than it is." }
+lid = { value = [3300, 1500, -400], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01 layout: thickness. Own: how much of it is shown." }
+barrel = { value = [1420, 1480, -7050], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01 layout: two shells round the core." }
+levels = { value = [-1400, -2100, -4800], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01 layout: cold lead, hot lead, and the outlets of the pumps, above which the lead stands still." }
+core = { value = [-6650, -5350], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01 layout." }
+sheet = { value = [120, 180], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far behind the cut, front and back." }
+station = { value = [2055, 80, -3800], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01 layout: distance from the axis; radius and lower end of the doser." }
+sensor = { value = [45, -2900, 170, 170], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01 layout: 2.9 m below the lid. Own: rod and dot drawn larger than they are; how far beside the doser." }
+plug_sensor = { value = [560, -2900], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the other two sensors, in the hot lead through the plug in the middle of the lid." }
+words = { value = [-4350, -4350, -7930], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: heights of the three names." }

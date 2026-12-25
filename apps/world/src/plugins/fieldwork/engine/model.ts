@@ -31,7 +31,7 @@ export const legSchema = z.object({
 }).strict()
 export type Leg = z.output<typeof legSchema>
 
-export const actionVerbs = ['create', 'send', 'divert', 'move', 'deliver', 'recall', 'release', 'adjust', 'set', 'close', 'engage', 'queue', 'remove', 'undo'] as const
+export const actionVerbs = ['create', 'send', 'divert', 'move', 'deliver', 'recall', 'release', 'adjust', 'set', 'close', 'engage', 'queue', 'remove', 'undo', 'resume'] as const
 /**
  * The last order a record received: what, towards which object, by whom and
  * why, at which scene time. An order that adds or removes a step of the unit's
@@ -76,6 +76,12 @@ export const workReturnedCode = 'work_returned'
 
 /** Presentation copied from the configuration when the object is created. */
 const presentationSchema = z.object({ icon: z.string().min(1).max(100), typeLabel: z.string().min(1).max(120) }).strict()
+/**
+ * A task's also says when the scene hides what calls need (`needsHidden`), so the map, which reads only the object, says
+ * nothing of its cover; and, where the scene states incident types, that the call has none yet (`untyped`): once a
+ * person picks one, `typeLabel` is that type's name.
+ */
+const taskPresentationSchema = presentationSchema.extend({ needsHidden: z.literal(true).optional(), untyped: z.literal(true).optional() }).strict()
 
 export const integrities = ['healthy', 'damaged', 'destroyed'] as const
 
@@ -128,6 +134,8 @@ export const unitDataSchema = z.object({
   stepSerial: z.number().int().positive().optional(),
   /** Stopped where it is by a person (`unit.halt`), its plan and leg kept: it moves only as it is placed, and no standing order runs on it. */
   held: z.literal(true).optional(),
+  /** Held so that a person drives it by hand: without word from them it goes on by itself (`runtime/hand-watch.ts`). Only on a held unit. */
+  byHand: z.literal(true).optional(),
   /**
    * The latest command that changed the unit's plan, which `unit.undo` must
    * name: the first stop an order gave the unit (`stepId`; an undo is
@@ -152,7 +160,7 @@ export const taskDataSchema = z.object({
   type: z.literal('task'),
   template: configIdSchema,
   side: sideIdSchema.optional(),
-  presentation: presentationSchema,
+  presentation: taskPresentationSchema,
   point: pointSchema,
   createdAtMs: simulationMs,
   loads: countsSchema,
@@ -163,6 +171,36 @@ export const taskDataSchema = z.object({
   closedAtMs: simulationMs.optional(),
   /** When each unit reached it, in order; absent until one has (world.fieldwork.outcomes). */
   arrivedAtMs: z.array(simulationMs).optional(),
+  /**
+   * Scripted advice on the call (`desk.ts`), absent until the scene has said it: when it said it, when the desk first
+   * showed it to a person, when the first order then sent units to the call, and after the last such order what stood
+   * committed to the call by unit type and, where the advice names units, whether that was exactly them.
+   */
+  advice: z.object({
+    saidAtMs: simulationMs,
+    shownAtMs: simulationMs.optional(),
+    orderedAtMs: simulationMs.optional(),
+    sent: countsSchema.optional(),
+    followed: z.boolean().optional(),
+  }).strict().optional(),
+  /** The questions asked on the call (`desk.ts`), in the order asked: which, when and by whom, when its answer is due, and when the answer came. */
+  asked: z.array(z.object({
+    question: configIdSchema,
+    askedAtMs: simulationMs,
+    dueMs: simulationMs,
+    answeredAtMs: simulationMs.optional(),
+    by: z.string().trim().min(1).max(lastActionByMaxLength),
+  }).strict()).optional(),
+  /** The incident type a person gave the call (`desk.ts`), absent until one has: the type now, and every change of it with the old and the new type, when and by whom. */
+  incident: z.object({
+    type: configIdSchema,
+    changes: z.array(z.object({
+      atMs: simulationMs,
+      from: configIdSchema.optional(),
+      to: configIdSchema,
+      by: z.string().trim().min(1).max(lastActionByMaxLength),
+    }).strict()).min(1),
+  }).strict().optional(),
   lastAction: lastActionSchema.optional(),
   alerts: alertsSchema,
 }).strict()

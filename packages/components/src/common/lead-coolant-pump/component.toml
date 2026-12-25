@@ -1,0 +1,323 @@
+# One of the eight pumps that press liquid lead round the reactor of LFR-01, a simulated lead-cooled plant. That plant is fictional and our own; so is this pump.
+# For understanding and planning, not for carrying out work.
+#
+# Does the value set fit together? (own arithmetic; lead of 420 °C weighs 10,554 kg/m3)
+#   duty        922 kg/s = 0.0874 m3/s against 1.40 bar = 1.35 m of lead: 12.2 kW into the lead, 16.3 at the shaft with 75 %. The plant counts with 16.4.
+#   kind        450 rpm, 0.0874 m3/s, 1.35 m: specific speed 106, the middle of the mixed-flow kind (80 to 160).
+#   wheel       300 mm at 450 rpm: 7.1 m/s at the edge. Through it 1.6 m/s, beside the shaft 1.0, at the end of the pump 0.6: all under the 2 m/s of [1].
+#   torque      16.4 kW at 47.1 rad/s = 348 N.m. A motor of 30 kW gives 637, enough for 149 % without flow and for 185 % for a moment.
+#   run-down    all that turns has 22 kg.m2: flywheel 11.6, shaft 6.6, rotor of the motor 3.5, wheel and small parts 0.2. 22 x 47.1 / 348 = 3.0 s to half speed, as the
+#               plant counts.
+#   push        the parts that turn weigh 11.5 kN. While the pump runs, the lead stands 2.5 m below the lid in its column and carries 8.6 of that (the shaft is hollow and closed),
+#               and the lead that the wheel presses down presses it up with up to 9.9: together 7 kN upwards. In lead at rest, 1.8 m below the lid, 0.117 m3 are under it: 12.1 kN,
+#               a little more than it weighs. So the top bearing has to hold both ways.
+#   lifting     without motor, hood and flywheel 2.26 t. In lead at rest it displaces 0.20 m3: 2.1 t of lead. It almost floats, and gets its weight as it comes out.
+# Pressures are absolute unless they say otherwise.
+label = "Lead pump"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+function = { value = "Presses liquid lead of 420 °C round a reactor that is cooled with lead. Eight of them hang from the lid of the vessel, each behind its own steam generator. Together they move 140 MW of heat and need only about 0.15 MW for it.", label = "What it does" }
+how-it-works = { value = "The motor and a heavy flywheel stand on the lid in cool air. A hollow shaft goes down more than 4 m, through the gas and into the lead, to a wheel of 30 cm. Lead that the steam generator has cooled comes in through a window in the column. The wheel presses it down, seven fixed vanes straighten it, and it leaves into the cold pool.", label = "How it works" }
+running-warning = { value = "All eight pumps press side by side into the same pool. When one stops, the others press lead back through it, up through its steam generator. It is a hole beside the core. Nothing shuts it: a valve in lead could stick for good. A one-way clutch keeps the shaft from being driven backwards. The standing wheel then lets less through than one that turns: about 40 % of its usual flow instead of nearly 70.", label = "What makes lead special" }
+clutch-warning = { value = "Beside seven pumps at full speed, a pump at half speed moves nothing at all, and below that the lead runs backwards through it. So in the plant all pumps that run have one speed.", label = "A slow pump is as bad as a stopped one" }
+steel-floats = { value = "Lead is a third heavier than steel. The hollow shaft would swim. While the pump runs, the lead lifts it and the wheel presses itself upwards: about 7 kN towards the motor. In lead at rest it would just swim. The top bearing has to hold both ways.", label = "Steel floats in lead", class = "computed", evidence = "Own sum from the sizes drawn. The parts that turn weigh 11.5 kN. While the pump runs, the lead carries 8.6 kN of that, and the lead that the wheel presses down pushes it up with up to 9.9: together 7 kN upwards. In lead at rest 0.117 m³ of the closed shaft are under the lead: 12.1 kN, a little more than it weighs." }
+seal-difference = { value = "Only argon, 0.04 bar above the air outside. While the pumps run, the lead of the pool stands 1.4 m below the top of the lid. A bad seal loses gas and never lead. In a water-cooled reactor the seals of such a pump hold hot water at 150 bar.", label = "What its shaft seal has to hold", class = "decided", evidence = "The gas pressure is that of the plant simulation." }
+sources = { value = [
+  "[1] Primary pumps for lead reactors, a comparison of three kinds, 2017, https://www.mdpi.com/1996-1073/10/12/2079, read",
+  "[2] Tests of model pumps for a lead-cooled plant, 2013, abstract, https://www.osti.gov/etdeweb/biblio/22428929, extract",
+  "[3] Tests of an axial lead pump, 2019, https://nuclear-power-engineering.ru/en/article/2019/02/14/, read",
+  "[4] Materials for pumps in lead, 2009, abstract, https://www.osti.gov/etdeweb/biblio/21363529, extract",
+  "[5] Lexicon of a pump maker: specific speed, https://www.ksb.com/en-global/centrifugal-pump-lexicon/article/specific-speed-1116898, read",
+  "[6] The four quadrants in which a pump can work, https://docs.aft.com/impulse/FourQuadrantZonesOfOperation.html, read",
+], label = "Sources" }
+# what it does
+flow = { value = "922 kg/s", unit = "kg/s", range = 1, label = "Lead it moves at full power", class = "computed", evidence = "An eighth of the 7,377 kg/s that carry 140 MW from 420 to 550 °C." }
+head-pressure = { value = "140 kPa", unit = "kPa", label = "Pressure it adds at that flow", class = "computed", evidence = "0.80 bar for the core and 0.60 for the steam generator and the ducts. 1.35 m of lead: with lead a little height is much pressure." }
+speed = { value = "450 rpm", unit = "rpm", label = "Full speed", class = "decided", evidence = "Own: the middle of the mixed-flow kind. 600 rpm would bring the edge of the wheel to 8 to 9 m/s. A test pump for lead with a wheel of 213 mm ran at 600 to 1,100 rpm ([3])." }
+wheel-diameter = { value = "300 mm", unit = "mm", range = 10, label = "Pump wheel across", class = "computed", evidence = "Rule of pump handbooks at this speed and head." }
+wheel-blades = { value = "5 count", unit = "count", label = "Blades of the wheel", class = "decided", evidence = "Own; four to seven are usual for this kind." }
+fixed-vanes = { value = "7 count", unit = "count", label = "Fixed vanes behind it", class = "decided", evidence = "Own: another number than that of the blades, so that they do not pass all at once." }
+rim-speed = { value = "7.1 m/s", unit = "m/s", label = "Speed of its edge through the lead", class = "computed", evidence = "450 rpm at 300 mm. Fast lead wears steel: this, and not bubbles or strength, limits the speed." }
+published-rim-speed = { value = "10 m/s", unit = "m/s", label = "Published limit inside a lead pump", class = "document", evidence = "[1] For a pump with a screw. For all three kinds it compares it allows 15 m/s, and it gives 2 m/s as the general limit for flowing lead. In other tests a wheel showed no wear at 20 m/s ([2], abstract only)." }
+specific-speed = { value = 106, label = "Specific speed", class = "computed", evidence = "450 rpm, 0.0874 m³/s, 1.35 m. Mixed-flow wheels stand between radial and axial ones ([5]). That they go from about 80 to 160 is a rule we know, not one we read there." }
+efficiency = { value = 0.75, allowed = [0.65, 0.85], label = "Share of its power that the lead gets", class = "decided", evidence = "Own, below the 85 % that [1] calculates: tests of models fell short of what was expected ([2])." }
+shaft-power = { value = "16.4 kW", unit = "kW", label = "Power at the shaft at full flow", class = "computed", evidence = "Flow times pressure at 75 % gives 16.3 kW. The plant simulation counts with 16.4, and this states the same." }
+motor-power = { value = "30 kW", unit = "kW", label = "Power of the motor", class = "decided", evidence = "Own: carries 149 % of the usual torque, which the pump needs when nothing flows. With variable speed." }
+no-flow-torque = { value = 1.49, label = "Torque without flow, share of the usual", class = "decided", evidence = "From the pump curve; see there." }
+stopped-core-flow = { value = "88 %", unit = "%", range = 2, label = "Lead the core still gets when one of the eight has stopped", class = "computed", evidence = "As the plant simulation calculates it; the run on this page shows it." }
+stopped-back-flow = { value = "40 %", unit = "%", range = 2, label = "Lead that runs back through the stopped pump, share of its full flow", class = "computed", evidence = "The same. With a broken clutch it is 67." }
+least-speed = { value = "15 %", unit = "%", label = "Lowest speed at which the lower bearing carries", class = "decided", evidence = "Own. Below it the film of lead in the bearing is too thin: stop the pump, or stay above." }
+trip-speed = { value = "20 %", unit = "%", label = "Speed after the reactor is shut down", class = "decided", evidence = "Own: enough for the heat that is left, and slow cooling." }
+slow-alarm = { value = "80 %", unit = "%", label = "Alarm when its speed falls below", class = "decided", evidence = "Own. Two of the eight below it shut the reactor down." }
+drag-share = { value = 0.02, label = "Rubbing of bearings and seal, share of the usual torque", class = "decided", evidence = "Own." }
+# when it stops
+halving-time = { value = "3 s", unit = "s", label = "Time to half speed when all eight lose their power", class = "computed", evidence = "With 22 kg·m² for all that turns. The lead in the legs is stopped sooner than the lead in the core: for some seconds up to 14 % of it runs back through all steam generators." }
+flywheel-inertia = { value = "11.6 kg.m2", unit = "kg.m2", range = 0.5, label = "Moment of inertia of the flywheel", class = "computed", evidence = "A steel disc 0.68 m across and 70 mm thick, with its hub." }
+turning-mass = { value = "22 kg.m2", unit = "kg.m2", range = 1, label = "Moment of inertia of all that turns", class = "computed", evidence = "As the plant simulation counts. Flywheel 11.6, hollow shaft 6.6, rotor of the motor 3.5, wheel and small parts 0.2, from the sizes drawn." }
+flywheel-diameter = { value = "680 mm", unit = "mm", label = "Flywheel across", class = "computed", evidence = "Follows from the 22 kg·m² that all that turns shall have." }
+standing-back-loss = { value = 2.18, label = "Pressure lost in the standing pump at full flow backwards, against what it adds when it runs", class = "decided", evidence = "From the pump curve." }
+standing-forward-loss = { value = 1.5, label = "The same, full flow forwards", class = "decided", evidence = "From the pump curve." }
+clutch-rollers = { value = "10 count", unit = "count", label = "Rollers of the one-way clutch", class = "decided", evidence = "Own." }
+curve-note = { value = "How such a pump behaves with the lead running the wrong way is taken from a classic set of curves for water pumps of nearly this kind (specific speed 147), written down from memory. It fits together and gives the usual point, but nobody has held it against the printed table yet. No measured curve of a lead pump with backflow was found.", label = "Where the pump curve comes from", class = "decided", evidence = "That a pump without power first slows, then stands, then turns backwards is described in [6]." }
+# where it stands
+pumps = { value = "8 count", unit = "count", label = "Pumps in the plant", class = "decided", evidence = "One for each steam generator." }
+lead-temperature = { value = "693.15 K", unit = "K", label = "Lead it stands in", class = "decided", evidence = "420 °C, the temperature at which the lead enters the core in the plant simulation." }
+hot-temperature = { value = "823.15 K", unit = "K", label = "Lead that leaves the core", class = "decided", evidence = "550 °C, as the plant simulation." }
+freezes-at = { value = "600.6 K", unit = "K", label = "Lead freezes at", class = "decided", evidence = "327.5 °C, as the plant simulation; the melting point of lead, in every table of materials." }
+lead-density = { value = "10554 kg/m3", unit = "kg/m3", label = "Density of this lead", class = "computed", evidence = "11,441 less 1.2795 for each kelvin." }
+core-loss = { value = "80 kPa", unit = "kPa", label = "Pressure lost in the core at full flow", class = "computed", evidence = "As the plant simulation." }
+gas-pressure = { value = "0.105 MPa", unit = "MPa", label = "Argon above the lead", class = "decided", evidence = "A little above the air outside, so that a leak goes outwards." }
+# how big it is
+length = { value = "6.4 m", unit = "m", range = 0.05, label = "Length in one piece", class = "computed", evidence = "4.8 m below the top of the lid, 1.6 above." }
+below-lid = { value = "4.8 m", unit = "m", range = 0.02, label = "Of it below the top of the lid", class = "computed", evidence = "From the layout of the plant to scale." }
+head-diameter = { value = "800 mm", unit = "mm", label = "Head on the lid, across", class = "decided", evidence = "From the layout of the plant to scale. Between it and the flange of the steam generator 40 mm are left." }
+opening = { value = "500 mm", unit = "mm", label = "Opening in the lid, across", class = "decided", evidence = "From the layout. The column is 460 mm across." }
+mass = { value = "3530 kg", unit = "kg", range = 300, label = "Mass of the whole pump", class = "computed", evidence = "The parts listed here added up." }
+lift-mass = { value = "2260 kg", unit = "kg", range = 250, label = "What is lifted out in one piece, without motor, hood and flywheel", class = "computed", evidence = "Column, shaft, wheel, bowl, bearings, seal, stand and clutch." }
+float-mass = { value = "2100 kg", unit = "kg", range = 200, label = "Of that, carried by the lead while it hangs in it", class = "computed", evidence = "It displaces 0.20 m³ of lead at rest, which stands 1.8 m below the top of the lid: 0.4 m lower than the pool does while the pumps run." }
+hook-height = { value = "9.5 m", unit = "m", label = "Height of the crane hook above the lid", class = "computed", evidence = "From the layout. It is enough to carry the flask of 6.5 m, with a pump in it, over neighbours that stand 1.6 m above the lid: 1.4 m are left for the sling and for clearance. It is not enough to draw the pump up on a rod through the top of the flask: the rod's end would rise above 11.3 m, the 6.5 m of the flask and the 4.8 m of pump below the lid. So the flask has a hoist of its own." }
+# putting it together
+drain-time = { value = "1 h", unit = "h", allowed = [0.5, 4], label = "Time to let the lead run off before it leaves the vessel", class = "decided", evidence = "Own; not found published. The film gets thin within minutes; the room between the vanes and the bearing need longer." }
+lead-carried = { value = "40 kg", unit = "kg", allowed = [15, 100], label = "Lead that still clings to it after that", class = "decided", evidence = "Own: a film of 0.3 mm on 10 m², and what stays in corners." }
+drain-temperature = { value = "623.15 K", unit = "K", label = "Lead and gas are kept at least at, while it runs off", class = "decided", evidence = "Own: 350 °C, 23 above the point where it freezes." }
+lift-speed = { value = "0.005 m/s", unit = "m/s", allowed = [0.002, 0.02], label = "Speed of the hoist while the pump is in the lead", class = "decided", evidence = "Own: 30 cm in a minute. The lead has to run in below and off above." }
+before-running = { value = ["Argon tight at the head and at the shaft seal, measured for an hour", "Turned by hand: free forwards, held backwards by the clutch", "People and tools clear of the shaft", "Lead runs forwards through this pump, read at low speed"], label = "Before it counts as ready again, in this order" }
+over-before-running = { value = ["Breaker of the motor open, locked and tagged", "All eight pumps switched off, and the air cooling carries the heat", "Pump written out of service in the log"], label = "Must be over before it counts as ready again" }
+before-power = { value = ["Argon tight at the head and at the shaft seal, measured for an hour", "Turned by hand: free forwards, held backwards by the clutch", "People and tools clear of the shaft"], label = "Before its motor gets power again, in this order" }
+
+[carried.synergon]   # the heading it stands under
+group = "Lead-cooled power plant"
+
+[ports.lead-in]
+kind = "hydraulicThermal"
+dir = "in"
+values = { flow = "flow", temperature = "lead-temperature" }
+[ports.lead-out]
+kind = "hydraulicThermal"
+dir = "out"
+values = { flow = "flow", temperature = "lead-temperature" }
+[ports.argon]
+kind = "hydraulicThermal"
+dir = "in"
+values = { pressure = "gas-pressure" }
+[ports.motor-power]
+kind = "electricalAc"
+dir = "in"
+values = { power = "motor-power" }
+
+[types.column]
+is = "machine-part"
+label = "Column with the head of the pump"
+[types.column.properties]
+function = { value = "Everything hangs on it. Its head closes the opening in the lid and rests there by its weight. Below, it is a wide tube round the shaft: lead comes in through a window on the side of the steam generator and goes down to the wheel. Four holes above the lead let the argon in, so that the gas is the same inside and outside." }
+material = "Stainless steel"
+mass = { value = "1070 kg", unit = "kg", range = 90, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+off-first = ["head-bolts"]
+leaves-open = true
+before-lifting = { value = ["All eight pumps switched off, and the air cooling carries the heat", "Breaker of the motor open, locked and tagged", "Flask tight on the lid, filled with argon", "Pump hangs free, and its weight in the lead is as calculated"] }
+before-refitting = { value = ["Seat in the lid clean, no frozen lead on it", "New pump as warm as the lead, read at three heights"] }
+
+[types.shaft]
+is = "machine-part"
+label = "Shaft"
+[types.shaft.properties]
+function = { value = "A hollow tube, 250 mm outside and 210 inside, closed at both ends. Hollow, because a thin shaft of this length would begin to swing at 300 rpm. This one would only at about 550." }
+material = "Heat-resistant steel"
+mass = { value = "636 kg", unit = "kg", range = 50, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+off-first = ["bowl", "lead-bearing-sleeve", "impeller", "bearing-stand", "gas-seal", "flywheel"]
+
+[types.impeller]
+is = "machine-part"
+label = "Pump wheel"
+[types.impeller.properties]
+function = { value = "Five thick blades on a hub that grows wider downwards. It gives the lead 1.40 bar. Lead wears the steel here first, for nowhere else does it go so fast. How many years a wheel lasts at 7 m/s and 420 °C we found published nowhere." }
+material = "Alumina-forming steel, or steel with a hard coat: our choice"
+mass = { value = "14.6 kg", unit = "kg", range = 2, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+off-first = ["bowl", "lead-bearing-sleeve"]
+
+[types.bowl]
+is = "machine-part"
+label = "Bowl with the fixed vanes"
+[types.bowl.properties]
+function = { value = "A casting round the wheel. Behind the wheel the lead still turns; seven fixed vanes send it straight down, and the passage gets wider, so that it slows and presses. The body in the middle holds the lower bearing." }
+material = "Cast heat-resistant steel"
+mass = { value = "203 kg", unit = "kg", range = 20, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+off-first = ["column"]
+
+[types.lead-bearing]
+is = "machine-part"
+label = "Bearing in the lead, fixed ring"
+[types.lead-bearing.properties]
+function = { value = "Holds the lower end of the shaft in the middle. There is no oil down here: the shaft swims on a film of the lead itself, which the pump presses into it. Below 15 % of full speed the film is too thin." }
+material = "Silicon carbide: our choice. In lead of 550 to 600 °C one such ceramic stayed whole while most steels were attacked ([4])"
+mass = { value = "2.8 kg", unit = "kg", range = 0.6, class = "computed", evidence = "From the sizes drawn, which are our own." }
+density = { value = "3100 kg/m3", evidence = "Silicon carbide." }
+removable = false
+
+[types.lead-bearing-sleeve]
+is = "machine-part"
+label = "Bearing in the lead, sleeve"
+[types.lead-bearing-sleeve.properties]
+function = { value = "Sits on the shaft and runs in the fixed ring. A nut below it holds it and the wheel on the shaft." }
+material = "Silicon carbide, steel nut"
+mass = { value = "2.8 kg", unit = "kg", range = 0.8, class = "computed", evidence = "From the sizes drawn, which are our own." }
+density = { value = "3100 kg/m3", evidence = "Silicon carbide; the small nut is counted with it." }
+removable = true
+off-first = ["bowl"]
+
+[types.head-gasket]
+is = "machine-part"
+label = "Metal seal under the head"
+[types.head-gasket.properties]
+function = { value = "Keeps the argon in and the air out. A new one each time." }
+material = "Soft metal on a steel core"
+mass = { value = "2.6 kg", unit = "kg", range = 0.6, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+off-first = ["column"]
+before-lifting = { value = ["Tent tight over the opening, filled with argon"] }
+
+[types.head-bolts]
+is = "machine-part"
+label = "Bolts of the head"
+[types.head-bolts.properties]
+function = { value = "Twelve of them. They are needed although the pump is heavy: the lead carries nearly all of it, so it presses on the lid with only 1.6 kN once motor and flywheel are off. The gas under its head pushes up with 0.7. They come out last: if the motor stuck, the crane would lift a loose pump with it." }
+material = "Steel"
+mass = { value = "0.76 kg", unit = "kg", range = 0.2, class = "computed", evidence = "From the sizes drawn, which are our own." }
+count = "12 count"
+removable = true
+off-first = ["flywheel"]
+before-lifting = { value = ["All eight pumps switched off, and the air cooling carries the heat", "Breaker of the motor open, locked and tagged", "Argon supply off automatic and tagged, held by hand", "Argon let down to 0.02 bar above the air outside"] }
+
+[types.gas-seal]
+is = "machine-part"
+label = "Shaft seal for the argon"
+[types.gas-seal.properties]
+function = { value = "Three rings round the shaft. Fresh argon comes in between them and leaks a little both ways, so that no air gets to the lead. At standstill the rings lie on the shaft and are tight." }
+material = "Steel housing, carbon rings"
+mass = { value = "45 kg", unit = "kg", range = 9, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+off-first = ["bearing-stand"]
+
+[types.bearing-stand]
+is = "machine-part"
+label = "Bearing stand"
+[types.bearing-stand.properties]
+function = { value = "Stands on the head and carries the bearing, the clutch, the flywheel and the motor. Air blows through its four windows and keeps the bearing cool." }
+material = "Welded steel, painted"
+mass = { value = "232 kg", unit = "kg", range = 25, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+off-first = ["flywheel"]
+
+[types.top-bearing]
+is = "machine-part"
+label = "Top bearing"
+[types.top-bearing.properties]
+function = { value = "Three rows of rolling elements in grease, in air. It carries the shaft both ways, down and up, for steel floats in lead. An alarm comes at 90 °C." }
+material = "Bearing steel, cast iron housing"
+mass = { value = "30.8 kg", unit = "kg", range = 4, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = false
+
+[types.clutch-ring]
+is = "machine-part"
+label = "One-way clutch, fixed ring"
+[types.clutch-ring.properties]
+function = { value = "Its inside narrows ten times on the way round, like ten small ramps. Forwards the rollers lie loose at the wide end. When the shaft wants to turn back it carries them into the narrow end, and there they stick at once. The ramps are drawn steeper than they are." }
+material = "Hardened steel"
+mass = { value = "18.8 kg", unit = "kg", range = 3, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = false
+
+[types.clutch-rollers]
+is = "machine-part"
+label = "One-way clutch, rollers"
+[types.clutch-rollers.properties]
+function = { value = "Ten rollers between the shaft and the ring, held in place by light springs, which are not drawn. They have no switch and no power: they hold because of their shape." }
+material = "Hardened steel"
+mass = { value = "0.35 kg", unit = "kg", range = 0.08, class = "computed", evidence = "From the sizes drawn, which are our own." }
+count = "10 count"
+removable = true
+off-first = ["flywheel"]
+
+[types.flywheel]
+is = "machine-part"
+label = "Flywheel"
+[types.flywheel.properties]
+function = { value = "A steel disc of 0.68 m that weighs as much as three people. When the motor loses its power, it keeps the pump turning. Without it half the speed would be gone after 1.4 s, with it after 3. A white stripe is painted on it." }
+material = "Forged steel"
+mass = { value = "210 kg", unit = "kg", range = 20, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+off-first = ["flywheel-casing"]
+before-lifting = { value = ["Breaker of the motor open, locked and tagged", "Shaft stands still"] }
+
+[types.flywheel-casing]
+is = "machine-part"
+label = "Hood of the flywheel"
+[types.flywheel-casing.properties]
+function = { value = "Keeps hands away from the edge of the disc, which runs at 16 m/s, and carries the motor. Its openings have a mesh, which is not drawn." }
+material = "Steel, painted yellow"
+mass = { value = "61 kg", unit = "kg", range = 8, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+off-first = ["motor"]
+
+[types.motor]
+is = "machine-part"
+label = "Motor, housing and winding"
+[types.motor.properties]
+function = { value = "30 kW with variable speed. It is as big as a motor of 100 kW, because it turns three times as slowly and so needs three times the torque." }
+material = "Steel housing, iron core, copper winding"
+mass = { value = "684 kg", unit = "kg", range = 80, class = "computed", evidence = "From the sizes drawn, which are our own." }
+density = { value = "7070 kg/m3", evidence = "Steel, iron and copper, and a terminal box that is mostly air." }
+removable = true
+before-lifting = { value = ["Breaker of the motor open, locked and tagged", "Shaft stands still"] }
+
+[types.motor-rotor]
+is = "machine-part"
+label = "Rotor of the motor"
+[types.motor-rotor.properties]
+function = { value = "Turns the shaft through a coupling under the motor." }
+material = "Iron core on a steel shaft"
+mass = { value = "307 kg", unit = "kg", range = 40, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = false
+
+[types.column-lead]
+is = "machine-part"
+label = "Lead in the column"
+[types.column-lead.properties]
+function = { value = "Drawn as a colour behind the shaft. While the pump runs, the lead stands lower here than in the pool outside, for the steam generator takes some of its height. The beads run with it; they are drawn far too large." }
+removable = false
+
+[types.outlet-lead]
+is = "machine-part"
+label = "Lead that leaves the pump"
+[types.outlet-lead.properties]
+function = { value = "Beads again. When they rise, the lead runs backwards." }
+removable = false
+
+[parts]
+column = { is = "./column" }
+shaft = { is = "./shaft" }
+impeller = { is = "./impeller" }
+bowl = { is = "./bowl" }
+lead-bearing = { is = "./lead-bearing" }
+lead-bearing-sleeve = { is = "./lead-bearing-sleeve" }
+head-gasket = { is = "./head-gasket" }
+head-bolts = { is = "./head-bolts" }
+gas-seal = { is = "./gas-seal" }
+bearing-stand = { is = "./bearing-stand" }
+top-bearing = { is = "./top-bearing" }
+clutch-ring = { is = "./clutch-ring" }
+clutch-rollers = { is = "./clutch-rollers" }
+flywheel = { is = "./flywheel" }
+flywheel-casing = { is = "./flywheel-casing" }
+motor = { is = "./motor" }
+motor-rotor = { is = "./motor-rotor" }
+column-lead = { is = "./column-lead" }
+outlet-lead = { is = "./outlet-lead" }

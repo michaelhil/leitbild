@@ -4,18 +4,22 @@
 /** Longitude and latitude, degrees. */
 export type Point = readonly [number, number];
 /** Where one vehicle is. */
-export interface Place { id: string; at: Point; /** When it was there, ms, by the clock of whoever says so. */ when: number; /** The whole way it is on, if it is on one. */ route?: readonly Point[]; /** The first point of `route` it has not reached yet. */ next?: number; /** m/s */ speed?: number; /** Where it is going, also while it is on no way. */ to?: Point; /** Whether it goes through the air. */ flies?: boolean; /** The library's name for what it is. */ model?: string }
+export interface Place { id: string; at: Point; /** When it was there, ms, by the clock of whoever says so. */ when: number; /** The whole way it is on, if it is on one. */ route?: readonly Point[]; /** The first point of `route` it has not reached yet. */ next?: number; /** m/s */ speed?: number; /** Where it is going, also while it is on no way. */ to?: Point; /** Whether it goes through the air. */ flies?: boolean; /** Whether it is on the water, and then which way it points, degrees from true north to the right (./floating.ts). */ floats?: boolean; heading?: number; /** It goes, or lies as it came, with its stern first. */ astern?: boolean; /** The library's name for what it is. */ model?: string }
 const real = (v: unknown, lo: number, hi: number): v is number => typeof v === "number" && v >= lo && v <= hi, point = (v: unknown): v is Point => Array.isArray(v) && v.length === 2 && real(v[0], -180, 180) && real(v[1], -90, 90);
 /** One vehicle of a message, or nothing where it is not in this form. */
 function placeOf(x: unknown): Place | undefined {
   const v = x as Record<string, unknown> | null; if (!v || typeof v.id !== "string" || !point(v.at) || !real(v.when, 0, 1e14)) return undefined;
   const way = Array.isArray(v.route) && v.route.length <= 100_000 && v.route.every(point) && Number.isInteger(v.next) && real(v.next, 0, v.route.length);
-  return { id: v.id, at: v.at, when: v.when, ...(way ? { route: v.route as Point[], next: v.next as number } : {}), ...(real(v.speed, 0, 1000) ? { speed: v.speed } : {}), ...(point(v.to) ? { to: v.to } : {}), flies: v.flies === true, ...(typeof v.model === "string" ? { model: v.model } : {}) };
+  return { id: v.id, at: v.at, when: v.when, ...(way ? { route: v.route as Point[], next: v.next as number } : {}), ...(real(v.speed, 0, 1000) ? { speed: v.speed } : {}), ...(point(v.to) ? { to: v.to } : {}), flies: v.flies === true, ...(v.floats === true ? { floats: true } : {}), ...(v.astern === true ? { astern: true } : {}), ...(real(v.heading, 0, 360) ? { heading: v.heading } : {}), ...(typeof v.model === "string" ? { model: v.model } : {}) };
 }
 /** Every vehicle of a `set` message (`{ type: "set", eye: { from: "seat", vehicle }, vehicles }`), without those that are not in this form; nothing where it tells of none at all. */
 export function placesIn(data: unknown): Place[] | undefined { const m = data as { type?: unknown; vehicles?: unknown } | null; return typeof m === "object" && m?.type === "set" && Array.isArray(m.vehicles) ? m.vehicles.map(placeOf).filter((p) => p !== undefined) : undefined; }
+/** Whether it is the word that nobody looks at the frame now. */
+export const restIn = (data: unknown): boolean => typeof data === "object" && (data as { type?: unknown } | null)?.type === "rest";
 /** Whether the person in it drives it by hand, or would if the scene were not paused. */
 export function handIn(data: unknown): "drives" | "waits" | undefined { const hand = (data as { eye?: { hand?: unknown } }).eye?.hand; return hand === "drives" || hand === "waits" ? hand : undefined; }
+/** Where the message puts one ashore, on foot, and which vehicle one looks for from there (`eye: { from: "shore", at, vehicle }`), if it does. */
+export function shoreIn(data: unknown): { at: Point; vehicle: string } | undefined { const { eye } = data as { eye?: { from?: unknown; at?: unknown; vehicle?: unknown } }; return eye?.from === "shore" && point(eye.at) && typeof eye.vehicle === "string" ? { at: eye.at, vehicle: eye.vehicle } : undefined; }
 /** Which of those the message puts one into, if any. */
 export function seatIn(data: unknown, places: readonly Place[]): string | undefined { const { eye } = data as { eye?: { from?: unknown; vehicle?: unknown } }; return eye?.from === "seat" ? places.find((p) => p.id === eye.vehicle)?.id : undefined; }
 
@@ -28,7 +32,7 @@ const ON = 3, STRAIGHT = 12;
 /** m/s: whoever would have to go faster than this, and than three times the speed told, was put there (a session that runs as fast as it can, or a unit reset). */
 const FASTEST = 70;
 /** ms: World's places come this far apart; two farther apart in time had a pause or a stop between them, and the vehicle set off that long before the second. */
-const APART = 1300;
+export const APART = 1300;
 /** m kept of the way behind. */
 const BEHIND = 80;
 const off = (a: Flat, b: Flat) => Math.hypot(b[0] - a[0], b[1] - a[1]);

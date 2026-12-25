@@ -21,6 +21,8 @@ import { CABLING, cablingLegend, type CablingList } from "./room-cabling.ts";
 import type { AssessShown } from "./assess-room.ts";
 import type { AssessLayer } from "./room-assess-3d.ts";
 import { DESIGN } from "../../shared/room-design-names.ts";
+import { buildingAt, buildings, lookFrom, nearIn, seenIn, takenOff, unseen, type Opening } from "../../shared/building.ts";
+import { readOpenLink } from "./room-camera-state.ts";
 
 export type { RoomMeasurement, RoomPlacement, RoomViewCallbacks } from "./room-plan-renderer.ts";
 export type RoomViewMode = "plan" | "3d";
@@ -168,6 +170,7 @@ export function mountRoomView(host: HTMLElement, callbacks: RoomViewCallbacks, o
   function applyPose(model:PlacedAsset,asset:AssetPlace) {
     const values=posePreview?.part===asset.id ? posePreview.values : undefined;
     const posed=values ? {...asset,pose:{...asset.pose,...values}} : asset;
+    model.size(posed.pose);
     model.apply(posed,mode==="plan");
     return posed;
   }
@@ -303,7 +306,17 @@ export function mountRoomView(host: HTMLElement, callbacks: RoomViewCallbacks, o
   const leaveEye=()=>{live.viewChanged();eye=false;eyeOf=null;orbit?.leaveEye();for(const f of figures.values())if(up(f))f.avatar?.show(true);cameraChanged();};
   let focused:string|null=null, paintedScope:string|null=null, focusEpoch=0;
   let roomReturn:RoomViewLink|undefined;
-  const shownInstances=()=>focused ? scene?.assets.filter(i=>i.id===focused)??[] : scene?.assets??[];
+  // The scene's buildings (shared/building.ts): how far they are open is a choice of this browser. What is in a shut one, or over
+  // the floor looked at, is not drawn, and not fetched before it is first to be seen.
+  let opening:Opening=readOpenLink(location.hash), closeBy=false, away:ReadonlySet<string>=new Set(), builtOf:ReturnType<typeof placed>=[];
+  function placed() { return scene?.assets.flatMap(asset=>{ const release=releases.find(r=>r.id===asset.release); return release ? [{asset,release}] : []; }) ?? []; }
+  /** Parts that are never drawn in a scene, as "asset/part": what a thing is drawn standing in on its own page. */
+  let aside:string[]=[];
+  const opened=()=>stage.dispatchEvent(new Event("room-building-change",{bubbles:true}));
+  function lookIn() { const all=placed(), had=builtOf[0]?.release; builtOf=buildings(all); if(builtOf[0]?.release!==had) opened(); away=unseen(all,opening); aside=all.flatMap(({asset,release})=>release.members.filter(m=>m.around).map(m=>asset.id+"/"+m.id)); }
+  /** A person inside a building where one cannot look. */
+  const personAway=(p:RoomPerson)=>{ if (!builtOf.length) return false; if (p.seat!==undefined) return away.has(p.seat); const {x,y,z=0}=p.stand!, b=buildingAt(builtOf,x,y,z); return !!b && !seenIn(b,z,opening); };
+  const shownInstances=()=>focused ? scene?.assets.filter(i=>i.id===focused)??[] : scene?.assets.filter(i=>!away.has(i.id))??[];
   let selected:string|null=null, member:string|null=null, measurement:RoomMeasurement|null=null, placeAlone=false, chosenRoom:string|undefined;
   let mode:RoomViewMode="plan", orbit:RoomOrbit|undefined, disposed=false;
   let orbitLoading:Promise<void>|undefined;
@@ -330,7 +343,7 @@ export function mountRoomView(host: HTMLElement, callbacks: RoomViewCallbacks, o
     for (const i of shownInstances()) if (failures.has(i.release)) { notice(failures.get(i.release)); return; }
     const missing=shownInstances().filter(i => !models.has(i.id)).length, total=shownInstances().length;
     setBusy("objects", missing ? "Loading the scene." : null, missing ? (total-missing) + " of " + total : "");
-    const due=scene.people.filter(p=>(!focused || p.seat===focused) && placeOf(p).release);
+    const due=scene.people.filter(p=>(focused ? p.seat===focused : !personAway(p)) && placeOf(p).release);
     const what=due.length!==1 ? "Placing people ("+due.filter(p=>up(figures.get(p.id))).length+" of "+due.length+")." : due[0]!.seat!==undefined ? "Seating the operator." : "Placing the person.";
     setBusy("operator", personWaiting && mode === "3d" ? what+" You can already move the view." : null);
     notice();
@@ -356,10 +369,12 @@ export function mountRoomView(host: HTMLElement, callbacks: RoomViewCallbacks, o
     const scene=shown;
     if (!scene || disposed) return;
     const showMeasurement=!focused || measurement?.parts?.every(id=>id===focused);
-    const data:Drawing={scene,releases,models,focused,selected,member,placeAlone,room:chosenRoom,measurement:showMeasurement?measurement:null,hiddenParts,colours,lighting,layers,cabling,
+    // what an open building has taken off, beside what was switched off by hand; a building looked at alone is whole
+    const taken=focused || opening==="closed" ? [] : builtOf, hidden=!taken.length && !aside.length ? hiddenParts : new Set([...hiddenParts,...aside,...taken.flatMap(b=>takenOff(b.release.members,opening).map(id=>b.asset.id+"/"+id))]);
+    const data:Drawing={scene,releases,models,focused,selected,member,placeAlone,room:chosenRoom,measurement:showMeasurement?measurement:null,hiddenParts:hidden,away,from:builtOf[0] && lookFrom(builtOf[0],opening,closeBy),...(closeBy && builtOf[0]?{near:nearIn(builtOf[0])}:{}),colours,lighting,layers,cabling,
       overlay:assess && !focused ? assess.plan : null, design:layers.has(DESIGN) && designCode ? designCode.designShown(scene,releases,designOutline,selected,designShaded) : null};
     showLegend();
-    for(const model of models.values())if(!focused || model.id===focused)model.applyDisplay(hiddenParts,colours);
+    for(const model of models.values())if(!focused || model.id===focused)model.applyDisplay(hidden,colours);
     if (mode === "plan") plan.update(data);
     if (orbit && (mode==="3d" || focused!==paintedScope)) {orbit.update(data,change);paintedScope=focused;}
     syncDesign();
@@ -430,7 +445,7 @@ export function mountRoomView(host: HTMLElement, callbacks: RoomViewCallbacks, o
     for (const p of order) {
       const {release,host,model}=placeOf(p);
       if (!release) continue;
-      if (focused && p.seat!==focused) continue;
+      if (focused ? p.seat!==focused : personAway(p)) continue;
       if (p.seat!==undefined && (!host || !model)) continue;
       // a person on a chair waits for the scene's models: the desk its chair stands at decides where its hands rest; one who stands
       // waits for what it looks and points at. Who is there already stays as they are meanwhile.
@@ -567,31 +582,38 @@ export function mountRoomView(host: HTMLElement, callbacks: RoomViewCallbacks, o
 
   function assetsChanged(change:Change="scene") {
     if (!scene || disposed) return;
+    lookIn();
     warmPerson();
     for (const [id,model] of models) {
       if (!scene.assets.some(i=>i.id===id && i.release===model.release.id)) { model.dispose(); models.delete(id); }
     }
     for (const i of scene.assets) {
       let model=models.get(i.id);
-      if (!model) {
-        const rel=releases.find(r=>r.id===i.release);
+      if (!model && away.has(i.id) && i.id!==focused) continue;
+      // among the many machines of a building each is its lighter version, where it has one; the one looked at alone is the full model, and so is one whose size
+      // is set: its rows are laid anew from the full model's pieces
+      const rel=releases.find(r=>r.id===i.release), light=!!rel?.lightUrl && builtOf.length>0 && i.id!==focused && !rel.joints.some(j=>j.setting);
+      if (!model || (rel && model.light!==light)) {
         if (!rel) { failures.set(i.release,MISSING + i.release); continue; }
         if (failures.get(rel.id)?.startsWith(MISSING)) failures.delete(rel.id);   // installed since (a new release of the server)
-        const source=assets.get(rel.id);
+        const key=rel.id+(light?" light":""), source=assets.get(key);
         if (!source) {
-          if (!fetching.has(rel.id) && !failures.has(rel.id)) {
-            fetching.add(rel.id);
-            void loadRoomAsset(rel).then(loaded => { if (disposed) disposeRoomAsset(loaded); else assets.set(rel.id,loaded); })
+          if (!fetching.has(key) && !failures.has(rel.id)) {
+            fetching.add(key);
+            void loadRoomAsset(rel,light).then(loaded => { if (disposed) disposeRoomAsset(loaded); else assets.set(key,loaded); })
               .catch(e=>{
                 if(disposed)return;
                 failures.set(rel.id,String(e instanceof Error ? e.message : e));
                 if(shownInstances().some(i=>i.release===rel.id))report(e);
               })
-              .finally(()=>{ fetching.delete(rel.id); assetsChanged(); });
+              .finally(()=>{ fetching.delete(key); assetsChanged(); });
           }
-          continue;
+          if (model && !light) { model.dispose(); models.delete(i.id); model=undefined; }   // the camera waits for the full one, as for any that loads
+          if (!model) continue;
+        } else {
+          model?.dispose();
+          model=new PlacedAsset(source,rel,i.id,light); models.set(i.id,model);
         }
-        model=new PlacedAsset(source,rel,i.id); models.set(i.id,model);
       }
       applyPose(model,i);
     }
@@ -626,7 +648,7 @@ export function mountRoomView(host: HTMLElement, callbacks: RoomViewCallbacks, o
     paintPoses(); void syncPerson(); syncAssess();
   }
   function cameraState():RoomViewLink {
-    return { mode,selected,member,plan:plan.cameraState(),...(focused?{focused}:{}),...(labels?{labels:true}:{}),...(layers.size?{layers:[...layers]}:{}),
+    return { mode,selected,member,plan:plan.cameraState(),...(focused?{focused}:{}),...(labels?{labels:true}:{}),...(layers.size?{layers:[...layers]}:{}),...(opening!=="closed" && builtOf.length?{open:opening}:{}),
       ...(mode==="3d" && orbit?{orbit:orbit.cameraState(),eye,...(eye?{look:orbit.lookState()}:{})}:{}) };
   }
   async function focusAsset(id:string|null,exitMode?:RoomViewMode) {
@@ -644,6 +666,7 @@ export function mountRoomView(host: HTMLElement, callbacks: RoomViewCallbacks, o
     if (id) {
       if (selected!==id)member=null;
       selected=id;stage.dataset.focusedAsset=id;
+      if(builtOf.length)assetsChanged();   // in a building it may not be loaded, or only in its lighter version
       await switchView("3d");
       if(epoch!==focusEpoch || disposed)return;
       if(mode!=="3d") {await focusAsset(null,"plan");return;}
@@ -659,7 +682,7 @@ export function mountRoomView(host: HTMLElement, callbacks: RoomViewCallbacks, o
       size();flush();
       if(previous?.plan)plan.restoreCamera(previous.plan);
       if(previous?.orbit)orbit?.restoreCamera(previous.orbit);
-      paint();
+      if(builtOf.length)assetsChanged();else paint();
     }
     callbacks.onFocusChange?.(focused,mode,selected,member??undefined);
     stage.dispatchEvent(new CustomEvent("room-focus-change",{bubbles:true,detail:{
@@ -730,6 +753,10 @@ export function mountRoomView(host: HTMLElement, callbacks: RoomViewCallbacks, o
     restoreLook(state:NonNullable<RoomViewLink["look"]>) {orbit?.restoreLook(state);},
     restoreCamera(state:RoomViewLink){size();flush();if(state.plan)plan.restoreCamera(state.plan);if(state.orbit)orbit?.restoreCamera(state.orbit);},
     releases(){return releases;},
+    /** The scene's buildings: the floors of the first (all are open equally far), and how far they are open; null without one. */
+    building(){ const r=builtOf[0]?.release; return r ? {storeys:r.storeys ?? [],opening,near:r.near && {label:r.near.label,on:closeBy}} : null; },
+    /** `close`: go near to what one comes to see in the first building (its D_near_low and D_near_high). */
+    setOpening(next:Opening,close=false){ if (next===opening && close===closeBy) return; opening=next; closeBy=close; assetsChanged(); opened(); this.fit(); },
     display(){return {grid,labels,colours,lighting};},
     /** The information layers shown in this browser ("cabling"); their assets are drawn, picked and listed only then. */
     layers():ReadonlySet<string>{return layers;},

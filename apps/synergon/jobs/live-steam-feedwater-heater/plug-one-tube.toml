@@ -1,0 +1,198 @@
+# Find the one tube of 504 that leaks and shut it at both ends. Written for understanding and planning.
+# Checked against the heater's facts (shared/job.ts) and its 3-D model (tools/ways.ts).
+job = "Plug one tube that leaks"
+about = "One tube of 504 has a hole. Feedwater of 182 bar runs through it into the steam at 156, and the jet can cut into the tubes beside it. The tube is not taken out. It is shut at both its ends in the tube plate, and stays where it is. One tube less costs nothing: 399 of 400 m² are left. Two things have to be right: the heater is shut off on all three sides, for behind each valve steam or water can stand that kills. And both plugs go into the same tube, though its ends are half a metre apart, on two sides of a wall."
+basis = "Known are many ways to find a leaking tube, that its bore is brushed and measured before it is plugged (https://www.bicmagazine.com/departments/maintenance-reliability/how-to-plug-a-leaking-heat-exchanger-tube/), and that one should know where along the tube the hole is before plugging it (https://www.osti.gov/biblio/227012, abstract). We found no published job for a heater with live steam in a lead-cooled plant. The order, the pressures, the pull at the plugs, the people and the hours are our own."
+note = "Fictional heater in a fictional plant. The pictures do not show the insulation, the valves in the pipes, hoses, tools, the soap and the rubber stoppers. The plugs are drawn before their holes from the first step on. No maintenance planner has read this job yet. For understanding and planning, not for carrying out work."
+start = ["Reactor shut down for a week, its lead at 390 to 400 °C, its heat carried off by air", "No steam generator needs feedwater", "At shutdown the heater was cooled with feedwater running through it, no faster than 40 °C an hour; now it is cold and full of water", "Drain valve stood further open than the steam explains: so a tube leaks"]
+without = ["water_in", "water_out", "drain_water", "arrows"]
+
+# the plugs wait before their holes until the step that pushes them in, and stay there
+set = { J_plugs = "-120 mm" }
+leaves = { J_plugs = "0 mm" }
+
+[gear.hoist]
+label = "Chain hoist on a rail over the cover"
+carries = "1000 kg"
+
+[[step]]
+id = "ask"
+do = "Make sure that nobody needs this heater"
+say = "Without it the feedwater comes with less than 300 °C, and lead freezes at 327. So there is a pipe round this heater, but it is not used while a steam generator is at work. Look at the board: all eight steam generators are shut off and dry, and the air cooling carries the heat of the reactor. Hang a tag on the valves between here and them, and agree for how long it stays so."
+show = ["channel", "shell"]
+hold = { ask = "Are all eight steam generators shut off and dry, and may they stay so until this work is done?", by = "the shift supervisor", then = ["Valves to the steam generators shut and tagged"] }
+facts = ["freezes-at", "water-in-temperature"]
+wrong = "The feedwater is sent round the heater and the plant runs on, as it is done in a water-cooled plant. There the plant is laid out for that. Here it can freeze the lead."
+who = ["1 shift supervisor", "1 operator"]
+hours = [0.5, 1]
+
+[[step]]
+id = "shut"
+do = "Shut the heater off on three sides and lock it"
+say = "Lock as if steam stood there, even if there is none today. Switch the feed pumps off, and shut the feedwater before and behind the heater. Shut two valves in the steam pipe, one behind the other, and two in the drain pipe: the heater before this one can send steam back through it. Lock each, the pumps too, and hang a tag with a name on it. Open the thin pipe between each two valves and look at it in every shift: a leaking valve shows there, and not at the open heater. The relief valve stays as it is, free, to the end. Two people go round with the drawing, one after the other."
+show = ["drain-valve", "relief-valve"]
+hold = { ask = "Have two people, each alone, found the pumps off, every valve on the drawing shut, locked and tagged, and nothing coming out of the thin pipes between them?", by = "the shift supervisor", then = ["Feedwater, steam and drain shut, locked and tagged"] }
+critical = "From here on these locks alone keep steam of 165 bar and 530 °C away from people, should any come."
+facts = ["water-pressure", "steam-pressure", "steam-temperature"]
+wrong = "The drain is forgotten, since water runs away through it. But the heater before this one can get steam from elsewhere, and it comes back through that pipe."
+who = ["2 operators", "1 shift supervisor"]
+hours = [1, 2]
+
+[[step]]
+id = "empty"
+do = "Drain both sides and prove that nothing presses any more"
+say = "Read two thermometers, one on the tube plate and one on the shell: both have to show less than 40 °C. Open the drain cocks of the channel and of the shell, and the vents above them so that air can follow. Wait until nothing runs. Then prove it on both sides: a gauge on zero is not enough, for its thin pipe can be blocked. Push a wire through the open cock and feel that air goes in and out. Leave all four cocks open and tagged."
+then = ["Heater colder than 40 °C", "Drained, and the cocks of both sides left open"]
+show = ["channel", "drain-valve", "vent-valve"]
+cut = true
+hold = { ask = "Has a wire gone through the open cocks of both sides, and does nothing come out, not even warm air?", by = "the shift supervisor", then = ["Both sides proved empty: no steam, no water, no pressure"] }
+critical = "The next step loosens the cover. One bar left behind it pushes with two tonnes."
+facts = ["work-temperature", "cooling-time", "cover-force"]
+wrong = "Only the water side is proved. The leaking tube joins both sides, says somebody. But the hole is small, and the shell can still be under pressure."
+who = ["2 operators", "1 mechanic", "1 shift supervisor"]
+hours = [2, 4]
+
+[[step]]
+id = "nuts"
+do = "Loosen the sixteen nuts of the cover"
+say = "Pull two opposite bolts at a time with the hydraulic tool, and turn their nuts back by hand. Three rounds, crosswise, half a turn each time. Nobody stands before the cover. When it is loose on its seal and nothing hisses, take all nuts off but the two uppermost; these stay on by three turns until the hoist holds the cover."
+off = ["cover-nuts"]
+hold = { ask = "Are the cocks on both sides still open, and does nothing come out of them?", by = "the shift supervisor", then = ["Both sides proved empty: no steam, no water, no pressure"] }
+critical = "These nuts are all that holds the cover. If anything still presses behind it, it comes with the last of them."
+facts = ["cover-force"]
+wrong = "The nuts are taken off one by one, all round. The last two then hold everything alone, bent and pulled."
+who = ["2 mechanics"]
+hours = [2, 4]
+
+[[step]]
+id = "cover"
+do = "Take off the cover and its seal"
+say = "Screw the lifting eye into the rim of the cover and hang it on the chain hoist until the chain just pulls. Take off the last two nuts. Draw the cover straight off its bolts and set it down on wood, face up. Lift the old seal out by hand and throw it away at once, so that nobody takes it for the new one. Lay a ring of soft wood with a curtain into the opening: it guards the face, and nobody goes in unseen."
+off = ["channel-cover", "cover-gasket"]
+lift = "hoist"
+hold = { ask = "Is the cover loose all round without a hiss, is nobody before it, and has the hoist been checked today?", by = "the shift supervisor", then = ["Both sides proved empty: no steam, no water, no pressure"] }
+critical = "Half a tonne hangs on the chain, and behind it a room opens in which nobody can breathe yet."
+facts = ["manway"]
+wrong = "The cover is swung aside while it still hangs on two bolts. Their threads are dented, and the new nuts do not go on."
+who = ["2 mechanics", "1 rigger"]
+hours = [1, 3]
+
+[[step]]
+id = "air"
+do = "Measure the air in the channel"
+say = "The channel is a closed room with one way out. The feedwater had almost no oxygen in it, and its steam may have pushed the air away. Blow fresh air in with a hose for half an hour. Then let a gauge down on a rod: at the top, in the middle and at the bottom. Only then may somebody put head and arms in. A second person stands outside all the time, holds the line and does nothing else."
+show = ["channel", "partition"]
+cut = true
+hold = { ask = "Does the gauge show 20.9 % of oxygen at the top, in the middle and at the bottom, and who stands outside?", by = "the person in charge of safety", then = ["Air in the channel measured, good to breathe"] }
+critical = "Without oxygen a person faints within two breaths, and does not feel it coming."
+facts = ["manway", "work-temperature"]
+wrong = "The gauge is held into the opening and not let down. It measures the air of the hall."
+who = ["2 mechanics", "1 safety technician"]
+hours = [1, 2]
+
+[[step]]
+id = "door"
+do = "Open the small door in the wall"
+say = "Seen from the opening, the upper half of the tube plate lies free: there the tubes end. Their beginnings are below, behind the wall. Take out the six bolts, count them into a bag, and bring the plate out through the opening. Now each tube can be reached at both ends."
+off = ["partition-cover"]
+facts = ["tubes", "tube-inside"]
+wrong = "Somebody plugs from above only and thinks the tube is shut. The water still comes in from below."
+who = ["2 mechanics", "1 safety technician"]
+hours = [0.5, 1.5]
+
+[[step]]
+id = "find"
+do = "Find the leak with air and soap"
+say = "Shut the cocks of the shell, and let air into it until it stands 5 bar above the air of the hall. That is far below what the shell stands. The hoses' valve stays in the hand of one person outside. Dry the tube plate and brush soap over all tube ends. Where a tube leaks, bubbles come out at both its ends, below and above. Mark both with a pen, and write down row and number, counted from the middle."
+show = ["tube-plate", "tube-bundle"]
+cut = true
+facts = ["test-air", "tubes", "small-leak"]
+wrong = "The tube plate is still wet. Bubbles stand everywhere, and the one that matters is among them."
+who = ["2 mechanics", "1 inspector", "1 safety technician"]
+hours = [2, 5]
+
+[[step]]
+id = "prove"
+do = "Prove it a second way, with rubber stoppers"
+say = "Another person does this, who has not seen the pen marks: wipe them off, and keep the note outside. Close the upper end of each tube round the place with a rubber stopper, and hold a stopper with a small gauge into its lower end. In a sound tube the gauge stays on zero. In the leaking one it rises to the pressure in the shell. Then blow air into the lower end and feel at the upper: so it is known that both ends belong to one tube."
+show = ["tube-plate", "partition"]
+cut = true
+facts = ["test-air", "tube-inside", "tube-spacing"]
+wrong = "One stands before the plate and counts from the left below, and from the right above. Then two good tubes are shut at one end each, and the leak stays."
+who = ["2 mechanics", "1 inspector", "1 safety technician"]
+hours = [1, 3]
+
+[[step]]
+id = "plug"
+do = "Plug both ends of that tube"
+say = "Let the air out of the shell first and open its cocks. Brush both ends clean, three strokes each, and measure each bore at three places. Take the plug that fits this size. It is a hollow cone of the same steel: push it in until it stands level with the plate, and draw it tight with the tool, which writes down the force. First below, then above. Write down where along the tube the hole may lie, if anybody knows: the tubes beside it are the next to look at."
+show = ["plugs"]
+cut = true
+set = { J_plugs = "0 mm" }
+needs = ["before-plugging"]
+hold = { ask = "Do the two notes name the same tube, with the same row and number below and above?", by = "the inspector", then = ["Leaking tube named twice, by two people"] }
+critical = "A plug is not simply taken out again. In the wrong tube it shuts a good one, and the leak goes on."
+facts = ["tube-inside", "plug-push", "area-left"]
+wrong = "A plug of the next size is hammered in. The bridge to the next hole is 5 mm of steel. It gives way, and the neighbour leaks."
+who = ["2 mechanics", "1 inspector", "1 safety technician"]
+hours = [1, 3]
+
+[[step]]
+id = "try"
+do = "Try both plugs, clean up and count the tools"
+say = "Pull at each plug with 3 kN: it shows that it has bitten. Steam or water push with 2.1 kN at most. Then air into the shell once more, 5 bar, and soap over the whole tube plate. Nothing may bubble, at the plugs or anywhere else. Let the air out and open the cocks. Wipe the soap off with plain water. Everything that went in has to be out: brushes, stoppers, gauges, rags, pens. Compare with the list of the morning, and look into both halves with a lamp."
+show = ["plugs"]
+cut = true
+then = ["Both ends of the same tube plugged, and tight under air from the shell", "Tools, plugs and rags counted, none left inside"]
+facts = ["plug-pull", "plug-push", "test-air"]
+wrong = "One stopper is missing, and is thought to be in the other box. It lies in the cold half. At start it sits down before twenty tubes."
+who = ["2 mechanics", "1 inspector", "1 safety technician"]
+hours = [2, 4]
+
+[[step]]
+id = "door-back"
+do = "Bolt the small door back on"
+say = "Bring the plate in through the opening, set it over its hole and tighten the six bolts crosswise. Bend their locking tabs over: a loose bolt would travel with the water as far as the tubes. A door that does not lie flat lets cold water pass straight to the hot side, and the heater gives colder water without any other sign."
+on = ["partition-cover"]
+facts = ["heat", "feed-flow"]
+wrong = "Four bolts are thought to be enough, for less than half a bar presses on this plate. In a year two of them lie before the tubes."
+who = ["2 mechanics", "1 safety technician"]
+hours = [0.5, 1.5]
+
+[[step]]
+id = "cover-back"
+do = "Set a new seal, the cover and its nuts"
+say = "Take the wooden ring away. Wipe both faces and look along them against the light: no scratch may run across. Lay in the new seal. Bring the cover on the chain hoist, straight over its bolts, and put on four nuts before the hoist lets go. Then pull the bolts with the hydraulic tool, two opposite ones at a time, in three rounds: a third, two thirds, all of the pull. Turn each nut down by hand while its bolt is stretched. At the end measure the length of every bolt: it tells how hard it really pulls."
+on = ["cover-gasket", "channel-cover", "cover-nuts"]
+lift = "hoist"
+hold = { ask = "Is the channel empty, has everything been counted out of it, and has everybody who was at the opening signed that he is out?", by = "the person in charge of safety", then = ["Tools, plugs and rags counted, none left inside"] }
+critical = "Nobody can open this from inside, and half a tonne hangs on the chain."
+facts = ["cover-force", "water-pressure"]
+wrong = "The old seal goes in once more. It has been pressed flat, and at 190 bar the water finds its way."
+who = ["2 mechanics", "1 rigger", "1 inspector"]
+hours = [3, 7]
+
+[[step]]
+id = "press"
+do = "Fill it and press the channel with cold water"
+say = "Shut the cocks of the channel. Those of the shell stay open. Fill the channel from below, with the vent open, until no air comes. Use water of at least 20 °C: cold, thick steel is brittle. Raise the pressure with a hand pump to 190 bar, in steps, and wait ten minutes at each. Nobody stands before the cover. The gauge has to stay still for half an hour, and nothing may drip from the shell's cocks. Then let the pressure off."
+show = ["channel-cover", "channel"]
+then = ["Channel closed, tight under the full pressure of the feedwater"]
+ends = ["Drained, and the cocks of both sides left open", "Both sides proved empty: no steam, no water, no pressure"]
+facts = ["water-pressure", "mass-full"]
+wrong = "Air is left at the top. When something gives way, it is the air that throws the pieces."
+who = ["2 mechanics", "1 operator", "1 inspector"]
+hours = [3, 5]
+
+[[step]]
+id = "hand-over"
+do = "Hand the heater over: cold, and still locked"
+say = "Leave the water in the channel, shut all cocks, and leave every lock and tag on. Mark the plugged tube on the drawing at the channel. Tell those who start the plant three things. Warm the heater no faster than 40 °C an hour. Send no water to the steam generators before it is hotter than 335 °C at their own valves: the pipe holds more than a tonne of cold water. If the drain valve still stands too far open, a second tube leaks. The first hot water comes from an electric heater of 5 MW: planned for this plant, neither drawn nor simulated."
+show = ["channel", "drain-valve"]
+needs = ["before-running"]
+hold = { ask = "Is every line of the list signed, and do those who start the plant know that the locks are still on?", by = "the shift supervisor", then = ["Heater cold, its locks still on, and those who start the plant know it"] }
+critical = "From here on others work with this heater. Live steam let in at once pulls at 1,008 cold welds, and cold water sent on can freeze the lead."
+facts = ["pipe-water", "cold-notice", "freezes-at", "cooling-time"]
+wrong = "At the start only the thermometer behind the heater is read, and the water is let in at once. The first tonne has lain in the pipe for days."
+who = ["2 operators", "1 shift supervisor"]
+hours = [0.5, 1]

@@ -1,0 +1,110 @@
+# A round through the house, for somebody who sees it for the first time: what each floor is for, why it lies where it lies, how it works. Nothing comes off; only the crane moves.
+job = "A round through the building"
+about = "Ten stops, from the ground to the pit and up again. At each one: what stands there, why it lies just there, and how it does its work without power. The machines are not in this picture. They stand in the scene of the building, and most have a page of their own."
+basis = "The building, its rooms and all sizes are our own, made for LFR-01, a plant that exists only in simulation. Published plants of this kind also hang the vessel in a pit under the ground and cool it from outside with air that rises by itself; no drawing of one was followed."
+note = "Fictional building. No architect and no plant engineer has read this round yet."
+start = ["Reactor running, the hall empty, the crane at rest"]
+set = { J_crane = "0 mm" }
+
+[[step]]
+id = "outside"
+do = "Look at the house from outside"
+say = "Half of it lies under the ground. What you see is the hall for the crane, and beside it the upper floors for electrics and ventilation. The dark band in the wall is where the cooling air comes in. The white stack beside the house is where it goes out."
+show = ["roof", "stack"]
+facts = ["height", "depth", "stack-top"]
+wrong = "One takes the stack for a chimney. Nothing burns here: what comes out is clean air that went past the outside of the vessel."
+who = ["1 guide", "up to 8 visitors"]
+hours = [0.1, 0.2]
+
+[[step]]
+id = "pit"
+do = "Look down into the pit"
+say = "The vessel hangs from its rim, so that it can grow downwards as it gets hot. The pit is a round room of concrete, only a little wider than the vessel. Why so deep? Under the ground nothing can fall on the vessel or drive into it, and the heavy lead lies low when the earth shakes. The steel ring that carries it also closes the pit towards the hall, for the pit is open to the air outside."
+show = ["storey-1"]
+cut = true
+facts = ["pit", "lid-depth", "foundation"]
+who = ["1 guide", "up to 8 visitors"]
+hours = [0.1, 0.2]
+
+[[step]]
+id = "cold-air"
+do = "Follow the cold air down"
+say = "Air comes in through the band in the west wall and falls through four ducts to the pit. It falls because it is heavier than the warm air in the stack. No fan drives it, and nothing has to be switched on: the dampers stand open, and were they shut, a link that melts in hot lead would open them. If one duct is blocked, the other three carry on."
+show = ["ducts"]
+cut = true
+facts = ["air-cooling"]
+wrong = "The dampers are forgotten when the reactor has been off for days. Then the air takes more than the core makes, and the lead cools towards 327 °C, where it freezes."
+who = ["1 guide", "up to 8 visitors"]
+hours = [0.1, 0.2]
+
+[[step]]
+id = "warm-air"
+do = "Follow the warm air up"
+say = "At the hot vessel the air warms up by more than a hundred degrees, rises and leaves through the stack. The hotter the vessel, the harder the stack pulls: it needs nobody who turns it up. Start the run on this page to see how long that is enough when all power is lost."
+show = ["stack"]
+facts = ["heat-by-air", "stack-top"]
+who = ["1 guide", "up to 8 visitors"]
+hours = [0.1, 0.2]
+
+[[step]]
+id = "lid"
+do = "Stand at the lid"
+say = "Through the lid hang eight pumps and eight steam generators, and in the middle stand the drives of the rods. People work here only when the reactor is off, and come in through a door of their own. The steam pipes leave beside it to the east, across the gallery and into a room of their own that is open up to the roof: steam that breaks out there goes up and out, and not to the people or the electrics."
+show = ["storey-3"]
+cut = true
+facts = ["lid-depth", "opening", "no-pressure"]
+who = ["1 guide", "up to 8 visitors"]
+hours = [0.1, 0.2]
+
+[[step]]
+id = "beams"
+do = "See what closes the opening"
+say = "Heavy beams of concrete lie over the lid, level with the floor of the hall. They keep radiation in and falling things out. Before a pump is changed, the crane puts them aside one by one."
+show = ["lid-beams-front"]
+cut = true
+facts = ["opening", "crane-load"]
+who = ["1 guide", "up to 8 visitors"]
+hours = [0.1, 0.2]
+
+[[step]]
+id = "crane"
+do = "Drive the crane over the lid"
+say = "A lead pump is 6.4 m long and has to hang free over the floor before it can go sideways. That gave the hall its height. The load could be small, but the beams weigh 26 t each, and a crane over a reactor should never work near its limit."
+show = ["crane", "crane-trolley"]
+cut = true
+set = { J_crane = "3200 mm" }
+facts = ["crane-load", "crane-span", "hook-height"]
+who = ["1 guide", "up to 8 visitors"]
+hours = [0.1, 0.2]
+
+[[step]]
+id = "wells"
+do = "Drive it on to the wells"
+say = "A pump that comes out is hot, and lead clings to it. It goes straight into a well in the floor, on the shortest way, and never over the electrics. There it cools down behind concrete, until somebody can work on it."
+show = ["wells", "crane-trolley"]
+cut = true
+set = { J_crane = "-5000 mm" }
+facts = ["hook-height"]
+wrong = "The load is carried over the open lid although there is a way round it."
+who = ["1 guide", "up to 8 visitors"]
+hours = [0.1, 0.2]
+
+[[step]]
+id = "electrics"
+do = "Go up to the electrics"
+say = "Switchgear and batteries stand in two groups with a wall between them, so that one fire cannot take both. They stand above the ground because water runs down: a burst pipe or a flood fills the low rooms first."
+show = ["storey-5"]
+cut = true
+facts = ["flood"]
+who = ["1 guide", "up to 8 visitors"]
+hours = [0.1, 0.2]
+
+[[step]]
+id = "stairs"
+do = "Leave by the north stair"
+say = "Two closed stairs, one in the north and one in the south, join all six floors, so that one of them stays free if the other is full of smoke. Each leads straight outside. The north stair has glass over its full height above the ground: people who come up from the pit find the day, and firemen see from outside on which floor there is light."
+show = ["stair-glass-front"]
+set = { J_crane = "0 mm" }
+facts = ["floors"]
+who = ["1 guide", "up to 8 visitors"]
+hours = [0.1, 0.2]

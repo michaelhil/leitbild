@@ -26,10 +26,10 @@ class = "assumed"
 evidence = "Own engineering judgement; read from no source."
 
 [properties]
-function = { value = "Starts by itself within seconds when the grid fails, and supplies the pumps that keep the reactor cool. This one is for a pressurized water reactor with four loops and 3,400 MW of heat, which has two.", label = "What it does" }
+function = { value = "Starts by itself within seconds when the grid fails, and supplies the pumps that keep the reactor cool. A pressurized water reactor with four loops and 3,400 MW of heat has two, each of about 7 MW. This one gives less than half of that: it is shown because its sizes and weights are public.", label = "What it does" }
 # how big it is
 length = { value = "8840 mm", unit = "mm", label = "Length", class = "document", evidence = "[1] p. 1. With its flexible hoses 9,840." }
-width = { value = "2315 mm", unit = "mm", label = "Width", class = "document", evidence = "[1] p. 1. With its flexible hoses 3,130." }
+width = { value = "2315 mm", unit = "mm", label = "Width", class = "document", evidence = "[1] p. 1. With its flexible hoses 3,130. The page does not say what the 2,315 mm span. The model here takes them as the frame's width; its two exhaust pipes, laid out by us, stand out to 2.6 m." }
 height = { value = "3640 mm", unit = "mm", label = "Height", class = "document", evidence = "[1] p. 1. With its flexible hoses 4,405." }
 mass = { value = "52450 kg", unit = "kg", label = "Mass", class = "document", evidence = "[1] p. 1." }
 cylinder-count = { value = "16 count", label = "Cylinders, in two rows of eight", class = "document", evidence = "[1] p. 1." }
@@ -50,7 +50,7 @@ fuel-flow = { value = "0.8 m3/h", unit = "m3/h", range = 0.06, label = "Diesel o
 air-flow = { value = "6 kg/s", range = 1, unit = "kg/s", label = "Air the engine takes in at full power", class = "computed", evidence = "Own estimate, usual for such an engine." }
 heat-to-water = { value = "2.4 MW", range = 0.4, unit = "MW", label = "Heat that the cooling water carries away", class = "computed", evidence = "Own estimate: 30 % of the fuel's heat." }
 cooling-water-flow = { value = "170 m3/h", range = 40, unit = "m3/h", label = "Cooling water", class = "computed", evidence = "Own estimate: that heat at 12 degrees of warming; 1.4 m/s in two pipes of 150 mm." }
-start-time = { value = "10 s", unit = "s", label = "Longest time from the start signal to taking load", class = "decided", evidence = "What is usually asked of such sets, and the reference plant's. This maker's own time was not found; a sister set of 4,000 kW is said to need 15 s (search extract only)." }
+start-time = { value = "10 s", unit = "s", label = "Longest time from the start signal to taking load", class = "decided", evidence = "What is usually asked of such sets, and the reference plant's. This maker's own time was not found; a sister set of 4,000 kW is said to need 15 s; that was not read in a document, only in a line of a search result." }
 # limits
 overspeed-trip = { value = "1135 rpm", range = 20, unit = "rpm", label = "Speed at which it stops itself, as on a sister engine", class = "document", evidence = "[2] p. 5: 1,115 to 1,155 rpm, the engine with 12 cylinders of the same family and speed." }
 work-temperature = { value = "323 K", label = "Warmest that water and oil may be when work starts", class = "document", evidence = "[3] section 1.4 (no page numbers): 40 to 50 °C." }

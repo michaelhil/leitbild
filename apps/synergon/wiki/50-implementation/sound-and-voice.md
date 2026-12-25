@@ -2,13 +2,13 @@
 title: Sound and voice of a driven machine
 tldr: How a machine that is driven in the browser is heard (engine, wheels, gravel, hits, scraping, horn, reversing signal) and how its operator reacts aloud. Everything is made by the browser from the run's readings, with no sound files, by one mechanism that knows no machine. The owner's bar is subtle and natural. This page says how it was done, why, how it is tested, and how to extend it.
 status: draft
-updated: 2026-12-17
+updated: 2026-12-24
 tags: [sound, voice, simulation, viewer, wheel-loader, driving]
 ---
 
 # Sound and voice of a driven machine
 
-> **Deferred (owner, 2026-12-17).** The owner listened to the synthesised blows, scrape, breath and shift sounds and rejected them: "they are nowhere near metallic bumping or scraping sounds. they all sound like white noise or musical instruments", then "defer sound work". None of it was released: the code is kept on branch `loader-sounds` (c4702a5), and the live loader keeps its old sounds. **Lesson:** sounds built from tones and noise can measure right and still sound fake; real metal on metal is rattly and gritty. The next way is real recordings, varied by pitch and level and driven by how hard the blow was and what it struck. A checked shortlist (14 Freesound files, 44.6 MB, mostly CC0; downloading needs a Freesound account the owner creates) is in `work/loader-sounds/recordings-candidates.md`. The rest of this page describes the rejected synthesis, kept for its measurements and process.
+> **Deferred (owner, 2026-12-17).** The owner listened to the synthesised blows, scrape, breath and shift sounds and rejected them: "they are nowhere near metallic bumping or scraping sounds. they all sound like white noise or musical instruments", then "defer sound work". None of it was released, and the live loader keeps its old sounds. The code was kept on a branch `loader-sounds` (commit c4702a5) of the repository the project had until 21 December 2026. That branch did not come along in the move: this repository has neither the branch nor the commit, so the files and tests this page names from that work (`viewer/src/drive-voice.ts`, `tools/drive-voice.test.ts`, the test counts) cannot be found here. On 24 December 2026 the commit was still in the older checkout on the project's computer, where no branch names it any more. **Lesson:** sounds built from tones and noise can measure right and still sound fake; real metal on metal is rattly and gritty. The next way is real recordings, varied by pitch and level and driven by how hard the blow was and what it struck. A checked shortlist (14 Freesound files, 44.6 MB, mostly CC0; downloading needs a Freesound account the owner creates) is in `work/loader-sounds/recordings-candidates.md`. The rest of this page describes the rejected synthesis, kept for its measurements and process.
 
 ## TL;DR
 
@@ -167,10 +167,10 @@ The owner: "a sound of an operator sucking in air through his teeth and saying "
 - **The word must be a real Norwegian voice** (researched 2026-12-17; nothing was downloaded):
   - **Open recordings without an account:** Wikimedia Commons and Lingua Libre hold only two dictionary-style readings ("uff da", CC BY 4.0, and "nei", CC0). Neither is an exclamation, so neither meets the bar. Språkbanken's conversation corpus is CC0 but 2.35 GB at 16 kHz, and finding a usable exclamation in it is a long shot. Freesound needs an account, so it is out.
   - **Open speech software run locally:** Piper's Norwegian voices (CC0, about 63 MB, plus a Python program) only read a manuscript, without emotion. Chatterbox (MIT) has emotion control but needs about 3.2 GB and PyTorch, clones a reference voice, watermarks its output, and is weak on single short words. Both are Python, against the project's Bun-only rule.
-  - **The browser's own voices** (Nora and Henrik on Apple devices, Jon on Windows, Google's on Android) are reading voices that differ for every visitor and cannot go through the cab's sound. Without a Norwegian voice installed, an English one would say "Uff". They fail the bar.
+  - **The browser's own voices** (Nora and Henrik on macOS and iOS, Jon on Windows, others on Android) are reading voices that differ for every visitor and cannot go through the cab's sound. Without a Norwegian voice installed, an English one would say "Uff". They fail the bar.
   - **A real person, recommended:** about 15 takes in 10 minutes on a phone, at least 3–4 takes of each of four words with the breath in the same take, plus 3 breath-only takes.
     - **How:** muttered to oneself, not acted (someone banging the table helps), in a parked car with the engine and fan off as a ready-made cab, the phone 20–30 cm away and about 45° to the side, with 2 s of silence before each take.
-    - **Format:** lossless (iPhone Voice Memos set to Lossless, or a WAV recorder on Android), sent as originals, not through a chat app.
+    - **Format:** lossless (the Voice Memos app of iOS set to Lossless, or a WAV recorder on Android), sent as originals, not through a chat app.
     - **For the web:** each take trimmed, levelled, faded and exported as mono AAC or MP3 of 10–20 KB, under 250 KB in all.
     - **Consent:** the speaker agrees in writing to public use, since a voice is personal data.
 - **Words** (judgment, for a native speaker to confirm): "Oi!" (the most natural first reaction), "Uff!" or "Uff da" (a wince), "Søren!" (a mild oath, natural for a grown operator), "Pokker heller!" (mild), and "Å nei" only as a low, falling mutter (otherwise it sounds theatrical). "Fillern" is a mild extra. "Faen", "helvete" and "jævla" are out on a public page.

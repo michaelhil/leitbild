@@ -1,0 +1,5 @@
+# The light version for the room in which the tank stands (spec/rig.toml [light], generator/light.ts): fewer flat pieces, and nothing of what lies inside.
+
+[look]
+round = [36, 16, 8]
+inside = 0

@@ -1,3 +1,10 @@
+<script lang="ts" module>
+  import { createDoublePressGuard } from './double-press.ts'
+
+  // One for every faceplate: a press on a member opens another card in this one's place, under the same finger.
+  const taken = createDoublePressGuard()
+</script>
+
 <script lang="ts">
   // The OpenBridge it draws (policy §5): the faceplate card (W3.2, W3.3), its pin, handle and corner, and its buttons.
   import '@oicl/openbridge-webcomponents/dist/components/card/card.js'
@@ -7,7 +14,7 @@
   import '@oicl/openbridge-webcomponents/dist/icons/icon-pin-selected-google.js'
   import '@oicl/openbridge-webcomponents/dist/icons/icon-drag-horizontal.js'
   import '@oicl/openbridge-webcomponents/dist/icons/icon-resize-corner.js'
-  import type { Component } from 'svelte'
+  import { flushSync, type Component } from 'svelte'
   import { componentPageHref } from '../../../core/external-screens.ts'
   import { objectIdSchema, type SceneId } from '../../../core/model/index.ts'
   import type { PluginElementActionsProps } from '../../../core/plugins/protocol.ts'
@@ -22,7 +29,7 @@
   import { worstChip } from './alerts.ts'
   import { FACEPLATE_ALERTS, FACEPLATE_READINGS, faceplateRows, ownAlerts, shortOfRoom, shownReadings, type FaceplateReadings } from './faceplate.ts'
   import { VIGNETTE_ROW_PX } from './grid.ts'
-  import { elementOffer, faceplateHeight, faceplatePlacement, FACEPLATE_ROW, FACEPLATE_WIDTH, type Box, type OverlayChange, type PinnedOverlay } from './popover.ts'
+  import { elementOffer, faceplateHeight, faceplatePlacement, FACEPLATE_CHOICE, FACEPLATE_ROW, FACEPLATE_WIDTH, stoodPlacement, type Box, type OverlayChange, type PinnedOverlay } from './popover.ts'
   import { toneOf } from './readout.ts'
   import ValueRows from './ValueRows.svelte'
 
@@ -125,9 +132,13 @@
   /** Its 3D model opens over the display where there is room for it, with its readings beside it. */
   const in3d = $derived(about !== undefined && room.width * zoom >= COMPONENT_WINDOW_ROOM.width && room.height * zoom >= COMPONENT_WINDOW_ROOM.height)
   const width = $derived(Math.min(pinned?.width ?? FACEPLATE_WIDTH, maxWidth))
-  const place = $derived(pinned !== null ? { x: pinned.x, y: pinned.y } : anchor !== null ? faceplatePlacement(anchor, { width, height }, room, zoom, avoid)
-    : faceplatePlacement({ ...(at ?? { x: room.x, y: room.y }), width: 0, height: 0 }, { width, height }, room, zoom, avoid))
   const tallest = $derived(faceplateHeight(room, zoom))
+  /** Under its controls it keeps the room a person's choice takes. */
+  let spare = $state(0)
+  /** Where it stands once a person can use it: from then on it stays there (stoodPlacement). */
+  let stood = $state.raw<{ readonly x: number; readonly y: number } | null>(null)
+  const place = $derived(pinned !== null ? { x: pinned.x, y: pinned.y } : stood !== null ? stoodPlacement(stood, { width, height }, spare, room, zoom)
+    : faceplatePlacement(anchor ?? { ...(at ?? { x: room.x, y: room.y }), width: 0, height: 0 }, { width, height: Math.min(tallest, height + spare) }, room, zoom, avoid))
 
   runOnMount(() => {
     let closed = false
@@ -149,7 +160,16 @@
       else onclose(true)
     }
     window.addEventListener('keydown', key, { capture: true })
-    const sized = new ResizeObserver(() => {
+    // Before any button of the card hears it. Enter and Space press the button that has the focus (detail 0): not aimed.
+    const guard = (event: MouseEvent): void => {
+      if (event.detail === 0) return
+      const button = event.composedPath().find(node => node instanceof HTMLElement && node.matches('button, summary, a, input')) ?? null
+      if (taken({ x: event.clientX, y: event.clientY, atMs: event.timeStamp, button })) return
+      event.preventDefault()
+      event.stopPropagation()
+    }
+    card?.addEventListener('click', guard, { capture: true })
+    const measure = (): void => {
       if (card === undefined) return
       height = card.offsetHeight
       rest = card.offsetHeight - (readingsBox?.offsetHeight ?? 0)
@@ -158,6 +178,27 @@
         decided = true
         short = shortOfRoom(readings.values.length, { rest, row: FACEPLATE_ROW, pending, rows: pinned?.rows ?? null })
       }
+      spare = (actionsBox?.offsetHeight ?? 0) > 0 ? FACEPLATE_CHOICE : 0
+    }
+    // What it holds decides its height, and its height which readings give way: it settles here, before it is painted,
+    // never over several frames, in which a press would meet a card that is still on its way.
+    const settle = (): void => {
+      for (let round = 0; round < 6; round += 1) {
+        const before = `${height} ${rest} ${short} ${spare}`
+        measure()
+        flushSync()
+        if (before === `${height} ${rest} ${short} ${spare}`) break
+      }
+    }
+    // A part of it unfolded: it makes room for a choice now, not when the choice is pressed.
+    const unfolded = (): void => {
+      settle()
+      if (stood !== null) stood = stoodPlacement(stood, { width, height: Math.min(tallest, height + spare) }, 0, room, zoom)
+    }
+    card?.addEventListener('toggle', unfolded, { capture: true })
+    const sized = new ResizeObserver(() => {
+      settle()
+      if (pinned === null && (decided || stood !== null)) stood = place
       onsize(height)
     })
     // Focus moves in on its header once OpenBridge's card has drawn its slot: a Tab goes on to its first control.
@@ -170,6 +211,8 @@
     return () => {
       closed = true
       window.removeEventListener('keydown', key, { capture: true })
+      card?.removeEventListener('click', guard, { capture: true })
+      card?.removeEventListener('toggle', unfolded, { capture: true })
       sized.disconnect()
     }
   })
@@ -250,7 +293,7 @@
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div bind:this={card} class="faceplate" class:pinned={pinned !== null} role="dialog" aria-label={`${name}: ${pinned !== null ? 'pinned faceplate' : 'faceplate'}`} tabindex="-1" data-faceplate={elementId}
   style:left={`${place.x}px`} style:top={`${place.y}px`} style:width={`${width}px`} style:max-height={`${tallest}px`} style:transform={`scale(${1 / zoom})`} style:--row={`${VIGNETTE_ROW_PX}px`}
-  onpointerdown={() => ontouched()}>
+  onpointerdown={() => { stood ??= pinned === null ? place : null; ontouched() }}>
   <!-- Focus guards: reached only by Tab past either end, each sends focus back inside. -->
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   {#if pinned === null}<span class="sentinel" tabindex="0" aria-hidden="true" onfocus={wrapBack}></span>{/if}

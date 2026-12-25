@@ -1,0 +1,64 @@
+# A large steel reel for sea cable on the cradle it stands on: two spoked flanges on a barrel, empty. Fictional in name; its sizes are those of the reel that stood on the quay
+# at Halden on 23 September 2012, measured on three free photographs whose camera places were solved from mapped quay lines. It is here as a thing of a quay.
+#
+# Does the value set fit together? (own arithmetic)
+#   what it holds   between barrel and the flange's edge, 4.6 m wide: pi/4 x (9.2^2 - 4.2^2) x 4.6 = 242 m3; 350 t in it is 1,450 kg a cubic metre, a flexible pipe's weight. A power cable is
+#                   nearly twice as heavy: with that the reel is full by weight before it is full by room.
+#   height          the axis 5.0 m up and half a flange over it: 9.6 m.
+label = "Cable reel, 9.2 m"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own judgement, read from no source."
+
+[properties]
+function = { value = "Holds a length of sea cable or flexible pipe on its way from works to ship. It lies in a cradle; to wind it, it is lifted onto a stand that turns it.", label = "What it does" }
+make = { value = "Grovberg", label = "Make", class = "decided", evidence = "A fictional make and model that stands in for the real ones." }
+model = { value = "TROMMEL 92", label = "Model", class = "decided", evidence = "Trommel is Norwegian for drum; 92 is its flange in decimetres. A fictional make and model that stands in for the real ones." }
+not-drawn = { value = ["The stand and the motors that turn it", "Lashings", "Lifting gear", "Signs"], label = "Left out", class = "decided", evidence = "It is drawn as it waits on a quay." }
+flange-diameter = { value = "9.2 m", range = 0.3, label = "Flange, across", class = "document", evidence = "[1] 9.1 m within 0.3 m on three photographs; 9.2 m is the nearest published size [2]." }
+winding-width = { value = "4.6 m", range = 0.2, label = "Between the flanges", class = "computed", evidence = "The width over all less two flanges of 0.4 m." }
+width-over-all = { value = "5.4 m", range = 0.2, label = "Width over all", class = "document", evidence = "[1] Measured on the photographs." }
+barrel-diameter = { value = "4.2 m", range = 0.25, label = "Barrel, across", class = "document", evidence = "[1] 0.46 of the flange." }
+axis-height = { value = "5 m", range = 0.2, label = "Height of its axis on the cradle", class = "document", evidence = "[1] The flanges hang 0.4 m over the ground." }
+height = { value = "9.6 m", range = 0.3, label = "Height on its cradle", class = "computed", evidence = "The axis and half a flange." }
+spokes = { value = "18 count", label = "Spokes in each flange", class = "document", evidence = "[1] Counted, one every 20 degrees." }
+empty-mass = { value = "50 t", range = 10, label = "Weight, empty", class = "document", evidence = "[2] From the article." }
+load = { value = "350 t", unit = "t", label = "Greatest load", class = "document", evidence = "[2] For reels at Halden about 300 t is said." }
+sources = { value = [
+  "[1] Three free photographs of 23 September 2012 (CC BY-SA 3.0), measured in the survey of Halden's harbour, https://commons.wikimedia.org/wiki/File:Halden_Nexans_Skagerag_IMG_8469.JPG, https://commons.wikimedia.org/wiki/File:Halden_Nexans_Skagerak_IMG_8586.JPG, https://commons.wikimedia.org/wiki/File:Halden_Nexans_Skagerak_IMG_8540.JPG, read",
+  "[2] A trade article on reels, 2006, read in the same survey, https://www.offshore-mag.com/business-briefs/company-news/article/16754400/subsea-installations-cable-reel-specialist-focusing-on-increased-load-capacity, read",
+], label = "Sources" }
+
+[carried.synergon]   # the heading it stands under
+group = "Cable works"
+
+[parts]
+flanges = { is = "./flanges" }
+barrel = { is = "./barrel" }
+cradle = { is = "./cradle" }
+
+[types.flanges]
+is = "machine-part"
+label = "Flanges"
+[types.flanges.properties]
+function = { value = "Keep the cable on the barrel, and carry the reel: it lies on their rims." }
+material = "Painted steel"
+removable = false
+
+[types.barrel]
+is = "machine-part"
+label = "Barrel"
+[types.barrel.properties]
+function = { value = "What the cable is wound on. Battens on it keep the first layer from sliding. The tube through its middle takes the shaft of the stand." }
+material = "Painted steel"
+removable = false
+
+[types.cradle]
+is = "machine-part"
+label = "Cradle"
+[types.cradle.properties]
+function = { value = "Two skids with saddles under the rims, so that the reel cannot roll away." }
+material = "Steel"
+removable = false

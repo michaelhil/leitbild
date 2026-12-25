@@ -2,7 +2,7 @@
 title: The room's memory
 tldr: What the 3D room holds in a phone-sized WebKit and what it lets go of since 2026-12-03 (the people's decoder workers after 10 s idle, the pictures behind the textures once the graphics chip has them, the shadow maps' unread colour picture), measured before and after in WebKit and Chrome, with the same pictures.
 status: living
-updated: 2026-12-03
+updated: 2026-12-24
 tags: [implementation, performance, viewer, manikin, phone, memory]
 ---
 
@@ -10,7 +10,7 @@ tags: [implementation, performance, viewer, manikin, phone, memory]
 
 ## TL;DR
 
-- **Why:** an iPhone's Safari kept ending and reloading the demo. In WebKit at an iPhone 15 Pro's screen the room held 606 to 684 MB.
+- **Why:** Safari on an iOS phone kept ending and reloading the demo. In WebKit at such a phone's screen size the room held 606 to 684 MB.
 - **What goes now:** the people's decoder workers, 10 s after the last file they decoded; the pictures behind the textures (assets'
   decoded pictures, the levels of the people's textures, the body masks) once the graphics chip has them; the shadow maps' unread
   four-byte colour picture, made when three would make the map ([lighting](lighting.md#the-shadow-maps-colour-picture-2026-12-03);
@@ -18,18 +18,18 @@ tags: [implementation, performance, viewer, manikin, phone, memory]
 - **Measured:** WebKit at the phone's screen 607 and 620 MB before, 447 to 470 after (page and graphics processes); headless Chrome at
   1,600 × 1,000 1,136 and 1,167 before, 1,027 to 1,034 after. Chrome draws every view the same to the byte; WebKit the room views
   too, and its close views within the one level by which it varies them from run to run by itself.
-- **Not measured:** a real iPhone, Safari itself, Firefox.
+- **Not measured:** a real phone, Safari itself, Firefox.
 
 ## Measured (2026-12-03)
 
-*Tested*, 2026-12-03 (M2 on mains at 73 to 92 %, the last run after on battery at 97 %, load 2.6 to 4.6; the control-room demo, live screen content off, its full look and
+*Tested*, 2026-12-03 (the project's laptop on mains at 73 to 92 %, the last run after on battery at 97 %, load 2.6 to 4.6; the control-room demo, live screen content off, its full look and
 15 s, two garbage collections and 8 s, then `footprint` of the page and graphics processes; the code before and after each served from its own
 checkout, a fresh browser for every run, in turn; `work/room-memory/`, not committed). The record before (606 to 684 MB) is
 `work/phone-live-2026-12-03/anatomy/ROOM.md` in the main checkout, also not committed.
 
 | | Before | After |
 |---|---|---|
-| WebKit (Playwright's build 2227) at an iPhone 15 Pro's screen (393 × 659, ratio 3), page + graphics | 607, 620 MB | 453, 457, 470, 447 MB |
+| WebKit (Playwright's build 2227) at a current iOS phone's screen size (393 × 659, ratio 3), page + graphics | 607, 620 MB | 453, 457, 470, 447 MB |
 | of it the page's process, the graphics process | 255–269, 351–352 MB | 186–205, 260–265 MB |
 | all its processes | 640, 653 MB | 480–502 MB |
 | headless Chrome at 1,600 × 1,000, ratio 2, page + graphics | 1,136, 1,167 MB | 1,027, 1,028, 1,034 MB |
@@ -53,7 +53,7 @@ lighting view, the room again; drawing buffers compared byte for byte, `work/roo
   view is one value from the nearest before. Nobody can see one level; whether the code after only falls into that state more often (the
   decoders start again for the close view, which changes its timing) was not settled.
 
-Not measured: a real iPhone, Safari itself, a phone's own graphics chip; Firefox (no Firefox ran for this).
+Not measured: a real phone, Safari itself, a phone's own graphics chip; Firefox (no Firefox ran for this).
 
 ## What the page lets go of
 

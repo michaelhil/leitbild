@@ -190,6 +190,9 @@ describe('World featured scenes', () => {
       'halden-normal-operation',
       'nordic-frequency-event',
       'supply-run',
+      'two-trains-one-track',
+      'halden-quarry',
+      'horten-moss-ferry',
       'halden-cold-leg-recirculation',
     ] as never)
     for (const listed of builtinFeaturedSceneDefinitions.listed) {

@@ -36,7 +36,8 @@ import { CABLE_TYPES, CABLING, CABLING_DEMOS, CABLING_RULES, cablingErrors, cabl
 import { loadLiveApps } from "./live-apps.ts";
 import { cleanName } from "./names.ts";
 import { kindName } from "../shared/scene-words.ts";
-import { beyondWall, freePlace, outsideRooms, overlapped } from "./room-place.ts";
+import { buildingAt } from "../shared/building.ts";
+import { beyondWall, freePlace, outsideGrounds, outsideRooms, overlapped } from "./room-place.ts";
 
 export const ROOM_HISTORY = 200;
 /** A stored scene keeps at most this much undo history, and always at least the newest HISTORY_KEEP edits, so that its
@@ -92,6 +93,13 @@ export function emptyRoom(id: string, name: string): Written {
   const { arranged, told } = newRoom(id, name, { releases: [] } as unknown as RoomCatalog, "empty");
   return { arranged, told };
 }
+/** A scene of things and people on open ground, without a room (scenes/standing.ts). */
+export function openScene(id: string, name: string, assets: readonly AssetPlace[], people: readonly RoomPerson[] = []): RoomRecord {
+  const d = draftOf({ arranged: { format: SCENE, id, label: name, conditions: {}, parts: {} }, told: { version: 0 } });
+  for (const i of assets) d.arranged.parts[i.id] = assetThing(releaseOf(i.release), i.label, { pos: [i.x, i.y, i.z ?? 0], turn: i.yaw, frame: FLOOR }, { ...i.pose });
+  for (const p of people) writePerson(d.arranged, p);
+  return recordOf(writtenOf(d), []);
+}
 export function newRoom(id: string, name: string, catalog: RoomCatalog, template: RoomTemplate = "empty"): RoomRecord {
   const E = SCENE_NUMBERS.empty_room;
   const f: Furnished = template === "small" ? smallRoom(catalog) : template === "demo" ? controlRoom(catalog)
@@ -101,7 +109,7 @@ export function newRoom(id: string, name: string, catalog: RoomCatalog, template
   if (f.cabling?.raised_floor) f.room.raised_floor = { void: f.cabling.raised_floor.void };
   const bare: Scene = { format: SCENE, id, label: name, conditions: {}, parts: { [ROOM]: { is: ROOM, at: { pos: [0, 0, 0] } } } };
   const d = draftOf({ arranged: withRoom(bare, ROOM, f.room), told: { version: 0 } });
-  for (const i of f.assets) d.arranged.parts[i.id] = assetThing(releaseOf(i.release), i.label, { pos: [i.x, i.y, 0], turn: i.yaw, frame: FLOOR }, { ...i.pose });
+  for (const i of f.assets) d.arranged.parts[i.id] = assetThing(releaseOf(i.release), i.label, { pos: [i.x, i.y, i.z ?? 0], turn: i.yaw, frame: FLOOR }, { ...i.pose });
   for (const [tray, t] of Object.entries(f.cabling?.trays ?? {})) d.arranged.parts[tray] = cableWay(structuredClone(t));
   const links = Object.entries(f.cabling?.connections ?? {});
   if (links.length) d.arranged.connections = Object.fromEntries(links.map(([w, c]) => [w, linkOf(structuredClone(c))]));
@@ -448,6 +456,8 @@ function problem(r: RoomRelease, id: string, value: JointValue): string | null {
   if (j.locked && !j.assumed) return "locked joint";
   if (j.type === "ball" ? !Array.isArray(value) || value.length !== 3 || !value.every(Number.isFinite) : !Number.isFinite(value))
     return "expected " + (j.type === "ball" ? "three finite angles" : "a finite number");
+  const choices = j.setting?.choices;
+  if (choices && !choices.some(([, v]) => v === value)) return "one of " + choices.map(([name, v]) => v + " (" + name + ")").join(", ");
   return limitViolation({ ...j, axis: null }, value);
 }
 export function validateAsset(scene: Pick<SceneView, "people">, catalog: RoomCatalog, i: AssetPlace) {
@@ -500,7 +510,8 @@ export function validatePeople(scene: { rooms: readonly Pick<RoomView, "pose" | 
       continue;
     }
     const st = p.stand!;
-    if (!roomHolding(scene.rooms, st.x, st.y)) problems.push(p.id + " stands outside " + (scene.rooms.length > 1 ? "every room" : "the room"));
+    // in a scene without a room one stands on the grounds of a building, as a thing does (refuseOutside)
+    if (!roomHolding(scene.rooms, st.x, st.y) && (scene.rooms.length || outsideGrounds(placedIn(scene.assets, catalog), st))) problems.push(p.id + " stands outside " + (scene.rooms.length > 1 ? "every room" : "the room"));
     if (!catalog.releases.find(x => x.id === st.release)?.people) problems.push(p.id + " needs the person packages of " + st.release + ", which is not installed");
     // an aim at an asset, member or person the scene no longer has waits (the person looks ahead, the hand rests) and comes
     // back with Undo, as a removed asset's screen content does
@@ -530,7 +541,7 @@ function peopleRelease(scene: SceneView, catalog: RoomCatalog): string | undefin
 /** Where a person seated at a station stands up: beside the station, facing as it faces (a starting spot for stand). */
 function seatSpot(scene: SceneView, catalog: RoomCatalog, seat: string) {
   const i = getAsset(scene, catalog, seat), r = releaseFor(catalog, i.release), [x, y] = roomPoint(i, [r.footprint.min[0] - 0.4, (r.footprint.min[1] + r.footprint.max[1]) / 2, 0]);
-  return { x, y, heading: i.yaw };
+  return { x, y, ...(i.z !== undefined && { z: i.z }), heading: i.yaw };
 }
 /** A target's room point: a member's frame origin, an S_ screen's centre, or a person's eyes in its pose without aims. */
 function targetPoint(scene: SceneView, catalog: RoomCatalog, t: RoomTarget): RoomPoint | undefined {
@@ -645,12 +656,17 @@ export function validateLighting(l: RoomLighting, roomHeight: number, box?: { wi
       throw invalid("An asset's lamps: on, intensity 0–3, colour #rrggbb or null.");
   }
 }
-/** Refuses a place where no part of the asset is in any room (a mistyped number, or a drag far past a wall); each room judges
- *  it in its own frame. Partly outside is allowed: an asset may stand in a doorway or be dragged along a wall. */
-function refuseOutside(rooms: readonly RoomView[], i: AssetPlace, r: RoomRelease) {
-  if (!outsideRooms(rooms, i, r)) return;
+/** The things of a scene with their releases, those that are installed. */
+const placedIn = (assets: readonly AssetPlace[], catalog: RoomCatalog) => assets.flatMap(asset => { const release = catalog.releases.find(x => x.id === asset.release); return release ? [{ asset, release }] : []; });
+/** Refuses a place where no part of the asset is in any room (a mistyped number, or a drag far past a wall) nor on the grounds of a
+ *  building; each room judges it in its own frame. A building stands where it is put. Partly outside is allowed: an asset may stand in a doorway or be dragged along a wall. */
+function refuseOutside({ rooms, assets }: Pick<SceneView, "rooms" | "assets">, catalog: RoomCatalog, i: AssetPlace, r: RoomRelease) {
+  if (r.kind === "building") return;
+  const placed = placedIn(assets, catalog);
+  if (i.z && !buildingAt(placed, i.x, i.y, i.z)) throw new RoomError("no_floor", i.label + " would stand " + i.z + " m from the ground, and no building is there.", "Only in a building does a thing stand at another height: give z only there, between its lowest floor and its roof.");
+  if (!outsideRooms(rooms, i, r) || !outsideGrounds(placed, i)) return;
   const [one] = rooms, box = (v: RoomView) => "x " + v.floor.box[0] + " to " + v.floor.box[2] + ", y " + v.floor.box[1] + " to " + v.floor.box[3];
-  if (!one) throw new RoomError("outside_room", i.label + " would stand outside the scene's rooms at x " + i.x + ", y " + i.y + ": the scene has no room.", "A scene without a room has no floor to stand on.");
+  if (!one) throw new RoomError("outside_room", i.label + " would stand outside the scene's rooms at x " + i.x + ", y " + i.y + ": the scene has no room, and no building near it.", "A scene without a room or a building has no floor to stand on.");
   if (rooms.length === 1) throw new RoomError("outside_room", i.label + " would stand wholly outside the room at x " + i.x + ", y " + i.y + ".",
     "The room is " + one.room.width + " m wide (x 0 to " + one.room.width + ") and " + one.room.depth + " m deep (y 0 to " + one.room.depth + "). Choose a place inside it, or enlarge the room with room.set.");
   throw new RoomError("outside_room", i.label + " would stand wholly outside every room at x " + i.x + ", y " + i.y + ".",
@@ -696,7 +712,7 @@ function discover(scene: SceneView, c: RoomCatalog, args: { query?: string; part
     const r = releaseFor(c, i.release);
     const selectedMembers = args.part || q ? members(r).filter(m => matches(m.id, m.label)).map(m => ({ ...m, part: i.id })) : [];
     if (!args.part && q && !matches(i.id, i.label, r.asset, r.label, r.kind) && !selectedMembers.length) return [];
-    const placement={x:i.x,y:i.y,yaw:i.yaw};
+    const placement={x:i.x,y:i.y,...(i.z !== undefined && {z:i.z}),yaw:i.yaw};
     const base={...describe(i),kind:r.kind,placement};
     if (!args.part && !q) return [base];
     const controls=new Set(selectedMembers.flatMap(m=>"controls" in m ? m.controls ?? [] : []));
@@ -1408,7 +1424,7 @@ function simulationStart(draft: Draft, v: SceneView, catalog: RoomCatalog, c: Sc
 }
 
 type Args = {
-  allowAssumed?: boolean; part: string; member: string; x?: number; y?: number; yaw?: number; label?: string; release: string;
+  allowAssumed?: boolean; part: string; member: string; x?: number; y?: number; z?: number; yaw?: number; label?: string; release: string;
   values:Record<string,JointValue|null>; pose?: Record<string, JointValue>; value: JointValue | null; aims?: AimPatch;
   person?: string; seat?: string; stand?: { x?: number; y?: number; heading?: number }; door?: string;
   version?: number; from: RoomRef; to: RoomRef; query?: string;
@@ -1787,7 +1803,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
         const was = person.stand, from = was ?? (person.seat ? seatSpot(v0, catalog, person.seat) : undefined);
         const x = a.stand.x ?? from?.x, y = a.stand.y ?? from?.y, heading = a.stand.heading ?? from?.heading ?? 0;
         if (x === undefined || y === undefined) throw invalid("A standing spot needs x and y (metres east and north).");
-        person.stand = { x, y, heading, release: was?.release ?? (person.seat !== undefined ? personRelease(v0, person) : addRelease!), ...(was?.aims ? { aims: was.aims } : {}) };
+        person.stand = { x, y, ...(from?.z !== undefined && { z: from.z }), heading, release: was?.release ?? (person.seat !== undefined ? personRelease(v0, person) : addRelease!), ...(was?.aims ? { aims: was.aims } : {}) };
         if (person.seat !== undefined) { delete person.seat; delete person.sit; delete person.state.aims; person.state = { ...person.state, posture: STANDING }; }
       }
       const release = personRelease(v0, person);
@@ -1830,14 +1846,15 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
       throw invalid("Set allowAssumed to use this modeled adjustment.");
     let label: string;
     try { label = cleanName(a.label, r.label); } catch (e) { throw invalid(String(e)); }
-    const now = dv(), spot = a.x !== undefined && a.y !== undefined ? { x: a.x, y: a.y, yaw: a.yaw ?? 0 } : freePlace(now, catalog, r, { x: a.x, y: a.y, yaw: a.yaw });
+    const now = dv(), pose: AssetPlace["pose"] = {};
+    for (const [name, val] of Object.entries(a.pose ?? {})) pose[memberOf(r, name, true)] = val;
+    validateAsset(now, catalog, { id, label, release: r.id, x: 0, y: 0, yaw: 0, pose });
+    const spot = a.x !== undefined && a.y !== undefined ? { x: a.x, y: a.y, yaw: a.yaw ?? 0 } : freePlace(now, catalog, r, { x: a.x, y: a.y, yaw: a.yaw, pose });
     if (!spot) throw new RoomError("no_free_place", freeFloor(now) + " for " + label + (a.x !== undefined ? " at x " + a.x : a.y !== undefined ? " at y " + a.y : "") + ".",
       "Give x and y to place it all the same, move or remove something, or enlarge the room with room.set.");
-    const item: AssetPlace = { id, label, release: r.id, ...spot, pose: {} };
-    refuseOutside(now.rooms, item, r);
-    for (const [name, val] of Object.entries(a.pose ?? {})) item.pose[memberOf(r, name, true)] = val;
-    validateAsset(now, catalog, item);
-    draft.arranged.parts[id] = assetThing(use.release, label, { pos: [item.x, item.y, 0], turn: item.yaw, frame: FLOOR }, item.pose);
+    const item: AssetPlace = { id, label, release: r.id, ...spot, ...(a.z && { z: a.z }), pose };
+    refuseOutside(now, catalog, item, r);
+    draft.arranged.parts[id] = assetThing(use.release, label, { pos: [item.x, item.y, item.z ?? 0], turn: item.yaw, frame: FLOOR }, item.pose);
     checkTree(draft, catalog);
     result = { part: bare(dv().byId.get(id)!), build: r.id };
   } else if (wire.id === "workstation.add") {
@@ -1874,7 +1891,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
     } };
     checkTree(draft, catalog);
     const now = dv(), placed = [deskId, seatId].map(p => bare(now.byId.get(p)!));
-    for (const item of placed) { refuseOutside(now.rooms, item, releaseFor(catalog, item.release)); validateAsset(now, catalog, item); }
+    for (const item of placed) { refuseOutside(now, catalog, item, releaseFor(catalog, item.release)); validateAsset(now, catalog, item); }
     result = { workstation: { id, label }, parts: placed };
   } else if (wire.id === "parts.move" || wire.id === "parts.swap" || wire.id === "parts.remove") {
     const s = partNamed(draft.arranged, scene, catalog, a.part), id = s.id;
@@ -1884,11 +1901,11 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
       if (!s.thing.at) throw new RoomError("no_place", id + " has no place of its own to move.", "Move what holds it, or name a part placed in the room.");
       // places in and out are room coordinates; a thing inside another is placed relative to it
       const t = tree(draft.arranged.parts), x = t.parts.get(id)!, cur = x.pose!, parentPose = x.parent === undefined ? IDENTITY : t.parts.get(x.parent)!.pose!;
-      const target = { pos: [a.x ?? cur.pos[0], a.y ?? cur.pos[1], 0] as [number, number, number], turn: a.yaw ?? cur.turn };
+      const target = { pos: [a.x ?? cur.pos[0], a.y ?? cur.pos[1], a.z ?? cur.pos[2]] as [number, number, number], turn: a.yaw ?? cur.turn };
       const local = x.parent === undefined ? target : relative(parentPose, target);
-      s.thing.at = { ...s.thing.at as At, pos: [local.pos[0], local.pos[1], 0], turn: local.turn };
+      s.thing.at = { ...s.thing.at as At, pos: [local.pos[0], local.pos[1], local.pos[2]], turn: local.turn };
       const now = dv(), moved = [id, ...held(s.thing).map(h => h.id)].flatMap(p => { const i = now.byId.get(p); return i ? [bare(i)] : []; });
-      for (const item of moved) refuseOutside(now.rooms, item, releaseFor(catalog, item.release));
+      for (const item of moved) refuseOutside(now, catalog, item, releaseFor(catalog, item.release));
       checkTree(draft, catalog);
       validatePeople(now, catalog);
       const parted = x.parent !== undefined && spotOf(draft.arranged, x.parent)?.thing.is === "workstation" ? leftBehind(scene, now, catalog, x.parent) : [];
@@ -1957,6 +1974,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
       if (why) throw beyondLimit(r, id, value, i.pose[id]) ?? invalid(id + ": " + why);
       i.pose[id] = value;
     }
+    if (Object.keys(changes).some(m => r.joints.find(j => j.id === memberOf(r, m, true))?.setting)) refuseOutside(scene, catalog, i, r);
     setPose(spotOf(draft.arranged, i.id)!.thing, i.pose);
     validatePeople(dv(), catalog);
     result = { part: i };
@@ -1988,7 +2006,7 @@ export function wholeFaults(record: RoomRecord, sent: unknown, catalog: RoomCata
   if (out.length) return out;
   const v = draftView({ arranged, told }, catalog), each = (run: () => void) => { try { run(); } catch (e) {
     if (e instanceof RoomError) add(e.code, e.message); else if (e instanceof Refusal) add(e.code, e.message); else throw e; } };
-  for (const i of v.assets) each(() => { const r = releaseFor(catalog, i.release); refuseOutside(v.rooms, i, r); validateAsset(v, catalog, i); });
+  for (const i of v.assets) each(() => { const r = releaseFor(catalog, i.release); refuseOutside(v, catalog, i, r); validateAsset(v, catalog, i); });
   each(() => validatePeople(v, catalog));
   if (v.lighting) each(() => { try { validateLighting(v.lighting!, v.rooms[0]?.room.height ?? Infinity, v.rooms[0]?.room); } catch (e) { throw e instanceof RoomError ? e : new RoomError("invalid_args", String(e), ""); } });
   if (v.content) each(() => void validateContent(v.content, ctx.content));

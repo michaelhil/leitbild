@@ -43,12 +43,16 @@ export interface Place { x: number; y: number; z: number; yaw: number; pitch: nu
 export interface Field { readonly long: number; readonly wide: number; readonly cell: number; readonly step: number; readonly heights: Int32Array; readonly changed: number }
 /** What is around a machine that moves about. A field or a thing lies in the yard, or moves with a node of the model (`on`): the heap in a bucket, the
  *  load of a lorry. A thing is drawn by what it `is`; `boxes` (middle and size, in metres) are what can be touched. `falling`: loose material on its way
- *  from a line between two points down to a height, in kilograms a second. */
+ *  from a line between two points down to a height, in kilograms a second. `water`: the yard is water, as far as the land around it: its largest field says
+ *  how wide it is and is not drawn, and nothing stands in it but the things named here. */
 export interface World {
+  water?: true;
   fields: readonly { id: string; field: Field; at: Place; on?: string }[];
   things: readonly { id: string; is: string; at: Place; boxes: readonly { at: readonly [number, number, number]; size: readonly [number, number, number] }[] }[];
   falling: readonly { from: readonly [number, number, number]; to: readonly [number, number, number]; floor: number; rate: number }[];
 }
+/** Boxes a vessel carries where they are seen: the middle of the underside of each in the frame of its model, metres, its place, and its colour by its number in the box's own list. */
+export type Aboard = readonly { readonly at: readonly [number, number, number]; readonly bay: number; readonly row: number; readonly tier: number; readonly colour: number }[];
 /** A number, or the least and most it can be where nobody knows it better. */
 export type Read = Readonly<Record<string, number | readonly [number, number]>>;
 /** What happened at `t` seconds, or came to be so and why. `grave`: 1 asks for attention, 2 for action. `over`: when it stopped being so, which is `t` for what only happened. */
@@ -70,8 +74,12 @@ export interface Run {
   steer?(levers: Readonly<Record<string, number>>): void;
   /** Where the model stands, and what is around it. Only where it moves about. */
   place?(): Place; world?(): World;
+  /** What of it nobody else may go into, as upright boxes: the middle, how it is turned, half its length and half its width, and from how high to how high; metres. */
+  boxes?(): readonly { x: number; y: number; yaw: number; a: number; b: number; lo: number; hi: number }[];
   /** The lamps that are switched on, by the signal words of the model's parts (head, brake, reverse, left, right, blue). Which of them flash, shared/lamps.ts knows. */
   lamps?(): readonly string[];
+  /** The boxes on board, of what carries some: the same list until they change. */
+  aboard?(): Aboard;
 }
 export interface Simulation {
   label: string; about: string;

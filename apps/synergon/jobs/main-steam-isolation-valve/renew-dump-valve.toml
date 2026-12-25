@@ -1,15 +1,15 @@
 # Change the dump valve of train B in an outage, fill the gas again and prove that each train alone shuts the valve. Written for understanding and planning.
 # Checked against the valve's facts (shared/job.ts) and its 3-D model (tools/ways.ts).
 job = "Change a dump valve and refill the gas"
-about = "In an outage the dump valve of train B is changed: the block that lets the oil out, so that the gas can shut the gate. The danger is stored energy. The gas pushes with 5 MN when the valve is open and with 2.6 MN when it is shut, and it needs no switch to do it. So the gate goes down first, where it can fall no further; then the gas is let off, and only then is the oil side opened. The end is the only full test this valve gets: all the way, with one train alone, then with the other, and a person at the stem who tells whether the lamps are right."
-basis = "Published: the full way in an outage, the 5 s, each train tested alone, the switches compared with the gate, and lifting only when the weight is known. They are from the reports and the manual in the sources of the valve ([1], [4]) and an article on the upkeep of such valves. Ours, and read in no source: the order of letting off gas and oil, what is locked, the tools, the people and the hours. A plant has its own written steps for all of it."
-note = "Fictional valve, its sizes and weights our own. No maintenance planner has read this job yet. For understanding and planning, not for carrying out work."
-start = ["Reactor shut down and cold", "Steam pipe without pressure, shown at an open drain", "New dump valve with its rings on site, tested by its maker"]
+about = "In an outage the dump valve of train B is changed: the block that lets the oil out, so that the gas can shut the gate. The danger is stored energy. The gas pushes with 5 MN when the valve is open and with 2.6 MN when it is shut, and it needs no switch to do it. So the gate goes down first, where it can fall no further; then the gas is let off, and only then is the oil side opened. All of it is done high up: the dump valve is 4 m above the floor, the filling valve of the gas more than 5 m. So a scaffold stands at the actuator, and nobody works from a ladder. The end is the only full test this valve gets: all the way, with one train alone, then with the other, and a person at the stem who tells whether the lamps are right."
+basis = "Published: the full way in an outage, the 5 s, each train tested alone and the switches compared with the gate ([1] and [4] in the sources of the valve). Ours, and read in no source: lifting only when the weight is known, the order of letting off gas and oil, what is locked, the test of the cable, the scaffold with its three decks and their heights, the sling and the height of the hook, the tools, the people and the hours. A plant has its own written steps for all of it."
+note = "Fictional valve, its sizes and weights our own. No maintenance planner has read this job yet. For understanding and planning, not for carrying out work. Not drawn: the scaffold, the hoist with its beam and its sling, the hose and the bottles of the gas, the drain of the oil side with its drum, and the cover plate over the open hole, which the pictures leave out so that the hole can be seen."
+start = ["Reactor shut down and cold", "Steam pipe without pressure, shown at an open drain", "New dump valve with its rings on site, tested by its maker", "A scaffold at the actuator, inspected and tagged for use, each deck with rails, toe boards and a ladder with a gate. The lower deck, 2.2 m above the floor, for the stem, the switches, the box of the cables and the oil tank; the middle deck, 3.0 m above the floor on the side of train B, for its dump valve; the top deck, 4.2 m above the floor, for the gauge and the filling valve of the gas. Each deck for two people with their tools, the middle one also for the dump valve, 110 kg at most (heights and loads ours, assumed)"]
 set = { J_gate = "770 mm", J_gauge = "232.2 deg" }
 without = ["steam"]
 
 [gear.hoist]
-label = "Chain hoist on a beam over the valve"
+label = "Chain hoist of 250 kg on a beam over the dump valve of train B"
 carries = "250 kg"
 
 [things.cover]
@@ -18,7 +18,7 @@ label = "Cover plate over the open hole in the cylinder"
 [[step]]
 id = "shut"
 do = "Shut the valve with train A"
-say = "Tell everybody at the valve, then shut it from the control room with train A. The gate comes down in three to four seconds. Look at the stem, not at the lamps: it has to stand at the mark for shut. The gas now has more room, and the gauge goes down from 17.2 to about 7 MPa, and to 9 MPa when the gas is warm again. Yet it still pushes, with as much as 260 tonnes weigh."
+say = "Tell everybody at the valve, then shut it from the control room with train A. The gate comes down in three to four seconds. The fitter stands on the lower deck of the scaffold, clear of the window of the yoke, and looks at the stem, not at the lamps: it has to stand at the mark for shut, which is at knee height there, 0.6 m above the deck. The gas now has more room, and the gauge goes down from 17.2 to about 7 MPa, and to 9 MPa when the gas is warm again. Yet it still pushes, with as much as 260 tonnes weigh."
 set = { J_gate = "0 mm", J_gauge = "122.2 deg" }
 cut = true
 whole = ["gate", "stem", "coupling", "piston"]
@@ -26,14 +26,14 @@ show = ["stem", "gate"]
 then = ["Valve shut, seen at the stem"]
 facts = ["closing-time-one", "gas-pressure-shut", "stroke"]
 wrong = "The work begins with the valve open. Then only the oil holds the gate up, and whoever opens the oil side drops it."
-who = ["1 operator", "1 mechanic"]
+who = ["1 operator", "1 fitter"]
 hours = [0.25, 0.5]
 
 [[step]]
 id = "lock"
 do = "Lock the pump and both trains"
-say = "Open the breaker of the oil pump and the breakers of both trains, lock each and hang a tag on it. Both trains, although only one valve is changed: train A opens into the same oil. From here on nothing can raise the gate. The electrician takes the cable of train B off at its box and marks it."
-show = ["oil-unit", "terminal-box"]
+say = "Open the breaker of the oil pump and the breakers of both trains, lock each and hang a tag on it. Both trains, although only one valve is changed: train A opens into the same oil. From here on nothing can raise the gate. At the box of the cables, between knee and chest height on the lower deck, the electrician tests that the cable of train B is dead, with a tester tried on a live circuit before and after, and only then takes it off and marks it."
+show = ["oil-unit", "terminal-box", "dump-valve-a", "dump-valve-b"]
 then = ["Power of the oil pump off, locked and tagged", "Power of both trains off, locked and tagged"]
 wrong = "Only train B is locked. Somebody tests train A meanwhile, and oil comes back through the common pipe."
 who = ["1 operator", "1 second operator who checks", "1 electrician"]
@@ -42,7 +42,7 @@ hours = [1, 2]
 [[step]]
 id = "vent-gas"
 do = "Let the gas off, outdoors"
-say = "Screw a hose to the filling valve and lead its end out of the building. Then open the valve slowly. More than 40 m³ of nitrogen come out: in a closed room that takes the air away, and nobody smells it. When the gauge shows nothing, leave the vent open and hang a tag on it. The open vent is the proof. The gauge is not: below its first mark it says nothing, and a stuck pointer looks the same. Then open the drain of the oil side into a drum, and leave it open too."
+say = "Work from the top deck: the filling valve is 5.2 m above the floor, under the gauge, and 1 m above that deck. Screw a hose to it and lead its end out of the building. Then open the valve slowly. More than 40 m³ of nitrogen come out: in a closed room that takes the air away, and nobody smells it. When the gauge shows nothing, leave the vent open and hang a tag on it. The open vent is the proof. The gauge is not: below its first mark it says nothing, and a stuck pointer looks the same. Then open the drain of the oil side into a drum, and leave it open too."
 set = { J_gauge = "0 deg" }
 show = ["gas-gauge"]
 then = ["Gas let off, its vent open and tagged"]
@@ -50,13 +50,13 @@ hold = { ask = "Does the hose end outdoors, and does somebody with an oxygen met
 critical = "Until the gas is gone it pushes with 2.6 MN, and every bolt of this cylinder holds it back."
 wrong = "The gas is let off into the room. People faint without any warning."
 facts = ["gas-pressure-shut", "raise-pressure", "gas-room"]
-who = ["2 mechanics", "1 shift supervisor"]
+who = ["2 fitters", "1 shift supervisor"]
 hours = [1, 3]
 
 [[step]]
 id = "off"
 do = "Take the dump valve off"
-say = "Undo the oil pipe below it. Hang the valve on the hoist until the chain is just tight, 90 kg. Loosen the four bolts crosswise, one turn each, and wait: a last cupful of oil may come. Then take them out and draw the valve straight out from its face. Put a cover plate over the hole at once. The picture leaves the plate out, so that the hole can be seen."
+say = "Work from the middle deck: the dump valve is 4 m above the floor and 1 m above that deck. Undo the oil pipe below it. The block has no lifting eye: lay a sling that carries 250 kg or more round it, outside the upper flange of the cylinder, which hangs over the inner 6 cm of the block. The hook has to hang 5 m above the floor or higher: the coil on the block ends at 4.4 m, and sling and hook take about 0.6 m (assumed). Hang the valve on the hoist until the chain is just tight, 90 kg. Loosen the four bolts crosswise, one turn each, and wait: a last cupful of oil may come. Then take them out, draw the valve straight out from its face and set it down on the deck, with no foot under it. Put a cover plate over the hole at once."
 off = ["dump-valve-b"]
 on = ["cover"]
 lift = "hoist"
@@ -64,23 +64,23 @@ hold = { ask = "Has the drain been open for ten minutes, and does no more oil co
 critical = "These four bolts held back oil at 17.8 MPa. At that pressure a jet as thin as a needle goes through a glove and into the hand."
 wrong = "The bolts are loosened against a little pressure that is left, and somebody feels for the leak with a hand."
 facts = ["oil-pressure", "dump-bore"]
-who = ["2 mechanics", "1 shift supervisor"]
+who = ["2 fitters", "1 shift supervisor"]
 hours = [1, 2]
 
 [[step]]
 id = "clean"
 do = "Clean the face and look into the hole"
-say = "Lift the cover only as long as you work under it. Wipe the face with a cloth that leaves no threads, and look into the hole with a lamp. Take a sample of the oil in the tank and have the dirt in it counted. A chip that lies on the seat of a dump valve holds it a little open: then the gate sinks by itself, and the pump runs again and again."
+say = "Lift the cover only as long as you work under it. Wipe the face with a cloth that leaves no threads, and look into the hole with a lamp. Take a sample of the oil in the tank, which is reached from the lower deck, and have the dirt in it counted. A chip that lies on the seat of a dump valve holds it a little open: then the gate sinks by itself, and the pump runs again and again."
 show = ["cylinder"]
 facts = ["dump-bore", "oil-volume"]
 wrong = "The new valve goes into dirty oil, and in a year it is as bad as the old one."
-who = ["2 mechanics"]
+who = ["2 fitters"]
 hours = [1, 3]
 
 [[step]]
 id = "on"
 do = "Put the new dump valve on"
-say = "Take the cover off. Lay new rings into their grooves, with a little clean oil. Bring the valve to its face with the hoist, straight, and turn the four bolts in by hand first. Tighten them crosswise in three rounds. Connect the oil pipe, and let the electrician connect the cable as marked."
+say = "Take the cover off. Lay new rings into their grooves, with a little clean oil. Bring the valve to its face with the hoist and the same sling, straight, and turn the four bolts in by hand first. Tighten them crosswise in three rounds, to the torque on the maker's sheet for this dump valve: no open source gives it. Connect the oil pipe, and let the electrician connect the cable as marked."
 off = ["cover"]
 on = ["dump-valve-b"]
 lift = "hoist"
@@ -88,37 +88,37 @@ hold = { ask = "Have you looked at the face, the hole and the new rings yourself
 critical = "This is the last look at a joint that will hold back 17.8 MPa."
 wrong = "A ring is pinched. It holds for a week, and then the oil comes out as a mist that can burn."
 facts = ["oil-pressure"]
-who = ["2 mechanics", "1 electrician", "1 second person who checks"]
+who = ["2 fitters", "1 electrician", "1 second person who checks"]
 hours = [1, 2]
 
 [[step]]
 id = "gas"
 do = "Fill the gas, and wait a day"
-say = "The gate is down, so the full charge reads about 9 MPa now, not 17.2. Fill nitrogen slowly from bottles until the gauge shows what the table gives for the temperature of the room. Shut the filling valve and wait a day. Read it again: a leak shows now or never. This number is the only one that tells whether the valve can shut against the steam."
+say = "Work from the top deck; the bottles of nitrogen stay on the floor, and only the hose goes up. The gate is down, so the full charge reads about 9 MPa now, not 17.2. Fill slowly until the gauge shows what the table gives for the temperature of the room. Shut the filling valve and wait a day. Read it again: a leak shows now or never. This number is the only one that tells whether the valve can shut against the steam."
 set = { J_gauge = "122.2 deg" }
 show = ["cylinder"]
 then = ["Gas filled and its pressure the same after a day"]
 ends = ["Gas let off, its vent open and tagged"]
 facts = ["gas-pressure-shut", "gas-tolerance"]
 wrong = "It is read while it is still warm from filling. A day later it is too low, and nobody looks."
-who = ["2 mechanics"]
+who = ["2 fitters"]
 hours = [24, 30]
 
 [[step]]
 id = "raise"
 do = "Shut the drain and raise the gate with the pump"
-say = "Close the drain of the oil side, take the lock off the pump, and let it run. It fills the block, and the air goes out at the small screw on top. Then it raises the gate, which takes minutes, and presses the gas together until the gauge stands in the green. Now the oil side has its full pressure: look at the new joint with a lamp and a piece of card, never with a hand."
+say = "Close the drain of the oil side, take the lock off the pump, and let it run. It fills the block, and the air goes out at the small screw on top. Then it raises the gate, which takes minutes, and presses the gas together until the gauge stands in the green. Now the oil side has its full pressure: look at the new joint from the middle deck, with a lamp and a piece of card, never with a hand. Whoever watches the stem stands on the lower deck, clear of the window."
 set = { J_gate = "770 mm", J_gauge = "232.2 deg" }
 cut = true
 whole = ["gate", "stem", "coupling", "piston"]
 show = ["piston", "dump-valve-b"]
 then = ["Oil side filled and without air, no leak under pressure"]
 ends = ["Oil side without pressure, shown at its open drain", "Power of the oil pump off, locked and tagged", "Valve shut, seen at the stem"]
-hold = { ask = "Is everybody clear of the stem and of the window of the yoke?", by = "the mechanic at the valve", then = ["Everybody clear of stem and yoke, asked before the gate moves"] }
+hold = { ask = "Is everybody clear of the stem and of the window of the yoke?", by = "the fitter at the valve", then = ["Everybody clear of stem and yoke, asked before the gate moves"] }
 critical = "From here on the gate can fall at any moment, with 5 MN behind it. Nobody puts a hand into the window of the yoke."
 wrong = "Air is left in the oil. The gate then moves in jerks, and the time of the test says nothing."
 facts = ["gas-pressure", "oil-pressure"]
-who = ["1 operator", "2 mechanics"]
+who = ["1 operator", "2 fitters"]
 hours = [0.5, 1.5]
 
 [[step]]
@@ -132,19 +132,19 @@ show = ["stem", "gate", "dump-valve-a"]
 ends = ["Power of both trains off, locked and tagged"]
 facts = ["closing-limit", "closing-time-one", "dump-delay"]
 wrong = "Both trains are left on. The valve shuts nicely, and nobody learns that one of them does nothing."
-who = ["1 operator", "1 mechanic", "1 shift supervisor"]
+who = ["1 operator", "1 fitter", "1 shift supervisor"]
 hours = [0.5, 1]
 
 [[step]]
 id = "raise-again"
 do = "Raise the gate again"
-say = "Raise it with the pump. The mechanic at the stem says when it stands at the mark for open, and the control room says when the lamp for shut goes out. The lamp has to go out just before the end of the way."
+say = "Raise it with the pump. The fitter at the stem says when it stands at the mark for open, at chest height on the lower deck, 1.4 m above it, and the control room says when the lamp for shut goes out. The lamp has to go out just before the end of the way."
 set = { J_gate = "770 mm", J_gauge = "232.2 deg" }
 cut = true
 whole = ["gate", "stem", "coupling", "piston"]
 show = ["position-switches", "coupling"]
 facts = ["switch-distance", "stroke"]
-who = ["1 operator", "1 mechanic"]
+who = ["1 operator", "1 fitter"]
 hours = [0.25, 0.5]
 
 [[step]]
@@ -158,29 +158,29 @@ show = ["stem", "gate", "dump-valve-b"]
 then = ["Valve shut by each train alone, all the way, within its time"]
 facts = ["closing-limit", "closing-time-one"]
 wrong = "It took 7 s the first time and 4 s the second, and only the second is written down. The first is the one that counts: in a break there is no second."
-who = ["1 operator", "1 mechanic"]
+who = ["1 operator", "1 fitter"]
 hours = [0.25, 0.5]
 
 [[step]]
 id = "raise-last"
 do = "Raise the gate and compare the lamps"
-say = "Raise the gate for the last time. At both ends the mechanic at the stem has said where the gate really stands, and the control room which lamps were lit. Both have to agree, and the way between has to show two lamps. Switch the power of train A on again."
+say = "Raise the gate for the last time. At both ends the fitter at the stem has said where the gate really stands, and the control room which lamps were lit. Both have to agree, and the way between has to show two lamps. Switch the power of train A on again."
 set = { J_gate = "770 mm", J_gauge = "232.2 deg" }
 cut = true
 whole = ["gate", "stem", "coupling", "piston"]
-show = ["position-switches", "coupling"]
+show = ["position-switches", "coupling", "terminal-box"]
 then = ["Lamps compared with the gate itself, at both ends"]
 wrong = "The switch is moved until the lamp looks right, and nobody goes to see the stem."
 facts = ["switch-distance"]
-who = ["1 operator", "1 mechanic", "1 electrician"]
+who = ["1 operator", "1 fitter", "1 electrician"]
 hours = [0.25, 1]
 
 [[step]]
 id = "hand-back"
 do = "Hand the valve back"
-say = "Read the gas once more: 17.2 MPa with the gate up. Then the operators may close the drain of the steam pipe. One thing is still open, and it is written into the log: the valve has shut without steam. That it also shuts against the full stream of a broken pipe is worked out, not seen. What makes it true every day is the gas, so its gauge is read on every round."
+say = "Read the gas once more: 17.2 MPa with the gate up. Then the scaffold comes down, and the operators may close the drain of the steam pipe. One thing is still open, and it is written into the log: the valve has shut without steam. That it also shuts against the full stream of a broken pipe is worked out, not seen. What makes it true every day is the gas, so its gauge is read on every round."
 needs = ["before-running", "over-before-running"]
-hold = { ask = "Are all tools, tags and people gone from the valve, and is every sentence of the list signed?", by = "the shift supervisor", then = ["Tools, tags and people gone from the valve"] }
+hold = { ask = "Are all tools, tags and people gone from the valve, and is every line of the list signed?", by = "the shift supervisor", then = ["Tools, tags and people gone from the valve"] }
 critical = "With the drain shut steam may come again, and from then on this valve has to shut by itself."
 ends = ["Steam pipe without pressure, shown at an open drain"]
 show = ["gas-gauge", "dump-valve-b"]

@@ -1,0 +1,37 @@
+# What the run of the live-steam feedwater heater needs beside the heater itself: how much feedwater runs at half power, how warm it comes, what tubes, shell and pipe hold, live
+# steam and water at their pressure, and what only the picture needs. The numbers are those with which LFR-01, our own simulated plant, calculates its own; they are
+# written again here, and the run is held against that plant's results (model.test.ts).
+label = "Heat and water in the heater and in the pipe behind it"
+is = "water-and-steam"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+half-feed = { value = "48.3 %", unit = "%", label = "Feedwater at half power", class = "computed", evidence = "As the plant simulation, with 27 MW of electric power." }
+feed-without-turbine = { value = "49.5 %", unit = "%", label = "The same without the turbine", class = "decided", evidence = "As the plant simulation." }
+half-in = { value = "513.45 K", unit = "K", label = "Water that comes in at half power", class = "computed", evidence = "240 °C, as the plant simulation: the heaters before this one get steam from the turbine, and less of it." }
+off-in = { value = "449.75 K", unit = "K", label = "The same without the turbine", class = "computed", evidence = "177 °C, as the plant simulation once it rests. The 170 °C of the heater's own facts are what the plant is laid out for; the water that condenses in this heater warms the one before it a little more." }
+in-changes-at = { value = [0, 2, 4, 6, 10, 20, 60, 120, 180, 300], unit = "s", label = "Once this heater has lost its steam, the water that comes in changes: times", class = "computed", evidence = "Read from the results of the plant simulation. It ends after five minutes, and the last value then stays." }
+in-changes-full = { value = [0.0, 2.1, 6.1, 8.5, 10.3, 10.8, 10.4, 10.6, 9.4, 6.8], unit = "K", label = "The same: by how much it comes warmer, or colder, at full power", class = "computed", evidence = "Read there. The turbine gets the steam that this heater no longer takes, and gives the heaters before it more." }
+in-changes-half = { value = [0.0, 2.2, 6.9, 10.9, 15.0, 16.2, 14.3, 13.0, 12.0, 9.1], unit = "K", label = "The same: by how much it comes warmer, or colder, at half power", class = "computed", evidence = "The same." }
+in-changes-off = { value = [0.0, 0.0, 0.0, 0.0, 0.0, -0.2, -4.0, -15.1, -27.3, -48.4], unit = "K", label = "The same: by how much it comes warmer, or colder, without the turbine", class = "computed", evidence = "Read there. No steam condenses here any more, and that water warmed the heater before this one." }
+in-follows = { value = "45 s", unit = "s", label = "After a change of power the water that comes in follows about so fast", class = "computed", evidence = "Fitted to the plant simulation, where the turbine is switched off at full power." }
+load-changes = { value = "20 s", unit = "s", label = "The feedwater goes from nothing to full flow within", class = "decided", evidence = "Own, as the plant simulation after a trip. Usual changes of power take far longer." }
+live-steam-heat = { value = "3378 kJ/kg", unit = "kJ/kg", label = "Live steam holds this heat", class = "computed", evidence = "165 bar and 530 °C: from tables of water and steam." }
+live-steam-at = { value = [12.5, 13.7, 14.5, 15, 15.5, 16, 16.5, 17], unit = "MPa", label = "Live steam with that heat: pressure", class = "document", evidence = "IAPWS equations for water and steam, as the plant simulation has them." }
+live-steam-density = { value = [38.08, 41.77, 44.23, 45.77, 47.3, 48.83, 50.38, 51.89], unit = "kg/m3", label = "The same: density", class = "document", evidence = "The same." }
+valve-drop = { value = "0.5 MPa", unit = "MPa", label = "The steam valve is measured with this pressure across it", class = "decided", evidence = "As the plant simulation." }
+valve-density = { value = "50 kg/m3", unit = "kg/m3", label = "The same: with steam of this density", class = "decided", evidence = "As the plant simulation." }
+tube-pieces-hold = { value = "8.145 MJ/K", unit = "MJ/K", label = "Heat that the tubes and the water in them take up for each degree", class = "computed", evidence = "As the plant simulation: 850 kg of water and 5.5 t of steel." }
+shell-holds = { value = "12.5 MJ/K", unit = "MJ/K", label = "The same for what lies round them", class = "computed", evidence = "As the plant simulation: 600 kg of condensed water, 2.5 m³ of steam, 6 t of steel. The model draws less water, so that the tubes above it are seen." }
+water-takes = { value = "590 kJ/kg", unit = "kJ/kg", label = "Heat that a kilogram of feedwater in the pipe takes up for 100 °C", class = "document", evidence = "Tables of water, as the plant simulation." }
+steel-takes = { value = "60 kJ/kg", unit = "kJ/kg", label = "The same for steel", class = "decided", evidence = "As the plant simulation." }
+film-always = { value = 0.35, label = "Part of the heat transfer that does not hang on the flow", class = "computed", evidence = "As the plant simulation." }
+film-power = { value = 0.6, label = "The rest grows with the flow to this power", class = "computed", evidence = "As the plant simulation." }
+feedwater-temperature = { value = [383.15, 403.15, 423.15, 443.15, 473.15, 493.15, 513.15, 533.15, 553.15, 573.15, 583.15, 593.15, 600.15, 608.15, 613.15, 618.15, 623.15], unit = "K", label = "Feedwater: temperature", class = "document", evidence = "IAPWS equations at 182 bar, as the plant simulation has them." }
+feedwater-heat = { value = [474.7, 558.7, 643.6, 729.2, 859.9, 948.9, 1040.1, 1134.2, 1232.2, 1335.7, 1390.8, 1448.6, 1491.3, 1543.3, 1578.1, 1615.9, 1657.4], unit = "kJ/kg", label = "The same: heat held", class = "document", evidence = "The same." }
+# what only the picture needs
+stem-lift = { value = "45 mm", unit = "mm", label = "Stem of the steam valve: from shut to wide open", evidence = "The size of the model." }

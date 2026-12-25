@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { poseFromRest, limitViolation, withFollowers, type JointValue, type Trs } from '../../shared/pose.ts';
+import { poseFromRest, limitViolation, unseen, withFollowers, type JointValue, type Trs } from '../../shared/pose.ts';
 import type { Manifest, ManifestComponent, ManifestJoint, PhotoCamera, Box } from '../../shared/manifest.ts';
 import { UNITS } from '../../shared/words.ts';
 
@@ -117,7 +117,7 @@ controls.addEventListener('change', () => {
 const S = {
   manifest: null as unknown as Manifest, root: null as unknown as THREE.Object3D,
   objects: new Map<string, THREE.Object3D>(), meshes: [] as THREE.Mesh[], items: [] as ManifestComponent[], byId: new Map<string, ManifestComponent>(), children: new Map<string, string[]>(),
-  joints: new Map<string, JointState>(), hidden: new Set<string>(), lit: new Set<string>(), mode: 'normal', wire: false, frames: false,
+  joints: new Map<string, JointState>(), hidden: new Set<string>(), /** parts that are not there in the pose (their `seen`, shared/pose.ts unseen) */ gone: new Set<string>(), lit: new Set<string>(), mode: 'normal', wire: false, frames: false,
   cameras: null as Record<string, PhotoCamera> | null, photo: null as (PhotoCamera & { name: string }) | null, overlay: 'none', orthoHalf: 1, view: 'three_quarter' as string | null, aspect: null as number | null, hud: false, legend: false,
   shadowDirty: true, outlineDirty: false, helperList: null as THREE.Object3D[] | null,
   /** the operator's view at another sitting eye height (metres above the seat), or null for the median eye point */
@@ -193,6 +193,7 @@ export async function load() {
     const o = S.objects.get(j.id);
     if (o) S.joints.set(j.id, { def: j, obj: o, rest: { t: o.position.toArray(), q: o.quaternion.toArray() as [number, number, number, number] }, value: j.neutral });
   }
+  S.gone = unseen(S.items, manifest.joints, {});
   const floor = manifest.datums.find((d) => d.id === 'D_floor');
   ground.position.y = floor ? floor.origin[2] - 0.0005 : manifest.totals.bbox.min[2];
   try { const r = await fetch(CAMERAS_URL, { cache: 'no-store' }); if (r.ok) S.cameras = (await r.json()).cameras ?? null; } catch { /* photo cameras are optional */ }
@@ -251,7 +252,7 @@ function applyMaterials() {
     if (glow) { const o = mat as THREE.MeshStandardMaterial; mat = variant(o, 'lit' + glow, () => { const c = o.clone(); c.color.setRGB(0, 0, 0); c.emissive = new THREE.Color(glow); c.emissiveIntensity = LAMP_ON; return c; }); }
     const lit = mat as THREE.MeshStandardMaterial;
     if (S.wire) mat = variant(lit, 'wire', () => { const c = lit.clone(); c.wireframe = true; return c; });
-    m.material = S.hidden.has(id) ? HIDDEN : mat;
+    m.material = S.hidden.has(id) || S.gone.has(id) ? HIDDEN : mat;
   }
   S.shadowDirty = true; S.outlineDirty = true;
   refreshLegend(); invalidate();
@@ -274,6 +275,8 @@ function setPose(given: Record<string, JointValue>) {
     const j = S.joints.get(id)!, { t, q } = poseFromRest(j.rest, j.def, value);
     j.obj.position.fromArray(t); j.obj.quaternion.fromArray(q); j.value = value;
   }
+  const gone = unseen(S.items, S.manifest.joints, given);
+  if (gone.size !== S.gone.size || [...gone].some((id) => !S.gone.has(id))) { S.gone = gone; applyMaterials(); }
   S.shadowDirty = true; S.outlineDirty = true; followEye();
   invalidate();
 }

@@ -9,3 +9,4 @@ export * from "./routes.ts";
 export * from "./engine.ts";
 export * from "./turns.ts";
 export * from "./hands.ts";
+export * from "./people.ts";

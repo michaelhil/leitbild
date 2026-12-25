@@ -2,7 +2,7 @@
 // put there, wheels, steering and rotors with it. Nobody is steered here and nothing goes back. ./others.ts keeps one for every vehicle told of; ./ride.ts sits in one.
 // The way told is the middle line of another copy of the roads, of another day than this map's; so on the ground the vehicle goes in the right-hand lane
 // of this map's nearest road that runs the same way, and where there is none, on the line told. In the air it goes along the line told, over the ground.
-import { seated } from "./drive.ts"; import type { Spot } from "./visit.ts"; import { national } from "../../packages/ground/frame.ts"; import { Track, type Flat, type Place } from "./track.ts"; import { vehicle, type Vehicle } from "./vehicle.ts"; import { WIDE, type Way } from "./ways.ts"; import type { World } from "./world.ts";
+import type { Seen as Look } from "./chase.ts"; import { seated } from "./drive.ts"; import { settings } from "./settings.ts"; import type { Spot } from "./visit.ts"; import { national } from "../../packages/ground/frame.ts"; import { Track, type Flat, type Place } from "./track.ts"; import { vehicle, type Vehicle } from "./vehicle.ts"; import { WIDE, type Way } from "./ways.ts"; import type { World } from "./world.ts";
 
 /** m: how far from the line told a road of this map may lie to be the one it means; and how far ahead and behind the path is evened out, so that a corner of the map's line becomes a bend. */
 const NEAR = 14, SPREAD = 8; /** m: a vehicle that stands beside the road and is on no way is drawn at the roadside if one is this near (a station is a point on the map, often inside a house). */ const PARKED = 120;
@@ -35,9 +35,15 @@ export const asideOn = (w: Pick<Way, "kind" | "oneway" | "lanes">) => { const wi
 
 const turned = (a: number) => a - Math.round(a / (2 * Math.PI)) * 2 * Math.PI;
 
+/** Another vehicle as it stands in the picture; how far right of its road's lane it is, m. */ export interface Seen { x: number; z: number; yaw: number; right?: number }
+/** m: how far left a vehicle goes to pass one that has pulled over, and how fast it moves there, m/s; how far ahead it sees one, and until how far behind it. */ const PASS = 1, OVER = .8, SEES = 25, PAST = 8, BESIDE = 7;
+/** Whether one that points along `yaw` in its lane at `x`, `z` has one near its way, going as it goes, that has pulled over (also round a bend, where that one is not on its right yet). */
+export const passes = ({ x, z, yaw }: Seen, cars: Iterable<Seen>) => { const cos = Math.cos(yaw), sin = Math.sin(yaw); for (const c of cars) { if (!((c.right ?? 0) > .9)) continue; const u = c.x - x, v = c.z - z, along = u * cos - v * sin; if (along > -PAST && along < SEES && Math.abs(u * sin + v * cos) < BESIDE && Math.cos(c.yaw - yaw) > .3) return true; } return false; };
+
 export class Moving {
+  /** m: how far left of its lane it is, passing cars that have pulled over. */ private left = 0;
   /** Its model, once that has come. */ car?: Vehicle; /** Which way it points, rad: 0 east, to the left. */ yaw?: number; at: Spot = { east: 0, north: 0, turn: 0 };
-  private track = new Track(); /** Where it is going, if anywhere. */ to?: Flat; /** Left where somebody has driven it by hand, until it is on a way again. */ private kept = false; flies = false; private model?: string; private asked?: Promise<Vehicle | undefined>; private feet?: number; private up?: number; private level = 0; private wheel = 0; private was?: { d: number; t: number; yaw: number };
+  private track = new Track(); /** Where it is going, if anywhere. */ to?: Flat; /** On the water (./floating.ts). */ readonly floats: boolean = false; /** Left where somebody has driven it by hand, until it is on a way again. */ private kept = false; flies = false; protected model?: string; private asked?: Promise<Vehicle | undefined>; private feet?: number; private up?: number; private level = 0; private wheel = 0; private was?: { d: number; t: number; yaw: number };
   /** At every whole metre along its way: the point in its lane, or on the line told, and the road; after how many turnings. */ private readonly found = new Map<number, { at: Flat; road?: On }>(); private foundFor = 0;
   /** The world's roads: those of a new world are given with `into`. */ private roads!: Roads;
   /** A place it was at. */
@@ -51,12 +57,17 @@ export class Moving {
   get high() { return this.up ?? 0; }
   /** It stays as it is now, where somebody has left it: its middle, and its height over the ground in the air. What was told of it before no longer counts. */
   keep(at: Spot, high = 0) { const m = this.flies ? 0 : this.car?.mid ?? 0; this.kept = true; this.track = new Track(); this.foundFor = 0; this.found.clear(); this.anew(); this.yaw = Math.PI / 2 - at.turn; this.at = { east: at.east - Math.sin(at.turn) * m, north: at.north - Math.cos(at.turn) * m, turn: at.turn }; this.up = high; }
+  /** What the camera follows (./chase.ts), once its model has come. */
+  get seen(): Look | undefined { return this.car; }
+  /** Whether it is drawn at `x`, `z` in the scene, `far` m from the eye: within the reach of the squares, where one stands. */
+  near(world: World, x: number, z: number, far: number): boolean { return far < settings.reach && world.country.height(x, z) !== undefined; }
   /** Asks for its model; the same one however often. */
-  load() { return this.asked ??= vehicle(this.model).then((v) => (this.car = v)); }
+  load() { return this.asked ??= this.fetch().then((v) => (this.car = v)); }
+  protected fetch(): Promise<Vehicle | undefined> { return vehicle(this.model); }
   /** Begins in a world, as if it had not been seen before. */
   into(roads: Roads) { this.roads = roads; this.anew(); this.yaw = this.up = undefined; this.wheel = 0; this.found.clear(); }
   /** What was known of its last picture no longer holds: it was not drawn for a while, or was put elsewhere. */
-  anew() { this.was = this.feet = undefined; }
+  anew() { this.was = this.feet = undefined; this.left = 0; }
   /** The path at a whole metre of the way. Looked up again while its square has not come. */
   private metre(world: World, m: number): { at: Flat; road?: On } {
     const had = this.found.get(m); if (had) return had; const { at, way } = this.track.at(m), road = way && this.roads.near(at, NEAR, way, this.found.get(m - 1)?.road?.way); if (!road) { if (world.country.height(...world.country.into(...at)) !== undefined) this.found.set(m, { at }); return { at }; }
@@ -69,20 +80,21 @@ export class Moving {
     return { at, ...(road ? { road: { ...road, along: road.along + ((at[0] - road.at[0]) * road.dir[0] + (at[1] - road.at[1]) * road.dir[1]) * road.sense } } : {}) };
   }
   /** One picture, `dt` s after the last: where it is at `t`, by the teller's clock. Says whether it has moved. */
-  step(world: World, dt: number, t: number): boolean {
+  step(world: World, dt: number, t: number, cars: Iterable<Seen> = []): boolean {
     if (!this.track.newest) { const spins = this.flies && this.high > 0; this.car!.move(dt, 0, 0, new Set(), spins ? SPIN : 0); return spins; }
     const car = this.car!, track = this.track, d = track.gently(t), before = this.was?.d, high = this.up;
     if (track.turned !== this.foundFor) { this.foundFor = track.turned; this.found.clear(); this.anew(); }
-    const yaw = this.yaw = this.flies ? this.fly(world, dt, d) : this.drive(world, d);
+    const yaw = this.yaw = this.flies ? this.fly(world, dt, d) : this.drive(world, d, dt, cars);
     let ms = 0; if (this.was && t > this.was.t) { const far = d - this.was.d; ms = far / (t - this.was.t) * 1000; if (ms > .5) this.wheel += (Math.atan(car.wheelbase * turned(yaw - this.was.yaw) / far) - this.wheel) * Math.min(1, dt * 6); }
     if (!this.was || t > this.was.t) this.was = { d, t, yaw }; const spins = this.flies && this.up !== 0; car.move(dt, this.flies ? 0 : ms, this.flies ? 0 : this.wheel, new Set(), spins ? SPIN : 0); return before !== d || high !== this.up || spins;
   }
   /** Puts it on the road, or on the ground beside it; says which way it points. */
-  private drive(world: World, d: number): number {
+  private drive(world: World, d: number, dt: number, cars: Iterable<Seen>): number {
     const car = this.car!, c = world.country, p = this.track.at(d); let rear: { at: Flat; road?: On }, front: { at: Flat; road?: On };
     if (p.way) { rear = this.path(world, d - car.mid); front = this.path(world, d - car.mid + car.wheelbase); }
     else { const q = this.roads.near(p.at, PARKED), a = q && asideOn(q.way), at: Flat = q ? [q.at[0] + q.dir[1] * a!, q.at[1] - q.dir[0] * a!] : p.at, dir: Flat = q?.dir ?? [1, 0]; rear = { at: [at[0] - dir[0] * car.mid, at[1] - dir[1] * car.mid], ...(q ? { road: { ...q, along: Math.max(0, q.along - car.mid) } } : {}) }; front = { at: [rear.at[0] + dir[0] * car.wheelbase, rear.at[1] + dir[1] * car.wheelbase], ...(q ? { road: q } : {}) }; }
-    const yaw = Math.atan2(front.at[1] - rear.at[1], front.at[0] - rear.at[0]), cos = Math.cos(yaw), sin = Math.sin(yaw), feet = this.feet ?? c.height(...c.into(...rear.at)) ?? 0;
+    const yaw = Math.atan2(front.at[1] - rear.at[1], front.at[0] - rear.at[0]), cos = Math.cos(yaw), sin = Math.sin(yaw); let to = 0; if (p.way) { const [x, z] = c.into(...rear.at); to = passes({ x, z, yaw }, cars) ? PASS : 0; }
+    this.left += Math.max(-OVER * dt, Math.min(OVER * dt, to - this.left)); if (this.left) for (const q of [rear, front]) q.at = [q.at[0] - sin * this.left, q.at[1] + cos * this.left]; const feet = this.feet ?? c.height(...c.into(...rear.at)) ?? 0;
     const wheel = (p: { at: Flat; road?: On }, left: number) => { const e = p.at[0] - sin * left, n = p.at[1] + cos * left, r = p.road; return (r ? c.onRoad(r.way.id, r.way.from, r.along, undefined, { e, n }) : undefined) ?? c.stand(...c.into(e, n), feet + .5); };
     const rl = wheel(rear, car.half), rr = wheel(rear, -car.half), fl = wheel(front, car.half), fr = wheel(front, -car.half), on = rl !== undefined && rr !== undefined && fl !== undefined && fr !== undefined ? seated({ rl, rr, fl, fr }, car.wheelbase, car.half) : undefined; if (on) this.feet = on.low;
     const [x, z] = c.into(...rear.at); car.put([x, on?.low ?? feet, z], yaw, on?.pitch ?? 0, on?.roll ?? 0); this.at = { east: rear.at[0], north: rear.at[1], turn: Math.PI / 2 - yaw }; return yaw;

@@ -1,0 +1,46 @@
+# What the run of the fuel assembly in lead needs beside the assembly: how slag takes its lead, how rods give their heat to lead, and the heat a core still makes. The numbers are those
+# with which LFR-01, our own simulated plant, calculates; they are written again here, and the run is held against that plant's results (model.test.ts).
+label = "Core of a lead-cooled reactor with slag under one assembly"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+# how slag takes the lead away
+inlet-share = { value = 0.3, label = "Share of the pressure loss that belongs to the foot when it is clear", class = "assumed", evidence = "Own guess, as the plant simulation." }
+average-share = { value = 0.333333, label = "How far the average assembly is shut, against this one", class = "assumed", evidence = "Own guess, as the plant simulation: slag that goes under the core goes under more than one foot." }
+most-closed = { value = 0.97, label = "Never shut further than", class = "decided", evidence = "As the plant simulation: some lead always gets through crumbs." }
+loss-power = { value = 1.9, label = "The pressure loss grows with this power of the flow", class = "decided", evidence = "As the plant simulation: friction between rods." }
+outside-loss = { value = "60 kPa", unit = "kPa", label = "Pressure lost outside the core", class = "decided", evidence = "0.60 bar in steam generators and pools, as the plant simulation." }
+circuit-gives = { value = 0.9, label = "The whole flow falls with this power of the whole loss", class = "computed", evidence = "Fitted to the plant's lead circuit: 93.7 % of the flow with 4 kg of slag, 85.3 with 8." }
+slag-goes = { value = "0.04 1/h", unit = "1/h", label = "Share of the slag that dissolves again", class = "computed", evidence = "As the plant simulation at its usual oxygen: 4 % in an hour." }
+warm-column = { value = "1.3 m", unit = "m", label = "Height over which warmer lead helps itself up", class = "decided", evidence = "As the plant simulation: the length of the fuel." }
+lead-lighter = { value = "1.2795 kg/m3", unit = "kg/m3", label = "Lead gets lighter for each kelvin by", class = "document", evidence = "Handbook formula for lead, as the plant simulation: 11,441 kg/m3 less this times the temperature." }
+# rods and lead
+lead-heat = { value = "0.146 kJ/kg", unit = "kJ/kg", label = "Heat of a kilogram of lead for each kelvin", class = "decided", evidence = "As the plant simulation." }
+rod-heat = { value = "9 MJ/K", unit = "MJ/K", label = "Heat for each kelvin: all rods of the core", class = "decided", evidence = "As the plant simulation." }
+lead-in-core = { value = "50 t", unit = "t", label = "Lead in the core and just above it", class = "decided", evidence = "As the plant simulation." }
+rods-give = { value = "1100000 W/K", unit = "W/K", range = 300000, label = "Heat the rods of the core give to the lead for each kelvin that the fuel is hotter", class = "computed", evidence = "Own sum from the plant's temperatures of the fuel, held constant here. It only sets how fast the first minute after a shutdown goes." }
+heat-end = { value = "0.2 m", unit = "m", label = "The heat along a rod ends as if the fuel went on so far", class = "decided", evidence = "As the plant simulation: most heat in the middle, a third of that at the ends." }
+wall-carries = { value = "22 W/K", unit = "W/K", label = "Heat through steel, a metre thick, for each kelvin and square metre", class = "decided", evidence = "As the plant simulation." }
+bore = { value = "12.8 mm", unit = "mm", label = "A rod, inside", class = "decided", evidence = "As the plant simulation." }
+inside-spread = { value = 1.12, label = "The hottest rod in an assembly warms its lead so many times as much as the mean", class = "assumed", evidence = "Own guess, as the plant simulation." }
+# what the reactor does
+trip-after = { value = "5 s", unit = "s", label = "The shutdown waits so long, so that one false reading does not shut the reactor down", class = "decided", evidence = "As the plant simulation." }
+load-speed = { value = 3, label = "The heat is changed by so many per cent a minute", class = "decided", evidence = "As the plant simulation's automatic control in its half-load test." }
+pump-speed = { value = 5, label = "Pumps change their speed by so many per cent a second", class = "decided", evidence = "As the plant simulation." }
+slag-before = { value = "3.8 kg", unit = "kg", label = "Slag already there in the start with half the power", class = "decided", evidence = "Own: the difference is then almost twice the alarm." }
+slag-at-trip = { value = "4.4 kg", unit = "kg", label = "Slag already there in the start after the shutdown", class = "computed", evidence = "As much as shuts the reactor down." }
+# the heat the core still makes: 23 groups that die away, each by its own time
+decay-heat = { value = [0.000528, 0.6859, 0.4075, 0.2194, 0.05770, 0.02253, 0.003339, 0.0009367, 0.0008090, 0.0001957, 0.00003261, 0.000007583, 0.000002519, 4.984e-7, 1.852e-7, 2.659e-8, 2.236e-9, 8.958e-12, 8.597e-11, 2.107e-14, 7.122e-16, 8.113e-17, 9.468e-17], label = "Heat after one fission, group by group, MeV in a second", class = "document", evidence = "Published table for uranium-235 split by slow neutrons, as the plant simulation uses it. This core splits plutonium with fast ones: good to about a tenth." }
+decay-rates = { value = [2.722, 1.026, 0.3142, 0.1179, 0.03437, 0.01176, 0.003607, 0.001396, 0.0006261, 0.0001892, 0.00005507, 0.00002097, 0.000009994, 0.000002540, 6.633e-7, 1.228e-7, 2.716e-8, 3.296e-9, 7.423e-10, 2.468e-10, 1.560e-13, 2.257e-14, 2.050e-14], label = "How fast each group dies away, share in a second", class = "document", evidence = "The same table." }
+fission-heat = { value = 200, label = "Heat of one fission, MeV", class = "decided", evidence = "As the plant simulation." }
+captures = { value = 0.6, label = "Neutrons caught by uranium-238 for each fission", class = "decided", evidence = "As the plant simulation. They make uranium-239 and neptunium-239, which give heat too." }
+uranium-heat = { value = 0.474, label = "Heat of one uranium-239, MeV", class = "document", evidence = "Tables of nuclides, as the plant simulation." }
+neptunium-heat = { value = 0.419, label = "Heat of one neptunium-239, MeV", class = "document", evidence = "The same." }
+uranium-rate = { value = 0.000491, label = "How fast it dies away, share in a second", class = "document", evidence = "The same: half of it in 23.5 minutes." }
+neptunium-rate = { value = 0.00000341, label = "The same for neptunium-239", class = "document", evidence = "The same: half of it in 2.36 days." }
+time-at-power = { value = "4 y", unit = "y", label = "Time at full power before", class = "decided", evidence = "As the plant simulation." }
+piece-way = { value = "225 mm", unit = "mm", label = "A piece of the slag rises on the picture by", evidence = "The size of the model." }

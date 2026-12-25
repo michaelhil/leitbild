@@ -1,0 +1,149 @@
+# A fuel assembly of LFR-01, our own fictional lead-cooled plant. Fictional: sizes are that plant's, worked out by us; foot, strainer, latch, grids and head
+# are our own and were drawn from no maker's drawing. Its facts are the shared component's (packages/components/src/common/lead-core-assembly); the build does not read them; a test
+# compares the sizes that are drawn too.
+#
+# Names: a part of the shared component called "fuel-assembly" is the node C_fuel_assembly here. What stands round the assembly (plate, neighbours, lead, slag, boards, the larger foot) is no
+# part of it; it is drawn behind the cut only, and a scene leaves it out.
+#
+# Frame: metres, right-handed, Z up; X to the right, Y away from the reader. The origin is on the axis at the lowest end of the foot. In the plant that is 7.05 m below the top of the lid.
+# Every part is whole; the page cuts them open at Y = 0. The rods are cut into seven lengths, each a node, so that a run can colour them by the lead beside them.
+asset = "lead-core-assembly"
+title = "Fuel assembly in lead"
+frame = "Metres, right-handed, Z up. The origin is on the axis of the assembly at the lowest end of its foot, 7.05 m below the top of the vessel's lid."
+groups = ["assembly", "rods", "around"]
+stage = { min = [-1.05, -0.6, -0.27], max = [1.05, 0.5, 2.75] }
+whole = ["C_slag_1", "C_slag_2", "C_slag_3", "C_slag_4", "C_slag_5", "C_slag_6", "C_slag_7", "C_slag_8", "C_slag_close_1", "C_slag_close_2", "C_slag_close_3", "C_slag_close_4", "C_slag_close_5", "C_slag_close_6", "C_slag_close_7", "C_slag_close_8"]
+
+[materials]
+can_steel      = { color = "#a9aeac", metallic = 0.45, roughness = 0.5 }
+foot_steel     = { color = "#8f999f", metallic = 0.5, roughness = 0.45 }
+head_steel     = { color = "#a3a89f", metallic = 0.5, roughness = 0.45 }
+strainer_steel = { color = "#c9cfca", metallic = 0.4, roughness = 0.45 }     # the lesson happens here: a colour of its own
+latch_bronze   = { color = "#a9603a", metallic = 0.6, roughness = 0.42 }
+rod_steel      = { color = "#b9bfc1", metallic = 0.6, roughness = 0.4 }
+fuel_dark      = { color = "#4b463f", metallic = 0.05, roughness = 0.75 }
+spring_steel   = { color = "#d5d9db", metallic = 0.8, roughness = 0.3 }
+grid_steel     = { color = "#6d7a82", metallic = 0.55, roughness = 0.42 }
+plate_steel    = { color = "#787f82", metallic = 0.35, roughness = 0.6 }
+finger_steel   = { color = "#8d979c", metallic = 0.5, roughness = 0.45 }
+sensor_pale    = { color = "#d8b65c", metallic = 0.0, roughness = 0.55 }
+lead_cold      = { color = "#6f8398", metallic = 0.4, roughness = 0.3 }      # the three as with the lead pump
+lead_hot       = { color = "#b5705a", metallic = 0.4, roughness = 0.3 }
+slag_brown     = { color = "#5e3010", metallic = 0.0, roughness = 0.9 }
+board_paint    = { color = "#f3f3ee", metallic = 0.0, roughness = 0.6 }
+hand_red       = { color = "#8f1408", metallic = 0.0, roughness = 0.5 }
+ink            = { color = "#23282b", metallic = 0.0, roughness = 0.6 }
+
+[nodes]
+C_lead_core_assembly = { label = "Fuel assembly in lead", assembly = true }
+D_floor = { parent = "C_lead_core_assembly", label = "Lowest end of the foot", pos = ["0", "0", "0"] }
+
+# ---- the assembly
+C_fuel_assembly = { parent = "C_lead_core_assembly", group = "assembly", label = "Fuel assembly", assembly = true }
+C_can = { parent = "C_fuel_assembly", group = "assembly", label = "Six-sided can" }
+C_foot = { parent = "C_fuel_assembly", group = "assembly", label = "Foot" }
+C_strainer = { parent = "C_fuel_assembly", group = "assembly", label = "Strainer in the foot" }
+C_head = { parent = "C_fuel_assembly", group = "assembly", label = "Head" }
+C_rods = { parent = "C_fuel_assembly", group = "rods", label = "Fuel rods" }
+C_rods_1 = { parent = "C_rods", group = "rods", label = "Fuel rods: below the fuel" }
+C_rods_2 = { parent = "C_rods", group = "rods", label = "Fuel rods: fuel, lowest fifth" }
+C_rods_3 = { parent = "C_rods", group = "rods", label = "Fuel rods: fuel, second fifth" }
+C_rods_4 = { parent = "C_rods", group = "rods", label = "Fuel rods: fuel, middle fifth" }
+C_rods_5 = { parent = "C_rods", group = "rods", label = "Fuel rods: fuel, fourth fifth" }
+C_rods_6 = { parent = "C_rods", group = "rods", label = "Fuel rods: fuel, highest fifth" }
+C_rods_7 = { parent = "C_rods", group = "rods", label = "Fuel rods: gas space" }
+C_grids = { parent = "C_rods", group = "rods", label = "Grids between the rods" }
+C_lead_in = { parent = "C_fuel_assembly", group = "around", label = "Lead that comes in through the foot (not a part)", tags = ["surroundings"] }
+C_lead_out = { parent = "C_head", group = "around", label = "Lead that leaves through the head (not a part)", tags = ["surroundings"] }
+
+# ---- what holds it
+C_latch = { parent = "C_lead_core_assembly", group = "assembly", label = "Latch in the plate under the core" }
+C_plug_fingers = { parent = "C_lead_core_assembly", group = "around", label = "Fingers of the lid's plug, with the thermometers" }
+D_outlet_signal = { parent = "C_plug_fingers", label = "Signal of the thermometer over this assembly", pos = ["0", "finger.tube[1]", "finger.beam[4]"] }
+C_tip = { parent = "C_plug_fingers", group = "around", label = "Thermometer over this assembly", tags = ["surroundings"] }
+C_tip_next = { parent = "C_plug_fingers", group = "around", label = "Thermometers over its neighbours", tags = ["surroundings"] }
+
+# ---- what stands round it, drawn behind the cut; no part of it
+C_plate = { parent = "C_lead_core_assembly", group = "around", label = "Plate under the core (not a part)", tags = ["surroundings"] }
+C_next = { parent = "C_lead_core_assembly", group = "around", label = "Neighbours: can, foot, head and fuel (not a part)", tags = ["surroundings"] }
+C_next_1 = { parent = "C_lead_core_assembly", group = "around", label = "Neighbours, rods: below the fuel (not a part)", tags = ["surroundings"] }
+C_next_2 = { parent = "C_lead_core_assembly", group = "around", label = "Neighbours, rods: fuel, lowest fifth (not a part)", tags = ["surroundings"] }
+C_next_3 = { parent = "C_lead_core_assembly", group = "around", label = "Neighbours, rods: fuel, second fifth (not a part)", tags = ["surroundings"] }
+C_next_4 = { parent = "C_lead_core_assembly", group = "around", label = "Neighbours, rods: fuel, middle fifth (not a part)", tags = ["surroundings"] }
+C_next_5 = { parent = "C_lead_core_assembly", group = "around", label = "Neighbours, rods: fuel, fourth fifth (not a part)", tags = ["surroundings"] }
+C_next_6 = { parent = "C_lead_core_assembly", group = "around", label = "Neighbours, rods: fuel, highest fifth (not a part)", tags = ["surroundings"] }
+C_next_7 = { parent = "C_lead_core_assembly", group = "around", label = "Neighbours, rods: gas space (not a part)", tags = ["surroundings"] }
+C_lead_below = { parent = "C_lead_core_assembly", group = "around", label = "Lead below the core (not a part)", tags = ["surroundings"] }
+C_plume = { parent = "C_lead_core_assembly", group = "around", label = "Lead that has left this assembly (not a part)", tags = ["surroundings"] }
+C_plume_next = { parent = "C_lead_core_assembly", group = "around", label = "Lead that has left its neighbours (not a part)", tags = ["surroundings"] }
+C_lead_mixed = { parent = "C_lead_core_assembly", group = "around", label = "Lead of all assemblies, mixed (not a part)", tags = ["surroundings"] }
+C_board = { parent = "C_lead_core_assembly", group = "around", label = "Boards with names (not a part)", tags = ["surroundings"] }
+C_close = { parent = "C_lead_core_assembly", group = "around", label = "The foot once more, larger (not a part)", tags = ["surroundings"] }
+C_scale = { parent = "C_lead_core_assembly", group = "around", label = "Scale of the mast, one line is 1 kN, about 100 kg (not a part)", tags = ["surroundings"] }
+C_scale_most = { parent = "C_scale", group = "around", label = "Highest pull so far (not a part)", tags = ["surroundings"], joints = ["J_scale"] }
+C_scale_hand = { parent = "C_scale_most", group = "around", label = "Hand of the scale (not a part)", tags = ["surroundings"], joints = ["J_scale_jump"] }
+C_slag_1 = { parent = "C_lead_core_assembly", group = "around", label = "Slag, piece 1 of 8 (not a part)", tags = ["surroundings"], joints = ["J_slag_1"] }
+C_slag_2 = { parent = "C_lead_core_assembly", group = "around", label = "Slag, piece 2 of 8 (not a part)", tags = ["surroundings"], joints = ["J_slag_2"] }
+C_slag_3 = { parent = "C_lead_core_assembly", group = "around", label = "Slag, piece 3 of 8 (not a part)", tags = ["surroundings"], joints = ["J_slag_3"] }
+C_slag_4 = { parent = "C_lead_core_assembly", group = "around", label = "Slag, piece 4 of 8 (not a part)", tags = ["surroundings"], joints = ["J_slag_4"] }
+C_slag_5 = { parent = "C_lead_core_assembly", group = "around", label = "Slag, piece 5 of 8 (not a part)", tags = ["surroundings"], joints = ["J_slag_5"] }
+C_slag_6 = { parent = "C_lead_core_assembly", group = "around", label = "Slag, piece 6 of 8 (not a part)", tags = ["surroundings"], joints = ["J_slag_6"] }
+C_slag_7 = { parent = "C_lead_core_assembly", group = "around", label = "Slag, piece 7 of 8 (not a part)", tags = ["surroundings"], joints = ["J_slag_7"] }
+C_slag_8 = { parent = "C_lead_core_assembly", group = "around", label = "Slag, piece 8 of 8 (not a part)", tags = ["surroundings"], joints = ["J_slag_8"] }
+C_slag_close_1 = { parent = "C_lead_core_assembly", group = "around", label = "Slag at the larger foot, piece 1 of 8 (not a part)", tags = ["surroundings"], joints = ["J_slag_close_1"] }
+C_slag_close_2 = { parent = "C_lead_core_assembly", group = "around", label = "Slag at the larger foot, piece 2 of 8 (not a part)", tags = ["surroundings"], joints = ["J_slag_close_2"] }
+C_slag_close_3 = { parent = "C_lead_core_assembly", group = "around", label = "Slag at the larger foot, piece 3 of 8 (not a part)", tags = ["surroundings"], joints = ["J_slag_close_3"] }
+C_slag_close_4 = { parent = "C_lead_core_assembly", group = "around", label = "Slag at the larger foot, piece 4 of 8 (not a part)", tags = ["surroundings"], joints = ["J_slag_close_4"] }
+C_slag_close_5 = { parent = "C_lead_core_assembly", group = "around", label = "Slag at the larger foot, piece 5 of 8 (not a part)", tags = ["surroundings"], joints = ["J_slag_close_5"] }
+C_slag_close_6 = { parent = "C_lead_core_assembly", group = "around", label = "Slag at the larger foot, piece 6 of 8 (not a part)", tags = ["surroundings"], joints = ["J_slag_close_6"] }
+C_slag_close_7 = { parent = "C_lead_core_assembly", group = "around", label = "Slag at the larger foot, piece 7 of 8 (not a part)", tags = ["surroundings"], joints = ["J_slag_close_7"] }
+C_slag_close_8 = { parent = "C_lead_core_assembly", group = "around", label = "Slag at the larger foot, piece 8 of 8 (not a part)", tags = ["surroundings"], joints = ["J_slag_close_8"] }
+
+# ---- only for the run: slag that rises to the strainer, a layer in eight pieces, an eighth of the foot each; at the larger foot the same
+[joints]
+# only for the job: the small hand goes with the pull and stays there; the large one hangs on it and falls by 4 kN when the latch lets go
+J_scale = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "scale.way[0]", neutral = "0", kind = "control", signal = "mast_scale", evidence = "assumed", locked = false, upper = "scale.way[1]" }
+J_scale_jump = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "scale.way[2]", neutral = "0", kind = "control", signal = "mast_scale_jump", evidence = "assumed", locked = false, upper = "0" }
+J_slag_1 = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, upper = "layer.way" }
+J_slag_2 = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, upper = "layer.way" }
+J_slag_3 = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, upper = "layer.way" }
+J_slag_4 = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, upper = "layer.way" }
+J_slag_5 = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, upper = "layer.way" }
+J_slag_6 = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, upper = "layer.way" }
+J_slag_7 = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, upper = "layer.way" }
+J_slag_8 = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, upper = "layer.way" }
+J_slag_close_1 = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, upper = "close.way", follows = { joint = "J_slag_1", points = [["0", "0"], ["layer.way", "close.way"]] } }
+J_slag_close_2 = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, upper = "close.way", follows = { joint = "J_slag_2", points = [["0", "0"], ["layer.way", "close.way"]] } }
+J_slag_close_3 = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, upper = "close.way", follows = { joint = "J_slag_3", points = [["0", "0"], ["layer.way", "close.way"]] } }
+J_slag_close_4 = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, upper = "close.way", follows = { joint = "J_slag_4", points = [["0", "0"], ["layer.way", "close.way"]] } }
+J_slag_close_5 = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, upper = "close.way", follows = { joint = "J_slag_5", points = [["0", "0"], ["layer.way", "close.way"]] } }
+J_slag_close_6 = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, upper = "close.way", follows = { joint = "J_slag_6", points = [["0", "0"], ["layer.way", "close.way"]] } }
+J_slag_close_7 = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, upper = "close.way", follows = { joint = "J_slag_7", points = [["0", "0"], ["layer.way", "close.way"]] } }
+J_slag_close_8 = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, upper = "close.way", follows = { joint = "J_slag_8", points = [["0", "0"], ["layer.way", "close.way"]] } }
+
+[motion]
+J_scale = ["C_scale_most", "C_scale_hand"]
+J_scale_jump = ["C_scale_hand"]
+J_slag_1 = ["C_slag_1"]
+J_slag_2 = ["C_slag_2"]
+J_slag_3 = ["C_slag_3"]
+J_slag_4 = ["C_slag_4"]
+J_slag_5 = ["C_slag_5"]
+J_slag_6 = ["C_slag_6"]
+J_slag_7 = ["C_slag_7"]
+J_slag_8 = ["C_slag_8"]
+J_slag_close_1 = ["C_slag_close_1"]
+J_slag_close_2 = ["C_slag_close_2"]
+J_slag_close_3 = ["C_slag_close_3"]
+J_slag_close_4 = ["C_slag_close_4"]
+J_slag_close_5 = ["C_slag_close_5"]
+J_slag_close_6 = ["C_slag_close_6"]
+J_slag_close_7 = ["C_slag_close_7"]
+J_slag_close_8 = ["C_slag_close_8"]
+
+# ---- the fingers of the plug go first, then the whole assembly is lifted out and set down beside; only a factory takes it apart
+[ways]
+C_plug_fingers = { moves = "ways.fingers" }
+C_fuel_assembly = { moves = "ways.assembly" }
+C_head = { moves = "ways.head" }
+C_rods = { moves = "ways.rods" }

@@ -1,9 +1,9 @@
 # The four wheels, turned about their axle with the outside up, and how they steer.
 [wheels]
-wheelbase = { value = 2.941, unit = "m", fact = "wheelbase", class = "document", tier = "critical", evidence = "The component's fact." }
-track = { value = [1.652, 1.643], unit = "m", fact = ["track", "rear-track"], class = "document", tier = "critical", evidence = "The component's facts, in front and at the back." }
+wheelbase = { value = 2.941, unit = "m", range = 0.001, fact = "wheelbase", class = "document", tier = "critical", evidence = "The component's fact." }
+track = { value = [1.652, 1.643], unit = "m", range = 0.001, fact = ["track", "rear-track"], class = "document", tier = "critical", evidence = "The component's facts, in front and at the back." }
 high = { value = 0.355, unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "critical", evidence = "Height of the axles: the tyre's radius less what the load presses flat." }
-tyre = { value = [0.359, 0.1175], unit = "m", fact = ["tyre-radius", ""], class = "document", tier = "critical", evidence = "The component's facts: radius, half its width." }
+tyre = { value = [0.359, 0.1175], unit = "m", range = 0.002, fact = ["tyre-radius", ""], class = "document", tier = "critical", evidence = "The component's facts: radius, half its width." }
 wall = { value = [[0.700, 0.80], [0.760, 0.95], [0.850, 0.99], [0.930, 0.93], [0.975, 0.82], [0.997, 0.64], [1.0, 0.30], [1.0, 0]], unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: section of the tyre from the rim to the middle of its tread, as shares of radius and half width; the other half is its mirror image." }
 turn = { value = 180, unit = "deg", class = "invented", tier = "cosmetic", evidence = "A wheel turns on and on; the joint takes half a turn each way." }
 faces = { value = 48, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Facets round the tyre." }

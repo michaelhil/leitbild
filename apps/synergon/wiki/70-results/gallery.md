@@ -1,12 +1,12 @@
 ---
-title: Gallery
-tldr: Every picture of the project in order - the eleven masked source photos by rig, the planning trials, the blockout, modelling rounds 1 to 3 with the reviewers' sheets, the final model from several views, the model laid over the photos, and the browser viewer before and after its redesign - each with a caption saying what to look at.
+title: "Gallery of Rig B: from the photographs to the model"
+tldr: Every picture of how Rig B was made, in order - the eleven masked source photos by rig, the planning trials, the blockout, modelling rounds 1 to 3 with the reviewers' sheets, the model of 23 November 2026 and as drawn again in December, the model laid over the photos, and the lighting of the renders before and after its correction - each with a caption saying what to look at.
 status: living
-updated: 2026-11-23
+updated: 2026-12-24
 tags: [results, images, gallery]
 ---
 
-# Gallery
+# Gallery of Rig B: from the photographs to the model
 
 ## TL;DR
 
@@ -14,10 +14,15 @@ tags: [results, images, gallery]
 - **Photographs** appear only as masked copies (people and names blurred, metadata removed). Every other picture is a **render of the model**, made by the [asset renderer](../50-implementation/asset-renderer.md).
 - Captions say what to look at and what the picture shows or fails to show. Left and right always mean the operator's.
 - For the story behind the rounds read [modelling rounds](../50-implementation/modeling-rounds.md); for the asset itself the [model card](rig-b-model-card.md).
+- This page shows Rig B only. A picture of every component of the library is in the gallery of the page `/components/` ([the component page](../50-implementation/component-page.md)); the other assets' pictures are on their own pages.
 
 Where a picture is a sheet of several views, the caption names the views from left to right, top to
-bottom. Build fingerprints (for example `0b6d8248b63f`, the final build) are printed in the footer of
-contact sheets. All renders were made on 2026-11-23.
+bottom. Build fingerprints (for example `0b6d8248b63f`, the build of 23 November 2026) are printed in
+the footer of contact sheets. The renders of sections 2 to 8 and 11 were made on 2026-11-23. The
+pictures under `img/model` and the strips and side-by-side pictures of the model against the photos
+are drawn again from the present model with `bun run render --set wiki` and `--set matched`. They
+were last drawn on 9 and 11 December 2026 and show the model of those days: the shape of 23 November,
+with lighter upholstery and a lighter platform since 2026-12-02.
 
 ## 1. The source photographs (masked)
 
@@ -234,7 +239,10 @@ is the same camera, round 2 on the left, round 3 on the right.
 
 ## 9. The final model
 
-Build `0b6d8248b63f`: 28,070 triangles, 67 draw primitives, 0.72 MB, all checks passing.
+The build of 23 November 2026 (`0b6d8248b63f`): 28,070 triangles, 67 draw primitives, 0.72 MB, all
+checks of that day passing. The pictures from `img/final` in this section show that build, with its
+dark upholstery and near-black platform. Those from `img/model` show the model as it was drawn again on
+9 December 2026: the same shape in lighter colours.
 
 ### Whole rig
 
@@ -248,7 +256,7 @@ Build `0b6d8248b63f`: 28,070 triangles, 67 draw primitives, 0.72 MB, all checks 
 *From the median eye point, looking forward and down, as in photo 2532: grips, buttons, columns, pedals and touchscreen.*
 
 ![Final contact sheet: six views](../img/model/rig-b-contact-sheet.jpg)
-*The final contact sheet, front, rear, left, right, top and three-quarter, footer "28,070 triangles · 67 draw primitives · 0.72 MB · GLB 0b6d8248b63f · Omitted: none".*
+*The contact sheet of the model as drawn again on 9 December 2026: front, rear, left, right, top and three-quarter. Its footer gives the triangles, the draw primitives, the file size and the fingerprint ("GLB") of the build it shows.*
 
 ![The final model from the rear right, at a distance](../img/model/rig-b-view-rear-right.jpg) ![The final model from the front left, at a distance](../img/model/rig-b-view-front-left.jpg)
 *The whole rig from the rear right and the front left at a distance, neutral pose.*

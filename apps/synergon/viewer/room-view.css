@@ -68,6 +68,8 @@
 .rm-mode-toggle:hover { background:#dfe7de; }
 .rm-mode-toggle[aria-pressed=true] { background:#dce9df; color:#23534d; }
 .rm-mode-toggle:focus-visible { outline:2px solid #2f6a5f; outline-offset:1px; }
+.rw-open { max-width:190px; height:32px; padding:0 6px; border:1px solid transparent; border-radius:5px; background:#dfe7de; color:#23534d; font:600 13px/1 system-ui,sans-serif; cursor:pointer; }
+.rw-open:focus-visible { outline:2px solid #2f6a5f; outline-offset:1px; }
 .rw-cameras .rw-tool[aria-pressed=true],.rw-tool[aria-expanded=true] { background:#dce9df; }
 .rw-pop { position:fixed; z-index:30; width:min(300px,calc(100vw - 16px)); max-height:min(66vh,540px); overflow:auto; padding:13px; border:1px solid #c6d0c4; border-radius:7px; box-shadow:0 5px 22px #253b282e; background:#fafbf5; color:#304438; font:13px/1.4 Inter,system-ui,sans-serif; }
 .rw-pop header { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }

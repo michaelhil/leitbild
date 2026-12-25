@@ -8,7 +8,7 @@ import {
   definitionTypeSchema,
   type ModuleCapabilityInvocation,
 } from '@leitbild/contracts'
-import { createModuleCapabilityRegistry } from './index.ts'
+import { createModuleCapabilityRegistry, isCapabilityScopeMismatch } from './index.ts'
 
 const descriptor = moduleCapabilityDescriptorSchema.parse({
   id: 'world.scene.read',
@@ -77,6 +77,17 @@ describe('Module Capability Registry', () => {
     const registry = createModuleCapabilityRegistry(moduleIdSchema.parse('world'), [{ descriptor, invoke: async () => 'ok' }])
     expect(registry.invoke(descriptor.id, {}, invocation('world.prepared-scene')))
       .rejects.toThrow('requires a world.scene Resource')
+  })
+
+  test('a call that names the wrong target, or none, is refused with a code: the caller\'s mistake', async () => {
+    const registry = createModuleCapabilityRegistry(moduleIdSchema.parse('world'), [{ descriptor, invoke: async () => 'ok' }])
+    const { resource: _, ...noResource } = invocation()
+    for (const wrong of [noResource, invocation('world.prepared-scene')]) {
+      const refused = await registry.invoke(descriptor.id, {}, wrong).then(() => null, (error: unknown) => error)
+      expect(refused).toMatchObject({ code: 'capability_scope_mismatch' })
+      expect(isCapabilityScopeMismatch(refused)).toBe(true)
+    }
+    expect(isCapabilityScopeMismatch(new Error('requires a Resource'))).toBe(false)
   })
 
   test('indexes and validates Definition-scoped Capabilities', async () => {

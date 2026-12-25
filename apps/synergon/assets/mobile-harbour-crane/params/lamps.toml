@@ -1,0 +1,5 @@
+# The red lights that say where the crane ends. No picture shows them clearly; tall cranes beside a fairway carry them by custom.
+[lamps]
+apex = { value = [-0.4, 0.0, 30.0], unit = "m", range = 1.5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: foot of the light on the tower's head." }
+boom = { value = [46.7, 0.0, 1.45], unit = "m", range = 1.5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: foot of the light on the arm at the boom's head, from the boom's foot. Its top is the crane's highest point at every angle of the boom." }
+size = { value = [0.15, 0.34], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radius and height of a light, with its cage." }

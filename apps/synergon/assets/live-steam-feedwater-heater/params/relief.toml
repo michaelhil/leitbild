@@ -1,0 +1,9 @@
+# The relief valve, a group of its own: the light version draws it, and none of the other fittings. Millimetres; heights count from the floor.
+
+[relief]
+body = { value = [75, 60, 2010, 2280, 2300], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius below and above, where it narrows, its shoulder, its top." }
+room = { value = [25, 34, 58, 45, 1935, 1945, 2000, 2255], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: its inside: radius of the seat, of the ring round it, of the room, of the hood; floor, seat, top of the room, top of the hood." }
+disc = { value = [37, 20, 9, 2215], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: what lies on the seat: radius, thickness; radius of the stem and where it ends." }
+spring = { value = [31, 5.5, 2000, 2200], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius, wire, from, to." }
+turns = { value = 8, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: turns of the spring." }
+outlet = { value = [40, 30, 160, 1968], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: pipe to the back: radius outside and inside, end, height." }

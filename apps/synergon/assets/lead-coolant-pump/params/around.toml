@@ -1,0 +1,56 @@
+# What stands round the pump, only as far as it is needed to understand it: a slice of the reactor vessel with its lid, the steam generator that gives the pump its
+# lead, the lead itself, beads that run with it, and a board with three pointers. Nothing here is a part of the pump. Millimetres; heights from the top of the lid.
+[vessel]
+wall = { value = [3000, 3040, -5350], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout: 6.0 m inside, wall 40 mm. Drawn down to here only." }
+pump_at = { value = 2680, unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout: the pumps stand on this radius." }
+generator_at = { value = 2300, unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout: the steam generators stand on this radius." }
+between = { value = 22.5, unit = "deg", class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout: each pump halfway between two of the eight steam generators." }
+flange = { value = [3200, -520, -402], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: rim on which the lid lies." }
+slice = { value = -1740, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the slice reaches past the steam generator." }
+
+[lid]
+height = { value = [-400, 40], unit = "mm", range = 50, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout: a deep box of 0.40 m. Own: thickness of its plates." }
+openings = { value = [250, 540, 22], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout: opening for the pump 0.50 m, for the steam generator 1.08 m across. Own: thickness of their sleeves." }
+insulation = { value = [150, 2985], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "As at the reactor vessel of LFR-01 (lead-pool-vessel, params/lid.toml): steel foil in cans under the lid, 150 thick by our own sum, and how far out it reaches." }
+
+[generator]
+shell = { value = [525, 500, -4600], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout: shell 1.05 m across, its end 1.40 m above the middle of the fuel." }
+cover = { value = [600, 80, 130], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "LFR-01's layout: flange 1.20 m across. Own: heights." }
+bundle = { value = [205, 462, -4450, -2560], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout: tubes from 1.54 to 3.46 m above the middle of the fuel, in a ring round a hollow middle." }
+tube = { value = 16, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of a drawn tube. The plant has 80 flat spirals; a few rings stand for them (see rows)." }
+rows = { value = [15, 4], unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how many rings one above the other and one round the other." }
+duct = { value = [10, 9], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: walls of the duct to the pump, and the slit between it and the pump's column, so that the pump can be lifted out." }
+
+[lead]
+levels = { value = [-1400, -2100, -2490], unit = "mm", range = 30, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout at full flow: cold lead 4.60, hot lead 3.90, lead behind the steam generator 3.51 m above the middle of the fuel." }
+gap = { value = 1.5, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the drawn lead keeps off the steel by so much." }
+well = { value = 4, unit = "mm", range = 1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the drawn surface of the cold lead keeps off the pump's column by so much, more than off other steel: the column's welded seams stand 2.5 mm proud and pass it when the pump is lifted out." }
+sheet = { value = 12, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: outside the pump the lead is only a colour on the wall behind it, so thick, and a surface where it ends." }
+behind = { value = 4, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the drawn lead begins so far behind the cut, so that the beads do not run into it." }
+well_end = { value = -4048, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the lead in the column is drawn down to here." }
+
+[beads]
+size = { value = 32, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius, far larger than anything in the lead, so that they are seen from afar." }
+step = { value = 150, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from one to the next; the run moves them by so much and begins again." }
+front = { value = -30, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: nearly all before the cut, but not wholly, for then the page would take them away with the front half." }
+generator = { value = [-4180, -2230], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: down the hollow middle of the steam generator: lowest and highest of them." }
+duct = { value = [-800, -350, -3837], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: through the window: from, to, height." }
+well = { value = [167, -3930, -3780], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: beside the shaft, on both sides: how far out, lowest and highest." }
+out = { value = [150, -5000, -4850], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: under the outlet, on both sides: how far out, lowest and highest." }
+
+[board]
+back = { value = 60, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its face stands so far behind the cut, so that the cut leaves the pointers and the letters whole." }
+plate = { value = [1080, 2740, -4560, -230, 40], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: left, right, lower and upper edge, thickness." }
+feet = { value = [60, 300], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: posts: how thick, how far from the edges." }
+scale = { value = [-2900, 18], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: height of nought, and of one per cent. The run moves the pointers by this." }
+ends = { value = [-80, 120, 10], unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: per cent at the lower and at the upper end of the rails, and from mark to mark." }
+numbers = { value = [-50, 0, 50, 100], unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the marks that have a number, per cent of full flow." }
+columns = { value = [1660, 2070, 2480], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: middle of the rails: this pump, the core, each of the other pumps." }
+rail = { value = [26, 110, 8, 10], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how wide a rail is, a mark, how high a mark, how far they stand out." }
+zero = { value = [1430, 2680, 18], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the line at nought: from, to, how high." }
+letters = { value = [14, 24, 13, 5], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a letter is drawn on a grid of 4 by 6: one step across, one step up, thickness of the stroke, how far it stands out." }
+advance = { value = 78, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from one letter to the next." }
+heads = { value = [-380, -550], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: heights of the two lines over the rails." }
+number_x = { value = 1370, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where the numbers end." }
+pointer = { value = [150, 60, 34], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half its width, half its height, thickness." }
+pointer_travel = { value = [-1530, 2340], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: -85 to 130 per cent." }

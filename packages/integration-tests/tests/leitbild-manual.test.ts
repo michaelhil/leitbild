@@ -356,6 +356,15 @@ describe('the answers hold the words the manual tells an agent to read', () => {
     expect([unknown.status, unknown.json.error.message]).toEqual([400, expect.stringContaining('no-such-icon')])
   })
 
+  test('a call with the wrong target is answered as the caller\'s mistake, and the manual says which calls take none', async () => {
+    const { door } = (await ask('POST', `/api/scenes/${(await sentScene()).scene}/sessions`, { paused: true })).json
+    // What `door` sends to a capability of the whole Workspace, and a session's capability called without the session.
+    for (const refused of [await invoke('world.map.symbols', {}, door.resource), await invoke('world.scene.execution.read', {})]) {
+      expect([refused.status, refused.json.error.code, refused.json.error.retryable]).toEqual([400, 'capability_scope_mismatch', false])
+    }
+    expect(manual).toContain('These calls name no session: send them with `lb`, never with `door`')
+  })
+
   test('describe gives the form and each plugin, and the shipped scenes are listed and read', async () => {
     const described = await invoke('world.scene-authoring.describe', {})
     expect(described.status).toBe(200)

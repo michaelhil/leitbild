@@ -34,6 +34,18 @@ export function moveRow(j: RoomJoint, name: string, now: number, change: Change)
   at(now * k); return row;
 }
 
+/** One setting of the whole model: a slider in metres or degrees with the steps the model names, or a button a choice. */
+export function settingRow(j: RoomJoint, name: string, now: number, change: Change): HTMLElement {
+  const { step = 1, choices } = j.setting!, turns = j.type === "revolute", k = turns ? 180 / Math.PI : 1, to = (n: number): Values => ({ [j.id]: Math.min(j.upper, Math.max(j.lower, n / k)) });
+  if (choices) {
+    const all = choices.map(([text, value]) => { const b = button(text, () => { for (const x of all) x.setAttribute("aria-pressed", String(x === b)); change({ [j.id]: value }, "go"); }, "cp-end"); b.setAttribute("aria-pressed", String(Math.abs(now - value) < 1e-4)); return b; });
+    const row = h("div", "rm-adjust-row cp-row cp-choices", h("span", "rm-adjust-name", name), h("div", null, ...all)); row.dataset.joint = j.id; row.role = "group"; row.setAttribute("aria-label", name); return row;
+  }
+  const { row } = sliderRow({ key: j.id, label: name, unit: turns ? "°" : "m", value: now * k, step, digits: step < 1 ? 1 : 0, low: j.lower * k, high: j.upper * k, min: j.lower * k, max: j.upper * k },
+    async (n) => { change(to(n), "go"); return true; }, (read, reset) => ({ update() { change(to(read()), "live"); }, commit() { change(to(read()), "rest"); }, cancel() { reset(); change({ [j.id]: now }, "live"); } }), j.id);
+  row.classList.add("cp-row"); row.dataset.joint = j.id; return row;
+}
+
 /** What the card shows. Without rows it names the parts that move. */
 export interface Shown { title: string; by?: string; names: Node[]; rows: HTMLElement[]; back?: () => void; built?: () => void; close: () => void }
 export function moveCard({ title, by, names, rows, back, built, close }: Shown): Node[] {

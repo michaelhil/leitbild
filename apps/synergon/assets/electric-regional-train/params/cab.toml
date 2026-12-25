@@ -1,0 +1,77 @@
+# The driver's place, the same at both ends: desk, dial, screens, handles, buttons, chair, pedal, and the door behind.
+# Metres, as in cars.toml: a place along the train from the face of the front coupler backward (s), aside with left plus, heights above the rail.
+# No public drawing of such a desk was found. The order of things follows published descriptions of trains of this kind; every size is assumed.
+
+[desk]
+edge = { value = [1.25,2.2], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: the desk's far edge and the edge at the driver, in the middle: what stands on it is within reach of a seated person's hands." }
+bend = { value = [0.18,0.115], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far these two edges come back at its ends, so that it goes round the driver." }
+half = { value = 0.95, unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half its width." }
+high = { value = [1.88,1.93], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: underside and top: 0.75 m over the cab's floor." }
+pieces = { value = 14, unit = "count", fine = true, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: pieces of its bent edges." }
+foot = { value = [[1.35,1.42,-0.88,0.88],[1.42,2.1,0.66,0.9],[1.42,2.1,-0.9,-0.66]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: what carries it, with room for the knees between [from, to, aside from, to]." }
+paper = { value = [1.94,2.16,-0.17,0.17,0.004], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the surface to write on, larger than a sheet of 0.21 by 0.30 m [from, to, aside from, to, height over the desk]." }
+boxes = { value = [[1.62,1.92,0.72,0.9,0.05],[1.98,2.1,0.5,0.62,0.03]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: on the left the cradle of the train radio's handset, and the unit for messages to passengers [from, to, aside from, to, height over the desk]." }
+handset = { value = [1.66,1.88,0.785,0.835,0.05,0.085], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the handset, lying in it [from, to, aside from, to, height over the desk from, to]." }
+glasses = { value = [[1.995,2.085,0.515,0.605,0.033],[1.88,1.925,-0.1,0.1,0.012]], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: dark windows that lie on the desk: of the message unit, and of the train protection under the dial. Both are off [from, to, aside from, to, height over the desk]." }
+
+[panel]
+foot = { value = 1.87, unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: where the panel with dial and screens rises from the desk." }
+lean = { value = 35, unit = "deg", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: it leans away from the driver, who so looks straight at it." }
+long = { value = 0.265, unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: from its foot to its upper edge, along it. A longer one would hide the track." }
+back = { value = [0.05,0.14], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how deep it is at its upper edge, and how much deeper at the desk." }
+middle = { value = 0.14, unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half the width of its middle part, which has the dial." }
+side = { value = 0.46, unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: width of each of its two sides, which have a screen." }
+turn = { value = 9, unit = "deg", range = 4, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far they are turned towards the driver." }
+screen = { value = [0.235,0.4,0.225], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a screen [its middle from the inner edge of its part, width, height]. It is dark until a program paints its picture." }
+frame = { value = [0.008,0.006,0.003], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the frame round a screen: how wide, how far it stands out, how far the glass does." }
+picture = { value = 0.001, unit = "m", range = 0.0005, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the picture of a screen lies before its glass, so that the two never show through each other." }
+
+[dial]
+radius = { value = 0.118, unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: the speedometer, as large as the panel lets it be." }
+plate = { value = [0.004,0.009,0.006], unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far its face and its rim stand out of the panel, and how wide the rim is." }
+sweep = { value = 264, unit = "deg", range = 10, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: from 0 at the lower left, clockwise, to the last speed: 1.2 degrees for each km/h." }
+most = { value = 220, unit = "count", class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: the last speed on it, in km/h: a tenth above the train's highest." }
+step = { value = [10,20,40], unit = "count", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: in km/h: a short line at each of the first, a long one at each of the second, a number at each of the third." }
+lines = { value = [0.112,0.104,0.098,0.0032,0.006], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: outer end of the lines, inner end of a short and of a long one, width of a short and of a long one." }
+number = { value = [0.071,0.021,0.012,0.0029,0.0035], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a number: its middle from the dial's, height and width of a figure, thickness of its strokes, room between two." }
+proud = { value = 0.0012, unit = "m", range = 0.0005, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far lines and numbers stand out of the face." }
+needle = { value = [0.099,0.024,0.0042,0.0012,0.014], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the needle: its length, how far it goes on behind the middle, half its width there and at its tip, radius of its middle." }
+needle_at = { value = [0.0075,0.0025], unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the needle is in front of the panel, and how thick it is." }
+corners = { value = 40, unit = "count", fine = true, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: corners of the dial." }
+
+[handle]
+at = { value = [2.03,-0.36,1.972], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: the axle of the main handle, for the right hand [behind the coupler's face, aside, height]." }
+throw = { value = 32, unit = "deg", range = 5, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: how far it goes from its middle, ahead to full power and back to full brake: about 6 cm at the hand." }
+stem = { value = [0.12,0.008,0.026,0.012], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the handle from its axle to the middle of the grip, radius of its rod, radius of its hub, half the hub's width." }
+grip = { value = [0.022,0.055], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the grip that lies across in the hand: radius, half its length." }
+gate = { value = [0.05,0.014,0.03,0.022], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the two cheeks between which the hub turns: half their length, from the middle to their inner and outer face, height over the axle." }
+air = { value = [2.03,0.36,1.972], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the axle of the air brake's lever, for the left hand, of the same form. It does not move in this model." }
+air_lean = { value = 12, unit = "deg", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: it stands a little ahead: released." }
+corners = { value = 14, unit = "count", fine = true, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: corners of handles, knobs and the chair's post." }
+
+[button]
+places = { value = [[1.99,-0.51,0.016,0.012,2],[1.99,-0.57,0.016,0.012,3],[1.99,-0.63,0.016,0.012,2],[2.09,-0.52,0.02,0.03,0],[2.09,-0.61,0.022,0.022,1],[2.02,-0.71,0.011,0.02,0],[2.03,-0.76,0.011,0.02,0],[2.04,-0.81,0.011,0.02,0],[2.05,-0.86,0.011,0.02,0],[2.17,-0.82,0.03,0.035,3]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: on the right the doors (open left, close, open right), direction and horn; start, current collector, parking brake and lights; the emergency stop [behind the coupler's face, aside, radius, height over the desk, 0 grey, 1 white, 2 yellow, 3 red]." }
+edge = { value = 0.003, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: their softened edge." }
+
+[chair]
+cushion = { value = [[2.36,1.6],[2.84,1.56],[2.86,1.66],[2.38,1.69]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the driver's chair: its cushion from the side, about 0.49 m over the floor [behind the coupler's face, height]." }
+back = { value = [[2.86,1.62],[2.98,1.6],[3.1,2.36],[3.02,2.38]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its back from the side." }
+head = { value = [[3.03,2.4],[3.11,2.39],[3.14,2.62],[3.07,2.63]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its headrest from the side." }
+half = { value = [0.25,0.22,0.13], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half the width of cushion, back and headrest." }
+arms = { value = [[2.55,2.93,0.27,0.33,1.85,1.89],[2.89,2.93,0.2,0.28,1.84,1.88]], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: an armrest, and what joins it to the back [from, to, aside from, to, height from, to]." }
+neck = { value = [3.05,3.08,-0.04,0.04,2.3,2.45], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: what carries the headrest." }
+post = { value = [2.64,0.055,0.2,0.025], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its post: place, radius, then radius and height of its foot plate." }
+
+[pedal]
+rest = { value = [[1.5,1.18],[1.96,1.18],[1.96,1.2],[1.6,1.34],[1.5,1.34]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the sloping footrest from the side [behind the coupler's face, height]." }
+plate = { value = [[1.64,1.326],[1.86,1.24],[1.864,1.266],[1.644,1.352]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the safety pedal on it, from the side." }
+half = { value = [0.3,0.15], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half the width of the rest and of the pedal, which either foot finds." }
+
+[cab_rail]
+line = { value = [0.85,2.1,2.85,4,0.05,0.014], unit = "1", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a rail to hold on to at each side wall, between the front window and the side window [how far aside, as a part of half the width; its foot and top, as heights in the middle of the nose; its pieces; how far it stands off the wall and its radius, in metres]." }
+corners = { value = 10, unit = "count", fine = true, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: corners of the rail." }
+
+[cab_door]
+gap = { value = 0.006, unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: gap round the door in the wall behind the driver." }
+frame = { value = [0.05,0.012], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the dark frame round it on the driver's side: width, how far it stands out." }
+grip = { value = [0.05,0.3,0.33,2.1,2.24], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its handle [how far it stands out, aside from, to, height from, to]." }

@@ -26,6 +26,8 @@ interface ToolsOptions {
   command: <T>(id: string, args: Args, base?: number) => Promise<{ version: number; result: T }>;
   write: (id: string, args: Args, base?: number) => Promise<boolean>;
   notify: (s: string, error?: boolean) => void;
+  /** In another page's frame: nothing is said about a controller that cannot be read (many a flight stick), for the notice would lie over the drawing. */
+  framed: boolean;
   apiRoot: string;
 }
 const symbols = {
@@ -290,7 +292,19 @@ export function mountRoomWorkspaceTools(o: ToolsOptions) {
   }
   designButton.setAttribute("aria-pressed", "false");
   if (readLayersLink(location.hash).includes(DESIGN)) showDesign(true);
-  camera.append(...(o.leading ?? []), viewMenu, lamp, cablingButton, designButton, eye, reset);
+  // How far the scene's buildings are open (shared/building.ts), in this browser only: shown where the scene has a building.
+  const open = document.createElement("select");
+  open.className = "rw-open"; open.title = "How far the building is open"; open.setAttribute("aria-label", "How far the building is open");
+  open.onchange = () => open.value === "near" ? view.setOpening("cut", true) : view.setOpening(open.value === "closed" || open.value === "cut" ? open.value : Number(open.value));
+  function syncOpen() {
+    const b = view.building(), all = b ? [["closed", "Closed"], ["cut", "Cut open"], ...(b.near ? [["near", b.near.label]] : []), ...[...b.storeys].reverse().map((s) => [String(s.n), s.label])] : [];
+    open.hidden = !b;
+    if (open.dataset.key !== JSON.stringify(all)) { open.dataset.key = JSON.stringify(all); open.replaceChildren(...all.map(([v, l]) => new Option(l, v))); }
+    if (b) open.value = b.near?.on ? "near" : String(b.opening);
+  }
+  syncOpen();
+  o.cameraHost.addEventListener("room-building-change", syncOpen);
+  camera.append(...(o.leading ?? []), open, viewMenu, lamp, cablingButton, designButton, eye, reset);
   // The headset (headset-offer.ts): offered only where the browser has one; seated in the operator's eye while that is the view.
   void headsetOffers().then((all) => reset.before(...all.map((o) => toolButton(o.label + ": " + o.title.toLowerCase(), o.mode === "vr" ? "headset" : "mixed", () => {
     close();
@@ -476,6 +490,7 @@ export function mountRoomWorkspaceTools(o: ToolsOptions) {
   }
   function refresh() {
     syncLamp();
+    syncOpen();
     readCabling();
     eye.disabled = !eyePerson(o.getScene()) || (!!view.focusedAsset() && eyePerson(o.getScene())?.seat !== view.focusedAsset());
     if (eyeMode && view.getView() === "3d") {
@@ -601,7 +616,7 @@ export function mountRoomWorkspaceTools(o: ToolsOptions) {
       else if (pad.state === "none" && padState === "ready") say("Controller disconnected");
       else if (pad.state === "strange" && !toldOther) {
         toldOther = true;
-        o.notify(PAD_STRANGE);
+        if (!o.framed) o.notify(PAD_STRANGE);
       }
       padState = pad.state;
     }

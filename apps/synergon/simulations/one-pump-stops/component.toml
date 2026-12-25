@@ -1,0 +1,29 @@
+# What the run of the lead pump needs beside the pump: the lead circuit round it, the pump's curves, and what only the picture needs. The circuit's numbers are those with
+# which LFR-01, our own simulated plant, calculates its own; they are written again here, and the run is held against that plant's results (model.test.ts).
+label = "Lead circuit round one lead pump, and the board"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+# the curves of the pump, 48 points round the circle
+head-curve = { value = [1.97, 1.76, 1.43, 1.09, 0.90, 0.73, 0.50, 0.22, -0.13, -0.48, -0.85, -1.22, -1.50, -2.12, -2.33, -2.29, -2.18, -2.04, -1.90, -1.74, -1.48, -1.04, -0.94, -0.99, -0.69, -0.53, -0.34, -0.13, 0, 0.08, 0.19, 0.35, 0.52, 0.76, 1.16, 1.68, 2.18, 2.49, 2.82, 2.99, 2.99, 2.86, 2.64, 2.45, 2.35, 2.25, 2.15, 2.10], label = "Pressure of the pump for every way of flowing and turning, in steps of 7.5 degrees", class = "decided", evidence = "As the plant simulation. The angle's tangent is the share of flow over the share of speed; 45 degrees is full flow at full speed, 90 a standing wheel with lead forwards, 270 with lead backwards. A classic set of curves for water pumps of this kind, written down from memory; nobody has held it against the printed table yet." }
+torque-curve = { value = [1.49, 1.25, 0.96, 0.79, 0.72, 0.62, 0.50, 0.30, 0.06, -0.28, -0.65, -1.05, -1.56, -2.41, -2.75, -2.80, -2.74, -2.62, -2.44, -2.26, -2.04, -1.92, -1.88, -1.73, -1.42, -1.23, -0.93, -0.63, -0.47, -0.22, 0, 0.28, 0.53, 0.83, 1.22, 1.64, 2.08, 2.45, 2.69, 2.70, 2.64, 2.41, 2.11, 1.85, 1.67, 1.55, 1.52, 1.52], label = "Torque on its wheel for the same", class = "decided", evidence = "As the curve of the pressure." }
+most-torque = { value = 1.85, label = "Torque the drive gives at most, share of the usual", class = "decided", evidence = "As the plant simulation." }
+drive-rate = { value = "0.1 1/s", unit = "1/s", label = "How fast the drive speeds the pump up, share of full speed", class = "decided", evidence = "As the plant simulation." }
+# the lead circuit
+hot-lead-density = { value = "10388 kg/m3", unit = "kg/m3", label = "Density of the hot lead", class = "computed", evidence = "11,441 less 1.2795 for each kelvin, at 550 °C." }
+loss-power = { value = 1.9, label = "How the pressure lost grows with the flow: to this power", class = "decided", evidence = "As the plant simulation: a little less than the square." }
+buoyancy-height = { value = "2.5 m", unit = "m", label = "Middle of the steam generators above the middle of the core", class = "decided", evidence = "As the plant simulation." }
+hot-area = { value = "13 m2", unit = "m2", label = "Surface of the hot pool", class = "computed", evidence = "Layout of the plant to scale, vessel of 6 m." }
+cold-area = { value = "13 m2", unit = "m2", label = "Surface of the cold pool", class = "computed", evidence = "The same." }
+core-inertia = { value = "2.5 1/m", unit = "1/m", label = "Length over cross-section of the way through the core", class = "computed", evidence = "As the plant simulation: how hard the lead is to stop." }
+leg-inertia = { value = "40 1/m", unit = "1/m", label = "The same for the way through one steam generator and its pump", class = "computed", evidence = "As the plant simulation." }
+# what only the picture needs
+bead-speed = { value = "0.25 m/s", unit = "m/s", label = "Beads: speed at full flow", evidence = "Own choice, so that an eye can follow them. The real lead goes at 0.7 to 1.0 m/s where they are drawn." }
+bead-step = { value = "150 mm", unit = "mm", label = "Beads: from one to the next", evidence = "The size of the model." }
+scale-step = { value = "18 mm", unit = "mm", label = "Drawn board: height of one per cent", evidence = "The size of the model." }
+roller-shift = { value = "9 deg", unit = "deg", label = "Rollers of the clutch: how far they shift until they stick", evidence = "Own choice; drawn much larger than it is." }
+roller-time = { value = "0.4 s", unit = "s", label = "Time they take for it", evidence = "Own choice, so that it is seen. In truth it is a hundredth of a second." }

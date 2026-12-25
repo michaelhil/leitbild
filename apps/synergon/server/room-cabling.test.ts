@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadRoomLibrary } from "./room-library.ts";
+import { loadEditions } from "./room-library.ts";
 import { cablingView, newRoom, parseRoom, storedRecord, RoomError, roomCommand, type RoomRecord } from "./room-model.ts";
 import { byHand, inForm, unwritten, viewOf } from "./test-stored.ts";
 import { carried as unpacked } from "./test-stored.ts";
@@ -18,7 +18,7 @@ import type { Written } from "../shared/scene-reader.ts";
 // which was the Mac's temp folder itself here, shared by every checkout (56 editions, 845 MB on 2026-12-02; T-01)
 const dir = mkdtempSync(join(tmpdir(), "room-cabling-"));
 let catalog: RoomCatalog;
-beforeAll(async () => { catalog = (await loadRoomLibrary(join(dir, "build"))).catalog; }, 120_000);
+beforeAll(async () => { catalog = (await loadEditions(join(dir, "build"))).catalog; }, 120_000);
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 const demo = () => newRoom("00000000-0000-4000-8000-0000000000c1", "Demo", catalog, "small");
 function run(record: RoomRecord, id: string, args: object = {}) {

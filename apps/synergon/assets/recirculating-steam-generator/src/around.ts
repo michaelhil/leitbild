@@ -4,9 +4,10 @@ import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { arcBlock, lattice, pipe } from "../../../generator/lattice.ts";
-import { TAU, polar, ringOf, turned } from "../../../generator/skin.ts";
+import { TAU, cellPlate, polar, turned } from "../../../generator/skin.ts";
 import { ROD, SIDES, SMALL, middle, openings, outOf, towards } from "./lib/ball.ts";
 import { walls } from "./lib/walls.ts";
+import { girths, weldEnd } from "../../../generator/vessel-dress.ts";
 
 /** The seven strokes a figure is made of: top, upper right, lower right, bottom, lower left, upper left, middle. */
 const STROKES: Record<string, string> = { "0": "abcdef", "1": "bc", "2": "abged", "5": "afgcd", "8": "abcdefg" };
@@ -40,12 +41,18 @@ export const components: GroupModule["components"] = {
   C_ground(c) { const k = c.kit, [x0, x1, half, t] = c.arr("floor.size") as number[]; return k.part("concrete", k.translate(k.box(x1! - x0!, 2 * half!, t!, { bevel: 2 * c.p("fits.edge") }), [(x0! + x1!) / 2, 0, c.p("floor.height") - t!])); },
   C_platform(c) {
     const k = c.kit, top = c.p("platform.height"), floor = c.p("floor.height"), [half, y0, y1, t] = c.arr("platform.size") as number[], w = c.p("platform.post"), posts = [-1, 1].flatMap((x) => [y0! - w, y1! + w].map((y): Vec3 => [x * (half! - w), y, floor]));
-    return k.part("platform_steel", k.translate(k.box(2 * half!, y0! - y1!, t!, { bevel: c.p("fits.edge") }), [0, (y0! + y1!) / 2, top - t!]), ...posts.map((p) => k.translate(k.box(w, w, top - t! - floor), p)));
+    // a grating in a frame, on posts with a plate under each
+    const [nx, ny] = c.arr("platform.grating") as Vec2, [bar, deep] = c.arr("platform.bearing") as Vec2, [side, tf] = c.arr("platform.foot") as Vec2, e = c.p("fits.edge"), across = (n: number, from: number, to: number) => (i: number) => from + Math.floor(i / 2) * (to - from - bar) / n + (i % 2) * bar, gx = across(nx, -half! + w, half! - w), gy = across(ny, y1! + w, y0! - w);
+    const net = cellPlate(k, 2 * nx + 1, 2 * ny + 1, (i, j) => i % 2 === 0 || j % 2 === 0, (i, j, s) => [gx(i), gy(j), top - (s ? 0 : t!)]);
+    const rails = [y0! - w / 2, y1! + w / 2].map((y) => k.translate(k.box(2 * half!, w, deep, { bevel: e }), [0, y, top - deep])), ends = [-1, 1].map((x) => k.translate(k.box(w, y0! - y1! - 2 * w, deep, { bevel: e }), [x * (half! - w / 2), (y0! + y1!) / 2, top - deep]));
+    return k.part("platform_steel", net, ...rails, ...ends, ...posts.flatMap((p) => [k.translate(k.box(w, w, top - deep / 2 - floor), p), k.translate(k.box(side, side, tf, { bevel: tf / 4 }), p)]));
   },
   C_pipes(c) {
     const k = c.kit, [long, short] = c.arr("pipes.stub") as Vec2, [thick, thin] = c.arr("pipes.walls") as Vec2, [, end] = c.arr("head.neck") as Vec2, g = c.p("fits.gap"), o = openings(c), [bore, , , , out] = c.arr("feed_nozzle.shape") as number[];
-    const loop = [o.into, o.out].map((x) => outOf(c, ringOf(k, x.bore, x.bore + thick, end + g, end + long, SIDES * 2), x.along));
-    return k.part("pipe_steel", ...loop, k.translate(k.rotate(ringOf(k, bore!, bore! + thin, out! + g, out! + short, SIDES), [0, 1, 0], TAU / 4), [0, 0, c.p("feed_nozzle.height")]));
+    // each piece begins with the weld to its nozzle and ends as a welder finds it
+    const [wide, proud] = c.arr("pipes.weld") as Vec2, stub = (r: number, wall: number, from: number, to: number, seg: number) => k.merge(k.translate(weldEnd(k, { bore: r, pipe: r + wall, long: to - from, land: c.p("pipes.land"), slope: c.p("pipes.slope"), seg }), [0, 0, from]), girths(k, [[r + wall, from + wide]], wide, proud, seg));
+    const loop = [o.into, o.out].map((x) => outOf(c, stub(x.bore, thick, end + g, end + long, SIDES * 2), x.along));
+    return k.part("pipe_steel", ...loop, k.translate(k.rotate(stub(bore!, thin, out! + g, out! + short, SIDES * 2), [0, 1, 0], TAU / 4), [0, 0, c.p("feed_nozzle.height")]));
   },
   C_coolant(c) { return [c.kit.part("coolant_hot", ...coolant(c, -1)), c.kit.part("coolant_cold", ...coolant(c, 1))]; },
   /** On the wall up to the top of the narrow range; the steam in front of it hides what lies above the surface. */

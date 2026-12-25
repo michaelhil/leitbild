@@ -222,7 +222,7 @@ test('boundary: Save still rejects a separate unfinished event after another eve
 test('request and explicit background ownership protect a scene until released', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'scene-ownership-'))
   const idle = createManualIdleTimer()
-  const registry = createSceneRegistry({ dataDir, workspaceId, ...testSceneAuthoring(), runtimeAdapters: createTestPluginRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(), idleRuntimeCloseDelayMs: 40, idleRuntimeCloseTimer: idle.arm })
+  const registry = createSceneRegistry({ requestsEndWithinMs: 20, dataDir, workspaceId, ...testSceneAuthoring(), runtimeAdapters: createTestPluginRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(), idleRuntimeCloseDelayMs: 40, idleRuntimeCloseTimer: idle.arm })
   try {
     const scene = await registry.create({ preparedId: 'test-response' })
     const release = registry.acquireLease(scene.id, 'api')

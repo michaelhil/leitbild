@@ -1,0 +1,86 @@
+# The reactor building of LFR-01, our own fictional lead-cooled plant: one unit in one house, six equal houses in a row. Fictional: no drawing of a real building was
+# followed. No strength is calculated. The machines are not part of it: they stand beside it in a scene (shared/building.ts), at heights over the ground outside.
+#
+# Names: D_storey_n is a floor, C_storey_n what stands between it and the next, C_…_front what is taken off to look in; the cut goes through the axis of the vessel.
+asset = "lead-plant-reactor-building"
+title = "Reactor building"
+frame = "Metres, right-handed, Z up, X to the east, Y to the north. The origin is on the ground outside, at the axis of the reactor vessel."
+groups = ["storeys", "inside", "outside"]
+stage = { min = [-14, -20, -15.6], max = [22, 20, 28] }
+
+[budget]
+triangles = 60000
+primitives = 110
+
+[materials]
+concrete      = { color = "#c9c8c2", roughness = 0.85, note = "walls inside, painted light" }
+concrete_dark = { color = "#5a5f63", roughness = 0.9, note = "rough concrete at the foot of the house" }
+opened        = { color = "#39434b", roughness = 0.8, note = "concrete where the cut opens it: no real surface" }
+floor_pale    = { color = "#dcdcd3", roughness = 0.45, note = "sealed floors" }
+face_metal    = { color = "#dfe3e3", metallic = 0.35, roughness = 0.5, note = "ribbed metal face" }
+louvre        = { color = "#30373c", metallic = 0.4, roughness = 0.6 }
+steel         = { color = "#8d969b", metallic = 0.6, roughness = 0.45 }
+crane_yellow  = { color = "#e3a81c", roughness = 0.5 }
+duct_metal    = { color = "#b4bcc0", metallic = 0.7, roughness = 0.4 }
+door_blue     = { color = "#4b6472", metallic = 0.2, roughness = 0.5 }
+glass_warm    = { color = "#ffe2b0", emissive = "#ffcf8a", roughness = 0.2, note = "the lit stair behind its glass" }
+stack_pale    = { color = "#eceeed", roughness = 0.5 }
+gravel        = { color = "#a9a69c", roughness = 0.95 }
+earth         = { color = "#7a644c", roughness = 1.0 }
+rock          = { color = "#8b8985", roughness = 0.95 }
+
+[nodes]
+C_reactor_building = { label = "Reactor building", assembly = true }
+D_floor = { parent = "C_reactor_building", label = "Ground outside, at the axis of the vessel", pos = ["0", "0", "0"] }
+D_front = { parent = "C_reactor_building", label = "Where the front ends that is taken off", pos = ["0", "plan.front_ends", "0"], rpy = ["0", "0", "pi / 2"] }
+D_inside_low = { parent = "C_reactor_building", label = "Lowest corner inside", pos = ["plan.outside[0] + plan.wall", "plan.outside[1] + plan.wall", "level.floors[0]"] }
+D_inside_high = { parent = "C_reactor_building", label = "Highest corner inside", pos = ["plan.outside[2] - plan.wall", "plan.outside[3] - plan.wall", "level.roof[1]"] }
+D_near_low = { parent = "C_reactor_building", label = "Reactor", pos = ["-cell.pit", "-cell.pit", "level.floors[0]"] }
+D_near_high = { parent = "C_reactor_building", label = "Reactor: highest corner of the close view", pos = ["cell.pit", "cell.pit", "level.floors[3]"] }
+D_storey_1 = { parent = "C_reactor_building", label = "Pit floor, 12.8 m below ground", pos = ["0", "0", "level.floors[0]"] }
+D_storey_2 = { parent = "C_reactor_building", label = "Relief tank and gas, 8.5 m below ground", pos = ["0", "0", "level.floors[1]"] }
+D_storey_3 = { parent = "C_reactor_building", label = "Lid of the vessel, 4.2 m below ground", pos = ["0", "0", "level.floors[2]"] }
+D_storey_4 = { parent = "C_reactor_building", label = "Hall, level with the ground", pos = ["0", "0", "level.floors[3]"] }
+D_storey_5 = { parent = "C_reactor_building", label = "Electrical floor, 4.7 m up", pos = ["0", "0", "level.floors[4]"] }
+D_storey_6 = { parent = "C_reactor_building", label = "Ventilation floor, 9.4 m up", pos = ["0", "0", "level.floors[5]"] }
+
+C_foundation = { parent = "C_reactor_building", group = "storeys", label = "Foundation, on rock" }
+C_foundation_front = { parent = "C_foundation", group = "storeys", label = "Foundation, front half" }
+C_storey_1 = { parent = "C_reactor_building", group = "storeys", label = "Pit level: walls" }
+C_storey_1_front = { parent = "C_storey_1", group = "storeys", label = "Pit level, front half" }
+C_storey_2 = { parent = "C_reactor_building", group = "storeys", label = "Relief and gas level: floor and walls" }
+C_storey_2_front = { parent = "C_storey_2", group = "storeys", label = "Relief and gas level, front half" }
+C_storey_3 = { parent = "C_reactor_building", group = "storeys", label = "Lid level: floor and walls" }
+C_storey_3_front = { parent = "C_storey_3", group = "storeys", label = "Lid level, front half" }
+C_storey_4 = { parent = "C_reactor_building", group = "storeys", label = "Hall level: floor and walls" }
+C_storey_4_front = { parent = "C_storey_4", group = "storeys", label = "Hall level, front half" }
+C_storey_5 = { parent = "C_reactor_building", group = "storeys", label = "Electrical level: floor and walls" }
+C_storey_5_front = { parent = "C_storey_5", group = "storeys", label = "Electrical level, front half" }
+C_storey_6 = { parent = "C_reactor_building", group = "storeys", label = "Ventilation level: floor and walls" }
+C_storey_6_front = { parent = "C_storey_6", group = "storeys", label = "Ventilation level, front half" }
+C_roof = { parent = "C_reactor_building", group = "storeys", label = "Roof with its beams" }
+C_roof_front = { parent = "C_roof", group = "storeys", label = "Roof, front half" }
+
+C_wells = { parent = "C_storey_3", group = "inside", label = "Four wells for pumps and steam generators that were taken out" }
+C_ducts = { parent = "C_storey_4", group = "inside", label = "Ducts that bring cold air down to the vessel" }
+C_ducts_front = { parent = "C_storey_4_front", group = "inside", label = "Ducts for cold air, north side" }
+C_lid_beams_front = { parent = "C_storey_4", group = "inside", label = "Concrete beams over the lid" }
+C_crane_rails = { parent = "C_storey_6", group = "inside", label = "Rails of the crane" }
+C_crane_rails_front = { parent = "C_crane_rails", group = "inside", label = "Rails of the crane, front half" }
+C_crane = { parent = "C_storey_6", group = "inside", label = "Crane, 80 t and 20 t", joints = ["J_crane"] }
+C_crane_trolley = { parent = "C_crane", group = "inside", label = "Trolley with the hook", joints = ["J_trolley"] }
+C_doors_front = { parent = "C_storey_4", group = "outside", label = "Lorry door and the door of the north stair" }
+C_stack = { parent = "C_storey_3", group = "outside", label = "Air stack, 28 m high" }
+C_stair_glass_front = { parent = "C_storey_6", group = "outside", label = "Glass of the north stair" }
+
+[joints]
+J_crane = { type = "prismatic", axis = [0, 1, 0], pos = ["0", "crane.rest[0]", "0"], rpy = ["0", "0", "0"], lower = "-crane.reach[0] - crane.rest[0]", upper = "crane.reach[0] - crane.rest[0]", neutral = "0", kind = "adjustment", evidence = "assumed", locked = false }
+J_trolley = { type = "prismatic", axis = [1, 0, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "-crane.reach[1]", upper = "crane.reach[1]", neutral = "0", kind = "adjustment", evidence = "assumed", locked = false }
+
+[motion]
+J_crane = ["C_crane", "C_crane_trolley"]
+J_trolley = ["C_crane_trolley"]
+
+[symmetry]
+single = []
+free = []

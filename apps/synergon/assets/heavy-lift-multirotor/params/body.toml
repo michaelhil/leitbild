@@ -57,7 +57,7 @@ open = { value = 95, unit = "deg", range = 10, class = "assumed", basis = "by_ey
 latch = { value = [0.11, 0.05, 0.035, 0.008], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: two latches across its rear edge [aside, length, width, height]." }
 
 [battery]
-size = { value = [316, 152, 279], unit = "mm", range = 1, class = "document", tier = "critical", evidence = "Length, width and height as in the component's facts: a maker's page of a cargo multirotor." }
+size = { value = [316, 152, 279], unit = "mm", range = 1, class = "document", tier = "critical", evidence = "Length, width and height as a maker's page of a cargo multirotor of 95 kg states them, source [1] of the component's facts (battery-size)." }
 aside = { value = 0.085, unit = "m", range = 0.005, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: side by side with 18 mm between them." }
 low = { value = 0.50, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: they stand sunk in the frame." }
 corner = { value = 10, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: upright edges, after pictures of a ribbed case." }

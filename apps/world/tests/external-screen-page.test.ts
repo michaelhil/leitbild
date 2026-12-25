@@ -27,7 +27,7 @@ describe('the scene page as an external screen', () => {
     expect(route).toContain("screenGreeting?.status('refused', viewRefusal('display'))")
     expect(route).toContain("externalScreen?.kind === 'refused' ? externalScreen.reason : viewRefusal('surface')")
     expect(route.match(/status\('refused'/g)).toHaveLength(4)
-    expect(route).toContain("if (surfaceOpens && (screenPaused || (mapSurface && mapReady) || (surfacePresentation?.kind === 'procedures' && surfaceProcedureWindowId !== null))) untrack(screenShown)")
+    expect(route).toContain("if (surfaceOpens && (screenPaused || (mapSurface && mapReady) || (surfacePresentation?.kind === 'procedures' && surfaceProcedureWindowId !== null) || InsideView !== null)) untrack(screenShown)")
   })
 
   test('opened on its own, a session goes to its session link on the scene page, a screen\'s after starting its session', () => {

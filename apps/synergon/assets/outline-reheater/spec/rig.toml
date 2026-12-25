@@ -1,0 +1,20 @@
+# One of the two vessels that dry and reheat the steam between the high-pressure and the low-pressure cylinders of LD-01, in outline. Fictional; no drawing was followed.
+asset = "outline-reheater"
+title = "Moisture separator and reheater (outline)"
+frame = "Metres, right-handed, Z up. The origin is on the floor under its middle; it lies along X."
+groups = ["body"]
+stage = { min = [-15.8, -2.6, -0.2], max = [15.8, 2.6, 5.6] }
+[budget]
+triangles = 12000
+primitives = 8
+[materials]
+lagging = { color = "#c3c8c8", metallic = 0.45, roughness = 0.4 }
+dark = { color = "#3d454a", metallic = 0.3, roughness = 0.6 }
+[nodes]
+C_machine = { label = "Moisture separator and reheater (outline)", assembly = true }
+D_floor = { parent = "C_machine", label = "Floor under its middle", pos = ["0", "0", "0"] }
+C_vessel = { parent = "C_machine", group = "body", label = "Vessel" }
+C_saddles = { parent = "C_machine", group = "body", label = "Saddles and steam pipes" }
+[symmetry]
+single = []
+free = []

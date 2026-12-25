@@ -2,7 +2,7 @@
 title: Skills and agents
 tldr: The four Agent Skills of this repository - making a component from published documents, modelling an object from photographs, operating scenes, assessing a room - and the three agent definitions of the photograph method; when to use which, what each holds, how to invoke it, and how they are refined.
 status: living
-updated: 2026-12-14
+updated: 2026-12-24
 tags: [skill, agents, reference, process]
 ---
 
@@ -12,8 +12,8 @@ tags: [skill, agents, reference, process]
 
 | Skill (`.claude/skills/`) | Use it for |
 |---|---|
-| `making-components` | a machine known from **published documents** (pump, valve, breaker, battery), shared with Leitbild: facts with their sources, a model that can be cut open and taken apart, a job, a small simulation. Nine steps, and at each the file to open. Distilled from the coolant pump; no component has yet been made by following it |
-| `modeling-3d-assets-from-references` (0.2.0) | a real object known from **photographs or measurements** (a workstation, a console, furniture). Used for the first asset, from which it was written, and for a second, the [operator desk](../75-operator-desk/overview.md) |
+| `making-components` | a machine known from **published documents** (pump, valve, breaker, battery), shared with Leitbild: facts with their sources, a model that can be cut open and taken apart, a job, a small simulation. Nine steps, and at each the file to open. Distilled from the coolant pump. On 15 December 2026 ten further plant components were made with it as the only brief, and more were added after that ([log](../log.md)) |
+| `modeling-3d-assets-from-references` (0.2.0) | a real object known from **photographs or measurements** (a workstation, a console, furniture). Used for the first asset, from which it was written, and for a second, the [operator desk](../75-operator-desk/overview.md). Never yet against sealed tape values ([next steps](../90-next/next-steps.md)) |
 | `operating-synergon` (v5) | working in scenes: finding, placing, moving, measuring, screens, cabling, undoing ([below](#the-operating-skill-operating-synergon)) |
 | `assessing-synergon` | whether seated viewers see their screens within the guidelines, and screening criteria that need evidence from the site |
 

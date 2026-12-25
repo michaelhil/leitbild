@@ -1,0 +1,136 @@
+{
+  "id": "two-trains-one-track",
+  "schemaVersion": 1,
+  "title": "Two trains, one track · Sarpsborg to Halden",
+  "description": "A single railway track in Østfold, with passing tracks at three stations. Train 8101 stands at Skjeberg and goes south, driven by a person. Train 8104 is held at Halden with a door fault, ready in 0 to 6 minutes, and will come north on the same track. The dispatcher chooses where they meet, Ingedal or Berg, before anybody knows when 8104 is ready. A third train follows from Sarpsborg. The tracks are real and from OpenStreetMap; the trains are invented, and signals are placed by our rule, not as in reality.",
+  "objectives": [
+    "Dispatcher: take the seat, read when 8104 expects to be ready, and choose Ingedal or Berg as the meeting place before 8101 reaches the points at Ingedal.",
+    "Dispatcher: set the routes for the meeting, tell both trains where they meet, and let 8103 follow without closing the way for 8104.",
+    "Driver of 8101: drive by the signals and the speed allowed, stop before every signal at stop, and tell the dispatcher when something is not as expected.",
+    "Afterwards, read the record: who decided what, when, and on which estimate."
+  ],
+  "plugins": [
+    "railway"
+  ],
+  "pluginRuntimes": {},
+  "pluginConfigs": {
+    "railway": {}
+  },
+  "connections": [],
+  "world": {
+    "startsAt": "2026-09-03T12:00:00.000Z"
+  },
+  "view": {
+    "map": {
+      "center": {
+        "type": "Point",
+        "coordinates": [
+          11.25,
+          59.2
+        ]
+      },
+      "zoom": 10,
+      "layers": [
+        "objects",
+        "routes",
+        "highlights"
+      ]
+    },
+    "rail": {
+      "sections": [
+        {
+          "categoryId": "trains",
+          "visible": true,
+          "collapsed": false,
+          "visibleFields": []
+        },
+        {
+          "categoryId": "railway-lines",
+          "visible": true,
+          "collapsed": false,
+          "visibleFields": []
+        }
+      ]
+    }
+  },
+  "recording": [
+    {
+      "pluginId": "railway",
+      "profileId": "driving"
+    }
+  ],
+  "guide": {
+    "id": "guide:railway",
+    "title": "Meet on a single track",
+    "description": "For two people, one at each desk; one person can take both seats from two browser tabs. About fifteen minutes.",
+    "startPaused": true,
+    "steps": [
+      {
+        "id": "dispatcher",
+        "title": "Open the dispatcher's diagram",
+        "instruction": "Type your name and choose Direct the trains. The square signals show stop, the triangles go. To set a route, click the signal it begins at and then the one it ends at.",
+        "effects": [
+          {
+            "id": "diagram",
+            "target": {
+              "kind": "panel",
+              "panelId": "railway.dispatcher"
+            },
+            "action": {
+              "kind": "reveal"
+            }
+          }
+        ],
+        "completion": {
+          "kind": "presentation",
+          "effectId": "diagram"
+        }
+      },
+      {
+        "id": "driver",
+        "title": "Open the driver's desk",
+        "instruction": "The other person opens Train driver, types a name and chooses Drive this train. Nothing moves until the dispatcher sets a route and the signal clears. Press Awake when the train asks for it.",
+        "effects": [],
+        "completion": {
+          "kind": "acknowledge"
+        }
+      },
+      {
+        "id": "choose",
+        "title": "Choose the meeting place",
+        "instruction": "8104 is ready in 0 to 6 minutes and will correct its estimate on the way. Set 8101's route into Ingedal, and from there either let it wait for 8104 or send it on to Berg. A route taken back in front of a train stays locked for 90 seconds.",
+        "effects": [],
+        "completion": {
+          "kind": "acknowledge"
+        }
+      },
+      {
+        "id": "explore",
+        "title": "Look back",
+        "instruction": "When both trains have passed each other, ask the Assistant for the railway's record: who set which route, when, and what 8104 had said by then.",
+        "effects": [],
+        "completion": {
+          "kind": "acknowledge"
+        }
+      }
+    ]
+  },
+  "initialObjects": [
+    [
+      "line",
+      "5cb60523b54fff202b18eb73551a1cf6f2d0bf502e5408f642d8d2b2ef22becd"
+    ],
+    [
+      "train-8101",
+      "b14fd0e40b12e9de41287cf6aefe9f2d41f4dde3a742b988b73055cf4f6118de"
+    ],
+    [
+      "train-8104",
+      "dfa3aed1a699da321daa86fa12763eb26b1a14db77125cf8a819711e30802161"
+    ],
+    [
+      "train-8103",
+      "960524de86ead140a7887c02b70dcf9cd231f406a9b1c0b51ce076ac06fabbb2"
+    ]
+  ]
+}

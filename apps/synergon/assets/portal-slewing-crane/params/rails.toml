@@ -1,0 +1,12 @@
+# Handrails and ladders. Metres; Z above the rail.
+[handrail]
+size = { value = [1.1, 0.55, 0.05, 1.6], unit = "m", class = "document", tier = "layout", evidence = "Height of a handrail in EN 13586 and EN ISO 14122: 1.1 m, with a rail half way; and own: a bar's thickness, distance of the posts." }
+inset = { value = 0.04, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far inside a deck's edge they stand." }
+sides = { value = 10, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: straight pieces of the rail round the platform." }
+open = { value = 8, unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the opening at the ladder, to each side." }
+table = { value = [2.05, 0.4], unit = "m", class = "photo", tier = "cosmetic", evidence = "[4] shows rails round the level table, between the legs; and own, from the middle line: how far they reach, half the opening at the ladder." }
+deck = { value = [1.82, 1.2], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the rail on the deck beside the boom's foot: X where it begins, at the ladder, and Y where it ends, at the boom." }
+[ladder]
+size = { value = [0.5, 0.06, 0.3], unit = "m", class = "document", tier = "cosmetic", evidence = "EN ISO 14122-4: about 0.5 m wide, rungs 0.3 m apart; and own: thickness of a side bar." }
+runs = { value = [[-5.72, 0.5, -5.72, 2.4], [-5.25, 2.42, -3.3, 7.8], [-3.2, 7.8, -3.2, 10.2]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own; [4] shows a stair behind a leg: ladders on the land side, up to the sill, from there to the table and on to the platform: X and Z of the lower and upper ends." }
+deck = { value = [1.5, 2.24, 10.35, 11.95], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the ladder that hangs from the turning deck, over the platform: X, Y, from and to. By it one reaches the house's door, and through the house the cab, whose floor is 1.2 m higher." }

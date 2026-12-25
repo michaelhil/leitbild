@@ -1,0 +1,9 @@
+# The reactor vessel of LD-01 with the drives of its control rods on top, in outline. Lists name their numbers in the evidence, in order; "own" is our choice.
+[body]
+radius = { value = 2.25, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own, round the published 4.04 m inside." }
+flange = { value = [10.6, 2.5, 0.7], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "height published within 0.3 m; radius, thickness own." }
+head = { value = [12.1, 1.95], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "published height with the head; radius of its dome own." }
+bolts = { value = [45, 0.09, 0.5], unit = "ratio", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: count, radius, length." }
+shroud = { value = [1.7, 14.6], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: radius of the sheet round the drives, its upper edge." }
+drive = { value = [0.09, 18.2, 0.33], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: radius of a drive, its upper end, step of the square they stand in." }
+rows = { value = 9, unit = "count", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: 69 drives are published; those of a round field of nine rows are drawn." }

@@ -1,0 +1,7 @@
+# The light version, for the reactor building: what stands in the pit round the vessel. The building draws the pit, ducts, inlets and stack itself.
+[round]
+of = 48
+
+# Open for good on the side where the light version of the vessel is open, once a scene has turned both into their places. The warm opening begins just behind it and stays whole.
+[scene]
+open = [58.8, 166]

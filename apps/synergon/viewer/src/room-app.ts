@@ -1,6 +1,6 @@
 // The scene editor. The same command endpoint and event stream serve the UI and remote clients.
 import { API, apiRoot, examplesScene, otherSite } from './room-paths.ts';
-import { floorBox, roomName } from './room-floor.ts';
+import { placeBox, roomName } from './room-floor.ts';
 import { earlyFetch } from './room-early.ts';
 import { h, link } from '../../packages/bar/dom.ts';
 import { action, ALT_KEY, brand, displayNumber, field, iconAction, metresText, section, select, wirePanel } from './room-controls.ts'; import { store, stored } from '../../packages/bar/dom.ts'; import { icon, type Glyph } from '../../packages/bar/icons.ts';
@@ -50,7 +50,7 @@ const kindLabel = (r: RoomRelease) => r.kind === 'station' ? 'Operator station' 
  *  the modeller's name of the thing it was built from; any other release by its label ("Wall display"). */
 const displayName = (r: RoomRelease) => r.kind === 'station' ? kindLabel(r) : r.label;
 /** A kind in one plain word, where the kind's words would repeat the name ("Operator desk · Operator desk"). */
-const KIND_WORD: Record<RoomRelease['kind'], string> = { station: 'Station', desk: 'Desk', display: 'Display', equipment: 'Equipment', furniture: 'Furniture' };
+const KIND_WORD: Record<RoomRelease['kind'], string> = { station: 'Station', desk: 'Desk', display: 'Display', equipment: 'Equipment', furniture: 'Furniture', building: 'Building' };
 const shortRelease = (release: RoomRelease) => displayName(release) + ' · v' + release.version;
 /** A label's first letter small in running text ("and task chair"), unless the label starts with a capitalised word ("LED …"). */
 /** The desk and the seat workstation.add places, found as the server finds them (server/room-model.ts operatorDesk with a
@@ -193,6 +193,9 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
   const nav=h('div','rm-panel-foot',fit,undo);
   pane.append(railTop,tabs,scroll,h('footer','rm-panel-tools',status,nav,toolbar));
   const shell = h('div', 'rm-shell', pane, resize, hide, drawing, open); document.body.replaceChildren(shell);
+  // in another page's frame (`?framed`): the drawing and its bar alone. It says two words to the page round it, and hears none (wiki 50-implementation, framed-page)
+  const framed = new URLSearchParams(location.search).has('framed'), toFrame = (type: 'ready' | 'leave') => window.parent.postMessage({ type }, '*');
+  if (framed) { shell.classList.add('rm-framed'); toFrame('ready'); }
   wirePanel(shell, pane, resize, open, hide, { key: 'synergon.roomPanelWidth', min: 252, max: 460, start: 302, narrow: '(max-width: 700px)', over: true, closed: 'synergon.roomPanelClosed' });
   let placementVersion = scene.version;
   let scopeBefore: string|null=null, roomTab: PanelTab | undefined;
@@ -486,6 +489,7 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
         link.type='button';link.title='Focus on '+item!.label;link.setAttribute('aria-label',link.title);
         link.onclick=()=>void focusAsset(asset);owner.replaceChildren(link);
       }
+      if (release!.kind==='building') card.append(wayIn(release!));
       return card;
     }
     if (part === '@operator' && seatedAt(scene,asset)) {
@@ -699,6 +703,7 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
     if (e.defaultPrevented || /^(INPUT|SELECT|TEXTAREA)$/.test((e.target as HTMLElement).tagName)) return;
     // design mode: Escape lets go of a picked object
     if (e.key === 'Escape' && !e.altKey && !e.ctrlKey && !e.metaKey && view.layers().has(DESIGN) && tab === 'layout' && selected !== null && !view.focusedAsset()) { e.preventDefault(); choose(null); return; }
+    if (e.key === 'Escape' && framed) { if (selected !== null) choose(null); else toFrame('leave'); return; }
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); if (!undo.disabled) undo.click(); }
   });
   /** Sections the person closed that open by themselves otherwise (Screens). */
@@ -804,6 +809,7 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
             () => host ? choose(host.id, '@operator') : choose(PERSON_SELECTION + p.id)));
         }
         const addPerson = action('Add a standing person', () => void write('person.add', { stand: freeSpot() }, scene.version), 'plus', 'rm-wide');
+        if (!scene.rooms.length && scene.assets.some(i => byRelease.get(i.release)?.kind === 'building')) { addPerson.disabled = true; addPerson.title = 'People cannot stand in a building yet'; }
         return [section('People', rows, ...(scene.people.length < ROOM_PEOPLE_MAX && byRelease.size && releases.some(r => r.people) ? [addPerson] : []))];
       });
       const item = current(), release = item && byRelease.get(item.release), standing = selectedPerson();
@@ -847,6 +853,17 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
   }
   /** The asset's page in the component library, in a tab of its own: the scene stays open. */
   const aboutLink = (label: string, r: RoomRelease) => { const a = link(label, '/components/#' + encodeURIComponent(r.asset), 'rm-about'); a.target = '_blank'; a.rel = 'noopener'; return a; };
+  /** The way into a house: the scene that stands in it, which its component's page names; the browser's Back leads out again. Nothing for a house that names none, or in that scene itself. */
+  function wayIn(r: RoomRelease) {
+    const at = h('div', '');
+    void fetch('/components/' + encodeURIComponent(r.asset) + '.json').then(x => x.ok ? x.json() as Promise<{ scene?: string }> : {}).catch(() => ({})).then(({ scene: inside }: { scene?: string }) => {
+      if (!inside || inside === new URLSearchParams(location.search).get('scene')) return;
+      const go = link('Go inside', '/?scene=' + encodeURIComponent(inside) + '#open=cut', 'rm-about');
+      go.onclick = () => history.replaceState(history.state, '', '#' + new URLSearchParams({ view: JSON.stringify(view.cameraState()) }));      // Back finds this view and the chosen house again
+      at.append(go);
+    });
+    return at;
+  }
   /** A free spot on the picked room's floor for a standing person (a scene without a room has none: the server says so). */
   const freeSpot = () => scene.rooms.length ? freeSpotIn(scene, roomHere(), byRelease) : { x: 0, y: 0, heading: 90 };
   function libraryPanel() {
@@ -882,6 +899,7 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
     input.dataset.focus = 'library-label'; input.addEventListener('input', () => { newLabel = input.value; });
     const submit = h('button', 'rm-button rm-primary rm-wide', icon('plus'), 'Add to room'); submit.type = 'submit';
     const form = h('form', 'rm-library-form', field('Name', input), submit);
+    if (!scene.rooms.length) { submit.disabled = true; form.append(h('p', 'rm-help', 'This scene has no room, so the page cannot find a free place. Ask Claude to add it and say where.')); }
     // Without x and y the server puts it on the free floor of the first room, or says that there is none; another room picked,
     // it goes to the middle of that room's floor, turned as the room is, and the panel says so
     const here = roomHere(), other = here && here !== scene.rooms[0] ? here : undefined;
@@ -1122,12 +1140,14 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
     const top = (scene.byId.get(item.id)?.path ?? []).length > 1 ? scene.byId.get(item.id)!.path[0]! : undefined;
     const alone = top === undefined || (placeAlone && pickedGroup !== top);
     // x and y over the whole floor: the box round every room's
-    const placement=h('div','rm-slider-list'), floor=floorBox(scene.rooms);
-    for(const key of ['x','y','yaw'] as const){
-      const turn=key==='yaw', axis=key==='x'?0:1;
+    const placement=h('div','rm-slider-list'), placed=scene.assets.map(asset=>({asset,release:byRelease.get(asset.release)!})).filter(p=>p.release), floor=placeBox(scene.rooms,placed);
+    // a height only where there are floors above one another, and not for the building itself
+    const upstairs=release.kind!=='building' && placed.some(p=>p.release.kind==='building');
+    for(const key of ['x','y',...(upstairs?['z' as const]:[]),'yaw'] as const){
+      const turn=key==='yaw', axis=key==='x'?0:key==='y'?1:2, at=(i:AssetPlace)=>key==='z'?i.z??0:i[key];
       // the turn shown wrapped to (−180°, 180°]; what is stored and read elsewhere is the unwrapped room yaw
-      placement.append(sceneSlider({key,label:turn?'Turn':key.toUpperCase(),value:turn?wrapped(item.yaw):item[key],unit:turn?'°':'m',step:turn?1:.01,
-        low:turn?-180:floor[axis],high:turn?180:floor[axis+2]!},prefix+'placement'+(alone?'':'/group'),
+      placement.append(sceneSlider({key,label:turn?'Turn':key==='z'?'Height':key.toUpperCase(),value:turn?wrapped(item.yaw):at(item),unit:turn?'°':'m',step:turn?1:.01,
+        low:turn?-180:floor[axis]!,high:turn?180:floor[axis+3]!},prefix+'placement'+(alone?'':'/group'),
         n=>write('parts.move',alone?{part:item.id,[key]:n}:dragTo(item.id,{x:item.x,y:item.y,yaw:item.yaw,[key]:n}),shownAt),
         (draft,n)=>{draft.assets.find(i=>i.id===item.id)![key]=n;},
         n=>{const now=scene.byId.get(item.id);if(now)view.previewPlacement(alone?{...now,[key]:n}:[...moveGroup(scene.assets,now,{...now,[key]:n}).values()]);}));
@@ -1161,7 +1181,7 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
     const joints = release.joints.filter(j => !j.locked || j.assumed);
     if (joints.length) {
       const joint = joints.find(j => j.id === chosenJoints.get(item.id)) ?? joints[0];
-      const picker = select('Adjustment', joints.map(j => ({ value: j.id, label: j.label || j.id })), joint.id);
+      const picker = select('Adjustment', joints.map(j => ({ value: j.id, label: jointWords(j) })), joint.id);
       picker.onchange = () => { chosenJoints.set(item.id, picker.value); expanded.add(prefix + 'joints'); renderPanel(); };
       controls.append(details(prefix + 'joints', 'Adjustments', [field('Joint', picker), jointForm(item, joint)], String(joints.length)));
     }
@@ -1172,7 +1192,7 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
       void write('parts.swap', { part: item.id, release: versions.value }, shownAt).then(ok => { if (!ok) { versions.value = item.release; swap.disabled = true; } });
     }); swap.disabled = true; versions.onchange = () => { swap.disabled = versions.value === item.release; };
     const remove = action('Remove object', () => void write('parts.remove', { part: item.id }, shownAt), 'remove', 'rm-danger');
-    controls.append(details(prefix + 'release', 'Asset release', [field('Installed release', versions), h('div', 'rm-object-actions', swap, remove)], 'v' + release.version), aboutLink('About this object', release));
+    controls.append(details(prefix + 'release', 'Asset release', [field('Installed release', versions), h('div', 'rm-object-actions', swap, remove)], 'v' + release.version), ...(release.kind === 'building' ? [wayIn(release)] : []), aboutLink('About this object', release));
     if (isolated) {
       controls.append(details(prefix+'placement','Room placement',[...what, placement]));
       return [section('Asset controls',controls)];
@@ -1479,25 +1499,31 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
   stage.addEventListener('pointermove', e => { const r = stage.getBoundingClientRect(); pointer = [e.clientX - r.left, e.clientY - r.top]; pressed = e.buttons !== 0; placeHint(); });
   stage.addEventListener('pointerleave', () => { hint.hidden = true; });
   content.onChange(placeHint);
+  /** A setting of the whole model belongs to no part of it, so its words name none. */
+  const jointWords = ({ id, label = id, setting }: RoomJoint) => { const words = setting ? label.replace(/^Other: /, '') : label; return words[0]!.toUpperCase() + words.slice(1); };
   function jointForm(item: AssetPlace, joint: RoomJoint) {
     const value = item.pose[joint.id] ?? joint.neutral, angular = joint.type !== 'prismatic';
     const units = angular ? '°' : 'm', scale = angular ? 180 / Math.PI : 1;
-    const axes = joint.type === 'ball' ? ['Roll', 'Pitch', 'Yaw'] : [angular ? 'Angle' : 'Position'];
+    const axes = joint.type === 'ball' ? ['Roll', 'Pitch', 'Yaw'] : [joint.setting ? jointWords(joint) : angular ? 'Angle' : 'Position'];
     const values = Array.isArray(value) ? value : [value];
     const offsets = Array.isArray(joint.neutral) ? joint.neutral : [0];
-    const form=h('div','rm-slider-list');
-    axes.forEach((label,index)=>{
+    const form=h('div','rm-slider-list'), {choices,step}=joint.setting ?? {};
+    if (choices) {
+      const pick=select(jointWords(joint),choices.map(([label,v])=>({value:String(v),label})),String(value));
+      pick.onchange=()=>void write('pose.set',{part:item.id,member:joint.id,value:Number(pick.value)},shownAt).then(ok=>{ if (!ok) pick.value=String(value); });
+      form.append(field('Setting',pick));
+    } else axes.forEach((label,index)=>{
       const low=(joint.lower+offsets[index])*scale,high=(joint.upper+offsets[index])*scale;
       const next=(n:number)=>Array.isArray(value)?value.map((v,i)=>index===i?n/scale:v):n/scale;
       form.append(sceneSlider({key:String(index),label,unit:units,value:values[index]*scale,low,high,min:low,max:high,
-        step:Math.min(angular ? .1 : .001,(high-low)/200||1)},item.id+'/joint/'+joint.id,
+        step:step ?? Math.min(angular ? .1 : .001,(high-low)/200||1)},item.id+'/joint/'+joint.id,
         n=>write('pose.set',{part:item.id,member:joint.id,...(joint.locked && joint.assumed?{allowAssumed:true}:{}),value:next(n)},shownAt),
         (draft,n)=>{draft.assets.find(i=>i.id===item.id)!.pose[joint.id]=next(n);},
         n=>view.previewPose(item.id,{[joint.id]:next(n)})));
     });
     const reset = action('Restore neutral position', () => void write('pose.set', { part: item.id, member: joint.id, value: null }), undefined, 'rm-text-action');
     reset.disabled = !(joint.id in item.pose);
-    return h('div', 'rm-joint-controls', form, h('p', 'rm-help', (joint.type === 'ball' ? 'From neutral ' : 'Range ') + displayNumber(joint.lower * scale, 2) + ' to ' + displayNumber(joint.upper * scale, 2) + (angular ? '' : ' ') + units), reset);
+    return h('div', 'rm-joint-controls', form, choices ? '' : h('p', 'rm-help', (joint.type === 'ball' ? 'From neutral ' : 'Range ') + displayNumber(joint.lower * scale, 2) + ' to ' + displayNumber(joint.upper * scale, 2) + (angular ? '' : ' ') + units), reset);
   }
   /** Every door of every room, once (a door between two rooms as the room that draws its wall has it), as measure.clearance
    *  measures them. */
@@ -1577,14 +1603,14 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
     if (chosen && !shown(chosen)) { for (const [frame, ref] of [...popouts]) if (ref.asset === chosen.id) clearPopup(frame); choose(null); }
     else renderPanel();
   });
-  const workspaceTools=mountRoomWorkspaceTools({host:toolbar,cameraHost:drawing,leading:[modeToggle],view,getScene:()=>scene,setMode,select:choose,command,write,notify:tell,apiRoot:api});
+  const workspaceTools=mountRoomWorkspaceTools({host:toolbar,cameraHost:drawing,leading:[modeToggle],view,framed,getScene:()=>scene,setMode,select:choose,command,write,notify:tell,apiRoot:api});
   // A link without a view opens the scene in 3D.
   view.setScene(scene,releases); void setMode(readRoomViewLink(location.hash)?.mode ?? '3d').then(()=>workspaceTools.restoreLink()); renderPanel();      // (Undo: the stream's first event)
   // What the page shows, said as it opens: a session that had ended and was begun again, each time; the edit link, each time, as
   // its changes are everybody's; a session, once in this browser.
   const note = opened.notice ? opened.notice
     : opened.token ? 'You are changing the scene itself: everyone who opens its link from now on sees your changes. Keep this edit link to yourself; share the scene link instead.'
-    : firstNote('synergon.sessionNote') ? 'This is a session of its own: your changes stay in it and never change the scene. To share it, send the address.' : '';
+    : !framed && firstNote('synergon.sessionNote') ? 'This is a session of its own: your changes stay in it and never change the scene. To share it, send the address.' : '';
   if (note) {
     tell(note); notice.classList.add('rm-notice-top');
     setTimeout(() => { if (notice.querySelector('span')?.textContent === note) notice.hidden = true; notice.classList.remove('rm-notice-top'); }, 12000);

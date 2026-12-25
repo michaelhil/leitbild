@@ -90,6 +90,12 @@ test("steered off its lane at 50 km/h and let go, it steers itself back and driv
   if (Math.abs(c.x) > 10) { expect(c.free).toBeDefined(); expect(c.v).toBe(0); }
 });
 
+test("steered at 50 km/h and let go with no speed set, it slows to a stand, its wheels straight, and goes nowhere the person did not steer it", () => {
+  const T = traffic({ roads: roadsOf([road("primary", [0, -800], [0, 800])]), seed: "d", cars: 0 }), c = drive(T, [1.9, -790]); run(T, 40); T.speed("me");
+  T.levers("me", { steer: -0.4, go: 1 }); run(T, 0.8); T.levers("me"); run(T, 1); const h = c.h, v = c.v; run(T, 1); expect(c.free).toBeDefined(); expect(c.v).toBeLessThan(v - 1); expect(Math.abs(c.h - h)).toBeLessThan(0.02);
+  run(T, 15); expect(c.v).toBe(0);
+});
+
 test("steering is gentler the faster it goes", () => {
   const T = traffic({ roads: roadsOf([road("trunk", [0, -2000], [0, 2000])]), seed: "d", cars: 0 }), c = drive(T, [1.9, -1990]); run(T, 40);
   const v = c.v; T.levers("me", { steer: 1, go: 0.2 }); let h = c.h, most = 0; run(T, 3, () => { most = Math.max(most, Math.abs(c.h - h) / 0.1 * c.v); h = c.h; }); expect(v).toBeGreaterThan(15); expect(most).toBeLessThan(5);

@@ -16,7 +16,8 @@ export const DISPLAY_ZOOM_SLIDER = { min: 50, max: 200, step: 1 } as const
 // 12 px at 100 %. A zoom the window picks by itself (Fit, the advice default)
 // never takes it below 11 px: beyond that the display scrolls rather than
 // shrinks. Explicit Fit of a complete canvas instead shows its whole extent;
-// automatic opening and responsive/inline presentations retain this floor.
+// automatic opening and responsive/inline presentations retain this floor,
+// except an overview's: it is there to show the whole plant, so it opens whole.
 const OPERATIONAL_TEXT_PX = 12
 const FIT_TEXT_FLOOR_PX = 11
 // Advice opens as large as fits, but not above 100 % (a default must not
@@ -89,6 +90,8 @@ export interface DisplayZoomContext {
   readonly extent: DisplayExtent | null
   /** The height the view was published with, used for advice until the frame reports its own. */
   readonly envelopeHeight: number
+  /** An asset's own overview: its canvas opens whole, whatever that makes of its text. */
+  readonly overview?: boolean
 }
 
 const completeFit = (context: DisplayZoomContext): number | null => {
@@ -181,8 +184,11 @@ export const fitDisplayZoom = (context: DisplayZoomContext, zoom: number): numbe
   return tidy(clamp(tidyDown(zoom * scale), FIT_MIN_ZOOM, GENERATED_FIT_MAX))
 }
 
-const adviceDefaultZoom = (context: DisplayZoomContext): number =>
-  context.body === null ? ADVICE_DEFAULT_MAX : tidy(clamp(fitDisplayZoom(context, ADVICE_DEFAULT_MAX), FIT_MIN_ZOOM, ADVICE_DEFAULT_MAX))
+const defaultZoom = (context: DisplayZoomContext): number => {
+  if (context.body === null) return ADVICE_DEFAULT_MAX
+  if (context.overview === true) return Math.min(fitDisplayZoom(context, ADVICE_DEFAULT_MAX), ADVICE_DEFAULT_MAX)
+  return tidy(clamp(fitDisplayZoom(context, ADVICE_DEFAULT_MAX), FIT_MIN_ZOOM, ADVICE_DEFAULT_MAX))
+}
 
 /**
  * An operator's zoom of one display, as remembered. Fit is never remembered:
@@ -197,7 +203,7 @@ export interface DisplayZoomState {
   readonly zoom: number
   /** Fit is sticky: it refits when the body changes, until the operator zooms. */
   readonly fit: boolean
-  /** Advice nobody zoomed yet follows its default: Fit held to FIT_MIN_ZOOM-100 %. */
+  /** Advice or an overview nobody zoomed yet follows its default: Fit held to FIT_MIN_ZOOM-100 %, an overview's canvas whole at 100 % at most. */
   readonly auto: boolean
   /** Refits still allowed on a generated display's extent reports since Fit last fitted it. */
   readonly corrections: number
@@ -246,14 +252,14 @@ const fitted = (context: DisplayZoomContext, zoom: number, options: { readonly t
   return { zoom: fitDisplayZoom(context, zoom), fit: true, auto: false, corrections: fitCorrections(context) }
 }
 
-const adviceDefault = (context: DisplayZoomContext): DisplayZoomState =>
-  ({ zoom: adviceDefaultZoom(context), fit: false, auto: true, corrections: FIT_CORRECTIONS })
+const openingDefault = (context: DisplayZoomContext): DisplayZoomState =>
+  ({ zoom: defaultZoom(context), fit: false, auto: true, corrections: context.overview === true ? fitCorrections(context) : FIT_CORRECTIONS })
 
-/** A display's zoom when the window first shows it: the zoom the operator left, else 100 % (generated) or the advice default. */
+/** A display's zoom when the window first shows it: the zoom the operator left, else an overview whole, a dashboard at 100 % and advice at its default. */
 export const initialDisplayZoom = (context: DisplayZoomContext, stored: StoredDisplayZoom | null): DisplayZoomState => {
   if (stored !== null) return manual(stored.zoom, context, stored.zoom)
-  if (context.kind === 'generated') return manual(1)
-  return adviceDefault(context)
+  if (context.kind === 'generated' && context.overview !== true) return manual(1)
+  return openingDefault(context)
 }
 
 /**
@@ -267,16 +273,16 @@ export const fittedDisplayZoom = (context: DisplayZoomContext): DisplayZoomState
  * Whether a fitted display still waits for the report its fit is taken from.
  * Until then its zoom is a placeholder, and a canvas larger than the body
  * shows cut off at it. The report comes only once the display has drawn and
- * rested, so a screen's surface shows the display once this is false.
+ * rested, so the window shows such a display once this is false.
  */
-export const awaitsFirstFit = (state: DisplayZoomState): boolean => state.fit && state.corrections > FIT_CORRECTIONS
+export const awaitsFirstFit = (state: DisplayZoomState): boolean => (state.fit || state.auto) && state.corrections > FIT_CORRECTIONS
 
 // A report under Fit or the advice default: followed both ways while a
 // correction is left, then only where it shrinks the zoom (advice), or not at
 // all (a generated display, whose report changes with its arrangement).
 const followReport = (state: DisplayZoomState, next: number, context: DisplayZoomContext): DisplayZoomState => {
   if (state.corrections > 0) return { ...state, zoom: next, corrections: state.corrections - 1 }
-  if (context.kind === 'advice' && next < state.zoom - (state.fit && context.extent?.fit === 'complete' ? 0 : SAME_ZOOM)) return { ...state, zoom: next }
+  if (context.kind === 'advice' && next < state.zoom - ((state.fit || context.overview === true) && context.extent?.fit === 'complete' ? 0 : SAME_ZOOM)) return { ...state, zoom: next }
   return state
 }
 
@@ -296,11 +302,11 @@ export const reduceDisplayZoom = (
       return state.fit ? { ...state, fit: false, corrections: 0 } : fitted(context, state.zoom, { tryFull: true })
     case 'body':
       if (state.fit) return fitted(context, state.zoom)
-      if (state.auto) return adviceDefault(context)
+      if (state.auto) return openingDefault(context)
       return state
     case 'extent':
       if (state.fit) return followReport(state, fitDisplayZoom(context, state.zoom), context)
-      if (state.auto) return followReport(state, adviceDefaultZoom(context), context)
+      if (state.auto) return followReport(state, defaultZoom(context), context)
       return manual(state.zoom, context, state.zoom)
   }
 }

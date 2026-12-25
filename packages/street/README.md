@@ -6,13 +6,18 @@ needs traffic: Leitbild's dispatch demo, and the generated world's driving page.
 - `roads.ts`: nodes where road lines meet, directed edges, the biggest piece in which every road reaches every other, signs tied to the
   road they stand beside (the nearest, on its last 30 m before a node, within half its width and 5 m: measured on the give-way signs
   of the national road database at Halden and Aurland). Roads that only end are marked (from them the only way on is to turn round).
+  A map may call a road `quiet` one way or both (the way up to a gate): no background car begins there or turns in by chance, as far back
+  as nothing but service roads leads on beside it. Whoever is sent there, or drives there themselves, does as ever.
   Told what stands beside the roads (`near`: walls, parked cars), it notes where a lane must go round it.
   A map too big to read at once hands its roads out by parcels (`Parcel`: the roads that touch a square, whole, and the nodes that lie in
   it), settled over the whole map first; the network grows by them (`addRoads`, `Traffic.fill`). A whole place is one parcel. A lane is
   made once both its nodes are complete, a curve once both its lanes are; a vehicle at the end of the roads known waits for the road
   ahead. `Traffic.where` says which road a vehicle is on and how far along its line, for the height of what the wheels touch.
-  Told what is watched (`wake`: rings), only the roads near it keep background traffic: a road that wakes gets cars, on one that sleeps
-  they are gone, and one that drives out of what is awake is gone and comes back where it left. A unit sent where the roads have not come
+  Told what is watched (`wake`: rings), only the roads within them have background traffic: as many cars as the roads call for (`perKm`
+  on the smallest at 30 km/h), `most` at the most. Once a second new ones come in, and those that drove out go, away from the middle
+  of the rings and from wherever else somebody looks (`eyes`). A car that has stood for 90 s where nobody looks is taken away; where somebody
+  sees them, of those that have stood for three minutes the longest one, one every ten seconds, so that nothing locks for good, and never one that somebody rides
+  along with (`rides`); `cleared` counts the first, `lifted` the others, and many of them mean a fault. The drivers of this traffic differ a little in pace and in the distance they keep. A unit sent where the roads have not come
   yet drives along the way it was given as far as they reach, and waits there for the road ahead.
 - `lanes.ts`: the pieces a car drives: a lane on every road (the right-hand half of a two-way road), and at every node one smooth curve
   for each way through it. Every piece carries the speed a careful driver takes along it, which follows the road's grip.
@@ -24,9 +29,11 @@ needs traffic: Leitbild's dispatch demo, and the generated world's driving page.
   never used, except to drive off the one it is on; a point off the roads is reached on the nearest open road.
 - `traffic.ts`: every vehicle. Its way is a list of pieces it extends as it goes; it enters a meeting place only when that place is its
   own for as long as it needs it and there is room beyond, wherever those ahead may still have to stand. The rules that keep traffic from locking are the live world page's give-way
-  rules, carried over unchanged, with one added: when two vehicles each find the other in their way only by where their bodies are, the
-  one inside the places it holds goes. Every road user keeps the same rules; only the chooser of its way differs:
-  - a car of the background traffic wanders, choosing each way by chance (more likely onto bigger roads);
+  rules, carried over, with three changes: when two vehicles each find the other in their way only by where their bodies are, the
+  one inside the places it holds goes; whoever is on a roundabout's ring with somebody close behind on it does not stop to let in
+  somebody who has waited long, as those with the right of way do elsewhere, because they would stand in front of the ways out; and where the queue ahead leads round to a
+  vehicle itself (a full ring), one that has waited long closes up instead of waiting for room beyond. Every road user keeps the same rules; only the chooser of its way differs:
+  - a car of the background traffic wanders, choosing each way by chance (more likely onto bigger roads; sharply back, as at the tip of a roundabout's island, only where nothing else leads on);
   - a unit (`unit`, `send`) follows a route to the place it was sent to and stands there at the road's edge (never in a meeting place,
     in the 10 m before a junction, or where another unit stands or is to stand). Others pass a vehicle standing at the edge when
     nobody comes the other way and there is room beyond it; while alongside, the one passing stays out and the one at the edge stays
@@ -37,7 +44,7 @@ needs traffic: Leitbild's dispatch demo, and the generated world's driving page.
   - `hold` and `go`; `turnRound`; `close` and `open` a road (everybody who would drive into it gets a way round, and whoever is on
     it drives off it; with no way round, a unit stands before it and says why, and goes on to the place it was sent to when the road
     opens; a car turns round); `levers` take a unit off the road into the hands of whoever holds it, and without levers it is put back
-    and drives on to where it was sent, or stands; `pull` says how hard a heavy one can speed up just now, or that a hill slows it. What a unit does for each input in each state:
+    and drives on to where it was sent, or slows to a stand, its wheels straight; `pull` says how hard a heavy one can speed up just now, or that a hill slows it. What a unit does for each input in each state:
     [A unit and the hands](#a-unit-and-the-hands). Commands are for units only;
   - `others`: what else moves on the road (a vehicle of another engine, somebody walking); everybody keeps clear of it;
   - `kept`: how the whole drive stands, as text. Begun from it on the same roads, it goes on to the last digit as if it had never
@@ -55,10 +62,18 @@ needs traffic: Leitbild's dispatch demo, and the generated world's driving page.
   A thing it plays may come with its `width` (its body's without mirrors, from its component's facts): its sides then keep 0.2 m inside the road's edge, so
   on a narrow two-way road a wide vehicle keeps towards the middle, never past it. Background cars have no width yet: they keep
   their lane (their widths come with traffic, under the bar).
+- `people.ts`: people on foot, a second engine beside the cars. They walk on the pavements and footways round every place somebody looks at (`wake`:
+  rings), cross where a crossing or a junction lets them, and turn as they like. A place that is looked at anew has people at once; elsewhere they
+  come and go where nobody sees it, and where nobody looks there are none. A car stops for them (`boxes`, given to the cars as `others`); they wait for a car
+  that cannot stop, and for a unit whose way is told (`way`) they wait until it has passed.
+- `walls.ts`: the footways of a map without the houses they would run through, the same for every app.
 - `chance.ts`: every draw is a hash of the seed and the draw's own keys, so the same setup always gives the same drive, and the order
   cars are kept in changes nothing.
 
-Not here yet: roads that come in squares, and wake and sleep by distance; traffic lights, walkers, stop signs as a full
+Vehicles another part of the scene moves are told as bodies (`others`); with `road` they are met as vehicles on their own lane: others
+give way to them, make way for their blue lights, and drive past one that stands.
+
+Not here yet: traffic lights, stop signs as a full
 stop (they count as give way). Known: where two roads meet at a very narrow angle their lanes can lie side by side before the node
 with no meeting place between them (one leads into the other), and cars there can touch (seen at one place in Aurland).
 
@@ -122,5 +137,8 @@ run. The bar: seeds 17, 23 and 29; Halden 45, 90 and 120 cars and Aurland 14, 28
 time; touches (two cars closer than 2 m) per 1,000 km no worse than the engine before. `UNITS=n` adds units on planned trips (every
 other with blue lights) and reports their trips, how late they came against the time they were told, and how long they stood.
 `SIGNS=real` adds the give-way and stop signs of the national road database (`fixtures/give-way-signs.json`).
+
+`bun tools/live.ts <place> <minutes> <radius> <cars a km> <most> <units> <seeds...>` plays it as a visitor or a scene has it, within a ring,
+and says how many cars stand for good at the end, how many were taken away, and how often a unit's body lay in a car's.
 
 The test places in `fixtures/` are OpenStreetMap data under the ODbL ([licence](fixtures/LICENSE.md)).

@@ -1,3 +1,3 @@
-# The 3-D shape of the shared component of the same name (packages/components/src/common): its facts are stated there, once. Its cell is a
+# The 3-D shape of the shared component of the same name (../../packages/components/src/common): its facts are stated there, once. Its cell is a
 # component of its own (battery-cell) and is drawn here, open, once; the other 59 are drawn from outside.
 roles = ["equipment"]

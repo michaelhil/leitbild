@@ -1,0 +1,25 @@
+# The turbine set of one unit of LFR-01 in outline: turbine, exhaust and generator on one shaft, 20 m long, for 60 MW. Fictional; no drawing was followed.
+asset = "outline-small-turbine-set"
+title = "Turbine and generator (outline)"
+frame = "Metres, right-handed, Z up. The origin is on the turbine floor under the middle of the set; X points from the generator to the turbine."
+groups = ["body"]
+stage = { min = [-10.5, -3.5, -0.3], max = [10.5, 3.5, 5] }
+[budget]
+triangles = 6000
+primitives = 10
+[materials]
+casing_blue = { color = "#5f7f92", metallic = 0.25, roughness = 0.5 }
+casing_grey = { color = "#a3adb1", metallic = 0.3, roughness = 0.5 }
+lagging = { color = "#c3c8c8", metallic = 0.45, roughness = 0.4 }
+motor_green = { color = "#4f6f62", metallic = 0.2, roughness = 0.5 }
+dark = { color = "#3d454a", metallic = 0.3, roughness = 0.6 }
+[nodes]
+C_machine = { label = "Turbine and generator (outline)", assembly = true }
+D_floor = { parent = "C_machine", label = "Floor under its middle", pos = ["0", "0", "0"] }
+C_turbine = { parent = "C_machine", group = "body", label = "Turbine" }
+C_exhaust = { parent = "C_machine", group = "body", label = "Exhaust to the condenser" }
+C_generator = { parent = "C_machine", group = "body", label = "Generator with its exciter" }
+C_shaft = { parent = "C_machine", group = "body", label = "Shaft and bearings" }
+[symmetry]
+single = []
+free = []

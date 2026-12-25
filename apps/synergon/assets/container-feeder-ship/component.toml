@@ -1,0 +1,5 @@
+# The 3-D shape of the shared component of the same name (packages/components/src/common): its facts are stated there, once.
+roles = ["equipment", "vessel"]
+
+[carried.synergon]   # the component its boxes on deck are: a page that shows the ship near draws them in place of the plain ones of its own model (packages/place/cargo.ts)
+carries = "freight-container-40"

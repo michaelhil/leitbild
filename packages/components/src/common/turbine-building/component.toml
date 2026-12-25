@@ -1,0 +1,133 @@
+# The turbine building of a single-unit power station with a pressurized water reactor of about 1,100 MW: a long steel hall for one turbine set, its condensers and feed
+# pumps, and a lower part of its own between the hall and the reactor's building. Fictional: main sizes and floor heights are published ones, everything else is
+# our own. The machines are not part of it: they stand beside it in a scene.
+#
+# Heights are above the ground outside. Does the value set fit together? (own arithmetic)
+#   machine floor   a condenser 17.0 m high stands 0.4 m below the ground, so its top is at 16.6 m; 4.7 m are left for its neck up to the turbine.
+#   crane           rail at 37.0 m, 15.7 m above the machine floor; the turbine's casing ends at about 7 m above that floor.
+#   roof            the beams below it are 3.8 m high: 46.9 - 0.7 - 3.8 = 42.4 m, 2.9 m clear above the crane's top at about 39.5 m.
+label = "Turbine building"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+limits = { value = "A fictional building. Its main sizes and floor heights follow published figures; everything else is our own choice. It is no drawing of a real plant, and nothing was calculated for strength, shielding, earthquake or fire.", label = "Our own, no real plant" }
+function = { value = "Keeps weather off the turbine set, carries it on a table high above the condensers, and gives the cranes room to lift its rotors out. Nothing in it is needed to cool the reactor after a trip.", label = "What it does" }
+sources = { value = [
+  "[1] Page on the large lifts in the turbine building of a reactor of this type (in Chinese), https://news.d1cm.com/2013052045650.shtml, read",
+  "[2] Newspaper page of November 2016 on the lifting of the last roof beam, https://augustaceo.com, read",
+  "[3] Design document of a passive pressurized water reactor, chapter 3, https://www.nrc.gov/docs/ML1117/ML11171A427.pdf, extract",
+  "[4] Letter on the raising of the floors of the turbine building, https://www.nrc.gov/docs/ML1325/ML13252A186.pdf, extract",
+  "[5] Contents of a safety report for a plant of this type, https://www.nrc.gov/docs/ML1619/ML16193A091.pdf, extract",
+  "[6] Page on the forging of a low-pressure rotor (in Chinese), https://www.china-nea.cn/site/content/12947.html, extract",
+], label = "Sources" }
+# how big it is
+length = { value = "117 m", range = 7, label = "Length with the first part", class = "decided", evidence = "[1]. Other buildings of this type measure 104 m and about 116 m on a map." }
+width = { value = "52 m", range = 2, label = "Width", class = "decided", evidence = "Measured on a map at 52 m; a search extract says about 50 m." }
+height = { value = "46.9 m", range = 2, label = "Height to the top of the roof", class = "decided", evidence = "[2]: a final height of 254 feet, read as a level of the plant, whose ground is at 100 feet." }
+first-part-length = { value = "12.9 m", range = 1, label = "Length of the lower first part", class = "assumed", evidence = "One step of the columns, from a map." }
+first-part-height = { value = "21 m", range = 2, label = "Height of the first part", class = "assumed", evidence = "Own: just below the machine floor." }
+# its floors
+floor-1 = { value = "-3.35 m", label = "Pit under the condensers", class = "document", evidence = "[3] level 89 feet." }
+floor-2 = { value = "0 m", label = "Ground floor", class = "document", evidence = "[3] level 100 feet." }
+floor-3 = { value = "6.25 m", label = "Pipe floor", class = "document", evidence = "[4] level 120 feet 6 inches." }
+floor-4 = { value = "12.57 m", label = "Heater and switchgear floor", class = "document", evidence = "[5] level 141 feet 3 inches, from a request to change the switchgear rooms." }
+floor-5 = { value = "21.34 m", label = "Machine floor", class = "document", evidence = "[4] level 170 feet, the raised version of the building." }
+floor-6 = { value = "29.3 m", range = 0.5, label = "Feed tank floor", class = "computed", evidence = "8.0 m above the machine floor, as in the building of [1]." }
+# what it can do
+column-lines = { value = "12 count", label = "Lines of columns across the hall", class = "document", evidence = "[1] states it." }
+crane-large = { value = "240 t", label = "Load of the large crane", class = "document", evidence = "[1] states it." }
+crane-small = { value = "120 t", label = "Load of the small crane", class = "document", evidence = "[1] states it." }
+crane-span = { value = "37.7 m", label = "From crane rail to crane rail", class = "document", evidence = "[1] states it." }
+crane-rail = { value = "37 m", range = 2, label = "Height of the crane rails", class = "assumed", evidence = "Own: high enough to carry one turbine casing over another." }
+heaviest-lift = { value = "200 t", range = 40, unit = "t", label = "Heaviest thing lifted in service, a low-pressure rotor", class = "document", evidence = "[6] a forging of 190 t; other extracts lie between 160 and 200 t. The generator's stator, 445 t, came in once on jacks." }
+lorry-door = { value = [8, 7], unit = "m", label = "Width and height of the lorry door", class = "assumed", evidence = "Own. An open shaft above it reaches the machine floor." }
+# asked for, and found in no open source
+steel = { unit = "t", label = "Steel in the frame" }
+# where the plant simulation LD-01 is not like it, as its own session confirmed on 24 December 2026; both sides change only knowingly
+simulation-differs = { value = [
+  "Feed tank: open, 40 °C, 120 m3, level with its pumps; here high in the hall, closed and hot",
+  "Condenser: one tank of 200 m2 for its water; here three shells",
+  "Feed heaters: none calculated, the feedwater always arrives at 226.7 °C; here two vessels, and two more would sit in the necks of the condensers",
+  "Reheat of the steam: none calculated; here two reheaters",
+], label = "Where the simulation of LD-01 differs", class = "decided", evidence = "Compared with the program of 24 December 2026. The building follows the published plant; the simulation follows later." }
+
+[types.floor-1]
+is = "machine-part"
+label = "Storey"
+[types.floor-1.properties]
+function = { value = "A pit, so that the condensers and their pumps stand low and the pumps always have water in front of them." }
+material = { value = "Steel frame, concrete floors, insulated steel panels" }
+removable = false
+
+[types.floor-2]
+is = "machine-part"
+label = "Storey"
+[types.floor-2.properties]
+function = { value = "On the level of the ground, with the feed pumps and the door for lorries. An open shaft above the door reaches the machine floor." }
+material = { value = "Steel frame, concrete floors, insulated steel panels" }
+removable = false
+
+[types.floor-3]
+is = "machine-part"
+label = "Storey"
+[types.floor-3.properties]
+function = { value = "Pipes for steam, feedwater and cooling water, between the pumps and the machines above." }
+material = { value = "Steel frame, concrete floors, insulated steel panels" }
+removable = false
+
+[types.floor-4]
+is = "machine-part"
+label = "Storey"
+[types.floor-4.properties]
+function = { value = "The feed heaters, the switchgear and the breaker of the generator." }
+material = { value = "Steel frame, concrete floors, insulated steel panels" }
+removable = false
+
+[types.floor-5]
+is = "machine-part"
+label = "Storey"
+[types.floor-5.properties]
+function = { value = "Turbine and generator stand here on a table of their own, with room beside them to lay down what the cranes lift off." }
+material = { value = "Steel frame, concrete floors, insulated steel panels" }
+removable = false
+
+[types.floor-6]
+is = "machine-part"
+label = "Storey"
+[types.floor-6.properties]
+function = { value = "The feed tank stands high, so that its water presses on the pumps far below. The cranes run higher still, on rails along both sides." }
+material = { value = "Steel frame, concrete floors, insulated steel panels" }
+removable = false
+
+[types.roof]
+is = "machine-part"
+label = "Roof"
+[types.roof.properties]
+function = { value = "Keeps the weather out. Its beams span the whole width, so that no column stands in the cranes' way." }
+material = { value = "Steel beams, steel panels" }
+removable = false
+
+[types.crane]
+is = "machine-part"
+label = "Bridge crane"
+[types.crane.properties]
+material = { value = "Welded steel boxes, painted" }
+removable = false
+
+[parts]
+storey-1 = { is = "./floor-1", label = "Pit" }
+storey-2 = { is = "./floor-2", label = "Ground floor" }
+storey-3 = { is = "./floor-3", label = "Pipe floor" }
+storey-4 = { is = "./floor-4", label = "Heater and switchgear floor" }
+storey-5 = { is = "./floor-5", label = "Machine floor" }
+storey-6 = { is = "./floor-6", label = "Feed tank floor and crane rails" }
+roof = { is = "./roof" }
+crane-large = { is = "./crane", label = "Large bridge crane, 240 t" }
+crane-small = { is = "./crane", label = "Small bridge crane, 120 t" }
+
+[carried.synergon]   # the scene it stands in with its machines (apps/synergon/scenes/standing.ts)
+scene = "1f0c5a52-7c1e-4b7a-9d53-0a6e2b9c4d02"

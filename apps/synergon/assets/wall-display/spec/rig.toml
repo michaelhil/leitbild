@@ -1,7 +1,13 @@
 asset = "wall-display"
 title = "Wall display"
-frame = "Metres, right-handed, Z up. The screen faces -X. The origin is the floor projection of the mounting centre."
+frame = "Metres, right-handed, Z up. The screen faces -X. The origin is on the floor under the middle of the wall bracket, on the wall's face (x = 0); every part lies at x <= 0."
 groups = ["display"]
+
+# Materials of this asset only: plain and opaque.
+[materials]
+bezel_dark = { color = "#2a2c30", roughness = 0.45, note = "the bezel round the lit area: satin dark grey (black on most sets; a step lighter here, so that its shape reads)" }
+shell_grey = { color = "#4b4e54", roughness = 0.6, note = "the set's rear shell: dark grey plastic" }
+bracket_steel = { color = "#7b8087", metallic = 0.4, roughness = 0.5, note = "galvanised steel: the wall bracket" }
 
 [nodes.C_display]
 label = "Wall display"

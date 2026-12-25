@@ -2,7 +2,7 @@
 title: Scenes and sessions
 tldr: A scene is one file under an id with an edit token; a session is one playing copy of one version of it. Synergon and Leitbild answer the same requests at the same paths (the contract in the Leitbild wiki). Workspaces, projects, named versions and transfers are gone; scene-5 replaces scene-4.
 status: living
-updated: 2026-12-22
+updated: 2026-12-24
 tags: [implementation, server, viewer, scenes, sessions]
 ---
 
@@ -19,7 +19,7 @@ tags: [implementation, server, viewer, scenes, sessions]
 
 ## In the viewer
 
-- **Page addresses.** `/` is the homepage. `/?scene=S` starts a session of S once the tab is visible, and the address becomes `/?scene=S&session=R`; `/?scene=S&session=R` joins that session. A session that has lapsed gives a fresh one, with "That session had ended; this is a fresh one." A scene this site does not hold is forwarded to the other site (`otherSite` of `GET /api/health`, leitbild.app) when that site has it; otherwise the page says "There is no such scene." A scene nothing has been sent to says "Nothing has been sent to this scene yet."
+- **Page addresses.** `/` is the homepage. `/?scene=S` starts a session of S once the tab is visible, and the address becomes `/?scene=S&session=R`; `/?scene=S&session=R` joins that session. A session that has lapsed gives a fresh one, with "That session had ended; this is a fresh one." A scene this site does not hold is forwarded to the other site (`otherSite` of `GET /api/health`, leitbild.app) when that site has it. When that site says it has no such scene either, the page says "There is no such scene." and the scene leaves My scenes; when that site gives no answer about it (it is down, or answers anything else), the page says "The other site could not be reached." and the scene stays in My scenes. A scene nothing has been sent to says "Nothing has been sent to this scene yet."
 - **The edit link.** `/?scene=S#edit=T` opens the scene itself. The page takes the token out of the address bar and keeps it in the tab (`sessionStorage`), so a reload keeps editing; every write sends it as `Edit-Token`. A refusal (403 `edit_token`) says that the change was not kept and offers the scene link for a session of one's own. The server never receives the fragment.
 - **My scenes** replaces the Workspace › Project › Scene menus: the scenes this browser opened, each a link to the session it last showed (at most 12). In the editor its trigger reads the name and version (and "editing" at the edit link), and the menu copies the scene link.
 - **Open demo** is the scene link of the example. Each click gives a fresh session, so the example never changes; it opens in the lighting view.
@@ -66,7 +66,7 @@ The store keeps an index in memory of every file (token, `from`, author, label, 
 
 **One reader of components** (`server/scene-answers.ts`). What a scene is checked with and brought to today with is the shared package's answers of one library, read by its one reader: the common components (room, wall, person …) and every release this installation has, each a component under its release id as it was frozen; Synergon's plugin adds a lamp and what its screens show to every release with a model, owns the scene's light, and says what is wrong with a thing's settings taken together. A library the package finds an error in is refused whole, so that no scene loses a thing to a library read wrong.
 
-**A scene names releases, and is seen with the library of today** (since 16 December 2026; `server/scene-today.ts`). The store keeps each scene and version in the one form of every program: `arranged`, what is arranged (every thing by its id, each naming the release it is: `desk` for the desk's first edition, `desk@2` for its second, each a component of its own; never a build), and `told`, what is said beside it (the revision, design decisions, the runs its screens show). One writer in `server/scene-store.ts` writes every scene file and version (create, send, session, command); a file of any other form is refused as of an unsupported format.
+**A scene names releases, and is seen with the library of today** (since 16 December 2026; `server/scene-today.ts`). The store keeps each scene and version in the one form of every program: `arranged`, what is arranged (every thing by its id, each naming the release it is: `sit-stand-desk` for the sit-stand desk's first edition, `sit-stand-desk@2` for its second, each a component of its own; never a build), and `told`, what is said beside it (the revision, design decisions, the runs its screens show). One writer in `server/scene-store.ts` writes every scene file and version (create, send, session, command); a file of any other form is refused as of an unsupported format.
 
 Every read of a scene, version or saved run's scene follows the library of today, by the shared package's `today`: placement, ID, explicit adjustments, people with their aims, screen content and cables stay. What the scene holds of an asset (adjustments, the members people look at or touch, screens with content, cable ends) passes through a release's earlier names (`was`). An adjustment beyond a new limit is set to the limit, by Synergon's own rule for edits (`fitPose`, a ball joint's angles about its neutral). **What a component no longer has goes out of the scene, that one thing and nothing beside it, and is said**: the adjustment, the aim, the picture on that screen, the cable; a thing of a release this installation has no build of goes with all that stands in it (another edition of the same asset is another release, and never stands in for it); a person whose package lacks their posture, tone or a body control gets the package's own.
 
@@ -83,7 +83,7 @@ Every read of a scene, version or saved run's scene follows the library of today
 | A setting beyond a new limit | set to the limit |
 | Undo history | cleared when the library of today changes the scene, with a note that says so; kept when nothing changes |
 | Saved assessments | keep their report; their scene names releases; a replay computes the report again with today's library and says whether the findings are the same (`same`) |
-| An older pin in a command (`parts.add`, `parts.swap`, `workstation.add`) | means that release's build of today; a command takes a release id too (`desk`, `wall-display@3`) |
+| An older pin in a command (`parts.add`, `parts.swap`, `workstation.add`) | means that release's build of today; a command takes a release id too (`sit-stand-desk`, `wall-display@3`) |
 
 The store is `scene-5` ([the data folders](deployment.md#the-data-folders)).
 

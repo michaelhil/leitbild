@@ -1,0 +1,103 @@
+# The auxiliary building of a single-unit power station with a pressurized water reactor of about 1,100 MW: a concrete house that wraps the round tower of the
+# containment on three sides. In it: the control room, batteries, steam valves, the pool of the used fuel. Fictional: levels and the list of rooms are published ones, the
+# plan is our own. Machines and furniture are not part of it: they stand beside it in a scene.
+#
+# Heights are above the ground outside. Does the value set fit together? (own arithmetic)
+#   control rooms   211 m2 follow from the published 1,011 m3 and 4.8 m under the ceiling; the nine rooms drawn have 228 m2.
+#   fuel pool       20.5 by 14.2 m and 12.5 m of water, its pits included.
+label = "Auxiliary building with the control room"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+limits = { value = "A fictional building. Its levels and the list of its rooms follow published figures; the plan is our own choice. It is no drawing of a real plant, and nothing was calculated for strength, shielding, earthquake or fire.", label = "Our own, no real plant" }
+function = { value = "Holds what has to work after an accident and does not have to be inside the containment: the control room, the batteries, the valves that shut the steam pipes. The used fuel cools down in its pool.", label = "What it does" }
+sources = { value = [
+  "[1] Regulator's review of a passive pressurized water reactor, chapter 6, https://www.nrc.gov/reading-rm/doc-collections/nuregs/staff/sr1793/, read",
+  "[2] Design document of a passive pressurized water reactor, appendix 3H, https://www.nrc.gov/docs/ML1117/ML11171A441.pdf, extract",
+  "[3] Letter on a plant of this type as it was built, https://www.nrc.gov/docs/ML2219/ML22196A094.pdf, extract",
+  "[4] The same design document, chapter 3 on the base slab, https://www.nrc.gov/docs/ML1117/ML11171A440.pdf, extract",
+  "[5] The same design document, chapter 9 on the fuel pool, https://www.nrc.gov/docs/ML0715/ML071580931.pdf, extract",
+], label = "Sources" }
+# how big it is
+length = { value = "76 m", range = 2, label = "Length from south to north", class = "document", evidence = "[4] the base slab under this building and the containment is 76 by 49 m." }
+width-south = { value = "28 m", range = 1, label = "Width of the south part", class = "document", evidence = "[3] 91 feet from outside to outside." }
+roof-south = { value = "24.4 m", label = "Roof of the south part", class = "document", evidence = "[2] level 180 feet." }
+roof-east = { value = "18.4 m", label = "Roof of the east part", class = "document", evidence = "[2] level 160 feet 6 inches." }
+roof-north = { value = "16.2 m", label = "Roof of the north part", class = "document", evidence = "[2] level 153 feet." }
+# its floors
+floor-1 = { value = "-10.2 m", label = "Battery floor", class = "document", evidence = "[2] level 66 feet 6 inches." }
+floor-2 = { value = "-5.3 m", label = "Switchgear floor", class = "document", evidence = "[2] level 82 feet 6 inches." }
+floor-3 = { value = "0 m", label = "Ground floor", class = "document", evidence = "[2] level 100 feet." }
+floor-4 = { value = "5.33 m", label = "Floor of the control room", class = "document", evidence = "[2] level 117 feet 6 inches." }
+floor-5 = { value = "10.7 m", label = "Fuel floor", class = "document", evidence = "[2] level 135 feet 3 inches." }
+# the control room
+control-volume = { value = "1011 m3", label = "Air of the control rooms", class = "document", evidence = "[1] 35,700 cubic feet." }
+control-area = { value = "228 m2", range = 15, label = "Floor of the control rooms", class = "computed", evidence = "Out of the drawn plan, which is our own; the published volume makes about 211 m2." }
+control-people = { value = "11 count", label = "People who can stay three days on bottled air", class = "document", evidence = "[1] air for at most 11 people over 72 hours." }
+battery-rooms = { value = "4 count", label = "Battery rooms, one for each division", class = "document", evidence = "[2] one for each division." }
+pool-depth = { value = "12.95 m", label = "Depth of the fuel pool", class = "document", evidence = "[5] 42 feet 6 inches." }
+# asked for, and found in no open source
+control-plan = { unit = "m", label = "Length and width of the main control room" }
+
+[types.floor-1]
+is = "machine-part"
+label = "Storey"
+[types.floor-1.properties]
+function = { value = "Four rooms with batteries, one for each division. They feed instruments and valves when there is no other current." }
+material = { value = "Concrete" }
+removable = false
+
+[types.floor-2]
+is = "machine-part"
+label = "Storey"
+[types.floor-2.properties]
+function = { value = "Four rooms with the switchgear that shares out the current of the batteries, division by division." }
+material = { value = "Concrete" }
+removable = false
+
+[types.floor-3]
+is = "machine-part"
+label = "Storey"
+[types.floor-3.properties]
+function = { value = "On the level of the ground. From the remote shutdown room the reactor can be shut down when the control room has to be left." }
+material = { value = "Concrete" }
+removable = false
+
+[types.floor-4]
+is = "machine-part"
+label = "Storey"
+[types.floor-4.properties]
+function = { value = "The control room, with its own air behind two doors, and at the north end two rooms with the valves of the steam lines." }
+material = { value = "Concrete" }
+removable = false
+
+[types.floor-5]
+is = "machine-part"
+label = "Storey"
+[types.floor-5.properties]
+function = { value = "Round the pool where used fuel cools under water, and the ventilation of the control room above it." }
+material = { value = "Concrete" }
+removable = false
+
+[types.roof]
+is = "machine-part"
+label = "Three roofs"
+[types.roof.properties]
+function = { value = "Three roofs at three heights, the highest over the pool, where a crane has to lift fuel casks." }
+material = { value = "Concrete" }
+removable = false
+
+[parts]
+storey-1 = { is = "./floor-1", label = "Batteries" }
+storey-2 = { is = "./floor-2", label = "Switchgear of the batteries" }
+storey-3 = { is = "./floor-3", label = "Ground floor with the remote shutdown room" }
+storey-4 = { is = "./floor-4", label = "Control room and steam valve rooms" }
+storey-5 = { is = "./floor-5", label = "Fuel floor" }
+roof = { is = "./roof" }
+
+[carried.synergon]   # the scene it stands in with its furniture (apps/synergon/scenes/standing.ts)
+scene = "1f0c5a52-7c1e-4b7a-9d53-0a6e2b9c4d05"

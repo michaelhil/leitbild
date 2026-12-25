@@ -17,7 +17,7 @@ import processPlantEmbed from '../src/plugins/process-plant/ui/embed.ts'
 import { operatedItems, readElementOperation } from '../src/plugins/process-plant/ui/displays/operation/element-operation.ts'
 import { createOperationClient, type OperationClient } from '../src/plugins/process-plant/ui/displays/operation/operation-client.ts'
 import { itemControlView, operationNow, proposalCard, shownProposal } from '../src/plugins/process-plant/ui/displays/operation/operation-presenter.ts'
-import { reviewSubject } from '../src/plugins/process-plant/ui/displays/window/window-operations.ts'
+import { readOperationsLog, reviewSubject } from '../src/plugins/process-plant/ui/displays/window/window-operations.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenes } from '../src/scenes/definitions.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
@@ -127,5 +127,26 @@ describe('the operation flow: proposal → review → element default → pop-ov
     expect((await operator.proposals(sceneId, plantId)).proposals.find(entry => entry.proposal.id === proposalId)!.proposal.status).toBe('approved')
     const position = after.read!.sample.values.find(entry => entry.path === 'pressurizer.blockValveEffectivePositionFraction')
     expect(position?.value).toBeLessThanOrEqual(0.05)
+
+    // 6. The window's operations log lists the approval.
+    expect((await readOperationsLog(sceneId, plantId, operator)).map(row => [row.who, row.action, row.chain])).toEqual([
+      ['Operator', expect.stringMatching(/^SHUT MOV-8000A /), expect.stringMatching(/^approved an AI agent's proposal of /)],
+    ])
+  }, 120_000)
+
+  test('the operations log and every item\'s pop-over write each value they show in its signal\'s unit', async () => {
+    const operator = clientFor(person)
+    expect(await readOperationsLog(sceneId, plantId, operator)).toBeArray()
+    const { items } = await operator.controls(sceneId, plantId, null)
+    const failed: string[] = []
+    for (const listed of items) {
+      const shown = await readElementOperation(operator, sceneId, plantId, listed.id)
+      if (shown.read === null) continue
+      try { itemControlView(shown.item, operationNow(shown.read.sample, shown.read.units), shown.resets) } catch (error) { failed.push(`${listed.id}: ${error instanceof Error ? error.message : String(error)}`) }
+    }
+    expect(failed).toEqual([])
+    // Among them valves no offered control moves: where they stand is a signal of its own.
+    const moved = new Set(items.flatMap(entry => entry.offered.map(({ control }) => control.state)))
+    expect(items.filter(entry => entry.position !== undefined && !moved.has(entry.position.path)).map(entry => entry.id)).toContain('pressurizer.safetyValves')
   }, 120_000)
 })

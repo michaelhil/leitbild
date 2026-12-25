@@ -1,0 +1,38 @@
+# What the run of the oxygen station needs beside the station: how much oxygen lead can hold, how fast slag falls out and goes back, what the core catches of it, and what only the picture
+# needs. The numbers are those with which LFR-01, our own simulated plant, calculates; they are written again here, and the run is held against that plant's results (model.test.ts).
+label = "A trace of oxygen in a pool of lead"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+# how much oxygen lead can hold: ten to the power of (first number less second number by the temperature), in percent of the mass
+holds-first = { value = 3.23, label = "Most oxygen in lead: first number", class = "document", evidence = "Handbook on lead, 2015 edition, equation 4.1." }
+holds-second = { value = 5043, label = "The same: second number, by the temperature in kelvin", class = "document", evidence = "The same." }
+per-ten = { value = "68.8 mV", unit = "mV", label = "Voltage for a factor of ten", class = "computed", evidence = "Four electrons for each molecule of oxygen, at 420 °C, as the plant simulation." }
+steel-half = { value = 0.1, label = "Share of the goal at which the steel takes half of what it can", class = "decided", evidence = "Own, as the plant simulation: with less oxygen the skin grows more slowly." }
+gas-half = { value = 1, label = "The same for the hydrogen", class = "decided", evidence = "Own, as the plant simulation." }
+falls-in = { value = "1 h", unit = "h", label = "Time in which what the lead cannot hold falls out", class = "decided", evidence = "Own, as the plant simulation." }
+goes-back = { value = "24 h", unit = "h", label = "Time in which slag goes back into lead that holds nothing", class = "decided", evidence = "Own, as the plant simulation." }
+oxide-share = { value = 0.0717, label = "Oxygen in lead oxide", class = "document", evidence = "Masses of the atoms: 16 of 223." }
+caught = { value = 0.002, label = "Share of the loose slag that the core catches at each turn of the lead", class = "decided", evidence = "Own guess, as the plant simulation: most of it floats up." }
+shuts = { value = "8 kg", unit = "kg", label = "Slag in the core that shuts its worst inlet", class = "decided", evidence = "Own, as the plant simulation; the average inlet is then a third shut." }
+most-shut = { value = "97 %", unit = "%", label = "More than so much is never shut", class = "decided", evidence = "As the plant simulation." }
+third-shut = { value = "30 %", unit = "%", label = "Worst inlet: from here the plant sees a hot fuel assembly", class = "computed", evidence = "As the plant simulation: 20 °C hotter than the others." }
+half-shut = { value = "50 %", unit = "%", label = "Worst inlet: from here the plant shuts its reactor down", class = "computed", evidence = "As the plant simulation." }
+begins-at = { value = "80 %", unit = "%", label = "Automatic: dosers on below", class = "decided", evidence = "Share of the goal; as the plant simulation." }
+ends-at = { value = "120 %", unit = "%", label = "Automatic: dosers off above", class = "decided", evidence = "The same." }
+apart = { value = 3, label = "Sensors that differ by this factor do not agree", class = "decided", evidence = "As the plant simulation." }
+air-comes = { value = "288 h", unit = "h", label = "First start: air gets in after", class = "decided", evidence = "Twelve days, our choice, so that both edges of the green window are seen." }
+# what only the picture needs
+ball-foot = { value = 0.03, label = "Ball: at its lowest it stands for this share of the goal", evidence = "The size of the model." }
+ball-ten = { value = "500 mm", unit = "mm", label = "Ball: way for a factor of ten", evidence = "The same." }
+ball-way = { value = "1770 mm", unit = "mm", label = "Ball: its whole way", evidence = "The same." }
+skin-way = { value = "14 mm", unit = "mm", label = "Skin: how far a piece goes back", evidence = "The same." }
+slag-way = { value = "80 mm", unit = "mm", label = "Slag: half the narrow way", evidence = "The same." }
+slag-hides = { value = "80 mm", unit = "mm", label = "Slag: way out of its hiding place, done when a twentieth is shut", evidence = "The same." }
+needle-turn = { value = 0.3, label = "Needle: degrees for each millivolt", evidence = "The same." }
+bead-step = { value = "90 mm", unit = "mm", label = "Beads: from one to the next", evidence = "The same." }
+bead-time = { value = "8 h", unit = "h", label = "Beads: time for one step while the doser is on", evidence = "Own choice. In truth the lead passes the bed in a minute or so." }

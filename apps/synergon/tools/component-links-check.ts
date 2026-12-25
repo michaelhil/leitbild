@@ -1,4 +1,4 @@
-// bun tools/component-links-check.ts [component | --first] — the component page's address always says what is shown, for every component of the
+// bun tools/component-links-check.ts [component,… | --first] — the component page's address always says what is shown, for every component of the
 // library, in headless Chrome. No component, part or job is named here. Every component is walked by pressing what its page offers; after each
 // press the address and all that is seen are noted. Then: one address never stands for two pictures; the same address opened cold, by Back and
 // while the model still loads shows what the press showed, and stays as it is; nothing moves once the page says it is ready; an address of
@@ -9,6 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { CardList, ComponentCard } from "../shared/component-card.ts";
 import { hrefOf, readAt, type At } from "../viewer/src/component-address.ts";
+import { SIMULATIONS } from "../simulations/index.ts";
 import { Browser, type Page } from "./render.ts";
 import { serveRoom } from "./room-serve.ts";
 
@@ -29,9 +30,18 @@ const SEEN = `(() => {
     wide: document.querySelector('.cp-driven') ? 0 : Math.round(document.querySelector('.cp-panel')?.getBoundingClientRect().width ?? 0), gone: document.querySelector('.cp-gone')?.textContent ?? '', copy: document.querySelectorAll('.cp-title button').length,
     busy: !!c?.going || !document.querySelector('.cp-panel h1') || (state !== 'ready' && location.hash.length > 1 && !document.querySelector('.cp-nomodel')) || !!(v?.run || v?.move) || (model && (v.asked !== person || window.__coming > 0)) };
 })()`;
-/** How far the model reaches towards the edges of the picture and the bar over its foot; 1 is the edge. */
-const REACH = `(() => { const v = window.__components.view, c = document.querySelector('.cp-canvas').getBoundingClientRect(), bar = document.querySelector('.cp-bar')?.getBoundingClientRect(), foot = bar ? (c.bottom - bar.top) / c.height * 2 : 0; let far = 0;
-  for (const m of v.placed.parts) { if (!m.visible) continue; m.geometry.boundingBox ?? m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox; for (let i = 0; i < 8; i++) { const q = b.min.clone().set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(m.matrixWorld).project(v.camera); if (!Number.isFinite(q.x)) return 99; far = Math.max(far, Math.abs(q.x), q.y, foot - q.y); } } return Math.round(far * 100) / 100; })()`;
+/** `far`: how far the model reaches towards the edges of the picture and the bar over its foot; 1 is the edge. `bare`: the parts that have no shape as the settings stand (a cover that is off). */
+interface Reach { far: number; bare: string[] }
+const REACH = `(() => { const v = window.__components.view, c = document.querySelector('.cp-canvas').getBoundingClientRect(), bar = document.querySelector('.cp-bar')?.getBoundingClientRect(), foot = bar ? (c.bottom - bar.top) / c.height * 2 : 0, bare = []; let far = 0;
+  for (const m of v.placed.parts) { if (!m.visible) continue; if (!m.geometry.attributes.position.count) { bare.push(m.userData.roomMember); continue; } m.geometry.boundingBox ?? m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox; for (let i = 0; i < 8; i++) { const q = b.min.clone().set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(m.matrixWorld).project(v.camera); if (!Number.isFinite(q.x)) return { far: 99, bare }; far = Math.max(far, Math.abs(q.x), q.y, foot - q.y); } } return { far: Math.round(far * 100) / 100, bare }; })()`;
+/** The model has to be inside the picture. A part without a shape is there once some choice of the settings gives it one, and is measured then; else it is gone. */
+async function inside(p: Page, what: string) {
+  let { far, bare } = await p.evaluate(REACH) as Reach; const CHOICES = "[...document.querySelectorAll('.cp-choices button')]";
+  if (bare.length) for (const i of await p.evaluate(`${CHOICES}.flatMap((b, i) => b.getAttribute('aria-pressed') === 'true' ? [] : [i])`) as number[]) {
+    await p.evaluate(`${CHOICES}[${i}].click()`); await settled(p, `${what}, choice ${i}`); const now = await p.evaluate(REACH) as Reach; far = Math.max(far, now.far); bare = bare.filter((n) => now.bare.includes(n)); if (!bare.length) break;
+  }
+  if (far > 1.005) wrong.push(`${what}: the model reaches ${far} of the way to the picture's edge`); if (bare.length) wrong.push(`${what}: ${bare} has no shape, whatever is chosen`);
+}
 /** In every page from its start: what is copied; how many people are still on their way (the one before stays until the next is there, and the page is ready meanwhile); and, once it is ready for the first time, whatever of the picture then still changes (`__late`). */
 const WATCH = `Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { window.__copied = t; } } });
   window.__late = []; window.__coming = 0; { let first, known; setInterval(() => { const c = window.__components, v = c?.view; if (v && v !== known) { known = v; const person = v.person; v.person = (...a) => { window.__coming++; return person.apply(v, a).finally(() => window.__coming--); }; } if (document.querySelector('.cp-stage')?.dataset.state !== 'ready' || !v?.placed) return; const l = c.look(), now = JSON.stringify([v.eye().map((x) => Math.round(x * 100) / 100), l.part, l.rest, l.hidden, l.cut, l.out, l.pose]); first ??= now; if (now !== first && window.__late.length < 1) window.__late.push(first + ' became ' + now); }, 16); }`;
@@ -65,11 +75,14 @@ const differ = (p: Page, a: string, b: string) => p.evaluate(`(async () => { con
 const go = (p: Page, address: string) => p.evaluate(`void (location.hash = ${JSON.stringify(address)})`);
 
 /** One round over what a page can offer; what it does not offer is left out, but something in the library has to offer each. [what is
- *  pressed, which of them (by its place, or its words; "twice": one that is there a second time), how far a slider goes (0 to 1), the name the address then has] */
+ *  pressed, which of them (by its place, or its words; "twice": one that is there a second time; "other": the second, or the first where the
+ *  second is pressed already), how far a slider goes (0 to 1), the name the address then has] */
 const tab = (name: string): Press => [`.cp-tabs a[href*="tab=${name}"]`, 0, undefined, "tab"], HOME: Press = [".cp-crumbs a", 1], TOOL = ".cp-bar .cp-tool", PORT = ".cp-ports .cp-fact > summary", WALK: Press[] = [
   tab("connections"), [PORT, "twice", undefined, "fact"], [PORT, -1], tab("parts"), [".cp-tree a", 0, undefined, "part"], [".cp-part button", "With the rest", undefined, "rest"], [".cp-bar .cp-square", 0, undefined, "view"], ["size", 0], [".cp-part button", "Alone", undefined, "rest"], [".cp-part button", "Rest faded"], [".cp-part button", "Hide it", undefined, "hidden"], HOME, [TOOL, "Show 1 hidden"],
   tab("parts"), [".cp-tree .cp-tree a", -1, undefined, "part"], tab("connections"), [PORT, 0, undefined, "fact"], tab("parts"), [TOOL, "Cut open", undefined, "cut"], [TOOL, "Top", undefined, "cut"], [".cp-bar input[type=range]", 0, .3, "cut"], HOME, ["turn", 0, undefined, "view"], ["size", 0], [".cp-bar .cp-square", 0], [TOOL, "Front", undefined, "cut"], [TOOL, "Cut open"],
-  [".cp-tabs a", 0], [".cp-facts .cp-fact > summary", 1, undefined, "fact"], [".cp-fold .cp-fact > summary", -1, undefined, "fact"], [".cp-fact[open] > summary", 0], [".cp-adjust input[type=range]", 0, .75, "set."], [".cp-adjust input[type=range]", -1, .25, "set."], [TOOL, "Move", undefined, "move"], [".cp-names a", -1, undefined, "part"], [".cp-move .cp-end", 1, undefined, "set."], [".cp-move header button", 0], [TOOL, "Move"], [TOOL, "Cut open", undefined, "cut"], [TOOL, "Cut open"], ["turn", 0, undefined, "view"], [TOOL, "Person", undefined, "person"],
+  [".cp-tabs a", 0], [".cp-facts .cp-fact > summary", 1, undefined, "fact"], [".cp-fold .cp-fact > summary", -1, undefined, "fact"], [".cp-fact[open] > summary", 0], [".cp-adjust input[type=range]", 0, .7, "set."], [".cp-adjust input[type=range]", -1, .25, "set."], [TOOL, "Move", undefined, "move"], [".cp-names a", -1, undefined, "part"],
+  // an address names a joint only where it stands otherwise than the page opens with, which may be at either end: so first back to there, then to the other end
+  ['.cp-move header button[title="As built"]', 0], [".cp-move .cp-end", "other", undefined, "set."], [".cp-move header button", 0], [TOOL, "Move"], [TOOL, "Cut open", undefined, "cut"], [TOOL, "Cut open"], ["turn", 0, undefined, "view"], [TOOL, "Person", undefined, "person"],
   [TOOL, "Take apart", undefined, "apart"], [".cp-bar .cp-steps", 0, .6, "apart"], [TOOL, "Cut open", undefined, "cut"], [TOOL, "Cut open"], [TOOL, "Take apart", undefined, "apart"], tab("parts"), [".cp-tree .cp-tree a", 0, undefined, "part"], HOME, [TOOL, "Take apart"], [TOOL, "Person"],
   tab("jobs"), [".cp-joblist a", 0, undefined, "job"], [".cp-jobstep", 4, undefined, "step"], [".cp-jobstep", -1, undefined, "step"], [".cp-jobways a", "Briefing", undefined, "briefing"], [".cp-jobstep", 2, undefined, "step"], [".cp-bar .cp-main", 0, undefined, "step"], [".cp-jobways a", "All steps"], HOME,
   tab("jobs"), ['.cp-joblist a[href*="reach="]', -1, undefined, "reach"], [".cp-body:not([aria-pressed=true])", 0, undefined, "who"], [".cp-lanes input", 0, .4, "below"], [".cp-works a:not([aria-current])", 0, undefined, "reach"], HOME, tab("run"), [".cp-starts button", -1, undefined, "start"], [".cp-set .cp-ways button:not([aria-pressed=true]):not([aria-disabled])", 0, undefined, "set."], HOME,
@@ -77,7 +90,7 @@ const tab = (name: string): Press => [`.cp-tabs a[href*="tab=${name}"]`, 0, unde
 type Press = [what: string, which: number | string, to?: number, name?: string];
 const PRESS = ([what, which, to]: Press) => `(() => {
   if (${JSON.stringify(what)} === 'turn') { const c = document.querySelector('.cp-canvas:not([hidden]) canvas'); if (!c) return ''; for (let i = 0; i < 3; i++) c.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })); return 'tool'; }
-  const all = [...document.querySelectorAll(${JSON.stringify(what)})], e = ${which === "twice" ? "all.find((x, i) => all.slice(0, i).some((y) => y.textContent === x.textContent))" : typeof which === "string" ? `all.find((x) => x.textContent === ${JSON.stringify(which)})` : `all.at(${which})`}; if (!e) return '';
+  const all = [...document.querySelectorAll(${JSON.stringify(what)})], e = ${which === "twice" ? "all.find((x, i) => all.slice(0, i).some((y) => y.textContent === x.textContent))" : which === "other" ? "all.at(1)?.matches('[aria-pressed=true]') ? all[0] : all.at(1)" : typeof which === "string" ? `all.find((x) => x.textContent === ${JSON.stringify(which)})` : `all.at(${which})`}; if (!e) return '';
   const link = e.matches('a, .cp-main'); ${to === undefined ? "e.click();" : `const lo = Number(e.min), hi = Number(e.max); for (const k of [.5, 1]) { e.value = String(lo + (hi - lo) * (${to} * k)); e.dispatchEvent(new Event('input', { bubbles: true })); } e.dispatchEvent(new Event('change', { bubbles: true }));`} return link ? 'link' : 'tool'; })()`;
 /** What sort of picture an address is: the names in it, which tab, and whether one fact is open or several. */
 const sort = (address: string) => { const at = readAt(address); return Object.keys(at).filter((k) => at[k]).map((k) => k === "tab" ? at.tab : k === "fact" && at.fact!.includes(",") ? "facts" : k.replace(/^set\..*/, "set.")).sort().join(); };
@@ -116,9 +129,9 @@ async function walk(c: { id: string; model: boolean }): Promise<void> {
   const done = new Set<string>(), first = [...noted].filter(([a]) => pictures.has(a) || (!done.has(sort(a)) && done.add(sort(a)))), cold = ([a]: [string, Seen]) => pictures.has(a) || sort(a) === "id" || sorts.get(sort(a)) === c.id, play = new Map<string, string | undefined>();
   await each(first.filter(cold), async ([address, want]) => {
     const q = await open(address), s = await settled(q, `cold ${address}`); count.cold++; play.set(address, s.play); same(`cold ${address}`, s, want); if (s.address !== address) wrong.push(`cold ${address}: the address became ${s.address}`); if (s.gone) wrong.push(`cold ${address}: is called gone`);
-    if (want.look && sort(address) === "id") { const far = await q.evaluate(REACH) as number; if (far > 1.005) wrong.push(`cold ${address}: the model reaches ${far} of the way to the picture's edge`); }
     const picture = pictures.get(address), others = picture ? await differ(q, picture, await shot(q)) : 0; if (others > 100) wrong.push(`cold ${address}: ${others} pixels are others than after the press`);
     await sleep(s.person ? 600 : 250); const late = await q.evaluate("window.__late") as string[]; if (late.length) wrong.push(`cold ${address}: moves after it is ready: ${late[0]!.slice(0, 220)}`);
+    if (want.look && sort(address) === "id") await inside(q, `cold ${address}`);
     if (q.errors.length) wrong.push(`cold ${address}, console: ${q.errors[0]!.slice(0, 150)}`); await q.close();
   });
   const q = await open("#" + c.id, { calm: true }); await settled(q, c.id);
@@ -156,7 +169,7 @@ async function panel(address: string, moving: string): Promise<void> {
   const pull = async (p: Page, ...stops: number[]) => { let x = (await sized(p)).grip; const seen: Size[] = []; await mouse(p, "mousePressed", x); for (const to of stops) { const from = x; for (let i = 1; i <= 12; i++) await mouse(p, "mouseMoved", x = Math.round(from + (to - from) * i / 12)); await p.evaluate("new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())))"); seen.push(await sized(p)); } await mouse(p, "mouseReleased", x); await sleep(60); return seen; };
   const p = await open(address), hash = (await settled(p, address)).address; expect("width at first", (await sized(p)).panel, 400);
   await p.evaluate(EYE(true)); await pull(p, 520); const still = await p.evaluate(EYE(false)) as { sizes: number; empty: number }; if (still.sizes < 5 || still.empty) wrong.push(`panel, dragged: the picture was empty at ${still.empty} of ${still.sizes} sizes`);
-  expect("dragged to 520", (await sized(p)).panel, 520); const far = await p.evaluate(REACH) as number; if (far > 1.005) wrong.push(`panel, dragged to 520: the model reaches ${far} of the way to the picture's edge`); expect("address after a drag", await p.evaluate("location.hash"), hash);
+  expect("dragged to 520", (await sized(p)).panel, 520); const { far } = await p.evaluate(REACH) as Reach; if (far > 1.005) wrong.push(`panel, dragged to 520: the model reaches ${far} of the way to the picture's edge`); expect("address after a drag", await p.evaluate("location.hash"), hash);
   await pull(p, 1000); expect("as wide as it gets", (await sized(p)).panel, 640); await pull(p, 250); expect("as narrow as it gets", (await sized(p)).panel, 320); await pull(p, 480);
   const [folded, back] = await pull(p, 100, 420); expect("pulled below 160", folded!.panel, 0); expect("pulled back", back!.panel, 420);
   await pull(p, 60); const shut = await sized(p); expect("let go below 160", shut.panel, 0); expect("picture without the panel", shut.stage, 1440); expect("a tab to open it again", shut.reopen, true); expect("address when folded", await p.evaluate("location.hash"), hash);
@@ -191,19 +204,25 @@ async function framed(id: string): Promise<void> {
   await p.evaluate(`${inner}.location.replace(${JSON.stringify("/components/?framed" + hrefOf({ id, part: part.id }))})`); await p.waitFor(`${inner}.document.querySelector('.cp-caption').textContent === ${JSON.stringify(part.label + part.about)}`, "the chosen part's words").catch((e) => wrong.push(String(e).slice(0, 160)));
   const esc = () => p.evaluate(`${inner}.dispatchEvent(new (${inner}.KeyboardEvent)("keydown", { key: "Escape" }))`); await esc(); await p.waitFor(`!${inner}.document.querySelector('.cp-caption').textContent`, "Escape to let the part go").catch((e) => wrong.push(String(e).slice(0, 160)));
   expect("said after the first Escape", await p.evaluate("said.join()"), "ready"); await esc(); await p.waitFor("said.includes('leave')", "the second Escape to ask to leave").catch((e) => wrong.push(String(e).slice(0, 160))); expect("steps added to Back", await p.evaluate("history.length"), was);
+  // One the library does not have: the frame says so, and is not left white.
+  await p.evaluate(`${inner}.location.replace("/components/?framed#not-in-the-library")`); await p.waitFor(`${inner}.document.querySelector('.cp-note')?.innerText.includes('not here') && ${inner}.document.querySelector('.cp-note').getClientRects().length`, "the frame to say that a component is not here").catch((e) => wrong.push(String(e).slice(0, 160)));
   if (p.errors.length) wrong.push(`framed, console: ${p.errors[0]!.slice(0, 150)}`); await p.close();
 }
 
-// --first: only the first component that has a model in the library's list (index.json, by name), for `bun run check --short`
+// --first: only the first component in the library's list (index.json, by name) that has a model and can be framed, for `bun run check --short`
 const asked = process.argv[2], t0 = performance.now(), read = async <T>(file: string) => await (await fetch(site + file)).json() as T;
+/** The first of these that shows its own model in another page's frame, with a part that says what it does: a building goes on to the scene it stands in, a plain outline has nothing to say. */
+const framable = async (of: CardList) => { for (const c of of) if (c.model) { const card = await read<ComponentCard>(c.id + ".json"); if (!card.scene && card.parts.some((x) => x.node && x.about)) return c.id; } };
 try {
   const html = await (await fetch(site)).text(); if (!html.includes("<title>Components · Synergon</title>")) wrong.push("the page is served without its own title");
-  const index = await read<CardList>("index.json"), only = asked === "--first" ? index.find((c) => c.model)?.id : asked, list = index.filter((c) => !only || c.id === only).sort((a, b) => b.parts - a.parts);
-  if (!only) await gallery(list); const drawn = list.find((c) => c.model); if (drawn) await framed(drawn.id); await each(list, walk); if (!only) for (const press of WALK) if (!offered.has(press)) wrong.push(`no component offers ${press[0]} ${press[1]}`);
+  const index = await read<CardList>("index.json"), only = asked === "--first" ? [(await framable(index))!] : asked?.split(","), list = index.filter((c) => !only || only.includes(c.id)).sort((a, b) => b.parts - a.parts);
+  if (!only || only.length > 1) await gallery(index); const drawn = await framable(list); if (drawn) await framed(drawn); await each(list, walk); if (!only) for (const press of WALK) if (!offered.has(press)) wrong.push(`no component offers ${press[0]} ${press[1]}`);
   // the fewest components that have every sort of picture between them
   const cards = await Promise.all(list.map((c) => read<ComponentCard>(c.id + ".json"))), has = (c: ComponentCard) => [c.release && "model", !c.release && "none", c.parts.some((p) => p.parent) && "parts", c.jobs && "jobs", c.work && "work", c.simulation && "run", c.ways && "ways"].filter((x) => x), left = new Set(cards.flatMap(has)), few: ComponentCard[] = [];
   while (left.size) { const c = cards.reduce((a, x) => has(x).filter((k) => left.has(k)).length > has(a).filter((k) => left.has(k)).length ? x : a); few.push(c); for (const k of has(c)) left.delete(k); }
-  const run = cards.find((c) => c.simulation && !c.jobs?.some((j) => j.begin)), shown = run ?? cards.find((c) => c.release); await Promise.all([each(few, dead), shown?.release && panel("#" + shown.id, hrefOf({ id: shown.id, tab: run && "run" }))]);
+  // a picture that moves by itself: a machine that is steered is drawn elsewhere (its yard), and stands until somebody drives it
+  let run: ComponentCard | undefined; for (const c of cards) if (!run && c.simulation && !c.jobs?.some((j) => j.begin) && !(await SIMULATIONS[c.id]?.load())?.simulation.controls) run = c;
+  const shown = run ?? cards.find((c) => c.release); await Promise.all([each(few, dead), shown?.release && panel("#" + shown.id, hrefOf({ id: shown.id, tab: run && "run" }))]);
   { const p = await open("#not-there"); await p.waitFor("location.hash.length < 2 && document.querySelector('.cp-gone')", "a component that is not there to end at the list", 4000).catch((e) => wrong.push(String(e).slice(0, 160))); if (await p.evaluate("history.length") !== await (async () => { const q = await open("#" + list[0]!.id), n = await q.evaluate("history.length"); await q.close(); return n; })()) wrong.push("#not-there: a Back step that leads back to it"); await p.close(); }
   { const p = await open("#%E0%A4"); await p.waitFor("document.querySelector('.cp-list, .cp-gone')", "a broken address to end at the list", 4000).catch((e) => wrong.push(String(e).slice(0, 160))); if (p.errors.length) wrong.push(`#%E0%A4, console: ${p.errors[0]!.slice(0, 150)}`); await p.close(); }
   console.log(wrong.map((w) => "- " + w).join("\n") + (wrong.length ? `\ncomponent links: ${wrong.length} faults` : `component links: ${list.length} components, ${count.pressed} presses, ${count.cold} addresses opened cold and ${count.warm} in an open page, ${sorts.size} sorts of picture, ${count.dead} dead addresses, ${Math.round((performance.now() - t0) / 1000)} s`));

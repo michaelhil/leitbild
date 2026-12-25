@@ -1,0 +1,9 @@
+# A task at a shared place: so many tonnes to be brought by one of its machines to where the task stands, in so many minutes.
+# How much, how long and by which machine is set in a scene; World counts it from what the place says of its machines.
+label = "Task at a shared place"
+roles = ["place-task"]
+
+[origin]
+made = "agent"
+class = "decided"
+evidence = "What a task at a shared place is, as the shared-place plugin reads it; it states no value of a real one."

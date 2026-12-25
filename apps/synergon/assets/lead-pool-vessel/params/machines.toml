@@ -1,0 +1,45 @@
+# The machines that hang from the lid, in outline. Millimetres; heights count from the top of the lid. Each has a page of its own, or will have; here they show where they
+# stand and how much room they need.
+[generator]
+shell = { value = [525, 500, -4600], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout to scale: 1.05 m across, its lower end 1.40 m above the middle of the fuel." }
+head = { value = [60, 470, 900], unit = "mm", range = 100, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout to scale: 0.9 m above the lid. Own: thickness of the flange, radius of the head." }
+pipes = { value = [57, 44.5, 200, 640, 680], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: steam pipe and feedwater pipe: radius of each, how far from the middle, height of the feedwater stub, how far it reaches." }
+open = { value = [-80, 195], unit = "deg", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the steam generator behind the cut is drawn without a part of its shell, so that its tubes are seen: the shell goes from here to here, against the clock from the X axis." }
+open_top = { value = -620, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: above this its shell is whole." }
+bundle = { value = [205, 462, -4450, -2560], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout to scale: tubes from 1.54 to 3.46 m above the middle of the fuel, in a ring round a hollow middle." }
+tube = { value = 16, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of a drawn tube. The plant has 80 flat spirals; a few rings stand for them." }
+rows = { value = [14, 3], unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how many rings one above the other and one round the other." }
+collector = { value = [80, 70], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout to scale: the steam goes up through a pipe in the hollow middle." }
+deck = { value = [-2520, -2500, 208], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout to scale: a ring closes the top of the outlet, so that no gas is drawn in; lower and upper side, its opening." }
+floor = { value = 30, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness of the bottom." }
+window = { value = [175, -4050, -3700], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout: window to the pump beside it, 0.35 m wide: half the width, lower and upper edge." }
+duct = { value = [10, 9], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "The lead pump's page: walls of the duct to the pump, and the slit between it and the pump." }
+
+[pump]
+head = { value = [60, 300, 560, 370, 860, 250, 1600], unit = "mm", range = 40, class = "assumed", basis = "convention", tier = "layout", evidence = "The lead pump's own page: thickness of its flange; then radius and height of the stand, of the flywheel's hood and of the motor, 1.6 m above the lid." }
+well = { value = [230, 210, -4800], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout to scale: 0.46 m outside, 0.42 inside, its end 1.20 m above the middle of the fuel." }
+shaft = { value = [125, 105, -4075, -130], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "The lead pump's page: hollow shaft." }
+neck = { value = [60, 1450], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its upper end, up into the motor." }
+wheel = { value = [150, 60, -4360, -4240], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "The lead pump's page: wheel of 0.30 m, 4.3 m below the top of the lid." }
+bowl = { value = [228, 158, 75, -4520, -4082], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "The lead pump's page, coarse: the bowl round the wheel, and the body in its middle." }
+flywheel = { value = [340, 70, 690], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "The lead pump's page: 0.68 m across, 70 mm thick; height." }
+skin = { value = 8, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness of hood and housings." }
+stator = { value = [210, 150, 960, 1420], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The lead pump's page, coarse." }
+rotor = { value = 144, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The lead pump's page, coarse." }
+
+[small]
+flange = { value = 34, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness of the small flanges." }
+oxygen = { value = [90, 600], unit = "mm", range = 200, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout to scale: head of an oxygen doser." }
+argon = { value = [45, 600], unit = "mm", range = 100, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout to scale: argon pipe above the lid." }
+gauge = { value = [70, 420], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: head of a level gauge." }
+relief = { value = [136.5, 130, 225, 1830, 2150], unit = "mm", range = 100, class = "assumed", basis = "convention", tier = "layout", evidence = "LFR-01's layout to scale: relief pipe 0.273 m outside; the holder of its disc 0.45 across, and the top of it 2.15 m above the lid. Own: where the holder begins." }
+low = { value = -680, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: argon and relief pipes end here, below the insulation and above the lead." }
+# ---- how it is taken apart
+[ways]
+heater_plug = { value = [[0, 0, 600]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up, out of the head." }
+helium_valve = { value = [[0, 0, 1000]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up." }
+heater_head = { value = [[0, 0, 900]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up." }
+cartridge_bolts = { value = [[0, 0, 300]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up." }
+heater_cartridge = { value = [[0, 0, 8800], [0, -1800, 0]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. 7 m straight up, over the heads of the pumps, then aside." }
+heater_seal = { value = [[0, 0, 1000], [0, -600, 0]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off the flange of the well, over the head of the steam generator beside it." }
+rod_drives = { value = [[0, 0, 2900]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up; in truth one after the other." }

@@ -1,0 +1,42 @@
+# The panel a crew goes to when the normal screens are lost: fixed switches for the safety systems, in four groups that do not depend on one another,
+# and a screen for each group. Used standing. A concept: our own shape and layout, drawn from no real panel.
+#
+# Frame: metres, radians, right-handed, Z up, X out of the panel to the person in front, Y to that person's right. The origin is on the floor under the
+# middle of the panel. Cabinet, sloping desk and upright face have frames of their own, turned round and leaned: -x points out of them to the person, z up the slope.
+
+asset = "safety-panel"
+title = "Safety panel"
+frame = "Metres, right-handed, Z up, X out of the panel to the person in front, Y to that person's right. The origin is on the floor under the middle of the panel."
+groups = ["panel"]
+stage = { min = [-1.6, -1.6, -0.05], max = [1.6, 1.6, 2.1] }
+
+[budget]
+triangles = 30000
+primitives = 30
+
+[materials]
+cabinet = { color = "#b9c0c1", roughness = 0.6 }          # light grey-green steel
+door = { color = "#a9b1b3", roughness = 0.6 }
+housing_black = { color = "#1f2022", roughness = 0.5 }
+field = { color = "#8e999d", roughness = 0.6 }           # a group of controls
+field_edge = { color = "#4f5a5f", roughness = 0.6 }
+knob_black = { color = "#17191a", roughness = 0.45 }
+signal_red = { color = "#b5352b", roughness = 0.5 }
+signal_yellow = { color = "#dcb53c", roughness = 0.5 }
+lamp_white = { color = "#e6e4da", roughness = 0.4 }
+screen_dark = { color = "#07090b", roughness = 0.25 }
+
+[nodes]
+C_panel = { label = "Safety panel", assembly = true }
+D_floor = { parent = "C_panel", label = "Floor under the middle of the panel" }
+C_cabinet = { parent = "C_panel", group = "panel", label = "Cabinet", rpy = ["0", "0", "pi"], tags = ["structure", "floor"] }
+C_controls = { parent = "C_panel", group = "panel", label = "Switches on the sloping desk", pos = ["-panel.desk[0]", "0", "panel.desk[1]"], rpy = ["0", "pi / 2 - panel.rise", "pi"], tags = ["control", "hand"] }
+C_face = { parent = "C_panel", group = "panel", label = "Upright face", pos = ["-panel.desk[0] - panel.slope * cos(panel.rise)", "0", "panel.desk[1] + panel.slope * sin(panel.rise)"], rpy = ["0", "panel.lean", "pi"] }
+S_screen_1 = { parent = "C_face", group = "panel", label = "Picture of screen 1, from the left", pos = ["-screen.out", "1.5 * screen.step", "screen.up"], tags = ["display"] }
+D_screen_1 = { parent = "S_screen_1", label = "Middle of screen 1; -x points to the person, z up the screen" }
+S_screen_2 = { parent = "C_face", group = "panel", label = "Picture of screen 2, from the left", pos = ["-screen.out", "0.5 * screen.step", "screen.up"], tags = ["display"] }
+D_screen_2 = { parent = "S_screen_2", label = "Middle of screen 2; -x points to the person, z up the screen" }
+S_screen_3 = { parent = "C_face", group = "panel", label = "Picture of screen 3, from the left", pos = ["-screen.out", "-0.5 * screen.step", "screen.up"], tags = ["display"] }
+D_screen_3 = { parent = "S_screen_3", label = "Middle of screen 3; -x points to the person, z up the screen" }
+S_screen_4 = { parent = "C_face", group = "panel", label = "Picture of screen 4, from the left", pos = ["-screen.out", "-1.5 * screen.step", "screen.up"], tags = ["display"] }
+D_screen_4 = { parent = "S_screen_4", label = "Middle of screen 4; -x points to the person, z up the screen" }

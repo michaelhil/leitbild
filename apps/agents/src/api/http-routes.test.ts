@@ -350,6 +350,7 @@ describe('unscoped bootstrap routes', () => {
       status: 'ok',
       scope: 'process',
       workspaces: 0,
+      failedSaves: 0,
       wsSessions: 0,
     })
   })

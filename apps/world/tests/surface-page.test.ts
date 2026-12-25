@@ -94,9 +94,9 @@ describe('the scene page as a screen\'s surface', () => {
     expect(window.match(/flushZoomWrites/g)).toHaveLength(3)
     expect(window).toContain('zoomWriteTimer = setTimeout(flushZoomWrites, zoomWriteDelayMs)')
     expect(window).toMatch(/if \(zoomWriteTimer !== null\) \{\s*clearTimeout\(zoomWriteTimer\)\s*flushZoomWrites\(\)\s*\}/)
-    // Until a display's first report fits it, the surface shows the window's own connecting message over it, and the
+    // Until a display's first report fits it, the window shows its own connecting message over it, and the
     // frame stays shown beneath so it draws and reports. The dashboard, drawn for its frame, is never held back.
-    expect(window).toContain("const awaitingFit = $derived(asSurface && current !== null && current.source !== 'dashboard' && currentZoom !== null && awaitsFirstFit(currentZoom))")
+    expect(window).toContain("const awaitingFit = $derived(current !== null && current.source !== 'dashboard' && currentZoom !== null && awaitsFirstFit(currentZoom))")
     expect(window).toMatch(/const connecting = \$derived\(current !== null && currentDefault\?\.state !== 'failed' && currentRefusal === null\s*&& \(currentEnvelope === null \|\| !framesUp\.has\(current\.key\) \|\| awaitingFit\)\)/)
     expect(window.match(/awaitingFit/g)).toHaveLength(2)
     expect(window).toContain('shown={mounted.entry.key === current?.key}')
@@ -127,6 +127,13 @@ describe('the scene page as a screen\'s surface', () => {
     expect(more).toMatch(/\{#if placeable !== null\}[\s\S]*?<span>Open on another screen…<\/span>/)
     expect(window.slice(0, window.indexOf("{:else if popover === 'more'}"))).toMatch(/\{#if placeable !== null\}[\s\S]*?title="Open on another screen…"/)
     expect(modal).toMatch(/\{#if placeOnScreen\}\s*<button type="button" title="Open on another screen…"[^>]*onclick=\{placeOnScreen\}/)
+  })
+
+  test('a view from inside a vehicle is its plugin\'s, fills the page and opens no window', () => {
+    expect(route).toContain("if (presentation.kind === 'inside') return")
+    expect(route).toContain('const view = activePlugin?.pluginForObject(object).ui?.insideView')
+    expect(route).toContain('<div class="surface-inside"><InsideView {sceneId} object={insideObject} as={insideShown.as}')
+    expect(route).toMatch(/\.surface-inside \{ position: fixed; inset: 0;/)
   })
 
   test('the map surface is the scene\'s map alone: no rail and no plugin panel, and the map, its status line and the role bar stay', () => {

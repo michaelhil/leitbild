@@ -11,13 +11,13 @@ import type { RoomCatalog } from "../shared/room.ts";
 import type { OpeningPart, RoomPart } from "../shared/scene.ts";
 import { createViewingCheck } from "./assess.ts";
 import { releaseInventory, servedAt } from "./room-installed.ts";
-import { loadRoomLibrary } from "./room-library.ts";
+import { loadEditions } from "./room-library.ts";
 import { draftView, newRoom } from "./room-model.ts";
 import { unwritten, written, type AssetPart, type PersonPart, type SceneDoc } from "./test-stored.ts";
 
 const root = mkdtempSync(join(tmpdir(), "synergon-fingerprint-"));
-let library: Awaited<ReturnType<typeof loadRoomLibrary>>;
-beforeAll(async () => { library = await loadRoomLibrary(join(root, "build")); }, 120_000);
+let library: Awaited<ReturnType<typeof loadEditions>>;
+beforeAll(async () => { library = await loadEditions(join(root, "build")); }, 120_000);
 afterAll(() => rmSync(root, { recursive: true, force: true }));
 
 /** A library that draws a current edition with another build of it (the same files with another description). */

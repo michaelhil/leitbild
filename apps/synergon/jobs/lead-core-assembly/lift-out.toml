@@ -1,0 +1,230 @@
+# Lift the assembly whose foot is half shut out of the core into a flask, and put a new one in. Written for understanding and planning.
+# Checked against the facts of the assembly (shared/job.ts) and its 3-D model (tools/ways.ts).
+job = "Lift one assembly out"
+about = "Something has half shut the foot of this assembly. After three days with clean lead its thermometer still read high. So it is not slag: that would have dissolved. Now, at the next change of fuel, the assembly is lifted out. Two things are different from fuel under water. First, the assembly floats: whoever opens the latch has to hold it down. Only when half a metre of it is out of the lead does it begin to hang. Second, nobody can see through lead, and it freezes at 327 °C. So all is done by feeling and weighing, in lead or in hot argon."
+basis = "No published list of steps for this was found, and none is claimed here. Known in general: the reactor is shut down and proved, the flask is shielded, and somebody measures radiation. Mast, latch, flask, waiting time, forces, people and hours are our own. A plant has its own written steps."
+note = "Fictional fuel in a fictional plant. The pictures show only a tube of the flask, the lowest part of the plug, and the lead as thin sheets. They do not show lid, hood, mast, gates, hoses and slag. The assembly is set down beside the others here; in truth it goes straight up into the flask, never to the side. How the used one is stored is another job. The scale at the right moves for the old assembly only. No fuel handler has read this one. For understanding and planning, not for carrying out work."
+start = ["Reactor shut down, all steam off, its lead at 390 to 400 °C, its heat carried off by air", "All sixteen absorbers in the core", "Turning lid, hood and pins for the light absorbers in the hall, tried", "New assembly in the hall, in a second flask full of argon", "Crane of 80 t, slings, both flasks and the mast in them checked and marked with what they carry"]
+set = { J_scale = "0 mm", J_scale_jump = "0 mm" }
+without = ["plume", "plume_next", "lead_mixed", "board", "close", "slag_1", "slag_2", "slag_3", "slag_4", "slag_5", "slag_6", "slag_7", "slag_8", "slag_close_1", "slag_close_2", "slag_close_3", "slag_close_4", "slag_close_5", "slag_close_6", "slag_close_7", "slag_close_8"]   # they belong to the run
+
+[things.flask]
+label = "Flask, 30 t empty: thin heated wall, insulation, 0.4 m of steel, plastic with boron; a gate below, two blowers with a cooler at its side"
+over = "fuel-assembly"
+high = "3600 mm"
+
+[gear.mast]
+label = "Mast on the flask: a stiff rod with a gripper, that pulls and pushes, with a scale for both ways. Drawn up, it stands 7.5 m out of the top"
+carries = "1000 kg"
+
+[gear.crane]
+label = "Crane of the hall, with slings"
+carries = "80000 kg"
+
+[[step]]
+id = "shut-down"
+do = "Prove that the reactor stays shut down, and how much heat is left"
+say = "Read every absorber on its own switch below the core, all sixteen. The drives come off later, and then only these switches tell. Then compare the counters of the chain reaction with what was calculated for the worst moment of this job: this place empty, or a new assembly in it, and any one absorber missing. From now on somebody watches the counters until the job is over. Ninety days after the shutdown this one still makes about 2 kW, as much as a kettle. In still argon the middle rods would come to about 570 °C by our own rough sum, give or take 80, and 600 is the limit. So blowers send argon through the assembly: then it is about 440. Read the date of the shutdown and the power before it from the log, and let a second person repeat the sum."
+show = ["fuel-assembly", "rods"]
+cut = true
+then = ["The reactor stays shut down with this place empty and any one absorber missing, confirmed by the reactor engineer"]
+wrong = "The sum is made for the old assembly only. The new one makes more neutrons than the one that comes out."
+facts = ["wait", "heat-then", "hot-in-flask", "blown", "hottest-share"]
+who = ["1 reactor engineer", "1 mast crew leader", "2 operators"]
+hours = [3, 5]
+
+[[step]]
+id = "pumps"
+do = "Switch all eight pumps off and lock them"
+say = "At full speed the pumps press this assembly up with as much as 3.3 kN, and the lead with 1.3 more. The latch lets go at 4. The plug holds everything down, and it goes away next: then no pump may start by mistake. Pull out the eight breakers, hang a lock and a tag on each and put the eight keys into one box. The electrician, the leader of the mast crew and the shift supervisor each hang their own lock on the box. At a change of shift the new lock goes on before the old one comes off. Then press the start button of every pump: nothing may move. The lead still rises by its own warmth: watch for an hour that it stays below 400 °C."
+show = ["latch", "foot"]
+cut = true
+hold = { ask = "Is the reactor proved shut down, have ninety days passed by the log, and may all eight pumps stand still until the plug is on again?", by = "the shift supervisor", then = ["Ninety days since the shutdown"] }
+then = ["All eight pumps switched off, locked and tagged"]
+critical = "With the pumps at full speed the latch could let go, and the assembly would rise out of its place."
+wrong = "Only the pump controls are set to nought. A test of the controls starts them again."
+facts = ["pump-force", "float-force", "latch-force"]
+who = ["1 electrician", "1 mast crew leader", "1 shift supervisor", "2 operators"]
+hours = [2, 3]
+
+[[step]]
+id = "plug-off"
+do = "Take the plug away and put the turning lid in its place"
+say = "The light absorbers float too, and in service a latch in their drives keeps them in. So first pin each of them into its tube from above, with a key as long as the drive, pull at each, and let a second person count the pins. Then the drives and guide tubes go, and at last the plug with its fingers and thermometers, up into a hood full of argon. The turning lid follows at once: a lid on a ring, whose one port can stand over every place in the core. The hole is open to the hood only, never to the hall. Now 84 assemblies float in the lead, each on its latch."
+off = ["plug-fingers"]
+lift = "crane"
+hold = { ask = "Have ninety days passed, are all pumps locked, is every light absorber pinned down, counted by two people, and is the hood full of argon?", by = "the shift supervisor", then = ["Ninety days since the shutdown"] }
+critical = "What pressed all assemblies down goes away, and the lead lies under a hood."
+wrong = "One pin was forgotten. When its drive comes off, that absorber rises, and nobody sees it."
+facts = ["float-force", "latch-force", "gas-pressure"]
+who = ["4 mechanics", "1 crane driver", "1 rigger", "2 operators", "1 radiation protection technician"]
+hours = [48, 96]
+
+[[step]]
+id = "flask-on"
+do = "Set the empty flask on the turning lid"
+say = "Turn the lid until its port stands over this place, by the plan of the core; two people read the angle. Lower the flask, 30 t, on the port and bolt it down. Open its own gate, so that no air stays between the two gates. Pump it down to a fifteenth of the pressure of the air and fill it with argon, three times: then less than 0.01 % of oxygen is left. Measure it. Shut the supply and watch the pressure for an hour. Heat its inner wall to 380 °C and try both blowers. The radiation technician measures now, before anything is in it, and marks a line on the floor 2 m away. Nobody crosses it without need."
+on = ["flask"]
+wrong = "One side of the inner wall is still at 300 °C. The lead that runs off freezes there and holds the assembly fast."
+facts = ["flask-mass", "flask-wall", "lead-freezes", "gas-pressure"]
+who = ["1 crane driver", "1 rigger", "2 mast crew", "1 radiation protection technician"]
+hours = [28, 40]
+
+[[step]]
+id = "grip"
+do = "Open the gate of the lid, send the mast down and press"
+say = "Bring flask and reactor to the same pressure and open the gate of the lid. Send the mast down slowly. It has to touch 4.96 m below the top of the lid, within a centimetre. Deeper: this place is not what the plan says. Higher: something lies on the head. Then the gripper goes into the head and spreads under its lip. First pull with half a kilonewton: the gripper holds. Then press with 2 kN and lock the mast. The scale has to follow both ways."
+show = ["scale", "head"]
+set = { J_scale = "-200 mm" }
+hold = { ask = "Is the flask tight and hot, are the pressures equal, and is the mast over the right place, read by two people?", by = "the mast crew leader", then = ["Flask bolted on, full of argon, its inner wall at 380 °C"] }
+critical = "From here on flask and reactor are one room, and the mast alone decides where this assembly goes."
+wrong = "The gripper has not spread. It only sits in the head, and nobody has pulled to find out."
+facts = ["float-force", "gas-pressure"]
+who = ["2 mast crew", "1 mast crew leader", "1 operator", "1 radiation protection technician"]
+hours = [2, 4]
+
+[[step]]
+id = "unlatch"
+do = "Pull until the latch lets go"
+say = "Let the mast pull harder and harder, by a tenth of a kilonewton at a time. The lead helps with 1.3 kN, so the claws should open when the mast pulls with about 2.7. At that moment the scale jumps from pulling to pushing: now the mast holds the assembly down, with 1.3 kN. A small hand on the scale stays where the pull ended. If nothing happens at 4 kN, stop and let go: something else holds it. Then rise by a hand's breadth and stop. If the counters stay as they were, go on."
+show = ["scale", "latch", "foot"]
+set = { J_scale = "270 mm", J_scale_jump = "-400 mm" }
+wrong = "They use a rope from the crane. It pulls well enough, but it cannot push: the assembly jumps up and falls over between its neighbours."
+facts = ["latch-force", "float-force"]
+who = ["2 mast crew", "1 mast crew leader", "1 reactor engineer"]
+hours = [1, 2]
+
+[[step]]
+id = "draw"
+do = "Draw it up through the lead"
+say = "Straight up, 10 cm a minute. In the lead the mast still has to push. After 2.2 m its foot is free of the others, and there is still a metre of lead over its head. Stop and compare the counters."
+off = ["fuel-assembly"]
+lift = "mast"
+hold = { ask = "Does the mast hold it, and are the counters steady?", by = "the shift supervisor", then = ["The mast holds this assembly down, and its scale has been tried"] }
+critical = "Fuel leaves the core, and only the mast keeps it from floating away."
+facts = ["lift-height", "float-force"]
+who = ["2 mast crew", "1 mast crew leader", "1 reactor engineer", "1 shift supervisor", "1 radiation protection technician"]
+hours = [1, 2]
+
+[[step]]
+id = "hang"
+do = "Out of the lead, and let it run dry"
+show = ["scale"]
+set = { J_scale_jump = "0 mm", J_scale = "417 mm" }
+hold = { ask = "Does a blower run, are the pumps still locked, does everybody stand behind the line, and has the technician got the word to stop?", by = "the shift supervisor", then = ["All eight pumps switched off, locked and tagged"] }
+say = "Switch a blower on and go on, up into the flask. When about half a metre stands out of the lead, the scale goes through nought: from here on it hangs. While it hangs, 230 kg of lead have to run out between the rods, through a foot that is half shut. So wait over the lead, inside the hot walls, until the scale shows less than 440 kg and has not moved for half an hour. The technician calls out the dose at the line. At more than 0.1 millisievert an hour the mast stops and goes back down into the lead. It does the same if both blowers fail, or if the argon at the head passes 480 °C. When all is well, shut the flask's gate and then that of the lid."
+critical = "Out of the lead only the wall of the flask keeps its radiation from people, and only the blowers cool it."
+wrong = "The scale shows 600 kg, and they shut the gate all the same. The lead runs out in the flask, freezes at its foot, and the gate never opens again."
+facts = ["hangs-from", "lead-inside", "mass", "dose-limit"]
+who = ["2 mast crew", "1 mast crew leader", "1 reactor engineer", "1 shift supervisor", "1 radiation protection technician"]
+hours = [2, 4]
+
+[[step]]
+id = "flask-off"
+do = "Take the flask away with the assembly in it"
+say = "Test both gates: change the argon between them, and see for half an hour that the pressure stands still. The technician measures round the whole flask. Then undo the bolts and bolt a cap on the port at once. Switch the heaters off and leave the blower on: the last drops of lead freeze, and that does no harm any more. The crane carries 30.5 t slowly to the stand at the north end, a hand's breadth above the floor, with the blower on a battery. Read the argon every hour. What lies in the foot is looked at later, behind thick glass."
+off = ["flask"]
+hold = { ask = "Have both gates stood tight for half an hour, is the dose all round below what was agreed, does a blower run, and are the pumps still locked?", by = "the shift supervisor, with the technician's numbers in hand", then = ["All eight pumps switched off, locked and tagged"] }
+critical = "The only barrier round used fuel hangs on a hook."
+wrong = "The way was not cleared first, and the flask hangs still while somebody moves a scaffold."
+facts = ["heat-then", "flask-mass", "dose-limit"]
+who = ["1 crane driver", "1 rigger", "2 mast crew", "1 radiation protection technician"]
+hours = [4, 7]
+
+[[step]]
+id = "feel"
+do = "Feel the empty place"
+say = "Nobody can look into lead. So send a feeler in the shape of a foot down through the port into the empty place, in a tube with argon. It has to go in without force, 7.05 m deep, and the six claws have to click with the same force one after the other. What came loose under the strainer and is lighter than lead has floated up through the hole. Draw it off the surface into a cooled pot. Whoever opens that pot works in a tent with a mask: lead dust is a poison, and the trace of polonium in it must not be breathed in. We have no number for it."
+show = ["latch"]
+set = { J_scale = "0 mm" }
+then = ["The place is free and the claws are whole, felt with the gauge"]
+wrong = "One claw does not click, and five are thought to be enough. After the next years it is four."
+facts = ["latch-force", "dust"]
+who = ["2 mast crew", "1 mast crew leader", "1 radiation protection technician"]
+hours = [4, 8]
+
+[[step]]
+id = "bring-new"
+do = "Bring the new assembly in its flask"
+say = "Two people read its number and compare its kind with what belongs in this place of the core: in lead nobody can read it again. Then blow argon through it, from the foot up, and measure the loss of pressure: it has to be what the maker measured. That shows that no plug or cloth is left in it. Then warm flask and assembly together to 380 °C, over a whole day: a cold one would freeze the lead round itself. No drop of water may be left in it: the argon that comes out has to be dry. Then the flask goes on the port, as before."
+on = ["flask"]
+show = ["latch"]
+then = ["New assembly dry, clean and at 380 °C in argon"]
+wrong = "The red cap over the foot is still on. It is seen on the first day at power, as an assembly that starves."
+facts = ["flask-wall", "lead-freezes"]
+who = ["1 crane driver", "1 rigger", "2 mast crew", "1 radiation protection technician"]
+hours = [28, 40]
+
+[[step]]
+id = "lower"
+do = "Lower it, press it down and latch it"
+say = "Open both gates at equal pressure. Lower it straight down, 10 cm a minute, with an eye on the counters: each time they rise, wait until they stand. At first it hangs on the mast with 425 kg. With all but half a metre in the lead the scale goes through nought, and from there the mast has to push. In its hole, press until the claws click: the scale jumps. Then prove it: pull with 2 kN. With what the lead adds, that is 3.3 on the latch, which holds 4. It may not rise by a millimetre. Only then open the gripper."
+on = ["fuel-assembly"]
+lift = "mast"
+hold = { ask = "Are the pumps still locked, is the place free, and does the reactor engineer agree to more fuel in the core?", by = "the shift supervisor", then = ["All eight pumps switched off, locked and tagged"] }
+then = ["New assembly latched: pulled at with 2 kN, and it stayed"]
+critical = "Fuel goes into the core. The counters are watched, and the mast stops at the first word."
+wrong = "It stops a hand's breadth too high, and the gripper is opened. The assembly floats up."
+facts = ["mass", "hangs-from", "float-force", "latch-force"]
+who = ["2 mast crew", "1 mast crew leader", "1 reactor engineer", "1 shift supervisor", "1 radiation protection technician"]
+hours = [3, 6]
+
+[[step]]
+id = "flask-away"
+do = "Take the empty flask away"
+say = "Draw the mast up, shut both gates and test them for half an hour, as before. Its gripper is wet with lead from the core: measure before anybody comes near, and leave it in the flask. Lift the flask off, cap the port and turn the lid back. Read for an hour that the argon over the lead keeps its pressure. Count every tool that was at the port."
+off = ["flask"]
+show = ["fuel-assembly"]
+then = ["Flask away and the gate shut, argon tight for an hour"]
+wrong = "A bolt is missing in the count, and they say it must be in somebody's pocket."
+facts = ["gas-pressure", "dose-limit"]
+who = ["1 crane driver", "1 rigger", "2 mast crew", "1 radiation protection technician"]
+hours = [3, 5]
+
+[[step]]
+id = "plug-on"
+do = "Put the plug back and read the thermometers"
+on = ["plug-fingers"]
+lift = "crane"
+say = "The way back: turning lid off into the hood, plug on, then guide tubes and drives. When a drive has hold of its light absorber, its pin comes out, and two people count the pins. Now the fingers press on every head. Then read all 84 thermometers. Each has to give a reading. They need not be alike yet: the new assembly makes no heat."
+show = ["head"]
+then = ["Plug back on, its fingers press on all assemblies, every thermometer gives a reading"]
+wrong = "The thermometer over the new assembly gives no reading, and it is put on a list for next year."
+who = ["4 mechanics", "1 crane driver", "1 rigger", "2 operators", "1 radiation protection technician"]
+hours = [48, 96]
+
+[[step]]
+id = "fall"
+do = "Let the shutdown rods fall, by the clock"
+say = "All drives were away. So before the reactor may start, draw the twelve shutdown rods one at a time and let each go with the button that shuts the reactor down. In within 3 s, three times each, as in the job on their own page. Drive each of the other four out and in once. Only one may be out at any moment: for that the sum was made."
+show = ["plug-fingers"]
+then = ["All shutdown rods let go and in within 3 s, by the clock"]
+wrong = "Only one of the twelve is tried, because all drives are alike."
+who = ["1 reactor engineer", "2 operators", "1 shift supervisor"]
+hours = [8, 14]
+
+[[step]]
+id = "pumps-back"
+do = "Give the pumps their current back"
+say = "The three take their own locks off the box, in person. Then the electrician puts the breakers back in and tells the control room. Start one pump after the other, slowly, up to a fifth. The lead now warms by only half a degree in the core, so all 84 thermometers have to say the same within 2 °C. One that does not is bad."
+needs = ["before-running"]
+ends = ["All eight pumps switched off, locked and tagged"]
+hold = { ask = "Is the plug bolted, have all rods fallen in within their time, and are all three here to take off their own locks?", by = "the shift supervisor", then = ["Flask away and the gate shut, argon tight for an hour"] }
+critical = "From now on pumps can press all assemblies upwards, and only a bolted plug holds them all."
+show = ["plug-fingers", "foot"]
+cut = true
+wrong = "One lock is cut, because its owner has gone home."
+facts = ["pump-force", "latch-force", "pumps-after"]
+who = ["1 electrician", "1 mast crew leader", "1 shift supervisor", "2 operators"]
+hours = [2, 3]
+
+[[step]]
+id = "hand-back"
+do = "Prove at low power that its foot is open"
+say = "Until now nobody has seen that lead runs through it. The reactor engineer and the shift supervisor give the word. Go to a fifth of the power, with the pumps at a fifth. The lead then warms by 130 °C, as at full power, so a foot shut in part shows itself just as clearly. Compare this place with the mean for an hour: 10 °C more than calculated is too much. Only then go on to full power, and compare again."
+show = ["strainer", "rods"]
+cut = true
+wrong = "They look at the mean of the core. It is fine, as it was when the old one starved."
+facts = ["slag-alarm", "outlet-temperature", "inlet-temperature"]
+who = ["1 reactor engineer", "2 operators", "1 shift supervisor"]
+hours = [3, 6]

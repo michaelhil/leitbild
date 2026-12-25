@@ -1,0 +1,10 @@
+{
+  "format": "scene/1",
+  "id": "halden-cable-works-afloat",
+  "label": "Halden cable works, a pontoon at the quay",
+  "place": { "lon": 11.3275, "lat": 59.118 },
+  "conditions": {},
+  "parts": {
+    "barge": {"is":"turntable-barge","label":"Pontoon with a turntable at the quay","at":{"pos":[153.2,-217.3,0],"turn":229}}
+  }
+}

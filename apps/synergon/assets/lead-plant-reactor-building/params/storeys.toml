@@ -1,0 +1,37 @@
+# Heights of the reactor building of LFR-01, metres over the ground outside. Own design; how each was found is in the shared component's facts.
+[level]
+floors = { value = [-12.8, -8.5, -4.2, 0, 4.7, 9.4], unit = "m", range = 0.5, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: pit, relief tank, gallery level with the vessel's lid, hall level with the ground, electrical floor, ventilation floor." }
+slabs = { value = [2.2, 0.4, 0.4, 0.8, 0.4, 0.4], unit = "m", range = 0.2, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: thickness of the floor at each of these; the first is the foundation, which stands on rock at -15.0." }
+roof = { value = [13.4, 14.2, 15.0, 15.6], unit = "m", range = 0.5, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: underside of the beams, underside and top of the roof, top of its edge." }
+front = { value = [4.7, 6.7], unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where the dark concrete ends and where the ribbed metal begins; the band of air inlets lies between." }
+stack = { value = [28.0, -6.4], unit = "m", range = 2, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: 28 so that the top stands clear of the turbine hall beside it; its foot, where the warm air comes in." }
+
+# Plan of the reactor building of LFR-01, metres from the axis of the vessel: x to the east, y to the north. Boxes are [west, south, east, north].
+[plan]
+outside = { value = [-8, -14, 16, 14], unit = "m", range = 1, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: 24 by 28, as small as the hall, its crane and one side bay allow." }
+wall = { value = 1.0, unit = "m", range = 0.2, class = "assumed", basis = "convention", tier = "layout", evidence = "Own judgement, no strength calculated." }
+inner_wall = { value = [7.0, 7.6], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: between the hall and the side bay." }
+cut = { value = 0, unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: through the axis of the vessel." }
+joint = { value = 0.003, unit = "m", label = "From the cut to where each half ends", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the page of a component cuts exactly at 0; a face in that plane would show as stripes." }
+front_ends = { value = 4.5, unit = "m", label = "From the vessel's axis to where the front ends that is taken off", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: everything that hangs from the lid stays when the front is taken off; what stands farther out goes with it." }
+partition = { value = 0.25, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: walls round stairs and rooms." }
+steam_room = { value = [7.6, -13, 15, -5.0], unit = "m", range = 0.5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the pipes leave through the south wall, towards the turbines, and pass under no switchgear. Open from the ground to the roof." }
+steam_wall = { value = 0.6, unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own." }
+stair_north = { value = [9.2, 10.2, 15, 13], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: a closed stair from the pit level to the roof." }
+stair_south = { value = [12.2, -10.2, 15, -4.4], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the second way out: a closed stair too, with a door to the east on the ground." }
+lift = { value = [7.6, 10.4, 9.0, 13], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own." }
+divide = { value = [4.6, 5.0], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: a wall between the two electrical divisions." }
+
+[cell]
+outside = { value = 5.2, unit = "m", range = 0.2, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: half of the square block of concrete round the vessel." }
+room = { value = 4.6, unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: half of the square room over the lid; the hall's floor is open as wide." }
+pit = { value = 3.7, unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius of the pit: guard vessel 3.22, ribbed gap 0.10, baffle, gap for the cold air 0.25." }
+seat = { value = [4.1, -5.44, -4.84], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius, underside and top of the place of the steel ring from which the vessels hang." }
+ring = { value = 3.27, unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: inner radius of that ring; from there to the seat it closes the pit towards the hall, for the pit is open to the air outside." }
+door = { value = [-4.0, -0.8, -4.2, -1.4], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: opening to the gallery for the steam and feedwater pipes: from and to along y, from and to in height." }
+way = { value = [1.6, 2.6], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the way for people to the lid, from and to along y, as high as a door; the door to the gallery stands before it. The pipes go south, so nobody climbs over them." }
+
+[door]
+lorry = { value = [-2.5, 2.5, 4.2], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: in the north wall, from and to along x, height." }
+person = { value = [1.0, 2.2], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: width and height." }
+leaf = { value = 0.12, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }

@@ -1,0 +1,29 @@
+# The ground of the station LFR-01. x to the east, y to the north from the middle of the row of reactors. Boxes are [west, south, east, north] and, where a fifth number
+# stands, the height. "Own" means our own choice with no source behind it.
+[ground]
+land = { value = [-200, -170, 200, 170], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the shore lies 170 m south of the reactors." }
+sea = { value = [-200, -240, 200, -170], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far the water is drawn." }
+level = { value = [-0.1, -8, -6, 0.9], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: upper side of the ground, a little under the floors; how deep it is drawn; level of the sea; thickness of the soil over the rock." }
+units = { value = [-126, -90, -54, 54, 90, 126], unit = "m", class = "assumed", basis = "convention", tier = "critical", evidence = "Own: the vessels of units 1 to 6, one step of 36 m, with a gap in the middle for the control building." }
+reactor = { value = [-8, -14, 16, 14], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the hole for a reactor building, from its vessel." }
+halls = { value = [[-144, -56, -36, -20], [36, -56, 144, -20]], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the holes for the two turbine halls." }
+control = { value = [-20, -45, 20, -15], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the hole for the control building." }
+gravel = { value = [[-24, -79.5, 24, -45], [40, 78, 160, 142]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: forecourt of the control building, and the place of the switchyard." }
+
+[road]
+wide = { value = 7, unit = "m", class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Own." }
+along = { value = [[-83, -160, 160], [24, -160, 160], [66, -160, 160]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: roads from west to east: y, and from and to along x." }
+across = { value = [[-160, -86.5, 69.5], [160, -86.5, 69.5], [-28, -83, 24], [28, -83, 24], [0, 66, 170], [-90, -149, -83]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: roads from south to north: x, and from and to along y." }
+
+[link]
+steam = { value = [1.7, 1.5, 5, -20, -14, 9.3], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: closed bridge for the steam pipes of each unit: half its width, underside, top, south and north end, and how far east of the vessel it stands: in line with the steam room." }
+bridge = { value = [1.5, 5, 8, 20, 36, -30], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: bridge from the control room's floor to each hall: half its width, underside, top, from and to along x on both sides, y." }
+
+[transformer]
+cell = { value = [9, -72, 12, 10, 7.5, 0.4], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: east of its unit's middle, south side, width, depth, height and thickness of the fire walls." }
+body = { value = [7.5, 5.5, 4.4], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: 70 MVA at 132 kV: length, width, height of the tank without its bushings." }
+
+[plain]
+houses = { value = [[-111, 34, -69, 50, 6], [69, 34, 111, 50, 6], [-24, 34, 24, 58, 10], [-126, 74, -66, 100, 14], [-34, 77, -10, 91, 7], [-108, -171, -72, -149, 4.5]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: two diesel houses, workshop, fuel and waste store, water treatment, sea pump house. No source gives such a plan." }
+rim = { value = [0.4, 0.5], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width and height of the rim of a roof." }
+tanks = { value = [[12, 84, 4.5, 8], [24, 84, 4.5, 8]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: two tanks for clean water: x, y, radius, height." }

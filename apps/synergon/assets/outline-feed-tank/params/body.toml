@@ -1,0 +1,8 @@
+# The tank from which the feed pumps of LD-01 draw, in outline; its deaerator drives the air out of the water. Lists name their numbers in the evidence, in order; "own" is our choice.
+[body]
+tank = { value = [43.6, 2.385], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "published for a plant of this type: length, radius." }
+axis = { value = 2.95, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: height of its axis." }
+heads = { value = [-14, 0, 14], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own." }
+head = { value = [0.5, 0.7], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: radius, height of an inlet." }
+saddles = { value = [-17, -8.5, 0, 8.5, 17], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own." }
+saddle = { value = [0.8, 3.6], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: length along and width." }

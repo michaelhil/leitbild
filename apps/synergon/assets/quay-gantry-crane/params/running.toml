@@ -1,0 +1,14 @@
+# One bogie set, four times: the origin on top of the rail under the leg; +Y the outer end after mirroring.
+[bogie]
+wheel = { value = [0.315, 0.335, 0.11, 0.03], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius of the tread and of the flange, width, thickness of the flange. Wheels of 630 mm are usual for such cranes." }
+wheels = { value = 3, unit = "count", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: wheels in a truck." }
+pitch = { value = [0.85, 1.30], unit = "m", range = 0.2, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: between the wheels of a truck, and from the leg to the middle of a truck. Six wheels a corner; the class has 6 or 12, 1 to 2 m apart [3]." }
+frame = { value = [2.35, 0.24, 0.07, 0.28, 0.95], unit = "m", class = "photo", tier = "layout", evidence = "[2]: a truck's side plates: length, from the rail's middle, thickness, from and to." }
+top = { value = [0.62, 0.95, 1.15], unit = "m", class = "photo", tier = "cosmetic", evidence = "[2]: the plate over the wheels: width, from and to." }
+link = { value = [0.45, 0.44, 1.15, 1.45], unit = "m", class = "photo", tier = "cosmetic", evidence = "[2]: the block between a truck and the balance beam: along Y, along X, from and to." }
+balance = { value = [3.5, 0.55, 1.45, 2.0], unit = "m", class = "photo", tier = "layout", evidence = "[2]: the balance beam over two trucks: along Y, along X, from and to." }
+seat = { value = [0.7, 0.7, 2.0, 2.3], unit = "m", class = "photo", tier = "cosmetic", evidence = "[2]: the block under the sill beam: along Y, along X, from and to." }
+motor = { value = [0.17, 0.62, 0.315, 0.62], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a drive motor beside the truck, on its side away from the water or to it: radius, length, where it begins across, height." }
+buffer = { value = [0.16, 2.55, 3.2, 0.62, 0.36], unit = "m", range = 0.5, class = "photo", tier = "layout", evidence = "[2]: the end buffer: radius, from and to along Y from the leg, height, thickness of its plate. 26 m over the buffers; the class has 27 [3]." }
+[fine]
+wheel = { value = 20, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Sides of a wheel." }

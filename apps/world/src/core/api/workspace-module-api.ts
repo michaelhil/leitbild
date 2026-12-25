@@ -20,7 +20,7 @@ import {
   type ModuleResourceDescriptor,
   publishedContextSchema,
 } from '@leitbild/contracts'
-import { createModuleCapabilityRegistry } from '@leitbild/module-runtime'
+import { CAPABILITY_SCOPE_MISMATCH, createModuleCapabilityRegistry, isCapabilityScopeMismatch } from '@leitbild/module-runtime'
 import { isObj } from '@shared/components'
 import { mapSymbolsInput, mapSymbolsOutput, searchMapSymbols } from '../map-symbols/catalog.ts'
 import { z } from 'zod'
@@ -1341,8 +1341,8 @@ const worldCapabilities = createModuleCapabilityRegistry<SceneRegistry, Response
             const timer = setTimeout(callback, delayMs)
             return () => clearTimeout(timer)
           },
-          // Deleting the scene unloads it; removing its Workspace or stopping World closes the registry.
-          closed: () => registry.get(sceneId) !== runtime || registry.closing(),
+          // Deleting the scene unloads it, a reset begins it again; removing its Workspace or stopping World closes the registry.
+          closed: () => registry.get(sceneId) !== runtime || registry.resetting(sceneId) || registry.closing(),
         },
       })
       if (input.procedureRunId === undefined) return json({ result })
@@ -1503,7 +1503,7 @@ const invokeCapability = async (
 
   // Delete and arrange close the scene themselves; their own request is no request in flight.
   const release = invocation.resource?.type === 'world.scene' && capabilityId !== 'world.scene.delete' && capabilityId !== 'world.scene.arrange'
-    ? registry.acquireLease(requireSceneResource(invocation), 'api') : undefined
+    ? await registry.acquireRequestLease(requireSceneResource(invocation)) : undefined
   try {
     // The Host broker carries no role set. In a role scene it serves people only
     // the open scene controls and serves AI nothing scene-scoped.
@@ -1634,6 +1634,7 @@ export const handleWorldModuleApi = async (
     if (isQueryReadRefusal(error)) return apiError(error.status, error.code, error.message)
     if (isGuidanceFailure(error)) return apiError(error.status, error.code, error.message)
     if (isCapabilityRejection(error)) return apiError(error.status, error.code, error.message)
+    if (isCapabilityScopeMismatch(error)) return apiError(400, CAPABILITY_SCOPE_MISMATCH, error.message)
     if (isRoleGateRefusal(error)) return apiError(error.status, error.code, error.message, error.details)
     if (error instanceof Error && 'code' in error && error.code === 'storage_budget_exceeded') return apiError(507, 'storage_budget_exceeded', error.message)
     if (error instanceof Error && 'code' in error && error.code === 'history_unavailable') return apiError(503, 'history_unavailable', error.message)

@@ -1,0 +1,12 @@
+{
+  "format": "scene/1",
+  "id": "halden-harbour-afloat",
+  "label": "Halden harbour: at the quays",
+  "about": "A barge with a cable turntable at the inner cargo quay and a cargo ship at the export quay.",
+  "place": {"lon": 11.3745, "lat": 59.1178},
+  "conditions": {},
+  "parts": {
+    "barge": {"is": "turntable-barge", "label": "Barge with a cable turntable", "at": {"pos": [5.4, -64.5, 0], "turn": 202.8}},
+    "ship": {"is": "container-feeder-ship", "label": "Cargo ship at the export quay", "at": {"pos": [94.7, -114, 0], "turn": 225.7}}
+  }
+}

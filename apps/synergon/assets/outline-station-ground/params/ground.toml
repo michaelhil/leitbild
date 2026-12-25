@@ -1,0 +1,19 @@
+# The ground of the station LD-01. x to the east, y to the north from the middle of the reactor vessel. Lists name their numbers in the evidence, in order. "Own" means our
+# own choice with no source behind it. No plan of a real site was followed.
+
+[ground]
+land = { value = [-250, 150, -150, 600], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from and to along x, then y." }
+sea = { value = [-330, -250], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far the drawn water reaches, from and to along x." }
+level = { value = [-0.15, 1, -2], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: upper side of the ground, a little under the floors; its thickness; level of the sea." }
+tower = { value = 22.25, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the hole for the round tower." }
+houses = { value = [-1, 27.05, -45.05, 31.05, -10], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own places of the auxiliary building: south part from, east side, south side, north side, north part from." }
+hall = { value = [-16.05, 36.05, 31.05, 148.05], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own place of the turbine building: from and to along x, then y." }
+road = { value = [0.12, 24], unit = "ratio", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: thickness of a road; sides of its round corners." }
+
+[plain]
+annex = { value = [[27.2, 47, -38, 10, 16.5], [27.2, 67, 10, 31, 25], [36.2, 67, 31, 85, 25]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Three parts of the annex: from and to along x, then y, height; heights published, outlines calculated." }
+houses = { value = [[82, 110, 28, 49, 6.5], [-17, 37, -67, -45.2, 10], [-245, -215, 55, 95, 8], [-150, -138, -60, -20, 5], [77.5, 101.5, 388, 400, 4.5]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Diesel house, house for radioactive waste, pump house at the sea, visitors, control house of the yard: the same order; own but for the height of the first." }
+tanks = { value = [[-30, 19, 8.65, 13], [-26, 52, 6.7, 13], [-56, 158, 7.85, 9.6], [-76, 158, 6.4, 9.6], [75, 60, 4.25, 6.7], [120, 32, 3.8, 6.2], [120, 45, 3.8, 6.2]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Tanks: water for cooling the containment, condensate, two for fire water, clean water, two for diesel fuel: place, radius, height. Volumes of the first five published, places own." }
+rim = { value = [0.4, 0.5], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: width and height of the rim of a roof." }
+yard = { value = [-8.5, 107.5, 309, 495], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the gravel of the switchyard: from and to along x, then y." }
+park = { value = [50, 110, -135, -100], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: car park, the same order." }

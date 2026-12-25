@@ -9,7 +9,7 @@ evidence = "Own engineering judgement; read from no source."
 
 [properties]
 # the wheel, fitted to two points of a published air test (source [11] of the pump); seven more points check it
-jet-share = { value = 2.01, allowed = [1.8, 2.2], label = "Push of the jets, as a multiple of one that is only stopped", class = "computed", evidence = "Fitted to 21.1 kW at 1,818 rpm and 16.2 kW at 3,601 rpm, for the whole air flow. The seven other points lie within 12 %. Air of 20 °C and 345 kPa absolute is our own reading of the report." }
+jet-share = { value = 2.01, allowed = [1.8, 2.2], label = "Push of the jets, as a multiple of one that is only stopped", class = "computed", evidence = "Fitted to 21.1 kW at 1,818 rpm and 16.2 kW at 3,601 rpm, for the whole air flow. The seven other points lie within 12 %. Air of 20 °C and 345 kPa absolute is our own reading of the report on the air tests ([11] in the sources of the pump)." }
 run-away-share = { value = 0.362, allowed = [0.33, 0.4], label = "Speed of the rim at which the jets push no more, as a share of theirs", class = "computed", evidence = "From the same two points." }
 jet-pressure = { unit = "MPa", label = "Steam that leaves a nozzle to the open air: pressure in front, absolute", class = "computed", evidence = "Points of the table below.", value = [0.3, 0.6, 1, 2, 4, 6, 7, 8] }
 jet-speed = { unit = "m/s", label = "The same: speed of the jet", class = "computed", evidence = "Own sum with steam tables, without losses: the heat the steam gives up on its way to 0.1 MPa. The two constants of the wheel hold the losses.", value = [612, 781, 884, 1004, 1101, 1146, 1160, 1171] }
@@ -25,7 +25,7 @@ climb-time = { value = "15 s", allowed = [10, 30], label = "Time in which the go
 supply-time = { value = "15 s", allowed = [8, 30], label = "Steam supply valve from shut to open", evidence = "Own choice; motor-driven valves of this size take 10 to 30 s." }
 supply-wide = { value = 4.5, allowed = [2, 10], label = "Supply valve and trip valve, open: how many times wider than the governor valve", evidence = "Own choice, from the pipe drawn." }
 trip-falls = { value = "0.3 s", allowed = [0.1, 0.5], label = "Trip valve from open to shut", evidence = "Own choice; such valves fall shut in well under a second." }
-trip-climbs = { value = "8 s", allowed = [5, 30], label = "Trip valve from shut to open again, by its motor", class = "decided", evidence = "As the trip valve of this library." }
+trip-climbs = { value = "8 s", allowed = [5, 30], label = "Trip valve from shut to open again, by its motor", class = "decided", evidence = "As the trip-and-throttle valve of this library." }
 # the water in the cold line
 water-in-line = { value = "100 kg", unit = "kg", allowed = [0, 150], label = "Water in the cold steam line at the start", class = "computed", evidence = "Own sum: about what the steam leaves behind when it warms 50 m of cold 4 inch pipe. No report states an amount. With 80 kg or less the wheel runs fast but does not trip." }
 water-flow = { value = "15 kg/s", unit = "kg/s", allowed = [5, 25], label = "Water through the open governor valve", evidence = "Own choice. With 25 kg/s the first start does not trip." }

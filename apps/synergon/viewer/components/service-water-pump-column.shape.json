@@ -1,0 +1,9 @@
+{"parts":{
+"C_column_1_pipe paint_column":[4.5725,0,0,-1.6625,0.0417,0.0417,0.4603,0,0,0],
+"C_column_1_bearing_star cast_iron":[0.41103,0,0,-0.9,0.0679,0.0679,0.0129,0,0,0],
+"C_column_1_bearing_star rubber_black":[0.1231,0,0,-0.9,0.0179,0.0179,0.0399,0,0,0],
+"C_column_1_joint_bolts stud_steel":[0.20823,0,0,-2.3861,0.1281,0.1281,0.0034,0,0,0],
+"C_column_1_shaft machined_steel":[0.34212,0,0,-1.4125,0.0013,0.0013,0.4477,0,0,0],
+"C_column_1_shaft_sleeve stainless":[0.10506,0,0,-0.9,0.0113,0.0113,0.0501,0,0,0],
+"C_column_1_shaft_joint machined_steel":[0.19073,0,0,-2.175,0.0178,0.0178,0.0653,0,0,0]},
+"materials":{"paint_column":"d81a271121f4","cast_iron":"08434ad28650","rubber_black":"7eeb8ee75bce","stud_steel":"f93ff7ef598c","machined_steel":"c6fd64794037","stainless":"df6d1da2aea8"}}

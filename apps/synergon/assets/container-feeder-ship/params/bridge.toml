@@ -1,0 +1,12 @@
+# The wheelhouse inside: one console, and the places a person looks from.
+
+[bridge]
+console = { value = [[13.75, 14.45, -3.2, 3.2, 21.1, 22.0]], unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the console under the front windows; nothing else is drawn inside." }
+
+[eye]
+conning = { value = [13.35, 0, 22.8], unit = "m", range = 1.0, label = "Eye at the conning place: from the transom, to port, above the design waterline", class = "photo", tier = "critical", evidence = "The wheelhouse's floor is measured on the sheet's side view [1] at 21.1 m above the design waterline; a standing eye is 1.7 m above it, on the centreline behind the console. No document gives the height of eye; it is known to about a metre." }
+wing = { value = [12.0, 10.7, 22.8], unit = "m", range = 1.0, label = "Eye at the end of the port wing: from the transom, to port, above the design waterline", class = "photo", tier = "layout", evidence = "At the outer end of the port wing, leaning on its bulwark, from where the ship's side is seen down to the water; the starboard one is its mirror image." }
+down = { value = 4, unit = "deg", range = 4, label = "How far the officer at the conning place looks down", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: so that the boxes on deck and the horizon are both in the picture." }
+across = { value = 90, unit = "deg", range = 10, label = "Picture from the conning place, from side to side", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+tall = { value = [50, 66], unit = "deg", range = 10, label = "Picture from the conning place, lowest and highest angle up and down", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+

@@ -1,8 +1,8 @@
 ---
 title: "Wheel loader: measurements and accuracy"
 tldr: Outside sizes, weights, speeds and forces are published and met, most within 10 mm. Forms are read off a scale drawing and photographs. The pins of the arms are worked out so that the published table comes out. Gearbox, pumps, most of the engine and everything no picture shows are our own design, and each such number says so.
-status: draft
-updated: 2026-12-15
+status: living
+updated: 2026-12-24
 order: 3
 tags: [wheel-loader, measurement, accuracy, sources]
 ---
@@ -19,13 +19,16 @@ tags: [wheel-loader, measurement, accuracy, sources]
 
 ## How each number is known
 
-Every number of the model stands in `assets/wheel-loader/params/*.toml` with its class, its range where one can be given, and its evidence. Counted on 2026-12-15, after the join:
+Every number of the model stands in `assets/wheel-loader/params/*.toml` with its class, its range where one can be given, and its evidence. Counted in the build of 2026-12-24:
 
 | Class | Records | Means here |
 |---|---|---|
 | document | 186 | stated in the data sheet, or read off its scale drawing |
-| photo | 84 | worked out from the maker's photographs |
-| assumed | 401 | ours: a form no source shows, a thickness, a radius, how finely something round is drawn, which way a part comes off |
+| photo | 4 | measured in one of the maker's photographs, with the scale it was measured by stated |
+| assumed | 485 | ours: a size set by eye from the maker's photographs, a form no source shows, a thickness, a radius, how finely something round is drawn, which way a part comes off |
+
+Until 2026-12-24 the table had 84 records under photo and 405 under assumed. Eighty of the 84 named no calculation: each is a size set by eye from a photograph. They are now classed as assumed. No value and no range changed.
+The four that stay are the two steps of the right ladder, the orange loop over them and its feet: measured in a photograph taken square from the right, scaled by the two pins beside it.
 
 The facts about the machine (weights, speeds, pressures, what to check before driving) stand apart, in the shared library, with 25 numbered sources. The component page shows
 them at each value. The numbers in brackets here are those of that list:
@@ -65,12 +68,14 @@ Measured in the built file of the frozen plain model. The pins were fitted to mo
 **How the machine behaves** was held against 20 lines of the yardstick; all are inside their limits (`bun simulations/wheel-loading/table.ts` prints them, each marked *fitted* or *held back*).
 Held back, so a real test: tyre tracks, the good bucket, spinning wheels and their two cures, what spills, braking, the short round.
 Fitted: time to raise the arms, speeds in the gears, the tipping loads straight and at full bend. The published tipping load at 35° was not used and comes out right, 21.15 t.
+The yardstick had 24 driving tests (D1 to D24). The table prints D1 to D21 without D13; what became of D22 to D24 is not recorded.
 One line, a bent machine at the heap (D13), was not made, and the line for a bucket rolled back at once (D10) always arrives at walking pace, so it does not see that a fast one fills ([known weaknesses](driving-and-lessons.md#within-what-limits-it-is-honest)).
 
 ## What is read off drawing and photographs
 
 Outlines of frames, arms, crank, links, cab, hood and mudguards; places of lamps, rails, ladders, hinges and holes; the wheel's bowl and bolts; the tread; the tail in its four layers;
 the inside of the cab as far as the photographs from the open door show it. By our own ranges good to about 20 mm where the drawing shows it and 30 mm from photographs, at worst some 40 and 70 mm.
+Nearly all sizes from photographs are set by eye, so their ranges are our judgment and not the spread of a measurement.
 
 Small things that are not right, seen only from near:
 

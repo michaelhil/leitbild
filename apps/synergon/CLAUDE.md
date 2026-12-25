@@ -17,6 +17,7 @@ bun install                  # the only install step
 bun run build                # parameters + sources -> assets/rig-b/build/rig-b.glb + manifest
 bun run check                # every check, stops at the first failure (--run-on: all), about 30 min; at most once per release
 bun run check --short        # the fixed short check of every commit on a branch, 6 to 7 min; --asset <id> adds that asset's row
+bun run check --walks        # once after each release: links, moves and driving of every component, about 15 min
 bun run render --set sheet   # contact sheet (also: ortho, ids, groups, matched, focus, wiki)
 bun run serve                # viewer and API at http://127.0.0.1:4173/
 bun run wiki index|lint|build
@@ -34,7 +35,7 @@ a whole `bun run check` matches its files, its `dist/`, Bun and Chrome.
 A commit on a branch that touches only `worlds/norway`, `packages/ground`, the street engine (`packages/street` of the house) or `shared/pose.ts` needs `bun run check --worlds` (owner, 19 December 2026): the type check, the shared, ground, Norway and worlds tests, every asset's component.toml against the component package, the banned-names scan and the worlds' page, about 1.5 minutes. It is a partial run: its receipt never counts for a release. `--short` runs all of it too.
 
 Synergon lives in Leitbild's repository as `apps/synergon` (one home, 21 December 2026). A change to a package Synergon uses
-(`../../packages/components`, `../../packages/street`, `../../packages/map`) or to a root file of the install needs both short checks: this one and
+(`../../packages/components`, `../../packages/street`, `../../packages/map`, `../../packages/sea`) or to a root file of the install needs both short checks: this one and
 Leitbild's `bun run check:short` at the root. Leitbild's own checks, receipt and release leave this folder to this one.
 
 ## Rules that are easy to break

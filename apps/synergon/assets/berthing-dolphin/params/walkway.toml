@@ -1,0 +1,18 @@
+# The walkway. Metres in the dolphin's frame. Two lattice girders that serve as railings, as seen from above at one crossing [3].
+
+[walkway]
+span = { value = [3.4, 26.7], unit = "m", label = "Walkway, from and to, from the middle of the cap", range = 1.5, class = "document", tier = "critical", evidence = "[1] The mapped wall begins 26.1 m from the middle of the inner dolphin, whose own middle is 28.6 m from the outer one's. So one walkway serves both: 0.6 m onto the wall, or 2.1 m onto the next cap. It begins 0.6 m in from this cap's edge." }
+half = { value = 0.7, unit = "m", range = 0.1, class = "photo", tier = "critical", evidence = "[3] About 1.3 to 1.6 m wide; the drawing asks for 1.5 m at least [2]. Half the way between the girders." }
+levels = { value = [3.85, 4.95], unit = "m", label = "Walkway's floor and handrail over the sea", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its floor lies on the girders, which rest on the cap; the girders' top chord is a railing of 1.1 m." }
+under = { value = 0.14, unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far the girders reach under the floor; its grating lies on their lower chords." }
+middle = { value = 4.4, unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the middle rail." }
+steel = { value = [0.1, 0.06, 0.03], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a chord, an upright, a slanting tube's radius." }
+bays = { value = 17, unit = "count", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: fields of a girder, about as long as it is high." }
+grating = { value = [0.04, 0.1, 0.012], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its thickness, from bar to bar, a bar's width. Real gratings are finer." }
+bearers = { value = 5, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: bars along the walkway." }
+close = { value = 1, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "1: the bars of the grating are drawn; 0: a plain sheet." }
+foot = { value = [0.16, 0.03], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a foot's width, its plate's thickness." }
+far = { value = 3.2, unit = "m", range = 0.3, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The deck of the guide wall it leads to (this library's). Where it lands on another dolphin's cap, 0.3 m higher, its feet stand in the cap." }
+step = { value = [0.28, 0.03], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how deep a step is, its sheet." }
+near_steps = { value = 1, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: one step up from the cap." }
+far_steps = { value = 2, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: two steps down to the guide wall." }

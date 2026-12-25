@@ -1,0 +1,53 @@
+# What the run of the lead vessel needs beside the vessel: the lead circuit, the pump's curves, the heat after the reactor is off, the hole of the second start, and what only the
+# picture needs. The circuit's numbers are those with which LFR-01, our own simulated plant, calculates its own; they are written again here, and the run is held against
+# that plant's results (model.test.ts).
+label = "Lead circuit in the vessel"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+# the pumps
+head-curve = { value = [1.97, 1.76, 1.43, 1.09, 0.90, 0.73, 0.50, 0.22, -0.13, -0.48, -0.85, -1.22, -1.50, -2.12, -2.33, -2.29, -2.18, -2.04, -1.90, -1.74, -1.48, -1.04, -0.94, -0.99, -0.69, -0.53, -0.34, -0.13, 0, 0.08, 0.19, 0.35, 0.52, 0.76, 1.16, 1.68, 2.18, 2.49, 2.82, 2.99, 2.99, 2.86, 2.64, 2.45, 2.35, 2.25, 2.15, 2.10], label = "Pressure of the pump for every way of flowing and turning, in steps of 7.5 degrees", class = "decided", evidence = "As the plant simulation. The angle's tangent is the share of flow over the share of speed; 45 degrees is full flow at full speed, 90 a standing wheel with lead forwards, 270 with lead backwards. A classic set of curves for water pumps of this kind, written down from memory; nobody has held it against the printed table yet." }
+torque-curve = { value = [1.49, 1.25, 0.96, 0.79, 0.72, 0.62, 0.50, 0.30, 0.06, -0.28, -0.65, -1.05, -1.56, -2.41, -2.75, -2.80, -2.74, -2.62, -2.44, -2.26, -2.04, -1.92, -1.88, -1.73, -1.42, -1.23, -0.93, -0.63, -0.47, -0.22, 0, 0.28, 0.53, 0.83, 1.22, 1.64, 2.08, 2.45, 2.69, 2.70, 2.64, 2.41, 2.11, 1.85, 1.67, 1.55, 1.52, 1.52], label = "Torque on its wheel for the same", class = "decided", evidence = "As the curve of the pressure." }
+head-pressure = { value = "140 kPa", unit = "kPa", label = "Pressure a pump gives at full flow", class = "decided", evidence = "As the plant simulation." }
+drag-share = { value = 0.02, label = "Drag of the bearings, share of the usual torque", class = "decided", evidence = "As the plant simulation." }
+most-torque = { value = 1.85, label = "Torque the drive gives at most, share of the usual", class = "decided", evidence = "As the plant simulation." }
+drive-rate = { value = "0.1 1/s", unit = "1/s", label = "How fast a drive speeds its pump up, share of full speed", class = "decided", evidence = "As the plant simulation." }
+slowing-rate = { value = "0.05 1/s", unit = "1/s", label = "How fast a drive lets it slow down", class = "decided", evidence = "As the plant simulation. Faster, and the high cold lead would run back through the steam generators." }
+slow-speed = { value = "20 %", unit = "%", label = "Slow speed of the pumps, once the reactor is off", class = "decided", evidence = "As the plant simulation." }
+# the lead circuit
+loss-power = { value = 1.9, label = "How the pressure lost grows with the flow: to this power", class = "decided", evidence = "As the plant simulation. A little less than the square." }
+generator-height = { value = "2.5 m", unit = "m", label = "Middle of the steam generators above the middle of the fuel", class = "decided", evidence = "As the plant simulation." }
+outlet-height = { value = "1.2 m", unit = "m", label = "Outlets of the pumps above the middle of the fuel", class = "decided", evidence = "As the plant simulation." }
+fuel-height = { value = "1.4 m", unit = "m", label = "Middle of the fuel above the lowest point of the vessel", class = "decided", evidence = "LFR-01, layout to scale." }
+hot-area = { value = "13 m2", unit = "m2", label = "Surface of the hot lead", class = "computed", evidence = "As the plant simulation." }
+cold-area = { value = "13 m2", unit = "m2", label = "Surface of the cold lead", class = "computed", evidence = "As the plant simulation." }
+core-inertia = { value = "2.5 1/m", unit = "1/m", label = "Length over cross-section of the way through the core", class = "computed", evidence = "As the plant simulation. It says how hard the lead is to stop." }
+leg-inertia = { value = "40 1/m", unit = "1/m", label = "The same for the way through one steam generator and its pump", class = "computed", evidence = "As the plant simulation." }
+leg-mass = { value = "8225 kg", unit = "kg", label = "Lead between a steam generator and the outlet of its pump", class = "computed", evidence = "As the plant simulation." }
+bottom-mass = { value = "218000 kg", unit = "kg", label = "Lead in the bottom of the vessel", class = "computed", evidence = "As the plant simulation." }
+hot-steel = { value = "20000 kJ/K", unit = "kJ/K", label = "Heat that the steel in the hot lead holds", class = "computed", evidence = "As the plant simulation." }
+cold-steel = { value = "10000 kJ/K", unit = "kJ/K", label = "The same in the cold lead", class = "computed", evidence = "As the plant simulation." }
+bottom-steel = { value = "11500 kJ/K", unit = "kJ/K", label = "The same in the bottom", class = "computed", evidence = "As the plant simulation." }
+leg-steel = { value = "750 kJ/K", unit = "kJ/K", label = "The same behind one steam generator", class = "computed", evidence = "As the plant simulation." }
+lead-heat = { value = "0.146 kJ/(kg.K)", unit = "kJ/(kg.K)", label = "Heat a kilogram of lead takes for each degree", class = "decided", evidence = "As the plant simulation." }
+# the core and the steam generators, in a much simpler way than the plant has them
+core-store = { value = "9000 kJ/K", unit = "kJ/K", label = "Heat that the fuel and the lead in the core hold", class = "assumed", evidence = "Own, so that the outlet follows the plant." }
+fuel-time = { value = "6 s", unit = "s", label = "Time in which the fuel gives the lead two thirds of the heat it holds", class = "assumed", evidence = "Own, so that the outlet follows the plant." }
+heat-times = { value = [0, 2, 3, 4, 5, 7, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 300, 420, 600, 900], label = "Seconds after the pumps stop", class = "computed", evidence = "Own choice of moments." }
+heat-shares = { value = [100, 100, 28.6, 16.4, 14.4, 12.2, 10.3, 8.5, 7.43, 6.21, 5.14, 4.5, 3.79, 3.36, 3, 2.79, 2.71, 2.5, 2.36, 2.14], label = "Heat of the core then, per cent", class = "computed", evidence = "What the plant simulation gives after all its lead pumps have stopped. The rods fall two seconds after them." }
+water-temperature = { value = "613 K", unit = "K", label = "The steam generators cool the lead towards", class = "assumed", evidence = "Own, so that the lead leaves them at 420 °C at full power." }
+cooling-shares = { value = [100, 100, 100, 100, 100, 100, 100, 40, 20, 12, 8, 6, 3, 2, 1, 1, 1, 1, 1, 1], label = "Heat the steam generators can take at those moments, per cent", class = "assumed", evidence = "Own, set so that the flow follows the plant: there the feedwater is cut back within the first minutes." }
+# the leak
+hole = { value = "200 mm", unit = "mm", label = "Hole in the vessel in the second start", class = "assumed", evidence = "Own, and far larger than a crack would be, so that one need not wait for hours." }
+hole-share = { value = 0.6, label = "Flow through it, share of the frictionless one", class = "assumed", evidence = "The usual number for a hole with sharp edges, from memory." }
+# what only the picture needs
+bead-speed = { value = "0.6 m/s", unit = "m/s", label = "Beads: speed at full flow", class = "assumed", evidence = "Own choice, so that an eye can follow them." }
+bead-step = { value = "300 mm", unit = "mm", label = "Beads: from one to the next", class = "assumed", evidence = "The size of the model." }
+rod-time = { value = "3 s", unit = "s", label = "Time a rod takes to go in", class = "decided", evidence = "As the plant simulation." }
+gap-top = { value = "1162.6 mm", unit = "mm", label = "Where the round bottom of the vessel ends, above its lowest point", class = "computed", evidence = "The size of the model." }
+gap-low = { value = "-190 mm", unit = "mm", label = "Lowest point of the gap, from the same point", class = "computed", evidence = "The size of the model." }
+leak-travel = { value = "3960 mm", unit = "mm", label = "How far the lead in the gap can rise in the picture above that", class = "assumed", evidence = "The size of the model." }

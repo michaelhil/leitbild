@@ -1,9 +1,11 @@
-// How high a railway track lies. It is drawn as flat pieces, a dark band for the sleepers and a rail on each side of its middle. Laid on the
+// How high a railway track lies. It is drawn as flat pieces, a band of ballast and a rail on each side of its middle; near by with its sleepers. Laid on the
 // ground of its middle alone, one of the two rails sank wherever the ground falls across the line (12 % of the track at Ski, 9 % at Sandvika).
 import type { P } from "./data.ts";
 /** m: half the band of the sleepers, the middle of a rail from the track's, how high the band and the rails stand over the bed, a near piece's
  * length, the most the bed is lifted over the ground of its middle, and how far the band's edge may stand over the ground without ballast under it. */
-export const TRACK = { half: 1.25, rail: .75, band: .1, top: .2, piece: 3, lift: .5, clear: .25 };
+export const TRACK = { half: 1.25, rail: .75, band: .1, top: .2, piece: 3, lift: .5, clear: .25, /** m from one sleeper to the next, half of one along the track, and its top over the bed. */ every: .6, sleeper: .12, tie: .15 };
+/** Where sleepers lie on a piece from `s` to `t` metres of its line, metres from the piece's beginning: evenly along the whole line, whatever pieces it is cut into. */
+export const sleepers = (s: number, t: number): number[] => { const out: number[] = []; for (let k = Math.ceil(s / TRACK.every - 1e-9); k * TRACK.every < t - 1e-9; k++) out.push(k * TRACK.every - s); return out; };
 const AROUND: P[] = Array.from({ length: 8 }, (_, k) => [Math.cos(k * Math.PI / 4) * TRACK.half, Math.sin(k * Math.PI / 4) * TRACK.half]);
 /** The bed's height at a place of the line: the highest ground within half a sleeper of it, but no more than `lift` over its middle. That is a
  * slope of 40 %; what stands higher is a wall or a cutting beside the line (9 m at Lysaker), not what it lies on. It asks for no direction, so

@@ -1,0 +1,7 @@
+import { expect, test } from "bun:test"; import { lonLat, mercator } from "../../packages/ground/frame.ts"; import { Course, courseIn } from "./course.ts"; import { wireAside } from "./trackway.ts";
+const flat = (e: number) => Array.from({ length: 601 }, (_, i) => [...lonLat(...mercator(e, 6_550_000 + i * 5)), 40]).flat(), mast = (id: string, m: number, faces: 1 | -1) => ({ id, track: "a", m, faces, boards: [["red"]] });
+const line = (masts: object[], beside?: number) => new Course(courseIn({ type: "line", tracks: { a: { long: 3000, at: flat(250_000) }, ...(beside === undefined ? {} : { b: { long: 3000, at: flat(250_000 + beside) } }) }, spans: [], masts, gates: [] })!);
+test("on the way to a signal the wire's masts stand on the other side of the track from it, whichever way it is read", () => {
+  const c = line([mast("on", 1500, 1), mast("back", 1700, -1)]); for (const m of [720, 1000, 1440, 1500]) expect(wireAside(c, "a", m)).toBe(-3.1); for (const m of [1700, 1800, 2400]) expect(wireAside(c, "a", m)).toBe(3.1); expect(wireAside(c, "a", 300)).toBe(3.1); expect(wireAside(c, "a", 1600)).toBe(3.1);
+});
+test("a mast never stands on the track beside it: with lamps on the only free side it stands further out, and just before them there is none", () => { expect(wireAside(line([mast("on", 1500, 1)], -4.5), "a", 1200)).toBe(5.2); expect(wireAside(line([mast("on", 1500, 1)], -4.5), "a", 1470)).toBe(0); expect(wireAside(line([], 4.5), "a", 1200)).toBe(-3.1); });

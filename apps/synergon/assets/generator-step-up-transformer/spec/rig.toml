@@ -1,0 +1,58 @@
+# One of the three single-phase transformers between a power station's generator and the grid, on its oil pit and beside its fire wall. Fictional: sized between two
+# published units, drawn from no real one. Its facts are the shared component's (packages/components/src/common/generator-step-up-transformer).
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the ground in the middle of the transformer. X points from the generator to the grid, Y to the left.
+# A unit draws the fire wall on its left only: where several stand side by side, each wall is drawn once.
+
+asset = "generator-step-up-transformer"
+title = "Generator step-up transformer"
+frame = "Metres, right-handed, Z up. The origin is on the ground in the middle of the transformer; X points from the generator's side to the grid's side."
+groups = ["transformer"]
+stage = { min = [-8.5, -6, -1], max = [8.5, 6.5, 10.5] }
+
+[budget]
+triangles = 40000
+primitives = 40
+
+[materials]
+tank_grey = { color = "#8d989c", metallic = 0.1, roughness = 0.55 }
+rib_grey = { color = "#7c878b", metallic = 0.1, roughness = 0.6 }
+cooler_grey = { color = "#a9b2b4", metallic = 0.2, roughness = 0.55 }
+dark_metal = { color = "#3a4145", metallic = 0.3, roughness = 0.55 }
+porcelain = { color = "#8a5a3f", roughness = 0.35 }
+bright_metal = { color = "#c9cdd0", metallic = 0.5, roughness = 0.35 }
+winding_copper = { color = "#b9794a", metallic = 0.25, roughness = 0.55 }
+core_iron = { color = "#5e6468", metallic = 0.3, roughness = 0.6 }
+cabinet_light = { color = "#c6c9c5", roughness = 0.6 }
+concrete = { color = "#a9a79f", roughness = 0.9 }
+stones = { color = "#87857d", roughness = 0.95 }
+
+[nodes]
+C_transformer = { label = "Generator step-up transformer", assembly = true }
+D_floor = { parent = "C_transformer", label = "Ground under the middle of the transformer" }
+C_tank = { parent = "C_transformer", group = "transformer", label = "Tank" }
+C_cover = { parent = "C_transformer", group = "transformer", label = "Cover with the necks of the bushings" }
+C_core_and_windings = { parent = "C_transformer", group = "transformer", label = "Core and windings" }
+C_high_voltage_bushing = { parent = "C_transformer", group = "transformer", label = "High-voltage bushing", pos = ["high.at[0]", "high.at[1]", "cover.top + cover.neck[2]"] }
+D_grid_side = { parent = "C_high_voltage_bushing", label = "Grid terminal, 420 kV", pos = ["0", "0", "high.long + high.cap[1] / 2"] }
+C_low_voltage_bushings = { parent = "C_transformer", group = "transformer", label = "Low-voltage bushings", pos = ["low.at[0]", "0", "cover.top"] }
+D_generator_side = { parent = "C_low_voltage_bushings", label = "Between the two generator terminals, 24 kV", pos = ["0", "0", "low.long + low.cap[1] / 2"] }
+C_neutral_bushing = { parent = "C_transformer", group = "transformer", label = "Neutral bushing", pos = ["neutral.at[0]", "neutral.at[1]", "cover.top"] }
+D_neutral = { parent = "C_neutral_bushing", label = "Neutral terminal", pos = ["0", "0", "neutral.long + neutral.cap[1] / 2"] }
+C_conservator = { parent = "C_transformer", group = "transformer", label = "Oil conservator" }
+C_coolers_left = { parent = "C_transformer", group = "transformer", label = "Coolers with their fans, left side" }
+C_coolers_right = { parent = "C_transformer", group = "transformer", label = "Coolers with their fans, right side" }
+C_cabinet = { parent = "C_transformer", group = "transformer", label = "Cabinet for fans, pumps and measurements" }
+C_pit = { parent = "C_transformer", group = "transformer", label = "Oil pit filled with stones", tags = ["surroundings"] }
+C_fire_wall = { parent = "C_transformer", group = "transformer", label = "Fire wall", tags = ["surroundings"] }
+
+# ---- the order in which it is taken apart (params/transformer.toml, at the end)
+[ways]
+C_high_voltage_bushing = { moves = "ways.high_voltage_bushing" }
+C_low_voltage_bushings = { moves = "ways.low_voltage_bushings" }
+C_neutral_bushing = { moves = "ways.neutral_bushing" }
+C_conservator = { moves = "ways.conservator" }
+C_coolers_left = { moves = "ways.coolers_left" }
+C_coolers_right = { moves = "ways.coolers_right" }
+C_cover = { moves = "ways.cover" }
+C_core_and_windings = { moves = "ways.core_and_windings" }

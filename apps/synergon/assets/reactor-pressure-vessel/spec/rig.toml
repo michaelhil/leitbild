@@ -11,30 +11,30 @@
 
 asset = "reactor-pressure-vessel"
 title = "Reactor vessel"
-frame = "Metres, right-handed, Z up. The origin is on the axis, at the top of the heated length of the fuel; X points along one outlet nozzle."
+frame = "Metres, right-handed, Z up. The origin is on the axis, at the top of the heated length of the fuel, 4.0 m below the upper face of the vessel's flange; X points along one outlet nozzle."
 groups = ["vessel", "internals", "core", "water"]
 stage = { min = [-5.0, -5.0, -7.8], max = [5.0, 5.0, 9.2] }
 
 [materials]
 vessel_steel = { color = "#8c9498", metallic = 0.35, roughness = 0.62 }   # forged steel, oxidised
 head_steel   = { color = "#7f8b92", metallic = 0.35, roughness = 0.58 }
-stud_steel   = { color = "#5d646a", metallic = 0.6, roughness = 0.45 }
-ring_silver  = { color = "#d5d8da", metallic = 0.8, roughness = 0.3 }
+stud_steel   = { color = "#8f9294", metallic = 0.75, roughness = 0.42 }
+ring_silver  = { color = "#c6cacd", metallic = 0.8, roughness = 0.32 }
 drive_paint  = { color = "#6f8794", metallic = 0.05, roughness = 0.55 }   # the drives: closed outlines, tinted so that nobody takes them for detail
 cable_dark   = { color = "#3d4348", metallic = 0.1, roughness = 0.7 }
 inner_steel  = { color = "#b4bbbf", metallic = 0.6, roughness = 0.42 }    # stainless steel of the barrel
 upper_steel  = { color = "#a5b3ba", metallic = 0.55, roughness = 0.42 }   # stainless steel of the upper internals
-shaft_steel  = { color = "#d0b47a", metallic = 0.4, roughness = 0.45 }    # shafts and rods are tinted, so that their way is seen
-rod_dark     = { color = "#8a5a2b", metallic = 0.3, roughness = 0.5 }
+shaft_steel  = { color = "#b8a57f", metallic = 0.45, roughness = 0.42 }    # shafts and rods are tinted, so that their way is seen
+rod_dark     = { color = "#7d6249", metallic = 0.3, roughness = 0.5 }
 fuel_low     = { color = "#9aa48f", metallic = 0.2, roughness = 0.5 }     # fuel, by thirds of its height: in the run each has its own temperature
 fuel_middle  = { color = "#9fa893", metallic = 0.2, roughness = 0.5 }
 fuel_top     = { color = "#a4ad97", metallic = 0.2, roughness = 0.5 }
 nozzle_steel = { color = "#c4c9cb", metallic = 0.7, roughness = 0.38 }    # ends and grids of an assembly
-water_down   = { color = "#5a8fb5", metallic = 0.0, roughness = 0.35 }    # water that comes in and goes down
-water_up     = { color = "#8db8d2", metallic = 0.0, roughness = 0.35 }    # water that comes up through the fuel
-water_top    = { color = "#c3dfec", metallic = 0.0, roughness = 0.2 }
-bead_white   = { color = "#f2f5f6", metallic = 0.0, roughness = 0.3 }
-concrete     = { color = "#a29f98", metallic = 0.0, roughness = 0.92 }
+water_down   = { color = "#5b8cab", metallic = 0.0, roughness = 0.45 }    # water that comes in and goes down
+water_up     = { color = "#8fb1c6", metallic = 0.0, roughness = 0.45 }    # water that comes up through the fuel
+water_top    = { color = "#b4cbd8", metallic = 0.0, roughness = 0.3 }
+bead_white   = { color = "#dfe0db", metallic = 0.0, roughness = 0.45 }
+concrete     = { color = "#8c8a84", metallic = 0.0, roughness = 0.95 }
 
 [nodes]
 C_reactor_pressure_vessel = { label = "Reactor vessel", assembly = true }
@@ -88,7 +88,7 @@ lower = "0"
 upper = "rods.travel"
 neutral = "rods.travel"
 kind = "adjustment"
-evidence = "assumed"
+evidence = "seen"
 locked = true
 [joints.J_rods_front]
 type = "prismatic"
@@ -99,7 +99,7 @@ lower = "0"
 upper = "rods.travel"
 neutral = "rods.travel"
 kind = "adjustment"
-evidence = "assumed"
+evidence = "seen"
 locked = true
 follows = { joint = "J_rods", points = [["0", "0"], ["rods.travel", "rods.travel"]] }
 [joints.J_shafts]
@@ -111,7 +111,7 @@ lower = "0"
 upper = "rods.travel"
 neutral = "rods.travel"
 kind = "adjustment"
-evidence = "assumed"
+evidence = "seen"
 locked = true
 follows = { joint = "J_rods", points = [["0", "0"], ["rods.travel", "rods.travel"]] }
 [joints.J_shafts_front]
@@ -123,7 +123,7 @@ lower = "0"
 upper = "rods.travel"
 neutral = "rods.travel"
 kind = "adjustment"
-evidence = "assumed"
+evidence = "seen"
 locked = true
 follows = { joint = "J_rods", points = [["0", "0"], ["rods.travel", "rods.travel"]] }
 [joints.J_level]

@@ -1,0 +1,128 @@
+# The containment of a power station with a pressurized water reactor of about 1,100 MW that cools itself without pumps: a steel vessel round the reactor and its loops,
+# a round concrete tower round the steel vessel, air between the two and a ring of water on top. Fictional: main sizes and floor heights are published ones, every place
+# inside is our own. The machines are not part of it: they stand beside it in a scene.
+#
+# Heights are above the ground outside. Does the value set fit together? (own arithmetic)
+#   the air's way   between the steel at 19.81 m and the concrete at 21.19 m lie 1.38 m: 0.35 m up along the steel, 0.92 m down behind a thin sheet, the rest walls.
+#   roof tank       radii 5.9 and 12.4 m, 7.8 m deep: 2,900 m3 of water.
+#   steam generator 22.46 m long, its foot at +1.8 m: its top is at +24.3 m, 13 m under the crane.
+#   heat            a steel wall of 39.6 m across and about 50 m in reach of the air has 6,200 m2 and its dome about 1,600 m2.
+label = "Containment and shield building"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+limits = { value = "A fictional building. Its main sizes and floor heights follow published figures; every place inside is our own choice. It is no drawing of a real plant, and nothing was calculated for strength, shielding, earthquake or fire.", label = "Our own, no real plant" }
+function = { value = "Keeps in what a broken pipe would let out, and gives its heat away by itself: steam condenses on the steel wall, air rises along the outside of it, and water runs down over it from the tank on the roof.", label = "What it does" }
+sources = { value = [
+  "[1] Regulator's review of a passive pressurized water reactor, chapter 6, https://www.nrc.gov/reading-rm/doc-collections/nuregs/staff/sr1793/, read",
+  "[2] Design document of a passive pressurized water reactor, chapter 3 on the containment, https://www.nrc.gov/docs/ML0715/ML071580883.pdf, extract",
+  "[3] The same design document, appendix 3H, https://www.nrc.gov/docs/ML1117/ML11171A441.pdf, extract",
+  "[4] Request for a change to the shield building, https://www.nrc.gov/docs/ML1613/ML16137A171.pdf, extract",
+  "[5] Letter on a plant of this type as it was built, https://www.nrc.gov/docs/ML2219/ML22196A094.pdf, extract",
+  "[6] Page on the roof tank of a plant of this type, https://www.world-nuclear-news.org, read",
+  "[7] The same design document, chapter 6 on emergency cooling, https://www.nrc.gov/docs/ML1117/ML11171A459.pdf, read",
+], label = "Sources" }
+# how big it is
+height = { value = "69.8 m", range = 1.5, label = "Height above the ground", class = "decided", evidence = "[5] 229 feet above the ground. [1] gives 83.3 m from the base, about 71 m above the ground." }
+diameter = { value = "44.2 m", range = 0.3, label = "Width of the tower", class = "document", evidence = "[4] outer radius 72 feet 6 inches." }
+wall = { value = "0.91 m", label = "Thickness of its concrete wall", class = "document", evidence = "[4] 3 feet." }
+steel-diameter = { value = "39.62 m", label = "Width of the steel vessel", class = "document", evidence = "[1] 130 feet." }
+steel-height = { value = "65.6 m", label = "Height of the steel vessel", class = "document", evidence = "[2] 215 feet 4 inches." }
+steel-wall = { value = "0.0445 m", label = "Thickness of the steel wall", class = "document", evidence = "[1] 1.75 inches; [2] says the same." }
+free-volume = { value = "58300 m3", range = 1000, label = "Free space inside", class = "document", evidence = "[1] 2.06 million cubic feet." }
+design-pressure = { value = "4.07 bar(g)", label = "Pressure the steel vessel is designed for", class = "document", evidence = "[1] 59 pounds on a square inch over the outside." }
+# its floors
+floor-1 = { value = "-5.2 m", label = "Loop floor", class = "document", evidence = "[2] level 83 feet." }
+floor-2 = { value = "2.2 m", label = "Maintenance floor", class = "document", evidence = "[2] level 107 feet 2 inches." }
+floor-3 = { value = "10.7 m", label = "Operating deck", class = "document", evidence = "[2] level 135 feet 3 inches." }
+crane-ring = { value = "39 m", label = "Rail of the polar crane", class = "document", evidence = "[2] level 228 feet." }
+# what it can do
+roof-water = { value = "2900 m3", range = 150, label = "Water on the roof", class = "computed", evidence = "Out of the drawn tank. [1] asks for at least 2,864 m3 that can be used; [6] speaks of about 3,000 t." }
+inner-water = { value = "2070 m3", range = 60, label = "Water in the tank inside", class = "document", evidence = "[7] 73,100 cubic feet; [1] says 2,093 m3." }
+air-inlets = { value = "236 count", label = "Slanting pipes that let the air in", class = "document", evidence = "[3] the later form of the tower." }
+crane-load = { value = "300 t", range = 30, unit = "t", label = "Load of the polar crane's main hook", class = "document", evidence = "[2] 300 tons; which ton is meant is not said." }
+hatches = { value = "2 count", label = "Large round hatches, each with a lock for people beside it", class = "document", evidence = "[2] 16 feet inside. Their direction was not found and is our own." }
+# asked for, and found in no open source
+roof-slope = { unit = "deg", label = "Slope of the roof" }
+# where the plant simulation LD-01 is not like it, as its own session confirmed on 24 December 2026; both sides change only knowingly
+simulation-differs = { value = [
+  "Steam generators: their tubes begin at the height of the hot leg; here about 3.6 m above it",
+  "Hot leg: 2.5 m above the middle of the core; here 4.4 m",
+  "Pressurizer: its foot 6.5 m above the middle of the core; here 8.5 m",
+  "Passive cooler: a cold column of 12 m; here it reaches 8.0 m above the hot leg. The lower figure was tried on 24 December 2026 and laid aside for now",
+  "Coolant pipes: 1.0 and 0.70 m wide inside; here 0.787 and 0.559 m",
+  "Water tank inside: no height of its own; here its floor is 0.9 m above the ground",
+  "Accumulators: none; here two of 56.6 m3",
+  "Cooling from outside by air and water: not in the simulation; here it is what the building is made for",
+], label = "Where the simulation of LD-01 differs", class = "decided", evidence = "Compared with the program of 24 December 2026. The building follows the published plant; the simulation follows later." }
+
+[types.floor-1]
+is = "machine-part"
+label = "Storey"
+[types.floor-1.properties]
+function = { value = "The lowest floor, where the pumps hang under the steam generators and the vessel stands in its pit." }
+material = { value = "Concrete; steel plate" }
+removable = false
+
+[types.floor-2]
+is = "machine-part"
+label = "Storey"
+[types.floor-2.properties]
+function = { value = "The floor for work on the machines, with one of the two hatches, and the large water tank round one steam generator." }
+material = { value = "Concrete; steel plate" }
+removable = false
+
+[types.floor-3]
+is = "machine-part"
+label = "Storey"
+[types.floor-3.properties]
+function = { value = "The floor from which the vessel is opened and fuel is moved. The steam generators and the pressurizer rise through it." }
+material = { value = "Concrete; steel plate" }
+removable = false
+
+[types.floor-4]
+is = "machine-part"
+label = "Storey"
+[types.floor-4.properties]
+function = { value = "The straight steel wall above the deck, inside the concrete tower. The crane runs on a ring on it." }
+material = { value = "Concrete; steel plate" }
+removable = false
+
+[types.roof]
+is = "machine-part"
+label = "Dome, air inlets and roof tank"
+[types.roof.properties]
+function = { value = "Air comes in at the ring of pipes, goes down behind a thin sheet, turns, rises along the warm steel and leaves through the opening in the middle of the water ring." }
+material = { value = "Steel dome; concrete tower and tank" }
+removable = false
+
+[types.crane]
+is = "machine-part"
+label = "Polar crane"
+[types.crane.properties]
+function = { value = "Turns under the dome and reaches every place on the operating deck." }
+material = { value = "Welded steel boxes, painted" }
+removable = false
+
+[types.trolley]
+is = "machine-part"
+label = "Trolley with the hook"
+[types.trolley.properties]
+material = { value = "Steel" }
+removable = false
+
+[parts]
+storey-1 = { is = "./floor-1", label = "Base and loop floor" }
+storey-2 = { is = "./floor-2", label = "Maintenance floor and water tank" }
+storey-3 = { is = "./floor-3", label = "Operating deck" }
+storey-4 = { is = "./floor-4", label = "Upper walls with the ring of the crane" }
+roof = { is = "./roof" }
+crane = { is = "./crane" }
+trolley = { is = "./trolley" }
+
+[carried.synergon]   # the scene it stands in with its machines (apps/synergon/scenes/standing.ts)
+scene = "1f0c5a52-7c1e-4b7a-9d53-0a6e2b9c4d04"

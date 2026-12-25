@@ -1,0 +1,213 @@
+# A Norwegian electric regional train of five cars, joined for good: people walk through it from end to end, and it is driven from either end. It is like the trains that run
+# from Oslo to the towns around it, and is none of them: fictional in name, colours and nose. Sizes, wheels, weight, power and pull are those of real ones, whose pages are the
+# sources; what no page gives is our own estimate and says so. For understanding, planning and practice; nobody learns to drive a train from it alone.
+#
+# Lengths along the train are told from the face of its front coupler. Car 1 leads. Seven bogies (a frame with four wheels) carry five cars: neighbours share one, but cars 2 and 3
+# have one each where they meet. So the train is a half of two cars and a half of three.
+#
+# Does the value set fit together? (own arithmetic)
+#   length      22.05 + 0.50 + 20.825 + 0.75 + 20.825 + 0.50 + 17.50 + 0.50 + 22.05 = 105.50 m.
+#   bogies      at 5.5, 22.3, 40.6, 46.9, 65.2, 83.2 and 100.0 m.
+#   weight      218 t empty over 14 axles is 15.6 t each; full, 247 t and 17.7 t, below the 18.5 the line allows.
+#   grip        240 kN on six driven axles that carry 98 t ask for a grip of 0.25: a dry rail gives 0.30, a wet one 0.15. In rain the wheels slip if it pulls in full.
+#   speeding up with 150 people, 0 to 100 km/h in 31 s and 450 m; to 200 in 104 s and 3.6 km. No page gives a time to compare.
+#   stopping    from 160 km/h in 1,160 m with the full brake, 830 m in an emergency. A sister's published emergency brake gives 834 m; ours is taken from it, so this proves little.
+label = "Electric regional train"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight."
+
+[properties]
+function = { value = "Carries people between a city and the towns around it. It takes its current from a wire over the track, and gives some back when it brakes.", label = "What it does" }
+make = { value = "Grovberg", label = "Make", class = "decided", evidence = "A fictional make and model that stands in for the real ones." }
+model = { value = "FREM 200", label = "Model", class = "decided", evidence = "Frem is Norwegian for forward. 200 is its top speed in km/h. A fictional make and model that stands in for the real ones." }
+drawn = { value = "Cars, bogies, doors and windows by the sizes of real ones. Nose, colours and the order of the seats are our own. The driver's desk has its handles, dial, screens and buttons where such trains have them, at sizes of our own. The passengers' rooms have seats, shelves, poles and light in plain shapes. The step under each door is drawn, but it stays in when the doors open. Cables, pipes and what is in the machine rooms are not drawn.", label = "What is drawn", class = "decided", evidence = "What is looked at from outside, from a seat and from the driver's place." }
+# what people look up first
+top-speed = { value = "200 km/h", unit = "km/h", label = "Top speed", class = "document", evidence = "[2] Where the line allows it: most lines in Norway do not." }
+seats = { value = "240 count", label = "Seats", class = "document", evidence = "[1] Two and two across." }
+folding-seats = { value = "28 count", label = "Of these, seats that fold up at the wall", evidence = "Own assumption: they are counted among the 240, and stand where bicycles, prams and wheelchairs go. Whether the real one's 240 count its folding seats, no page says clearly." }
+seats-by-car = { value = ["46 count", "60 count", "42 count", "50 count", "42 count"], label = "Seats in each car, from the front", class = "decided", evidence = "Own arrangement. Those in the last car are wider apart." }
+standing = { value = "128 count", label = "People standing, two on each square metre", class = "document", evidence = "[1] With the seats, 368 people." }
+length = { value = "105.5 m", label = "Length over the couplers", class = "document", evidence = "[1] [2] [3]" }
+width = { value = "3.2 m", label = "Width", class = "document", evidence = "[2] As its drawing has it." }
+height = { value = "4.38 m", label = "Height, with what lies on the roof", class = "document", evidence = "[2] The current collector lies within it when it is down." }
+mass = { value = "218000 kg", label = "Weight without people", class = "document", evidence = "[3] An enquiry into an accident states it for the empty train. An enthusiasts' page has 170 t and does not say for which version." }
+full-mass = { value = "247000 kg", label = "Weight with every seat taken and 128 standing", class = "computed", evidence = "Own sum: 368 people of 80 kg." }
+power = { value = "4500 kW", label = "Power at the wheels, at most", class = "document", evidence = "[1] [2] As much as sixty small cars." }
+lasting-power = { value = "3000 kW", range = 500, label = "Power it can keep up", class = "document", evidence = "[4] One enthusiasts' page only." }
+pull = { value = "240 kN", label = "Pull from standing", class = "document", evidence = "[1] [2] It holds up to 67 km/h; from there the power sets the limit." }
+service-brake = { value = "0.9 m/s2", range = 0.1, label = "Full service brake", evidence = "Own estimate between a sister's usual stop of 0.75 and its emergency brake of 1.26 [5]; the page leaves this one blank." }
+usual-brake = { value = "0.75 m/s2", label = "Brake at a usual stop", class = "document", evidence = "[5] A sister of five cars." }
+emergency-brake = { value = "1.25 m/s2", range = 0.1, label = "Emergency brake, dry rail", class = "document", evidence = "[5] A sister of five cars: 1.26 at speed. With magnets that grip the rail; that ours has them is our own estimate." }
+brake-build-up = { value = "4.8 s", label = "Until the service brake holds in full", class = "computed", evidence = "From the 2.4 s that count as lost [5]." }
+emergency-build-up = { value = "2.8 s", label = "Until the emergency brake holds in full", class = "computed", evidence = "From the 1.4 s that count as lost [5]." }
+parking-brake = { value = "115 kN", range = 20, label = "Parking brake holds", evidence = "Own estimate: on the steepest Norwegian lines, with something to spare." }
+# what holds it back
+standing-drag = { value = "1.5 kN", range = 0.4, label = "Resistance at any speed", class = "computed", evidence = "6.5 N for each tonne, as in the published formulas of three trains [6] [7]." }
+rolling-drag = { value = "0.013 kN/(km/h)", label = "Resistance that grows with speed", class = "computed", evidence = "From the same formulas, by length." }
+air-drag = { value = "0.00039 kN/(km/h)2", range = 0.0001, label = "Resistance that grows with the square of speed", class = "computed", evidence = "From the same formulas, by length and with a share for nose and tail. 19.7 kN in all at 200 km/h; right to about a quarter." }
+turning-parts = { value = 1.05, range = 0.02, label = "How much heavier it feels when it speeds up, for its turning parts", class = "document", evidence = "[5] A sister of five cars." }
+driven-weight = { value = "98000 kg", range = 6000, label = "Of the weight, on the six driven axles", evidence = "Own estimate: 16.3 t on a driven axle and 15.0 on another." }
+jerk = { value = "0.6 m/s3", range = 0.2, label = "How quickly the pull comes", evidence = "Own estimate: people who stand keep their footing." }
+# how it sounds: what the 3D world makes its tones of
+gear-ratio = { value = 4.5, range = 0.2, label = "Turns of a motor for one of its wheels", class = "computed", evidence = "Own sum: motors of this kind turn 5,200 times a minute at most, the wheel 1,153 times at top speed." }
+gear-teeth = { value = "20 count", range = 5, label = "Teeth on the motor's wheel of the gear", evidence = "Own estimate. No page gives them." }
+motor-poles = { value = "4 count", label = "Poles of a motor", evidence = "Own estimate: it fits the speed at which motors of this kind give their power." }
+switching = { value = "2000 Hz", range = 500, label = "How often the current of the motors is switched", evidence = "Own estimate: sisters abroad switch so often and start nearly without a sound. No page says it of the Norwegian ones." }
+# the line it stands under
+line-voltage = { value = "15 kV", label = "Voltage of the wire", class = "document", evidence = "[1] At 16.7 Hz, as in Norway, Sweden and Germany." }
+other-power = { value = "150 kW", range = 50, label = "Heating, air and light", class = "computed", evidence = "From a longer train's 230 kW [7], by length." }
+# cars and bogies, along the train
+cars = { value = "5 count", label = "Cars", class = "document", evidence = "[1] The type has five." }
+end-car = { value = "22.05 m", range = 0.05, label = "An end car, from the coupler's face", class = "computed", evidence = "Measured on a sister's published side view [2], set to the whole length." }
+middle-car = { value = "20.825 m", range = 0.05, label = "Cars 2 and 3, each", class = "computed", evidence = "From the same side view [2]." }
+short-car = { value = "17.5 m", label = "Car 4", class = "document", evidence = "[8] A middle car of the family." }
+gap = { value = "0.5 m", range = 0.02, label = "Between two cars over a shared bogie", class = "computed", evidence = "From the same side view [2]." }
+wide-gap = { value = "0.75 m", range = 0.02, label = "Between cars 2 and 3", class = "computed", evidence = "From the same side view [2]." }
+bogie-places = { value = ["5.5 m", "22.3 m", "40.6 m", "46.9 m", "65.2 m", "83.2 m", "100 m"], range = 0.1, label = "Middles of the bogies, from the front coupler", class = "computed", evidence = "From the same side view [2], made alike from both ends." }
+driven-bogies = { value = "3 count", label = "Bogies with motors: the first, the fourth and the last", class = "document", evidence = "[3] The enquiry's drawing of the train." }
+driven-wheelbase = { value = "2.5 m", label = "Between the axles of a driven bogie", class = "document", evidence = "[2] As its sheet has it." }
+other-wheelbase = { value = "2.75 m", label = "Between the axles of the others", class = "document", evidence = "[2] As its sheet has it." }
+wheel = { value = "0.92 m", label = "Wheel across, new", class = "document", evidence = "[1] [2] Worn, about 0.85." }
+gauge = { value = "1.435 m", label = "Between the rails", evidence = "The usual gauge in Norway." }
+tightest-curve = { value = "125 m", range = 25, label = "Tightest curve, radius", evidence = "Own estimate. A newer Norwegian train of the kind takes 100 m [9]." }
+s-curve = { value = "190 m", range = 40, label = "Tightest S-curve, radius: left and at once right, as over the points of a station", evidence = "Own estimate: the curve of small points in stations. A newer Norwegian train of the kind takes 150 m [9]." }
+machine-rooms = { value = "Cars 1, 3 and 5, on both sides of a passage. They make the current of the wire fit for the motors; the low floor leaves no room for it underneath.", label = "Machine rooms", class = "document", evidence = "[2] Closed rooms inside, by its plan." }
+gangways = { value = "Two sleeves between two cars that reach into each other: people walk through, and the cars turn against each other in a curve.", label = "Between the cars", class = "decided", evidence = "Own drawing. Real ones have bellows." }
+coupler = { value = "One at each end, joins two trains by itself when they touch: steel, air and wires in one.", label = "Couplers" }
+# doors and floors
+doors = { value = "10 count", label = "Doors on each side", class = "document", evidence = "[3] Its drawing numbers them 1 to 20. Another page has nine for one version [1]." }
+door-places = { value = ["10.2 m", "18.45 m", "26.35 m", "36.25 m", "51.25 m", "61.15 m", "69.25 m", "79.15 m", "87.05 m", "95.3 m"], range = 0.2, label = "Middles of the doors, from the front coupler", class = "computed", evidence = "From the same side view [2]." }
+door-width = { value = "1.3 m", label = "A door, clear", class = "document", evidence = "[2] As its sheet has it." }
+door-time = { value = "3 s", range = 1, label = "A door opens in", evidence = "Own estimate. The step comes out first." }
+low-floor = { value = "0.8 m", label = "Floor at the doors, above the rail", class = "document", evidence = "[1] [2]" }
+high-floor = { value = "1.18 m", label = "Floor over the bogies, above the rail", class = "document", evidence = "[1] [2]" }
+door-step = { value = "0.55 m", label = "Step that comes out, above the rail", class = "document", evidence = "[10] Norwegian platforms are 0.76 m when new, and many are lower." }
+# the driver
+drivers-place = { value = "One main handle for the right hand: forward to pull, back to brake. The air brake is on the left, the speed straight ahead, and under the foot a pedal that stops the train if nobody presses it. The same at both ends.", label = "Driver's place" }
+eye-height = { value = "2.45 m", range = 0.1, label = "Driver's eye above the rail", class = "computed", evidence = "Own sum: the cab's floor at 1.18 m and 1.27 m to the eye of one who sits." }
+first-sight = { value = "8 m", range = 1, allowed = [0, 15], label = "The nearest place on the track the driver sees, ahead of the nose", class = "decided", evidence = "The European rule asks for 15 m at most [11]." }
+mass-beside-parts = { value = "1000 kg", label = "Not among the parts: toilets, a lift for wheelchairs, water, sand", class = "computed", evidence = "What is left of the weight." }
+sources = { value = [
+  "[1] Norwegian encyclopaedia page on the five-car trains, https://no.wikipedia.org/wiki/Type_74_(motorvognsett), read",
+  "[2] Maker's data sheet of a sister of the same size, with drawings, https://www.stadlerrail.com/api/docs/x/dcf633deef/flirt-200_mtr_en.pdf, read",
+  "[3] Norwegian enquiry into an accident of 2012, https://www.era.europa.eu/system/files/2023-08/2013_02_Nykirke_eng-150212.pdf, read",
+  "[4] Enthusiasts' page, https://www.loco-info.com/view.aspx?id=14981, read",
+  "[5] Published brake figures of a sister of five cars, https://digitale-schiene-deutschland.de/Downloads/Technische%20Dokumentation/Gamma-Modelle%20Flirt3%20SFBW.pdf, read",
+  "[6] Course notes with the pull and resistance of a four-car sister, https://documents.epfl.ch/users/a/al/allenbac/www/documents/Fich0321.pdf, read",
+  "[7] Swedish study of what trains use, https://www.kth.se/polopoly_fs/1.179876.1600689818!/Menu/general/column-content/attachment/GT%20Energy%20consumption%20slutl.pdf, read",
+  "[8] Encyclopaedia page on the train family, https://en.wikipedia.org/wiki/Stadler_FLIRT, read",
+  "[9] Trade article on newer Norwegian regional trains, https://www.railvolution.net/news/coradia-nordic-emus-for-norske-tog, read",
+  "[10] Norwegian railway directorate on trains and platforms, https://www.jernbanedirektoratet.no/content/uploads/2025/03/KVU-okt-kapasitet-pa-regiontog_3.5_Vurdering-av-tiltak-kjoretoy-Norconsult.pdf, read",
+  "[11] European rule on what a driver must see, https://iapsam.org/PSAM13/program/Abstract/Oral/A-365.pdf, extract",
+], label = "Sources" }
+
+[carried.synergon]   # the heading it stands under
+group = "Railway"
+
+[types.end-car]
+is = "machine-part"
+label = "End car"
+[types.end-car.properties]
+function = { value = "A driver's place, machine rooms on both sides of a passage behind it, and seats. Both ends of the train are alike." }
+material = "Aluminium, glass"
+mass = { value = "35400 kg", range = 5000, evidence = "Own sum: body 25,200, machine rooms 8,000, coupler 600, desk 250, half a gangway 250, 44 seats of 25. The 44 are the mean of the two end cars: car 1 has 46 seats and car 5 has 42." }
+density = { value = "744 kg/m3", class = "computed", evidence = "35,400 kg over the 47.58 m³ its plain shapes hold: what is not drawn is weighed with them." }
+removable = false
+
+[types.toilet-car]
+is = "machine-part"
+label = "Car with a toilet"
+[types.toilet-car.properties]
+function = { value = "The floor is low at the doors and two steps higher over the bogies. A toilet in front, room for bicycles and luggage, and a current collector on the roof." }
+material = "Aluminium, glass"
+mass = { value = "26200 kg", range = 4000, evidence = "Own sum: body 24,200, two halves of gangways 500, 60 seats of 25." }
+density = { value = "629 kg/m3", class = "computed", evidence = "26,200 kg over the 41.68 m³ its plain shapes hold: what is not drawn is weighed with them." }
+removable = false
+
+[types.wheelchair-car]
+is = "machine-part"
+label = "Car for wheelchairs"
+[types.wheelchair-car.properties]
+function = { value = "The wide toilet and the places for wheelchairs stand on the low floor beside a door. Machine rooms in front." }
+material = "Aluminium, glass"
+mass = { value = "33750 kg", range = 5000, evidence = "Own sum: body 24,200, machine rooms 8,000, two halves of gangways 500, 42 seats of 25." }
+density = { value = "636 kg/m3", class = "computed", evidence = "33,750 kg over the 53.05 m³ its plain shapes hold: what is not drawn is weighed with them." }
+removable = false
+
+[types.short-car]
+is = "machine-part"
+label = "Short car"
+[types.short-car.properties]
+function = { value = "Three metres shorter than the other middle ones, with a toilet and the second current collector." }
+material = "Aluminium, glass"
+mass = { value = "22950 kg", range = 4000, evidence = "Own sum: body 21,200, two halves of gangways 500, 50 seats of 25." }
+density = { value = "661 kg/m3", class = "computed", evidence = "22,950 kg over the 34.74 m³ its plain shapes hold: what is not drawn is weighed with them." }
+removable = false
+
+[types.doors]
+is = "machine-part"
+label = "Doors"
+[types.doors.properties]
+function = { value = "Two on each side of a car, each of two leaves that move out and slide along the wall. A passenger opens one by a button once the driver has released that side; the train does not pull while one is open." }
+material = "Aluminium, glass"
+mass = { value = "1000 kg", range = 200, evidence = "The four doors of a car, 250 each with their drives and steps." }
+density = { value = "2660 kg/m3", class = "computed", evidence = "1,000 kg over the 0.38 m³ its plain shapes hold: what is not drawn is weighed with them." }
+removable = false
+daily-check = "They open, shut, and open again when something is in the way."
+
+[types.driven-bogie]
+is = "machine-part"
+label = "Driven bogie"
+[types.driven-bogie.properties]
+function = { value = "Four wheels in a frame that turns under the car, with a motor for each axle. It pulls, and when it brakes its motors give current back. The cars rest on it on air springs." }
+material = "Steel"
+mass = { value = "10000 kg", range = 1500, evidence = "With motors, gears and brakes." }
+density = { value = "7840 kg/m3", class = "computed", evidence = "10,000 kg over the 1.28 m³ its plain shapes hold: what is not drawn is weighed with them." }
+removable = false
+daily-check = "Wheels round and whole, nothing loose, sand for the rail."
+
+[types.bogie]
+is = "machine-part"
+label = "Bogie"
+[types.bogie.properties]
+function = { value = "Carries without pulling. Three of the four stand under the joint of two cars and carry an end of each." }
+material = "Steel"
+mass = { value = "7000 kg", range = 1000, evidence = "With brakes." }
+density = { value = "7890 kg/m3", class = "computed", evidence = "7,000 kg over the 0.89 m³ its plain shapes hold: what is not drawn is weighed with them." }
+removable = false
+daily-check = "Wheels round and whole, nothing loose."
+
+[types.current-collector]
+is = "machine-part"
+label = "Current collector"
+[types.current-collector.properties]
+function = { value = "An arm that air holds up against the wire. One is up, the other in reserve. Without it the train rolls, brakes and keeps its lights for a while, and pulls no more." }
+material = "Aluminium, carbon"
+mass = { value = "150 kg", range = 30 }
+density = { value = "9000 kg/m3", class = "computed", evidence = "150 kg over the 17 l its plain shapes hold: what is not drawn is weighed with them." }
+removable = false
+daily-check = "The carbon whole and thick enough."
+
+[parts]
+car-1 = { is = "./end-car", label = "Car 1" }
+car-2 = { is = "./toilet-car", label = "Car 2" }
+car-3 = { is = "./wheelchair-car", label = "Car 3" }
+car-4 = { is = "./short-car", label = "Car 4" }
+car-5 = { is = "./end-car", label = "Car 5" }
+car-1-doors = { is = "./doors", label = "Doors of car 1" }
+car-2-doors = { is = "./doors", label = "Doors of car 2" }
+car-3-doors = { is = "./doors", label = "Doors of car 3" }
+car-4-doors = { is = "./doors", label = "Doors of car 4" }
+car-5-doors = { is = "./doors", label = "Doors of car 5" }
+bogie-1 = { is = "./driven-bogie", label = "Bogie 1" }
+bogie-2 = { is = "./bogie", label = "Bogie 2" }
+bogie-3 = { is = "./bogie", label = "Bogie 3" }
+bogie-4 = { is = "./driven-bogie", label = "Bogie 4" }
+bogie-5 = { is = "./bogie", label = "Bogie 5" }
+bogie-6 = { is = "./bogie", label = "Bogie 6" }
+bogie-7 = { is = "./driven-bogie", label = "Bogie 7" }
+car-2-current-collector = { is = "./current-collector", label = "Current collector of car 2" }
+car-4-current-collector = { is = "./current-collector", label = "Current collector of car 4" }

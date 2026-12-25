@@ -1,0 +1,224 @@
+# Put a new foil into the first holder after it has burst, without letting air get to the lead. Written for understanding and planning.
+# Checked against the relief system's facts (shared/job.ts) and its 3-D model (tools/ways.ts).
+job = "Put a new foil in after it has burst"
+about = "The foil burst, and the lead was never pressed on harder than its lid can bear. Now there is a hole of 26 cm over the lead, open to the relief tank. To change the foil the pipe has to be taken apart. If air came in through it, its oxygen would turn lead into slag that settles in narrow places. Ten litres of air already bring as much as all the lead of this plant should hold. So the work is done inside a tent full of argon, and a stopper closes the pipe for all but a few minutes."
+basis = "Known is that bursting discs are changed as a whole, that they must sit the right way round, and that the maker writes the pressure and the temperature on them. We found no published job on a foil over molten lead. The tent, the stopper, the pressures, the order, the people and the hours are our own, worked out from the sizes and pressures of this plant."
+note = "Fictional holder in a fictional plant. The tent is drawn much too narrow: in truth both flanges and the lifted pipe are inside. The stopper sits lower than drawn, and is seen only once the old foil is out; what holds it if its gas is lost is not worked out. Not shown are gloves, slings, rods, hoses, wires, the insulation of the upper pipe, the bolts once drawn up, and the lead pumps close by. No maintenance planner has read this job yet. For understanding and planning, not for carrying out work."
+start = ["Reactor shut down and all steam off, all lead at 400 °C, the broken tube shut off for good", "Argon over the lead flushed, and dried for a day until it is as dry as before, and a new foil with its papers on site", "Tent, gloves, stopper and tools tried on a holder in the workshop"]
+without = ["beads_up", "beads_first_bend", "beads_along", "beads_second_bend", "beads_down", "more_up", "more_first_bend", "more_along", "more_second_bend", "more_down", "beads_vent", "beads_vent_bend", "beads_vent_down", "bubbles", "steam", "climb_1", "climb_2", "climb_3", "climb_4", "climb_5", "climb_6", "climb_7", "closeup", "large_leaf_1", "large_leaf_2", "large_leaf_3", "large_flap"]
+
+# the leaves of the old foil stand open; the new one is whole
+set = { J_large_leaf_1 = "82 deg" }
+leaves = { J_large_leaf_1 = "0 deg" }
+
+[things.tent]
+label = "Clear tent full of argon round the first holder, with gloves in its walls"
+over = "first-seat"
+high = "1700 mm"
+
+[things.stopper]
+label = "Stopper: a soft bag, blown up in the standpipe"
+over = "first-foil"
+wide = "250 mm"
+
+[gear.hoist]
+label = "Small hoist of the crane"
+carries = "20000 kg"
+
+[[step]]
+id = "gas"
+do = "Let the gas down to 1.03 bar and read the second foil"
+say = "Two hundredths of a bar more than outside is enough while the pipe is closed: whatever leaks, leaks outwards. Have a second bottle of argon ready. Then read the wire of the second foil. It has to be whole, for from now on it is the only one that would open."
+show = ["standpipes", "second-foil"]
+cut = true
+hold = { ask = "Are all eight steam generators shut off and without pressure, and is the second foil whole?", by = "the shift supervisor", then = ["All steam generators shut off and without pressure", "Second foil whole, its wire read"] }
+facts = ["gas-pressure", "low-alarm", "foil-two", "work-lead"]
+wrong = "The gas is let down to the pressure of the air outside, so that nothing blows out. Then the next door that opens in the hall draws air in."
+who = ["2 operators", "1 shift supervisor"]
+hours = [2, 4]
+
+[[step]]
+id = "cable"
+do = "Switch the heating cable off, lock it and prove it dead"
+say = "Switch off the cable of the first holder only, lock the switch and hang a tag with a name on it. Then prove it at the holder: try the tester on a live socket, measure all wires of the cable, and try the tester again. The holder is at 200 °C and needs a night or more to fall below 60, for hot argon keeps rising in the open pipe."
+show = ["standpipe-insulation", "first-seat"]
+cut = true
+hold = { ask = "Is it the cable of the first holder that is dead, and does the holder have less than 60 °C at three places?", by = "the shift electrician", then = ["Heating cable of the first holder dead and tagged, the holder cooled"] }
+facts = ["foil-warm", "work-lead", "holder-top"]
+wrong = "The cable of the second holder is switched off. Its foil gets cold: it is stronger then and opens too late."
+who = ["1 electrician", "2 mechanics"]
+hours = [12, 16]
+
+[[step]]
+id = "tent"
+do = "Put the tent round the holder and fill it with argon"
+say = "Stand the frame on the lid and tie the clear sheet tightly round the standpipe below and round the pipe behind its second flange. The roof is 4 m above the lid; the sling and two rods go through it in tight glands. Everything needed later goes in now: wrenches, stopper, cloths, vacuum cleaner, a cap for the pipe to the tank. Fill it with argon from below until the gauge at the highest corner shows less than 0.01 % of oxygen. Argon is heavier than air and nobody smells it: everyone at the lid wears an oxygen alarm."
+on = ["tent"]
+hold = { ask = "Has the oxygen in the tent stayed below 0.01 % for half an hour, at the highest corner and at the lowest?", by = "the shift supervisor", then = ["Argon tent tight round the first holder"] }
+facts = ["oxygen-limit", "air-harm", "holder-top"]
+wrong = "The oxygen is measured where the argon comes in. Under the roof the air is still there."
+who = ["3 mechanics", "1 radiation protection technician", "1 shift supervisor"]
+hours = [6, 10]
+
+[[step]]
+id = "bolts"
+do = "Loosen the twelve bolts and draw them up"
+say = "First bring the gas over the lead to the pressure of the tent, both two or three millibars above the hall. Hold the supply by hand, or it opens and blows; the low alarm rings, as it should. Then loosen the bolts through the gloves, crosswise, and the flange at the other end the same way. The pipe keeps the holder shut by its own weight: the sling does not pull yet. The bolts under the bend cannot come right out: leave all twelve in the flange, drawn up and held with a clip, and count them."
+off = ["first-bolts"]
+hold = { ask = "Do tent and gas over the lead show the same pressure, a little above the hall, and is this the first holder?", by = "the shift supervisor", then = ["Tent and gas over the lead at the same pressure", "Second foil whole, its wire read"] }
+critical = "The foil under these bolts is torn. From now on only the tent keeps the air out."
+facts = ["work-pressure", "bolt-torque"]
+wrong = "The gas is left at 1.03 bar, to blow out gently. Instead hot argon shoots into the tent at 50 m/s, at the hands."
+who = ["2 mechanics", "1 crane driver", "1 shift supervisor", "1 radiation protection technician"]
+hours = [1, 3]
+
+[[step]]
+id = "spool"
+do = "Lift the loose piece of pipe away and stop the hole"
+say = "It weighs 75 kg, and the hoist carries 20 t. Lift it by 90 cm and swing it aside. Let the stopper down on its rod, through the torn foil to below the rings. Blow it up with argon and unscrew the rod. It stays there until the new foil lies ready. Only now do hands go back into the gloves: put the cap on the pipe that leads to the tank, for there is air in the tank, and set the piece down on its stand."
+off = ["first-spool"]
+lift = "hoist"
+hold = { ask = "Are all hands out of the gloves, and does the stopper hang ready on its rod, tried this morning?", by = "the leading mechanic", then = ["Tent and gas over the lead at the same pressure"] }
+critical = "For some minutes the hole over the lead is open, and argon from the tent sinks through it."
+facts = ["pipe-bore", "pipe-mass", "bend-top"]
+wrong = "The stopper is fetched only now. In an hour all argon of the tent goes past the lead, with what air is in it."
+who = ["2 mechanics", "1 crane driver", "1 rigger"]
+hours = [1, 2]
+
+[[step]]
+id = "ring"
+do = "Lift the upper ring off"
+say = "The four leaves now stand up against the inside of the ring. The ring weighs 58 kg, so it hangs on the hoist too. Lift it evenly and by more than the leaves are high, so that none is bent or torn off, and set it down beside the pipe."
+off = ["first-ring"]
+lift = "hoist"
+cut = true
+facts = ["holder-top", "foil-one"]
+wrong = "The ring is pulled up at a slant. One leaf breaks off and falls beside the stopper, and nobody sees it."
+who = ["2 mechanics", "1 crane driver"]
+hours = [0.5, 1]
+
+[[step]]
+id = "foil-out"
+do = "Take the burst foil out"
+say = "Lift the foil out by its rim, straight up, with two pairs of gloves. Then look at it: it has to have all four leaves, down to the last corner. Pack it airtight with its number. Then clean the top of the stopper."
+off = ["first-foil"]
+on = ["stopper"]
+hold = { ask = "Does the stopper hold: with a millibar more below it, does the tent's gauge stay still for ten minutes?", by = "the leading mechanic", then = ["Stopper tight in the standpipe"] }
+critical = "Only the stopper is now between the tent and the lead. What falls past it falls more than 3 m, onto the lead, and floats there."
+facts = ["pipe-bore", "work-pressure", "foil-thickness"]
+wrong = "The stopper has lost gas overnight, and nobody tries it again."
+who = ["3 mechanics", "1 radiation protection technician"]
+hours = [0.5, 1]
+
+[[step]]
+id = "clean"
+do = "Clean both seats and count the pieces of the foil"
+say = "Put the four leaves together on a drawing of the foil in full size. If a piece is missing, it is looked for with a camera before anything goes on. Then wipe the lower ring and the underside of the upper one with a cloth, never with a wire brush, and look at them along the light. No scratch may run across the seat."
+show = ["first-seat"]
+cut = true
+then = ["Seats clean, and no piece of the old foil missing"]
+facts = ["pipe-bore"]
+wrong = "A corner as large as a fingernail is missing, and somebody writes \"probably burned\"."
+who = ["2 mechanics", "1 inspector"]
+hours = [1, 3]
+
+[[step]]
+id = "new-foil"
+do = "Read the plate of the new foil and compare it with its papers"
+say = "Bring it in through the lock of the tent, in its box. Read the tab at its rim: 0.50 bar at 200 °C, and an arrow for the way the gas goes. A foil feels only the difference between its sides; with the 1.01 of the air that is the 1.51 of this plant. The foil of the other holder looks the same and says 0.70. A second person reads it aloud from the tab, not from the papers. Do not touch the dome: a dent the size of a pea makes it burst too early."
+show = ["first-seat", "second-foil"]
+cut = true
+set = { J_large_leaf_1 = "0 deg" }
+facts = ["foil-one", "foil-two", "foil-warm", "foil-thickness"]
+wrong = "The foil for the second holder is in the box. It fits, nobody notices, and the next broken tube lifts the pressure to 1.71 bar before anything opens."
+who = ["1 mechanic", "1 inspector"]
+hours = [0.5, 1]
+
+[[step]]
+id = "foil-in"
+do = "Draw the stopper up and lay the new foil in, hollow side down"
+say = "The gas pushes from the hollow side: the dome has to look away from the lead, and the arrow has to point up. Screw the rod to the stopper, hang the foil on the second rod, and take all hands out of the gloves. Let the gas out of the stopper, draw it up, and set the foil down at once. Its rim must lie flat all round, inside the circle of bolt holes."
+off = ["stopper"]
+on = ["first-foil"]
+ends = ["Stopper tight in the standpipe"]
+hold = { ask = "Have two people read the same number on the tab, and does the arrow point away from the lead?", by = "the inspector", then = ["New foil in, hollow side down, its number read by two people"] }
+critical = "The hole over the lead is open again for some seconds. And a foil upside down would burst at a pressure that nobody knows."
+facts = ["foil-one", "pipe-bore", "foil-force"]
+wrong = "The dome looks down, because it lay so in its box."
+who = ["3 mechanics", "1 inspector"]
+hours = [0.5, 1]
+
+[[step]]
+id = "ring-back"
+do = "Set the upper ring on the foil"
+say = "Lower the ring on the hoist, along two guide pins in the bolt holes, so that it comes down straight. Two people watch the gap between the rings from both sides, until it is equally wide all round. Nobody turns the ring once it touches the foil."
+on = ["first-ring"]
+lift = "hoist"
+cut = true
+facts = ["holder-top"]
+wrong = "The ring is turned by a hole to make it fit. Its edge scores the foil."
+who = ["2 mechanics", "1 crane driver"]
+hours = [0.5, 1.5]
+
+[[step]]
+id = "spool-back"
+do = "Put the piece of pipe and its bolts back"
+say = "Take the cap off the pipe to the tank first, and look through it with a lamp. Then lower the piece, put in the twelve bolts, and tighten them crosswise in three rounds: 80, 160 and 250 N·m. Then a fourth round. The foil has to be pressed equally all round; else it gives way too early. The far flange comes last."
+on = ["first-spool", "first-bolts"]
+lift = "hoist"
+facts = ["bolt-torque", "pipe-mass"]
+wrong = "The cap stays in the pipe to the tank. The gas could go nowhere."
+who = ["2 mechanics", "1 crane driver", "1 inspector"]
+hours = [2, 4]
+
+[[step]]
+id = "tight"
+do = "Raise the gas to 1.07 bar and watch for an hour"
+say = "Raise the argon over the lead to 1.07 bar, slowly. Go round the holder with a sniffer that finds argon with a little helium in it. Shut the supply, and read pressure and temperature of the gas for an hour. The leak of the whole lid is known from before; there may be no more than that."
+show = ["first-ring", "first-seat", "first-foil"]
+cut = true
+then = ["New foil tight, and watched for an hour"]
+ends = ["Tent and gas over the lead at the same pressure"]
+facts = ["test-pressure", "test-time", "high-alarm", "foil-one"]
+wrong = "Only the pressure is read. The gas gets a little warmer in this hour, and that hides the leak."
+who = ["2 mechanics", "1 operator", "1 inspector"]
+hours = [2, 3]
+
+[[step]]
+id = "warm"
+do = "Take the lock off the cable and warm the holder to 200 °C"
+say = "The electrician whose name is on the tag takes lock and tag off. Warm the holder over a night, no faster than 30 °C an hour. At 200 °C tighten the bolts once more, with heat gloves. Then open the wire of the new foil at its plug: in the control room it has to read \"open\", and \"whole\" when it is joined again. Then watch the pressure for an hour once more."
+show = ["standpipe-insulation", "first-foil"]
+cut = true
+then = ["Wire of the new foil gives its signal, its holder at 200 °C"]
+ends = ["Heating cable of the first holder dead and tagged, the holder cooled"]
+facts = ["foil-warm", "bolt-torque", "warm-pipe"]
+wrong = "The holder stays cold, since the foil is tight. A cold foil is stronger, and bursts too late."
+who = ["1 electrician", "2 mechanics", "1 operator"]
+hours = [10, 16]
+
+[[step]]
+id = "tank"
+do = "Look after the tank: water, flaps and filter"
+say = "The steam has left some 24 litres more water in the tank, and what it carried: dust and a little lead. Take a sample, let the water out to the plant that cleans it, and fill up again to 5 m³ of clean water. Reach through the manhole and lift each flap with a finger: it has to swing and to fall shut. Weigh a cartridge of the filter against its number from before."
+show = ["tank-water", "breaker", "vent-filter"]
+cut = true
+then = ["Tank at 5 m³ and colder than 40 °C"]
+facts = ["tank-water", "hot-alarm", "level-alarm", "flap-bore"]
+wrong = "The flap is looked at and not moved. It is stuck, and nobody knows."
+who = ["2 mechanics", "1 operator", "1 radiation protection technician"]
+hours = [8, 14]
+
+[[step]]
+id = "ready"
+do = "Take the tent away and write the first foil back into service"
+say = "Count tools, cloths and bolts against the list. Let the argon out of the tent through the suction hose, not into the hall, and take the tent down when the oxygen alarms are quiet. Bring the gas over the lead back to 1.05 bar and set its supply to automatic. Write the number of the new foil into the log. The plant may start once the steam generator is repaired too."
+off = ["tent"]
+hold = { ask = "Is every line of the list signed, and do both foils read \"whole\" in the control room?", by = "the shift supervisor", then = ["Wire of the new foil gives its signal, its holder at 200 °C"] }
+critical = "From here on nobody looks at this holder again until it is needed. What is wrong now stays wrong."
+needs = ["before-running"]
+ends = ["Argon tent tight round the first holder"]
+facts = ["gas-pressure", "refill-argon", "foil-one", "foil-two"]
+wrong = "The number of the old foil is copied into the log."
+who = ["2 mechanics", "1 operator", "1 shift supervisor", "1 radiation protection technician"]
+hours = [3, 5]

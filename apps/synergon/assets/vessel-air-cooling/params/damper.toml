@@ -1,0 +1,45 @@
+# One air damper with its drive, and the other three in outline. Millimetres in the direction of its duct: x outwards, y across (the drive stands on the side of -y), heights from the
+# underside of the pit's floor.
+[damper]
+x = { value = [6560, 6960], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "critical", evidence = "Agreed with the buildings of LFR-01: 0.4 m deep." }
+half = { value = [490, 550], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "critical", evidence = "The same: 1.1 by 1.1 m outside. Own: 0.98 inside." }
+axis = { value = [6760, 15400], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the axle of the leaf, in the middle." }
+hole = { value = 26, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the hole for the axle; its bearing is not drawn." }
+
+[leaf]
+half = { value = [478, 484], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: half its height when shut, half its width." }
+thick = { value = 16, unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: a frame with two sheets." }
+axle = { value = [20, -706, 600], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius, from where to where." }
+drum = { value = [46, -684, -562], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the drum on the axle inside the spring." }
+arm = { value = [-704, -690, 22, 165], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the arm that shows how the leaf stands: from, to, half its width, length." }
+turn = { value = 90, unit = "deg", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: from open to shut." }
+
+[spring]
+coil = { value = [88, 9, -668, -580], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius of the coil, of its wire, from where to where." }
+turns = { value = 5, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+
+[bracket]
+plate = { value = [6590, 6930, -1050, -551, 15170, 15190], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the shelf that carries the drive: along x, along y, height." }
+web = { value = [6750, 6766, -900, -551, 14960, 15169.6], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the plate under it." }
+
+[drive]
+box = { value = [6620, 6900, -1040, -770, 15190.5, 15520], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "Agreed with the buildings: spring and drive stand within 0.5 m beside the damper. Own: size of its gear box." }
+motor = { value = [75, 15520.5, 15760], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius and height of the motor on it." }
+stub = { value = [22, -769.5, -749], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its own shaft." }
+crank = { value = [30, -1066, -1040.5], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the square for the hand crank, under a cap." }
+clutch = { value = [52, -747, -709], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the magnet clutch: radius, from where to where." }
+bolts = { value = [6660, 6860, -990, -820, 24, 14], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: places of its four bolts, across the flats, height of a head." }
+plug = { value = [6690, -1120, -1041, 15260, 28], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: cable plug: x, from, to, height, radius." }
+switch = { value = [6715, 6805, -715, -651, 15580, 15660], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: end switch above the arm. It tells the control room that the damper is open." }
+switch_foot = { value = [6745, 6775, -650, -551, 15600, 15620], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+
+[others]
+body = { value = [6620, 6900, -1040, -560, 15190.5, 15560], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: spring and drive of the other three as one block." }
+
+# straight moves in the model's frame; sideways of this damper is [0.57, -0.82]
+[ways]
+drive_plug = { value = [[420, -600, 0]], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own. Pulled off sideways." }
+drive_bolts = { value = [[0, 0, -100], [344, -492, 0]], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own. Down, out of the shelf, then aside." }
+damper_drive = { value = [[241, -344, 0], [0, 0, 400]], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own. Along the shelf, off the clutch, then up on the hoist." }
+drive_clutch = { value = [[26, -37, 0], [0, 0, 700]], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own. Off the axle, then up." }
+end_switch = { value = [[0, 0, 300]], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own. Up." }

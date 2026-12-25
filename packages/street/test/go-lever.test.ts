@@ -30,10 +30,11 @@ test("let go after steering, and turned round with nowhere to go: a set speed an
     ["let go after steering", (T) => { hold(T, "me", 0.3); run(T, 0.3, () => T.levers("me", { steer: -0.5, go: 1 })); hold(T, "me", 6); T.levers("me"); run(T, 30); }],
     ["turned round", (T) => { T.turnRound("me"); run(T, 15); }],
   ];
+  // let go after steering it stands beside its lane, and told a speed it goes back to it at walking pace first
   for (const [what, before] of ways) for (const how of ["set speed", "go lever"] as const) {
     const { T, c } = put(); before(T); const x = c.x, y = c.y; expect(c.v, what).toBe(0);
     if (how === "set speed") { T.speed("me", "road"); run(T, 8); } else hold(T, "me", 8);
-    expect(Math.hypot(c.x - x, c.y - y), `${what}, then the ${how}`).toBeGreaterThan(30);
+    expect(Math.hypot(c.x - x, c.y - y), `${what}, then the ${how}`).toBeGreaterThan(20);
   }
 });
 

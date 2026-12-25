@@ -40,8 +40,9 @@ export const fieldworkPlays: Readonly<Record<string, PluginRole>> = {
   [LOAD]: { as: 'load-class', settings: loadClassSchema.omit(NAMED), own: z.object({}) },
 }
 
-/** The priorities of calls, the most urgent first, hold for the whole scene. */
-export const fieldworkConditions = fieldworkConfigShapeSchema.pick({ priorities: true })
+/** The priorities of calls, the most urgent first, hold for the whole scene; and so do whether the desk hides what calls need, and
+ *  whether it shows scripted advice in place of its own suggestion, and the incident types a call may be given. */
+export const fieldworkConditions = fieldworkConfigShapeSchema.pick({ priorities: true, needsHidden: true, scriptedAdvice: true, incidentTypes: true })
 
 const commands = commandsOf(fieldworkCapabilities, fieldworkPluginId)
 /** Said by an event's add (a unit, a call) and alter (a site), not told. */

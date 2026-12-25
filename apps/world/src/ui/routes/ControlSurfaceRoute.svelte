@@ -1,5 +1,7 @@
 <script lang="ts">
   import { pluginDataChangedSchema } from '../../core/plugins/protocol.ts'
+  import { MARKS_MOVED, marksMovedSchema, metresApart, WATCH_MS, type MarksMoved, type MarksWatch } from '../../core/plugins/moving-marks.ts'
+  import { PEOPLE_FROM_ZOOM } from '../map-runtime/moving-marks-layer.ts'
   import type { MapFocusTarget, MapView } from '../map-view.ts'
   import type { EmbeddedViewListing } from '@leitbild/contracts'
   import { initialSceneViewPreferences, readSceneViewPreferences, sceneViewPreferencesKey, writeSceneViewPreferences, type SceneViewPreferences } from '../scene-view-preferences.ts'
@@ -29,7 +31,7 @@
   } from '../../core/model/index.ts'
   import { deleteObjectCommandKind, idSchema, objectIdSchema, roleClassForRoleSet, sceneRolesOf, viewerForRoleSet } from '../../core/model/index.ts'
   import { createPluginPresentationComposer } from '../../core/plugins/presentation-composer.ts'
-  import type { PluginCreateObjectType, PluginMapFeatureQuery, PluginObjectPresentation, PluginObjectPresentationTier, PluginObjectStatusPresentation, PluginPresentationContribution, PluginProcedureContribution, PluginSurfacePanelContribution, PluginTargetContext, PluginTargetPreview } from '../../core/plugins/protocol.ts'
+  import type { PluginCreateObjectType, PluginInsideViewProps, PluginMapFeatureQuery, PluginObjectPresentation, PluginObjectPresentationTier, PluginObjectStatusPresentation, PluginPresentationContribution, PluginProcedureContribution, PluginSurfacePanelContribution, PluginTargetContext, PluginTargetPreview } from '../../core/plugins/protocol.ts'
   import type { PluginLiveMapLayerBinding } from '../map-runtime/plugin-live-layer.ts'
   import type { PhysicalLayoutBinding } from '../physical-layout/sources.ts'
   import { physicalExplorerOperationalCapture } from '../physical-layout/explorer-interaction.ts'
@@ -94,6 +96,7 @@
   import ControlRail from '../ControlRail.svelte'
   import SceneGuidance from '../SceneGuidance.svelte'
   import WorldStatusLine from '../WorldStatusLine.svelte'
+  import { begunAgainToShow, rememberDismissed, type BegunAgain } from '../begun-again.ts'
   import AlertStrip from '../displays/AlertStrip.svelte'
   import AlarmSoundButton from '../alarm-sound/AlarmSoundButton.svelte'
   import type { AlarmSoundView } from '../alarm-sound/alarm-sound.ts'
@@ -186,6 +189,11 @@
   let realtimeAttached = $state(false)
   /** Said on the status line from a close the screen did not ask for until the reconnected screen has read the scene again. */
   let liveUpdatesProblem = $state<string | null>(null)
+  let begunAgain = $state.raw<BegunAgain | null>(null)
+  const dismissBegunAgain = (): void => {
+    if (begunAgain !== null && sceneId !== null) rememberDismissed(sceneId, begunAgain)
+    begunAgain = null
+  }
   let routeRevision = $state(0)
   let procedureRevision = $state(0)
   let procedureEvidenceRevision = $state(0)
@@ -572,7 +580,59 @@
   // Plugin-rail layer-group visibility. Active plugin contributes mapLayerGroups
   // (e.g. electric grid: lines, cables, substations); the rail renders
   // toggles and writes here; OperationalMap re-applies on change.
-  const activeMapLayerGroups = $derived(activePlugin?.presentation.mapLayerGroups ?? emptyMapLayerGroups)
+  /** The plugin whose runtime tells marks that move; a scene has one at most. */
+  const movingMarksPlugin = $derived(activePlugin?.plugins.find(plugin => plugin.presentation.movingMarks !== undefined))
+  let movingMarks = $state.raw<MarksMoved | null>(null)
+  const activeMapLayerGroups = $derived.by(() => {
+    const own = activePlugin?.presentation.mapLayerGroups ?? emptyMapLayerGroups, marks = movingMarksPlugin?.presentation.movingMarks
+    return marks === undefined ? own : [...own, marks.layerGroup]
+  })
+  /** Where a panel shows the marks from near by; said to their plugin at once and then every few seconds. */
+  let marksWatchedAt: readonly [number, number] | null = null
+  let marksSaidAt: readonly [number, number] | null = null
+  const marksWatcher = crypto.randomUUID()
+  // One that is lost is made good by the next.
+  const sayWatched = (said: Omit<MarksWatch, 'watcher'>, watcher: string): void => {
+    const capabilityId = movingMarksPlugin?.presentation.movingMarks?.watchCapabilityId
+    if (capabilityId !== undefined && sceneId !== null) querySceneCapability(sceneId, capabilityId, { ...said, watcher }).catch(() => {})
+  }
+  const sayMarksWatched = (): void => {
+    marksSaidAt = marksWatchedAt
+    if (marksWatchedAt !== null) sayWatched({ at: [...marksWatchedAt], ...(movingMarkChosen === null ? {} : { mark: movingMarkChosen }) }, marksWatcher)
+  }
+  /** m: a ride that has come this far since it was last said is said at once: people are to be there before it. */
+  const WATCH_AGAIN_M = 60
+  const watchMarks = (at: readonly [number, number] | null): void => {
+    marksWatchedAt = at
+    if (at !== null && (marksSaidAt === null || metresApart(marksSaidAt, at) > WATCH_AGAIN_M)) sayMarksWatched()
+    if (at === null) marksSaidAt = null
+  }
+  /** What a map that is close in shows, where people are drawn: said once it rests, and then every few seconds. */
+  const mapWatched = $derived.by((): Omit<MarksWatch, 'watcher'> | null => {
+    if (panelMapView === null || panelMapView.zoom < PEOPLE_FROM_ZOOM) return null
+    const [west, south, east, north] = panelMapView.bounds, at: [number, number] = [(west + east) / 2, (south + north) / 2]
+    return { at, map: Math.max(50, Math.min(500, metresApart(at, [east, north]))) }
+  })
+  const sayMapWatched = (): void => { if (mapWatched !== null) sayWatched(mapWatched, `${marksWatcher}:map`) }
+  $effect(() => {
+    if (mapWatched === null) return
+    const rests = window.setTimeout(() => untrack(sayMapWatched), 300)
+    return () => window.clearTimeout(rests)
+  })
+  runOnMount(() => {
+    const timer = window.setInterval(() => { sayMarksWatched(); sayMapWatched() }, WATCH_MS)
+    return () => window.clearInterval(timer)
+  })
+  const movingMarkChosen = $derived.by(() => {
+    const panelId = movingMarksPlugin?.presentation.movingMarks?.panelId, item = panelId === undefined ? null : pluginPanelSelections[panelId] ?? null
+    return item !== null && item.startsWith('mark:') ? item.slice('mark:'.length) : null
+  })
+  const selectMovingMark = (markId: string): void => {
+    const panelId = movingMarksPlugin?.presentation.movingMarks?.panelId
+    if (panelId === undefined || !surfacePanels.some(panel => panel.id === panelId)) return
+    pluginPanelSelections = { ...pluginPanelSelections, [panelId]: `mark:${markId}` }
+    setSurfacePanelOpen(panelId, true)
+  }
   const activePluginFeatureLayers = $derived(activePlugin?.presentation.mapFeatureLayers ?? emptyMapFeatureLayers)
   const activePluginFeatureSourcePluginIds = $derived(activePlugin?.mapFeatureSourcePluginIds ?? emptyStringArray)
   const activeReferenceDatasetIds = $derived(activePlugin?.referenceDatasetIds?.map(String) ?? emptyStringArray)
@@ -636,6 +696,9 @@
   let alarmSoundView = $state.raw<AlarmSoundView>({ kind: 'quiet' })
   let pageAlarmSound = $state.raw<PageAlarmSound | null>(null)
   let displayWindowFills = $state(false)
+  /** The row the Alarms and Guide bar takes at the bottom edge while a display is open (SceneViewControls). */
+  let dockRow = $state(0)
+  let displayWindowBottom = $state<number | null>(null)
   const audibleObjects = $derived(objects.filter(object => activePlugin?.pluginForObject(object).ui?.audibleAlarms === true))
   const audibleAlertRows = $derived(alertRows(audibleObjects, object => ({ label: object.label, categoryId: presentationFor(object).categoryId })))
   $effect(() => { pageAlarmSound?.update(audibleAlertRows, audibleObjects.length > 0) })
@@ -1344,17 +1407,32 @@
     void loadProcedureSystemModal()
   }
 
+  const insideViewOf = (object: OperationalObject) => {
+    const view = activePlugin?.pluginForObject(object).ui?.insideView
+    return view?.offers(object) === true ? view : undefined
+  }
+
   // The surface's window opens once the scene is joined, and again after a reset or a role change closed it; a surface
   // this scene cannot show is said in the pane instead (surface-route.ts decides which).
   const surfacePresentation = $derived(surfaceRoute.kind === 'scene' || !startupDismissed || !snapshotReady || activePlugin === null || sceneId === null
     ? null
     : presentSurface(surfaceRoute, objectId => {
         const object = objectById.get(objectId)
-        return object === undefined ? null : { label: object.label, hasOverview: observedAssetObjects.some(asset => asset.id === object.id), runsProcedures: procedureScopeForObject(object) !== null }
+        return object === undefined ? null : { label: object.label, hasOverview: observedAssetObjects.some(asset => asset.id === object.id), runsProcedures: procedureScopeForObject(object) !== null, hasInside: insideViewOf(object) !== undefined }
       }, mapVisible))
   const surfaceRefusal = $derived(externalScreen?.kind === 'refused' ? externalScreen.reason : surfacePresentation?.kind === 'refused' ? surfacePresentation.reason : null)
   const surfaceOpens = $derived(surfacePresentation !== null && surfacePresentation.kind !== 'refused')
   let surfaceProcedureWindowId = $state<string | null>(null)
+  const insideShown = $derived(surfacePresentation?.kind === 'inside' ? surfacePresentation : null)
+  const insideObject = $derived(insideShown === null ? undefined : objectById.get(insideShown.objectId))
+  let InsideView = $state<Component<PluginInsideViewProps> | null>(null)
+  $effect(() => {
+    if (insideShown === null) return
+    untrack(() => {
+      if (insideObject === undefined) throw new Error('A view from inside was presented for an object the scene does not hold')
+      void insideViewOf(insideObject)!.load().then(module => { InsideView = module.default })
+    })
+  })
   $effect(() => {
     void perspectiveEpoch
     if (!surfaceOpens) return
@@ -1362,6 +1440,8 @@
       const presentation = surfacePresentation
       // The map surface opens no window: the map is already there.
       if (presentation === null || presentation.kind === 'refused' || presentation.kind === 'map') return
+      // Nor does a view from inside: it is drawn below, over the whole page.
+      if (presentation.kind === 'inside') return
       if (presentation.kind === 'display') {
         requestDisplayWindow(presentation.target, false)
         return
@@ -1394,7 +1474,7 @@
     // The map surface shows once the map is ready, a procedures surface once its window is open. Out of sight
     // (rate 0) nothing draws, so the joined scene with its surface ready to open is live already: the site cuts the
     // screen's hole on live and only then shows the screen, which draws once it is in sight again.
-    if (surfaceOpens && (screenPaused || (mapSurface && mapReady) || (surfacePresentation?.kind === 'procedures' && surfaceProcedureWindowId !== null))) untrack(screenShown)
+    if (surfaceOpens && (screenPaused || (mapSurface && mapReady) || (surfacePresentation?.kind === 'procedures' && surfaceProcedureWindowId !== null) || InsideView !== null)) untrack(screenShown)
   })
   $effect(() => {
     const failed = startupSteps.find(step => step.status === 'failed')
@@ -1722,8 +1802,10 @@
         if (screenLive) screenGreeting?.status('live')
         procedureEvidenceRevision += 1
         if (parsed.clock) clock = clockOrder.published(parsed.clock)
-        if (parsed.perspective) adoptPerspective(parsed.perspective)
+        begunAgain = begunAgainToShow(id, parsed.begunAgain)
+        // Said first: a change of role says after it why the private windows closed.
         status = 'Connected'
+        if (parsed.perspective) adoptPerspective(parsed.perspective)
         completeStep('realtime')
         completeReadyWhenReady()
         // A role scene's ready carries the perspective's snapshot, and adoptPerspective has already read it in.
@@ -1750,6 +1832,9 @@
         for (const message of parsed.messages) if (message.type === 'plugin.data.changed') {
           const payload = pluginDataChangedSchema.safeParse(message.payload)
           if (payload.success) pluginDataRevisions = { ...pluginDataRevisions, [payload.data.pluginId]: payload.data.revision }
+        } else if (message.type === MARKS_MOVED) {
+          const payload = marksMovedSchema.safeParse(message.payload)
+          if (payload.success) movingMarks = payload.data
         }
       },
     }, currentActiveRoleSet())
@@ -1835,6 +1920,7 @@
     selectedControllerId = stores.selectedControllerId
     seenRevisions = new Map(stores.seenRevisions)
     pluginDataRevisions = { ...stores.pluginDataRevisions }
+    movingMarks = null
     pluginPanelSelections = { ...stores.pluginPanelSelections }
     commandFeedback = stores.commandFeedback
     placement.cancel()
@@ -2474,6 +2560,10 @@
           onPluginFeatureSelected={selection => { if (surfacePanels.some(panel => panel.id === selection.panelId)) { pluginPanelSelections = { ...pluginPanelSelections, [selection.panelId]: selection.itemId }; setSurfacePanelOpen(selection.panelId, true) } }}
           mapLayerGroups={activeMapLayerGroups}
           {mapLayerGroupVisibility}
+          {movingMarks}
+          movingMarksGroupId={movingMarksPlugin?.presentation.movingMarks?.layerGroup.id ?? null}
+          {movingMarkChosen}
+          onMovingMarkSelected={selectMovingMark}
           referenceStyles={activeReferenceStyles}
           liveMapLayers={activeLiveMapLayers}
           physicalLayoutBindings={activePhysicalLayoutBindings}
@@ -2510,7 +2600,7 @@
       {#if !surfaceMode}
       <SceneViewControls bind:this={viewControls} alarms={viewAlarmCount} alarmsVisible={alarmStripVisible} showAlarms={visible => alarmStripVisible = visible}
         guidance={{ available: Boolean(sceneState?.guidance), visible: mapGuidanceVisible, unread: guidanceUnread, instruction: sceneState?.guidance ?? null }} setGuidance={mode => { timedCardRequested = mode === 'running'; setGuidanceMode(mode) }}
-        clear={mapCameraPadding} ready={mapReady} raised={displayWindowOpen} onReadUpdate={markGuidancePresented}
+        clear={mapCameraPadding} ready={mapReady} raised={displayWindowOpen} displayBottom={displayWindowOpen ? displayWindowBottom : null} onRow={height => { dockRow = height }} onReadUpdate={markGuidancePresented}
         hasGuide={Boolean(guidanceScreen.guide)} {guideBadge} {foregroundProcedure}>
         {#snippet guideContent()}
           <GuidePanel screen={guidanceScreen} session={guidanceSession} {planningDemoHref} explore={() => { guidanceSession?.explore(); viewControls?.dismiss() }} />
@@ -2523,7 +2613,7 @@
           <button type="button" aria-label="Dismiss scene cue notice" onclick={() => { dismissedTimelineOutcome = timelineOutcome }}>×</button>
         </div>
       {/if}
-      <WorldStatusLine {clock} paused={screenPaused} execution={executionState} feedback={commandFeedback.line} placementHint={placement.placementText()} connectionProblem={liveUpdatesProblem} mapFocusLabel={focusedMapObjectLabel} planningDemoHref={routeFocus === null || displayWindowOpen ? null : planningDemoHref} />
+      <WorldStatusLine {clock} paused={screenPaused} execution={executionState} feedback={commandFeedback.line} placementHint={placement.placementText()} connectionProblem={liveUpdatesProblem} begunAgain={begunAgain?.reason ?? null} {dismissBegunAgain} mapFocusLabel={focusedMapObjectLabel} planningDemoHref={routeFocus === null || displayWindowOpen ? null : planningDemoHref} />
       {#if sceneRoles && heldRoleIds}
         <RoleBar declaration={sceneRoles} held={heldRoleIds} switchingTo={pendingRoleIds} request={requestRoleChange} openDialog={() => { roleDialogOpen = true }} />
       {/if}
@@ -2537,7 +2627,7 @@
         {#each surfacePanels as panel (panel.id)}
           {@const Panel = surfacePanelComponents[panel.id]}
           {#if surfacePanelIsOpen(panel, surfacePanelOpen) && Panel}
-            <div id={`world-panel-${panel.id}`} class="presentation-panel-host"><Panel {sceneId} {objects} {seenRoleIds} mapView={panelMapView} dataRevision={pluginDataRevisions[panel.id.split('.')[0]! ] ?? 0} selectedItemId={pluginPanelSelections[panel.id] ?? null} onSelectItem={(itemId: string | null) => { pluginPanelSelections = { ...pluginPanelSelections, [panel.id]: itemId } }} onClose={() => setSurfacePanelOpen(panel.id, false)} onFocusMap={focusMapTarget} currentTime={currentPluginTime} selectedObjectId={selectedControllerId} onSelectObject={selectObjectById} connectInteraction={(interaction: SurfacePanelInteraction) => connectPanelInteraction(panel, interaction)} keysActive={panelKeysActive} roleSet={panelRoleSet} onMapCover={(cover: MapCover) => { panelMapCovers = { ...panelMapCovers, [panel.id]: assertMapCover(panel.id, cover) } }} onMapPrompt={(prompt: MapPrompt | null) => { panelMapPrompts = { ...panelMapPrompts, [panel.id]: prompt === null ? null : assertMapPrompt(panel.id, prompt) } }} onMapTargeting={(targeting: MapTargeting | null) => { panelMapTargetings = { ...panelMapTargetings, [panel.id]: targeting === null ? null : assertMapTargeting(panel.id, targeting) } }} /></div>
+            <div id={`world-panel-${panel.id}`} class="presentation-panel-host"><Panel {sceneId} {objects} {seenRoleIds} mapView={panelMapView} dataRevision={pluginDataRevisions[panel.id.split('.')[0]! ] ?? 0} {movingMarks} onWatchMarks={watchMarks} selectedItemId={pluginPanelSelections[panel.id] ?? null} onSelectItem={(itemId: string | null) => { pluginPanelSelections = { ...pluginPanelSelections, [panel.id]: itemId } }} onClose={() => setSurfacePanelOpen(panel.id, false)} onFocusMap={focusMapTarget} currentTime={currentPluginTime} selectedObjectId={selectedControllerId} onSelectObject={selectObjectById} connectInteraction={(interaction: SurfacePanelInteraction) => connectPanelInteraction(panel, interaction)} keysActive={panelKeysActive} roleSet={panelRoleSet} onMapCover={(cover: MapCover) => { panelMapCovers = { ...panelMapCovers, [panel.id]: assertMapCover(panel.id, cover) } }} onMapPrompt={(prompt: MapPrompt | null) => { panelMapPrompts = { ...panelMapPrompts, [panel.id]: prompt === null ? null : assertMapPrompt(panel.id, prompt) } }} onMapTargeting={(targeting: MapTargeting | null) => { panelMapTargetings = { ...panelMapTargetings, [panel.id]: targeting === null ? null : assertMapTargeting(panel.id, targeting) } }} /></div>
           {/if}
         {/each}
         {/key}
@@ -2561,6 +2651,10 @@
   <div class="surface-refusal" role="alert"><p>{surfaceRefusal}</p></div>
 {/if}
 
+{#if InsideView && insideShown !== null && insideObject !== undefined && sceneId !== null}
+  <div class="surface-inside"><InsideView {sceneId} object={insideObject} as={insideShown.as} dataRevision={pluginDataRevisions[insideObject.pluginId] ?? 0} /></div>
+{/if}
+
 {#if DisplayWindow && displayWindowSceneId && displayWindowOpen && displayWindowRequest}
   <DisplayWindow
     sceneId={displayWindowSceneId}
@@ -2580,6 +2674,8 @@
     close={closeDisplayWindow}
     planningDemoHref={routeFocus === null ? null : planningDemoHref}
     asSurface={surfaceRoute.kind === 'surface' && (surfaceRoute.surface.kind === 'display' || surfaceRoute.surface.kind === 'dashboard')}
+    foot={surfaceMode ? 0 : dockRow}
+    onBottom={bottom => { displayWindowBottom = bottom }}
     placeOnScreen={surfaceMode ? null : placeOnScreen}
     chromeless={screenChromeless}
     paused={screenPaused}
@@ -2694,6 +2790,7 @@
   :global(:where(.presentation-panel-host) > :where(*)) { pointer-events: auto; }
   :global(.world-presentation-target) { outline: 3px solid var(--accent) !important; outline-offset: 3px; }
   /* A surface this scene cannot show, said over the whole pane: above the map and its chrome, below the dialogs and windows. */
+  .surface-inside { position: fixed; inset: 0; z-index: 39; background: var(--panel); color: var(--text); }
   .surface-refusal { position: fixed; inset: 0; z-index: 39; display: grid; place-items: center; padding: 24px; background: var(--panel); color: var(--text); }
   .surface-refusal p { max-width: 56ch; margin: 0; font-size: 18px; line-height: 1.45; text-align: center; overflow-wrap: anywhere; }
 

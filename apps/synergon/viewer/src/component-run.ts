@@ -1,5 +1,6 @@
 // A simulation of a component, as the component page runs it: what a person sets, what happened, what they read over time, and the clock.
 // What is simulated, and how, is the simulation's own (simulations/); component-app.ts owns the page. Nothing here knows a component by name.
+import type { BoxModel } from "../../packages/place/cargo.ts";
 import type { ComponentCard, Fact } from "../../shared/component-card.ts";
 import type { RoomRelease } from "../../shared/room.ts";
 import type { Note, Read, Reading, Run, Settings, Simulation } from "../../shared/simulation.ts";
@@ -22,7 +23,7 @@ const WIDE = 300, HIGH = 36, EVERY = 60;
 export interface Running { head: Node[]; body: Node[]; note: string; bar: Node[]; aside?: HTMLElement; /** It draws a picture of its own over the model's (a machine that is steered): when that is there */ ready?: Promise<void>; /** puts the model as the run is now, once it is there */ stand(): void; stop(): void }
 /** What the page does for it: shows a fact, lights places of the model (a part, or "part:material"), marks those past a limit, draws them as warm as they are (0 to 1), puts joints
  *  where they stand now and turns parts, each by its angle. */
-export interface Page { row(f: Fact): HTMLElement; light(parts: readonly string[]): void; mark(parts: Readonly<Record<string, 1 | 2>>): void; warm(parts: Readonly<Record<string, number>>): void; move(joints: Readonly<Record<string, number>>, angles: Readonly<Record<string, number>>): void; /** says in the address how it began and what is set */ note(change: At): void; /** where a machine that is steered is drawn, and its model */ stage?: HTMLElement; release?: RoomRelease; /** what is learned on it */ lesson?: Lesson }
+export interface Page { row(f: Fact): HTMLElement; light(parts: readonly string[]): void; mark(parts: Readonly<Record<string, 1 | 2>>): void; warm(parts: Readonly<Record<string, number>>): void; move(joints: Readonly<Record<string, number>>, angles: Readonly<Record<string, number>>): void; /** says in the address how it began and what is set */ note(change: At): void; /** where a machine that is steered is drawn, and its model */ stage?: HTMLElement; release?: RoomRelease; /** the box it carries, if it carries any */ box?(): Promise<BoxModel | undefined> | undefined; /** what is learned on it */ lesson?: Lesson }
 
 const svg = <K extends keyof SVGElementTagNameMap>(tag: K, has: Record<string, string | number>) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const [k, v] of Object.entries(has)) e.setAttribute(k, String(v)); return e; };
 const place = (r: Reading) => r.part && (r.made ? `${r.part}:${r.made}` : r.part);
@@ -78,7 +79,7 @@ export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: 
   const rows = h("div", "cp-read", ...plots.map((p) => {
     const { reading: r, marks } = p, pic = svg("svg", { viewBox: `0 0 ${WIDE} ${HIGH}`, preserveAspectRatio: "none", "aria-hidden": "true" });
     pic.append(svg("line", { class: "cp-base", x1: 0, x2: WIDE, y1: HIGH - 1, y2: HIGH - 1 }), ...marks.map((m) => m.line), p.when, p.band, p.line, p.cross);
-    const row = h("section", null, h("h3", null, r.label, marks.length ? h("small", null, marks.map((m) => `${m.label} ${plain(r, m.at)}`).join(", ") + " " + sign(r.unit).sign) : null), pic as unknown as HTMLElement, p.value), at = place(r), parts = at ? [at] : [];
+    const row = h("section", null, h("h3", null, r.label, marks.length ? h("small", null, marks.map((m) => `${m.label}\u00a0${plain(r, m.at)}`).join(", ") + "\u00a0" + sign(r.unit).sign) : null), pic as unknown as HTMLElement, p.value), at = place(r), parts = at ? [at] : [];
     row.onpointerenter = () => page.light(parts); row.onpointerleave = () => { page.light([]); look = undefined; draw(); };
     pic.onpointermove = (e) => { const b = pic.getBoundingClientRect(), [from, to] = span(); point(from + (e.clientX - b.left) / b.width * (to - from)); };
     return row;
@@ -127,13 +128,14 @@ export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: 
 
   // ---- what it runs on
   const facts = Object.values(sim.needs).flatMap((n) => { const i = n.fact.lastIndexOf("/"), from = n.own ? card.simulation!.own : i < 0 ? card.facts : card.parts.find((p) => p.id === n.fact.slice(0, i))?.facts ?? []; return from.find((f) => f.name === n.fact.slice(i + 1)) ?? []; });
-  const weak = facts.filter((f) => KNOWN[f.known ?? ""]?.tone === "weak").length, fold = h("details", "cp-fold", h("summary", null, `The ${facts.length} values it runs on, ${weak} of them estimates`)); fold.ontoggle = () => { if (fold.open && fold.children.length < 2) fold.append(h("div", "cp-facts", ...facts.map(page.row))); };
+  const weak = facts.filter((f) => KNOWN[f.known ?? ""]?.tone === "weak").length, fold = h("details", "cp-fold", h("summary", null, `The ${facts.length} values it runs on${weak ? `, ${weak} of them estimates` : ""}`)); fold.ontoggle = () => { if (fold.open && fold.children.length < 2) fold.append(h("div", "cp-facts", ...facts.map(page.row))); };
 
   drawSettings(); drawBar(); draw(); frame = requestAnimationFrame((t) => { last = t; tick(t); });
   // a machine that is steered stands in a yard of its own; the code for that is fetched only now
-  const ready = steered ? import("./drive-stage.ts").then((m) => m.openDrive({ stage: page.stage!, bar: [play, time], again: sim.starts.filter((s) => !page.lesson || s.id === page.lesson.job.begin).map((s) => startButton(s)), lesson: page.lesson, release: page.release!, sim, joints, turns: turning.map(({ by, parts }) => ({ by, nodes: parts.flatMap((id) => card.parts.find((p) => p.id === id)?.node ?? []) })), eye: shown.eye, usual: () => usual, anew: () => anew(), run: () => run, choose, play: go, seen: (eye) => page.note({ eye }) })).then((d) => { if (gone) { d.stop(); return; } drive = d; d.show(0, false); }) : undefined;
+  const ready = steered ? import("./drive-stage.ts").then((m) => m.openDrive({ stage: page.stage!, bar: [play, time], again: sim.starts.filter((s) => !page.lesson || s.id === page.lesson.job.begin).map((s) => startButton(s)), lesson: page.lesson, release: page.release!, box: page.box?.(), sim, joints, turns: turning.map(({ by, parts }) => ({ by, nodes: parts.flatMap((id) => card.parts.find((p) => p.id === id)?.node ?? []) })), eye: shown.eye, usual: () => usual, anew: () => anew(), run: () => run, choose, play: go, seen: (eye) => page.note({ eye }) })).then((d) => { if (gone) { d.stop(); return; } drive = d; d.show(0, false); }) : undefined;
+  const about = h("p", "cp-about", sim.about); about.onclick = () => about.classList.toggle("cp-whole");
   return {
-    head: [h("p", "cp-about", sim.about)], body: [settings, notes, rows, h("h2", "cp-head2", "What to bear in mind"), h("ul", "cp-misses", ...sim.misses.map((x) => h("li", null, x))), fold], note: sim.note,
+    head: [about], body: [settings, notes, rows, h("h2", "cp-head2", "What to bear in mind"), h("ul", "cp-misses", ...sim.misses.map((x) => h("li", null, x))), fold], note: sim.note,
     bar: steered ? [] : [play, paces, time], ...(ready ? { ready } : {}), ...(spins || scale ? { aside: h("p", "cp-aside", ...(spins ? [`What turns is shown ${SLOWER} times slower`] : []), ...(scale ? [h("span", "cp-warmth", `${scale.what}: ${told({ unit: scale.unit, digits: 0 }, scale.from)}`, h("i", null), told({ unit: scale.unit, digits: 0 }, scale.to))] : [])) } : {}), stand() { stand(pointed); warm(pointed); }, stop() { gone = true; cancelAnimationFrame(frame); drive?.stop(); for (const t of turning) t.angle = 0; page.move({}, angles()); page.light([]); page.mark({}); if (scale) page.warm({}); },
   };
 }

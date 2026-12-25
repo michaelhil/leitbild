@@ -1,0 +1,6 @@
+# The 3-D shape of the shared component of the same name (packages/components/src/common): its facts are stated there, once.
+# In a scene, on its page and in the quarry of the Norway page each keeps its own length, slope and width (simulations/layouts/belt-conveyor.ts).
+roles = ["equipment"]
+# Tagged as surroundings on its page, and shown in a scene all the same: the stone it carries.
+[carried.synergon]
+in-a-scene = ["C_stone", "C_hopper_stone"]

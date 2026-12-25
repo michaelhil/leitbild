@@ -27,8 +27,8 @@ const SEEN: [string, (j: Job) => void, RegExp][] = [
   ["the lock taken off while people still turn", (j) => { s(j, "turn").ends = ["Actuator locked off"]; delete s(j, "give-back").ends; }, /turn: "Actuator locked off" ends, and nobody has said yet: "Nobody's hand at the wheel/],
   ["nobody asked before the motor may run again", (j) => { delete s(j, "give-back").hold; }, /give-back: "Actuator locked off" ends, and nobody has said yet: "Nobody's hand at the wheel/],
   ["hands at the wheel forgotten in the last question", (j) => without(j, "Nobody's hand at the wheel, safety tags cleared"), /nobody has said yet: "Nobody's hand at the wheel/],
-  ["no word of a dripping gland", (j) => without(j, "Packing gland tightened evenly, no drips"), /"Packing gland tightened evenly, no drips"/],
-  ["no word of a clamp on the stem", (j) => without(j, "Stem clamp off"), /"Stem clamp off"/],
+  ["no word of a dripping gland", (j) => without(j, "Gland dry, no drips"), /"Gland dry, no drips"/],
+  ["no word of a clamp on the stem", (j) => without(j, "Stem clean and greased, no clamp on it"), /"Stem clean and greased, no clamp on it"/],
   ["the motor never tried again", (j) => { delete s(j, "give-back").then; }, /"Stroked once by motor and timed"/],
   ["the valve never given back", (j) => drop(j, "give-back"), /at the end: "Actuator locked off" is still so/],
   ["tried by motor before anybody is asked whether hands are off", (j) => { s(j, "report").then = ["Stroked once by motor and timed"]; }, /report: "Stroked once by motor and timed" is said before/],
@@ -49,6 +49,7 @@ const MISSED: [string, (j: Job) => void][] = [
   ["the breaker never locked, while the question whether it is still stands", (j) => drop(j, "breaker")],
   ["the wheel turned before the lever is pressed", (j) => move(j, "lever", "top")], ["the wrong way round", (j) => { s(j, "loose").say = s(j, "loose").say.replace("anticlockwise", "clockwise"); }],
   ["a bar allowed on the wheel", (j) => { s(j, "loose").wrong = "Use a bar if it is stuck."; }],
+  ["the lock on the breaker said to stay when the valve is given back", (j) => { s(j, "give-back").ends = ["Actuator locked off"]; }],
   ["the control room never told", (j) => drop(j, "report")], ["the pressure in front lowered", (j) => { s(j, "pressure").say = "Ask the control room to stop the pump in front of the valve."; }], ["the valve not compared with the order", (j) => { s(j, "look").say = "Go to the valve."; }],
 ];
 const spoilt = (spoil: (j: Job) => void) => { const j = structuredClone(job); spoil(j); return faults(j, card); };

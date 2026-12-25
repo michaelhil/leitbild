@@ -196,6 +196,54 @@
     ]
   },
   {
+    "scene": "two-trains-one-track",
+    "label": "Two trains, one track · Sarpsborg to Halden",
+    "views": [
+      {
+        "id": "dashboard",
+        "label": "Dashboard",
+        "surface": "display:dashboard"
+      },
+      {
+        "id": "map",
+        "label": "Map",
+        "surface": "map:scene"
+      }
+    ]
+  },
+  {
+    "scene": "halden-quarry",
+    "label": "Halden quarry",
+    "views": [
+      {
+        "id": "dashboard",
+        "label": "Dashboard",
+        "surface": "display:dashboard"
+      },
+      {
+        "id": "map",
+        "label": "Map",
+        "surface": "map:scene"
+      }
+    ]
+  },
+  {
+    "scene": "horten-moss-ferry",
+    "label": "Horten to Moss · A ferry that sails itself",
+    "views": [
+      {
+        "id": "dashboard",
+        "label": "Dashboard",
+        "surface": "display:dashboard"
+      },
+      {
+        "id": "map",
+        "label": "Map",
+        "surface": "map:scene"
+      }
+    ]
+  },
+  {
     "scene": "halden-cold-leg-recirculation",
     "label": "Halden: cold-leg recirculation",
     "views": [

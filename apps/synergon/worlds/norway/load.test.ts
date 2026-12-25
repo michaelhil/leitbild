@@ -11,7 +11,7 @@ test("it tips only standing, the stone runs out onto the ground there, none of i
   l.begin(); expect(body.children).toHaveLength(1); expect(l.tonnes).toBeCloseTo(v.payload / 1000, 1); const run = (s: number) => { for (let i = 0; i < s * 30; i++) { l.step(1 / 30, at, into); says = l.moves(1 / 30, 0, .3); } }; let says: Record<string, number> = {};
   expect(l.press(1, 5, at, scene, ground)).toContain("Stand still"); run(1); expect(says.tip).toBe(0); expect(says["steer-last"]).toBeLessThan(-.1); expect(says["lift-axle"]).toBe(0);
   l.press(1, 0, at, scene, ground); run(v.up + 10); expect(says.tip).toBeCloseTo(v.tips, 5); expect(l.pull(0, 0)).toBeLessThanOrEqual(v.paceRaised); expect(l.pull(3, 0)).toBeLessThan(0);
-  const site = (l as unknown as { site: import("../../simulations/truck-hauling/site.ts").Site }).site, kept = l.kg, lies = (site.ground.total() + site.state.air.reduce((a, p) => a + p.units, 0) + site.state.beyond) * site.load.volume * v.density;
+  const lot = (l as unknown as { lot: import("../../simulations/truck-hauling/lot.ts").Lot }).lot, kept = l.kg, lies = (lot.ground.total() + lot.state.air.reduce((a, p) => a + p.units, 0) + lot.state.beyond) * lot.body.load.volume * v.density;
   expect(kept).toBeLessThan(v.payload * .7); expect(kept + lies).toBeCloseTo(v.payload, -1); expect(scene.children).toHaveLength(1);
   for (const forward of [2, 4, 6]) { at.x = 600_000 + Math.cos(1) * forward; at.y = 7_000_000 + Math.sin(1) * forward; run(6); } expect(l.kg).toBeLessThan(300);
   l.press(-1, 0, at, scene, ground); run(v.down + 6); expect(says.tip).toBe(0); expect(says["lift-axle"]).toBeCloseTo(.1, 5);

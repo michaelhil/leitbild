@@ -28,7 +28,7 @@ grid = { value = 38, unit = "mm", range = 8, class = "assumed", basis = "by_eye"
 grids = { value = [-3.62, -3.1, -2.58, -2.06, -1.54, -1.02, -0.5, 0.02], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own heights; there are eight grids [1]." }
 
 [rods]
-travel = { value = 3.62, unit = "m", fact = "rod-travel", range = 0.01, class = "document", tier = "critical", evidence = "Steps of 15.9 mm [1]; 228 of them, as the plant simulation counts." }
+travel = { value = 3.62, unit = "m", fact = "rod-travel", range = 0.01, class = "document", tier = "critical", evidence = "[1] Steps of 15.9 mm; 228 of them, as the plant simulation counts." }
 thick = { value = 9.6, unit = "mm", range = 0.5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a control rod, so that it goes into its tube with play." }
 play = { value = 2, unit = "mm", range = 1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: gap round a rod in a closed body." }
 post = { value = 14, unit = "mm", range = 4, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the one rod that stands for 24 away from the cut." }

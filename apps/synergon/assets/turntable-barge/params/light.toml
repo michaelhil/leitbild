@@ -1,0 +1,11 @@
+# The light version (spec/rig.toml [light], generator/light.ts): only numbers that say how finely something is drawn.
+[fine]
+round = 48
+wheel = 8
+ridges = 0
+tube = 4
+roller = 4
+[ladder]
+pitch = 0.9
+[rails]
+count = [22.0, 1.0]

@@ -1,0 +1,99 @@
+# One barrier unit for the land end of a car-ferry quay bridge ("Grovberg BOM 6"): a steel box with the drive and the counterweight, one lifting arm on a fork, and a
+# red stop signal on a post behind the box. Fictional: what the road authority's handbooks say of such a barrier is kept (a gear motor of 0.25 kW on a stand with a
+# counterweight and limit switches in a box of steel, an arm of aluminium with red fields of 500 mm); how the inside is arranged is our own. Its facts (duty, masses,
+# materials, what must be off first) are the shared component's (packages/components/src/common/ferry-quay-barrier); a test compares the sizes that are drawn too
+# (`fact` in params/).
+#
+# Names: a part of the shared component called "gear-motor" is the node C_gear_motor here. Not a part, tagged surroundings: the concrete foundation with its duct.
+#
+# Frame: metres, radians, right-handed, Z up. The origin lies on the shaft's axis in the middle of the box. X points along the lowered arm, Y along the shaft, so the
+# arm, the lever with its plates and the gear segment all turn in planes of X and Z. The road is `arm.height` below (D_floor). The door is on -Y, the bolted cover with
+# the gear motor behind it on +Y: the page's cut takes the door's side away and shows the drive. Parts are drawn with the arm down, the door shut and the signal head
+# facing +Y, which is how a scene gets them; the second unit of a pair is turned half round and has its head at 180 degrees.
+#
+# The gear segment and the pinion are drawn with their tips half a millimetre apart, not in mesh: the pinion does not turn in this model, and teeth in mesh would run
+# through one another as the arm rises.
+
+asset = "ferry-quay-barrier"
+title = "Ferry quay barrier"
+frame = "Metres, right-handed, Z up. The origin lies on the shaft's axis in the middle of the box; X points along the lowered arm, Y along the shaft."
+groups = ["box", "drive", "arm", "signal", "around"]
+stage = { min = [-1.7, -1.0, -1.9], max = [6.2, 1.0, 6.1] }
+
+[clearance]
+min = 0.008
+watch = [["C_counterweight_lever,C_counterweight_plates", "C_box,C_stand,C_gear_motor,C_limit_switches,C_hand_crank,C_door"], ["C_fork,C_arm,C_support_leg", "C_box,C_door,C_cover,C_signal_post,C_signal_head"], ["C_gear_segment,C_main_shaft", "C_gear_motor,C_limit_switches,C_stand"]]
+
+[light]
+groups = ["box", "arm", "signal"]
+triangles = 6500
+
+[materials]
+box_paint = { color = "#a3aeac", metallic = 0.05, roughness = 0.6, note = "light grey paint over galvanized sheet: box, door, cover" }
+stand_paint = { color = "#6f7d86", metallic = 0.1, roughness = 0.6, note = "zinc-rich primer and two coats: stand" }
+galvanized = { color = "#a9afb2", metallic = 0.6, roughness = 0.5, note = "galvanized steel: fork, lugs, crank" }
+bright_steel = { color = "#cfd3d5", metallic = 0.9, roughness = 0.25, note = "turned steel: shaft, pins" }
+gear_steel = { color = "#8d9394", metallic = 0.7, roughness = 0.4, note = "gear segment and pinion" }
+swing_paint = { color = "#b0713f", metallic = 0.05, roughness = 0.6, note = "the lever: painted as a part that swings" }
+plate_iron = { color = "#7a5648", metallic = 0.1, roughness = 0.75, note = "counterweight plates: steel under red-brown primer" }
+gear_cast = { color = "#5e6a72", metallic = 0.3, roughness = 0.55, note = "cast housing of the gear unit" }
+motor_paint = { color = "#4f6373", metallic = 0.05, roughness = 0.55, note = "motor" }
+fastener = { color = "#4c5054", metallic = 0.6, roughness = 0.48 }
+handle_black = { color = "#1e1f20", metallic = 0, roughness = 0.7, note = "handle, rubber foot, end cap" }
+switch_case = { color = "#c2a24a", metallic = 0.05, roughness = 0.55, note = "limit switches" }
+arm_white = { color = "#dcdbd3", metallic = 0.1, roughness = 0.5, note = "white arm" }
+reflector_red = { color = "#b3282c", metallic = 0, roughness = 0.45, note = "red reflecting fields" }
+post_yellow = { color = "#cf9f2c", metallic = 0.05, roughness = 0.55, note = "signal post" }
+board_black = { color = "#16181a", metallic = 0, roughness = 0.7, note = "board and lamp housings" }
+edge_white = { color = "#e6e5de", metallic = 0, roughness = 0.6, note = "white edge of the board" }
+lens_red = { color = "#571416", metallic = 0, roughness = 0.3, note = "a lamp's lens, dark" }
+concrete = { color = "#a19e95", metallic = 0, roughness = 0.9 }
+duct_grey = { color = "#6b6f73", metallic = 0, roughness = 0.7 }
+
+[nodes]
+C_ferry_quay_barrier = { label = "Ferry quay barrier", assembly = true }
+D_floor = { parent = "C_ferry_quay_barrier", label = "The road", pos = ["0", "0", "-arm.height"] }
+C_box = { parent = "C_ferry_quay_barrier", group = "box", label = "Box" }
+C_door = { parent = "C_box", group = "box", label = "Door", joints = ["J_door"], pos = ["-door.plate[0]", "box.width / 2 + box.sheet + door.hinge[1]", "0"] }
+C_cover = { parent = "C_box", group = "box", label = "Cover" }
+C_hand_crank = { parent = "C_door", group = "drive", label = "Hand crank" }
+C_stand = { parent = "C_ferry_quay_barrier", group = "drive", label = "Stand" }
+C_gear_motor = { parent = "C_stand", group = "drive", label = "Gear motor" }
+C_limit_switches = { parent = "C_stand", group = "drive", label = "Limit switches" }
+C_turning = { parent = "C_ferry_quay_barrier", group = "arm", label = "What turns with the shaft", assembly = true, joints = ["J_boom"] }
+C_main_shaft = { parent = "C_turning", group = "arm", label = "Main shaft" }
+C_gear_segment = { parent = "C_turning", group = "drive", label = "Gear segment" }
+C_counterweight_lever = { parent = "C_turning", group = "drive", label = "Counterweight lever" }
+C_counterweight_plates = { parent = "C_counterweight_lever", group = "drive", label = "Counterweight plates" }
+C_fork = { parent = "C_turning", group = "arm", label = "Fork" }
+C_arm = { parent = "C_fork", group = "arm", label = "Arm" }
+C_support_leg = { parent = "C_arm", group = "arm", label = "Support leg", joints = ["J_leg"], pos = ["-arm.pivot[0]", "0", "-arm.pivot[1]"] }
+C_signal_post = { parent = "C_ferry_quay_barrier", group = "signal", label = "Signal post" }
+C_signal_head = { parent = "C_signal_post", group = "signal", label = "Signal head", joints = ["J_head"], pos = ["-post.x", "0", "0"], from = [-80, 10] }
+C_stop_lamp_left = { parent = "C_signal_head", group = "signal", label = "Stop lamp, left", lit = "#ff2a1a", lamp = "stop", from = [-80, 10] }
+C_stop_lamp_right = { parent = "C_signal_head", group = "signal", label = "Stop lamp, right", lit = "#ff2a1a", lamp = "stop", from = [-80, 10] }
+C_foundation = { parent = "C_ferry_quay_barrier", group = "around", label = "Concrete foundation with the cable duct (not a part)", tags = ["surroundings"] }
+
+# ---- the joints. J_boom is the one that works: it lifts the arm, and the lever, the plates and the gear segment turn with it. The leg follows and stays plumb.
+[joints]
+J_boom = { type = "revolute", axis = [0, -1, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "arm.swing", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Down", "Up"] }
+J_leg = { type = "revolute", axis = [0, 1, 0], pos = ["arm.pivot[0]", "0", "arm.pivot[1]"], rpy = ["0", "0", "0"], lower = "0", upper = "arm.swing", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_boom", points = [["0", "0"], ["arm.swing", "arm.swing"]] } }
+J_door = { type = "revolute", axis = [0, 0, -1], pos = ["door.plate[0]", "-box.width / 2 - box.sheet - door.hinge[1]", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "door.open[1]", neutral = "0", shown = "door.open[0]", kind = "adjustment", evidence = "inferred", locked = false, says = ["Shut", "Open"] }
+J_head = { type = "revolute", axis = [0, 0, 1], pos = ["post.x", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "head.turn", neutral = "0", shown = "head.shown", kind = "adjustment", evidence = "inferred", locked = false, says = ["Facing the door's far side", "Turned half round"] }
+
+[motion]
+J_boom = ["C_turning", "C_main_shaft", "C_gear_segment", "C_counterweight_lever", "C_counterweight_plates", "C_fork", "C_arm", "C_support_leg"]
+J_leg = ["C_support_leg"]
+J_door = ["C_door", "C_hand_crank"]
+J_head = ["C_signal_head", "C_stop_lamp_left", "C_stop_lamp_right"]
+
+# ---- the order in which it is taken apart (params/around.toml, at the end). For looking at how it is built, not an order of work.
+[ways]
+C_door = { moves = "ways.door" }
+C_hand_crank = { moves = "ways.hand_crank" }
+C_counterweight_plates = { moves = "ways.counterweight_plates" }
+C_limit_switches = { moves = "ways.limit_switches" }
+C_arm = { moves = "ways.arm" }
+C_cover = { moves = "ways.cover" }
+C_gear_motor = { moves = "ways.gear_motor" }
+C_signal_head = { moves = "ways.signal_head" }

@@ -12,6 +12,7 @@ export const configurationRefusalCodes = [
   'duplicate_id',
   'duplicate_code',
   'unknown_task_template',
+  'unknown_unit_type',
   'unknown_load_class',
   'unknown_tag',
   'unknown_service',
@@ -27,6 +28,7 @@ export const configurationRefusalCodes = [
   'invalid_range',
   'default_out_of_range',
   'too_many_shown_properties',
+  'extra_units_required',
   'incomplete_capability',
   'refused_combination',
   'identify_exceeds_detect',
@@ -57,10 +59,9 @@ export type SceneConfigRefusalCode = typeof sceneConfigRefusalCodes[number]
 /**
  * Refusals of an intent against the current engine state. Intents reuse the
  * configuration codes where the meaning is the same (an undeclared template,
- * load class, priority or property, a repeated id).
+ * unit type, load class, priority or property, a repeated id).
  */
 export const engineRefusalCodes = [
-  'unknown_unit_type',
   'not_in_picture',
   'not_a_site',
   'cross_side_reference',
@@ -98,6 +99,11 @@ export const engineRefusalCodes = [
   'group_not_declared',
   'group_side_mismatch',
   'public_takes_no_group',
+  'no_advice',
+  'unknown_question',
+  'already_asked',
+  'unknown_incident_type',
+  'no_incident_type',
 ] as const
 
 export type EngineRefusalCode = typeof engineRefusalCodes[number]

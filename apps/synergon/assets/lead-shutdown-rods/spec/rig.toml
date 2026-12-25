@@ -1,0 +1,172 @@
+# Two of the twelve shutdown rods of LFR-01, our own fictional lead-cooled plant, one of each kind, with their drives. Fictional: masses, way and
+# outer sizes are that plant's, worked out by us; no maker's drawing was followed.
+# Their facts are the shared component's (packages/components/src/common/lead-shutdown-rods); the build does not read them; a test compares the sizes that are drawn too.
+#
+# Names: a part of the shared component called "heavy-drive" is the node C_heavy_drive here, its connection "magnet-power" is at D_magnet_power. What stands round the rods
+# (fuel, lead, a slice of the lid, names, the whole in small) is no part of them; it is drawn behind the cut only, and a scene leaves it out.
+#
+# Frame: metres, right-handed, Z up; X to the right, Y away from the reader. Two pictures side by side, both to scale: on the right the upper end, heights from the top of the
+# lid; on the left the lower end, heights from the middle of the fuel, which in truth lies 6.00 m under the top of the lid. In the middle the whole, a third as large.
+# Every rod is stored where it is in; its shape is drawn where it hangs when it is out.
+asset = "lead-shutdown-rods"
+title = "Shutdown rods in lead"
+frame = "Metres, right-handed, Z up. The origin is at the top of the vessel's lid, halfway between the two pictures: on the right the upper end of the rods, on the left the lower end, its heights counted from the middle of the fuel, which lies 6 m deeper."
+groups = ["rods", "drives", "around"]
+stage = { min = [-1.75, -0.6, -1.85], max = [1.55, 0.5, 2.95] }
+whole = ["C_heavy_rod", "C_tungsten", "C_heavy_stem", "C_heavy_stem_low", "C_light_rod", "C_light_stem", "C_light_stem_low", "C_guide_tubes_closed", "C_heavy_screw", "C_heavy_motor", "C_small", "C_small_heavy", "C_small_light", "C_small_tungsten", "C_beads", "C_spring_1", "C_spring_2", "C_spring_3", "C_spring_4", "C_spring_5", "C_spring_6", "C_spring_7", "C_spring_8", "C_spring_9", "C_spring_10", "C_spring_11", "C_spring_12"]
+
+[materials]
+absorber_dense = { color = "#474d55", metallic = 0.35, roughness = 0.45 }     # the two rods are told apart by colour: dark and heavy, pale and light
+absorber_light = { color = "#a9c6d8", metallic = 0.15, roughness = 0.5 }
+tungsten_gold  = { color = "#cf9f2f", metallic = 0.6, roughness = 0.35 }      # the lesson: a colour of its own
+rod_steel      = { color = "#b4babc", metallic = 0.6, roughness = 0.4 }
+stem_steel     = { color = "#ced3d6", metallic = 0.85, roughness = 0.25 }
+soft_iron      = { color = "#626a70", metallic = 0.6, roughness = 0.42 }
+copper         = { color = "#a9603a", metallic = 0.7, roughness = 0.45 }
+can_steel      = { color = "#c2c6c8", metallic = 0.75, roughness = 0.4 }
+tube_steel     = { color = "#8c9499", metallic = 0.45, roughness = 0.5 }
+foot_steel     = { color = "#a3a89f", metallic = 0.5, roughness = 0.48 }
+spring_red     = { color = "#c2543c", metallic = 0.3, roughness = 0.4 }       # what presses and holds the light rod
+pusher_steel   = { color = "#8da0ab", metallic = 0.6, roughness = 0.4 }
+gate_steel     = { color = "#9aa2a6", metallic = 0.6, roughness = 0.42 }
+slide_steel    = { color = "#d3a83a", metallic = 0.4, roughness = 0.45 }
+housing_paint  = { color = "#6d7f88", metallic = 0.05, roughness = 0.55 }
+frame_steel    = { color = "#7b8790", metallic = 0.6, roughness = 0.4 }
+screw_steel    = { color = "#ccd1d4", metallic = 0.85, roughness = 0.28 }
+motor_paint    = { color = "#4b6472", metallic = 0.05, roughness = 0.55 }
+sensor_yellow  = { color = "#d8b65c", metallic = 0.0, roughness = 0.55 }
+box_paint      = { color = "#7a8890", metallic = 0.0, roughness = 0.6 }
+fastener       = { color = "#4c5054", metallic = 0.6, roughness = 0.48 }
+gasket         = { color = "#303234", metallic = 0.2, roughness = 0.6 }
+seal_ring      = { color = "#3b3f44", metallic = 0.1, roughness = 0.5 }
+assembly_steel = { color = "#999e9d", metallic = 0.35, roughness = 0.58 }
+fuel_zone      = { color = "#b59a74", metallic = 0.1, roughness = 0.65 }
+lid_steel      = { color = "#a0a5a4", metallic = 0.3, roughness = 0.6 }
+insulation     = { color = "#e2d9c4", metallic = 0.0, roughness = 0.9 }
+lead_warm      = { color = "#94867f", metallic = 0.4, roughness = 0.3 }
+lead_hot       = { color = "#b5705a", metallic = 0.4, roughness = 0.3 }
+bead           = { color = "#e0701c", metallic = 0.0, roughness = 0.4 }
+name_plate     = { color = "#f3f3ee", metallic = 0.0, roughness = 0.6 }
+ink            = { color = "#23282b", metallic = 0.0, roughness = 0.6 }
+
+[nodes]
+C_lead_shutdown_rods = { label = "Shutdown rods in lead", assembly = true }
+D_floor = { parent = "C_lead_shutdown_rods", label = "Top of the vessel's lid", pos = ["0", "0", "0"] }
+
+# ---- in the lead
+C_heavy_rod = { parent = "C_lead_shutdown_rods", group = "rods", label = "Heavy rod: absorber", pos = ["place.low[0]", "0", "0"], joints = ["J_heavy"] }
+C_tungsten = { parent = "C_heavy_rod", group = "rods", label = "Tungsten on the heavy rod", joints = ["J_tungsten_back", "J_tungsten_aside"] }
+C_heavy_stem = { parent = "C_heavy_rod", group = "rods", label = "Stem of the heavy rod, with the iron at its head", pos = ["place.high[0] - place.low[0]", "0", "0"] }
+C_heavy_stem_low = { parent = "C_lead_shutdown_rods", group = "rods", label = "Stem of the heavy rod, lower end", pos = ["place.low[0]", "0", "0"] }
+C_light_rod = { parent = "C_lead_shutdown_rods", group = "rods", label = "Light rod: absorber", pos = ["place.low[1]", "0", "0"], joints = ["J_light"] }
+C_light_stem = { parent = "C_light_rod", group = "rods", label = "Stem of the light rod, with the iron at its head", pos = ["place.high[1] - place.low[1]", "0", "0"] }
+C_light_stem_low = { parent = "C_lead_shutdown_rods", group = "rods", label = "Stem of the light rod, lower end", pos = ["place.low[1]", "0", "0"] }
+C_guide_tubes = { parent = "C_lead_shutdown_rods", group = "rods", label = "Guide tubes" }
+C_guide_tubes_closed = { parent = "C_lead_shutdown_rods", group = "rods", label = "Guide tubes, closed piece below the lid" }
+C_throttles = { parent = "C_lead_shutdown_rods", group = "rods", label = "Throttle at the foot" }
+C_end_switches = { parent = "C_lead_shutdown_rods", group = "rods", label = "End switches of the rods" }
+D_rod_signal = { parent = "C_end_switches", label = "Signal of an end switch", pos = ["place.low[1] + foot.coil_high[1]", "0", "(foot.coil_high[2] + foot.coil_high[3]) / 2"], rpy = ["0", "pi / 2", "0"] }
+
+# ---- on the lid
+C_heavy_gate = { parent = "C_lead_shutdown_rods", group = "drives", label = "Gate in the foot of the drive", pos = ["place.high[0]", "0", "0"] }
+C_gate_slide = { parent = "C_heavy_gate", group = "drives", label = "Slide of the gate", joints = ["J_gate"] }
+C_heavy_gasket = { parent = "C_lead_shutdown_rods", group = "drives", label = "Metal seal under the drive", pos = ["place.high[0]", "0", "0"] }
+C_heavy_drive = { parent = "C_lead_shutdown_rods", group = "drives", label = "Drive of the heavy rod: housing", pos = ["place.high[0]", "0", "0"] }
+C_heavy_drive_bolts = { parent = "C_lead_shutdown_rods", group = "drives", label = "Bolt of the drive", pos = ["place.high[0]", "0", "0"] }
+C_heavy_motor = { parent = "C_lead_shutdown_rods", group = "drives", label = "Motor with position sensor", pos = ["place.high[0]", "0", "0"] }
+D_magnet_power = { parent = "C_heavy_motor", label = "Current of the magnet: the cable box", pos = ["motor.box[1] + motor.gland[1]", "0", "motor.gland[2]"], rpy = ["0", "pi / 2", "0"] }
+D_heavy_drive_top = { parent = "C_heavy_drive", label = "Top of the drive", pos = ["0", "0", "drive.height"] }
+C_heavy_screw = { parent = "C_lead_shutdown_rods", group = "drives", label = "Ball screw with its frame", pos = ["place.high[0]", "0", "0"] }
+C_heavy_magnet = { parent = "C_heavy_screw", group = "drives", label = "Magnet that holds the heavy rod", joints = ["J_heavy_magnet"] }
+C_light_drive = { parent = "C_lead_shutdown_rods", group = "drives", label = "Drive of the light rod", pos = ["place.high[1]", "0", "0"] }
+C_light_magnet = { parent = "C_light_drive", group = "drives", label = "Magnet that holds the light rod", joints = ["J_light_magnet"] }
+C_pusher = { parent = "C_light_drive", group = "drives", label = "Pusher under the spring", joints = ["J_pusher"] }
+C_latch = { parent = "C_light_drive", group = "rods", label = "Latch", joints = ["J_latch"] }
+C_spring = { parent = "C_light_drive", group = "drives", label = "Spring", assembly = true }
+C_spring_1 = { parent = "C_spring", group = "drives", label = "Spring, ring 1 of 12", pos = ["0", "0", "spring.room[0] + (spring.wire[0] + spring.wire[1] * tan(spring.tilt)) + (spring.room[1] - spring.room[0] - 2 * (spring.wire[0] + spring.wire[1] * tan(spring.tilt))) * 0 / 11"], joints = ["J_spring_1"] }
+C_spring_2 = { parent = "C_spring", group = "drives", label = "Spring, ring 2 of 12", pos = ["0", "0", "spring.room[0] + (spring.wire[0] + spring.wire[1] * tan(spring.tilt)) + (spring.room[1] - spring.room[0] - 2 * (spring.wire[0] + spring.wire[1] * tan(spring.tilt))) * 1 / 11"], joints = ["J_spring_2"] }
+C_spring_3 = { parent = "C_spring", group = "drives", label = "Spring, ring 3 of 12", pos = ["0", "0", "spring.room[0] + (spring.wire[0] + spring.wire[1] * tan(spring.tilt)) + (spring.room[1] - spring.room[0] - 2 * (spring.wire[0] + spring.wire[1] * tan(spring.tilt))) * 2 / 11"], joints = ["J_spring_3"] }
+C_spring_4 = { parent = "C_spring", group = "drives", label = "Spring, ring 4 of 12", pos = ["0", "0", "spring.room[0] + (spring.wire[0] + spring.wire[1] * tan(spring.tilt)) + (spring.room[1] - spring.room[0] - 2 * (spring.wire[0] + spring.wire[1] * tan(spring.tilt))) * 3 / 11"], joints = ["J_spring_4"] }
+C_spring_5 = { parent = "C_spring", group = "drives", label = "Spring, ring 5 of 12", pos = ["0", "0", "spring.room[0] + (spring.wire[0] + spring.wire[1] * tan(spring.tilt)) + (spring.room[1] - spring.room[0] - 2 * (spring.wire[0] + spring.wire[1] * tan(spring.tilt))) * 4 / 11"], joints = ["J_spring_5"] }
+C_spring_6 = { parent = "C_spring", group = "drives", label = "Spring, ring 6 of 12", pos = ["0", "0", "spring.room[0] + (spring.wire[0] + spring.wire[1] * tan(spring.tilt)) + (spring.room[1] - spring.room[0] - 2 * (spring.wire[0] + spring.wire[1] * tan(spring.tilt))) * 5 / 11"], joints = ["J_spring_6"] }
+C_spring_7 = { parent = "C_spring", group = "drives", label = "Spring, ring 7 of 12", pos = ["0", "0", "spring.room[0] + (spring.wire[0] + spring.wire[1] * tan(spring.tilt)) + (spring.room[1] - spring.room[0] - 2 * (spring.wire[0] + spring.wire[1] * tan(spring.tilt))) * 6 / 11"], joints = ["J_spring_7"] }
+C_spring_8 = { parent = "C_spring", group = "drives", label = "Spring, ring 8 of 12", pos = ["0", "0", "spring.room[0] + (spring.wire[0] + spring.wire[1] * tan(spring.tilt)) + (spring.room[1] - spring.room[0] - 2 * (spring.wire[0] + spring.wire[1] * tan(spring.tilt))) * 7 / 11"], joints = ["J_spring_8"] }
+C_spring_9 = { parent = "C_spring", group = "drives", label = "Spring, ring 9 of 12", pos = ["0", "0", "spring.room[0] + (spring.wire[0] + spring.wire[1] * tan(spring.tilt)) + (spring.room[1] - spring.room[0] - 2 * (spring.wire[0] + spring.wire[1] * tan(spring.tilt))) * 8 / 11"], joints = ["J_spring_9"] }
+C_spring_10 = { parent = "C_spring", group = "drives", label = "Spring, ring 10 of 12", pos = ["0", "0", "spring.room[0] + (spring.wire[0] + spring.wire[1] * tan(spring.tilt)) + (spring.room[1] - spring.room[0] - 2 * (spring.wire[0] + spring.wire[1] * tan(spring.tilt))) * 9 / 11"], joints = ["J_spring_10"] }
+C_spring_11 = { parent = "C_spring", group = "drives", label = "Spring, ring 11 of 12", pos = ["0", "0", "spring.room[0] + (spring.wire[0] + spring.wire[1] * tan(spring.tilt)) + (spring.room[1] - spring.room[0] - 2 * (spring.wire[0] + spring.wire[1] * tan(spring.tilt))) * 10 / 11"], joints = ["J_spring_11"] }
+C_spring_12 = { parent = "C_spring", group = "drives", label = "Spring, ring 12 of 12", pos = ["0", "0", "spring.room[0] + (spring.wire[0] + spring.wire[1] * tan(spring.tilt)) + (spring.room[1] - spring.room[0] - 2 * (spring.wire[0] + spring.wire[1] * tan(spring.tilt))) * 11 / 11"] }
+
+# ---- what stands round them, drawn behind the cut; no part of them
+C_core = { parent = "C_lead_shutdown_rods", group = "around", label = "Fuel assemblies beside them (not a part)", tags = ["surroundings"] }
+C_lead = { parent = "C_lead_shutdown_rods", group = "around", label = "Lead (not a part)", tags = ["surroundings"] }
+C_beads = { parent = "C_lead_shutdown_rods", group = "around", label = "Beads that rise with the lead (not a part)", tags = ["surroundings"], joints = ["J_beads"] }
+C_lid = { parent = "C_lead_shutdown_rods", group = "around", label = "Lid of the vessel, with insulation under it (not a part)", tags = ["surroundings"] }
+C_names = { parent = "C_lead_shutdown_rods", group = "around", label = "Names, where the tubes are cut off (not a part)", tags = ["surroundings"] }
+C_small = { parent = "C_lead_shutdown_rods", group = "around", label = "The whole, one third as large (not a part)", pos = ["small.at[0]", "0", "small.at[1]"], tags = ["surroundings"] }
+C_small_heavy = { parent = "C_small", group = "around", label = "The whole, one third as large: heavy rod", pos = ["-place.pitch / 2 / small.scale", "0", "0"], tags = ["surroundings"], joints = ["J_small_heavy"] }
+C_small_tungsten = { parent = "C_small_heavy", group = "around", label = "The whole, one third as large: tungsten", tags = ["surroundings"], joints = ["J_small_tungsten_back", "J_small_tungsten_aside"] }
+C_small_light = { parent = "C_small", group = "around", label = "The whole, one third as large: light rod", pos = ["place.pitch / 2 / small.scale", "0", "0"], tags = ["surroundings"], joints = ["J_small_light"] }
+
+[joints]
+# nought is out, the whole stroke is in
+J_heavy = { type = "prismatic", axis = [0, 0, -1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "rod.stroke", neutral = "rod.stroke", kind = "adjustment", evidence = "inferred", locked = false, says = ["Out", "In"] }
+J_light = { type = "prismatic", axis = [0, 0, -1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "rod.stroke", neutral = "rod.stroke", kind = "adjustment", evidence = "inferred", locked = true }
+J_pusher = { type = "prismatic", axis = [0, 0, -1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "rod.stroke", neutral = "rod.stroke", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_light", points = [["0", "0"], ["rod.stroke", "rod.stroke"]] } }
+J_spring_1 = { type = "prismatic", axis = [0, 0, -1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "rod.stroke * 11 / 11 + 0.00001", neutral = "rod.stroke * 11 / 11", kind = "adjustment", evidence = "inferred", locked = true }
+J_spring_2 = { type = "prismatic", axis = [0, 0, -1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "rod.stroke * 10 / 11 + 0.00001", neutral = "rod.stroke * 10 / 11", kind = "adjustment", evidence = "inferred", locked = true }
+J_spring_3 = { type = "prismatic", axis = [0, 0, -1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "rod.stroke * 9 / 11 + 0.00001", neutral = "rod.stroke * 9 / 11", kind = "adjustment", evidence = "inferred", locked = true }
+J_spring_4 = { type = "prismatic", axis = [0, 0, -1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "rod.stroke * 8 / 11 + 0.00001", neutral = "rod.stroke * 8 / 11", kind = "adjustment", evidence = "inferred", locked = true }
+J_spring_5 = { type = "prismatic", axis = [0, 0, -1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "rod.stroke * 7 / 11 + 0.00001", neutral = "rod.stroke * 7 / 11", kind = "adjustment", evidence = "inferred", locked = true }
+J_spring_6 = { type = "prismatic", axis = [0, 0, -1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "rod.stroke * 6 / 11 + 0.00001", neutral = "rod.stroke * 6 / 11", kind = "adjustment", evidence = "inferred", locked = true }
+J_spring_7 = { type = "prismatic", axis = [0, 0, -1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "rod.stroke * 5 / 11 + 0.00001", neutral = "rod.stroke * 5 / 11", kind = "adjustment", evidence = "inferred", locked = true }
+J_spring_8 = { type = "prismatic", axis = [0, 0, -1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "rod.stroke * 4 / 11 + 0.00001", neutral = "rod.stroke * 4 / 11", kind = "adjustment", evidence = "inferred", locked = true }
+J_spring_9 = { type = "prismatic", axis = [0, 0, -1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "rod.stroke * 3 / 11 + 0.00001", neutral = "rod.stroke * 3 / 11", kind = "adjustment", evidence = "inferred", locked = true }
+J_spring_10 = { type = "prismatic", axis = [0, 0, -1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "rod.stroke * 2 / 11 + 0.00001", neutral = "rod.stroke * 2 / 11", kind = "adjustment", evidence = "inferred", locked = true }
+J_spring_11 = { type = "prismatic", axis = [0, 0, -1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "rod.stroke * 1 / 11 + 0.00001", neutral = "rod.stroke * 1 / 11", kind = "adjustment", evidence = "inferred", locked = true }
+J_latch = { type = "prismatic", axis = [1, 0, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "latch.travel", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true }
+J_heavy_magnet = { type = "prismatic", axis = [0, 0, -1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "rod.stroke", neutral = "0", kind = "adjustment", evidence = "inferred", locked = false, says = ["Up", "Down"] }
+J_light_magnet = { type = "prismatic", axis = [0, 0, -1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "rod.stroke", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true }
+J_gate = { type = "prismatic", axis = [1, 0, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "gate.travel", neutral = "0", kind = "adjustment", evidence = "inferred", locked = false, says = ["Open", "Shut"] }
+# only for the picture: the tungsten stays behind and is taken aside, to the left and forwards; beads; the whole in small does what the large pieces do
+J_tungsten_back = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "rod.stroke", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_tungsten_aside = { type = "prismatic", axis = [-0.574, -0.819, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "aside.way", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_beads = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "beads.step", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_small_heavy = { type = "prismatic", axis = [0, 0, -1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "rod.stroke / small.scale + 0.00001", neutral = "rod.stroke / small.scale", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_heavy", points = [["0", "0"], ["rod.stroke", "rod.stroke / small.scale"]] } }
+J_small_light = { type = "prismatic", axis = [0, 0, -1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "rod.stroke / small.scale + 0.00001", neutral = "rod.stroke / small.scale", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_light", points = [["0", "0"], ["rod.stroke", "rod.stroke / small.scale"]] } }
+J_small_tungsten_back = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "rod.stroke / small.scale", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_tungsten_back", points = [["0", "0"], ["rod.stroke", "rod.stroke / small.scale"]] } }
+J_small_tungsten_aside = { type = "prismatic", axis = [-1, 0, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "small.aside / small.scale", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_tungsten_aside", points = [["0", "0"], ["aside.way", "small.aside / small.scale"]] } }
+
+[motion]
+J_heavy = ["C_heavy_rod", "C_tungsten", "C_heavy_stem"]
+J_light = ["C_light_rod", "C_light_stem"]
+J_pusher = ["C_pusher"]
+J_spring_1 = ["C_spring_1"]
+J_spring_2 = ["C_spring_2"]
+J_spring_3 = ["C_spring_3"]
+J_spring_4 = ["C_spring_4"]
+J_spring_5 = ["C_spring_5"]
+J_spring_6 = ["C_spring_6"]
+J_spring_7 = ["C_spring_7"]
+J_spring_8 = ["C_spring_8"]
+J_spring_9 = ["C_spring_9"]
+J_spring_10 = ["C_spring_10"]
+J_spring_11 = ["C_spring_11"]
+J_latch = ["C_latch"]
+J_heavy_magnet = ["C_heavy_magnet"]
+J_light_magnet = ["C_light_magnet"]
+J_gate = ["C_gate_slide"]
+J_tungsten_back = ["C_tungsten"]
+J_tungsten_aside = ["C_tungsten"]
+J_beads = ["C_beads"]
+J_small_heavy = ["C_small_heavy", "C_small_tungsten"]
+J_small_light = ["C_small_light"]
+J_small_tungsten_back = ["C_small_tungsten"]
+J_small_tungsten_aside = ["C_small_tungsten"]
+
+# ---- the drive of the heavy rod comes off in one piece and is taken apart to the right (params/drives.toml, at the end)
+[ways]
+C_heavy_drive_bolts = { moves = "ways.bolts", with = "C_heavy_drive" }
+C_heavy_drive = { moves = "ways.drive" }
+C_heavy_gasket = { moves = "ways.gasket" }
+C_heavy_motor = { moves = "ways.motor", with = "C_heavy_drive" }
+C_heavy_screw = { moves = "ways.screw", with = "C_heavy_drive" }

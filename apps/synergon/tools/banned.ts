@@ -14,7 +14,8 @@ export const NEVER = [...["aGl2ZQ==", "ZmVpcmluZw==", "cmlndHdpbg=="].map(dec), 
 /** device makers: only in parameter evidence */
 export const VENDORS = ["ZmFuYXRlYw==", "c2Ftc3VuZw==", "bG9naXRlY2g=", "ZWxv"].map(dec);
 /** a maker of a machine modelled from open documents, and the machine's model number: only inside a source's link in a text file */
-export const MAKERS = ["dm9sdm8=", "emV0dGVyYmVyZw==", "aXN0cmFpbA==", "c2Nhbmlh", "ZWdlbmVz", "cm9zZW5iYXVlcg=="].map(dec), MODELS = ["bDIyMA==", "Zm14", "emQ0", "djkw"].map(dec);
+export const MAKERS = ["dm9sdm8=", "emV0dGVyYmVyZw==", "aXN0cmFpbA==", "c2Nhbmlh", "ZWdlbmVz", "cm9zZW5iYXVlcg==", "c3RhZGxlcg==", "YWxzdG9t",
+  /* of the vessels and the ferry landing */ "eWFtYWhh", "c3V6dWtp", "YXNrZWxhZGRlbg==", "eWFtYXJpbg==", "ZG9tZXRpYw==", "c2VmaW5l", "bXVsdGktbWFyaXRpbWU=", "c3RlbW1hbm4=", "aGFsbGJlcmc=", "c2lldGFz", "aGVucmlrZQ==", "c2thZ2Vybg==", "c2Ftc2tpcA=="].map(dec), MODELS = ["bDIyMA==", "Zm14", "emQ0", "djkw", "ZmxpcnQ=", "Y29yYWRpYQ==", "bW0xMzk=", "YXppcHVsbA==", "aHIzNDA=", "Z2FyZDEy", "Ymw1Mg==", "Ymw1Mw=="].map(dec);
 /** Those of them that a lower-cased text has outside its links (a link ends at a blank, a quote, a bracket, a bar or a backslash). A model number
  *  counts where a word begins, so a made-up one may end alike. A binary file has no links, and is read for the makers only: four signs turn up
  *  in it by chance. */

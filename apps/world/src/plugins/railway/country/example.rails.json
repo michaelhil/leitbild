@@ -1,0 +1,30 @@
+{"form":1,"about":"The railway of a country as the map has it, for finding a train's way; made by apps/synergon/worlds/norway/bake/rails.ts, which describes the form. What the map does not say is left out.","source":{"name":"OpenStreetMap, through Geofabrik","date":"2026-10-08","licence":"Open Database License (ODbL) 1.0","credit":"© OpenStreetMap contributors"},"builder":"rails 1","says":{"main":{"km":1.6,"speed":1.5,"wire":1.5,"gauge":1.5,"prefers":1.5,"use":1.5,"track":0,"passenger":1.5},"leftOut":{"tram":1},"notRead":[["maxspeed:plus","fast",1]]},
+"ways": [
+{"id":11,"kind":"rail","use":"main","speed":210,"speedBackward":130,"wire":"contact_line","volts":15000,"gauge":1435,"prefers":"forward","passenger":true},
+{"id":12,"kind":"rail","service":"siding","track":"2"},
+{"id":15,"kind":"rail","bridge":"viaduct","layer":1}
+],
+"joints": [
+[1,100000000,600000000],
+[2,100089606,600000000,{"kind":["switch"],"points":"default"}],
+[4,100125448,600000000,{"kind":["stop"],"name":"Øvre","track":"1"}],
+[5,100161290,600000000,{"kind":["level"],"barrier":"half","light":"yes"}],
+[6,100268817,600000000],
+[7,100143369,600000449,{"kind":["buffer"]}],
+[30,100053763,599995512],
+[31,100053763,600004488]
+],
+"pieces": [
+[0,0,1],
+[0,1,2],
+[0,2,3],
+[0,3,4],
+[1,1,5,17921,449],
+[2,6,7]
+],
+"stations": [
+{"id":8,"kind":"station","name":"Øvre","names":["Badji"],"code":"OVR","at":[100125448,600003590]}
+],
+"platforms": [
+{"id":13,"kind":"area","ref":"1;2","long":160,"shape":[100111111,600000153,100139785,600000153,100139785,600000305,100111111,600000305,100111111,600000153],"tracks":[[1,"left",120,199.7],[2,"left",0.2,80],[4,"right",120.1,280.1]]}
+]}

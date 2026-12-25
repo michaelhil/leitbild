@@ -2,13 +2,13 @@
 # the pump's facts (shared/job.ts) and its 3-D model (tools/ways.ts).
 job = "Replace the shaft seals"
 about = "All three seals come out and new ones go in, through the openings of the motor stand. The motor stays where it is. The parts and the water in them give off radiation, so the crew plans to be near the pump as briefly as it can."
-basis = "The main order follows a published list for this job at power plants (Dionne and Baum, 1984, page 7, https://www.osti.gov/servlets/purl/6061305). That list also takes off the oil pan under the motor, and puts its oil back; this pump has a spool piece, and the room it leaves is enough, so the oil stays in. In the list the small pipes come off first and go back last; here they come off after the spool piece and go back before the shaft is raised. That the first seal is held by studs made to be stretched or heated is from the pump's first source, page 8. The tools, the split into steps, the people and the hours are our own estimates. A cost estimate of the US regulator assumed 300 person-hours for one pump (Generic Issue 23, https://www.nrc.gov/sr0933/section-3-new-generic-issues/issue-23-reactor-coolant-pump-seal-failures). Ours leave out changing clothes, waiting, shielding and training."
-note = "Fictional pump. No maintenance planner has read this job yet. For understanding and planning, not for carrying out work."
-start = ["New seals on site and checked against the pump's record", "Motor locked off", "Loop cold and almost without pressure", "Injected and cooling water shut off and drained"]
+basis = "The main order follows a published list for this job at power plants (a 1984 report on the radiation dose of crews at pump seal work, page 7, https://www.osti.gov/servlets/purl/6061305). That list also takes off the oil pan under the motor, and puts its oil back; this pump has a spool piece, and the room it leaves is enough, so the oil stays in. In the list the small pipes come off first and go back last; here they come off after the spool piece and go back before the shaft is raised. That the first seal is held by studs made to be stretched or heated is from the pump's first source, page 8. The first step, which makes the motor dead and proves the water lines shut, is our own, and so are the tools, the hoists, slings and eye bolts with their loads, the split into steps, the people and the hours. A cost estimate of the US regulator assumed 300 person-hours for one pump (Generic Issue 23, https://www.nrc.gov/sr0933/section-3-new-generic-issues/issue-23-reactor-coolant-pump-seal-failures). Ours leave out changing clothes, waiting, shielding and training."
+note = "Fictional pump. No maintenance planner has read this job yet. For understanding and planning, not for carrying out work. The pictures show which part comes off and the way it takes. They do not show the deck, the rails and hoists, the slings and eye bolts, the stud tensioner or the gear that warms the coupling half: none of these is drawn. A part that is out is shown beside the pump at the height of the openings, where the deck would be; the small pipes are shown on the floor below it."
+start = ["New seals on site and checked against the pump's record", "Rails, two load-tested hoists of 1 t each, slings and eye bolts on site and inspected"]
 through = ["motor-stand"]
 
 [gear.stand-hoist]
-label = "Chain hoists on rails, together"
+label = "Two chain hoists of 1 t each, on rails in the motor stand, one on each side of the shaft; together"
 carries = "2000 kg"
 
 [things.opening-cover]
@@ -16,22 +16,32 @@ label = "Cover over the open pump"
 over = "seal-package/stage-1"
 
 [[step]]
+id = "isolate"
+do = "Make the motor dead and shut off the water"
+say = "The electrician racks the motor's breaker out, locks and tags it, proves the cable dead with a tester for high voltage, checked on its proving unit before and after, and closes and locks the earthing switch. Then the control room tries a start: nothing may move. The oil lift pump has a supply of its own: lock it off too. The operator shuts the injected water, the leak-off and the cooling water to this pump, each line with two valves one after the other, or with one valve and a blind, locks and tags them, and opens the drain between them. Each drain must run dry and stay dry for ten minutes; the ten minutes are our own figure. The injected water comes from pumps that press harder than the 15.5 MPa at which the loop runs: a valve that passes shows at the drain and nowhere else."
+show = ["motor", "small-pipes"]
+hold = { ask = "Is the breaker racked out, locked and earthed, and did the start tried from the control room do nothing? Is every water line to this pump shut twice and locked, and has each drain stayed dry for ten minutes? Is the loop cold and almost without pressure?", by = "the control room and the electrician", then = ["Motor locked off", "Loop cold and almost without pressure", "Injected and cooling water shut off and drained"] }
+wrong = "A breaker that is only open can be closed again from the control room. One valve that passes fills the small pipes again, and the first joint opened sprays water at the pressure of the injection pumps."
+who = ["1 operator", "1 electrician"]
+hours = [1, 2]
+
+[[step]]
 id = "set-up"
 do = "Set up the deck"
 say = "Lay the deck round the pump, in this model 0.96 to 1.10 m below the lower edge of the openings: from there a small and a tall person both see all the nuts of the first seal. It is about 3.5 m above the floor: it needs rails, a safe way up, no gap at the pump, and a marked place that carries 950 kg, the most the spool piece can weigh. Shield hot spots, cover the deck with plastic sheeting, and keep a shielded place for the old seals."
 show = ["motor-stand"]
-hold = { ask = "Has the area been surveyed and released, and has somebody seen on the spot that the motor is locked off and the water lines are drained?", by = "radiation protection and the control room", then = ["Area surveyed and released"] }
+hold = { ask = "Has the area been surveyed and released, and do the locks and tags of the first step still hang on the breaker and on every valve?", by = "the radiation protection technician and the control room", then = ["Area surveyed and released"] }
 wrong = "Somebody falls 3.5 m, or a heavy part goes through a deck that was not made to carry it."
-who = ["2 mechanics", "1 radiation protection"]
+who = ["2 fitters", "1 radiation protection technician"]
 hours = [1, 3]
 
 [[step]]
 id = "hoists"
 do = "Hang the hoists and count the tools"
-say = "No hoist can hang over the seals, for the motor shaft is there: fix two rails in the stand, out through the openings, with a load-tested hoist on each side of the shaft. All work on the seals is done from the deck, through the openings. The upper bolts of the spool piece, up to 2 m above the deck, need a higher step; the lower ends of the small pipes need long keys. Count every tool that comes in, the stud tensioner and the long keys too."
+say = "No hoist can hang over the seals, for the motor shaft is there: fix two rails in the stand, out through the openings, as high as they will go, with a load-tested hoist of 1 t on each side of the shaft. Either hoist alone holds the heaviest part of this job, the spool piece, which can weigh 950 kg (700 kg and its range of 250). All work on the seals is done from the deck, through the openings. The upper bolts of the spool piece, up to 2 m above the deck, need a higher step; the lower ends of the small pipes need long keys. Count every tool that comes in, the stud tensioner and the long keys too."
 show = ["motor-stand"]
 wrong = "A tool that is not on the list can stay in the pump, and nobody will look for it."
-who = ["2 mechanics", "1 radiation protection"]
+who = ["2 fitters", "1 radiation protection technician"]
 hours = [1, 3]
 
 [[step]]
@@ -40,7 +50,7 @@ do = "Take off the coupling guard"
 say = "Unbolt the two halves and bring them out through the openings."
 off = ["coupling-guard"]
 lift = "stand-hoist"
-who = ["2 mechanics"]
+who = ["2 fitters"]
 hours = [1, 2]
 
 [[step]]
@@ -50,7 +60,7 @@ say = "Unlock and start the oil lift pump of the motor first, and nothing else o
 show = ["spool-piece", "pump-coupling-half"]
 wrong = "Without these readings the shaft can only be centred by trial."
 then = ["Shaft height and run-out recorded"]
-who = ["1 mechanic", "1 engineer", "1 operator"]
+who = ["1 fitter", "1 engineer", "1 operator"]
 hours = [0.5, 1]
 
 [[step]]
@@ -63,18 +73,18 @@ hold = { ask = "Are the shaft readings signed, are water level and pressure belo
 critical = "Once the seals are out, only the weight of the shaft keeps the reactor water in. Every new crew asks the control room about the water level again."
 wrong = "About ten metres of water above the seat can lift the shaft, even with no other pressure. Then reactor water comes out where people work."
 facts = ["backseat-lift-pressure"]
-who = ["2 mechanics", "1 operator"]
+who = ["2 fitters", "1 operator"]
 hours = [1, 3]
 
 [[step]]
 id = "spool-out"
 do = "Take out the spool piece"
-say = "Take its weight on the hoists, take out the bolts, and bring it out sideways. The room it leaves is the way out for the seals. Guide it with ropes; nobody stands in the opening it passes through."
+say = "Lay a round sling rated for 2 t twice round its tube, under the upper flange, and hook it to both hoists. The rating is our own choice: more than twice the 950 kg the spool piece can weigh. Take its weight, take out the bolts, and bring it out sideways. The room it leaves is the way out for the seals. Guide it with ropes; nobody stands in the opening it passes through."
 off = ["spool-piece"]
 lift = "stand-hoist"
 hold = { ask = "Has the shaft gone down all the way, and does no water come past it?", by = "the engineer", then = ["Shaft on its backseat"] }
 wrong = "It swings in a narrow opening: hands get caught, or it strikes the end of the shaft."
-who = ["3 mechanics"]
+who = ["3 fitters"]
 hours = [1, 2]
 
 [[step]]
@@ -84,39 +94,39 @@ say = "Undo the pipes for injected water, leak-off and cooling water. Cap each e
 off = ["small-pipes"]
 lift = "stand-hoist"
 wrong = "What is left in the pipes is radioactive water: it gets on people and on the floor. Dirt that gets in goes straight to the new seals."
-who = ["2 mechanics", "1 radiation protection"]
+who = ["2 fitters", "1 radiation protection technician"]
 hours = [1, 3]
 
 [[step]]
 id = "coupling-off"
 do = "Take off the pump half of the coupling"
-say = "Warm it evenly until it lets go of the shaft, then lift it off. Never pull at it with the hoists while it holds: they can lift the shaft off its backseat, and reactor water comes out."
+say = "Put two lifting eye bolts, each rated for 1 t in a straight pull, through opposite bolt holes of its flange, with nuts below, one to each hoist; it can weigh 350 kg (250 kg and its range of 100), and the rating is our own choice. Warm it evenly until it lets go of the shaft, then lift it off with heat-proof gloves. Never pull at it with the hoists while it holds: they can lift the shaft off its backseat, and reactor water comes out."
 off = ["pump-coupling-half"]
 lift = "stand-hoist"
 wrong = "Hot work beside oily parts can start a fire. Keep a fire watch."
-who = ["2 mechanics", "1 fire watch"]
+who = ["2 fitters", "1 fire watch"]
 hours = [1, 4]
 
 [[step]]
 id = "cartridge-out"
 do = "Lift out the second and third seal"
-say = "Undo their bolts from the deck with a long key: in this model it is too close to call whether a hand gets there. Lift both seals in one piece, straight up until they are clear of the shaft, then out through the opening. Survey them, wrap them, and take them to the shielded place."
+say = "Undo their bolts from the deck with a long key: in this model it is too close to call whether a hand gets there. Screw two lifting eye bolts, each rated for 1 t in a straight pull, into the top of the housing, on opposite sides, one to each hoist: together the two seals can weigh 340 kg (250 kg and its range of 90). The threaded holes for the eye bolts are assumed; none is drawn. Lift both seals in one piece, straight up until they are clear of the shaft, then out through the opening. Survey them, wrap them, and take them to the shielded place."
 off = ["seal-package/cartridge"]
 lift = "stand-hoist"
-who = ["3 mechanics", "1 radiation protection"]
+who = ["3 fitters", "1 radiation protection technician"]
 hours = [1, 2]
 
 [[step]]
 id = "first-seal-out"
 do = "Lift out the first seal and cover the opening"
-say = "From the deck a small and a tall person both see the nuts, and nobody reaches them by hand. Set the stud tensioner on the studs with a long arm, connect it, let it stretch them, and run the nuts off. While the studs are stretched, nobody leans over them: one that breaks flies straight up. Count the nuts; the studs stay in the flange. Lift the seal out the same way as the other two. Put the cover on before anyone turns to anything else; then survey the seal, wrap it, and take it to the shielded place."
+say = "From the deck a small and a tall person both see the nuts, and nobody reaches them by hand. Set the stud tensioner on the studs with a long arm, connect it, let it stretch them, and run the nuts off. While the studs are stretched, nobody leans over them: one that breaks flies straight up. Count the nuts; the studs stay in the flange. Lift the seal out the same way as the other two, on two eye bolts of the same kind in the top of its own housing: it can weigh 880 kg (650 kg and its range of 230), so either eye bolt and either hoist alone would hold it. In this model it must rise 1.09 m to clear the end of the shaft, and its top then stands 0.34 m under the oil pot of the motor's lower bearing: no hook fits above it, so it hangs between the two hoists on the shortest slings that will do. Put the cover on before anyone turns to anything else; then survey the seal, wrap it, and take it to the shielded place."
 off = ["seal-package/stage-1"]
 on = ["opening-cover"]
 lift = "stand-hoist"
 hold = { ask = "Is everything above the opening tied on or taken away, are all pockets empty, and is the cover ready?", by = "a second person", then = ["Nothing loose above the opening"] }
 critical = "The pump is open. What falls in now can stop the plant from starting again."
 wrong = "A nut or a tool falls in beside the shaft, and the search takes longer than the job."
-who = ["3 mechanics", "1 radiation protection"]
+who = ["3 fitters", "1 radiation protection technician"]
 hours = [1, 2]
 
 [[step]]
@@ -125,40 +135,40 @@ do = "Clean the seat and the shaft"
 say = "Lift the cover only where you are working, a part of the ring at a time. The seat lies lower than the nuts, out of reach of a hand: use cloths, lamp and mirror on long handles, each tied on. Look for scratches on every surface a seal will rest on, and for damage on the threads of the studs."
 show = ["main-flange"]
 wrong = "The pump is open at the lifted edge, and the worker leans over it: a cloth can fall in. A scratch left on the seat is a leak at start-up."
-who = ["1 mechanic", "1 inspector", "1 radiation protection"]
+who = ["1 fitter", "1 inspector", "1 radiation protection technician"]
 hours = [2, 4]
 
 [[step]]
 id = "first-seal-in"
 do = "Set in the new first seal"
-say = "With the seal hanging ready above, take the cover off, then lower it square over its studs onto its seat. Run the nuts on with a long key, and count them. Then set the stud tensioner on the studs, stretch them in stages, each opposite the last, and turn the nuts down before the pressure is let off. While the studs are stretched, nobody leans over them: one that breaks flies straight up."
+say = "With the seal hanging ready above on its two eye bolts, take the cover off, then lower the seal square over its studs onto its seat. Run the nuts on with a long key, and count them. Then set the stud tensioner on the studs, stretch them in stages, each opposite the last, and turn the nuts down before the pressure is let off. While the studs are stretched, nobody leans over them: one that breaks flies straight up."
 off = ["opening-cover"]
 on = ["seal-package/stage-1"]
 lift = "stand-hoist"
 hold = { ask = "Do the numbers on the new seals match this pump's record, are the seat and the shaft accepted, and is every tool and cloth used near the opening accounted for?", by = "the inspector", then = ["New part matches the pump's record", "Seat and shaft clean and whole", "Nothing left in the opening"] }
 critical = "The pump is open until this seal sits."
 wrong = "Lowered at an angle, its face chips. It shows only at start-up, as a leak."
-who = ["3 mechanics", "1 inspector", "1 radiation protection"]
+who = ["3 fitters", "1 inspector", "1 radiation protection technician"]
 hours = [2, 3]
 
 [[step]]
 id = "cartridge-in"
 do = "Set in the new second and third seal"
-say = "Lower them in one piece over the shaft and bolt them down from the deck with the long key, in stages, to the maker's torque."
+say = "Lower them in one piece over the shaft, on two eye bolts as they came out, and bolt them down from the deck with the long key, in stages, to the maker's torque (not published)."
 on = ["seal-package/cartridge"]
 lift = "stand-hoist"
 hold = { ask = "Does the first seal sit level, measured at several places round it?", by = "the engineer", then = ["First seal sits level"] }
-who = ["3 mechanics", "1 engineer"]
+who = ["3 fitters", "1 engineer"]
 hours = [1, 3]
 
 [[step]]
 id = "coupling-on"
 do = "Put back the pump half of the coupling"
-say = "Warm it evenly, lower it over the end of the shaft, and let it cool before anyone works below it."
+say = "On the same two eye bolts as before, warm it evenly, lower it over the end of the shaft, and let it cool before anyone works below it."
 on = ["pump-coupling-half"]
 lift = "stand-hoist"
 wrong = "It is hot, heavy and right above the new seals. If it sticks half way it has to be warmed and taken off again."
-who = ["2 mechanics", "1 fire watch"]
+who = ["2 fitters", "1 fire watch"]
 hours = [1, 3]
 
 [[step]]
@@ -168,17 +178,17 @@ say = "Take off each cap just before its pipe is connected, and count the caps."
 on = ["small-pipes"]
 lift = "stand-hoist"
 wrong = "A cap forgotten in a pipe starves the new seals of water."
-who = ["2 mechanics"]
+who = ["2 fitters"]
 hours = [1, 2]
 
 [[step]]
 id = "spool-in"
 do = "Put back the spool piece"
-say = "Bring it in from the side and set it between the two coupling halves, with the bolts hand-tight. Guide it with ropes; nobody stands in the opening it passes through."
+say = "On the same sling as before, bring it in from the side and set it between the two coupling halves, with the bolts hand-tight. Guide it with ropes; nobody stands in the opening it passes through."
 on = ["spool-piece"]
 lift = "stand-hoist"
 wrong = "It swings in a narrow opening: hands get caught, or it strikes the end of the shaft."
-who = ["3 mechanics"]
+who = ["3 fitters"]
 hours = [1, 2]
 
 [[step]]
@@ -189,9 +199,9 @@ show = ["pump-shaft"]
 cut = true
 hold = { ask = "Are the seals bolted down, all caps off and all pipes connected, and is the water still below the limit?", by = "the engineer and the control room", then = ["Seals bolted, caps off, pipes connected"] }
 critical = "From here on the new seals keep the reactor water in."
-wrong = "A shaft off its centre shakes, and wears the new seals out. Until the injected water is on, only reactor water with its dirt reaches the new seals: turn the shaft slowly, and no more than needed."
+wrong = "A shaft off its centre shakes, and wears the new seals out. The water is still held low, so the new seals are dry until the injected water is let in, two steps on: the second and third seal rub, and dry faces score. Turn the shaft slowly, and no more than the readings need."
 ends = ["Shaft on its backseat"]
-who = ["2 mechanics", "1 engineer"]
+who = ["2 fitters", "1 engineer"]
 hours = [3, 10]
 
 [[step]]
@@ -201,24 +211,24 @@ say = "Bring the two halves in through the openings and bolt them on."
 on = ["coupling-guard"]
 lift = "stand-hoist"
 hold = { ask = "Does the shaft run true, within the maker's limit, and is the reading signed?", by = "the engineer", then = ["Shafts run true"] }
-who = ["2 mechanics", "1 engineer"]
+who = ["2 fitters", "1 engineer"]
 hours = [1, 2]
 
 [[step]]
 id = "fill"
 do = "Let the water back in and look for leaks"
-say = "Open the injected and the cooling water, let the air out, and watch every joint that was open. Keep everybody clear of the joints while the water comes in."
+say = "Shut the drains, take out any blind, and take the locks and tags off the valves of the injected water, the leak-off and the cooling water. Open the injected and the cooling water, let the air out, and watch every joint that was open. Keep everybody clear of the joints while the water comes in."
 show = ["small-pipes", "seal-package"]
 wrong = "Air left in the seals lets them run dry in the first minutes."
 ends = ["Injected and cooling water shut off and drained"]
-who = ["1 mechanic", "1 engineer", "1 operator"]
+who = ["1 fitter", "1 engineer", "1 operator"]
 hours = [2, 6]
 
 [[step]]
 id = "hand-back"
 do = "Clear the area and hand the pump back"
-say = "Take down the hoists and rails, take up the deck, and see that everybody is out. Tell the control room what was done, that the water may rise again, and what to watch: every joint that was open is looked at again as the plant comes up to pressure. The locks come off the motor last."
-hold = { ask = "Are the seals full of water and all joints dry, and is every tool and part on the list accounted for?", by = "the engineer and the lead mechanic", then = ["Seals filled and tight", "Tools and parts counted, none missing"] }
+say = "Take down the hoists and rails, take up the deck, and see that everybody is out. Tell the control room what was done, that the water may rise again, and what to watch: every joint that was open is looked at again as the plant comes up to pressure. The locks come off the motor last: the electrician opens the earthing switch, measures the insulation of motor and cable, takes the locks and tags off the breaker and the oil lift pump, and racks the breaker in."
+hold = { ask = "Are the seals full of water and all joints dry, and is every tool and part on the list accounted for?", by = "the engineer and the lead fitter", then = ["Seals filled and tight", "Tools and parts counted, none missing"] }
 ends = ["Water under the shaft kept low by the control room", "Motor locked off"]
-who = ["2 mechanics", "1 engineer", "1 operator"]
+who = ["2 fitters", "1 engineer", "1 operator"]
 hours = [1, 3]

@@ -1,0 +1,8 @@
+# Lamps at both ends: three white ones, two low and one high, and two red. The low ones and the red ones stand in the recess of the nose (nose.slot), the high one in the dark field over the window.
+
+[lamps]
+low = { value = [1.61,1.73,0.34,0.55], unit = "1", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own shape: the two low white ones in the recess [heights in the middle; round the nose]." }
+red = { value = [1.61,1.73,0.58,0.63], unit = "1", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own shape: the red ones, outside the white [heights in the middle; round the nose]." }
+deep = { value = [0.012,0.03], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how deep these lamps' front and back lie under the outside." }
+high = { value = [[-0.07,3.22],[0.07,3.22],[0.06,3.33],[-0.06,3.33]], unit = "1", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own shape: the high white one, in the middle over the window [aside as a part of half the width, height in the middle]." }
+proud = { value = [0.004,0.012], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far it stands off the nose, and how thick it is." }

@@ -19,6 +19,7 @@
 // wall changed), the decision counts as unchecked again and says what it was. Values are formatted here, once, with fixed
 // decimals, so that the rounding is the tolerance and the server and the viewer agree.
 import { roomPoint, type AssetPlace, type RoomJoint, type RoomRelease } from "./room.ts";
+import { outline } from "./room-geometry.ts";
 import { clean, openingLabel, roomOutline, wallWords, type RoomWall, type ShapeOpening, type XY } from "./room-shape.ts";
 import { roomHolding, type RoomView } from "./scene-reader.ts";
 import type { JointValue } from "./pose.ts";
@@ -71,11 +72,14 @@ const deg = (rad: number) => Math.round(rad * 180 / Math.PI) + "°";
 const turn = (d: number) => Math.round(((d % 360) + 360) % 360) + "°";
 const signed = (text: string) => /^-?0(\.0+)?(°| m)$/.test(text) ? text.replace("-", "") : text.startsWith("-") ? "−" + text.slice(1) : "+" + text;
 
-// an adjustment is a setting from its joint's zero, so it is signed ("height +0.04 m", "tilt −7°"): never read as a size
+// a setting of the whole model is its size; any other adjustment is a setting from its joint's zero, so it is signed ("height +0.04 m", "tilt −7°"): never read as a size
 function jointValue(joint: RoomJoint, value: JointValue): string {
+  const choice = joint.setting?.choices?.find(([, v]) => v === value);
+  if (choice) return choice[0];
   // a three-angle mount: each angle by its word ("lean 15°")
   if (Array.isArray(value)) return adjWords(joint).map(w => w.label.toLowerCase() + " " + signed(deg(value[w.comp ?? 0] ?? 0))).join(" · ");
-  return signed(joint.type === "prismatic" ? m(value) : deg(value));
+  const text = joint.type === "prismatic" ? m(value) : deg(value);
+  return joint.setting ? text : signed(text);
 }
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "other";
 
@@ -102,7 +106,7 @@ export function wallGaps(corners: readonly XY[], walls: readonly RoomWall[]): Wa
 }
 
 function placement(i: AssetPlace, r: RoomRelease, walls: readonly RoomWall[]): Decision {
-  const { min, max } = r.footprint;
+  const { min, max } = outline(i, r);
   const corners = ([[min[0], min[1]], [max[0], min[1]], [max[0], max[1]], [min[0], max[1]]] as XY[]).map(([x, y]) => { const p = roomPoint(i, [x, y, 0]); return [p[0], p[1]] as XY; });
   const gaps = wallGaps(corners, walls);
   const value = [...gaps.map(g => g.metres < 0.005 ? "against the " + g.wall + " wall" : m(g.metres) + " to the " + g.wall + " wall"), "turned " + turn(i.yaw)].join(" · ");
@@ -155,10 +159,10 @@ export function designObjects(scene: DesignScene, releases: readonly RoomRelease
     objects.push({ id: i.id, label: i.label, kind: r.kind, decisions });
   }
   if (!first) return objects;
-  const room = first.room, outline = roomOutline(room);
+  const room = first.room, corners = roomOutline(room);
   const decisions: Decision[] = [
-    { id: "floor", label: "Floor", value: room.width.toFixed(2) + " × " + room.depth.toFixed(2) + " m" + (room.outline ? ", " + outline.length + " corners" : ""),
-      ...(room.outline ? { basis: outline.map(([x, y]) => x.toFixed(2) + " " + y.toFixed(2)).join(", ") } : {}) },
+    { id: "floor", label: "Floor", value: room.width.toFixed(2) + " × " + room.depth.toFixed(2) + " m" + (room.outline ? ", " + corners.length + " corners" : ""),
+      ...(room.outline ? { basis: corners.map(([x, y]) => x.toFixed(2) + " " + y.toFixed(2)).join(", ") } : {}) },
     { id: "ceiling", label: "Ceiling height", value: m(room.height) },
   ];
   // each door and window, by its id, in walk order

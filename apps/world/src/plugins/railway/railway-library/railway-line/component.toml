@@ -1,0 +1,8 @@
+# A railway line trains run on, with its tracks, points, signals and level crossings. Which line it is, or from which station to which, a scene says.
+label = "Railway line"
+roles = ["railway-line"]
+
+[origin]
+made = "agent"
+class = "decided"
+evidence = "What a line is, as the railway plugin reads it. Tracks are from OpenStreetMap; signals and sections are placed by the plugin's own rule, not as in reality (line/build.ts)."

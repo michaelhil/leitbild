@@ -1,0 +1,9 @@
+# The light version for a distance (spec/rig.toml [light], generator/light.ts): other numbers, in each record's own unit,
+# only for records that say how finely something is drawn (`fine = true` there). A size or a place cannot be given here; the build refuses it.
+[fine]
+round = 8
+small = 3
+detail = 0
+wheel = 12
+eye = 8
+bow = 6

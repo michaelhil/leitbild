@@ -9,8 +9,6 @@
   const { component, name, beside, host, onclosed }: ComponentWindowContent & { readonly onclosed: () => void } = $props()
 
   const MARGIN = 12
-  /** Left free under it: the page's own bar (Alarms, Guide) floats there, over every display, and would cover the model's. */
-  const FOOT = 88
   const MOST = { width: 1180, height: 820 }
   let dialog = $state<HTMLDialogElement | null>(null)
   let presentation = $state.raw<DisplayPresentation>(UNFRAMED_PRESENTATION)
@@ -20,8 +18,8 @@
     const room = visibleRoom(presentation, viewport)
     const zoom = presentation.zoom
     const width = Math.min(MOST.width, room.width * zoom - 2 * MARGIN)
-    const height = Math.min(MOST.height, room.height * zoom - MARGIN - FOOT)
-    return { width, height, left: room.x + (room.width - width / zoom) / 2, top: room.y + (room.height - (height + FOOT - MARGIN) / zoom) / 2, scale: 1 / zoom }
+    const height = Math.min(MOST.height, room.height * zoom - 2 * MARGIN)
+    return { width, height, left: room.x + (room.width - width / zoom) / 2, top: room.y + (room.height - height / zoom) / 2, scale: 1 / zoom }
   })
   const close = (): void => dialog?.close()
   const Beside = $derived(beside?.component)
@@ -57,15 +55,16 @@
 </dialog>
 
 <style>
-  dialog { position: fixed; margin: 0; padding: 0; box-sizing: border-box; max-width: none; max-height: none; transform-origin: 0 0; overflow: hidden; border: 1px solid var(--border, #c9cfd6); border-radius: 10px; background: var(--panel, #fff); color: var(--text, #1c2430); box-shadow: 0 16px 48px rgba(16, 24, 40, .3); font-size: 13px; container-type: inline-size; }
+  /* The map page's colours, or in a display its theme's: that page has none of the map's names. */
+  dialog { position: fixed; margin: 0; padding: 0; box-sizing: border-box; max-width: none; max-height: none; transform-origin: 0 0; overflow: hidden; border: 1px solid var(--border, var(--border-divider-color)); border-radius: 10px; background: var(--panel, var(--container-global-color)); color: var(--text, var(--element-active-color)); box-shadow: 0 16px 48px rgba(16, 24, 40, .3); font-size: 13px; container-type: inline-size; }
   dialog[open] { display: flex; flex-direction: column; }
   dialog::backdrop { background: rgba(16, 24, 40, .35); }
-  header { flex: none; display: flex; align-items: center; gap: 8px; padding-left: 14px; border-bottom: 1px solid var(--border, #c9cfd6); }
+  header { flex: none; display: flex; align-items: center; gap: 8px; padding-left: 14px; border-bottom: 1px solid var(--border, var(--border-divider-color)); }
   h2 { flex: 1; min-width: 0; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; font-weight: 650; }
   a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; color: inherit; }
   button { flex: none; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; color: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
-  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent, #1f6feb); outline-offset: -3px; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent, var(--border-focus-color)); outline-offset: -3px; }
   .body { flex: 1; min-height: 0; display: flex; }
-  .beside { flex: 0 0 380px; box-sizing: border-box; padding: 8px 12px; overflow-y: auto; border-right: 1px solid var(--border, #c9cfd6); }
-  @container (max-width: 860px) { .body { flex-direction: column; } .beside { flex: 0 1 auto; max-height: 35%; border-right: 0; border-bottom: 1px solid var(--border, #c9cfd6); } }
+  .beside { flex: 0 0 380px; box-sizing: border-box; padding: 8px 12px; overflow-y: auto; border-right: 1px solid var(--border, var(--border-divider-color)); }
+  @container (max-width: 860px) { .body { flex-direction: column; } .beside { flex: 0 1 auto; max-height: 35%; border-right: 0; border-bottom: 1px solid var(--border, var(--border-divider-color)); } }
 </style>

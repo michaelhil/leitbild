@@ -67,11 +67,97 @@ export const editions = [
   { asset: "main-steam-isolation-valve", version: "1" },
   { asset: "feedwater-control-valve", version: "1" },
   { asset: "safety-injection-pump", version: "1" },
+  { asset: "lead-coolant-pump", version: "1" },
+  { asset: "spiral-tube-steam-generator", version: "1" },
+  { asset: "live-steam-feedwater-heater", version: "1" },
+  { asset: "lead-relief-system", version: "1" },
+  { asset: "lead-pool-vessel", version: "1" },
+  { asset: "vessel-air-cooling", version: "1" },
   { asset: "safety-injection-accumulator", version: "1" },
+  { asset: "lead-shutdown-rods", version: "1" },
+  { asset: "lead-oxygen-station", version: "1" },
+  { asset: "electric-regional-train", version: "1" },
+  { asset: "belt-conveyor", version: "1" },
+  { asset: "ferry-berth", version: "1" },
+  { asset: "ferry-berth-right", version: "1" },
+  { asset: "charging-tower", version: "1" },
+  { asset: "berthing-dolphin", version: "1" },
+  { asset: "guide-wall", version: "1" },
+  { asset: "toll-gantry", version: "1" },
+  { asset: "ticket-roof", version: "1" },
+  { asset: "double-ended-car-ferry", version: "1" },
+  { asset: "freight-container-40", version: "1" },
+  { asset: "freight-container-20", version: "1" },
+  { asset: "reach-stacker", version: "1" },
+  { asset: "security-fence", version: "1" },
+  { asset: "sliding-gate", version: "1" },
+  { asset: "guard-booth", version: "1" },
+  { asset: "yard-light-mast", version: "1" },
+  { asset: "quay-gantry-crane", version: "1" },
+  { asset: "portal-slewing-crane", version: "1" },
+  { asset: "mobile-harbour-crane", version: "1" },
+  { asset: "open-motor-boat", version: "1" },
+  { asset: "cruising-sailing-yacht", version: "1" },
+  { asset: "container-feeder-ship", version: "1" },
+  { asset: "ferry-quay-barrier", version: "1" },
+  { asset: "cable-tower-122", version: "1" },
+  { asset: "cable-tower-153", version: "1" },
+  { asset: "cable-reel", version: "1" },
+  { asset: "cable-turntable", version: "1" },
+  { asset: "cable-turntable-22", version: "1" },
+  { asset: "turntable-barge", version: "1" },
+  { asset: "cable-roller-way", version: "1" },
+  { asset: "cable-hall", version: "1" },
+  { asset: "outline-lead-vessel", version: "1" },
+  { asset: "outline-steam-generator", version: "1" },
+  { asset: "outline-cabinet-row", version: "1" },
+  { asset: "lead-plant-reactor-building", version: "1" },
+  { asset: "lead-plant-control-building", version: "1" },
+  { asset: "lead-plant-turbine-hall", version: "1" },
+  { asset: "outline-small-turbine-set", version: "1" },
+  { asset: "outline-small-condenser", version: "1" },
+  { asset: "outline-small-tank", version: "1" },
+  { asset: "outline-small-heater", version: "1" },
+  { asset: "outline-small-feed-pump", version: "1" },
+  { asset: "outline-lead-station-ground", version: "1" },
+  { asset: "outline-lead-reactor-pipes", version: "1" },
+  { asset: "outline-small-turbine-pipes", version: "1" },
+  { asset: "outline-small-switchyard", version: "1" },
+  { asset: "turbine-building", version: "1" },
+  { asset: "containment-building", version: "1" },
+  { asset: "auxiliary-building", version: "1" },
+  { asset: "low-control-console", version: "1" },
+  { asset: "plant-wall-display", version: "1" },
+  { asset: "safety-panel", version: "1" },
+  { asset: "independent-trip-panel", version: "1" },
+  { asset: "generator-step-up-transformer", version: "1" },
+  { asset: "switchyard-row", version: "1" },
+  { asset: "line-end-tower", version: "1" },
+  { asset: "unit-connection", version: "1" },
+  { asset: "unit-auxiliary-transformer", version: "1" },
+  { asset: "outline-turbine-set", version: "1" },
+  { asset: "outline-reheater", version: "1" },
+  { asset: "outline-condenser", version: "1" },
+  { asset: "outline-feed-tank", version: "1" },
+  { asset: "outline-condensate-pump", version: "1" },
+  { asset: "outline-feed-pump-train", version: "1" },
+  { asset: "outline-start-up-feed-pump", version: "1" },
+  { asset: "outline-feed-heater", version: "1" },
+  { asset: "outline-generator-breaker", version: "1" },
+  { asset: "outline-station-ground", version: "1" },
+  { asset: "outline-pwr-vessel", version: "1" },
+  { asset: "outline-pwr-steam-generator", version: "1" },
+  { asset: "outline-pwr-coolant-pump", version: "1" },
+  { asset: "outline-pwr-pressurizer", version: "1" },
+  { asset: "outline-pwr-make-up-tank", version: "1" },
+  { asset: "outline-pwr-accumulator", version: "1" },
+  { asset: "outline-pwr-passive-cooler", version: "1" },
+  { asset: "outline-pwr-coolant-pipes", version: "1" },
+  { asset: "lead-core-assembly", version: "1" },
 ] as const;
-/** The one asset a part check is about (tools/check.ts --asset names it for its own tools), and the editions a run builds: that asset's,
- *  and without one all of them. */
-export const PART = process.env.SYNERGON_ASSET, toBuild = editions.filter((e) => !PART || e.asset === PART);
+/** The one asset a part check is about (tools/check.ts --asset names it for its own tools), or a few with commas between (the Norway page's lab), and the
+ *  editions a run builds: those assets', and without any all of them. */
+export const PART = process.env.SYNERGON_ASSET, toBuild = editions.filter((e) => !PART || PART.split(",").includes(e.asset));
 
 /** Where an edition is built from: assets/<asset>/releases/<version>/params and /spec where those folders exist, else the
  *  asset's own params and spec. Both paths are absolute. */
@@ -134,6 +220,13 @@ export async function buildEdition(edition: { asset: string; version: string }, 
  *  <data>/library-archive with its release, so that the start of the scene API after a rebuild deletes it there with its
  *  release, when the archive lies in its data folder (server/housekeeping.ts). */
 export async function loadRoomLibrary(buildDir: string) {
+  const { made, ...library } = await editionsBuilt(buildDir), only = PART ? PART.split(",") : undefined, cards = componentCards(made, only);
+  if (cards.length) await addSimulations(cards, made, only);
+  return { ...library, cards };
+}
+/** The same without the component cards, which take as long again: for what asks only for the editions and their files, as most tests do. */
+export const loadEditions = async (buildDir: string) => { const { made, ...library } = await editionsBuilt(buildDir); return library; };
+async function editionsBuilt(buildDir: string) {
   const roles = assetRoles(), library = createRoomLibrary({ roles });
   const archive = join(dirname(buildDir), "library-archive"), current = new Set<string>(), frozen: Release[] = [], made: BuiltEdition[] = [];
   mkdirSync(archive, { recursive: true });
@@ -170,6 +263,5 @@ export async function loadRoomLibrary(buildDir: string) {
   };
   const store = openEditions(releasesFolder(archive), frozen);
   library.catalog.editions = store.editions;
-  const cards = componentCards(made, PART); if (cards.length) await addSimulations(cards, made, PART);
-  return Object.assign(library, { shipped: frozen, cards });
+  return Object.assign(library, { shipped: frozen, made });
 }

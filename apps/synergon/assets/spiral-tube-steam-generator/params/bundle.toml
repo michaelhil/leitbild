@@ -1,0 +1,25 @@
+# The tubes, and the shells with holes inside and outside of them. Millimetres, as in unit.toml. Number, spacing and length of the tubes are LFR-01's; how they are wound is our own.
+
+[tubes]
+count = { value = 80, unit = "count", fact = "tubes", class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts say." }
+across = { value = 16, unit = "mm", fact = "tube-outside", class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts say." }
+spacing = { value = 24, unit = "mm", fact = "tube-spacing", class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts say." }
+turns = { value = 11.25, unit = "count", fact = "spiral-turns", class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts say." }
+outer = { value = 463.5, unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout to scale: the bundle is 0.94 m across. Middle of the outermost turn." }
+top = { value = -2552, unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "critical", evidence = "LFR-01's layout to scale: 3.45 m above the middle of the fuel. Middle of the uppermost spiral." }
+bend = { value = 45, unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how sharply the inner end turns to the collector: radius." }
+neck = { value = 3.9, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the short neck between a feed pipe and a tube, in which the hole of 3.2 mm is: radius." }
+group_at = { value = [0, 31, 61, 101, 156, -84, -60, -36], unit = "deg", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: where the eight feed pipes hang, in the order of the spirals that they feed from the top down. None hangs before the window to the pump, and no tube end crosses the cut." }
+stub = { value = [-0.2, 3.9], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far a tube is drawn before and behind the plane in which the page cuts the model." }
+free = { value = 12.5, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the outermost turns leave this much room behind that plane." }
+
+[guide]
+inner = { value = [181.5, 184.5], unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: inside and outside of the inner shell with holes." }
+outer = { value = [475.8, 478.5], unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: inside and outside of the outer one." }
+z = { value = [-4474, -2512], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: from the lower to the upper plate." }
+plates = { value = [6, 500], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: thickness of the two plates; radius of the upper one, which closes the ring towards the hot lead." }
+rows = { value = 7, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: rows of holes. In truth they are many and small." }
+round = { value = [20, 10], unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: holes round the outer and the inner shell." }
+open = { value = [5, 9], unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half the width of a hole in the outer and in the inner shell." }
+slot = { value = [2, 8], unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half the width of the slots for the feed pipes, and for the tube ends." }
+slot_at = { value = 99, unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far round from its feed pipe a tube's end goes through the inner shell." }

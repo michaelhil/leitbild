@@ -2,7 +2,7 @@
 title: The light in the 3D view
 tldr: Every light, shadow and per-material lighting trick of the scene viewer, what each costs and why it is set as it is; one table of lights that no shader program follows from, and the first look a first visit's room is drawn in.
 status: draft
-updated: 2026-12-16
+updated: 2026-12-24
 tags: [viewer, rendering, performance, manikin, lighting]
 ---
 
@@ -195,7 +195,7 @@ never builds), so the new colours and the light are in every scene at once.
 
 three.js builds every material's program for an exact number of lights. Daylight, the lighting view, every number of ceiling
 lights and every desk had programs of their own. On a first visit, with nothing in the browser's or the driver's cache
-(salted shaders, headless Chrome, M2, `work/campaign/d/switch.ts`, not committed):
+(salted shaders, headless Chrome, the project's laptop, `work/campaign/d/switch.ts`, not committed):
 
 | In the control-room demo | Before | Now |
 |---|---|---|

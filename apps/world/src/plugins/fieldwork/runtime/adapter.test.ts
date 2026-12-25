@@ -537,6 +537,18 @@ describe('a unit driven by hand', () => {
     })
   })
 
+  test('without a word from its driver it goes on by itself, one that was only stopped does not, and nobody is lost while the scene is paused', async () => {
+    const written = engineSceneWith({ ...unitItem('c1', types.roadCarrier, lonLat(0)), ...unitItem('c2', types.roadCarrier, lonLat(0)) })
+    for (const paused of [false, true]) await withScene({ scene: written, paused, handSilenceMs: 500 }, async scene => {
+      await accepted(scene, ids.halt, { unitId: 'c1', halted: true, byHand: true })
+      await accepted(scene, ids.halt, { unitId: 'c2', halted: true })
+      await Bun.sleep(2_200)
+      expect([scene.unit('c1').held, scene.unit('c2').held]).toEqual([paused ? true : undefined, true])
+      if (!paused) expect(scene.unit('c1').lastAction).toMatchObject({ verb: 'resume', by: 'standing-order:hand-lost' })
+      healthy(scene)
+    })
+  })
+
   test('an AI agent may stop a unit but not drive it', async () => {
     const agent = { ...operator, id: 'actor:agent' as typeof operator.id, role: 'ai_agent' as const }
     await withScene({ scene: engineSceneWith(unitItem('c1', types.roadCarrier, lonLat(0))) }, async scene => {

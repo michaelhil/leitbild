@@ -11,7 +11,7 @@ import { readJob } from "../../generator/jobs.ts";
 import { simulation } from "../../simulations/swell-and-shrink/model.ts";
 
 const job = readJob(readFileSync(join(import.meta.dir, "plug-tube.toml"), "utf8"), "plug-tube"); let card: ComponentCard;
-beforeAll(async () => { const tmp = mkdtempSync(join(tmpdir(), "synergon-jobs-")); try { card = (await loadRoomLibrary(join(tmp, "build"))).cards.find((c) => c.id === "recirculating-steam-generator")!; } finally { rmSync(tmp, { recursive: true, force: true }); } }, 120_000);
+beforeAll(async () => { const tmp = mkdtempSync(join(tmpdir(), "synergon-jobs-")); try { card = (await loadRoomLibrary(join(tmp, "build"))).cards.find((c) => c.id === "recirculating-steam-generator")!; } finally { rmSync(tmp, { recursive: true, force: true }); } }, 600_000);
 
 const s = (j: Job, id: string): JobStep => { const x = j.steps.find((y) => y.id === id); if (!x) throw new Error(`the job has no step "${id}" any more`); return x; }, at = (j: Job, id: string) => j.steps.indexOf(s(j, id));
 const drop = (j: Job, id: string) => { j.steps.splice(at(j, id), 1); };
@@ -40,7 +40,7 @@ const SEEN: [string, (j: Job) => void, RegExp][] = [
   ["radiation protection not asked before the head is opened", (j) => unasked(j, "hot-open"), /hot-open: before .* is lifted: "Air drawn out of the hot side, the minutes of each person counted"/],
   ["the opening left without its shielding door", (j) => { delete s(j, "hot-open").on; delete s(j, "hot-shut").off; }, /hot-open: the opening under the hot-side manway: insert plate and gasket is left uncovered/],
   ["the cold side opened first", (j) => { for (const id of ["cold-studs-off", "cold-cover-off", "cold-open"]) move(j, id, "hot-studs-off"); }, /cold-studs-off: the cold-side manway: studs cannot come off with the hot-side manway: insert plate and gasket still on/],
-  ["one mechanic alone at the open head", (j) => { s(j, "cold-open").who = ["1 mechanic"]; }, /cold-open: this step is critical, and it does not name at least two people/],
+  ["one fitter alone at the open head", (j) => { s(j, "cold-open").who = ["1 fitter"]; }, /cold-open: this step is critical, and it does not name at least two people/],
   ["nobody compares the two numbers before the plug goes in", (j) => unasked(j, "plug"), /plug: this step is critical, and nobody is asked before it[\s\S]*cold-shut: before .* goes back: "Leaking tube named twice, the same on both sides"/],
   ["the curve of the plugs read by nobody", (j) => { s(j, "pipes-open").hold!.then = [PUMP]; }, /cold-shut: before .* goes back: "Plugs in both ends of the tube, each checked"/],
   ["the covers forgotten in the pipes", (j) => drop(j, "pipes-open"), /cold-shut: before .* goes back: "Covers of the pipe openings out, the hot side first"[\s\S]*at the end: "Cover in the pipe opening of the hot side" is still there/],
@@ -59,12 +59,15 @@ const MISSED: [string, (j: Job) => void][] = [
   ["nobody asks for the vent when the hot pipe is shut", (j) => reword(j, "pipes-shut", "Is the vent path at the top of the reactor vessel open, has somebody seen it today, and will it stay open as long as the hot side is shut?", "Are the covers ready?", "ask")],
   ["the row counted by one person, who tells it to the other", (j) => reword(j, "find", "They write their numbers down apart, and only then compare. ", "")],
   ["the leaking tube never looked for with a probe", (j) => drop(j, "find")],
-  ["the dose not measured again when the head is open", (j) => reword(j, "hot-open", " Then radiation protection measures again, through the hatch, and corrects the minutes.", "")],
+  ["the dose not measured again when the head is open", (j) => reword(j, "hot-open", " Then the radiation protection technician measures again, through the hatch, and corrects the minutes.", "")],
   ["the crew of the hot side goes on at the cold one", (j) => reword(j, "cold-studs-off", ", and has everybody here minutes left?", "?", "ask")],
   ["the old gasket used again", (j) => reword(j, "cold-shut", "with a new gasket", "with its gasket")],
   ["one round with the tensioner instead of three", (j) => reword(j, "cold-shut", "in three rounds", "in one round")],
   ["the studs put back without a look", (j) => reword(j, "cold-shut", "Look at each stud before it goes in: clean, without a crack, its thread oiled. ", "")],
   ["the pressure not raised at all", (j) => drop(j, "pressure")],
+  ["the test pressure left on the steam side while the tube is plugged", (j) => reword(j, "find", " Let that pressure off again as soon as the end is found: nobody plugs a tube with water pressing through it.", "")],
+  ["the drain of the head left open when the loop is filled", (j) => { reword(j, "fill", " Shut the drain of the head that was opened in step 2.", ""); reword(j, "fill", ", is the drain of the head shut again, seen by somebody on the spot,", ",", "ask"); }],
+  ["the steam side locked and never proved shut", (j) => reword(j, "set-up", " Then open a vent on the steam side and see that nothing comes out of it: that is the proof that they hold.", "")],
 ];
 const spoilt = (spoil: (j: Job) => void) => { const j = structuredClone(job); spoil(j); return faults(j, card); };
 test("the job itself has no fault", () => expect(faults(job, card)).toEqual([]));

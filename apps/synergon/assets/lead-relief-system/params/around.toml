@@ -1,0 +1,55 @@
+# What stands round the relief system, only as far as it is needed to understand it: a piece of the lid, the lead, beads and bubbles, water that climbs, and two pieces drawn large.
+
+[lidpiece]
+x = { value = [-4700, -2370], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how much of the lid is drawn, and how much of the lead." }
+box = { value = [400, 50], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "LFR-01's layout to scale: a box 0.40 m deep, plates of 50 mm." }
+insulation = { value = 150, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "LFR-01's layout to scale: under the lid." }
+depth = { value = 520, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far back it is drawn." }
+hole = { value = 137, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half the opening round a pipe." }
+gap = { value = 0.6, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far behind the cut it begins." }
+
+[lead]
+level = { value = 500, unit = "mm", range = 30, class = "assumed", basis = "by_eye", tier = "layout", evidence = "LFR-01's layout to scale: 1.40 m below the top of the lid." }
+foot = { value = 60, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: down to where it is drawn." }
+front = { value = 4, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the lead is only a block of colour, so far behind the cut." }
+
+
+[beads]
+size = { value = 27, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of a bead in the pipe. Steam and argon cannot be seen." }
+step = { value = 294.5, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from one bead to the next of its colour while much flows. Two of them make a bend. Each pipe has two sets of beads, every second one; with less flow only one set is seen." }
+lowest = { value = 10, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the lowest bead stands so many steps below the first bend." }
+up = { value = [0, 2, 4, 6, 8], unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where the beads of one set begin on the way up, in steps; each goes two steps on and begins again." }
+along = { value = [0, 3, 5], unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the same along the level pipe, which is broken off between two and three." }
+down = { value = [0, 2, 4, 6], unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the same down into the tank, as far as the first holes." }
+vent = { value = 0.80, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: first one on the way out through the vent." }
+vent_counts = { value = [2, 2], unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: steps along the vent and down to the filter." }
+behind = { value = 30, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: so far behind the cut the beads run, so that none is cut in half." }
+away = { value = [2.441, 1.162, 3.309], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: while nothing flows the beads stand where nobody sees them, inside the second pipe or the tank, or behind the lead: how far off that is for those in the standpipe, in the vent and in the lead." }
+
+[bubbles]
+size = { value = 22, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of an argon bubble in the water." }
+x = { value = [185, 285, 385], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far from the pipe's axis the columns rise, on both sides." }
+z = { value = 1.25, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the lowest." }
+rows = { value = 3, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: so many above each other." }
+away = { value = 0.299, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: while nothing bubbles they stand so far back and down, behind the drawn water." }
+lead = { value = [-3.95, -3.80, -3.62, -3.44, -3.28, -3.10, -2.55], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where steam rises through the lead. The broken tube itself is farther off." }
+lead_z = { value = 0.10, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the lowest." }
+lead_rows = { value = 2, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: so many above each other." }
+lead_step = { value = 0.16, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from one to the next." }
+
+[climb]
+rest = { value = 1.28, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far down gas is drawn to press the water in the pipe while it flows." }
+plate = { value = [122, 345, 330], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half the width of a sheet, its height, and how much higher the next one ends when all are drawn out." }
+depth = { value = [8, 3, 4.5], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the first sheet behind the cut, thickness of a sheet, from one to the next." }
+most = { value = 2.30, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: as far as the picture can show it climb: to the flange of the tank." }
+
+[closeup]
+foil_times = { value = 3, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: so many times as large." }
+foil_at = { value = [1850, 3400], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: middle of the foil drawn large." }
+flap_times = { value = 4, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: so many times as large." }
+flap_at = { value = [1850, 4350], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: middle of the flap's housing drawn large." }
+ring = { value = [130, 215, 40], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the piece of the holder that is drawn large, in its own size: radius inside and outside, height of a ring." }
+behind = { value = 40, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far behind the cut the large pieces stand." }
+letters = { value = [14.5, 20, 12, 6, 83], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a letter is drawn on a grid of 4 by 6: one step across, one step up, thickness of the stroke, how far it stands out; from letter to letter." }
+words = { value = [260, 430], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far below its middle the line under the foil and under the flap stands." }
+break_words = { value = [-1545, 4130, 3950], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: middle and heights of the two lines under the break in the pipe." }

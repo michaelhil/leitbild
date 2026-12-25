@@ -6,7 +6,7 @@ import { z } from 'zod'
 import { worldPlugins } from '../src/app-assembly.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { describeScenes } from '../src/core/scenes/describe.ts'
-import { storedSceneSchema, type StoredScene } from '../src/core/scenes/stored.ts'
+import { sceneFaultsOf, storedSceneSchema, type StoredScene } from '../src/core/scenes/stored.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScene, worldForm } from '../src/scenes/definitions.ts'
 import { plantAt, refusalOf, sceneOf, sceneWith } from './fixtures/scene.ts'
@@ -55,6 +55,13 @@ describe('what the form can say and World does nothing with', () => {
     const scene = builtinScene('halden-offsite-power-restoration'), [id, link] = Object.entries(scene.arranged.connections!)[0]!
     expect(await refusal(sceneWith(scene, { connections: { ...scene.arranged.connections, [id]: { ...link, via: [link.a.part] } } }))).toContain(`connections.${id}.via: World does nothing with it yet`)
   })
+})
+
+test('what a plugin says against the things together reaches whoever makes the scene, in the plugin\'s words', async () => {
+  const railway = (station: string) => sceneOf({ id: 'railway', parts: { line: { is: 'railway-line', set: { line: 'sarpsborg-halden' } }, 'train-1': { is: 'regional-train', set: { direction: 'down', 'on-the-way': { past: 'skjeberg' }, timetable: [{ station, at: 660 }] } } } } as never)
+  expect(await refusal(railway('halden'))).toBeUndefined()
+  const why = await compileScene(railway('bergen'), worldPlugins, { routing: createDirectRoutingAdapter() }).then(() => null, sceneFaultsOf)
+  expect(why).toEqual([{ text: 'train-1: the line has no station bergen; it has sarpsborg, skjeberg, ingedal, berg, halden' }])
 })
 
 test('a side is what a role sees: sides without roles are refused', async () => {

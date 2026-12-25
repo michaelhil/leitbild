@@ -1,0 +1,5 @@
+# One of the three upright pumps that lift the water out of the condensers of LD-01, in outline; its pump part hangs in a can below the floor. Lists name their numbers in the evidence, in order; "own" is our choice.
+[body]
+motor = { value = [0.85, 1.7, 5], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: radius, underside, top." }
+head = { value = [0.62, 1.25, 0.3], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: radius of the head, of the base, height of the base." }
+outlet = { value = [0.35, 1.7], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: radius of the outlet and how far it reaches." }

@@ -1,0 +1,33 @@
+# The accommodation: a slim tower at the stern with the wheelhouse on top, its wings out to the ship's side, the engine casing and the funnel behind it.
+# Blocks are [from, to] along the ship from the transom, [from, to] to port, [from, to] above the waterline.
+
+[house]
+blocks = { value = [[8.8, 14.6, -6.85, 6.85, 5.2, 21.0], [7.5, 8.8, -2.0, 2.0, 5.2, 21.0], [5.3, 7.5, -2.6, 2.6, 5.2, 19.6]], unit = "m", range = 0.5, class = "photo", tier = "layout", evidence = "Measured on the sheet's side view and deck plan [1]: the tower of six tiers, the stair trunk behind it, the engine casing." }
+tiers = { value = [7.85, 10.5, 13.15, 15.8, 18.45], unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: six tiers of equal height between the poop and the wheelhouse's floor; the side view shows the lines of the decks [1]." }
+ledge = { value = [0.08, 0.12], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a deck's edge shows as a ledge round the tower [how far out, how high]." }
+window = { value = [0.6, 0.75, 1.25, 0.03], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a cabin window [breadth, height, sill above its deck, how far it stands out]." }
+front = { value = [-5.4, -3.6, -1.8, 0, 1.8, 3.6, 5.4], unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: windows of the tower's front, across the ship." }
+side = { value = [10.3, 13.1], unit = "m", range = 0.3, class = "photo", tier = "cosmetic", evidence = "The sheet's side view [1]: two windows a tier on the tower's side." }
+
+[wheel]
+floor = { value = [[8.8, 14.6, -6.85, 6.85, 21.0, 21.1], [10.6, 14.6, 6.85, 10.9, 21.0, 21.1]], unit = "m", range = 0.5, class = "photo", tier = "layout", evidence = "Measured on the sheet's side view [1]: the wheelhouse's floor about 28.4 m above the keel; the wing's floor out to the full beam (the second block, to port; starboard is its mirror image)." }
+room = { value = [8.8, 14.6, -6.85, 6.85], unit = "m", range = 0.5, class = "photo", tier = "layout", evidence = "The wheelhouse stands on the tower's plan [1]." }
+levels = { value = [21.1, 22.05, 23.7, 24.0, 24.15], unit = "m", range = 0.15, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after the side view [1]: floor, window sill, window head, ceiling, roof." }
+wall = { value = 0.1, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: walls and window posts." }
+rake = { value = 15, unit = "deg", range = 5, class = "photo", tier = "layout", evidence = "A picture of a ship of the type [1]: the front windows lean outward at the top; the rules on what the bridge sees ask for 10 to 25 degrees (SOLAS chapter V, rule 22)." }
+fascia = { value = [0.12, 0.12, 0.06], unit = "m", range = 0.1, class = "photo", tier = "cosmetic", evidence = "A picture of a ship of the type [1]: the roof's edge is painted in the hull's colour [how far it stands over the roof, how far it reaches below the ceiling, its thickness]." }
+eaves = { value = 0.45, unit = "m", range = 0.2, class = "photo", tier = "cosmetic", evidence = "The side view [1]: the roof reaches out over the windows." }
+posts_front = { value = [-5.95, -4.25, -2.55, -0.85, 0.85, 2.55, 4.25, 5.95], unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: window posts of the front, across the ship. None stands on the centreline, right before the conning place." }
+posts_side = { value = [10.25, 11.7, 13.15], unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: window posts of the sides, from the transom." }
+post = { value = 0.14, unit = "m", range = 0.04, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: breadth of a window post; narrow, so that it hides little." }
+brace = { value = [[6.85, 21.0], [10.85, 21.0], [6.85, 18.7]], unit = "m", range = 0.4, class = "photo", tier = "cosmetic", evidence = "A picture of a ship of the type [1]: the wings rest on plates that widen from the tower's side [to port, height]." }
+braces = { value = [10.6, 14.45, 0.15], unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: one under the wing's after edge and one under its forward edge [from the transom, twice], and their thickness." }
+bulwark = { value = 1.15, unit = "m", range = 0.1, class = "assumed", basis = "standard_default", tier = "layout", evidence = "Own: the wing's bulwark, as high as a rail must be." }
+
+[funnel]
+blocks = { value = [[5.2, 7.6, -2.7, 2.7, 19.6, 23.3]], unit = "m", range = 0.4, class = "photo", tier = "layout", evidence = "Measured on the sheet's side view [1]: the funnel on the casing, behind the tower." }
+top = { value = [[5.15, 7.65, -2.75, 2.75, 23.3, 24.0]], unit = "m", range = 0.3, class = "photo", tier = "layout", evidence = "The side view [1]: its dark top." }
+band = { value = [[5.17, 7.63, -2.73, 2.73, 21.6, 22.1]], unit = "m", range = 0.3, class = "invented", tier = "cosmetic", evidence = "Own: the make's dark band round the funnel." }
+bevel = { value = 0.6, unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the funnel's rounded corners." }
+pipes = { value = [[5.9, 0.9, 24.0, 25.6, 0.32], [5.9, -0.9, 24.0, 25.6, 0.32], [6.9, 0, 24.0, 25.3, 0.22]], unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the main engine's exhaust and two smaller ones [from the transom, to port, foot, head, radius]." }
+round = { value = 10, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: pieces round a pipe." }

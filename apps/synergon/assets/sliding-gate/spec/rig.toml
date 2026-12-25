@@ -1,0 +1,40 @@
+# A cantilever sliding gate in the height of the security fence: the leaf hangs on rollers in the portal beside the opening and touches no rail in the road; its braced
+# tail is the counterweight. It slides open by its one joint.
+# Its facts are the shared component's (packages/components/src/common/sliding-gate); a size that is drawn too names its fact (`fact` in params/).
+#
+# Frame: metres, right-handed, Z up. The origin is on the ground in the middle of the opening; X points the way one drives in, the leaf runs back to +Y.
+
+asset = "sliding-gate"
+title = "Sliding gate"
+frame = "Metres, right-handed, Z up. The origin is on the ground in the middle of the opening; X points the way one drives in, the leaf runs back to +Y."
+groups = ["gate"]
+stage = { min = [-0.8, -3.8, -0.1], max = [0.8, 12.0, 3.0] }
+
+[light]
+groups = ["gate"]
+triangles = 800
+
+[materials]
+gate_grey = { color = "#6d7578", metallic = 0.3, roughness = 0.60 }
+post_dark = { color = "#3f4447", metallic = 0.3, roughness = 0.65 }
+
+[nodes]
+C_sliding_gate = { label = "Sliding gate", assembly = true }
+D_floor = { parent = "C_sliding_gate", label = "The ground in the middle of the opening" }
+C_portal = { parent = "C_sliding_gate", group = "gate", label = "Portal with the rollers", from = [35, 15] }
+C_closing_post = { parent = "C_sliding_gate", group = "gate", label = "Closing post", from = [35, 15] }
+C_leaf = { parent = "C_sliding_gate", group = "gate", label = "Leaf with its tail", joints = ["J_gate"], from = [25, 12] }
+
+[joints.J_gate]
+type = "prismatic"
+axis = [0, 1, 0]
+lower = "0"
+upper = "gate.opening"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = false
+says = ["Shut", "Open"]
+
+[motion]
+J_gate = ["C_leaf"]

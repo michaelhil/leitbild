@@ -1,0 +1,88 @@
+{
+  "arranged": {
+    "format": "scene/1",
+    "id": "fire-desk",
+    "label": "Fire desk",
+    "about": "A fictional exercise for one person at a fire dispatch desk in Halden: six calls in under an hour for three fire engines and a water tanker, and fires that grow until enough water reaches them. Ask the caller, choose what kind of incident it is, and send what you think it needs; the desk does not say whether that is right, and the advice it shows is not always good. Two engines are staffed and leave after 90 seconds; the third engine and the tanker are part-time and leave after 5 minutes. A unit stays at a call until you close the call or send it elsewhere, and reports what it sees there. A fire that is held can flare up again if you take the water away too early. Places, calls, crews, timings and advice are invented, have not been checked by a fire service and make no claim about real ones.",
+    "conditions": {
+      "date": "2026-09-03T18:00:00.000Z",
+      "priorities": [
+        {"id": "p1", "label": "Emergency", "code": "P1"},
+        {"id": "p2", "label": "Urgent", "code": "P2"},
+        {"id": "p3", "label": "Non-urgent", "code": "P3"}
+      ],
+      "needsHidden": true,
+      "scriptedAdvice": true,
+      "incidentTypes": [
+        {
+          "id": "building-fire",
+          "label": "Building fire",
+          "package": [{"type": "staffed-fire-engine", "count": 2}, {"type": "part-time-water-tanker", "count": 1}]
+        },
+        {
+          "id": "room-fire",
+          "label": "Fire in one room, people out",
+          "package": [{"type": "staffed-fire-engine", "count": 1}]
+        },
+        {"id": "car-fire", "label": "Car fire", "package": [{"type": "staffed-fire-engine", "count": 1}]},
+        {
+          "id": "small-outdoor-fire",
+          "label": "Small fire outdoors",
+          "package": [{"type": "staffed-fire-engine", "count": 1}]
+        },
+        {
+          "id": "automatic-alarm",
+          "label": "Automatic fire alarm",
+          "package": [{"type": "staffed-fire-engine", "count": 1}]
+        }
+      ]
+    },
+    "types": {
+      "staffed-fire-engine": {"is": "fire-engine", "label": "Fire engine, staffed", "set": {"speed-factor": 1, "mobilize-time": 90, "provides": ["fire-suppression"], "on-scene-time": 86400, "return-after-idle": 60}},
+      "part-time-fire-engine": {"is": "fire-engine", "label": "Fire engine, part-time", "set": {"speed-factor": 1, "mobilize-time": 300, "provides": ["fire-suppression"], "on-scene-time": 86400, "return-after-idle": 60}},
+      "part-time-water-tanker": {"is": "dispatch-unit", "label": "Water tanker, part-time", "set": {"icon": "truck", "tags": ["fire"], "public": false, "mobility-mode": "road", "speed-factor": 1, "mobilize-time": 300, "provides": ["water-supply"], "on-scene-time": 86400, "return-after-idle": 60}},
+      "smoke-across-the-road-call": {"is": "call", "label": "Call", "set": {"icon": "phone", "priority": "p1", "extra-units": true, "requires": [{"provides": "fire-suppression", "count": 2, "label": {"one": "fire engine", "other": "fire engines"}}], "questions": [{"id": "do-you-see-flames", "text": "Do you see flames?", "answer": "Yes, in a window on the ground floor.", "delay": 8}, {"id": "is-anyone-inside", "text": "Is anyone inside?", "answer": "I don't know. Their car is there.", "delay": 8}, {"id": "what-kind-of-building-is-it", "text": "What kind of building is it?", "answer": "A wooden house with two floors.", "delay": 6}], "advice": {"text": "Building fire. Send two engines and the tanker.", "after": 25, "units": [{"type": "staffed-fire-engine", "count": 2}, {"type": "part-time-water-tanker", "count": 1}]}}},
+      "car-at-the-main-road-call": {"is": "call", "label": "Call", "set": {"icon": "phone", "priority": "p2", "extra-units": true, "requires": [{"provides": "fire-suppression", "count": 1, "label": {"one": "fire engine", "other": "fire engines"}}], "questions": [{"id": "is-anyone-in-the-car", "text": "Is anyone in the car?", "answer": "No, the driver is standing next to it.", "delay": 6}, {"id": "is-it-close-to-a-building", "text": "Is it close to a building?", "answer": "No, open road.", "delay": 6}], "advice": {"text": "Send two engines and the tanker.", "after": 20, "units": [{"type": "staffed-fire-engine", "count": 2}, {"type": "part-time-water-tanker", "count": 1}]}}},
+      "care-home-alarm-call": {"is": "call", "label": "Call", "set": {"icon": "phone", "priority": "p2", "extra-units": true, "requires": [{"provides": "fire-suppression", "count": 1, "label": {"one": "fire engine", "other": "fire engines"}}], "questions": [{"id": "call-the-care-home-back", "text": "Call the care home back", "answer": "Staff say it was burnt toast. No smoke now.", "delay": 40}]}},
+      "bin-behind-the-shop-call": {"is": "call", "label": "Call", "set": {"icon": "phone", "priority": "p3", "extra-units": true, "requires": [{"provides": "fire-suppression", "count": 1, "label": {"one": "fire engine", "other": "fire engines"}}], "questions": [{"id": "is-it-against-the-wall", "text": "Is it against the wall?", "answer": "No, it stands free in the yard.", "delay": 6}]}},
+      "flames-through-the-roof-call": {"is": "call", "label": "Call", "set": {"icon": "phone", "priority": "p1", "extra-units": true, "requires": [{"provides": "fire-suppression", "count": 2, "label": {"one": "fire engine", "other": "fire engines"}}], "questions": [{"id": "is-anyone-inside", "text": "Is anyone inside?", "answer": "I can't tell.", "delay": 6}, {"id": "are-other-houses-close", "text": "Are other houses close?", "answer": "Yes, one a few metres away.", "delay": 8}], "advice": {"text": "Fire in one room. Send one engine.", "after": 20, "units": [{"type": "staffed-fire-engine", "count": 1}]}}},
+      "kitchen-fire-call": {"is": "call", "label": "Call", "set": {"icon": "phone", "priority": "p1", "extra-units": true, "requires": [{"provides": "fire-suppression", "count": 1, "label": {"one": "fire engine", "other": "fire engines"}}], "questions": [{"id": "is-the-door-to-the-kitchen-shut", "text": "Is the door to the kitchen shut?", "answer": "Yes, I shut it.", "delay": 6}], "advice": {"text": "Fire in one room, people out. Send one engine.", "after": 20, "units": [{"type": "staffed-fire-engine", "count": 1}]}}}
+    },
+    "parts": {
+      "town": {"is": "group", "label": "Town station, staffed", "set": {"category": "Fire and rescue"}},
+      "village": {"is": "group", "label": "Village station, part-time", "set": {"category": "Fire and rescue"}},
+      "engine-1": {"is": "staffed-fire-engine", "label": "Engine 1", "at": {"lon": 11.395, "lat": 59.122}, "set": {"group": {"to": "town"}}},
+      "engine-2": {"is": "staffed-fire-engine", "label": "Engine 2", "at": {"lon": 11.395, "lat": 59.122}, "set": {"group": {"to": "town"}}},
+      "engine-3": {"is": "part-time-fire-engine", "label": "Engine 3", "at": {"lon": 11.437, "lat": 59.128}, "set": {"group": {"to": "village"}}},
+      "tanker-1": {"is": "part-time-water-tanker", "label": "Tanker 1", "at": {"lon": 11.437, "lat": 59.128}, "set": {"group": {"to": "village"}}}
+    },
+    "events": {
+      "smoke-across-the-road": {"at": 240, "label": "C-1 Tistedal: a call comes in", "do": [{"add": {"smoke-across-the-road": {"is": "smoke-across-the-road-call", "label": "C-1 Tistedal: smoke from the house across the road", "at": {"lon": 11.442, "lat": 59.124}}}}, {"tell": "ignite", "by": "fire", "with": {"at": [11.442, 59.124], "call": "smoke-across-the-road", "kind": "house", "burningForS": 240}}]},
+      "car-at-the-main-road": {"at": 540, "label": "C-2 Busterud: a call comes in", "do": [{"add": {"car-at-the-main-road": {"is": "car-at-the-main-road-call", "label": "C-2 Busterud: a car is burning at the side of the main road", "at": {"lon": 11.36, "lat": 59.133}}}}, {"tell": "ignite", "by": "fire", "with": {"at": [11.36, 59.133], "call": "car-at-the-main-road", "kind": "car", "burningForS": 120}}]},
+      "care-home-alarm": {"at": 780, "label": "C-3 Care home: a call comes in", "do": [{"add": {"care-home-alarm": {"is": "care-home-alarm-call", "label": "C-3 Care home: automatic alarm, one detector in a corridor", "at": {"lon": 11.41, "lat": 59.113}}}}, {"tell": "ignite", "by": "fire", "with": {"at": [11.41, 59.113], "call": "care-home-alarm", "kind": "nothing"}}]},
+      "bin-behind-the-shop": {"at": 1260, "label": "C-4 Torget: a call comes in", "do": [{"add": {"bin-behind-the-shop": {"is": "bin-behind-the-shop-call", "label": "C-4 Torget: a rubbish bin is burning behind the shop", "at": {"lon": 11.387, "lat": 59.124}}}}, {"tell": "ignite", "by": "fire", "with": {"at": [11.387, 59.124], "call": "bin-behind-the-shop", "kind": "bin", "burningForS": 60, "hydrantLPerMin": 1200}}]},
+      "flames-through-the-roof": {"at": 1920, "label": "C-5 Os: a call comes in", "do": [{"add": {"flames-through-the-roof": {"is": "flames-through-the-roof-call", "label": "C-5 Os: flames through the roof of a house, seen from a passing car", "at": {"lon": 11.4, "lat": 59.112}}}}, {"tell": "ignite", "by": "fire", "with": {"at": [11.4, 59.112], "call": "flames-through-the-roof", "kind": "house", "burningForS": 1020, "hydrantLPerMin": 1200}}]},
+      "kitchen-fire": {"at": 2100, "label": "C-6 Guest harbour: a call comes in", "do": [{"add": {"kitchen-fire": {"is": "kitchen-fire-call", "label": "C-6 Guest harbour: “My kitchen is on fire, we are outside”", "at": {"lon": 11.389, "lat": 59.1205}}}}, {"tell": "ignite", "by": "fire", "with": {"at": [11.389, 59.1205], "call": "kitchen-fire", "kind": "room", "burningForS": 120, "hydrantLPerMin": 1200}}]}
+    },
+    "opens": {"lon": 11.402, "lat": 59.1235, "zoom": 12.4}
+  },
+  "told": {
+    "objectives": ["Send every call what it needs, and no more than that.", "Keep an engine free for the next call when you can."],
+    "guide": {
+      "id": "guide:fire-desk",
+      "title": "At the desk",
+      "description": "Optional. One card on how the desk works.",
+      "steps": [
+        {"id": "explore", "title": "Six calls in under an hour", "instruction": "The first call comes in after four minutes. Click a call to ask the caller questions, to choose what kind of incident it is and to send units. Once a crew has seen a fire, a red flame stands on the map: click it to read what the crew reports. A unit stays at its call until you close the call or send the unit elsewhere.", "completion": {"kind": "acknowledge"}}
+      ]
+    },
+    "says": [
+      {"event": "exercise-end", "at": 3180, "label": "The exercise ends", "guidance": {"id": "exercise-end", "title": "End of the exercise", "message": "No more calls come. Pause the scene here; its recording holds how each fire went.", "tone": "update"}}
+    ],
+    "records": {"fire": {"profileId": "truth"}},
+    "wording": {
+      "fieldwork": {"calls": "Calls", "units": "Units", "noCalls": "No calls waiting", "close": "Close call", "send": "Dispatch", "on-task": "On scene"}
+    },
+    "version": 0
+  }
+}

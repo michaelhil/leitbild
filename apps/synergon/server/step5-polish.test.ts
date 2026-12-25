@@ -6,16 +6,16 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadRoomLibrary } from "./room-library.ts";
+import { loadEditions } from "./room-library.ts";
 import { newRoom, RoomError, roomCommand, type RoomRecord } from "./room-model.ts";
 import { ROOM_RULES } from "../shared/room-shape.ts";
 import type { OpeningPart, RoomPart } from "../shared/scene.ts";
 import { unwritten } from "./test-stored.ts";
 
-type Library = Awaited<ReturnType<typeof loadRoomLibrary>>;
+type Library = Awaited<ReturnType<typeof loadEditions>>;
 const root = mkdtempSync(join(tmpdir(), "step5-polish-"));
 let library: Library;
-beforeAll(async () => { library = await loadRoomLibrary(join(root, "build")); }, 120_000);
+beforeAll(async () => { library = await loadEditions(join(root, "build")); }, 120_000);
 afterAll(() => rmSync(root, { recursive: true, force: true }));
 
 const demo = () => newRoom("00000000-0000-4000-8000-0000000000d1", "D", library.catalog, "demo");

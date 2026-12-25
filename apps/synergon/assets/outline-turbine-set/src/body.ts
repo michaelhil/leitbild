@@ -1,0 +1,10 @@
+// The turbine set of LD-01 in outline: one high-pressure and three double low-pressure cylinders and the generator on one shaft. Numbers: params/body.toml.
+import type { GroupModule } from "../../../generator/assemble.ts";
+import type { Vec2, Vec3 } from "../../../generator/math.ts";
+import { crate, hood, lying } from "../../../generator/outline.ts";
+export const components: GroupModule["components"] = {
+  C_high_pressure: (c) => { const k = c.kit, [z] = c.arr("body.shaft") as Vec2, [x, long, r] = c.arr("body.high") as Vec3; return [k.part("lagging", lying(k, [[-long / 2, r / 2], [-long / 2 + r / 3, r * 0.8], [-long / 5, r], [long / 5, r], [long / 2 - r / 3, r * 0.8], [long / 2, r / 2]], z!, 36, [x, 0])), k.part("dark", lying(k, [[-long / 2 + r / 3, r * 0.9], [-long / 2 + r / 2, r * 0.9]], z!, 36, [x, 0]), crate(k, [x, 0, 0], [long * 0.7, r * 1.2, r / 3]))]; },
+  C_low_pressure: (c) => { const k = c.kit, [long, half, up] = c.arr("body.low") as Vec3, xs = c.arr("body.low_at") as number[]; return [k.part("casing_blue", ...xs.map((x) => hood(k, x, long, half, 0, up))), k.part("dark", ...xs.flatMap((x) => [-1, 1].map((s) => k.translate(k.cylinder(half / 6, half / 16, { segments: 20 }), [x + s * long / 5, 0, up + half]))))]; },
+  C_generator: (c) => { const k = c.kit, [z] = c.arr("body.shaft") as Vec2, [x, long, r] = c.arr("body.generator") as Vec3, [ex, el, er] = c.arr("body.exciter") as Vec3; return [k.part("casing_grey", lying(k, [[-long / 2, r * 0.8], [-long / 2 + r / 6, r], [long / 2 - r / 6, r], [long / 2, r * 0.8]], z!, 40, [x, 0]), lying(k, [[-el / 2, er], [el / 2, er]], z!, 28, [ex, 0])), k.part("dark", crate(k, [x, 0, 0], [long * 0.9, r * 1.7, r / 3]))]; },
+  C_shaft: (c) => { const k = c.kit, [z, r] = c.arr("body.shaft") as Vec2, xs = c.arr("body.bearings") as number[], [l, w, h] = c.arr("body.bearing") as Vec3; return [k.part("lagging", lying(k, [[xs.at(-1)!, r], [xs[0]!, r]], z)), k.part("dark", ...xs.map((x) => crate(k, [x, 0, 0], [l, w, h], l / 10)))]; },
+};

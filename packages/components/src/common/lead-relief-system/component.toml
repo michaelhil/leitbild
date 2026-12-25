@@ -1,0 +1,319 @@
+# The relief system of LFR-01, a simulated lead-cooled plant. That plant is fictional and our own; so are these foils, pipes and this tank.
+# For understanding and planning, not for carrying out work.
+#
+# Does the value set fit together? (own arithmetic; steel 7,850 kg/m3, water 1,000)
+#   tank        2.00 m inside, 2.07 of straight wall, ends half as high as wide: 6.50 + 2 x 1.05 = 8.60 m3. 5 m3 of water stand 1.76 m deep.
+#   heat        one broken tube lets 33 kg of steam in. 24 kg of it reach the tank with 3.3 MJ each, 84 MJ with the argon: 5 t of water 4 K warmer, as the plant finds; 9 kg of steam stay over the lead.
+#   pipe        0.26 m inside: 531 cm2. 684 holes of 10 mm: 537 cm2.
+#   foil        1.51 bar below and 1.01 above press with 2.6 kN on it.
+#   lid         28.3 m2: 1 bar more than outside lifts it with 2.8 MN, the weight of 285 t.
+#   height      the foil hangs 6.4 m above the tank's floor, the bend behind it 6.8; the water stands at 2.2. So water has to climb 4.6 m to run over: 0.45 bar.
+# Pressures are absolute unless they say otherwise.
+label = "Relief system over the lead"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+function = { value = "When a steam generator tube breaks, steam blows into the lead and the argon over it is pressed together. Before that can lift the lid, a thin metal foil bursts. The gas runs through a pipe into a tank of water: the steam turns to water there, and the argon leaves through a filter.", label = "What it does" }
+lesson = { value = "The foil opens within about two seconds, by itself, without power or a signal. But it cannot shut again. So the argon that kept the air away from the lead is lost too, and the plant stands still until a new foil is in.", label = "What it costs" }
+suck-back = { value = "Afterwards the pipe is full of steam. Where steam turns to water it leaves nearly nothing behind, and the tank would press its water up the pipe, towards the hot lead. So a small flap lets gas from the tank into the pipe. Such flaps are used on steam pipes that end under water ([5]).", label = "Why there is a flap" }
+steam-direction = { value = "In a water-cooled plant a broken steam generator tube lets reactor water out. Here it lets steam in: the steam stands at 165 bar, the lead at hardly any. The vessel is built for almost no pressure.", label = "What is different from a water-cooled plant" }
+tests-note = { value = "Others have broken tubes in lead-bismuth, with water of 16 bar. Their vessel came to at most 4 bar, and such foils gave relief ([3], abstract only). It was another vessel, with a tenth of our water pressure: it shows that such foils work, not that our numbers are right.", label = "What was measured elsewhere" }
+sizes-note = { value = "We found no published setting of the foils, no pipe size and no tank size for a lead-cooled plant. All of them are our own.", label = "Where its sizes come from" }
+sources = { value = [
+  "[1] Summary of the final report on a European lead-cooled plant: discs limit the slow rise of pressure when a tube breaks, https://cordis.europa.eu/project/id/249668/reporting, read",
+  "[2] Safety assessment of lead-cooled reactors: discs on the reactor's roof, joined to a system that takes the pressure, https://www.gen-4.org/sites/default/files/2024-07/2020%20RSWG%20GIF%20LFR%20SSA%20June%202020.pdf, read",
+  "[3] Tests of a broken steam generator tube in lead-bismuth, abstract, https://www.ans.org/pubs/journals/nt/article-55374/, extract",
+  "[4] Bursting discs: tolerance of 2 psi where the setting lies under 40 psi, https://www.chemengonline.com/modern-rupture-discs-support-increased-plant-capacity/, read",
+  "[5] Flaps on steam pipes that end under water, https://www.nrc.gov/sr0933/section-3-new-generic-issues/issue-85-reliability-vacuum-breakers-connected-steam-discharge-lines-inside-bwr-containments, extract",
+], label = "Sources" }
+# the gas over the lead
+gas-pressure = { value = "0.105 MPa", unit = "MPa", label = "Gas over the lead, normally", class = "decided", evidence = "1.05 bar, as the plant simulation: just above the air outside, so that no air gets in." }
+gas-room = { value = "31 m3", unit = "m3", label = "Room for gas over the lead", class = "decided", evidence = "As the plant simulation: a metre of height over the lead, less the insulation of the lid, pumps, steam generators and rods." }
+lid-below = { value = "753.15 K", unit = "K", label = "Underside of the lid at full power", class = "computed", evidence = "480 °C, as the plant simulation." }
+argon-supply = { value = "0.01 kg/s", unit = "kg/s", label = "Argon that the supply can bring", class = "decided", evidence = "10 g/s, as the plant simulation." }
+argon-vent = { value = "0.01 kg/s", unit = "kg/s", label = "Argon that the ordinary vent lets out", class = "decided", evidence = "10 g/s, as the plant simulation. A broken tube brings some 200 times as much." }
+low-alarm = { value = "0.102 MPa", unit = "MPa", label = "Alarm when that gas falls below", class = "decided", evidence = "1.02 bar, as the plant simulation." }
+high-alarm = { value = "0.115 MPa", unit = "MPa", label = "Alarm when that gas rises above", class = "decided", evidence = "1.15 bar, as the plant simulation." }
+trip-pressure = { value = "0.13 MPa", unit = "MPa", label = "Reactor shuts down at", class = "decided", evidence = "1.30 bar, as the plant simulation. Then the broken steam generator is shut off." }
+# the foils
+foil-one = { value = "0.151 MPa", unit = "MPa", range = 0.014, label = "First foil bursts at", class = "decided", evidence = "1.51 bar, own: above the shutdown, far below what the lid may bear. It holds within 0.14 bar ([4]). On its tab stands the difference, 0.50 bar." }
+foil-two = { value = "0.171 MPa", unit = "MPa", range = 0.014, label = "Second foil bursts at", class = "decided", evidence = "1.71 bar, own: so that one broken tube costs nearly always one foil and not two." }
+lid-limit = { value = "0.2 MPa", unit = "MPa", label = "The gas has to stay below", class = "decided", evidence = "2.0 bar, own, because of the lid: its bolts and seals set the limit, not the vessel." }
+lid-area = { value = "28.3 m2", unit = "m2", label = "Lid that the gas presses on", class = "computed", evidence = "6.0 m across inside." }
+lid-lift = { value = "2800 kN", unit = "kN", label = "Lift on it at that limit", class = "computed", evidence = "0.99 bar more than outside. It is the weight of 285 t." }
+foil-warm = { value = "473.15 K", unit = "K", label = "Foil and holder are kept at", class = "decided", evidence = "200 °C, own: a heating cable holds it. A foil is weaker when it is hotter; at an unknown temperature nobody knows when it bursts." }
+foil-force = { value = "2.6 kN", unit = "kN", label = "Force on the first foil when it bursts", class = "computed", evidence = "0.50 bar more below than above, on an opening of 260 mm." }
+foil-thickness = { value = "0.2 mm", unit = "mm", range = 0.1, label = "Thickness of the foil", class = "decided", evidence = "Own; drawn ten times as thick. One scored layer of 0.2 mm would be far too strong for 0.5 bar: so two layers." }
+# the pipes
+pipe-bore = { value = "260 mm", unit = "mm", label = "Each relief pipe, inside", class = "computed", evidence = "As the plant simulation: one pipe carries the steam of two broken tubes." }
+pipe-outside = { value = "273 mm", unit = "mm", label = "Each relief pipe, outside", class = "decided", evidence = "Own: a usual pipe." }
+pipe-length = { value = "14 m", unit = "m", range = 2, label = "Length of each pipe from the lid to the tank", class = "decided", evidence = "Own." }
+warm-pipe = { value = "3 m", unit = "m", label = "Of it insulated and kept warm, from the lid on", class = "decided", evidence = "Own: so that no water stands on the foil." }
+lid-above-floor = { value = "4.3 m", unit = "m", label = "Top of the lid above the floor of the tank", class = "decided", evidence = "From the layout of the plant to scale. Drawn as 1.9 m." }
+holder-top = { value = "2.15 m", unit = "m", label = "Top of a holder above the lid", class = "decided", evidence = "Own: above the heads of the lead pumps." }
+bend-top = { value = "2.75 m", unit = "m", label = "Highest point of the pipe above the lid", class = "computed", evidence = "Holder, flange and a bend of 0.375 m." }
+pipe-in-vessel = { value = "0.68 m", unit = "m", label = "Pipe ends below the top of the lid", class = "decided", evidence = "Through the lid of 0.40 m and its insulation of 0.15 m, and a little further." }
+# the tank
+tank-volume = { value = "8.6 m3", unit = "m3", label = "Room in the tank", class = "decided", evidence = "As the plant simulation; the sizes drawn give the same." }
+tank-inside = { value = "2000 mm", unit = "mm", label = "Tank, across inside", class = "decided", evidence = "Own." }
+tank-height = { value = "3700 mm", unit = "mm", label = "Tank, height with legs and flanges", class = "decided", evidence = "Own: so that it stands under the ceiling of its room." }
+tank-water = { value = "5 m3", unit = "m3", label = "Water in it", class = "decided", evidence = "As the plant simulation." }
+water-depth = { value = "1.76 m", unit = "m", label = "How deep that stands", class = "computed", evidence = "From the sizes of the tank." }
+level-alarm = { value = "4.5 m3", unit = "m3", label = "Alarm when there is less than", class = "decided", evidence = "Own." }
+water-cold = { value = "298.15 K", unit = "K", label = "Water in the tank, normally", class = "decided", evidence = "25 °C, as the plant simulation." }
+hot-alarm = { value = "313.15 K", unit = "K", label = "First alarm: water warmer than", class = "decided", evidence = "40 °C, as the plant simulation: more steam has come than one shut-off steam generator gives." }
+hot-limit = { value = "353.15 K", unit = "K", label = "Limit of the water", class = "decided", evidence = "80 °C, as the plant simulation. Near boiling the steam no longer turns to water quietly." }
+spreader-depth = { value = "0.6 m", unit = "m", label = "First holes of a spreader under the water", class = "decided", evidence = "As the plant simulation, which counts 0.06 bar for it." }
+spreader-holes = { value = "684 count", unit = "count", label = "Holes in each spreader", class = "computed", evidence = "Of 10 mm: together as large as the pipe." }
+spreader-hole = { value = "10 mm", unit = "mm", label = "Each hole, across", class = "decided", evidence = "Own; drawn as squares of the same area." }
+flap-bore = { value = "80 mm", unit = "mm", label = "Opening behind each flap", class = "decided", evidence = "As the plant simulation." }
+vent-bore = { value = "250 mm", unit = "mm", label = "Vent of the tank, inside", class = "computed", evidence = "As the plant simulation: argon does not turn to water, and most of it comes in the first three seconds." }
+blowdown-flow = { value = "9.5 kg/s", unit = "kg/s", label = "Steam that can come from a shut steam generator besides", class = "computed", evidence = "As the plant simulation: 165 bar through 25 mm." }
+# one broken tube
+tube-flow = { value = "2.3 kg/s", unit = "kg/s", range = 0.3, label = "Steam and water into the lead when one tube breaks right through", class = "computed", evidence = "Our own sum: 1.8 from the side of the steam, 0.5 through the small hole at the tube's inlet." }
+unit-holds = { value = "25 kg", unit = "kg", range = 3, label = "What the shut steam generator still holds", class = "computed", evidence = "As the plant simulation. It all goes into the lead." }
+# putting a new foil in
+work-lead = { value = "673.15 K", unit = "K", label = "Lead during the work", class = "decided", evidence = "400 °C: where the plant holds it after a shutdown. Colder is no use: lead freezes at 327 °C." }
+work-pressure = { value = "250 Pa", unit = "Pa", range = 50, label = "Tent and gas over the lead during the work: more than in the hall", class = "decided", evidence = "2 to 3 millibars, own. With more, hot argon would shoot out of the open pipe." }
+oxygen-limit = { value = "0.01 %", unit = "%", label = "Oxygen allowed in the argon tent", class = "decided", evidence = "Own, the same wherever the lead is open." }
+air-harm = { value = "10 litres of air carry 3 g of oxygen. All the lead of this plant is to hold between 1 and 13 g.", label = "Why no air may get in", class = "computed", evidence = "Own sum for 1,330 t of lead." }
+bolt-torque = { value = "250 N.m", unit = "N.m", range = 25, label = "Turning force on each bolt", class = "decided", evidence = "Own, for bolts of 20 mm and a soft metal seal." }
+test-pressure = { value = "0.107 MPa", unit = "MPa", label = "Gas over the lead for the leak test", class = "decided", evidence = "1.07 bar, own: as far as the ordinary vent lets it." }
+test-time = { value = "60 min", unit = "min", label = "How long that is watched", class = "decided", evidence = "Own." }
+refill-argon = { value = "70 kg", unit = "kg", range = 5, label = "Argon that flushes and fills the room over the lead again", class = "computed", evidence = "Three fillings, two hours at 10 g/s. The dryer takes out the rest in a day." }
+# how big it is
+mass = { value = "3900 kg", unit = "kg", range = 350, label = "Mass of what is drawn, without water", class = "computed", evidence = "The parts listed here added up." }
+mass-full = { value = "7000 kg", unit = "kg", range = 300, label = "Mass of the tank with its water", class = "computed", evidence = "2 t of steel and 5 t of water." }
+pipe-mass = { value = "41 kg", unit = "kg", label = "Mass of a metre of relief pipe", class = "computed", evidence = "273 mm outside, 260 inside." }
+# putting it together
+before-running = { value = ["New foil tight, and watched for an hour", "Wire of the new foil gives its signal, its holder at 200 °C", "Tank at 5 m³ and colder than 40 °C"], label = "Before it counts as ready again, in this order" }
+over-before-running = { value = ["Stopper tight in the standpipe", "Tent and gas over the lead at the same pressure", "Heating cable of the first holder dead and tagged, the holder cooled", "Argon tent tight round the first holder"], label = "Must be over before it counts as ready again" }
+
+[carried.synergon]   # the heading it stands under
+group = "Lead-cooled power plant"
+
+[ports.gas-in]
+kind = "gas"
+dir = "in"
+[ports.vent-out]
+kind = "gas"
+dir = "out"
+[ports.blowdown-in]
+kind = "hydraulicThermal"
+dir = "in"
+values = { flow = "blowdown-flow" }
+
+[types.tank]
+is = "machine-part"
+label = "Relief tank"
+[types.tank.properties]
+function = { value = "Holds the water in which the steam turns to water again. Above the water is room for the gas. On its side it has a manhole and the inlet for steam from a shut steam generator." }
+material = "Stainless steel, 10 mm"
+mass = { value = "2050 kg", unit = "kg", range = 200, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = false
+
+[types.tank-water]
+is = "machine-part"
+label = "Water in the tank"
+[types.tank-water.properties]
+function = { value = "Takes up the heat of the steam: about 4 °C for one broken tube that is shut off in time. If the steam does not stop, it is too hot after three and a half minutes." }
+material = "Clean water, drawn as a sheet behind the cut"
+removable = false
+
+[types.spreaders]
+is = "machine-part"
+label = "Spreader under the water"
+[types.spreaders.properties]
+function = { value = "The end of each pipe, closed below, with hundreds of small holes. Small bubbles of steam turn to water within a few centimetres; large ones would shake the tank." }
+material = "Stainless steel"
+mass = { value = "118 kg", unit = "kg", range = 12, class = "computed", evidence = "From the sizes drawn, which are our own." }
+count = "2 count"
+removable = false
+
+[types.breaker]
+is = "machine-part"
+label = "Flap that lets gas back in"
+[types.breaker.properties]
+function = { value = "A flap in a small housing on each pipe, in the gas of the tank. It is shut while gas comes down the pipe. When the pressure in the pipe falls below that of the tank, it swings inwards and lets gas in, so that the water stays where it is." }
+material = "Stainless steel, flap with a hard rim"
+mass = { value = "6 kg", unit = "kg", range = 1.5, class = "computed", evidence = "From the sizes drawn, which are our own." }
+count = "2 count"
+removable = false
+
+[types.tank-vent]
+is = "machine-part"
+label = "Vent of the tank"
+[types.tank-vent.properties]
+function = { value = "Lets the argon out of the tank to the filter. Shut in, the argon of the first ten seconds would bring the tank to nearly 4 bar." }
+material = "Stainless steel"
+mass = { value = "127 kg", unit = "kg", range = 13, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = false
+
+[types.vent-filter]
+is = "machine-part"
+label = "Filter of the vent"
+[types.vent-filter.properties]
+function = { value = "Holds back dust and droplets of lead. What comes out goes to the filtered air of the building." }
+material = "Steel housing, cartridges of metal fibre"
+mass = { value = "280 kg", unit = "kg", range = 40, class = "computed", evidence = "From the sizes drawn, with cartridges of 200 kg in a cubic metre." }
+density = { value = "2450 kg/m3", class = "computed", evidence = "280 kg over the volume drawn: steel and fibre together." }
+removable = false
+
+[types.level-gauge]
+is = "machine-part"
+label = "Level gauge"
+[types.level-gauge.properties]
+function = { value = "Shows how high the water stands. It rings below 4.5 m³." }
+material = "Steel pipe with a float inside and flags outside"
+mass = { value = "9 kg", unit = "kg", range = 3, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = false
+
+[types.tank-thermometer]
+is = "machine-part"
+label = "Thermometer in the water"
+[types.tank-thermometer.properties]
+function = { value = "Rings at 40 °C: more steam has come than one shut-off steam generator gives. After one tube it stays silent; the torn wire of the foil tells that. At 80 °C the steam has to be stopped." }
+material = "Steel sleeve, closed at its end"
+mass = { value = "3 kg", unit = "kg", range = 0.8, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = false
+
+[types.standpipes]
+is = "machine-part"
+label = "Standpipe on the lid"
+[types.standpipes.properties]
+function = { value = "Carries the gas up through the lid to the foil. It is welded to the lid, for a flange would not fit between its neighbours. The two stand 1.27 m apart." }
+material = "Stainless steel"
+mass = { value = "132 kg", unit = "kg", range = 15, class = "computed", evidence = "From the sizes drawn, which are our own." }
+count = "2 count"
+removable = false
+
+[types.standpipe-insulation]
+is = "machine-part"
+label = "Insulation and heating cable of a standpipe"
+[types.standpipe-insulation.properties]
+function = { value = "The cable holds foil and holder at 200 °C, whatever the lead does. Without it water would settle on the foil, and nobody would know its strength." }
+material = "Mineral wool in thin sheet steel, heating cable on the pipe"
+mass = { value = "75 kg", unit = "kg", range = 8, class = "computed", evidence = "From the sizes drawn, with wool of 100 kg in a cubic metre." }
+density = { value = "595 kg/m3", class = "computed", evidence = "75 kg over the volume drawn: wool, sheet and cable together." }
+count = "2 count"
+removable = false
+
+[types.first-bolts]
+is = "machine-part"
+label = "Bolt of the first holder"
+[types.first-bolts.properties]
+function = { value = "Twelve long bolts go down through the flange of the pipe and both rings, and are screwed into the flange of the standpipe. They press the foil between the rings." }
+material = "Heat-resistant steel"
+mass = { value = "0.6 kg", unit = "kg", range = 0.15, class = "computed", evidence = "From the sizes drawn, which are our own." }
+count = "12 count"
+removable = true
+holds-pressure = true
+before-lifting = { value = ["All steam generators shut off and without pressure", "Second foil whole, its wire read", "Heating cable of the first holder dead and tagged, the holder cooled", "Argon tent tight round the first holder", "Tent and gas over the lead at the same pressure"] }
+
+[types.first-spool]
+is = "machine-part"
+label = "Loose piece of the first pipe"
+[types.first-spool.properties]
+function = { value = "The bend above the holder. It has a flange at both ends, so that it can be lifted away and the foil reached from above." }
+material = "Stainless steel"
+mass = { value = "75 kg", unit = "kg", range = 8, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+off-first = ["first-bolts"]
+before-lifting = { value = ["Argon tent tight round the first holder"] }
+before-refitting = { value = ["New foil in, hollow side down, its number read by two people"] }
+
+[types.first-ring]
+is = "machine-part"
+label = "Upper ring of the first holder"
+[types.first-ring.properties]
+function = { value = "Presses the rim of the foil down on the lower ring. The torn leaves lay themselves against its inside, out of the way of the gas." }
+material = "Stainless steel"
+mass = { value = "58 kg", unit = "kg", range = 6, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+off-first = ["first-spool"]
+before-refitting = { value = ["New foil in, hollow side down, its number read by two people"] }
+
+[types.first-foil]
+is = "machine-part"
+label = "First foil, bursts at 1.51 bar"
+[types.first-foil.properties]
+function = { value = "Two layers of thin metal that bulge away from the lead: a dome slit along a cross, whose small bridges set the pressure, and under it a skin of a few hundredths of a millimetre that keeps it tight. When the pressure is too high both tear, and four leaves fold up. A wire across them tears too and gives the signal." }
+material = "Nickel alloy, 0.2 mm"
+mass = { value = "0.5 kg", unit = "kg", range = 0.4, class = "computed", evidence = "With its rim. It is drawn far too thick, so that it can be seen." }
+density = { value = "3300 kg/m3", class = "computed", evidence = "0.5 kg over the volume drawn: the foil is drawn far too thick." }
+removable = true
+leaves-open = true
+off-first = ["first-ring"]
+before-lifting = { value = ["Stopper tight in the standpipe"] }
+before-refitting = { value = ["Seats clean, and no piece of the old foil missing"] }
+
+[types.first-seat]
+is = "machine-part"
+label = "Lower ring of the first holder"
+[types.first-seat.properties]
+function = { value = "Carries the foil. It stays on the standpipe while the foil is changed." }
+material = "Stainless steel"
+mass = { value = "58 kg", unit = "kg", range = 6, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = false
+
+[types.second-holder]
+is = "machine-part"
+label = "Second holder with its bolts"
+[types.second-holder.properties]
+function = { value = "The same as the first, on the other standpipe. It stays shut and in service while the first foil is changed." }
+material = "Stainless steel"
+mass = { value = "135 kg", unit = "kg", range = 15, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = false
+
+[types.second-foil]
+is = "machine-part"
+label = "Second foil, bursts at 1.71 bar"
+[types.second-foil.properties]
+function = { value = "Nearly always stays whole when one tube breaks. Together both pipes carry the steam of three. With four, the gas goes a little over the lid's limit of 2.0 bar for about a second." }
+material = "Nickel alloy, a little thicker than the first"
+mass = { value = "0.5 kg", unit = "kg", range = 0.4, class = "computed", evidence = "With its rim. It is drawn far too thick, so that it can be seen." }
+density = { value = "3500 kg/m3", class = "computed", evidence = "0.5 kg over the volume drawn: the foil is drawn far too thick." }
+removable = false
+
+[types.first-pipe]
+is = "machine-part"
+label = "First pipe to the tank"
+[types.first-pipe.properties]
+function = { value = "In truth some 14 m long. The wavy break stands for about 10 m that are left out, and for 2.4 m of height. It falls all the way to the tank, so that no water stands in it." }
+material = "Stainless steel"
+mass = { value = "142 kg", unit = "kg", range = 14, class = "computed", evidence = "Only the pieces that are drawn." }
+removable = false
+
+[types.second-pipe]
+is = "machine-part"
+label = "Second pipe to the tank"
+[types.second-pipe.properties]
+function = { value = "The same for the second foil." }
+material = "Stainless steel"
+mass = { value = "225 kg", unit = "kg", range = 23, class = "computed", evidence = "Only the pieces that are drawn." }
+removable = false
+
+[parts]
+tank = { is = "./tank" }
+tank-water = { is = "./tank-water" }
+spreaders = { is = "./spreaders" }
+breaker = { is = "./breaker" }
+tank-vent = { is = "./tank-vent" }
+vent-filter = { is = "./vent-filter" }
+level-gauge = { is = "./level-gauge" }
+tank-thermometer = { is = "./tank-thermometer" }
+standpipes = { is = "./standpipes" }
+standpipe-insulation = { is = "./standpipe-insulation" }
+first-bolts = { is = "./first-bolts" }
+first-spool = { is = "./first-spool" }
+first-ring = { is = "./first-ring" }
+first-foil = { is = "./first-foil" }
+first-seat = { is = "./first-seat" }
+second-holder = { is = "./second-holder" }
+second-foil = { is = "./second-foil" }
+first-pipe = { is = "./first-pipe" }
+second-pipe = { is = "./second-pipe" }

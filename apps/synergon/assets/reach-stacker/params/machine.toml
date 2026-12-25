@@ -1,0 +1,40 @@
+# What stands on the ground. Lengths are from the middle of the front axle, ahead is more, heights from the ground. Sizes a maker states name their fact in the component
+# (packages/components/src/common/reach-stacker); places marked "scaled" were read off another maker's side view of the same class, to about 50 mm; the others are our own.
+[frame]
+wheelbase = { value = 6.5, unit = "m", fact = "wheelbase", class = "document", tier = "critical", evidence = "The component's fact. From the front to the rear axle." }
+beam = { value = [[0.55, 0.55], [0.55, 1.05, 0.1], [-0.35, 1.7, 0.2], [-7.2, 1.7], [-7.2, 0.9], [-5.5, 0.44, 0.3], [-0.6, 0.44, 0.1]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Outline of the two side beams: length, height, corner radius. Deck height 1.7 m scaled, the rest by eye." }
+beams = { value = [0.7, 0.9], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a side beam from and to, out from the middle." }
+counterweight = { value = [[-7.7, 0.6, 0.15], [-6.9, 0.35, 0.15], [-5.65, 0.35], [-5.65, 2.25, 0.1], [-7.55, 2.25, 0.25], [-7.7, 1.9, 0.1]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Outline of the counterweight between the rear wheels. Its lowest and highest edge and its ends are scaled, the rear end moved in by 150 mm to give the stated length." }
+half = { value = 0.72, unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: half the counterweight's width between the rear tyres, which steer on the real machine." }
+soft = { value = 20, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: broken edges of the counterweight." }
+edge = { value = 8, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: broken edges of the rest." }
+tower = { value = [[-7.35, 1.65], [-5.65, 1.65], [-6.2, 3.65, 0.15], [-6.35, 3.85, 0.1], [-6.75, 3.85, 0.1], [-6.95, 3.65, 0.15]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Outline of the two plates that carry the boom's pin. Two makers: their top at 3.75 m scaled, 3.925 m stated." }
+towers = { value = [0.48, 0.6], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: such a plate from and to, out from the middle." }
+cross = { value = [[-5.6, -0.4, 0.7, 1.3, 1.68], [-5.6, -4.35, 0.68, 1.68, 2.8], [-4.1, -2.7, 0.6, 1.68, 1.95], [-0.45, 0.5, 0.7, 0.5, 1.0]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: what lies between the beams: from, to, half as wide, low, high. Deck, engine under its hood behind the cab, the cab's rails, the front cross member." }
+axle = { value = [0.22, 1.025, 0.2, 1.11], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: half as long, wide and high as the front axle's housing, which ends at the inner rims; half as wide the rear one." }
+boxes = { value = [[-5.35, -3.35, 0.9, 1.75, 0.55, 1.55], [-3.15, -1.15, 0.9, 1.75, 0.55, 1.55], [-4.5, -1.2, 0.9, 1.6, 1.66, 1.71]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own, on both sides: tank and battery boxes between the wheels, a walkway over them: from, to, inner, outer, low, high." }
+wings = { value = [[-0.9, 0.8, 0.75, 2.05, 1.7, 1.76], [-7.7, -7.4, 0.7, 1.8, 0.65, 2.1], [-7.42, -5.7, 0.7, 1.6, 1.75, 2.1], [-1.62, -1.2, 0.44, 0.5, 1.6, 2.0], [-1.62, -1.2, 1.2, 1.26, 1.6, 2.0]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own, on both sides: mudguards over the front wheels, the counterweight's ends behind the rear wheels, and over them; two plates on each side that hold the lift cylinders' lower pins." }
+pin_head = { value = [100, 60], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radius and thickness of the heads of the boom's rear pin, outside the towers." }
+[wheel]
+radius = { value = 0.835, unit = "m", fact = "axle-to-tyre-face", class = "document", tier = "critical", evidence = "The component's fact. From the front axle to its tyres' face; tyres of this size measure 1.64 to 1.69 m across." }
+squash = { value = 25, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how much the tyre gives; the drawn tyre stays round and reaches so far into the ground." }
+width = { value = 0.5, unit = "m", class = "document", tier = "layout", evidence = "Two makers' tyres of the size 18.00-25: 457 and 515 mm." }
+shoulder = { value = 0.07, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+rim = { value = [0.33, 0.06, 0.05], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: half the rim's width across at its edge (25 in and its flange), how far it lies in from the tyre's side, its lip." }
+hub = { value = 0.2, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radius of the hub between two front wheels on one side." }
+front_at = { value = [1.215, 1.815], unit = "m", class = "document", tier = "layout", evidence = "Middle of the inner and outer front wheel from the middle: their mean is half the stated track of 3.03 m, the outer faces are the stated width apart." }
+rear_at = { value = [1.3], unit = "m", class = "document", tier = "layout", evidence = "Half the stated rear track of 2.6 m." }
+[cab]
+outline = { value = [[-4.2, 1.95], [-2.6, 1.95], [-2.6, 3.7], [-4.2, 3.7]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Scaled: floor, roof, front and back. The real one's windscreen leans back." }
+half = { value = 0.68, unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: half its width; it fits between the lift cylinders." }
+post = { value = 0.08, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+glass = { value = [2.4, 3.58], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: lower and upper edge of the windows." }
+pane = { value = 6, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+seat = { value = [-3.65, 0.5, 2.575, 0.12, 0.6], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The seat's middle (scaled), width, height (the component's fact, seat-height), thickness and back (own)." }
+eye = { label = "Driver's eye: ahead of the front axle, above the ground", value = [-3.55, 3.365], unit = "m", class = "assumed", basis = "convention", tier = "critical", evidence = "Own sum: over the stated seat height of 2.575 m by the 0.79 m of a person of middle size." }
+across = { label = "Driver's view: from side to side", value = 85, unit = "deg", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the driver's picture from side to side." }
+tall = { label = "Driver's view: up and down", value = [58, 70], unit = "deg", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: lowest and highest angle of that picture up and down." }
+[fine]
+edges = { value = 1, unit = "count", fine = true, class = "invented", tier = "cosmetic", evidence = "1: with broken edges; 0: sharp ones." }
+wheel = { value = 32, unit = "count", fine = true, class = "invented", tier = "cosmetic", evidence = "Corners round a tyre." }
+inside = { value = 1, unit = "count", fine = true, class = "invented", tier = "cosmetic", evidence = "1: with the seat behind the glass." }

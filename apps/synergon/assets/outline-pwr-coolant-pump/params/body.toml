@@ -1,0 +1,7 @@
+# One of the four coolant pumps of LD-01 in outline: it hangs under a steam generator, its motor in one closed can with it, so that no shaft has to be sealed. Lists name their numbers in the evidence, in order; "own" is our choice.
+[body]
+casing = { value = [0.95, 1.5, 0.5], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: radius, height, radius of its neck." }
+neck = { value = 0.95, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: how far the neck goes up into the bowl of the steam generator." }
+flange = { value = [0.9, 0.35], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: radius, thickness." }
+motor = { value = [0.68, 6.7], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "radius own; 6.7 m over all, published." }
+cooler = { value = [0.8, 3.6, 1.2], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "own: radius, how far below the origin it begins, height." }

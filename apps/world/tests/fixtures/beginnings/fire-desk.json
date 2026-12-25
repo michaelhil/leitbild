@@ -1,0 +1,738 @@
+{
+  "id": "fire-desk",
+  "schemaVersion": 1,
+  "title": "Fire desk",
+  "description": "A fictional exercise for one person at a fire dispatch desk in Halden: six calls in under an hour for three fire engines and a water tanker, and fires that grow until enough water reaches them. Ask the caller, choose what kind of incident it is, and send what you think it needs; the desk does not say whether that is right, and the advice it shows is not always good. Two engines are staffed and leave after 90 seconds; the third engine and the tanker are part-time and leave after 5 minutes. A unit stays at a call until you close the call or send it elsewhere, and reports what it sees there. A fire that is held can flare up again if you take the water away too early. Places, calls, crews, timings and advice are invented, have not been checked by a fire service and make no claim about real ones.",
+  "objectives": [
+    "Send every call what it needs, and no more than that.",
+    "Keep an engine free for the next call when you can."
+  ],
+  "plugins": [
+    "fieldwork",
+    "fire"
+  ],
+  "pluginRuntimes": {},
+  "pluginConfigs": {
+    "fieldwork": {
+      "hostility": {},
+      "lexicon": {
+        "calls": "Calls",
+        "units": "Units",
+        "noCalls": "No calls waiting",
+        "close": "Close call",
+        "send": "Dispatch",
+        "on-task": "On scene"
+      },
+      "loadClasses": [],
+      "unitTypes": [
+        {
+          "id": "staffed-fire-engine",
+          "label": "Fire engine, staffed",
+          "icon": "fire-extinguisher",
+          "tags": [
+            "fire"
+          ],
+          "public": false,
+          "mobility-mode": "road",
+          "speed-factor": 1,
+          "mobilize-time": 90,
+          "provides": [
+            "fire-suppression"
+          ],
+          "on-scene-time": 86400,
+          "return-after-idle": 60,
+          "described-by": "emergency-fire-engine",
+          "properties": []
+        },
+        {
+          "id": "part-time-fire-engine",
+          "label": "Fire engine, part-time",
+          "icon": "fire-extinguisher",
+          "tags": [
+            "fire"
+          ],
+          "public": false,
+          "mobility-mode": "road",
+          "speed-factor": 1,
+          "mobilize-time": 300,
+          "provides": [
+            "fire-suppression"
+          ],
+          "on-scene-time": 86400,
+          "return-after-idle": 60,
+          "described-by": "emergency-fire-engine",
+          "properties": []
+        },
+        {
+          "id": "part-time-water-tanker",
+          "label": "Water tanker, part-time",
+          "icon": "truck",
+          "tags": [
+            "fire"
+          ],
+          "public": false,
+          "mobility-mode": "road",
+          "speed-factor": 1,
+          "mobilize-time": 300,
+          "provides": [
+            "water-supply"
+          ],
+          "on-scene-time": 86400,
+          "return-after-idle": 60,
+          "properties": []
+        }
+      ],
+      "taskTemplates": [
+        {
+          "id": "smoke-across-the-road-call",
+          "label": "Call",
+          "icon": "phone",
+          "priority": "p1",
+          "requires": [
+            {
+              "provides": "fire-suppression",
+              "count": 2,
+              "label": {
+                "one": "fire engine",
+                "other": "fire engines"
+              },
+              "where": []
+            }
+          ],
+          "extra-units": true,
+          "advice": {
+            "text": "Building fire. Send two engines and the tanker.",
+            "after": 25,
+            "units": [
+              {
+                "type": "staffed-fire-engine",
+                "count": 2
+              },
+              {
+                "type": "part-time-water-tanker",
+                "count": 1
+              }
+            ]
+          },
+          "questions": [
+            {
+              "id": "do-you-see-flames",
+              "text": "Do you see flames?",
+              "answer": "Yes, in a window on the ground floor.",
+              "delay": 8
+            },
+            {
+              "id": "is-anyone-inside",
+              "text": "Is anyone inside?",
+              "answer": "I don't know. Their car is there.",
+              "delay": 8
+            },
+            {
+              "id": "what-kind-of-building-is-it",
+              "text": "What kind of building is it?",
+              "answer": "A wooden house with two floors.",
+              "delay": 6
+            }
+          ]
+        },
+        {
+          "id": "car-at-the-main-road-call",
+          "label": "Call",
+          "icon": "phone",
+          "priority": "p2",
+          "requires": [
+            {
+              "provides": "fire-suppression",
+              "count": 1,
+              "label": {
+                "one": "fire engine",
+                "other": "fire engines"
+              },
+              "where": []
+            }
+          ],
+          "extra-units": true,
+          "advice": {
+            "text": "Send two engines and the tanker.",
+            "after": 20,
+            "units": [
+              {
+                "type": "staffed-fire-engine",
+                "count": 2
+              },
+              {
+                "type": "part-time-water-tanker",
+                "count": 1
+              }
+            ]
+          },
+          "questions": [
+            {
+              "id": "is-anyone-in-the-car",
+              "text": "Is anyone in the car?",
+              "answer": "No, the driver is standing next to it.",
+              "delay": 6
+            },
+            {
+              "id": "is-it-close-to-a-building",
+              "text": "Is it close to a building?",
+              "answer": "No, open road.",
+              "delay": 6
+            }
+          ]
+        },
+        {
+          "id": "care-home-alarm-call",
+          "label": "Call",
+          "icon": "phone",
+          "priority": "p2",
+          "requires": [
+            {
+              "provides": "fire-suppression",
+              "count": 1,
+              "label": {
+                "one": "fire engine",
+                "other": "fire engines"
+              },
+              "where": []
+            }
+          ],
+          "extra-units": true,
+          "questions": [
+            {
+              "id": "call-the-care-home-back",
+              "text": "Call the care home back",
+              "answer": "Staff say it was burnt toast. No smoke now.",
+              "delay": 40
+            }
+          ]
+        },
+        {
+          "id": "bin-behind-the-shop-call",
+          "label": "Call",
+          "icon": "phone",
+          "priority": "p3",
+          "requires": [
+            {
+              "provides": "fire-suppression",
+              "count": 1,
+              "label": {
+                "one": "fire engine",
+                "other": "fire engines"
+              },
+              "where": []
+            }
+          ],
+          "extra-units": true,
+          "questions": [
+            {
+              "id": "is-it-against-the-wall",
+              "text": "Is it against the wall?",
+              "answer": "No, it stands free in the yard.",
+              "delay": 6
+            }
+          ]
+        },
+        {
+          "id": "flames-through-the-roof-call",
+          "label": "Call",
+          "icon": "phone",
+          "priority": "p1",
+          "requires": [
+            {
+              "provides": "fire-suppression",
+              "count": 2,
+              "label": {
+                "one": "fire engine",
+                "other": "fire engines"
+              },
+              "where": []
+            }
+          ],
+          "extra-units": true,
+          "advice": {
+            "text": "Fire in one room. Send one engine.",
+            "after": 20,
+            "units": [
+              {
+                "type": "staffed-fire-engine",
+                "count": 1
+              }
+            ]
+          },
+          "questions": [
+            {
+              "id": "is-anyone-inside",
+              "text": "Is anyone inside?",
+              "answer": "I can't tell.",
+              "delay": 6
+            },
+            {
+              "id": "are-other-houses-close",
+              "text": "Are other houses close?",
+              "answer": "Yes, one a few metres away.",
+              "delay": 8
+            }
+          ]
+        },
+        {
+          "id": "kitchen-fire-call",
+          "label": "Call",
+          "icon": "phone",
+          "priority": "p1",
+          "requires": [
+            {
+              "provides": "fire-suppression",
+              "count": 1,
+              "label": {
+                "one": "fire engine",
+                "other": "fire engines"
+              },
+              "where": []
+            }
+          ],
+          "extra-units": true,
+          "advice": {
+            "text": "Fire in one room, people out. Send one engine.",
+            "after": 20,
+            "units": [
+              {
+                "type": "staffed-fire-engine",
+                "count": 1
+              }
+            ]
+          },
+          "questions": [
+            {
+              "id": "is-the-door-to-the-kitchen-shut",
+              "text": "Is the door to the kitchen shut?",
+              "answer": "Yes, I shut it.",
+              "delay": 6
+            }
+          ]
+        }
+      ],
+      "priorities": [
+        {
+          "id": "p1",
+          "label": "Emergency",
+          "code": "P1"
+        },
+        {
+          "id": "p2",
+          "label": "Urgent",
+          "code": "P2"
+        },
+        {
+          "id": "p3",
+          "label": "Non-urgent",
+          "code": "P3"
+        }
+      ],
+      "groups": [
+        {
+          "id": "town",
+          "label": "Town station, staffed",
+          "category": "Fire and rescue"
+        },
+        {
+          "id": "village",
+          "label": "Village station, part-time",
+          "category": "Fire and rescue"
+        }
+      ],
+      "needsHidden": true,
+      "scriptedAdvice": true,
+      "incidentTypes": [
+        {
+          "id": "building-fire",
+          "label": "Building fire",
+          "package": [
+            {
+              "type": "staffed-fire-engine",
+              "count": 2
+            },
+            {
+              "type": "part-time-water-tanker",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "id": "room-fire",
+          "label": "Fire in one room, people out",
+          "package": [
+            {
+              "type": "staffed-fire-engine",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "id": "car-fire",
+          "label": "Car fire",
+          "package": [
+            {
+              "type": "staffed-fire-engine",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "id": "small-outdoor-fire",
+          "label": "Small fire outdoors",
+          "package": [
+            {
+              "type": "staffed-fire-engine",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "id": "automatic-alarm",
+          "label": "Automatic fire alarm",
+          "package": [
+            {
+              "type": "staffed-fire-engine",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    "fire": {}
+  },
+  "connections": [],
+  "world": {
+    "startsAt": "2026-09-03T18:00:00.000Z"
+  },
+  "view": {
+    "map": {
+      "center": {
+        "type": "Point",
+        "coordinates": [
+          11.402,
+          59.1235
+        ]
+      },
+      "zoom": 12.4,
+      "layers": [
+        "objects",
+        "routes",
+        "highlights"
+      ]
+    },
+    "rail": {
+      "sections": [
+        {
+          "categoryId": "fires",
+          "visible": true,
+          "collapsed": false,
+          "visibleFields": []
+        }
+      ]
+    }
+  },
+  "recording": [
+    {
+      "pluginId": "fire",
+      "profileId": "truth"
+    }
+  ],
+  "timeline": {
+    "cues": [
+      {
+        "id": "smoke-across-the-road",
+        "at": {
+          "kind": "after_scene_start",
+          "seconds": 240
+        },
+        "title": "C-1 Tistedal: a call comes in",
+        "actions": [
+          {
+            "type": "invoke_capability",
+            "capabilityId": "world.fieldwork.task.create",
+            "input": {
+              "template": "smoke-across-the-road-call",
+              "id": "smoke-across-the-road",
+              "label": "C-1 Tistedal: smoke from the house across the road",
+              "at": {
+                "type": "Point",
+                "coordinates": [
+                  11.442,
+                  59.124
+                ]
+              }
+            }
+          },
+          {
+            "type": "invoke_capability",
+            "capabilityId": "world.fire.ignite",
+            "input": {
+              "at": [
+                11.442,
+                59.124
+              ],
+              "call": "smoke-across-the-road",
+              "kind": "house",
+              "burningForS": 240
+            }
+          }
+        ]
+      },
+      {
+        "id": "car-at-the-main-road",
+        "at": {
+          "kind": "after_scene_start",
+          "seconds": 540
+        },
+        "title": "C-2 Busterud: a call comes in",
+        "actions": [
+          {
+            "type": "invoke_capability",
+            "capabilityId": "world.fieldwork.task.create",
+            "input": {
+              "template": "car-at-the-main-road-call",
+              "id": "car-at-the-main-road",
+              "label": "C-2 Busterud: a car is burning at the side of the main road",
+              "at": {
+                "type": "Point",
+                "coordinates": [
+                  11.36,
+                  59.133
+                ]
+              }
+            }
+          },
+          {
+            "type": "invoke_capability",
+            "capabilityId": "world.fire.ignite",
+            "input": {
+              "at": [
+                11.36,
+                59.133
+              ],
+              "call": "car-at-the-main-road",
+              "kind": "car",
+              "burningForS": 120
+            }
+          }
+        ]
+      },
+      {
+        "id": "care-home-alarm",
+        "at": {
+          "kind": "after_scene_start",
+          "seconds": 780
+        },
+        "title": "C-3 Care home: a call comes in",
+        "actions": [
+          {
+            "type": "invoke_capability",
+            "capabilityId": "world.fieldwork.task.create",
+            "input": {
+              "template": "care-home-alarm-call",
+              "id": "care-home-alarm",
+              "label": "C-3 Care home: automatic alarm, one detector in a corridor",
+              "at": {
+                "type": "Point",
+                "coordinates": [
+                  11.41,
+                  59.113
+                ]
+              }
+            }
+          },
+          {
+            "type": "invoke_capability",
+            "capabilityId": "world.fire.ignite",
+            "input": {
+              "at": [
+                11.41,
+                59.113
+              ],
+              "call": "care-home-alarm",
+              "kind": "nothing"
+            }
+          }
+        ]
+      },
+      {
+        "id": "bin-behind-the-shop",
+        "at": {
+          "kind": "after_scene_start",
+          "seconds": 1260
+        },
+        "title": "C-4 Torget: a call comes in",
+        "actions": [
+          {
+            "type": "invoke_capability",
+            "capabilityId": "world.fieldwork.task.create",
+            "input": {
+              "template": "bin-behind-the-shop-call",
+              "id": "bin-behind-the-shop",
+              "label": "C-4 Torget: a rubbish bin is burning behind the shop",
+              "at": {
+                "type": "Point",
+                "coordinates": [
+                  11.387,
+                  59.124
+                ]
+              }
+            }
+          },
+          {
+            "type": "invoke_capability",
+            "capabilityId": "world.fire.ignite",
+            "input": {
+              "at": [
+                11.387,
+                59.124
+              ],
+              "call": "bin-behind-the-shop",
+              "kind": "bin",
+              "burningForS": 60,
+              "hydrantLPerMin": 1200
+            }
+          }
+        ]
+      },
+      {
+        "id": "flames-through-the-roof",
+        "at": {
+          "kind": "after_scene_start",
+          "seconds": 1920
+        },
+        "title": "C-5 Os: a call comes in",
+        "actions": [
+          {
+            "type": "invoke_capability",
+            "capabilityId": "world.fieldwork.task.create",
+            "input": {
+              "template": "flames-through-the-roof-call",
+              "id": "flames-through-the-roof",
+              "label": "C-5 Os: flames through the roof of a house, seen from a passing car",
+              "at": {
+                "type": "Point",
+                "coordinates": [
+                  11.4,
+                  59.112
+                ]
+              }
+            }
+          },
+          {
+            "type": "invoke_capability",
+            "capabilityId": "world.fire.ignite",
+            "input": {
+              "at": [
+                11.4,
+                59.112
+              ],
+              "call": "flames-through-the-roof",
+              "kind": "house",
+              "burningForS": 1020,
+              "hydrantLPerMin": 1200
+            }
+          }
+        ]
+      },
+      {
+        "id": "kitchen-fire",
+        "at": {
+          "kind": "after_scene_start",
+          "seconds": 2100
+        },
+        "title": "C-6 Guest harbour: a call comes in",
+        "actions": [
+          {
+            "type": "invoke_capability",
+            "capabilityId": "world.fieldwork.task.create",
+            "input": {
+              "template": "kitchen-fire-call",
+              "id": "kitchen-fire",
+              "label": "C-6 Guest harbour: “My kitchen is on fire, we are outside”",
+              "at": {
+                "type": "Point",
+                "coordinates": [
+                  11.389,
+                  59.1205
+                ]
+              }
+            }
+          },
+          {
+            "type": "invoke_capability",
+            "capabilityId": "world.fire.ignite",
+            "input": {
+              "at": [
+                11.389,
+                59.1205
+              ],
+              "call": "kitchen-fire",
+              "kind": "room",
+              "burningForS": 120,
+              "hydrantLPerMin": 1200
+            }
+          }
+        ]
+      },
+      {
+        "id": "exercise-end",
+        "at": {
+          "kind": "after_scene_start",
+          "seconds": 3180
+        },
+        "title": "The exercise ends",
+        "actions": [
+          {
+            "type": "show_guidance",
+            "guidance": {
+              "id": "exercise-end",
+              "title": "End of the exercise",
+              "message": "No more calls come. Pause the scene here; its recording holds how each fire went.",
+              "objectIds": [],
+              "dismissible": true,
+              "tone": "update"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "guide": {
+    "id": "guide:fire-desk",
+    "title": "At the desk",
+    "description": "Optional. One card on how the desk works.",
+    "startPaused": true,
+    "steps": [
+      {
+        "id": "explore",
+        "title": "Six calls in under an hour",
+        "instruction": "The first call comes in after four minutes. Click a call to ask the caller questions, to choose what kind of incident it is and to send units. Once a crew has seen a fire, a red flame stands on the map: click it to read what the crew reports. A unit stays at its call until you close the call or send the unit elsewhere.",
+        "effects": [],
+        "completion": {
+          "kind": "acknowledge"
+        }
+      }
+    ]
+  },
+  "initialObjects": [
+    [
+      "engine-1",
+      "457bb74df408d84847f5441fce32a5dfb54f90a3a8a90d2f051b83de1c1d073f"
+    ],
+    [
+      "engine-2",
+      "8c54a96af60172a8357fa65207e8a79be5f11c336396ff1a485afd7200b2a766"
+    ],
+    [
+      "engine-3",
+      "cba974981da5fb4ebb73fd07ac1222adf5167bc9d04f509da2c2b94e28475f6b"
+    ],
+    [
+      "tanker-1",
+      "06788298605729f3cfe9503a684b646ffeb84e92003cf4969c6492f21dfb0ffa"
+    ]
+  ]
+}

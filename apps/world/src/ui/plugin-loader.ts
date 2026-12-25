@@ -7,9 +7,14 @@ const pluginLoaders = {
   fieldwork: async () => (await import('../plugins/fieldwork/ui-plugin.ts')).fieldworkPluginView,
   weather: async () => (await import('../plugins/weather/ui-plugin.ts')).weatherPluginView,
   'situation-monitor': async () => (await import('../plugins/situation-monitor/ui-plugin.ts')).situationMonitorPluginView,
+  'shared-place': async () => (await import('../plugins/shared-place/ui-plugin.ts')).sharedPlacePluginView,
   'process-plant': async () => (await import('../plugins/process-plant/ui-plugin.ts')).processPlantPluginView,
   'physical-layout': async () => (await import('../plugins/physical-layout/ui-plugin.ts')).physicalLayoutPluginView,
   'electric-grid': async () => (await import('../plugins/electric-grid/ui-plugin.ts')).electricGridPluginView,
+  traffic: async () => (await import('../plugins/traffic/ui-plugin.ts')).trafficPluginView,
+  railway: async () => (await import('../plugins/railway/ui-plugin.ts')).railwayPluginView,
+  fire: async () => (await import('../plugins/fire/ui-plugin.ts')).firePluginView,
+  maritime: async () => (await import('../plugins/maritime/ui-plugin.ts')).maritimePluginView,
 } satisfies Record<string, PluginLoader>
 
 type KnownUiPluginId = keyof typeof pluginLoaders

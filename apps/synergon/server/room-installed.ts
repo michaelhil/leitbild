@@ -7,6 +7,7 @@ import { join,posix } from "node:path";
 import { verifyReleaseFiles } from "./room-release-files.ts";
 import { memoryEditions } from "./room-releases.ts";
 import type { Manifest } from "../shared/manifest.ts";
+import { sizeOf, leftOut } from "../shared/surroundings.ts";
 import { componentAdjustments } from "../shared/component-adjustments.ts";
 import { assetFromFiles, labelOf, type AssetInfo } from "../shared/asset-info.ts";
 import { defaultPerson, packageOf, seated, seatedOnChair, standing } from "../shared/person.ts";
@@ -16,9 +17,11 @@ import { roomToPackage, packageToRoom } from "../viewer/src/person/standing.ts";
 import { quatRotate } from "../shared/math.ts";
 import { KINDS, roomVector, type RoomCarried, type RoomEditions } from "../shared/room.ts";
 import { worldFrames } from "../shared/kinematics.ts";
+import { buildingOf } from "../shared/building.ts";
 import { bodyOf, ergonomics, readPackage, type PersonPackage } from "../shared/person-model.ts";
 import type { RoomCatalog, AssetPlace, RoomPoint, RoomPort, RoomRelease, StandPoints, StandSpot } from "../shared/room.ts";
 import type { PersonState } from "../shared/person-state.ts";
+import { LAYOUTS } from "../simulations/layouts/index.ts";
 import { LIVE, type SurfaceInfo } from "../shared/room-content.ts";
 import { oneLine } from "../shared/room-cabling.ts";
 
@@ -49,8 +52,10 @@ const words = (x: unknown) => Array.isArray(x) && x.every(w => typeof w === "str
 /** An asset's carried table as this installation reads it: its known keys, each of its shape; anything else is refused. */
 function carriedOf(asset: string, c: RoomCarried | undefined): RoomCarried | undefined {
   if (c === undefined) return undefined;
-  const located = c["located-by"], ok = typeof c === "object" && c !== null && Object.keys(c).every(k => k === "display-centre" || k === "located-by") &&
+  const located = c["located-by"], ok = typeof c === "object" && c !== null && Object.keys(c).every(k => k === "display-centre" || k === "located-by" || k === "carries" || k === "in-a-scene") &&
+    (c.carries === undefined || (typeof c.carries === "string" && /^[a-z0-9-]+$/.test(c.carries))) &&
     (c["display-centre"] === undefined || typeof c["display-centre"] === "string") &&
+    (c["in-a-scene"] === undefined || words(c["in-a-scene"])) &&
     (located === undefined || (typeof located === "object" && located !== null && Object.values(located).every(words)));
   if (!ok) throw new Error("What this installation reads of " + asset + " beside its roles is malformed: " + JSON.stringify(c).slice(0, 200));
   return structuredClone(c);
@@ -128,10 +133,10 @@ function prepareSource(pin:string, payload:Payload, at:string, known:Roles) {
   if (station && !person) throw new Error(pin + " is missing its seated operator dependency");
   const people = person ? {packages,defaultPerson:person} : null;
   const carried = carriedOf(asset, facts?.carried);
-  const info: AssetInfo = {...assetFromFiles(manifest,glb),releaseDigest:digest,people};
+  const settings = LAYOUTS[asset]?.settings, info: AssetInfo = {...assetFromFiles(manifest,glb),releaseDigest:digest,people};
   const anchor = manifest.datums.find(d=>d.id === "D_floor")?.origin as RoomPoint;
   if (!Array.isArray(anchor) || anchor.length !== 3 || !anchor.every(Number.isFinite)) throw new Error(pin + " requires a floor anchor");
-  const {min,max} = manifest.totals.bbox;
+  const {min,max} = sizeOf(manifest), around = leftOut(manifest, carried?.["in-a-scene"]);
   if (![min,max].every(p=>p.length === 3 && p.every(Number.isFinite)) || min.some((v,i)=>v>max[i])) throw new Error("Invalid release bounds for " + pin);
   const base = at + digest + "/";
   const adjustments=componentAdjustments(manifest);
@@ -146,11 +151,11 @@ function prepareSource(pin:string, payload:Payload, at:string, known:Roles) {
     ...(variant ? {variant} : {}),
     members:[...manifest.components,...manifest.surfaces,...manifest.datums,...manifest.joints].map(n=>({
       id:n.id,...(adjustments.has(n.id) ? {controls:adjustments.get(n.id)} : {}),label:people || n.id.startsWith("J_") ? labelOf(info,n.id) : "label" in n ? n.label : n.id,
-      kind:n.id.startsWith("D_") ? "datum" : n.id.startsWith("J_") ? "joint" : "part" })),
-    joints:manifest.joints.map(({id,type,axis,lower,upper,neutral,locked,evidence,kind,follows,says,shown})=>({id,label:labelOf(info,id),type,axis,lower,upper,neutral,locked,assumed:evidence==="assumed",...(kind==="control"?{control:true}:{}),...(follows?{follows}:{}),...(says?{says}:{}),...(shown!==undefined?{shown}:{})})),
+      kind:n.id.startsWith("D_") ? "datum" : n.id.startsWith("J_") ? "joint" : "part",...(around.has(n.id) ? {around:true as const} : {}) })),
+    joints:manifest.joints.map(({id,type,axis,lower,upper,neutral,locked,evidence,kind,follows,says,shown})=>({id,label:labelOf(info,id),type,axis,lower,upper,neutral,locked,assumed:evidence==="assumed",...(kind==="control"?{control:true}:{}),...(follows?{follows}:{}),...(says?{says}:{}),...(shown!==undefined?{shown}:{}),...(settings?.[id]?{setting:settings[id]}:{})})),
     footprint:{min:[min[0]-anchor[0],min[1]-anchor[1]],max:[max[0]-anchor[0],max[1]-anchor[1]]},
     ...(manifest.layer ? {layer:manifest.layer} : {}),...(ports.length ? {ports} : {}),
-    height:max[2]-anchor[2],
+    height:max[2]-anchor[2],...(min[2] < anchor[2] - .001 ? {low:anchor[2]-min[2]} : {}),...(kind === "building" ? buildingOf(manifest.datums,manifest.components,anchor) : {}),
   };
   const screens=screenExtents(glb),surfaceLabels=new Map(manifest.surfaces.map(s=>[s.id,s.label]));
   if (screens.length) release.screens=screens.map(({id,min:lo,max:hi})=>({id,label:(surfaceLabels.get(id) ?? id).replace(/\s*:\s*lit area.*$/i,""),size:[hi[1]-lo[1],hi[2]-lo[2]] as [number,number]}));

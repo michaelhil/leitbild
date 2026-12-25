@@ -1,0 +1,78 @@
+# The tower on the quay that charges a battery ferry through a hatch in its side. Its facts are the shared component's (packages/components/src/common/charging-tower); a size that is
+# drawn too names its fact (`fact` in params/).
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the quay's deck, on the tower's middle line, 1.0 m behind its front; X points to the ship, Y to the left of somebody who
+# looks at the ship. The front (X = 1.0) stands over the quay's edge; the posts under it keep clear of a kerb.
+# Names: the component's part "base-frame" is the node C_base_frame.
+# One joint is set: the arm slides out to the ship (J_arm, the word "reach"). The gate opens before the plug comes to it and the arm's middle length goes half as far, both by tables.
+
+asset = "charging-tower"
+title = "Charging tower"
+frame = "Metres, right-handed, Z up. The origin is on the quay's deck, on the tower's middle line, 1.0 m behind its front; X points to the ship, Y to the left."
+groups = ["housing", "gear", "gate"]
+stage = { min = [-3.7, -1.7, 0], max = [3.0, 2.9, 12.1] }
+
+# The light version, for a tower seen from across the berth: the same parts and joints, rounder things with fewer corners, no hinges, a plain platform (params/light.toml).
+[light]
+groups = ["housing", "gear", "gate"]
+materials = { copper = "zinc_grey", rod_bright = "zinc_grey", lamp_clear = "wall_grey" }
+triangles = 3800
+
+[materials]
+paint         = { color = "#2f353b", metallic = 0.1, roughness = 0.45 }   # the cladding; a site may give it its own colour
+zinc_grey     = { color = "#9aa0a3", metallic = 0.5, roughness = 0.55 }   # hot-dip galvanised steel
+gate_grey     = { color = "#8d9499", metallic = 0.3, roughness = 0.50 }   # the gate's ribbed sheet
+roof_dark     = { color = "#1d2023", metallic = 0.1, roughness = 0.60 }
+wall_grey     = { color = "#c9c7c0", metallic = 0.0, roughness = 0.60 }   # the plug's housing
+machine_grey  = { color = "#6f777c", metallic = 0.2, roughness = 0.50 }
+rod_bright    = { color = "#c9cdd0", metallic = 0.8, roughness = 0.30 }   # the arm's inner length
+copper        = { color = "#b8734a", metallic = 0.9, roughness = 0.35 }
+cable_red     = { color = "#7a2c24", metallic = 0.0, roughness = 0.60 }
+signal_yellow = { color = "#e0a81c", metallic = 0.0, roughness = 0.55 }
+lamp_green    = { color = "#1d6b33", metallic = 0.0, roughness = 0.25 }
+lamp_clear    = { color = "#e4e9ec", metallic = 0.2, roughness = 0.15 }
+
+[nodes]
+C_charging_tower = { label = "Charging tower", assembly = true }
+D_floor = { parent = "C_charging_tower", label = "On the quay's deck, on the middle line, 1.0 m behind the front" }
+D_supply = { parent = "C_charging_tower", label = "Where the supply comes up through the quay, in the middle of the pipes", pos = ["base.supply[0]", "base.supply[1]", "0"] }
+# ---- the house
+C_base_frame = { parent = "C_charging_tower", group = "housing", label = "Base frame", from = [35, -5] }
+C_housing = { parent = "C_charging_tower", group = "housing", label = "Housing", from = [35, 8] }
+C_roof = { parent = "C_charging_tower", group = "housing", label = "Roof", from = [35, 25] }
+C_service_doors = { parent = "C_charging_tower", group = "housing", label = "Service doors", from = [90, 5] }
+C_service_platform = { parent = "C_charging_tower", group = "housing", label = "Service platform", from = [120, 20] }
+C_sensor_pole = { parent = "C_charging_tower", group = "housing", label = "Pole with a sensor", from = [35, 10] }
+# ---- what is inside
+C_mast = { parent = "C_charging_tower", group = "gear", label = "Lattice mast", from = [30, 10] }
+C_carriage = { parent = "C_mast", group = "gear", label = "Carriage", from = [35, 15] }
+C_supply_cables = { parent = "C_charging_tower", group = "gear", label = "Supply cables", from = [60, 10] }
+C_arm_middle = { parent = "C_carriage", group = "gear", label = "Arm, middle length", joints = ["J_arm_middle"], from = [40, 15] }
+C_arm = { parent = "C_carriage", group = "gear", label = "Arm, inner length", joints = ["J_arm"], from = [40, 15] }
+C_plug = { parent = "C_arm", group = "gear", label = "Plug", from = [30, 15] }
+D_plug = { parent = "C_plug", label = "Tip of the plug; it moves with the arm", pos = ["plug.tip", "0", "0"] }
+# ---- the gate and the lamps
+C_gate_guides = { parent = "C_charging_tower", group = "gate", label = "Gate guides", from = [20, 8] }
+C_gate_upper = { parent = "C_charging_tower", group = "gate", label = "Gate, upper leaf", joints = ["J_gate_upper"], from = [20, 8] }
+C_gate_middle = { parent = "C_charging_tower", group = "gate", label = "Gate, middle leaf", joints = ["J_gate_middle"], from = [20, 8] }
+C_gate_lower = { parent = "C_charging_tower", group = "gate", label = "Gate, lower leaf", joints = ["J_gate_lower"], from = [20, 8] }
+C_position_sensors = { parent = "C_charging_tower", group = "gate", label = "Position sensors", from = [25, -5] }
+C_lamp_channels = { parent = "C_charging_tower", group = "gate", label = "Lamp channels", from = [40, 8] }
+# lit: the colour a lamp glows in when it is switched on, lamp: the word that switches it on
+C_charging_lamps = { parent = "C_charging_tower", group = "gate", label = "Charging lamps", from = [40, 8], lit = "#2bd24a", lamp = "charging" }
+
+[joints]
+# the one joint somebody sets: plus is out, to the ship
+J_arm = { type = "prismatic", axis = [1,0,0], pos = ["0","0","arm.high"], lower = "0", upper = "arm.stroke", neutral = "0", shown = "arm.stroke", kind = "adjustment", evidence = "inferred", locked = false, says = ["In", "Out"], signal = "reach" }
+J_arm_middle = { type = "prismatic", axis = [1,0,0], pos = ["0","0","arm.high"], lower = "0", upper = "arm.stroke / 2", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_arm", points = [["0","0"],["arm.stroke","arm.stroke / 2"]] } }
+# the leaves are up before the plug reaches them
+J_gate_upper = { type = "prismatic", axis = [0,0,1], pos = ["0","0","0"], lower = "0", upper = "(body.gate[1] - body.gate[0]) / 3", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_arm", points = [["0","0"],["gate.clear","(body.gate[1] - body.gate[0]) / 3"],["arm.stroke","(body.gate[1] - body.gate[0]) / 3"]] } }
+J_gate_middle = { type = "prismatic", axis = [0,0,1], pos = ["0","0","0"], lower = "0", upper = "(body.gate[1] - body.gate[0]) * 2 / 3", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_arm", points = [["0","0"],["gate.clear","(body.gate[1] - body.gate[0]) * 2 / 3"],["arm.stroke","(body.gate[1] - body.gate[0]) * 2 / 3"]] } }
+J_gate_lower = { type = "prismatic", axis = [0,0,1], pos = ["0","0","0"], lower = "0", upper = "body.gate[1] - body.gate[0]", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_arm", points = [["0","0"],["gate.clear","body.gate[1] - body.gate[0]"],["arm.stroke","body.gate[1] - body.gate[0]"]] } }
+
+[motion]
+J_arm = ["C_arm", "C_plug", "D_plug"]
+J_arm_middle = ["C_arm_middle"]
+J_gate_upper = ["C_gate_upper"]
+J_gate_middle = ["C_gate_middle"]
+J_gate_lower = ["C_gate_lower"]

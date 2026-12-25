@@ -24,7 +24,7 @@ import type { SceneView } from "../shared/scene-view.ts";
 import { CHECKS_DIR, createViewingCheck, screenTarget, SOLVES_PER_SEAT } from "./assess.ts";
 import { assessmentCommand } from "./assessment.ts";
 import { createRoomApi } from "./room-api.ts";
-import { loadRoomLibrary } from "./room-library.ts";
+import { loadEditions } from "./room-library.ts";
 import { newRoom, roomCommand, RoomError } from "./room-model.ts";
 import { unwritten, viewOf } from "./test-stored.ts";
 import { exampleSession } from "./scene-requests.ts";
@@ -36,7 +36,7 @@ let catalog: RoomCatalog, solves = 0, counting: RoomCatalog;
 const demo = (): SceneView => viewOf(newRoom("5c1e0a11-0d00-4000-8000-000000000002", "Control room", catalog, "small"), catalog);
 beforeAll(async () => {
   const dir = mkdtempSync(join(tmpdir(), "synergon-assess-check-"));
-  catalog = (await loadRoomLibrary(join(dir, "build"))).catalog;
+  catalog = (await loadEditions(join(dir, "build"))).catalog;
   rmSync(dir, { recursive: true, force: true });
   // the same catalogue, counting the seated eyes asked of it
   counting = { ...catalog, eye: (i, s) => { solves++; return catalog.eye!(i, s); } };

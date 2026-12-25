@@ -1,0 +1,24 @@
+# The decks' plating, the hatches with their covers, what the boxes stand on, and the closed forecastle.
+# Blocks are [from, to] along the ship from the transom, [from, to] to port, [from, to] above the waterline.
+
+[deck]
+plates = { value = [[0.2, 14.5, 5.2], [21.6, 28.9, 2.17], [29.15, 93.8, 4.0], [96.15, 126.1, 6.9]], unit = "m", range = 0.3, class = "photo", tier = "layout", evidence = "The poop, the well before the house, the deck beside the after hatches and the raised deck forward, as the hull's lines have them [from, to, height]." }
+slopes = { value = [[14.6, 21.5, 5.2, 2.17], [93.9, 96.1, 4.0, 6.9]], unit = "m", range = 0.3, class = "photo", tier = "cosmetic", evidence = "The slope from the poop down to the well and the one up to the raised deck forward, as the hull's lines have them [from, to, height at each]." }
+inset = { value = 0.18, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the sheer strake's edge left in the hull's colour." }
+thick = { value = 0.03, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the deck's paint drawn as a plate on the hull." }
+stools = { value = [[16.5, 17.3, -10.0, 10.0, 2.17, 4.4], [22.3, 23.1, -10.0, 10.0, 2.17, 4.4], [28.1, 28.9, -10.0, 10.0, 2.17, 4.4]], unit = "m", range = 0.4, class = "photo", tier = "layout", evidence = "The sheet's side view [1]: the bay before the house stands on beams over the deck, not on a hatch." }
+post = { value = [0.5, 0.45], unit = "m", range = 0.15, class = "photo", tier = "layout", evidence = "A photograph of a ship of the type [1]: frames at the ship's side carry the outer row of boxes over the side passage [length, breadth]." }
+
+[hatch]
+covers = { value = [[29.4, 59.8, -9.7, 9.7, 4.0, 4.4], [64.3, 93.3, -9.7, 9.7, 4.0, 4.4], [96.4, 111.8, -9.7, 9.7, 6.9, 7.3], [111.8, 126.1, -7.2, 7.2, 6.9, 7.3]], unit = "m", range = 0.3, class = "photo", tier = "layout", evidence = "Measured on the sheet's side view and deck plan [1]: three hatches, the foremost narrower at its forward half, over holds 28.44 m long and 18.60 m wide [1]. The covers lie level with the ship's side; their upper side carries the boxes." }
+panels = { value = [4, 4, 2, 2], unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the panels a cover folds in; the sheet says only 'hydraulic folding' [1]." }
+gap = { value = 0.12, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the joint between two panels." }
+
+[fore]
+s = { value = [126.3, 128.5, 131.5, 134.5, 137, 138.8, 140.1], unit = "m", range = 0.5, class = "photo", tier = "layout", evidence = "Measured on the sheet's side view [1]: the closed forecastle runs from the foremost hatch to the stem." }
+rise = { value = [2.8, 2.85, 2.5, 2.15, 1.77, 1.33, 0.4], unit = "m", range = 0.4, class = "photo", tier = "layout", evidence = "Measured on the side view [1]: its top about 8 m above the main deck, 10.2 m above the waterline, falling to the stem head [height above the deck's edge]." }
+full = { value = 3, unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how square its section is; a photograph shows a rounded shoulder [1]." }
+inset = { value = 0.06, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: it stands just inside the shell." }
+steps = { value = 14, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: pieces of its section." }
+ports = { value = [[129.0, 8.2], [133.0, 8.8]], unit = "m", range = 0.6, class = "photo", tier = "cosmetic", evidence = "A photograph of a ship of the type [1]: two mooring ports a side [from the transom, height]." }
+port = { value = [1.1, 0.6, 0.06], unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a mooring port [length, height, how far it stands out]." }

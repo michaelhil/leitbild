@@ -1,0 +1,6 @@
+{"parts":{
+"C_mount bracket_steel":[0.50138,-0.0175,0,1.93,0.0026,0.0963,0.0705,0,0,0],
+"C_panel bezel_dark":[2.8581,-0.112,0,1.93,0.0001,0.3965,0.1292,0,0,0],
+"C_panel shell_grey":[2.9527,-0.0882,0,1.936,0.0006,0.3949,0.1304,0,0,0.0003],
+"S_screen screen_overview":[1.3044,-0.1197,0,1.93,0,0.3862,0.1196,0,0,0]},
+"materials":{"bracket_steel":"2ea3e75b8d73","bezel_dark":"28e10dacb662","shell_grey":"04e4aecf247c","screen_overview":"06d24c5db1f6"}}

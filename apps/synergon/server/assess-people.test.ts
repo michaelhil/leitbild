@@ -8,13 +8,13 @@ import { ASSESS } from "../shared/assess/params.ts";
 import { eyeAtHeight, eyeSlope, limitingHeight, NAMED_EYES, normalShare, postured, shareBelow, type SolvedBody } from "../shared/assess/people.ts";
 import { bodyOf, readPackage } from "../shared/person-model.ts";
 import { roomPoint, type RoomCatalog, type AssetPlace, type RoomPoint } from "../shared/room.ts";
-import { loadRoomLibrary } from "./room-library.ts";
+import { loadEditions } from "./room-library.ts";
 
 const ROOT = join(import.meta.dir, "..");
 let catalog: RoomCatalog, station: AssetPlace;
 beforeAll(async () => {
   const dir = mkdtempSync(join(tmpdir(), "synergon-assess-people-"));
-  catalog = (await loadRoomLibrary(join(dir, "build"))).catalog;
+  catalog = (await loadEditions(join(dir, "build"))).catalog;
   rmSync(dir, { recursive: true, force: true });
   station = { id: "s", label: "S", release: catalog.releases.find(r => r.kind === "station")!.id, x: 2, y: 3, yaw: 90, pose: { J_mon_height: -0.075 } };
 }, 120_000);

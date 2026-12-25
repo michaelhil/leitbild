@@ -5,7 +5,7 @@ hinge = { value = [0.26, 0.27], unit = "m", range = 0.01, class = "assumed", bas
 height = { value = [0.78, 0.71], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: axis of the front arms and of the rear ones, which fold under the front ones." }
 length = { value = 0.7403, unit = "m", range = 0.01, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "From pin to motor. With the angle beside it the motors stand 1.50 m apart lengthwise and 1.65 across, the component's fact motor-spacing." }
 out = { value = 48.56, unit = "deg", range = 1, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "From the length axis; goes with the length." }
-fold = { value = 131, unit = "deg", range = 2, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Until it lies along the body: the front ones back, the rear ones forward. Worked out: 1.13 m long then, the component's fact size-folded. The blades do not fold with them in this plain form." }
+fold = { value = 54, unit = "deg", range = 2, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The front ones back, the rear ones forward, each 54 degrees, until the pods of a side stand next to each other out beside the body, 23 mm apart. The blades are laid along the arm first. One degree more and a front pod stands in the rotor of the rear one. On the way nothing of one arm comes nearer than 10 mm to anything of the other, whichever arm moves first: every pair of angles 2 degrees apart, triangle against triangle. It is then 1.00 m long and 2.17 m wide, the component's fact size-folded. To lie along the body the arms would have to turn 131 degrees and pass each other, and their pods, with a rotor above and one below, are 0.34 m tall on arms 70 mm apart in height: they cannot." }
 
 # along an arm, from its pin
 [arm]
@@ -42,7 +42,7 @@ coil = { value = [0.045, 0.077, 0.0085, 0.0095, 0.0135], unit = "m", class = "as
 coils = { value = 24, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: windings." }
 
 [rotor]
-diameter = { value = 1.375, unit = "m", range = 0.001, fact = "rotor-diameter", class = "document", tier = "critical", evidence = "The component's fact: a maker's page of a cargo multirotor." }
+diameter = { value = 1.375, unit = "m", range = 0.001, fact = "rotor-diameter", class = "document", tier = "critical", evidence = "A maker's page of a cargo multirotor of 95 kg, source [1] of the component's facts (rotor-diameter)." }
 plane = { value = 0.13, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, after pictures: each rotor's disc above or below the arm's axis." }
 bolt = { value = 0.0575, unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from the axis to a blade's bolt. A blade is then 0.64 m long." }
 # a blade at eight places from root to tip
@@ -55,8 +55,10 @@ points = { value = 6, unit = "count", class = "assumed", basis = "convention", t
 tip = { value = 0.06, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: the coloured end that shows how wide the circle is." }
 hang = { value = 0.03, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: how far the tips hang at rest." }
 off = { value = [12, -17], unit = "deg", range = 8, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: at rest the two blades are never in one line; the component's facts say that each hangs on a bolt of its own." }
-rest = { value = [[62, 118], [25, 95], [140, 48], [8, 155]], unit = "deg", range = 90, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how each rotor stands when it has stopped, from its arm [upper, lower]: front left, front right, rear left, rear right. No two alike." }
+rest = { value = [[62, 73], [25, 95], [140, 48], [53, 155]], unit = "deg", range = 90, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how each rotor stands when it has stopped, from its arm [upper, lower]: front left, front right, rear left, rear right. No two alike, and no blade where the pod of the neighbouring arm passes when that arm folds alone." }
 turn = { value = 180, unit = "deg", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a rotor turns on and on; the joint takes half a turn each way." }
+tuck = { value = 92, unit = "deg", range = 2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far a blade swings back on its bolt from straight out when it is folded. Then both lie along the arm toward its pin, their tips 2 degrees toward each other; side by side they are 20 mm apart at their widest." }
+lay = { value = 15, unit = "deg", class = "invented", basis = "convention", tier = "cosmetic", evidence = "A device of the model: over this much of an arm's way its two rotors are turned across it and their blades are laid back. On the machine a hand does that before it folds the arm." }
 
 # the clamp that holds the two blades; heights from the disc, away from the motor
 [clamp]

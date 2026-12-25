@@ -1,0 +1,14 @@
+# The two bridge cranes. Lists name their numbers in the evidence, in order; heights are above the crane rails. "Own" means our own choice.
+
+[crane]
+span = { value = 37.7, unit = "m", fact = "crane-span", class = "assumed", basis = "convention", tier = "layout", evidence = "As the facts say." }
+large_at = { value = -40, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the large crane waits: above the laying-down area." }
+small_at = { value = 34, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the small one waits: over the high-pressure turbine." }
+large_way = { value = [-12, 60], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far the large crane goes from there, both ways." }
+small_way = { value = [-62, 6], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far the small one goes." }
+large = { value = [2.6, 1.3, 7.5], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: large crane: height and width of a girder, from girder to girder." }
+small = { value = [2, 1, 5.5], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: small crane, the same." }
+foot = { value = [0.9, 1.1, 0.35], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: beam with the wheels at each end: height, width, and how far the wheels lift it over the rail." }
+trolley = { value = [1.6, 4.5], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: height and width of the trolley." }
+trolley_at = { value = [6, -9], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the two trolleys stand across the hall." }
+hook = { value = [6, 1.5, 0.05], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far the hook hangs under the rail, size of its block, half the thickness of a rope." }

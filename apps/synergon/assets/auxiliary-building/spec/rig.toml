@@ -1,0 +1,54 @@
+# The auxiliary building of LD-01, with the control room in it: a concrete house that wraps the round tower on its north, east and south side. Fictional: levels, neighbours
+# and the list of rooms are published ones of plants of this type; the plan is our own. The machines and the furniture stand beside it in a scene (shared/building.ts).
+#
+# Names: D_storey_n is a floor, C_storey_n what stands between it and the next, C_..._front the east wall that is taken off to look in.
+asset = "auxiliary-building"
+title = "Auxiliary building with the control room"
+frame = "Metres, right-handed, Z up, X to the east, Y to the north. The origin is on the ground outside, at the axis of the reactor vessel, so that it fits the containment."
+groups = ["house"]
+stage = { min = [-12, -47, -12.5], max = [29, 33, 26] }
+
+[budget]
+triangles = 40000
+primitives = 60
+
+[materials]
+concrete_pale = { color = "#cbc8be", roughness = 0.88, note = "outside" }
+concrete      = { color = "#c3c1ba", roughness = 0.85, note = "walls of the batteries, the valves and the pool" }
+joint_dark    = { color = "#8f8d85", roughness = 0.9 }
+room_wall     = { color = "#e7e5de", roughness = 0.7, note = "painted walls of the control rooms" }
+floor_pale    = { color = "#dcdcd3", roughness = 0.45, note = "sealed floors" }
+carpet        = { color = "#7f8b8d", roughness = 0.95, note = "floor of the control rooms" }
+glazing       = { color = "#a9c4cc", roughness = 0.1, opacity = 0.35 }
+door_blue     = { color = "#4b6472", metallic = 0.2, roughness = 0.5 }
+water         = { color = "#4f94ad", roughness = 0.15, opacity = 0.6 }
+stair_steel   = { color = "#8d969b", metallic = 0.6, roughness = 0.45 }
+
+[nodes]
+C_auxiliary_building = { label = "Auxiliary building with the control room", assembly = true }
+D_floor = { parent = "C_auxiliary_building", label = "Ground outside, at the axis of the reactor vessel", pos = ["0", "0", "0"] }
+D_front = { parent = "C_auxiliary_building", label = "Where the front ends that is taken off", pos = ["plan.east[0] - plan.wall", "0", "0"] }
+D_inside_low = { parent = "C_auxiliary_building", label = "Lowest corner inside", pos = ["plan.north[0]", "plan.south[2]", "level.floors[0]"] }
+D_inside_high = { parent = "C_auxiliary_building", label = "Highest corner inside", pos = ["plan.east[0] - plan.wall", "plan.north[3]", "level.roofs[0]"] }
+D_near_low = { parent = "C_auxiliary_building", label = "Control room, near", pos = ["control.rooms[0][0]", "control.rooms[0][2]", "level.floors[3]"], rpy = ["0", "-0.17", "-0.8"] }
+D_near_high = { parent = "C_auxiliary_building", label = "Control room, near: highest corner", pos = ["control.rooms[0][1]", "control.rooms[0][3]", "level.floors[4]"] }
+D_storey_1 = { parent = "C_auxiliary_building", label = "Batteries", pos = ["0", "0", "level.floors[0]"] }
+D_storey_2 = { parent = "C_auxiliary_building", label = "Switchgear of the batteries", pos = ["0", "0", "level.floors[1]"] }
+D_storey_3 = { parent = "C_auxiliary_building", label = "Ground floor", pos = ["0", "0", "level.floors[2]"] }
+D_storey_4 = { parent = "C_auxiliary_building", label = "Control room", pos = ["0", "0", "level.floors[3]"] }
+D_storey_5 = { parent = "C_auxiliary_building", label = "Fuel floor", pos = ["0", "0", "level.floors[4]"] }
+C_storey_1 = { parent = "C_auxiliary_building", group = "house", label = "Batteries" }
+C_storey_1_front = { parent = "C_storey_1", group = "house", label = "Batteries, east wall" }
+C_storey_2 = { parent = "C_auxiliary_building", group = "house", label = "Switchgear of the batteries" }
+C_storey_2_front = { parent = "C_storey_2", group = "house", label = "Switchgear of the batteries, east wall" }
+C_storey_3 = { parent = "C_auxiliary_building", group = "house", label = "Ground floor" }
+C_storey_3_front = { parent = "C_storey_3", group = "house", label = "Ground floor, east wall" }
+C_storey_4 = { parent = "C_auxiliary_building", group = "house", label = "Control room" }
+C_storey_4_front = { parent = "C_storey_4", group = "house", label = "Control room, east wall" }
+C_storey_5 = { parent = "C_auxiliary_building", group = "house", label = "Fuel floor" }
+C_storey_5_front = { parent = "C_storey_5", group = "house", label = "Fuel floor, east wall" }
+C_roof = { parent = "C_auxiliary_building", group = "house", label = "Three roofs" }
+
+[symmetry]
+single = []
+free = []

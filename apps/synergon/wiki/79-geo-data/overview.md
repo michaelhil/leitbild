@@ -2,7 +2,7 @@
 title: "Geo data: start here"
 tldr: How Synergon would make 3-D scenery for any spot in Norway from open national data, merged once into one map-data archive (`facts`) beside one ground-height pyramid and built by rules in the visitor's browser. Designed and partly proven on 16–17 December 2026; being built since.
 status: living
-updated: 2026-12-17
+updated: 2026-12-24
 order: 1
 tags: [geo-data, overview, norway, scenery]
 ---
@@ -11,7 +11,7 @@ tags: [geo-data, overview, norway, scenery]
 
 **Status:** designed and partly proven in an investigation on 16–17 December 2026. The build began on the evening of 17 December, on a branch: the shared ground module is built and passes its checks except on a phone, which nobody has tried (`packages/ground`), the bake, the squares and the page are in `worlds/norway`. The page is public since 19 December.
 
-**What exists today:** the page `/worlds/norway/`, on the public site since 19 December: drive an ambulance, walk or fly from any spot in Norway. All three are steered by one bar at the foot of the picture, the same one a component's machine has on its own page (`packages/bar`): each way of getting about has a table of its levers, as a machine of the library does, and the bar draws it for keys, a game controller, the mouse and fingers. It replaced a first page with 2 × 2 km of Halden alone (16 to 19 December). That page's moving cars, people on the pavements, guided flight and speed measure are not in the Norway page; their code is in git at commit `90616467` (`worlds/src`, `worlds/people`, the wiki page "Generated worlds - Halden"), for the day Norway gets traffic and people.
+**What exists today:** the page `/worlds/norway/`, on the public site since 19 December: drive one of the library's road vehicles (the ambulance unless another is asked for), walk or fly from any spot in Norway. All three are steered by one bar at the foot of the picture, the same one a component's machine has on its own page (`packages/bar`): each way of getting about has a table of its levers, as a machine of the library does, and the bar draws it for keys, a game controller, the mouse and fingers. It replaced a first page with 2 × 2 km of Halden alone (16 to 19 December). Other cars drive about the visitor (since 23 December): within 450 m of whoever walks or drives, and 800 m of whoever flies. They wait for somebody who stands in their lane, drive past one who has stood at the side of the road for ten seconds, and drive past the visitor's own car, which comes to the side of the road when it is left (`worlds/norway/streets.ts`, `traffic.ts`). People walk about too, up to 40 within 200 m: along the map's footways, and along the edge of quiet streets that have none. They choose their way by chance at every fork and cross a road only where a footway crosses it, or over the mouth of a side street. They step onto the road when every car that comes can still stop with ease, and the cars, the visitor's own among them, stop for them; after a few seconds the waiting cars have their turn. A car the visitor steers by hand stops before anybody on foot, on the pavement too, so nobody is hit; people walk round a car that stands in their way (the street engine's `people.ts`, `worlds/norway/folk.ts`). A footway drawn across a road is a crossing, whether or not the map gives the two a common point; one drawn on the asphalt along a road is walked beside it. On foot or in the air a visitor clicks a car or a person and rides or walks along with it, seen from behind, and comes back with "Back" (`worlds/norway/along.ts`); from their own car not yet. Nobody walks where the map leads a footway or the edge of a street through a house, or where a wall leaves no room beside the road (`worlds/norway/walled.ts`). Bridges and tunnels are not walked yet, and all wear the same cut of clothes in many colours. Their two figures were baked for the first page (`worlds/norway/people/PROVENANCE.json`); the script that baked them, and that page's guided flight and speed measure, are in git at commit `90616467` (`worlds/src`, the wiki page "Generated worlds - Halden").
 
 ## TL;DR
 
@@ -23,7 +23,7 @@ tags: [geo-data, overview, norway, scenery]
   - the ground matches the survey it was made from;
   - the browsers tried work out exactly the same heights;
   - new land is ready in time (on this Mac, with limits);
-  - real mountains show out to the horizon.
+  - real mountains show out to the horizon, 35 km off, and are the first thing a visitor sees, about a second after "go".
 - **Not good enough yet:**
   - how places look;
   - telling a town from a village or a cabin area, outside the places the rules were tuned on;
@@ -59,6 +59,7 @@ tags: [geo-data, overview, norway, scenery]
 | [From download to scene](process.md) | the planned steps: download, bake, check, serve, fetch, build; updates; how to add a new source |
 | [Principles](principles.md) | the philosophy behind every choice, and the owner's words it comes from |
 | [Sizes, speeds and proofs](measurements.md) | the one size budget, the measured speeds, every proof with its bar and result |
+| [The sea file of Norway](sea-file.md) | what the country's sea is stored as (coast and depths by the chart, fairways, lanes, marks and lights, ferry quays), how it is made and proved, and what is left out |
 | [Options weighed and set aside](options-considered.md) | the designs and formats that lost, and why |
 | [Ideas for later](future-improvements.md) | improvements worth doing next, with what each would give and cost |
 

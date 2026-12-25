@@ -3,7 +3,8 @@
 # compares the sizes that are drawn too (`fact` in params/).
 #
 # Names: a part of the shared component called "drive-rod" is the node C_drive_rod here, its connection "coil-power" is at D_coil_power. A set of latches is
-# a ring, two latches and two links. The rod of the small drive is four tubes that come out one after the other.
+# a ring, two latches and two links. The rod of the small drive is four tubes that come out one after the other. The drive rod's grooves move within one
+# step only and the rod is broken off where the upper tube is; C_rod_mark, no part, rides up it while the rod goes out, so that in and out differ.
 #
 # Frame: metres, radians, right-handed, Z up. The origin is on the axis of the drive rod, at the ledge the coil stack stands on; X points to the small drive,
 # Y away from who looks. Everything round the rod is only its back half, so that the inside is seen in every view. Drawn with all latches open and the rod
@@ -15,22 +16,22 @@ frame = "Metres, right-handed, Z up. The origin is on the axis of the drive rod,
 groups = ["drive", "small"]
 stage = { min = [-0.35, -0.4, -0.12], max = [0.55, 0.4, 1.2] }
 # the rod and its latches are never cut
-whole = ["C_drive_rod", "C_movable_gripper", "C_stationary_gripper", "C_small_rod"]
+whole = ["C_drive_rod", "C_rod_mark", "C_movable_gripper", "C_stationary_gripper", "C_small_rod"]
 
 [materials]
 head_steel          = { color = "#8f8d86", metallic = 0.4, roughness = 0.7 }     # the piece of the reactor's head
 stainless           = { color = "#a3a8ab", metallic = 0.5, roughness = 0.5 }    # what holds the reactor's water
 pole_iron           = { color = "#7d8790", metallic = 0.55, roughness = 0.5 }    # iron that stays
 moving_iron         = { color = "#5c7389", metallic = 0.45, roughness = 0.5 }    # iron that moves: bluer
-latch_steel         = { color = "#d9a441", metallic = 0.35, roughness = 0.45 }   # the latches: one colour, found at once
-hard_facing         = { color = "#f0e3bd", metallic = 0.5, roughness = 0.3 }
-bright_steel        = { color = "#d3d7d9", metallic = 0.85, roughness = 0.25 }
+latch_steel         = { color = "#c9a23a", metallic = 0.35, roughness = 0.5 }   # the latches: one colour, found at once
+hard_facing         = { color = "#ddd2b0", metallic = 0.5, roughness = 0.35 }
+bright_steel        = { color = "#c6cacd", metallic = 0.85, roughness = 0.3 }
 rod_steel           = { color = "#cfd3d5", metallic = 0.55, roughness = 0.42 }
 coil_iron           = { color = "#5a5f60", metallic = 0.3, roughness = 0.65 }
-winding_stationary  = { color = "#a9603a", metallic = 0.5, roughness = 0.5 }     # three alike, so that a run can colour each by its current
-winding_movable     = { color = "#a9603a", metallic = 0.5, roughness = 0.5 }
-winding_lift        = { color = "#a9603a", metallic = 0.5, roughness = 0.5 }
-winding_indicator   = { color = "#b5774a", metallic = 0.45, roughness = 0.5 }
+winding_stationary  = { color = "#9c6b4d", metallic = 0.5, roughness = 0.55 }     # three alike, so that a run can colour each by its current
+winding_movable     = { color = "#9c6b4d", metallic = 0.5, roughness = 0.55 }
+winding_lift        = { color = "#9c6b4d", metallic = 0.5, roughness = 0.55 }
+winding_indicator   = { color = "#a57757", metallic = 0.45, roughness = 0.55 }
 bobbin              = { color = "#2e3133", metallic = 0.0, roughness = 0.7 }
 sleeve_steel        = { color = "#9aa3a8", metallic = 0.6, roughness = 0.45 }
 box_paint           = { color = "#6d7d85", metallic = 0.0, roughness = 0.6 }
@@ -38,8 +39,8 @@ cable               = { color = "#26282a", metallic = 0.0, roughness = 0.75 }
 small_tube          = { color = "#3c4347", metallic = 0.2, roughness = 0.7 }     # dark, so that the rod in it is seen
 board               = { color = "#c3cdd1", metallic = 0.0, roughness = 0.85 }
 mark                = { color = "#3b3d3f", metallic = 0.0, roughness = 0.8 }
-counter_blue        = { color = "#2f6fb5", metallic = 0.0, roughness = 0.5 }     # what was ordered
-indicator_orange    = { color = "#e07b1f", metallic = 0.0, roughness = 0.5 }     # what is
+counter_blue        = { color = "#3f6f94", metallic = 0.0, roughness = 0.5 }     # what was ordered
+indicator_orange    = { color = "#c8743a", metallic = 0.0, roughness = 0.5 }     # what is
 
 [nodes.C_control_rod_drive]
 label = "Control rod drive"
@@ -51,7 +52,7 @@ pos = ["0", "0", "head.plate[2]"]
 [nodes.C_head_piece]
 parent = "C_control_rod_drive"
 group = "drive"
-label = "A piece of the reactor's head (not a part)"
+label = "A piece of the reactor's head: drawn to show what the drive stands on; not a part of the drive"
 tags = ["surroundings"]
 
 # ---- what holds the water, and the iron and the rod in it
@@ -72,6 +73,11 @@ parent = "C_control_rod_drive"
 group = "drive"
 label = "Drive rod"
 joints = ["J_groove"]
+[nodes.C_rod_mark]
+parent = "C_control_rod_drive"
+group = "drive"
+label = "Mark on the drive rod: a drawing's aid and no part of the drive. It stands above the latches when the rod is in and rides up to where the tube is broken off while the rod goes its whole way; the grooves themselves are drawn within one step"
+joints = ["J_rod_mark"]
 
 # ---- the stationary latches
 [nodes.C_stationary_gripper]
@@ -83,27 +89,27 @@ assembly = true
 [nodes.C_stationary_ring]
 parent = "C_stationary_gripper"
 group = "drive"
-label = "Ring of the stationary latches"
+label = "Ring of the stationary latches: iron that its coil pulls up; rising, it swings the latches into a groove of the rod"
 joints = ["J_stationary"]
 [nodes.C_stationary_latch_1]
 parent = "C_stationary_gripper"
 group = "drive"
-label = "One of the stationary latches"
+label = "Stationary latch on the right: holds the rod while the movable latches let go of it; the third of its set is in the half that is left out"
 joints = ["J_stationary_latch_1"]
 [nodes.C_stationary_latch_2]
 parent = "C_stationary_gripper"
 group = "drive"
-label = "One of the stationary latches"
+label = "Stationary latch at the back, on the left: holds the rod while the movable latches let go of it; the third of its set is in the half that is left out"
 joints = ["J_stationary_latch_2"]
 [nodes.C_stationary_link_1]
 parent = "C_stationary_ring"
 group = "drive"
-label = "Link of one of the stationary latches"
+label = "Link of the stationary latch on the right: joins the latch to the ring, so that the rising ring swings it in"
 joints = ["J_stationary_link_1"]
 [nodes.C_stationary_link_2]
 parent = "C_stationary_ring"
 group = "drive"
-label = "Link of one of the stationary latches"
+label = "Link of the stationary latch at the back, on the left: joins the latch to the ring, so that the rising ring swings it in"
 joints = ["J_stationary_link_2"]
 
 # ---- the movable latches
@@ -117,31 +123,31 @@ joints = ["J_lift"]
 [nodes.C_movable_pole]
 parent = "C_movable_gripper"
 group = "drive"
-label = "Pole of the movable latches"
+label = "Pole of the movable latches: the iron that carries them; the lift coil pulls it up by one step, with the rod if they hold it"
 [nodes.C_movable_ring]
 parent = "C_movable_gripper"
 group = "drive"
-label = "Ring of the movable latches"
+label = "Ring of the movable latches: iron that its coil pulls up; rising, it swings the latches into a groove of the rod"
 joints = ["J_movable"]
 [nodes.C_movable_latch_1]
 parent = "C_movable_gripper"
 group = "drive"
-label = "One of the movable latches"
+label = "Movable latch on the right: takes the rod up or down by one step; the third of its set is in the half that is left out"
 joints = ["J_movable_latch_1"]
 [nodes.C_movable_latch_2]
 parent = "C_movable_gripper"
 group = "drive"
-label = "One of the movable latches"
+label = "Movable latch at the back, on the left: takes the rod up or down by one step; the third of its set is in the half that is left out"
 joints = ["J_movable_latch_2"]
 [nodes.C_movable_link_1]
 parent = "C_movable_ring"
 group = "drive"
-label = "Link of one of the movable latches"
+label = "Link of the movable latch on the right: joins the latch to the ring, so that the rising ring swings it in"
 joints = ["J_movable_link_1"]
 [nodes.C_movable_link_2]
 parent = "C_movable_ring"
 group = "drive"
-label = "Link of one of the movable latches"
+label = "Link of the movable latch at the back, on the left: joins the latch to the ring, so that the rising ring swings it in"
 joints = ["J_movable_link_2"]
 
 # ---- the coils outside
@@ -178,27 +184,27 @@ label = "The whole drive, one quarter as high"
 parent = "C_control_rod_drive"
 pos = ["small.at","0","small.zero"]
 group = "small"
-label = "Upper end of the rod, in the small drive"
+label = "Upper end of the rod, in the small drive: four tubes that come out one after the other, so that the rod's whole way is seen at a quarter of its height"
 assembly = true
 [nodes.C_small_rod_1]
 parent = "C_small_rod"
 group = "small"
-label = "Rod in the small drive, piece 1 from the top"
+label = "Rod in the small drive, piece 1 from the top: the end of the rod itself"
 joints = ["J_rod"]
 [nodes.C_small_rod_2]
 parent = "C_small_rod"
 group = "small"
-label = "Rod in the small drive, piece 2 from the top"
+label = "Rod in the small drive, piece 2 from the top: a tube that comes out when the piece above it is out"
 joints = ["J_rod_2"]
 [nodes.C_small_rod_3]
 parent = "C_small_rod"
 group = "small"
-label = "Rod in the small drive, piece 3 from the top"
+label = "Rod in the small drive, piece 3 from the top: a tube that comes out when the piece above it is out"
 joints = ["J_rod_3"]
 [nodes.C_small_rod_4]
 parent = "C_small_rod"
 group = "small"
-label = "Rod in the small drive, piece 4 from the top"
+label = "Rod in the small drive, piece 4 from the top: a tube that comes out when the piece above it is out"
 joints = ["J_rod_4"]
 [nodes.C_counter_pointer]
 parent = "C_control_rod_drive"
@@ -401,6 +407,18 @@ kind = "adjustment"
 evidence = "inferred"
 locked = true
 follows = { joint = "J_rod", points = [["0","0"],["small.travel * small.rod_shares[2]","0"],["small.travel","small.travel * (1 - small.rod_shares[2])"]] }
+[joints.J_rod_mark]
+type = "prismatic"
+axis = [0,0,1]
+pos = ["0","0","0"]
+rpy = ["0","0","0"]
+lower = "0"
+upper = "rod.mark[3]"
+neutral = "rod.mark[3] * 120 / 228"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+follows = { joint = "J_rod", points = [["0","0"],["small.travel","rod.mark[3]"]] }
 [joints.J_counter]
 type = "prismatic"
 axis = [0,0,1]
@@ -441,6 +459,7 @@ J_rod = ["C_small_rod_1"]
 J_rod_2 = ["C_small_rod_2"]
 J_rod_3 = ["C_small_rod_3"]
 J_rod_4 = ["C_small_rod_4"]
+J_rod_mark = ["C_rod_mark"]
 J_counter = ["C_counter_pointer"]
 J_indicator = ["C_indicator_pointer"]
 

@@ -1,0 +1,287 @@
+# A cruising sailing yacht of 34 feet: one mast, a mainsail and one headsail, a lead fin keel, two rudders, a small diesel engine.
+# A kind of cruising yacht that is common on the Oslofjord in summer. It sends no position, its hull of plastic gives a weak radar echo, and who must keep
+# clear of it depends on whether its sails or its engine drive it. So what its sails are doing is what an observer has to read.
+# Fictional in name: the yacht under it is a real one, whose builder publishes the numbers [1] to [5] and [15].
+# For exercises, planning and understanding. Nobody learns to sail or to keep a lookout from it alone.
+#
+# Lengths along the boat are told from the middle of the hull's length; ahead is more. Heights are told from the waterline of the empty boat.
+# Speeds are stated in km/h, as the library does; sailors say knots, and the labels and the evidence give them (1 knot is 1.852 km/h).
+#
+# Does the value set fit together? (own arithmetic)
+#   length      the hull's 10.36 m and a fixed bowsprit of 0.59 m are 10.95 m over all.
+#   weight      the parts that are drawn weigh 4,703 kg, what is not drawn 1,277 kg: 5,980 kg, the builder's empty boat. The keel is 38 % of it.
+#   keel        2,300 kg of lead are 0.20 m³.
+#   speed       a hull that is 10.10 m long in the water makes waves as long as itself at 2.43 · √10.10 = 7.7 knots. The engine brings it to 7.0.
+#   sails       half of 13.7 m by 4.1 m is 28 m², and a headsail that overlaps the mast a little has 30.4; half of 13.2 m by 4.3 m is 28 m², and a
+#               mainsail with a rounded back edge has 33.3. Together 63.7 m², the builder's figure.
+#   heel        at 20° the boat rights itself with 27 kN·m. 63.7 m² of sail, 6.6 m above the middle of the keel, heel it that far in about 9 m/s of
+#               wind across the boat: where sailors take in the first reef.
+label = "Cruising sailing yacht"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own judgement, read from no source. The builder publishes the weight of the whole, of the keel and of the engine; the other parts' weights are ours, set so that together they give the stated weight."
+
+[properties]
+function = { value = "Carries two to six people under sail or under its engine, for days or weeks. Under sail, in open water, a power-driven vessel keeps clear of it; with its engine driving it, it is a power-driven vessel itself, sails up or not.", label = "What it does" }
+make = { value = "Grovberg", label = "Make", class = "decided", evidence = "A fictional make and model that stands in for the real ones." }
+model = { value = "BRIS 34", label = "Model", class = "decided", evidence = "Bris is Norwegian for breeze; 34 is the hull's length in feet. A fictional make and model that stands in for the real ones." }
+not-drawn = { value = ["Motion through water, wind and waves: heel is the model's roll", "The headsail's sheets, halyards and reefing lines", "The spray hood, folded away", "Reefed sails and a downwind sail", "The anchor ball", "The three-colour lantern at the masthead", "The inside beyond floor and bulkheads", "People"], label = "Left out", class = "decided", evidence = "Not needed to tell from afar what the yacht is doing." }
+# what people look up first
+length = { value = "10.95 m", label = "Length over all, with the bowsprit", class = "document", evidence = "[1] Stated in the data table." }
+hull-length = { value = "10.36 m", unit = "m", label = "Length of the hull", class = "document", evidence = "[1] Stated in the data table. 34 feet." }
+waterline-length = { value = "10.1 m", unit = "m", label = "Length in the water", class = "document", evidence = "[1] Stated in the data table, at rest." }
+width = { value = "3.47 m", label = "Beam", class = "document", evidence = "[1] Stated in the data table." }
+draught = { value = "1.9 m", unit = "m", label = "Draught, empty boat", class = "document", evidence = "[1] Stated in the data table. A shallower keel is sold too." }
+air-draught = { value = "16.42 m", unit = "m", label = "Mast top above the water, without the wind vane", class = "document", evidence = "[1] Stated in the data table. A magazine measured 16.46 m [6]." }
+displacement = { value = "5980 kg", unit = "kg", label = "Weight of the empty boat as delivered", class = "document", evidence = "[1] Stated in the data table as the empty standard boat." }
+displacement-half-load = { value = "7060 kg", unit = "kg", label = "Weight with half its load", class = "document", evidence = "[3] The weight the speed table is worked out for; it says \"half load\" and no more." }
+mass-not-drawn = { value = "1277 kg", unit = "kg", label = "Weight of what is not drawn: joinery, tanks, batteries, wiring, pipes, anchor gear", class = "computed", evidence = "What the drawn parts leave of the empty boat." }
+design-category = { value = "A", label = "Design category for sea and wind", class = "document", evidence = "[1] Category A: unlimited ocean voyages." }
+crew = { value = "2 count", unit = "count", label = "People in the cockpit: two places", class = "decided", evidence = "The usual crew of a summer cruise. It has a double berth forward and one aft [2]." }
+eye-height = { value = "1.98 m", range = 0.05, label = "Helm's eye above the water, seated at the wheel", class = "computed", evidence = "The cockpit seat is 1.23 m above the water in the builder's drawing [2]; a seated person's eye is 0.75 m above the seat." }
+windscreen-height = { value = "2.25 m", unit = "m", label = "Top of the fixed windscreen above the water", class = "computed", evidence = "The transport height with windscreen, 4.15 m [1], less the draught." }
+freeboard-bow = { value = "1.47 m", unit = "m", range = 0.1, label = "Deck edge above the water at the bow", class = "photo", evidence = "[2] Scaled from the builder's side view, which the builder says is not to be measured from. A magazine gives 1.34 m at the bow [6]." }
+freeboard-stern = { value = "1.22 m", unit = "m", range = 0.1, label = "Deck edge above the water at the stern", class = "photo", evidence = "[2] Scaled from the builder's side view, as at the bow. A magazine gives 1.15 m at the stern [6]." }
+# under engine
+power = { value = "21 kW", label = "Engine power at the crankshaft", class = "document", evidence = "[2] The builder's figure, 29 hp. The engine's maker states 20 kW at the crankshaft and 19 kW at the propeller shaft [8]." }
+top-speed = { value = "12.96 km/h", unit = "km/h", label = "Top speed under engine, ideal conditions (7.0 knots)", class = "document", evidence = "[4] 7.0 knots at 3,000 revolutions a minute, measured by the builder on a new, clean, empty boat in ideal conditions, with a three-bladed propeller of one pitch. The standard propeller has two blades; we found nothing published for it." }
+service-speed = { value = "10.83 km/h", unit = "km/h", label = "Cruising speed under engine (5.85 knots)", class = "document", evidence = "[4] 5.85 knots at 2,400 revolutions a minute, same boat and propeller. That 2,400 is the cruising speed of the engine is our choice. A magazine measured 6.6 knots at 2,500 [7]." }
+hull-speed = { value = "14.26 km/h", unit = "km/h", label = "Speed at which its own wave holds it back (7.7 knots)", class = "document", evidence = "[6] 7.72 knots, given there as the theoretical hull speed. It is what the usual rule gives for the length in the water (the test file holds the two together)." }
+engine-speed = { value = [750, 1000, 1200, 1400, 1600, 1800, 2000, 2200, 2400, 2600, 2800, 3000, 3100], unit = "rpm", label = "Engine speed, points of the table", class = "document", evidence = "[4] The builder's table." }
+speed-under-engine = { value = [3.15, 4.35, 5.65, 6.57, 7.32, 8.15, 8.98, 9.91, 10.83, 11.3, 12.13, 12.96, 12.96], unit = "km/h", label = "Speed through the water at that engine speed", class = "document", evidence = "[4] 1.70, 2.35, 3.05, 3.55, 3.95, 4.40, 4.85, 5.35, 5.85, 6.10, 6.55, 7.00 and 7.00 knots." }
+fuel-use = { value = [0.75, 0.8, 0.9, 1, 1.3, 1.5, 1.9, 2.4, 3, 3.6, 4.3, 5.7, 5.9], unit = "l/h", label = "Diesel burnt at that engine speed", class = "document", evidence = "[4] The builder's table." }
+fuel-tank = { value = "188 l", unit = "l", label = "Diesel tank", class = "document", evidence = "[1] Stated in the data table." }
+water-tank = { value = "277 l", unit = "l", label = "Fresh water tank", class = "document", evidence = "[1] Stated in the data table." }
+turning-circle = { unit = "m", label = "Turning circle under engine, rudders hard over" }
+turning-circle-estimate = { value = "21 m", unit = "m", range = 5, label = "Turning circle under engine, our estimate", class = "assumed", evidence = "Nobody publishes it. One and a half to two and a half boat lengths for a fin keel with rudders that the propeller's stream does not reach: own estimate. Such a boat does not turn on the spot [14]." }
+stopping-distance = { unit = "m", label = "Way it runs on from cruising speed with the engine full astern" }
+stopping-distance-estimate = { value = "30 m", unit = "m", range = 10, label = "Way it runs on with the engine full astern, our estimate", class = "assumed", evidence = "Nobody publishes it. Two to four boat lengths in 10 to 20 s from 6 knots: own estimate. With the engine out of gear it runs on for ten to twenty lengths." }
+rudder-angle = { value = "35 deg", unit = "deg", label = "Rudders turn each way", class = "document", evidence = "[13] A guide for wheel steering in general, not this boat's: most boats are set up for 70 to 80° in all. Another page of it says 80 to 90°." }
+wheel-turns = { value = 2, label = "Turns of the wheel from one side to the other", class = "document", evidence = "[13] The same general guide: 2.03 turns for 80° in its first example; its other examples have 1.8 and 2.7." }
+# under sail
+sail-area = { value = "63.7 m2", unit = "m2", label = "Sail area, mainsail and headsail", class = "document", evidence = "[2] Stated in the specification, with the working headsail. The builder's page gives 64.2 m² [1]." }
+mainsail-area = { value = "33.3 m2", unit = "m2", range = 1, label = "Mainsail", class = "computed", evidence = "The whole [2] less the headsail [3]. A magazine measured 33.9 m² [6]." }
+headsail-area = { value = "30.4 m2", unit = "m2", label = "Headsail", class = "document", evidence = "[3] The headsail of the speed table. It rolls up round its own front edge." }
+fore-triangle-height = { value = "13.7 m", unit = "m", range = 0.2, label = "Height of the triangle in front of the mast", class = "photo", evidence = "[15] Scaled from the builder's sail plan." }
+fore-triangle-base = { value = "4.1 m", unit = "m", range = 0.2, label = "Base of the triangle in front of the mast", class = "photo", evidence = "[15] Scaled from the builder's sail plan." }
+mainsail-luff = { value = "13.2 m", unit = "m", range = 0.2, label = "Mainsail's edge along the mast", class = "photo", evidence = "[15] Scaled from the builder's sail plan." }
+mainsail-foot = { value = "4.3 m", unit = "m", range = 0.2, label = "Mainsail's edge along the boom", class = "photo", evidence = "[15] Scaled from the builder's sail plan." }
+boom-height = { value = "2.95 m", unit = "m", range = 0.1, label = "Top of the boom above the water", class = "photo", evidence = "[15] Scaled from the builder's sail plan." }
+mast-rake = { value = "2.7 deg", unit = "deg", range = 0.3, label = "Mast leans aft by", class = "photo", evidence = "[15] Scaled from the builder's sail plan." }
+wind-speed = { value = [3.09, 4.12, 5.14, 6.17, 7.2, 8.23, 10.29], unit = "m/s", label = "True wind, points of the speed table", class = "document", evidence = "[3] 6, 8, 10, 12, 14, 16 and 20 knots at the masthead." }
+speed-close-hauled = { value = [8.39, 9.98, 11.11, 11.52, 11.8, 11.95, 12.17], unit = "km/h", label = "Speed sailing as close to the wind as pays, in that wind", class = "computed", evidence = "The designer's prediction [3]: 4.53, 5.39, 6.00, 6.22, 6.37, 6.45 and 6.57 knots. Worked out for half load and a mainsail of 37.4 m², larger than the one drawn; a magazine logged 6.4 knots just off close-hauled, with 15 knots of wind as felt on board [7]." }
+angle-close-hauled = { value = [43.9, 41.9, 41.1, 39.4, 38.3, 37.5, 37.1], unit = "deg", label = "Angle to the true wind when sailing so", class = "computed", evidence = "The designer's prediction [3]. A magazine measured 80° between the two tacks [6]." }
+speed-wind-abeam = { value = [11.45, 12.95, 13.54, 13.89, 14.33, 14.78, 15.48], unit = "km/h", label = "Speed with the wind from the side, in that wind", class = "computed", evidence = "The designer's prediction [3] for 90° to the true wind: 6.18, 6.99, 7.31, 7.50, 7.74, 7.98 and 8.36 knots." }
+speed-wind-astern = { value = [9.39, 11.56, 12.78, 13.61, 14.28, 14.91, 16.15], unit = "km/h", label = "Speed with the wind from behind the beam, in that wind", class = "computed", evidence = "The designer's prediction [3] for 135° to the true wind: 5.07, 6.24, 6.90, 7.35, 7.71, 8.05 and 8.72 knots. The table names a downwind sail of 105 m² too and does not say whether these figures use it; that sail is not drawn." }
+heel-points = { value = [20, 30, 65, 129], unit = "deg", label = "Heel, points of the stability curve", class = "photo", evidence = "[5] Read off the curve the builder publishes for the empty boat, to about 2°." }
+righting-moment = { value = [27, 36.3, 47.6, 0], unit = "kN.m", label = "Moment that rights the boat at that heel", class = "photo", evidence = "[5] 2,750, 3,700 and 4,850 kilogram-force metres, read off the curve to about 100; it is greatest at 60 to 70° and gone at about 130°." }
+heel-under-sail = { value = "15 deg", unit = "deg", range = 5, label = "Usual heel when sailing close to the wind", class = "assumed", evidence = "Own estimate. Few boats sail well at more than 25°. Wind from starboard heels it to port." }
+# what it shows to others
+lamps-under-sail = { value = ["side", "stern"], label = "Lamps at night under sail", class = "document", evidence = "[9] Rule 25 (a): sidelights and a stern light." }
+lamps-under-engine = { value = ["side", "stern", "mast"], label = "Lamps at night under engine, sails up or not", class = "document", evidence = "[9] Rule 23 (a): the same and a white light ahead, at least 1 m above the sidelights (annex I, 2)." }
+lamps-at-anchor = { value = ["anchor"], label = "Lamps at night at anchor", class = "document", evidence = "[9] Rule 30 (b): one white light all round, where it can best be seen." }
+side-light-range = { value = "1850 m", unit = "m", label = "Sidelights must be seen at (1 mile)", class = "document", evidence = "[9] Rule 22, vessels shorter than 12 m. Red to port, green to starboard, each from right ahead to 22.5° behind the beam." }
+white-light-range = { value = "3700 m", unit = "m", label = "Stern, mast and anchor light must be seen at (2 miles)", class = "document", evidence = "[9] Rule 22, vessels shorter than 12 m. The stern light shines over 135°, the mast light over 225°." }
+day-shape = { value = "A black cone, point down, forward: under sail with the engine also driving it", label = "Shape by day", class = "document", evidence = "[9] Rule 25 (e). Rule 3 (b) and (c) make it a power-driven vessel then: a sailing vessel is one under sail whose engine, if fitted, is not being used. That many yachts never hoist the cone is our own remark." }
+keeps-clear-inland = { value = "In Norwegian waters inside the skerries, a pleasure craft under oars, sail or engine keeps clear, as far as possible, of larger vessels, scheduled ferries and other commercial traffic", label = "In narrow waters, busy lanes and harbours", class = "document", evidence = "[16] Rule 44, and rule 39 on where it holds. In open water rule 18 stands: a vessel under engine keeps clear of one under sail, except where rules 9, 10 and 13 say otherwise." }
+cone-width = { value = "0.33 m", unit = "m", range = 0.05, label = "Cone, across", class = "assumed", evidence = "Own: the size of a cone sold for yachts, by two shop pages read on 24 December 2026 that can no longer be opened. The rule asks for 0.6 m and allows less on a vessel shorter than 20 m ([9], annex I, 6)." }
+cone-height = { value = "0.47 m", unit = "m", range = 0.05, label = "Cone, high", class = "assumed", evidence = "Own: from the same two pages. The rule asks for a cone as high as it is wide; what was sold is higher." }
+radar-echo = { unit = "m2", label = "Radar echo of the yacht itself, without a reflector" }
+radar-echo-estimate = { value = "1 m2", unit = "m2", allowed = [0.3, 3], label = "Radar echo without a reflector, our estimate", class = "assumed", evidence = "Nobody publishes it. An accident report calls it very small from the side astern, and the yacht did not show on a ship's radar at a mile in a moderate sea [12]." }
+radar-reflector-asked = { value = "7.5 m2", unit = "m2", label = "Echo the standard asks of a radar reflector, 4 m above the water", class = "document", evidence = "[11] At 9 GHz, held over 280° round and up to 20° of heel on a sailing vessel." }
+radar-reflector-measured = { value = "1.29 m2", unit = "m2", label = "Echo a common folding reflector holds, upright", class = "document", evidence = "[10] The level it keeps over most directions; 0.47 m² when heeled 20°. None of the passive reflectors tested met the standard." }
+radar-seen = { value = "A ship's radar at 30 m sees an echo of 1 m² half the time only between 4.8 and 5.7 km and again between 8.5 and 16.9 km, in 8 m/s of wind and swell; from 2 m² on it is tracked far more surely inside 3.7 km.", label = "What a ship's radar makes of it", class = "document", evidence = "[10] Worked out there for a radar of 25 kW at 9 GHz and an echo 4 m above the water." }
+sources = { value = [
+  "[1] The builder's page with its data table, https://www.hallberg-rassy.com/yachts/hallberg-rassy-340, read",
+  "[2] The builder's standard specification with side view, deck plan and inside plan, https://www.hallberg-rassy.com/fileadmin/data/yachts/hallberg-rassy_340/downloads/HR340standardspecificationApril2022.pdf, read",
+  "[3] The designer's speed table under sail, https://www.hallberg-rassy.com/fileadmin/data/yachts/hallberg-rassy_340/downloads/HR340speedtable.jpg, read",
+  "[4] The builder's measurements under engine, https://www.hallberg-rassy.com/fileadmin/data/yachts/hallberg-rassy_340/downloads/HR340propeller.pdf, read",
+  "[5] The builder's stability curve, https://www.hallberg-rassy.com/fileadmin/data/yachts/hallberg-rassy_340/downloads/HR340stbilityCurve.jpg, read",
+  "[6] A sailing magazine's test, https://www.yacht.de/en/yachts/cruising-yachts/hallberg-rassy-340-on-test-agile-and-good-natured-sailor-the-ideal-cruising-yacht/, read",
+  "[7] Another sailing magazine's test, https://www.yachtingmonthly.com/reviews/yacht-reviews/hallberg-rassy-340-review-2017-model-put-to-the-test, read",
+  "[8] The engine maker's data sheet, in a copy, https://apps.hisse-et-oh.com/store/medias/sailing/60d/4aa/dd3/original/60d4aadd39819f5455199736.pdf, read",
+  "[9] The international rules for preventing collisions at sea, in full, https://assets.publishing.service.gov.uk/media/5a7ca25340f0b65b3de0a2bc/msn1781.pdf, read",
+  "[10] A test of radar reflectors on the market, 2007, https://assets.publishing.service.gov.uk/media/547c705540f0b6024400008d/Radar_reflectors_report.pdf, read",
+  "[11] The standard for radar reflectors, https://wwwcdn.imo.org/localresources/en/KnowledgeCentre/IndexofIMOResolutions/MSCResolutions/MSC.164(78).pdf, read",
+  "[12] An accident report on a yacht lost at night, section 2.6, https://assets.publishing.service.gov.uk/media/547c7053ed915d4c10000083/OuzoReport.pdf, read",
+  "[13] A steering maker's planning guide, https://www.plaisance-pratique.com/IMG/pdf/EB381SteeringGuide.pdf, read",
+  "[14] A magazine on handling a yacht under engine, https://www.yachtingworld.com/expert-sailing-techniques/how-to-manoeuvre-a-yacht-under-power-148208, read",
+  "[15] The builder's sail plan, https://www.hallberg-rassy.com/fileadmin/data/yachts/hallberg-rassy_340/downloads/HR340sailplan.jpg, read",
+  "[16] The Norwegian collision regulations, https://lovdata.no/dokument/SF/forskrift/1975-12-01-5/KAPITTEL_2-2-4, read",
+], label = "Sources" }
+
+[carried.synergon]
+group = "Ships and harbours"
+
+[types.hull]
+is = "machine-part"
+label = "Hull and deck"
+[types.hull.properties]
+function = { value = "Floats the boat and keeps the sea out. Hull, deck, cabin roof and cockpit are laid up by hand: glass fibre on both sides of a foam core, solid glass fibre where the keel is bolted on." }
+material = "Glass fibre, foam core"
+mass = { value = "1850 kg", class = "assumed", evidence = "Own split of what the keel, the engine and the rig leave of the whole." }
+removable = false
+
+[types.keel]
+is = "machine-part"
+label = "Keel"
+[types.keel.properties]
+function = { value = "Keeps the boat upright against the wind in the sails, and stops it from sliding sideways. A fin with a bulb at its foot, bolted under the hull." }
+material = "Lead"
+mass = { value = "2300 kg", range = 100, class = "document", evidence = "[2] Stated in the specification." }
+density = { value = "11300 kg/m3", class = "assumed", evidence = "Own: lead. Pure lead has 11,340 kg/m³; the builder says only \"lead keel\" [2]." }
+removable = false
+
+[types.rudder]
+is = "machine-part"
+label = "Rudder"
+[types.rudder.properties]
+function = { value = "Two blades, one to each side and leaning outward, so that one stands deep and upright when the boat heels. Both turn together." }
+material = "Glass fibre, stainless steel"
+count = "2 count"
+mass = { value = "22 kg", class = "assumed" }
+removable = false
+daily-check = "Wheel free from side to side, no play."
+
+[types.wheel]
+is = "machine-part"
+label = "Steering wheel"
+[types.wheel.properties]
+function = { value = "One at each side of the cockpit, so that the helm sits high on the windward side and sees past the sails. The standard boat has a tiller; most were delivered with wheels, and the builder's drawings show them." }
+material = "Stainless steel"
+count = "2 count"
+mass = { value = "20 kg", class = "assumed", evidence = "With its pedestal." }
+removable = false
+
+[types.engine]
+is = "machine-part"
+label = "Engine and drive leg"
+[types.engine.properties]
+function = { value = "A diesel of three cylinders under the cockpit steps. Its drive leg goes straight down through the hull to the propeller." }
+material = "Cast iron, aluminium"
+mass = { value = "158 kg", class = "document", evidence = "[8] Engine with drive leg, without oil and water." }
+removable = false
+daily-check = "Oil, cooling water comes out at the stern, belt."
+
+[types.propeller]
+is = "machine-part"
+label = "Propeller"
+[types.propeller.properties]
+function = { value = "Two blades that fold together when the boat sails, so that they hold it back less." }
+material = "Bronze"
+mass = { value = "4 kg", class = "assumed" }
+removable = false
+
+[types.mast]
+is = "machine-part"
+label = "Mast"
+[types.mast.properties]
+function = { value = "Carries the sails. Two pairs of spreaders, swept aft, hold the shrouds away from it." }
+material = "Aluminium"
+mass = { value = "105 kg", class = "assumed", evidence = "A section of about 5.3 kg a metre, 15 m long, with spreaders and fittings." }
+removable = false
+
+[types.rigging]
+is = "machine-part"
+label = "Stays, shrouds and mainsheet"
+[types.rigging.properties]
+function = { value = "Wires hold the mast: one ahead to the bow, which also carries the rolled headsail, one aft, and three to each side. The mainsheet holds the boom down and in." }
+material = "Stainless steel wire, rope"
+mass = { value = "50 kg", class = "assumed", evidence = "With the gear that rolls the headsail." }
+removable = false
+daily-check = "No broken strand, pins secured."
+
+[types.boom]
+is = "machine-part"
+label = "Boom"
+[types.boom.properties]
+function = { value = "Holds the mainsail's lower edge. It swings out to the side the wind blows to, and across the cockpit at head height when the wind changes side." }
+material = "Aluminium"
+mass = { value = "30 kg", class = "assumed", evidence = "With the rod that holds it up." }
+removable = false
+
+[types.mainsail]
+is = "machine-part"
+label = "Mainsail"
+[types.mainsail.properties]
+function = { value = "The sail behind the mast. Hoisted, it is a tall triangle with its belly to the side away from the wind; lowered, it lies in folds on the boom." }
+material = "Polyester cloth"
+mass = { value = "18 kg", class = "assumed" }
+removable = true
+
+[types.headsail]
+is = "machine-part"
+label = "Headsail"
+[types.headsail.properties]
+function = { value = "The sail in front of the mast. It is put away by rolling it round the stay it hangs on." }
+material = "Polyester cloth"
+mass = { value = "12 kg", class = "assumed" }
+removable = true
+
+[types.rails]
+is = "machine-part"
+label = "Rails"
+[types.rails.properties]
+function = { value = "Keep people on board: a rail of tube round the bow and one round the stern, posts and two wires between them." }
+material = "Stainless steel"
+mass = { value = "40 kg", class = "assumed" }
+removable = false
+
+[types.windscreen]
+is = "machine-part"
+label = "Windscreen"
+[types.windscreen.properties]
+function = { value = "Fixed panes at the front of the cockpit that keep wind and spray off the crew." }
+material = "Toughened glass, aluminium"
+mass = { value = "30 kg", class = "assumed" }
+removable = false
+
+[types.winch]
+is = "machine-part"
+label = "Winch"
+[types.winch.properties]
+function = { value = "Drums on which the ropes of the sails are pulled tight with a handle: two for the headsail's sheets, two for the halyards." }
+material = "Aluminium, bronze"
+count = "4 count"
+mass = { value = "5 kg", class = "assumed" }
+removable = false
+
+[types.navigation-lights]
+is = "machine-part"
+label = "Navigation lights"
+[types.navigation-lights.properties]
+function = { value = "Tell others at night where the yacht is heading and what drives it: red and green at the bow, white at the stern, white on the front of the mast when the engine runs, white at the masthead at anchor." }
+material = "Plastic, lamps"
+count = "5 count"
+mass = { value = "0.3 kg", class = "assumed" }
+removable = false
+daily-check = "All five light before dusk."
+
+[types.cone]
+is = "machine-part"
+label = "Motoring cone"
+[types.cone.properties]
+function = { value = "Hoisted point down in front of the mast by day when the engine drives the boat while sails are up." }
+material = "Plastic"
+mass = { value = "0.5 kg", class = "assumed" }
+removable = true
+
+[parts]
+hull = { is = "./hull" }
+keel = { is = "./keel" }
+rudder = { is = "./rudder" }
+wheel = { is = "./wheel" }
+engine = { is = "./engine" }
+propeller = { is = "./propeller" }
+mast = { is = "./mast" }
+rigging = { is = "./rigging" }
+boom = { is = "./boom" }
+mainsail = { is = "./mainsail" }
+headsail = { is = "./headsail" }
+rails = { is = "./rails" }
+windscreen = { is = "./windscreen" }
+winch = { is = "./winch" }
+navigation-lights = { is = "./navigation-lights" }
+cone = { is = "./cone" }
