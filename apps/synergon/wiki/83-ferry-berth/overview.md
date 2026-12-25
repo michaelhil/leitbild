@@ -78,6 +78,20 @@ the outer end are the handbook's too.
 ![The fender panels from the sea](../img/ferry-berth/panels.jpg)
 *From where a ferry comes in.*
 
+## With the quay on the right
+
+The standard and the handbook allow either side, and berths are built both ways. `ferry-berth` has its side quay and walkway on
+the left, seen towards land; `ferry-berth-right` (the KAI 18 R) has them on the right. It is a component of its own, drawn by the
+same code and mirrored in the plane of the bridge's centreline. The origin, the parts' names, the joints, the lamps and their words are
+the same; the datums on the quay lie on the other side. Its fact sheet states only what differs. A test
+(`generator/ferry-berth.test.ts`) holds the two together.
+
+Two places differ on purpose. A double-ended ferry does not turn on its crossing, so at the far end its charging socket lies
+further out: `D_charger` stands at 75 m from the bridge's front instead of 65, and `D_mooring_2` at 65 instead of 75.
+
+![The berth with its quay on the right](../img/ferry-berth/right-whole.jpg)
+*The same berth the other way round, seen from land.*
+
 ## Lamps
 
 Four lamps in a row on the machine house tell the ferry's crew how the bridge is: white, the emergency current from the
