@@ -14,7 +14,7 @@ tags: [vessels, simulation, controls, limits, sea]
 - **One run, one water.** A vessel is a row that says which facts it states. The practice water has four marks and a quay; its distances are in legs, and a leg is as long as that vessel needs to turn and to stop.
 - **Two ways to sail, one table of keys.** By hand: helm and thrust handle. By orders: course in steps of 5 degrees, speed in steps of a knot, and a steersman who carries them out after a stated delay.
 - **Held against one published sea trial** of a 149 m container ship. Its stopping distance and tactical diameter are fitted; the time to stop, the advance, the speed kept in a turn and two zig-zags were held back and compared. The misses are stated below and on the run's page.
-- **The first vessel in the table is the [open motor boat](../88-open-motor-boat/overview.md).** The run is also tested with a stand-in that is nothing but five facts, and with four other sets of facts as unlike as vessels are; and every vessel of the table sails the exercise by the facts of its own sheet.
+- **Four vessels are in the table:** the [open motor boat](../88-open-motor-boat/overview.md), the [sailing yacht](../86-sailing-yacht/overview.md), the [car ferry](../84-car-ferry/overview.md) and the [container feeder](../84-container-feeder-ship/overview.md). The run is also tested with a stand-in that is nothing but five facts, and with four other sets of facts as unlike as vessels are; and every vessel of the table sails the exercise by the facts of its own sheet.
 
 ## Where it is
 
@@ -89,5 +89,7 @@ The run's page lists it under "what to bear in mind"; the list is the law's own 
 
 ## What is still to come
 
-- **The other vessels.** Each needs one row in `simulations/index.ts` that names this run, says which of the seven open facts it states, whether it sails, and which parts turn with its screw. The smallest vessel's row stands first, and that is the open motor boat's: the drive check drives the first component of a run in a browser in real time, and a ship does not move a metre in eight seconds.
+- **The ferry's two thrusters do not turn yet.** The ship moves as one with a single helm and thrust; its own signals (`steer-1`, `steer-2`, `thrust-1`, `thrust-2`) have no reader. The yacht's sails likewise stand as delivered while it sails: no signal of theirs is driven.
+- **A yacht's speed "astern"** is its table's 135 degrees, the only one published; dead before the wind it is really slower.
+- **Any other vessel** needs one row in `simulations/index.ts` that names this run, says which of the seven open facts it states, whether it sails, and which parts turn with its screw. The smallest vessel's row stands first, and that is the open motor boat's: the drive check drives the first component of a run in a browser in real time, and a ship does not move a metre in eight seconds.
 - **Leitbild's World and the Norway page** use the same calls of `packages/sea`; what each still needs is at the end of the package's README.

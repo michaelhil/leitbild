@@ -95,7 +95,7 @@ obstacle-force = { unit = "N", label = "Force with which the arm may press on so
 
 # where Synergon's gallery lists it
 [carried.synergon]
-group = "Maritime"
+group = "Ships and harbours"
 
 [types.box]
 is = "machine-part"

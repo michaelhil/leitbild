@@ -13,9 +13,9 @@ import { controls, open, vesselRun, type Vessel } from "./model.ts";
 import { pilot } from "./pilot.ts";
 
 const lib = read([import.meta.dir + "/..", COMMON]), own = facts(lib, lib.comps.get("vessel-run")!);
-/** A vessel that is only what a fact sheet says, each fact in the unit its sheet would use; the run's own facts come from its file, as at a build. */
+/** A vessel that is only what a fact sheet says, each fact in the unit its sheet would use, a table's figures with commas between them; the run's own facts come from its file, as at a build. */
 const vessel = (row: Vessel, sheet: Record<string, string>) => {
-  const stated = Object.entries(sheet).map(([name, text]) => { const [value, unit] = text.split(" "); return { name, label: name, value: Number(value), unit: unit! }; });
+  const stated = Object.entries(sheet).map(([name, text]) => { const [value, unit] = text.split(" "), all = value!.split(",").map(Number); return { name, label: name, value: all.length > 1 ? all : all[0]!, unit: unit! }; });
   return { row, values: simulationValues(vesselRun(row), { id: "a-vessel", facts: stated, parts: [] } as unknown as ComponentCard, own, lib.words) };
 };
 /** The stand-in: a work boat of 15 m of which only the five facts every vessel states are known. */
@@ -23,7 +23,7 @@ const STAND_IN = vessel({ states: [] }, { length: "15 m", width: "4.5 m", displa
 /** Four more, as unlike as vessels are: an open boat that planes, a sailing yacht, a double-ended ferry, a cargo ship with its trial figures. */
 const OTHERS = {
   "open boat": vessel({ states: ["service-speed", "turning-circle"] }, { length: "6 m", width: "2.2 m", displacement: "1.3 t", "top-speed": "65 km/h", "service-speed": "40 km/h", power: "85 kW", "turning-circle": "12 m" }),
-  "sailing yacht": vessel({ states: ["service-speed"], sails: true }, { length: "11 m", width: "3.5 m", displacement: "6 t", "top-speed": "13 km/h", "service-speed": "11 km/h", power: "21 kW", "wind-speed": "7 m/s", "angle-close-hauled": "42 deg", "speed-close-hauled": "3 m/s", "speed-wind-abeam": "3.6 m/s", "speed-wind-astern": "3.1 m/s" }),
+  "sailing yacht": vessel({ states: ["service-speed"], sails: true }, { length: "11 m", width: "3.5 m", displacement: "6 t", "top-speed": "13 km/h", "service-speed": "11 km/h", power: "21 kW", "wind-speed": "4,7 m/s", "angle-close-hauled": "46,42 deg", "speed-close-hauled": "2.4,3 m/s", "speed-wind-abeam": "2.9,3.6 m/s", "speed-wind-astern": "2.2,3.1 m/s" }),
   ferry: vessel({ states: ["service-speed"], screws: ["propeller"] }, { length: "140 m", width: "21 m", displacement: "5000 t", "top-speed": "28 km/h", "service-speed": "25 km/h", power: "4500 kW", "propeller-speed": "180 rpm" }),
   "cargo ship": vessel({ states: ["service-speed", "stopping-distance", "stopping-speed", "reversal-time", "tactical-diameter"] }, { length: "140 m", width: "22 m", displacement: "13000 t", "top-speed": "33 km/h", "service-speed": "31 km/h", power: "8400 kW", "stopping-distance": "900 m", "stopping-speed": "29 km/h", "reversal-time": "45 s", "tactical-diameter": "600 m" }),
 };

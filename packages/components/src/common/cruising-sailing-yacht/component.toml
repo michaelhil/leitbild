@@ -113,7 +113,7 @@ sources = { value = [
 ], label = "Sources" }
 
 [carried.synergon]
-group = "Vessels"
+group = "Ships and harbours"
 
 [types.hull]
 is = "machine-part"

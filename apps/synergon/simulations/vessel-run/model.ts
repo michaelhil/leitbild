@@ -9,14 +9,15 @@ import { WATER, water } from "../practice-water.ts";
 /** What a row says of a vessel beside its facts. */
 export interface Vessel {
   /** The open facts this vessel states (the law's `OPEN`). The others are filled by the law's rules, and the run says so. */ states: readonly (keyof typeof OPEN)[];
-  /** It sails: it states the five facts of sailing. */ sails?: true;
+  /** It sails: it states the five facts of sailing, its speed table. */ sails?: true;
   /** The parts that turn with its screw; it then states `propeller-speed`, the screw's revolutions at full thrust. */ screws?: readonly string[];
 }
 
 const BOUNDS: Record<string, readonly [number, number]> = { m: [.3, 1e5], kg: [50, 1e9], "m/s": [.2, 45], W: [500, 3e8], s: [.1, 900], deg: [10, 89] };
 const need = (fact: string, unit: string, own?: true, bounds = BOUNDS[unit]!): Need => ({ fact, unit, least: bounds[0], most: bounds[1], ...(own ? { own } : {}) });
 const needs = (r: Vessel): Record<string, Need> => ({
-  ...Object.fromEntries([...Object.entries(FACTS), ...r.states.map((fact) => [fact, OPEN[fact]] as const), ...(r.sails ? Object.entries(SAILS) : [])].map(([fact, unit]) => [fact, need(fact, unit)])),
+  ...Object.fromEntries([...Object.entries(FACTS), ...r.states.map((fact) => [fact, OPEN[fact]] as const)].map(([fact, unit]) => [fact, need(fact, unit)])),
+  ...(r.sails ? Object.fromEntries(Object.entries(SAILS).map(([fact, unit]) => [fact, { ...need(fact, unit), as: "list" as const }])) : {}),
   ...(r.screws ? { "propeller-speed": need("propeller-speed", "rpm", undefined, [1, 2e4]) } : {}),
   delay: need("order-delay", "s", true, [0, 30]), course: need("course-step", "deg", true, [1, 45]), knot: need("speed-step", "1", true, [.1, 10]), pace: need("order-pace", "s", true), handle: need("handle-time", "s", true),
 });

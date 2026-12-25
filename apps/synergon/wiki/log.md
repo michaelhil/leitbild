@@ -4659,3 +4659,13 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - **The open data of the sea is merged into one edition** ([the sea file](79-geo-data/sea-file.md)): land and depth areas, fairways, traffic lanes, marks and lights, ferry quays and links, sea levels. One script makes it, one reader (`packages/sea/src/file/`) reads it. It is not for navigation.
 - **In numbers:** 868 MB in 67,567 cells, made in 22 minutes. Of 5,119 positions held against the source, none differed. Two makings gave the same cells byte for byte.
 - **Not there yet:** the edition is a trial on one machine and is not published; no page and no plugin reads it. A depth is a band for a whole area, since the chart's single soundings are not in it.
+
+## 2026-12-25 · The ferry, its berth, its landing, a yacht and a container ship
+
+- **Six components more**, each with facts, sources, a light version and a page: the [ferry berths](83-ferry-berth/overview.md) with the quay on the left and on the right (Grovberg KAI 18), whose bridge follows the tide and the ferry; the [double-ended car ferry](84-car-ferry/overview.md) (142.9 m, 200 cars, on batteries) with two thrusters, gates and flaps at both ends and two steering places; the [sailing yacht](86-sailing-yacht/overview.md) (Grovberg BRIS 34), whose sails draw, hang slack or are put away; the [container feeder](84-container-feeder-ship/overview.md) (Grovberg FRAKT 140), delivered loaded; and the [barrier at the quay bridge](84-ferry-landing/overview.md) (Grovberg BOM 6).
+- **The land side of a ferry landing is place data** (`simulations/ferry-landing.ts`): waiting lanes, lanes off the ferry, a ticket point, the road to the main road and a footway, in the street engine's form.
+- **A part can be there only in some states** (`seen`, [the asset contract](40-method/asset-contract.md)). The Norway page and Leitbild's World do not read it yet: there a yacht shows every form of its sails at once.
+- **All four vessels sail on the practice water** ([the vessel run](50-implementation/vessel-run.md)). In numbers alone, by orders, round four marks and alongside without touching: the boat in 7.5 minutes, the yacht in 11, the ferry in 55 on a leg of 2 km, the feeder in 50 on a leg of 2.5 km.
+- **The law of sailing reads a speed table of several winds** (`packages/sea/src/vessel/sail.ts`), as designers publish it, and no longer one wind. By its own table the yacht makes 7 knots under sail in 13.6 knots of wind.
+- **All six stand under one heading in the gallery,** "Ships and harbours". The names of the makers in their sources are in the name scan.
+- **Large models leave the way they are taken apart out:** the tools for it put a point every 30 mm on every surface and take 20 GB on a ship.

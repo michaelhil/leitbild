@@ -48,7 +48,7 @@ By hand: `motion = step(figures, motion, { thrust, helm })`. By orders: `motion 
 | `reversal-time` (full ahead to full astern) | s | the time it sails two lengths at top speed |
 | `helm-time` (hard over to hard over) | s | the same |
 | `tactical-diameter` (hard over at top speed) | m | `turning-circle` (the steady circle at slow speed); without both, a circle of three and a half lengths |
-| `wind-speed`, `angle-close-hauled`, `speed-close-hauled`, `speed-wind-abeam`, `speed-wind-astern` | m/s, degrees, m/s | all five or none: without them it does not sail |
+| `wind-speed`, `angle-close-hauled`, `speed-close-hauled`, `speed-wind-abeam`, `speed-wind-astern` | m/s, degrees, m/s | its speed table, one figure for each wind, weakest first; all five or none: without them it does not sail |
 
 A stated stopping distance and a stated tactical diameter are sailed as stated: the figure behind each is found by sailing the trial
 with the law itself. `draught` is not read: this law knows no shallow water.
