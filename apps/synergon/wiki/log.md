@@ -4699,6 +4699,12 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - The land out to 35 km is made from about 22 coarse height tiles and is in the picture about a second after "go"; houses, trees and roads follow from near to far. Figures: [the land first](79-geo-data/measurements.md#the-land-first-24-december-2026).
 - The hands are given when what lies within 150 m stands: in Oslo after 4.2 s instead of 6.3.
 - [Process](79-geo-data/process.md), [overview](79-geo-data/overview.md) and [the framed page](50-implementation/framed-page.md) say so. On its branch, not released yet.
+## 2026-12-24 · A belt conveyor of any size, and the Halden quarry's crushing plant
+
+- New component `belt-conveyor`: length, slope, belt width, foot height, cover and load are set on its page. One function says where every piece stands (`simulations/layouts/`); the build, the page and the quarry ask the same one.
+- The Halden quarry on the Norway page has its crushing plant: 22 belts, a crusher, four screens, a house, a platform, containers and boulders. Only drawn: the exercise, its walls and its rules are as before.
+- The page's height map is older than the quarry's survey and has no lower floor. What stands down there is left out.
+- See [82-belt-conveyor/overview.md](82-belt-conveyor/overview.md).
 ## 2026-12-24 · The Norway page test keeps the pictures that differ
 
 - Twice on this day, on a busy PC and beside other tests, a few dots differed after a lost and restored graphics context; run alone the test passed each time, also eight times in a row with the PC 62 % busy at the start. The cause is not known.

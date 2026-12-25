@@ -14,7 +14,7 @@ const station: RoomRelease = {
   id: "desk@1#aaa", label: "Fixture station", asset: "desk", version: "1", digest: "aaa",
   modelUrl: "/a", manifestUrl: "/b", anchor: [0, 0, -0.2], kind: "station", roles: ["station"], seat: true, people: true,
   members: [{ id: "D_monitor", label: "Monitor centre" }, { id: "J_slide", label: "Seat slide" }],
-  joints: [{ id: "J_slide", label: "Seat slide", type: "prismatic", lower: 0, upper: 1, neutral: 0 }],
+  joints: [{ id: "J_slide", label: "Seat slide", type: "prismatic", lower: 0, upper: 1, neutral: 0 }, { id: "J_length", label: "Length", type: "prismatic", lower: 0, upper: 1, neutral: 0, setting: { step: .1 } }],
   footprint: { min: [-.5, -.25], max: [.5, .25] },
 };
 const display: RoomRelease = { ...station, id: "display@1#bbb", label: "Display", version: "1", digest: "bbb", kind: "display", asset: "display",
@@ -102,6 +102,7 @@ describe("room scenes", () => {
     expect(state.assets.map(i => [i.x, i.y])).toEqual([[0,0],[0,2]]);
     expect(state.assets[0].pose.J_slide).toBe(.15);
     expect((await ws.command("undo", { version: replies[0].recorded })).ok).toBe(false);
+    expect((await ws.command("pose.set", { part: "left", member: "J_length", value: .5 })).error.message).toContain("a setting of the whole model");
     await ws.command("pose.set", { part: "left", member: "J_slide", value: null });
     const swapped = await ws.command("parts.swap", { part: "left", release: wide.id });
     expect(swapped.result.part.id).toBe("left");

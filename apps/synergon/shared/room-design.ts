@@ -143,7 +143,7 @@ export function designObjects(scene: DesignScene, releases: readonly RoomRelease
     // the adjustments set up before use, one decision for each section of them ("Monitor: height" is in "Monitor")
     const sections = new Map<string, string[]>();
     for (const j of r.joints) {
-      if (j.locked || j.control) continue;
+      if (j.locked || j.control || j.setting) continue;
       const label = j.label ?? j.id, cut = label.indexOf(": ");
       let section = cut < 0 ? label : label.slice(0, cut), part = cut < 0 ? "" : label.slice(cut + 2);
       // a joint the words have no section for ("Other: mount height") is a section of its own
