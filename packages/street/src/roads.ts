@@ -20,6 +20,8 @@ export interface Edge {
   /** 1 on a bridge, -1 in a tunnel, else 0: two roads that cross without a node lie on different levels. */ level: number;
   /** A sign that stands on its last 30 m, for whoever drives in (give_way, stop, ...). */ sign?: string;
   /** From it the only way on is, sooner or later, to turn round: nobody drives there who is only passing through. */ ends: boolean;
+  /** No background traffic begins on it or turns into it by chance; who was sent, or is driven by a person, does. A road whose only ways on,
+   *  service roads left out, are quiet is quiet too. */ quiet?: boolean;
   /** How far its lane moves to the right (left: negative) of its own place, a number every metre: something stands beside the road. */ aside?: number[];
   /** The road as the map names it (`Stretch.id`, joined by ":"), and whether this edge runs against its line (from b to a). */ road: string; back: boolean;
   /** Its place in the order of roads: the road's numbers, then 0 for the way along its line, 1 for the way back. */ order: readonly number[];
@@ -35,6 +37,7 @@ export interface Stretch {
   /** 1: only from a to b; -1: only from b to a. */ oneway: -1 | 0 | 1; round: boolean; /** 0 on the ground, above it on a bridge, below it in a tunnel. */ level: number;
   /** For whoever drives towards b, and towards a: a sign on its last 30 m (give_way, stop, ...). */ signs?: readonly [string | undefined, string | undefined];
   /** Towards b, and towards a: from there the only way on is, sooner or later, to turn round. */ ends?: readonly [boolean, boolean];
+  /** Towards b, and towards a: no background traffic drives there by chance. The way to a gate, say, where a car that turns round would stand across it. */ quiet?: readonly [boolean, boolean];
 }
 /** What a square of a map brings: every road that touches it, whole, in the order of their ids, and the nodes that lie in it (south-west
  *  edges in, north-east edges out): each comes with every road at it. */
@@ -137,7 +140,7 @@ export function addRoads(R: Roads, parcel: Parcel, near?: (east: number, north: 
     const kind = s.kind, limit = (s.speed || LIMIT[base(kind)] || 30) / 3.6, round = s.round, oneway = s.oneway !== 0 || round, against = s.oneway === -1, piece = R.pieces;
     const mk = (ln: XY[], a: string, b: string, back: boolean, dir: number, sign: string | undefined, ends: boolean | undefined): Edge => {
       const cum = [0]; for (let k = 1; k < ln.length; k++) cum.push(cum[k - 1]! + dist(ln[k - 1]!, ln[k]!));
-      return { id: R.edges.length, from: node(a, ln[0]!), to: node(b, ln.at(-1)!), line: ln, cum, len: cum.at(-1)!, kind, limit, oneway, round, minor: base(kind) === "service", piece, level: s.level, ...(sign ? { sign } : {}), ends: !!ends, road: name, back, order: [...s.id, dir] };
+      return { id: R.edges.length, from: node(a, ln[0]!), to: node(b, ln.at(-1)!), line: ln, cum, len: cum.at(-1)!, kind, limit, oneway, round, minor: base(kind) === "service", piece, level: s.level, ...(sign ? { sign } : {}), ends: !!ends, ...(s.quiet?.[back ? 1 : 0] ? { quiet: true } : {}), road: name, back, order: [...s.id, dir] };
     };
     const line = against ? [...s.line].reverse() : [...s.line], f = mk(line, against ? s.b : s.a, against ? s.a : s.b, against, 0, s.signs?.[against ? 1 : 0], s.ends?.[against ? 1 : 0]);
     if (!(f.len > 0.5 && f.len < LONGEST) || f.from === f.to) continue;
@@ -146,6 +149,9 @@ export function addRoads(R: Roads, parcel: Parcel, near?: (east: number, north: 
     for (const e of all) { R.edges.push(e); R.nodes[e.from]!.out.push(e.id); R.nodes[e.to]!.in.push(e.id); if (near && !e.level) { const a = asideOf(e, near); if (a) e.aside = a; } }
   }
   const done: number[] = []; for (const k of parcel.nodes) { if (R.complete.has(k)) continue; R.complete.add(k); const i = R.byKey.get(k); if (i !== undefined) done.push(i); }
+  // quiet as far back as nothing else leads on, whichever parcel came first
+  const look = R.edges.some((e) => e.quiet) ? [...done, ...R.edges.filter((e) => e.quiet).map((e) => e.from)] : [];
+  for (let n; (n = look.pop()) !== undefined;) if (R.complete.has(R.nodes[n]!.key)) for (const i of R.nodes[n]!.in) { const e = R.edges[i]!, on = R.nodes[n]!.out.filter((o) => o !== e.rev && !R.edges[o]!.minor); if (!e.quiet && on.length && on.every((o) => R.edges[o]!.quiet)) { e.quiet = true; look.push(e.from); } }
   R.fills.push({ edges: R.edges.length, nodes: done });
 }
 /** Where something stands closer than ROOM to a lane's middle, the lane goes to the nearest place on its road that has room (or the most

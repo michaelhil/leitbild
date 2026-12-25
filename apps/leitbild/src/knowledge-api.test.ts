@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test'
+import { platformErrorSchema } from '@leitbild/contracts'
 import { createKnowledge } from '@leitbild/knowledge'
 import { knowledgeResponse } from './knowledge-api.ts'
 
@@ -39,6 +40,14 @@ test('obsolete feedback redirect is not exposed', async () => {
   expect(response.status).toBe(404)
   expect(response.headers.has('location')).toBe(false)
 })
+test('every refusal has the platform\'s one form, and a publication that cannot be read is not called missing', async () => {
+  const ask = async (path: string, load = async () => knowledge) => { const response = await knowledgeResponse(new Request(`http://local/api/knowledge/${path}`), load); return [response.status, platformErrorSchema.parse(await response.json()).error.code] }
+  expect(await ask('read')).toEqual([400, 'invalid_request'])
+  expect(await ask('search?limit=-1')).toEqual([400, 'invalid_request'])
+  expect(await ask('read?path=gone.md')).toEqual([404, 'knowledge_not_found'])
+  expect(await ask('nothing')).toEqual([404, 'route_not_found'])
+  expect(await ask('read?path=index.md', async () => { throw new SyntaxError('damaged') })).toEqual([503, 'knowledge_unavailable'])
+})
 
 test('article reads reject a publication change after navigation, while scoped search remains discoverable', async () => {
   const updated = createKnowledge({ revision: 'b'.repeat(40), documents: [
@@ -47,7 +56,7 @@ test('article reads reject a publication change after navigation, while scoped s
   ] })
   const read = await knowledgeResponse(new Request(`http://local/api/knowledge/read?path=world/read.md&revision=${knowledge.revision}`), async () => updated)
   expect(read.status).toBe(404)
-  expect((await read.json()).error).toContain('Knowledge revision is not available')
+  expect((await read.json()).error).toMatchObject({ code: 'knowledge_not_found', message: expect.stringContaining('Knowledge revision is not available') })
   const scoped = await knowledgeResponse(new Request('http://local/api/knowledge/search?query=coolant&prefix=archive/'), async () => updated)
   expect(await scoped.json()).toMatchObject({ revision: updated.revision, total: 1, matches: [{ path: 'archive/read.md' }] })
 })

@@ -18,6 +18,7 @@ import { displayRuntimeIdentity } from './display-provenance.ts'
 import { guideInputs, presentationInputs, runGuideOperation, runPresentationOperation } from '../guides/operations.ts'
 import { guideReadingSchema, presentationOutputs } from '../guides/wire.ts'
 import { isGuidanceFailure } from '../guides/errors.ts'
+import { isCapabilityRejection } from '../../simulation/capability-rejection.ts'
 
 const defaultOperatorActorId = actorIdSchema.parse('actor:operator')
 
@@ -478,6 +479,7 @@ export const handleSceneApi = async (
   } catch (err) {
     if (err instanceof Error && err.message.startsWith('Scene not found:')) return apiError(404, 'scene_not_found', 'scene not found')
     if (isRoleGateRefusal(err)) return apiError(err.status, err.code, err.message, err.details)
+    if (isCapabilityRejection(err)) return apiError(err.status, err.code, err.message)
     if (err instanceof Error && 'code' in err && err.code === 'storage_budget_exceeded') return apiError(507, 'storage_budget_exceeded', err.message)
     if (err instanceof Error && 'code' in err && err.code === 'history_unavailable') return apiError(503, 'history_unavailable', err.message)
     if (err instanceof Error && 'code' in err && err.code === 'scene_busy') return apiError(409, 'scene_busy', err.message)

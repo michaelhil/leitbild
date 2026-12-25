@@ -72,7 +72,8 @@ export const createSceneStoreApi = (config: {
     if (request.method === 'GET') {
       const author = url.searchParams.get('author')
       if (author === null) return apiError(400, 'invalid_request', 'Scenes are listed by their author: GET /api/scenes?author=<the name in told.notes.author>')
-      return json({ scenes: (await config.store.byAuthor(author)).map(scene => ({ ...scene, view: viewOf(scene.scene) })) })
+      const { scenes, unreadable } = await config.store.byAuthor(author)
+      return json({ scenes: scenes.map(scene => ({ ...scene, view: viewOf(scene.scene) })), ...(unreadable.length > 0 && { unreadable: unreadable.map(scene => ({ scene, view: viewOf(scene) })) }) })
     }
     if (request.method !== 'POST') return apiError(405, 'method_not_allowed', 'A new scene is asked for with POST, the scenes of an author read with GET')
     const input = await body(request, createInputSchema)

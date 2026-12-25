@@ -151,6 +151,19 @@ describe("a scene this site does not hold", () => {
     const s = site({ scenes: {} });
     expect(await openAddress(page("/?scene=" + S, s.fetch).p)).toEqual({ say: "There is no such scene.", text: expect.stringContaining(S), gone: S });
   });
+  test("says the other site could not be reached when it does not answer, or answers anything but that it has no such scene; the scene is not forgotten", async () => {
+    const s = site({ scenes: {} });
+    const down: Array<[string, Page["fetch"]]> = [
+      ["no answer", async (url, init) => { if (url.startsWith(OTHER_SITE)) throw new TypeError("Failed to fetch"); return s.fetch(url, init); }],
+      ["a failure of its own", async (url, init) => url.startsWith(OTHER_SITE) ? new Response("Bad Gateway", { status: 502 }) : s.fetch(url, init)],
+      ["a 404 that is not its scenes' answer", async (url, init) => url.startsWith(OTHER_SITE) ? new Response("Not Found", { status: 404 }) : s.fetch(url, init)],
+    ];
+    for (const [what, fetch] of down) {
+      const outcome = await openAddress(page("/?scene=" + S, fetch).p);
+      expect([what, outcome]).toEqual([what, { say: "The other site could not be reached.", text: expect.stringContaining("other.example") }]);
+      expect((outcome as { text: string }).text).toContain(S);
+    }
+  });
 });
 
 describe("whenVisible", () => {

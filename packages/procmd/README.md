@@ -1,6 +1,6 @@
 # Procmd format reader
 
-One pure parser and one format AST, consumed directly by Agents and by World's
+One pure parser and one format AST, used by the Host's wiki page and by World's
 source-identity/wire-validation wrapper. No fetch, persistence, model calls,
 unit conversion, runtime signal interpretation, or procedure execution.
 

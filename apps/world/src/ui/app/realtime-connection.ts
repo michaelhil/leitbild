@@ -8,12 +8,14 @@ import {
 import { createPerspectiveGate, type PerspectiveGate, type RealtimePerspective } from '../roles/perspective.ts'
 import { roleSetQueryParameter } from '../roles/role-session.ts'
 import { activeWorkspaceId, workspaceApiPath } from '../workspace-context.ts'
+import type { BegunAgain } from '../begun-again.ts'
 import type { SceneSocket } from './shared-scene-socket.ts'
 
 export interface RealtimeReadyMessage {
   readonly sceneId: SceneId
   readonly preparedId?: string
   readonly clock?: SimulationClockState
+  readonly begunAgain?: BegunAgain
   /** Role scenes: the adopted epoch's role set and the snapshot that replaces every scene store. */
   readonly perspective?: RealtimePerspective
 }
@@ -77,7 +79,7 @@ interface WantedChannel {
 }
 
 export interface RealtimeConnectionOptions {
-  /** How the channel's socket is made: a WebSocket of its own, unless the screen shares its scene's (shared-run-socket.ts). */
+  /** How the channel's socket is made: a WebSocket of its own, unless the screen shares its scene's (shared-scene-socket.ts). */
   readonly openSocket?: (url: string) => SceneSocket
 }
 
@@ -104,7 +106,7 @@ export const createRealtimeConnectionController = (options: RealtimeConnectionOp
   let restTold = false
   const tellRest = (): void => {
     if (socket === null) return
-    // A socket several pages share rests only when every one of them does (shared-run-socket.ts).
+    // A socket several pages share rests only when every one of them does (shared-scene-socket.ts).
     if (socket.rest !== undefined) { socket.rest(restWanted); return }
     if (socket.readyState !== WebSocket.OPEN || restTold === restWanted) return
     socket.send(JSON.stringify({ type: 'rest', resting: restWanted }))

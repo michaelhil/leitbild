@@ -4,6 +4,15 @@
 import { SIDE } from "./facts.ts"; import { at, far, S, sheet } from "./region.ts";
 /** Metres between two points of the net, and how far each looks for water. */
 const STEP = 10, NEAR = 15, N = SIDE / STEP + 1, SEA = .35;
+/** The map has no sea: what the survey saw lower than SEA is taken for it. The sea itself was seen down to -1.4 m, at low tide; ground lower than PIT is a dry pit, as the ramp of a tunnel.
+ *  The low ground joined to it is dry too: as far as REACH m (less than a square's halo, so that neighbours agree) through what lies lower than FLOOR, and then its slope, RIM m wide. */
+const PIT = -1.5, FLOOR = -.25, REACH = 90, RIM = 4;
+/** Where the sea is: 1 for each cell the survey saw as low as that, but for dry pits. */
+export function sea(raw: Float32Array): Uint8Array {
+  const out = sheet(); let at: number[] = []; for (let c = 0; c < S * S; c++) { const h = raw[c]!; if (h < PIT) at.push(c); else if (h < SEA) out[c] = 1; }
+  const spread = (under: number, steps: number) => { for (let k = 0; k < steps && at.length; k++) { const next: number[] = []; for (const c of at) { const x = c % S; for (const n of [x ? c - 1 : -1, x < S - 1 ? c + 1 : -1, c - S, c + S]) if (n >= 0 && n < S * S && out[n] && raw[n]! < under) { out[n] = 0; next.push(n); } } at = next; } };
+  if (!at.length) return out; spread(FLOOR, REACH); at = []; for (let c = 0; c < S * S; c++) if (raw[c]! < SEA && !out[c]) at.push(c); spread(SEA, RIM); return out;
+}
 /** The net as a mesh. */
 export interface Water { pos: Float32Array; idx: Uint32Array }
 /** Lowers `bed` under water (not under a road) and returns the surface above it. `raw`: the heights as surveyed; `wet`: where the map or the sea has water. */

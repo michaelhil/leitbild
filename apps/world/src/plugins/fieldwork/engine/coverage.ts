@@ -1,7 +1,7 @@
 import type { UnitType } from '../config-schema.ts'
 import { capabilityOf, hasCapability } from '../unit-capabilities.ts'
 import { templateOf, unitTypeOf, type Catalog, type EngineState, type TaskCoverage, type TaskRecord, type UnitRecord } from './model.ts'
-import { committedPhases, conditionReasons, isDestroyed, isFree, linksToTask, meetsRequirement, providesFor } from './rules.ts'
+import { committedPhases, conditionReasons, isDestroyed, isFree, isStandingBy, linksToTask, meetsRequirement, providesFor } from './rules.ts'
 import { byId, countOf, countsOf, total, type Counts } from './values.ts'
 
 /** What a role can serve on a task's side: the services its commandable units provide and the load classes they carry. */
@@ -92,6 +92,28 @@ export const coverageOf = (catalog: Catalog, task: Pick<TaskRecord, 'id' | 'temp
   }),
   loads: loadCoverage(catalog, task, assigned),
 })
+
+/**
+ * Whether units a task does not need may be sent to it: its template's `extra-units`. Such a unit stands by at the
+ * task (`isStandingBy`) until the task is closed or the unit is ordered elsewhere. Coverage reads it as any unit: it
+ * counts towards a requirement only if it meets it, and a requirement is never filled beyond its count.
+ */
+export const takesExtraUnits = (catalog: Catalog, task: Pick<TaskRecord, 'id' | 'template'>): boolean => templateOf(catalog, task)['extra-units'] === true
+
+/**
+ * Whether a unit at its task has work there now, beside the units already working on it: a requirement it meets that
+ * those working and those finished leave short of its count, or a share of the waiting load. A task that takes extra
+ * units starts a unit's time on task only then; any other task starts it on arrival, whatever the unit adds.
+ */
+export const hasWorkAt = (catalog: Catalog, task: TaskRecord, assigned: ReadonlyArray<UnitRecord>, unit: UnitRecord): boolean => {
+  const working = assigned.filter(other => other.id !== unit.id && other.phase === 'on-task' && !isStandingBy(other))
+  const coverage = coverageOf(catalog, task, working)
+  const short = templateOf(catalog, task).requires.some((requirement, index) => {
+    const entry = coverage.requirements[index]!
+    return entry.onTask + entry.completed < entry.count && meetsRequirement(catalog, unit, requirement)
+  })
+  return short || total(loadAllocation(catalog, task, assigned).get(unit.id) ?? {}) > 0
+}
 
 /**
  * A task's priority: the one it names (an item's or `task.create`'s), else

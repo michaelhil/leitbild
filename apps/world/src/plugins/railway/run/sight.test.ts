@@ -24,6 +24,12 @@ test('a page is told every mast with its lamps, and every barrier', () => {
   expect(t.gates).toHaveLength(net.line.crossings.length)
   for (const m of t.masts) expect(m.m, m.id).toBeWithin(0, t.tracks[m.track]!.long)
 })
+test('a page is told the speed boards by their form and figures: tens, and a small five', () => {
+  const { signs } = trackView(net, shape, norway)
+  expect(signs.some(s => s.points === 'up' && s.says === '12' && s.small === '5')).toBe(true)
+  expect(signs.some(s => s.points === 'down' && s.says !== undefined)).toBe(true)
+  for (const s of signs) if (s.says === undefined) expect(s).toEqual({ track: s.track, m: s.m, faces: s.faces, points: 'down' })
+})
 test('the dispatcher\'s order is what the cab sees: the lamps change with the signal and the barriers go down', () => {
   const r = begin()
   expect(sightView(r, shape, 'S', false).lit['skjeberg-s1']).toBe('dld')
