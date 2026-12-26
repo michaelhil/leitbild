@@ -1,10 +1,9 @@
 // Mistakes planted in the oxygen job to see whether the check (shared/job.ts) notices. Those in MISSED it cannot see: only somebody who
 // knows the work can. The list is here so that nobody takes the check for more than it is.
 import { beforeAll, describe, expect, test } from "bun:test";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { loadRoomLibrary } from "../../server/room-library.ts";
+import { cardOf } from "../card.ts";
 import type { ComponentCard } from "../../shared/component-card.ts";
 import { faults, type Job, type JobStep } from "../../shared/job.ts";
 import type { ManifestWork } from "../../shared/manifest.ts";
@@ -12,7 +11,7 @@ import { answer, BODIES } from "../../shared/reach.ts";
 import { readJob } from "../../generator/jobs.ts";
 
 const job = readJob(readFileSync(join(import.meta.dir, "change-oxygen-cylinder.toml"), "utf8"), "change-oxygen-cylinder"); let card: ComponentCard;
-beforeAll(async () => { const tmp = mkdtempSync(join(tmpdir(), "synergon-jobs-")); try { card = (await loadRoomLibrary(join(tmp, "build"))).cards.find((c) => c.id === "emergency-ambulance")!; } finally { rmSync(tmp, { recursive: true, force: true }); } }, 120_000);
+beforeAll(async () => { card = await cardOf("emergency-ambulance"); }, 120_000);
 
 const s = (j: Job, id: string): JobStep => { const x = j.steps.find((y) => y.id === id); if (!x) throw new Error(`the job has no step "${id}" any more`); return x; }, at = (j: Job, id: string) => j.steps.indexOf(s(j, id));
 const drop = (j: Job, id: string) => { j.steps.splice(at(j, id), 1); };

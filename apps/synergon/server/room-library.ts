@@ -220,7 +220,10 @@ export async function buildEdition(edition: { asset: string; version: string }, 
  *  <data>/library-archive with its release, so that the start of the scene API after a rebuild deletes it there with its
  *  release, when the archive lies in its data folder (server/housekeeping.ts). */
 export async function loadRoomLibrary(buildDir: string) {
-  const { made, ...library } = await editionsBuilt(buildDir), only = PART ? PART.split(",") : undefined, cards = componentCards(made, only);
+  const { made, ...library } = await editionsBuilt(buildDir), only = PART ? PART.split(",") : undefined, ready = only ? undefined : process.env.SYNERGON_CARDS;
+  // inside a run of the check the cards are those the run has made of all its editions (tools/check.ts, the row "component cards")
+  if (ready) return { ...library, cards: JSON.parse(readFileSync(ready, "utf8")) as ReturnType<typeof componentCards> };
+  const cards = componentCards(made, only);
   if (cards.length) await addSimulations(cards, made, only);
   return { ...library, cards };
 }

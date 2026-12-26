@@ -15,7 +15,7 @@
 // nothing worked out from the changed files. The first asset's own model checks and its browser check, the editions, every unit suite, the
 // type check, the cheap rows, the Norway page (built alone, as with --worlds), the regenerated files, and in each of the three browser checks
 // that walk every component only the first component that check would take (its own --first). Left out: the 32 further assets, the setup
-// script, dist/ and what reads it, and the scene page's browser checks. Each --asset <id> adds the row of that asset (its whole part of the gate,
+// script, what reads dist/, and the scene page's browser checks. Each --asset <id> adds the row of that asset (its whole part of the gate,
 // as in a whole run); --asset may be given more than once. A partial run like --worlds: its receipt never counts for a release or a push to main.
 // The three browser checks that walk every component take in a whole run only those this release changes and three unlike ones (tools/walked.ts).
 // --walks: all of them, every component: the run after a release. Its receipt never counts for one.
@@ -26,16 +26,18 @@
 // Side by side: the asset's own model checks run first (parameters to light version and numbers in source, about 2 s: the build they make is
 // read by the suites and the browser checks). Then the rows, each as soon as what it needs has run (the editions, dist/), in lanes (tools/gate.ts
 // runRows): first, alone, the two that write in this folder or read all of it; then one browser check beside one of the rest, each unit
-// suite of a partial run spread over three processes by Bun; at the end, with nothing beside them, the rows that judge by the clock. Within a lane: what others
+// suite of a partial run spread over three processes by Bun (a roomy machine, tools/gate.ts ROOMY: two suites beside three pages, each suite over six
+// processes); at the end, with nothing beside them, the rows that judge by the clock. Within a lane: what others
 // need, the quick ones, then the longest first (inOrder), by the times of the newest whole run. At the first failure no row
 // starts, those under way are ended and count as not run, unless --run-on. --short and --worlds run beside other work.
 //
-// Around the checks (tools/gate.ts): one check at a time on this Mac (--worlds beside any); `caffeinate -i` while it runs; every tool has a time limit
+// Around the checks (tools/gate.ts): one check at a time on this Mac (--worlds beside any; on a roomy machine two --short of two folders); a
+// temporary folder of the run's own, removed at its end with whatever its tests left there; `caffeinate -i` while it runs; every tool has a time limit
 // that is a safety net and says what hung; a whole run builds dist/ and checks that one; and it leaves a receipt in
 // work/check-receipts/ (files, versions, every result and its time, power, sleeps, the rows not run), which `bun run deploy`
 // ships against: a release runs no check of its own.
 import { spawnSync } from "node:child_process";
-import { readFileSync, readdirSync, statSync, existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, realpathSync, statSync, existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { availableParallelism, tmpdir } from "node:os";
@@ -50,7 +52,7 @@ import { leaders, poseFromRest, withFollowers, type JointValue, type Trs } from 
 import { matFromQuat } from "../shared/math.ts";
 import type { Manifest } from "../shared/manifest.ts";
 import { python3, WINDOWS } from "./unix.ts";
-import { distDigest, endTools, holdLock, inOrder, lastSeconds, partialRun, partOf, powerSource, runRows, runTool, sleepsSince, stayAwake, versions, writeReceipt, type CheckReceipt, type Ran, type Row } from "./gate.ts";
+import { distDigest, endTools, holdLock, inOrder, lastSeconds, partialRun, partOf, powerSource, ROOMY, runRows, runTool, sleepsSince, stayAwake, versions, writeReceipt, type CheckReceipt, type Ran, type Row } from "./gate.ts";
 import { placeOf, sourceTree, uncommitted } from "./source.ts";
 import { findChrome } from "./render.ts";
 import { changedSinceLive, keepWalks, walked } from "./walked.ts";
@@ -77,9 +79,9 @@ const FIRST: Record<string, number> = { "component links": 28, "component move":
  *  a matter of 0.1 s; a machine must have moved so far half a second after a key. On a busy Mac they fail (20 December 2026). The one
  *  machine of a short run is driven in its lane. */
 const CLOCK = ["live screen content", "shader programs", "component drive"];
-/** The rows of --short, by name (and `asset <id>` for --asset <id>). Every unit suite and every row under about 25 s that needs neither dist/
- *  nor the scene page; of the browser checks the first asset's own and the three above, on one component each. */
-const SHORT = walks ? ["editions", ...Object.keys(FIRST)] : ["editions", "types", "kit tests", "server options", "shared", "tools", "drive sound", "jobs", "simulations", "server", "public server", "ground", "norway", "viewer", "norway page (built alone)", "components", "banned words",
+/** The rows of --short, by name (and `asset <id>` for --asset <id>). Every unit suite, every row under about 25 s that needs neither dist/
+ *  nor the scene page, and dist/ itself: a bundle that cannot be built was found only by a whole run (25 December 2026); of the browser checks the first asset's own and the three above, on one component each. */
+const SHORT = walks ? ["editions", "component cards", ...Object.keys(FIRST)] : ["editions", "component cards", "dist", "types", "kit tests", "server options", "shared", "tools", "drive sound", "jobs", "simulations", "server", "public server", "ground", "norway", "viewer", "norway page (built alone)", "components", "banned words",
   "releases", "wiki lint", "run-time parameters", "manikin packages", "generated files", "projection self-test", ...Object.keys(FIRST).map((n) => n + SAMPLED)];
 // read by server/room-library.ts when it is first imported: set before anything can import it (only that asset's editions)
 // (an asset's part of the default gate, --nested, keeps what its caller set)
@@ -92,7 +94,7 @@ const t0 = performance.now();
 const here = new AsyncLocalStorage<{ row: string; at: number }>(), run = { row: "", at: performance.now() };
 /** The rows ended before their end because another failed: what they still say is about the ending, not about the files. */
 const cut = new Set<string>();
-let failures = 0, warnings = 0, lock: Awaited<ReturnType<typeof holdLock>> | null = null, editionsDir = "";
+let failures = 0, warnings = 0, lock: Awaited<ReturnType<typeof holdLock>> | null = null, runDir = "";
 const results: CheckReceipt["checks"] = [], found: string[] = [];
 const report = (ok: boolean | "warn", name: string, summary: string, details: string[] = []) => {
   const by = here.getStore() ?? run; if (cut.has(by.row)) return;
@@ -112,7 +114,8 @@ const wide = availableParallelism() >= 8;
 // In a partial run three processes a suite, each keeping what it has loaded from file to file, as one process does. Every one of them loads the
 // whole library: the server suite holds 5.6 GB then, the kit tests 6.7 GB. A whole run would gain nothing by it: with one process a suite all
 // suites end before the browser rows do (20 December 2026).
-const bunTest = (...paths: string[]) => runTool(["bun", "test", `--timeout=${TEST_MS}`, ...(wide && !complete ? ["--parallel=3", "--no-isolate"] : []), ...paths], { limitMs: TOOL_MS });
+// A roomy machine has the memory for six, and a whole run gains by them there, as three pages run at once.
+const bunTest = (...paths: string[]) => runTool(["bun", "test", `--timeout=${TEST_MS}`, ...(ROOMY || wide && !complete ? [`--parallel=${ROOMY ? 6 : 3}`, "--no-isolate"] : []), ...paths], { limitMs: TOOL_MS });
 const lines = (r: Ran) => r.out.split("\n").filter((l) => l.trim());
 /** What to print for a tool that failed: what hung first, if anything did. */
 const why = (r: Ran, rest: string[]) => [...(r.hung ? [r.hung] : []), ...rest];
@@ -128,7 +131,7 @@ async function runAll(): Promise<never> {
   const seconds = (r: Row) => { const s = (r.reports ?? [r.name]).map((n) => known.get(n)).filter((x): x is number => Number.isFinite(x)); return s.length ? s.reduce((a, b) => a + b, 0) : r.estimate; };
   // One suite beside one page. With two browser lanes, or two of tests, four whole runs failed: most rows took two to four times as long and some
   // ran into their limits (20 December 2026). Why was not measured; the Mac has 16 GB and had put 2 to 3 GB of memory on its disk.
-  const lanes = { tests: 1, browser: 1 };
+  const lanes = ROOMY ? { tests: 2, browser: 3 } : { tests: 1, browser: 1 };
   if (!wide) for (const r of rows) if (r.lane === "browser") r.lane = "tests";
   const mine = share ? partOf(rows, share.k, share.n) : rows;
   if (share) console.log(`part ${share.k} of ${share.n}: ${mine.length} of ${rows.length} rows run here (${mine.map((r) => r.name).join(", ")}); the others run in the other parts`);
@@ -144,6 +147,9 @@ if (!nested) {
   try { if (!worlds) lock = await holdLock({ command: `bun run check ${args.filter((a) => a !== "--no-wait").join(" ")}`.trim(), waitMs: args.includes("--no-wait") ? 0 : undefined }); }
   catch (e: any) { console.error(e.message); process.exit(75); }
   stayAwake();
+  // (macOS gives a folder of its own whose path is so long that a browser's socket in a folder below it would not open)
+  runDir = realpathSync(mkdtempSync(join(process.platform === "darwin" ? "/tmp" : tmpdir(), "synergon-check-")));
+  for (const name of ["TMPDIR", "TEMP", "TMP"]) process.env[name] = runDir;
   const power = powerSource(), started = Date.now();
   let chrome: string | null = null; try { chrome = findChrome(); } catch { /* the browser checks will say so */ }
   receipt = { format: 1, result: "aborted", complete, commit: spawnSync("git", ["-C", ROOT, "rev-parse", "--short", "HEAD"], { encoding: "utf8" }).stdout?.trim() || null, tree: sourceTree("now"), treeAtEnd: null,
@@ -154,7 +160,8 @@ if (!nested) {
 /** Ends the run: the sleeps, the receipt, the last line. */
 function finish(result?: "aborted"): never {
   const seconds = (performance.now() - t0) / 1000;
-  if (editionsDir) rmSync(editionsDir, { recursive: true, force: true });
+  // Windows removes no file that a program a test left behind still holds open: then the folder stays
+  if (runDir) try { rmSync(runDir, { recursive: true, force: true }); } catch (e) { if (!WINDOWS) throw e; }
   if (receipt) {
     const r = receipt, end = Date.now(); receipt = null;
     r.sleeps = sleepsSince(Date.parse(r.started)); r.timingsVoid = r.sleeps.length > 0; r.power.end = powerSource();
@@ -182,13 +189,20 @@ const glob = (pattern: string) => new RegExp("^" + pattern.replace(/[.+?^${}()|[
 // With --asset only that asset's editions, here and in the kit tests (SYNERGON_ASSET, read by server/room-library.ts); never without.
 if (!nested) row("editions", { estimate: 100 }, async () => {
   const { toBuild } = await import("../server/room-library.ts"), left = toBuild.map((e) => e.asset + "@" + e.version), wrong: string[] = [], here: string[] = [];
-  const dir = mkdtempSync(join(tmpdir(), "synergon-editions-")); editionsDir = dir;
-  await Promise.all(Array.from({ length: wide ? 4 : 1 }, async () => {
+  const dir = mkdtempSync(join(runDir, "editions-"));
+  await Promise.all(Array.from({ length: ROOMY ? 10 : wide ? 4 : 1 }, async () => {
     for (let e; !wrong.length && (e = left.shift());) { const r = await runTool(["bun", join(ROOT, "tools", "edition.ts"), e, join(dir, e)], { limitMs: TOOL_MS }); if (!r.ok) wrong.push(...why(r, lines(r))); here.push(...lines(r).filter((l) => l.startsWith("built here: ")).map((l) => l.slice(12))); }
   }));
   if (wrong.length) { report(false, "editions", wrong[0]!, wrong.slice(1)); finish("aborted"); }
-  process.env.SYNERGON_EDITIONS = editionsDir;
+  process.env.SYNERGON_EDITIONS = dir;
   report(true, "editions", `${toBuild.length} for this run, each built from source; ${toBuild.length - here.length} of them unchanged since the live release, whose own model takes the place of the one built`, here);
+});
+// every component's card, made once from those editions: each of some thirty test files and twenty pages made all of them again, half a minute
+// each (26 December 2026). generator/component-cards.test.ts, in the kit tests, does not wait for them and makes its own.
+if (!nested && !own) row("component cards", { needs: ["editions"], estimate: 30 }, async () => {
+  const file = join(runDir, "cards.json"), r = await runTool(["bun", join(ROOT, "tools", "cards.ts"), file], { limitMs: TOOL_MS });
+  if (r.ok) process.env.SYNERGON_CARDS = file;
+  report(r.ok, "component cards", r.ok ? `${lines(r).at(-1)} for this run, made from its editions` : "the cards cannot be made", r.ok ? [] : why(r, lines(r)));
 });
 
 // ---- 1. type check ---------------------------------------------------------------------------------
@@ -226,13 +240,13 @@ if (!own) row("setup script", { estimate: 24 }, async () => {
 if (!own) for (const [name, dir, what, estimate, editions] of [
   ["shared", "shared", "a person's look, body and postures, argument schemas, posed frames against an independent computation, the cabling layer's routes, lengths and fill; the component library's corpus; the scene form's rules and its view", 3, true],
   ["tools", `tools/gate.test.ts tools/source.test.ts tools/serve-port.test.ts tools/live-apps.test.ts tools/banned.test.ts tools/drive-input.test.ts tools/clearance.test.ts${fast ? "" : " tools/browser-lifeline.test.ts tools/component-run.test.ts tools/scene-form.test.ts"}`, `the gate itself: lock, time limits, sleeps, receipt, the rule for going back a release; what the program is made of and where its main checkout is; one server per port; the contract probe against stand-in answers; a maker's name only inside a link; what hands ask of a driven machine, one device at a time; where parts of a model touch${fast ? "" : "; no Chrome outlives its tool; every editing command gives the scene it is known to give, and its undo takes it back"}`, 19, true],
-  ["jobs", "./jobs", "the mistakes a maintenance planner planted in a job are refused; those the check cannot see are listed", 523, true],
+  ["jobs", "./jobs", "the mistakes a maintenance planner planted in a job are refused; those the check cannot see are listed", 10, true],
   ["simulations", "./simulations", "a pump against two measured trips of a plant, its energy account, its step size, values that cannot be", 160, true],
   ["server", "server", "scenes and sessions over HTTP and MCP (the contract with Leitbild, one test per request and refusal), edit tokens, undo, people and their reports, live content, cabling, the viewing check, housekeeping, a scene read with the library of today and the floor datum of every shipped release; the public server's limits and guards, streams, release switch", 250, true],
   ["ground", "packages/ground", "the ground of Norway: our reader of height tiles against the files' own contents, places to the last bit, heights across the edges of tiles; the module reads nothing but itself", 3, false],
   ["norway", "worlds/norway", "squares of Norway: what the maps know of one comes back as it was packed, an area cut into squares loses nothing, a place has one municipality whichever square asks; the kind of place by the frozen rules", 0.5, false],
   ["viewer", "viewer/src packages/bar", "reconnect rules: backoff, one resync, wakes, no reconnect after disconnect (Leitbild's cases); the scene address, the edit link and the recent list; the person's crease weights and pore pattern equal their reference implementations", 4.7, false],
-] as const) row(name, { needs: editions ? ["editions"] : [], estimate, lane: name === "tools" && !fast ? "browser" : "tests" }, async () => {
+] as const) row(name, { needs: name === "jobs" ? ["editions", "component cards"] : editions ? ["editions"] : [], estimate, lane: name === "tools" && !fast ? "browser" : "tests" }, async () => {
   const r = await bunTest(...dir.split(" ").map((d) => join(ROOT, d)), ...(name === "server" ? [`--path-ignore-patterns=**/${PUBLIC_SERVER_TEST}`] : [])), out = lines(r);
   report(r.ok, name, r.ok ? `${(out.find((l) => /^\s*\d+ pass\b/.test(l)) ?? "").trim()} (${what})` : `bun test ${dir} failed`, r.ok ? [] : why(r, out.filter((l) => /\(fail\)|error|expect/i.test(l))));
 });
@@ -240,7 +254,7 @@ if (!own) for (const [name, dir, what, estimate, editions] of [
 // servers 60 s. Beside the other rows (a load of 12 to 15) it failed three whole runs of three on 22 December 2026, a different test
 // each time; alone it passed. It runs alone, in the whole check and in --short, as the clock's browser checks do.
 const PUBLIC_SERVER_TEST = "room-public.test.ts";
-if (!own) row("public server", { needs: ["editions"], estimate: 150, lane: "alone" }, async () => {
+if (!own) row("public server", { needs: ["editions", "component cards"], estimate: 150, lane: "alone" }, async () => {
   const r = await bunTest(join(ROOT, "server", PUBLIC_SERVER_TEST)), out = lines(r);
   report(r.ok, "public server", r.ok ? `${(out.find((l) => /^\s*\d+ pass\b/.test(l)) ?? "").trim()} (the public server as it is released, on a real library: creation through every door, reads charged as reads, the stream budget, the library's files, damaged files, one server per data folder)` : `bun test server/${PUBLIC_SERVER_TEST} failed`, r.ok ? [] : why(r, out.filter((l) => /\(fail\)|error|expect/i.test(l))));
 });
@@ -376,10 +390,10 @@ try {
 if (!own) row("releases", { needs: ["editions"], estimate: 3 }, async () => {
   // the releases as the server reads them: the shipped library with Synergon's plugin (server/scene-answers.ts), which refuses a
   // library the package finds an error in (a release it does not read, a word two say), so that no scene loses a thing to it
-  const { loadRoomLibrary } = await import("../server/room-library.ts"), { answers } = await import("../server/scene-answers.ts");
+  const { loadEditions } = await import("../server/room-library.ts"), { answers } = await import("../server/scene-answers.ts");
   const shipped = mkdtempSync(join(tmpdir(), "synergon-releases-"));
   let builds = 0, wrong = "";
-  try { const { catalog } = await loadRoomLibrary(join(shipped, "build")); answers(catalog); builds = catalog.releases.length; }
+  try { const { catalog } = await loadEditions(join(shipped, "build")); answers(catalog); builds = catalog.releases.length; }
   catch (e) { wrong = e instanceof Error ? e.message : String(e); }
   finally { rmSync(shipped, { recursive: true, force: true }); }
   report(!wrong, "releases", wrong ? wrong.split("; ")[0]! : `${builds} installed builds read as one library, with Synergon's plugin`, wrong ? wrong.split("; ").slice(1) : []);
@@ -608,7 +622,7 @@ if (complete || short) row("generated files", { estimate: 8, lane: "first" }, as
 // ---- 12c. the distribution of these very files, built and opened in Chromium (tools/dist.ts), from the run's editions. Before the
 // rows that read it (the name scan of dist/, the deploy checks, the Norway page), which used to run on whatever dist/ the last
 // release had left (release review, 2026-12-02). The release ships exactly this dist/: its hash is in the receipt. --------
-if (complete) row("dist", { needs: ["editions"], estimate: 25, lane: "browser" }, async () => {
+if (complete || short && !walks) row("dist", { needs: ["editions", "component cards"], estimate: 25, lane: "browser" }, async () => {
   const r = await runTool(["bun", join(ROOT, "tools", "dist.ts")], { limitMs: TOOL_MS }), out = lines(r);
   const version = r.ok ? JSON.parse(readFileSync(join(ROOT, "dist", "version.json"), "utf8")) : null;
   distBuilt = r.ok;
@@ -717,7 +731,7 @@ if (!fast && !own) for (const [name, script, estimate, also] of [
   ["component move", "component-move-check.ts", 102],
   ["component drive", "component-drive-check.ts", 147],
   ["headset", "headset-check.ts", 19],
-] as [string, string, number, string?][]) { const one = short && !walks && name in FIRST, few = some && name in FIRST ? some : null, shown = one ? name + SAMPLED : few ? name + " (changed and three unlike)" : name; row(shown, { needs: ["editions", ...(also ? [also] : [])], estimate: one ? FIRST[name]! : estimate, lane: !one && CLOCK.includes(name) ? "alone" : "browser" }, browser(shown, script, one ? ["--first"] : few ? [few.join(",")] : [])); }
+] as [string, string, number, string?][]) { const one = short && !walks && name in FIRST, few = some && name in FIRST ? some : null, shown = one ? name + SAMPLED : few ? name + " (changed and three unlike)" : name; row(shown, { needs: ["editions", "component cards", ...(also ? [also] : [])], estimate: one ? FIRST[name]! : estimate, lane: !one && CLOCK.includes(name) ? "alone" : "browser" }, browser(shown, script, one ? ["--first"] : few ? [few.join(",")] : [])); }
 
 // ---- 16. every further asset (assets/<id>/spec/rig.toml): its own checks, as part of the default gate ---------------------
 // (its estimate, for an asset no receipt has yet, is about the mean of the 32 rows on 19 December 2026; it reads the run's editions)

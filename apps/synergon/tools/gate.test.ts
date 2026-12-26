@@ -36,6 +36,19 @@ describe("one check at a time", () => {
     l.release(); expect(lockHolder(file)).toBeNull();
     const again = await holdLock({ file, command: "fourth", waitMs: 0 }); again.release();
   }, 30_000);
+  test("a roomy machine runs two short checks from two folders; every other check has it to itself, and no short one begins beside it", async () => {
+    const file = join(dir, "c.lock"), run = (root: string, command = "bun run check --short", places: 1 | 2 = 2) => holdLock({ file, root, command, places, waitMs: 0 });
+    const refused = (p: Promise<unknown>) => p.then(() => "began", (e: Error) => /in (\w+) \(/.exec(e.message)?.[1]);
+    const a = await run("a");
+    expect([await refused(run("a")), await refused(run("w", "bun run check")), await refused(run("w", "bun run check --walks"))]).toEqual(["a", "a", "a"]);
+    const b = await run("b");
+    expect(await refused(run("c"))).toBe("a");
+    a.release();   // the first place is free: not for the folder that holds the second, nor for a whole check
+    expect([await refused(run("b")), await refused(run("w", "bun run check"))]).toEqual(["b", "b"]);
+    (await run("c")).release(); b.release();
+    const whole = await run("w", "bun run check"); expect(await refused(run("a"))).toBe("w"); whole.release();
+    const small = await run("a", undefined, 1); expect(await refused(run("b", undefined, 1))).toBe("a"); small.release();
+  });
   // Not on Windows, which has no signals: there nothing ends a tool or a browser when its check is killed outright (tools/lifeline.ts).
   test.skipIf(WINDOWS)("a killed check takes the tool it was running with it", async () => {
     const pidFile = join(dir, "tool.pid"), first = await holder(join(dir, "b.lock"), `void runTool(["bash", "-c", "sleep 47 & echo $! > ${pidFile}; wait"], { limitMs: 60000 });`);

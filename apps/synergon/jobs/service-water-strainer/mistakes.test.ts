@@ -2,16 +2,15 @@
 // MISSED it cannot see: only somebody who knows the work can. The list is here so that nobody takes the check for more than it is.
 // Planted by the one who wrote the job; somebody else should plant more.
 import { beforeAll, describe, expect, test } from "bun:test";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { loadRoomLibrary } from "../../server/room-library.ts";
+import { cardOf } from "../card.ts";
 import type { ComponentCard } from "../../shared/component-card.ts";
 import { faults, type Job, type JobStep } from "../../shared/job.ts";
 import { readJob } from "../../generator/jobs.ts";
 
 const job = readJob(readFileSync(join(import.meta.dir, "clean-the-screen.toml"), "utf8"), "clean-the-screen"); let card: ComponentCard;
-beforeAll(async () => { const tmp = mkdtempSync(join(tmpdir(), "synergon-jobs-")); try { card = (await loadRoomLibrary(join(tmp, "build"))).cards.find((c) => c.id === "service-water-strainer")!; } finally { rmSync(tmp, { recursive: true, force: true }); } }, 600_000);
+beforeAll(async () => { card = await cardOf("service-water-strainer"); }, 600_000);
 
 const s = (j: Job, id: string): JobStep => { const x = j.steps.find((y) => y.id === id); if (!x) throw new Error(`the job has no step "${id}" any more`); return x; }, at = (j: Job, id: string) => j.steps.indexOf(s(j, id));
 const drop = (j: Job, ...ids: string[]) => { for (const id of ids) j.steps.splice(at(j, id), 1); };

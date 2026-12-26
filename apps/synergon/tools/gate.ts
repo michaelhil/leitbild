@@ -4,7 +4,7 @@ import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { Database } from "bun:sqlite";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { availableParallelism, tmpdir, totalmem } from "node:os";
 import { join, relative, sep } from "node:path";
 import { KILL_TREE, whenGone } from "./lifeline.ts";
 import { ROOT } from "./timeline.ts";
@@ -14,33 +14,47 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 // ------------------------------------------------------------------------------------------------ one check at a time
 /** In a fixed folder, not $TMPDIR: that differs between a terminal, an app and a sandbox, and the lock must be one for the Mac. */
 export const LOCK_FILE = process.env.SYNERGON_CHECK_LOCK || (process.platform === "win32" ? join(tmpdir(), "synergon-check.lock") : "/tmp/synergon-check.lock");
+/** A machine with room for several pages and suites at once, and for two short checks: from 24 threads and 48 GB of memory on. */
+export const ROOMY = availableParallelism() >= 24 && totalmem() >= 48e9;
 export interface Holder { pid: number; root: string; command: string; started: string; now?: string }
 const whoFile = (file: string) => file + ".who.json";
 export function lockHolder(file = LOCK_FILE): Holder | null { try { return JSON.parse(readFileSync(whoFile(file), "utf8")); } catch { return null; } }
 
+/** Whether a run is a `--short` one, by its command line. */
+const isShort = (command: string) => command.split(" ").includes("--short");
 /** Takes the machine-wide lock, waiting (and saying for whom) up to `waitMs`. The lock is an exclusive SQLite transaction on a
  *  small file: the operating system lets go of it when this process ends, however it ends, so nothing has to be cleaned up.
- *  Full checks that overlapped another session's failed in 6 of 9 runs, alone in 7 of 18 (1 and 2 December 2026). */
-export async function holdLock(o: { file?: string; command: string; waitMs?: number; say?: (line: string) => void }): Promise<{ note(now: string): void; release(): void }> {
-  const file = o.file ?? LOCK_FILE, say = o.say ?? ((l) => console.log(l)), until = Date.now() + (o.waitMs ?? 2 * 3600_000);
-  const db = new Database(file, { create: true });
-  db.exec("PRAGMA busy_timeout = 0");
-  for (let told = 0; ; await sleep(500)) {
-    try { db.exec("BEGIN EXCLUSIVE"); break; }
-    catch (e: any) {
-      if (!/SQLITE_BUSY/.test(String(e.code)) && !/locked/.test(String(e.message))) { db.close(); throw e; }
-      const h = lockHolder(file), min = h ? Math.round((Date.now() - Date.parse(h.started)) / 60000) : 0;
-      const who = h ? `pid ${h.pid} in ${h.root} (${h.command}, for ${min} min${h.now ? `, now: ${h.now}` : ""})` : "a run that has not said who it is";
-      if (Date.now() >= until) { db.close(); throw new Error(`another check is running: ${who}`); }
-      if (Date.now() - told > 60_000) { told = Date.now(); say(`waiting: another check is running on this Mac: ${who}. Two at a time make each other fail on time limits.`); }
-    }
-  }
-  const me: Holder = { pid: process.pid, root: ROOT, command: o.command, started: new Date().toISOString() };
-  const note = (now?: string) => { try { writeFileSync(whoFile(file), JSON.stringify({ ...me, now })); } catch { /* only the message of a waiting check */ } };
-  note();
-  let held = true;
-  const release = () => { if (!held) return; held = false; rmSync(whoFile(file), { force: true }); try { db.exec("ROLLBACK"); db.close(); } catch { /* ending anyway */ } };
+ *  Full checks that overlapped another session's failed in 6 of 9 runs, alone in 7 of 18 (1 and 2 December 2026).
+ *  A roomy machine (`places` 2) has a second lock file: a --short run takes it while another folder's --short run holds the first. Every other
+ *  run takes both, the first one first, so that no short run begins beside it and it waits only for the one under way. */
+export async function holdLock(o: { file?: string; command: string; waitMs?: number; places?: 1 | 2; root?: string; say?: (line: string) => void }): Promise<{ note(now: string): void; release(): void }> {
+  const first = o.file ?? LOCK_FILE, second = first + ".2", two = (o.places ?? (ROOMY ? 2 : 1)) === 2, short = isShort(o.command), root = o.root ?? ROOT;
+  const say = o.say ?? ((l) => console.log(l)), until = Date.now() + (o.waitMs ?? 2 * 3600_000), held = new Map<string, Database>();
+  const me: Holder = { pid: process.pid, root, command: o.command, started: new Date().toISOString() };
+  const note = (now?: string) => { for (const file of held.keys()) try { writeFileSync(whoFile(file), JSON.stringify({ ...me, now })); } catch { /* only the message of a waiting check */ } };
+  const drop = (file: string) => { const db = held.get(file); if (!db) return; rmSync(whoFile(file), { force: true }); try { db.exec("ROLLBACK"); db.close(); } catch { /* ending anyway */ } held.delete(file); };
+  const release = () => { drop(second); drop(first); };
+  const take = (file: string): boolean => {
+    const db = new Database(file, { create: true });
+    try { db.exec("PRAGMA busy_timeout = 0"); db.exec("BEGIN EXCLUSIVE"); }
+    catch (e: any) { db.close(); if (!/SQLITE_BUSY/.test(String(e.code)) && !/locked/.test(String(e.message))) throw e; return false; }
+    held.set(file, db); note(); return true;
+  };
   process.on("exit", release);
+  /** Whether it may begin; else the file it waits for. Two runs in one folder never go together: both write there. */
+  const waitsFor = (): string | null => {
+    if (!held.has(first) && !take(first)) { const h = two && short ? lockHolder(first) : null; return h && isShort(h.command) && h.root !== root && take(second) ? null : first; }
+    if (!two || take(second)) { if (short) drop(second); return null; }
+    if (short && lockHolder(second)?.root !== root) return null;
+    if (short) drop(first);
+    return second;
+  };
+  for (let told = 0, file; (file = waitsFor()); await sleep(500)) {
+    const h = lockHolder(file), min = h ? Math.round((Date.now() - Date.parse(h.started)) / 60000) : 0;
+    const who = h ? `pid ${h.pid} in ${h.root} (${h.command}, for ${min} min${h.now ? `, now: ${h.now}` : ""})` : "a run that has not said who it is";
+    if (Date.now() >= until) { release(); throw new Error(`another check is running: ${who}`); }
+    if (Date.now() - told > 60_000) { told = Date.now(); say(`waiting: another check is running on this Mac: ${who}. Checks at the same time make each other fail on time limits.`); }
+  }
   return { note, release };
 }
 

@@ -2,18 +2,17 @@
 // see: only somebody who knows the work can. Planted by the one who wrote the job; somebody else should add more. The numbers the job speaks
 // are held to the valve's facts, and what it says of reaching the wheel, the rod and the knob to see and reach.
 import { beforeAll, describe, expect, test } from "bun:test";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { readJob } from "../../generator/jobs.ts";
-import { loadRoomLibrary } from "../../server/room-library.ts";
+import { cardOf } from "../card.ts";
 import type { ComponentCard } from "../../shared/component-card.ts";
 import { faults, type Job, type JobStep } from "../../shared/job.ts";
 import { scan } from "../../shared/reach.ts";
 import { verdict } from "../../viewer/src/component-reach.ts";
 
 const job = readJob(readFileSync(join(import.meta.dir, "reset-trip.toml"), "utf8"), "reset-trip"); let card: ComponentCard;
-beforeAll(async () => { const tmp = mkdtempSync(join(tmpdir(), "synergon-jobs-")); try { card = (await loadRoomLibrary(join(tmp, "build"))).cards.find((c) => c.id === "trip-throttle-valve")!; } finally { rmSync(tmp, { recursive: true, force: true }); } }, 120_000);
+beforeAll(async () => { card = await cardOf("trip-throttle-valve"); }, 120_000);
 
 const s = (j: Job, id: string): JobStep => { const x = j.steps.find((y) => y.id === id); if (!x) throw new Error(`the job has no step "${id}" any more`); return x; }, at = (j: Job, id: string) => j.steps.indexOf(s(j, id));
 const drop = (j: Job, id: string) => { j.steps.splice(at(j, id), 1); }, move = (j: Job, id: string, before: string) => { const [x] = j.steps.splice(at(j, id), 1); j.steps.splice(at(j, before), 0, x!); };
