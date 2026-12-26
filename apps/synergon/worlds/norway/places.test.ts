@@ -145,9 +145,13 @@ test("a part stands where its file says, by metres or on the earth, turned as tr
   expect(row).toMatchObject({ is: "tipper-truck", by: "row", up: 0, sea: false }); expect(row!.set).toMatchObject({ colours: ["#7d3b2e", "#2b527c"] }); const [sea] = partsOf({ ...BASE, parts: { a: { is: "wheel-loader", at: { lon: 10.6, lat: 59.4, up: 0 } } } }); expect(sea).toMatchObject({ sea: true, up: 0 });
 });
 test("a part of a set that is shown stands in place of the one of the same name in base, with all that belongs to it", () => {
-  const s = (id: string, by = id) => ({ id, part: { by } }), base = [s("crane"), s("spreader", "crane"), s("mast")], who = (m: Parameters<typeof standingNow<typeof base[number]>>[0]) => standingNow(m).filter(([, stands]) => stands).map(([p]) => p); const down = s("crane"), hit = s("crane");
+  const s = (id: string, by = id, is = id) => ({ id, part: { by, is } }), base = [s("crane"), s("spreader", "crane"), s("mast")], who = (m: Parameters<typeof standingNow<typeof base[number]>>[0]) => standingNow(m).filter(([, stands]) => stands).map(([p]) => p); const down = s("crane"), hit = s("crane");
   expect(who(new Map([["base", base]]))).toEqual(base); expect(who(new Map([["base", base], ["afloat", "coming"]] as [SetName, typeof base | "coming"][]))).toEqual(base); expect(who(new Map([["base", base], ["afloat", [down, s("ship")]]])).map((p) => p.id).sort()).toEqual(["crane", "mast", "ship"]);
   expect(who(new Map([["afloat", [down]], ["base", base], ["incident", [hit]]])).filter((p) => p.id === "crane")).toEqual([hit]);
+});
+test("where a vessel is told of, none of its kind lies at a quay as scenery; the other ships, and what an exercise shows, stay", () => {
+  const s = (id: string, is: string) => ({ id, part: { by: id, is } }), sets = new Map([["base", [s("berth", "ferry-berth")]], ["afloat", [s("ferry", "car-ferry"), s("feeder", "feeder-ship")]], ["incident", [s("aground", "car-ferry")]]] as [SetName, ReturnType<typeof s>[]][]);
+  const stand = (...sails: string[]) => standingNow(sets, new Set(sails)).filter(([, stands]) => stands).map(([p]) => p.id).sort(); expect(stand()).toEqual(["aground", "berth", "feeder", "ferry"]); expect(stand("car-ferry", "ferry-berth")).toEqual(["aground", "berth", "feeder"]);
 });
 test("far off too, no ground sticks out before a told quay's wall, nor falls away behind its coping, however the wall lies to the cells", async () => {
   const [i, j] = [260, 6594], up = 2.1, quay = (x: number, turn: number, a: number, b: number) => { const c = Math.cos(turn * Math.PI / 180), s = Math.sin(turn * Math.PI / 180); return [[-a, -b], [a, -b], [a, b], [-a, b]].map(([u, v]): P => [x + u! * c - v! * s, u! * s + v! * c]); };

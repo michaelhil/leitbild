@@ -12,12 +12,12 @@ interface One { at: Moving; /** Its model fetched and put into the world; whethe
 
 export class Others {
   /** The one that is sat in: always drawn, and kept when it is no longer told of. */ seat?: string; /** Whether the one in the seat drives it: then nobody moves it here. */ byHand = false;
-  private readonly all = new Map<string, One>(); private readonly late: number[] = []; private roads?: Roads;
+  private readonly all = new Map<string, One>(); private readonly late: number[] = []; private roads?: Roads; /** What the vessels among them are. */ private sails: ReadonlySet<string> = new Set();
   /** All the vehicles there are now; one that is not named any more is gone. */
   hear(places: readonly Place[], now = clock()) {
     if (places.length) this.word(Math.max(...places.map((p) => p.when)), now);
     for (const p of places) { let one = this.all.get(p.id); if (!one) this.all.set(p.id, one = { at: p.floats ? new Floating() : new Moving() }); one.at.hear(p); }
-    const named = new Set(places.map((p) => p.id)); for (const [id, { at }] of this.all) if (!named.has(id) && id !== this.seat) { at.car?.root.removeFromParent(); this.all.delete(id); }
+    this.sails = new Set(places.flatMap((p) => p.floats && p.model ? [p.model] : [])); const named = new Set(places.map((p) => p.id)); for (const [id, { at }] of this.all) if (!named.has(id) && id !== this.seat) { at.car?.root.removeFromParent(); this.all.delete(id); }
   }
   /** Nobody looks and nobody is sat in: all of them are told of anew when somebody does. */
   rest() { delete this.seat; this.byHand = false; this.hear([]); this.late.length = 0; }
@@ -37,7 +37,7 @@ export class Others {
   }
   /** One picture: whoever is within reach, where the ground stands, is put where it is; the others are out of sight. `cars`: the traffic about them, whose cars pull over for them. */
   step(world: World, dt: number, cars: Iterable<Seen> = []) {
-    if (!this.late.length) return; const t = this.time(), eye = world.camera.position, c = world.country;
+    world.standing.sails = this.sails; if (!this.late.length) return; const t = this.time(), eye = world.camera.position, c = world.country;
     for (const [id, { at }] of this.all) {
       if (this.byHand && id === this.seat) { world.moved = true; continue; }
       const [x, z] = c.into(...at.spot(t)), far = Math.hypot(x - eye.x, z - eye.z), shown = id === this.seat || at.near(world, x, z, far);

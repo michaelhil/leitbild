@@ -34,9 +34,10 @@ export function partsOf(scene: Scene): Part[] {
   return out;
 }
 
-/** Which parts of a place stand: one of a set that is shown stands in place of the part of the same name in the sets before it, with all that belongs to that one. Until its file has come the other stays. */
-export function standingNow<T extends { readonly part: Pick<Part, "by"> }>(parts: ReadonlyMap<SetName, readonly T[] | "coming">): [T, boolean][] {
-  const taken = new Set<string>(), out: [T, boolean][] = []; for (const set of [...SETS].reverse()) { const l = parts.get(set); if (!l || l === "coming") continue; for (const s of l) out.push([s, !taken.has(s.part.by)]); for (const s of l) taken.add(s.part.by); } return out;
+/** Which parts of a place stand: one of a set that is shown stands in place of the part of the same name in the sets before it, with all that belongs to that one. Until its file has come the other stays.
+ *  `sails`: the components of the vessels that the page round this one tells of. None of that kind lies at a quay as scenery: it would be a second one in the same berth. */
+export function standingNow<T extends { readonly part: Pick<Part, "by" | "is"> }>(parts: ReadonlyMap<SetName, readonly T[] | "coming">, sails: ReadonlySet<string> = new Set()): [T, boolean][] {
+  const taken = new Set<string>(), out: [T, boolean][] = []; for (const set of [...SETS].reverse()) { const l = parts.get(set); if (!l || l === "coming") continue; for (const s of l) out.push([s, !taken.has(s.part.by) && !(set === "afloat" && sails.has(s.part.is))]); for (const s of l) taken.add(s.part.by); } return out;
 }
 
 /** A model of a component, full or light, in each pose it is asked for; and what the library says of it. */
@@ -129,6 +130,7 @@ export class Standing {
   private readonly all: { id: string; entry: Entry; box: readonly [number, number, number, number]; near?: Near }[]; private library?: Promise<Map<string, Model>>; private busy = 0; private looked = 0; private changed = false; private readonly missing = new Set<string>();
   /** `files`: under which address each file of the places is to be had. `compile`: makes the programs of what comes. */
   constructor(private readonly scene: THREE.Scene, private readonly country: Country, private readonly files: { sets?: Readonly<Record<string, string>> }, private readonly compile: (o: THREE.Object3D) => void, places: Register = PLACES) { this.all = Object.entries(places).filter(([, p]) => !p.works).map(([id, entry]) => ({ id, entry, box: edge(entry.outline).box })); }
+  /** What the vessels are that somebody else moves (./others.ts): `standingNow`. */ sails: ReadonlySet<string> = new Set();
   /** Everything that is to be seen of the places from here is in the picture. */ get settled() { return !this.busy; }
   /** What stands now, for a look at how it goes and for a place's own test: each part, where, what is under it and how far it is over that. */
   get state() { return this.all.flatMap(({ id, near }) => [...near?.parts ?? []].flatMap(([set, l]) => l === "coming" ? [] : l.map((s) => ({ place: id, set, part: s.part.id, is: s.part.is, units: s.units.length, drawn: s.root.visible, floats: s.floats, failed: s.failed, first: s.units.slice(0, 1).map((u) => { const [x, z] = this.country.into(u.e, u.n); return { e: u.e, n: u.n, y: u.y, ground: this.country.height(x, z), water: this.country.surface(x, z) }; })[0] })))); }
@@ -138,7 +140,7 @@ export class Standing {
     for (const p of this.all) {
       const [w, s, x, y] = p.box, off = Math.hypot(Math.max(w - e, 0, e - x), Math.max(s - n, 0, n - y)); if (off > p.entry.reach + (p.near ? SLACK : 0)) { if (p.near) this.leave(p); continue; }
       const near = p.near ??= { parts: new Map() }; for (const [set, name] of Object.entries(p.entry.sets) as [SetName, string][]) { const has = near.parts.get(set); if (shows(p.id, set)) { if (!has) this.open(near, p.entry, set, name); } else if (has && has !== "coming") { for (const s of has) s.gone(); near.parts.delete(set); this.changed = true; } }
-      for (const l of near.parts.values()) if (l === "coming") busy++; for (const [s, stands] of standingNow<Shown>(near.parts)) if (!stands) { if (s.root.visible) { s.root.visible = false; this.changed = true; } } else if (this.one(s, eye, look)) busy++;
+      for (const l of near.parts.values()) if (l === "coming") busy++; for (const [s, stands] of standingNow<Shown>(near.parts, this.sails)) if (!stands) { if (s.root.visible) { s.root.visible = false; this.changed = true; } } else if (this.one(s, eye, look)) busy++;
     }
     this.busy = busy; const did = this.changed; this.changed = false; return did;
   }
