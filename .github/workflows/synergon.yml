@@ -1,6 +1,8 @@
 # Synergon (apps/synergon). Every push, to any branch including main, that changes what Synergon is made of (its folder, the
 # packages it uses, the root files that decide the install; tools/source.ts), but not one that changes only its wiki: the quick checks (types, unit and server tests, the model's checks, wiki
-# lint, banned names) without the headless-browser checks (`bun run check --fast --run-on`: every row, so a push that breaks two things shows both). GitHub's runner has no GPU and
+# lint, banned names) without the headless-browser checks (`bun run check --fast --run-on`: every row, so a push that breaks two things shows both).
+# Four parts side by side, each on a machine of its own (`--part`, tools/gate.ts partOf): one machine no longer ended within 40 minutes from
+# 25 December 2026 on. The job "check" at the end is the one answer for the commit. GitHub's runner has no GPU and
 # draws WebGL in software, many times slower than a desktop, so the browser checks are run where releases are made:
 # the full `bun run check` runs locally before a release, and `bun run deploy` ships against its receipt (decision D-62,
 # wiki/50-implementation/deployment.md).
@@ -33,12 +35,17 @@ permissions:
 
 concurrency:
   group: synergon-${{ github.ref }}
-  cancel-in-progress: true
+  # On main a newer push waits for the run under way, so that a commit there gets its answer (of several waiting, GitHub keeps the newest).
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  check:
+  part:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ["1/4", "2/4", "3/4", "4/4"]
     env:
       SYNERGON_AGENT: github-actions
     steps:
@@ -62,4 +69,13 @@ jobs:
 
       - name: Quick checks
         working-directory: apps/synergon
-        run: bun run check --fast --run-on
+        run: bun run check --fast --run-on --part ${{ matrix.part }}
+
+  check:
+    needs: part
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Every part passed
+        run: test "${{ needs.part.result }}" = success || { echo "not every part passed (${{ needs.part.result }})"; exit 1; }

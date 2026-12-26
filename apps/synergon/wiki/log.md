@@ -4908,3 +4908,7 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
 - **The page of a scene says "Preparing the picture." from the last model fetched until the first picture stands.** Preparing the graphics takes seconds on a machine that never showed the scene, and the page said nothing in that time; in Leitbild's window it looked empty (10 to 25 seconds, seen twice on one PC with the browser in the background). It holds for every scene, not only in a frame.
 - **In a frame what is pressed shows its name over the picture**, as on a component's page. The panel that says it otherwise is hidden there.
 - `ready` stays the first word of a scene in a frame: the page round it waits 20 seconds and then says the model cannot be shown ([framed page](50-implementation/framed-page.md)).
+## 2026-12-25 · GitHub's check in four parts
+
+- **GitHub runs the quick checks in four parts side by side** (`bun run check --fast --part 1/4` to `4/4`, `partOf` in `tools/gate.ts`), and a last job says whether all four passed. One machine had stopped ending within its 40 minutes on that day, when the library grew from 82 editions to 136. The browser checks are still made only on the machine that releases.
+- **On `main` a newer push no longer cancels the run under way.**

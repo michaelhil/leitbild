@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { serveFolder } from "./dist.ts";
-import { distDigest, failedChecks, holdLock, inOrder, lastSeconds, lockHolder, partialRun, receiptRefusal, receiptsFor, runRows, runTool, sleepsIn, writeReceipt, type CheckReceipt, type ReleaseState, type Row } from "./gate.ts";
+import { distDigest, failedChecks, holdLock, inOrder, lastSeconds, lockHolder, partialRun, partOf, receiptRefusal, receiptsFor, runRows, runTool, sleepsIn, writeReceipt, type CheckReceipt, type ReleaseState, type Row } from "./gate.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "gate-test-"));
 const base0 = (): CheckReceipt => ({ format: 1, result: "passed", complete: true, commit: "abc1234", tree: "t1", treeAtEnd: "t1", command: "check", started: "2026-12-02T18:00:00.000Z", finished: "2026-12-02T18:09:00.000Z", seconds: 540, versions: { bun: "1", chrome: "1", system: "1" },
@@ -150,6 +150,27 @@ describe("the rows side by side: their order, their lanes and the stop at the fi
     expect(names(inOrder(rows, (r) => r.estimate))).toEqual(["editions", "dist", "types", "wiki lint", "releases", "server", "jobs", "deploy checks", "setup script"]);
     expect(() => inOrder([{ name: "a", needs: ["b"], estimate: 1 }, { name: "b", needs: ["a"], estimate: 1 }], () => 1)).toThrow("need each other");
     expect(() => inOrder([{ name: "a", estimate: 1 }, { name: "a", estimate: 2 }], () => 1)).toThrow("two rows named a");
+  });
+  test("in parts: every row in exactly one, what others need in each part that has a row needing it, no part much longer than another", () => {
+    const many: Row[] = [...rows, ...Array.from({ length: 135 }, (_, i) => ({ name: `asset ${i}`, needs: ["editions"], estimate: 16 }))];
+    for (const n of [1, 2, 4, 7]) {
+      const parts = Array.from({ length: n }, (_, i) => partOf(many, i + 1, n)), all = parts.flatMap(names), shared = ["editions", "dist"];
+      expect(all.filter((x) => !shared.includes(x)).sort()).toEqual(names(many).filter((x) => !shared.includes(x)).sort());
+      expect([...new Set(all)].sort()).toEqual(names(many).sort());
+      for (const p of parts) { for (const r of p) for (const need of r.needs ?? []) expect(names(p)).toContain(need); expect(new Set(names(p)).size).toBe(p.length); }
+      const long = parts.map((p) => p.filter((r) => !shared.includes(r.name)).reduce((s, r) => s + r.estimate, 0));
+      expect(Math.max(...long) - Math.min(...long)).toBeLessThanOrEqual(16);
+    }
+    expect(names(partOf(many, 1, 1))).toEqual(names(many));
+    // a need of a need comes along
+    expect(names(partOf([{ name: "a", estimate: 1 }, { name: "b", needs: ["a"], estimate: 1 }, { name: "c", needs: ["b"], estimate: 1 }], 1, 1))).toEqual(["a", "b", "c"]);
+  });
+  test("GitHub's workflow runs every part once, and its last job answers for all of them", () => {
+    const flow = Bun.YAML.parse(readFileSync(join(import.meta.dir, "../../../.github/workflows/synergon.yml"), "utf8")) as any, parts: string[] = flow.jobs.part.strategy.matrix.part;
+    expect(parts).toEqual(parts.map((_, i) => `${i + 1}/${parts.length}`));
+    expect(flow.jobs.part.strategy["fail-fast"]).toBe(false);
+    expect(flow.jobs.part.steps.at(-1).run).toBe("bun run check --fast --run-on --part ${{ matrix.part }}");
+    expect([flow.jobs.check.needs, flow.jobs.check.if]).toEqual(["part", "always()"]);
   });
   test("the times come from the newest receipt of a whole run that has the row; a partial run, or one in which the Mac slept, does not count", () => {
     const d = join(dir, "times");

@@ -41,6 +41,9 @@ that day's; today's are on [Rig B's model card](../70-results/rig-b-model-card.m
   lines are printed: C-19 and C-20 print only when they fail.
 - `--fast` skips the checks that need the headless browser or `dist/`: C-17 to C-20, C-80, C-81, C-115 and the room's
   browser checks. The fast set still runs the setup script's harness (C-79, about 9 s).
+- `--part <k>/<n>`, only with `--fast`, runs one part of those rows: every row is in exactly one part, except what others need (the
+  editions), which each part builds for itself. GitHub runs four parts at once
+  ([GitHub: quick checks only](../50-implementation/deployment.md#github-quick-checks-only)).
 - `--worlds` is the short check of a commit on a branch that touches only `worlds/norway`, `packages/ground`, the street engine
   (`packages/street` of the house) or `shared/pose.ts` (owner, 19 December 2026): the type check, the shared, ground and Norway tests,
   every asset's component.toml against the component package, the banned-names scan and the Norway page built afresh (the row "norway page (built alone)"), seven rows in about a minute. It is a fixed

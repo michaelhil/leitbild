@@ -241,6 +241,19 @@ export function inOrder<R extends Row>(rows: R[], seconds: (r: R) => number): R[
   const rank = (r: R) => needed.has(r.name) ? 0 : own(r) < QUICK_S ? 1 : 2;
   return [...rows].sort((a, b) => rank(a) - rank(b) || (rank(a) === 2 ? own(b) - own(a) : 0));
 }
+/** Part `k` of `n` of the rows (`--part k/n`: GitHub runs the parts side by side, each on a machine of its own). What other rows need runs in
+ *  every part that has a row needing it; every other row is in exactly one part. Shared out by the rows' estimates and never by the times of a
+ *  receipt: every machine must come to the same parts. The longest first, each to the part with the least so far. */
+export function partOf<R extends Row>(rows: R[], k: number, n: number): R[] {
+  const by = new Map(rows.map((r) => [r.name, r])), needed = new Set(rows.flatMap((r) => r.needs ?? [])), load = Array.from({ length: n }, () => 0), mine = new Set<string>();
+  for (const r of rows.filter((x) => !needed.has(x.name)).sort((a, b) => b.estimate - a.estimate)) {
+    const to = load.indexOf(Math.min(...load)); load[to]! += r.estimate;
+    if (to === k - 1) mine.add(r.name);
+  }
+  // a set that grows while it is read: what a needed row needs comes along, too
+  for (const name of mine) for (const need of by.get(name)?.needs ?? []) if (by.has(need)) mine.add(need);
+  return rows.filter((r) => mine.has(r.name));
+}
 /** Runs the rows, each once what it needs has run (a need that is not among the rows is no wait): those of "first" one after another, then
  *  as many of "tests" and of "browser" at a time as `lanes` says, then those of "alone" one after another. Once a row has failed no other
  *  starts, `stop` is told which are under way, to end them, and all that did not run to their end are returned for the receipt; with `runOn`

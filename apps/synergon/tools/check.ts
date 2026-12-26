@@ -1,9 +1,11 @@
-// bun run check [--fast] [--worlds] [--short [--asset <id>]] [--walks] [--build <name>] [--asset <id>]
+// bun run check [--fast [--part <k>/<n>]] [--worlds] [--short [--asset <id>]] [--walks] [--build <name>] [--asset <id>]
 // --asset <id> checks a further asset (assets/<id>/): the asset's own checks only (types, kit, parameters, build, determinism,
 // independent reader, names, coverage, left/right, geometry, validator, motion, poses, budget, banned words, literals, and the
 // two browser checks). The platform's checks (server, people, deploy, scene pages) belong to the default run.
 // Runs every check of the build brief (section 10) and exits non-zero if one fails.
 // --fast skips the checks that need the headless browser (projection self-test, frame rate) and dist/.
+// --part <k>/<n>, only with --fast: one part of its rows (tools/gate.ts partOf). GitHub runs all n at once, each on a machine of its own, because
+// one machine no longer ends within the run's 40 minutes (25 December 2026). The first asset's own model checks and the editions run in every part.
 // --worlds: the short check for a commit ON A BRANCH that touches only worlds/norway, packages/ground, the street engine (the house's packages/street) and shared/pose.ts (the owner's
 // rule of 19 December 2026). Seven rows that exist anyway, a fixed selection, nothing worked out from the changed files: the type check, the tests of
 // shared (pose.ts), every asset's component.toml against the component package, the scan for banned names, the unit tests of the ground, of
@@ -48,7 +50,7 @@ import { leaders, poseFromRest, withFollowers, type JointValue, type Trs } from 
 import { matFromQuat } from "../shared/math.ts";
 import type { Manifest } from "../shared/manifest.ts";
 import { python3, WINDOWS } from "./unix.ts";
-import { distDigest, endTools, holdLock, inOrder, lastSeconds, partialRun, powerSource, runRows, runTool, sleepsSince, stayAwake, versions, writeReceipt, type CheckReceipt, type Ran, type Row } from "./gate.ts";
+import { distDigest, endTools, holdLock, inOrder, lastSeconds, partialRun, partOf, powerSource, runRows, runTool, sleepsSince, stayAwake, versions, writeReceipt, type CheckReceipt, type Ran, type Row } from "./gate.ts";
 import { placeOf, sourceTree, uncommitted } from "./source.ts";
 import { findChrome } from "./render.ts";
 import { changedSinceLive, keepWalks, walked } from "./walked.ts";
@@ -61,6 +63,8 @@ const walks = args.includes("--walks"), fast = args.includes("--fast"), short = 
 const nested = args.includes("--nested"), runOn = args.includes("--run-on"), worlds = args.includes("--worlds");
 if (worlds && (own || buildFolder || nested)) { console.error("--worlds is a run of its own: not with --asset, --build or --nested"); process.exit(2); }
 if (short && (fast || buildFolder || nested || worlds)) { console.error("--short and --walks are runs of their own: not with --fast, --build, --nested or --worlds"); process.exit(2); }
+const partText = args.includes("--part") ? opt("--part") ?? "" : null, partMatch = /^([1-9]\d*)\/([1-9]\d*)$/.exec(partText ?? ""), share = partMatch ? { k: Number(partMatch[1]), n: Number(partMatch[2]) } : null;
+if (partText !== null && (!share || share.k > share.n || !fast || own || buildFolder || nested || worlds)) { console.error("--part <k>/<n> (1/4 to 4/4, say) goes with --fast, and not with --asset, --build, --nested or --worlds"); process.exit(2); }
 for (const a of added) if (!a || a.startsWith("--") || a === asset || !existsSync(join(ROOT, "assets", a, "spec", "rig.toml"))) { console.error(`--short --asset <id> adds the row of a further asset (assets/<id>/spec/rig.toml); ${a && !a.startsWith("--") ? a : "a missing value"} is not one${a === asset ? " (the first asset is in every run)" : ""}`); process.exit(2); }
 /** The rows of --worlds, by name. */
 const WORLDS = ["types", "shared", "components", "banned words", "ground", "norway", "norway page (built alone)"];
@@ -126,7 +130,9 @@ async function runAll(): Promise<never> {
   // ran into their limits (20 December 2026). Why was not measured; the Mac has 16 GB and had put 2 to 3 GB of memory on its disk.
   const lanes = { tests: 1, browser: 1 };
   if (!wide) for (const r of rows) if (r.lane === "browser") r.lane = "tests";
-  notRun.push(...await runRows(inOrder(rows, seconds), { runOn, failed: () => failures > 0, lanes: wide ? lanes : { tests: 1, browser: 0 }, stop: (names) => { for (const n of names) cut.add(n); endTools(); } }));
+  const mine = share ? partOf(rows, share.k, share.n) : rows;
+  if (share) console.log(`part ${share.k} of ${share.n}: ${mine.length} of ${rows.length} rows run here (${mine.map((r) => r.name).join(", ")}); the others run in the other parts`);
+  notRun.push(...await runRows(inOrder(mine, seconds), { runOn, failed: () => failures > 0, lanes: wide ? lanes : { tests: 1, browser: 0 }, stop: (names) => { for (const n of names) cut.add(n); endTools(); } }));
   return finish();
 }
 
@@ -161,7 +167,7 @@ function finish(result?: "aborted"): never {
   }
   if (notRun.length) console.log(`stopped at the first failure: ${notRun.length} row(s) did not run (${notRun.join(", ")}). Fix it and run again, or run every row with --run-on`);
   console.log(`${result ? "CHECK STOPPED" : failures ? "CHECK FAILED" : "all checks passed"}: ${failures} failure(s), ${warnings} warning(s), ${seconds.toFixed(1)} s`);
-  timeline(failures || result ? "check failed" : "check", seconds, `${failures} failures, ${warnings} warnings${fast ? ", fast" : ""}${worlds ? ", worlds" : ""}${walks ? ", walks" : short ? `, short${added.length ? ` with asset ${added.join(", ")}` : ""}` : ""}${buildFolder ? `, build folder ${buildFolder}` : ""}${own ? `, asset ${asset}` : ""}${result ? ", stopped" : ""}`);
+  timeline(failures || result ? "check failed" : "check", seconds, `${failures} failures, ${warnings} warnings${fast ? ", fast" : ""}${share ? `, part ${share.k} of ${share.n}` : ""}${worlds ? ", worlds" : ""}${walks ? ", walks" : short ? `, short${added.length ? ` with asset ${added.join(", ")}` : ""}` : ""}${buildFolder ? `, build folder ${buildFolder}` : ""}${own ? `, asset ${asset}` : ""}${result ? ", stopped" : ""}`);
   process.exit(failures || result ? 1 : 0);
 }
 for (const [s, n] of [["SIGHUP", 1], ["SIGINT", 2], ["SIGTERM", 15]] as const) process.on(s, () => { endTools(); console.log(`stopped by ${s}`); process.exitCode = 128 + n; finish("aborted"); });
@@ -192,7 +198,7 @@ if (!nested) row("types", { estimate: 12 }, async () => {
 });
 
 // the kit tests read the run's editions where they do not build afresh (server/room-library.ts buildEdition); they ran after them before
-if (!nested) row("kit tests", { needs: ["editions"], estimate: 103 }, async () => {
+if (!nested) row("kit tests", { needs: ["editions"], estimate: 325 }, async () => {
   const r = await bunTest(join(ROOT, "generator")), out = lines(r);
   report(r.ok, "kit tests", r.ok ? (out.find((l) => /^\s*\d+ pass\b/.test(l)) ?? "").trim() + " (known-answer tests of the geometry kit, expressions and pose function; every edition's lifted view against its build" + (own ? `; of the library only ${asset})` : ")") : "bun test generator failed", r.ok ? [] : why(r, out.filter((l) => /fail|error|expect/i.test(l))));
 });
@@ -214,14 +220,15 @@ if (!own) row("setup script", { estimate: 24 }, async () => {
 // ---- 2b. shared code, server, tools and viewer: unit tests and, for the server, tests over real HTTP.
 // Rows run after the asset's own model checks wherever they are defined: these tests read the built asset (assets/<asset>/build/),
 // which a fresh checkout does not have (the first automatic deploy with them failed for that reason, 2026-11-24). Each with its
-// estimate in seconds (the receipt of 19 December 2026) and whether it reads the run's editions: true where its test files reach
+// estimate in seconds (the receipt of 19 December 2026; jobs, simulations, server and the kit tests above: GitHub's run of 25 December 2026,
+// because --part shares the rows out by them) and whether it reads the run's editions: true where its test files reach
 // server/room-library.ts or serve the room (jobs, simulations, server, tools) or read one edition (shared); the others do not.
 if (!own) for (const [name, dir, what, estimate, editions] of [
   ["shared", "shared", "a person's look, body and postures, argument schemas, posed frames against an independent computation, the cabling layer's routes, lengths and fill; the component library's corpus; the scene form's rules and its view", 3, true],
   ["tools", `tools/gate.test.ts tools/source.test.ts tools/serve-port.test.ts tools/live-apps.test.ts tools/banned.test.ts tools/drive-input.test.ts tools/clearance.test.ts${fast ? "" : " tools/browser-lifeline.test.ts tools/component-run.test.ts tools/scene-form.test.ts"}`, `the gate itself: lock, time limits, sleeps, receipt, the rule for going back a release; what the program is made of and where its main checkout is; one server per port; the contract probe against stand-in answers; a maker's name only inside a link; what hands ask of a driven machine, one device at a time; where parts of a model touch${fast ? "" : "; no Chrome outlives its tool; every editing command gives the scene it is known to give, and its undo takes it back"}`, 19, true],
-  ["jobs", "./jobs", "the mistakes a maintenance planner planted in a job are refused; those the check cannot see are listed", 40, true],
-  ["simulations", "./simulations", "a pump against two measured trips of a plant, its energy account, its step size, values that cannot be", 74, true],
-  ["server", "server", "scenes and sessions over HTTP and MCP (the contract with Leitbild, one test per request and refusal), edit tokens, undo, people and their reports, live content, cabling, the viewing check, housekeeping, a scene read with the library of today and the floor datum of every shipped release; the public server's limits and guards, streams, release switch", 228, true],
+  ["jobs", "./jobs", "the mistakes a maintenance planner planted in a job are refused; those the check cannot see are listed", 523, true],
+  ["simulations", "./simulations", "a pump against two measured trips of a plant, its energy account, its step size, values that cannot be", 160, true],
+  ["server", "server", "scenes and sessions over HTTP and MCP (the contract with Leitbild, one test per request and refusal), edit tokens, undo, people and their reports, live content, cabling, the viewing check, housekeeping, a scene read with the library of today and the floor datum of every shipped release; the public server's limits and guards, streams, release switch", 250, true],
   ["ground", "packages/ground", "the ground of Norway: our reader of height tiles against the files' own contents, places to the last bit, heights across the edges of tiles; the module reads nothing but itself", 3, false],
   ["norway", "worlds/norway", "squares of Norway: what the maps know of one comes back as it was packed, an area cut into squares loses nothing, a place has one municipality whichever square asks; the kind of place by the frozen rules", 0.5, false],
   ["viewer", "viewer/src packages/bar", "reconnect rules: backoff, one resync, wakes, no reconnect after disconnect (Leitbild's cases); the scene address, the edit link and the recent list; the person's crease weights and pore pattern equal their reference implementations", 4.7, false],
