@@ -1,7 +1,8 @@
 import type { IsoTimestamp, OperationalObject } from '../../core/model/index.ts'
-import { lfrControls, lfrHotLeadPaths, lfrLeadPaths, lfrPluginDataSchema, lfrShutdownLeadPaths, lfrStartLeadPaths, type LfrProjection } from './model.ts'
+import { fillsWords, lfrControls, lfrHotLeadPaths, lfrLeadPaths, lfrPluginDataSchema, lfrShutdownLeadPaths, lfrStartLeadPaths, type LfrProjection } from './model.ts'
 import { counts, firstThing, isShutDown, isStarting, startGoesOn, type Ask } from './list.ts'
-import { formatQuantity, plantAlerts, signalQuality, type PlantInstance, type VariablePath } from './plant-kit.ts'
+import { evaluateCondition, formatQuantity, plantAlerts, signalQuality, type PlantInstance, type VariablePath } from './plant-kit.ts'
+import { feeding } from './plant/after-trip.ts'
 import { followsFrom, handsOverTo, manyFrom } from './plant/automation.ts'
 import { units } from './plant/graph.ts'
 import { valueOf } from './plant/values.ts'
@@ -124,30 +125,39 @@ export const coldestLead = (read: (path: string) => number): string => {
 }
 /** What is wrong with a single steam generator, by the alarm that has found it. What no alarm says, the sentence below does not say either. */
 const foundWrong = { 'tube-broken': 'tube broken', 'feed-valve': 'feedwater valve stuck', 'feed-second': 'feedwater valve stuck', 'safety-stuck': 'safety valve stuck', water: 'sends water', 'feed-held': 'feedwater held shut' }
+/** The steam generators that fill with steam now, just back in service. */
+const fillingNow = ({ runtime }: PlantInstance): ReadonlyArray<number> => units.filter(unit => runtime.readVariable(`SG${unit}.filling` as VariablePath) === true)
 /**
  * Which of the eight are in service and which are not, in one line for the box and for an agent, with what an alarm has found behind the number.
- * It calls none of them sound; and it says so if no water flows to those in service, by whatever cause.
+ * It calls none of them sound; and it says so if no water flows to those in service, by whatever cause. Hours after a trip
+ * the automatic feeds a few tenths of a kilogram a second: that is water, by the limit of the lead's own state and of LFR01-TRIP.
  */
 export const steamGeneratorsNow = (plant: PlantInstance): string => {
   const is = (path: string): boolean => plant.runtime.readVariable(path as VariablePath) === true
   const stand = new Set((plant.protection?.snapshot().alarms ?? []).filter(({ active }) => active).map(({ ruleId }) => ruleId))
   const wrongWith = (unit: number): string => [...new Set(Object.entries(foundWrong).filter(([rule]) => stand.has(`alarm-${rule}-${unit}`)).map(([, words]) => words))].join(', ')
   const isolated = units.filter(unit => is(`SG${unit}.isolated`)), going = units.filter(unit => is(`SG${unit}.isolate`) && !isolated.includes(unit)), inService = units.filter(unit => !is(`SG${unit}.isolate`) && !isolated.includes(unit))
-  const dry = inService.length > 0 && Number(plant.runtime.readVariable('FWH.flow' as VariablePath)) < 0.5 ? ' No water flows to them now.' : ''
+  const filling = fillingNow(plant), fills = filling.length === 0 ? '' : ` ${fillsWords(filling)}`
+  // Where all of them fill, that says already why no water flows.
+  const dry = inService.some(unit => !filling.includes(unit)) && !evaluateCondition({ system: plant.plant, runtime: plant.runtime, condition: feeding }).matches ? ' No water flows to them now.' : ''
   if (units.every(unit => wrongWith(unit) === '')) {
-    if (inService.length === units.length) return `All eight steam generators are in service.${dry}`
+    if (inService.length === units.length) return `All eight steam generators are in service.${dry}${fills}`
     if (isolated.length === units.length) return 'No steam generator is in service: all eight are isolated.'
   }
   const named = (some: ReadonlyArray<number>): string => some.map(unit => wrongWith(unit) === '' ? `${unit}` : `${unit} (${wrongWith(unit)})`).join(', ').replace(/, (?=[^,()]+(\([^)]*\))?$)/u, ' and ')
-  return `Steam generators in service: ${named(inService) || 'none'}.${dry}${going.length === 0 ? '' : ` Being isolated: ${named(going)}.`}${isolated.length === 0 ? '' : ` Isolated: ${named(isolated)}.`}`
+  return `Steam generators in service: ${named(inService) || 'none'}.${dry}${going.length === 0 ? '' : ` Being isolated: ${named(going)}.`}${isolated.length === 0 ? '' : ` Isolated: ${named(isolated)}.`}${fills}`
 }
-/** Whether the lead gains or loses heat at this second, what takes it, and how fast that warms or cools it: whoever has just changed something sees it at once. In tens of kilowatts, because the balance jumps in the first minutes after a change. */
+/** Whether the lead gains or loses heat at this second, what takes it, and how fast that warms or cools it: whoever has just changed something sees it at once. In tens of kilowatts, because the balance jumps in the first minutes after a change. At power it is a small difference of two large numbers: where less than half a percent of the water's heat is left over, it gives no figure. */
 export const leadCourse = (read: (path: string) => number): string => {
   const tens = (kw: number): string => Math.abs(kw) < 10_000 ? `${10 * Math.round(kw / 10)} kW` : `${(kw / 1_000).toFixed(1)} MW`, gains = read('COLD.heatSum'), perHour = Math.abs(gains) * 3_600 / leadStoreKjPerK, water = read('COLD.heatToWater'), air = `the outside air takes ${tens(read('RVAC.heat'))}`
-  if (perHour < 1) return 'The lead now gets about as much heat as it loses. That changes it by less than 1 °C an hour.'
-  return gains > 0 ? `The lead now gets ${tens(gains)} more than it loses. That warms all of it by about ${Math.round(perHour)} °C an hour.`
-    : `The lead now loses ${tens(-gains)} more than it gets: ${water >= 5 ? `the water takes ${tens(water)}, and ${air}` : air}. That cools all of it by about ${Math.round(perHour)} °C an hour.`
+  const even = 'The lead now gets about as much heat as it loses.'
+  if (Math.abs(gains) < water / 200) return even
+  if (perHour < 1) return `${even} That changes it by less than 1 °C an hour.`
+  return gains > 0 ? `At this moment the lead gets ${tens(gains)} more than it loses. That warms all of it by about ${Math.round(perHour)} °C an hour.`
+    : `At this moment the lead loses ${tens(-gains)} more than it gets: ${water >= 5 ? `the water takes ${tens(water)}, and ${air}` : air}. That cools all of it by about ${Math.round(perHour)} °C an hour.`
 }
+/** Once shut down, both stand on the page, and for some minutes after a change one can say that the lead warms and the other that it cools. */
+const twoCourses = 'The reading "All lead, per hour" goes by the last five minutes, so the two can differ.'
 /** Alarms of feedwater that freezes lead within a minute of a trip, or of water in the steam line. */
 const atOnce = /^alarm-(feed(-valve-\d|water-freezing)|water-\d)$/
 /** Equipment that failed or moved by itself: the list says how it stands and not why, so its own alarm speaks, also after a trip. So do the alarm about what is still to come, and the one for heaters that work against the air. */
@@ -168,6 +178,32 @@ export const alarmsAsk = (instance: LfrUnit['instance'], standing: OperationalOb
       : [{ urgent: alarm.annunciator?.priority === 'high', atOnce: atOnce.test(alarm.ruleId), ask: { title: alarm.title, text: withFollowers(alarm.message, under.get(id)), ...(subject !== undefined && 'element' in subject ? { at: subject.element } : {}) } }]
   }).sort((one, other) => Number(other.urgent) - Number(one.urgent)).map(({ ask, ...rank }) => ({ ...ask, ...rank }))
 }
+/** So many alarms are named beside the first cause. */
+const namedAtTrip = 3
+/**
+ * The alarms that stood when the first trip came, the urgent ones first, then as they came; one that followed from another
+ * is left out. The protection saves each coming and going, so this is worked out anew each time: what cleared first after the
+ * trip stood then, what came first did not, and what has done neither is as it was. The protection keeps the last thousand
+ * comings and goings. When the trip is no longer among them this says that it does not know.
+ */
+export const alarmsAtTrip = ({ protection }: { readonly protection: LfrUnit['instance']['protection'] }): string | undefined => {
+  const { trips, alarms, history } = protection.snapshot(), tripMs = trips.find(trip => trip.firstOut && trip.active)?.lastActiveElapsedMs
+  if (tripMs === undefined) return undefined
+  // The trip's own coming is one of them.
+  if (history.length === 0 || history[0]!.elapsedMs > tripMs) return 'Which alarms stood when the trip came is no longer known.'
+  const cameMs = new Map<string, number>(), clearedNext = new Map<string, boolean>()
+  for (const { lifecycleId, transition, elapsedMs } of history) {
+    if (transition !== 'entered' && transition !== 'cleared') continue
+    if (elapsedMs > tripMs) { if (!clearedNext.has(lifecycleId)) clearedNext.set(lifecycleId, transition === 'cleared') } else if (transition === 'entered') cameMs.set(lifecycleId, elapsedMs)
+  }
+  const stood = alarms.filter(({ id, active }) => clearedNext.get(id) ?? active), rules = new Set(stood.map(({ ruleId }) => String(ruleId)))
+  const causes = stood.filter(({ ruleId }) => !(followsFrom.get(ruleId) ?? []).some(cause => rules.has(cause)))
+    .sort((one, other) => Number(other.annunciator?.priority === 'high') - Number(one.annunciator?.priority === 'high') || (cameMs.get(one.id) ?? 0) - (cameMs.get(other.id) ?? 0))
+  if (causes.length === 0) return 'No alarm stood when the trip came.'
+  const titles = causes.slice(0, namedAtTrip).map(({ title }) => `"${title}"`), more = causes.length - titles.length
+  const all = [...titles, ...(more > 0 ? [`${more} more`] : [])]
+  return `When the trip came, ${causes.length === 1 ? 'this alarm' : 'these alarms'} stood: ${all.length === 1 ? all[0] : `${all.slice(0, -1).join(', ')} and ${all.at(-1)}`}.`
+}
 /** The unit's object as it reads now: its state, its leading values and its alarms. */
 export const projectUnit = (object: OperationalObject, unit: LfrUnit, simulationTime: IsoTimestamp, at: IsoTimestamp): OperationalObject => {
   const { instance } = unit, halt = unit.halt()
@@ -178,7 +214,7 @@ export const projectUnit = (object: OperationalObject, unit: LfrUnit, simulation
   const tripped = standing.some(alert => alert.kind === 'trip')
   const shutDown = isShutDown(instance), facts = unit.list(), procedure = unit.procedure()
   const asks = alarmsAsk(instance, standing), first = firstThing(facts, asks)
-  const cause = instance.protection.snapshot().trips.find(trip => trip.firstOut && trip.active)
+  const cause = instance.protection.snapshot().trips.find(trip => trip.firstOut && trip.active), stoodAtTrip = alarmsAtTrip(instance), filling = fillingNow(instance)
   const projection: LfrProjection = {
     state: halt === undefined ? 'running' : 'stopped',
     tripped,
@@ -186,6 +222,7 @@ export const projectUnit = (object: OperationalObject, unit: LfrUnit, simulation
     startingUp: startGoesOn(instance),
     hoursKept: unit.sheet().length > 0,
     ...(cause === undefined ? {} : { firstCause: cause.title }),
+    ...(stoodAtTrip === undefined ? {} : { stoodAtTrip }),
     activeAlarms: standing.length,
     asks: asks.map(({ atOnce: _atOnce, ...ask }) => ask),
     ...(first === undefined ? {} : { first }),
@@ -194,8 +231,9 @@ export const projectUnit = (object: OperationalObject, unit: LfrUnit, simulation
     ...(facts === undefined ? {} : { facts: [...facts] }),
     ...(procedure === undefined ? {} : { procedure }),
     steamGenerators: steamGeneratorsNow(instance),
+    ...(filling.length === 0 ? {} : { filling: [...filling] }),
     orders: Object.fromEntries(lfrControls.flatMap(control => control.form === 'press' ? [] : [control.path, ...control.form === 'number' ? (control.setBy ?? []).map(({ path }) => path) : []]).map(path => [path, unit.asked(path) as number | boolean])),
-    lead: `Coldest lead ${coldestLead(read)}. Cold pool ${formatQuantity(read('COLD.temperature'), 'degC')}. ${leadCourse(read)} Lead freezes at ${Math.round(valueOf('leadFreezingC'))} °C.`,
+    lead: `Coldest lead ${coldestLead(read)}. Cold pool ${formatQuantity(read('COLD.temperature'), 'degC')}. ${leadCourse(read)}${shutDown ? ` ${twoCourses}` : ''} Lead freezes at ${Math.round(valueOf('leadFreezingC'))} °C.`,
     ...(shutDown ? {} : { ...thermometersNow(instance) }),
     fields: [
       ...leadSignals(instance).map(({ path, label }) => {

@@ -556,6 +556,9 @@ test('the discs and the relief tank: ten kilograms a second stay under two bar a
   within(runGas(flood, 8, undefined, open).highest, 2, 0.15)
   const stuck = { ...atFullPower, steamKgPerS: 1.8 }
   within(runGas(stuck, 600, gas => gas.tank.waterC >= 80).seconds / 60, 3.5, 0.5)
+  // Then only the room cools it. By hand: 5,000 kg of water hold 20,950 kJ for each degree, and 0.2 kW go for each degree above 25: after ten hours exp(-36,000 / 104,750) = 0.709 of 15 degrees are left, 35.6 °C.
+  const warm = startGas(550, 468)
+  within(runGas(atFullPower, 36_000, undefined, { ...warm, tank: { ...warm.tank, waterC: 40 } }).gas.tank.waterC, 35.6, 0.1)
 })
 
 // Oxygen in the lead, against sums by hand, for our 1,330 t: the times of the sums are for 1,200 t.

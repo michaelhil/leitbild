@@ -54,7 +54,7 @@ export const lfrGraph = (): PlantGraphSpec => published({
     } })),
     component('RODS', 'lfrShutdownRods', 'Shutdown rods', { longestFallS: valueOf('shutdownRodFallS') }, [], named('Shutdown rods')),
     component('HOT', 'lfrPool', 'Hot lead pool', { massKg: valueOf('hotPoolMassKg') }, [], named('Hot pool')),
-    component('COLD', 'lfrColdPool', 'Cold lead pool', { massKg: valueOf('coldPoolMassKg') }, [], named('Cold pool', { shortNames: { coldestLead: 'Coldest lead', changePerHour: 'All lead, per hour', hottestLead: 'Hottest outside hot pool', heatToWater: 'Heat to water', heatSum: 'Heat gained', hoursToCold: 'Hours to too cold', hoursToHot: 'Hours to too hot', hoursToColdHeld: 'To too cold, held', hoursToHotHeld: 'To too hot, held' }, states: { measuredAtBottom: measured('Pool bottom gives a reading') } })),
+    component('COLD', 'lfrColdPool', 'Cold lead pool', { massKg: valueOf('coldPoolMassKg') }, [], named('Cold pool', { shortNames: { coldestLead: 'Coldest lead', bottomTemperature: 'Pool bottom', changePerHour: 'All lead, per hour', hottestLead: 'Hottest outside hot pool', heatToWater: 'Heat to water', heatSum: 'Heat gained', hoursToCold: 'Hours to too cold', hoursToHot: 'Hours to too hot', hoursToColdHeld: 'To too cold, held', hoursToHotHeld: 'To too hot, held' }, states: { measuredAtBottom: measured('Pool bottom gives a reading') } })),
     ...pairs.flatMap(pair => {
       const [first, second] = unitsOf(pair)
       return [

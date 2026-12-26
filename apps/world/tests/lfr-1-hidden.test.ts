@@ -12,7 +12,7 @@ import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry
 import type { IsoTimestamp, SceneId } from '../src/core/model/index.ts'
 import { lfrEvents, type LfrEventId } from '../src/plugins/lfr-1/model.ts'
 import { eventOrders } from '../src/plugins/lfr-1/sim/orders.ts'
-import { letHappen } from '../src/plugins/lfr-1/ui/send.ts'
+import { letHappen, whatHappened } from '../src/plugins/lfr-1/ui/send.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { discoverScenes } from '../src/scenes/definitions.ts'
 import { configureActiveWorkspace } from '../src/ui/workspace-context.ts'
@@ -76,12 +76,10 @@ const everything = async (scene: string): Promise<Readonly<Record<string, unknow
   }
   return answers
 }
-/** An answer without what goes on by itself: wall time, the number of the last event, and the log's line, which says that an instructor did something and not what. */
+/** An answer without what goes on by itself: wall time and the number of the last event. */
 const settled = (answers: Readonly<Record<string, unknown>>): string => {
-  const told = structuredClone(answers) as Record<string, { status: number; body: { result?: { withheld?: number; operations?: Array<{ by: string; equipment: string; action: string }> } } }>
+  const told = structuredClone(answers) as Record<string, { status: number; body: { result?: { withheld?: number } } }>
   delete told['world.scene.changes 0']!.body.result!.withheld
-  const log = told['world.lfr-1.operations.log 0']!.body.result!
-  log.operations = log.operations!.filter(({ equipment, action }) => !(equipment === 'Instructor' && action === 'An event'))
   return JSON.stringify(told, (key, value) => ['snapshotSeq', 'sequence', 'currentSequence', 'nextSequence', 'updatedAt', 'observedAt', 'lastSuccessfulInteractionAt'].includes(key) ? undefined : value, 1)
 }
 const faults: ReadonlyArray<LfrEventId> = lfrEvents.filter(event => 'group' in event).map(({ id }) => id)
@@ -92,7 +90,7 @@ const inTheOpen: ReadonlyArray<LfrEventId> = ['turbine-trip', 'lead-pump-stops',
 const givesAway = (event: LfrEventId): ReadonlyArray<string> => [event, ...setBy(event).filter(isFault)]
 const cause = async (scene: string, event: LfrEventId): Promise<void> => { expect((await ask(scene, 'human', 'world.lfr-1.event.cause', { plantId, event })).status, event).toBe(200) }
 
-test('the Assistant asks everything it may, and no answer changes when something is let go wrong, but for the log that says an instructor did something', async () => {
+test('the Assistant asks everything it may, and no answer changes when something is let go wrong, the operations log as little as the rest', async () => {
   const listed = (await call('capabilities')).body.capabilities as ReadonlyArray<{ id: string; kind: string }>
   expect(listed.filter(({ kind, id }) => kind === 'query' && !notAsked.test(id)).map(({ id }) => id).sort()).toEqual(Object.keys(questions).sort())
   expect(faults.filter(fault => !setBy(fault).every(isFault))).toEqual([...inTheOpen]); expect(faults.length).toBeGreaterThan(20)
@@ -114,6 +112,17 @@ test('the Assistant is offered no event and is refused one, whatever it is; a pe
   await cause(scene, 'turbine-trip')
 })
 
+test('what an instructor let happen is told to a person who asks for it, stands in no list and is refused to the Assistant', async () => {
+  const scene = await begin(), id = 'world.lfr-1.events.log', asked = async () => (await ask(scene, 'human', id, { plantId })).body.result.events.map(({ label }: { label: string }) => label)
+  expect(((await call('capabilities')).body.capabilities as ReadonlyArray<{ id: string }>).some(one => one.id === id)).toBe(false)
+  expect(await asked()).toEqual([])
+  await cause(scene, 'turbine-trip'); await cause(scene, 'feed-valve-sticks')
+  expect(await asked()).toEqual(['Feedwater valve 1 sticks', 'Turbine trip'])
+  const { status, body } = await ask(scene, 'ai', id, { plantId })
+  expect([status, JSON.stringify(body).includes('capability_persons_only'), JSON.stringify(body).includes('sticks')]).toEqual([403, true, false])
+  expect((await ask(scene, 'human', 'world.lfr-1.operations.log', { plantId })).body.result.operations).toEqual([])
+})
+
 test('the instructor\'s window says that a person presses, and tells what the unit answers', async () => {
   const realFetch = globalThis.fetch, asked: Array<{ readonly url: string; readonly body: unknown }> = []
   configureActiveWorkspace(workspaceId)
@@ -122,6 +131,9 @@ test('the instructor\'s window says that a person presses, and tells what the un
   try {
     answering(200, { result: { ok: true } }); expect(await press()).toEqual({ text: 'Turbine trip: sent', refused: false })
     expect(asked).toEqual([{ url: `/api/workspaces/${workspaceId}/capabilities/world.lfr-1.event.cause/invoke`, body: { input: { plantId, event: 'turbine-trip' }, actor: { kind: 'human' }, resource: { workspaceId, moduleId: 'world', type: 'world.scene', id: 'scene-of-the-test' } } }])
+    const events = [{ id: 'command:1', at: '2026-01-01T00:00:05.000Z', label: 'Turbine trip' }]
+    answering(200, { result: { plantId, events } }); expect(await whatHappened('scene-of-the-test' as SceneId, plantId)).toEqual(events)
+    expect(asked.at(-1)).toEqual({ url: `/api/workspaces/${workspaceId}/capabilities/world.lfr-1.events.log/invoke`, body: { input: { plantId }, actor: { kind: 'human' }, resource: { workspaceId, moduleId: 'world', type: 'world.scene', id: 'scene-of-the-test' } } })
     answering(409, { error: { code: 'simulation_command_rejected', message: 'The turbine is tripped already' } }); expect(await press()).toEqual({ text: 'Turbine trip refused: The turbine is tripped already', refused: true })
     answering(503, { error: { code: 'unavailable', message: 'World is not there' } }); expect(await press()).toEqual({ text: 'Turbine trip failed: World is not there', refused: true })
   } finally { globalThis.fetch = realFetch }

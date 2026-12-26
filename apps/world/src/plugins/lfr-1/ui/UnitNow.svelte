@@ -9,10 +9,11 @@
 </script>
 
 {#if projection.reason !== undefined}<p>{projection.reason}</p>{/if}
-{#if projection.firstCause !== undefined}<p>First cause: <strong class="bad">{projection.firstCause}</strong></p>{/if}
+{#if projection.firstCause !== undefined}<p>First cause: <strong class="bad">{projection.firstCause}</strong>.{#if projection.stoodAtTrip !== undefined}{' '}{projection.stoodAtTrip}{/if}</p>{/if}
 {#if projection.reset?.refused !== undefined}<p>No reset: {projection.reset.refused}.</p>{:else if projection.reset !== undefined && projection.tripped}<p>After the reset the shutdown rods stay in until they are drawn out.</p>{/if}
 {#if projection.lead !== undefined}<p>{projection.lead}</p>{/if}
-{#if projection.steamGenerators !== undefined}<p>{projection.steamGenerators}</p>{/if}
+<!-- The list says it too, where there is one. -->
+{#if projection.facts === undefined && projection.steamGenerators !== undefined}<p>{projection.steamGenerators}</p>{/if}
 <!-- Only an alarm that cannot wait stands before the facts: with all power lost five urgent ones would push them out of sight. -->
 {#each before as { title, text } (title)}<p><strong class="bad">{title}.</strong> {text}</p>{/each}
 {#if projection.procedure !== undefined}<p>What to do stands in the procedure <strong>{projection.procedure.title}</strong>{projection.procedure.title.endsWith('?') ? '' : '.'}</p>{/if}

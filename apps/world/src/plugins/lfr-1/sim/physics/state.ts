@@ -6,4 +6,7 @@ import { startSteam, steamSchema } from './steam.ts'
 export const physicsStateSchema = z.object({ primary: primarySchema, steam: steamSchema }).strict()
 export type PhysicsState = z.infer<typeof physicsStateSchema>
 /** Full power, steady. */
-export const startState = (): PhysicsState => ({ primary: startPrimary(), steam: startSteam() })
+export const startState = (): PhysicsState => {
+  const primary = startPrimary()
+  return { primary, steam: startSteam(primary.lead.hotC) }
+}

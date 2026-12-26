@@ -13,17 +13,24 @@
   import { embeddedDisplayFrame } from '../../../ui/embed/view-host.ts'
   import { querySceneCapability } from '../../../ui/scene-client.ts'
   import { runOnMount } from '../../../ui/svelte-lifecycle.svelte.ts'
-  import { lfrBuildingOf, lfrControls, lfrControlWriteId, lfrProjectionSchema, lfrResetAt, lfrStatusId, lfrTripResetId, whoSet, type LfrControl, type LfrProjection, type NumberControl } from '../model.ts'
+  import { fillsWords, lfrBuildingOf, lfrControls, lfrControlWriteId, lfrProjectionSchema, lfrResetAt, lfrStatusId, lfrTripResetId, whoSet, type LfrControl, type LfrProjection, type NumberControl } from '../model.ts'
+  import CardFacts from './CardFacts.svelte'
   import { listen } from './listen.ts'
   import { send, type Answer } from './send.ts'
 
   // What a person does with one part of the picture, in its faceplate: what is asked of it now, and its controls. A
   // press selects, a second carries it out; what trips the plant is slid instead, so that a slip does not do it. It
-  // reads the unit every second while it is open. A read that fails, or a display without fresh values, disables all.
+  // reads the unit while it is open. A read that fails, or a display without fresh values, disables all.
   const { sceneId, objectId, elementId, frozen, pinned, short }: PluginElementActionsProps = $props()
 
   /** The reactor's card: both lead pools stand in its vessel, and three safety functions open it. */
   const leadShownAt = 'CORE'
+  /**
+   * How often it asks. The page beside it is told of each change, at most every half second (sim/adapter.ts), and counts what
+   * there is to look at from that. The reactor's card shows the same count, so it asks as often: asking once a second it
+   * could show the number of a moment ago beside the new one, most of all in the first minutes after a trip.
+   */
+  const asksEveryMs = (element: string): number => element === leadShownAt ? 500 : 1_000
   /** Its 3D model is a building with more in it than this part: the shared card, which names a window by the part alone, has no button for it. */
   const inBuilding = $derived(lfrBuildingOf(elementId))
   const openBuilding = ({ component, building, name }: NonNullable<typeof inBuilding>): void =>
@@ -59,10 +66,12 @@
   }
   runOnMount(() => {
     void refresh()
-    const timer = setInterval(() => { void refresh() }, 1_000)
+    const timer = setInterval(() => { void refresh() }, asksEveryMs(elementId))
     return () => clearInterval(timer)
   })
 
+  /** Of the two that this card switches, those that fill with steam now. */
+  const fillingHere = $derived(unit?.filling?.filter(one => controls.some(({ path }) => path === `SG${one}.isolate`)) ?? [])
   const alarmsHere = $derived(unit?.asks.filter(({ at }) => at === elementId) ?? [])
   const disabled = $derived(frozen || failure !== null || sending || unit?.state !== 'running')
   const carryOut = async (step: Step): Promise<void> => {
@@ -167,6 +176,7 @@
     {@render all(unit)}
   {/if}
 {/if}
+{#if fillingHere.length > 0}<p class="strong" role="status">{fillsWords(fillingHere)}</p>{/if}
 {#snippet said()}
   {#each alarmsHere as { title, text } (title)}<p><span class="strong">{title}.</span> {text}</p>{/each}
 {/snippet}
@@ -183,14 +193,7 @@
   <!-- Never folded away. At power the three readings that each of the two switches above needs, which the card's rows may have no room for; after a trip how far the lead is from freezing, and how the unit stands. -->
   <p class="strong">{unit.outlets ?? unit.lead}</p>
   {#if unit.inlets !== undefined}<p class="strong">{unit.inlets}</p>{/if}
-  {#if unit.facts !== undefined}
-    <details>
-      <summary>The unit now: {unit.facts.filter(({ good }) => !good).length} of {unit.facts.length} to look at</summary>
-      <ol>
-        {#each unit.facts as fact (fact.text)}<li class:strong={!fact.good}><span class="mark">{fact.good ? 'OK' : 'Look'}</span>{fact.text}</li>{/each}
-      </ol>
-    </details>
-  {/if}
+  {#if unit.facts !== undefined}<CardFacts projection={unit} facts={unit.facts} />{/if}
 {/if}
 {#if inBuilding !== undefined}
   {@const at = inBuilding}
@@ -211,9 +214,6 @@
   .slider { width: 100%; min-width: 220px; }
   /* In a card taller than its room it stays in sight. */
   .confirm { position: sticky; bottom: 0; display: flex; flex-direction: column; gap: 4px; padding-top: 4px; background: var(--container-global-color); }
-  ol { margin: 0; padding: 0; list-style: none; }
-  li { display: flex; gap: 6px; padding: 3px 0; color: var(--element-neutral-color); overflow-wrap: anywhere; }
-  .mark { flex: 0 0 44px; }
   p { margin: 0; font-size: 12px; color: var(--element-neutral-color); overflow-wrap: anywhere; }
   /* As the shared card has them for a part with a model of its own. */
   .building button { min-height: 40px; padding: 0 12px 0 4px; border: none; background: none; font: inherit; font-weight: 600; color: var(--element-active-color); cursor: pointer; }

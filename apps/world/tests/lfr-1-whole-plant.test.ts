@@ -63,6 +63,8 @@ const coldestLeg = (read: (path: string) => number): number => Math.min(...units
 test('full power stands still for ten minutes, without an alarm', () => {
   const { read, run, alarms, firstCause } = operate()
   run(600, () => {
+    // The reactor begins with 140.0 MW and comes to rest at 139.6: no more than that is left over, from the first second on.
+    within(read('COLD.heatSum') / 1_000, 0, 0.42)
     within(read('CORE.thermalPower'), 140, 1.4)
     within(read('TG.electricPower'), 57.7, 0.577)
     within(read('CORE.inletTemperature'), 420, 3)
@@ -405,7 +407,7 @@ test('slag slowly blocks the core: the mean outlet hides it, the hottest assembl
 }, 120_000)
 
 test('tripped by hand at the alarm for slag, as that alarm says, the list keeps the core in sight until the pumps run fast, also after a reset', () => {
-  const { read, order, reset, run, alarms, list } = operate(), fuel = () => list()[5]!
+  const { read, order, reset, run, alarms, list } = operate(), fuel = () => list()[6]!
   order('CORE.slagLoosens', true)
   for (let minute = 0; minute < 40 && !alarms().includes('One part of the core too hot'); minute++) run(60)
   order('PROT.manualTrip', true)

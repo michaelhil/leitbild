@@ -8,13 +8,13 @@ import type {
 } from '../../../simulation/protocol.ts'
 import { createRuntimeStateWriter } from '../../../simulation/runtime-state-writer.ts'
 import { acknowledgeInputSchema, controlWriteInputSchema, eventInputSchema, lfrAcknowledgeId, lfrCapabilities, plantInputSchema } from '../capabilities.ts'
-import { lfrControls, lfrControlWriteId, lfrEventId, lfrPluginDataSchema, lfrPluginId, lfrTripResetId } from '../model.ts'
+import { lfrControls, lfrControlWriteId, lfrEventId, lfrEvents, lfrPluginDataSchema, lfrPluginId, lfrTripResetId } from '../model.ts'
 import { createPlantRecordingPlan, signalQuality, validatePlantWrite, type VariablePath } from '../plant-kit.ts'
 import { followersOf, haltSentence, projectionKey, projectUnit } from '../projection.ts'
 import { answerLfrQuery } from '../queries.ts'
 import { lfrAdapterId, lfrRuntimeId } from './constants.ts'
 import { controlOrders, eventOrders, resetTrip, type Order } from './orders.ts'
-import { lfrStateSchema, type LfrState } from './saves.ts'
+import { byInstructor, lfrStateSchema, type LfrState } from './saves.ts'
 import { startUnit } from './starts.ts'
 import type { LfrUnit } from './unit.ts'
 
@@ -174,9 +174,10 @@ const connect = async (config: PluginRuntimeConnectionConfig): Promise<PluginRun
     if (command.kind === lfrEventId) {
       if (context.origin === 'ai') throw new Error('Events are for a person or the scene, not for an AI agent')
       const { plantId, event } = eventInputSchema.parse(command.payload)
-      give(plantId, eventOrders(running(plantId).asked, event, `${config.sceneId} ${running(plantId).instance.runtime.elapsedMs()}`), 'system')
-      // The log is the crew's too: that there was an event, never which.
-      note(plantId, 'Instructor', 'An event')
+      // By the random part of the id alone: the word before it may get another name, and the same fault must not hit another steam generator for that.
+      const session = config.sceneId.slice(config.sceneId.indexOf('-') + 1)
+      give(plantId, eventOrders(running(plantId).asked, event, `${session} ${running(plantId).instance.runtime.elapsedMs()}`), 'system')
+      note(plantId, byInstructor, lfrEvents.find(({ id }) => id === event)!.label)
       return
     }
     if (command.kind === lfrTripResetId) {

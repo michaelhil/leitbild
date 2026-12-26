@@ -84,6 +84,8 @@ export const plantValues = {
   deaeratorPressureMpa: decided(0.8, 'MPa', 'Own cycle'),
   seaFlowKgPerS: published(3_000, 'kg/s', 'Published site document, for one unit'),
   seaC: published(15, '°C', 'Published site document, summer mean'),
+  turbineNoPowerMw: decided(0.1, 'MW', 'Own choice: less than this with the breaker closed, and there is no steam to speak of'),
+  turbineNoPowerS: decided(30, 's', 'Own choice, like the relays of real turbines, which wait some ten seconds for steam that comes back'),
   turbineSpeedRpm: decided(3_000, 'rpm', '50 Hz grid'),
 
   // Decay heat by air, and lead heating.
@@ -127,6 +129,7 @@ export const plantValues = {
   reliefWaterM3: decided(5, 'm³', 'Warms by about 4 K from one broken tube that is isolated'),
   reliefTankHotC: decided(40, '°C', 'Steam has come in'),
   reliefTankLimitC: decided(80, '°C', 'Near boiling the steam no longer condenses quietly'),
+  reliefTankLossKwPerK: calculated(0.2, 'kW/K', 'To the air of the room, at 25 °C: some 23 m² of tank wall, 9 W/m²K by air and radiation. Its 5 t of water lose half of what they are too warm in 20 hours'),
   tankVentM: calculated(0.25, 'm', 'Bore of the tank\'s vent through its filter: argon does not condense, and most of it comes in the first three seconds'),
   unitBlowdownKgPerS: calculated(9.5, 'kg/s', 'Steam of 165 bar through 25 mm, from a shut steam generator into the relief tank'),
 

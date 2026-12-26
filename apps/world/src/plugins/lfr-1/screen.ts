@@ -40,6 +40,12 @@ const drawnBesides: Readonly<Record<string, ReadonlyArray<Omit<Node['bindings'][
   BATA: [{ role: 'value', path: 'BATA.charge', word: 'LEFT' }], BATB: [{ role: 'value', path: 'BATB.charge', word: 'LEFT' }],
 }
 
+/**
+ * The reactor's page draws the vessel with all four pairs of steam generators beside it, 52 columns in World's own room:
+ * wider than a window of 1440 by 900 shows at the size a page opens in. Within this room it is drawn in 47, which it shows.
+ */
+const drawnWithin: Readonly<Record<string, Node['room']>> = { CORE: { columns: 47, rows: 31 } }
+
 /** The grid takes the generator's power and gives the buses theirs at one connection; a drawing needs a port for each way. */
 const gridOut = 'toBuses'
 
@@ -56,6 +62,7 @@ export const drawOnScreen = (graph: TopologyGraph): TopologyGraph => {
   const nodes = graph.nodes.filter(node => !joined.has(node.id)).map((node): Node => ({
     ...node, class: drawnClass[node.id] ?? node.class, ports: portsOf(node),
     bindings: [...node.bindings, ...(drawnBesides[node.id] ?? []).map(({ path, ...binding }) => ({ ...binding, ref: `${graph.objectId}#${path}` as Node['bindings'][number]['ref'] }))],
+    ...(drawnWithin[node.id] === undefined ? {} : { room: drawnWithin[node.id] }),
   }))
   const edges = graph.edges.map(edge => ({ ...edge, from: edge.from.node === 'GRID' ? { node: 'GRID', port: gridOut } : end(edge.id, edge.from, 'outlet'), to: end(edge.id, edge.to, 'inlet') })).filter(edge => edge.from.node !== edge.to.node)
   return { ...graph, nodes, edges, overview: {
@@ -73,7 +80,8 @@ export const drawOnScreen = (graph: TopologyGraph): TopologyGraph => {
  */
 const cardLeads: Readonly<Record<string, ReadonlyArray<string>>> = {
   // The two thermometers the rods can follow, and the one reading that says which of them is right, under each other.
-  CORE: ['outletA', 'outletB', 'outletByAssemblies', 'neutronPower', 'claddingTemperature', 'outletSpread', 'inletTemperature', 'thermalPower'].map(name => `CORE.${name}`),
+  // The core inlet and the bottom of the pool, the two that feedwater and rods can go by on the cold side, under each other too. After a trip the rods' state comes first in the column of eight: both still have room.
+  CORE: ['CORE.outletA', 'CORE.outletB', 'CORE.outletByAssemblies', 'CORE.neutronPower', 'CORE.claddingTemperature', 'CORE.inletTemperature', 'COLD.bottomTemperature', 'CORE.outletSpread', 'CORE.thermalPower'],
   ...Object.fromEntries(pairs.map(pair => [`SG${pair}`, [...unitsOf(pair).map(unit => `SG${unit}.isolated`), `SG${pair}.leadOutletTemperature`]])),
   VESSEL: ['moisture', 'hydrogen', 'coverGasPressure', 'argonVent', 'heaterPower', 'nitrogen', 'argonStore'].map(name => `VESSEL.${name}`),
 }

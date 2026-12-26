@@ -165,7 +165,7 @@ interface Running {
 const stand = ({ power = () => 1, leadShare = () => 1 }: Stand = {}): Running => {
   let stored: number | undefined
   const me: Running = {
-    t: 0, steam: startSteam(), hotC: 550, coldC: 420, coreC: 550, pumps: new Array<number>(8).fill(1), trippedAt: undefined, orders: { ...startingOrders }, missKw: 0, leastBar: 999, mostBar: 0, coldestC: 999,
+    t: 0, steam: startSteam(550), hotC: 550, coldC: 420, coreC: 550, pumps: new Array<number>(8).fill(1), trippedAt: undefined, orders: { ...startingOrders }, missKw: 0, leastBar: 999, mostBar: 0, coldestC: 999,
     read: path => Number(readSteam(me.steam, name => me.orders[name]!)[path]),
     run: (seconds, watch = () => {}) => { for (let k = 0; k < Math.round(seconds * 10); k++) { me.step(); watch() } },
     step: (dt = 0.1) => {
@@ -303,9 +303,13 @@ test('one generator is isolated and brought back: feedwater first, steam after 1
   // What is left in it has the lead's temperature, and no more pressure than the lead around its tubes.
   between(plant.read('SG3.steamTemperature'), plant.hotC, 5); expect(plant.read('SG3.pressure')).toBeLessThan(0.45)
   plant.orders['SG3.isolate'] = false
-  plant.run(20)
-  expect(plant.read('SG3.feedFlow')).toBe(0); expect(plant.read('SG3.pressure')).toBeGreaterThan(1)
-  plant.run(280)
+  // From then until its water flows it says that it fills, and nothing else would.
+  let silent = 0, both = 0
+  const look = (): void => { if (plant.read('SG3.filling') === 0 && plant.read('SG3.feedFlow') === 0) silent++; if (plant.read('SG3.filling') === 1 && plant.read('SG3.feedFlow') > 0) both++ }
+  plant.run(20, look)
+  expect(plant.read('SG3.feedFlow')).toBe(0); expect(plant.read('SG3.pressure')).toBeGreaterThan(1); expect(plant.read('SG3.filling')).toBe(1); expect(plant.read('SG2.filling')).toBe(0)
+  plant.run(280, look)
+  expect(silent).toBeLessThanOrEqual(2); expect(both).toBe(0)
   expect(plant.read('SG3.feedFlow') / fullFeed).toBeGreaterThan(0.95)
   expect(plant.leastBar).toBeGreaterThan(160); expect(plant.mostBar).toBeLessThan(172); expect(plant.missKw).toBeLessThan(0.001)
 })

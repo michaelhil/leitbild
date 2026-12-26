@@ -3,7 +3,7 @@
   import type { PluginWindowToolsProps } from '../../../core/plugins/protocol.ts'
   import type { ProcedureId } from '../../../core/model/index.ts'
   import { querySceneCapability } from '../../../ui/scene-client.ts'
-  import { lfrOperationsLogId, lfrProjectionOf, type LfrEvent } from '../model.ts'
+  import { lfrOperationsLogId, lfrProjectionOf, toLookAt, unitNowHeading, type LfrEvent } from '../model.ts'
   import { procedureToOpen } from '../procedures.ts'
   import BetweenDialog from './BetweenDialog.svelte'
   import InstructorDialog from './InstructorDialog.svelte'
@@ -15,7 +15,7 @@
   // The unit's tools in the head of its display window: how it stands now, the procedure that fits, the operations log,
   // the page about the plant and, for the scene's controller, the instructor's faults; folded, items of the window's
   // More menu. From a trip on, how the unit stands lies over the picture by itself, where the operator looks.
-  let { sceneId, object, controller, runningProcedures, openProcedure, room, menu }: PluginWindowToolsProps = $props()
+  let { sceneId, object, controller, runningProcedures, openProcedure, room, menu, covered }: PluginWindowToolsProps = $props()
 
   const projection = $derived(lfrProjectionOf(object))
   /** From a trip on until a start has ended. */
@@ -27,7 +27,7 @@
     const id = procedureToOpen(fits.id, runningProcedures)
     return { id, title: id === fits.id ? fits.title : `Go on with ${id}` }
   })
-  const left = $derived(projection?.facts?.filter(({ good }) => !good).length ?? projection?.asks.length ?? 0)
+  const left = $derived(projection === null ? 0 : toLookAt(projection))
   const about = $derived(procedure === undefined ? 'No procedure fits now. They are for moisture in the gas over the lead, for the time after a reactor trip and for a start' : procedure.id !== fits?.id ? `${procedure.title}: it has not ended` : `${runningProcedures.includes(procedure.id as ProcedureId) ? 'Go on with' : 'Open'} the procedure "${procedure.title}"`)
   const plant = $derived({ objectId: String(object.id), plantId: String(object.id), label: object.label })
 
@@ -80,7 +80,7 @@
 
 {#if shutDown || left > 0}
   <div class="display-window-plant">
-    <button type="button" class="display-window-button" class:called={left > 0} aria-expanded={listed !== 'none'} aria-label="The unit now: {left} to look at" title="The unit now: how it stands" onclick={() => { chosen = listed === 'none' ? 'all' : 'none' }}>
+    <button type="button" class="display-window-button" class:called={left > 0} aria-expanded={listed !== 'none' && !covered} disabled={covered} aria-label="The unit now: {left} to look at" title="The unit now: how it stands" onclick={() => { chosen = listed === 'none' ? 'all' : 'none' }}>
       <ListChecks size={17} aria-hidden="true" /><span>{room === 'wide' ? `The unit now: ${left}` : left}</span>
     </button>
   </div>
@@ -100,9 +100,9 @@
 {/if}
 
 {#if listed !== 'none' && projection !== null && (shutDown || left > 0)}
-  <section class="unit-now" class:all={listed === 'all'} class:beside={besideAlarms} aria-label="The unit now">
+  <section class="unit-now" class:all={listed === 'all'} class:beside={besideAlarms} class:covered aria-label="The unit now">
     <header>
-      <strong>The unit now{left > 0 ? `: ${left} to look at` : ''}</strong>
+      <strong>{unitNowHeading(projection)}</strong>
       <button type="button" aria-label="Close the unit now" title="Close. The button above opens it again" onclick={() => { chosen = 'none' }}><X size={16} aria-hidden="true" /></button>
     </header>
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
@@ -126,7 +126,7 @@
 {:else if opened === 'plant'}
   <PlantDialog label={object.label} close={() => { opened = null }} />
 {:else if opened === 'instructor'}
-  <InstructorDialog label={object.label} {running} happen={event => { void happen(event) }} close={() => { opened = null }} />
+  <InstructorDialog {sceneId} plantId={plant.plantId} label={object.label} {running} happen={event => { void happen(event) }} close={() => { opened = null }} />
 {/if}
 
 <style>
@@ -141,6 +141,8 @@
   }
   .unit-now.all { max-height: calc(100% - 96px); }
   .unit-now.beside { right: 23%; }
+  /* A 3D window of the display stands where it lies: it gives way, and comes back as it was. */
+  .unit-now.covered { visibility: hidden; }
   .unit-now header { display: flex; align-items: center; justify-content: space-between; padding: 4px 4px 4px 12px; border-bottom: 1px solid var(--border); }
   .unit-now .text { overflow: auto; padding: 8px 12px; }
   .unit-now .text:focus-visible, .unit-now button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }

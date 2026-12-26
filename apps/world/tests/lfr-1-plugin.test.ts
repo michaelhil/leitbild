@@ -1,14 +1,17 @@
 import { expect, test } from 'bun:test'
+import { plugin } from 'bun'
+import { compile } from 'svelte/compiler'
+import { render } from 'svelte/server'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { IsoTimestamp, SceneId } from '../src/core/model/index.ts'
 import { guideDefinitionSchema } from '../src/core/guides/model.ts'
-import { lfrControls, lfrEvents, lfrStatusLabel, type LfrEventId } from '../src/plugins/lfr-1/model.ts'
+import { lfrControls, lfrEvents, lfrProjectionSchema, lfrStatusLabel, startingProjection, toLookAt, unitNowHeading, type LfrEventId } from '../src/plugins/lfr-1/model.ts'
 import { lfrCapabilities } from '../src/plugins/lfr-1/capabilities.ts'
 import { controlOrders, eventOrders, tripReset } from '../src/plugins/lfr-1/sim/orders.ts'
 import { shownAs } from '../src/plugins/lfr-1/screen.ts'
 import { factsNow, firstThing, leadState, type Fact } from '../src/plugins/lfr-1/list.ts'
-import { coldestLead, coldPlaces, steamGeneratorsNow, unitAlerts } from '../src/plugins/lfr-1/projection.ts'
+import { alarmsAtTrip, coldestLead, coldPlaces, steamGeneratorsNow, unitAlerts } from '../src/plugins/lfr-1/projection.ts'
 import { compileLfr } from '../src/plugins/lfr-1/definition.ts'
 import { evaluateCondition, type Condition, type PlantInstance, type VariablePath } from '../src/plugins/lfr-1/plant-kit.ts'
 import { leadStates, leadStateList } from '../src/plugins/lfr-1/plant/after-trip.ts'
@@ -223,8 +226,8 @@ test('each event is one press: a turbine trip, one lead pump, all lead pumps, th
     expect(await cause('turbine-trip')).toMatchObject({ ok: true })
     await scene.advance(1_000)
     expect((await orders()).get('TG.tripOrder')).toBe(true)
-    // An AI agent works the controls like a person, and causes no event.
-    expect(lfrCapabilities.filter(capability => capability.audience === 'persons').map(({ id }) => id)).toEqual(['world.lfr-1.event.cause'])
+    // An AI agent works the controls like a person, causes no event, and does not ask which were caused.
+    expect(lfrCapabilities.filter(capability => capability.audience === 'persons').map(({ id }) => id)).toEqual(['world.lfr-1.event.cause', 'world.lfr-1.events.log'])
   } finally {
     await scene.close()
   }
@@ -275,7 +278,8 @@ test('after a trip the unit names its mode, judges its safety functions, leads w
   unit.advance(4_000, () => now)
   expect(values(['mode', ...functions])).toEqual(['settles', 'green', 'green', 'green', 'green', 'green'])
   expect(read([], 2).lead).toEqual(['unit#COLD.coldestLead', 'unit#COLD.changePerHour'])
-  expect(unit.list()!.map(({ good }) => good)).toEqual([true, true, true, true, true, true, true, false])
+  // Nine lines: rods, buses, pumps, steam generators, lead, hours, fuel, dampers with heaters, and the trip, which stands.
+  expect(unit.list()!.map(({ good }) => good)).toEqual([true, true, true, true, true, true, true, true, false])
   expect(unit.procedure()).toEqual({ id: 'LFR01-TRIP', title: 'After a reactor trip' })
 })
 
@@ -326,7 +330,7 @@ test('after a trip, for all mixes of readings, every sentence is so, the list an
     const asked = { 'FWH.flow': feed, 'COLD.coldestLead': Math.min(coldest, pool), 'COLD.hottestLead': pool, 'COLD.hoursToCold': coldest < 380 ? 0 : 99, 'COLD.hoursToHot': pool > 480 ? 0 : 99, 'SGA.coldestTubeTemperature': tube, 'SG1.coldestTubeTemperature': tube, 'SG1.leadOutletTemperature': coldest, 'COLD.temperature': pool, 'COLD.changePerHour': change,
       'BUSA.energized': buses, 'BUSB.energized': buses, ...(buses ? {} : { 'VESSEL.heaterPower': 0, ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].map(pump => [`LP${pump}.driven`, false])) }) }
     const seen = readAs(unit, asked), holds = (condition: Condition) => evaluateCondition({ system: seen.plant, runtime: seen.runtime, condition }).matches
-    const state = leadState(seen)!, lead = factsNow(seen, state, false, 72)[3]!, say = (what: string) => wrong.push(`${what}: ${JSON.stringify([coldest, tube, pool, change, feed, buses])}`)
+    const state = leadState(seen)!, lead = factsNow(seen, state, false, 72)[4]!, say = (what: string) => wrong.push(`${what}: ${JSON.stringify([coldest, tube, pool, change, feed, buses])}`)
     seenStates.add(state.id)
     for (const one of wronglySaid(seen, 'reasons')) say(one)
     if (state.good !== (judged(seen, 'heat-removal').status === 'green' && judged(seen, 'lead-liquid').status === 'green')) say(`list ${state.id}, heat ${judged(seen, 'heat-removal').status}, liquid ${judged(seen, 'lead-liquid').status}`)
@@ -346,7 +350,7 @@ test('of the fuel the list and the safety function say the same, and once a part
     const asked: Record<string, number | boolean> = { 'CORE.outletSpread': spread, 'CORE.claddingTemperature': cladding, 'CORE.outletTemperature': outlet, 'CORE.tripOrder': standing }
     // All are ordered to run; without its bus, or with its own fault, a pump's motor is off all the same.
     for (let pump = 1; pump <= 8; pump++) Object.assign(asked, { [`LP${pump}.run`]: true, [`LP${pump}.driven`]: pump <= driven, [`LP${pump}.speed`]: pump <= driven ? speed : 0 })
-    const seen = readAs(unit, asked), facts = factsNow(seen, lead, slagBefore, 72), pumps = facts[2]!, fuel = facts[5]!, green = judged(seen, 'fuel-cooling').status === 'green'
+    const seen = readAs(unit, asked), facts = factsNow(seen, lead, slagBefore, 72), pumps = facts[2]!, fuel = facts[6]!, green = judged(seen, 'fuel-cooling').status === 'green'
     expect({ asked, fuel: fuel.good }).toEqual({ asked, fuel: green && spread === 5 && (!slagBefore || driven > 0 && speed === 450) })
     expect(facts.at(-1)).toEqual(standing ? { text: 'The trip stands.', good: false } : { text: 'The trip is reset, and the shutdown rods stay in until they are drawn out.', good: true })
     expect(pumps).toEqual({ text: driven === 0 ? 'No lead pump runs.' : driven === 7 ? 'Lead pump 8 stands.' : 'Lead pumps 5, 6, 7 and 8 stand.', good: false })
@@ -437,7 +441,7 @@ test.each([['lfr-01', 3], ['lfr-01-third-day', 4], ['lfr-01-steam-in-the-gas', 3
   expect(declaration!.annunciation.groups).toEqual([{ id: 'reactor-trip', label: 'RX TRIP', ends: ['CORE'] }])
 })
 
-test('the operations log names each order that was taken, in the words of its button, but not which event the instructor caused, and a reopened scene still has it', async () => {
+test('the operations log names each order that was taken, in the words of its button, and leaves out what the instructor let happen, which stands for itself; a reopened scene still has both', async () => {
   const scene = await runScene()
   try {
     await scene.send('world.lfr-1.control.write', { path: 'FP.feedAutomatic', value: false })
@@ -447,9 +451,14 @@ test('the operations log names each order that was taken, in the words of its bu
     await scene.send('world.lfr-1.event.cause', { event: 'turbine-trip' })
     await scene.reopen()
     const { operations } = await scene.ask('world.lfr-1.operations.log')
-    expect(operations.map(({ by, equipment, action }: Record<string, string>) => [by, equipment, action])).toEqual([
-      ['person', 'Instructor', 'An event'], ['person', 'Feedwater asked for', '90 %'], ['person', 'Feedwater', 'By hand'],
-    ])
+    expect(operations.map(({ by, equipment, action }: Record<string, string>) => [by, equipment, action])).toEqual([['person', 'Feedwater asked for', '90 %'], ['person', 'Feedwater', 'By hand']])
+    const eventsLog = 'world.lfr-1.events.log'
+    expect((await scene.ask(eventsLog)).events.map(({ label }: Record<string, string>) => label)).toEqual(['Turbine trip'])
+    // Where a scene gives its people roles, whoever controls it may read that, and its crew may not.
+    const unit = createLfrUnit({ plant: compileLfr('unit'), sceneId: 'run:roles' as SceneId }), as = (role: 'controller' | 'operator') => () => answerLfrQuery({
+      request: { capabilityId: eventsLog, input: { plantId: 'unit' }, viewer: { roleIds: [role], class: role, sees: 'all' } }, units: new Map([['unit', unit]]), objects: new Map(), simulationTime: now, recording: null,
+    } as Parameters<typeof answerLfrQuery>[0])
+    expect(as('controller')()).toEqual({ plantId: 'unit', events: [] }); expect(as('operator')).toThrow('not for its crew')
   } finally {
     await scene.close()
   }
@@ -562,6 +571,113 @@ test('the box "The unit now" says of all eight steam generators which are in ser
   expect(steamGeneratorsNow(dry.instance)).toBe('All eight steam generators are in service. No water flows to them now.')
   for (const one of units) dry.order(`SG${one}.isolate`, true)
   dry.run(30); expect(steamGeneratorsNow(dry.instance)).toBe('No steam generator is in service: all eight are isolated.')
+  // Five hours after a trip the automatic feeds 0.47 kg/s, after twelve 0.28 (seen): that is water.
+  const fed = (flow: number) => steamGeneratorsNow({ ...unit.instance, protection: operate().instance.protection, runtime: { ...unit.instance.runtime, readVariable: path => path === 'FWH.flow' ? flow : String(path).startsWith('SG') ? false : unit.instance.runtime.readVariable(path), readVariableSnapshot: path => path === 'FWH.flow' ? { ...unit.instance.runtime.readVariableSnapshot(path), value: flow } : unit.instance.runtime.readVariableSnapshot(path) } })
+  expect(fed(0.28)).toBe('All eight steam generators are in service.'); expect(fed(0.1)).toBe('All eight steam generators are in service. No water flows to them now.')
+}, 60_000)
+
+test('the card of the reactor and the page beside it count the same list in the same words, and the change of the lead says by which time it goes', async () => {
+  const scene = await runScene(), seen = new Set<string>()
+  // The card asks for the status, the page is told of the object.
+  const asked = async () => { const { plantId: _plant, status: _status, ...projection } = await scene.ask('world.lfr-1.status'); return lfrProjectionSchema.parse(projection) }
+  try {
+    const atPower = await scene.projection(); expect([unitNowHeading(atPower), toLookAt(atPower)]).toEqual(['The unit now', 0]); expect(atPower.lead).not.toContain('All lead, per hour')
+    await scene.send('world.lfr-1.control.write', { path: 'PROT.manualTrip' })
+    // The count changes six times in the first five minutes; at each second both have the same.
+    for (let second = 0; second < 300; second++) { await scene.advance(1_000); const told = await scene.projection(), card = await asked(); expect(card).toEqual(told); seen.add(unitNowHeading(card)) }
+    expect([...seen].sort()).toEqual(['The unit now: 1 to look at', 'The unit now: 2 to look at'])
+    expect((await asked()).lead).toMatch(/That cools all of it by about \d+ °C an hour\. The reading "All lead, per hour" goes by the last five minutes, so the two can differ\. Lead freezes at 327 °C\.$/u)
+  } finally { await scene.close() }
+}, 60_000)
+
+test('a steam generator put back in service says that it fills with steam, on its card, in the box and in the list, until its water comes', async () => {
+  const one = 'Steam generator 3 fills with steam first. That takes 3 to 6 minutes, and no water flows to it until then.'
+  const unit = operate(); unit.run(5); unit.order('SG3.isolate', true); unit.run(60); expect(steamGeneratorsNow(unit.instance)).toEndWith('Isolated: 3.')
+  unit.order('SG3.isolate', false); unit.run(5); expect(steamGeneratorsNow(unit.instance)).toBe(`All eight steam generators are in service. ${one}`)
+  // Reckoned before: 221 s from the full steam pressure. With the water the words go.
+  let second = 5; while (unit.read('SG3.feedFlow') === 0 && second < 400) { expect(steamGeneratorsNow(unit.instance)).toEndWith(one); unit.run(1); second++ }
+  expect(Math.abs(second - 221)).toBeLessThanOrEqual(10); expect(steamGeneratorsNow(unit.instance)).toBe('All eight steam generators are in service.')
+  // After a trip the list says it, as nothing to look at. All eight at once: no water flows, and the one sentence says why.
+  const all = operate(); all.order('PROT.manualTrip', true); all.run(5); for (const each of units) all.order(`SG${each}.isolate`, true)
+  all.run(60); for (const each of units) all.order(`SG${each}.isolate`, false)
+  all.run(5); const eight = 'All eight steam generators fill with steam first. That takes 3 to 6 minutes, and no water flows to them until then.'
+  expect(all.list()[3]).toEqual({ text: `All steam generators are in service. ${eight}`, good: true }); expect(steamGeneratorsNow(all.instance)).toBe(`All eight steam generators are in service. ${eight}`)
+  expect(wronglySaid(all.instance, undefined, all.list())).toEqual([])
+  // The card is told by number.
+  const scene = await runScene()
+  try {
+    await scene.send('world.lfr-1.control.write', { path: 'SG4.isolate', value: true }); await scene.advance(60_000); expect((await scene.projection()).filling).toBeUndefined()
+    await scene.send('world.lfr-1.control.write', { path: 'SG4.isolate', value: false }); await scene.advance(10_000); expect((await scene.projection()).filling).toEqual([4])
+  } finally { await scene.close() }
+}, 60_000)
+
+/** The card's list as the browser gets it: its Svelte file rendered to HTML. */
+plugin({ name: 'svelte', setup: build => { build.onLoad({ filter: /\.svelte$/ }, async ({ path }) => ({ contents: compile(await Bun.file(path).text(), { filename: path, generate: 'server' }).js.code, loader: 'js' })) } })
+
+test('in the card of the reactor what there is to look at stands open, with the reason for a safety function that is not fulfilled, and only what is as it should be is folded', async () => {
+  const { default: CardFacts } = await import('../src/plugins/lfr-1/ui/CardFacts.svelte')
+  const drawn = (facts: ReadonlyArray<Fact>) => {
+    const html = render(CardFacts, { props: { projection: { ...startingProjection, facts: [...facts] }, facts: [...facts] } }).body.replaceAll(/<!--.*?-->/gu, ''), at = html.indexOf('<details')
+    expect(at).toBeGreaterThanOrEqual(0)
+    return { open: html.slice(0, at), folded: html.slice(at) }
+  }
+  // The tile HEAT OUT opens this card. After a trip with all eight isolated it is not green, because of the line about the lead.
+  const unit = operate(); unit.order('PROT.manualTrip', true); unit.run(5); for (const one of units) unit.order(`SG${one}.isolate`, true)
+  unit.run(600); expect(judged(unit.instance, 'heat-removal').status).not.toBe('green')
+  const facts = unit.list(), { open, folded } = drawn(facts), left = facts.filter(({ good }) => !good).length
+  expect(open).toContain('The lead has warmed over the last minutes, and no feedwater flows.'); expect(open).toContain(`>The unit now: ${left} to look at</p>`)
+  for (const { text, good } of facts) { expect((good ? folded : open).includes(text), text).toBe(true); expect((good ? open : folded).includes(text), text).toBe(false) }
+  expect(folded).toContain(`>As it should be: ${facts.length - left}</summary>`)
+  // With nothing to look at the one heading stands on the fold.
+  const calm = drawn(facts.map(fact => ({ ...fact, good: true }))); expect(calm.open.trim()).toBe(''); expect(calm.folded).toContain('>The unit now</summary>')
+}, 60_000)
+
+test('beside the first cause stand the alarms that stood when the trip came, the urgent first and three at most, and none that the trip brought', async () => {
+  const quiet = operate(), named = (unit: typeof quiet) => alarmsAtTrip(unit.instance)
+  quiet.run(5); expect(named(quiet)).toBeUndefined()
+  quiet.order('PROT.manualTrip', true); quiet.run(60); expect([quiet.firstCause(), named(quiet), quiet.alarms()]).toEqual(['Manual reactor trip', 'No alarm stood when the trip came.', ['Turbine tripped']])
+  quiet.reset(); quiet.run(5); expect(named(quiet)).toBeUndefined()
+  // The safety valve's alarm is urgent and the pump's is not, so it goes first, though it came later. "Safety valve open" follows from it. The feedwater valve is found stuck only after the trip.
+  const two = operate(), both = 'When the trip came, these alarms stood: "SG 5 safety valve stuck" and "Lead pump 3 stopped".'
+  two.order('LP3.run', false); two.run(10); two.order('SG5.safetyValveSticks', true); two.run(20); expect(two.alarms()).toContain('Safety valve open')
+  two.order('SG1.feedValveSticks', true); two.order('PROT.manualTrip', true); two.run(30)
+  expect(named(two)).toBe(both); expect(two.alarms()).toContain('Feed valve 1 stuck')
+  // It is about that moment, also when an alarm has gone since, and when it has come again.
+  two.order('LP3.run', true); two.run(30); expect(two.alarms()).not.toContain('Lead pump 3 stopped'); expect(named(two)).toBe(both)
+  two.order('LP3.run', false); two.run(10); expect(two.alarms()).toContain('Lead pump 3 stopped'); expect(named(two)).toBe(both)
+  // The protection forgets the oldest of a thousand comings and goings: then nothing is made up.
+  const { protection } = two.instance, kept = protection.snapshot(), tripMs = kept.trips.find(({ firstOut }) => firstOut)!.lastActiveElapsedMs!
+  expect(alarmsAtTrip({ protection: { ...protection, snapshot: () => ({ ...kept, history: kept.history.filter(({ elapsedMs }) => elapsedMs > tripMs) }) } })).toBe('Which alarms stood when the trip came is no longer known.')
+  // With the grid the buses go: what follows from an alarm is left out, here the pumps under their bus.
+  const dark = operate(); dark.order('GRID.lost', true); dark.run(10)
+  expect([dark.firstCause(), named(dark)]).toEqual(['Lead pumps slow', 'When the trip came, these alarms stood: "Grid lost", "Bus A without power", "Bus B without power" and 1 more.'])
+  // Agents read it where they read the first cause.
+  const scene = await runScene()
+  try {
+    await scene.send('world.lfr-1.control.write', { path: 'LP3.run', value: false }); await scene.advance(10_000); await scene.send('world.lfr-1.control.write', { path: 'PROT.manualTrip' }); await scene.advance(5_000)
+    expect(await scene.ask('world.lfr-1.status')).toMatchObject({ firstCause: 'Manual reactor trip', stoodAtTrip: 'When the trip came, this alarm stood: "Lead pump 3 stopped".' })
+  } finally { await scene.close() }
+}, 60_000)
+
+test('after a trip the list says which steam generators are isolated, and it is something to look at where no alarm that stands names a fault', () => {
+  const unit = operate(), fact = () => unit.list()[3], inService = { text: 'All steam generators are in service.', good: true }
+  unit.order('PROT.manualTrip', true); unit.run(60); expect(fact()).toEqual(inService)
+  for (const one of [1, 2, 3, 4]) unit.order(`SG${one}.isolate`, true)
+  unit.run(5); expect(fact()).toEqual({ text: 'Steam generators 1, 2, 3 and 4 are being isolated.', good: true })
+  unit.run(30); expect(fact()).toEqual({ text: 'Steam generators 1, 2, 3 and 4 are isolated, and no alarm that stands names a fault in them.', good: false }); expect(wronglySaid(unit.instance, undefined, unit.list())).toEqual([])
+  // Where an alarm has found a fault it stays isolated: by itself with a broken tube, by hand with a feedwater valve or a safety valve that sticks.
+  const broken = operate(), stuck = operate()
+  broken.order('SG3.tubeBroken', true); broken.order('PROT.manualTrip', true); broken.run(60); expect(broken.alarms()).toContain('SG 3 tube broken')
+  expect(broken.list()[3]).toEqual({ text: 'Steam generator 3 is isolated because of a broken tube.', good: true }); expect(wronglySaid(broken.instance, undefined, broken.list())).toEqual([])
+  stuck.order('SG1.feedValveSticks', true); stuck.order('SG5.safetyValveSticks', true); stuck.order('PROT.manualTrip', true); stuck.run(20)
+  for (const one of [1, 5]) stuck.order(`SG${one}.isolate`, true)
+  stuck.run(40); expect(stuck.alarms()).toEqual(expect.arrayContaining(['SG 1 off, valve stuck', 'SG 5 safety valve stuck']))
+  const found = 'Steam generator 1 is isolated because of a stuck feedwater valve. Steam generator 5 is isolated because of a stuck safety valve.'
+  expect(stuck.list()[3]).toEqual({ text: found, good: true }); expect(wronglySaid(stuck.instance, undefined, stuck.list())).toEqual([])
+  stuck.order('SG6.isolate', true); stuck.run(30)
+  expect(stuck.list()[3]).toEqual({ text: `Steam generator 6 is isolated, and no alarm that stands names a fault in it. ${found}`, good: false }); expect(wronglySaid(stuck.instance, undefined, stuck.list())).toEqual([])
+  const all = operate(); all.order('PROT.manualTrip', true); all.run(5); for (const one of units) all.order(`SG${one}.isolate`, true)
+  all.run(30); expect(all.list()[3]).toEqual({ text: 'All eight steam generators are isolated, and no alarm that stands names a fault in them.', good: false }); expect(wronglySaid(all.instance, undefined, all.list())).toEqual([])
 }, 60_000)
 
 test('in the exercise about steam in the gas the alarm comes twice, first from the meter and then from a tube, and nothing that is shown says which', async () => {
@@ -614,12 +730,14 @@ test('a save with an unknown field, or of another version of the plant, is refus
 })
 
 test('where one thing has room, it is what cannot wait: a fault\'s own order before the trip that merely stands, and nothing that is not so', async () => {
-  const names = ['rods', 'power', 'pumps', 'lead', 'hours', 'fuel', 'dampers', 'trip'], list = (...bad: string[]): ReadonlyArray<Fact> => names.map(text => ({ text, good: !bad.includes(text) }))
+  const names = ['rods', 'power', 'pumps', 'steam generators', 'lead', 'hours', 'fuel', 'dampers', 'trip'], list = (...bad: string[]): ReadonlyArray<Fact> => names.map(text => ({ text, good: !bad.includes(text) }))
   const ask = (title: string, urgent: boolean, atOnce = false) => ({ title, text: `${title}!`, urgent, atOnce })
   const quiet = ask('quiet', false), urgent = ask('urgent', true), quick = ask('quick', true, true), said = (one: ReturnType<typeof ask>) => ({ title: one.title, text: one.text })
   for (const [facts, asks, first] of [
     [list('trip'), [], { text: 'trip' }], [list('trip'), [quiet], { text: 'trip' }], [list('trip'), [urgent], said(urgent)], [list('lead', 'trip'), [urgent], { text: 'lead' }], [list('lead', 'trip'), [urgent, quick], said(quick)],
     [list('rods', 'lead'), [quick], { text: 'rods' }], [list('pumps', 'trip'), [urgent], { text: 'pumps' }], [list(), [], undefined], [undefined, [], undefined], [undefined, [urgent, quiet], said(urgent)],
+    // One that leaks a little stays isolated for days: it hides nothing that comes meanwhile, but goes before the trip.
+    [list('steam generators', 'dampers', 'trip'), [quiet], { text: 'dampers' }], [list('steam generators', 'trip'), [urgent], said(urgent)], [list('steam generators', 'trip'), [quiet], { text: 'steam generators' }],
   ] as const) expect(firstThing(facts, asks)).toEqual(first)
 
   const scene = await runScene()

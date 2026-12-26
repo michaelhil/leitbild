@@ -77,7 +77,7 @@ export const tankPa = ({ waterKg, waterC, gasMol }: CoverGas['tank']): number =>
 
 /** Full power, steady. */
 export const startGas = (hotC: number, coldC: number): CoverGas => {
-  const gasC = gasTemperature(hotC, coldC), all = valueOf('coverGasMpa') * 1e6 * valueOf('coverGasM3') / (gasConstant * (gasC + kelvin)), waterKg = valueOf('reliefWaterM3') * 1_000, waterC = 25
+  const gasC = gasTemperature(hotC, coldC), all = valueOf('coverGasMpa') * 1e6 * valueOf('coverGasM3') / (gasConstant * (gasC + kelvin)), waterKg = valueOf('reliefWaterM3') * 1_000, waterC = roomC
   return {
     argonMol: all * (1 - 25e-6), steamMol: all * 20e-6, hydrogenMol: all * usualHydrogenPpm * 1e-6, nitrogenMol: 0, gasC, storeKg: valueOf('argonStoreKg'), supplyGPerS: 0, ventGPerS: 0, reliefKgPerS: 0, airKg: 0,
     discsBurst: [false, false], moistureOffPpm: 0, moisturePpm: 20, hydrogenPpm: usualHydrogenPpm, nitrogenPpm: 0, tank: { waterKg, waterC, gasMol: roomPa * tankGasM3(waterKg) / (gasConstant * (waterC + kelvin)) },
@@ -125,6 +125,9 @@ const relieve = (gas: CoverGas, meanLeadC: number, seconds: number): CoverGas =>
   return now
 }
 
+/** The tank has no cooling but the air of the room, which is as warm as its water was at the start. */
+const roomC = 25
+const cooled = (tank: CoverGas['tank'], seconds: number): CoverGas['tank'] => ({ ...tank, waterC: tank.waterC + (roomC - tank.waterC) * valueOf('reliefTankLossKwPerK') * seconds / (tank.waterKg * 4.19) })
 /** Steam from an emptied unit condenses in the tank. */
 const emptied = (tank: CoverGas['tank'], { blownKgPerS, blownKw }: GasTask, seconds: number): CoverGas['tank'] => {
   if (blownKgPerS <= 0) return tank
@@ -149,7 +152,7 @@ export const stepGas = (from: CoverGas, task: GasTask, seconds: number): CoverGa
     supplyGPerS: supplyMolPerS * argonG, ventGPerS: ventMolPerS * argonG,
   }
   const mixedPa = pressurePa(mixed, task.meanLeadC), discsBurst = mixed.discsBurst.map((burst, disc) => burst || mixedPa > discsPa[disc]!)
-  const vented = discsBurst.includes(true) ? relieve({ ...mixed, discsBurst }, task.meanLeadC, seconds) : mixed, gas = { ...vented, tank: emptied(vented.tank, task, seconds) }
+  const vented = discsBurst.includes(true) ? relieve({ ...mixed, discsBurst }, task.meanLeadC, seconds) : mixed, gas = { ...vented, tank: cooled(emptied(vented.tank, task, seconds), seconds) }
   endWhereItBreaks(gas, task.meanLeadC)
   const mol = allMol(gas), follows = seconds / (valueOf('gasMonitorLagS') + seconds)
   return {

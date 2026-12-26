@@ -2,14 +2,17 @@
   import { X } from 'lucide-svelte'
   import { openComponentWindow } from '../../../ui/component-window.ts'
   import { runOnMount } from '../../../ui/svelte-lifecycle.svelte.ts'
+  import { valueOf } from '../plant/values.ts'
 
   // What this plant is, for a person who knows a water-cooled one: what is missing here on purpose and why, and what
   // the model does not calculate. The wiki holds the whole (world/plugins/lfr-1).
   const { label, close }: { readonly label: string; readonly close: () => void } = $props()
 
   const wiki = `/wiki?${new URLSearchParams({ path: 'world/plugins/lfr-1/index.md' })}`
+  const celsius = (name: 'leadFreezingC' | 'coreOutletC' | 'coldLeadAlarmC' | 'hotStandbyAlarmC'): string => `${Math.round(valueOf(name))} °C`
   const special: ReadonlyArray<readonly [string, string]> = [
-    ['Lead freezes at 327 °C.', 'The steel suffers above about 550 °C. After a trip the lead must stay between the two, for days.'],
+    // The steel's own limit is a published one, for the temperature at which lead leaves the core at full power.
+    [`Lead freezes at ${celsius('leadFreezingC')}.`, `The steel stands about ${celsius('coreOutletC')} for long, as at full power, and suffers above it. After a trip the unit warns well before either: below ${celsius('coldLeadAlarmC')} and above ${celsius('hotStandbyAlarmC')}. The lead must stay between these two, for days.`],
     ['Feedwater must be hotter than freezing lead.', 'That is why the last heater, with live steam, brings it to 340 °C.'],
     ['Losing the turbine does not stop the reactor.', 'It runs back to half power, and the steam goes to the condenser.'],
   ]

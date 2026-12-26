@@ -3,7 +3,7 @@ import { commandResultSchema, objectIdSchema } from '../../core/model/index.ts'
 import { defineObservationCapability } from '../../core/observation/capabilities.ts'
 import { defineSimulationCommandCapability, defineSimulationQueryCapability } from '../../simulation/capabilities.ts'
 import type { SimulationCapability } from '../../simulation/protocol.ts'
-import { lfrControls, lfrControlWriteId, lfrEventId, lfrEvents, lfrLogSheetId, lfrOperationsLogId, lfrProjectionSchema, lfrSignalsReadId, lfrStatusId, lfrTripResetId, type LfrControl, type LfrEventId } from './model.ts'
+import { lfrControls, lfrControlWriteId, lfrEventId, lfrEvents, lfrEventsLogId, lfrLogSheetId, lfrOperationsLogId, lfrProjectionSchema, lfrSignalsReadId, lfrStatusId, lfrTripResetId, type LfrControl, type LfrEventId } from './model.ts'
 import { signalReferenceSchema } from './plant-kit.ts'
 import { lfrProcedureQueryIds } from './procedures.ts'
 import { operationSchema, sheetLineSchema } from './sim/saves.ts'
@@ -53,7 +53,7 @@ export const lfrCapabilities: ReadonlyArray<SimulationCapability> = [
   defineSimulationQueryCapability({
     id: lfrStatusId,
     title: 'Read LFR-01 status',
-    description: 'What an LFR-01 unit is doing: running or stopped (with the reason), whether a trip stands and what caused it first, how many alarms stand, and its leading values.',
+    description: 'What an LFR-01 unit is doing: running or stopped (with the reason), whether a trip stands, what caused it first and which alarms stood when it came, how many alarms stand now, and its leading values.',
     input: plantInputSchema,
     output: z.object({ plantId: z.string(), status: z.string() }).extend(lfrProjectionSchema.shape).strict(),
     inspectObjectIds: namesPlant,
@@ -112,9 +112,18 @@ export const lfrCapabilities: ReadonlyArray<SimulationCapability> = [
   defineSimulationQueryCapability({
     id: lfrOperationsLogId,
     title: 'Read the LFR-01 operations log',
-    description: 'What people and AI agents did to an LFR-01 unit, the latest first: when, who, on what and which order. It keeps the last 64.',
+    description: 'What people and AI agents did to an LFR-01 unit, the latest first: when, who, on what and which order. It keeps the latest, 64 at most. What an instructor lets happen does not stand in it.',
     input: plantInputSchema,
     output: z.object({ plantId: z.string(), operations: z.array(operationSchema) }).strict(),
+    inspectObjectIds: namesPlant,
+  }),
+  defineSimulationQueryCapability({
+    id: lfrEventsLogId,
+    title: 'Read what an instructor let happen to LFR-01',
+    description: 'What persons let happen to an LFR-01 unit from the instructor\'s window, the latest first, with the scene\'s time. Events of the scene itself do not stand in it. For a person.',
+    audience: 'persons',
+    input: plantInputSchema,
+    output: z.object({ plantId: z.string(), events: z.array(operationSchema.pick({ id: true, at: true }).extend({ label: z.string() }).strict()) }).strict(),
     inspectObjectIds: namesPlant,
   }),
   defineSimulationQueryCapability({

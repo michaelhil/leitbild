@@ -2,7 +2,7 @@ import { heldWords, hoursWords, mixesForH, mixesWords, noneInSight, ordinaryWord
 import { numberText } from '../../core/observation/model.ts'
 import { evaluateCondition, operatingMode, type PlantInstance, type VariablePath } from './plant-kit.ts'
 import { afterTripProcedures, celsius, dampersGoodForH, dampersHoldFromH, heatersAgainstAir, leadStates, partTooHotAlarm, type LeadState } from './plant/after-trip.ts'
-import { lfrControls, whoSet, type NumberControl } from './model.ts'
+import { fillsWords, lfrControls, named, whoSet, type NumberControl } from './model.ts'
 import { units } from './plant/graph.ts'
 import { valueOf } from './plant/values.ts'
 
@@ -28,9 +28,6 @@ export const leadState = ({ plant, runtime }: PlantInstance): LeadState | undefi
 /** Whether part of the core has ever got too little lead: whatever tripped the reactor then, and also after a reset, what kept the lead from it may still be there. */
 export const partWasTooHot = ({ protection }: { readonly protection: NonNullable<PlantInstance['protection']> }): boolean => (protection.snapshot().rules.find(({ ruleId }) => ruleId === partTooHotAlarm)?.firedCount ?? 0) > 0
 
-/** "1", "1 and 3", "1, 3 and 5". */
-const named = (numbers: ReadonlyArray<number>): string => numbers.length < 2 ? numbers.join('') : `${numbers.slice(0, -1).join(', ')} and ${numbers.at(-1)}`
-
 const power = (read: Read): Fact => {
   const dead = (['A', 'B'] as const).filter(bus => read(`BUS${bus}.energized`) !== 1)
   return { text: dead.length === 0 ? 'Both buses have power.' : dead.length > 1 ? 'No bus has power.' : `Bus ${dead[0]} has no power.`, good: dead.length === 0 }
@@ -41,6 +38,25 @@ const pumps = (read: Read): Fact => {
   const off = beside.length === 0 ? '' : ` Lead ${many(beside)} ${named(beside)} ${beside.length > 1 ? 'stand' : 'stands'} beside a broken tube.`
   const text = stand.length === 0 ? 'All lead pumps run.' : stand.length === units.length ? 'No lead pump runs.' : others.length === 0 ? 'All other lead pumps run.' : `Lead ${many(others)} ${named(others)} ${others.length > 1 ? 'stand' : 'stands'}.`
   return { text: `${text}${off}`, good: others.length === 0 }
+}
+/** What can be wrong with one steam generator so that it has to stay isolated: the reading that its own alarm watches. */
+const isolatedFor = [['tubeBreak', 'a broken tube'], ['stuckBehindSecond', 'a stuck feedwater valve'], ['safetyValveStuck', 'a stuck safety valve']] as const
+/**
+ * Which steam generators are isolated, and why, as far as an alarm that stands says it. One without such a reason is worth a
+ * look, whoever isolated it: it takes no heat, and nothing puts it back. After a search for a small leak that is the one
+ * that leaks: the plant does not know it, only the crew does.
+ */
+const steamGenerators = (read: Read): Fact => {
+  const off = units.filter(unit => read(`SG${unit}.isolated`) === 1), shutting = units.filter(unit => read(`SG${unit}.isolate`) === 1 && !off.includes(unit))
+  const why = (unit: number): string => isolatedFor.filter(([path]) => read(`SG${unit}.${path}`) === 1).map(([, words]) => words).join(' and ')
+  const others = off.filter(unit => why(unit) === ''), many = (some: ReadonlyArray<number>): string => some.length === units.length ? 'All eight steam generators are' : some.length > 1 ? `Steam generators ${named(some)} are` : `Steam generator ${named(some)} is`
+  const said = [
+    ...(others.length === 0 ? [] : [`${many(others)} isolated, and no alarm that stands names a fault in ${others.length > 1 ? 'them' : 'it'}.`]),
+    ...off.filter(unit => !others.includes(unit)).map(unit => `Steam generator ${unit} is isolated because of ${why(unit)}.`),
+    ...(shutting.length === 0 ? [] : [`${many(shutting)} being isolated.`]),
+  ]
+  const filling = units.filter(unit => read(`SG${unit}.filling`) === 1)
+  return { text: [...(said.length === 0 ? ['All steam generators are in service.'] : said), ...(filling.length === 0 ? [] : [fillsWords(filling)])].join(' '), good: others.length === 0 }
 }
 /** Cold in one place and too hot in the pool: both are said. */
 const lead = (read: Read, state: LeadState): Fact => ({ text: (state === leadStates.freezing || state === leadStates.cold) && read('COLD.temperature') > valueOf('hotStandbyAlarmC') ? `${state.meaning} ${leadStates.tooHot.meaning}` : state.meaning, good: state.good })
@@ -101,7 +117,7 @@ export const factsNow = (instance: Pick<PlantInstance, 'plant' | 'runtime'>, sta
   const limit = hours(read, shutDownForH)
   return [
     { text: rodsIn ? 'Both banks of shutdown rods are in.' : 'A bank of shutdown rods is not in.', good: rodsIn },
-    power(read), pumps(read), lead(read, state), limit, fuel(read, partWasTooHot), air(instance, read, shutDownForH), trip(read),
+    power(read), pumps(read), steamGenerators(read), lead(read, state), limit, fuel(read, partWasTooHot), air(instance, read, shutDownForH), trip(read),
   ]
 }
 
@@ -115,7 +131,7 @@ export const factsOfStart = ({ runtime }: Pick<PlantInstance, 'runtime'>): Reado
   const byHand = read('CORE.rodsAutomatic') !== 1, neutrons = read('CORE.wideRange'), late = neutrons >= 0.3, most = valueOf(late ? 'startupRateLate' : 'startupRateCareful'), tooQuick = byHand && rate > most, unheld = byHand && neutrons >= 1, hot = !isStarting({ runtime })
   return [
     { text: inside.length === 0 ? 'Both banks of shutdown rods are out.' : `${inside.map(({ name, outPercent }) => `The ${name} is ${outPercent} % out.`).join(' ')} ${draws ? 'The drives draw them out, one bank after the other.' : 'The drives hold them there.'}`, good: true },
-    power(read), pumps(read),
+    power(read), pumps(read), steamGenerators(read),
     { text: `The regulating rods are ${read('CORE.rodPosition').toFixed(1)} % withdrawn, ${read('CORE.rodsAutomatic') === 1 ? 'on automatic' : 'by hand'}.${stopped ? ' They were stopped, because the neutrons rose too fast.' : ''}${unheld ? ' So nothing but a hand holds the warming. From 1 % power on they can go on automatic.' : ''}`, good: !stopped && !unheld },
     { text: `${counts({ runtime }) ? `The low-range count is ${Math.round(read('CORE.sourceRange'))} a second. ` : ''}Neutron power is ${numberText(read('CORE.wideRange'), '%', undefined, true)} %. ${Math.abs(rate) < 0.01 ? 'It hardly changes.' : `It ${rate > 0 ? 'rises' : 'falls'} by ${Math.abs(rate).toFixed(2)} powers of ten a minute.`}${tooQuick ? ` ${late ? 'From 0.3 % power on the' : 'The'} limit of the procedure is ${most}.` : ''}`, good: !tooQuick },
     read('CORE.measuredAtOutlet') !== 1 ? { text: `No thermometer at the core outlet gives a reading. The coldest lead is at ${Math.round(read('COLD.coldestLead'))} °C.`, good: false }
@@ -133,13 +149,16 @@ export const procedureNow = (read: Read, shutDownForH: number, leadIsFit: boolea
     : read('CORE.starting') === 1 || read('CORE.tripOrder') !== 1 && leadIsFit ? afterTripProcedures.start : afterTripProcedures.trip
 
 export interface Ask { readonly title: string; readonly text: string; readonly urgent: boolean; /** Quicker than any fact of the list. */ readonly atOnce: boolean }
+/** Where the fact about the steam generators stands, in both lists. */
+const steamGeneratorsAt = 3
 /**
  * What to show where there is room for one thing. After a trip: the rods, then an alarm that cannot wait, then the first
- * fact that is not as it should be, an urgent alarm before the trip that merely stands.
+ * fact that is not as it should be, an urgent alarm before the trip that merely stands. Before that trip, and after all
+ * else, a steam generator that is isolated: one that leaks a little stays so for days, and would hide what comes meanwhile.
  */
 export const firstThing = (facts: ReadonlyArray<Fact> | undefined, asks: ReadonlyArray<Ask>): { readonly title?: string; readonly text: string } | undefined => {
   const alarm = (ask: Ask | undefined) => ask === undefined ? undefined : { title: ask.title, text: ask.text }
   if (facts === undefined) return alarm(asks[0])
   const off = (some: ReadonlyArray<Fact>) => { const fact = some.find(({ good }) => !good); return fact === undefined ? undefined : { text: fact.text } }
-  return off(facts.slice(0, 1)) ?? alarm(asks.find(({ atOnce }) => atOnce)) ?? off(facts.slice(1, -1)) ?? alarm(asks.find(({ urgent }) => urgent)) ?? off(facts)
+  return off(facts.slice(0, 1)) ?? alarm(asks.find(({ atOnce }) => atOnce)) ?? off(facts.slice(1, -1).filter(fact => fact !== facts[steamGeneratorsAt])) ?? alarm(asks.find(({ urgent }) => urgent)) ?? off(facts)
 }

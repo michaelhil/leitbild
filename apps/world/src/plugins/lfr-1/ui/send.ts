@@ -2,7 +2,7 @@ import type { SceneId } from '../../../core/model/index.ts'
 import { invokeSceneCapability } from '../../../ui/scene-client.ts'
 import { invokeWorld } from '../../../ui/workspace-capability-client.ts'
 import { activeWorkspaceId } from '../../../ui/workspace-context.ts'
-import { lfrEventId } from '../model.ts'
+import { lfrEventId, lfrEventsLogId } from '../model.ts'
 
 export interface Answer { readonly text: string; readonly refused: boolean }
 
@@ -16,6 +16,11 @@ export const send = async (sceneId: SceneId, plantId: string, capabilityId: stri
     return { text: `${done} failed: ${error instanceof Error ? error.message : String(error)}`, refused: true }
   }
 }
+
+export interface Happened { readonly id: string; /** The scene's time. */ readonly at: string; readonly label: string }
+/** What was let happen to a unit, the latest first. For persons only too. */
+export const whatHappened = async (sceneId: SceneId, plantId: string): Promise<ReadonlyArray<Happened>> =>
+  (await invokeWorld<{ readonly events: ReadonlyArray<Happened> }>(lfrEventsLogId, { plantId }, { workspaceId: activeWorkspaceId(), sceneId })).events
 
 /** Lets one thing happen to a unit, from the instructor's window. That is for persons only, so this call says that a person makes it. */
 export const letHappen = async (sceneId: SceneId, plantId: string, event: { readonly id: string; readonly label: string }): Promise<Answer> => {

@@ -41,6 +41,9 @@ const live = (read: Read, bus: 'A' | 'B'): boolean => read(`BUS${bus}.energized`
 const noPower = (read: Read): boolean => !live(read, 'A') && !live(read, 'B')
 const running = (read: Read): ReadonlyArray<number> => units.filter(unit => read(`LP${unit}.driven`) === 1)
 const broken = (read: Read, unit: number): boolean => read(`SG${unit}.tubeBreak`) === 1
+/** What an alarm of one steam generator can find wrong with it for good. */
+const foundIn = { 'broken tube': 'tubeBreak', 'stuck feedwater valve': 'stuckBehindSecond', 'stuck safety valve': 'safetyValveStuck' }
+const unfound = (read: Read, unit: number): boolean => Object.values(foundIn).every(path => read(`SG${unit}.${path}`) !== 1)
 const leaking = (read: Read): boolean => units.some(unit => read(`SG${unit}.tubeLeaks`) === 1 || read(`SG${unit}.tubeBroken`) === 1)
 const numbers = (text: string): ReadonlyArray<number> => [...text.matchAll(/\d+/gu)].map(([one]) => Number(one))
 const near = (shown: number, is: number, by = 0.51): boolean => Math.abs(shown - is) <= by
@@ -58,6 +61,7 @@ export const claims: ReadonlyArray<readonly [RegExp, Check]> = [
   // Titles.
   [/^Shut down, lead close to freezing$|^Lead near freezing\.?$/u, read => read('COLD.coldestLead') < 350 || coldestTube(read) <= 335],
   [/^(?:Shut down, l|L)ead too cold$/u, read => read('COLD.coldestLead') < 380], [/^(?:Shut down, l|L)ead too hot$/u, read => read('COLD.temperature') > 480], [/^Lead too hot after the trip\.$|^Lead outside the hot pool is above 480 °C\.$/u, read => read('COLD.hottestLead') > 480],
+  [/^Cold pool too hot after the trip\.$|^The cold pool is above 480 °C: all of its lead, and not only some behind the steam generators\.$/u, read => read('COLD.temperature') > 480], [/^After a trip at low load that lasts up to two hours, while feedwater cools it\.$/u, always],
   [/^(?:Shut down, lead c|C|Lead c)ools too fast\.?$/u, read => read('COLD.changePerHour') < -45], [/^(?:Shut down, lead g|G)ets too cool$/u, read => read('COLD.temperature') < 390 && read('COLD.changePerHour') < -10],
   [/^(?:Shut down, lead at )?380 to 410 °C$/u, read => read('COLD.temperature') >= 380 && read('COLD.temperature') <= 410], [/^(?:Shut down, lead cools|Lead cools)$|^The lead has cooled over the last minutes\.$/u, read => read('COLD.changePerHour') <= -1],
   [/^Shut down, lead hardly warms or cools$|^Hardly changes$|^The lead has warmed or cooled by less than 1 °C an hour over the last minutes\.$/u, read => Math.abs(read('COLD.changePerHour')) < 1],
@@ -72,12 +76,20 @@ export const claims: ReadonlyArray<readonly [RegExp, Check]> = [
   [/^All lead pumps run\.$/u, read => running(read).length === 8], [/^No lead pump runs\.$/u, read => running(read).length === 0], [/^All other lead pumps run\.$/u, read => units.every(unit => running(read).includes(unit) !== broken(read, unit))],
   [/^Lead pumps? ([\d, and]+) stands?\.$/u, (read, [, some]) => String(numbers(some!)) === String(units.filter(unit => !running(read).includes(unit) && !broken(read, unit)))],
   [/^Lead pumps? ([\d, and]+) stands? beside a broken tube\.$/u, (read, [, some]) => String(numbers(some!)) === String(units.filter(unit => !running(read).includes(unit) && broken(read, unit)))],
+  // Just back in service: that it fills, and that it gets no water meanwhile.
+  [/^(?:Steam generators? ([\d, and]+)|All eight steam generators) fills? with steam first\.$/u, (read, [, some]) => String(some === undefined ? units : numbers(some)) === String(units.filter(unit => read(`SG${unit}.filling`) === 1))],
+  [/^That takes 3 to 6 minutes, and no water flows to (?:it|them) until then\.$/u, read => units.some(unit => read(`SG${unit}.filling`) === 1) && units.every(unit => read(`SG${unit}.filling`) !== 1 || read(`SG${unit}.feedFlow`) === 0)],
+  [/^All steam generators are in service\.$/u, read => units.every(unit => read(`SG${unit}.isolated`) !== 1 && read(`SG${unit}.isolate`) !== 1)],
+  [/^All eight steam generators are isolated, and no alarm that stands names a fault in them\.$/u, read => units.every(unit => read(`SG${unit}.isolated`) === 1 && unfound(read, unit))],
+  [/^Steam generators? ([\d, and]+) (?:is|are) isolated, and no alarm that stands names a fault in (?:it|them)\.$/u, (read, [, some]) => String(numbers(some!)) === String(units.filter(unit => read(`SG${unit}.isolated`) === 1 && unfound(read, unit)))],
+  [/^Steam generator (\d) is isolated because of (?:a (broken tube)|a (stuck feedwater valve)|a (stuck safety valve)|and| )+\.$/u, (read, [all, unit]) => read(`SG${unit}.isolated`) === 1 && (Object.entries(foundIn) as Array<[string, string]>).every(([words, path]) => all.includes(words) === (read(`SG${unit}.${path}`) === 1))],
+  [/^Steam generators? ([\d, and]+) (?:is|are) being isolated\.$|^All eight steam generators are being isolated\.$/u, (read, [, some]) => String(some === undefined ? units : numbers(some)) === String(units.filter(unit => read(`SG${unit}.isolate`) === 1 && read(`SG${unit}.isolated`) !== 1))],
   [/^Somewhere lead is below 350 °C or a tube at 335 °C or less, and lead freezes at 327 °C\.$/u, read => read('COLD.coldestLead') < 350 || coldestTube(read) <= 335], [/^Somewhere lead is below 380 °C, and it freezes at 327 °C\.$/u, read => read('COLD.coldestLead') < 380],
   [/^The lead in the cold pool is above 480 °C\.$/u, read => read('COLD.temperature') > 480], [/^The lead has cooled by more than 45 °C an hour over the last minutes\.$/u, read => read('COLD.changePerHour') < -45],
   [/^The lead in the cold pool is below 390 °C, and all lead has cooled by more than 10 °C an hour over the last minutes\.$/u, read => read('COLD.temperature') < 390 && read('COLD.changePerHour') < -10],
   [/^The lead in the cold pool is between 380 °C and 410 °C\.$/u, read => read('COLD.temperature') >= 380 && read('COLD.temperature') <= 410], [/^The lead in the cold pool is at 410 °C or less\.$/u, read => read('COLD.temperature') <= 410],
   [/^The coldest lead is past the cold limit \(380 °C\)\.$/u, read => read('COLD.coldestLead') < 380], [/^The hottest lead outside the hot pool is past the hot limit \(480 °C\)\.$/u, read => read('COLD.hottestLead') > 480],
-  [/^In the first half hour after a trip hot lead still mixes with the rest, and the hours to a limit are not known yet\.$|^In an ordinary trip that lasts up to three minutes\.$/u, always],
+  [/^In the first half hour after a trip hot lead still mixes with the rest, and the hours to a limit are not known yet\.$|^In an ordinary trip that lasts up to three minutes\.$|^After a trip from hotter lead, or with a steam generator isolated, it lasts longer: up to two hours, while feedwater flows\.$/u, always],
   [/^With all settings as they are, the lead is reckoned to stay between its limits, 380 and 480 °C, for four days\.$/u, read => read('COLD.hoursToCold') === 99 && read('COLD.hoursToHot') === 99 && read('COLD.coldestLead') >= 380 && read('COLD.hottestLead') <= 480],
   [/^With all settings as they are, the lead is reckoned to get too cold \(380 °C\) in (.+)\.$/u, (read, [, said]) => read('COLD.hoursToCold') < read('COLD.hoursToHot') && hoursFit(said!, read('COLD.hoursToCold'))],
   [/^With all settings as they are, the lead is reckoned to get too hot \(480 °C\) in (.+)\.$/u, (read, [, said]) => read('COLD.hoursToHot') < read('COLD.hoursToCold') && hoursFit(said!, read('COLD.hoursToHot'))],
@@ -166,7 +178,7 @@ export const claims: ReadonlyArray<readonly [RegExp, Check]> = [
   [/^If not, too much argon comes in: the vent just carries it off, and the bottles last about 11 hours\.$/u, read => leaking(read) || read('VESSEL.argonSupply') === 100 && read('VESSEL.coverGasPressure') < 113_000],
   [/^Gas pressure low\.$/u, read => read('VESSEL.coverGasPressure') < 1e6 * valueOf('coverGasLowMpa') + 1], [/^Below the pressure outside, air gets in at the seals, and its oxygen goes into the lead\.$|^Bring back the argon supply, or cool more slowly\.$/u, always],
   [/^Sea pump ([AB]) stopped\.$/u, (read, [, pump]) => read(`SP.${pump!.toLowerCase()}Stands`) === 1], [/^With one pump the condenser gets warmer\.$|^With none it takes steam for less than a minute: then the turbine and, at power, the reactor trip\.$/u, always],
-  [/^Turbine tripped\.$/u, read => read('TG.tripped') === 1], [/^Steam can go to the condenser by the bypass while that holds its vacuum\.$|^If the reactor is on, it stays on, at no more than half power: find the cause, reset the trip, and the turbine takes the load again\.$|^After a reactor trip the turbine stays off\.$/u, always],
+  [/^Turbine tripped\.$/u, read => read('TG.tripped') === 1], [/^Steam can go to the condenser by the bypass while that holds its vacuum\.$|^If the reactor is on, it stays on, at no more than half power: find the cause, reset the trip, and the turbine takes the load again\.$|^Without steam it trips by itself, after half a minute without power\.$|^After a reactor trip the turbine stays off\.$/u, always],
 ]
 
 export const sentences = (text: string): ReadonlyArray<string> => text.split(/(?<=[.!?])\s+(?=[A-Z"0-9])/u)

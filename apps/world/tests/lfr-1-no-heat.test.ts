@@ -23,8 +23,15 @@ test.each([[57.8, 8], [15, 6]])('all eight isolated at %p MW: the reactor trips 
   // (Before the first run 7 to 9 s were expected at both; at 15 MW 6 were read, because its short way had been forgotten.)
   within(trips(unit, 60), tripS, 1); expect(unit.firstCause()).toBe(lost)
   // 140 MW for these seconds, into 0.27 GJ for each degree, are 4 °C, and the lead before the core is as cold as it was: the hottest cladding, 576 °C, gains less than that.
-  let called = false
-  unit.run(3_600, () => { cladding = Math.max(cladding, unit.read('CORE.claddingTemperature')); called ||= unit.alarms().includes(alarm) })
+  let called = false, second = 0, past = 0, far = 0, beside = 0
+  unit.run(3_600, () => {
+    second++; cladding = Math.max(cladding, unit.read('CORE.claddingTemperature')); called ||= unit.alarms().includes(alarm)
+    // The whole pool too hot: the alarm waits ten seconds and not five minutes; and while it stands, "near the limit" stands under it and not beside it.
+    if (past === 0 && unit.is('COLD.hoursReckoned') && unit.read('COLD.temperature') > 480) past = second
+    if (far === 0 && unit.alarms().includes('Cold pool too hot after the trip')) far = second
+    if (/(?:Lead|Cold pool) too hot after/u.test(unit.lines().join()) && unit.lines().some(line => line.startsWith('Lead near hot limit'))) beside++
+  })
+  expect(beside).toBe(0); if (loadMw > 57) { expect(past).toBeGreaterThan(0); within(far - past, 10, 1) }
   expect(cladding).toBeLessThan(583); expect(called).toBe(false); expect(unit.procedure()).toBe('LFR01-TRIP')
   // Read from the run, not foretold: 485 was expected and 497 read, and the number does not change again. The heat of that hour, from the run's own record, in GJ: made in the
   // core 10.93, given by the hot fuel 0.97, taken by the steam generators 0.76 and by the air 2.83. That leaves 8.31 for the lead, 33.0 °C at 0.252 for each degree; its mean
@@ -65,6 +72,9 @@ test('rods put in by hand at 15 MW: cold lead gives wet steam, all eight isolate
   expect([1, 2, 3, 4, 5, 6, 7, 8].every(one => unit.is(`SG${one}.isolate`))).toBe(true)
   const title = unit.instance.plant.automation.operatingModes.find(({ condition }) => evaluateCondition({ system: unit.instance.plant, runtime: unit.instance.runtime, condition: condition as never }).matches)!.label
   expect([unit.firstCause(), title]).toEqual([undefined, 'Reactor on, below 10 % power'])
+  // Without steam the turbine gives no power, and trips after half a minute of that: the grid shall not turn it.
+  let none = 0; unit.run(300, () => { if (unit.is('TG.onLine') && unit.read('TG.electricPower') < 0.1) none++ })
+  expect(none).toBeLessThanOrEqual(31); expect(unit.is('TG.onLine')).toBe(false); expect(unit.alarms()).toContain('Turbine tripped'); expect(unit.firstCause()).toBeUndefined()
 }, 120_000)
 
 // How much water flows for the power tells nothing: on the ordinary way to 5 MW it is too little for nine minutes, by design. Where the lead ends up does.
@@ -86,8 +96,14 @@ test('seven of eight isolated at the least load: one steam generator takes too l
 }, 120_000)
 
 test('neither comes at the least load, in a planned shutdown from there, through a turbine trip or through a reactor trip', () => {
-  const low = operate(); low.order('TG.loadDemand', 5); expect(comes(low, 2_400)).toBe(0); expect(low.firstCause()).toBeUndefined(); expect(low.read('FWH.flow')).toBeGreaterThan(5)
+  const low = operate(); low.order('TG.loadDemand', 5); expect(comes(low, 2_400)).toBe(0); expect(low.is('TG.tripped')).toBe(false); expect(low.firstCause()).toBeUndefined(); expect(low.read('FWH.flow')).toBeGreaterThan(5)
   low.order('PROT.manualTrip', true); expect(comes(low, 1_200)).toBe(0); expect(low.firstCause()).toBe('Manual reactor trip')
   const turbine = operate(); turbine.run(60); turbine.order('TG.trip', true); expect(comes(turbine, 1_200)).toBe(0); expect(turbine.firstCause()).toBeUndefined()
   const reactor = operate(); reactor.run(60); reactor.order('PROT.manualTrip', true); expect(comes(reactor, 1_200)).toBe(0); expect(reactor.firstCause()).toBe('Manual reactor trip')
 }, 120_000)
+
+test('an ordinary trip with one steam generator isolated: the lead behind it is far above 500 °C for minutes, the pool is not, and only the pool calls at once', () => {
+  const unit = operate(); unit.order('SG1.isolate', true); unit.run(900); unit.order('PROT.manualTrip', true)
+  let hottest = 0; unit.run(300, () => { if (unit.is('COLD.hoursReckoned')) hottest = Math.max(hottest, unit.read('COLD.hottestLead')); expect(unit.alarms()).not.toContain('Cold pool too hot after the trip') })
+  expect(hottest).toBeGreaterThan(530); expect(unit.read('COLD.temperature')).toBeLessThan(470)
+}, 60_000)

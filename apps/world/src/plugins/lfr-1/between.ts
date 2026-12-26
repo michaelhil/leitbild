@@ -11,8 +11,8 @@ export const noneInSight = 99
 /** So long after a trip hot lead still mixes with the rest, and a reckoning that takes all lead as one lump jumps from one answer to the other. */
 export const mixesForH = 0.5
 export const mixesWords = 'In the first half hour after a trip hot lead still mixes with the rest, and the hours to a limit are not known yet.'
-/** Seen: 2 to 3 minutes (tests/lfr-1-after-trip.test.ts). */
-export const ordinaryWords = 'In an ordinary trip that lasts up to three minutes.'
+/** Seen: 2 to 3 minutes (tests/lfr-1-after-trip.test.ts). From a cold pool of 493 to 533 °C at the trip, instead of 420: 37 to 117 minutes. With one steam generator isolated, 9 to 13 minutes: the lead behind it was as hot as the core outlet. */
+export const ordinaryWords = 'In an ordinary trip that lasts up to three minutes. After a trip from hotter lead, or with a steam generator isolated, it lasts longer: up to two hours, while feedwater flows.'
 
 /** Whole hours, never rounded up: "about 16" has to pass where a procedure asks for 16. */
 export const hoursWords = (hours: number): string => hours < 1 ? 'in less than an hour' : hours < 2 ? 'in about an hour' : `in about ${Math.floor(hours)} hours`

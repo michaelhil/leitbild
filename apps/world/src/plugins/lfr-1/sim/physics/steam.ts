@@ -332,13 +332,14 @@ export const stepSteam = (state: SteamState, orders: Orders, given: FromLead, se
   }
 }
 
-// The start: full power, steady. One generator is marched for 100 s, since all eight are alike, then the circuit alone
+// The start: full power, steady. One generator is marched for 200 s, since all eight are alike, then the circuit alone
 // for an hour in steps of 0.4 s, and it is kept: working it out takes some ten milliseconds.
-const settle = (): SteamState => {
+/** The lead comes to the generators a degree colder than it leaves the core: some of its heat goes through the walls of the hot pool. */
+const settle = (hotLeadC: number): SteamState => {
   const feedMpa = headerSetMpa + feedOverHeaderMpa, feedH = waterOfTemperature(feedMpa, valueOf('feedwaterC')).h
-  const coming = (headerSteamH: number): Coming => ({ leadKgPerS: fullLeadKgPerS, leadC: valueOf('coreOutletC'), feedKgPerS: fullFeedKgPerS, feedH, headerH: headerSteamH, seconds: 0.1 })
+  const coming = (headerSteamH: number): Coming => ({ leadKgPerS: fullLeadKgPerS, leadC: hotLeadC, feedKgPerS: fullFeedKgPerS, feedH, headerH: headerSteamH, seconds: 0.1 })
   let generator = guessGenerator(), steamH = 3_378, meanV = 0.0125, heatKw = 0, leavingC = valueOf('coreInletC')
-  for (let n = 0; n < 1_000; n++) {
+  for (let n = 0; n < 2_000; n++) {
     const prepared = prepare(generator, coming(steamH)), mpa = headerSetMpa + (outletLoss(meanV) + steamValveLoss) * fullFeedKgPerS ** 2 + straightLoss * fullFeedKgPerS
     const done = finish(prepared, mpa, prepared.kgPerS - (mpa - generator.mpa) * prepared.perMpa)
     generator = done.unit; meanV = done.meanV; heatKw = done.toWaterKw; leavingC = prepared.leavingC; steamH = generator.water.at(-1)!
@@ -369,8 +370,11 @@ const settle = (): SteamState => {
     },
   }
 }
-let settled: SteamState | undefined
-export const startSteam = (): SteamState => structuredClone(settled ??= settle())
+let settled: { readonly hotLeadC: number; readonly state: SteamState } | undefined
+export const startSteam = (hotLeadC: number): SteamState => {
+  if (settled?.hotLeadC !== hotLeadC) settled = { hotLeadC, state: settle(hotLeadC) }
+  return structuredClone(settled.state)
+}
 
 /** The speed a pump needs for its rise and its flow: the rise grows with speed², and falls by a fifth from no flow to full flow. */
 const feedPumpRpm = 4_500
@@ -412,7 +416,7 @@ export const readSteam = (state: SteamState, orders: Orders): Readings => {
     ...Object.fromEntries(state.units.flatMap((unit, index) => {
       const { generator, shown: own } = unit, name = `SG${units[index]}`, metered = steamMeter(own.feedKgPerS, own.steamKgPerS), safetySticks = orders(`${name}.safetyValveSticks`) === true
       return [
-        [`${name}.heat`, own.heatKw / 1_000], [`${name}.leadOutletTemperature`, own.leavingC], [`${name}.coldestTubeTemperature`, tubeC(unit, cycle)], [`${name}.frozenShut`, 100 * wayShut(generator)], [`${name}.isolated`, unit.isolatedS > 0 && own.feedKgPerS === 0 && unit.steamValve === 0], [`${name}.feedHeldShut`, unit.tooCold && unit.feedValve < 0.01], [`${name}.valveStuck`, unit.valveLagsS > 0 && unit.isolatedS === 0], [`${name}.stuckBehindSecond`, sticksBehindSecond(unit)],
+        [`${name}.heat`, own.heatKw / 1_000], [`${name}.leadOutletTemperature`, own.leavingC], [`${name}.coldestTubeTemperature`, tubeC(unit, cycle)], [`${name}.frozenShut`, 100 * wayShut(generator)], [`${name}.isolated`, unit.isolatedS > 0 && own.feedKgPerS === 0 && unit.steamValve === 0], [`${name}.filling`, unit.isolatedS === 0 && unit.steamValve < 1 && orders(`${name}.tubeBreak`) !== true], [`${name}.feedHeldShut`, unit.tooCold && unit.feedValve < 0.01], [`${name}.valveStuck`, unit.valveLagsS > 0 && unit.isolatedS === 0], [`${name}.stuckBehindSecond`, sticksBehindSecond(unit)],
         [`${name}.steamTemperature`, steamC(generator)], [`${name}.waterForSteam`, own.feedKgPerS > 0.2 && steamC(generator) < boilingC(generator.mpa) + valueOf('steamMarginK')], [`${name}.pressure`, generator.mpa - outletLoss(own.meanV) * own.steamKgPerS * Math.abs(own.steamKgPerS)], [`${name}.feedFlow`, own.feedKgPerS], [`${name}.missingSteam`, own.feedKgPerS - metered],
         [`${name}.steamFlow`, metered], [`${name}.feedValvePosition`, travel(unit.feedValve)], [`${name}.steamValvePosition`, 100 * unit.steamValve], [`${name}.safetyValveOpen`, unit.safetyOpen || safetySticks], [`${name}.safetyValveStuck`, (unit.safetyOpen || safetySticks) && generator.mpa < safetyShutsMpa - 0.3],
       ]

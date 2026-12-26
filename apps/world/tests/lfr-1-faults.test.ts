@@ -350,7 +350,7 @@ test('the dampers are stuck and all lead pumps lost: the list says where the dam
 }, 120_000)
 
 test('of cold lead the list says that it is there, for as long as it is; the order that cannot wait is the alarm of the stuck valve', () => {
-  const lead = (unit: ReturnType<typeof operate>) => unit.list()[3]!.text
+  const lead = (unit: ReturnType<typeof operate>) => unit.list()[4]!.text
   const stuck = operate()
   stuck.order('SG1.feedValveSticks', true); stuck.order('PROT.manualTrip', true)
   stuck.run(25)

@@ -166,6 +166,8 @@ export const lfrKinds: ReadonlyMap<ComponentKind, ComponentDefinition> = new Map
     state('safetyValveOpen', 'Safety valve open'),
     // Not the order but what came of it: no water in and no steam out.
     state('isolated', 'Isolated'),
+    // Back in service it has steam from the header first, for minutes, and then its water.
+    state('filling', 'Fills with steam before its water'),
     // Only what is shut is held shut: a valve that sticks lets water through, whatever it is told. Isolated, a second valve does its work.
     state('feedHeldShut', 'Held shut, lead too cold'),
     state('valveStuck', 'Valve does not follow'), state('stuckBehindSecond', 'Valve stuck, second one shut'), state('waterForSteam', 'Water comes, not steam'), state('safetyValveStuck', 'Safety valve does not shut'),

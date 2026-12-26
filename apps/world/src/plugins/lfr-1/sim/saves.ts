@@ -17,6 +17,8 @@ export const operationSchema = z.object({
   id: z.string().min(1), at: isoTimestampSchema, by: z.enum(['person', 'ai']), equipment: z.string().min(1), action: z.string().min(1),
 }).strict()
 export type Operation = z.infer<typeof operationSchema>
+/** What stands as the equipment where an instructor let something happen. The unit keeps it with what was done to it, and only the instructor's window shows it (queries.ts). */
+export const byInstructor = 'Instructor'
 /** So many the operations log keeps, as the other plants' does. */
 export const operationsKept = 64
 

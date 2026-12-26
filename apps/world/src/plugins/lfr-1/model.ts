@@ -12,6 +12,8 @@ export const lfrControlWriteId = 'world.lfr-1.control.write'
 export const lfrTripResetId = 'world.lfr-1.trip.reset'
 export const lfrEventId = 'world.lfr-1.event.cause'
 export const lfrOperationsLogId = 'world.lfr-1.operations.log'
+/** What an instructor let happen. For persons only, as causing it is. */
+export const lfrEventsLogId = 'world.lfr-1.events.log'
 export const lfrLogSheetId = 'world.lfr-1.log-sheet.read'
 export const lfrSignalsReadId = 'world.lfr-1.signals.read'
 
@@ -166,6 +168,8 @@ export const lfrProjectionSchema = z.object({
   hoursKept: z.boolean(),
   /** What brought the trip in first, while a trip stands. */
   firstCause: z.string().min(1).optional(),
+  /** Beside it, the alarms that stood when that trip came, in one sentence: of a trip by hand nothing else says why. */
+  stoodAtTrip: z.string().min(1).optional(),
   activeAlarms: z.number().int().nonnegative(),
   /** What each alarm that stands says and asks for, the urgent ones first, and the part of the drawing it is about. */
   asks: z.array(z.object({ title: z.string().min(1), text: z.string().min(1), at: z.string().min(1).optional(), urgent: z.boolean() }).strict()),
@@ -183,6 +187,8 @@ export const lfrProjectionSchema = z.object({
   inlets: z.string().min(1).optional(),
   /** Which of the eight steam generators are in service, in one sentence: the picture draws them in pairs and shows no single one. */
   steamGenerators: z.string().min(1).optional(),
+  /** Those that fill with steam now, just back in service: their cards say so (fillsWords). */
+  filling: z.array(z.number().int()).optional(),
   /** While shut down or started: how it stands now, fact by fact, and whether each is as it should be. */
   facts: z.array(z.object({ text: z.string().min(1), good: z.boolean() }).strict()).optional(),
   /** The one procedure that says what to do now, if one fits. */
@@ -207,6 +213,22 @@ export const lfrProjectionOf = (object: OperationalObject): LfrProjection | null
   const parsed = lfrPluginDataSchema.safeParse(object.pluginData)
   return parsed.success ? parsed.data.projection : null
 }
+
+/** "1", "1 and 3", "1, 3 and 5". */
+export const named = (numbers: ReadonlyArray<number>): string => numbers.length < 2 ? numbers.join('') : `${numbers.slice(0, -1).join(', ')} and ${numbers.at(-1)}`
+/**
+ * What a steam generator does that was just put back in service: for minutes nothing else on the page shows that the order
+ * was taken. The same words on its card, in the box and in the list. Seen in 21 cases, at power and up to ten hours after a
+ * trip: 157 to 366 seconds, the longest with the others in service hours after a trip.
+ */
+export const fillsWords = (some: ReadonlyArray<number>): string => some.length === 1
+  ? `Steam generator ${some[0]} fills with steam first. That takes 3 to 6 minutes, and no water flows to it until then.`
+  : `${some.length === 8 ? 'All eight steam generators' : `Steam generators ${named(some)}`} fill with steam first. That takes 3 to 6 minutes, and no water flows to them until then.`
+
+/** How many things of the unit are worth a look now: after a trip and in a start those of its list, at power the alarms that ask for something. */
+export const toLookAt = ({ facts, asks }: LfrProjection): number => facts === undefined ? asks.length : facts.filter(({ good }) => !good).length
+/** The heading of that list, the same wherever it stands. */
+export const unitNowHeading = (projection: LfrProjection): string => { const left = toLookAt(projection); return left === 0 ? 'The unit now' : `The unit now: ${left} to look at` }
 
 /** What the unit is doing, in a word or two. */
 export const lfrStatusLabel = (projection: LfrProjection): string =>

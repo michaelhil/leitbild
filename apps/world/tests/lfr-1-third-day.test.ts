@@ -83,7 +83,7 @@ test('what the page between hot and frozen says fits its readings', () => {
   ] as const) if (typeof words === 'string') expect(nearerLimit(now(given), coldC, hotC, 72)).toContain(words); else expect(nearerLimit(now(given), coldC, hotC, 72)).toMatch(words)
   // While hot lead still mixes with the rest after a trip, no hours are named.
   expect(nearerLimit(now({ 'COLD.heatSum': 900, 'BUSA.energized': 1 }), coldC, hotC, 0.1)).toBe('In the first half hour after a trip hot lead still mixes with the rest, and the hours to a limit are not known yet. It now gets 900 kW more than it loses.')
-  expect(nearerLimit(now({ 'COLD.hottestLead': 485, 'COLD.heatSum': 888 }), coldC, hotC, 0.05)).toBe('The hottest lead outside the hot pool is above 480 °C. In an ordinary trip that lasts up to three minutes. It now gets 888 kW more than it loses.')
+  expect(nearerLimit(now({ 'COLD.hottestLead': 485, 'COLD.heatSum': 888 }), coldC, hotC, 0.05)).toBe('The hottest lead outside the hot pool is above 480 °C. In an ordinary trip that lasts up to three minutes. After a trip from hotter lead, or with a steam generator isolated, it lasts longer: up to two hours, while feedwater flows. It now gets 888 kW more than it loses.')
 })
 
 test('on batteries the hours reckon with the springs that open the dampers, and the page says so; the water left in the steam generators is not taken for cooling that lasts', () => {

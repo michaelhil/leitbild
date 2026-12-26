@@ -2,18 +2,18 @@ import { objectIdSchema, type IsoTimestamp, type ObjectId, type OperationalObjec
 import { observationShapes, type ObservationDeclaration } from '../../core/observation/capabilities.ts'
 import type { Observation } from '../../core/observation/model.ts'
 import type { TopologyGraph } from '../../core/observation/topology.ts'
-import { rejectCapabilityTarget } from '../../simulation/capability-rejection.ts'
+import { rejectCapability, rejectCapabilityTarget } from '../../simulation/capability-rejection.ts'
 import type { PluginRuntimeQuery, PluginRuntimeRecordedHistory } from '../../simulation/protocol.ts'
 import {
   lfrAcknowledgeId, lfrAlarmsStatusId, lfrObservationIds, plantInputSchema, procedureAssessmentsInputSchema, procedureSignalsInputSchema, procedureTagsInputSchema, signalsReadInputSchema,
  } from './capabilities.ts'
-import { lfrLogSheetId, lfrOperationsLogId, lfrProjectionOf, lfrSignalsReadId, lfrStatusId, lfrStatusLabel } from './model.ts'
+import { lfrEventsLogId, lfrLogSheetId, lfrOperationsLogId, lfrProjectionOf, lfrSignalsReadId, lfrStatusId, lfrStatusLabel } from './model.ts'
 import { answerPlantObservation, answerPlantSignals, plantObservationIds, readableSignal, signalQuality } from './plant-kit.ts'
 import { lfrProcedureQueryIds } from './procedures.ts'
 import { haltSentence, leadSignals, unitAlerts } from './projection.ts'
 import { declareOnScreen, drawOnScreen } from './screen.ts'
 import { asShown } from './sim/meters.ts'
-import type { SheetLine, UnitHalt } from './sim/saves.ts'
+import { byInstructor, type SheetLine, type UnitHalt } from './sim/saves.ts'
 import type { LfrUnit } from './sim/unit.ts'
 
 /** A person acknowledges an alarm on a display through this plugin's own command. */
@@ -69,7 +69,13 @@ export const answerLfrQuery = (config: {
   }
   if (capabilityId === lfrOperationsLogId) {
     const { plantId } = plantInputSchema.parse(input)
-    return { plantId, operations: [...unitOf(plantId).operations()].reverse() }
+    // The crew reads this log. That an instructor did something would tell it that a fault is there to be found.
+    return { plantId, operations: unitOf(plantId).operations().filter(({ equipment }) => equipment !== byInstructor).reverse() }
+  }
+  if (capabilityId === lfrEventsLogId) {
+    const { plantId } = plantInputSchema.parse(input)
+    if (config.request.viewer?.class === 'operator') return rejectCapability('capability_persons_only', 'What the instructor let happen is for whoever controls the scene, not for its crew')
+    return { plantId, events: unitOf(plantId).operations().filter(({ equipment }) => equipment === byInstructor).reverse().map(({ id, at, action }) => ({ id, at, label: action })) }
   }
   if (capabilityId === lfrProcedureQueryIds.signals) {
     const { plantId, signals } = procedureSignalsInputSchema.parse(input)
