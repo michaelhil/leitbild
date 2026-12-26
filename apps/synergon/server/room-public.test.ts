@@ -2,7 +2,7 @@
 // library's files, the live channel's budget and the place it frees, damaged files, the port and the data folder.
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
-import { cpSync, linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, truncateSync, writeFileSync } from "node:fs";
+import { cpSync, linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, statfsSync, truncateSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { cardFiles } from "../generator/component-cards.ts";
@@ -20,6 +20,9 @@ let pins: Pin[] = [], people = "";   // people: the digest the person packages a
 /** Where a file of an edition is served, below /api/library/. */
 const address = (digest: string, name: string) => name.startsWith("manikin/") && !name.startsWith("manikin/params/") ? people + "/" + name.slice(8) : digest + "/" + name;
 beforeAll(async () => {
+  // the server takes nothing on a nearly full disk (server/room-public.ts), and then every test here fails for a reason it does not name
+  const disk = statfsSync(root), free = disk.bavail * disk.bsize, needed = Math.max(LIMITS.diskMinFreeBytes, LIMITS.diskMinFreeFraction * disk.blocks * disk.bsize), gb = (n: number) => (n / 1e9).toFixed(1) + " GB";
+  if (free < needed) throw new Error(`the disk is too full for these tests: ${gb(free)} free at ${root}, and the server takes no edit below ${gb(needed)}`);
   mkdirSync(join(release, "server"), { recursive: true });
   const built = Bun.spawnSync([process.execPath, "build", join(import.meta.dir, "room-public.ts"), "--target", "bun", "--outfile", join(release, "server", "server.js")]);
   expect(built.exitCode).toBe(0);

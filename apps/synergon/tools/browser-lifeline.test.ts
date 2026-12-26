@@ -10,6 +10,8 @@ import { sweepProfiles } from "./chrome.ts";
 const TOOL = `
   import { Browser } from ${JSON.stringify(join(import.meta.dir, "render.ts"))};
   import { spawn } from "node:child_process";
+  // it ends with the test that started it, however that ends: a case that failed or was called off left it waiting for ever
+  process.stdin.on("end", () => process.exit(4)).resume();
   const how = process.env.HOW, b = await Browser.launch(), p = await b.page("data:text/html,<p>hello"), chrome = b.chrome;
   // Browser.page() returns once the tab answers, which on a busy Mac is still its empty about:blank: wait for the page's own text
   const said = await p.waitFor("document.body.textContent", "the page's text");
@@ -24,14 +26,15 @@ const TOOL = `
     await p.evaluate("for (;;);", 400).catch(e => errors.push(e.message));
     await p.waitFor("document.body", "the body of a page that hangs", 300).catch(e => errors.push(e.message));
     process.kill(chrome.child.pid, "SIGKILL");
-    await p.evaluate("1").catch(e => errors.push(e.message));
+    // a busy Windows takes seconds to clear a killed browser away, and only then is its page gone: until then it only does not answer
+    await p.evaluate("1", 10_000).catch(e => errors.push(e.message));
     console.log(JSON.stringify({ errors, ms: performance.now() - t })); await b.close(); process.exit(0);
   }
   await new Promise(() => {});`;
 /** Processes whose command line names this profile folder (Chrome and its helpers). */
 const users = (profile: string) => Bun.spawnSync(["pgrep", "-f", "--", `user-data-dir=${profile}`]).stdout.toString().trim().split("\n").filter(Boolean).length;
 async function start(how: string, env: Record<string, string> = {}) {
-  const p = Bun.spawn([process.execPath, "-e", TOOL], { stdout: "pipe", stderr: "ignore", env: { ...process.env, ...env, HOW: how } });
+  const p = Bun.spawn([process.execPath, "-e", TOOL], { stdin: "pipe", stdout: "pipe", stderr: "ignore", env: { ...process.env, ...env, HOW: how } });
   const r = p.stdout.getReader(), d = new TextDecoder(); let text = "";
   const line = async () => { while (!text.includes("\n")) { const { value, done } = await r.read(); if (done) throw new Error("the stand-in tool ended without a word: " + text); text += d.decode(value); } const i = text.indexOf("\n"), l = text.slice(0, i); text = text.slice(i + 1); return JSON.parse(l); };
   const first = await line() as { pid: number; profile: string; said: string; helper: number };
