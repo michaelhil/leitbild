@@ -3,8 +3,11 @@ import { electricalConnectionDefinitionSchema, electricalPortDefinitionSchema, e
 import type { WorldPlugin } from '../plugins/protocol.ts'
 import { defaultHistorianLimits } from '../../features/historian/policy.ts'
 
-/** A scene arranged anew: its record's digest, which its next arrange names as seen, and whether it began again at once. */
-export const sceneArrangedSchema = z.object({ digest: z.string().min(1), began: z.boolean() }).strict()
+/** A scene arranged anew: its record's digest, which its next arrange names as seen, and whether it began again at once;
+ *  `note` says, of one under way, that what is new waits for its reset (arrangedForLater). */
+export const sceneArrangedSchema = z.object({ digest: z.string().min(1), began: z.boolean(), note: z.string().optional() }).strict()
+/** What whoever arranged a scene under way is told: nothing of it is seen yet. */
+export const arrangedForLater = 'The scene is under way and plays on as it was. What is new or changed in its arrangement comes once somebody presses Reset scene, which begins it again.'
 export const scenePreviewSchema = z.object({
   preparedId: z.string().min(1),
   plugins: z.array(z.string()),

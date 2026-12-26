@@ -149,4 +149,16 @@ describe('a scene\'s script is hidden from AI callers (D13)', () => {
     expect([person.status, person.body.error.code]).toEqual([422, 'scene_form_refused'])
     expect(person.body.error.message).toContain('events.scripted-leak')
   })
+
+  test('of a scene under way whoever arranges it is told that the change waits for Reset scene, and what it does not run is refused with the way to it', async () => {
+    const scenes = (await workspaces.getOrLoad(workspaceId)).scenes
+    const { arranged, told } = placed(await storedScene())
+    await scenes.advanceExecution(scene, { minutes: 0.1, onComplete: 'pause' })
+    while ((await scenes.executionStatus(scene)).acceleration?.status === 'running') await Bun.sleep(25)
+    const under = await invoke('world.scene.arrange', { actor: 'ai', input: { scene: { arranged: { ...arranged, label: 'Changed under way' }, told }, seen: await digest() } })
+    expect(under.body.result).toMatchObject({ began: false, note: expect.stringContaining('Reset scene') })
+    const other = await invoke('world.electric-grid.alarms.list', { actor: 'human', input: {} })
+    expect([other.status, other.body.error.code]).toEqual([409, 'capability_not_active'])
+    expect(other.body.error.message).toContain('Reset scene')
+  })
 })

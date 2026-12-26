@@ -242,7 +242,7 @@ const seenSchema = z.string().regex(/^[a-f0-9]{64}$/)
 const sceneWriteInputSchema = z.object({ scene: givenScene }).strict()
 const arrangeInputSchema = z.object({ scene: givenScene, seen: seenSchema }).strict()
 
-import { sceneArrangedSchema, scenePreviewSchema } from '../scenes/authoring-preview.ts'
+import { arrangedForLater, sceneArrangedSchema, scenePreviewSchema } from '../scenes/authoring-preview.ts'
 
 const sceneDeleteResultSchema = z.object({
   deleted: z.literal(true),
@@ -845,7 +845,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SceneRegistry, Response
     descriptor: {
       id: 'world.scene.arrange',
       moduleId: WORLD_MODULE_ID, kind: 'command', scope: { kind: 'resource', resourceType: 'world.scene' },
-      title: 'Arrange the scene', description: 'Replaces the scene\'s arrangement with a scene { arranged, told } in the form, over the record whose digest you read (seen: the digest in world.scene.inspect\'s identity); a scene changed since is refused (scene_changed), and so is another id. The scene is checked in the form, as every scene is; which scene a copy was made from stays. A scene that has not started (its clock stands where it began: no command has moved it on) begins again from the new arrangement at once (began); one under way plays on as it is, and Reset begins it from the new arrangement. Returns the new digest. An AI caller arranges what is placed: the scene\'s events, what is said at them and its guide stay as they are, and a scene carrying any of them is refused; of the other texts (told) each one it gives replaces the stored one, and each it leaves out stays.',
+      title: 'Arrange the scene', description: 'Replaces the scene\'s arrangement with a scene { arranged, told } in the form, over the record whose digest you read (seen: the digest in world.scene.inspect\'s identity); a scene changed since is refused (scene_changed), and so is another id. The scene is checked in the form, as every scene is; which scene a copy was made from stays. A scene that has not started (its clock stands where it began: no command has moved it on) begins again from the new arrangement at once (began); one under way plays on as it is, and Reset begins it from the new arrangement: the note says so, and whoever asked for the change must be told. Returns the new digest. An AI caller arranges what is placed: the scene\'s events, what is said at them and its guide stay as they are, and a scene carrying any of them is refused; of the other texts (told) each one it gives replaces the stored one, and each it leaves out stays.',
       risk: 'write', idempotent: false, inputSchema: capabilityJsonSchema(arrangeInputSchema), outputSchema: capabilityJsonSchema(sceneArrangedSchema),
     },
     invoke: async (registry, invocation) => {
@@ -854,7 +854,10 @@ const worldCapabilities = createModuleCapabilityRegistry<SceneRegistry, Response
       const ai = invocation.access.actor.kind === 'ai'
       // D13: the script is hidden from an AI caller, so it neither reads nor replaces it; the stored one is kept.
       if (ai && carriesScript(input.scene)) return apiError(403, 'scene_script_hidden', 'An AI caller arranges what is placed; the scene\'s events, what is said at them and its guide stay as they are, so leave them out')
-      try { return json({ result: sceneArrangedSchema.parse(await registry.arrange(id, input.scene, input.seen, { keepsScript: ai })) }) }
+      try {
+        const arranged = await registry.arrange(id, input.scene, input.seen, { keepsScript: ai })
+        return json({ result: sceneArrangedSchema.parse({ ...arranged, ...(arranged.began || arranged.digest === input.seen ? {} : { note: arrangedForLater }) }) })
+      }
       catch (error) {
         if (isSceneFormRefusal(error)) return apiError(422, 'scene_form_refused', error.message, { faults: sceneFaultsOf(error) })
         if (error instanceof Error && (error as Error & { code?: unknown }).code === 'scene_changed') return apiError(409, 'scene_changed', error.message)
@@ -1539,7 +1542,7 @@ const invokeCapability = async (
     const runtime = await registry.load(sceneId)
     const { capabilities, runtimes } = runtime.capabilities()
     if (forPersons === undefined ? !capabilities.some(candidate => candidate.id === capabilityId) : !runtimes.some(active => active.id === forPersons.runtimeId)) {
-      return apiError(409, 'capability_not_active', `Capability is not active in this scene: ${capabilityId}`)
+      return apiError(409, 'capability_not_active', `This scene does not run what ${capabilityId} belongs to. While it plays, only things of the kinds it already runs can be added. Another kind comes with its arrangement: arrange the scene with it, then press Reset scene`)
     }
     const caller = buildSceneActorForAccess(invocation.access)
     const actor = invocation.access.actor.kind === 'human' ? { ...caller, person: true as const } : caller
