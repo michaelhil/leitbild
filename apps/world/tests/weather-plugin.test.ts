@@ -10,6 +10,7 @@ import {
   type OperationalObject,
   type SceneId,
 } from '../src/core/model/index.ts'
+import { createSimulationClock } from '../src/core/model/time.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { sceneOf } from './fixtures/scene.ts'
 import {
@@ -409,6 +410,28 @@ describe('Weather runtime controls and lifecycle', () => {
     } finally {
       await restored.close()
     }
+  })
+  test('ground saved ahead of its scene, as a hard stop leaves it, waits for the clock and then goes on', async () => {
+    let stored: unknown = null
+    const save = async (value: unknown) => { stored = structuredClone(value) }
+    const at50 = async (connection: Awaited<ReturnType<typeof connect>>) => {
+      await connection.setClock({ currentTime: later(50), updatedAt: nowIso(), paused: true })
+      return await connection.invokeQuery({ capabilityId: 'world.weather.sample-at-point', input: { point } })
+    }
+    const running = await connect([object()], { runtimeStateStore: { load: async () => null, save } })
+    await running.setClock({ currentTime: later(20), updatedAt: nowIso(), paused: true })
+    await running.checkpoint!()
+    const left = structuredClone(stored), { objects } = await running.getSnapshot(), uninterrupted = await at50(running)
+    await running.close()
+
+    const scene = { currentTime: later(12.4), updatedAt: nowIso(), paused: true }
+    const reopened = await connect([], { runtimeStateStore: { load: async () => left, save }, initialObjects: objects, sceneClock: createSimulationClock(scene) })
+    try {
+      await reopened.setClock(scene)
+      expect(weatherSampleSchema.parse(await reopened.invokeQuery({ capabilityId: 'world.weather.sample-at-point', input: { point } })).quality.validAt).toBe(later(20))
+      expect(await at50(reopened)).toEqual(uninterrupted)
+      await expect(reopened.setClock({ ...scene, currentTime: later(30) })).rejects.toThrow('backward')
+    } finally { await reopened.close() }
   })
   test('configured probe recording uses canonical samples and actual simulation time', async () => {
     const probe = createWeatherObject(

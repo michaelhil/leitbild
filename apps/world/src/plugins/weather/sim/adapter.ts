@@ -102,6 +102,14 @@ export const createLocalWeatherPluginRuntimeAdapter = (): PluginRuntimeAdapter =
     clock = config.sceneClock?.read() ?? clock
     const localClock = config.sceneClock ? null : createSimulationClock(clock)
     const sceneClock = config.sceneClock ?? localClock!
+    // The ground and the scene save themselves apart, seconds from each other. A hard stop can leave the ground ahead:
+    // it then stands as it was saved until the scene's clock has come up to it. Any other way back stays refused.
+    const openedAt = Date.parse(clock.currentTime)
+    const savedAt = field.at
+    const advance = (of: WeatherField, to: IsoTimestamp): void => {
+      const toMs = Date.parse(to)
+      advanceWeather(of, toMs >= openedAt && toMs < Date.parse(savedAt) ? savedAt : to)
+    }
     let lastSaved = 0
     let lastRecorded = -Infinity
     const profile = config.recording
@@ -237,7 +245,7 @@ export const createLocalWeatherPluginRuntimeAdapter = (): PluginRuntimeAdapter =
     const tick = (): void => {
       if (clock.paused || health.state === 'degraded') return
       try {
-        advanceWeather(field, targetNow())
+        advance(field, targetNow())
         project()
         if (Date.now() - lastSaved >= 10_000) void save().catch((error) => fail('checkpoint', error))
       } catch (error) {
@@ -249,7 +257,7 @@ export const createLocalWeatherPluginRuntimeAdapter = (): PluginRuntimeAdapter =
     const prepareClock = (next: SimulationClockState): WeatherField => {
       if (prepared?.time === next.currentTime && prepared.revision === field.revision) return prepared.field
       const staged = { ...field, cells: new Map(field.cells) }
-      advanceWeather(staged, next.currentTime)
+      advance(staged, next.currentTime)
       prepared = { time: next.currentTime, revision: field.revision, field: staged }
       return staged
     }
@@ -259,7 +267,7 @@ export const createLocalWeatherPluginRuntimeAdapter = (): PluginRuntimeAdapter =
         const schema = weatherCommandSchemas[command.kind as keyof typeof weatherCommandSchemas]
         if (!schema) throw new Error('Unknown Weather command: ' + command.kind)
         schema.parse(command.payload)
-        advanceWeather(field, sceneClock.read().currentTime)
+        advance(field, sceneClock.read().currentTime)
         const candidates = new Map(objects)
         const recordIds = new Set<string>()
         if (command.kind === 'world.weather.intervene-ground') {
