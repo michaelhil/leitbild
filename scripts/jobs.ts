@@ -1,7 +1,7 @@
 // Runs many commands side by side, the longest first, and stops at the first failure. What a command says is kept in a file until it
 // ends: a server a test leaves behind cannot hold the run open, and a passing run stays short to read.
 import { closeSync, openSync } from 'node:fs'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -75,8 +75,11 @@ export const runJobs = async (jobs: ReadonlyArray<Job>, options: {
 
   const run = async (job: Job): Promise<void> => {
     const at = performance.now(), log = join(logs, String(made++)), out = openSync(log, 'w')
+    // A temporary folder of its own, gone with the job: what a test leaves there does not stay on the machine.
+    const temp = `${log}t`
+    await mkdir(temp)
     let hung = false
-    const child = Bun.spawn([...job.command], { cwd: job.cwd, stdin: 'ignore', stdout: out, stderr: out, detached: !WINDOWS, windowsHide: true })
+    const child = Bun.spawn([...job.command], { cwd: job.cwd, env: { ...process.env, TMPDIR: temp, TEMP: temp, TMP: temp }, stdin: 'ignore', stdout: out, stderr: out, detached: !WINDOWS, windowsHide: true })
     running.add(child)
     const limit = setTimeout(() => { hung = true; end(child) }, LIMIT_MS)
     const code = await child.exited
@@ -91,7 +94,7 @@ export const runJobs = async (jobs: ReadonlyArray<Job>, options: {
     const why = hung ? `stopped: no end after ${LIMIT_MS / 60_000} minutes` : none ? 'it ran no test' : `exit code ${code}`
     const said = ok ? undefined : `${worthKeeping(text)}\n(${why})`
     done.push({ name: job.name, ok, seconds, pass, fail, skip, ...(said === undefined ? {} : { said }) })
-    await clear(log)
+    await Promise.all([clear(log), clear(temp)])
     if (!ok) {
       say(`\nFAILED ${job.name} (${seconds} s)\n${said}\n`)
       if (!runOn) stop()

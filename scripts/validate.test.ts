@@ -31,6 +31,8 @@ test('the short check leaves out what is slow, reads the clock or starts several
   const left = files.filter(file => (process.platform !== 'win32' || NOT_ON_WINDOWS[file] === undefined) && !short!.jobs.some(job => job.name === file))
   expect(left.every(file => file in slow || readsTheClock(file) || file.startsWith('packages/integration-tests/'))).toBe(true)
   expect([left.includes(some), named!.jobs.some(job => job.name === some)]).toEqual([true, true])
+  // A word that was given up can stand in any file: that test is in every short check, though it is slow.
+  expect(['scripts/old-words.test.ts' in slow, left.includes('scripts/old-words.test.ts')]).toEqual([true, false])
   // And it says so, each file once, the named one no longer.
   const told = (lines: ReadonlyArray<string>): string[] => lines.slice(1).flatMap(line => { const [, folder, names] = /^ {2}[^,]+, ([^:]+): (.+)$/.exec(line)!; return names!.split(' ').map(name => `${folder}/${name}`) }).sort()
   expect(told(shortLeavesOut(root, []))).toEqual(left)

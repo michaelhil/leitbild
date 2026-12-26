@@ -94,9 +94,11 @@ export const wholeWork = async (root: string, workers: number): Promise<Work[]> 
     { name: 'tests that read the clock, two at a time', workers: Math.min(2, workers), jobs: files.filter(({ name }) => readsTheClock(name)) },
   ]
 }
+/** In every short check, slow or not: a word that was given up can stand in any file, so no change says that this one is wanted. */
+const ALWAYS_SHORT: ReadonlyArray<string> = ['scripts/old-words.test.ts']
 /** Why the short check leaves a test file out, unless it is named. */
 const notShort = (file: string): 'start several servers' | 'read the clock' | 'are slow' | undefined =>
-  file.startsWith('packages/integration-tests/') ? 'start several servers' : readsTheClock(file) ? 'read the clock' : slowTests[file] !== undefined ? 'are slow' : undefined
+  ALWAYS_SHORT.includes(file) ? undefined : file.startsWith('packages/integration-tests/') ? 'start several servers' : readsTheClock(file) ? 'read the clock' : slowTests[file] !== undefined ? 'are slow' : undefined
 /** What the short check leaves out, by reason and folder: whoever changed what such a file tests names it. */
 export const shortLeavesOut = (root: string, named: ReadonlyArray<string>): string[] => {
   const left = testFiles(root).filter(runsHere).filter(file => !named.includes(file) && notShort(file) !== undefined)
@@ -170,8 +172,8 @@ if (import.meta.main) {
   const paths = rest.filter((word, index) => word !== '--run-on' && word !== '--again' && (at < 0 || index !== at && index !== at + 1))
   const flag = paths.find(word => word.startsWith('-'))
   if (flag !== undefined || given !== undefined && !(Number.isInteger(given) && given > 0)) throw new Error(`${flag ?? '--workers'}: see the head of scripts/validate.ts. For Bun's own options use \`bun test\` with a file.`)
-  // Two cores are left to the machine. The short check runs beside other sessions' work.
-  const workers = given ?? Math.max(2, availableParallelism() - 2), few = given ?? Math.min(3, workers)
+  // Two cores are left to the machine. The short check runs beside other sessions' work: on a third of the machine, and on three at least.
+  const threads = availableParallelism(), workers = given ?? Math.max(2, threads - 2), few = given ?? Math.min(workers, Math.max(3, Math.floor(threads / 3)))
   const inRepository = (path: string): string => relative(repository, path).replaceAll('\\', '/')
   const under = paths.map(path => inRepository(resolve(process.cwd(), path)))
   const exitOf = async (work: ReadonlyArray<Work>, notes: ReadonlyArray<string> = []): Promise<number> => (await runWork(repository, work.filter(({ jobs }) => jobs.length > 0), runOn, notes)).exit
