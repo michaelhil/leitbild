@@ -34,3 +34,9 @@ crane-span = { value = "25.8 m", unit = "m", label = "Span of the crane", class 
 [carried.synergon]
 group = "Lead-cooled power plant"
 scene = "1f0c5a52-7c1e-4b7a-9d53-0a6e2b9c4d08"
+
+[carried.leitbild.lfr-1]   # what of LFR-01's drawing stands in it: "Open in 3D" there leads here
+title = "LFR-01"
+plant = ["TG", "COND", "DEA", "FP", "HPH"]
+name = "The turbine hall of LFR-01, with the machines of three units"
+note = "LFR-01 is not open to visitors yet."

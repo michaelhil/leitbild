@@ -1,5 +1,6 @@
-# One of the 84 fuel assemblies of LFR-01, a simulated lead-cooled plant, with the latch below it and the fingers of the lid's plug above it.
-# The plant is fictional and our own, and so is this assembly. For understanding and planning, not for carrying out work.
+# One of the 84 fuel assemblies of LFR-01, the lead-cooled plant simulated in Leitbild, with the latch below it and the fingers of the lid's plug above it.
+# The plant is fictional and our own, and so is this assembly. For understanding and planning, not for carrying out work. What the plant's calculation states too stands in
+# [carried.leitbild.lfr-1.values]; a test in Leitbild holds the two equal.
 #
 # Does the value set fit together? (own arithmetic; the test of the same name repeats it. Lead of 400 °C weighs 10,580 kg/m3, of 420 °C 10,554)
 #   rods      169 rods: one in the middle and seven rings round it. 14 rows of 16.0 mm x 0.866 = 194.0, one rod 14.0, twice 2.0 of room: 212.0 inside, 3.5 of wall: 219.0.
@@ -88,6 +89,28 @@ measured-blocked = { unit = "K", label = "Measured temperature of an assembly in
 
 [carried.synergon]   # the heading it stands under
 group = "Lead-cooled power plant"
+
+[carried.leitbild.lfr-1]
+title = "LFR-01"
+plant = ["CORE"]
+name = "The hottest of the 84 fuel assemblies of LFR-01"
+note = "LFR-01 is not open to visitors yet. It calculates one average assembly and the hottest one. Latch, grids, strainer and flask are only here."
+[carried.leitbild.lfr-1.values]
+reactor-power = { plant = 140, key = "thermalPowerMw" }
+inlet-temperature = { plant = 693.15, key = "coreInletC", less = -273.15 }
+outlet-temperature = { plant = 823.15, key = "coreOutletC", less = -273.15 }
+lead-flow = { plant = 7377, key = "leadFlowKgPerS" }
+core-loss = { plant = 80, key = "coreLossPa", times = 0.001 }
+slag-closes = { plant = 8, key = "slagClosesKg" }
+slag-rate = { plant = 6, key = "slagLoosensKgPerH" }
+slag-there = { plant = 10, key = "wallSlagKg" }
+slag-alarm = { plant = 20, key = "spreadAlarmK" }
+slag-trip = { plant = 50, key = "spreadTripK" }
+clad-alarm = { plant = 873.15, key = "claddingAlarmC", less = -273.15 }
+pumps-after = { plant = 20, key = "pumpsAfterTripPercent" }
+standby-low = { plant = 663.15, key = "heaterOnC", less = -273.15 }
+lead-freezes = { plant = 600.6, key = "leadFreezingC", less = -273.15 }
+gas-pressure = { plant = 0.105, key = "coverGasMpa" }
 
 [ports.outlet-signal]
 kind = "analogSignal"
