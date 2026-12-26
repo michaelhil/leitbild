@@ -6,6 +6,7 @@
 import type { PluginEmbedContribution } from '../../core/plugins/protocol.ts'
 
 const embedLoaders: Readonly<Record<string, () => Promise<{ readonly default: PluginEmbedContribution }>>> = {
+  'lfr-1': () => import('../../plugins/lfr-1/ui/embed.ts'),
   'process-plant': () => import('../../plugins/process-plant/ui/embed.ts'),
 }
 

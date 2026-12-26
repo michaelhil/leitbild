@@ -2,6 +2,8 @@ import type { WorldPlugin } from './core/plugins/protocol.ts'
 import { fieldworkPlugin } from './plugins/fieldwork/plugin.ts'
 import { electricGridPlugin } from './plugins/electric-grid/plugin.ts'
 import { electricGridReferenceDatasetBuilders } from './plugins/electric-grid/reference-datasets.ts'
+import { lfrPlugin } from './plugins/lfr-1/plugin.ts'
+import { createLfrRuntimeAdapter } from './plugins/lfr-1/sim/adapter.ts'
 import { processPlantPlugin } from './plugins/process-plant/plugin.ts'
 import { physicalLayoutPlugin } from './plugins/physical-layout/plugin.ts'
 import { weatherPlugin } from './plugins/weather/plugin.ts'
@@ -43,6 +45,7 @@ export const worldPlugins: ReadonlyArray<WorldPlugin> = [
   situationMonitorPlugin,
   sharedPlacePlugin,
   processPlantPlugin,
+  lfrPlugin,
   physicalLayoutPlugin,
   trafficPlugin,
   railwayPlugin,
@@ -65,6 +68,7 @@ export const createWorldApplicationAssembly = (config: {
       createSituationMonitorRuntimeAdapter(),
       createSharedPlaceRuntimeAdapter(),
       createLocalProcessPlantPluginRuntimeAdapter(),
+      createLfrRuntimeAdapter(),
       createLocalElectricGridPluginRuntimeAdapter(),
       createTrafficRuntimeAdapter(),
       createRailwayRuntimeAdapter(publishedLines),

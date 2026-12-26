@@ -46,9 +46,9 @@ describe('display-window tools', () => {
     expect(viewOf('plain', { surfacePanels: [] }).ui?.windowTools).toBeUndefined()
   })
 
-  test('among the built-in plugins only the process plant opens a display on a press of its map icon or rail row, and it gives the window its tools', async () => {
+  test('among the built-in plugins only the plants open a display on a press of their map icon or rail row, and the process plant gives the window its tools', async () => {
     const views = await Promise.all(knownUiPluginIds.map(loadUiPlugin))
-    expect(views.filter(view => view.ui?.displayOnPress === true).map(view => view.descriptor.id)).toEqual(['process-plant'])
+    expect(views.filter(view => view.ui?.displayOnPress === true).map(view => view.descriptor.id)).toEqual(['lfr-1', 'process-plant'])
     expect((await loadUiPlugin('process-plant')).ui?.windowTools).toBeDefined()
   })
 })

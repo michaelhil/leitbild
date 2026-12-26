@@ -9,6 +9,7 @@ const pluginLoaders = {
   'situation-monitor': async () => (await import('../plugins/situation-monitor/ui-plugin.ts')).situationMonitorPluginView,
   'shared-place': async () => (await import('../plugins/shared-place/ui-plugin.ts')).sharedPlacePluginView,
   'process-plant': async () => (await import('../plugins/process-plant/ui-plugin.ts')).processPlantPluginView,
+  'lfr-1': async () => (await import('../plugins/lfr-1/ui-plugin.ts')).lfrPluginView,
   'physical-layout': async () => (await import('../plugins/physical-layout/ui-plugin.ts')).physicalLayoutPluginView,
   'electric-grid': async () => (await import('../plugins/electric-grid/ui-plugin.ts')).electricGridPluginView,
   traffic: async () => (await import('../plugins/traffic/ui-plugin.ts')).trafficPluginView,
