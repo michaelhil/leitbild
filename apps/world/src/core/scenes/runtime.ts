@@ -261,6 +261,22 @@ export const createSceneRuntime = async (config: {
   const interactionHandlers = [...(config.interactionHandlers ?? [])]
     .sort((left, right) => left.priority - right.priority || left.id.localeCompare(right.id))
   const procedureSourceService = config.procedureSourceService ?? createProcedureSourceService()
+  // These two stand before the scene's first events run: an order given at second 0 already asks for them.
+  /** The source a plugin names for its units, where this World has it: no other takes its place. */
+  const procedureSourceHere = (sourceId: string, of: string): string =>
+    procedureSourceService.listSources().some(source => source.sourceId === sourceId) ? sourceId
+      : rejectCapabilityTarget(`The procedures of ${of} are in the source ${sourceId}, which this World does not have.`)
+  /**
+   * The source a start means that names none: the one written for the unit it is for. A refusal says of the unit only the
+   * id that was sent. A role that sees only some sides never gets here: `admit` refuses it the start itself, for any unit.
+   */
+  const procedureSourceOfUnit = (plantId: string): string => {
+    const object = state.snapshot().objects.find(candidate => candidate.id === plantId)
+    if (!object) return rejectCapabilityTarget(`procedure target no longer exists: ${plantId}`)
+    const provider = config.procedureProvider?.(object)
+    if (!provider || provider.scopeIdForObject(object) === null) return rejectCapabilityTarget(`No procedures are written for ${plantId}.`)
+    return procedureSourceHere(provider.sourceId, plantId)
+  }
   const observationAcquisitionTimeoutMs = config.observationAcquisitionTimeoutMs ?? 5_000
   if (!Number.isFinite(observationAcquisitionTimeoutMs) || observationAcquisitionTimeoutMs <= 0) {
     throw new Error('Observation acquisition timeout must be a positive finite wall-time duration.')
@@ -1479,22 +1495,6 @@ export const createSceneRuntime = async (config: {
         return outcome.result
       },
     })
-  }
-
-  /** The source a plugin names for its units, where this World has it: no other takes its place. */
-  const procedureSourceHere = (sourceId: string, of: string): string =>
-    procedureSourceService.listSources().some(source => source.sourceId === sourceId) ? sourceId
-      : rejectCapabilityTarget(`The procedures of ${of} are in the source ${sourceId}, which this World does not have.`)
-  /**
-   * The source a start means that names none: the one written for the unit it is for. A refusal says of the unit only the
-   * id that was sent. A role that sees only some sides never gets here: `admit` refuses it the start itself, for any unit.
-   */
-  const procedureSourceOfUnit = (plantId: string): string => {
-    const object = state.snapshot().objects.find(candidate => candidate.id === plantId)
-    if (!object) return rejectCapabilityTarget(`procedure target no longer exists: ${plantId}`)
-    const provider = config.procedureProvider?.(object)
-    if (!provider || provider.scopeIdForObject(object) === null) return rejectCapabilityTarget(`No procedures are written for ${plantId}.`)
-    return procedureSourceHere(provider.sourceId, plantId)
   }
 
   /**
