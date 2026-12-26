@@ -148,7 +148,7 @@ export const startupHasFailed = (steps: ReadonlyArray<StartupStep>): boolean =>
 
 /**
  * What the startup checklist says at its head. A session that is there and lacks only its map says just that: the
- * simulation runs, and the page works without a map. What the map itself reported stays under the step's details.
+ * simulation goes on, and the page works without a map. What the map itself reported stays under the step's details.
  */
 export const startupNoticeFor = (steps: ReadonlyArray<StartupStep>): { readonly title: string; readonly text: string } => {
   const failed = steps.filter(step => step.status === 'failed')
