@@ -22,7 +22,8 @@ export interface Answer { readonly status: number; readonly body: any; readonly 
 export const createHarness = async (options: {
   readonly solver?: SolverPort
   readonly subjects?: () => readonly PlanningSubject[]
-  readonly worldAnswerAfterMs?: number
+  /** How long World takes to answer: always, or by the number of the read (from 1) and the signal it was given. */
+  readonly worldAnswerAfterMs?: number | ((read: number, signal: AbortSignal) => number)
   readonly refreshDeadlineMs?: number
   /** The Definitions offered; the bundled ones unless a test needs another. */
   readonly definitions?: readonly PlanDefinition[]

@@ -117,14 +117,15 @@ const longestCursor = `999.${'f'.repeat(16)}.${'f'.repeat(16)}`
 export const createWorldDouble = (
   subjects: () => readonly PlanningSubject[],
   journal: Array<{ readonly capabilityId: string; readonly scene: string; readonly input: unknown }> = [],
-  options: { readonly answerAfterMs?: number } = {},
+  options: { readonly answerAfterMs?: number | ((read: number, signal: AbortSignal) => number) } = {},
 ): WorldFactsPort => ({
   read: async (_access, scene: WorkspaceResourceReference, raw, signal) => {
     journal.push({ capabilityId: 'world.scene.planning-facts', scene: scene.id, input: raw })
     // A slow World: the answer comes after `answerAfterMs`, unless the caller gives up first.
-    if (options.answerAfterMs !== undefined) {
+    const afterMs = typeof options.answerAfterMs === 'function' ? options.answerAfterMs(journal.length, signal) : options.answerAfterMs
+    if (afterMs !== undefined) {
       await new Promise<void>((resolve, reject) => {
-        const timer = setTimeout(resolve, options.answerAfterMs)
+        const timer = setTimeout(resolve, afterMs)
         signal.addEventListener('abort', () => { clearTimeout(timer); reject(signal.reason) }, { once: true })
       })
     }

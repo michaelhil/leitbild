@@ -217,12 +217,13 @@ describe('ai fixes: the plan target in results, refresh batches', () => {
       expect(asked.every(batch => batch.length <= 32)).toBe(true)
       expect([...new Set(asked.map(batch => JSON.stringify(batch)))].map(batch => JSON.parse(batch).length)).toEqual([32, 8])
       expect((await local.store.read(local.workspaceId, plant.id)).inputs.world.facts.length).toBe(40)
-      // One deadline covers every batch: each answer alone is in time, together they are not, and nothing is saved.
-      const slow = await createHarness({ definitions: withTrainACase, subjects: () => world, worldAnswerAfterMs: 60, refreshDeadlineMs: 100 })
+      // One deadline covers every batch: the first answer came in time, the second does not, and nothing is saved.
+      const deadlines = new Set<AbortSignal>()
+      const slow = await createHarness({ definitions: withTrainACase, subjects: () => world, worldAnswerAfterMs: (read, signal) => { deadlines.add(signal); return read === 1 ? 0 : 60_000 }, refreshDeadlineMs: 1_000 })
       try {
         const late = await slow.create('blank', { edits: [...many('process-plant', 40), { edit: 'plan', scene: 'scene-many' }] })
         const refusedLate = await slow.call('planning.sources.refresh', { input: { plan: late.id }, expectedRevision: 1 })
-        expect([refusedLate.status, refusedLate.body.error.code, slow.journal.length > 1]).toEqual([503, 'world_unavailable', true])
+        expect([refusedLate.status, refusedLate.body.error.code, slow.journal.length, deadlines.size]).toEqual([503, 'world_unavailable', 2, 1])
         expect((await slow.store.read(slow.workspaceId, late.id)).inputs.world.facts).toEqual([])
       } finally { await slow.close() }
       const fieldwork = await local.create('blank', { edits: [...many('fieldwork', 33), { edit: 'plan', scene: 'scene-many' }] })
