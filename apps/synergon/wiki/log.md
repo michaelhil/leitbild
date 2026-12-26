@@ -4920,3 +4920,7 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
 - **A vessel that Leitbild tells of takes the place of the moored ships of its kind**: no second ferry stands inside the one that sails ([framed page](50-implementation/framed-page.md)).
 - **A part of a component stays where a hand lets go of it.** An address kept every joint to 0.1 mm, and the control rod drive's latches turn by a quarter of a degree in that; a value is now kept to a ten-thousandth of its joint's travel where that is finer. This is what the move check had once called "the part went on moving under two fingers".
 - **A loaded vessel's thrusters push its real weight**, as its screws did already (`packages/sea`). No vessel of today both carries and docks by thrusters.
+## 2026-12-26 · Undo keeps what is written about a scene
+
+- **An edit taken back no longer loses the scene's notes** (`told.notes`: author, brief, checks). Undo gave back only the design decisions and the runs, so with the first undo a scene lost its brief and dropped out of its author's list. Now it carries on all that is told, whatever the table is called, and a send that is taken back gives back the notes before it (`server/scene-back.ts`).
+- What an earlier undo took from a scene is still in the version stored before it (`/versions/<n>`); a session keeps no versions.

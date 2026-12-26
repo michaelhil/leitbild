@@ -7,26 +7,26 @@ import type { Told, Written } from "../shared/scene-reader.ts";
 import { plain } from "../shared/scene.ts";
 
 type Table = Record<string, unknown>;
-/** "told": what is said about the scene beside it (design decisions, runs), by table and name; null takes it out. */
+/** "told": what is said about the scene beside it (design decisions, runs, notes), by table and name; null takes it out. */
 export interface Back { readonly edits: readonly Edit[]; readonly told?: Readonly<Record<string, Table>>; readonly touched: Touched }
 
-const tables = (b: Told): Record<string, Table> => ({ design: b.design ?? {}, runs: b.runs ?? {} });
+/** All that is told but the version, whatever the tables are called: one that this file did not know would be lost with the next edit taken back. */
+const tables = ({ version: _, ...texts }: Told): Record<string, Table> => texts as Record<string, Table>;
 const full = (t: Table | undefined) => t !== undefined && Object.keys(t).length > 0;
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 export function wayBack(after: Written, before: Written): Back {
   const back = edits(after.arranged, before.arranged), now = tables(after.told), was = tables(before.told);
-  const told = Object.fromEntries(Object.keys(now).map(k => [k, Object.fromEntries([...new Set([...Object.keys(now[k]!), ...Object.keys(was[k]!)])].filter(n => !same(now[k]![n], was[k]![n])).map(n => [n, was[k]![n] ?? null]))] as const).filter(([, t]) => full(t)));
+  const told = Object.fromEntries([...new Set([...Object.keys(now), ...Object.keys(was)])].map(k => { const a = now[k] ?? {}, b = was[k] ?? {}; return [k, Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].filter(n => !same(a[n], b[n])).map(n => [n, b[n] ?? null]))] as const; }).filter(([, t]) => full(t)));
   const t = touched(edits(before.arranged, after.arranged), back);
   return structuredClone({ edits: back, ...(full(told) && { told }), touched: { ...t, written: [...t.written, ...Object.entries(told).flatMap(([k, x]) => Object.keys(x).map(n => k + "." + n))] } });
 }
 /** The scene with the edit taken back, on its revision. Throws when a thing the way back names is not there. */
-export function takeBack({ arranged, told: { version, ...texts } }: Written, back: Back): Written {
+export function takeBack({ arranged, told }: Written, back: Back): Written {
   // copies of the tables: the scene taken back from is a stored record's, and stays as it was
-  const t = Object.fromEntries(Object.entries(tables({ version, ...texts })).map(([k, x]) => [k, { ...x }]));
-  for (const [k, x] of Object.entries(back.told ?? {})) for (const [n, v] of Object.entries(x)) if (v === null) delete t[k]![n]; else t[k] = { ...t[k], [n]: v };
-  const { design, runs } = t;
-  return structuredClone({ arranged: back.edits.reduce(apply, arranged), told: { version, ...(full(design) && { design }), ...(full(runs) && { runs }) } });
+  const t = Object.fromEntries(Object.entries(tables(told)).map(([k, x]) => [k, { ...x }]));
+  for (const [k, x] of Object.entries(back.told ?? {})) for (const [n, v] of Object.entries(x)) if (v === null) delete t[k]?.[n]; else t[k] = { ...t[k], [n]: v };
+  return structuredClone({ arranged: back.edits.reduce(apply, arranged), told: { version: told.version, ...Object.fromEntries(Object.entries(t).filter(([, x]) => full(x))) } });
 }
 /** A stored way back, read leniently: one of an earlier release, or none, is kept and never offered. */
 export const isBack = (x: unknown): x is Back => plain(x) && Array.isArray(x.edits) && plain(x.touched) && ["whole", "needs", "written"].every(k => Array.isArray((x.touched as Table)[k])) && plain((x.touched as Table).set);

@@ -262,6 +262,15 @@ describe("Versions and the list by author", () => {
     expect(r.scenes.some((x: any) => x.scene === other.scene)).toBe(false);
     expect((await s.call("GET", "/api/scenes")).body.error.code).toBe("invalid_request");
   });
+  test("an edit taken back leaves the notes and the author's list as they are; a send taken back gives back the notes before it", async () => {
+    const s = site(), { scene, editToken } = await s.sent(w => { w.told.notes = { author: "Kari", brief: "First" }; });
+    const read = async () => (await s.call("GET", "/api/scenes/" + scene)).body, listed = async (by: string) => (await s.call("GET", "/api/scenes?author=" + by)).body.scenes.map((x: any) => x.scene);
+    const edit = async (id: string, args: object) => { const { told: { version } } = await read(), r = await s.call("POST", "/api/scenes/" + scene + "/command", { id, args, expectedVersion: version }, { "Edit-Token": editToken }); expect(r.body).toMatchObject({ ok: true }); };
+    await edit("parts.add", { part: "desk", release: desk.id, x: 2, y: 2 }); expect(Object.keys((await read()).arranged.parts)).toContain("desk"); await edit("undo", {});
+    expect(Object.keys((await read()).arranged.parts)).not.toContain("desk"); expect((await read()).told.notes).toEqual({ author: "Kari", brief: "First" }); expect(await listed("Kari")).toEqual([scene]);
+    const now = await read(); expect((await s.put(scene, editToken, { ...now, told: { ...now.told, notes: { author: "Ola", checks: "None" } } })).status).toBe(200); expect(await listed("Kari")).toEqual([]);
+    await edit("undo", {}); expect((await read()).told.notes).toEqual({ author: "Kari", brief: "First" }); expect([await listed("Kari"), await listed("Ola")]).toEqual([[scene], []]);
+  });
 });
 
 describe("Read as text", () => {
