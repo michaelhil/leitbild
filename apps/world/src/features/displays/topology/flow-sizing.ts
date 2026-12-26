@@ -14,10 +14,11 @@
 // overview's twelve crossings, one within a lane an equipment detail's four;
 // three bends an edge, a fourth only where three draw nothing. The layout
 // comes back in grid units.
-import { layoutDiagram, type DiagramProfile } from '../diagram/index.ts'
+import { layoutDiagram, type DiagramLayoutResult, type DiagramProfile } from '../diagram/index.ts'
+import { placeDiagram, type GivenPlaces } from '../diagram/placed.ts'
 import type { Observable } from '../../../core/observation/model.ts'
-import type { TopologyGraph, TopologyNode } from '../../../core/observation/topology.ts'
-import { flowPlan, type FlowSizing } from './flow.ts'
+import type { TopologyGraph, TopologyNode, TopologyPlaces } from '../../../core/observation/topology.ts'
+import { flowPlan, type FlowPlan, type FlowSizing } from './flow.ts'
 import { groupName, itemText, type TopologyLayout } from './layout.ts'
 import type { ScopedTopology } from './scope.ts'
 import { farState, stopLabel, stopLines, stopStated, type DrawnStop, type StopWords } from './stops.ts'
@@ -167,6 +168,7 @@ export type DrawnStops = Readonly<Record<string, DrawnStop>>
  * lines alone.
  */
 export const flowLayout = (scoped: ScopedTopology, room: { readonly columns: number; readonly rows: number }, declaredOf: DeclaredOf): { readonly layout: TopologyLayout; readonly stops: DrawnStops } | null => {
+  if (scoped.places !== undefined) return placedFlow(scoped, scoped.places, room, declaredOf).drawn
   for (const detail of ['full', 'required'] as const) {
     for (const words of ['inline', 'stacked', 'bare'] as const) {
       const drawn = flowLayoutWith(scoped, room, declaredOf, words, detail)
@@ -182,12 +184,57 @@ const flowLayoutWith = (scoped: ScopedTopology, room: { readonly columns: number
   const sizing = flowSizing(scoped.graph, declaredOf, words)
   const planned = flowPlan(scoped, sizing)
   if (planned.graph.nodes.length === 0 || barsOnlyJoinBars(planned.graph)) return null
-  const lanes = new Set(planned.graph.nodes.flatMap(node => (node.partition === undefined ? [] : [node.partition.key]))).size
-  const ladder = lanes > 1 ? flowProfiles(detail).lanes : flowProfiles(detail).lane
+  const ladder = ladderOf(planned, detail)
   const fit = { maxWidth: room.columns * GRID, maxHeight: room.rows * GRID }
   const first = layoutDiagram(planned.graph, ladder[0], fit)
   const result = first.ok ? first : layoutDiagram(planned.graph, ladder[1], fit)
-  if (!result.ok) return 'no room'
+  return result.ok ? drawnAs(scoped, planned, sizing, words, result) : 'no room'
+}
+
+/**
+ * A drawing at its plugin's places (`overview.places`), every line of its text kept, and what is wrong with them: the
+ * findings of the check the engine's own drawings pass, and a place given for what is not drawn. An item or a line
+ * without a place cannot be drawn: it throws.
+ */
+export const placedFlow = (scoped: ScopedTopology, places: TopologyPlaces, room: { readonly columns: number; readonly rows: number }, declaredOf: DeclaredOf): { readonly drawn: { readonly layout: TopologyLayout; readonly stops: DrawnStops }; readonly findings: ReadonlyArray<string> } => {
+  const sizing = flowSizing(scoped.graph, declaredOf)
+  const planned = flowPlan(scoped, sizing)
+  const used = new Set<object>()
+  const taken = <T extends object>(what: string, found: T | undefined): T => {
+    if (found === undefined) throw new Error(`${scoped.graph.objectId}: its overview gives no place for ${what}`)
+    used.add(found)
+    return found
+  }
+  const node: GivenPlaces['node'] = id => {
+    const stop = planned.stops.get(id)
+    const members = planned.items.get(id)?.item.members.map(member => member.id) ?? []
+    const at = stop === undefined ? taken(members.join(', '), places.nodes.find(entry => members.includes(entry.id)))
+      : taken(`the stop of ${stop.edges.join(', ')}`, places.stops.find(entry => stop.edges.includes(entry.edge)))
+    return { x: at.x * GRID, y: at.y * GRID, width: at.width * GRID, height: at.height * GRID, text: at.text }
+  }
+  const edge: GivenPlaces['edge'] = id => {
+    const { edge: own, parallel } = planned.edges.get(id)!
+    return taken(`the line ${own}`, places.edges.find(entry => entry.id === own || parallel.includes(entry.id))).points.map(([x, y]) => [x * GRID, y * GRID] as const)
+  }
+  const { result, findings } = placeDiagram(planned.graph, ladderOf(planned, 'full')[1], { width: places.columns * GRID, height: places.rows * GRID, node, edge }, { maxWidth: room.columns * GRID, maxHeight: room.rows * GRID })
+  const { layout, stops } = drawnAs(scoped, planned, sizing, 'inline', result)
+  const leadsLeft = (id: string): boolean => {
+    const leaving = planned.graph.edges.filter(entry => entry.from.node === id).map(entry => result.nodes.find(placed => placed.id === id)!.ports[entry.from.port]?.face)
+    return leaving.length > 0 && leaving.every(face => face === 'left')
+  }
+  return {
+    drawn: { stops, layout: { ...layout, nodes: layout.nodes.map(placed => (planned.items.get(placed.id)?.item.node.class === 'mover' && leadsLeft(placed.id) ? { ...placed, mirrored: true as const } : placed)) } },
+    findings: [...findings, ...[...places.nodes, ...places.edges].filter(entry => !used.has(entry)).map(entry => `a place for ${entry.id}, which is not drawn`), ...places.stops.filter(entry => !used.has(entry)).map(entry => `a stop for ${entry.edge}, where the drawing does not stop`)],
+  }
+}
+
+const ladderOf = (planned: FlowPlan<null>, detail: Detail) => {
+  const lanes = new Set(planned.graph.nodes.flatMap(node => (node.partition === undefined ? [] : [node.partition.key]))).size
+  return lanes > 1 ? flowProfiles(detail).lanes : flowProfiles(detail).lane
+}
+
+/** The engine's result as a topology view, in grid units, with its stops. */
+const drawnAs = (scoped: ScopedTopology, planned: FlowPlan<null>, sizing: FlowSizing<null>, words: StopWords, result: Extract<DiagramLayoutResult, { ok: true }>): { readonly layout: TopologyLayout; readonly stops: DrawnStops } => {
   const grid = (value: number): number => value / GRID
   const box = <T extends { readonly x: number; readonly y: number; readonly width: number; readonly height: number }>(at: T) => ({ x: grid(at.x), y: grid(at.y), width: grid(at.width), height: grid(at.height) })
   const label = (id: string): string => sizing.label(scoped.graph.nodes.find(node => node.id === id)!)

@@ -25,6 +25,8 @@
     readonly deleteObject?: ((object: OperationalObject) => Promise<void>) | undefined
     readonly detailPresentationFor?: ((object: OperationalObject) => PluginObjectPresentation | Promise<PluginObjectPresentation>) | undefined
     readonly openProcessDisplay?: ((object: OperationalObject) => void) | undefined
+    /** Whether this object's plugin opens its display on a press (`displayOnPress`): its row then has the display button. */
+    readonly opensDisplay?: ((object: OperationalObject) => boolean) | undefined
     readonly openProcedureSystem?: ((object: OperationalObject) => void) | undefined
     readonly openProcedureSystemAt?: ((object: OperationalObject, summary?: ProcedureRunSummary) => void) | undefined
     readonly procedureSummaries?: ProcedureRunSummaryGroup | undefined
@@ -43,6 +45,7 @@
     deleteObject,
     detailPresentationFor,
     openProcessDisplay,
+    opensDisplay,
     openProcedureSystem,
     openProcedureSystemAt,
     procedureSummaries = emptyProcedureRunSummaries,
@@ -121,7 +124,7 @@
     markSeen(object)
   }
 
-  const processDisplayAvailable = $derived(object.pluginId === 'process-plant' && openProcessDisplay !== undefined)
+  const processDisplayAvailable = $derived(openProcessDisplay !== undefined && opensDisplay?.(object) === true)
   const processSystemIdAvailable = $derived(processPlantIdForObject(object) !== null)
   const procedureSystemAvailable = $derived(
     object.pluginId === 'process-plant'

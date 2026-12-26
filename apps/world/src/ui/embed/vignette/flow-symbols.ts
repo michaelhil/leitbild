@@ -135,8 +135,8 @@ export interface FlowDrawing {
   readonly height: number
   readonly segments: ReadonlyArray<Segment>
   /** Each at its symbol's centre (OpenBridge's `point` positioning). */
-  /** `orientation`: OpenBridge's turn of a vertical symbol (a mover's glyph turns itself). */
-  readonly devices: ReadonlyArray<{ readonly id: string; readonly element: string; readonly glyph: Glyph | null; readonly x: number; readonly y: number; readonly on: boolean; readonly unknown: boolean; readonly vertical: boolean; readonly orientation: 'horizontal' | 'verticalRight'; readonly tone: AlertTone | null; readonly title: string }>
+  /** `orientation`: OpenBridge's turn of a vertical symbol (a mover's glyph turns itself); `mirrored`: a glyph that leads right drawn leading left (layout.ts). */
+  readonly devices: ReadonlyArray<{ readonly id: string; readonly element: string; readonly glyph: Glyph | null; readonly x: number; readonly y: number; readonly on: boolean; readonly unknown: boolean; readonly vertical: boolean; readonly orientation: 'horizontal' | 'verticalRight'; readonly mirrored?: true; readonly tone: AlertTone | null; readonly title: string }>
   /**
    * A tank's or the vessel's level in percent, null where not known, and the program it is held to (null where none or
    * not known); the reading an exchanger traces in its tile; a vessel's parts each inserted 0..1, null where not known,
@@ -408,7 +408,7 @@ export const flowDrawing = (section: Topology, observations: ReadonlyArray<Obser
     const vertical = ports.some(port => port.face === 'top' || port.face === 'bottom') && !ports.some(port => port.face === 'left' || port.face === 'right')
     if (DEVICES.has(symbol)) {
       const centre = [box.x + box.width / 2, box.y + box.height / 2] as const
-      drawing.devices.push({ id: node.id, element, glyph: glyphOf(symbol, state, vertical), x: centre[0], y: centre[1], on: passing(state), unknown: state.kind === 'unknown', vertical, orientation: vertical && symbol !== 'mover' ? 'verticalRight' : 'horizontal', tone, title })
+      drawing.devices.push({ id: node.id, element, glyph: glyphOf(symbol, state, vertical), x: centre[0], y: centre[1], on: passing(state), unknown: state.kind === 'unknown', vertical, orientation: vertical && symbol !== 'mover' ? 'verticalRight' : 'horizontal', ...(node.mirrored === true && symbol === 'mover' ? { mirrored: true as const } : {}), tone, title })
     } else if (symbol === 'tank' || symbol === 'exchanger' || symbol === 'vessel') {
       const level = view.bindings.find(binding => binding.role === 'level')
       // A vessel's parts hang in by their position bindings, in their groups: a part's inserted share, 1 fully in, as the role declares.

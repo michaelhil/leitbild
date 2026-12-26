@@ -32,11 +32,11 @@ export const assertProcessPlantValueWithinPhysicalBounds = (
   if (quantity === 'ratio' && variable.descriptor.unit === 'percent' && (hardRange?.min ?? 0) >= 0 && (value < 0 || value > 100)) {
     throw new Error(`process plant variable ${path} percent value must be between 0 and 100`)
   }
+  // A flow or a power is not below zero unless its hard range declares that it may turn round.
   if (
-    (quantity === 'flowRate'
+    (((quantity === 'flowRate' || quantity === 'power') && (hardRange?.min ?? 0) >= 0)
       || quantity === 'head'
       || quantity === 'mass'
-      || quantity === 'power'
       || quantity === 'pressure'
       || quantity === 'radiationDoseRate')
     && value < 0

@@ -4,7 +4,7 @@ import type { VariablePath } from '../../graph/index.ts'
 import type { CompiledProcessPlant } from '../../plant-compiler.ts'
 import type { ProcessPlantSignalReference } from '../../signals.ts'
 import type { ProcessPlantRuntime } from '../model.ts'
-import { evaluateProcessPlantIcCondition } from './control-protection-conditions.ts'
+import { processPlantIcConditionHolds } from './control-protection-conditions.ts'
 import { assertProcessPlantIcOperatingModesValid, assertProcessPlantIcRulesValid } from './control-protection-validation.ts'
 import { applyProcessPlantIcWriteEffect, processPlantIcWriteTargetPath } from './control-protection-effects.ts'
 import { rememberProcessPlantIcLifecycleHistory, updateProcessPlantIcLifecyclePhase } from './control-protection-history.ts'
@@ -98,11 +98,11 @@ const shouldResetLatchedState = (config: {
   readonly rule: ProcessPlantIcRule
 }): boolean => {
   if (config.rule.resetCondition === undefined) return false
-  return evaluateProcessPlantIcCondition({
+  return processPlantIcConditionHolds({
     system: config.system,
     runtime: config.runtime,
     condition: config.rule.resetCondition as ProcessPlantIcCondition,
-  }).matches
+  })
 }
 
 const firstOutGroupFor = (lifecycle: MutableLifecycleState): string | undefined =>
@@ -139,7 +139,7 @@ export const processPlantOperatingMode = (config: {
   readonly runtime: ProcessPlantRuntime
   readonly modes: ReadonlyArray<ProcessPlantIcOperatingMode>
 }): ProcessPlantIcOperatingMode | null =>
-  selectProcessPlantOperatingMode(config.modes, condition => evaluateProcessPlantIcCondition({ system: config.system, runtime: config.runtime, condition }).matches)
+  selectProcessPlantOperatingMode(config.modes, condition => processPlantIcConditionHolds({ system: config.system, runtime: config.runtime, condition }))
 
 // A rule qualified by modes acts only while the Plant is in one of them.
 const inRuleModes = (rule: ProcessPlantIcRule, mode: () => string | null): boolean => {
@@ -155,11 +155,11 @@ const evaluateRuleCondition = (config: {
   readonly mode: () => string | null
 }): boolean => {
   if (!inRuleModes(config.rule, config.mode)) return false
-  return evaluateProcessPlantIcCondition({
+  return processPlantIcConditionHolds({
     system: config.system,
     runtime: config.runtime,
     condition: config.rule.condition,
-  }).matches
+  })
 }
 
 // An alarm qualified by a mode clears when the Plant leaves the mode: outside
@@ -173,11 +173,11 @@ const evaluateAlarmClearCondition = (config: {
 }): boolean => {
   if (config.rule.clearCondition === undefined) return !config.setConditionMatches
   if (!inRuleModes(config.rule, config.mode)) return true
-  return evaluateProcessPlantIcCondition({
+  return processPlantIcConditionHolds({
     system: config.system,
     runtime: config.runtime,
     condition: config.rule.clearCondition,
-  }).matches
+  })
 }
 
 export const createProcessPlantProtectionRunner = (config: {
@@ -234,7 +234,7 @@ export const createProcessPlantProtectionRunner = (config: {
       )
       if (!applies) continue
       try {
-        const matches = evaluateProcessPlantIcCondition({ system: config.system, runtime: input.runtime, condition: rule.condition }).matches
+        const matches = processPlantIcConditionHolds({ system: config.system, runtime: input.runtime, condition: rule.condition })
         const blocked = rule.ruleClass === 'permissive' ? !matches : matches
         if (!blocked) continue
         const message = rule.commandGates.find(gate =>

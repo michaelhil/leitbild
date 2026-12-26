@@ -43,6 +43,23 @@ export const topologyMediumSchema = z.object({
   level: z.object({ value: z.number().finite(), unit: z.string().min(1).max(8) }).strict().optional(),
 }).strict()
 
+/** A place on a drawing's grid, to half a grid unit (a grid unit is 24 px). */
+const place = z.number().min(0).max(200).multipleOf(0.5)
+const side = z.enum(['top', 'right', 'bottom', 'left'])
+/**
+ * Where an overview's drawing stands, in grid units, for a plugin that arranges it itself: the box of every item drawn
+ * (alike items drawn as one, under any one of them) and the side its text stands on; the way of every line drawn, in
+ * its flow direction; and, by one of its lines, each place where the drawing stops. An overview without them is laid
+ * out by World. The plugin's test holds them to the drawing rules (flow-sizing.ts placedFlow).
+ */
+export const topologyPlacesSchema = z.object({
+  columns: z.number().int().min(1).max(200), rows: z.number().int().min(1).max(200),
+  nodes: z.array(z.object({ id, x: place, y: place, width: place, height: place, text: side }).strict()).min(1).max(60),
+  edges: z.array(z.object({ id, points: z.array(z.tuple([place, place])).min(2).max(8) }).strict()).max(240),
+  stops: z.array(z.object({ edge: id, x: place, y: place, width: place, height: place, text: side }).strict()).max(60),
+}).strict()
+export type TopologyPlaces = z.output<typeof topologyPlacesSchema>
+
 export const topologyGraphSchema = z.object({
   objectId: objectIdSchema,
   revision: z.string().min(1).max(128),
@@ -68,7 +85,11 @@ export const topologyGraphSchema = z.object({
   edges: z.array(z.object({ id, rank, from: end, to: end, medium: id, directed: z.boolean(), bindings, group: id.optional() }).strict()).max(40_000),
   boundaries: z.array(z.object({ node: id, port: id, externalPortId: id }).strict()).max(256),
   /** What the object's overview draws, as its plugin judges its principal equipment: these nodes and the edges among them; World adds where the drawing stops. */
-  overview: z.object({ nodes: z.array(id).min(1).max(60), edges: z.array(id).max(240) }).strict().optional(),
+  overview: z.object({
+    nodes: z.array(id).min(1).max(60), edges: z.array(id).max(240),
+    /** Its drawing's places, where the plugin gives them (topologyPlacesSchema). */
+    places: topologyPlacesSchema.optional(),
+  }).strict().optional(),
 }).strict().superRefine((graph, context) => {
   const issue = (message: string): void => context.addIssue({ code: 'custom', message })
   const unique = (kind: string, ids: ReadonlyArray<string>): void => {
@@ -114,6 +135,14 @@ export const topologyGraphSchema = z.object({
       const edge = graph.edges.find(entry => entry.id === id)
       if (edge === undefined) issue(`the overview names unknown edge ${id}`)
       else if (!drawn.has(edge.from.node) || !drawn.has(edge.to.node)) issue(`the overview edge ${id} ends outside the overview's nodes`)
+    }
+    const { places } = graph.overview
+    if (places !== undefined) {
+      const edges = new Set(graph.edges.map(edge => edge.id))
+      unique('placed node', places.nodes.map(node => node.id))
+      unique('placed edge', places.edges.map(edge => edge.id))
+      for (const node of places.nodes) if (!drawn.has(node.id)) issue(`the overview places ${node.id}, which it does not draw`)
+      for (const edge of [...places.edges.map(entry => entry.id), ...places.stops.map(stop => stop.edge)]) if (!edges.has(edge)) issue(`the overview places unknown edge ${edge}`)
     }
   }
   for (const boundary of graph.boundaries) {

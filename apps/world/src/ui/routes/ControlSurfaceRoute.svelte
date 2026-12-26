@@ -1004,8 +1004,7 @@
   const preloadOptionalUiAfterReady = (): void => {
     if (postReadyPreloadStarted) return
     if (mapVisible && !mapReady) return
-    const compiled = sceneDefinition
-    if (!compiled?.plugins.includes('process-plant')) return
+    if (activePlugin?.plugins.some(plugin => plugin.ui?.displayOnPress === true) !== true) return
     postReadyPreloadStarted = true
     runWhenIdle(() => {
       void (async (): Promise<void> => {
@@ -2489,6 +2488,7 @@
         {selectObject}
         deleteObject={controllerControls ? deleteObject : undefined}
         {openProcessDisplay}
+        {opensDisplay}
         {openProcedureSystem}
         {openProcedureSystemAt}
         {procedureSummariesForObject}

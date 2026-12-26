@@ -101,7 +101,7 @@ const overviewOfGraph = (graph: TopologyGraph): ScopedTopology | null => {
   const drawn = new Set(graph.overview.nodes)
   const media = new Set(graph.media.filter(medium => medium.kind !== 'electric-ac' && medium.kind !== 'electric-dc').map(medium => medium.id))
   const stubs = drawingStops(graph, graph.overview.nodes, edges, media).filter(stub => stub.direction === 'in' || !endsOutside(graph, drawn, stub.others))
-  return { graph, nodes: [...graph.overview.nodes], edges: [...graph.overview.edges], stubs, media: [...new Set(graph.edges.filter(edge => edges.has(edge.id)).map(edge => edge.medium))].sort(), roots: [], anchors: [] }
+  return { graph, nodes: [...graph.overview.nodes], edges: [...graph.overview.edges], stubs, media: [...new Set(graph.edges.filter(edge => edges.has(edge.id)).map(edge => edge.medium))].sort(), roots: [], anchors: [], ...(graph.overview.places === undefined ? {} : { places: graph.overview.places }) }
 }
 
 type Request = { readonly overview?: true | undefined } & { readonly [K in keyof TopologyRequest]?: TopologyRequest[K] | undefined }

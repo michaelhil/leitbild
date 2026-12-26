@@ -73,7 +73,7 @@
     <p class="notice" role="status">This step couldn’t show one of its cues.</p>
   {/if}
   {#if workingStep && step?.completion === 'condition' && guide?.condition}
-    <p class="status" role="status">{guide.condition.status === 'satisfied' ? 'The current scene meets this check.' : guide.condition.reason}</p>
+    <p class="status" role="status">{guide.condition.status === 'satisfied' ? 'The current scene meets this check.' : guide.condition.status === 'contradicted' ? 'Not done yet.' : guide.condition.reason}</p>
   {/if}
   {#if workingStep && isPrompt && guide?.prompt}
     <p class="status" role="status">{guide.prompt.status === 'responded' ? 'The Assistant replied. You can continue.'

@@ -31,6 +31,7 @@
     readonly deleteObject?: ((object: OperationalObject) => Promise<void>) | undefined
     readonly detailPresentationFor?: ((object: OperationalObject) => PluginObjectPresentation | Promise<PluginObjectPresentation>) | undefined
     readonly openProcessDisplay?: ((object: OperationalObject) => void) | undefined
+    readonly opensDisplay?: ((object: OperationalObject) => boolean) | undefined
     readonly openProcedureSystem?: ((object: OperationalObject) => void) | undefined
     readonly openProcedureSystemAt?: ((object: OperationalObject, summary?: ProcedureRunSummary) => void) | undefined
     readonly procedureSummariesForObject?: ((object: OperationalObject) => ProcedureRunSummaryGroup) | undefined
@@ -57,6 +58,7 @@
     deleteObject,
     detailPresentationFor,
     openProcessDisplay,
+    opensDisplay,
     openProcedureSystem,
     openProcedureSystemAt,
     procedureSummariesForObject,
@@ -127,6 +129,7 @@
         {deleteObject}
         {detailPresentationFor}
         {openProcessDisplay}
+        {opensDisplay}
         {openProcedureSystem}
         {openProcedureSystemAt}
         procedureSummaries={procedureSummariesForObject?.(entry.object)}

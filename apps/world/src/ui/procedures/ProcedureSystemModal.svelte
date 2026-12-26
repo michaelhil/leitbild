@@ -842,6 +842,11 @@
         scope: currentScope,
       })
       await refreshRuns()
+      await tick()
+      // The page may still stand where the last run ended: a new one begins in sight.
+      if (disposed || request !== latestProcedureLoadRequest || activeRun?.currentStepId === undefined) return
+      jumpTo = { runId: activeRun.runId, stepId: activeRun.currentStepId }
+      jumpNow()
     } catch (err) {
       if (!disposed && request === latestProcedureLoadRequest) error = errorMessage(err)
     } })
@@ -1051,6 +1056,19 @@
     pendingOffPath = null
   }
 
+  /** The step a person has just sent the run to: the page stands at it in the same picture in which it opens, so that nothing slides under the next press. */
+  let jumpTo = $state<{ readonly runId: string; readonly stepId: string } | null>(null)
+  const jumpNow = (): void => {
+    if (jumpTo === null) return
+    const { stepId } = jumpTo
+    jumpTo = null
+    // Now, not with the next picture: a browser nobody looks at draws one a second, and an agent presses in between.
+    procedureDocumentBodyElement?.querySelector(`[data-procedure-step-id="${CSS.escape(stepId)}"]`)?.scrollIntoView({ block: 'start', behavior: 'instant' })
+  }
+  $effect(() => {
+    if (jumpTo !== null && activeRun?.runId === jumpTo.runId && activeRun.currentStepId === jumpTo.stepId) jumpNow()
+  })
+
   const completeStepAndJump = async (fromStep: ProcedureStep, branch: ProcedureBranch): Promise<void> => {
     if (!selectedRun || !document || branch.targetKind !== 'step') return
     const targetStep = procedureStepById(document, branch.target)
@@ -1058,11 +1076,16 @@
       error = `Procedure branch target step not found: ${branch.target}`
       return
     }
-    await transitionProcedureRun(sceneId, { runId: selectedRun.runId, stepId: fromStep.id, branchIndex: fromStep.branches.indexOf(branch) })
-    await refreshRuns()
-    scrollToProcedureStep(targetStep.id)
+    jumpTo = { runId: selectedRun.runId, stepId: targetStep.id }
+    try {
+      await transitionProcedureRun(sceneId, { runId: selectedRun.runId, stepId: fromStep.id, branchIndex: fromStep.branches.indexOf(branch) })
+      await refreshRuns()
+      await tick()
+      jumpNow()
+    } finally {
+      jumpTo = null
+    }
     // Keyboard focus follows the run to its new current step.
-    await tick()
     procedureDocumentBodyElement?.querySelector<HTMLElement>(`[data-procedure-step-id="${CSS.escape(targetStep.id)}"] h3`)?.focus({ preventScroll: true })
   }
 
