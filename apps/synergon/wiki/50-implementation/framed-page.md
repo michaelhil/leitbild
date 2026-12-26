@@ -65,7 +65,7 @@ To be on the shore, on foot, with one of the vehicles to look for: the person st
   "vehicles": [{ "id": "ferry", "at": [10.6503, 59.4246], "when": 1787300000000, "floats": true, "heading": 18.8, "speed": 4.1, "model": "double-ended-car-ferry" }] }
 ```
 
-What is shown of the special places (harbours, works: [the register](../79-geo-data/data-types.md#a-special-place-one-entry-in-the-register)) beside what always stands there, in a message of its own, at any time and again whenever it changes. A set left out is taken away. Leave `afloat` out where you tell vessels of your own:
+What is shown of the special places (harbours, works: [the register](../79-geo-data/data-types.md#a-special-place-one-entry-in-the-register)) beside what always stands there, in a message of its own, at any time and again whenever it changes. A set left out is taken away. A vessel you tell takes the place of the ships of its kind in every `afloat`: tell the car ferry, and no other car ferry lies at a berth.
 
 ```json
 { "type": "places", "sets": ["<place>/incident"] }

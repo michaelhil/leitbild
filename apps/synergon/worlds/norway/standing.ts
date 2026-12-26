@@ -1,13 +1,13 @@
 // What stands in the special places (./register.ts): the parts of their files (scene/1, packages/components), each a component of the server's library, drawn as its
 // build made it. A part stands on the ground the page draws, or floats on its water, and is posed by its file; one statement can lay a whole block of the same thing.
 // Where no square is drawn it stands on the far land (./horizon.ts), so that what is tall enough to be seen from there is a landmark; its size alone says how far that is.
-// Nothing of it is on the way of the first picture: a place's files are asked for when the eye comes within its reach, a model when a part of it is to be seen, and each
-// part appears when its model has come. A component that the library does not have is not drawn, and that is said.
+// Only what stands within the first reach is on the way of the first picture (./visit.ts): who stands at a quay would else see bare water, for the ground is dug out where a quay
+// stands. Of the rest a place's files are asked for when the eye comes within its reach, a model when a part of it is to be seen, and each part appears when its model has come. A component that the library does not have is not drawn, and that is said.
 import * as THREE from "three"; import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js"; import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Scene } from "@shared/components"; import { behind, things } from "@shared/components/scene"; import { compose, type Pose } from "@shared/components/place";
 import { anchorAt, toGrid, wayToGrid } from "../../packages/ground/anchor.ts"; import { ask } from "../../packages/ground/ask.ts"; import { national } from "../../packages/ground/frame.ts";
 import { boxOr, Cargo, cleared, fullDeck, type BoxModel } from "../../packages/place/cargo.ts"; import { LAMP_ON } from "../../shared/lamps.ts"; import { limitViolation, poseFromRest, withFollowers, type Follows, type JointKinematics, type JointValue } from "../../shared/pose.ts";
-import { laid, picked, type Block, type Box } from "./blocks.ts"; import type { Country } from "./country.ts"; import { LIGHT_FROM } from "./lighter.ts"; import { edge, PLACES, SEEN, SETS, shows, type Entry, type Register, type SetName } from "./register.ts";
+import { laid, picked, type Block, type Box } from "./blocks.ts"; import type { Country } from "./country.ts"; import { LIGHT_FROM } from "./lighter.ts"; import { edge, PLACES, SEEN, SETS, shows, type Entry, type Register, type SetName } from "./register.ts"; import { settings } from "./settings.ts";
 
 /** m the eye goes before what is near and far is told apart again; m beyond its reach at which a place is let go; m from a part at which its full model is asked for. */ const STRIDE = 2, SLACK = 300, AHEAD = 160;
 /** m a deck may lie over the ground or the water under a part that stands on it: a pier's or a quay's edge, not a road bridge's. */ const PIER = 4;
@@ -34,9 +34,10 @@ export function partsOf(scene: Scene): Part[] {
   return out;
 }
 
-/** Which parts of a place stand: one of a set that is shown stands in place of the part of the same name in the sets before it, with all that belongs to that one. Until its file has come the other stays. */
-export function standingNow<T extends { readonly part: Pick<Part, "by"> }>(parts: ReadonlyMap<SetName, readonly T[] | "coming">): [T, boolean][] {
-  const taken = new Set<string>(), out: [T, boolean][] = []; for (const set of [...SETS].reverse()) { const l = parts.get(set); if (!l || l === "coming") continue; for (const s of l) out.push([s, !taken.has(s.part.by)]); for (const s of l) taken.add(s.part.by); } return out;
+/** Which parts of a place stand: one of a set that is shown stands in place of the part of the same name in the sets before it, with all that belongs to that one. Until its file has come the other stays.
+ *  `sails`: the components of the vessels that the page round this one tells of. None of that kind lies at a quay as scenery: it would be a second one in the same berth. */
+export function standingNow<T extends { readonly part: Pick<Part, "by" | "is"> }>(parts: ReadonlyMap<SetName, readonly T[] | "coming">, sails: ReadonlySet<string> = new Set()): [T, boolean][] {
+  const taken = new Set<string>(), out: [T, boolean][] = []; for (const set of [...SETS].reverse()) { const l = parts.get(set); if (!l || l === "coming") continue; for (const s of l) out.push([s, !taken.has(s.part.by) && !(set === "afloat" && sails.has(s.part.is))]); for (const s of l) taken.add(s.part.by); } return out;
 }
 
 /** A model of a component, full or light, in each pose it is asked for; and what the library says of it. */
@@ -104,7 +105,7 @@ export class Shown {
   /** Asks for the models that are to be seen, and puts each unit into the one that fits its distance. Returns whether anything in the picture changed. */
   step(eye: THREE.Vector3, country: Country, near: number, came: (o: THREE.Object3D) => void): boolean {
     const m = this.model!; if (m.release.carried?.carries && !this.loads) { this.loads = true; m.cargo().then((c) => { if (!c || this.left) return; came(c.root); this.cargo = c; this.root.add(c.root); this.dirty = true; }, (e: Error) => console.warn(`${this.part.id} is drawn without its boxes: ${e.message}`)); }
-    if (m.release.lightUrl) this.want(true, came); if (!m.release.lightUrl || near < AHEAD) this.want(false, came); this.ease(near); if (!this.dirty && this.seen && this.seen.distanceToSquared(eye) < STRIDE * STRIDE) return false; (this.seen ??= new THREE.Vector3()).copy(eye);
+    this.ask(near, came); this.ease(near); if (!this.dirty && this.seen && this.seen.distanceToSquared(eye) < STRIDE * STRIDE) return false; (this.seen ??= new THREE.Vector3()).copy(eye);
     const { full, light } = this.drawn; if (!full && !light) return false; const { part, off } = this, turn = part.yaw - off!.turn, q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), turn), one = new THREE.Vector3(1, 1, 1), at = new THREE.Vector3(), back = new THREE.Vector3(off!.at[0]!, off!.at[2]!, -off!.at[1]!).applyQuaternion(q), mat = new THREE.Matrix4(), [X, Z] = country.into(part.e, part.n), count = [0, 0]; let low = Infinity, high = -Infinity;
     for (const u of this.units) {
       if (u.y === undefined) continue; at.set(u.e - part.e, u.y, part.n - u.n); low = Math.min(low, u.y); high = Math.max(high, u.y); const close = !light || !!full && Math.hypot(at.x + X - eye.x, u.y - eye.y, at.z + Z - eye.z) < LIGHT_FROM + m.release.footprint.max[0], to = close ? full! : light!, k = count[close ? 0 : 1]!++;
@@ -113,6 +114,8 @@ export class Shown {
     }
     const ball = new THREE.Sphere(new THREE.Vector3(0, (low + high) / 2, 0), this.round + (high - low) / 2); [full, light].forEach((all, i) => { for (const o of all ?? []) { o.count = count[i]!; o.visible = o.count > 0; o.boundingSphere = ball; o.instanceMatrix.needsUpdate = true; if (o.instanceColor) o.instanceColor.needsUpdate = true; } }); this.dirty = false; return true;
   }
+  /** Asks for the models that are to be seen from `near` m. */
+  ask(near: number, came: (o: THREE.Object3D) => void) { const { lightUrl } = this.model!.release; if (lightUrl) this.want(true, came); if (!lightUrl || near < AHEAD) this.want(false, came); }
   private want(light: boolean, came: (o: THREE.Object3D) => void) {
     const to = light ? "light" : "full"; if (this.drawn[to] || this.failed || this.asked.has(light)) return; this.asked.add(light); const tinted = this.units.some((u) => u.colour);
     this.model!.shape(light, this.part.set).then((shape) => {
@@ -129,23 +132,24 @@ export class Standing {
   private readonly all: { id: string; entry: Entry; box: readonly [number, number, number, number]; near?: Near }[]; private library?: Promise<Map<string, Model>>; private busy = 0; private looked = 0; private changed = false; private readonly missing = new Set<string>();
   /** `files`: under which address each file of the places is to be had. `compile`: makes the programs of what comes. */
   constructor(private readonly scene: THREE.Scene, private readonly country: Country, private readonly files: { sets?: Readonly<Record<string, string>> }, private readonly compile: (o: THREE.Object3D) => void, places: Register = PLACES) { this.all = Object.entries(places).filter(([, p]) => !p.works).map(([id, entry]) => ({ id, entry, box: edge(entry.outline).box })); }
+  /** What the vessels are that somebody else moves (./others.ts): `standingNow`. */ sails: ReadonlySet<string> = new Set();
   /** Everything that is to be seen of the places from here is in the picture. */ get settled() { return !this.busy; }
   /** What stands now, for a look at how it goes and for a place's own test: each part, where, what is under it and how far it is over that. */
   get state() { return this.all.flatMap(({ id, near }) => [...near?.parts ?? []].flatMap(([set, l]) => l === "coming" ? [] : l.map((s) => ({ place: id, set, part: s.part.id, is: s.part.is, units: s.units.length, drawn: s.root.visible, floats: s.floats, failed: s.failed, first: s.units.slice(0, 1).map((u) => { const [x, z] = this.country.into(u.e, u.n); return { e: u.e, n: u.n, y: u.y, ground: this.country.height(x, z), water: this.country.surface(x, z) }; })[0] })))); }
-  /** One picture; `waits`: nobody sees anything yet, and nothing is asked for. Returns whether anything in the picture has changed. */
+  /** One picture; `waits`: nobody sees anything yet, and only what stands within the first reach is asked for. Returns whether anything in the picture has changed. */
   step(eye: THREE.Vector3, waits: boolean): boolean {
-    if (waits) return false; const [e, n] = this.country.out(eye.x, eye.z), now = performance.now(), look = now - this.looked > LOOKS; if (look) this.looked = now; let busy = 0;
+    const [e, n] = this.country.out(eye.x, eye.z), now = performance.now(), look = waits || now - this.looked > LOOKS; if (look) this.looked = now; let busy = 0;
     for (const p of this.all) {
-      const [w, s, x, y] = p.box, off = Math.hypot(Math.max(w - e, 0, e - x), Math.max(s - n, 0, n - y)); if (off > p.entry.reach + (p.near ? SLACK : 0)) { if (p.near) this.leave(p); continue; }
+      const [w, s, x, y] = p.box, off = Math.hypot(Math.max(w - e, 0, e - x), Math.max(s - n, 0, n - y)); if (off > (p.near ? p.entry.reach + SLACK : waits ? Math.min(settings.firstReach, p.entry.reach) : p.entry.reach)) { if (p.near) this.leave(p); continue; }
       const near = p.near ??= { parts: new Map() }; for (const [set, name] of Object.entries(p.entry.sets) as [SetName, string][]) { const has = near.parts.get(set); if (shows(p.id, set)) { if (!has) this.open(near, p.entry, set, name); } else if (has && has !== "coming") { for (const s of has) s.gone(); near.parts.delete(set); this.changed = true; } }
-      for (const l of near.parts.values()) if (l === "coming") busy++; for (const [s, stands] of standingNow<Shown>(near.parts)) if (!stands) { if (s.root.visible) { s.root.visible = false; this.changed = true; } } else if (this.one(s, eye, look)) busy++;
+      for (const l of near.parts.values()) if (l === "coming") busy++; for (const [s, stands] of standingNow<Shown>(near.parts, this.sails)) if (!stands) { if (s.root.visible) { s.root.visible = false; this.changed = true; } } else if (this.one(s, eye, look, waits)) busy++;
     }
     this.busy = busy; const did = this.changed; this.changed = false; return did;
   }
   /** One part of a place; whether something of it is still to come. */
-  private one(s: Shown, eye: THREE.Vector3, look: boolean): boolean {
+  private one(s: Shown, eye: THREE.Vector3, look: boolean, waits: boolean): boolean {
     if (s.failed) return false; if (!s.begun) { s.begun = true; void this.begin(s); } if (!s.model || s.on && !s.on.model && !s.on.failed) return true;
-    const far = s.far(eye, this.country); if (far > s.size * SEEN) { if (s.root.visible) { s.root.visible = false; this.changed = true; } return false; }
+    const far = s.far(eye, this.country); if (waits) { if (far > settings.firstReach) return false; s.ask(far, this.compile); /* before its ground stands: both are on their way at once */ } if (far > s.size * SEEN) { if (s.root.visible) { s.root.visible = false; this.changed = true; } return false; }
     if (look || !s.looked) s.ground(this.country, eye); if (!s.stands) { if (s.root.visible) { s.root.visible = false; this.changed = true; } return false; } const [x, z] = this.country.into(s.part.e, s.part.n); s.root.position.set(x, 0, z); if (!s.root.visible) { s.root.visible = true; this.changed = true; } if (s.step(eye, this.country, far, this.compile)) this.changed = true; return !s.whole;
   }
   private leave(p: { near?: Near }) { for (const l of p.near!.parts.values()) if (l !== "coming") for (const s of l) s.gone(); delete p.near; this.changed = true; }

@@ -2,7 +2,7 @@
 title: From download to scene
 tldr: The planned steps from national open data to scenery around a visitor: download once with the owner's yes, bake `facts` and the coarse ground on our own machine, check and serve by digest, then fetch and build near the visitor. Also a checklist for adding a new source, and the rules for proofs.
 status: living
-updated: 2026-12-24
+updated: 2026-12-26
 order: 5
 tags: [geo-data, process, pipeline]
 ---
@@ -110,7 +110,7 @@ height tile is asked for twice. Of a tunnel only the two ends are asked; whoever
    - The page never waits for it: three tiles at a time, each asked for once, and after a failure the page opens without it and asks again a minute later. With one or two builders it has a third of the points round.
    - In another page's frame there is no such first look; the picture opens where the vehicle is.
 2. **Then the hands:** at the same time the spot's z15 ground tiles (about 25) and `facts` blobs are fetched. The hands are given when what lies in the picture within 150 m stands; the eye then comes straight down to the visitor in 1.2 s, and a key or a click ends that. Everything else follows from near to far while they drive ([measured](measurements.md#the-land-first-24-december-2026)).
-3. **The ring:** tiles are asked for by the time it takes to reach them, those in the picture first. Two builders (workers) make one 1 km square each at a time, the one the visitor stands in first, and every piece near the visitor that is missing or too coarse before a square far off (also before the first picture, since 24 December 2026); a square left behind is dropped half way. What one took before 19 December (a dense town square about half of it since):
+3. **The ring:** tiles are asked for by the time it takes to reach them, those in the picture first. Two builders (workers) make one 1 km square each at a time, the one the visitor stands in first, and every piece near the visitor that is missing or too coarse before a square far off (also before the first picture, since 24 December 2026); a square left behind is dropped half way. What one took before 19 December (a dense town square about half of it since): What stands within the first 150 m of the visitor in a special place (a quay, a berth) is asked for while the picture is still held back, and the picture waits for it, at most 4 s once the land stands (since 26 December 2026).
    - assembling the tile (ground, evened out under roads and lowered under houses; houses, trees, water, hedges): 1.4–2.4 s;
    - the plan of poles, parked cars and fields: 0.35–1.32 s;
    - drawing squares at three distances: 3.3–5.3 s;

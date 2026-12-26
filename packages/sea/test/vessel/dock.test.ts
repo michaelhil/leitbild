@@ -97,3 +97,12 @@ test("a vessel states all three facts of its thrusters or none, and they sit wit
   expect(figures({ ...stated, "thruster-pull": undefined, "thruster-place": undefined }).thrusters).toBeUndefined();
   expect(() => figures({ ...stated, draught: undefined })).toThrow("all of them"); expect(() => figures({ ...stated, "thruster-place": 80 })).toThrow("no further from its middle"); expect(() => figures({ ...stated, "thruster-pull": 0 })).toThrow("above nought");
 });
+
+test("held shortly before its way into the berth and told to sail on, it says within a tenth when it arrives, though it gathers little way", () => {
+  const near = (v: Voyage) => v.does.is === "sails" && v.at + v.way === route.length - 1, took: number[] = [];
+  for (const left of [900, 780, 740]) {
+    const held = until(ok(hold(f, route, until(start, (v) => near(v) && range(v.m, route.at(-1)!) < left))), (v) => Math.abs(v.m.speed) < .02), goes = ok(leave(held)), said = toGo(f, route, goes)!, lies = until(goes, (v) => v.does.is === "lies");
+    expect(held.waits).toBe("here"); took.push(lies.m.t - goes.m.t); expect(Math.abs(said.seconds / took.at(-1)! - 1)).toBeLessThan(.1);
+  }
+  expect(took[2]!).toBeGreaterThan(took[0]!);   // the nearer it stood, the slower it comes in
+});

@@ -27,7 +27,11 @@ describe("afloat", () => {
     let r: [number, number] = [over, 0], crossed = 0; for (let t = 0; t < 40 * s.roll; t += .1) { const next = rolled(r, 0, s.roll, .1); if (Math.sign(next[0]) !== Math.sign(r[0])) crossed ||= t; expect(Math.abs(next[0])).toBeLessThanOrEqual(Math.abs(over) * 1.01); r = next; } expect(crossed).toBeWithin(s.roll * .2, s.roll * .3); expect(Math.abs(r[0])).toBeLessThan(1e-6);
   });
   test("a heavier ship gathers way and stops more slowly", () => {
-    const f = figures({ length: 100, width: 20, displacement: 8e6, "top-speed": 8, power: 4e6 }), heavy = laden(f, 8e6, 12e6, 8), light = laden(f, 8e6, 5e6, 8.5); expect(laden(f, 8e6, 8e6, 8)).toEqual(f); expect(heavy.gains).toBeCloseTo(f.gains * 2 / 3, 12); expect(stopping(heavy, 7).reach).toBeGreaterThan(stopping(f, 7).reach); expect(stopping(light, 7).reach).toBeLessThan(stopping(f, 7).reach); expect(light.top).toBe(8.5);
+    const at = (displacement: number) => ({ displacement, draught: displacement / 2e6 }), f = figures({ length: 100, width: 20, displacement: 8e6, "top-speed": 8, power: 4e6 }), heavy = laden(f, at(8e6), at(12e6), 8), light = laden(f, at(8e6), at(5e6), 8.5); expect(laden(f, at(8e6), at(8e6), 8)).toEqual(f); expect(heavy.gains).toBeCloseTo(f.gains * 2 / 3, 12); expect(stopping(heavy, 7).reach).toBeGreaterThan(stopping(f, 7).reach); expect(stopping(light, 7).reach).toBeLessThan(stopping(f, 7).reach); expect(light.top).toBe(8.5);
+  });
+  test("a heavier ship's thrusters push it as those of a ship whose facts state that weight and draught", () => {
+    const of = (displacement: number, draught: number) => ({ length: 100, width: 20, displacement, draught, "top-speed": 8, power: 4e6, "thruster-pull": 2e5, "thruster-place": 40 }), light = of(8e6, 4), heavy = of(12e6, 6), got = laden(figures(light), light, heavy, 8).thrusters!, want = figures(heavy).thrusters!;
+    expect(laden(figures(light), light, light, 8)).toEqual(figures(light)); expect(got.at).toBe(want.at); for (const what of ["pull", "water", "side"] as const) expect(got[what] / want[what]).toBeCloseTo(1, 12);
   });
 });
 

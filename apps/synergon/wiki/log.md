@@ -2,7 +2,7 @@
 title: Project log
 tldr: The dated, append-only record of the project - from the owner's first request through planning, plan approval, implementation, the owner's mid-run requests, the model reviews, the viewer redesign, the usage-limit interruption and recovery, to the final fixes. Newest entries at the bottom; append, never rewrite.
 status: living
-updated: 2026-12-25
+updated: 2026-12-26
 tags: [meta, log, history]
 ---
 
@@ -4912,3 +4912,11 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
 
 - **GitHub runs the quick checks in four parts side by side** (`bun run check --fast --part 1/4` to `4/4`, `partOf` in `tools/gate.ts`), and a last job says whether all four passed. One machine had stopped ending within its 40 minutes on that day, when the library grew from 82 editions to 136. The browser checks are still made only on the machine that releases.
 - **On `main` a newer push no longer cancels the run under way.**
+
+## 2026-12-26 · Small faults of ships, parts and the Norway page
+
+- **Arriving at a quay in the Norway page, one sees the quay** and not bare water: at the ferry berth in Moss 14 of 14 things near by stand in the first picture instead of none, and it opens as soon as before (3.5 s against 3.7, one run each) ([process](79-geo-data/process.md)).
+- **The page says once that a game controller is connected**, and once that it is gone; of a device in no standard order it says nothing.
+- **A vessel that Leitbild tells of takes the place of the moored ships of its kind**: no second ferry stands inside the one that sails ([framed page](50-implementation/framed-page.md)).
+- **A part of a component stays where a hand lets go of it.** An address kept every joint to 0.1 mm, and the control rod drive's latches turn by a quarter of a degree in that; a value is now kept to a ten-thousandth of its joint's travel where that is finer. This is what the move check had once called "the part went on moving under two fingers".
+- **A loaded vessel's thrusters push its real weight**, as its screws did already (`packages/sea`). No vessel of today both carries and docks by thrusters.
