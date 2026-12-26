@@ -38,7 +38,7 @@ describe('display-window tools', () => {
     const object = { id: 'unit-one' as ObjectId } as OperationalObject
     ;(loaded!.default as unknown as (anchor: unknown, props: PluginWindowToolsProps) => void)(null, {
       sceneId: 'scene-1' as SceneId, object, openDisplay: subject => opened.push(subject), controller: false, openAssistant: null,
-      runningProcedures: [], openProcedure: () => undefined, room: 'wide', menu: () => undefined, paused: false,
+      runningProcedures: [], openProcedure: () => undefined, room: 'wide', menu: () => undefined, paused: false, covered: false,
     })
     expect(mounted.map(({ sceneId, object: shown }) => ({ sceneId, objectId: shown.id }))).toEqual([{ sceneId: 'scene-1' as SceneId, objectId: 'unit-one' as ObjectId }])
     mounted[0]!.openDisplay('unit-one#engine')

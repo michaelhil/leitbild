@@ -10,7 +10,7 @@
   import { createGuidanceSession, type GuidanceSession, type GuidanceScreen, type PresentationApplication } from '../guidance-session.ts'
   import type { PresentationRequest } from '@leitbild/contracts'
   import { fitObjectsTarget, sceneViewButtons, type SceneViewActionId } from '../scene-view-actions.ts'
-  import { alertRows, unacknowledged } from '../../features/displays/alerts/rows.ts'
+  import { alarmCounts, alertRows } from '../../features/displays/alerts/rows.ts'
   import type { Component } from 'svelte'
   import { tick, untrack } from 'svelte'
   import type {
@@ -689,7 +689,7 @@
   // The map's view group (`camera-control.ts`): the switch between light and dark mode and, with a selection on the map, Fit selection.
   const selectionOnMap = $derived(fitSelectedTarget !== null)
   const cameraButtons = $derived(sceneViewButtons({ theme, selectionOnMap }))
-  const viewAlarmCount = $derived(alertRows(objects, object => ({ label: object.label, categoryId: presentationFor(object).categoryId })).filter(row => row.priority !== 'none' && unacknowledged(row)).length)
+  const viewAlarms = $derived(alarmCounts(alertRows(objects, object => ({ label: object.label, categoryId: presentationFor(object).categoryId }))))
   // The scene's alarm sound (alarm-sound/scene-page.ts), from the alerts of the plugins that annunciate audibly. Its toggle
   // stands in the map's lower-right control stack where the map's corner is in sight, else alone in the screen's
   // lower-right corner: on a display, dashboard or procedure screen, and under a display window that fills the page.
@@ -2598,7 +2598,7 @@
         <AlertStrip onClose={() => { alarmStripVisible = false; document.getElementById('scene-alarms-trigger')?.focus({ preventScroll: true }) }} {objects} categoryOf={object => presentationFor(object).categoryId} openDisplay={openStripDisplay} {theme} raised={displayWindowOpen} onBounds={setAlarmStripBounds} belowRoles={Boolean(sceneRoles && heldRoleIds)} railWidth={railVisible ? railLayout.width : 0} clear={{ left: mapCameraPadding.left, right: mapCameraPadding.right, top: visibleGuidanceBottom }} />
       {/if}
       {#if !surfaceMode}
-      <SceneViewControls bind:this={viewControls} alarms={viewAlarmCount} alarmsVisible={alarmStripVisible} showAlarms={visible => alarmStripVisible = visible}
+      <SceneViewControls bind:this={viewControls} alarms={viewAlarms.unacknowledged} acknowledged={viewAlarms.acknowledged} alarmsVisible={alarmStripVisible} showAlarms={visible => alarmStripVisible = visible}
         guidance={{ available: Boolean(sceneState?.guidance), visible: mapGuidanceVisible, unread: guidanceUnread, instruction: sceneState?.guidance ?? null }} setGuidance={mode => { timedCardRequested = mode === 'running'; setGuidanceMode(mode) }}
         clear={mapCameraPadding} ready={mapReady} raised={displayWindowOpen} displayBottom={displayWindowOpen ? displayWindowBottom : null} onRow={height => { dockRow = height }} onReadUpdate={markGuidancePresented}
         hasGuide={Boolean(guidanceScreen.guide)} {guideBadge} {foregroundProcedure}>

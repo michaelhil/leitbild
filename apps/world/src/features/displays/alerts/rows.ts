@@ -96,6 +96,12 @@ export const asksAttention = (row: AlertRow): boolean => row.alert.standing !== 
 /** Whether a row is unacknowledged and asks for attention: standing alarms and advisories never count as unacknowledged (R43). */
 export const unacknowledged = (row: AlertRow): boolean => row.state !== 'active-ack' && asksAttention(row)
 
+/** The alarms of a view: how many are unacknowledged, and how many somebody acknowledged that are still there, however long; an advisory is neither. */
+export const alarmCounts = (rows: ReadonlyArray<AlertRow>): { readonly unacknowledged: number; readonly acknowledged: number } => {
+  const alarms = rows.filter(row => row.priority !== 'none' && row.alert.advisory !== true)
+  return { unacknowledged: alarms.filter(unacknowledged).length, acknowledged: alarms.filter(row => row.state === 'active-ack').length }
+}
+
 /** Worst first (R12): what asks no attention last, then by priority, then the latest raised, unknown times after known ones. */
 export const worstFirst = (left: AlertRow, right: AlertRow): number =>
   Number(!asksAttention(left)) - Number(!asksAttention(right))

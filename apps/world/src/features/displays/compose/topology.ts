@@ -132,13 +132,19 @@ const scopeByReach = (graph: TopologyGraph, request: TopologyRequest): Scoped =>
   return { ok: false, reason: `more than ${TOPOLOGY_MAX_NODES} nodes` }
 }
 
+/** A scope's flow drawing: from one item whose plugin asks for less room (its node's `room`), within that room where it can be drawn there; else within World's own. */
+export const flowWithin = (scoped: ScopedTopology, declaredOf: Parameters<typeof flowLayout>[2]): ReturnType<typeof flowLayout> => {
+  const around = scoped.roots.length === 1 ? scoped.graph.nodes.find(node => node.id === scoped.roots[0]) : undefined
+  return (around?.room === undefined ? null : flowLayout(scoped, around.room, declaredOf)) ?? flowLayout(scoped, FLOW_ROOM, declaredOf)
+}
+
 export interface Drawing { readonly layout: TopologyLayout; readonly stops: DrawnStops }
 const drawings = drawingCache<Promise<Drawing | null>>(64)
 /** A scope's drawing, kept by its graph's revision; its text is sized by what its bindings declare (their words and units), static for a revision. */
 export const drawingOf = (scene: SearchScene, scoped: ScopedTopology): Promise<Drawing | null> => drawings.get(drawingKey(scoped, scoped.graph.family), async () => {
   if (scoped.graph.family === 'flow') {
     const declared = await declaredRefs(scene, bindingRefs(scoped))
-    return flowLayout(scoped, FLOW_ROOM, ref => declared.get(ref)?.observable)
+    return flowWithin(scoped, ref => declared.get(ref)?.observable)
   }
   const declared = await declaredRefs(scene, bindingRefs(scoped))
   const layout = await networkLayout(scoped, networkSizing(scoped.graph, ref => declared.get(ref)?.observable))

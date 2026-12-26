@@ -105,6 +105,15 @@ export interface DisplayFrameFill {
 }
 
 /**
+ * Frame -> window: whether something the display opened covers its picture (a component's 3D model in a window of its
+ * own). What the window lays over the picture gives way meanwhile.
+ */
+export interface DisplayFrameCovered {
+  readonly type: 'world:display-covered'
+  readonly covered: boolean
+}
+
+/**
  * Window -> frame: select this element where the display draws it, once (an alarm strip's group row opens its unit's
  * display with its first-out selected, W2.8): its item outlined and its faceplate open.
  */
@@ -121,7 +130,7 @@ export const parseDisplayFrameSelect = (value: unknown): DisplayFrameSelect | nu
 
 export interface DisplayFrameSelected { readonly type: 'world:display-selected'; readonly requestId: string; readonly objectId: string; readonly elementId: string; readonly applied: boolean }
 
-export type DisplayFrameMessage = DisplayFrameSelected | DisplayFrameReady | DisplayFrameExtent | DisplayFrameZoomRequest | DisplayFrameOpen | DisplayFrameMap | DisplayFrameBack | DisplayFrameEscape | DisplayFrameFill
+export type DisplayFrameMessage = DisplayFrameSelected | DisplayFrameReady | DisplayFrameExtent | DisplayFrameZoomRequest | DisplayFrameOpen | DisplayFrameMap | DisplayFrameBack | DisplayFrameEscape | DisplayFrameFill | DisplayFrameCovered
 
 /** The longest state and title an open request carries (a detail's state is far shorter). */
 const OPEN_STATE_MAX = 4_096
@@ -191,5 +200,6 @@ export const parseDisplayFrameMessage = (value: unknown): DisplayFrameMessage | 
   if (value.type === 'world:display-back') return hasKeys(value, ['type']) ? { type: 'world:display-back' } : null
   if (value.type === 'world:display-escape') return hasKeys(value, ['type']) ? { type: 'world:display-escape' } : null
   if (value.type === 'world:display-fill') return hasKeys(value, ['type', 'fill']) && typeof value.fill === 'boolean' ? { type: 'world:display-fill', fill: value.fill } : null
+  if (value.type === 'world:display-covered') return hasKeys(value, ['type', 'covered']) && typeof value.covered === 'boolean' ? { type: 'world:display-covered', covered: value.covered } : null
   return null
 }

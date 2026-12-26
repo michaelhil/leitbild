@@ -8,8 +8,8 @@
   // The operations log of one Plant (plan §4.3): what people and AI agents
   // did to it and proposed, newest first: time, who, equipment, action, the
   // approval chain, and what came of it. Kept apart from the alarm list,
-  // which says what the I&C did. It names the Plant it reads, fixed when it
-  // opens, and reads again every two seconds while open.
+  // which says what the plant did by itself. It names the Plant it reads,
+  // fixed when it opens, and reads again every two seconds while open.
 
   interface Props {
     readonly sceneId: SceneId
@@ -75,7 +75,7 @@
     <header class="process-transient-header">
       <div>
         <strong>Operations log · {target.label}</strong>
-        <span>What people and AI agents did and proposed, newest first; the last 64 commands. What the I&amp;C did is in the alarm list.</span>
+        <span>What people and AI agents did and proposed, newest first; the last 64 commands. What the plant did by itself is in the alarm list.</span>
       </div>
       <button type="button" aria-label="Close the operations log" title="Close" onclick={close}>
         <X size={18} aria-hidden="true" />

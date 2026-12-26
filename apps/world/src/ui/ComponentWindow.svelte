@@ -29,7 +29,8 @@
     window.addEventListener('resize', resized)
     const unhost = host?.subscribe(next => { presentation = next; if (!next.shown) close() })
     dialog?.showModal()
-    return () => { window.removeEventListener('resize', resized); unhost?.() }
+    host?.reportCovered(true)
+    return () => { window.removeEventListener('resize', resized); unhost?.(); host?.reportCovered(false) }
   })
   // Escape is this window's while it is open: not the card's under it, nor the display's Back.
   const key = (event: KeyboardEvent): void => {

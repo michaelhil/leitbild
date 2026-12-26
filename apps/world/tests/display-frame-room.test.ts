@@ -57,6 +57,30 @@ describe('the part of a display a person sees', () => {
     expect(page.posted).toEqual([{ type: 'world:display-fill', fill: true }])
   })
 
+  test('a 3D window a display opened tells the window that the picture is covered, and again when it is not; the window tells the tools of the shown display', () => {
+    expect(parseDisplayFrameMessage({ type: 'world:display-covered', covered: true })).toEqual({ type: 'world:display-covered', covered: true })
+    expect(parseDisplayFrameMessage({ type: 'world:display-covered', covered: 1 })).toBeNull()
+    expect(parseDisplayFrameMessage({ type: 'world:display-covered', covered: true, by: 'x' })).toBeNull()
+    const page = framed()
+    // Covered before its window presents it: told once the window does; and once each time it changes.
+    page.host.reportCovered(true)
+    expect(page.posted).toEqual([])
+    page.fromParent({ type: 'world:display-frame', shown: true, zoom: 1 })
+    page.host.reportCovered(true)
+    page.host.reportCovered(false)
+    page.host.reportCovered(false)
+    expect(page.posted).toEqual([{ type: 'world:display-covered', covered: true }, { type: 'world:display-covered', covered: false }])
+    const source = (path: string): string => readFileSync(join(import.meta.dir, '../src/ui', path), 'utf8')
+    const opened = source('ComponentWindow.svelte')
+    expect(opened).toContain('host?.reportCovered(true)')
+    expect(opened).toMatch(/return \(\) => \{[^}]*host\?\.reportCovered\(false\) \}/)
+    // It ends with the display's page: when that loads again, and when its frame goes away.
+    const frame = source('process-display/DisplayFrame.svelte')
+    expect(frame.slice(frame.indexOf("if (message.type === 'world:display-frame-ready')"), frame.indexOf("if (message.type === 'world:display-extent')"))).toContain('onCovered(key, false)')
+    expect(frame.slice(frame.indexOf('observer.disconnect()'), frame.indexOf('onDown(key)'))).toContain('onCovered(key, false)')
+    expect(source('process-display/DisplayWindow.svelte')).toContain('covered={current !== null && coveredDisplays.has(current.key)}')
+  })
+
   test('alerts only fill a display window; in chat or a dialog they keep their composed rows (W2.5)', () => {
     expect(fillsWindow({ sections: [{ kind: 'alerts' }] })).toBe(true)
     expect(fillsWindow({ sections: [{ kind: 'alerts' }, { kind: 'alerts' }] })).toBe(true)

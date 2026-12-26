@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 import { topologyGraphSchema, type TopologyGraph, type TopologyPlaces } from '../src/core/observation/topology.ts'
-import { FLOW_ROOM, overviewOf, topologySection } from '../src/features/displays/compose/topology.ts'
+import { FLOW_ROOM, flowWithin, overviewOf, scopeWithin, topologySection } from '../src/features/displays/compose/topology.ts'
 import { flowLayout, placedFlow } from '../src/features/displays/topology/flow-sizing.ts'
 import { flowDrawing } from '../src/ui/embed/vignette/flow-symbols.ts'
 
@@ -71,4 +71,23 @@ test('a wrong place is found, and an item or a line without one is refused by na
   expect(() => placed({ ...places, edges: places.edges.slice(1) })).toThrow('no place for the line tank-1')
   expect(() => placed({ ...places, stops: [] })).toThrow('no place for the stop of fill')
   expect(() => graphWith({ ...places, nodes: [...places.nodes, { id: 'Valve', x: 0, y: 0, width: 2, height: 2, text: 'right' }] })).toThrow('places Valve, which it does not draw')
+})
+
+test('the drawing around an item takes the room its plugin asks for; where nothing can be drawn in it, and around any other item, World\'s own', () => {
+  const around = (item: string, room?: TopologyGraph['nodes'][number]['room']) => {
+    const graph = graphWith(undefined)
+    const scoped = scopeWithin(topologyGraphSchema.parse({ ...graph, nodes: graph.nodes.map(entry => (entry.id === 'Tank' && room !== undefined ? { ...entry, room } : entry)) }), { around: [item], reach: 1 })
+    if (!scoped.ok) throw new Error(scoped.reason)
+    return { drawn: flowWithin(scoped.scoped, () => undefined)!, own: flowLayout(scoped.scoped, FLOW_ROOM, () => undefined)! }
+  }
+  const free = around('Tank')
+  expect(free.drawn).toEqual(free.own)
+  const room = { columns: free.own.layout.width - 1, rows: FLOW_ROOM.rows }
+  const narrow = around('Tank', room)
+  expect(narrow.drawn.layout.width).toBeLessThanOrEqual(room.columns)
+  expect(narrow.own.layout.width).toBe(free.own.layout.width)
+  const tight = around('Tank', { columns: 1, rows: 1 })
+  expect(tight.drawn).toEqual(tight.own)
+  const other = around('Boiler', room)
+  expect(other.drawn).toEqual(other.own)
 })

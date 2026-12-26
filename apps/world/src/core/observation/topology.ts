@@ -81,6 +81,11 @@ export const topologyGraphSchema = z.object({
       circuit: id.optional(),
     }).strict()).min(1).max(256),
     bindings,
+    /**
+     * The most room a drawing around this item takes, in grid units, where a plugin asks for less than World gives: the
+     * item's page then shows its whole width in an ordinary window. World's own room holds where nothing can be drawn in it.
+     */
+    room: z.object({ columns: z.number().int().min(1).max(200), rows: z.number().int().min(1).max(200) }).strict().optional(),
   }).strict()).max(20_000),
   edges: z.array(z.object({ id, rank, from: end, to: end, medium: id, directed: z.boolean(), bindings, group: id.optional() }).strict()).max(40_000),
   boundaries: z.array(z.object({ node: id, port: id, externalPortId: id }).strict()).max(256),
