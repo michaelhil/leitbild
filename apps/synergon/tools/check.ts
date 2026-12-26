@@ -160,8 +160,6 @@ if (!nested) {
 /** Ends the run: the sleeps, the receipt, the last line. */
 function finish(result?: "aborted"): never {
   const seconds = (performance.now() - t0) / 1000;
-  // Windows removes no file that a program a test left behind still holds open: then the folder stays
-  if (runDir) try { rmSync(runDir, { recursive: true, force: true }); } catch (e) { if (!WINDOWS) throw e; }
   if (receipt) {
     const r = receipt, end = Date.now(); receipt = null;
     r.sleeps = sleepsSince(Date.parse(r.started)); r.timingsVoid = r.sleeps.length > 0; r.power.end = powerSource();
@@ -172,6 +170,8 @@ function finish(result?: "aborted"): never {
     console.log(`receipt: ${relative(ROOT, writeReceipt(r))}`);
     if (walks) keepWalks({ commit: r.commit, finished: r.finished, result: r.result, failed: found });
   }
+  // Windows removes no file that a program a test left behind still holds open: then the folder stays
+  if (runDir) try { rmSync(runDir, { recursive: true, force: true }); } catch (e) { if (!WINDOWS) throw e; }
   if (notRun.length) console.log(`stopped at the first failure: ${notRun.length} row(s) did not run (${notRun.join(", ")}). Fix it and run again, or run every row with --run-on`);
   console.log(`${result ? "CHECK STOPPED" : failures ? "CHECK FAILED" : "all checks passed"}: ${failures} failure(s), ${warnings} warning(s), ${seconds.toFixed(1)} s`);
   timeline(failures || result ? "check failed" : "check", seconds, `${failures} failures, ${warnings} warnings${fast ? ", fast" : ""}${share ? `, part ${share.k} of ${share.n}` : ""}${worlds ? ", worlds" : ""}${walks ? ", walks" : short ? `, short${added.length ? ` with asset ${added.join(", ")}` : ""}` : ""}${buildFolder ? `, build folder ${buildFolder}` : ""}${own ? `, asset ${asset}` : ""}${result ? ", stopped" : ""}`);

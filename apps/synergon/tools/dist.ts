@@ -112,9 +112,11 @@ export async function startBuiltServer(out: string, options: { data?: string; mo
     proc.kill(); await proc.exited; callOff();
     if (!options.data) rmSync(data, { recursive: true, force: true });
   };
+  // no measure of speed: the first start writes the whole library, 136 editions, and on a PC filled by three sessions 15 s were too few (26 December 2026)
+  const LISTENING_MS = 60_000;
   const listening = await new Promise<number>((resolve, reject) => {
     let line = "";
-    const timer = setTimeout(() => reject(new Error(`the built server did not report {"listening": port} within 15 s; it printed: ${said.trim().slice(-800) || "nothing"}`)), 15000);
+    const timer = setTimeout(() => reject(new Error(`the built server did not report {"listening": port} within ${LISTENING_MS / 1000} s; it printed: ${said.trim().slice(-800) || "nothing"}`)), LISTENING_MS);
     collect(proc.stdout, (t) => { line += t; for (const l of line.split("\n")) { try { const j = JSON.parse(l); if (typeof j?.listening === "number") { clearTimeout(timer); resolve(j.listening); } } catch { /* not that line */ } } });
     collect(proc.stderr);
     proc.exited.then((code) => { clearTimeout(timer); reject(new Error(`the built server exited (code ${code}) before listening; it printed: ${said.trim().slice(-800) || "nothing"}`)); });
