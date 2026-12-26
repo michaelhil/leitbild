@@ -85,7 +85,7 @@ function loads(v: Record<string, number | readonly number[]>, f: Figures, stated
     const weights = [...own, ...boxes.map((b) => ({ mass: b.tare + b.cargo, ahead: b.ahead, port: b.port, up: b.up + size.height / 2 }))], water = ballast(table, hull, weights, tanks, { draught: n("draught-ballast"), stiff: n("stiffness-least"), ...STERN, most: stated }), float = floats(table, hull, [...weights, ...water]);
     // the pilot's card gives two top speeds, one at the design draught and one in ballast; between them it goes by the draught
     const k = clamp((n("draught") - float.draught) / (n("draught") - n("draught-ballast")), 0, 1);
-    return { boxes, float, f: laden(f, stated, float.displacement, f.top + (light - f.top) * k), cargo: boxes.reduce((a, b) => a + b.tare + b.cargo, 0), water: water.reduce((a, w) => a + w.mass, 0), aboard: boxes.filter((b) => b.deck).map((b) => ({ at: [b.ahead, b.port, b.up - n("draught")], bay: b.bay, row: b.row, tier: b.tier, colour: b.colour })) };
+    return { boxes, float, f: laden(f, { displacement: stated, draught: n("draught") }, float, f.top + (light - f.top) * k), cargo: boxes.reduce((a, b) => a + b.tare + b.cargo, 0), water: water.reduce((a, w) => a + w.mass, 0), aboard: boxes.filter((b) => b.deck).map((b) => ({ at: [b.ahead, b.port, b.up - n("draught")], bay: b.bay, row: b.row, tier: b.tier, colour: b.colour })) };
   };
   return (name) => { let x = had.get(name); if (!x) had.set(name, x = make(name)); return x; };
 }

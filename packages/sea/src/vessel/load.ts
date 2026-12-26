@@ -42,8 +42,14 @@ export function ballast(table: Table, hull: Hull, weights: readonly Weight[], ta
   return tanks.map((t, i) => ({ ...t, mass: in_[i]! }));
 }
 
-/** The figures of the law for a ship that weighs something else than its facts say: the same pull moves another mass, to another top speed. */
-export const laden = (f: Figures, stated: number, mass: number, top: number): Figures => ({ ...f, top, gains: f.gains * stated / mass * f.top / top, loses: f.loses * stated / mass, answers: f.answers * f.top / top });
+/** What a ship weighs, kg, and how deep it lies, m: as its facts state it, or afloat with a load (`floats`). */
+export type Weighs = Pick<Float, "displacement" | "draught">;
+/** The figures of the law for a ship that weighs something else than its facts say: the same pull moves another mass, to another top speed. At its berth the same thrusters push that
+ *  mass, and the water beside it goes by its new draught (figures.ts). */
+export const laden = (f: Figures, stated: Weighs, now: Weighs, top: number): Figures => {
+  const mass = stated.displacement / now.displacement, deep = now.draught / stated.draught, k = f.thrusters;
+  return { ...f, top, gains: f.gains * mass * f.top / top, loses: f.loses * mass, answers: f.answers * f.top / top, ...(k && { thrusters: { ...k, pull: k.pull * mass, water: k.water * mass * deep ** 2, side: k.side * mass * deep } }) };
+};
 
 /** How far a turn lays it over, to the outside: what presses it sideways acts at the middle of its weight, and the water holds it at half its draught. `speed` m/s, `turn` degrees a second to starboard. */
 export const leans = (s: Float, speed: number, turn: number) => -Math.atan(speed * turn * Math.PI / 180 * (s.centre - s.draught / 2) / (G * s.stiff));
