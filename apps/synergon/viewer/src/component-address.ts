@@ -11,3 +11,9 @@ export function hrefOf({ id = "", part, ...more }: At): string {
   const plain = (s: string) => encodeURIComponent(s).replace(/%2F/g, "/").replace(/%2C/g, ","), named = Object.entries(more).flatMap(([k, v]) => v ? [plain(k) + "=" + plain(v)] : []).join("&");
   return "#" + plain(id) + (part ? "/" + plain(part) : "") + (named && "?" + named);
 }
+/** Where a joint stands, as an address says it; nothing where it stands as usual. To a ten-thousandth of a metre or a radian, and of its travel where that is less: what
+ *  follows a short lift by a wide turn would else be seen to move when a hand lets go. */
+export function valueText(value: number, { lower, upper, neutral, shown }: { lower: number; upper: number; neutral?: unknown; shown?: unknown }): string | undefined {
+  const digits = Math.min(12, Math.max(4, Math.ceil(4 - Math.log10(upper - lower)))); if (Math.abs(value - Number(shown ?? neutral)) < 10 ** -digits) return undefined;
+  return String(Math.min(upper, Math.max(lower, Number(value.toFixed(digits)))));
+}
