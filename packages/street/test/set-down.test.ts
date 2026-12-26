@@ -30,3 +30,16 @@ test("from the road's edge it pulls out as it drives: nothing sideways on the sp
     expect(most, how).toBeGreaterThan(0.1); expect(most, how).toBeLessThanOrEqual(0.3 + 1e-9); expect(left, how).toBe(true); expect(Math.abs(c.lat), how).toBeLessThan(0.01); expect(c.free, how).toBeUndefined();
   }
 });
+
+test("later in a drive too, nothing moves a unit nobody sent sideways on the spot: let go, it pulls over as it rolls to its stand and stays where it stands; turned round, it is at the other edge when the turn ends", () => {
+  for (const held of [0.5, 2, 6]) for (const then of ["let go", "Space"] as const) {
+    const { T, c } = put(); run(T, 1); run(T, held, () => T.levers("me", { steer: 0, go: 1 })); T.levers("me"); if (then === "Space") T.hold("me");
+    let x = c.x, y = c.y, spot = 0, most = 0;
+    run(T, 20, () => { const ahead = (c.x - x) * Math.cos(c.h) + (c.y - y) * Math.sin(c.h), aside = Math.abs((c.x - x) * Math.sin(c.h) - (c.y - y) * Math.cos(c.h)); x = c.x; y = c.y; if (aside > 1e-9) { most = Math.max(most, aside / Math.max(ahead, 1e-12)); if (ahead < 1e-9) spot += aside; } });
+    const where = `go held ${held} s, then ${then}`; expect(spot, where).toBe(0); expect(most, where).toBeLessThanOrEqual(0.3 + 1e-9); expect(c.v, where).toBe(0);
+    // from speed it reaches the edge, where the traffic passes it; wherever it came to a stand, it stays
+    if (held === 6) expect(c.lat, where).toBeGreaterThan(1.5); const sx = c.x, sy = c.y; run(T, 10); expect(Math.hypot(c.x - sx, c.y - sy), where).toBe(0);
+  }
+  const { T, c } = put(); run(T, 1); expect(T.turnRound("me")).toBeUndefined(); for (let k = 0; k < 300 && (c.round || c.turning > 0 || k < 5); k++) T.step();
+  expect(c.turning).toBe(0); expect(c.lat).toBeCloseTo(1.6, 9); const x = c.x, y = c.y; run(T, 10); expect(Math.hypot(c.x - x, c.y - y)).toBe(0);
+});

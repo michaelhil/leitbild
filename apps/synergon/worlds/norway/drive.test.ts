@@ -89,7 +89,7 @@ test("a drive begins on a road of the squares that stand now, not on a street of
     await d.begin(world, { east: 6600, north: 7510, turn: 0 }); expect(d.at.east).toBeGreaterThan(6500); expect(d.at.north).toBeCloseTo(7500, -1);
   } finally { globalThis.fetch = was; }
 });
-test("nobody touching it, a car stays where its first picture showed it, to the millimetre; with W alone it leaves the road's edge only as it drives", async () => {
+test("nobody touching it, a car stays where its first picture showed it, to the millimetre; with W alone it leaves the road's edge only as it drives, and let go it never moves sideways on the spot", async () => {
   const was = globalThis.fetch; globalThis.fetch = (async () => new Response(null, { status: 404 })) as unknown as typeof fetch;
   try {
     const car = { length: 5, mid: 1.5, wheelbase: 3, half: 1, eye: [1, 0, 1.2], at: (p: number[]) => p, put() {}, move() {} }, d = new Drive(undefined, { car: async () => car as never, near: 5000 });
@@ -100,5 +100,8 @@ test("nobody touching it, a car stays where its first picture showed it, to the 
     // W alone, no steering: east along the road; never more than 0.3 m sideways for a metre ahead, and no more than the edge is from the lane
     let { east, north } = d.at, most = 0; for (let k = 0; k < 360; k++) { d.step(world, 1 / 60, { ...none, at: { go: 1 } }); const on = d.at.east - east, aside = Math.abs(d.at.north - north); if (aside > 1e-9) most = Math.max(most, aside / Math.max(on, 1e-12)); east = d.at.east; north = d.at.north; }
     expect(d.at.east - first.east).toBeGreaterThan(10); expect(d.at.north - first.north).toBeGreaterThan(1); expect(d.at.north - first.north).toBeLessThan(1.7); expect(most).toBeLessThanOrEqual(0.3 + 1e-9);
+    // let go: it rolls to a stand, pulling over as it rolls; then W again, Space, and let go again: whatever moves it sideways moves it ahead
+    let spot = 0; for (const [at, secs] of [[{}, 6], [{ go: 1 }, 3], [{ stop: 1 }, 4], [{}, 3]] as const) for (let k = 0; k < secs * 60; k++) { d.step(world, 1 / 60, { ...none, at }); const on = d.at.east - east, aside = Math.abs(d.at.north - north); if (aside > 1e-9) { most = Math.max(most, aside / Math.max(on, 1e-12)); if (on < 1e-9) spot += aside; } east = d.at.east; north = d.at.north; }
+    expect(spot).toBe(0); expect(most).toBeLessThanOrEqual(0.3 + 1e-9);
   } finally { globalThis.fetch = was; }
 });

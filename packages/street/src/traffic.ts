@@ -118,7 +118,7 @@ export interface Car {
   route: number[]; goal: Spot | undefined; stop: number; aim: XY | Spot | undefined;
   /** Sent where the roads known do not reach yet: the place, the way it was given, and the point it drives to meanwhile. */ beyond?: { to: XY; way: readonly XY[] | undefined; at: XY } | undefined;
   /** Told to stand at a place on the road until told to go on. */ hold: { piece: number; m: number } | undefined;
-  blue: boolean; arrived: number | undefined;
+  blue: boolean; arrived: number | undefined; /** Where it arrived it had been sent: there it parks by itself. Else it is a stand the engine gave it. */ came: boolean;
   /** Why it cannot go on, while it cannot: whoever holds it reads this. */ blocked: string | undefined; retry: number;
   /** Sideways from its lane, m, right positive: wanted, and as it is; and whether it makes way for blue lights. */ side: number; lat: number; making: boolean;
   /** Seconds left of a turn round on the spot; it stands while it turns. */ turning: number;
@@ -261,6 +261,8 @@ export function traffic(setup: TrafficSetup): Traffic {
   /** A person drives it: started by a set speed above nought (`driven`), or, nobody having sent it, while a hand holds its go lever on
    *  its lane. Nothing else starts a unit nobody sent or moves it from where it stands (Space, a side, turning round do not). */
   const driven = (c: Car) => c.driven || !sent(c) && !c.free && c.levers.go !== 0;
+  /** A person's: a unit that nobody sent, driven or standing, and not one standing where it was sent. Nothing moves it sideways on the spot. */
+  const own = (c: Car) => c.unit && !sent(c) && !(c.arrived !== undefined && c.came);
   /** A person's vehicle that stands and is told nothing: it wants no meeting place, and keeps none it has not driven into (standing at its line it would keep
    *  everybody else out for as long as it stands). */
   const idle = (c: Car) => driven(c) && !c.goal && c.set === undefined && c.levers.go <= 0 && c.v < 0.05;
@@ -360,7 +362,7 @@ export function traffic(setup: TrafficSetup): Traffic {
     const same = unit || setup.perKm === undefined, pace = same ? 1 : 0.92 + 0.16 * draw(seed, 3, n, 0), lag = same ? 1.1 : 0.9 + 0.7 * draw(seed, 3, n, 1);
     return { n, id, unit, half, top, pace, lag, path: [piece], off: [0], s: m, v: 0, braking: 0, entries: [], zi: 0, next: undefined, base: Infinity, held: [], wait: 0, still: 0, stuck: false, calm: 0,
       x: q.x, y: q.y, h: q.h, chose: 0, enter: undefined, route: [], goal: undefined, stop: Infinity, aim: undefined, hold: undefined,
-      blue: false, arrived: undefined, blocked: undefined, retry: 0, lat: 0, turning: 0, free: undefined, levers: { steer: 0, go: 0 },
+      blue: false, arrived: undefined, came: false, blocked: undefined, retry: 0, lat: 0, turning: 0, free: undefined, levers: { steer: 0, go: 0 },
       driven: false, set: undefined, pull: undefined, choice: undefined, round: false, level: P[piece]!.level, ...PASSING, seen: [] };
   };
 
@@ -602,7 +604,8 @@ export function traffic(setup: TrafficSetup): Traffic {
 
     // who makes way: whoever is ahead of blue lights on their way; a unit standing with nowhere to go (arrived, never sent, or with no
     // way on) stands at the road's edge
-    for (const c of cars) { c.making = false; c.side = c.unit && !c.free && !driven(c) && c.v < 0.5 && (c.arrived !== undefined || !c.goal || !!c.blocked) ? ASIDE : 0; }
+    // one that nobody sent wants the edge whenever nobody drives it, and comes there as it rolls to its stand (below)
+    for (const c of cars) { c.making = false; c.side = c.unit && !c.free && !driven(c) && (own(c) || c.v < 0.5 && (c.arrived !== undefined || !c.goal || !!c.blocked)) ? ASIDE : 0; }
     for (const b of all) {
       if (!calling(b) || b.free || b.turning) continue;
       // one without blue lights only finds those gone from its way that it would soon drive into
@@ -764,8 +767,9 @@ export function traffic(setup: TrafficSetup): Traffic {
     for (const a of cars) {
       if (a.free) continue;
       if (a.round && a.v < 0.3 && !a.turning && P[a.path[0]!]!.kind === "lane" && room(a)) { a.round = false; a.hold = undefined; const no = turnRound(a); if (no) { a.blocked = no; say(a, "blocked", no); } }
-      // from the road's edge back into its lane it pulls out: sideways only as it drives, never on the spot
-      const to = Math.min(a.side, roomOf(a)); a.lat += Math.sign(to - a.lat) * Math.min(Math.abs(to - a.lat), to < a.lat && a.lat > 0 ? Math.min(SIDEWAYS * TICK, PULLS_OUT * (drove.get(a) ?? 0)) : SIDEWAYS * TICK);
+      // sideways only as it drives, never on the spot: anybody from the road's edge back into its lane (it pulls out), and one that nobody
+      // sent every way, but while it turns round
+      const to = Math.min(a.side, roomOf(a)), rolls = to < a.lat && a.lat > 0 || own(a) && a.turning === 0; a.lat += Math.sign(to - a.lat) * Math.min(Math.abs(to - a.lat), rolls ? Math.min(SIDEWAYS * TICK, PULLS_OUT * (drove.get(a) ?? 0)) : SIDEWAYS * TICK);
       if (a.turning > 0) { spot(a); continue; }
       if (a.enter !== undefined && a.s + a.half >= a.enter) { a.wait = 0; a.enter = undefined; }
       for (let i = a.held.length - 1; i >= 0; i--) if (a.s > a.held[i]!.end) { const p = a.held[i]!.p; drop(holders[p.z.id]![p.k], a); a.held.splice(i, 1); }
@@ -777,7 +781,7 @@ export function traffic(setup: TrafficSetup): Traffic {
       extend(a, Math.max(AHEAD, a.v * a.v / (2 * L.ease) + 30)); if (!a.next) setNext(a); spot(a);
       const tp = P[a.path[0]!]!; if (a.choice && (a.choice.out !== undefined && a.s >= a.choice.out || tp.kind === "turn" && tp.bend === Math.PI)) a.choice = undefined;
       // arrived; and one that cannot go on tries again: a unit for a way round (turning round if need be), a background car turns round
-      if (a.goal && !a.route.length && !a.blocked && a.path.at(-1) === a.goal.piece && a.arrived === undefined && a.v < 0.3 && a.stop - a.s < 3) { if (a.beyond) { a.blocked = WAITING; say(a, "blocked", WAITING); } else { a.arrived = t; a.blue = false; if (a.aim) say(a, "arrived"); a.aim = undefined; } }
+      if (a.goal && !a.route.length && !a.blocked && a.path.at(-1) === a.goal.piece && a.arrived === undefined && a.v < 0.3 && a.stop - a.s < 3) { if (a.beyond) { a.blocked = WAITING; say(a, "blocked", WAITING); } else { a.arrived = t; a.came = a.aim !== undefined; a.blue = false; if (a.aim) say(a, "arrived"); a.aim = undefined; } }
       if (a.blocked && a.still > GIVE_BACK && a.retry <= t) {
         a.retry = t + 10;
         if (a.blocked === WAITING) { /* it waits for the road ahead to come */ } else if (sent(a)) again(a, "a way round"); else if (driven(a)) { a.blocked = undefined; a.stop = Infinity; extend(a, AHEAD); if (!a.next) setNext(a); } else if (!a.unit) turnRound(a);
