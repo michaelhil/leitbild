@@ -294,14 +294,20 @@ const lays = (f: Figures, left: number, going: number): number => {
   const { rest } = eases(f), gentle = (going * rest) ** 2 / Math.max(left, 1e-9), rests = (from: number) => rest * Math.log(Math.max(1, from / LAYS.near));
   return left <= gentle ? rests(left) : 2 * (left / going - rest) + rests(gentle);
 };
+/** How fast it is so many metres on, m/s, and how long that takes, s: with full thrust, which comes no faster than it reverses, from the speed it has to that of its leg. */
+const gathers = (f: Figures, { speed: from, thrust }: { speed: number; thrust: number }, most: number, metres: number): { speed: number; seconds: number } => {
+  if (from >= most) return { speed: most, seconds: metres / most };
+  const T = f.top, run = T ** 2 / (2 * f.gains), needs = run * Math.log((T ** 2 - from ** 2) / Math.max(T ** 2 - most ** 2, 1e-9)), speed = needs <= metres ? most : Math.sqrt(T ** 2 - (T ** 2 - from ** 2) * Math.exp(-metres / run));
+  return { speed, seconds: (1 - thrust) * f.reverses / 4 + T / f.gains * (Math.atanh(Math.min(speed / T, 1 - 1e-9)) - Math.atanh(from / T)) + Math.max(0, metres - needs) / most };
+};
 /** How far it has to go to the next berth of its route, m, and about how long that takes, s; nothing where it lies, waits on the water, has stopped or has been taken over. */
 export const toGo = (f: Figures, route: Route, v: Voyage): { metres: number; seconds: number } | undefined => {
   if (v.does.is === "lies" || v.does.is === "stopped" || v.does.is === "hand" || v.waits === "here") return undefined;
-  let metres = 0, seconds = 0, here: At = v.m, going = Math.max(Math.abs(v.m.speed), .1);
+  const comes = v.does.is === "guided-in" || v.does.is === "docks"; let metres = 0, seconds = 0, here: At = v.m, now = { speed: Math.abs(v.m.speed), thrust: Math.max(0, v.ends * v.m.thrust) };
   for (let k = v.at; ; k += v.way) {
-    const { b, speed } = legFrom(route, k, v.way), long = range(here, b); metres += long; here = b;
-    if (b.berth === undefined) { seconds += long / speed; continue; }
-    const comes = v.does.is === "guided-in" || v.does.is === "docks", last = comes ? long : Math.min(long, GUIDED.in * f.length); if (!comes) going = speed;
-    return { metres, seconds: seconds + (long - last) / speed + (f.thrusters ? lays(f, last, going) : 2 * last / going) };
+    const { b, speed } = legFrom(route, k, v.way), long = range(here, b), last = b.berth === undefined ? 0 : comes ? long : Math.min(long, GUIDED.in * f.length);
+    if (long > last) { const then = gathers(f, now, speed, long - last); now = { speed: then.speed, thrust: 1 }; seconds += then.seconds; }
+    metres += long; here = b; if (b.berth === undefined) continue;
+    const going = Math.max(now.speed, comes ? .1 : .05 * f.top); return { metres, seconds: seconds + (f.thrusters ? lays(f, last, going) : 2 * last / going) };
   }
 };
