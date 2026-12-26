@@ -156,7 +156,7 @@ If the page is ever released back to a state before `?framed`, Leitbild's button
 
 ## A component's model
 
-`https://synergon.mightwork.ai/components/?framed#reactor-coolant-pump` is the component page without its panel: the model fills the frame, with Move, Cut open, Take apart and Person in its bar. A part that is pressed shows its name and what it does over the picture. Every other address of the component page works here too, but nothing on the page leads to a job or a run. The page of a [building](buildings.md) goes on to the scene it stands in, `/?scene=<S>&framed=#open=cut`: the drawing and its bar without the panel, with the same two messages.
+`https://synergon.mightwork.ai/components/?framed#reactor-coolant-pump` is the component page without its panel: the model fills the frame, with Move, Cut open, Take apart and Person in its bar. A part that is pressed shows its name and what it does over the picture. Every other address of the component page works here too, but nothing on the page leads to a job or a run. The page of a [building](buildings.md) goes on to the scene it stands in, `/?scene=<S>&framed=#open=cut`: the drawing and its bar without the panel, with the same two messages. It says `ready` as soon as it listens and from then on says itself how far it is ("Loading the scene.", "Preparing the picture."), for a whole building may take longer than the page round it waits. What is pressed shows its name over the picture.
 
 It says two things to the page round it, and hears nothing:
 

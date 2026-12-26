@@ -342,6 +342,7 @@ export function mountRoomView(host: HTMLElement, callbacks: RoomViewCallbacks, o
     if (!scene) return;
     for (const i of shownInstances()) if (failures.has(i.release)) { notice(failures.get(i.release)); return; }
     const missing=shownInstances().filter(i => !models.has(i.id)).length, total=shownInstances().length;
+    pictureLine();
     setBusy("objects", missing ? "Loading the scene." : null, missing ? (total-missing) + " of " + total : "");
     const due=scene.people.filter(p=>(focused ? p.seat===focused : !personAway(p)) && placeOf(p).release);
     const what=due.length!==1 ? "Placing people ("+due.filter(p=>up(figures.get(p.id))).length+" of "+due.length+")." : due[0]!.seat!==undefined ? "Seating the operator." : "Placing the person.";
@@ -469,12 +470,18 @@ export function mountRoomView(host: HTMLElement, callbacks: RoomViewCallbacks, o
   }
   /** Objects or people to be shown are still to come. */
   const loading=()=>shownInstances().some(i=>!models.has(i.id) && !failures.has(i.release)) || personWaiting || pumping;
+  /** Everything is loaded and nothing of it is drawn yet: the graphics are being prepared, for seconds on a machine that never showed it.
+   *  The page says so until the first picture stands. */
+  function pictureLine() {
+    const waits=mode==="3d" && !!orbit && !!scene && !stage.hasAttribute("data-drawn") && !orbit.look.full && !busy.has("objects") && shownInstances().some(i=>models.has(i.id));
+    if (waits!==busy.has("first")) setBusy("first",waits ? "Preparing the picture." : null);
+  }
   /** data-look on the stage, for scripts, checks and pictures, while the 3D view is shown: "full" once everything the view should show
    *  is drawn with its own look (objects, people, their textures, cables), "first" while the room stands in the first look of a first
    *  visit (first-look.ts) or that fades, "loading" while something else is missing. */
   function markLook() {
     // the progress card leaves the middle once there is something to see behind it (room-view.css)
-    stage.toggleAttribute("data-drawn",mode==="3d" && !!orbitHost.dataset.objects);
+    stage.toggleAttribute("data-drawn",mode==="3d" && !!orbitHost.dataset.objects); pictureLine();
     if (mode!=="3d" || !orbit || !scene) { delete stage.dataset.look; return; }
     const {full,missing,first}=orbit.look;
     const now=!missing && !loading() && (!detail || detail.full) && (full || stage.dataset.look==="full") ? "full" : first ? "first" : "loading";

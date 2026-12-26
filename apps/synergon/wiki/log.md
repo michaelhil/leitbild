@@ -4902,3 +4902,9 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
 - **A vessel that states its thrusters comes into and leaves a berth by them** (`packages/sea/src/vessel/dock.ts`): a second law with three motions, ahead, sideways and turning, for calm water. The car ferry does so in Leitbild. A vessel that does not state them is still only guided there.
 - **The ferry states three facts more**: the pull of each thruster at rest, 250 kN by our own sum, how far each sits from the middle, and 15 seconds from full ahead to full astern. The practice water reads the last too, so the ferry answers its thrust handle there faster than before.
 - **The hull is tested against both harbours again**, now with the thrusters: it strikes nothing there and back.
+
+## 2026-12-26 · A building in the frame of Leitbild says what it does and what is pressed
+
+- **The page of a scene says "Preparing the picture." from the last model fetched until the first picture stands.** Preparing the graphics takes seconds on a machine that never showed the scene, and the page said nothing in that time; in Leitbild's window it looked empty (10 to 25 seconds, seen twice on one PC with the browser in the background). It holds for every scene, not only in a frame.
+- **In a frame what is pressed shows its name over the picture**, as on a component's page. The panel that says it otherwise is hidden there.
+- `ready` stays the first word of a scene in a frame: the page round it waits 20 seconds and then says the model cannot be shown ([framed page](50-implementation/framed-page.md)).

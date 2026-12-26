@@ -886,9 +886,11 @@ export class RoomOrbit {
       bounds=new THREE.Box3().setFromPoints(this.drawing.near.map(p=>world(p)));
     } else {
       bounds=new THREE.Box3(new THREE.Vector3(x0,low,-y1),new THREE.Vector3(x1,h,-y0));
-      const placed=new Map(this.drawing.scene.assets.map(i=>[i.id,i]));
-      for (const {id,release} of this.drawing.models.values()) {
-        const i=placed.get(id), {kind,height=0,low=0}=release; if(!i || kind==="building" || this.drawing.away?.has(id)) continue;
+      // by the releases, not the models: the first view is chosen while the models are still on their way
+      const releases=new Map(this.drawing.releases.map(r=>[r.id,r]));
+      for (const i of this.drawing.scene.assets) {
+        const release=releases.get(i.release); if(!release || release.kind==="building" || this.drawing.away?.has(i.id)) continue;
+        const {height=0,low=0}=release;
         const {min,max}=outline(i,release);
         for(const x of [min[0],max[0]]) for(const y of [min[1],max[1]]) for(const z of [-low,height]) bounds.expandByPoint(world(roomPoint(i,[x,y,z])));
       }

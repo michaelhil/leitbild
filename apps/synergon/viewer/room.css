@@ -144,6 +144,9 @@
 .rm-panel-foot { min-height: 60px; flex: none; display: flex; align-items: center; gap: 6px; padding: 10px 17px; border-top: 1px solid #d8ded3; background: #f4f6ef; }
 .rm-panel-foot > :last-child { margin-left: auto; }
 .rm-shell.rm-framed { grid-template-columns: 0 minmax(0, 1fr); } .rm-framed > :not(.rm-drawing) { display: none; }
+/* what is pressed there, as on a component's page (component.css .cp-caption) */
+.rm-caption { position: absolute; z-index: 4; left: 12px; top: 12px; max-width: min(340px, 100% - 24px); padding: 8px 12px; border-radius: 8px; background: #fffffff2; border: 1px solid #cfd6cc; pointer-events: none; font-size: 13px; line-height: 1.45; }
+.rm-caption:empty { display: none; } .rm-caption p { margin: 2px 0 0; color: #43564d; }
 .rm-drawing { position: relative; min-width: 0; grid-column: 2; grid-row: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--rm-board); }
 .room-viewport { position: relative; width: 100%; flex: 1; min-height: 0; overflow: hidden; }
 .rm-panel-status { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 3px 10px; padding: 6px 17px; border-top: 1px solid #d8ded3; color: #596c5f; background: #f4f6ef; font-size: 11px; }

@@ -193,9 +193,11 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
   const nav=h('div','rm-panel-foot',fit,undo);
   pane.append(railTop,tabs,scroll,h('footer','rm-panel-tools',status,nav,toolbar));
   const shell = h('div', 'rm-shell', pane, resize, hide, drawing, open); document.body.replaceChildren(shell);
-  // in another page's frame (`?framed`): the drawing and its bar alone. It says two words to the page round it, and hears none (wiki 50-implementation, framed-page)
+  // in another page's frame (`?framed`): the drawing and its bar alone, and the name of what is pressed over it. It says two words to the page round it, and
+  // hears none (wiki 50-implementation, framed-page): `ready` at once, for from here on it says itself what it is doing (room-view.ts, the progress card)
   const framed = new URLSearchParams(location.search).has('framed'), toFrame = (type: 'ready' | 'leave') => window.parent.postMessage({ type }, '*');
-  if (framed) { shell.classList.add('rm-framed'); toFrame('ready'); }
+  const caption = h('div', 'rm-caption'); caption.setAttribute('role', 'status');
+  if (framed) { shell.classList.add('rm-framed'); drawing.append(caption); toFrame('ready'); }
   wirePanel(shell, pane, resize, open, hide, { key: 'synergon.roomPanelWidth', min: 252, max: 460, start: 302, narrow: '(max-width: 700px)', over: true, closed: 'synergon.roomPanelClosed' });
   let placementVersion = scene.version;
   let scopeBefore: string|null=null, roomTab: PanelTab | undefined;
@@ -524,6 +526,7 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
     return byRelease.get(item.release)?.members.some(m=>m.id===part) ?? false;
   }
   function pickComponent(id:string|null,part?:string,additional=false) {
+    if (framed) { choose(id, hasInspector(scene.assets.find(i=>i.id===id), part) ? part : ''); return; }      // no panel and no cards there
     if (id?.startsWith(PERSON_SELECTION)) { if (shell.classList.contains('rm-panel-closed')) open.click(); choose(id); return; }
     const item=scene.assets.find(i=>i.id===id);
     if (!item || !part || !hasInspector(item,part)) {choose(id);return;}
@@ -543,6 +546,11 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
     if (docked) { if (tab === 'assessment') assessment?.deactivate(); tab='layout'; scroll.scrollTop=0; }
     if (tab === 'layout') library = false;
     view.select(selected, member || undefined); view.setPlaceAlone(aloneNow()); renderPanel(); viewHelp.textContent = helpText();
+    if (framed) {
+      const item = scene.assets.find(i => i.id === selected), piece = item && byRelease.get(item.release)?.members.find(m => m.id === part);
+      const name = item?.label ?? scene.people.find(p => PERSON_SELECTION + p.id === selected)?.label;
+      caption.replaceChildren(...(name ? [h('strong', null, name)] : []), ...(piece ? [h('p', null, plainLabel(piece.label))] : []));
+    }
     // design mode: the picked object's fold brought into view
     if (other && tab === 'layout') { if (designPanel) designPanel.reveal(); else scroll.scrollTop = 0; }
   }
