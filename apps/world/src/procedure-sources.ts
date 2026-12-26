@@ -7,6 +7,7 @@ import { processPlantProcedureSourceId } from './plugins/process-plant/model.ts'
 import { join, resolve } from 'node:path'
 import { loadKnowledge, knowledgeSnapshotPath } from '@leitbild/knowledge'
 import { assertLd01ProcedureTarget, assertPwrReferenceProcedureTarget } from './plugins/process-plant/procedure-applicability.ts'
+import { assertLfrProcedureTarget, lfrProcedureSourceId } from './plugins/lfr-1/procedures.ts'
 import { resolveLd01UnitArtifact } from './plugins/process-plant/engine/artifact.ts'
 
 /** Product-owned procedure catalogs. The generic World procedure engine does not choose content. */
@@ -51,9 +52,19 @@ const ld01ProcedureSource: ProcedureSourceConfig = {
   assertTargetApplicable: (_document, object) => assertLd01ProcedureTarget(object),
 }
 
+const lfrProcedureSource: ProcedureSourceConfig = {
+  sourceId: lfrProcedureSourceId,
+  label: 'LFR-01 procedures',
+  repository: 'Leitbild-wiki',
+  ref: 'publication',
+  procedurePath: 'world/plugins/lfr-1/procedures',
+  documentPaths: ['world/plugins/lfr-1/procedures/trip.md', 'world/plugins/lfr-1/procedures/start.md', 'world/plugins/lfr-1/procedures/pumps.md', 'world/plugins/lfr-1/procedures/no-power.md', 'world/plugins/lfr-1/procedures/gas.md', 'world/plugins/lfr-1/procedures/outlet.md', 'world/plugins/lfr-1/procedures/inlet.md'],
+  assertTargetApplicable: (_document, object) => assertLfrProcedureTarget(object),
+}
+
 export const procedureSources: ReadonlyArray<ProcedureSourceConfig> = resolveLd01UnitArtifact().ok
-  ? [pwrProcedureSource, ld01ProcedureSource]
-  : [pwrProcedureSource]
+  ? [pwrProcedureSource, ld01ProcedureSource, lfrProcedureSource]
+  : [pwrProcedureSource, lfrProcedureSource]
 
 export const createConfiguredProcedureSourceService = (config: { readonly dataDir: string }): ProcedureSourceService =>
   createProcedureSourceService({

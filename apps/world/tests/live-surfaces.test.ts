@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test'
 import type { StoredScene } from '../src/core/scenes/stored.ts'
-import { builtinScenes, worldForm } from '../src/scenes/definitions.ts'
+import { builtinScenes, shippedScenes, worldForm } from '../src/scenes/definitions.ts'
 import { liveSurfaceItem, liveSurfaceItems, liveSurfaceListSchema, lookUpLiveSurface } from '../src/scenes/live-surfaces.ts'
 import { assertLiveSurfacesBundled, catalogueLiveSurfaceItems, liveSurfaceItemsFor } from '../src/scenes/live-surfaces-catalogue.ts'
 
 describe('the views a screen may show of each shipped scene', () => {
   test('every entry names a bundled scene, and every view a surface it has', () => {
-    expect(() => assertLiveSurfacesBundled(liveSurfaceItems, builtinScenes, worldForm)).not.toThrow()
+    expect(() => assertLiveSurfacesBundled(liveSurfaceItems, shippedScenes, worldForm)).not.toThrow()
     // That scenes start from the revision every Workspace stores is checked with the installed plugins in featured.test.ts.
     expect(() => assertLiveSurfacesBundled([{ ...liveSurfaceItems[0]!, views: [{ id: 'x', label: 'X', surface: 'display:plant-nowhere' }] }], builtinScenes, worldForm)).toThrow('has no item plant-nowhere')
     expect(() => assertLiveSurfacesBundled([{ ...liveSurfaceItems[0]!, scene: 'not-bundled' }], builtinScenes, worldForm)).toThrow('not bundled')
@@ -87,6 +87,10 @@ describe('the views a screen may show of each shipped scene', () => {
       ['map', 'Map', 'map:scene'],
     ])
     expect(items[1]!.views.map(view => view.id)).toEqual(['dashboard'])
+    // A plant of another plugin is offered as every plant is.
+    expect(liveSurfaceItemsFor([{ preparedId: 'lfr-01' }], shippedScenes, worldForm)[0]!.views.map(view => [view.label, view.surface])).toEqual([
+      ['Dashboard', 'display:dashboard'], ['LFR-01 overview', 'display:lfr-unit'], ['LFR-01 procedures', 'procedures:lfr-unit'], ['Map', 'map:scene'],
+    ])
     expect(() => liveSurfaceItemsFor([{ preparedId: 'missing' }], sources, worldForm)).toThrow('is not bundled')
     expect(() => liveSurfaceItemsFor([{ preparedId: 'r' }], [scene('r', 'Roles: a game', {}, { roles: { red: { label: 'Red' } } })], worldForm)).toThrow('declares roles')
   })
