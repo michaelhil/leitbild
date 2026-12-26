@@ -206,8 +206,10 @@ export const assertPanelInteraction = (panel: PluginSurfacePanelContribution, in
 }
 
 /**
- * The plugin panels a scene page offers. The scene page offers them all; the map
- * shown alone (a screen's map surface, `surface-route.ts`) offers none.
+ * The plugin panels a scene page offers. The scene page offers them all, and
+ * one that lies over the whole map (`overMap`) starts closed there while a
+ * panel that takes map targets starts open: that one is played on the map. The
+ * map shown alone (a screen's map surface, `surface-route.ts`) offers none.
  *
  * One exception: the map alone on another site's screen, while a person
  * operates it (`external-screen/greeting.ts`, `use`). That map is the only
@@ -222,7 +224,10 @@ export const surfacePanelsOffered = (
   panels: ReadonlyArray<PluginSurfacePanelContribution>,
   page: { readonly mapAlone: boolean; readonly operatedScreen: boolean },
 ): ReadonlyArray<PluginSurfacePanelContribution> => {
-  if (!page.mapAlone) return panels
+  if (!page.mapAlone) {
+    if (!panels.some(panel => panel.mapTargets === true && panel.defaultOpen) || !panels.some(panel => panel.overMap === true && panel.defaultOpen)) return panels
+    return panels.map(panel => panel.overMap === true ? { ...panel, defaultOpen: false } : panel)
+  }
   if (!page.operatedScreen) return []
   return panels.filter(panel => panel.mapTargets !== true).map(panel => ({ ...panel, defaultOpen: false }))
 }

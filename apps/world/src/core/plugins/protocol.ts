@@ -683,6 +683,12 @@ export interface PluginSurfacePanelContribution {
   readonly id: string
   readonly label: string
   readonly defaultOpen: boolean
+  /**
+   * The panel lies over the whole map. Beside a panel that takes map targets
+   * and starts open it starts closed, so that the map is seen; it is opened
+   * from Tools or by the scene's guide.
+   */
+  readonly overMap?: true
   /** The panel, mounted with the props the World surface passes to every surface panel. */
   readonly load: () => Promise<{ readonly default: Component<SurfacePanelProps> }>
   /**

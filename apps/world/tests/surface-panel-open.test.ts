@@ -5,7 +5,7 @@ import type { PluginSurfacePanelContribution } from '../src/core/plugins/protoco
 import { loadUiPlugin } from '../src/ui/plugin-loader.ts'
 import { armedPanelStays, openPanelDeclaring, surfacePanelIsOpen, surfacePanelsOffered, type MapTargeting } from '../src/ui/surface-panel-interaction.ts'
 
-const panelOf = (id: string, defaultOpen: boolean, hooks: Pick<PluginSurfacePanelContribution, 'mapTargets'> = {}): PluginSurfacePanelContribution => ({
+const panelOf = (id: string, defaultOpen: boolean, hooks: Pick<PluginSurfacePanelContribution, 'mapTargets' | 'overMap'> = {}): PluginSurfacePanelContribution => ({
   id,
   label: id,
   defaultOpen,
@@ -19,6 +19,15 @@ describe('the plugin panels a page offers', () => {
     expect(surfacePanelsOffered(panels, { mapAlone: false, operatedScreen: false })).toBe(panels)
     expect(surfacePanelsOffered(panels, { mapAlone: false, operatedScreen: true })).toBe(panels)
     expect(surfacePanelsOffered(panels, { mapAlone: true, operatedScreen: false })).toEqual([])
+  })
+  test('a panel over the whole map starts closed beside one that is played on the map, and open without one', async () => {
+    const page = { mapAlone: false, operatedScreen: false }, opened = (offered: ReadonlyArray<PluginSurfacePanelContribution>) => offered.filter(panel => surfacePanelIsOpen(panel, {})).map(panel => panel.id)
+    const railway = (await loadUiPlugin('railway')).ui!.surfacePanels, fieldwork = (await loadUiPlugin('fieldwork')).ui!.surfacePanels
+    expect(opened(surfacePanelsOffered(railway, page))).toEqual(['railway.dispatcher'])
+    const both = surfacePanelsOffered([...fieldwork, ...railway], page)
+    expect(opened(both)).toEqual(fieldwork.map(panel => panel.id))
+    // Tools and the guide still open it.
+    expect(surfacePanelIsOpen(both.find(panel => panel.id === 'railway.dispatcher')!, { 'railway.dispatcher': true })).toBe(true)
   })
   test('the map alone on another site\'s screen, while a person operates it, offers the panels a map click can open, each closed until that click', () => {
     const offered = surfacePanelsOffered(panels, { mapAlone: true, operatedScreen: true })

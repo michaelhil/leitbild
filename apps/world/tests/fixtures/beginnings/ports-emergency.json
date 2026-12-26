@@ -899,7 +899,7 @@
       {
         "id": "command",
         "title": "Send units",
-        "instruction": "The train dispatcher's diagram lies over the map at first: close it, the next step opens it again. Calls come in on the Dispatch panel. Tap a call, then Dispatch to send the units it suggests. Fire engines and patrol cars stay at a call until you close it. To hold a unit ready at the staging area, tap the unit and then Halden harbour on the map.",
+        "instruction": "Calls come in on the Dispatch panel. Tap a call, then Dispatch to send the units it suggests. Fire engines and patrol cars stay at a call until you close it. To hold a unit ready at the staging area, tap the unit and then Halden harbour on the map.",
         "effects": [
           {
             "id": "desk",
