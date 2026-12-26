@@ -37,8 +37,9 @@ needs traffic: Leitbild's dispatch demo, and the generated world's driving page.
   - a unit (`unit`, `send`) follows a route to the place it was sent to and stands there at the road's edge (never in a meeting place,
     in the 10 m before a junction, or where another unit stands or is to stand). Others pass a vehicle standing at the edge when
     nobody comes the other way and there is room beyond it; while alongside, the one passing stays out and the one at the edge stays
-    there. Standing, a unit may turn round on the spot first, when nobody is within 15 m. Its length and top speed are facts of its
-    component. Nobody drives past the end of the way it knows;
+    there. It is set down at the road's edge too, and stays there to the millimetre until somebody drives or sends it; from the edge it
+    comes back into its lane as it drives (0.3 m sideways for each metre ahead at most), never sideways on the spot. Standing, a unit
+    may turn round on the spot first, when nobody is within 15 m. Its length and top speed are facts of its component. Nobody drives past the end of the way it knows;
   - with blue lights it goes first wherever it meets others (except one waiting in the queue behind them), and whoever is ahead of it,
     or coming the other way on the same road, makes way: on a road it pulls over and stops, in a junction it drives on slowly;
   - `hold` and `go`; `turnRound`; `close` and `open` a road (everybody who would drive into it gets a way round, and whoever is on
@@ -94,16 +95,16 @@ Each cell says where the unit ends, 40 s after the input, on a loop of roads wit
 - `hand`: off the road on the levers.
 - `→` before a standing end: it moved first.
 
-A lever input is held through the cell. Every other input is given once. Cells marked (a) to (e) are changed on purpose from Leitbild
+A lever input is held through the cell. Every other input is given once. Cells marked (a) to (f) are changed on purpose from Leitbild
 d0bcf2192, for the reason given below the table. Every other cell is as that engine did it, step for step. `test/hands-table.test.ts`
 plays every cell; `tools/hands-table.ts` records the cells of the older engine.
 
 | state | go held | let go | speed | no speed | side | Space | T | send | steer |
 |---|---|---|---|---|---|---|---|---|---|
-| placed | lever (a) | edge | drives | edge (c) | edge (c) | edge (c) | →edge | sent | hand |
+| placed | lever (a) | edge | drives (f) | edge (c) | edge (c) | edge (c) | →edge | sent (f) | hand |
 | let go | lever (e) | edge (e) | drives (e) | edge (e) | edge (e) | edge (e) | →edge (e) | sent (e) | hand (e) |
-| turned | lever (a) | edge | drives (b) | edge | edge | edge | →edge | sent | hand |
-| arrived | lever (a) | edge | drives (b) | edge | edge (d) | edge | →edge | sent | hand |
+| turned | lever (a) | edge | drives (b) | edge | edge | edge | →edge | sent (f) | hand |
+| arrived | lever (a) | edge | drives (b) | edge | edge (d) | edge | →edge | sent (f) | hand |
 | stopped | lever | lane | drives | lane | lane | lane | lane | sent | hand |
 | speed | lever | drives | drives | →lane | drives | →lane | drives | sent | hand |
 | lever | lever (e) | →edge (e) | lever (e) | lever (e) | lever (e) | lever (e) | lever (e) | sent (e) | hand (e) |
@@ -129,6 +130,9 @@ Why the marked cells changed:
   lane, where it held the traffic up for 27 s.
 - **(d)** A side on a unit nobody drives is only remembered. Before, an arrived unit given a side drove off by itself, with no lamps.
 - **(e)** The state could not be reached before: the go lever did not move a freshly placed unit.
+- **(f)** From the road's edge a unit comes back into its lane as it drives, 0.3 m sideways for each metre ahead at most: it pulls
+  out. Before, it moved the 1.6 m sideways in 1.3 s whatever its speed, most of it on the spot. Every cell that begins a drive from the
+  edge has this; these are the ones no other letter marks.
 
 ## The bar
 

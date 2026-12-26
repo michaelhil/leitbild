@@ -2,7 +2,7 @@
 title: Project log
 tldr: The dated, append-only record of the project - from the owner's first request through planning, plan approval, implementation, the owner's mid-run requests, the model reviews, the viewer redesign, the usage-limit interruption and recovery, to the final fixes. Newest entries at the bottom; append, never rewrite.
 status: living
-updated: 2026-12-26
+updated: 2026-12-27
 tags: [meta, log, history]
 ---
 
@@ -4924,3 +4924,9 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
 
 - **An edit taken back no longer loses the scene's notes** (`told.notes`: author, brief, checks). Undo gave back only the design decisions and the runs, so with the first undo a scene lost its brief and dropped out of its author's list. Now it carries on all that is told, whatever the table is called, and a send that is taken back gives back the notes before it (`server/scene-back.ts`).
 - What an earlier undo took from a scene is still in the version stored before it (`/versions/<n>`); a session keeps no versions.
+
+## 2026-12-27 · A vehicle stands still when a drive begins
+
+- **A vehicle nobody touches stays where it was set down.** The street engine (`packages/street`) set a vehicle down in the middle of its lane, and its rule for one that stands with nowhere to go is the road's edge, so it moved there, sideways on the spot: 0.8 to 1.4 m to its right in about a second after the first picture (patrol car, tipper truck, fire engine and ambulance at Moss, Lillehammer and Oslo). It is now set down at the edge. Measured again in the page with no key pressed: nothing, in four seconds.
+- **From the road's edge a vehicle pulls out as it drives.** The first press of W alone brought it back into its lane the same way, 1 to 1.6 m to its left while it had hardly moved ahead (up to 16 m sideways for a metre ahead). Now at most 0.3 m sideways for each metre ahead, and nothing on the spot. Leitbild's vehicles go by the same engine and have both.
+- **Not changed:** a vehicle that is left standing later still goes to the road's edge sideways once it stands.

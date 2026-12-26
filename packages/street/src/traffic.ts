@@ -61,6 +61,8 @@ const LOCKS = 180, LIFTS = 10;
 const ROOM = 6.5;
 /** m: how far a vehicle standing at the road's edge or making way pulls over to the right, and how far one passing it pulls left. */
 const ASIDE = 1.6, PASS = 1;
+/** m/s: how fast a vehicle moves sideways; and, as it comes back from the road's edge into its lane, m sideways for each metre it drives at most. */
+const SIDEWAYS = 1.2, PULLS_OUT = 0.3;
 /** s: a vehicle that looks at nobody and would drive into the one before it within this finds it pulling over. */
 const RUNS_UP = 4;
 /** The lamps a vehicle lights, one bit each in this order (`Traffic.signals`): a page lights every lamp group whose bit is on, and blinks
@@ -657,7 +659,7 @@ export function traffic(setup: TrafficSetup): Traffic {
     // the places it holds goes (if both or neither are, the lower number), and waits only for whoever else is on its way
     const nearest = (a: Car, not?: Car) => { let best: Car["seen"][number] | undefined; for (const q of a.seen) if (q.b !== not && (!best || q.gap < best.gap)) best = q; return best; };
     const mine = (c: Car) => c.held.some((h) => c.s + c.half + SHORT >= h.start);
-    const side = new Map<Car, boolean>();
+    const side = new Map<Car, boolean>(); /** m each drove on its lane in this step. */ const drove = new Map<Car, number>();
     for (const a of cars) { const q = nearest(a); a.gap = q ? q.gap : 1e9; a.lv = q ? q.lv : 0; a.ld = q?.b; side.set(a, !!q?.side); }
     for (const a of cars) {
       const b = a.ld; if (!b || b.ld !== a || !side.get(a) || !side.get(b) || b.n < a.n) continue;
@@ -754,7 +756,7 @@ export function traffic(setup: TrafficSetup): Traffic {
       const line = Math.min(a.base - SHORT - a.half, a.stop, holdAt(a), a.off.at(-1)! + P[a.path.at(-1)!]!.len - a.half - 0.5) - a.s, need = a.v * a.v / (2 * Math.max(0.05, line));
       if (need > 1.1 * L.grip) acc = Math.min(acc, -need * 1.08); if (line < 0.25) acc = Math.min(acc, -a.v / TICK); const slows = heavy && acc === a.pull;
       acc = Math.max(-7 * L.grip, acc); if (acc < -4 && a.v > 1) stats.hard++;
-      const v = Math.max(0, a.v + acc * TICK), ds = (a.v + v) / 2 * TICK; a.s += ds; brakes(a, slows ? 0 : (v - a.v) / TICK); a.v = v; stats.km += ds / 1000;
+      const v = Math.max(0, a.v + acc * TICK), ds = (a.v + v) / 2 * TICK; a.s += ds; brakes(a, slows ? 0 : (v - a.v) / TICK); a.v = v; stats.km += ds / 1000; drove.set(a, ds);
       a.still = v < 0.05 ? a.still + TICK : 0;
       a.calm = a.blue && a.still > BLUE_STANDS ? BLUE_CALM : Math.max(0, a.calm - v * TICK);
     }
@@ -762,7 +764,8 @@ export function traffic(setup: TrafficSetup): Traffic {
     for (const a of cars) {
       if (a.free) continue;
       if (a.round && a.v < 0.3 && !a.turning && P[a.path[0]!]!.kind === "lane" && room(a)) { a.round = false; a.hold = undefined; const no = turnRound(a); if (no) { a.blocked = no; say(a, "blocked", no); } }
-      const to = Math.min(a.side, roomOf(a)); a.lat += Math.sign(to - a.lat) * Math.min(Math.abs(to - a.lat), 1.2 * TICK);
+      // from the road's edge back into its lane it pulls out: sideways only as it drives, never on the spot
+      const to = Math.min(a.side, roomOf(a)); a.lat += Math.sign(to - a.lat) * Math.min(Math.abs(to - a.lat), to < a.lat && a.lat > 0 ? Math.min(SIDEWAYS * TICK, PULLS_OUT * (drove.get(a) ?? 0)) : SIDEWAYS * TICK);
       if (a.turning > 0) { spot(a); continue; }
       if (a.enter !== undefined && a.s + a.half >= a.enter) { a.wait = 0; a.enter = undefined; }
       for (let i = a.held.length - 1; i >= 0; i--) if (a.s > a.held[i]!.end) { const p = a.held[i]!.p; drop(holders[p.z.id]![p.k], a); a.held.splice(i, 1); }
@@ -855,7 +858,8 @@ export function traffic(setup: TrafficSetup): Traffic {
       const half = (vehicle?.len ?? 2 * HALF) / 2, s = W.near(at, 60, h, closed).find((x) => !R.edges[P[x.piece]!.edge]!.minor) ?? W.near(at, 500, h, closed)[0];
       if (!s) return "no open road within 500 m"; if (was) remove(was);
       const g = settle(s.piece, s.m, half), c = newCar(births++, id, true, half, vehicle?.top ?? Infinity, g.piece, g.m); entriesFrom(c, g.piece, g.m); c.stop = g.m;
-      if (vehicle?.width !== undefined) { c.width = vehicle.width; c.lat = Math.min(0, roomOf(c)); } spot(c);
+      // set down where one that stands with nowhere to go stands, at the road's edge: nobody touching it, it stays there
+      if (vehicle?.width !== undefined) c.width = vehicle.width; c.lat = Math.min(ASIDE, roomOf(c)); spot(c);
       cars.push(c); byId.set(id, c); return c;
     },
     send(id, to, how) {
