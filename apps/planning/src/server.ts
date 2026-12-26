@@ -35,7 +35,7 @@ export const createPlanningServer = (config: {
         }
         if (request.method === 'GET' && url.pathname.startsWith('/assets/planning/')) {
           const path = normalize(`${uiRoot}${url.pathname}`)
-          if (!path.startsWith(`${uiRoot}/assets/planning/`)) return new Response('Forbidden', { status: 403 })
+          if (!path.startsWith(normalize(`${uiRoot}/assets/planning/`))) return new Response('Forbidden', { status: 403 })
           const file = Bun.file(path)
           if (await file.exists()) return new Response(file, { headers: { 'Content-Type': contentType(path), 'Cache-Control': 'public, max-age=31536000, immutable' } })
         }
