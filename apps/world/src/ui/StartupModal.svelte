@@ -2,7 +2,7 @@
   import ModalShell from './components/ModalShell.svelte'
   import type { StatusTone } from './components/StatusDot.svelte'
   import { runOnMount } from './svelte-lifecycle.svelte.ts'
-  import { startupIsReady, type StartupStep } from './startup.ts'
+  import { startupNoticeFor, type StartupStep } from './startup.ts'
 
   interface Props {
     readonly steps: ReadonlyArray<StartupStep>
@@ -22,9 +22,8 @@
 
   let nowMs = $state(performance.now())
   let retrying = $state(false)
-  const ready = $derived(startupIsReady(steps))
+  const notice = $derived(startupNoticeFor(steps))
   const failedStep = $derived(steps.find(step => step.status === 'failed') ?? null)
-  const runningStep = $derived(steps.find(step => step.status === 'running') ?? null)
   const canClose = $derived(!closeWhenReadyOnly || failedStep !== null)
 
   const elapsedSeconds = (step: StartupStep): string => {
@@ -61,7 +60,7 @@
 </script>
 
 <ModalShell
-  title={failedStep ? 'Simulation startup issue' : ready ? 'Simulation ready' : 'Opening simulation'}
+  title={notice.title}
   close={close}
   closeOnBackdrop={canClose}
   closeOnEscape={canClose}
@@ -69,7 +68,7 @@
   titleTone={tone}
   size="medium"
 >
-  <p role="status">{failedStep?.error ?? runningStep?.label ?? (ready ? 'The control surface is ready.' : 'Preparing the control surface.')}</p>
+  <p role="status">{notice.text}</p>
   <details class="startup-step-diagnostics">
     <summary>Startup details</summary>
     <ol class="startup-steps">

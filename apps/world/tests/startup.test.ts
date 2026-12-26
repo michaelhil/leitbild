@@ -8,6 +8,7 @@ import {
   startupHasFailed,
   startupIsReady,
   startupModalShouldShow,
+  startupNoticeFor,
   startupStepsAwaited,
   startStartupStep,
 } from '../src/ui/startup.ts'
@@ -50,6 +51,22 @@ describe('startup progress model', () => {
 
     expect(startupIsReady(failed)).toBe(false)
     expect(startupHasFailed(failed)).toBe(true)
+  })
+
+  test('a session that lacks only its map says so, and never that the simulation has a fault', () => {
+    let steps = createStartupSteps(10)
+    for (const id of ['route', 'interface', 'scene', 'snapshot', 'realtime'] as const) steps = completeStartupStep(steps, id, 20)
+    const noMap = failStartupStep(steps, 'map', 'Base map did not become ready; style=loading; tileErrors=4', 30)
+    const notice = startupNoticeFor(noMap)
+    expect(notice.title).toBe('Only the map is missing')
+    expect(notice.text).toContain('The simulation is running')
+    expect(notice.text).not.toContain('tileErrors')
+
+    // Something else failed too, or no session came: that is what is said.
+    expect(startupNoticeFor(failStartupStep(noMap, 'realtime', 'socket failed', 40)).title).toBe('Simulation startup issue')
+    const noScene = failStartupStep(createStartupSteps(10), 'scene', 'join failed', 20)
+    expect(startupNoticeFor(noScene)).toEqual({ title: 'Simulation startup issue', text: 'join failed' })
+    expect(startupNoticeFor(startStartupStep(createStartupSteps(10), 'scene', 20))).toEqual({ title: 'Opening simulation', text: 'Open scene' })
   })
 
   test('does not create a new startup step array when diagnostic details are unchanged', () => {

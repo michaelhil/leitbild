@@ -146,6 +146,20 @@ export const startupIsReady = (steps: ReadonlyArray<StartupStep>): boolean =>
 export const startupHasFailed = (steps: ReadonlyArray<StartupStep>): boolean =>
   steps.some(step => step.status === 'failed')
 
+/**
+ * What the startup checklist says at its head. A session that is there and lacks only its map says just that: the
+ * simulation runs, and the page works without a map. What the map itself reported stays under the step's details.
+ */
+export const startupNoticeFor = (steps: ReadonlyArray<StartupStep>): { readonly title: string; readonly text: string } => {
+  const failed = steps.filter(step => step.status === 'failed')
+  if (failed.length === 1 && failed[0]!.id === 'map' && steps.find(step => step.id === 'snapshot')?.status === 'done') {
+    return { title: 'Only the map is missing', text: 'The simulation is running. The map behind it did not load, or not all of it. Retry loads it again; or close this message and go on without the map.' }
+  }
+  if (failed.length > 0) return { title: 'Simulation startup issue', text: failed[0]!.error ?? `${failed[0]!.label} failed` }
+  if (startupIsReady(steps)) return { title: 'Simulation ready', text: 'The control surface is ready.' }
+  return { title: 'Opening simulation', text: steps.find(step => step.status === 'running')?.label ?? 'Preparing the control surface.' }
+}
+
 /** The startup checklist shows while steps run or after one failed; once every step succeeded there is nothing to read. */
 export const startupModalShouldShow = (config: {
   readonly routeMode: 'picker' | 'scene'
