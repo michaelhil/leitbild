@@ -1,5 +1,5 @@
 import { testEditions } from "./test-editions.ts";
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, setSystemTime, test } from "bun:test";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -302,8 +302,12 @@ describe("room scenes", () => {
     expect([live.ok, live.recorded, live.version]).toEqual([true, null, before.version]);
     const after = await ws.state();
     expect([after.version, after.lighting?.parts?.left?.colour]).toEqual([before.version, "#ff0000"]);
-    const burst = await Promise.all(Array.from({ length: 12 }, (_, n) => ws.command("lighting.set", { ceiling: { intensity: n / 10 }, live: true })));
-    expect(burst.filter(r => !r.ok).map(r => r.error.code)).toContain("rate_limited");
+    // within one second by the clock, which stands still for them: on a full PC twelve edits can take longer than that
+    setSystemTime(new Date(Date.now() + 2000));
+    try {
+      const burst = await Promise.all(Array.from({ length: 12 }, (_, n) => ws.command("lighting.set", { ceiling: { intensity: n / 10 }, live: true })));
+      expect(burst.filter(r => !r.ok).map(r => r.error.code)).toEqual(["rate_limited", "rate_limited"]);
+    } finally { setSystemTime(); }
   });
 
   test("unsupported scene format fails without rewriting the file", async () => {
