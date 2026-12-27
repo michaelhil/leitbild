@@ -11,8 +11,8 @@ const oldWords: ReadonlyArray<{ readonly old: RegExp; readonly now: string; read
   // The English word stays where it is not ours: the procedures' own examples, Planning's frozen
   // case, the reactor's Rust (its text is part of its digest), and the instructions for assistants, which only the owner changes.
   // The folders of the scenario model are built beside the old code and say its word; the old code does not, until its day.
-  // A package.json may name the package it uses.
-  { old: /scenario/i, now: 'scene, prepared scene or compiled scene', except: /^packages\/procmd\/|train-a-case-v0\.2\.json$|\.rs$|AGENTS\.md$|^packages\/scenario\/|^scripts\/check-boundaries\.ts$|(^|\/)package\.json$|^apps\/world\/src\/(session-server|engines|scenarios|views)\/|^apps\/leitbild\/src\/letting-in\/|^apps\/agents\/src\/tools\/built-in\/session-tools/ },
+  // A package.json may name the package it uses, and the release names the packages it carries.
+  { old: /scenario/i, now: 'scene, prepared scene or compiled scene', except: /^packages\/procmd\/|train-a-case-v0\.2\.json$|\.rs$|AGENTS\.md$|^packages\/scenario\/|^scripts\/check-boundaries\.ts$|(^|\/)package\.json$|^apps\/leitbild\/scripts\/deploy\.ts$|^apps\/world\/src\/(session-server|engines|scenarios|views)\/|^apps\/leitbild\/src\/letting-in\/|^apps\/agents\/src\/tools\/built-in\/session-tools/ },
   // A battery pack or the pressed pack of plates in a heat exchanger is another thing. The reference designs keep their text and
   // their wiki address, world/packs/process-plant/reference-designs: LD-01's evidence names wiki commits that hold its pages there.
   { old: /(?<![a-zA-Z])packs?(?![a-z]|(?:\/|%2F)process-plant(?:\/|%2F)reference-designs)|Packs?(?![a-z])|(?<![A-Z])PACKS?(?![A-Z])/, now: 'plugin', except: /^packages\/(components\/src\/common|street)\/|^packages\/components\/tests\/cooling-water-heat-exchanger|reference-design|scripts\/ld01-|map-symbols\/catalog\.json$|^apps\/world\/native\/|AGENTS\.md$/ },
