@@ -47,7 +47,7 @@
           "parameters": {
             "time": 10,
             "label": "Primary boundary release",
-            "component": "../exercise/halden-2",
+            "component": "../exercise/halden-2/faults",
             "action": "leak",
             "with": { "pipe": "rcp-a-to-core", "area": 0.5 }
           }

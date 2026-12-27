@@ -1,0 +1,62 @@
+{
+  "form": "definition/1",
+  "name": "plant/faults",
+  "means": "What can go wrong in a unit, for whoever leads an exercise. Nobody who operates the plant requests any of it: leave this component out of their role.",
+  "actions": {
+    "leak": {
+      "means": "Open a leak in a pipe, or close it again with an area of 0.",
+      "with": {
+        "pipe": {
+          "means": "The pipe, by its name in the plant's own model.",
+          "sort": "text",
+          "is": "rcp-a-to-core",
+          "one of": [
+            "pressurizer-surge-line",
+            "rcs-hot-leg-a",
+            "rcs-cold-leg-a",
+            "rcp-a-to-core",
+            "rcs-hot-leg-b",
+            "rcs-cold-leg-b",
+            "rcp-b-to-core",
+            "rcs-hot-leg-c",
+            "rcs-cold-leg-c",
+            "rcp-c-to-core",
+            "rcs-hot-leg-d",
+            "rcs-cold-leg-d",
+            "rcp-d-to-core",
+            "sg-a-steam-to-msiv-a",
+            "sg-b-steam-to-msiv-b",
+            "sg-c-steam-to-msiv-c",
+            "sg-d-steam-to-msiv-d"
+          ]
+        },
+        "area": { "means": "How large the hole is, as a share of the pipe's own opening.", "sort": "number", "unit": "1", "limits": [0, 1] }
+      }
+    },
+    "steam-generator-tube-leak-a": {
+      "means": "SG A tube leak. Introduce a primary-to-secondary leak in the steam generator assigned to loop A.",
+      "with": { "leak-percent": { "means": "Leak.", "is": 1.2, "unit": "%", "limits": [0.1, 4] } }
+    },
+    "trip-reactor-coolant-pumps": { "means": "Trip all RCPs. Trip every component identified by the model as a reactor coolant pump." },
+    "loss-main-feedwater": { "means": "Loss of main feedwater. Trip every component identified by the model as a main feedwater pump." },
+    "steam-generator-b-feedwater-runback": {
+      "means": "SG B feedwater runback. Fail the loop B feedwater control valve to the selected position.",
+      "with": { "position-percent": { "means": "Position.", "is": 35, "unit": "%", "limits": [0, 100] } }
+    },
+    "pressurizer-relief-open": {
+      "means": "Pressurizer relief stuck open. Fail the pressurizer relief path to the selected open position.",
+      "with": { "position-percent": { "means": "Position.", "is": 35, "unit": "%", "limits": [0, 100] } }
+    },
+    "pressurizer-porv-block-valve-close": {
+      "means": "Close PORV block valve. Close the motor-operated block valve in series with the pressurizer PORV, isolating the relief line whatever the PORV does."
+    },
+    "block-low-pressure-safety-injection": { "means": "Block low-pressure SI. Block safety injection on low pressurizer pressure for a planned cooldown; only below P-11 with the reactor tripped." },
+    "turbine-trip": { "means": "Turbine trip. Press the manual turbine trip pushbutton: the turbine stop valves shut and turbine load is rejected." },
+    "loss-offsite-power": { "means": "Loss of offsite power. Mark the offsite grid unavailable and open every breaker that feeds a bus from offsite power." },
+    "restore-offsite-power": {
+      "means": "Restore offsite power. Mark the offsite grid available again after a loss of offsite power, ending a Grid-connected Plant's isolation from its Grid."
+    },
+    "motor-driven-afw-pump-a-fails-to-start": { "means": "MD AFW A fails to start. Fail motor-driven AFW pump A to start: commanded with its bus live, it stays stopped." },
+    "motor-driven-afw-pump-b-fails-to-start": { "means": "MD AFW B fails to start. Fail motor-driven AFW pump B to start: commanded with its bus live, it stays stopped." }
+  }
+}

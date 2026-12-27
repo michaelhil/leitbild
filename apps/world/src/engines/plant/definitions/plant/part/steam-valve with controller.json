@@ -1,0 +1,46 @@
+{
+  "form": "definition/1",
+  "name": "plant/part/steam-valve with controller",
+  "means": "A part of the plant: steam valve, with a controller that sets its position while it is set to automatic.",
+  "parameters": {
+    "part": { "means": "Which part it is, by its name in the plant's own model.", "sort": "text" },
+    "label": { "means": "What it is called where it is shown.", "sort": "text" }
+  },
+  "variables": {
+    "motor-power-available": { "means": "Steam valve modeled actuator supply available.", "sort": "true or false" },
+    "position": { "means": "Steam valve position demand.", "sort": "number", "unit": "1" },
+    "isolation-signal": { "means": "Steam valve isolation signal.", "sort": "true or false" },
+    "demand-position": { "means": "Steam valve target position.", "sort": "number", "unit": "1" },
+    "effective-position": { "means": "Steam valve effective position.", "sort": "number", "unit": "1" },
+    "available-pressure-drop": { "means": "Steam valve available pressure drop.", "sort": "number", "unit": "MPa" },
+    "capacity-limited-flow": { "means": "Steam valve capacity limited flow.", "sort": "number", "unit": "kg/s" },
+    "reverse-flow": { "means": "Steam valve reverse flow.", "sort": "number", "unit": "kg/s" },
+    "leakage-flow": { "means": "Steam valve seat leakage flow.", "sort": "number", "unit": "kg/s" },
+    "auto-open-active": { "means": "Steam valve automatic opening active.", "sort": "true or false" },
+    "inlet-flow": { "means": "Steam valve inlet flow.", "sort": "number", "unit": "kg/s" },
+    "outlet-flow": { "means": "Steam valve outlet flow.", "sort": "number", "unit": "kg/s" },
+    "flow-balance-residual": { "means": "Steam valve flow balance residual.", "sort": "number", "unit": "kg/s" },
+    "controller-automatic": { "means": "Controller automatic mode demand.", "sort": "true or false" },
+    "controller-setpoint": { "means": "Controller setpoint.", "sort": "number", "unit": "MPa" }
+  },
+  "actions": {
+    "set position": {
+      "means": "Order how far open it is, 0 shut and 1 open.",
+      "with": {
+        "to": { "means": "Steam valve position demand.", "sort": "number", "unit": "1", "limits": [0, 1] },
+        "over": { "means": "Within how many seconds it goes there, evenly. Not sent: at once.", "sort": "number", "unit": "s", "limits": [1, 86400] }
+      }
+    },
+    "isolate": { "means": "Order it shut, whatever else is ordered of it." },
+    "end isolation": { "means": "Take the order to isolate back." },
+    "set automatic": { "means": "Let its controller set its position." },
+    "set manual": { "means": "Take its position from its controller, to be set by hand." },
+    "set target": {
+      "means": "Order what its controller holds to.",
+      "with": {
+        "to": { "means": "Controller setpoint.", "sort": "number", "unit": "MPa" },
+        "over": { "means": "Within how many seconds it goes there, evenly. Not sent: at once.", "sort": "number", "unit": "s", "limits": [1, 86400] }
+      }
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "form": "definition/1",
+  "name": "plant/part/steam-generator",
+  "means": "A part of the plant: steam generator.",
+  "parameters": {
+    "part": { "means": "Which part it is, by its name in the plant's own model.", "sort": "text" },
+    "label": { "means": "What it is called where it is shown.", "sort": "text" }
+  },
+  "variables": {
+    "level": { "means": "Steam generator narrow-range level.", "sort": "number", "unit": "%" },
+    "wide-range-level": { "means": "Steam generator wide-range level.", "sort": "number", "unit": "%" },
+    "pressure": { "means": "Steam generator pressure.", "sort": "number", "unit": "MPa" },
+    "heat-transfer": { "means": "Primary heat removed into SG tubes.", "sort": "number", "unit": "MW" },
+    "secondary-heat-transfer": { "means": "Tube heat delivered to boiling secondary.", "sort": "number", "unit": "MW" },
+    "metal-stored-energy-rate": { "means": "Tube-metal stored energy rate.", "sort": "number", "unit": "MW" },
+    "metal-energy-balance-residual": { "means": "Tube-metal energy balance residual.", "sort": "number", "unit": "MW" },
+    "primary-inlet-temperature": { "means": "Primary inlet temperature.", "sort": "number", "unit": "K" },
+    "primary-outlet-temperature": { "means": "Primary outlet temperature.", "sort": "number", "unit": "K" },
+    "tube-metal-temperature": { "means": "Tube metal temperature.", "sort": "number", "unit": "K" },
+    "secondary-temperature": { "means": "Secondary temperature.", "sort": "number", "unit": "K" },
+    "steam-flow": { "means": "Steam production.", "sort": "number", "unit": "kg/s" },
+    "boiling-rate": { "means": "Secondary boiling rate.", "sort": "number", "unit": "kg/s" },
+    "feedwater-flow": { "means": "Feedwater inflow.", "sort": "number", "unit": "kg/s" },
+    "steam-outflow": { "means": "Steam outlet flow.", "sort": "number", "unit": "kg/s" },
+    "steam-quality": { "means": "Steam quality.", "sort": "number", "unit": "1" },
+    "secondary-inventory": { "means": "Secondary inventory.", "sort": "number", "unit": "kg" },
+    "collapsed-level": { "means": "Collapsed water level, full height.", "sort": "number", "unit": "%" },
+    "void": { "means": "Secondary void fraction.", "sort": "number", "unit": "1" },
+    "swell-level": { "means": "Void swell, full height.", "sort": "number", "unit": "%" },
+    "tube-coverage": { "means": "Steam generator tube coverage.", "sort": "number", "unit": "1" },
+    "tube-uncovered": { "means": "Steam generator uncovered tube fraction.", "sort": "number", "unit": "1" },
+    "available-heat-transfer": { "means": "Available steam generator heat transfer fraction.", "sort": "number", "unit": "1" },
+    "steam-mass": { "means": "Steam space mass proxy.", "sort": "number", "unit": "kg" },
+    "pressure-target": { "means": "Steam generator pressure target.", "sort": "number", "unit": "MPa" },
+    "steam-space-volume": { "means": "Steam dome volume.", "sort": "number", "unit": "m3" },
+    "secondary-inventory-balance-residual": { "means": "Secondary inventory balance residual.", "sort": "number", "unit": "kg" },
+    "steam-mass-balance-residual": { "means": "Steam mass balance residual.", "sort": "number", "unit": "kg" },
+    "boiling-energy-residual": { "means": "Boiling energy balance residual.", "sort": "number", "unit": "MW" },
+    "primary-to-secondary-leak": { "means": "Primary-to-secondary leak flow.", "sort": "number", "unit": "kg/s" },
+    "secondary-radiation": { "means": "Secondary radiation, in mSv/h.", "sort": "number" },
+    "saturation-temperature-rate": { "means": "Steam generator saturation temperature rate, in kelvin a second.", "sort": "number" }
+  }
+}

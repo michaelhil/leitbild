@@ -5,9 +5,12 @@ import type { Data, EngineCode, Named } from '@leitbild/scenario'
 import { engine as guide } from '../../engines/guide/engine.ts'
 import { engine as log } from '../../engines/log/engine.ts'
 import { engine as moment } from '../../engines/moment/engine.ts'
+import { engine as plant } from '../../engines/plant/engine.ts'
 import { engine as sea } from '../../engines/sea/engine.ts'
 
-export const MOVED: Named<EngineCode> = { guide, log, moment, sea }
+export const MOVED: Named<EngineCode> = { guide, log, moment, plant, sea }
+// The plant is here still, although it moved: a guide of a grid scenario waits for what the grid does to a unit, and the grid has not
+// moved. It goes out of this list with the grid.
 const AWAITING = ['dispatch', 'fire', 'grid', 'monitor', 'planning', 'plant', 'quarry', 'rail', 'traffic', 'weather']
 
 /** The code of every engine, and `wish`: from the next computing on, that variable is so. */

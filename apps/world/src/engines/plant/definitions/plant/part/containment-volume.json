@@ -1,0 +1,28 @@
+{
+  "form": "definition/1",
+  "name": "plant/part/containment-volume",
+  "means": "A part of the plant: containment volume.",
+  "parameters": {
+    "part": { "means": "Which part it is, by its name in the plant's own model.", "sort": "text" },
+    "label": { "means": "What it is called where it is shown.", "sort": "text" }
+  },
+  "variables": {
+    "atmosphere-mass": { "means": "Containment atmosphere mass.", "sort": "number", "unit": "kg" },
+    "air-mass": { "means": "Containment air mass.", "sort": "number", "unit": "kg" },
+    "steam-mass": { "means": "Containment steam mass.", "sort": "number", "unit": "kg" },
+    "sump-inventory": { "means": "Containment sump inventory.", "sort": "number", "unit": "kg" },
+    "sump-temperature": { "means": "Containment sump liquid temperature.", "sort": "number", "unit": "K" },
+    "sump-solute-concentration": { "means": "Containment sump dissolved solute, in parts in a million.", "sort": "number" },
+    "sump-level": { "means": "Containment sump level.", "sort": "number", "unit": "%" },
+    "pressure": { "means": "Containment pressure.", "sort": "number", "unit": "MPa" },
+    "temperature": { "means": "Containment temperature.", "sort": "number", "unit": "K" },
+    "humidity": { "means": "Containment humidity.", "sort": "number", "unit": "1" },
+    "incoming-mass": { "means": "Containment incoming mass.", "sort": "number", "unit": "kg/s" },
+    "spray-flow": { "means": "Containment spray flow.", "sort": "number", "unit": "kg/s" },
+    "release-flow": { "means": "Containment vent release flow.", "sort": "number", "unit": "kg/s" },
+    "sump-outflow": { "means": "Containment sump outflow.", "sort": "number", "unit": "kg/s" },
+    "heat-removal": { "means": "Containment heat removal.", "sort": "number", "unit": "MW" },
+    "radiation-source-term": { "means": "Containment radiation source term, in mSv/h.", "sort": "number" },
+    "contamination-inventory": { "means": "Containment contamination inventory.", "sort": "number", "unit": "1" }
+  }
+}

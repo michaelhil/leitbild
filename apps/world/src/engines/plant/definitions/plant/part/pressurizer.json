@@ -1,0 +1,73 @@
+{
+  "form": "definition/1",
+  "name": "plant/part/pressurizer",
+  "means": "A part of the plant: pressurizer.",
+  "parameters": {
+    "part": { "means": "Which part it is, by its name in the plant's own model.", "sort": "text" },
+    "label": { "means": "What it is called where it is shown.", "sort": "text" }
+  },
+  "variables": {
+    "pressure": { "means": "Pressurizer pressure.", "sort": "number", "unit": "MPa" },
+    "level": { "means": "Pressurizer level.", "sort": "number", "unit": "%" },
+    "water-inventory": { "means": "Pressurizer water inventory.", "sort": "number", "unit": "kg" },
+    "steam-mass": { "means": "Pressurizer steam mass.", "sort": "number", "unit": "kg" },
+    "steam-mass-flow": { "means": "Pressurizer steam net mass flow.", "sort": "number", "unit": "kg/s" },
+    "steam-volume": { "means": "Pressurizer steam volume.", "sort": "number", "unit": "m3" },
+    "flashing-rate": { "means": "Pressurizer flashing rate.", "sort": "number", "unit": "kg/s" },
+    "compressed-water-volume": { "means": "Reactor coolant compressed beyond its room.", "sort": "number", "unit": "m3" },
+    "water-inventory-balance-residual": { "means": "Pressurizer water inventory balance residual.", "sort": "number", "unit": "kg" },
+    "steam-mass-balance-residual": { "means": "Pressurizer steam mass balance residual.", "sort": "number", "unit": "kg" },
+    "water-temperature": { "means": "Pressurizer water temperature.", "sort": "number", "unit": "K" },
+    "steam-temperature": { "means": "Pressurizer steam temperature.", "sort": "number", "unit": "K" },
+    "heater-power": { "means": "Pressurizer heater power.", "sort": "number", "unit": "MW" },
+    "level-program": { "means": "Pressurizer level program.", "sort": "number", "unit": "%" },
+    "level-deviation": { "means": "Pressurizer level deviation from program.", "sort": "number", "unit": "%" },
+    "charging-flow-demand": { "means": "Charging flow demanded by pressurizer level control.", "sort": "number", "unit": "kg/s" },
+    "backup-heaters-on": { "means": "Pressurizer backup heaters on.", "sort": "true or false" },
+    "backup-heater-demand": { "means": "Pressurizer backup heater electrical demand.", "sort": "number", "unit": "MW" },
+    "heaters-cut-off": { "means": "Pressurizer heaters cut off on low level.", "sort": "true or false" },
+    "demand": { "means": "Pressurizer electrical demand.", "sort": "number", "unit": "MW" },
+    "spray-flow": { "means": "Pressurizer spray flow.", "sort": "number", "unit": "kg/s" },
+    "relief-valve-position": { "means": "Pressurizer relief valve position demand.", "sort": "number", "unit": "1" },
+    "relief-valve-effective-position": { "means": "Pressurizer relief valve effective position.", "sort": "number", "unit": "1" },
+    "relief-flow": { "means": "Pressurizer relief flow.", "sort": "number", "unit": "kg/s" },
+    "relief-valve-flowing": { "means": "Pressurizer PORV acoustic flow monitor.", "sort": "true or false" },
+    "block-valve-position": { "means": "Pressurizer PORV block valve position command.", "sort": "number", "unit": "1" },
+    "block-valve-effective-position": { "means": "Pressurizer PORV block valve position.", "sort": "number", "unit": "1" },
+    "safety-valves-open": { "means": "Pressurizer code safety valves open.", "sort": "true or false" },
+    "safety-valves-lift": { "means": "Pressurizer code safety valve lift.", "sort": "number", "unit": "1" },
+    "safety-valve-flow": { "means": "Pressurizer code safety valve flow.", "sort": "number", "unit": "kg/s" }
+  },
+  "actions": {
+    "set heaters": {
+      "means": "Order the power of the heaters.",
+      "with": {
+        "to": { "means": "Pressurizer heater power.", "sort": "number", "unit": "MW", "limits": [0, 0.4] },
+        "over": { "means": "Within how many seconds it goes there, evenly. Not sent: at once.", "sort": "number", "unit": "s", "limits": [1, 86400] }
+      }
+    },
+    "backup heaters on": { "means": "Order the backup heaters on." },
+    "backup heaters off": { "means": "Order the backup heaters off." },
+    "set spray": {
+      "means": "Order how much water is sprayed in.",
+      "with": {
+        "to": { "means": "Pressurizer spray flow.", "sort": "number", "unit": "kg/s", "limits": [0, 250] },
+        "over": { "means": "Within how many seconds it goes there, evenly. Not sent: at once.", "sort": "number", "unit": "s", "limits": [1, 86400] }
+      }
+    },
+    "set relief valve": {
+      "means": "Order how far open the relief valve is.",
+      "with": {
+        "to": { "means": "Pressurizer relief valve position demand.", "sort": "number", "unit": "1", "limits": [0, 1] },
+        "over": { "means": "Within how many seconds it goes there, evenly. Not sent: at once.", "sort": "number", "unit": "s", "limits": [1, 86400] }
+      }
+    },
+    "set block valve": {
+      "means": "Order how far open the valve before the relief valve is.",
+      "with": {
+        "to": { "means": "Pressurizer PORV block valve position command.", "sort": "number", "unit": "1", "limits": [0, 1] },
+        "over": { "means": "Within how many seconds it goes there, evenly. Not sent: at once.", "sort": "number", "unit": "s", "limits": [1, 86400] }
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "form": "definition/1",
+  "name": "plant/part/diesel-generator",
+  "means": "A part of the plant: diesel generator.",
+  "parameters": {
+    "part": { "means": "Which part it is, by its name in the plant's own model.", "sort": "text" },
+    "label": { "means": "What it is called where it is shown.", "sort": "text" }
+  },
+  "variables": {
+    "ordered-start": { "means": "Diesel start command.", "sort": "true or false" },
+    "running": { "means": "Diesel running.", "sort": "true or false" },
+    "start-elapsed": { "means": "Diesel start elapsed time.", "sort": "number", "unit": "s" },
+    "energized": { "means": "Diesel generator energized.", "sort": "true or false" },
+    "available-power": { "means": "Diesel generator available power.", "sort": "number", "unit": "MW" },
+    "voltage": { "means": "Diesel generator voltage.", "sort": "number", "unit": "1" },
+    "output": { "means": "Diesel generator load.", "sort": "number", "unit": "kW" },
+    "terminal-voltage": { "means": "Diesel generator voltage.", "sort": "number", "unit": "kV" },
+    "frequency": { "means": "Diesel generator frequency.", "sort": "number", "unit": "Hz" },
+    "frequency-deviation": { "means": "Diesel generator frequency deviation.", "sort": "number", "unit": "%" },
+    "voltage-deviation": { "means": "Diesel generator voltage deviation.", "sort": "number", "unit": "%" }
+  },
+  "actions": { "start": { "means": "Order it to start." }, "stop": { "means": "Take the order to start back." } }
+}

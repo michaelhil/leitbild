@@ -1,0 +1,16 @@
+{
+  "form": "definition/1",
+  "name": "plant/part/relief-tank",
+  "means": "A part of the plant: relief tank.",
+  "parameters": {
+    "part": { "means": "Which part it is, by its name in the plant's own model.", "sort": "text" },
+    "label": { "means": "What it is called where it is shown.", "sort": "text" }
+  },
+  "variables": {
+    "inventory": { "means": "Relief tank water inventory.", "sort": "number", "unit": "kg" },
+    "level": { "means": "Relief tank level.", "sort": "number", "unit": "%" },
+    "temperature": { "means": "Relief tank temperature.", "sort": "number", "unit": "K" },
+    "pressure": { "means": "Relief tank pressure.", "sort": "number", "unit": "MPa" },
+    "rupture-disk-burst": { "means": "Relief tank rupture disk burst.", "sort": "true or false" }
+  }
+}

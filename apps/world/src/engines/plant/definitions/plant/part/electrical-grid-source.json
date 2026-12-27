@@ -1,0 +1,17 @@
+{
+  "form": "definition/1",
+  "name": "plant/part/electrical-grid-source",
+  "means": "A part of the plant: electrical grid source.",
+  "parameters": {
+    "part": { "means": "Which part it is, by its name in the plant's own model.", "sort": "text" },
+    "label": { "means": "What it is called where it is shown.", "sort": "text" }
+  },
+  "variables": {
+    "available": { "means": "Grid source available.", "sort": "true or false" },
+    "frequency": { "means": "Grid frequency.", "sort": "number", "unit": "Hz" },
+    "energized": { "means": "Grid source energized.", "sort": "true or false" },
+    "available-power": { "means": "Grid source available power.", "sort": "number", "unit": "MW" },
+    "voltage": { "means": "Grid source voltage.", "sort": "number", "unit": "1" },
+    "supply-voltage": { "means": "Offsite supply voltage.", "sort": "number", "unit": "1" }
+  }
+}

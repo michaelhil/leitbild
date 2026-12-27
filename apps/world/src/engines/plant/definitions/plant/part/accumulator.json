@@ -1,0 +1,22 @@
+{
+  "form": "definition/1",
+  "name": "plant/part/accumulator",
+  "means": "A part of the plant: accumulator.",
+  "parameters": {
+    "part": { "means": "Which part it is, by its name in the plant's own model.", "sort": "text" },
+    "label": { "means": "What it is called where it is shown.", "sort": "text" }
+  },
+  "variables": {
+    "discharge-isolation-open": { "means": "Accumulator discharge isolation open command.", "sort": "true or false" },
+    "liquid-inventory": { "means": "Accumulator liquid inventory.", "sort": "number", "unit": "kg" },
+    "gas-volume": { "means": "Accumulator gas volume.", "sort": "number", "unit": "m3" },
+    "gas-pressure": { "means": "Accumulator gas pressure.", "sort": "number", "unit": "MPa" },
+    "outlet-flow": { "means": "Accumulator outlet flow.", "sort": "number", "unit": "kg/s" },
+    "fill-flow": { "means": "Accumulator fill flow.", "sort": "number", "unit": "kg/s" },
+    "available-injection-head": { "means": "Accumulator available injection head.", "sort": "number", "unit": "MPa" },
+    "depleted": { "means": "Accumulator depleted fraction.", "sort": "number", "unit": "1" },
+    "check-valve-open": { "means": "Accumulator check valve open fraction.", "sort": "number", "unit": "1" },
+    "temperature": { "means": "Accumulator liquid temperature.", "sort": "number", "unit": "K" }
+  },
+  "actions": { "open": { "means": "Order its valve to the loop open." }, "close": { "means": "Order its valve to the loop closed." } }
+}

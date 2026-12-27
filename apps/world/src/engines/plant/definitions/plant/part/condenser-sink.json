@@ -1,0 +1,24 @@
+{
+  "form": "definition/1",
+  "name": "plant/part/condenser-sink",
+  "means": "A part of the plant: condenser sink.",
+  "parameters": {
+    "part": { "means": "Which part it is, by its name in the plant's own model.", "sort": "text" },
+    "label": { "means": "What it is called where it is shown.", "sort": "text" }
+  },
+  "variables": {
+    "steam-flow": { "means": "Condenser steam flow.", "sort": "number", "unit": "kg/s" },
+    "condensate-production": { "means": "Condensate production.", "sort": "number", "unit": "kg/s" },
+    "heat-rejected": { "means": "Condenser heat rejected.", "sort": "number", "unit": "MW" },
+    "condensate-inventory": { "means": "Condensate inventory.", "sort": "number", "unit": "kg" },
+    "condensate-level": { "means": "Condensate level.", "sort": "number", "unit": "%" },
+    "available-condensate-outlet-flow": { "means": "Available condensate outlet flow.", "sort": "number", "unit": "kg/s" },
+    "condensate-temperature": { "means": "Condensate temperature.", "sort": "number", "unit": "K" },
+    "back-pressure": { "means": "Condenser back pressure.", "sort": "number", "unit": "Pa" },
+    "cooling-water-flow": { "means": "Condenser cooling-water flow.", "sort": "number", "unit": "kg/s" },
+    "cooling-water-inlet-temperature": { "means": "Condenser cooling-water inlet temperature.", "sort": "number", "unit": "K" },
+    "cooling-water-outlet-temperature": { "means": "Condenser cooling-water outlet temperature.", "sort": "number", "unit": "K" },
+    "cooling-water-heat-capacity": { "means": "Condenser cooling-water heat capacity.", "sort": "number", "unit": "MW" },
+    "cooling-water-availability": { "means": "Condenser cooling-water availability.", "sort": "number", "unit": "1" }
+  }
+}

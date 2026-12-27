@@ -1,0 +1,19 @@
+{
+  "form": "definition/1",
+  "name": "plant/part/process-header",
+  "means": "A part of the plant: process header.",
+  "parameters": {
+    "part": { "means": "Which part it is, by its name in the plant's own model.", "sort": "text" },
+    "label": { "means": "What it is called where it is shown.", "sort": "text" }
+  },
+  "variables": {
+    "inventory": { "means": "Process header inventory.", "sort": "number", "unit": "kg" },
+    "inlet-flow": { "means": "Process header inlet flow.", "sort": "number", "unit": "kg/s" },
+    "outlet-flow": { "means": "Process header outlet flow.", "sort": "number", "unit": "kg/s" },
+    "flow-balance-residual": { "means": "Process header flow balance residual.", "sort": "number", "unit": "kg/s" },
+    "mixed-temperature": { "means": "Process header mixed temperature.", "sort": "number", "unit": "K" },
+    "mixed-pressure": { "means": "Process header mixed pressure.", "sort": "number", "unit": "MPa" },
+    "pressure-node": { "means": "Process header pressure node.", "sort": "number", "unit": "MPa" },
+    "unmet-demand": { "means": "Process header unmet demand.", "sort": "number", "unit": "kg/s" }
+  }
+}
