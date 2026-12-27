@@ -68,6 +68,9 @@ export type Session = {
   /** The session rests now, whether or not it was left (78): it is written whole through the definitions, and goes on when an agent
    *  comes again, or when it is started under its own name after the server was stopped. What stays open ends. */
   rest(): Promise<void>
+  /** The session is written as if it rested now, over what was written before, and runs on: what is open stays open. After the
+   *  server stopped with no rest, the session is started under its own name and goes on from there. */
+  write(): Promise<void>
   /** How a look with no session tells this one to an agent (87): undefined where the agent neither started it nor has a role in
    *  it, and when it has ended. It lets nothing go on. */
   listed(agent: Agent): Listed | undefined

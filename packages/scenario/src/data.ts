@@ -33,6 +33,14 @@ const isDataAt = (x: unknown, deep: number): boolean => {
 /** Data as a file holds it: with no name under which nothing stands, and with one 0. */
 export const asHeld = (x: unknown): unknown => (x === 0 ? 0 : Array.isArray(x) ? x.map(asHeld)
   : isNamed(x) ? Object.fromEntries(Object.entries(x).flatMap(([name, said]) => (said === undefined ? [] : [[name, asHeld(said)]]))) : x)
+/** Data anew, however far in: whoever is given it may write into it, and nothing else changes. */
+export const copyOf = <T>(x: T): T => {
+  if (typeof x !== 'object' || x === null) return x
+  if (Array.isArray(x)) return x.map(copyOf) as T
+  const out = { ...x } as { [name: string]: unknown }
+  for (const name in out) { const said = out[name]; if (typeof said === 'object') out[name] = copyOf(said) }
+  return out as T
+}
 export const isData = (x: unknown): x is Data => isDataAt(x, 0)
 const sameNamed = (a: Named<unknown>, b: Named<unknown>): boolean => {
   const names = Object.keys(a)

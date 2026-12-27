@@ -72,7 +72,7 @@ export const copyWith = (components: Iterable<InCopy> = []): Copy => {
     },
     drop: name => { note(name, true); held.delete(name); shape += 1 },
     begin: () => {
-      const journal: (typeof journals)[number] = { before: new Map() }
+      const journal: (typeof journals)[number] = { before: new Map() }, from = shape
       journals.push(journal)
       const over = (): void => void journals.splice(journals.indexOf(journal), 1)
       return {
@@ -82,7 +82,7 @@ export const copyWith = (components: Iterable<InCopy> = []): Copy => {
           for (const [name, was] of journal.before) if (was === undefined) held.delete(name); else held.set(name, was)
           if (journal.order !== undefined) held =
             new Map(journal.order.flatMap(name => { const here = held.get(name); return here ? [[name, here]] : [] }))
-          if (journal.before.size > 0) shape += 1
+          if (shape !== from) shape += 1
         },
       }
     },
@@ -99,17 +99,25 @@ export const within = (copy: Copy, name: string): InCopy[] => {
   }
   return out
 }
-/** Puts components in the copy, the first of them into the scenario its name says. */
-export const putIn = (copy: Copy, here: readonly InCopy[]): void => {
-  for (const one of here) copy.put(one)
-  const around = copy.get((here[0] && scenarioOf(here[0].name)) ?? ''), name = here[0] && lastPart(here[0].name)
-  if (around !== undefined && name !== undefined && !around.contains.includes(name)) copy.put({ ...around, contains: [...around.contains, name] })
+/** By the scenario they are in: components by their names of one part. */
+const byScenario = (copy: Copy, names: readonly string[]): ReadonlyMap<InCopy, ReadonlySet<string>> => {
+  const all = new Map<InCopy, Set<string>>()
+  for (const name of names) {
+    const around = copy.get(scenarioOf(name) ?? '')
+    if (around !== undefined) all.set(around, (all.get(around) ?? new Set()).add(lastPart(name)))
+  }
+  return all
 }
-/** Takes a component out of the copy, with everything in it. */
-export const dropFrom = (copy: Copy, name: string): readonly InCopy[] => {
-  const gone = within(copy, name), around = copy.get(scenarioOf(name) ?? '')
+/** Puts components in the copy, and those of them that `names` says into the scenario around them. */
+export const putIn = (copy: Copy, here: readonly InCopy[], names: readonly string[] = here.slice(0, 1).map(one => one.name)): void => {
+  for (const one of here) copy.put(one)
+  for (const [around, inner] of byScenario(copy, names)) copy.put({ ...around, contains: [...new Set([...around.contains, ...inner])] })
+}
+/** Takes components out of the copy, with everything in them. */
+export const dropFrom = (copy: Copy, ...names: readonly string[]): readonly InCopy[] => {
+  const gone = names.flatMap(name => within(copy, name)), all = byScenario(copy, names)
   for (const one of gone) copy.drop(one.name)
-  if (around !== undefined) copy.put({ ...around, contains: around.contains.filter(inner => inner !== lastPart(name)) })
+  for (const [around, inner] of all) if (copy.has(around.name)) copy.put({ ...around, contains: around.contains.filter(name => !inner.has(name)) })
   return gone
 }
 /** Why this one does not take in a component that is of `ofs`: it says which definitions it takes (19). */

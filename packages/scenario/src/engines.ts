@@ -9,7 +9,7 @@ import { grow } from './grow.ts'
 import type { Inside } from './inside.ts'
 import { no } from './limits.ts'
 import { cutLogs, lastLine, next } from './lines.ts'
-import { inScenario, isIn, isPart, scenarioOf } from './names.ts'
+import { inScenario, isIn, isPart, lastPart, scenarioOf } from './names.ts'
 import { directlyIn, nearIn, variablesOf } from './near.ts'
 import { fullNames, hasTaken, rightsOf } from './rights.ts'
 import { fits, sortOf } from './spec.ts'
@@ -113,23 +113,29 @@ export const give = async (on: Inside, engine: string, gave: Computed): Promise<
     }
     if (now !== undefined) copy.put({ ...here, variables: now })
   }
-  for (const name of gave.takesOut ?? []) {
+  const out = gave.takesOut ?? [], roots: string[] = [], fresh: InCopy[] = []
+  for (const name of out) {
     if (near.movedBy.get(name) !== engine || !isIn(name, engine)) return `it takes ${name} out, which it does not move in itself`
     const taken = within(copy, name).find(here => here.role?.['taken by'].length)
     if (taken !== undefined) return `it takes ${name} out, and the role ${taken.name} is taken`
-    dropFrom(copy, name)
   }
+  if (out.length > 0) dropFrom(copy, ...out)
   for (const [name, use] of Object.entries(gave.takesIn ?? {})) {
     const full = inScenario(engine, name)
     if (!isPart(name) || use.of === undefined || copy.has(full))
       return `it takes in "${name}": that is no name, or it is there already, or no "of" is said`
     const grown = await grow({ reader: on.reader, who: { agent: `engine ${engine}` }, time: on.time, limits: on.limits,
-      already: copy.size }, full, use)
-    putIn(copy, grown.here)
-    const names = grown.here.map(here => here.name), wrong = [...grown.refused, ...wrongIn(copy, names)][0]
+      already: copy.size + fresh.length }, full, use), wrong = grown.refused[0]
     if (wrong !== undefined) return `it takes in "${name}": ${wrong.component}: ${wrong.why}`
-    if (nearIn(copy).movedBy.get(full) !== engine) return `it takes in "${name}", which it does not move`
-    for (const inner of names) if (copy.get(inner)!.engine !== undefined) await startEngine(on, inner)
+    roots.push(full), fresh.push(...grown.here)
+  }
+  // What is near is worked out once, with everything that one answer takes in.
+  if (roots.length > 0) {
+    putIn(copy, fresh, roots)
+    const wrong = wrongIn(copy, fresh.map(here => here.name))[0], not = roots.find(name => nearIn(copy).movedBy.get(name) !== engine)
+    if (wrong !== undefined) return `what it takes in does not fit: ${wrong.component}: ${wrong.why}`
+    if (not !== undefined) return `it takes in "${lastPart(not)}", which it does not move`
+    for (const { name, engine } of fresh) if (engine !== undefined) await startEngine(on, name)
   }
   for (const [name, variables] of Object.entries(gave.writes ?? {})) {
     const here = copy.get(name), not = here && Object.keys(variables).find(variable => variable !== 'at'

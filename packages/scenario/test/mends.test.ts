@@ -1,7 +1,7 @@
 // What the model was found to say and the package did not do, each held by a test.
 import { expect, test } from 'bun:test'
-import type { Answer, Done } from '../src/index.ts'
-import { ONE, PUMP, TWO, atDesk, code, definition, done, from, handOf, refused, scenario } from './town.ts'
+import { type Answer, type Done, type EngineCode } from '../src/index.ts'
+import { ONE, PUMP, TWO, UNIT, atDesk, begin, code, definition, done, from, handOf, refused, scenario } from './town.ts'
 
 const means = 'm', deskOf = (role: object): object => definition('a/desk', means, { role: { for: ['person', 'engine'], ...role } })
 
@@ -83,4 +83,85 @@ test('48, 98: what was, after take out or a new "of", leaves them out however fa
   expect(answers[1]!.was).toMatchObject({ name: 'yard', contains: { in: { contains: { car: { parameters: { speed: 5 } } } } } })
   expect((await two.to('set', '/car', answers[0]!.was as object)).told).not.toContain(LEFT_OUT)
   expect(await two.seen('/car')).toMatchObject({ parameters: { speed: 2 }, connected: ['amb'] })
+})
+
+/** Writes into everything that was given, however far in. */
+const spoil = (x: unknown): void => {
+  if (typeof x !== 'object' || x === null) return
+  for (const [name, inner] of Object.entries(x)) { spoil(inner); (x as { [name: string]: unknown })[name] = 'spoilt' }
+}
+test('54: what an agent is told and what it sent is its own: writing into it changes nothing in the session', async () => {
+  const { session, answer, look, to } = await atDesk(), all = async (): Promise<string> =>
+    JSON.stringify([await look('/'), await look('/amb'), await look(PUMP), await look(from), await session.look(ONE), await session.look(ONE, { from, word: 'a' })])
+  const told: Answer[] = [], sent = { at: { pos: [1, 2, 0] }, parameters: { home: 'plant' }, connected: ['room'] }
+  spoil(answer)
+  spoil(await session.look(ONE, { from, component: '/', open: true }, one => { told.push(structuredClone(one)); spoil(one) }))
+  const set = await to('set', '/amb', sent), before = await all()
+  spoil(sent), spoil(set)
+  for (const more of [{ component: '/' }, { component: '/amb' }, { component: PUMP }, { component: from }, {}, { word: 'a' }]) spoil(await session.look(ONE, { from, ...more }))
+  expect(await all()).toBe(before)
+  await to('start', '/amb')
+  await session.pass(1)
+  // Only what differs is told, against what was told and not against what the agent made of it.
+  const last = told.at(-1) as Done
+  expect((last.seen as { contains: object }).contains).toMatchObject({ amb: { variables: { along: expect.any(Number) } } })
+  expect(JSON.stringify(told)).not.toContain('spoilt')
+})
+
+test('39, 78: a running session is written with what its engines carry, whatever is open, and runs on; a start goes on from what was written', async () => {
+  const { session, port, look, variables } = await atDesk()
+  await session.pass(2)
+  done(await helm(session, 100))
+  const told: Answer[] = [], seenNow = async (): Promise<string> => JSON.stringify([await look('/'), await look(PUMP), await look(UNIT)])
+  done(await session.look(ONE, { from, component: '/', open: true }, one => told.push(one)))
+  const before = await seenNow()
+  await session.write()
+  await session.write()
+  expect([session.is, told, await seenNow()]).toEqual(['running', [], before])
+  expect(await port.names('session')).toEqual(['session/try-1#2'])
+  done(await helm(session, 200))
+  done(await helm(session, 200, false))
+  expect((await look(PUMP)).written).toMatchObject([{ with: { turns: 200 }, once: 'hand' }])
+  // The server failed here: the session goes on from what was written, with whoever had a role.
+  const again = await begin('session/try-1', [], { definitions: port }), one = handOf(again.session)
+  expect([await one.variables(PUMP), (await one.look('/')).time]).toEqual([(JSON.parse(before) as [Done, { seen: { variables: never } }])[1].seen.variables, 2])
+  await session.pass(5), await again.session.pass(5)
+  expect((await one.variables(PUMP)).running).toEqual((await variables(PUMP)).running!)
+})
+test('39, 78: what an engine carries is in what is written and not in the session, and an engine that cannot give it stands only there', async () => {
+  let gives = true
+  const carrying: EngineCode = () => ({ compute: () => ({}), carries: read => (gives ? { [read.engine]: { more: { deep: [1, 2] } } } : (() => { throw new Error('not now') })()) })
+  const { session, port, seen } = await atDesk('a/one', [definition('a/carrying', means, { engine: { code: 'carrying', moves: [] },
+    variables: { more: { means, sort: 'data' } } }), scenario('a/one', { it: { of: 'a/carrying' } })], { code: { ...code, carrying } })
+  await session.write()
+  expect([(await port.read('session/try-1'))!.contains!.it, await seen('/it')]).toMatchObject([{ variables: { more: { deep: [1, 2] } } }, { engine: { 'computed to': 0 } }])
+  expect((await seen('/it')).variables ?? {}).not.toHaveProperty('more')
+  gives = false
+  await session.write()
+  expect([(await port.read('session/try-1'))!.contains!.it!.engine!.stands, (await seen('/it')).engine!.stands]).toEqual([{ time: 0, why: 'its code failed: not now' }, undefined])
+  await session.rest()
+  await session.write()
+  expect(await port.names('session')).toEqual(['session/try-1#3'])
+})
+
+test('28: an engine takes in and out as many as it likes in one answer, and what is near is worked out once for all of them', async () => {
+  // Once for each of them it would take longer than a test may.
+  const many = 12_000, names = Array.from({ length: many }, (_, i) => `amb-${i}`), use = { of: 'road/ambulance' }
+  const giving = (takesIn: object): EngineCode => () => ({ compute: () => ({}), carryOut: (request, read) => (request.action === 'bring'
+    ? { done: true, takesIn: takesIn as never } : { done: true, takesOut: read.moves }) })
+  const more = [definition('a/yard', means, { contains: {}, engine: { code: 'yard', moves: ['road/ambulance'] }, actions: { bring: { means }, clear: { means } } }),
+    scenario('a/one', { yard: { of: 'a/yard' } })]
+  const started = async (takesIn: object) => atDesk('a/one', more, { code: { ...code, yard: giving(takesIn) } })
+  const { to, seen } = await started(Object.fromEntries(names.map(name => [name, use])))
+  await to('bring', '/yard')
+  expect([Object.keys((await seen('/yard')).contains!), (await seen('/yard/amb-7'))['moved by']]).toEqual([names, '/yard'])
+  await to('clear', '/yard')
+  expect((await seen('/yard')).contains).toBeUndefined()
+  // One that is wrong among many: it is named, and nothing is taken in.
+  for (const [wrong, why] of [[{ of: 'road/street' }, 'it takes in "b", which it does not move'], [{ of: 'road/nothing' }, 'it takes in "b": /yard/b: there is no definition'],
+    [{ ...use, link: { to: 'c' } }, 'what it takes in does not fit: /yard/b']] as const) {
+    const other = await started({ a: use, b: wrong })
+    refused(await other.tryTo('bring', '/yard'), 'engine', why)
+    expect((await other.seen('/yard')).contains).toBeUndefined()
+  }
 })

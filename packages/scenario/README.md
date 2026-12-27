@@ -66,7 +66,9 @@ test('a pump stops', async () => {
 ```
 
 `definitions` is a list of definitions as data, in the order they are written; `test/plant.ts` has one of eight.
-`session.send(agent, message)` takes a message as an agent sends it, unchecked.
+`session.send(agent, message)` takes a message as an agent sends it, unchecked. What it answers is the agent's own: writing into it
+changes nothing in the session. `session.write()` writes a running session as if it rested now, and it runs on: a server calls it from
+time to time, so that after a failure the session goes on from there.
 
 ## The files
 
