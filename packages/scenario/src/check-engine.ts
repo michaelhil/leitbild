@@ -42,7 +42,7 @@ export const checkEngine = async (tried: EngineTried): Promise<string[]> => {
   const port: Definitions = {
     read: name => saidOf(more, plainName(name)) ?? definitions.read(name), write: one => definitions.write(one), takeAway: name =>
       definitions.takeAway(name),
-    find: name => definitions.find(name), names: (under, every) => definitions.names(under, every),
+    find: name => saidOf(more, plainName(name))?.name ?? definitions.find(name), names: (under, every) => definitions.names(under, every),
   }
   const start = async (name: string, scenario: string): Promise<Session | undefined> => {
     const { session, answer } = await startSession({

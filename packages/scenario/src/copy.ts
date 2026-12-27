@@ -23,8 +23,6 @@ export type Runs = { readonly engine: Engine; told: number; reads: boolean }
 /** A component in the copy. Its definition is whole. Names stand here as they were written. */
 export type InCopy = {
   readonly name: string; readonly of: string; readonly definition: Definition; readonly ofs: readonly string[]
-  /** The name of its definition as the scenario wrote it: with no number, where the newest was meant. */
-  readonly said: string
   readonly at?: At; readonly link?: Link; readonly connected: readonly string[]
   /** The names of one part of what is directly in it. */
   readonly contains: readonly string[]

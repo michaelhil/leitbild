@@ -1,7 +1,7 @@
 // What the model was found to say and the package did not do, each held by a test.
 import { expect, test } from 'bun:test'
-import { type Answer, type Done, type EngineCode } from '../src/index.ts'
-import { ONE, PUMP, TWO, UNIT, atDesk, begin, code, definition, done, from, handOf, refused, scenario } from './town.ts'
+import { type Answer, type Definition, type Done, type EngineCode, definitionsInMemory } from '../src/index.ts'
+import { ONE, PUMP, TWO, UNIT, atDesk, begin, code, definition, done, from, handOf, refused, scenario, town } from './town.ts'
 
 const means = 'm', deskOf = (role: object): object => definition('a/desk', means, { role: { for: ['person', 'engine'], ...role } })
 
@@ -164,4 +164,37 @@ test('28: an engine takes in and out as many as it likes in one answer, and what
     refused(await other.tryTo('bring', '/yard'), 'engine', why)
     expect((await other.seen('/yard')).contains).toBeUndefined()
   }
+})
+
+test('8, 74: a definition that names one written again with no number gets the next number too, and each earlier number means what it meant', async () => {
+  const port = definitionsInMemory([...town, scenario('a/one', { town: { of: 'site/town' } })])
+  await port.write({ ...(await port.read('road/ambulance'))!, name: 'road/ambulance', means: 'Another one.' })
+  expect(await Promise.all(['road/ambulance', 'road/crew ambulance', 'site/town', 'a/one', 'road/street'].map(name => port.find(name))))
+    .toEqual(['road/ambulance#2', 'road/crew ambulance#2', 'site/town#2', 'a/one#2', 'road/street#1'])
+  const ofs = async (name: string): Promise<(string | undefined)[]> => Object.values((await port.read(name))!.contains!).map(one => one?.of)
+  expect([await ofs('a/one#1'), await ofs('a/one#2'), (await ofs('site/town#1'))[2]]).toEqual([['site/instructor#1', 'site/town#1'], ['site/instructor', 'site/town'], 'road/ambulance#1'])
+})
+test('69: what is kept says "of" only where it differs, and starts as it was kept', async () => {
+  const { to, port, session } = await atDesk('a/one', [scenario('a/one', { amb: { of: 'road/ambulance' }, yard: { of: 'road/town', contains: { far: { of: 'road/ambulance' } } } })])
+  await to('set', '/yard/far', { parameters: { speed: 9 } })
+  await to('take in', '/', { name: 'new', of: 'road/ambulance' })
+  await to('keep', '/', { as: 'agent/one/a', means })
+  const { of, contains } = (await port.read('agent/one/a')) as Definition
+  expect([of, contains]).toEqual(['a/one#1', { yard: { contains: { far: { parameters: { speed: 9 } } } } , new: { of: 'road/ambulance#1' } } as never])
+  await port.write({ ...(await port.read('road/ambulance'))!, name: 'road/ambulance', means: 'Another one.' })
+  const again = await atDesk('agent/one/a', [], { definitions: port, name: 'try-2' })
+  for (const name of ['/amb', '/yard/far', '/new']) expect((await again.seen(name)).of).toBe('road/ambulance#1')
+  await session.pass(1)
+  expect((await again.seen('/yard/far')).parameters).toMatchObject({ speed: 9 })
+})
+test('69: what a scenario sets of a component further in, with no "of" said, is kept whether or not it has changed since', async () => {
+  const { to, port, session } = await atDesk('a/one', [definition('a/both', means, { contains: { far: { of: 'road/ambulance' } } }), scenario('a/one', {
+    both: { of: 'a/both', contains: { far: { variables: { along: 7 }, parameters: { speed: 5 } } } }, yard: { of: 'road/town' } })])
+  await to('keep', '/', { as: 'agent/one/a', means })
+  await to('keep', '/both', { as: 'agent/one/both', means })
+  await session.rest()
+  const again = await atDesk('agent/one/a', [], { definitions: port, name: 'try-2' })
+  await again.to('take in', '/', { name: 'other', of: 'agent/one/both' })
+  for (const name of ['/both/far', '/other/far']) expect(await again.seen(name)).toMatchObject({ parameters: { speed: 5 }, variables: { along: 7 } })
+  expect(await handOf(session).variables('/both/far')).toMatchObject({ along: 7 })
 })

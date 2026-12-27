@@ -11,7 +11,7 @@ import type { Inside } from './inside.ts'
 import { limitsOf, no } from './limits.ts'
 import { chosen, toldOne } from './lines.ts'
 import type { Keep } from './messages.ts'
-import { inScenario, isIn, nameFrom, plainName, scenarioOf } from './names.ts'
+import { inScenario, isIn, nameFrom, scenarioOf } from './names.ts'
 import { nearIn } from './near.ts'
 import { type Rights, withNames } from './rights.ts'
 import { type Spec, sortOf } from './spec.ts'
@@ -37,12 +37,9 @@ const writing = async (on: Inside, style: Style, root: string, lines?: Writing['
   for (const here of within(on.copy, root)) {
     let name = here.of
     while (style === 'kept' && name.startsWith('session/')) name = (await on.reader.read(name))?.of ?? ''
-    if (!name.includes('#')) name = (await on.reader.read(name))?.name ?? name
     of.set(here.name, name)
   }
-  const pin = (name: string, said: string): string | undefined => { const now = of.get(name); return now !== undefined
-    && plainName(now) === said ? now : undefined }
-  return { on, style, root, of, growing: { reader: on.reader, time: 0, pin }, ...(lines ? { lines } : {}) }
+  return { on, style, root, of, growing: { reader: on.reader, time: 0 }, ...(lines ? { lines } : {}) }
 }
 const grown = async (w: Writing, name: string, of: string): Promise<Base> =>
   new Map((await grow(w.growing, name, { of })).here.map(here => [here.name, here]))
@@ -69,8 +66,6 @@ const useOf = async (w: Writing, name: string, above: Base): Promise<Use> => {
   const here = written(w, w.on.copy.get(name)!), of = w.of.get(name)!, use: Mutable<Use> = {}
   let base = above, below = base.get(name)
   if (below === undefined || below.of !== of) base = await grown(w, name, of), below = base.get(name)!, use.of = of
-  // What is kept says the numbers of the definitions it is of, also where the definition above names one with none (74).
-  else if (!below.said.includes('#') && name !== w.root) use.of = of
   if (here.at !== undefined && !same(here.at, below.at)) use.at = here.at
   if (!same(here.link, below.link)) use.link = here.link ?? null
   if (!same(here.connected, below.connected)) use.connected = here.connected
