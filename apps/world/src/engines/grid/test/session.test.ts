@@ -144,13 +144,20 @@ test.each([[8, 0], [8, 1], [8, 6], [1, 4]])('with a station, kept at %i and goin
   expect(faults.filter(fault => !fault.startsWith('/grid/log.whole from is '))).toEqual([])
 }, 60_000)
 
-test('in a worker of its own, as the session server runs it, it opens a line and finds what an outage does', async () => {
+test('in a worker of its own, as the session server runs it, it carries out orders, and another session is looked at meanwhile', async () => {
   const inWorker = { ...CODE, grid: codeInWorker(new URL('../engine.ts', import.meta.url).href, 60) }
   const { session, at, act, pass } = await start(definitions, 'engineering-grid', inWorker), line = '/engineering/lines/osm-ac345cb49df196e1'
   await act('/', 'set', { session: { speed: 1 } })
   expect(await act('/engineering', 'screen outages', { outages: [line.slice(1)] })).toMatchObject({ done: true, tells: { screened: 1 } })
-  expect(await act(line, 'open')).toMatchObject({ done: true })
+  const other = await start(definitions, 'engineering-grid', inWorker)
+  let looks = 0, under = true
+  const orders = Promise.all(['open', 'close', 'open'].map(action => act(line, action))).finally(() => { under = false })
+  while (under) { await other.look('/desk'); await Bun.sleep(1); looks++ }
+  expect(await orders).toMatchObject([{ done: true }, { done: true }, { done: true }])
+  // In the program itself the orders hold up everything: one look is answered, or none.
+  expect(looks).toBeGreaterThan(3)
   await pass(4)
   expect(await at(line)).toMatchObject({ is: 'open', flow: 0 })
+  await other.session.request('person one', { component: '/', action: 'end' })
   await session.request('person one', { component: '/', action: 'end' })
 }, 30_000)
