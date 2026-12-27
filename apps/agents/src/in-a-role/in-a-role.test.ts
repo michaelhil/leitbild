@@ -86,7 +86,7 @@ const begin = async (does: (turn: Turn, given: MindGiven) => Promise<unknown> = 
 const says = (given: MindGiven, words: string, role = '/clerk'): Promise<Answer> => given.send({ do: 'request', session: 'hall-1', from: role, component: '/wire', action: 'say', with: { words } } as never)
 
 test('it is woken by what is said and by what others do where it may do it too; its own words and the passing of time ask no model', async () => {
-  const { turns, askIn, request, pass, ais, session } = await begin(async ({ told }, given) => { if (told.includes('hello')) await says(given, 'I am here') })
+  const { turns, askIn, request, pass, ais, session, person, letIn } = await begin(async ({ told }, given) => { if (told.includes('hello')) await says(given, 'I am here') })
   expect(await askIn('ada', '/clerk')).toMatchObject({ name: 'ada for one', is: 'listening', turns: 0 })
   await pass(120)
   expect(turns).toEqual([])
@@ -104,7 +104,7 @@ test('it is woken by what is said and by what others do where it may do it too; 
   expect(turns).toHaveLength(2)
   expect(turns[1]!.told).toContain('"how":4')
   expect(turns[1]!.told).not.toContain('I am here')
-  expect(await ais.sendOut('one', 'hall-1', 'ada for one')).toMatchObject({ is: 'out', why: 'person one sent it out' })
+  expect(await ais.sendOut(person, letIn, 'hall-1', 'ada for one')).toMatchObject({ is: 'out', why: 'person one sent it out' })
   expect(session.listed('ai ada for one')).toBeUndefined()
   await request('/wire', 'say', { words: 'hello' })
   await pass(3)
@@ -128,11 +128,11 @@ test('two AIs do not answer each other without end, and a person wakes them agai
 })
 
 test('left by everybody else the session rests with the AI in it, and it goes on when somebody comes', async () => {
-  const { turns, askIn, request, pass, session, openNow, ais } = await begin()
+  const { turns, askIn, request, pass, session, openNow, ais, person } = await begin()
   await askIn('ada', '/clerk')
   expect(openNow.looks).toBeGreaterThan(0)
   await pass(LIMITS.quiet + 5, 5)
-  expect([openNow.looks, ais.of('one')[0]!.is]).toEqual([0, 'dozing'])
+  expect([openNow.looks, (await ais.of(person))[0]!.is]).toEqual([0, 'dozing'])
   await pass(60, 5)
   expect(session.is).toBe('resting')
   await pass(300, 5)
@@ -145,52 +145,61 @@ test('left by everybody else the session rests with the AI in it, and it goes on
 })
 
 test('let go by somebody else, or with its session ended, it is out and stays out', async () => {
-  const { askIn, request, pass, ais, session, openNow } = await begin()
+  const { askIn, request, pass, ais, session, openNow, person } = await begin()
   await askIn('ada', '/clerk')
   expect(await request('/clerk', 'leave', { who: 'ai ada for one' })).toMatchObject({ done: true })
   await pass(LIMITS.looksAgain + 2)
-  expect(ais.of('one')).toMatchObject([{ is: 'out', why: expect.stringContaining('sent out') }])
+  expect((await ais.of(person))).toMatchObject([{ is: 'out', why: expect.stringContaining('sent out') }])
   expect(openNow.looks).toBe(0)
   expect(session.listed('ai ada for one')).toBeUndefined()
   // Asked in again it comes with a clean start, and goes with the session.
   expect(await askIn('ada', '/clerk')).toMatchObject({ is: 'listening' })
   await request('/', 'end')
   await pass(2)
-  expect(ais.of('one').map(({ is }) => is)).toEqual(['out'])
+  expect((await ais.of(person)).map(({ is }) => is)).toEqual(['out'])
 })
 
 test('sent out while all of them doze, one is out and the other stays', async () => {
-  const { askIn, session, pass, ais, request } = await begin()
+  const { askIn, session, pass, ais, request, person } = await begin()
   await askIn('ada', '/clerk')
   await askIn('bob', '/second')
   await pass(LIMITS.quiet + 5, 5)
-  expect(ais.of('one').map(({ is }) => is)).toEqual(['dozing', 'dozing'])
+  expect((await ais.of(person)).map(({ is }) => is)).toEqual(['dozing', 'dozing'])
   await request('/clerk', 'leave', { who: 'ai ada for one' })
   await pass(LIMITS.looksAgain + 45, 5)
-  expect(ais.of('one').map(({ name, is }) => [name, is])).toEqual([['bob for one', 'dozing'], ['ada for one', 'out']])
+  expect((await ais.of(person)).map(({ name, is }) => [name, is])).toEqual([['bob for one', 'dozing'], ['ada for one', 'out']])
   expect(session.listed('ai bob for one')).toMatchObject({ roles: ['/second'] })
 })
 
-test('after a hard end no role stays taken: what is written, with no proof, lets each AI in anew to leave', async () => {
-  const folder = await mkdtemp(join(tmpdir(), 'in-a-role-')), file = join(folder, 'ais.json')
+test('after a hard end an AI is told as not running, and is sent out at once or asked in again', async () => {
+  const folder = await mkdtemp(join(tmpdir(), 'in-a-role-')), file = join(folder, 'ais.json'), written = async (): Promise<unknown[]> => JSON.parse(await readFile(file, 'utf8'))
   try {
-    const { askIn, runner, letIn, session, person } = await begin(undefined, {}, await writtenIn(file))
+    const { askIn, runner, letIn, session, person, wayOf } = await begin(undefined, {}, await writtenIn(file)), two = { name: 'two', way: wayOf({ name: 'two', sort: 'person' }) }
     await askIn('ada', '/clerk')
-    expect(JSON.parse(await readFile(file, 'utf8'))).toEqual([{ session: 'hall-1', role: '/clerk', name: 'ada for one', for: 'one' }])
-    // The first program is gone, and nothing it held was closed. The second knows what is written.
-    const again = runner(await writtenIn(file)), letsIn: string[] = []
-    const letAnew = (name: string): Promise<LetIn> => { letsIn.push(name); return letIn(name) }
-    await again.letsGoLeft('two', letAnew)
+    await askIn('bob', '/second')
+    expect((await written())[0]).toEqual({ session: 'hall-1', role: '/clerk', name: 'ada for one', for: 'one' })
+    // The first program is gone, and nothing it held was closed. The second knows what is written, and looking changes nothing.
+    const again = runner(await writtenIn(file)), letsIn: string[] = [], letAnew = (name: string): Promise<LetIn> => { letsIn.push(name); return letIn(name) }
+    const isNow = async (): Promise<unknown> => (await again.of(person)).map(({ name, is }) => [name, is])
+    expect(await isNow()).toEqual([['ada for one', 'not running'], ['bob for one', 'not running']])
     expect([letsIn, session.listed('ai ada for one')?.roles]).toEqual([[], ['/clerk']])
-    // While the Host does not answer it stays written; asked twice at once it is let go once.
-    await again.letsGoLeft('one', () => Promise.reject(new Error('no answer')))
-    expect(JSON.parse(await readFile(file, 'utf8'))).toHaveLength(1)
-    await Promise.all([again.letsGoLeft('one', letAnew), again.letsGoLeft('one', letAnew)])
-    expect([letsIn, session.listed('ai ada for one'), JSON.parse(await readFile(file, 'utf8'))]).toEqual([['ada'], undefined, []])
-    // Asked in and sent out, nothing stays written.
-    expect(await again.askIn(person, () => letIn('ada'), { session: 'hall-1', role: '/clerk' })).toMatchObject({ is: 'listening' })
-    await again.sendOut('one', 'hall-1', 'ada for one')
-    expect(JSON.parse(await readFile(file, 'utf8'))).toEqual([])
+    // Whoever is not in the session neither sees nor sends out.
+    expect([await again.of(two), await again.sendOut(two, letAnew, 'hall-1', 'ada for one')]).toMatchObject([[], { done: false }])
+    expect(await again.sendOut(person, letAnew, 'hall-1', 'ada for one')).toMatchObject({ is: 'out' })
+    expect([letsIn, session.listed('ai ada for one'), (await written()).length]).toEqual([['ada'], undefined, 1])
+    // Another person, in the session, sends it out by their own right or not at all, and no AI is let in for it.
+    await session.request(asAgent({ name: 'two', sort: 'person' }), { component: '/clerk', action: 'take' })
+    expect(await again.of(two)).toMatchObject([{ name: 'bob for one', is: 'not running' }])
+    expect(await again.sendOut(two, letAnew, 'hall-1', 'bob for one')).toMatchObject({ done: false, because: 'role' })
+    expect([letsIn, session.listed('ai bob for one')?.roles]).toEqual([['ada'], ['/second']])
+    // Asked in again it runs, in the role it still had.
+    expect(await again.askIn(person, () => letIn('bob'), { session: 'hall-1', role: '/second' })).toMatchObject({ is: 'listening' })
+    expect(await isNow()).toEqual([['bob for one', 'listening'], ['ada for one', 'out']])
+    // Ended hard once more, and sent out by somebody else, who has the desk.
+    const third = runner(await writtenIn(file)), three: Proven = { name: 'three', sort: 'person' }
+    await session.request(asAgent(three), { component: '/desk', action: 'take' })
+    expect(await third.sendOut({ name: 'three', way: wayOf(three) }, letAnew, 'hall-1', 'bob for one')).toMatchObject({ is: 'out', why: 'person three sent it out' })
+    expect([letsIn, session.listed('ai bob for one'), await written()]).toEqual([['ada'], undefined, []])
   } finally { await rm(folder, { recursive: true, force: true }) }
 })
 
@@ -271,8 +280,8 @@ test('of a role that lets go whoever is away, the list of roles says it: the AI 
   }
   await ais.askIn(person, () => says('ada'), { session: 'hall-1', role: '/clerk' })
   await pass(90)
-  expect(ais.of('one')).toMatchObject([{ is: 'listening' }])
+  expect((await ais.of(person))).toMatchObject([{ is: 'listening' }])
   await pass(20)
-  expect(ais.of('one')).toMatchObject([{ is: 'out' }])
+  expect((await ais.of(person))).toMatchObject([{ is: 'out' }])
   expect(session.listed('ai ada for one')).toBeUndefined()
 })
