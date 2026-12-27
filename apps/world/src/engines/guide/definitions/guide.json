@@ -1,0 +1,15 @@
+{
+  "form": "definition/1",
+  "name": "tools/guide",
+  "means": "Leads an agent through the steps it contains, in the order of their numbers. It says each on its card, sees when it is done, and goes on to the next.",
+  "engine": { "code": "guide", "moves": ["tools/guide/card", "tools/guide/step", "tools/guide/request"] },
+  "takes": ["tools/guide/card", "tools/guide/step"],
+  "parameters": {
+    "role": { "sort": "name", "means": "the role it takes and requests from, in the scenario it is in" },
+    "leads": { "sort": "name", "means": "the role of whoever is led; while nobody has taken it, the guide requests by itself what its steps say for that" }
+  },
+  "variables": {
+    "read before": { "is": 0, "means": "how many of the requests it is told of next belong to a step that is over" }
+  },
+  "contains": { "card": { "of": "tools/guide/card" } }
+}

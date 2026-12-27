@@ -1,0 +1,32 @@
+{
+  "form": "definition/1",
+  "name": "tools/guide/step",
+  "means": "One step of a guide. It is over when all it waits for is so; where it waits for nothing, by go on. What the guide requests in it are the components it contains.",
+  "takes": ["tools/guide/request"],
+  "parameters": {
+    "number": { "is": 0, "means": "where it comes among the steps: the least first; of two with one number, the one whose name comes first" },
+    "label": { "is": "", "means": "what to do, or the question" },
+    "say": { "is": "", "means": "a few sentences with it" },
+    "show": { "sort": ["name"], "is": [], "means": "the components that are meant: a view points at them" },
+    "offers": { "is": "", "means": "words that a view offers to send to an AI" },
+    "time": { "sort": "number", "unit": "s", "means": "it waits for this time of the session" },
+    "until": { "sort": "name", "means": "it waits for this variable, as name.variable, to be as one of the next four says" },
+    "at least": { "sort": "number", "means": "the variable is this or more" },
+    "at most": { "sort": "number", "means": "the variable is this or less" },
+    "is true": { "sort": "true or false", "means": "the variable is true, or is false" },
+    "is text": { "sort": "text", "means": "the variable is this text or this name" },
+    "request of": { "sort": "name", "means": "it waits until the action under request was requested of this component, and was done" },
+    "request": { "sort": "text", "means": "the action it waits for" },
+    "request from": { "sort": "name", "means": "the role that request comes from; not set, any" },
+    "for": { "is": 0, "unit": "s", "limits": [0, 86400], "means": "for how long on end all it waits for is so" },
+    "choices": { "sort": ["text"], "is": [], "means": "what can be answered; then it is over by the right answer" },
+    "right": { "sort": "text", "means": "the choice that is right" }
+  },
+  "variables": {
+    "began at": { "sort": "number", "unit": "s", "means": "when it began; not set before" },
+    "requested": { "is": false, "means": "whether the request it waits for was made since it began" },
+    "so since": { "is": -1, "unit": "s", "means": "since when all it waits for is so; -1 while it is not" },
+    "over at": { "sort": "number", "unit": "s", "means": "when it was over; not set before" }
+  },
+  "contains": {}
+}

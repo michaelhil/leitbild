@@ -1,9 +1,10 @@
 // Every fault the forms name is refused, with words that say what is wrong and where: one test for each.
 import { expect, test } from 'bun:test'
 import {
-  type Checked, checkAgent, checkAnswer, checkAt, checkComponentName, checkData, checkDefinition, checkDefinitionName, checkLine, checkMessage, checkSeen, checkSent,
-  checkSession, checkRole, checkSpec, checkUse, checkVisuals, checkWritten, fullName,
+  type Checked, checkAgent, checkAnswer, checkComponentName, checkData, checkDefinition, checkDefinitionName, checkLine, checkMessage, checkSeen, checkSent,
+  checkSpec, checkUse, fullName,
 } from '../src/index.ts'
+import { checkAt, checkRole, checkSession, checkVisuals, checkWritten } from './parts.ts'
 
 const pump = { form: 'definition/1', name: 'pwr/pump', means: 'A pump.' }
 const line = { n: 1, time: 0, component: '/plant/unit/rcp-a' }
@@ -111,6 +112,14 @@ const refused: readonly (readonly [what: string, read: Checked<unknown>, where: 
   ['a look at definitions with a name that is none', checkMessage({ do: 'look at definitions', name: 'PWR' }), 'name', 'not the name of a definition'],
   ['a look from a role with no session', checkMessage({ do: 'look', from: '/instructor' }), '.', 'say "session" too'],
   ['a look at a component with no role', checkMessage({ do: 'look', session: 'one', component: '/plant' }), '.', 'say "from" too'],
+  ['a look that stays open and names no component', checkMessage({ do: 'look', session: 'one', from: '/instructor', open: true }), '.', 'names one "component"'],
+  ['a request that stays open and has no name', checkMessage({ ...request, action: 'drive', open: true }), '.', 'say "once"'],
+  ['taking away what does not lie under an agent', checkMessage({ do: 'request', name: 'site/region', action: 'take out' }), 'name', '"agent/"'],
+  ['"for" with a keep under the session', checkSent('keep', { as: 'session/one/before', means: 'm', for: 'all' }), 'for', 'goes with "agent/"'],
+  ['a limit that is none', checkSession({ limits: { size: 5 } }), 'limits', 'the name "size" is not known'],
+  ['a role for no agent at once', checkRole({ 'at most': 0 }), 'at most', '1'],
+  ['requests in a role that sees nothing', checkDefinition({ ...pump, role: { requests: ['.'] } }), 'role.requests', 'says no "sees"'],
+  ['a line of a later refusal that says who', checkLine({ ...line, action: 'stop', refuses: 1, by: 'person one', answer: { done: true } }), '.', 'stand in the line it refuses'],
   ['since that is no number of a line', checkMessage({ do: 'look', session: 'one', from: '/instructor', since: 'yesterday' }), 'since', 'not a whole number'],
   ['"as" that is not text', checkMessage({ do: 'look', session: 'one', from: '/instructor', as: 'page' }), 'as', 'may be "text"'],
   ['a session\'s name of two parts', checkMessage({ do: 'look', session: 'a/b' }), 'session', 'not a name of one part'],

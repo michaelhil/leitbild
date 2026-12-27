@@ -1,0 +1,18 @@
+{
+  "form": "definition/1",
+  "name": "tools/moment",
+  "means": "Something that happens at a stated time, once. Of two at one time, the one whose name comes first happens first.",
+  "parameters": {
+    "time": { "sort": "number", "unit": "s", "limits": [0, 31536000], "means": "the time of the session at which it happens" },
+    "label": { "sort": "text", "means": "what happens, in a few words" },
+    "component": { "sort": "name", "means": "the component something is requested of; not set, and the moment only tells" },
+    "action": { "sort": "text", "means": "the action that is requested" },
+    "with": { "sort": "data", "is": {}, "means": "what is sent with the action" },
+    "say": { "sort": "text", "means": "what a view tells from this time on" },
+    "show": { "sort": ["name"], "is": [], "means": "the components that are meant: a view points at them" }
+  },
+  "variables": {
+    "came at": { "sort": "number", "unit": "s", "means": "the time at which it happened; not set before" },
+    "done": { "sort": "true or false", "means": "whether what it requested was done; not set before the answer. The line of the request says why it was not" }
+  }
+}

@@ -512,7 +512,7 @@
   {
    "id": 29,
    "word": "engine",
-   "text": "An engine reads what is in the scenario it is in, what is connected to a component it moves, and what a role it has taken may see: parameters, variables, and what was requested since it last computed. It reads no more when it carries out an action, and it is told the role a request came from, not the agent."
+   "text": "An engine reads what is in the scenario it is in, what is connected to a component it moves, and what a role it has taken may see: properties, parameters, variables, and what was requested since it last computed; and it reads the files its definition names. It reads no more when it carries out an action, and it is told the role a request came from, not the agent."
   },
   {
    "id": 30,
@@ -542,7 +542,7 @@
   {
    "id": 35,
    "word": "engine",
-   "text": "With no time passed, an engine computes only when the session has changed its components, and once before the session keeps, rests or ends, so that nothing requested is lost. An engine started on variables it left waits until time passes."
+   "text": "With no time passed, an engine computes only when the session has changed its components; and before the session keeps, rests or ends, only an engine that reads what was requested and has not yet read all of it computes once more, so that nothing requested is lost. What an engine carried out itself, it has read. An engine started on variables it left waits until time passes."
   },
   {
    "id": 36,
@@ -632,7 +632,7 @@
   {
    "id": 53,
    "word": "role",
-   "text": "An agent has its roles until it leaves them or is let go. A role that may change a role lets its agents go."
+   "text": "An agent has its roles until it leaves them or is let go. A role that may change a role lets its agents go. A role may say that it lets an agent go when it is left: after a stated number of real seconds with no look and no request of that agent from the role. Where it says nothing, it lets nobody go by itself."
   },
   {
    "id": 54,
@@ -682,7 +682,7 @@
   {
    "id": 63,
    "word": "session",
-   "text": "What is written down is told in a session only, from a role, as far as that role may see. A look at a definition tells none of it."
+   "text": "What is written down is told in a session only, from a role, as far as that role may see: the numbers of the lines are the session's, so a role is told how many lines there are, never what is in one it may not see. A look at a definition tells none of it."
   },
   {
    "id": 64,
@@ -692,7 +692,7 @@
   {
    "id": 65,
    "word": "session",
-   "text": "How variables ran is written by a log: a component with an engine. Its parameters say which components and variables, how often, and how far back."
+   "text": "How variables ran is written by a log: a component with an engine that says what is to be written, and the session numbers it. Its parameters say which components and variables, how often, and how far back."
   },
   {
    "id": 66,
@@ -717,7 +717,7 @@
   {
    "id": 70,
    "word": "session",
-   "text": "Keep writes under one of two names. Under the name of the session, what is kept is seen in that session only and gone when the session ends; under the name of the agent, it is seen, requested, taken in and taken away by that agent only."
+   "text": "Keep writes under one of two names. Under the name of the session, what is kept is seen in that session only and gone when the session ends; under the name of the agent, it is seen, requested and taken in by that agent and by those the definition says it is for, named agents or all, and taken away by that agent only. No request writes under the name of another agent."
   },
   {
    "id": 71,
@@ -812,7 +812,7 @@
   {
    "id": 89,
    "word": "agent",
-   "text": "A request of a scenario starts a session, with exactly the definitions and numbers the scenario names. The answer says what a look at \"/\" says, with every fault at once: links that lead nowhere, places in a role's lists with nothing there."
+   "text": "A request of a scenario starts a session, with exactly the definitions and numbers the scenario names. The answer says what a look at \"/\" says, with every fault at once: links and connections that lead nowhere, engines that stand, places in a role's lists with nothing there."
   },
   {
    "id": 90,
@@ -842,7 +842,7 @@
   {
    "id": 95,
    "word": "action",
-   "text": "A component's own actions are carried out by the engine that moves it, or through its link by the engine that moves the other one; where there is none, the request is refused."
+   "text": "A component's own actions are carried out by the engine that moves it, an engine's by itself, or through its link by the engine that moves the other one; where there is none, the request is refused."
   },
   {
    "id": 96,
@@ -872,7 +872,7 @@
   {
    "id": 101,
    "word": "action",
-   "text": "An action may only tell: it changes nothing, and its answer carries data. Another engine may request it."
+   "text": "An action may only tell: it changes nothing, and its answer carries data. Another engine may request it, and reads the data when it next computes."
   },
   {
    "id": 102,
@@ -892,7 +892,7 @@
   {
    "id": 105,
    "word": "action",
-   "text": "A request can stay open: what is sent with it may change, the engine follows the latest, and it is written down once."
+   "text": "A request can stay open, under a name the agent gives it: what is sent with it may change, the engine follows the latest, and it is written down once, when it ends."
   },
   {
    "id": 106,
@@ -927,7 +927,7 @@
   {
    "id": 112,
    "word": "view",
-   "text": "What a view shows beyond the components, such as the ground, a drawing or a film, are files it fetches itself: no look carries them, and the lists of a role do not hold for them."
+   "text": "A file that no definition names, such as a drawing or a film that a view shows beyond the components, the view fetches itself: no look carries it, and the lists of a role do not hold for it. A file that an engine and a view both read, such as the ground, is named in a definition, with one checksum wherever it is named, so both read the same edition."
   }
  ],
  "form": [
@@ -939,6 +939,7 @@
     "means",
     "of",
     "kept",
+    "for",
     "properties",
     "parameters",
     "variables",
@@ -950,8 +951,7 @@
     "session",
     "at",
     "contains",
-    "written",
-    "for"
+    "written"
    ]
   },
   {
@@ -999,6 +999,13 @@
    ]
   },
   {
+   "where": "a file",
+   "names": [
+    "file",
+    "checksum"
+   ]
+  },
+  {
    "where": "role",
    "names": [
     "for",
@@ -1024,6 +1031,20 @@
    "names": [
     "it",
     "after"
+   ]
+  },
+  {
+   "where": "limits",
+   "names": [
+    "components",
+    "far in",
+    "lines",
+    "speed",
+    "text",
+    "request",
+    "answer",
+    "requests",
+    "requests in"
    ]
   },
   {
@@ -1067,6 +1088,7 @@
     "through",
     "once",
     "tried",
+    "refuses",
     "variables"
    ]
   },
@@ -1107,7 +1129,18 @@
     "instead",
     "because",
     "faults",
-    "cut"
+    "cut",
+    "stays",
+    "keeps under"
+   ]
+  },
+  {
+   "where": "a session, in the answer to a look with no session",
+   "names": [
+    "name",
+    "scenario",
+    "is",
+    "roles"
    ]
   },
   {
@@ -1115,7 +1148,8 @@
    "names": [
     "as",
     "means",
-    "written"
+    "written",
+    "for"
    ]
   },
   {
@@ -1157,7 +1191,9 @@
   {
    "where": "written by the session only, under session",
    "names": [
-    "started by"
+    "started by",
+    "runs at",
+    "first line"
    ]
   },
   {

@@ -4,7 +4,7 @@
 
 import type { Data, Fault, Named } from './data.ts'
 import type { Definitions } from './definitions.ts'
-import type { AnswerFault, At, Definition, FileForm, LetGo, Link, RoleForm, Stands, Use } from './form.ts'
+import type { AnswerFault, At, Definition, FileForm, LetGo, Line, Link, Stands, Use } from './form.ts'
 import { fullName, isIn, scenarioOf } from './names.ts'
 import { type Spec, fits } from './spec.ts'
 
@@ -16,8 +16,13 @@ export type InCopy = {
   readonly at?: At; readonly link?: Link; readonly connected: readonly string[]; readonly contains: string[]
   parameters: { [name: string]: Data }; variables: { [name: string]: Data }
   engine?: { readonly code?: string; readonly moves: readonly string[]; readonly files: readonly FileForm[]; 'computed to'?: number; stands?: Stands }
-  role?: Required<Omit<RoleForm, 'taken by' | 'when left'>> & { readonly 'when left'?: LetGo; 'taken by': string[] }
+  role?: {
+    readonly for: readonly string[]; readonly sees: readonly string[]; readonly requests: readonly string[]; readonly changes: readonly string[]
+    readonly 'when left'?: LetGo; 'taken by': string[]
+  }
   movedBy?: string
+  /** Of a log: what it wrote. */
+  written?: readonly Line[]
 }
 export type Copy = Map<string, InCopy>
 
@@ -78,7 +83,7 @@ export const copyOf = async (definitions: Definitions, scenario: string): Promis
       name, of: definition.name, definition, ofs, connected: use.connected ?? [], contains: [], ...(at === undefined ? {} : { at }), ...(use.link ? { link: use.link } : {}),
       parameters: startWith(name, 'parameters', definition.parameters, use.parameters), variables: startWith(name, 'variables', definition.variables, use.variables),
       ...(definition.engine === undefined ? {} : { engine: { moves: definition.engine.moves ?? [], files: definition.engine.files ?? [], ...(definition.engine.code === undefined ? {} : { code: definition.engine.code }) } }),
-      ...(role === undefined ? {} : { role: { for: role.for ?? [], sees: role.sees ?? [], requests: role.requests ?? [], changes: role.changes ?? [], 'taken by': [], ...(role['when left'] === undefined ? {} : { 'when left': role['when left'] }) } }),
+      ...(role === undefined ? {} : { role: { for: role.for ?? [], sees: role.sees ?? [], requests: role.requests ?? [], changes: role.changes ?? [], 'taken by': [], ...(role['when left'] == null ? {} : { 'when left': role['when left'] }) } }),
     }
     copy.set(name, here)
     for (const [inner, innerUse] of Object.entries(containsOver(definition.contains, use.contains))) {
