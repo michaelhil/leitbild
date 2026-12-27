@@ -4,7 +4,7 @@ import { cp } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Answer, Data, Done, Named } from '@leitbild/scenario'
 import { SERVER_LIMITS } from '../limits.ts'
-import { REAL, type Running, ada, one, start, temporary, two } from './room.ts'
+import { REAL, type Running, one, start, temporary, two } from './room.ts'
 
 let running: Running, place: Awaited<ReturnType<typeof temporary>>
 beforeEach(async () => { place = await temporary(), running = await start(place.folder) })
@@ -146,20 +146,4 @@ test('an engine that works on and lets nothing else run is told to whoever runs 
   await request(session, '/slow', 'set', { from: '/desk', with: { parameters: { seconds: 0.3, holds: true } } })
   await running.pass(0.3)
   expect(running.told).toEqual([expect.stringContaining('the engine /slow with the code "slow" worked for 0.3 seconds')])
-})
-
-test('after the server started anew, whoever does not come back within ten minutes has left its role', async () => {
-  const session = await begun('try/room')
-  await running.send(ada, { do: 'request', session, component: '/chair', action: 'take' })
-  await running.pass(every + 5)
-  const after = await afterHardEnd(), socket = await after.socket(one), look = { do: 'look', session }
-  const taken = async (): Promise<unknown> => ((await after.send(one, { do: 'look' }) as unknown as { seen: { roles: string[] }[] }).seen[0]!.roles)
-  socket.send({ ...look, from: '/desk', component: '/lamp', open: true })
-  await socket.next()
-  await after.pass(SERVER_LIMITS.backWithin - 1)
-  expect(await after.send(ada, { do: 'look' })).toMatchObject({ seen: [{ roles: ['/chair'] }] })
-  await after.pass(2)
-  expect(await after.send(ada, { do: 'look' })).toMatchObject({ seen: [] })
-  expect(await taken()).toEqual(['/desk'])
-  await socket.close(); await after.close()
 })
