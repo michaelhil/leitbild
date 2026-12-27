@@ -7,14 +7,12 @@
   import ScenarioList from './ScenarioList.svelte'
   import Wordmark from '../../ui/Wordmark.svelte'
 
-  const { messages, address, view, guide, lettingIn, agent }: {
+  const { messages, address, view, guide, lettingIn }: {
     readonly messages: Messages; readonly address: Address
     /** The view an address opens that names none. */
     readonly view: string
     /** Where the guide lies, and where an agent is let in. */
     readonly guide: string; readonly lettingIn: string
-    /** The name this visitor was let in under. */
-    readonly agent: string
   } = $props()
   const { session, scenario } = $derived(address)
   let called = $state<string>()
@@ -27,7 +25,7 @@
     <nav aria-label="This site"><a href="./" aria-current={address.guide || session !== undefined || scenario !== undefined ? undefined : 'page'}>Scenarios</a> <a href="?guide" aria-current={address.guide ? 'page' : undefined}>Guide</a></nav>
     {#if called !== undefined}<strong title={called}>{called}</strong>{/if}
   </header>
-  {#if session !== undefined}<OneSession {messages} {session} wants={address.role} view={address.view ?? view} agent={`person ${agent}`} named={name => { called = name }} />
+  {#if session !== undefined}<OneSession {messages} {session} wants={address.role} view={address.view ?? view} named={name => { called = name }} />
   {:else if scenario !== undefined}<OneScenario {messages} {scenario} view={address.view} named={name => { called = name }} />
   {:else if address.guide}<Guide {guide} {lettingIn} />
   {:else}<ScenarioList {messages} />{/if}

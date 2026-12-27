@@ -23,7 +23,7 @@ const written: readonly Definition[] = [
 const looks = (message: Message): Answer => {
   if (message.do !== 'look at definitions') throw new Error('not sent here')
   if (message.name !== undefined) { const seen = written.find(each => each.name === message.name!.split('#')[0]); return seen === undefined ? { done: false, why: 'none', instead: 'look', because: 'name' } : { done: true, seen } }
-  const all = [{ name: 'agent' }, { name: 'no scenario#1' }, { name: 'region#1' }, { name: 'region' }, { name: 'try' }], from = message.after === undefined ? 0 : 2
+  const all = [{ name: 'agent' }, { name: 'no scenario#1', means: 'It is no scenario.' }, { name: 'region#1', means: 'It is region.', session: { 'when left': { it: 'rests', after: 60 } } }, { name: 'region' }, { name: 'try' }], from = message.after === undefined ? 0 : 2
   return { done: true, seen: all.slice(from, from === 0 ? 2 : 5), ...(from === 0 ? { cut: { after: 'no scenario' } } : {}) }
 }
 const over = (answers: (message: Message) => Answer | Promise<Answer>): Messages & { readonly sent: Message[] } => {
@@ -45,9 +45,9 @@ test('an address gives a session, a role and a view, and is read as it was writt
 
 test('the scenarios are the definitions for all that say what holds when they are requested, also where the list is cut', async () => {
   const messages = over(looks)
-  expect(await scenariosFrom(messages)).toEqual([{ name: 'region', label: 'A region', means: 'It is region.' }])
-  // Two for the list, and one for each definition in it: what is filed under a name is not asked for.
-  expect(messages.sent.length).toBe(4)
+  expect(await scenariosFrom(messages)).toEqual([{ name: 'region', label: 'Region', means: 'It is region.' }])
+  // Two looks for a list that is cut, and none at any definition.
+  expect(messages.sent.length).toBe(2)
   expect(await scenariosFrom(over(() => ({ done: false, why: 'No.', instead: 'Wait.', because: 'server' })))).toMatchObject({ done: false, because: 'server' })
 })
 
@@ -62,7 +62,7 @@ test('a link is opened by another person: the role is taken, and only whoever st
     : message.do === 'look' && message.session === undefined ? { done: true, seen: [session!.listed(agent)].filter(each => each !== undefined) } as Answer : session!.send(agent, message)))
   const one = of('person one'), two = of('person two'), mine = async (messages: Messages): Promise<Listed> => mineIn(await messages.list({ do: 'look' })).sessions[0]!
   const { role = '', session: name = '' } = readAddress('?session=try-1&role=/van/cab&view=map')
-  const roles = await rolesOf(two, await two.list({ do: 'look', session: name }), 'person two')
+  const roles = await rolesOf(two, await two.list({ do: 'look', session: name }))
   expect(roles.map(each => each.name)).toEqual(['/desk', '/own', '/van/cab'])
   expect(roles.find(each => each.name === role)).toMatchObject({ take: true, means: 'It is try/chair.', 'at most': 1 })
   expect(await take(two, name, role)).toMatchObject({ done: true })

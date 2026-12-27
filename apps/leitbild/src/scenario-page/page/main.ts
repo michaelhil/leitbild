@@ -11,4 +11,4 @@ if (target === null || lettingIn === undefined || messages === undefined || guid
 const letIn = await fetch(lettingIn, { method: 'POST' }).then(back => back.json(), () => undefined) as { readonly done?: boolean; readonly why?: string; readonly name?: string } | undefined
 if (letIn?.done !== true || letIn.name === undefined) { target.textContent = letIn?.why ?? 'Nobody here lets you in now. Load the page again later.'; throw new Error('not let in') }
 const post = async (text: string): Promise<string> => (await fetch(messages, { method: 'POST', headers: { 'content-type': 'application/json' }, body: text })).text()
-mount(ScenarioPage, { target, props: { messages: createMessages(post), address: readAddress(location.search), view, guide, lettingIn, agent: letIn.name } })
+mount(ScenarioPage, { target, props: { messages: createMessages(post), address: readAddress(location.search), view, guide, lettingIn } })

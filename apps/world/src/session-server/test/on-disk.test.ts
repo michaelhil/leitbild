@@ -30,6 +30,9 @@ test('an agent sees the definitions for all, its own, and those that are for it 
   expect(await names('six', { word: ' a  lamp ' })).toEqual([['agent/one/c#1', 'try/lamp#1'], undefined])
   expect(await lookAtDefinitions(definitions, 'six', { do: 'look at definitions', word: 'lamp pump' }, 2)).toMatchObject({ done: true, seen: [], told: expect.stringContaining('No definition') })
   expect(await names('two', { name: 'agent/one/a' })).toBe('name')
+  // A list says which of them are scenarios: what a session of it does, also where the definition it is of says so.
+  await definitions.write(kept('agent/one/room', { session: { speed: 0 } })); await definitions.write(kept('agent/one/room two', { of: 'agent/one/room#1' }))
+  expect(await lookAtDefinitions(definitions, 'one', { do: 'look at definitions', name: 'agent/one/room two', word: 'room' }, 9)).toMatchObject({ seen: [{ name: 'agent/one/room two#1', means: 'Kept.', session: { speed: 0 } }] })
   expect(await names('one', { name: 'session/abc/d' })).toBe('name')
 })
 

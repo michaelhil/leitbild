@@ -7,11 +7,11 @@
   import { type RoleHere, labelOf, rolesOf, whomInWords } from './scenarios.ts'
 
   /** One session: a role is taken here, then the view in the frame does the rest. This page draws nothing of the session itself. */
-  const { messages, session, wants, view, agent, named }: {
+  const { messages, session, wants, view, named }: {
     readonly messages: Messages; readonly session: string
     /** The role the address names: whoever opens the address takes it. */
     readonly wants: string | undefined
-    readonly view: string; readonly agent: string; readonly named: (name: string) => void
+    readonly view: string; readonly named: (name: string) => void
   } = $props()
   let roles = $state.raw<readonly RoleHere[]>([]), frame = $state<string>(), said = $state.raw<Answer>(), wrong = $state<string>(), looked = $state(false), busy = $state(false), inner = $state<HTMLIFrameElement>()
 
@@ -31,7 +31,7 @@
     const answer = await messages.list({ do: 'look', session })
     looked = true
     if (!answer.done) { wrong = saidBy(answer); return }
-    roles = await rolesOf(messages, answer, agent)
+    roles = await rolesOf(messages, answer)
     const has = mineIn(await messages.list({ do: 'look' })).sessions.find(each => each.name === session)
     if (has !== undefined) void messages.definition(has.scenario).then(definition => { if (definition !== undefined) named(labelOf(definition)) })
     if (wants !== undefined && has?.roles.includes(wants) !== true) return takes(wants)

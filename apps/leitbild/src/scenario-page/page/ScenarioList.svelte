@@ -2,7 +2,6 @@
   import type { Answer } from '@leitbild/scenario'
   import { writeAddress } from './address.ts'
   import { type Messages, mineIn, saidBy } from './messages.ts'
-  import RoleNames from './RoleNames.svelte'
   import { type Scenario, scenariosFrom } from './scenarios.ts'
   import YourSessions from './YourSessions.svelte'
   import YourKept from './YourKept.svelte'
@@ -31,7 +30,7 @@
     {#if scenarios === undefined}<p role="status">{wrong === undefined ? 'Looking …' : ''}</p>
     {:else}<ul>
       {#each scenarios as { name, label, means } (name)}
-        <li><h3><a href={writeAddress({ scenario: name })}>{label}</a></h3><p>{means}</p><RoleNames {messages} scenario={name} /></li>
+        <li><h3><a href={writeAddress({ scenario: name })}>{label}</a></h3><p>{means}</p></li>
       {:else}<li>There are none.</li>{/each}
     </ul>{/if}
   </section>
@@ -40,7 +39,7 @@
 <style>
   main { display: grid; align-content: start; gap: 32px; width: 100%; max-width: 1280px; margin: 0 auto; padding: 28px 16px 48px; } section { display: grid; gap: 10px; }
   ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 14px; margin-top: 8px; }
-  li { position: relative; display: grid; grid-template-rows: auto 1fr auto; gap: 8px; padding: 16px; border: 1px solid var(--lb-line); border-radius: 12px; background: var(--lb-surface); } li:hover { border-color: var(--lb-accent); }
+  li { position: relative; display: grid; grid-template-rows: auto 1fr; gap: 8px; padding: 16px; border: 1px solid var(--lb-line); border-radius: 12px; background: var(--lb-surface); } li:hover { border-color: var(--lb-accent); }
   li p { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; align-self: start; font-size: 14px; }
   h3 a { color: inherit; text-decoration: none; } h3 a::after { content: ''; position: absolute; inset: 0; border-radius: 12px; } h3 a:focus-visible { outline: 0; } h3 a:focus-visible::after { outline: 2px solid var(--lb-focus); }
 </style>

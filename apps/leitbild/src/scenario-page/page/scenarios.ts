@@ -8,6 +8,8 @@ export type Role = { readonly name: string; readonly means: string; readonly for
 
 const plain = (name: string): string => readDefinitionName(name)?.name ?? name
 const said = (is: unknown): string | undefined => (typeof is === 'string' && is !== '' ? is : undefined)
+/** The name of a definition as a heading, where only that is told. */
+const inWords = (name: string): string => name.charAt(0).toUpperCase() + name.slice(1).replaceAll('-', ' ')
 /** What a definition is called where it is shown: its parameter `label`, else its name. */
 export const labelOf = (definition: Definition): string => said(definition.parameters?.label?.is) ?? plain(definition.name)
 
@@ -16,11 +18,7 @@ export const labelOf = (definition: Definition): string => said(definition.param
 export const scenariosFrom = async (messages: Messages): Promise<readonly Scenario[] | Answer> => {
   const answer = await messages.list({ do: 'look at definitions' })
   if (!answer.done) return answer
-  // A definition is told with its number; a name with none is only what others are filed under (forms 1).
-  const names = (answer.seen as readonly Named<Data>[]).map(each => String(each.name)).filter(name => name.includes('#'))
-  const found = await Promise.all(names.map(name => messages.definition(name)))
-  return found.flatMap(definition => (definition?.session === undefined ? [] : [{ name: plain(definition.name), label: labelOf(definition), means: definition.means }]))
-    .sort((a, b) => a.label.localeCompare(b.label, 'en'))
+  return (answer.seen as readonly Named<Data>[]).flatMap(each => (each.session === undefined ? [] : [{ name: plain(String(each.name)), label: inWords(plain(String(each.name))), means: String(each.means) }]))
 }
 
 /** Every role in a scenario that is not for engines alone, however far in, by its full name. */
@@ -38,13 +36,11 @@ export const rolesIn = async (messages: Messages, scenario: string): Promise<rea
 
 /** A role as a session tells it (86). `take`: whether this agent may take it. */
 export type RoleHere = Role & { readonly take: boolean }
-/** The roles of a session, as a look at it with no role tells them. `agent`: who looks, as `person one`. */
-export const rolesOf = async (messages: Messages, answer: Answer, agent: string): Promise<readonly RoleHere[]> => {
+/** The roles of a session, as a look at it with no role tells them. */
+export const rolesOf = async (messages: Messages, answer: Answer): Promise<readonly RoleHere[]> => {
   const told = (answer.done && Array.isArray(answer.seen) ? answer.seen : []) as readonly { readonly name: string; readonly of: string; readonly role: Omit<Role, 'name' | 'means'>; readonly 'may be changed'?: readonly string[] }[]
-  // Forms 11: `take` stands under `may be changed` where the role is for this agent. Until the package tells it, what `for` says is read here.
-  const says = told.some(each => 'may be changed' in each)
   const all = await Promise.all(told.map(async ({ name, of, role, 'may be changed': may }) => ({
-    ...role, name, means: (await messages.definition(of))?.means ?? '', take: says ? may?.includes('take') === true : role.for.some(each => ['person', 'whoever started', agent].includes(each)),
+    ...role, name, means: (await messages.definition(of))?.means ?? '', take: may?.includes('take') === true,
   })))
   return all.filter(role => role.for.some(each => each !== 'engine'))
 }
