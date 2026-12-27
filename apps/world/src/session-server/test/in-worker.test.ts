@@ -70,7 +70,10 @@ test('a look at its session is answered at once with the last finished time, and
   await Bun.sleep(30)
   const during = await look()
   expect(during.time).toBe(before)
-  const set = running.send(one, { do: 'request', session, component: '/', action: 'set', from: '/desk', with: { session: { speed: 2 } } }), after = await look()
+  const set = running.send(one, { do: 'request', session, component: '/', action: 'set', from: '/desk', with: { session: { speed: 2 } } })
+  // Two messages of one agent over HTTP may arrive in either order; the second is sent once the first is there.
+  await Bun.sleep(30)
+  const after = await look()
   expect(await set).toMatchObject({ done: true })
   expect(after.time!).toBeGreaterThan(before)
   await passed
