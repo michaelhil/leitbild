@@ -8,25 +8,33 @@ import { mayChangeAll } from '../scenario/who.ts'
 
 const until = async (so: () => boolean): Promise<void> => { for (let i = 0; i < 1000 && !so(); i += 1) await Bun.sleep(1); expect(so()).toBe(true) }
 
-test('a request that is held goes at once on a socket that stood open before, each on its own, and none is left open at the end', async () => {
+test('requests that are held go at once on the one socket that stood open before, each answered to whoever sent it, and it closes with the last', async () => {
   let made = 0, stand = 0
-  const heard: { readonly on: number; readonly sent: { readonly do: string; readonly once?: string } }[] = []
+  type Sent = { readonly do: string; readonly once?: string; readonly open?: true; readonly with?: { readonly go: number } }
+  const heard: (Sent & { readonly on: number })[] = []
   const server = Bun.serve<{ readonly n: number }>({
     hostname: '127.0.0.1', port: 0, fetch: (request, server) => server.upgrade(request, { data: { n: made += 1 } }) ? undefined : new Response('', { status: 400 }),
-    websocket: { data: {} as { readonly n: number }, open: () => { stand += 1 }, close: () => { stand -= 1 }, message: (socket, raw) => { heard.push({ on: socket.data.n, sent: JSON.parse(String(raw)) }); socket.send(JSON.stringify({ done: true })) } },
+    websocket: { data: {} as { readonly n: number }, open: () => { stand += 1 }, close: () => { stand -= 1 },
+      message: (socket, raw) => {
+        const sent = JSON.parse(String(raw)) as Sent
+        heard.push({ on: socket.data.n, ...sent })
+        socket.send(JSON.stringify(sent.once === 'refused' ? { done: false, because: 'engine', why: 'no', instead: 'Do not.' } : { done: true, told: `${sent.once} ${sent.with?.go}` }))
+      } },
   })
   try {
-    const { open } = overTheNet(`http://127.0.0.1:${server.port}`), told: Answer[] = [], lost: string[] = []
-    const press = (once: string) => open({ do: 'request', session: 's', from: '/cab', component: '/car', action: 'steer', with: { go: 1 }, once, open: true }, answer => told.push(answer), why => lost.push(why))
-    const look = open({ do: 'look', session: 's', from: '/cab', component: '/car', open: true }, answer => told.push(answer), why => lost.push(why))
+    const { open } = overTheNet(`http://127.0.0.1:${server.port}`), told: string[] = [], lost: string[] = [], message = (once: string, go: number) => ({ do: 'request', session: 's', from: '/cab', component: '/car', action: 'steer', with: { go }, once, open: true }) as const
+    const press = (once: string) => open(message(once, 1), answer => told.push(`${once}: ${answer.done ? answer.told : 'refused'}`), why => lost.push(why))
+    const look = open({ do: 'look', session: 's', from: '/cab', component: '/car', open: true }, () => undefined, why => lost.push(why))
     await until(() => stand === 2)
-    for (const [once, on] of [['first', 2], ['second', 3]] as const) {
-      const before = made, held = press(once)
-      await until(() => heard.some(({ sent }) => sent.once === once))
-      expect([before, heard.at(-1)!.on]).toEqual([on, on])
-      held.close()
-      await until(() => stand === 2)
-    }
+    const first = press('first'), second = press('second'), third = press('refused')
+    first.send(message('first', 0.5))
+    await until(() => told.length === 4)
+    expect(told).toEqual(['first: first 1', 'second: second 1', 'refused: refused', 'first: first 0.5'])
+    first.close(), third.close(), second.close()
+    await until(() => heard.length === 7)
+    // Ended by its last message with no "open"; what was refused is not there to be ended.
+    expect(heard.slice(5).map(({ once, open, with: sent }) => [once, open, sent?.go])).toEqual([['first', undefined, 0.5], ['second', undefined, 1]])
+    expect([made, stand, new Set(heard.filter(one => one.do === 'request').map(({ on }) => on)).size]).toEqual([2, 2, 1])
     look.close()
     await until(() => stand === 0)
     expect(lost).toEqual([])

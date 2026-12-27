@@ -3,15 +3,6 @@
 
 import { same, type Named, type Seen, type Use } from '@leitbild/scenario'
 
-// GOES WITH 4p: the package gives out `same`; then this one goes, and who reads it here reads it there.
-/** Whether two data say the same: the order of names carries no meaning. */
-export const same = (a: unknown, b: unknown): boolean => {
-  if (a === b) return true
-  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null || Array.isArray(a) !== Array.isArray(b)) return false
-  const names = Object.keys(a)
-  return names.length === Object.keys(b).length && names.every(name => Object.hasOwn(b, name) && same(a[name as keyof typeof a], b[name as keyof typeof b]))
-}
-
 const inside = (name: string, inner: string): string => (name === '/' ? `/${inner}` : `${name}/${inner}`)
 /** What an answer says that differs, laid over what was held (92). It is not how a use is laid over another: a component that says
  *  another `of` is told only as far as it differs too. Parameters and variables are told by name, all else whole, and null is what is

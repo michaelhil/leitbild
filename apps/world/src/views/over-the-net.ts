@@ -1,9 +1,12 @@
 // The four messages over HTTP and a socket: the transport of a page and of a terminal. A message is posted, and its answer is what
-// comes back. What stays open, a look or a request, has a socket of its own at the same address: its message is the first sent on it,
-// all that is received on it are answers to it, and closing it ends it. So nothing is sent beside the messages and the answers.
+// comes back. A look that stays open has a socket of its own at the same address: all that is received on it are answers to it, and
+// closing it ends it. The requests that stay open share one more: each message on it is answered in its turn, and a request ends when its
+// last message is sent again with no `open`. So nothing is sent beside the messages and the answers.
 
 import { type Answer, type Message, checkAnswer } from '@leitbild/scenario'
 import type { Transport } from './client.ts'
+
+type Opened = ReturnType<Transport['open']>
 
 const answerIn = (text: string): Answer => {
   let x: unknown
@@ -21,46 +24,75 @@ export const overTheNet = (address: string, proof?: string): Transport => {
     const at = address.replace(/^http/, 'ws')
     return proof === undefined ? new WebSocket(at) : new WebSocket(at, { headers: { authorization: `Bearer ${proof}` } } as unknown as string[])
   }
-  // The server takes one look or one request on a socket. So that a hand's first move waits for no way to be opened, one socket stands
-  // open that nothing was sent on yet, for as long as anything else is open: a request that stays open takes it, and the next one is opened.
-  let ready: WebSocket | undefined, count = 0
-  const prepare = (): void => {
-    if (ready !== undefined || count === 0) return
-    const one = ready = opened()
-    one.onclose = () => { if (ready === one) ready = undefined }
+  type Held = { readonly begins: () => void; readonly lost: (why: string) => void }
+  type Requests = { readonly socket: WebSocket; readonly waits: ((answer: Answer) => void)[]; readonly held: Set<Held> }
+  // The one socket for requests stands open for as long as anything is open, so that a hand's first move waits for no way to be opened.
+  let requests: Requests | undefined, count = 0
+  const forRequests = (): Requests => {
+    if (requests !== undefined && requests.socket.readyState <= WebSocket.OPEN) return requests
+    const socket = opened(), one: Requests = { socket, waits: [], held: new Set() }
+    let why = 'the way to the server is lost'
+    socket.onopen = () => { for (const each of one.held) each.begins() }
+    socket.onmessage = ({ data }) => {
+      let answer: Answer
+      try { answer = answerIn(String(data)) } catch (failure) { why = failure instanceof Error ? failure.message : String(failure); return socket.close() }
+      one.waits.shift()?.(answer)
+    }
+    socket.onclose = () => { if (requests === one) requests = undefined; for (const each of [...one.held]) each.lost(why) }
+    return requests = one
   }
-  const taken = (): WebSocket => { const one = ready !== undefined && ready.readyState <= WebSocket.OPEN ? ready : opened(); ready = undefined; return one }
+  const more = (): void => { count += 1, forRequests() }
+  const less = (): void => { if ((count -= 1) === 0) requests?.socket.close(), requests = undefined }
+
+  const look = (message: Message, told: (answer: Answer) => void, broken: (why: string) => void): Opened => {
+    const socket = opened()
+    let over = false
+    const ends = (why?: string): void => {
+      if (over) return
+      over = true, socket.close(), less()
+      if (why !== undefined) broken(why)
+    }
+    socket.onopen = () => socket.send(JSON.stringify(message))
+    socket.onmessage = ({ data }) => {
+      if (over) return
+      let answer: Answer
+      try { answer = answerIn(String(data)) } catch (failure) { return ends(failure instanceof Error ? failure.message : String(failure)) }
+      told(answer)
+    }
+    socket.onclose = () => ends('the way to the server is lost')
+    more()
+    return { send: () => undefined, close: () => ends() }
+  }
+  const request = (message: Message, told: (answer: Answer) => void, broken: (why: string) => void): Opened => {
+    more()
+    const { socket, waits, held } = forRequests()
+    // `isSent`: the server has it, or will. `isThere`: it was not refused at the first, so there is something to end.
+    let over = false, last = message, isSent = false, isThere: boolean | undefined
+    const send = (sent: Message, hears: (answer: Answer) => void): void => { waits.push(hears), socket.send(JSON.stringify(sent)) }
+    const answered = (answer: Answer): void => { isThere ??= answer.done; if (!over) told(answer) }
+    const one: Held = {
+      // The last one not sent yet goes when the socket is open: of a request that is held only the newest data count.
+      begins: () => { isSent = true, send(last, answered) },
+      lost: why => { if (over) return; over = true, held.delete(one), less(), broken(why) },
+    }
+    held.add(one)
+    if (socket.readyState === WebSocket.OPEN) one.begins()
+    return {
+      send: again => { if (over) return; last = again; if (isSent && socket.readyState === WebSocket.OPEN) send(again, answered) },
+      close: () => {
+        if (over) return
+        over = true, held.delete(one)
+        const { open: _open, ...ended } = last as Extract<Message, { readonly do: 'request' }>
+        if (isSent && isThere !== false && socket.readyState === WebSocket.OPEN) send(ended, () => undefined)
+        less()
+      },
+    }
+  }
   return {
     send: async (message: Message) => answerIn(await (await fetch(address, {
       method: 'POST', headers: { 'content-type': 'application/json', ...(proof === undefined ? {} : { authorization: `Bearer ${proof}` }) }, body: JSON.stringify(message),
     })).text()),
-    open: (message, told, broken) => {
-      const socket = message.do === 'request' ? taken() : opened()
-      let over = false
-      const ends = (why?: string): void => {
-        if (over) return
-        over = true
-        socket.close()
-        if ((count -= 1) === 0) ready?.close(), ready = undefined
-        if (why !== undefined) broken(why)
-      }
-      // The last one not sent yet goes when the socket is open: of a request that is held only the newest data count.
-      let next: Message | undefined = message
-      const begins = (): void => { socket.send(JSON.stringify(next)); next = undefined }
-      if (socket.readyState === WebSocket.OPEN) begins(); else socket.onopen = begins
-      socket.onmessage = ({ data }) => {
-        if (over) return
-        let answer: Answer
-        try { answer = answerIn(String(data)) } catch (failure) { return ends(failure instanceof Error ? failure.message : String(failure)) }
-        told(answer)
-      }
-      socket.onclose = () => ends('the way to the server is lost')
-      count += 1, prepare()
-      return {
-        send: again => { if (next !== undefined) next = again; else if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(again)) },
-        close: () => ends(),
-      }
-    },
+    open: (message, told, broken) => (message.do === 'request' ? request : look)(message, told, broken),
   }
 }
 

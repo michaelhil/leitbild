@@ -4,8 +4,8 @@
 //
 // It reaches the server through a port, so that a test runs it on a session in memory. It makes no time and no names itself.
 
-import { type Answer, type AnswerFault, type Data, type Definition, type Done, type Line, type Listed, type LookMessage, type Message, type Named, type Refused, type RequestMessage, type Seen, type Use, definitionOver } from '@leitbild/scenario'
-import { type Changes, type Held, allIn, between, laidOver, same } from './held.ts'
+import { type Answer, type AnswerFault, type Data, type Definition, type Done, type Line, type Listed, type LookMessage, type Message, type Named, type Refused, type RequestMessage, type Seen, type Use, definitionOver, same } from '@leitbild/scenario'
+import { type Changes, type Held, allIn, between, laidOver } from './held.ts'
 
 /** What stays open, until it is closed. */
 export type Open = { send(message: RequestMessage): void; close(): void }
