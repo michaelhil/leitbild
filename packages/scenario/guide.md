@@ -28,9 +28,9 @@ Every answer has `done`. Done: `told`, a text; after a change `now` and `was`, a
 
 1. Look at the definitions: with nothing, the first parts of their names; with `name`, one part or one definition; with `word`, a word.
 2. Start a scenario. The answer says the session's name, and every fault of the scenario.
-3. Look at the session with no `from`. You see its roles, and who may take each.
-4. Request `take` of a role, with no `from`. The answer says what is written down of your requests, and who may read it.
-5. Look from your role: with nothing, at what the role sees; with `component`, at one, and at what is directly in it; with `word`, for a word. Send `"as": "text"` to be told in text. You are told the time, a component's data, what it contains, what moves it or what it is linked to, its last lines, and what you may request of it.
+3. Look at the session with no `from`. You see its roles, and who may take each. The definition of a role says what it allows.
+4. Request `take`, with the role as `component` and no `from`. The answer says what is written down of your requests, and who may read it.
+5. Look from your role: with nothing, at what the role sees; with `component`, at one, and at what is directly in it: so go down, one by one; with `word`, for a word. Send `"as": "text"` to be told in text. You are told the time, a component's data, what it contains, what moves it or what it is linked to, its last lines, and what you may request of it.
 6. Request an action of a component. Then look: say that something is so only when a look has told you.
 
 ## Names
@@ -58,7 +58,7 @@ Every answer has `done`. Done: `told`, a text; after a change `now` and `was`, a
 - A component's last 20 lines, in a look at it, say who requested what of it, and from which role.
 - For what happened since your last look: send `"since"` with the `n` of your last answer.
 - Lines with an `n` below `first line` of "/" were written before this session.
-- How a variable ran is written by a log, a component. Look for the word "log". If none writes what you need, take one in and set what it writes. Then look at it.
+- How a variable ran is written by a log, a component. Look for the word "log". If none writes what you need, take one in and name the variables it writes. Then look at it.
 
 ## Taking back, keeping, another day
 
@@ -89,4 +89,4 @@ Every answer has `done`. Done: `told`, a text; after a change `now` and `was`, a
 
 ## Everything else
 
-A look at a definition tells its parameters, its actions with what each is sent, and what each means. Learn everything else from such looks and from the answers.
+A look at a definition tells its parameters, its actions with what each is sent, and what each means. If it says `of`, look at that one for the rest. Learn everything else from such looks and from the answers.

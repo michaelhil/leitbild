@@ -13,6 +13,9 @@ export {
 export { FORM, type Keep, type Leave, type LookAtDefinitionsMessage, type LookMessage, type Message, type RequestMessage, type StartMessage, type TakeAwayMessage, type TakeIn, checkMessage, checkSent } from './messages.ts'
 export { type CarriedOut, type Computed, type Engine, type EngineCode, type EngineRequest, type Later, type Read, type ReadComponent, type Refusal, type Requested, type Variables, isRefusal, readOf } from './engine.ts'
 export { type Definitions, definitionsInMemory } from './definitions.ts'
+export { type LogLines, logLinesInMemory } from './lines.ts'
+export { definitionOver, useOver } from './whole.ts'
+export { checkEngine, type EngineTried } from './check-engine.ts'
 export type { Agent, Given, RealTime, Session, Started, Told } from './given.ts'
 export { listedFrom, startSession } from './session.ts'
 

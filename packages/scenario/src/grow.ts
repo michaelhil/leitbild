@@ -1,0 +1,124 @@
+// From a use to components in a copy: its definition whole, what the use says differs, and everything it contains in turn (15 to 20).
+// Data is checked here, where it enters (6). What only the copy can tell is checked in check.ts.
+
+import type { InCopy, Wrong } from './copy.ts'
+import { type Data, type Fault, type Named, saidOf, tidy } from './data.ts'
+import { type Definition, type Limits, type Line, type Use, checkVariableAt } from './form.ts'
+import { inScenario, plainName } from './names.ts'
+import { type Spec, fits } from './spec.ts'
+import { type Reader, type Who, type Whole, containsOver, laid } from './whole.ts'
+
+export type Growing = {
+  readonly reader: Reader
+  /** For whom the definitions must be. Left out: the session reads what it wrote itself. */
+  readonly who?: Who
+  /** The time of the session: from here on an engine computes. */
+  readonly time: number
+  /** The number that is meant where a use says a name with none. */
+  readonly pin?: (name: string, said: string) => string | undefined
+  /** The scenario that was requested brings its lines, and no other does (73). */
+  readonly brings?: boolean
+  /** A session that rested goes on: who has taken a role, and which engine stands, is as it was (78). */
+  readonly goesOn?: boolean
+  readonly limits?: Limits
+  /** How many components the session holds already. */
+  readonly already?: number
+}
+export type Grown = {
+  readonly here: readonly InCopy[]; readonly refused: readonly Wrong[]; readonly told: readonly Wrong[]
+  /** The lines each log brings. */
+  readonly written: ReadonlyMap<string, readonly Line[]>
+}
+
+/** What does not fit in data of a variable; undefined where there is no such variable. Null is "not set". Any component has the
+ *  variable `at`, where an engine has moved it to (12). */
+export const variableFaults = (specs: Named<Spec> | undefined, name: string, x: Data): readonly Fault[] | undefined => {
+  const spec = saidOf(specs, name), faults: Fault[] = []
+  if (spec === undefined && name !== 'at') return undefined
+  if (x === null) return faults
+  if (spec === undefined) return checkVariableAt(x).faults ?? faults
+  fits(spec, x, name, faults)
+  return faults
+}
+
+/** A definition a session wrote says what is now so as `is` of each: read back as a use of the definition it is of. */
+export const asUse = (kept: Definition): Use => {
+  const isOf = (specs: Named<Spec> | undefined): Named<Data> | undefined =>
+    specs && Object.fromEntries(Object.entries(specs).map(([name, spec]) => [name, spec.is ?? null]))
+  return tidy<Use>({
+    of: kept.of, at: kept.at, parameters: isOf(kept.parameters), variables: isOf(kept.variables), role: kept.role, engine: kept.engine,
+    contains: kept.contains,
+  })
+}
+
+export const grow = async (by: Growing, name: string, use: Use, root?: Whole): Promise<Grown> => {
+  const here: (InCopy | undefined)[] = [], refused: Wrong[] = [], told: Wrong[] = [], wholes = new Map<string, Whole | string>()
+  const written = new Map<string, readonly Line[]>()
+  const refuse = (component: string, why: string, because?: Wrong['because']): void => void refused.push({ component, why, ...(because ? { because } : {}) })
+  const whole = async (of: string): Promise<Whole | string> => {
+    const found = wholes.get(of) ?? await by.reader.whole(of, by.who)
+    wholes.set(of, found)
+    return found
+  }
+  /** Parameters or variables as a component starts with them: what the definition says each is, and over it what the use says. */
+  const startWith = (component: string, what: 'parameters' | 'variables', specs: Named<Spec> = {}, said: Named<Data> = {}): Named<Data> => {
+    const out: { [name: string]: Data } = {}
+    for (const [name, spec] of Object.entries(specs)) if (spec.is !== undefined) out[name] = spec.is
+    for (const [name, x] of Object.entries(said)) {
+      const spec = saidOf(specs, name), faults: Fault[] = []
+      if (spec === undefined && !(what === 'variables' && name === 'at')) {
+        refuse(component, `it says "${name}" under ${what}, and its definition has no such name`)
+        continue
+      }
+      if (x !== null && what === 'parameters') fits(spec!, x, name, faults)
+      // What an engine computed is held to its sort when it gives it, and not again when a session goes on.
+      for (const fault of what === 'parameters' ? faults : by.goesOn ? [] : variableFaults(specs, name, x) ?? []) refuse(component, `${fault.in}: ${fault.why}`)
+      if (x === null && what === 'parameters') delete out[name]
+      else out[name] = x
+    }
+    return out
+  }
+  /** `texts`: the definitions in whose text this use stands. One that is met again in its own text contains itself (20). */
+  const place = async (name: string, use: Use, texts: readonly string[], far: number, root?: Whole): Promise<InCopy | undefined> => {
+    if (here.length + (by.already ?? 0) >= (by.limits?.components ?? Infinity)) return void refuse(name, `the session holds at most ${by.limits!.components} components`, 'limit')
+    if (far > (by.limits?.['far in'] ?? Infinity)) return void refuse(name, `a component is at most ${by.limits!['far in']} far in another`, 'limit')
+    const said = use.of!, found = root ?? await whole(said.includes('#') ? said : by.pin?.(name, said) ?? said)
+    if (typeof found === 'string') return void refuse(name, found, 'name')
+    const { definition, ofs } = found, own = ofs[0]!, engine = definition.engine, kept = laid(engine, use.engine)
+    if (texts.includes(own)) return void refuse(name, `the scenario ${own} contains itself`)
+    if (definition.role === undefined && use.role !== undefined) refuse(name, `it says "role", and its definition ${own} is no role: a use makes nothing a role`)
+    if (engine === undefined && use.engine !== undefined) refuse(name, `it says "engine", and its definition ${own} is no engine`)
+    const lines = name === '/' ? undefined : use.written, contains: string[] = [], at = here.push(undefined) - 1
+    const role = definition.role && laid(definition.role, use.role)
+    if (lines !== undefined && engine === undefined) refuse(name, 'it brings lines, and is no log: a log is a component with an engine')
+    else if (lines !== undefined && by.brings !== true) told.push({ component: name, why: 'its lines are left out: only the scenario that was requested brings lines' })
+    else if (lines !== undefined) written.set(name, lines)
+    for (const [inner, innerUse] of Object.entries(containsOver(definition.contains, use.contains))) {
+      const full = inScenario(name, inner), outer = saidOf(use.contains, inner)?.of !== undefined
+      if (innerUse === null) continue
+      if (innerUse.of === undefined) { refuse(full, 'it is a component more than its definition contains, and says no "of"'); continue }
+      const put = await place(full, innerUse, outer ? texts : [...texts, own], far + 1)
+      if (put === undefined) continue
+      contains.push(inner)
+      if (definition.takes !== undefined && !definition.takes.some(taken => put.ofs.includes(plainName(taken)))) refuse(full, `${name} takes only ${definition.takes.join(', ')}`)
+    }
+    const put = tidy<InCopy>({
+      name, of: definition.name, said, definition, ofs, contains, connected: use.connected ?? [], link: use.link ?? undefined,
+      at: use.at ?? (name === '/' ? definition.at : undefined), runs: undefined,
+      parameters: startWith(name, 'parameters', definition.parameters, use.parameters),
+      variables: startWith(name, 'variables', definition.variables, use.variables),
+      engine: engine && tidy({
+        code: engine.code, moves: engine.moves ?? [], files: engine.files ?? [], 'computed to': (by.goesOn ? kept?.['computed to'] : undefined) ?? by.time,
+        stands: by.goesOn ? kept?.stands : undefined, left: kept?.['computed to'] === undefined ? undefined : true as const,
+      }),
+      role: role && tidy({
+        for: role.for ?? [], sees: role.sees ?? [], requests: role.requests ?? [], changes: role.changes ?? [],
+        'when left': role['when left'] ?? undefined, 'at most': role['at most'] ?? undefined, 'taken by': by.goesOn ? role['taken by'] ?? [] : [],
+      }),
+    })
+    here[at] = put
+    return put
+  }
+  await place(name, use, [], name === '/' ? 0 : name.split('/').length - 1, root)
+  return { here: here.filter(one => one !== undefined), refused, told, written }
+}

@@ -50,6 +50,20 @@ export const fullName = (from: string, name: string): string | undefined => {
 }
 /** The scenario a component is in: the full name without its last part. Of "/" there is none. */
 export const scenarioOf = (full: string): string | undefined => (full === '/' ? undefined : full.slice(0, full.lastIndexOf('/')) || '/')
+/** A full name written as a component in the scenario `from` says it: `unit/rcp-a`, `../yard`, and `.` for that scenario itself. */
+export const nameFrom = (from: string, full: string): string => {
+  const a = from === '/' ? [] : from.slice(1).split('/'), b = full === '/' ? [] : full.slice(1).split('/')
+  let both = 0
+  while (both < a.length && both < b.length && a[both] === b[both]) both += 1
+  return [...a.slice(both).map(() => '..'), ...b.slice(both)].join('/') || '.'
+}
+/** The full name of a component in a scenario. */
+export const inScenario = (scenario: string, name: string): string => (scenario === '/' ? `/${name}` : `${scenario}/${name}`)
+export const lastPart = (full: string): string => (full === '/' ? '/' : full.slice(full.lastIndexOf('/') + 1))
+/** The component a name leads to, without the variable after the dot. */
+export const withNoVariable = (full: string): string => full.split('.')[0]!
+/** The name of a definition with no number. */
+export const plainName = (name: string): string => name.split('#')[0]!
 /** Whether a full name is the place, or inside it (44). */
 export const isIn = (full: string, place: string): boolean => place === '/' || full === place || full.startsWith(`${place}/`)
 

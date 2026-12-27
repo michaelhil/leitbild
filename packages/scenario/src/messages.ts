@@ -87,5 +87,6 @@ export const FORM: Named<readonly string[]> = {
   'sent with keep': keep.names, 'sent with take in': ['name', 'component'], 'sent with leave': leave.names,
   'written by the session only, at a component': BY_SESSION['at a component'], 'written by the session only, under engine': BY_SESSION['under engine'],
   'written by the session only, under role': BY_SESSION['under role'], 'written by the session only, under session': BY_SESSION['under session'],
+  'among the variables': ['at'],
   'a name': ['/', '.', '..', '#', 'session', 'agent'], 'actions of the session': SESSION_ACTIONS,
 }

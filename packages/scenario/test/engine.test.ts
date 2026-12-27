@@ -16,7 +16,7 @@ const started = async (on: Read): Promise<Engine> => {
 test('the made-up read gives what it was given, and the engine moves all but itself', () => {
   const made = read(0)
   expect(made.moves).toEqual(['/unit/rcp-a', '/unit/bus'])
-  expect(made.component('/unit/rcp-a')).toEqual({ of: 'pwr/pump#1', ofs: ['pwr/pump'], properties: {}, parameters: { capacity: 40 }, variables: { running: true, flow: 0 }, connected: [], contains: [] })
+  expect(made.component('/unit/rcp-a')).toEqual({ of: 'pwr/pump#1', ofs: ['pwr/pump'], properties: {}, parameters: { capacity: 40 }, variables: { running: true, flow: 0 }, connected: [], contains: [], actions: [] })
   expect(made.component('/elsewhere')).toBeUndefined()
   expect(made.requested).toEqual([])
 })

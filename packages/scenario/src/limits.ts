@@ -1,0 +1,50 @@
+// The limits of a session (68): whoever runs the server says them, a scenario says less and never more, and what would pass one is
+// refused and says the limit.
+
+import { isNamed } from './data.ts'
+import { LIMITS, type Limits, type Refused, type SessionForm } from './form.ts'
+import type { Inside } from './inside.ts'
+
+export const no = (because: Refused['because'], why: string, instead: string): Refused => ({ done: false, why, instead, because })
+const above = (why: string, instead = 'Send less, or tell whoever gave you the task.'): Refused => no('limit', why, instead)
+
+/** The limits that hold: the lesser of both. Or why the scenario may not say what it says. */
+export const limitsOf = (server: Limits, says: SessionForm): Limits | string => {
+  const own = says.limits ?? {}, out: { [name: string]: number } = {}
+  if (own['requests in'] !== undefined) return 'its limits say "requests in", which whoever runs the server says alone'
+  for (const name of LIMITS) {
+    const most = server[name], said = own[name]
+    if (most !== undefined && said !== undefined && said > most) return `its limits say "${name}" ${said}, and the server holds ${most} at most: a scenario says less and never more`
+    const holds = said ?? most
+    if (holds !== undefined) out[name] = holds
+  }
+  if ((says.speed ?? 1) > (out.speed ?? Infinity)) return `its speed is ${says.speed ?? 1}, and the time runs at most ${out.speed} times as fast as it is`
+  return out
+}
+
+const longest = (x: unknown): number => (typeof x === 'string' ? x.length : Array.isArray(x) ? Math.max(0, ...x.map(longest))
+  : isNamed(x) ? Math.max(0, ...Object.values(x).map(longest)) : 0)
+/** A message above a limit is refused before anything of it is carried out. */
+export const tooLarge = (limits: Limits, message: unknown): Refused | undefined => {
+  if (limits.request === undefined && limits.text === undefined) return undefined
+  const size = JSON.stringify(message)?.length ?? 0
+  if (size > (limits.request ?? Infinity)) return above(`This request has ${size} signs, and one has at most ${limits.request}.`)
+  const text = longest(message)
+  return text > (limits.text ?? Infinity) ? above(`A text in it has ${text} signs, and one has at most ${limits.text}.`) : undefined
+}
+/** Counts a request of an agent, or refuses it where it sent too many in the stated real seconds. */
+export const tooMany = (on: Inside, agent: string): Refused | undefined => {
+  const most = on.limits.requests, within = on.limits['requests in'] ?? 1, now = on.given['real time']?.now() ?? on.real
+  if (most === undefined) return undefined
+  const sent = (on.sent.get(agent) ?? []).filter(at => now - at < within)
+  if (sent.length >= most) return above(`An agent sends at most ${most} requests in ${within} seconds.`, 'Wait a little, and send it again.')
+  on.sent.set(agent, [...sent, now])
+  return undefined
+}
+/** Only the session's own lines are held against a request: those of its logs are cut (68). */
+export const tooManyLines = (on: Inside): Refused | undefined =>
+  (on.lines.length < (on.limits.lines ?? Infinity) ? undefined
+  : above(`The session holds at most ${on.limits.lines} lines, and has them.`, 'Keep "/" with fewer of its lines and start a session from that, or end this session.'))
+export const tooFast = (limits: Limits, speed: number): Refused | undefined =>
+  (speed <= (limits.speed ?? Infinity) ? undefined : above(`The time runs at most ${limits.speed} times as fast as it is.`, `Send a speed from 0 to ${limits.speed}.`))
+export const sizeOf = (x: unknown): number => JSON.stringify(x)?.length ?? 0
