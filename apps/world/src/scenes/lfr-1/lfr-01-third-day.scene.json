@@ -62,7 +62,7 @@
     "guide": {
       "id": "guide:lfr-01-third-day",
       "title": "Hold the lead without power",
-      "description": "Eight steps, about half an hour: see the lead held warm, lose all power, set the air dampers by hand for 48 hours, and take the grid back.",
+      "description": "Eight steps, about half an hour of your own time: see the lead held warm, lose all power, set the air dampers by hand for 48 hours, and take the grid back.",
       "entry": {
         "kind": "clock",
         "beforeSeconds": 120

@@ -76,7 +76,7 @@
     "guide": {
       "id": "guide:lfr-01-steam-in-the-gas",
       "title": "Tell a leak from a false reading",
-      "description": "Eight steps, about half an hour: an alarm comes twice within two hours of the plant. Find out each time what is behind it, and act.",
+      "description": "Eight steps, about half an hour of your own time: an alarm comes twice within two hours of the plant's time. Find out each time what is behind it, and act.",
       "entry": {
         "kind": "clock",
         "beforeSeconds": 120
