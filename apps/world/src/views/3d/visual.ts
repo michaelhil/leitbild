@@ -8,7 +8,7 @@
 //     action  its own action that hands request, from a role inside it, held open: it takes `wheel`, 1 all the way to the left to -1, and
 //             `go`, 1 ahead to -1, which brakes and then backs
 //   of a role:
-//   "3d": {"eye": {"back": 9, "up": 3.6, "ahead": 14}}   the view goes along with the component the role is in: so many metres behind it and over it, looking at the ground so far ahead of it
+//   "3d": {"eye": {"back": 11, "up": 4.2, "ahead": 14}}   the view goes along with the component the role is in: so many metres behind it and over it, looking at the ground so far ahead of it
 //   "3d": {"shows": {"opens": "opens"}}                  it stands over a place, as a map does
 import type { Data, Definition, Visual } from '@leitbild/scenario'
 import type { Held } from '../held.ts'

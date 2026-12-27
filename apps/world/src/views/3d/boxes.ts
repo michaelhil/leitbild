@@ -51,13 +51,22 @@ export const cornersOf = (all: readonly Drawn[], from: LonLat, out: number[] = [
   }
   return out
 }
-/** Lines on a plain ground about a point, `every` so many metres and as far as `reach`: they lie still on the earth, so that one sees that one moves. */
-export const linesOnGround = (middle: LonLat, every = 10, reach = 250): number[] => {
-  const out: number[] = [], colour = [0.62, 0.7, 0.74]
+/** The plain ground, as the style without a map has it, and the lines on it. */
+const GROUND: Colour = [0.812, 0.875, 0.91], LINE: Colour = [0.55, 0.65, 0.71]
+/** Lines on a plain ground about a point: they lie still on the earth, so that one sees that one moves. `dot` is how many metres one dot of
+ *  the picture is there: from farther off they are fewer and broader, and to every side they fade into the ground before they are too thin to draw. */
+export const linesOnGround = (middle: LonLat, dot: number): number[] => {
+  const out: number[] = [], every = dot > 0.2 ? 100 : 10, reach = every * 12, wide = Math.max(0.12, dot * 1.5)
   // Counted from a point that is the same for every picture: the whole degree south and west of here.
-  const [x, y] = metresFrom({ lon: Math.floor(middle.lon), lat: Math.floor(middle.lat) }, { lon: middle.lon, lat: middle.lat })
-  for (let k = -reach; k <= reach; k += every) for (const [ax, ay, bx, by] of [
-    [k - x % every, -reach, k - x % every + 0.12, reach], [-reach, k - y % every, reach, k - y % every + 0.12],
-  ] as const) for (const [px, py] of [[ax, ay], [bx, ay], [bx, by], [ax, ay], [bx, by], [ax, by]] as const) out.push(px, py, 0.01, ...colour)
+  const [x, y] = metresFrom({ lon: Math.floor(middle.lon), lat: Math.floor(middle.lat) }, middle)
+  const corner = (px: number, py: number): void => {
+    const share = Math.max(0, 1 - Math.hypot(px, py) / reach)
+    out.push(px, py, 0.01, ...LINE.map((one, i) => GROUND[i]! + (one - GROUND[i]!) * share))
+  }
+  for (let k = -reach; k <= reach; k += every) for (let part = -reach; part < reach; part += every * 2) {
+    const a = k - x % every, b = k - y % every, on = part + every * 2
+    for (const [px, py] of [[a, part], [a + wide, part], [a + wide, on], [a, part], [a + wide, on], [a, on]] as const) corner(px, py)
+    for (const [px, py] of [[part, b], [on, b], [on, b + wide], [part, b], [on, b + wide], [part, b + wide]] as const) corner(px, py)
+  }
   return out
 }

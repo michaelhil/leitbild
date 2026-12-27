@@ -82,7 +82,9 @@ export const createPicture = ({ element, style, wrong, drawn }: Given): Picture 
     } else if (!opened && all[0] !== undefined) opensAt({ ...all[0].place, up: 300 })
     const { lng, lat } = map.getCenter()
     from = { lon: lng, lat }
-    corners = new Float32Array(cornersOf(all, from, isPlain && map.getZoom() > 16 ? linesOnGround(from) : []))
+    // Metres that a dot of the picture is wide in its middle: the map is 512 dots round the earth at zoom 0.
+    const dot = 2 * Math.PI * RADIUS * Math.cos(lat * Math.PI / 180) / (512 * 2 ** map.getZoom())
+    corners = new Float32Array(cornersOf(all, from, isPlain && dot < 5 ? linesOnGround(from, dot) : []))
     map.triggerRepaint()
   }
   map.on('error', ({ error }) => wrong(`The map is not whole: ${error.message}`))

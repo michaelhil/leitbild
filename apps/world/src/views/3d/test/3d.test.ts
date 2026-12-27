@@ -104,7 +104,7 @@ test('what a view may draw and go along with is said in visuals: a car has a bod
   expect(notDrawn(watch.components, definitions)).toEqual([])
   const plain = new Map([...definitions].map(([name, one]) => [name, name === 'traffic/car#1' ? { ...one, visuals: { map: {} } } : one]))
   expect(notDrawn(watch.components, plain)).toEqual([definitions.get('traffic/car#1')!.means])
-  expect(eyeOf(visual3d(definitions.get('traffic/cab#1')))).toEqual({ back: 9, up: 3.6, ahead: 14 })
+  expect(eyeOf(visual3d(definitions.get('traffic/cab#1')))).toEqual({ back: 11, up: 4.2, ahead: 14 })
 })
 
 test('between two places it turns the short way, and what was put elsewhere does not drive there', () => {
