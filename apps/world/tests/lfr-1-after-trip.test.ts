@@ -176,7 +176,8 @@ test('the lead pumps start again after an hour, without feedwater and heaters, a
   const before = unit.read('COLD.hoursToCold')
   power(unit, false); unit.run(90)
   expect([unit.read('LP1.driven'), unit.read('VESSEL.heaterPower'), unit.read('FP.flow')]).toEqual([1, 0, 0])
-  const moments = namedMoments(unit, 'COLD.hoursToCold', [1, 10, 30, 60, 100])
+  // One hour is watched, as in the test above. Minute 100 stood here too, which made this the slowest test of the file: 44 s of its 60.
+  const moments = namedMoments(unit, 'COLD.hoursToCold', [1, 10, 30, 60])
   // The coldest lead comes nearer to the mean by what it had fallen behind, 3 to 5 K, and the lead cools by 0.4 to 0.5 K an hour: 6 to 12 hours more.
   expect(moments[0]! - before).toBeGreaterThan(5); expect(moments[0]! - before).toBeLessThan(13)
   within(moments, moments.at(-1)!, 0.1)
