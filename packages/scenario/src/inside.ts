@@ -59,6 +59,6 @@ export const comes = (on: Inside, role: string | undefined, by: string): void =>
   if (readAgent(by)?.is !== 'engine') on.left = 0
   if (role !== undefined) on.lastFrom.set(`${role}\n${by}`, on.real)
 }
-export const WHEN_LEFT = { it: 'rests', after: 30 } as const
+const WHEN_LEFT = { it: 'rests', after: 30 } as const
 export const whenLeft = (on: Inside): { readonly it: 'rests' | 'runs on' | 'ends'; readonly after: number } =>
   ({ it: on.says['when left']?.it ?? WHEN_LEFT.it, after: on.says['when left']?.after ?? WHEN_LEFT.after })

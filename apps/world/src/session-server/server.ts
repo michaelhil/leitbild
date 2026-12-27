@@ -3,7 +3,7 @@
 // the same path: the first that is sent on it is the look or the request with `"open": true`, and every text that comes back is one
 // answer. An open request is sent again on its socket, with the same `once` and other data. When the socket closes, what it held open ends.
 
-import type { Answer, Proven, Refused } from '@leitbild/scenario'
+import { type Answer, type Proven, type Refused, no } from '@leitbild/scenario'
 import type { Sessions } from './sessions.ts'
 
 export type ServerGiven = {
@@ -23,7 +23,6 @@ type OfSocket = { readonly who: Proven; readonly gone: AbortController; holds?: 
 export const MESSAGES = '/messages'
 /** For how many real seconds an answer may take. Whoever passes messages on waits for 60. */
 const ANSWERS_WITHIN = 60
-const no = (because: Refused['because'], why: string, instead: string): Refused => ({ done: false, why, instead, because })
 
 export const serve = (given: ServerGiven): Bun.Server<OfSocket> => {
   const { sessions, whoIs, request: most, tell } = given

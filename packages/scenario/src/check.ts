@@ -1,6 +1,6 @@
 // What only the whole copy can tell to be wrong. A start, a keep and every change check the same, with the same words (71).
 
-import { type Copy, type InCopy, type Wrong, within } from './copy.ts'
+import { type Copy, type InCopy, type Wrong } from './copy.ts'
 import { type Named, same, saidOf } from './data.ts'
 import { isIn, scenarioOf, withNoVariable } from './names.ts'
 import { from, linkedTo, moves, nearIn, through } from './near.ts'
@@ -144,5 +144,3 @@ export const tooMuch = (copy: Copy, rights: Rights, here: InCopy, was?: InCopy):
   }
   return undefined
 }
-/** The names of everything in a component. */
-export const namesWithin = (copy: Copy, name: string): string[] => within(copy, name).map(here => here.name)

@@ -16,13 +16,13 @@ import { asText } from './text.ts'
 import { whereOf } from './where.ts'
 
 export const TELL = 'Request it from a role that may, or tell whoever gave you the task.'
-export const TAKE = 'Look at the session with no "from" to see its roles, and request "take" of one.'
+const TAKE = 'Look at the session with no "from" to see its roles, and request "take" of one.'
 export const sessionNow = (on: Inside): SessionForm => tidy<SessionForm>({
   time: on.time, speed: on.speed, date: on.says.date, 'when left': whenLeft(on), 'keep writes': on.says['keep writes'] ?? 'none',
   limits: Object.keys(on.limits).length > 0 ? on.limits : undefined, 'started by': on.startedBy, 'runs at': on.runsAt, 'first line': on.firstLine,
 })
 /** A component as a role sees it, without what it contains: no name of what the role may not see (48). */
-export const seenOf = (on: Inside, here: InCopy, rights: Rights): Seen => {
+const seenOf = (on: Inside, here: InCopy, rights: Rights): Seen => {
   const { copy } = on, near = nearIn(copy), scenario = scenarioOf(here.name) ?? '/', { sees } = rights, movedBy = near.movedBy.get(here.name)
   const to = here.link && from(here, here.link.to), connected = (near.connected.get(here.name) ?? []).filter(sees).map(name =>
     nameFrom(scenario, name))
@@ -126,8 +126,7 @@ const cutLines = (answer: Done, lines: readonly Line[], room: number): Done => {
   const some = lines.slice(0, Math.max(1, asMany(lines, room)))
   return some.length === lines.length ? { ...answer, written: lines } : { ...answer, written: some, cut: { after: String(some.at(-1)!.n) } }
 }
-// MODEL: forms 11 says how a list and lines are cut, and not how one component is that is above the limit by itself. Here what it
-// contains is cut as a list is: `after` is a name in it, and the lines come once all of it was given.
+/** One component above the limit is cut in what it contains, as a list is: `after` is a name in it, and the lines come last. */
 const cutOne = (on: Inside, sent: LookSent, answer: Done & { readonly seen: Seen }): Answer => {
   const most = on.limits.answer ?? Infinity, { after } = sent
   if (after === undefined && sizeOf(answer) <= most) return asSent(sent, answer)
