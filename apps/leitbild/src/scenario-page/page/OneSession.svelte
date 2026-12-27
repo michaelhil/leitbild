@@ -1,0 +1,79 @@
+<script lang="ts">
+  import { untrack } from 'svelte'
+  import type { Answer } from '@leitbild/scenario'
+  import { readAddress, viewAddress, writeAddress } from './address.ts'
+  import LinkToSend from './LinkToSend.svelte'
+  import { type Messages, mineIn, saidBy, take } from './messages.ts'
+  import { type RoleHere, labelOf, rolesOf, whomInWords } from './scenarios.ts'
+
+  /** One session: a role is taken here, then the view in the frame does the rest. This page draws nothing of the session itself. */
+  const { messages, session, wants, view, agent, named }: {
+    readonly messages: Messages; readonly session: string
+    /** The role the address names: whoever opens the address takes it. */
+    readonly wants: string | undefined
+    readonly view: string; readonly agent: string; readonly named: (name: string) => void
+  } = $props()
+  let roles = $state.raw<readonly RoleHere[]>([]), frame = $state<string>(), said = $state.raw<Answer>(), wrong = $state<string>(), looked = $state(false), busy = $state(false), inner = $state<HTMLIFrameElement>()
+
+  const show = async (role: string): Promise<void> => {
+    const address = viewAddress(view, session, role)
+    if ((await fetch(address, { method: 'HEAD' }).catch(() => undefined))?.ok !== true) { wrong = `The view ${view} is not to be had here now.`; return }
+    frame = address
+    history.replaceState(null, '', writeAddress({ session, role, view }))
+  }
+  const takes = async (role: string): Promise<void> => {
+    busy = true
+    said = await take(messages, session, role)
+    busy = false
+    if (said.done) await show(role)
+  }
+  const begin = async (): Promise<void> => {
+    const answer = await messages.list({ do: 'look', session })
+    looked = true
+    if (!answer.done) { wrong = saidBy(answer); return }
+    roles = await rolesOf(messages, answer, agent)
+    const has = mineIn(await messages.list({ do: 'look' })).sessions.find(each => each.name === session)
+    if (has !== undefined) void messages.definition(has.scenario).then(definition => { if (definition !== undefined) named(labelOf(definition)) })
+    if (wants !== undefined && has?.roles.includes(wants) !== true) return takes(wants)
+    const role = wants ?? has?.roles[0]
+    if (role !== undefined) await show(role)
+  }
+  $effect(() => { untrack(() => void begin()) })
+
+  /** The view may go to another session, a copy, or to none: this page goes with it. */
+  const went = (at: string): void => {
+    const now = readAddress(at)
+    if (now.session !== session) location.href = writeAddress(now.session === undefined ? {} : { session: now.session, ...(now.role === undefined ? {} : { role: now.role }), view })
+  }
+</script>
+
+{#if frame !== undefined}
+  <div class="shown">
+    <div class="bar">
+      {#if said?.done}<p role="status">{saidBy(said)} <button type="button" onclick={() => { said = undefined }}>Close</button></p>{/if}
+      <LinkToSend {session} {view} {roles} />
+    </div>
+    <iframe title="The session" src={frame} bind:this={inner} onload={() => went(inner?.contentWindow?.location.search ?? '')}></iframe>
+  </div>
+{:else}
+  <main>
+    {#if wrong !== undefined}<p class="wrong" role="alert">{wrong}</p><p><a href="./">To the scenarios and your sessions</a></p>{/if}
+    {#if said !== undefined && !said.done}<p class="wrong" role="alert">{saidBy(said)}</p>{/if}
+    {#if !looked || busy}<p role="status">Opening the session …</p>
+    {:else if roles.length > 0 && wrong === undefined}
+      <h1>Take a role</h1>
+      <p class="quiet">A session is seen from a role. What it shows and what you may do in it follow from the role.</p>
+      <ul>{#each roles as role (role.name)}
+        <li><div><b>{role.name}</b> <span class="quiet">for {whomInWords(role)}</span><p>{role.means}</p></div>
+          {#if role.take}<button type="button" class="first" aria-label="Take {role.name}" onclick={() => takes(role.name)}>Take</button>{/if}</li>
+      {/each}</ul>
+    {:else if wrong === undefined}<p>This session has no role for you.</p>{/if}
+  </main>
+{/if}
+
+<style>
+  main { display: grid; align-content: start; gap: 14px; width: 100%; max-width: 760px; margin: 0 auto; padding: 32px 16px 48px; } ul { display: grid; gap: 10px; }
+  li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 12px 16px; border: 1px solid var(--lb-line); border-radius: 12px; background: var(--lb-surface); } li div { flex: 1 1 300px; overflow-wrap: anywhere; } li p { font-size: 14px; }
+  .shown { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; } iframe { width: 100%; height: 100%; border: 0; background: var(--lb-surface); }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: end; gap: 6px 16px; padding: 4px 16px; border-bottom: 1px solid var(--lb-line); background: var(--lb-surface); font-size: 13px; } .bar p { flex: 1 1 320px; } .bar button { min-height: 28px; padding: 2px 10px; }
+</style>

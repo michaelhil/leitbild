@@ -1,0 +1,41 @@
+<script lang="ts">
+  import type { Address } from './address.ts'
+  import type { Messages } from './messages.ts'
+  import Guide from './Guide.svelte'
+  import OneScenario from './OneScenario.svelte'
+  import OneSession from './OneSession.svelte'
+  import ScenarioList from './ScenarioList.svelte'
+  import Wordmark from '../../ui/Wordmark.svelte'
+
+  const { messages, address, view, guide, lettingIn, agent }: {
+    readonly messages: Messages; readonly address: Address
+    /** The view an address opens that names none. */
+    readonly view: string
+    /** Where the guide lies, and where an agent is let in. */
+    readonly guide: string; readonly lettingIn: string
+    /** The name this visitor was let in under. */
+    readonly agent: string
+  } = $props()
+  const { session, scenario } = $derived(address)
+  let called = $state<string>()
+</script>
+
+<svelte:head><title>{called === undefined ? '' : `${called} · `}{address.guide ? 'The guide' : 'Scenarios'} · Leitbild.ai</title></svelte:head>
+<div class="page" class:whole={session !== undefined}>
+  <header>
+    <Wordmark href="/" tone="dark" compact label="Leitbild.ai home" />
+    <nav aria-label="This site"><a href="./" aria-current={address.guide || session !== undefined || scenario !== undefined ? undefined : 'page'}>Scenarios</a> <a href="?guide" aria-current={address.guide ? 'page' : undefined}>Guide</a></nav>
+    {#if called !== undefined}<strong title={called}>{called}</strong>{/if}
+  </header>
+  {#if session !== undefined}<OneSession {messages} {session} wants={address.role} view={address.view ?? view} agent={`person ${agent}`} named={name => { called = name }} />
+  {:else if scenario !== undefined}<OneScenario {messages} {scenario} view={address.view} named={name => { called = name }} />
+  {:else if address.guide}<Guide {guide} {lettingIn} />
+  {:else}<ScenarioList {messages} />{/if}
+</div>
+
+<style>
+  .page { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 100dvh; } .whole { height: 100dvh; }
+  header { display: flex; align-items: center; gap: 20px; min-width: 0; min-height: 48px; padding: 0 16px; background: var(--lb-brand-900); color: var(--lb-on-dark); }
+  nav { display: flex; gap: 4px; } nav a { padding: 6px 10px; border-radius: 6px; color: inherit; text-decoration: none; } nav a:hover, nav a[aria-current] { background: var(--lb-brand-700); } nav a:focus-visible { outline-color: var(--lb-focus-on-dark); }
+  strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+</style>

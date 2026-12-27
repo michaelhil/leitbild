@@ -1,0 +1,88 @@
+// What the page works out, on a session in memory: which scenarios there are, their roles, an address that gives a session, a role and
+// a view, and the end of a session.
+import { expect, test } from 'bun:test'
+import { type Answer, type Definition, type Listed, type Message, checkMessage, definitionsInMemory, startSession } from '@leitbild/scenario'
+import { readAddress, viewAddress, writeAddress } from './address.ts'
+import { type Messages, createMessages, end, mineIn, take, takeAway } from './messages.ts'
+import { rolesIn, rolesOf, scenariosFrom, whenLeftInWords, whomInWords } from './scenarios.ts'
+
+const definition = (name: string, more: object): Definition => ({ form: 'definition/1', name, means: `It is ${name}.`, ...more })
+const written: readonly Definition[] = [
+  definition('try/desk', { role: { for: ['person', 'ai'], sees: ['.'], requests: ['.'], changes: ['.'] } }),
+  definition('try/chair', { of: 'try/desk', role: { 'at most': 1, changes: [] } }),
+  definition('try/engines', { role: { for: ['engine'], sees: ['.'] } }),
+  definition('try/own', { role: { sees: ['.'] } }),
+  definition('try/van', { contains: { cab: { of: 'try/chair' }, spare: { of: 'try/chair' } } }),
+  definition('region', {
+    session: { 'when left': { it: 'rests', after: 60 } }, parameters: { label: { is: 'A region', means: 'what it is called' } },
+    contains: { desk: { of: 'try/desk' }, own: { of: 'try/own' }, van: { of: 'try/van', contains: { spare: null } }, engines: { of: 'try/engines' } },
+  }),
+  definition('no scenario', {}),
+]
+/** A look at the definitions, as the server of the sessions answers it: with nothing the first parts of the names, here two at once. */
+const looks = (message: Message): Answer => {
+  if (message.do !== 'look at definitions') throw new Error('not sent here')
+  if (message.name !== undefined) { const seen = written.find(each => each.name === message.name!.split('#')[0]); return seen === undefined ? { done: false, why: 'none', instead: 'look', because: 'name' } : { done: true, seen } }
+  const all = [{ name: 'agent' }, { name: 'no scenario#1' }, { name: 'region#1' }, { name: 'region' }, { name: 'try' }], from = message.after === undefined ? 0 : 2
+  return { done: true, seen: all.slice(from, from === 0 ? 2 : 5), ...(from === 0 ? { cut: { after: 'no scenario' } } : {}) }
+}
+const over = (answers: (message: Message) => Answer | Promise<Answer>): Messages & { readonly sent: Message[] } => {
+  const sent: Message[] = []
+  return { sent, ...createMessages(async text => { const message = JSON.parse(text) as Message; expect(checkMessage(message).faults).toBeUndefined(); sent.push(message); return JSON.stringify(await answers(message)) }) }
+}
+
+test('an address gives a session, a role and a view, and is read as it was written', () => {
+  const said = { session: '7kq2-m4x9', role: '/van/cab', view: 'map' }
+  expect(writeAddress(said)).toBe('?session=7kq2-m4x9&role=/van/cab&view=map')
+  expect(readAddress(writeAddress(said))).toEqual(said)
+  expect(readAddress(writeAddress({ scenario: 'agent/one/my region#2' }))).toEqual({ scenario: 'agent/one/my region#2' })
+  expect(viewAddress('map', '7kq2-m4x9', '/van/cab')).toBe('/views/map/?session=7kq2-m4x9&role=/van/cab')
+  expect([writeAddress({}), writeAddress({ guide: true }), readAddress('?guide'), readAddress('')]).toEqual(['./', '?guide', { guide: true }, {}])
+  // No name that is none gets into a message or into the address of the frame.
+  expect(readAddress('?session=../x&role=desk&view=//other.test')).toEqual({})
+  expect(readAddress('?scenario=A B&view=..')).toEqual({})
+})
+
+test('the scenarios are the definitions for all that say what holds when they are requested, also where the list is cut', async () => {
+  const messages = over(looks)
+  expect(await scenariosFrom(messages)).toEqual([{ name: 'region', label: 'A region', means: 'It is region.' }])
+  // Two for the list, and one for each definition in it: what is filed under a name is not asked for.
+  expect(messages.sent.length).toBe(4)
+  expect(await scenariosFrom(over(() => ({ done: false, why: 'No.', instead: 'Wait.', because: 'server' })))).toMatchObject({ done: false, because: 'server' })
+})
+
+test('the roles of a scenario are found however far in, without those of engines and what is not there', async () => {
+  const roles = await rolesIn(over(looks), 'region')
+  expect(roles.map(role => [role.name, whomInWords(role)])).toEqual([['/desk', 'persons and AIs'], ['/own', 'whoever started the session'], ['/van/cab', 'persons and AIs, 1 at once']])
+})
+
+test('a link is opened by another person: the role is taken, and only whoever started it ends the session without one that may', async () => {
+  const { session } = await startSession({ definitions: definitionsInMemory(written), name: 'try-1', by: 'person one', scenario: 'region' })
+  const of = (agent: string) => over(async message => (message.do === 'look at definitions' ? looks(message)
+    : message.do === 'look' && message.session === undefined ? { done: true, seen: [session!.listed(agent)].filter(each => each !== undefined) } as Answer : session!.send(agent, message)))
+  const one = of('person one'), two = of('person two'), mine = async (messages: Messages): Promise<Listed> => mineIn(await messages.list({ do: 'look' })).sessions[0]!
+  const { role = '', session: name = '' } = readAddress('?session=try-1&role=/van/cab&view=map')
+  const roles = await rolesOf(two, await two.list({ do: 'look', session: name }), 'person two')
+  expect(roles.map(each => each.name)).toEqual(['/desk', '/own', '/van/cab'])
+  expect(roles.find(each => each.name === role)).toMatchObject({ take: true, means: 'It is try/chair.', 'at most': 1 })
+  expect(await take(two, name, role)).toMatchObject({ done: true })
+  expect(await take(one, name, role)).toMatchObject({ done: false, because: 'role' })
+  expect((await mine(two)).roles).toEqual(['/van/cab'])
+  expect(await end(two, await mine(two))).toMatchObject({ done: false, because: 'role' })
+  expect(await end(one, await mine(one), true)).toMatchObject({ done: true })
+  expect(session!.is).toBe('running')
+  expect(await end(one, await mine(one))).toMatchObject({ done: true })
+  expect(session!.is).toBe('ended')
+})
+
+test('what an agent kept is taken away by its name, in the one form of that message', async () => {
+  const messages = over(() => ({ done: true, told: 'Gone.' }))
+  expect(await takeAway(messages, 'agent/one/my region#2')).toEqual({ done: true, told: 'Gone.' })
+  expect(messages.sent).toEqual([{ do: 'request', name: 'agent/one/my region#2', action: 'take out' }])
+})
+
+test('what does not come back as an answer is said as one', async () => {
+  for (const post of [async () => { throw new Error('away') }, async () => 'no JSON', async () => '{"other": 1}'])
+    expect(await createMessages(post).send({ do: 'look' })).toMatchObject({ done: false, because: 'server' })
+  expect([whenLeftInWords(undefined), whenLeftInWords({ 'when left': { it: 'runs on' } })]).toEqual(['Rests when nobody has looked for 30 seconds.', 'Runs on when nobody looks.'])
+})
