@@ -1,0 +1,36 @@
+// Hands on a vehicle: which keys are down, as `wheel` and `go`, and the one request that stays open while a hand is on them (105). What
+// they do to the vehicle the engine works out: nothing here moves anything.
+import type { Answer } from '@leitbild/scenario'
+import type { HeldRequest } from '../client.ts'
+
+export type Order = { readonly wheel: number; readonly go: number }
+export const REST: Order = { wheel: 0, go: 0 }
+/** By the place of a key on the keyboard, so that they lie under the same fingers whatever is written on them. */
+export const KEYS: { readonly [key: string]: Partial<Order> } = {
+  KeyW: { go: 1 }, ArrowUp: { go: 1 }, KeyS: { go: -1 }, ArrowDown: { go: -1 }, KeyA: { wheel: 1 }, ArrowLeft: { wheel: 1 }, KeyD: { wheel: -1 }, ArrowRight: { wheel: -1 },
+}
+const share = (x: number): number => Math.max(-1, Math.min(1, x))
+export const orderOf = (down: Iterable<string>): Order => {
+  const all = [...down].flatMap(key => KEYS[key] ?? [])
+  return { wheel: share(all.reduce((sum, { wheel = 0 }) => sum + wheel, 0)), go: share(all.reduce((sum, { go = 0 }) => sum + go, 0)) }
+}
+
+/** `opens` holds the request open. It is sent at once with each change, and only then; with every hand off it is sent at rest, and ends.
+ *  Where it was refused or the way to the server was lost, `refused` is told, and the next change of the hands opens another. */
+export const createHands = (opens: (order: Order, told: (answer: Answer) => void) => HeldRequest, refused: (answer: Answer) => void) => {
+  let held: HeldRequest | undefined, last = REST
+  const take = (order: Order): void => {
+    if (order.wheel === last.wheel && order.go === last.go) return
+    const rests = order.wheel === 0 && order.go === 0
+    last = order
+    if (held !== undefined) held.change(order)
+    else if (!rests) {
+      let over = false
+      const one = opens(order, answer => { if (answer.done || over) return; over = true; if (held === one) held = undefined; one?.close(); refused(answer) })
+      held = over ? undefined : one
+    }
+    if (rests) held?.close(), held = undefined
+  }
+  return { take, off: () => take(REST) }
+}
+export type Hands = ReturnType<typeof createHands>

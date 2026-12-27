@@ -1,0 +1,36 @@
+// What a visual of the sort "3d" may say (109), and what this view makes of it. No name of an engine or of a definition stands here.
+//
+//   of what is on the ground:
+//   "3d": {"size": [4.5, 1.8, 1.5], "colour": "#1f6f8b", "steps": 0.1, "action": "steer", "shows": {"length": "length", "label": "label", "speed": "speed"}}
+//     size    how long, wide and high it is, in metres, about the place it says as `at`; `length` under `shows` takes the place of the first
+//     colour  its paint
+//     steps   its engine moves it in whole steps of so many seconds of the session's time: a place told at 12.37 is that of 12.3. Left out: of the time told
+//     action  its own action that hands request, from a role inside it, held open: it takes `wheel`, 1 all the way to the left to -1, and
+//             `go`, 1 ahead to -1, which brakes and then backs
+//   of a role:
+//   "3d": {"eye": {"back": 9, "up": 3.6, "ahead": 14}}   the view goes along with the component the role is in: so many metres behind it and over it, looking at the ground so far ahead of it
+//   "3d": {"shows": {"opens": "opens"}}                  it stands over a place, as a map does
+import type { Data, Definition, Visual } from '@leitbild/scenario'
+import type { Held } from '../held.ts'
+import { followed, visualOf } from '../visuals.ts'
+
+export type Body = { readonly long: number; readonly wide: number; readonly high: number; readonly colour: string }
+export type Eye = { readonly back: number; readonly up: number; readonly ahead: number }
+/** How the view goes along with a component whose role says nothing of it. */
+export const EYE: Eye = { back: 14, up: 6, ahead: 12 }
+
+export const visual3d = (definition: Definition | undefined): Visual | undefined => visualOf(definition, '3d')
+const isLength = (x: unknown): x is number => typeof x === 'number' && x > 0
+/** The body of a component. Undefined: its visual gives none, and the view shows what the component means (110). */
+export const bodyOf = (visual: Visual | undefined, held: Held): Body | undefined => {
+  if (visual === undefined || !Array.isArray(visual.size)) return undefined
+  const [long, wide, high] = visual.size as readonly unknown[], { length } = followed(visual, held)
+  if (!isLength(long) || !isLength(wide) || !isLength(high)) return undefined
+  return { long: isLength(length) ? length : long, wide, high, colour: typeof visual.colour === 'string' ? visual.colour : '#5b6472' }
+}
+/** The moment a place told at `time` is of. */
+export const momentOf = (visual: Visual | undefined, time: number): number => (isLength(visual?.steps) ? Math.floor(time / visual.steps + 1e-6) * visual.steps : time)
+export const eyeOf = (visual: Visual | undefined): Eye | undefined => {
+  const said = visual?.eye as { readonly [name: string]: Data } | undefined
+  return said === undefined ? undefined : { ...EYE, ...Object.fromEntries(Object.entries(said).filter(([, x]) => typeof x === 'number')) }
+}

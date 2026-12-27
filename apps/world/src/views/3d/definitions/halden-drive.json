@@ -1,0 +1,19 @@
+{
+  "form": "definition/1",
+  "name": "halden-drive",
+  "means": "The middle of Halden with its cars, and two of them that a person or an AI may take and steer from the cab. Whoever has a cab sees the traffic round it; whoever has the desk sees the same cars at the same places. The roads are the real ones; the cars are invented. There are no people on foot, no houses that a car could hit, and the ground is flat.",
+  "at": { "lon": 11.39, "lat": 59.125, "up": 0 },
+  "session": { "time": 0, "speed": 1, "date": "2026-06-15T08:00:00.000Z" },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Halden, at the wheel" } },
+  "contains": {
+    "desk": { "of": "people/desk", "parameters": { "opens": { "lon": 11.39, "lat": 59.125, "up": 400 } } },
+    "roads": {
+      "of": "traffic/roads",
+      "parameters": { "level": "normal", "area": { "lon": 11.39, "lat": 59.125, "radius": 600 } },
+      "contains": {
+        "blue car": { "of": "traffic/vehicle", "at": { "lon": 11.39, "lat": 59.125, "turn": 0 }, "parameters": { "label": "Blue car" }, "contains": { "cab": { "role": { "sees": [ ".." ] } } } },
+        "other car": { "of": "traffic/vehicle", "at": { "lon": 11.392, "lat": 59.126, "turn": 0 }, "parameters": { "label": "Other car" }, "contains": { "cab": { "role": { "sees": [ ".." ] } } } }
+      }
+    }
+  }
+}
