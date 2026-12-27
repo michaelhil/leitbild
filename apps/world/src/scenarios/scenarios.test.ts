@@ -50,16 +50,23 @@ test.each(SCENARIOS)('%s starts, and the engines whose code has not moved stand 
   expect([...new Set(faults.map(fault => fault.component))].sort()).toEqual(engines.filter(([, use]) => !(codeOf(use.of)! in MOVED)).map(([at]) => at).sort())
 })
 
+/** A plant and a grid compute long: with them a scenario runs until its guides have ended, and for so many seconds at least. The moments
+ *  that come later are run in the tests of the engines they act on. */
+const LONG = ['grid', 'plant'], SECONDS = 130
+/** What a person does where a step of a guide waits for a plant or a grid. */
+const DOES: Named<readonly [component: string, action: string]> = { '/guide/restore': ['/exercise/halden-four-unit/lines/curated-halden-pwr-hasle-1', 'close'] }
+
 test.each(SCENARIOS)('%s runs: every moment comes, and each guide leads from its first step to its end', async name => {
   const { code, wish } = pretended(), { session, act, look, at, uses, from } = await start(name, code)
   expect((await look('/')).faults).toBeUndefined()
   const inside = (scenario: string) => [...uses].filter(([one]) => dirname(one) === scenario), full = (scenario: string, x: string): string => x.replace(/^\.\./, dirname(scenario) === '/' ? '' : dirname(scenario))
   const moments = [...uses].filter(([, use]) => use.of === 'tools/moment'), guides = [...uses].filter(([, use]) => use.of === 'tools/guide').map(([one]) => one)
-  const last = Math.max(0, ...moments.map(([, use]) => use.parameters!.time as number)), went = new Map(guides.map(one => [one, [] as string[]]))
+  const isLong = [...uses].some(([, use]) => LONG.includes(codeOf(use.of) ?? '')), last = isLong ? SECONDS : Math.max(0, ...moments.map(([, use]) => use.parameters!.time as number)), went = new Map(guides.map(one => [one, [] as string[]]))
   expect(guides.length).toBeGreaterThan(0)
   expect(await act('/', 'set', { session: { speed: 1 } })).toMatchObject({ done: true })
-  for (let time = 0; time < last + 2 || time < 700;) {
-    let waits = false
+  let time = 0, waits = true
+  while (waits ? time < 1_000 : time < last + 2) {
+    waits = false
     for (const guide of guides) for (;;) {
       const card = await at(`${guide}/card`), steps = went.get(guide)!
       if (card.ended === true) break
@@ -67,7 +74,9 @@ test.each(SCENARIOS)('%s runs: every moment comes, and each guide leads from its
       if (card.step !== '' && card.step !== steps.at(-1)) {
         steps.push(card.step as string)
         expect(card).toMatchObject({ label: said.label!, say: said.say! })
-        if (said.until !== undefined) wish(full(guide, said.until as string), said['is true'] ?? said['is text'] ?? said['at least']!)
+        const does = DOES[`${guide}/${card.step}`]
+        if (does !== undefined) expect(await act(...does)).toMatchObject({ done: true })
+        else if (said.until !== undefined) wish(full(guide, said.until as string), said['is true'] ?? said['is text'] ?? said['at least']!)
       }
       if (card['left by go on'] !== true) { waits = true; break }
       expect(await act(`${guide}/card`, 'go on')).toMatchObject({ done: true })
@@ -82,6 +91,7 @@ test.each(SCENARIOS)('%s runs: every moment comes, and each guide leads from its
     expect(await at(`${guide}/card`)).toMatchObject({ ended: true })
   }
   for (const [one, { parameters }] of moments) {
+    if ((parameters!.time as number) > time) continue
     const { 'came at': came, done } = await at(one)
     expect({ one, came: (came as number) >= (parameters!.time as number) }).toEqual({ one, came: true })
     if (parameters!.action !== undefined) expect({ one, done }).toEqual({ one, done: true })

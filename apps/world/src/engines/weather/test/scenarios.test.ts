@@ -1,27 +1,30 @@
 // The two prepared scenarios with weather, run with its engine: the shower goes as the moments say, the probe tells it, and a
-// session kept on the way goes on as the one it was kept from.
+// session kept on the way goes on as the one it was kept from. The other engines of these scenarios have no code here, and stand.
 import { afterAll, expect, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type Data, type Named, startSession } from '@leitbild/scenario'
 import { definitionsOnDisk } from '../../../scenarios/store.ts'
-import { pretended } from '../../../scenarios/test/pretended.ts'
+import { engine as guide } from '../../guide/engine.ts'
+import { engine as log } from '../../log/engine.ts'
+import { engine as moment } from '../../moment/engine.ts'
+import { engine as weather } from '../engine.ts'
 
 const data = await mkdtemp(join(tmpdir(), 'weather-')), engines = join(import.meta.dir, '../..')
 afterAll(() => rm(data, { recursive: true, force: true }))
 const folders = [join(engines, '../scenarios'), ...new Set([...new Bun.Glob('*/definitions/**/*.json').scanSync(engines)].map(file => join(engines, file.split(/[\\/]/)[0]!, 'definitions')))]
 const definitions = await definitionsOnDisk(data, folders)
+const code = { guide, log, moment, weather }
 type Seen = { seen?: { variables?: Named<Data>; contains?: Named<{ variables?: Named<Data> }> } }
 
 const start = async (scenario: string, name: string, role: string) => {
-  const { answer, session } = await startSession({ definitions, code: pretended().code, name, by: 'person one', scenario })
+  const { answer, session } = await startSession({ definitions, code, name, by: 'person one', scenario })
   if (session === undefined) throw new Error(JSON.stringify(answer))
   await session.request('person one', { component: role, action: 'take' })
   // The prepared scenarios begin with time standing still.
   expect(await session.request('person one', { from: role, component: '/', action: 'set', with: { session: { speed: 1 } } })).toMatchObject({ done: true })
-  // A look in memory hands out the session's own data, and a comparison with closeTo writes into what it compares: a copy is compared.
-  const look = (component: string) => session.look('person one', { from: role, component }).then(seen => structuredClone(seen)) as Promise<Seen>
+  const look = (component: string) => session.look('person one', { from: role, component }) as Promise<Seen>
   /** Someone looks every 20 seconds: a session that is left rests. */
   const pass = async (seconds: number): Promise<void> => { for (let left = seconds; left > 0; left -= 20) { await session.pass(Math.min(left, 20)); await look('/') } }
   return { session, look, pass, at: async (component: string): Promise<Named<Data>> => (await look(component)).seen?.variables ?? {} }
