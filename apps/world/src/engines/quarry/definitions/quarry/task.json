@@ -1,0 +1,26 @@
+{
+  "form": "definition/1",
+  "name": "quarry/task",
+  "means": "So many tonnes of stone to be brought by one machine to where this is put, in so many minutes. The time begins when a machine first has a driver, and it ends when all is there or the time is over; after that nothing in it changes.",
+  "parameters": {
+    "label": { "is": "Task", "means": "What it is called where it is shown." },
+    "carrier": { "sort": "name", "means": "the machine that brings the stone; needed" },
+    "stone": { "sort": "number", "unit": "t", "limits": [0.1, 1000], "means": "how much stone is to be brought; needed" },
+    "time": { "sort": "number", "unit": "min", "limits": [0.1, 240], "means": "in how long; needed" },
+    "within": { "sort": "number", "unit": "m", "limits": [1, 500], "means": "how near to here it must be tipped; needed" }
+  },
+  "variables": {
+    "does": { "is": "waits", "one of": ["waits", "runs", "done", "late"], "means": "waits for the first driver; runs; is done, with all of the stone there; or is late: the time was over first" },
+    "spent": { "is": 0, "unit": "s", "means": "the time since the first driver" },
+    "brought": { "is": 0, "unit": "t", "means": "what its machine tipped near enough to here" },
+    "elsewhere": { "is": 0, "unit": "t", "means": "what its machine tipped anywhere else" },
+    "loaded": { "is": 0, "unit": "t", "means": "what its machine was given" },
+    "counted": { "is": 0, "unit": "t", "means": "the load of its machine up to which it has counted" },
+    "work": { "sort": "data", "means": "by the full name of each machine, for how many seconds of the task it moved, stood with a driver, and had none" }
+  },
+  "visuals": {
+    "map": { "symbol": "flag", "colour": "#2f6fb0", "shows": { "label": "label" } },
+    "text": { "shows": { "does": "does", "brought": "brought", "spent": "spent" } },
+    "panel": { "code": "stone-task", "opens": "by itself" }
+  }
+}

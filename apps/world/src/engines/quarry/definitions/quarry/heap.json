@@ -1,0 +1,16 @@
+{
+  "form": "definition/1",
+  "name": "quarry/heap",
+  "means": "A heap of loose stone that a wheel loader digs in. It is a round place with so much stone; its shape does not change.",
+  "parameters": {
+    "label": { "is": "Heap", "means": "What it is called where it is shown." },
+    "reaches": { "is": 15, "unit": "m", "limits": [1, 200], "means": "from its middle to its foot" }
+  },
+  "variables": {
+    "stone": { "is": 0, "unit": "t", "means": "how much stone lies in it" }
+  },
+  "visuals": {
+    "map": { "symbol": "mountain", "colour": "#7a7266", "shows": { "label": "label" } },
+    "text": { "shows": { "stone": "stone" } }
+  }
+}

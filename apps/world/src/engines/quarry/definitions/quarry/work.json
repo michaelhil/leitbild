@@ -1,0 +1,15 @@
+{
+  "form": "definition/1",
+  "name": "quarry/work",
+  "means": "The work in a quarry: the code that moves its machines and the stone from heap to bucket, to truck and to the ground, and counts its tasks. The ground is flat and nothing stops a machine: its action \"leaves out\" tells what else is not worked out.",
+  "engine": { "code": "quarry", "moves": ["quarry/wheel-loader", "quarry/tipper-truck", "quarry/stone-work", "quarry/heap", "quarry/task"] },
+  "variables": {
+    "on the ground": { "is": 0, "unit": "t", "means": "how much stone was tipped or fell anywhere but on a heap or in a truck" }
+  },
+  "actions": {
+    "leaves out": {
+      "means": "tell what is not worked out here, and what is assumed; read it before anything is judged by how a machine drives, digs or tips",
+      "tells": { "sort": "data", "means": "left out, and assumed: each a list of sentences" }
+    }
+  }
+}
