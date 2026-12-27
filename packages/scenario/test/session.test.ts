@@ -183,7 +183,7 @@ test('what is not carried out yet is refused, and says so', async () => {
   await notYet(session.request(ONE, { from, component: '/plant', action: 'take in', with: { name: 'unit-2', of: 'pwr/unit' } }), 'the action "take in"')
   await notYet(session.request(ONE, { ...request, action: 'take out' }), 'the action "take out"')
   await notYet(session.request(ONE, { ...request, action: 'stop', tried: true }), 'a request that is tried')
-  await notYet(session.request(ONE, { ...request, action: 'drive', with: { turns: 5 }, open: true }), 'a request that stays open')
+  await notYet(session.request(ONE, { ...request, action: 'drive', with: { turns: 5 }, once: 'a', open: true }), 'a request that stays open')
   await notYet(session.request(ONE, { ...request, action: 'set', with: { of: 'pwr/pump', at: { pos: [1, 0, 0] }, link: null } }), 'set with of, at, link')
   await notYet(session.request(ONE, { from, component: '/', action: 'set', with: { session: { time: 9 } } }), 'set with session.time')
   await notYet(session.request(ONE, { component: '/guest', action: 'leave', with: { who: ADA } }), 'to let another agent go from a role')
@@ -319,8 +319,8 @@ test('before a session rests or ends, only an engine that has not yet read every
   expect([session.is, computed.length, computed.slice(0, 2)]).toEqual(['resting', 31, [0, 0]])
   done(await session.request(ONE, { from, component: PUMP, action: 'stop' }))
   done(await session.request(ONE, { component: '/', action: 'end' }))
-  // the engine has not yet read the request it carried out: it computes once more, and reads it
-  expect(computed.slice(31)).toEqual([1])
+  // what an engine carried out itself it has read: it does not compute once more
+  expect(computed.slice(31)).toEqual([])
 })
 
 test('a scenario that cannot start is refused with every fault at once', async () => {

@@ -5,20 +5,26 @@
 // carry, end. Every call is waited for, so the code may have an inner step of its own and may be another program (32).
 // The code changes nothing by itself: what it gives, the session writes into its copy.
 
-import type { Data, Named } from './data.ts'
-import type { At, Use } from './form.ts'
+import { type Data, type Named, saidOf } from './data.ts'
+import type { At, Line, Use } from './form.ts'
 
 /** Now, or when a promise is kept: the session waits. */
 export type Later<T> = T | Promise<T>
 /** Variables by the full name of the component they are of, and under it by their own names. */
 export type Variables = Named<Named<Data>>
 
-/** A component as an engine reads it: parameters, and variables as they were before this computing (29, 34). */
+/** A component as an engine reads it: properties, parameters, and variables as they were before this computing (29, 34).
+ *  A name in a parameter is a full name here, with `.variable` where it says one: an engine never reads a name from somewhere. */
 export type ReadComponent = {
   /** The definition it is of, with its number: `pwr/pump#3`. */
   readonly of: string
+  /** The names, with no numbers, of its definition and of every definition that one is of: tell what it is by these (7). */
+  readonly ofs: readonly string[]
   /** Where it is put. Where an engine has moved it to is the variable `at` (12). */
   readonly at?: At
+  /** Where it is, counted from "/" (102). Left out: neither it nor a scenario around it says where. */
+  readonly where?: At
+  readonly properties: Named<Data>
   readonly parameters: Named<Data>
   readonly variables: Named<Data>
   /** The full names of the components it is connected with (13). */
@@ -28,8 +34,13 @@ export type ReadComponent = {
   /** Of a role: whether it is taken. An engine is not told by whom. */
   readonly taken?: boolean
 }
-/** A request as an engine is told it: of which component, the action, what was sent, and the role it came from, never the agent (29). */
-export type Requested = { readonly component: string; readonly action: string; readonly with: Named<Data>; readonly from?: string; readonly tried?: true }
+/** A request as an engine is told it: of which component, the action, what was sent, with full names in it, and the role it came
+ *  from, never the agent (29). `tried` is said only to the engine that carries it out: it answers as it would, and changes nothing. */
+export type Requested = {
+  readonly component: string; readonly action: string; readonly with: Named<Data>; readonly from?: string; readonly tried?: true
+  /** What was sent to say where, by its name in `with`: the same place, counted from "/" (102). */
+  readonly where?: Named<At>
+}
 
 /** What an engine may read, and no more (29, 30). It is the same when the engine starts, computes and carries out an action. */
 export type Read = {
@@ -37,14 +48,19 @@ export type Read = {
   readonly engine: string
   /** The full names of the components it moves now (24). */
   readonly moves: readonly string[]
-  /** The time up to which it has computed. When it starts: the time it starts at, or the time it had computed to when it was kept. */
+  /** The time up to which it has computed. When it starts: the time it starts at. */
   readonly computedTo: number
   /** A component by its full name: the engine itself, what is in the scenario the engine is in, what is connected to a component
    *  it moves, and what a role it has taken may see. Undefined: not there, or not for it to read. */
   component(name: string): ReadComponent | undefined
   /** What was requested since it last computed, of the components it may read, in the order it was carried out, each with
-   *  whether it was done. Nothing older is ever read: what an engine needs later it holds in variables (30). */
-  readonly requested: readonly (Requested & { readonly done: boolean })[]
+   *  whether it was done, and with what an action told that only tells (101). What was only tried and what this engine carried
+   *  out itself is left out. Nothing older is ever read: what an engine needs later it holds in variables (30). */
+  readonly requested: readonly (Requested & { readonly done: boolean; readonly tells?: Data })[]
+  /** The full names of the roles this engine has taken now (31). */
+  readonly roles: readonly string[]
+  /** Of a log: its own lines, as the session holds them (65). */
+  readonly written: readonly Line[]
   /** One of the files its definition names under `engine`, by the name it has there. It reads those and no others: for any
    *  other name this fails, and code that fails has refused. */
   file(name: string): Promise<Uint8Array>
@@ -64,7 +80,13 @@ export type Computed = {
   /** Components it takes out of itself, by full name: only components it moves (28). */
   readonly takesOut?: readonly string[]
   readonly requests?: readonly EngineRequest[]
-  /** Requests it said it would carry out later, and now refuses (100). */
+  /** Of a log: what is to be written now, by the full name of the component, its variables. The session makes a line of each and
+   *  numbers it (65). The time of the line is the time the variables are of: `read.computedTo`. */
+  readonly writes?: Variables
+  /** Of a log: its lines from before this time are let go. */
+  readonly cuts?: number
+  /** Requests it said it would carry out later, and now refuses (100): the newest such request of this component, action,
+   *  role and what was sent. */
   readonly refuses?: readonly (Requested & Refusal)[]
 }
 /** What an engine gives when it has carried out an action (95, 97). */
@@ -101,9 +123,16 @@ export type EngineCode = (read: Read) => Later<Engine | Refusal>
 export const isRefusal = (x: object): x is Refusal => 'done' in x && x.done === false
 
 /** A made-up read, to try an engine's code alone, with no session: components by full name; what is left out of one is empty.
- *  The engine moves every component given but itself, unless `more` says which. */
-export const readOf = (engine: string, components: Named<Partial<ReadComponent>>, more: Partial<Pick<Read, 'moves' | 'computedTo' | 'requested'>> & { readonly files?: Named<Uint8Array> } = {}): Read => ({
-  engine, moves: more.moves ?? Object.keys(components).filter(name => name !== engine), computedTo: more.computedTo ?? 0, requested: more.requested ?? [],
+ *  The engine moves every component given but itself, unless `more` says which. Write every name in it full. */
+type ReadMore = Partial<Pick<Read, 'moves' | 'computedTo' | 'requested' | 'roles' | 'written'>> & { readonly files?: Named<Uint8Array> }
+export const readOf = (engine: string, components: Named<Partial<ReadComponent>>, more: ReadMore = {}): Read => ({
+  engine, roles: more.roles ?? [], written: more.written ?? [], moves: more.moves ?? Object.keys(components).filter(name => name !== engine), computedTo: more.computedTo ?? 0,
+  requested: more.requested ?? [],
   file: async name => more.files?.[name] ?? Promise.reject(new Error(`its definition names no file "${name}"`)),
-  component: name => { const given = components[name]; return given === undefined ? undefined : { of: '', parameters: {}, variables: {}, connected: [], contains: [], ...given } },
+  component: name => {
+    const given = saidOf(components, name)
+    if (given === undefined) return undefined
+    const ofs = given.of === undefined ? [] : [given.of.split('#')[0]!]
+    return { of: '', ofs, properties: {}, parameters: {}, variables: {}, connected: [], contains: [], ...given }
+  },
 })
