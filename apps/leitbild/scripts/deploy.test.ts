@@ -13,6 +13,7 @@ import {
   caddySnippetPreflight,
   referencedInspectionEntries,
   artifactTarArguments,
+  releaseActivation,
   remoteInput,
   unixProgram,
 } from './deploy.ts'
@@ -127,6 +128,10 @@ test('production artifact excludes development-only files', () => {
   expect(isProductionSourcePath('host', 'deploy/Caddyfile')).toBe(true)
   expect(isProductionSourcePath('host', 'manual/llms.txt')).toBe(true)
   expect(isProductionSourcePath('host', 'deploy/leitbild-planning.service')).toBe(true)
+  expect(isProductionSourcePath('host', 'deploy/leitbild-sessions.service')).toBe(true)
+  expect(isProductionSourcePath('host', 'src/scenario-page/dist/index.html')).toBe(true)
+  expect(isProductionSourcePath('world', 'src/views/dist/scenario/index.html')).toBe(true)
+  expect(isProductionSourcePath('world', 'src/session-server/main.ts')).toBe(true)
   expect(isProductionSourcePath('planning', 'src/index.ts')).toBe(true)
   expect(isProductionSourcePath('planning', 'src/ui/dist/index.html')).toBe(true)
   expect(isProductionSourcePath('planning', 'src/ui/dist/assets/planning/index.js')).toBe(true)
@@ -184,6 +189,35 @@ test('Planning service keeps its writer and internal routing boundaries explicit
   expect(unit).toContain('ReadWritePaths=/var/lib/leitbild/planning')
   expect(unit).not.toContain('EnvironmentFile=')
   expect(await read('leitbild-host.service')).toMatch(/^Requires=.*leitbild-planning.service/m)
+})
+
+test('what the server of the sessions, the Host and Agents read for the scenario model is shipped, and nothing of the old needs it', async () => {
+  // Of a package only its src goes along: the guide, which the Host reads as it starts, lies there.
+  expect(await Bun.file(resolve(workspaceRoot, 'packages/scenario/src/guide.md')).exists()).toBe(true)
+  expect(isProductionSourcePath('package', 'src/guide.md')).toBe(true)
+  const read = (name: string) => Bun.file(resolve(workspaceRoot, 'apps/leitbild/deploy', name)).text()
+  const [unit, host, agents, front] = await Promise.all(['leitbild-sessions.service', 'leitbild-host.service', 'leitbild-agents.service', 'sites/leitbild.caddy'].map(read))
+  expect(unit).toContain('src/session-server/main.ts --data /var/lib/leitbild/sessions --port 4583')
+  expect(unit).toContain('ReadWritePaths=/var/lib/leitbild/sessions')
+  // Not installed or not running, it holds up neither of the two; and without its file of keys the Host starts as before.
+  expect(host).not.toMatch(/^Requires=.*sessions/m)
+  expect(host).toContain('EnvironmentFile=-/etc/leitbild/host.env')
+  for (const text of [host, agents]) expect(text).toContain('Environment=SESSION_SERVER=http://127.0.0.1:4583')
+  for (const name of ['host', 'sessions', 'agents']) expect(await read(`${name}.env.example`)).not.toMatch(/^LETTING_IN_/m)
+  // The front gives the new addresses to the Host, as it does with all that it does not name.
+  const named = [...front!.matchAll(/^\s*@(world|agents|planning) path_regexp \1 (.+)$/gm)].map(match => new RegExp(match[2]!))
+  expect(named).toHaveLength(3)
+  for (const path of ['/messages', '/letting-in', '/ais', '/scenarios/', '/scenarios/guide', '/views/scenario/', '/views/map/style.json']) expect(named.some(pattern => pattern.test(path))).toBe(false)
+})
+
+test('a release leaves the server of the sessions out until it is installed, and its script can be read by the shell', async () => {
+  for (const install of [false, true]) {
+    const script = releaseActivation(install, 'a'.repeat(40))
+    expect(script).toContain(`{ test ${install ? 1 : 0} -eq 1 && test -f /etc/leitbild/sessions.env; }`)
+    const shell = Bun.spawn(['bash', '-n'], { stdin: new Blob([script]), stderr: 'pipe' })
+    expect(await new Response(shell.stderr).text()).toBe('')
+    expect(await shell.exited).toBe(0)
+  }
 })
 
 test('public routing exposes only the bundled Agents UI asset namespace', async () => {

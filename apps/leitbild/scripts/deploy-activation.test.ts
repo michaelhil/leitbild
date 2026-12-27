@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { remoteDeploy } from './deploy.ts'
 
+const sessions = 'leitbild-sessions.service'
 const services = ['leitbild-world.service', 'leitbild-agents.service', 'leitbild-planning.service', 'leitbild-host.service']
 const shellFixtures = `
 flock() {
@@ -83,7 +84,10 @@ curl() {
     https:*) case "$FAULT" in public|rollback-*) return 22 ;; signal) kill -TERM $$; return 1 ;; esac ;;
     */health)
       test "$FAULT" != health || return 22
-      if test "$FAULT" = planning-health && test "$url" = http://127.0.0.1:3102/health; then return 22; fi ;;
+      if test "$FAULT" = planning-health && test "$url" = http://127.0.0.1:3102/health; then return 22; fi
+      if test "$FAULT" = sessions-health && test "$url" = http://127.0.0.1:4583/health; then return 22; fi ;;
+    */messages) if test "$FAULT" = sessions-keys; then return 22; else echo '{"done":true}'; fi ;;
+    */ais) if test "$FAULT" = ais-key; then return 22; else echo '{"done":true,"ais":[]}'; fi ;;
     */api/workspaces) test "$FAULT" != workspace || return 22 ;;
     */api/knowledge/index)
       if test "$FAULT" = knowledge; then echo '{"revision":"wrong","documents":[]}'
@@ -132,6 +136,7 @@ const fixture = async (fault: string, install = false, fresh = false) => {
     if (!fresh) await put(`systemd/${service}`, `previous ${service}\n`)
     await put(`package/apps/leitbild/deploy/${service}`, `next ${service}\n`)
   }
+  await put(`package/apps/leitbild/deploy/${sessions}`, `next ${sessions}\n`)
   for (const module of ['world', 'agents', 'planning']) await put(`proc/leitbild-${module}/environ`, `WORKSPACE_HOST_URL=${fault === 'routing' ? 'wrong' : 'http://127.0.0.1:3100'}\0`)
   await put('package/apps/leitbild/deploy/sites/leitbild.caddy', fault === 'unchanged' ? 'previous site\n' : 'next site\n')
   await put('package/apps/world/package.json', '{}')
@@ -265,6 +270,62 @@ for (const fault of ['success', 'planning-health', 'public']) {
         expect((await readFile(join(f.root, 'state/leitbild-host.service.release'), 'utf8')).trim()).toBe(f.oldRelease)
       }
       expect(await readFile(join(f.root, 'state-data/marker'), 'utf8')).toBe('persistent data must survive')
+    } finally { await f.dispose() }
+  })
+}
+
+const withoutSessions = async (f: Awaited<ReturnType<typeof fixture>>): Promise<void> => {
+  await f.put(`state/${sessions}.active`, 'unknown\n')
+  await f.put(`state/${sessions}.enabled`, 'not-found\n')
+  await f.put(`state/${sessions}.load`, 'not-found\n')
+}
+for (const fault of ['success', 'sessions-health', 'sessions-keys', 'ais-key', 'public']) {
+  test(`adding the server of the sessions once its key is there: ${fault}`, async () => {
+    const f = await fixture(fault, true)
+    try {
+      await withoutSessions(f)
+      await f.put('env/sessions.env', 'a key\n')
+      const result = await f.run()
+      expect(result.code, result.stderr).toBe(fault === 'success' ? 0 : fault === 'sessions-health' ? 22 : 1)
+      expect(await readlink(join(f.root, 'deploy/current'))).toBe(fault === 'success' ? f.newRelease : f.oldRelease)
+      const isThere = fault === 'success'
+      expect(await Bun.file(join(f.root, `systemd/${sessions}`)).exists()).toBe(isThere)
+      expect(await readFile(join(f.root, `state/${sessions}.active`), 'utf8')).toBe(isThere ? 'active\n' : 'inactive\n')
+      expect(await readFile(join(f.root, `state/${sessions}.enabled`), 'utf8')).toBe(isThere ? 'enabled\n' : 'disabled\n')
+      if (!isThere) {
+        expect(result.stderr).toContain('Previous activation restored')
+        for (const service of services) expect(await readFile(join(f.root, `systemd/${service}`), 'utf8')).toBe(`previous ${service}\n`)
+      }
+      // The keys are the server's own: a release neither writes nor removes them.
+      expect(await readFile(join(f.root, 'env/sessions.env'), 'utf8')).toBe('a key\n')
+    } finally { await f.dispose() }
+  })
+}
+
+for (const [install, key] of [[true, false], [false, true]] as const) {
+  test(`the server of the sessions is left out ${install ? 'with --install and no key' : 'with a key and no --install'}`, async () => {
+    const f = await fixture('success', install)
+    try {
+      await withoutSessions(f)
+      if (key) await f.put('env/sessions.env', 'a key\n')
+      const result = await f.run()
+      expect(result.code, result.stderr).toBe(0)
+      expect(await Bun.file(join(f.root, `systemd/${sessions}`)).exists()).toBe(false)
+      expect(await readFile(join(f.root, 'commands'), 'utf8')).not.toContain(sessions)
+    } finally { await f.dispose() }
+  })
+}
+
+for (const fault of ['success', 'sessions-health']) {
+  test(`once it is there, an ordinary release restarts the server of the sessions with the others: ${fault}`, async () => {
+    const f = await fixture(fault)
+    try {
+      await f.put(`systemd/${sessions}`, `previous ${sessions}\n`)
+      await f.put(`state/${sessions}.active`, 'active\n')
+      const result = await f.run()
+      expect(result.code, result.stderr).toBe(fault === 'success' ? 0 : 22)
+      expect((await readFile(join(f.root, `state/${sessions}.release`), 'utf8')).trim()).toBe(fault === 'success' ? f.newRelease : f.oldRelease)
+      expect(await readFile(join(f.root, `systemd/${sessions}`), 'utf8')).toBe(`previous ${sessions}\n`)
     } finally { await f.dispose() }
   })
 }

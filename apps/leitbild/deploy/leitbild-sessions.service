@@ -1,0 +1,44 @@
+[Unit]
+Description=Leitbild server of the sessions
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=simple
+User=leitbild
+Group=leitbild
+WorkingDirectory=/opt/leitbild/current/apps/world
+Environment=NODE_ENV=production
+Environment=LEITBILD_MAP_ROOT=/opt/leitbild/maps
+Environment=LEITBILD_REFERENCE_ROOT=/opt/leitbild/reference
+Environment=LEITBILD_ROUTING_PROVIDER=osrm
+Environment=LEITBILD_OSRM_URL=http://127.0.0.1:5000
+# LETTING_IN_CHECKING_KEY; without it the program does not start.
+EnvironmentFile=/etc/leitbild/sessions.env
+ExecStartPre=/bin/sh -c 'for attempt in $(seq 1 60); do /usr/bin/curl -fsS -o /dev/null "http://127.0.0.1:5000/route/v1/driving/10.7522,59.9139;10.7530,59.9145?overview=false" && exit 0; sleep 1; done; exit 1'
+# It listens on 127.0.0.1 only; the Host passes on what comes for it.
+ExecStart=/opt/leitbild/runtime/bun run src/session-server/main.ts --data /var/lib/leitbild/sessions --port 4583
+# Told to stop, it lets every session rest and writes it down.
+KillSignal=SIGTERM
+TimeoutStopSec=90
+Restart=on-failure
+RestartSec=5s
+# Not measured on this server yet.
+MemoryMax=2G
+OOMPolicy=continue
+CPUQuota=180%
+LimitNOFILE=65536
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/leitbild/sessions
+PrivateTmp=true
+PrivateDevices=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

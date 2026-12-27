@@ -36,6 +36,10 @@ const RELEASES_DIR = `${DEPLOY_ROOT}/releases`
 const DEPS_DIR = `${DEPLOY_ROOT}/deps`
 const STATE_ROOT = '/var/lib/leitbild'
 const SERVICES = ['leitbild-world.service', 'leitbild-agents.service', 'leitbild-planning.service', 'leitbild-host.service'] as const
+/** It stands beside those. `--install` adds it once its key lies on the server, and from then on every release restarts it; before that a
+ *  release leaves it out. `$services`, in the scripts below, holds the names of all that this release is for. */
+const SESSIONS = 'leitbild-sessions.service'
+const SESSIONS_KEY = '/etc/leitbild/sessions.env'
 const SERVICE_USER = 'leitbild'
 const BUN_BIN = `${DEPLOY_ROOT}/runtime/bun`
 const PUBLIC_HEALTH_URL = 'https://leitbild.app/health'
@@ -176,7 +180,7 @@ export const isProductionSourcePath = (workspace: 'host' | 'world' | 'agents' | 
       || path === 'manual/llms.txt'
       || path === 'deploy/Caddyfile'
       || path === 'deploy/sites/leitbild.caddy'
-      || /^deploy\/leitbild-(?:host|world|agents|planning)\.service$/.test(path)
+      || /^deploy\/leitbild-(?:host|world|agents|planning|sessions)\.service$/.test(path)
       || path.startsWith('deploy/retired/')
   }
   // World reads the reports of its plant model checks from docs/assets while running (credibility-query.ts).
@@ -337,8 +341,8 @@ export const createArtifact = async (root: string, baseCommit: string, branch: s
     const worldRoot = join(root, 'apps/world')
     const agentsRoot = join(root, 'apps/agents')
     const planningRoot = join(root, 'apps/planning')
-    const hostEntries = await entriesFor(hostRoot, 'apps/leitbild', 'host', await directoryFiles(hostRoot, 'src/ui/dist'))
-    const worldEntries = await entriesFor(worldRoot, 'apps/world', 'world', await directoryFiles(worldRoot, 'src/ui/dist'))
+    const hostEntries = await entriesFor(hostRoot, 'apps/leitbild', 'host', [...await directoryFiles(hostRoot, 'src/ui/dist'), ...await directoryFiles(hostRoot, 'src/scenario-page/dist')])
+    const worldEntries = await entriesFor(worldRoot, 'apps/world', 'world', [...await directoryFiles(worldRoot, 'src/ui/dist'), ...await directoryFiles(worldRoot, 'src/views/dist')])
     const agentsEntries = await entriesFor(agentsRoot, 'apps/agents', 'agents', [
       'src/ui/dist.css',
       ...await directoryFiles(agentsRoot, 'src/ui/dist'),
@@ -435,10 +439,31 @@ else
   systemctl reload caddy.service
 fi`
 
+/** As a visitor: let in by the Host, one message to the server of the sessions, and which AIs there are. Each needs its key, and all of one pair. */
+const sessionsAnswer = (): string => `if test "$with_sessions" -eq 1; then
+  visitor="$activation_backup/visitor"
+  curl -fsS -o /dev/null http://127.0.0.1:3100/scenarios/
+  curl -fsS -o /dev/null -c "$visitor" -X POST http://127.0.0.1:3100/letting-in
+  if ! curl -fsS -b "$visitor" -H 'content-type: application/json' -d '{"do":"look"}' http://127.0.0.1:3100/messages | jq -e '.done == true' > /dev/null; then
+    echo "The Host and the server of the sessions do not answer a visitor: check that host.env and sessions.env hold one pair of keys" >&2
+    exit 1
+  fi
+  if ! curl -fsS -b "$visitor" http://127.0.0.1:3100/ais | jq -e '.done == true' > /dev/null; then
+    echo "The program of the AIs does not answer a visitor: check the checking key in agents.env" >&2
+    exit 1
+  fi
+fi`
+
 /** One success boundary for release selection, services, install configuration and site routing.
  * The caller owns preparation and defines cleanup(); persistent application data is never restored.
  */
 export const releaseActivation = (install: boolean, knowledgeRevision: string): string => `
+services=${shellQuote(SERVICES.join(' '))}
+with_sessions=0
+if test -e /etc/systemd/system/${SESSIONS} || { test ${install ? '1' : '0'} -eq 1 && test -f ${SESSIONS_KEY}; }; then
+  services="$services ${SESSIONS}"
+  with_sessions=1
+fi
 activation_backup=""
 activation_started=0
 activation_committed=0
@@ -472,12 +497,12 @@ finish_activation() {
     fi
     # Stop newly started services while their installed unit definitions still exist.
     if test "$services_started" -eq 1; then
-      for service in ${SERVICES.join(' ')}; do
+      for service in $services; do
         if ! test -f "$activation_backup/$service.active"; then rollback_step systemctl stop "$service"; fi
       done
     fi
     if test "$install_changed" -eq 1; then
-      for service in ${SERVICES.join(' ')}; do
+      for service in $services; do
         if test -f "$activation_backup/$service.enable-changed"; then rollback_step systemctl disable "$service"; fi
         rollback_step restore_file "$service" "/etc/systemd/system/$service"
       done
@@ -490,7 +515,7 @@ finish_activation() {
     else
       rollback_step rm -f -- ${shellQuote(CURRENT_LINK)}
     fi
-    for service in ${SERVICES.join(' ')}; do
+    for service in $services; do
       if test -f "$activation_backup/$service.active"; then
         rollback_step systemctl restart "$service"
       fi
@@ -514,7 +539,7 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 trap 'exit 129' HUP
 activation_backup="$(mktemp -d ${DEPLOY_ROOT}/.activation-XXXXXX)"
-for service in ${SERVICES.join(' ')}; do
+for service in $services; do
   state_status=0
   service_state="$(systemctl is-active "$service")" || state_status=$?
   case "$service_state:$state_status" in
@@ -531,13 +556,13 @@ for service in ${SERVICES.join(' ')}; do
 done
 if test ${install ? '1' : '0'} -eq 1; then
   # Replacing a linked file could mutate configuration outside this transaction.
-  for config in /etc/leitbild/platform.env ${SERVICES.map(service => `/etc/systemd/system/${service}`).join(' ')}; do
+  for config in /etc/leitbild/platform.env $(printf '/etc/systemd/system/%s ' $services); do
     if test -L "$config" || { test -e "$config" && ! test -f "$config"; }; then
       echo "--install requires regular configuration files or absent paths: $config" >&2; exit 1
     fi
   done
   if test -e /etc/leitbild/platform.env; then cp -a /etc/leitbild/platform.env "$activation_backup/platform.env"; fi
-  for service in ${SERVICES.join(' ')}; do
+  for service in $services; do
     if test -e "/etc/systemd/system/$service" || test -L "/etc/systemd/system/$service"; then cp -a "/etc/systemd/system/$service" "$activation_backup/$service"; fi
     enabled="$(systemctl is-enabled "$service" 2>/dev/null)" || true
     case "$enabled" in
@@ -555,9 +580,9 @@ WORKSPACE_HOST_URL=https://leitbild.app
 WORKSPACE_MODULES=[{"moduleId":"world","internalBaseUrl":"http://127.0.0.1:4177","manifestPath":"/.well-known/workspace-module"},{"moduleId":"agents","internalBaseUrl":"http://127.0.0.1:3000","manifestPath":"/.well-known/workspace-module"},{"moduleId":"planning","internalBaseUrl":"http://127.0.0.1:3102","manifestPath":"/.well-known/workspace-module"}]
 EOF
   chmod 0600 /etc/leitbild/platform.env
-  for service in ${SERVICES.join(' ')}; do cp "$release_dir/apps/leitbild/deploy/$service" "/etc/systemd/system/$service"; done
+  for service in $services; do cp "$release_dir/apps/leitbild/deploy/$service" "/etc/systemd/system/$service"; done
   systemctl daemon-reload
-  for service in ${SERVICES.join(' ')}; do
+  for service in $services; do
     if test -f "$activation_backup/$service.enable-needed"; then
       touch "$activation_backup/$service.enable-changed"
       systemctl enable "$service"
@@ -566,10 +591,12 @@ EOF
 fi
 ln -s "$release_dir" "$next_link"
 mv -Tf "$next_link" ${shellQuote(CURRENT_LINK)}
-systemctl reset-failed ${SERVICES.join(' ')} || true
+systemctl reset-failed $services || true
 services_started=1
-systemctl restart ${SERVICES.join(' ')}
-for port in 3000 4177 3102 3100; do for attempt in $(seq 1 60); do curl -fsS -o /dev/null "http://127.0.0.1:$port/health" && break; sleep 1; done; curl -fsS -o /dev/null "http://127.0.0.1:$port/health"; done
+systemctl restart $services
+ports="3000 4177 3102 3100"
+if test "$with_sessions" -eq 1; then ports="$ports 4583"; fi
+for port in $ports; do for attempt in $(seq 1 60); do curl -fsS -o /dev/null "http://127.0.0.1:$port/health" && break; sleep 1; done; curl -fsS -o /dev/null "http://127.0.0.1:$port/health"; done
 # Verify effective process routing, Workspace access and release-owned knowledge.
 for module in world agents planning; do
   module_pid="$(systemctl show "leitbild-$module" --property=MainPID --value)"
@@ -579,6 +606,7 @@ for module in world agents planning; do
   fi
 done
 curl -fsS -o /dev/null http://127.0.0.1:3100/api/workspaces
+${sessionsAnswer()}
 if ! curl -fsS http://127.0.0.1:3100/api/knowledge/index | jq -e --arg revision ${shellQuote(knowledgeRevision)} '.revision == $revision and (.documents | length > 0)' > /dev/null; then
   echo "Knowledge publication does not match the release" >&2
   exit 1
@@ -632,7 +660,7 @@ fi
 if test ${install ? '1' : '0'} -eq 1; then
   # Provisioning is retained on activation failure; never remove application data.
   id -u ${SERVICE_USER} >/dev/null 2>&1 || useradd --system --home-dir /nonexistent --shell /usr/sbin/nologin ${SERVICE_USER}
-  install -d -o ${SERVICE_USER} -g ${SERVICE_USER} -m 0700 ${shellQuote(`${STATE_ROOT}/host`)} ${shellQuote(`${STATE_ROOT}/world`)} ${shellQuote(`${STATE_ROOT}/agents`)} ${shellQuote(`${STATE_ROOT}/planning`)}
+  install -d -o ${SERVICE_USER} -g ${SERVICE_USER} -m 0700 ${shellQuote(`${STATE_ROOT}/host`)} ${shellQuote(`${STATE_ROOT}/world`)} ${shellQuote(`${STATE_ROOT}/agents`)} ${shellQuote(`${STATE_ROOT}/planning`)} ${shellQuote(`${STATE_ROOT}/sessions`)}
   install -d -o root -g root -m 0755 ${shellQuote(DEPLOY_ROOT)}
   install -d -o root -g root -m 0755 /etc/leitbild
 fi

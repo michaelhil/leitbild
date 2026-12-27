@@ -1,6 +1,7 @@
 [Unit]
 Description=Leitbild host and workspace shell
-After=network-online.target leitbild-world.service leitbild-agents.service leitbild-planning.service
+# The server of the sessions is no requirement: where it is not installed or does not run, the Host serves all else.
+After=network-online.target leitbild-world.service leitbild-agents.service leitbild-planning.service leitbild-sessions.service
 Wants=network-online.target
 Requires=leitbild-world.service leitbild-agents.service leitbild-planning.service
 
@@ -12,13 +13,18 @@ WorkingDirectory=/opt/leitbild/current/apps/leitbild
 Environment=PORT=3100
 Environment=BIND_HOST=127.0.0.1
 Environment=WORKSPACE_HOST_HOME=/var/lib/leitbild/host
+# Used only with the key in host.env.
+Environment=SESSION_SERVER=http://127.0.0.1:4583
+Environment=AIS_SERVER=http://127.0.0.1:3000
 EnvironmentFile=/etc/leitbild/platform.env
+EnvironmentFile=-/etc/leitbild/host.env
 ExecStart=/opt/leitbild/runtime/bun run src/index.ts
 Restart=on-failure
 RestartSec=5s
-MemoryMax=256M
-CPUQuota=50%
-LimitNOFILE=4096
+# Every message and every open look of the new sessions goes through the Host, two sockets for each look.
+MemoryMax=1G
+CPUQuota=100%
+LimitNOFILE=65536
 UMask=0077
 NoNewPrivileges=true
 ProtectSystem=strict
