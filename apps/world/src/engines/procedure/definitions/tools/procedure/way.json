@@ -1,0 +1,19 @@
+{
+  "form": "definition/1",
+  "name": "tools/procedure/way",
+  "means": "One way on from a step. What has to be so for it are the checks it contains; without any, whoever confirms the step judges.",
+  "takes": ["tools/procedure/check"],
+  "parameters": {
+    "number": { "is": 1, "means": "where it comes among the ways, the least first" },
+    "label": { "is": "", "means": "when this way is the one" },
+    "because": { "is": "", "means": "the reason behind it" },
+    "to": { "sort": "name", "means": "the step it leads to; not set, the one with the next number" },
+    "goes on in": { "is": "", "means": "the other procedure it leads to; this one is at its end then" },
+    "ends": { "is": false, "means": "whether the procedure is at its end by this way" },
+    "one is enough": { "is": false, "means": "whether one check that is met is enough; else all of them are needed" }
+  },
+  "variables": {
+    "met": { "is": "not checked", "one of": ["not checked", "yes", "not yet", "no", "unknown"], "means": "whether its checks are met while the step is under way; left as it was when the step is over" }
+  },
+  "visuals": { "text": { "shows": { "label": "label", "met": "met" } } }
+}

@@ -1,0 +1,30 @@
+{
+  "form": "definition/1",
+  "name": "tools/procedure/step",
+  "means": "One step of a procedure: what to do in it, and the ways on from it, which are the components it contains. With no way it leads to the step with the next number.",
+  "takes": ["tools/procedure/way"],
+  "parameters": {
+    "number": { "is": 1, "means": "where it comes among the steps, the least first" },
+    "label": { "is": "", "means": "what the step is for" },
+    "does": { "sort": ["text"], "is": [], "means": "what is to be done, a line each" },
+    "cautions": { "sort": ["text"], "is": [], "means": "what to know before anything is done" }
+  },
+  "variables": {
+    "began at": { "sort": "number", "unit": "s", "means": "when it began last; not set before" },
+    "over at": { "sort": "number", "unit": "s", "means": "when it was confirmed; not set before" },
+    "done": { "sort": ["number"], "is": [], "means": "the lines that were marked as done, by their numbers, the first is 1" },
+    "way": { "is": "", "means": "the way that was chosen, by its name in the step" },
+    "why": { "is": "", "means": "why it was confirmed although something was open" },
+    "open": { "sort": ["text"], "is": [], "means": "what was open when it was confirmed" },
+    "confirmed from": { "sort": "name", "means": "the role it was confirmed from; not set before" }
+  },
+  "actions": {
+    "mark": { "means": "mark a line as done, or as not done after all", "with": {
+      "line": { "sort": "number", "limits": [1, 100], "means": "the number of the line, the first is 1" },
+      "done": { "is": true, "means": "whether it is done" } } },
+    "confirm": { "means": "confirm the step, and go on from it", "with": {
+      "way": { "is": "", "means": "the way on, by its name in the step, where the step has any" },
+      "why": { "is": "", "means": "why, where a line is not marked or a check of the way is not met" } } }
+  },
+  "visuals": { "text": { "shows": { "label": "label", "done": "done", "way": "way", "why": "why" } } }
+}

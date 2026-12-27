@@ -1,0 +1,21 @@
+{
+  "form": "definition/1",
+  "name": "tools/procedure/check",
+  "means": "One check: it reads one variable of the one component it is connected with, and says whether that is as it has to be.",
+  "parameters": {
+    "label": { "is": "", "means": "what is checked, in words" },
+    "variable": { "sort": "text", "means": "the variable it reads of the component it is connected with" },
+    "unit": { "is": "", "means": "the unit of that variable, for whoever reads" },
+    "at least": { "sort": "number", "means": "the variable is this or more" },
+    "at most": { "sort": "number", "means": "the variable is this or less" },
+    "is true": { "sort": "true or false", "means": "the variable is true, or is false" },
+    "is text": { "sort": "text", "means": "the variable is this text" },
+    "for": { "is": 0, "unit": "s", "limits": [0, 86400], "means": "for how long on end it has to be so" }
+  },
+  "variables": {
+    "reads": { "sort": "data", "means": "what it read last, under is; not set where nothing could be read" },
+    "so since": { "sort": "number", "unit": "s", "means": "since when it is as it has to be; not set while it is not" },
+    "met": { "is": "unknown", "one of": ["yes", "not yet", "no", "unknown"], "means": "whether it is met; not yet: it is so, and not for long enough" }
+  },
+  "visuals": { "text": { "shows": { "label": "label", "reads": "reads", "met": "met" } } }
+}

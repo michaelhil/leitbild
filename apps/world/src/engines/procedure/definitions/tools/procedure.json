@@ -1,0 +1,28 @@
+{
+  "form": "definition/1",
+  "name": "tools/procedure",
+  "means": "A written procedure that is worked through step by step: each step it contains is done and confirmed from a role, and it goes on by the way that was chosen. It reads what its steps check, and changes nothing of what it reads.",
+  "engine": { "code": "procedure", "moves": ["tools/procedure/step", "tools/procedure/way", "tools/procedure/check"] },
+  "takes": ["tools/procedure/step"],
+  "parameters": {
+    "label": { "is": "Procedure", "means": "what it is called where it is shown" },
+    "source": { "is": "", "means": "where its text comes from, and under what terms" },
+    "applies": { "is": "", "means": "what it was written for, and what it is not for" }
+  },
+  "variables": {
+    "progress": { "is": "not begun", "one of": ["not begun", "under way", "at its end", "stopped"], "means": "how far it is" },
+    "step": { "sort": "name", "means": "the step it is in; not set while it is not under way" },
+    "began at": { "sort": "number", "unit": "s", "means": "when it was begun last; not set before" },
+    "over at": { "sort": "number", "unit": "s", "means": "when it came to its end or was stopped; not set before" },
+    "goes on in": { "is": "", "means": "the other procedure to go on in, where the way chosen last says one" },
+    "why": { "is": "", "means": "why it was stopped" }
+  },
+  "actions": {
+    "begin": { "means": "begin it at its first step, anew where it was worked through before" },
+    "stop": { "means": "leave it before its end", "with": { "why": { "sort": "text", "means": "why" } } }
+  },
+  "visuals": {
+    "text": { "shows": { "label": "label", "progress": "progress", "step": "step", "goes on in": "goes on in" } },
+    "panel": { "code": "procedure", "opens": "by itself", "shows": { "label": "label", "progress": "progress", "step": "step", "goes on in": "goes on in", "why": "why", "applies": "applies", "source": "source" } }
+  }
+}
