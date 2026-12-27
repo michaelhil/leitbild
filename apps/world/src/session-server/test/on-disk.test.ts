@@ -33,6 +33,17 @@ test('an agent sees the definitions for all, its own, and those that are for it 
   expect(await names('one', { name: 'session/abc/d' })).toBe('name')
 })
 
+test('every list says what a definition means, and what the whole one says of a session (86)', async () => {
+  const say = (name: string, more: object): Promise<unknown> => place.write(`said/${name}.json`, JSON.stringify({ form: 'definition/1', name, means: `${name}.`, ...more }))
+  await say('crossing', { session: { time: 60, speed: 2 } }); await say('crossing/night', { of: 'crossing', session: { speed: 4 } })
+  const definitions = await definitionsOnDisk(join(place.folder, 'data'), [join(place.folder, 'said')])
+  const seen = async (sent: object): Promise<unknown> => (await lookAtDefinitions(definitions, 'one', { do: 'look at definitions', ...sent }, 9) as { seen?: unknown }).seen
+  const crossing = { means: 'crossing.', session: { time: 60, speed: 2 } }, night = { name: 'crossing/night#1', means: 'crossing/night.', session: { time: 60, speed: 4 } }
+  expect(await seen({})).toEqual([{ name: 'crossing', ...crossing }, { name: 'try' }])
+  expect(await seen({ word: 'crossing' })).toEqual([{ name: 'crossing#1', ...crossing }, night])
+  expect(await seen({ name: 'try' })).toEqual([{ name: 'try/lamp#1', means: 'A lamp.' }])
+})
+
 test('a session that rested for seven days is gone, with all under its name', async () => {
   const running = await start(join(place.folder, 'server'))
   for (const name of ['old', 'new']) { await running.definitions.write(kept(`session/${name}`)); await running.definitions.write(kept(`session/${name}/before`)) }

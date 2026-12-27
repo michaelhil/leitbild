@@ -4,13 +4,12 @@
 
 import { randomBytes } from 'node:crypto'
 import {
-  type Answer, type Data, type Definition, type EngineCode, type FileForm, type Given, type Later, type Limits, type Listed, type LogLines, type LookMessage, type Named, type Proven, type RealTime,
+  type Answer, type Data, type Definition, type Definitions, type EngineCode, type FileForm, type Given, type Later, type Limits, type Listed, type LogLines, type LookMessage, type Named, type Proven, type RealTime,
   type Refused, type RequestMessage, type Session, type Use, checkMessage, isFor, listedFrom, no, readDefinitionName, startSession,
 } from '@leitbild/scenario'
 import type { DefinitionsHeld } from '../scenarios/store.ts'
 import type { ServerLimits } from './limits.ts'
 import { lookAtDefinitions, noDefinition, seenBy } from './look-at-definitions.ts'
-import { type WritesWhileRunning, writesWhileRunning } from './write-while-running.ts'
 
 export type SessionsGiven = {
   readonly definitions: DefinitionsHeld
@@ -50,10 +49,8 @@ type Known = {
   held?: Promise<Session> | undefined
   /** How many messages it has not answered yet, and what is open: each until its signal says that the agent is gone. */
   busy: number; readonly open: Set<AbortSignal>
-  /** How many requests are held open in it. */
-  steered: number
-  /** How it is written while it runs, and when it last was, went on or started. */
-  writes?: WritesWhileRunning; writtenAt: number
+  /** When it was last written, went on or started; as what it was last written, and whether it is written now while it runs. */
+  writtenAt: number; last?: { readonly at: string; readonly name: string } | undefined; isWriting?: boolean
   /** When an agent last came, and up to when real time has passed in it. */
   came: number; passedTo: number
   passing: boolean
@@ -84,7 +81,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   const { definitions, limits, now, tell } = given, known = new Map<string, Known>()
   let stopping = false
   const know = (name: string, by: string): Known => {
-    const one: Known = { name, by, busy: 0, open: new Set(), steered: 0, writtenAt: now(), came: now(), passedTo: now(), passing: false }
+    const one: Known = { name, by, busy: 0, open: new Set(), writtenAt: now(), came: now(), passedTo: now(), passing: false }
     known.set(name, one)
     return one
   }
@@ -99,13 +96,27 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   }
 
   const realTime: RealTime = { now, after: given.after, 'an engine has': limits.engineHas }
+  /** Where nothing passed in a session that runs since it was last written, it is not written again: its time and its last line say so. */
+  const writingFor = (one: Known): Definitions => ({
+    ...definitions,
+    write: async definition => {
+      // What an agent keeps of it is written by this way too.
+      if (!definition.name.startsWith('session/')) return definitions.write(definition)
+      const at = `${definition.session?.time} ${definition.written?.at(-1)?.n}`
+      if (one.isWriting && one.last?.at === at) return one.last.name
+      const name = await definitions.write(definition)
+      one.last = { at, name }
+      return name
+    },
+  })
   const begin = async (one: Known, who: Proven, scenario: string): ReturnType<typeof startSession> => {
-    const { name } = one, writes = writesWhileRunning(definitions), logs = given.logs(name)
+    const { name } = one, logs = given.logs(name)
+    one.last = undefined
     const started = await startSession({
-      definitions: writes.definitions, code: given.code, files: given.files, logs, name, by: toPackage(who), scenario, limits: given.sessionLimits, 'real time': realTime,
+      definitions: writingFor(one), code: given.code, files: given.files, logs, name, by: toPackage(who), scenario, limits: given.sessionLimits, 'real time': realTime,
     })
     if (started.session === undefined) logs.drop()
-    one.writes = writes, one.writtenAt = one.passedTo = now()
+    one.writtenAt = one.passedTo = now()
     return started
   }
 
@@ -162,9 +173,8 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     one.busy += 1, one.came = now()
     try {
       if (sent.open === true && until !== undefined && !until.aborted && !one.open.has(until)) {
-        const steers = sent.do === 'request' ? 1 : 0
-        one.open.add(until), one.steered += steers
-        until.addEventListener('abort', () => { one.open.delete(until), one.steered -= steers, one.came = now() }, { once: true })
+        one.open.add(until)
+        until.addEventListener('abort', () => { one.open.delete(until), one.came = now() }, { once: true })
       }
       return await (await heldOf(one, who)).send(toPackage(who), sent, told, until)
     } catch (failure) {
@@ -213,14 +223,15 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
 
   /** The session that is to be written now: the one that was not for longest, if that is long enough. */
   const toWrite = (all: readonly Known[]): Known | undefined => {
-    const [first] = all.filter(one => one.steered === 0).sort((a, b) => a.writtenAt - b.writtenAt)
+    const [first] = [...all].sort((a, b) => a.writtenAt - b.writtenAt)
     return first !== undefined && !stopping && now() - first.writtenAt >= limits.writtenEvery ? first : undefined
   }
   /** What ran since is at most what is lost when the server ends hard. A disk that takes nothing holds up no session: it is told, and tried again in its turn. */
   const write = async (one: Known, session: Session): Promise<void> => {
-    one.writtenAt = now()
-    try { await one.writes!.write(session) }
+    one.writtenAt = now(), one.isWriting = true
+    try { await session.write() }
     catch (failure) { tell(`the session ${one.name} runs, and could not be written: ${String(failure)}`) }
+    finally { one.isWriting = false }
   }
   /** Real time passes in one session. Engines slower than the time make it run slower, and hold up no other session. */
   const passIn = async (one: Known, isWritten: boolean): Promise<void> => {

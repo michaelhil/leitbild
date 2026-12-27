@@ -1,6 +1,6 @@
 // A look at definitions, answered by whoever holds them: those for all, the agent's own, and those of other agents that are for it (9, 70, 86).
 
-import { type Answer, type Data, type Definition, type LookAtDefinitionsMessage, type Named, type Refused, isFor, no, readDefinitionName } from '@leitbild/scenario'
+import { type Answer, type Data, type Definition, type SessionForm, type LookAtDefinitionsMessage, type Named, type Refused, isFor, no, readDefinitionName } from '@leitbild/scenario'
 import type { DefinitionsHeld } from '../scenarios/store.ts'
 
 /** The definitions under a name that the agent may see, each read. */
@@ -17,23 +17,37 @@ const wordsOf = ({ name, of = '', means, parameters }: Definition): string => {
   return `${name}\n${of}\n${means}\n${typeof label === 'string' ? label : ''}`.toLowerCase()
 }
 
+/** What the whole definition says under `session`: its own, over that of what it is of (7). It tells what is meant to be started. */
+const sessionOf = async (definitions: DefinitionsHeld, keeper: string, { name, of, session }: Definition, above: readonly string[] = []): Promise<SessionForm | undefined> => {
+  const base = of === undefined || above.includes(of) ? undefined : await definitions.read(definitions.find(of) ?? of)
+  const below = base && isFor(base, keeper) ? await sessionOf(definitions, keeper, base, [...above, name]) : undefined
+  return below === undefined ? session : { ...below, ...session }
+}
+
 export const lookAtDefinitions = async (definitions: DefinitionsHeld, keeper: string, sent: LookAtDefinitionsMessage, listed: number): Promise<Answer> => {
   const { name, word } = sent, found = name === undefined ? undefined : definitions.find(name)
   if (found !== undefined && word === undefined) {
     const one = await definitions.read(found)
     return one !== undefined && isFor(one, keeper) ? { done: true, seen: one } : noDefinition(name!)
   }
+  const plain = (definition: Definition): string => readDefinitionName(definition.name)!.name
+  const listedAs = async (definition: Definition, as = definition.name): Promise<Named<Data>> => {
+    const session = await sessionOf(definitions, keeper, definition)
+    return { name: as, means: definition.means, ...(session === undefined ? {} : { session }) }
+  }
   let all = await seenBy(definitions, keeper, name ?? '')
   if (word !== undefined) {
     const words = word.toLowerCase().split(/\s+/).filter(each => each !== '')
     all = all.filter(definition => { const text = wordsOf(definition); return words.every(each => text.includes(each)) })
     if (all.length === 0) return { done: true, seen: [], told: `No definition for you has ${words.length > 1 ? 'all these words' : 'this word'}. Look for fewer, or for another.` }
-  } else if (name === undefined) return { done: true, seen: [...new Set(all.map(definition => definition.name.split('/')[0]!))].map(first => ({ name: first })) }
+  } else if (name === undefined) {
+    const firsts = [...new Set(all.map(definition => plain(definition).split('/')[0]!))]
+    return { done: true, seen: await Promise.all(firsts.map(async first => { const one = all.find(each => plain(each) === first); return one === undefined ? { name: first } : listedAs(one, first) })) }
+  }
   if (name !== undefined && all.length === 0) return noDefinition(name)
-  const plain = (definition: Definition): string => readDefinitionName(definition.name)!.name
   const left = sent.after === undefined ? all : all.filter(definition => plain(definition) > sent.after!), told = left.slice(0, listed)
   return {
-    done: true, seen: told.map((definition): Named<Data> => ({ name: definition.name, means: definition.means })),
+    done: true, seen: await Promise.all(told.map(definition => listedAs(definition))),
     ...(left.length > told.length ? { cut: { after: plain(told.at(-1)!) } } : {}),
   }
 }
