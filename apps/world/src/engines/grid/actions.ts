@@ -1,5 +1,4 @@
-// What may be requested of the components of a grid, as the orders the law carries out. The law refuses with its reason what cannot be;
-// a refusal changes nothing.
+// What may be requested of the components of a grid, as the orders the law carries out. The law refuses with its reason what cannot be.
 import type { Data, Named } from '@leitbild/scenario'
 import type { CommandEnvelope } from '../../core/model/index.ts'
 import { applyGridCommand } from '../../plugins/electric-grid/runtime/apply-command.ts'
@@ -63,7 +62,7 @@ export const alarmOrder = (grid: Grid, action: string, { alarms, seconds, why }:
     told: { acknowledge: 'They are acknowledged.', shelve: 'They are shelved.', unshelve: 'They are no longer shelved.' }[action]! }
 }
 
-/** Carries an order out. It fails with the law's reason, and then nothing is changed. */
+/** Carries an order out. It fails with the law's reason. */
 export const carryOutOn = (grid: Grid, { kind, payload }: Ordered): void => {
   // The law reads only these two of what its old callers sent.
   const answer = applyGridCommand(grid, { kind, payload } as unknown as CommandEnvelope)

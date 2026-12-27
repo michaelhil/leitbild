@@ -121,11 +121,14 @@ export const engine: EngineCode = first => {
         const tells = request.action === 'leaves out' ? LEAVES_OUT : await (request.action === 'try remedies' ? remedied : screened)(grid, { byName, nameById: parts.nameById }, sent)
         return { done: true, tells }
       }
-      const on = request.tried ? copied(started, grid, read.computedTo) : grid, order = ordered(on, request)
+      // On a copy, which takes the grid's place once all of it is worked out: whatever fails leaves the grid as it was.
+      const on = copied(started, grid, read.computedTo), order = ordered(on, request)
       if (order === undefined) return refused(`it carries out no "${request.action}" of ${inside(request.component)}`)
       carryOutOn(on, order)
       step(on, 0, hourAt(started, read.computedTo))
-      return { done: true, told: order.told, variables: changed(variablesOf(on, parts), request.tried !== true) }
+      const variables = changed(variablesOf(on, parts), request.tried !== true)
+      if (!request.tried) grid = on
+      return { done: true, told: order.told, variables }
     } catch (fault) { return refused(inWords(words(fault))) }
   }
   return { compute, carryOut, carries: read => ({ [read.engine]: { carried: packed(grid, read.computedTo) } }) }

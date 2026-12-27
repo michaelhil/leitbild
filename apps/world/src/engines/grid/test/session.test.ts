@@ -1,6 +1,7 @@
 // The grid in a session in memory: what a person or an AI sees and requests, and that it goes on as it was.
-import { afterAll, expect, test } from 'bun:test'
+import { afterAll, expect, spyOn, test } from 'bun:test'
 import { checkEngine, type Data, definitionsInMemory, type EngineCode, type Named } from '@leitbild/scenario'
+import * as solver from '../../../plugins/electric-grid/runtime/solver.ts'
 import { CODE, onDisk, sooner, start } from './start.ts'
 
 const disk = await onDisk(), { definitions } = disk
@@ -84,10 +85,17 @@ test('an order that the law refuses leaves the grid as it was', async () => {
     expect(await act('/', 'keep', { as: `agent/one/${as}`, means: 'For a test.' })).toMatchObject({ done: true })
     return (await definitions.read(`agent/one/${as}`))!.contains!.engineering!.variables!.carried
   }
-  const before = await held('before'), shown = await at(unit)
+  const before = await held('before'), shown = await at(unit), line = `${g}/lines/osm-ac345cb49df196e1`
   expect(before).toBeObject()
   for (const [component, action, sent] of [[unit, 'dispatch', { to: 9000 }], [unit, 'reset', {}], [`${g}/loads/site-yara-porsgrunn`, 'shed', { to: 20 }], [`${g}/lines/osm-ac345cb49df196e1`, 'close', {}], [`${g}/links/nordlink`, 'order', { power: 90_000 }], [`${g}/alarms`, 'acknowledge', { alarms: ['none'] }]] as const)
     expect(await act(component, action, sent as Named<Data>)).toMatchObject({ done: false, because: 'engine' })
+  // The law takes the order, and then the sums fail.
+  const { advanceGrid } = solver, sums = spyOn(solver, 'advanceGrid').mockImplementation((grid, ...more) => {
+    if ([...grid.branches].some(([id, { state }]) => id.endsWith('ac345cb49df196e1') && state !== 'closed')) throw new Error('the sums fail')
+    advanceGrid(grid, ...more)
+  })
+  try { expect(await act(line, 'open')).toMatchObject({ done: false, because: 'engine', why: expect.stringContaining('the sums fail') }) } finally { sums.mockRestore() }
+  expect(await at(line)).toMatchObject({ is: 'closed' })
   expect(await at(unit)).toEqual(shown); expect(await held('after')).toEqual(before)
 }, 30_000)
 
