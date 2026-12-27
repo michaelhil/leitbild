@@ -51,5 +51,8 @@ export const unitSaveSchema = z.object({
 }).strict()
 export type UnitSave = z.infer<typeof unitSaveSchema>
 
+/** What a save meets that this plant cannot run on from. */
+export const anotherVersion = 'This save is of another version of LFR-01, so it cannot run on. Start the scene anew.'
+
 export const lfrStateSchema = z.object({ schemaVersion: z.literal(1), units: z.array(unitSaveSchema) }).strict()
 export type LfrState = z.infer<typeof lfrStateSchema>
