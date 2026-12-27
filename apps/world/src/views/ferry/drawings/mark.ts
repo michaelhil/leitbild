@@ -1,5 +1,6 @@
-// The plain mark: a round disc with the `symbol` and the `colour` the visual names, and the component's name. It follows two names
-// under `shows`, where the visual has them: `heading`, in degrees from true north, as a pointer; and `line`, as a way on the map.
+// The plain mark: a round disc with the `symbol` and the `colour` the visual names, and the component's name. It follows three
+// names under `shows`, where the visual has them: `label`, in place of the name; `heading`, in degrees from true north, as a pointer;
+// and `line`, as a way on the map.
 import { Marker } from '@shared/map'
 import { glide } from '../glide.ts'
 import type { DrawingCode } from '../map.ts'
@@ -18,16 +19,16 @@ export const draw: DrawingCode = (ground, chosen) => {
   const symbol = mark.querySelector('svg')!, label = mark.querySelector('span')!, pointer = mark.querySelector('i')!
   let on = false
   return {
-    show: ({ name, visual, follows: { heading, line }, at }) => {
+    show: ({ name, visual, follows: { label: text, heading, line }, at }) => {
       const colour = typeof visual.colour === 'string' ? visual.colour : COLOUR
       glides.to(at)
       if (!on) {
         void symbols().then(all => { symbol.innerHTML = all.get(String(visual.symbol)) ?? '' })
-        label.textContent = name.slice(name.lastIndexOf('/') + 1)
         marker.addTo(ground.map)
         mark.setAttribute('aria-label', name)
         on = true
       }
+      label.textContent = typeof text === 'string' ? text : name.slice(name.lastIndexOf('/') + 1)
       mark.style.setProperty('--mark', colour)
       pointer.hidden = typeof heading !== 'number'
       if (typeof heading === 'number') pointer.style.transform = `rotate(${heading}deg)`

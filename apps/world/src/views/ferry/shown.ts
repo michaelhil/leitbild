@@ -2,8 +2,8 @@
 import type { Definition, Line, Seen } from '@leitbild/scenario'
 import type { Watch } from '../client.ts'
 import type { Held } from '../held.ts'
-import { dataOf, followed, visualOf } from '../visuals.ts'
-import { type LonLat, type Shown, isLonLat } from './map.ts'
+import { type LonLat, dataOf, followed, isLonLat, visualOf } from '../visuals.ts'
+import type { Shown } from './map.ts'
 
 /** Everything the roles see, once each: a component that two roles see is one component. */
 export const seenBy = (watches: readonly Watch[]): ReadonlyMap<string, Held> => new Map(watches.flatMap(watch => [...watch.components]))
@@ -15,14 +15,16 @@ export const onMap = (all: ReadonlyMap<string, Held>, definitions: ReadonlyMap<s
     const visual = visualOf(definitions.get(held.of ?? ''), 'map'), at: unknown = dataOf(held, 'at')
     return visual === undefined || held.role !== undefined || !isLonLat(at) ? [] : [{ name: held.name, visual, follows: followed(visual, held), at }]
   })
-/** How the view opens from a role (111), where the role's visual for the map says it. */
-export const opensFrom = (definition: Definition | undefined): (LonLat & { readonly up?: number }) | undefined => {
-  const opens: unknown = visualOf(definition, 'map')?.opens
+/** How the view opens from a role (111): its visual for the map says `opens`, or names under `shows` the parameter that does. */
+export const opensFrom = (role: Held, definition: Definition | undefined): (LonLat & { readonly up?: number }) | undefined => {
+  const visual = visualOf(definition, 'map'), opens: unknown = visual === undefined ? undefined : followed(visual, role).opens ?? visual.opens
   return isLonLat(opens) ? opens : undefined
 }
 
 /** An action that may be requested now, and the role to request it from. */
 export type Requestable = { readonly action: string; readonly from: string }
+/** The role that may change "/", and which actions of the session it may request there. */
+export type ToChange = { readonly from: string; readonly may: readonly string[] }
 /** What may be requested of one component, from each role that was asked: an action that two roles may request is offered once,
  *  from the later one, which is the one taken last. */
 export const requestable = (looks: readonly { readonly from: string; readonly seen: Seen }[]): readonly Requestable[] =>

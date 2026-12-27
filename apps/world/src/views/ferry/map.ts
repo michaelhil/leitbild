@@ -2,11 +2,11 @@
 // drawings/, found by its name (110); a component whose visual names none gets the plain mark.
 import { createBaseMap, type MapLibreMap } from '@shared/map'
 import type { Data, Visual } from '@leitbild/scenario'
+import type { LonLat } from '../visuals.ts'
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 
 /** A component as a drawing is told it: its visual, what the picture follows now, and where it is on the earth. */
 export type Shown = { readonly name: string; readonly visual: Visual; readonly follows: { readonly [name: string]: Data }; readonly at: LonLat }
-export type LonLat = { readonly lon: number; readonly lat: number }
 export type Drawing = { show(shown: Shown): void; takeAway(): void }
 /** What a drawing draws on. `styled` calls once the map takes lines and areas; a mark needs not wait for it. */
 export type Ground = { readonly map: MapLibreMap; readonly styled: (does: () => void) => void }
@@ -19,7 +19,6 @@ export const drawingOf = (visual: Visual): DrawingCode | undefined => {
   return typeof name === 'string' && Object.hasOwn(drawings, name) ? drawings[name] : undefined
 }
 
-export const isLonLat = (x: unknown): x is LonLat => typeof x === 'object' && x !== null && typeof (x as LonLat).lon === 'number' && typeof (x as LonLat).lat === 'number'
 /** How near the map is to be seen, for an eye so many metres `up`: the picture is as wide as that eye would see. */
 const zoomFrom = (up: number, lat: number, height: number): number => Math.log2((1.5 * height * 40_075_016 * Math.cos(lat * Math.PI / 180)) / (512 * up))
 

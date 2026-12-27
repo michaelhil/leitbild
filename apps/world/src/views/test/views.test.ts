@@ -2,9 +2,10 @@
 // give it back. And what the client does by itself: it holds a look, applies what differs, opens a broken look again.
 import { expect, test } from 'bun:test'
 import { type Answer, type Done, type Message, type Use, definitionsInMemory } from '@leitbild/scenario'
-import { type Told, type Transport, type Watch, createClient, namesIn } from '../client.ts'
+import { type Told, type Transport, type Watch, createClient, mineIn, namesIn } from '../client.ts'
 import { allIn, between, laidOver } from '../held.ts'
 import { createTextView } from '../text-view.ts'
+import { onMap, opensFrom } from '../ferry/shown.ts'
 import { lineInWords, timeInWords } from '../visuals.ts'
 import { definitions, sea } from './ferry.ts'
 import { sessionsInMemory } from './in-memory.ts'
@@ -72,6 +73,36 @@ test('a text sails the same ferry: what a page can do, a text can do', async () 
   expect(await view.enter('go north')).toContain('You have no role')
 })
 
+test('a person keeps a session, goes on from what was kept, starts a copy and ends it', async () => {
+  const { sessions, client, session } = await begin(), mine = async () => mineIn(await client.mine()), as = 'agent/one/under way'
+  await session.request(undefined, DESK, 'take')
+  expect(await mine()).toEqual({ sessions: [{ name: 'try-1', scenario: 'sea/horten-moss#1', is: 'running', roles: [DESK] }], kept: [], under: 'agent/one' })
+  const desk = await watched(session, DESK)
+  await sessions.pass(100)
+  const at = variable(desk, 'at'), speed = variable(desk, 'speed')
+  expect(await session.request(DESK, '/', 'keep', { as, means: 'On its way.' })).toMatchObject({ done: true, seen: [{ name: `${as}#1` }] })
+  expect((await mine()).kept).toEqual([{ name: `${as}#1`, means: 'On its way.' }])
+  await sessions.pass(100)
+  expect(variable(desk, 'at')).not.toEqual(at)
+  expect(await session.request(DESK, '/', 'set', { of: `${as}#1` })).toMatchObject({ done: true })
+  expect([desk.is, desk.time, variable(desk, 'speed')]).toEqual(['open', 100, speed])
+
+  const copy = await client.start(`${as}#1`) as Done
+  expect((await mine()).sessions.map(each => [each.name, each.roles])).toEqual([['try-1', [DESK]], [copy.session!, []]])
+  expect(await session.request(undefined, '/', 'end')).toMatchObject({ done: true })
+  await sessions.pass(5)
+  expect(desk.is).toBe('over')
+  expect((await mine()).sessions.map(each => each.name)).toEqual([copy.session!])
+})
+
+test('a mark follows a label, and the map opens where a parameter of the role says', async () => {
+  const { client, session } = await begin()
+  await session.request(undefined, DESK, 'take')
+  const all = (await watched(session, DESK)).components, ship = all.get(SHIP)!, desk = all.get(DESK)!, [of, role] = [await client.definition(ship.of!), await client.definition(desk.of!)]
+  expect(onMap(all, new Map([[ship.of!, of!]]))).toMatchObject([{ name: SHIP, follows: { label: 'The Horten ferry', heading: 84 } }])
+  expect(opensFrom(desk, role)).toEqual({ lon: 10.571, lat: 59.415, up: 24000 })
+})
+
 test('what an answer says that differs is laid over what is held', () => {
   const before: Use = { of: 'a/plant#1', contains: { a: { of: 'a/pump#1', parameters: { load: 1, of: 2 }, variables: { flow: 1, on: true }, connected: ['b'] }, b: { of: 'a/bus#1' } } }
   const now = laidOver(before, { contains: { a: { variables: { flow: 2 }, parameters: { load: null } }, b: null, c: { of: 'a/bus#1' } } })
@@ -108,6 +139,18 @@ test('a broken look is opened again from the last line, and the view is told wha
   expect(told.at(-1)).toMatchObject({ came: ['/a/c'], went: ['/a/b'], written: [{ n: 5 }] })
   open[1]!.told({ done: false, why: 'The role is gone.', instead: 'Take it again.', because: 'role' })
   expect([watch.is, watch.why, open[1]!.closed, watch.components.size]).toEqual(['over', 'The role is gone.', true, 0])
+})
+
+test('a first answer in several is told once, whole, and nothing is sent for the rest', async () => {
+  const { sent, open, client } = byHand(() => ({ done: true, seen: [{ name: '/a' }], n: 1, time: 0 })), told: Told[] = []
+  const watching = client.session('s').watch('/desk', each => told.push(each))
+  await settle()
+  open[0]!.told({ done: true, seen: { name: '/a', contains: { b: { of: 'x/y#1' } } }, written: [{ n: 2, time: 0, component: '/a', variables: { on: true } }], n: 3, time: 1, cut: { after: 'b' } })
+  expect(told).toEqual([])
+  open[0]!.told({ done: true, seen: { name: '/a', contains: { c: { of: 'x/y#1' } } }, written: [{ n: 3, time: 1, component: '/a', variables: { on: false } }], n: 3, time: 1 })
+  expect(told).toMatchObject([{ came: ['/a', '/a/b', '/a/c'], written: [{ n: 2 }, { n: 3 }] }])
+  expect([...(await watching as Watch).components.keys()]).toEqual(['/a', '/a/b', '/a/c'])
+  expect(sent.length).toBe(1)
 })
 
 test('a request that did not get through is sent again under its name; requests go in the order given', async () => {

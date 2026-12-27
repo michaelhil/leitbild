@@ -1,7 +1,8 @@
 // A way on the map: a dashed line through the points of data as `{"points": [{"at": {"lon", "lat"}, "berth": {"name"}}]}`, and the names of its berths.
 import { Marker } from '@shared/map'
 import type { Data } from '@leitbild/scenario'
-import { type Ground, type LonLat, isLonLat } from './map.ts'
+import { type LonLat, isLonLat } from '../visuals.ts'
+import type { Ground } from './map.ts'
 
 type Point = { readonly at: LonLat; readonly berth?: { readonly name?: string } }
 const pointsOf = (line: Data | undefined): readonly Point[] => {

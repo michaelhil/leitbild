@@ -1,5 +1,5 @@
 // A mark glides from where it was drawn to where it is told, within a second. What is drawn between two tellings is no variable.
-import type { LonLat } from './map.ts'
+import type { LonLat } from '../visuals.ts'
 
 /** Farther than this in one telling, in degrees, a mark is set down and does not glide: the time ran fast, or it began anew. */
 const FAR = 0.02

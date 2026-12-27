@@ -4,7 +4,7 @@
 //
 // It reaches the server through a port, so that a test runs it on a session in memory. It makes no time and no names itself.
 
-import type { Answer, AnswerFault, Data, Definition, Done, Line, LookMessage, Message, Named, Refused, RequestMessage, Seen, Use } from '@leitbild/scenario'
+import type { Answer, AnswerFault, Data, Definition, Done, Line, Listed, LookMessage, Message, Named, Refused, RequestMessage, Seen, Use } from '@leitbild/scenario'
 import { type Changes, type Held, allIn, between, laidOver } from './held.ts'
 
 /** What stays open, until it is closed. */
@@ -155,17 +155,8 @@ export const createClient = ({ transport, wait, newName }: Given): Client => {
         if (written.length > 0) held.lines = [...held.lines, ...written].sort((a, b) => a.n - b.n).slice(-HOLDS)
         return written
       }
-      /** Lines that were cut: the oldest came, and `after` is the number of the last of them (forms 11).
-       *  MODEL: 11 does not say how an open look is cut where the components are too many for one answer; here only lines are asked for again. */
-      const restOf = async (component: string, after: string): Promise<void> => {
-        if (!/^\d+$/.test(after) || held.closed) return
-        const answer = await send({ do: 'look', session: name, from, component, since: Number(after) })
-        if (!answer.done || held.closed) return
-        tell(writes(answer.written))
-        if (answer.cut !== undefined && answer.cut.after !== after) await restOf(component, answer.cut.after)
-      }
       const open = (place: Place, tries: number, opened: () => void): void => {
-        let first = true
+        let first = true, came: readonly Line[] = []
         place.is = 'open'
         const broken = (why: string): void => {
           if (held.closed || place.is !== 'open') return
@@ -189,9 +180,12 @@ export const createClient = ({ transport, wait, newName }: Given): Client => {
           if (answer.seen !== undefined) { const { name: _, ...said } = answer.seen as Seen; place.use = laidOver(first ? undefined : place.use, said) }
           first = false, tries = 0, delete place.why
           held.time = answer.time ?? held.time, held.n = Math.max(held.n, answer.n ?? 0), place.faults = answer.faults ?? place.faults
-          tell(writes(answer.written))
+          came = [...came, ...writes(answer.written)]
+          // An answer too long for one comes in several, each but the last with `cut`: the view is told when all of it is here (forms 11).
+          if (answer.cut !== undefined) return
+          tell(came)
+          came = []
           opened()
-          if (answer.cut !== undefined) void restOf(place.name, answer.cut.after)
         }, broken)
         place.close = close
         if (held.closed || place.is !== 'open') place.close()
@@ -237,6 +231,16 @@ export const createClient = ({ transport, wait, newName }: Given): Client => {
   }
 
   return { definition, session, start: scenario => send({ do: 'start', scenario }, 1), mine: () => whole({ do: 'look' }), definitions: (look = {}) => whole({ do: 'look at definitions', ...look }) }
+}
+
+/** The answer to `mine`, taken apart: the sessions with the roles the agent has in each, what it kept, and the name it keeps under. */
+export type Mine = { readonly sessions: readonly Listed[]; readonly kept: readonly { readonly name: string; readonly means: string }[]; readonly under?: string }
+export const mineIn = (answer: Answer): Mine => {
+  const all = answer.done && Array.isArray(answer.seen) ? answer.seen as readonly (Listed | { readonly name: string; readonly means: string })[] : []
+  return {
+    sessions: all.filter(each => 'is' in each), kept: all.filter(each => 'means' in each),
+    ...(answer.done && answer['keeps under'] !== undefined ? { under: answer['keeps under'] } : {}),
+  }
 }
 
 /** What an answer says to whoever reads. */

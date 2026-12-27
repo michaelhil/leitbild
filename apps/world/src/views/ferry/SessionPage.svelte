@@ -1,18 +1,19 @@
 <script lang="ts">
-  import { type Answer, type Data, type Definition, type Named } from '@leitbild/scenario'
-  import { type Client, type InSession, type Watch, saidBy, seenIn } from '../client.ts'
+  import type { Answer, Data, Definition, Named, SessionForm } from '@leitbild/scenario'
+  import { type Client, type InSession, type Watch, mineIn, saidBy, seenIn } from '../client.ts'
   import { lineInWords, timeInWords } from '../visuals.ts'
   import ComponentCard from './ComponentCard.svelte'
   import { type FerryMap, createFerryMap } from './map.ts'
-  import { linesOf, onMap, opensFrom, seenBy } from './shown.ts'
+  import OwnSession from './OwnSession.svelte'
+  import { type ToChange, linesOf, onMap, opensFrom, seenBy } from './shown.ts'
 
   /** One session: its map, its roles to take and to leave, a card for each component with a visual, and what was written down. */
-  const { client, session, map: style }: { readonly client: Client; readonly session: InSession; readonly map: string } = $props()
+  const { client, session, map: style, goes }: { readonly client: Client; readonly session: InSession; readonly map: string; readonly goes: (session?: string) => void } = $props()
   let roles = $state.raw<readonly { name: string; for: string }[]>([]), watches = $state.raw<readonly Watch[]>([]), definitions = $state.raw<ReadonlyMap<string, Definition>>(new Map())
-  let said = $state.raw<Answer>(), wrong = $state<string>(), chosen = $state<string>(), told = $state(0), place = $state<HTMLElement>(), drawn = $state.raw<FerryMap>(), speeds = $state<string>()
+  let said = $state.raw<Answer>(), wrong = $state<string>(), chosen = $state<string>(), told = $state(0), place = $state<HTMLElement>(), drawn = $state.raw<FerryMap>(), change = $state.raw<ToChange>(), about = $state.raw<SessionForm>()
 
   const all = $derived((void told, seenBy(watches))), lines = $derived((void told, linesOf(watches))), shown = $derived(onMap(all, definitions))
-  const time = $derived((void told, Math.max(0, ...watches.map(watch => watch.time)))), top = $derived(all.get('/')?.session)
+  const time = $derived((void told, Math.max(0, ...watches.map(watch => watch.time)))), top = $derived(all.get('/')?.session ?? about)
   const broken = $derived((void told, watches.find(watch => watch.is === 'broken'))), faults = $derived((void told, watches.flatMap(watch => watch.faults)))
   const card = $derived(all.get(chosen ?? '') ?? all.get(shown[0]?.name ?? ''))
 
@@ -36,15 +37,16 @@
     own = answer
     watches = [...watches.filter(each => each.from !== from), answer]
     learn()
-    void client.definition(answer.components.get(from)?.of ?? '').then(definition => { const opens = opensFrom(definition); if (opens !== undefined) drawn?.opensAt(opens) })
+    const role = answer.components.get(from)
+    if (role?.of !== undefined) void client.definition(role.of).then(definition => { const opens = opensFrom(role, definition); if (opens !== undefined) drawn?.opensAt(opens) })
     return true
   }
   const begin = async (): Promise<void> => {
     const answer = await session.roles()
     if (!answer.done) { wrong = saidBy(answer); return }
     roles = (answer.seen as readonly Named<Data>[]).map(role => ({ name: String(role.name), for: ((role.role as { for?: string[] }).for ?? []).join(', ') }))
-    // MODEL: 86, forms 11: a look at the roles does not say which of them the agent has. A look from each tells it: one that it has not is refused.
-    for (const role of roles) await watch(role.name)
+    const has = mineIn(await client.mine()).sessions.find(each => each.name === session.name)?.roles ?? []
+    for (const role of has) if (!watches.some(each => each.from === role)) await watch(role)
   }
   const take = async (role: string): Promise<void> => { said = await session.request(undefined, role, 'take'); if (said.done) await watch(role) }
   const leave = async (role: string): Promise<void> => {
@@ -52,7 +54,7 @@
     if (answer.done) { watches.find(each => each.from === role)?.close(); watches = watches.filter(each => each.from !== role) }
     said = answer
   }
-  const setSpeed = async (speed: number): Promise<void> => { if (speeds !== undefined) said = await session.request(speeds, '/', 'set', { session: { speed } }) }
+  const setSpeed = async (speed: number): Promise<void> => { if (change !== undefined) said = await session.request(change.from, '/', 'set', { session: { speed } }) }
 
   $effect(() => { void begin(); return () => { for (const each of watches) each.close() } })
   $effect(() => {
@@ -62,12 +64,16 @@
     return () => { drawn = undefined; made.end() }
   })
   $effect(() => { drawn?.show(shown) })
-  // How fast the time runs is set from a role that may change "/".
+  // What may be done with the whole session is told in a look at "/", which is answered from every role (58).
   $effect(() => {
-    const sees = watches.filter(each => each.components.has('/')).map(each => each.from)
-    void Promise.all(sees.map(async from => ({ from, answer: await session.look(from, { component: '/' }) }))).then(looks => {
-      speeds = looks.find(({ answer }) => seenIn(answer)?.['may be changed']?.includes('set'))?.from
+    let old = false
+    void Promise.all(watches.map(async ({ from }) => ({ from, seen: seenIn(await session.look(from, { component: '/' })) }))).then(looks => {
+      if (old) return
+      about = looks.find(({ seen }) => seen?.session !== undefined)?.seen?.session
+      const { from, seen } = looks.find(each => (each.seen?.['may be changed']?.length ?? 0) > 0) ?? {}
+      change = from === undefined ? undefined : { from, may: seen?.['may be changed'] ?? [] }
     })
+    return () => { old = true }
   })
 </script>
 
@@ -75,7 +81,7 @@
   <aside>
     <header>
       <strong>{timeInWords(time, top?.date)}</strong>
-      {#if speeds !== undefined}<label>Speed <select value={String(top?.speed ?? 1)} onchange={event => setSpeed(Number(event.currentTarget.value))}>{#each [...new Set([0, 1, 10, 60, top?.speed ?? 1])].sort((a, b) => a - b) as speed (speed)}<option value={String(speed)}>{speed === 0 ? 'stands' : `× ${speed}`}</option>{/each}</select></label>
+      {#if change?.may.includes('set')}<label>Speed <select value={String(top?.speed ?? 1)} onchange={event => setSpeed(Number(event.currentTarget.value))}>{#each [...new Set([0, 1, 10, 60, top?.speed ?? 1])].sort((a, b) => a - b) as speed (speed)}<option value={String(speed)}>{speed === 0 ? 'stands' : `× ${speed}`}</option>{/each}</select></label>
       {:else if top !== undefined}<span class="quiet">× {top.speed}</span>{/if}
     </header>
     {#if broken !== undefined}<p class="wrong" role="alert">Not told anything now: {broken.why}. Trying again.</p>{/if}
@@ -95,6 +101,8 @@
 
     {#if card !== undefined}{#key card.name}<ComponentCard held={card} definition={definitions.get(card.of ?? '')} {session} {watches} />{/key}{/if}
     {#each faults as fault (`${fault.component} ${fault.why}`)}<p class="wrong">{fault.component}: {fault.why}</p>{/each}
+
+    <OwnSession {client} {session} about={top} {change} {goes} renewed={() => { void begin() }} over={() => { roles = [] }} />
 
     {#if watches.length > 0}
       <section aria-label="Written down">
