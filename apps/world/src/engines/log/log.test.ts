@@ -51,6 +51,17 @@ test('started again on its lines at any time, a log writes exactly what it would
   for (const stopAt of [1, 2, 24, 25, 26, 60, 61, 89]) expect(await run(90, parameters, components, stopAt)).toEqual(whole)
 })
 
+test('kept without its lines and started, "whole from" is the number of its first new line as soon as a line is there', async () => {
+  const components = (time: number) => ({ ...unit({ runs: time }), '/log': { parameters: { of: ['/unit.runs'], every: 1, back: 3600 }, variables: { 'whole from': 40 } } })
+  const engine = await log(readOf('/log', components(60), { moves: [], computedTo: 60, written: [] }))
+  if (!('compute' in engine)) throw new Error('it refuses to start')
+  const first = await engine.compute(61, readOf('/log', components(60), { moves: [], computedTo: 60, written: [] }))
+  // The first computing has no line yet, and says 0: from any line on it is whole. The next one names the line.
+  expect(first).toMatchObject({ writes: { '/unit': { runs: 60 } }, variables: { '/log': { 'whole from': 0 } } })
+  const line: Line = { n: 1, time: 60, component: '/unit', variables: { runs: 60 } } as Line
+  expect(await engine.compute(62, readOf('/log', components(61), { moves: [], computedTo: 61, written: [line] }))).toMatchObject({ variables: { '/log': { 'whole from': 1 } } })
+})
+
 const ran = [50, 49.5, 49.52, 49.54, 49.56, 49.58]
 const frequencies = (lines: readonly { readonly variables?: unknown }[]): Data[] => lines.map(line => (line.variables as Named<Data>).frequency!)
 /** A session in which the frequency falls at 3 and comes back, and a log of it. */
