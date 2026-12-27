@@ -1,5 +1,6 @@
 // The pass-on, between a browser and a small stand-in for the server of the sessions: that server learns who sent it, and no cookie.
 import { afterAll, expect, test } from 'bun:test'
+import { constants, inflateRawSync } from 'node:zlib'
 import { type Proven, makeProof, proofKeys, whoIs } from '@leitbild/scenario'
 import { makeKeys } from './make-keys.ts'
 import { MESSAGES, type OfSocket, createPassOn, socketWith } from './pass-on.ts'
@@ -19,7 +20,8 @@ const sessions = Bun.serve<{ name: string }>({
   },
   websocket: {
     data: {} as { name: string },
-    message: (socket, sent) => { if (sent === 'end') return socket.close(); socket.send(`${socket.data.name}: ${sent}`); socket.send('and more') },
+    // An empty text says that an answer went on to the page.
+    message: (socket, sent) => { if (sent === '') return; if (sent === 'end') return socket.close(); socket.send(`${socket.data.name}: ${sent}`); socket.send('and more') },
     close: () => { closed += 1 },
   },
 })
@@ -91,4 +93,26 @@ test('where the server of the sessions does not answer, a message is refused wit
   expect(back.status).toBe(502)
   expect(await back.json()).toMatchObject({ done: false, because: 'server' })
   expect(await socket({ cookie: await cookie() }, ['first'], alone)).toEqual([])
+})
+
+test('what a page is told on a socket comes packed, and says the same', async () => {
+  const wire = Promise.withResolvers<Buffer>(), url = new URL(MESSAGES, site.url), mine = await cookie()
+  let bytes = Buffer.alloc(0), isOpen = false
+  const page = await Bun.connect({ hostname: '127.0.0.1', port: Number(url.port), socket: { data: (socket, came) => {
+    bytes = Buffer.concat([bytes, came])
+    const head = bytes.indexOf('\r\n\r\n')
+    if (!isOpen && head >= 0) {
+      expect(bytes.subarray(0, head).toString()).toContain('permessage-deflate')
+      isOpen = true, bytes = bytes.subarray(head + 4)
+      // One text, "first", with a mask of zeros.
+      socket.write(Buffer.concat([Buffer.from([0x81, 0x85, 0, 0, 0, 0]), Buffer.from('first')]))
+    }
+    if (isOpen && bytes.length >= 2 && bytes.length >= 2 + bytes[1]!) wire.resolve(bytes)
+  } } })
+  page.write(`GET ${url.pathname} HTTP/1.1\r\nHost: ${url.host}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: ${btoa('0123456789abcdef')}\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Extensions: permessage-deflate\r\nCookie: ${mine}\r\n\r\n`)
+  const frame = await wire.promise
+  page.end()
+  // A whole text, and the sign that it is packed.
+  expect(frame[0]).toBe(0xc1)
+  expect(inflateRawSync(Buffer.concat([frame.subarray(2, 2 + frame[1]!), Buffer.from([0, 0, 0xff, 0xff])]), { finishFlush: constants.Z_SYNC_FLUSH }).toString()).toBe('one: first')
 })

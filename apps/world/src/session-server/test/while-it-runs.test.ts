@@ -4,7 +4,7 @@ import { cp } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Answer, Data, Done, Named } from '@leitbild/scenario'
 import { SERVER_LIMITS } from '../limits.ts'
-import { REAL, type Running, one, start, temporary, two } from './room.ts'
+import { REAL, type Running, ada, one, start, temporary, two } from './room.ts'
 
 let running: Running, place: Awaited<ReturnType<typeof temporary>>
 beforeEach(async () => { place = await temporary(), running = await start(place.folder) })
@@ -65,7 +65,7 @@ test('where nothing passed in a session it is not written again', async () => {
   await socket.close()
 })
 
-test('a session is written while a request is held open, which goes on', async () => {
+test('a session is written while a request is held open, which goes on, and its socket carries the next', async () => {
   await running.close()
   running = await start(place.folder, {}, REAL)
   const session = await begun('horten-moss-ferry'), bridge = '/ferry/bridge', helm = await running.socket(one)
@@ -83,7 +83,21 @@ test('a session is written while a request is held open, which goes on', async (
   expect(await steer(85)).toMatchObject({ done: true, now: { variables: { 'ordered course': 85 } } })
   const after = await afterHardEnd(REAL)
   expect(await after.send(one, { do: 'look', session, from: '/desk', component: '/ferry' })).toMatchObject({ done: true, seen: { variables: { 'ordered course': 80 } } })
-  await after.close(); await helm.close()
+  await after.close()
+  // The same socket carries the next: this one ends, another is opened, and one that does not stay open goes between; each has its answer.
+  const steers = { do: 'request', session, from: bridge, component: '/ferry', action: 'steer' }
+  helm.send({ ...steers, with: { course: 85, speed: 10 }, once: 'helm' })
+  helm.send({ ...steers, with: { course: 95, speed: 10 } })
+  helm.send({ ...steers, with: { course: 100, speed: 10 }, once: 'next', open: true })
+  helm.send({ do: 'look', session, from: bridge, component: '/ferry', open: true })
+  const [ended, plain, next, look] = [await helm.next(), await helm.next(), await helm.next(), await helm.next()] as Done[]
+  expect([plain, next]).toMatchObject([95, 100].map(course => ({ done: true, now: { variables: { 'ordered course': course } } })))
+  expect(look).toMatchObject({ done: false, because: 'message' })
+  // What is open has no line yet: closed, it has.
+  const written = async (): Promise<unknown[]> => ((await running.send(one, { do: 'look', session, from: '/desk', component: '/ferry', since: ended!.n! - 1 }) as Done).written ?? []).flatMap(line => (line.action === 'steer' ? [line.with!.course!] : []))
+  expect(await written()).toEqual([85, 95])
+  await helm.close()
+  expect(await written()).toEqual([85, 95, 100])
 }, 30_000)
 
 test('the ferry sails on where it was written, with the lines of its log', async () => {
@@ -132,4 +146,20 @@ test('an engine that works on and lets nothing else run is told to whoever runs 
   await request(session, '/slow', 'set', { from: '/desk', with: { parameters: { seconds: 0.3, holds: true } } })
   await running.pass(0.3)
   expect(running.told).toEqual([expect.stringContaining('the engine /slow with the code "slow" worked for 0.3 seconds')])
+})
+
+test('after the server started anew, whoever does not come back within ten minutes has left its role', async () => {
+  const session = await begun('try/room')
+  await running.send(ada, { do: 'request', session, component: '/chair', action: 'take' })
+  await running.pass(every + 5)
+  const after = await afterHardEnd(), socket = await after.socket(one), look = { do: 'look', session }
+  const taken = async (): Promise<unknown> => ((await after.send(one, { do: 'look' }) as unknown as { seen: { roles: string[] }[] }).seen[0]!.roles)
+  socket.send({ ...look, from: '/desk', component: '/lamp', open: true })
+  await socket.next()
+  await after.pass(SERVER_LIMITS.backWithin - 1)
+  expect(await after.send(ada, { do: 'look' })).toMatchObject({ seen: [{ roles: ['/chair'] }] })
+  await after.pass(2)
+  expect(await after.send(ada, { do: 'look' })).toMatchObject({ seen: [] })
+  expect(await taken()).toEqual(['/desk'])
+  await socket.close(); await after.close()
 })
