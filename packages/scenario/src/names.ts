@@ -1,0 +1,73 @@
+// A name: of a definition, of a component in a session, of an agent. The rule of names stands here once.
+
+import { type Check, wrong } from './data.ts'
+
+const PART = /^[a-z0-9](?:[a-z0-9]|[ -](?=[a-z0-9])){0,63}$/
+/** One part of a name: 1 to 64 signs, small letters and digits, and inside it single spaces and hyphens. */
+export const isPart = (x: string): boolean => PART.test(x)
+
+/** The actions every component offers, which the session carries out (96). No action of a component's own has one of these names. */
+export const SESSION_ACTIONS = ['set', 'keep', 'take in', 'take out', 'take', 'leave', 'end'] as const
+export type SessionAction = (typeof SESSION_ACTIONS)[number]
+export const isSessionAction = (x: string): x is SessionAction => (SESSION_ACTIONS as readonly string[]).includes(x)
+
+/** The name of a definition: 1 to 4 parts joined by "/", and after "#" its number, which counts up from 1. With no number: the newest (8). */
+export const readDefinitionName = (x: string): { readonly name: string; readonly number?: number } | undefined => {
+  const [name = '', number, ...more] = x.split('#'), parts = name.split('/')
+  if (more.length > 0 || parts.length > 4 || !parts.every(isPart) || (number !== undefined && !/^[1-9]\d*$/.test(number))) return undefined
+  return number === undefined ? { name } : { name, number: Number(number) }
+}
+
+/** The name of a component as it is written: full with "/" first, or read from the scenario of the component that says it (11).
+ *  `up` counts the ".." before the first part; `variable` is what follows the dot in `name.variable`. */
+export type ComponentName = { readonly full: boolean; readonly up: number; readonly parts: readonly string[]; readonly variable?: string }
+export const readComponentName = (x: string): ComponentName | undefined => {
+  if (x === '') return undefined
+  if (x === '/') return { full: true, up: 0, parts: [] }
+  const full = x.startsWith('/'), written = (full ? x.slice(1) : x).split('/'), parts: string[] = []
+  let up = 0, variable: string | undefined
+  for (const [i, part] of written.entries()) {
+    if (part === '.' || part === '..') {
+      if (full || parts.length > 0) return undefined
+      if (part === '..') up += 1
+    } else if (i === written.length - 1 && part.includes('.')) {
+      const [name = '', v = '', ...more] = part.split('.')
+      if (more.length > 0 || !isPart(name) || !isPart(v)) return undefined
+      parts.push(name), variable = v
+    } else if (isPart(part)) parts.push(part)
+    else return undefined
+  }
+  return variable === undefined ? { full, up, parts } : { full, up, parts, variable }
+}
+/** The full name that `name` means when a component in the scenario `from` says it. Undefined: no name, or ".." above "/". */
+export const fullName = (from: string, name: string): string | undefined => {
+  const read = readComponentName(name), around = readComponentName(from)
+  if (read === undefined || around === undefined || !around.full) return undefined
+  if (read.full) return name
+  if (read.up > around.parts.length) return undefined
+  const parts = [...around.parts.slice(0, around.parts.length - read.up), ...read.parts]
+  return `/${parts.join('/')}${read.variable === undefined ? '' : `.${read.variable}`}`
+}
+/** The scenario a component is in: the full name without its last part. Of "/" there is none. */
+export const scenarioOf = (full: string): string | undefined => (full === '/' ? undefined : full.slice(0, full.lastIndexOf('/')) || '/')
+/** Whether a full name is the place, or inside it (44). */
+export const isIn = (full: string, place: string): boolean => place === '/' || full === place || full.startsWith(`${place}/`)
+
+/** Who an agent is, written: its sort, a space, its name: `person one`, `ai ada`; an engine that has taken a role: `engine /plant/unit`. */
+export const readAgent = (x: string): { readonly is: 'person' | 'ai' | 'engine'; readonly name: string } | undefined => {
+  const at = x.indexOf(' '), is = x.slice(0, Math.max(at, 0)), name = x.slice(at + 1)
+  if (is === 'person' || is === 'ai') return isPart(name) ? { is, name } : undefined
+  return is === 'engine' && readComponentName(name)?.full === true && !name.includes('.') ? { is, name } : undefined
+}
+
+const nameCheck = (ok: (x: string) => boolean, what: string): Check<string> => (x, here, faults) =>
+  typeof x === 'string' && ok(x) ? x : (wrong(faults, here, `${JSON.stringify(x)} is not ${what}`), '')
+export const part = nameCheck(isPart, 'a name of one part: small letters, digits, and inside it single spaces and hyphens')
+export const definitionName = nameCheck(x => readDefinitionName(x) !== undefined, 'the name of a definition: 1 to 4 parts joined by "/", and its number after "#"')
+export const definitionNameWithNoNumber = nameCheck(x => readDefinitionName(x) !== undefined && !x.includes('#'), 'the name of a definition with no number')
+/** A component by name, full or read from where it is said: also a place in the lists of a role (44). */
+export const componentName = nameCheck(x => { const read = readComponentName(x); return read !== undefined && read.variable === undefined }, 'the name of a component')
+export const fullComponentName = nameCheck(x => { const read = readComponentName(x); return read?.full === true && read.variable === undefined }, 'a full name, with "/" first')
+/** Data of the sort `name`: a component, or one of its variables as `name.variable`. */
+export const nameOrVariable = nameCheck(x => readComponentName(x) !== undefined, 'the name of a component, or name.variable')
+export const agent = nameCheck(x => readAgent(x) !== undefined, 'an agent: "person" or "ai", a space and a name of one part, or "engine" and its full name')

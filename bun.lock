@@ -210,6 +210,14 @@
         "typescript": "^6.0.3",
       },
     },
+    "packages/scenario": {
+      "name": "@leitbild/scenario",
+      "version": "1.0.0",
+      "devDependencies": {
+        "@types/bun": "1.4.0",
+        "typescript": "^6.0.3",
+      },
+    },
     "packages/sea": {
       "name": "@leitbild/sea",
       "version": "1.0.0",
@@ -287,6 +295,8 @@
     "@leitbild/planning": ["@leitbild/planning@workspace:apps/planning"],
 
     "@leitbild/procmd": ["@leitbild/procmd@workspace:packages/procmd"],
+
+    "@leitbild/scenario": ["@leitbild/scenario@workspace:packages/scenario"],
 
     "@leitbild/sea": ["@leitbild/sea@workspace:packages/sea"],
 
