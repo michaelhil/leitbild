@@ -1,7 +1,9 @@
 // The four messages at one path: /messages.
-// What is answered once is the body of a POST, and its answer is the body that comes back. What stays open has a socket of its own, at
-// the same path: the first that is sent on it is the look or the request with `"open": true`, and every text that comes back is one
-// answer. An open request is sent again on its socket, with the same `once` and other data. When the socket closes, what it held open ends.
+// What is answered once is the body of a POST, and its answer is the body that comes back. What stays open goes over a socket, at the
+// same path, and every text that comes back is one answer. A look with `"open": true` has a socket of its own. Another socket carries
+// requests, as many as are sent, open or not: each is answered in the order they came. An open one is sent again with the same `once`
+// and other data, and ends when it is sent so with no `open`; then, or beside it, the next goes on the same socket. When a socket
+// closes, what it held open ends.
 // What goes out on a socket is packed for everybody who asks for that when it opens (permessage-deflate, as every browser does).
 // Whoever passes answers on says so with the header `passes-on`, and after each answer sends an empty text once it went on: only then is
 // it sent the next. So a slow page behind it is seen here, and its look is sent less often.
@@ -24,9 +26,9 @@ export type ServerGiven = {
   readonly sockets: number
   readonly tell: (words: string) => void
 }
-/** `refused`: it was one too many, and is told so and closed. `holds`: what the socket holds open, once that was sent: a look, or a request by its `once`.
+/** `refused`: it was one too many, and is told so and closed. `isFor`: what the first message on it was. `last`: the request that is carried out.
  *  `isPassedOn`: whoever opened it passes answers on, and `isOnItsWay`: it has not said yet that the last one went on. */
-type OfSocket = { readonly who: Proven; readonly isPassedOn: boolean; isOnItsWay?: boolean; sends?: Sends; readonly gone: AbortController; readonly refused?: Refused; holds?: { readonly do: unknown; readonly once: unknown } }
+type OfSocket = { readonly who: Proven; readonly isPassedOn: boolean; isOnItsWay?: boolean; sends?: Sends; readonly gone: AbortController; readonly refused?: Refused; isFor?: 'look' | 'request'; last?: Promise<void> }
 
 export const MESSAGES = '/messages'
 /** For how many real seconds an answer may take. Whoever passes messages on waits for 60. */
@@ -50,16 +52,17 @@ export const serve = (given: ServerGiven): Bun.Server<OfSocket> => {
       return no('server', 'The server failed while it carried this out.', 'Look at what is so now, then send it again, with the same "once" if it had one.')
     }
   }
-  /** Whether a message belongs on this socket: the first opens what it holds, and only an open request is sent again. */
+  /** Whether a message belongs on this socket: the first says whether it is for one look or for requests. An answer does not say which
+   *  message it is of, so what an open look is told and the answers to requests never share one. */
   const wrongHere = (socket: OfSocket, message: unknown): Refused | undefined => {
-    const sent = (typeof message === 'object' && message !== null ? message : {}) as { readonly do?: unknown; readonly once?: unknown; readonly open?: unknown }, { holds } = socket
-    if (holds === undefined) {
-      if (sent.open !== true) return no('message', 'A socket is for one look or request that stays open, and this does not say "open".', 'Send it with POST, or with "open": true.')
-      socket.holds = { do: sent.do, once: sent.once }
+    const sent = (typeof message === 'object' && message !== null ? message : {}) as { readonly do?: unknown; readonly open?: unknown }
+    if (socket.isFor === undefined) {
+      if (sent.do !== 'request' && sent.open !== true) return no('message', 'A socket is for a look that stays open or for requests, and this is neither.', 'Send it with POST, or a look with "open": true.')
+      if (sent.do === 'look' || sent.do === 'request') socket.isFor = sent.do
       return undefined
     }
-    return holds.do === 'request' && sent.do === 'request' && sent.once === holds.once ? undefined
-      : no('message', 'This socket already holds something else open.', 'Open one socket for each look and each request that stays open.')
+    return socket.isFor === 'request' && sent.do === 'request' ? undefined
+      : no('message', socket.isFor === 'look' ? 'This socket holds a look open.' : 'This socket is for requests.', 'Open one socket for each look that stays open, and another for requests.')
   }
   return Bun.serve<OfSocket>({
     hostname: given.host, port: given.port, maxRequestBodySize: 4 * most, idleTimeout: ANSWERS_WITHIN,
@@ -98,14 +101,18 @@ export const serve = (given: ServerGiven): Bun.Server<OfSocket> => {
         if (isPassedOn && raw.length === 0) { socket.data.isOnItsWay = false; return socket.data.sends!.goOn() }
         const sends = (answer: Answer, later = false): void => { if (!gone.signal.aborted) socket.data.sends!.tell(answer, later) }
         const read = readFrom(String(raw)), not = 'done' in read ? read : wrongHere(socket.data, read.message)
+        if (socket.data.isFor === 'request') {
+          // Also what is refused here is answered in its turn: by the order alone the page knows which answer is whose.
+          const before = socket.data.last
+          return socket.data.last = (async () => { await before; sends('done' in read ? read : not ?? await answerTo(who, read.message, () => undefined, gone.signal)) })()
+        }
         if ('done' in read || not !== undefined) return sends(not!)
-        const isLook = socket.data.holds!.do === 'look'
         // The first answer is whole and goes first; what comes meanwhile waits for it.
         let early: Answer[] | undefined = []
-        sends(await answerTo(who, read.message, answer => { if (early === undefined) sends(answer, isLook); else early.push(answer) }, gone.signal))
+        sends(await answerTo(who, read.message, answer => { if (early === undefined) sends(answer, true); else early.push(answer) }, gone.signal))
         const waited = early
         early = undefined
-        for (const answer of waited) sends(answer, isLook)
+        for (const answer of waited) sends(answer, true)
       },
       close: socket => {
         const by = agentOf(socket.data), left = open.get(by)! - 1
