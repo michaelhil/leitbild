@@ -10,7 +10,7 @@
    */
   const { held, all, may, request, hold }: {
     readonly held: { readonly name: string }
-    readonly all: ReadonlyMap<string, { readonly variables?: Named<Data> }>
+    readonly all: ReadonlyMap<string, { readonly of?: string; readonly parameters?: Named<Data>; readonly variables?: Named<Data> }>
     readonly may: (component: string, action: string) => boolean
     readonly request: (component: string, action: string) => Promise<unknown>
     readonly hold: (component: string, action: string, sent: Named<Data>) => { change(sent: Named<Data>): void; close(): void }
@@ -19,8 +19,9 @@
     { name: 'Left', keys: ['KeyA', 'ArrowLeft'], lever: 'turn', to: 1 }, { name: 'Forward', keys: ['KeyW', 'ArrowUp'], lever: 'go', to: 1 }, { name: 'Right', keys: ['KeyD', 'ArrowRight'], lever: 'turn', to: -1 },
     { name: 'Horn', keys: ['KeyH'], lever: 'horn', to: 1 }, { name: 'Back', keys: ['KeyS', 'ArrowDown'], lever: 'go', to: -1 }, { name: 'Brake', keys: ['Space'], lever: 'brake', to: 1 },
   ] as const
-  const ACTIONS = ['dig', 'empty']
   const machine = $derived(held.name.slice(0, held.name.lastIndexOf('/'))), work = $derived(`${machine}/stone-work`), now = $derived(all.get(machine)?.variables ?? {}), does = $derived(all.get(work)?.variables?.does)
+  /** Only a loader digs. */
+  const actions = $derived((all.get(machine)?.of?.startsWith('quarry/tipper-truck') ? ['empty'] : ['dig', 'empty']).filter(action => may(work, action)))
   /** Where it points, from north and clockwise, as a compass has it; `turn` goes the other way round. */
   const heading = $derived.by(() => { const turn = (now.at as { readonly turn?: number } | null | undefined)?.turn; return turn === undefined ? undefined : Math.round(360 - turn) % 360 })
 
@@ -47,6 +48,7 @@
 </script>
 
 <svelte:window onblur={letGo} />
+<strong>{inWords(all.get(machine)?.parameters?.label)}</strong>
 <dl>
   <div><dt>Does</dt><dd>{inWords(does)}</dd></div>
   <div><dt>Speed</dt><dd>{inWords(typeof now.speed === 'number' ? Math.round(now.speed) : undefined, 'km/h')}</dd></div>
@@ -60,7 +62,7 @@
 </div>
 <p class="quiet">Hold a button, or press one and use W A S D or the arrows; Space brakes.</p>
 <div class="stone">
-  {#each ACTIONS.filter(action => may(work, action)) as action (action)}<button type="button" onclick={() => { void request(work, action) }}>{action === 'dig' ? 'Dig' : 'Empty'}</button>{/each}
+  {#each actions as action (action)}<button type="button" onclick={() => { void request(work, action) }}>{action === 'dig' ? 'Dig' : 'Empty'}</button>{/each}
 </div>
 
 <style>
