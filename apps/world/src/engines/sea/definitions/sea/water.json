@@ -1,0 +1,6 @@
+{
+  "form": "definition/1",
+  "name": "sea/water",
+  "means": "The sea of a scenario, with the code that sails its vessels by a law of motion, ten steps to a second. It has no shore, no depth, no wind and no other traffic: nothing keeps a vessel off them.",
+  "engine": {"code": "sea", "moves": ["sea/vessel"]}
+}

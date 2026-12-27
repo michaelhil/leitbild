@@ -1,0 +1,6 @@
+{
+  "form": "definition/1",
+  "name": "sea/desk",
+  "means": "The desk ashore. From it the vessels are told to sail and to wait, and the scenario is changed. No vessel is steered from it.",
+  "role": {"for": ["person", "ai"], "sees": ["."], "requests": ["."], "changes": ["."]}
+}
