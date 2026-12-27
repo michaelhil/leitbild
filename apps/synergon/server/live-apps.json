@@ -199,6 +199,29 @@
               "label": "Map"
             }
           ]
+        },
+        {
+          "id": "lfr-01",
+          "label": "LFR-01",
+          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/scenes/{session}?scene={scene}&view={view}&theme=dark",
+          "views": [
+            {
+              "id": "dashboard",
+              "label": "Dashboard"
+            },
+            {
+              "id": "unit-lfr-unit",
+              "label": "LFR-01 overview"
+            },
+            {
+              "id": "procedures-lfr-unit",
+              "label": "LFR-01 procedures"
+            },
+            {
+              "id": "map",
+              "label": "Map"
+            }
+          ]
         }
       ]
     },
