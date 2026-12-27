@@ -1,114 +1,102 @@
-// What may go through the Host at once, in all and from one address, so that it goes on answering all else. The front is made up: it says
-// the address in its header, as the real one does. The server of the sessions is a stand-in that answers when the test lets it.
+// What may go through the Host at once: totals, so that its memory is not used up and it goes on answering all else. Nobody is counted for
+// himself. The server of the sessions is a stand-in that answers a message when the test lets it.
 import { afterAll, afterEach, expect, test } from 'bun:test'
 import { makeProof, proofKeys } from '@leitbild/scenario'
-import { addressOf } from './came-from.ts'
+import { type Turn, createLine } from './line.ts'
 import { makeKeys } from './make-keys.ts'
 import { MESSAGES, type OfSocket, PASSES, createPassOn, socketWith } from './pass-on.ts'
 
-const keys = await proofKeys((await makeKeys()).signing), HERE = '192.0.2.1', THERE = '192.0.2.2'
-const came: (string | null)[] = []
-let goes = Promise.withResolvers<void>()
+const keys = await proofKeys((await makeKeys()).signing)
+let came = 0, goes = Promise.withResolvers<void>()
 const sessions = Bun.serve({
   hostname: '127.0.0.1', port: 0,
   fetch: async (request, server) => {
-    came.push(request.headers.get('came-from'))
+    came += 1
     if (server.upgrade(request)) return undefined
     await goes.promise
     return Response.json({ done: true })
   },
   websocket: { message: (socket, sent) => { if (sent !== '') socket.send(`${sent}`) } },
 })
-const passOn = createPassOn({ to: `http://127.0.0.1:${sessions.port}${MESSAGES}`, keys, limits: { sockets: 4, socketsOfAddress: 2, messages: 3, messagesOfAddress: 2, waitsOnOne: 100_000 } })
-const site = Bun.serve<OfSocket>({
-  hostname: '127.0.0.1', port: 0, websocket: passOn.websocket,
-  fetch: (request, server) => (new URL(request.url).pathname === MESSAGES ? passOn.answers(request, server) : new Response('the old site')),
-})
-const pages: WebSocket[] = []
-/** Closed by the page, and the Host has seen it. */
-const closed = async (page: WebSocket): Promise<void> => {
-  const others = site.pendingWebSockets - 1
-  page.close()
-  while (site.pendingWebSockets > others) await Bun.sleep(1)
+const host = (limits: Partial<typeof PASSES>) => {
+  const { answers, websocket } = createPassOn({ to: `http://127.0.0.1:${sessions.port}${MESSAGES}`, keys, limits })
+  return Bun.serve<OfSocket>({
+    hostname: '127.0.0.1', port: 0, websocket,
+    fetch: (request, server) => (new URL(request.url).pathname === MESSAGES ? answers(request, server) : new Response('the old site')),
+  })
 }
-afterEach(async () => { for (const page of pages.splice(0)) if (page.readyState === WebSocket.OPEN) await closed(page) })
-afterAll(async () => { for (const server of [site, sessions]) await server.stop(true) })
+const small = host({ sockets: 2, messages: 2, inLine: 2 }), asItIs = host({})
+const pages: WebSocket[] = []
+const closed = (page: WebSocket): Promise<void> => new Promise(done => { if (page.readyState === WebSocket.CLOSED) return done(); page.addEventListener('close', () => done()); page.close() })
+afterEach(async () => { await Promise.all(pages.splice(0).map(closed)) })
+afterAll(async () => { for (const server of [small, asItIs, sessions]) await server.stop(true) })
 
-/** Each time another name, as whoever sends no cookie is given one. */
-let names = 0
-const from = async (address: string): Promise<Record<string, string>> => ({ authorization: `Bearer ${await makeProof({ name: `visitor ${names += 1}`, sort: 'person' }, Date.now() + 60_000, keys.signing)}`, 'x-forwarded-for': address })
-/** A page that sends "hello": the first it hears, or undefined where no socket was opened. */
-const page = async (address: string): Promise<{ readonly socket: WebSocket; readonly heard: string | undefined }> => {
-  const socket = socketWith(new URL(MESSAGES, site.url).href, await from(address)), heard = Promise.withResolvers<string | undefined>()
+const proofOf = async (name: string): Promise<Record<string, string>> => ({ authorization: `Bearer ${await makeProof({ name, sort: 'person' }, Date.now() + 60_000, keys.signing)}` })
+const proof = await proofOf('one')
+/** A socket of a page that sends "hello": the first it hears. */
+const hears = async (at: typeof small, who = proof): Promise<string | undefined> => {
+  const socket = socketWith(new URL(MESSAGES, at.url).href, who), heard = Promise.withResolvers<string | undefined>()
   pages.push(socket)
   socket.onopen = () => socket.send('hello')
   socket.onmessage = ({ data }) => heard.resolve(String(data))
   socket.onclose = () => heard.resolve(undefined)
-  return { socket, heard: await heard.promise }
+  return heard.promise
 }
-const post = async (address: string, body = '{}'): Promise<Response> => fetch(new URL(MESSAGES, site.url), { method: 'POST', body, headers: { 'content-type': 'application/json', ...await from(address) } })
+const post = (at: typeof small, who = proof): Promise<Response> => fetch(new URL(MESSAGES, at.url), { method: 'POST', body: '{}', headers: { 'content-type': 'application/json', ...who } })
+const FULL = { done: false, because: 'server', why: 'Too many pages are open on this server just now.', instead: 'Try again in a few minutes, or close a page you do not need.' }
 
-test('the address is the last one the front says, and only what comes from this machine is believed', () => {
-  const said = (told: string | undefined, socket: string | undefined): string => addressOf(new Request('http://a.test/', { headers: told === undefined ? {} : { 'x-forwarded-for': told } }), socket)
-  expect(said(HERE, '127.0.0.1')).toBe(HERE)
-  expect(said(`${THERE}, ${HERE}`, '::1')).toBe(HERE)
-  expect(said(HERE, '::ffff:127.0.0.1')).toBe(HERE)
-  // From elsewhere the header is the visitor's own word; and with no front, or where it says no address, it is the socket's.
-  expect(said(HERE, THERE)).toBe(THERE)
-  expect(said(undefined, '127.0.0.1')).toBe('127.0.0.1')
-  expect(said('nobody', '127.0.0.1')).toBe('127.0.0.1')
-  // Of IPv6 the first half counts, however it is written.
-  expect(said('2001:db8:1:2:3:4:5:6', '127.0.0.1')).toBe('2001:db8:1:2::/64')
-  expect(said('2001:0DB8:1:2::9', '127.0.0.1')).toBe('2001:db8:1:2::/64')
-  expect(said('2001:db8::1', '127.0.0.1')).toBe('2001:db8:0:0::/64')
-  expect(said(`::ffff:${HERE}`, '127.0.0.1')).toBe(HERE)
+test('so many sockets are open in all; one more is told why in plain words, and the old site answers all the while', async () => {
+  expect([await hears(small), await hears(small)]).toEqual(['hello', 'hello'])
+  expect(JSON.parse((await hears(small))!)).toEqual(FULL)
+  expect(await (await fetch(small.url)).text()).toBe('the old site')
+  await closed(pages.shift()!)
+  while (small.pendingWebSockets > 1) await Bun.sleep(1)
+  expect(await hears(small)).toBe('hello')
 })
 
-test('one address has so many sockets whatever its names, all together so many, and the old site answers all the while', async () => {
-  came.length = 0
-  const first = await page(HERE)
-  expect([first.heard, (await page(HERE)).heard]).toEqual(['hello', 'hello'])
-  expect(JSON.parse((await page(HERE)).heard!)).toMatchObject({ done: false, because: 'limit', why: expect.stringContaining('at most 2 sockets') })
-  expect([(await page(THERE)).heard, (await page(THERE)).heard]).toEqual(['hello', 'hello'])
-  // Four are open: nobody opens another, not even from a new address. The server of the sessions never heard of those refused.
-  expect((await page('192.0.2.3')).heard).toBeUndefined()
-  expect(came).toEqual([HERE, HERE, THERE, THERE])
-  expect(await (await fetch(site.url)).text()).toBe('the old site')
-  await closed(first.socket)
-  expect((await page('192.0.2.3')).heard).toBe('hello')
-})
-
-test('so many messages wait for their answer at once, and one that is answered makes room', async () => {
-  came.length = 0, goes = Promise.withResolvers()
-  const waiting = [post(HERE), post(HERE), post(THERE)]
-  while (came.length < 3) await Bun.sleep(1)
-  const over = await post(HERE)
+test('so many messages are passed on at once, the next wait for their turn, and what finds no place in the line is told why', async () => {
+  came = 0, goes = Promise.withResolvers()
+  const all = [post(small), post(small), post(small), post(small), post(small)], over = await Promise.race(all)
   expect(over.status).toBe(503)
-  expect(await over.json()).toMatchObject({ done: false, because: 'limit' })
-  expect(await (await fetch(site.url)).text()).toBe('the old site')
+  expect(await over.json()).toEqual(FULL)
+  while (came < 2) await Bun.sleep(1)
+  expect(came).toBe(2)
+  expect(await (await fetch(small.url)).text()).toBe('the old site')
   goes.resolve()
-  for (const back of await Promise.all(waiting)) expect(await back.json()).toEqual({ done: true })
-  goes = Promise.withResolvers(), came.length = 0
-  const two = [post(HERE), post(HERE)]
-  while (came.length < 2) await Bun.sleep(1)
-  const again = await post(HERE)
-  expect(again.status).toBe(429)
-  expect(await again.json()).toMatchObject({ because: 'limit', why: expect.stringContaining('at most 2 messages') })
-  goes.resolve()
-  await Promise.all(two.map(async back => (await back).text()))
-  expect((await post(HERE)).status).toBe(200)
+  expect((await Promise.all(all)).map(({ status }) => status).sort()).toEqual([200, 200, 200, 200, 503])
+  expect(came).toBe(4)
 })
 
-test('a message that is too long goes no further', async () => {
-  came.length = 0
-  expect((await post(HERE, 'x'.repeat(2 * 1024 * 1024 + 1))).status).toBe(413)
-  expect(came).toEqual([])
-})
+test('thirty people at one address, each with two pages of the heaviest scenario, are not refused', async () => {
+  goes = Promise.withResolvers(), goes.resolve()
+  const people = await Promise.all(Array.from({ length: 30 }, (_, i) => proofOf(`person ${i}`)))
+  const heard = await Promise.all(people.flatMap(who => Array.from({ length: 2 * 19 }, () => hears(asItIs, who))))
+  expect(heard.filter(text => text !== 'hello')).toEqual([])
+  // All at once. They are handed over in this process: it sends no more than 256 requests at a time, and the Host here is one of those who send.
+  const { answers } = createPassOn({ to: `http://127.0.0.1:${sessions.port}${MESSAGES}`, keys }), server = { timeout: () => undefined } as unknown as Bun.Server<OfSocket>
+  const back = await Promise.all(people.flatMap(who => Array.from({ length: 2 * 71 }, async () => {
+    const answer = await answers(new Request(new URL(MESSAGES, asItIs.url), { method: 'POST', body: '{}', headers: { 'content-type': 'application/json', 'content-length': '2', ...who } }), server)
+    await answer!.text()
+    return answer!.status
+  })))
+  expect(back.filter(status => status !== 200)).toEqual([])
+  // They fit in more than twice.
+  expect([PASSES.sockets / heard.length, PASSES.inLine / back.length].every(times => times > 2)).toBe(true)
+}, 60_000)
 
-test('what may go through leaves the Host room in the memory its unit has', async () => {
-  const unit = await Bun.file(new URL('../../deploy/leitbild-host.service', import.meta.url)).text(), MB = 1024 * 1024
-  expect(unit).toContain('MemoryMax=1G')
-  expect(PASSES.socketsOfAddress).toBe(20)
-  // A text half come in on every socket, what waits, a quarter of a megabyte for each socket itself, and five for each message.
-  expect(PASSES.sockets * 1.25 * MB + PASSES.waits + PASSES.messages * 5 * MB).toBeLessThanOrEqual((1024 - 256) * MB)
+test('a line keeps its order; whoever gives up leaves it, a turn is over once, and one long message waits where nobody else does', async () => {
+  const turnOf = createLine({ messages: 1, inLine: 2, bytesInLine: 10 }), stays = new AbortController().signal, gone = new AbortController(), went: string[] = []
+  const first = await turnOf(1, stays)!, long = turnOf(99, gone.signal)!
+  expect(turnOf(1, stays)).toBeUndefined()
+  gone.abort()
+  expect(await long.then(() => 'went', () => 'gave up')).toBe('gave up')
+  const next = (name: string): Promise<Turn> => turnOf(5, stays)!.then(turn => { went.push(name); return turn })
+  const second = next('second'), third = next('third')
+  expect(turnOf(0, stays)).toBeUndefined()
+  first(), first()
+  const over = await second
+  expect(went).toEqual(['second'])
+  over();
+  (await third)()
+  expect(went).toEqual(['second', 'third'])
 })

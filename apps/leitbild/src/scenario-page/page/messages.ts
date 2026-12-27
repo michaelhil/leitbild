@@ -29,6 +29,8 @@ export const createMessages = (post: (text: string) => Promise<string>): Message
   const known = new Map<string, Promise<Definition | undefined>>()
   const read = async (name: string): Promise<Definition | undefined> => {
     const answer = await send({ do: 'look at definitions', name })
+    // Not reached now is not the same as not there: it is asked for again.
+    if (!answer.done && answer.because !== 'name') known.delete(name)
     if (!answer.done || typeof answer.seen !== 'object' || !('form' in answer.seen)) return undefined
     const said = answer.seen as Definition, below = said.of === undefined ? undefined : await definition(said.of)
     return below === undefined ? said : definitionOver(below, said)

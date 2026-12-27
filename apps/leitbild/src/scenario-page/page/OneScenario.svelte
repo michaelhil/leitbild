@@ -10,7 +10,13 @@
   let definition = $state.raw<Definition | null>(), roles = $state.raw<readonly Role[]>(), wrong = $state<string>(), busy = $state(false)
   const mine = $derived((roles ?? []).filter(role => role.for.some(each => each !== 'engine' && each !== 'ai')))
   $effect(() => {
-    void messages.definition(scenario).then(found => { definition = found ?? null; if (found !== undefined) untrack(() => named(labelOf(found))) })
+    void messages.definition(scenario).then(async found => {
+      // Why it did not come: it is not there, or the server says something else.
+      const why = found === undefined ? await messages.send({ do: 'look at definitions', name: scenario }) : undefined
+      if (why?.done === false && why.because !== 'name') wrong = saidBy(why)
+      definition = found ?? null
+      if (found !== undefined) untrack(() => named(labelOf(found)))
+    })
     void rolesIn(messages, scenario).then(found => { roles = found })
   })
   const start = async (role?: string): Promise<void> => {
@@ -22,7 +28,7 @@
 </script>
 
 <main>
-  {#if definition === null}<p class="wrong" role="alert">There is no scenario {scenario} for you.</p><p><a href="./">To the scenarios</a></p>
+  {#if definition === null}<p class="wrong" role="alert">{wrong ?? `There is no scenario ${scenario} for you.`}</p><p><a href="./">To the scenarios</a></p>
   {:else if definition !== undefined}
     <h1>{labelOf(definition)}</h1>
     <p>{definition.means}</p>
