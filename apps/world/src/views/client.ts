@@ -5,7 +5,7 @@
 // It reaches the server through a port, so that a test runs it on a session in memory. It makes no time and no names itself.
 
 import { type Answer, type AnswerFault, type Data, type Definition, type Done, type Line, type Listed, type LookMessage, type Message, type Named, type Refused, type RequestMessage, type Seen, type Use, definitionOver } from '@leitbild/scenario'
-import { type Changes, type Held, allIn, between, laidOver } from './held.ts'
+import { type Changes, type Held, allIn, between, laidOver, same } from './held.ts'
 
 /** What stays open, until it is closed. */
 export type Open = { send(message: RequestMessage): void; close(): void }
@@ -141,7 +141,7 @@ export const createClient = ({ transport, wait, newName }: Given): Client => {
       const sees = namesIn(first), places = sees.filter((place, i) => sees.indexOf(place) === i && !sees.some(other => other !== place && inside(place, other)))
       type Place = { readonly name: string; use?: Use; is: Watch['is']; why?: string; faults: readonly AnswerFault[]; close: () => void }
       const all: Place[] = places.map(place => ({ name: place, is: 'open', faults: [], close: () => undefined }))
-      const held = { time: first.time ?? 0, n: first.n ?? 0, components: new Map<string, Held>() as ReadonlyMap<string, Held>, lines: [] as readonly Line[], closed: false, forgot: 0 }
+      const held = { time: first.time ?? 0, n: first.n ?? 0, components: new Map<string, Held>() as ReadonlyMap<string, Held>, lines: [] as readonly Line[], closed: false }
 
       const tell = (written: readonly Line[]): void => {
         const now = new Map<string, Held>()
@@ -150,15 +150,21 @@ export const createClient = ({ transport, wait, newName }: Given): Client => {
         held.components = now
         told({ ...NONE, ...changes, written })
       }
-      /** Holds lines it has not yet, and gives those. */
-      const writes = (lines: readonly Line[] = []): readonly Line[] => {
-        const has = new Set(held.lines.map(line => line.n)), written = lines.filter(line => !has.has(line.n))
-        if (written.length > 0) held.lines = [...held.lines, ...written].sort((a, b) => a.n - b.n).slice(-HOLDS)
+      /** Holds lines it has not yet, and gives those. After a break the server tells all it has written since `anew`, and that stands in the
+       *  place of what was held: a server that ended hard goes on from what it wrote last, and numbers come again (forms 7). */
+      const writes = (place: Place, lines: readonly Line[], anew?: number): readonly Line[] => {
+        const own = held.lines.filter(line => inside(line.component, place.name)), has = new Map(own.map(line => [line.n, line]))
+        const written = lines.filter(line => { const old = has.get(line.n); return old === undefined || (anew !== undefined && !same(old, line)) })
+        const stay = anew === undefined ? held.lines : held.lines.filter(line => line.n <= anew || !inside(line.component, place.name))
+        if (written.length > 0 || anew !== undefined) held.lines = [...stay, ...(anew === undefined ? written : lines)].sort((a, b) => a.n - b.n).slice(-HOLDS)
         return written
       }
-      const open = (place: Place, tries: number, opened: () => void, since = place.use === undefined ? undefined : held.n): void => {
-        const { time, forgot } = held
-        let first = true, came: readonly Line[] = []
+      /** The first line of a place that is held. After a break the look begins with it: told as it is held, all after it is told too. */
+      const firstOf = (place: Place): Line | undefined => held.lines.find(line => inside(line.component, place.name))
+      const open = (place: Place, tries: number, opened: () => void, whole = false): void => {
+        const anchor = whole ? undefined : firstOf(place), since = place.use === undefined ? undefined : anchor === undefined ? 0 : anchor.n - 1
+        /** `begins`: no answer came yet; `first`: the first is not whole yet. */
+        let begins = true, first = true, came: readonly Line[] = []
         place.is = 'open'
         const broken = (why: string): void => {
           if (held.closed || place.is !== 'open') return
@@ -178,20 +184,19 @@ export const createClient = ({ transport, wait, newName }: Given): Client => {
             tell([])
             return opened()
           }
-          // A server that ended hard goes on from what was last written, and numbers come again (forms 7): lines are forgotten and looked at anew.
-          if (first && since !== undefined && ((answer.n ?? since) < since || (answer.time ?? time) < time)) {
-            const n = answer.n ?? 0
-            place.close()
-            if (held.forgot === forgot) held.forgot += 1, held.lines = [], held.n = n, held.time = answer.time ?? 0
-            return open(place, tries, opened, Math.max(0, n - HOLDS))
-          }
           // The first answer is whole, also after a break; each one after it says what differs (forms 11).
-          if (answer.seen !== undefined) { const { name: _, ...said } = answer.seen as Seen; place.use = laidOver(first ? undefined : place.use, said) }
-          first = false, tries = 0, delete place.why
-          held.time = answer.time ?? held.time, held.n = Math.max(held.n, answer.n ?? 0), place.faults = answer.faults ?? place.faults
-          came = [...came, ...writes(answer.written)]
+          if (answer.seen !== undefined) { const { name: _, ...said } = answer.seen as Seen; place.use = laidOver(begins ? undefined : place.use, said) }
+          held.time = answer.time ?? held.time, held.n = begins ? answer.n ?? held.n : Math.max(held.n, answer.n ?? 0), place.faults = answer.faults ?? place.faults
+          begins = false, tries = 0, delete place.why
+          came = [...came, ...answer.written ?? []]
           // An answer too long for one comes in several, each but the last with `cut`: the view is told when all of it is here (forms 11).
           if (answer.cut !== undefined) return
+          // Where the line held first is another now, or is not there, more before it may be too: all of it is looked at anew.
+          if (first && anchor !== undefined && since !== undefined && !same(came[0], anchor)) {
+            place.close()
+            return open(place, tries, opened, true)
+          }
+          came = writes(place, came, first ? since : undefined), first = false
           tell(came)
           came = []
           opened()

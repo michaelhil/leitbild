@@ -222,42 +222,63 @@ const byHand = (answers: (message: Message) => Answer | Error) => {
 }
 const settle = (): Promise<void> => new Promise(done => setTimeout(done, 0))
 
-test('a broken look is opened again from the last line, and the view is told what came meanwhile', async () => {
-  const { open, client } = byHand(() => ({ done: true, seen: [{ name: '/a' }, { name: '/a/b' }], n: 1, time: 0 })), told: Told[] = []
+test('a broken look is opened again from the first line that is held, and the view is told what came meanwhile', async () => {
+  const { open, client } = byHand(() => ({ done: true, seen: [{ name: '/a' }, { name: '/a/b' }], n: 1, time: 0 })), told: Told[] = [], line4 = { n: 4, time: 2, component: '/a', variables: { on: false } }
   const watching = client.session('s').watch('/desk', each => told.push(each))
   await settle()
   expect(open.map(({ look }) => look)).toEqual([{ do: 'look', session: 's', from: '/desk', component: '/a', open: true }])
-  open[0]!.told({ done: true, seen: { name: '/a', contains: { b: { of: 'x/y#1' } } }, n: 4, time: 2 })
+  open[0]!.told({ done: true, seen: { name: '/a', contains: { b: { of: 'x/y#1' } } }, written: [line4], n: 4, time: 2 })
   const watch = await watching as Watch
   open[0]!.broken('lost')
   expect([watch.is, watch.why, watch.components.size]).toEqual(['broken', 'lost', 2])
   await settle()
-  expect(open[1]!.look).toMatchObject({ component: '/a', open: true, since: 4 })
-  open[1]!.told({ done: true, seen: { name: '/a', contains: { c: { of: 'x/y#1' } } }, written: [{ n: 5, time: 3, component: '/a', variables: { on: true } }], n: 5, time: 3 })
+  expect(open[1]!.look).toMatchObject({ component: '/a', open: true, since: 3 })
+  open[1]!.told({ done: true, seen: { name: '/a', contains: { c: { of: 'x/y#1' } } }, written: [line4, { n: 5, time: 3, component: '/a', variables: { on: true } }], n: 5, time: 3 })
   expect([watch.is, watch.why, watch.time]).toEqual(['open', undefined, 3])
-  expect(told.at(-1)).toMatchObject({ came: ['/a/c'], went: ['/a/b'], written: [{ n: 5 }] })
+  expect(told.at(-1)).toMatchObject({ came: ['/a/c'], went: ['/a/b'] })
+  expect([told.at(-1)!.written.map(({ n }) => n), watch.lines.map(({ n }) => n)]).toEqual([[5], [4, 5]])
   open[1]!.told({ done: false, why: 'The role is gone.', instead: 'Take it again.', because: 'role' })
   expect([watch.is, watch.why, open[1]!.closed, watch.components.size]).toEqual(['over', 'The role is gone.', true, 0])
 })
 
-test('after a server that ended hard, numbers come again: the lines are forgotten and looked at anew, once for all places', async () => {
-  const line = (n: number, time: number, on: boolean) => ({ n, time, component: '/a', variables: { on } }), part = (name: string) => ({ name, of: 'x/y#1' })
-  const { open, client } = byHand(() => ({ done: true, seen: [{ name: '/a' }, { name: '/b' }], n: 1, time: 0 })), watching = client.session('s').watch('/desk', () => undefined)
+test('after a server that ended hard an open page misses no line, also where the server is past the number and the time that were held', async () => {
+  const line = (n: number, time: number, on: boolean, component = '/a') => ({ n, time, component, variables: { on } }), part = (name: string) => ({ name, of: 'x/y#1' }), told: Told[] = []
+  const { open, client } = byHand(() => ({ done: true, seen: [{ name: '/a' }, { name: '/b' }], n: 1, time: 0 })), watching = client.session('s').watch('/desk', each => told.push(each))
   await settle()
-  open[0]!.told({ done: true, seen: part('/a'), n: 4, time: 40 }); open[1]!.told({ done: true, seen: part('/b'), n: 4, time: 40 })
+  const sinces = (from: number) => open.slice(from).map(({ look }) => (look as { since?: number }).since)
+  open[0]!.told({ done: true, seen: part('/a'), written: [line(3, 30, true)], n: 4, time: 40 }); open[1]!.told({ done: true, seen: part('/b'), written: [line(4, 40, true, '/b')], n: 4, time: 40 })
   const watch = await watching as Watch
   open[0]!.told({ done: true, written: [line(5, 50, true), line(6, 60, true)], n: 6, time: 60 })
   open[0]!.broken('lost'); open[1]!.broken('lost')
   await settle()
-  expect(open.slice(2).map(({ look }) => (look as { since?: number }).since)).toEqual([6, 6])
-  // The first has fewer lines than are held; the second as many again already, but an earlier time.
-  open[2]!.told({ done: true, seen: part('/a'), n: 5, time: 45 }); open[3]!.told({ done: true, seen: part('/b'), n: 6, time: 46 })
-  expect([watch.lines, open[2]!.closed, open[3]!.closed]).toEqual([[], true, true])
-  expect(open.slice(4).map(({ look }) => (look as { since?: number }).since)).toEqual([0, 0])
-  open[4]!.told({ done: true, seen: part('/a'), written: [line(5, 45, false)], n: 5, time: 45 }); open[5]!.told({ done: true, seen: part('/b'), written: [line(5, 45, false)], n: 6, time: 46 })
-  open[4]!.told({ done: true, written: [line(6, 46, false)], n: 6, time: 46 })
-  expect(watch.lines).toEqual([line(5, 45, false), line(6, 46, false)])
-  expect([watch.is, watch.n, watch.time]).toEqual(['open', 6, 46])
+  expect(sinces(2)).toEqual([2, 3])
+  // It was written last at line 4, and has long gone on from there: lines 5 and 6 are others now, and 7 is new.
+  const anew = [line(3, 30, true), line(5, 45, false), line(6, 62, true), line(7, 70, false)]
+  open[2]!.told({ done: true, seen: part('/a'), written: anew, n: 8, time: 80 })
+  expect([told.at(-1)!.written, watch.lines]).toEqual([anew.slice(1), [anew[0]!, line(4, 40, true, '/b'), ...anew.slice(1)]])
+  // Where the first line that is held is gone too, everything is looked at anew.
+  open[3]!.told({ done: true, seen: part('/b'), written: [line(8, 80, true, '/b')], n: 8, time: 80 })
+  expect([open[3]!.closed, sinces(4)]).toEqual([true, [0]])
+  open[4]!.told({ done: true, seen: part('/b'), written: [line(4, 41, false, '/b')], n: 8, time: 80, cut: { after: '' } })
+  open[4]!.told({ done: true, written: [line(8, 80, true, '/b')], n: 8, time: 80 })
+  expect(watch.lines).toEqual([anew[0]!, line(4, 41, false, '/b'), ...anew.slice(1), line(8, 80, true, '/b')])
+  expect([watch.is, watch.n, watch.time]).toEqual(['open', 8, 80])
+  // It went back, and is not there yet: the number and the time held are the server's.
+  open[2]!.broken('lost')
+  await settle()
+  open[5]!.told({ done: true, seen: part('/a'), written: anew.slice(0, 2), n: 5, time: 45 })
+  expect([watch.n, watch.time, watch.lines.filter(({ component }) => component === '/a')]).toEqual([5, 45, anew.slice(0, 2)])
+})
+
+test('a text whose session went on from an earlier time tells its lines again', async () => {
+  const line = (n: number, on: boolean) => ({ n, time: n, component: '/a', variables: { on } })
+  let lines = [line(1, true), line(2, true)]
+  const { client } = byHand(message => ({ done: true, seen: [], n: 9, time: 9, written: lines.filter(({ n }) => n > ((message as { since?: number }).since ?? 0)) }))
+  const view = createTextView(client, { session: 's', from: '/desk' })
+  expect((await view.enter('lines')).split('\n').length).toBe(2)
+  expect(await view.enter('lines')).toBe('Nothing since.')
+  lines = [line(1, true), line(2, false), line(3, true)]
+  expect(await view.enter('lines')).toMatch(/^The session went on from an earlier time[^]*\n2 [^]*on no[^]*\n3 /)
 })
 
 test('a first answer in several is told once, whole, and nothing is sent for the rest', async () => {
