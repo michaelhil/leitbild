@@ -120,7 +120,7 @@ test('the page looks back over the last two days, or since the shutdown, and say
   const now = { 'COLD.coldestLead': 398.2, 'COLD.hottestLead': 405.3 }, line = (hoursAgo: number, coldestC: number, hottestC: number) => ({ hoursAgo, coldestC, hottestC })
   const first = line(0.2, 396, 484), ordinary = 'That was in the first hour. In the first minutes after every trip some lead gets that hot.'
   expect(lookBackWords(now, [first], 380, 480)).toBe(`Since the shutdown, less than an hour ago, the coldest lead was 396 °C. The hottest outside the hot pool was 484 °C, over the limit of 480 °C. ${ordinary}`)
-  expect(lookBackWords(now, [line(0.4, 397, 410), line(1.4, 396, 484)], 380, 480)).toContain(`Since the shutdown, 1 hour ago, the coldest lead was 396 °C. The hottest outside the hot pool was 484 °C, over the limit of 480 °C. ${ordinary}`)
+  expect(lookBackWords(now, [line(0.4, 397, 410), line(1.4, 396, 484)], 380, 480)).toContain(`Since the shutdown, 1.4 hours ago, the coldest lead was 396 °C. The hottest outside the hot pool was 484 °C, over the limit of 480 °C. ${ordinary}`)
   // Too hot again later, or now: that is not ordinary.
   expect(lookBackWords(now, [line(0.4, 397, 481), line(6.4, 396, 484)], 380, 480)).not.toContain('first hour'); expect(lookBackWords({ ...now, 'COLD.hottestLead': 482 }, [line(6.4, 396, 484)], 380, 480)).not.toContain('first hour')
   // The first hour of all is out of sight after two days.

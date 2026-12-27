@@ -29,7 +29,7 @@ export const lookBackWords = (now: Pick<Between, 'COLD.coldestLead' | 'COLD.hott
   const since = lines.at(-1)?.hoursAgo ?? 0, all = since < lookBackH, seen = lines.filter(({ hoursAgo }) => hoursAgo <= lookBackH)
   const cold = Math.min(now['COLD.coldestLead'], ...seen.map(({ coldestC }) => coldestC)), hot = Math.max(now['COLD.hottestLead'], ...seen.map(({ hottestC }) => hottestC))
   const laterC = Math.max(now['COLD.hottestLead'], ...lines.slice(0, -1).map(({ hottestC }) => hottestC)), ordinary = all && hot > hotC && laterC <= hotC
-  const when = !all ? 'In the last two days' : since < 1 ? 'Since the shutdown, less than an hour ago,' : `Since the shutdown, ${Math.floor(since)} ${since < 2 ? 'hour' : 'hours'} ago,`
+  const when = !all ? 'In the last two days' : since < 1 ? 'Since the shutdown, less than an hour ago,' : `Since the shutdown, ${since.toFixed(1)} hours ago,`
   return `${when} the coldest lead was ${Math.round(cold)} °C${cold < coldC ? `, under the limit of ${coldC} °C` : ''}. The hottest outside the hot pool was ${Math.round(hot)} °C${hot > hotC ? `, over the limit of ${hotC} °C` : ''}.${ordinary ? ' That was in the first hour. In the first minutes after every trip some lead gets that hot.' : ''}`
 }
 

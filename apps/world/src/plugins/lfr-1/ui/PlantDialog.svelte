@@ -21,7 +21,7 @@
     ['No emergency water for the core.', 'The core, the pumps and the steam generators stand in one pool of 1,330 t of lead. No pipe can empty it.'],
     ['No boron.', 'Rods alone hold and stop the reactor: one bank falls, the other is pushed by springs.'],
     ['No water level in the steam generators.', 'Water goes in at one end of each tube and leaves the other end as dry steam.'],
-    ['No pumps for the last cooling.', 'Outside air flows past the vessel by its own warmth. It takes 0.65 MW, enough some time after a trip.'],
+    ['No pumps for the last cooling.', 'Outside air flows past the vessel by its own warmth. It takes about 0.65 MW, enough some time after a trip.'],
   ]
   const notModelled: ReadonlyArray<string> = [
     'A start from cold: the lead is never let freeze, and a start begins with lead at 400 °C.',
