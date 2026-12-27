@@ -1,20 +1,15 @@
 // A look at definitions, answered by whoever holds them: those for all, the agent's own, and those of other agents that are for it (9, 70, 86).
 
-import { type Answer, type Data, type Definition, type LookAtDefinitionsMessage, type Named, type Refused, readDefinitionName } from '@leitbild/scenario'
+import { type Answer, type Data, type Definition, type LookAtDefinitionsMessage, type Named, type Refused, isFor, no, readDefinitionName } from '@leitbild/scenario'
 import type { DefinitionsHeld } from '../scenarios/store.ts'
 
-/** Whether an agent that keeps under `keeper` sees and requests this definition. What a session kept for itself is seen in that session only. */
-export const isFor = (keeper: string, definition: Definition): boolean => {
-  const [first, whose] = definition.name.split('/')
-  return first !== 'session' && (first !== 'agent' || whose === keeper || definition.for === 'all' || definition.for?.includes(keeper) === true)
-}
 /** The definitions under a name that the agent may see, each read. */
 export const seenBy = async (definitions: DefinitionsHeld, keeper: string, under: string): Promise<Definition[]> => {
   const read = await Promise.all(definitions.names(under).filter(name => !name.startsWith('session/')).map(name => definitions.read(name)))
-  return read.filter(definition => definition !== undefined && isFor(keeper, definition)) as Definition[]
+  return read.filter(definition => definition !== undefined && isFor(definition, keeper)) as Definition[]
 }
 export const noDefinition = (name: string): Refused =>
-  ({ done: false, why: `There is no definition ${name} for you.`, instead: 'Look at the definitions with no name, or for a word, and take the name from that look.', because: 'name' })
+  no('name', `There is no definition ${name} for you.`, 'Look at the definitions with no name, or for a word, and take the name from that look.')
 
 /** What a word is looked for in: the name of a definition, what it is of, what it means, and the label it is shown under. */
 const wordsOf = ({ name, of = '', means, parameters }: Definition): string => {
@@ -26,7 +21,7 @@ export const lookAtDefinitions = async (definitions: DefinitionsHeld, keeper: st
   const { name, word } = sent, found = name === undefined ? undefined : definitions.find(name)
   if (found !== undefined && word === undefined) {
     const one = await definitions.read(found)
-    return one !== undefined && isFor(keeper, one) ? { done: true, seen: one } : noDefinition(name!)
+    return one !== undefined && isFor(one, keeper) ? { done: true, seen: one } : noDefinition(name!)
   }
   let all = await seenBy(definitions, keeper, name ?? '')
   if (word !== undefined) {

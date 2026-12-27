@@ -9,7 +9,8 @@ export type Definitions = {
   /** The definition of this name, told with its number in its name: `pwr/pump#3`. Named with no number: the newest (8). */
   read(name: string): Later<Definition | undefined>
   /** Writes a definition under its name: it gets the next number, and its name with that number is given (8).
-   *  Only keep, and a session that rests, write (10, 69, 78). */
+   *  Only keep, and a session that rests, write (10, 69, 78). How a session rested before goes when it is written again:
+   *  `session/try-1` is there once. */
   write(definition: Definition): Later<string>
   /** Takes a definition away: a name with a number, that one, as an agent does (88); a name with none, every number of it and
    *  everything filed under it, as when a session ends (80). A number that something kept or resting still names is read by that
@@ -29,6 +30,7 @@ export const definitionsInMemory = (written: readonly unknown[] = []): Definitio
   const write = (definition: Definition): string => {
     const name = readDefinitionName(definition.name)!.name, held = numbers.get(name) ?? []
     numbers.set(name, held)
+    if (/^session\/[^/]+$/.test(name)) for (const earlier of held) gone.add(earlier.name)
     held.push({ ...definition, name: `${name}#${held.length + 1}` })
     return `${name}#${held.length}`
   }

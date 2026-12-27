@@ -27,7 +27,7 @@ const told = ({ earth, off, turn }: SoFar): At => {
   return { lon: exact(lon), lat: exact(lat), up: exact(earth.up + off.z), turn: turned }
 }
 /** Where an engine has moved it to is the variable `at`; else where it is put. */
-export const atOf = (here: InCopy): At | undefined => (here.variables.at === undefined ? undefined
+const atOf = (here: InCopy): At | undefined => (here.variables.at === undefined ? undefined
   : checkVariableAt(here.variables.at).data) ?? here.at
 const soFar = (copy: Copy, name: string): SoFar & { readonly said: boolean } => {
   const around = scenarioOf(name), here = copy.get(name)
