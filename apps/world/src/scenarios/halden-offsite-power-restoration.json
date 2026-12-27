@@ -20,7 +20,7 @@
     "desk": {
       "of": "people/desk",
       "parameters": { "opens": { "lon": 11.53, "lat": 59.18, "up": 75000 } },
-      "role": { "sees": ["exercise", "guide/card", "moments/card"], "requests": ["exercise", "guide/card", "moments/card"], "changes": ["exercise"] }
+      "role": { "sees": ["exercise", "guide/card", "moments/card"], "requests": ["exercise/halden-1/plant", "exercise/halden-2/plant", "exercise/halden-3/plant", "exercise/halden-4/plant", "exercise/halden-four-unit", "guide/card", "moments/card"], "changes": [] }
     },
     "instructor": {
       "of": "people/desk",
@@ -140,7 +140,7 @@
           "parameters": {
             "time": 0,
             "label": "A fault is scheduled at +2 minutes",
-            "say": "A switchyard fault is scheduled in two minutes. Follow the grid frequency in the Grid operations panel. If you closed the panel, reopen it under Tools in the left sidebar (in a narrow window, press Menu first). To jump ahead, press Advance… next to the clock and choose +2 min. You can close this briefing with × and read it again from Guide.",
+            "say": "A switchyard fault is scheduled in two minutes. Follow the grid frequency in the Grid operations panel. If you closed the panel, reopen it under Tools in the left sidebar (in a narrow window, press Menu first). To jump ahead, press Advance… next to the time and choose +2 min. You can close this briefing with × and read it again from Guide.",
             "show": ["../exercise/halden-four-unit", "../exercise/halden-1", "../exercise/halden-2", "../exercise/halden-3", "../exercise/halden-4"]
           }
         }
@@ -155,7 +155,7 @@
           "parameters": {
             "number": 1,
             "label": "Find Unit 1",
-            "say": "Find Halden Unit 1. Use the Home and Fit buttons at the lower right of the map to frame it. Layers and panels are switched in the left sidebar (in a narrow window, press Menu first). The clock is controlled separately from this guide.",
+            "say": "Find Halden Unit 1. Use the Home and Fit buttons at the lower right of the map to frame it. Layers and panels are switched in the left sidebar (in a narrow window, press Menu first). The time of the session is set apart from this guide.",
             "show": ["../exercise/halden-1"]
           }
         },
@@ -164,7 +164,7 @@
           "parameters": {
             "number": 2,
             "label": "Open the unit display",
-            "say": "Open the model-backed Unit 1 display. Read the current simulation time and one lead indication. An opened display is a presentation result; it does not prove you have read the values.",
+            "say": "Open the model-backed Unit 1 display. Read the time of the session and one lead indication. An opened display is a presentation result; it does not prove you have read the values.",
             "show": ["../exercise/halden-1"]
           }
         },
@@ -173,7 +173,7 @@
           "parameters": {
             "number": 3,
             "label": "Ask the Assistant",
-            "say": "The suggestion is editable and is never sent automatically. Send it yourself, then use Inspect on the actual answer to follow a World read. If no provider is configured, Skip this optional task and continue with the live display.",
+            "say": "The suggestion is editable and is never sent automatically. Send it yourself, then use Inspect on the actual answer to follow what was looked at. If no provider is configured, Skip this optional task and continue with the live display.",
             "offers": "sitrep unit 1"
           }
         },
@@ -190,7 +190,7 @@
           "parameters": {
             "number": 5,
             "label": "Advance to the fault",
-            "say": "The fault occurs at two simulation minutes from the start. Let the clock play or use the shared execution control to reach that point. If the clock has already passed it, inspect the recorded response.",
+            "say": "The fault occurs two minutes after the start. Let time pass until then. If it is later already, look at what followed in the log.",
             "time": 120
           }
         },
@@ -228,7 +228,7 @@
           "parameters": {
             "number": 9,
             "label": "Continue exploring",
-            "say": "This guide is finished. The same session remains available. Pause or stop guidance whenever you wish; those controls do not pause the shared simulation. Copy the session before trying a different intervention. Acknowledgements record your choice to continue, not a qualification."
+            "say": "This guide is finished. The same session remains available. Pause or stop guidance whenever you wish; they do not make the time of the session stand. Copy the session before trying a different intervention. Going on says only that you chose to go on; it qualifies nobody."
           }
         }
       }

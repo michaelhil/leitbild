@@ -19,7 +19,7 @@
     "desk": {
       "of": "people/desk",
       "parameters": { "opens": { "lon": 11.477, "lat": 59.085, "up": 830 } },
-      "role": { "sees": ["exercise", "guide/card", "moments/card"], "requests": ["exercise", "guide/card", "moments/card"], "changes": ["exercise"] }
+      "role": { "sees": ["exercise", "guide/card", "moments/card"], "requests": ["exercise/halden-2/plant", "guide/card", "moments/card"], "changes": [] }
     },
     "instructor": {
       "of": "people/desk",
@@ -72,7 +72,7 @@
           "parameters": {
             "number": 1,
             "label": "Identify Unit 2",
-            "say": "Locate the exact Unit 2 object and open its model-backed display. Read the starting state and current time before the scripted event.",
+            "say": "Locate the exact Unit 2 object and open its model-backed display. Read how it stands and the time before anything happens.",
             "show": ["../exercise/halden-2"]
           }
         },
@@ -81,7 +81,7 @@
           "parameters": {
             "number": 2,
             "label": "Advance to the initiating event",
-            "say": "Advance the shared session ten simulation seconds. Inspect the admitted cue and actual feedback; a failed or uncertain cue is not a completed initiating event.",
+            "say": "Advance the shared session by ten seconds. Inspect the admitted cue and actual feedback; a failed or uncertain cue is not a completed initiating event.",
             "time": 10
           }
         },
@@ -124,7 +124,7 @@
           "parameters": {
             "number": 7,
             "label": "Continue exploring",
-            "say": "This guide is finished. The same session remains available. Pause or stop guidance whenever you wish; those controls do not pause the shared simulation. Copy the session before trying a different intervention. Acknowledgements record your choice to continue, not a qualification."
+            "say": "This guide is finished. The same session remains available. Pause or stop guidance whenever you wish; they do not make the time of the session stand. Copy the session before trying a different intervention. Going on says only that you chose to go on; it qualifies nobody."
           }
         }
       }

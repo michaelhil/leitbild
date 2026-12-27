@@ -46,7 +46,7 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 1,
-            "label": "Start the clock",
+            "label": "Let time pass",
             "say": "Set Speed to × 1. The ferry lies at Horten and leaves after two minutes. Click it on the map to see its speed and heading, and once it sails, how long it has to the next berth."
           }
         },

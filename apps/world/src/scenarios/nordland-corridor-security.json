@@ -67,7 +67,7 @@
           "parameters": {
             "time": 0,
             "label": "Compare a contingency at +10 minutes",
-            "say": "A corridor contingency is scheduled at ten minutes. Use Guide to compare two futures. Copy this session and verify the distinct identity before changing it. In the copy, use the Grid operations panel to inspect a remedy such as opening Smibelg – Sjona. If you closed the panel, reopen it under Tools in the left sidebar (in a narrow window, press Menu first). Review and confirm the actual operation. Advance both sessions to the same exact simulation time for comparison.",
+            "say": "A corridor contingency is scheduled at ten minutes. Use Guide to compare two futures. Copy this session and verify the distinct identity before changing it. In the copy, use the Grid operations panel to inspect a remedy such as opening Smibelg – Sjona. If you closed the panel, reopen it under Tools in the left sidebar (in a narrow window, press Menu first). Review and confirm the actual operation. Advance both sessions to exactly the same time for comparison.",
             "show": ["../exercise/norway"]
           }
         }
@@ -90,7 +90,7 @@
           "parameters": {
             "number": 2,
             "label": "Create an independent copy",
-            "say": "Use the session copy control, name the copy Remedied, and verify its distinct session identity and checkpoint time before changing it. Keep this original as Unremedied. Continue records acknowledgement; it does not certify that a copy exists."
+            "say": "Use the session copy control, name the copy Remedied, and verify its distinct session identity and checkpoint time before changing it. Keep this original as Unremedied. Going on does not prove that a copy exists."
           }
         },
         "remedy": {
@@ -124,7 +124,7 @@
           "parameters": {
             "number": 6,
             "label": "Compare actual outcomes",
-            "say": "Compare affected load, branch trips, topology, frequency and timestamps in both sessions. Inspect the cue outcome if the scripted command failed or was uncertain. Record what actually differed and what remains unknown; Continue is an explanation checkpoint, not a claim that the remedy was successful."
+            "say": "Compare affected load, branch trips, topology, frequency and timestamps in both sessions. Inspect the cue outcome if the scripted command failed or was uncertain. Write down what actually differed and what remains unknown; Continue is an explanation checkpoint, not a claim that the remedy was successful."
           }
         },
         "explore": {
@@ -132,7 +132,7 @@
           "parameters": {
             "number": 7,
             "label": "Continue exploring",
-            "say": "This guide is finished. The same session remains available. Pause or stop guidance whenever you wish; those controls do not pause the shared simulation. Copy the session before trying a different intervention. Acknowledgements record your choice to continue, not a qualification."
+            "say": "This guide is finished. The same session remains available. Pause or stop guidance whenever you wish; they do not make the time of the session stand. Copy the session before trying a different intervention. Going on says only that you chose to go on; it qualifies nobody."
           }
         }
       }

@@ -10,7 +10,7 @@
       "means": "What to reach in it.",
       "is": [
         "Walk through steady full-power operation: each unit's live display, the export of the four unit bays, the switchyard voltage and the loading of the Hasle and Tegneby circuits and the NO1 corridors (the bays and the lines of the grid).",
-        "Follow the grid frequency and the reserves in steady state; nothing in this session is scheduled to disturb them.",
+        "Follow the grid frequency and the reserves while all is steady; nothing in this session is scheduled to disturb them.",
         "Watch the rain shower cross the complex and read the local weather at a unit or at the ground probe. Weather does not change Plant or Grid physics.",
         "Optionally inject a fault yourself, from a unit's Instructor actions or by opening a circuit in the grid panel, and follow the response."
       ]
@@ -148,7 +148,7 @@
           "parameters": {
             "number": 2,
             "label": "Read a generated display",
-            "say": "Open Unit 1 and inspect a live lead value, its unit and simulation time. Follow its model-backed detail; the same semantic evidence is available to agents.",
+            "say": "Open Unit 1 and inspect a live lead value, its unit and the time of the session. Follow its model-backed detail; the same semantic evidence is available to agents.",
             "show": ["../halden-1"]
           }
         },
@@ -175,7 +175,7 @@
             "number": 5,
             "label": "Ask the Assistant",
             "say": "Send or edit the suggestion yourself. Inspect the actual response and one tool result. The analyst may offer attention using the same tools as this guide. Accept or decline it; if no provider is available, Skip and continue exploring.",
-            "offers": "Compare Halden Unit 1 and Unit 2 using current World evidence. Explain a useful difference and offer to show the relevant display or location."
+            "offers": "Compare Halden Unit 1 and Unit 2 using what is so now. Explain a useful difference and offer to show the relevant display or location."
           }
         },
         "safe-copy": {
@@ -183,7 +183,7 @@
           "parameters": {
             "number": 6,
             "label": "Try a change on a copy",
-            "say": "Copy the session before applying an instructor fault. Verify the copied session identity, then compare its feedback with the original. This step acknowledges your plan; it does not certify a physical result."
+            "say": "Copy the session before applying an instructor fault. Verify the copied session identity, then compare its feedback with the original. This step says only that you mean to; it proves no physical result."
           }
         },
         "explore": {
@@ -191,7 +191,7 @@
           "parameters": {
             "number": 7,
             "label": "Continue exploring",
-            "say": "This guide is finished. The same session remains available. Pause or stop guidance whenever you wish; those controls do not pause the shared simulation. Copy the session before trying a different intervention. Acknowledgements record your choice to continue, not a qualification."
+            "say": "This guide is finished. The same session remains available. Pause or stop guidance whenever you wish; they do not make the time of the session stand. Copy the session before trying a different intervention. Going on says only that you chose to go on; it qualifies nobody."
           }
         }
       }

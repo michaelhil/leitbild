@@ -1,7 +1,7 @@
 {
   "form": "definition/1",
   "name": "halden-border",
-  "means": "Thirty minutes of civil dispatch and border defence around Halden against a scripted Red armoured column. The civil desks answer a steady stream of ambulance, police and fire calls, with a burst at 12 minutes when a farm worker near Objective KNUT is caught in the crossfire, a clinic that stops accepting at 18 and a top-priority call at 22:30. Blue military screens the border with its recces and holds KNUT with tanks as reinforcements arrive, taking a new order every few minutes; it sees Red only through its observation post and recces, as anonymous contacts first and identified tanks once a recce is in place. Red is scripted here and its groups are not for players. A fictional exercise around Halden with no national markings: calls, forces and numbers are authored for play, not claims about real services or armed forces. How to play: pick \"Blue (one person)\", or split \"Civil desks\" and \"Blue military\" across two iPads; the role chip reopens the groups dialog. Tap a call to see its suggested units, then tap Dispatch. Or tap one of your units, then tap a highlighted destination. If it already has a plan, choose Replace current target or Add to plan.",
+  "means": "Thirty minutes of civil dispatch and border defence around Halden against a scripted Red armoured column. The civil desks answer a steady stream of ambulance, police and fire calls, with a burst at 12 minutes when a farm worker near Objective KNUT is caught in the crossfire, a clinic that stops accepting at 18 and a top-priority call at 22:30. Blue military screens the border with its recces and holds KNUT with tanks as reinforcements arrive, taking a new order every few minutes; it sees Red only through its observation post and recces, as anonymous contacts first and identified tanks once a recce is in place. Red is scripted here and its groups are not for players. A fictional exercise around Halden with no national markings: calls, forces and numbers are authored for play, not claims about real services or armed forces. How to play: pick \"Blue (one person)\", or split \"Civil desks\" and \"Blue military\" across two iPads; the role chip reopens the groups dialog. Tap a call to see its suggested units, then tap Dispatch. Or tap one of your units, then tap a highlighted destination. If it already has a target, choose Replace current target or Add to plan.",
   "at": { "lon": 11.4345, "lat": 59.135, "up": 0 },
   "session": { "time": 0, "speed": 0, "date": "2026-09-03T08:00:00.000Z" },
   "parameters": {
@@ -750,7 +750,7 @@
           "parameters": {
             "number": 1,
             "label": "Agree readiness before shared time",
-            "say": "Keep the session paused while players choose their roles and inspect their own picture. Each player tells the instructor when ready. The controller explicitly starts the shared clock after agreement. Guide acknowledgement is local progress and never a shared readiness vote."
+            "say": "Keep the session paused while players choose their roles and inspect their own picture. Each player tells the instructor when ready. The controller lets time pass when all agree. Guide acknowledgement is local progress and never a shared readiness vote."
           }
         },
         "control": {
@@ -758,7 +758,7 @@
           "parameters": {
             "number": 2,
             "label": "Instructor check",
-            "say": "Verify Blue and, for a two-human exercise, Red screens independently. Start the shared clock only after agreement. Do not relay hidden orders or future script to a player."
+            "say": "Verify Blue and, for a two-human exercise, Red screens independently. Let time pass only when all agree. Do not relay hidden orders or future script to a player."
           }
         },
         "perspective": {
@@ -774,7 +774,7 @@
           "parameters": {
             "number": 7,
             "label": "Continue exploring",
-            "say": "This guide is finished. The same session remains available. Pause or stop guidance whenever you wish; those controls do not pause the shared simulation. Copy the session before trying a different intervention. Acknowledgements record your choice to continue, not a qualification."
+            "say": "This guide is finished. The same session remains available. Pause or stop guidance whenever you wish; they do not make the time of the session stand. Copy the session before trying a different intervention. Going on says only that you chose to go on; it qualifies nobody."
           }
         }
       }
@@ -788,7 +788,7 @@
           "parameters": {
             "number": 1,
             "label": "Agree readiness before shared time",
-            "say": "Keep the session paused while players choose their roles and inspect their own picture. Each player tells the instructor when ready. The controller explicitly starts the shared clock after agreement. Guide acknowledgement is local progress and never a shared readiness vote."
+            "say": "Keep the session paused while players choose their roles and inspect their own picture. Each player tells the instructor when ready. The controller lets time pass when all agree. Guide acknowledgement is local progress and never a shared readiness vote."
           }
         },
         "civil": {
@@ -830,7 +830,7 @@
           "parameters": {
             "number": 7,
             "label": "Continue exploring",
-            "say": "This guide is finished. The same session remains available. Pause or stop guidance whenever you wish; those controls do not pause the shared simulation. Copy the session before trying a different intervention. Acknowledgements record your choice to continue, not a qualification."
+            "say": "This guide is finished. The same session remains available. Pause or stop guidance whenever you wish; they do not make the time of the session stand. Copy the session before trying a different intervention. Going on says only that you chose to go on; it qualifies nobody."
           }
         }
       }
@@ -844,7 +844,7 @@
           "parameters": {
             "number": 1,
             "label": "Agree readiness before shared time",
-            "say": "Keep the session paused while players choose their roles and inspect their own picture. Each player tells the instructor when ready. The controller explicitly starts the shared clock after agreement. Guide acknowledgement is local progress and never a shared readiness vote."
+            "say": "Keep the session paused while players choose their roles and inspect their own picture. Each player tells the instructor when ready. The controller lets time pass when all agree. Guide acknowledgement is local progress and never a shared readiness vote."
           }
         },
         "civil": {
@@ -868,7 +868,7 @@
           "parameters": {
             "number": 7,
             "label": "Continue exploring",
-            "say": "This guide is finished. The same session remains available. Pause or stop guidance whenever you wish; those controls do not pause the shared simulation. Copy the session before trying a different intervention. Acknowledgements record your choice to continue, not a qualification."
+            "say": "This guide is finished. The same session remains available. Pause or stop guidance whenever you wish; they do not make the time of the session stand. Copy the session before trying a different intervention. Going on says only that you chose to go on; it qualifies nobody."
           }
         }
       }
@@ -882,7 +882,7 @@
           "parameters": {
             "number": 1,
             "label": "Agree readiness before shared time",
-            "say": "Keep the session paused while players choose their roles and inspect their own picture. Each player tells the instructor when ready. The controller explicitly starts the shared clock after agreement. Guide acknowledgement is local progress and never a shared readiness vote."
+            "say": "Keep the session paused while players choose their roles and inspect their own picture. Each player tells the instructor when ready. The controller lets time pass when all agree. Guide acknowledgement is local progress and never a shared readiness vote."
           }
         },
         "blue-recce": {
@@ -916,7 +916,7 @@
           "parameters": {
             "number": 7,
             "label": "Continue exploring",
-            "say": "This guide is finished. The same session remains available. Pause or stop guidance whenever you wish; those controls do not pause the shared simulation. Copy the session before trying a different intervention. Acknowledgements record your choice to continue, not a qualification."
+            "say": "This guide is finished. The same session remains available. Pause or stop guidance whenever you wish; they do not make the time of the session stand. Copy the session before trying a different intervention. Going on says only that you chose to go on; it qualifies nobody."
           }
         }
       }

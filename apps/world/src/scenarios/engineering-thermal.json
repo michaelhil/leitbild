@@ -1,7 +1,7 @@
 {
   "form": "definition/1",
   "name": "engineering-thermal",
-  "means": "An open, paused fictional four-loop PWR for shared human/AI engineering research. No hidden future cues or injected failures are authored. Compare explicit control schedules from one reached state. Results describe this reduced simulator, not a real plant or a qualified cooldown procedure.",
+  "means": "An open, paused fictional four-loop PWR for shared human/AI engineering research. No hidden future cues or injected failures are authored. Compare explicit control schedules from one and the same time. Results describe this reduced model, not a real plant or a qualified cooldown procedure.",
   "at": { "lon": 11.47, "lat": 59.086, "up": 0 },
   "session": { "time": 0, "speed": 0, "date": "2026-11-08T10:00:00.000Z" },
   "parameters": {

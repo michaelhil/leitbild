@@ -101,6 +101,7 @@ test.each(SCENARIOS)('%s runs: every moment comes, and each guide leads from its
   if (from !== '/instructor') return
   await act('/desk', 'take', undefined, from)
   expect((await look('/exercise', '/desk')).done).toBe(true)
+  for (const [faults] of [...uses].filter(([, use]) => use.of === 'plant/faults')) expect(await act(faults, 'turbine-trip', undefined, '/desk')).toMatchObject({ done: false, because: 'role' })
   for (const card of ['/guide/card', '/moments/card']) expect((await look(card, '/desk')).done).toBe(true)
   for (const hidden of ['/guide', '/moments', ...moments.map(([one]) => one)]) expect({ hidden, done: (await look(hidden, '/desk')).done }).toEqual({ hidden, done: false })
 }, 30_000)

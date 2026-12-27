@@ -49,7 +49,7 @@
             "label": "The largest hydropower station trips",
             "component": "../exercise/norway/generators/nve-hydro-222",
             "action": "trip",
-            "say": "Inspect the generator-trip response. Inspect the actual state of the generator and cue outcome. Follow measured nadir and FCR-D, then aFRR and mFRR in the model. Check recovery, observation time and reserves remaining; the scheduled event does not establish that frequency reached 50 Hz.",
+            "say": "Inspect the generator-trip response. Look at the generator as it is now, and at what came of the moment. Follow measured nadir and FCR-D, then aFRR and mFRR in the model. Check recovery, observation time and reserves remaining; the scheduled event does not establish that frequency reached 50 Hz.",
             "show": ["../exercise/norway"]
           }
         },
@@ -58,7 +58,7 @@
           "parameters": {
             "time": 0,
             "label": "Read the baseline before the scheduled trip",
-            "say": "Winter peak before a unit trip. Use Guide or inspect the starting frequency, allocated reserves and generator state directly. The model schedules the trip of the largest hydropower station at +2 min. Pause the clock if you need time to inspect the starting conditions.",
+            "say": "Winter peak before a unit trip. Use Guide or inspect the starting frequency, allocated reserves and the generator directly. The model schedules the trip of the largest hydropower station at +2 min. Let the time stand if you need a while to inspect the starting conditions.",
             "show": ["../exercise/norway"]
           }
         }
@@ -81,7 +81,7 @@
           "parameters": {
             "number": 2,
             "label": "Advance to two minutes",
-            "say": "Advance the shared session to the two-minute generator trip. Check the cue journal and the actual generator state.",
+            "say": "Advance the shared session to the two-minute generator trip. Look at what came of the moment, and at the generator as it is now.",
             "time": 120
           }
         },
@@ -90,7 +90,7 @@
           "parameters": {
             "number": 3,
             "label": "Follow the arrest",
-            "say": "Advance in bounded intervals and inspect the frequency trend and FCR-D response. A browser highlight cannot establish a nadir; use the recorded series and its time range."
+            "say": "Advance in bounded intervals and inspect the frequency trend and FCR-D response. A browser highlight cannot establish a nadir; use the lines of the log and their times."
           }
         },
         "restoration": {
@@ -116,7 +116,7 @@
           "parameters": {
             "number": 6,
             "label": "Continue exploring",
-            "say": "This guide is finished. The same session remains available. Pause or stop guidance whenever you wish; those controls do not pause the shared simulation. Copy the session before trying a different intervention. Acknowledgements record your choice to continue, not a qualification."
+            "say": "This guide is finished. The same session remains available. Pause or stop guidance whenever you wish; they do not make the time of the session stand. Copy the session before trying a different intervention. Going on says only that you chose to go on; it qualifies nobody."
           }
         }
       }
