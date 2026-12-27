@@ -8,7 +8,7 @@ import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 /** How near the map is to be seen, for an eye so many metres `up`: the picture is as wide as that eye would see. */
 const zoomFrom = (up: number, lat: number, height: number): number => Math.log2((1.5 * height * 40_075_016 * Math.cos(lat * Math.PI / 180)) / (512 * up))
 
-/** More marks than these, and their names are hidden. */
+/** More marks than these in sight, and they are drawn as dots with no names, so that they do not cover each other. */
 const MANY = 60
 
 export type ScenarioMap = {
@@ -16,6 +16,8 @@ export type ScenarioMap = {
   show(all: readonly Shown[], pointed: ReadonlySet<string>): void
   /** Opens as the visual of a role says (111). */
   opensAt(opens: LonLat & { readonly up?: number }): void
+  /** What lies in the middle of the map now. */
+  middle(): LonLat
   end(): void
 }
 export const createScenarioMap = (given: { readonly element: HTMLElement; readonly style: string; readonly chosen: (name: string) => void; readonly wrong: (why: string) => void }): ScenarioMap => {
@@ -30,8 +32,16 @@ export const createScenarioMap = (given: { readonly element: HTMLElement; readon
     opened = true
     map.jumpTo({ center: [lon, lat], ...(up === undefined ? {} : { zoom: zoomFrom(up, lat, given.element.clientHeight) }) })
   }
+  /** Come nearer, and there are few enough in sight to be drawn whole again. */
+  const crowd = (): void => {
+    const bounds = drawn.size > MANY ? map.getBounds() : undefined
+    let inSight = 0
+    if (bounds !== undefined) for (const { shown: { at } } of drawn.values()) if (at !== undefined && bounds.contains([at.lon, at.lat])) inSight += 1
+    given.element.classList.toggle('many', inSight > MANY)
+  }
+  map.on('moveend', crowd)
   return {
-    opensAt,
+    opensAt, middle: () => { const { lng, lat } = map.getCenter(); return { lon: Math.round(lng * 1e6) / 1e6, lat: Math.round(lat * 1e6) / 1e6 } },
     show: (shows, pointed) => {
       const parts = new Map<DrawingOfAll, Shown[]>([...together.keys()].map(code => [code, []])), all: Shown[] = []
       for (const shown of shows) {
@@ -59,8 +69,7 @@ export const createScenarioMap = (given: { readonly element: HTMLElement; readon
         drawn.set(shown.name, { drawing, code, shown, pointed: is })
         drawing.show(shown, is)
       }
-      // So many names would cover each other: each is then read at its mark.
-      given.element.classList.toggle('many', drawn.size > MANY)
+      crowd()
       // No role says how the view opens: it opens where the first component is.
       const at = opened ? undefined : shows.find(shown => shown.at !== undefined)?.at
       if (at !== undefined) opensAt({ ...at, up: 24_000 })

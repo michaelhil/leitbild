@@ -1,0 +1,26 @@
+// The AIs that a person has asked into the roles of a session. They are asked at an address of their own, outside of the session;
+// where nobody answers there, the page has no such part.
+import type { Refused } from '@leitbild/scenario'
+
+/** One AI, as it is told to the person it comes for. */
+export type AskedIn = { readonly name: string; readonly session: string; readonly role: string; readonly is: 'listening' | 'thinking' | 'dozing' | 'out'; readonly why?: string }
+export type AIs = {
+  /** Those of this person in a session; undefined: nobody here asks AIs in. */
+  in(session: string): Promise<readonly AskedIn[] | undefined>
+  askIn(asked: { readonly session: string; readonly role: string; readonly name: string; readonly task?: string }): Promise<{ readonly done: true } | Refused>
+  sendOut(session: string, name: string): Promise<{ readonly done: true } | Refused>
+}
+export const aisAt = (address: string, ask: (address: string, how?: RequestInit) => Promise<Response> = fetch): AIs => {
+  const send = async (method: string, sent: object): Promise<{ readonly done: true } | Refused> => {
+    const said = await ask(address, { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(sent) }).then(back => back.json(), () => undefined).catch(() => undefined) as { readonly done?: boolean } | undefined
+    return typeof said?.done === 'boolean' ? said as { readonly done: true } | Refused : { done: false, because: 'server', why: 'Nobody answers who asks AIs in.', instead: 'Look which AIs are there, then ask again.' }
+  }
+  return {
+    in: async session => {
+      const back = await ask(address).catch(() => undefined), said = back?.ok === true ? await back.json().catch(() => undefined) as { readonly ais?: unknown } | undefined : undefined
+      return Array.isArray(said?.ais) ? (said.ais as readonly AskedIn[]).filter(each => each.session === session) : undefined
+    },
+    askIn: asked => send('POST', asked),
+    sendOut: (session, name) => send('DELETE', { session, name }),
+  }
+}

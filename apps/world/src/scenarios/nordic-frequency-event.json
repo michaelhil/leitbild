@@ -49,7 +49,7 @@
             "label": "The largest hydropower station trips",
             "component": "../exercise/norway/generators/nve-hydro-222",
             "action": "trip",
-            "say": "Inspect the generator-trip response. Look at the generator as it is now, and at what came of the moment. Follow measured nadir and FCR-D, then aFRR and mFRR in the model. Check recovery, observation time and reserves remaining; the scheduled event does not establish that frequency reached 50 Hz.",
+            "say": "The largest hydropower station has tripped. Look at the generator as it is now, and at the panel of the grid: how low the frequency fell, how the reserves answer, and how much of them is left. That the station tripped does not say that the frequency comes back to 50 Hz: see whether it does.",
             "show": ["../exercise/norway"]
           }
         },
@@ -58,7 +58,7 @@
           "parameters": {
             "time": 0,
             "label": "Read the baseline before the scheduled trip",
-            "say": "Winter peak before a unit trip. Use Guide or inspect the starting frequency, allocated reserves and the generator directly. The model schedules the trip of the largest hydropower station at +2 min. Let the time stand if you need a while to inspect the starting conditions.",
+            "say": "In two minutes the largest hydropower station trips. Until then, read the frequency, the reserves and the generator. If you need longer, set Speed to stands: from the role /instructor.",
             "show": ["../exercise/norway"]
           }
         }
@@ -72,16 +72,16 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 1,
-            "label": "Read the baseline",
-            "say": "Open Grid operations. Inspect current frequency, reserves and the generator that will trip before the event."
+            "label": "Read how things stand",
+            "say": "Read the frequency and the reserve in the panel of the grid. Under /exercise/norway, in generators, find the largest one that runs: it is about to trip. The speed is set from the role /instructor: where you are alone, take that role as well."
           }
         },
         "trip-time": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 2,
-            "label": "Advance to two minutes",
-            "say": "Advance the shared session to the two-minute generator trip. Look at what came of the moment, and at the generator as it is now.",
+            "label": "Let time pass to two minutes",
+            "say": "The station trips two minutes after the start. Then look at the generator and at the panel of the grid.",
             "time": 120
           }
         },
@@ -89,16 +89,16 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 3,
-            "label": "Follow the arrest",
-            "say": "Advance in bounded intervals and inspect the frequency trend and FCR-D response. A browser highlight cannot establish a nadir; use the lines of the log and their times."
+            "label": "Follow the fall",
+            "say": "Read the lowest frequency in the panel of the grid. For the time at which it was reached, read the lines of the log on its card, not what stood on the page for a moment."
           }
         },
         "restoration": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 4,
-            "label": "Observe recovery",
-            "say": "Continue in bounded intervals while reading aFRR, mFRR and residual reserves. This gate checks a fresh largest-load-island frequency of at least 49.9 Hz; it does not establish that every island or all reserves recovered.",
+            "label": "See it come back",
+            "say": "Let time pass and follow the frequency and the reserves. This step goes on by itself when the frequency is at least 49.9 Hz. That does not say that every reserve is free again.",
             "until": "../exercise/norway/balance.frequency",
             "at least": 49.9
           }
@@ -107,16 +107,16 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 5,
-            "label": "Explain the evidence",
-            "say": "State what the model showed, which island the frequency represents, when each reserve responded and what capacity remains. Treat this as an illustrative model result, not validation of the real Nordic grid."
+            "label": "Explain what happened",
+            "say": "Say what the frequency did, when each reserve answered and how much is left. It is what this grid computes, and no proof of what the real one would do."
           }
         },
         "explore": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 6,
-            "label": "Continue exploring",
-            "say": "This guide is finished. The same session remains available. Pause or stop guidance whenever you wish; they do not make the time of the session stand. Copy the session before trying a different intervention. Going on says only that you chose to go on; it qualifies nobody."
+            "label": "Go on by yourself",
+            "say": "The guide ends here, and the session goes on. To try something else and not lose this, take the role /instructor, keep the session under “This session” and start a copy from what you kept."
           }
         }
       }

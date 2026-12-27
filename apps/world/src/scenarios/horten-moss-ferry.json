@@ -12,7 +12,7 @@
         "Follow the ferry from Horten to Moss and back.",
         "Watch it dock in Moss with its own thrusters.",
         "Tell it to wait, take it over on open water, and give it back.",
-        "Ask the Assistant what the model of its motion leaves out."
+        "Find out what its motion leaves out: request “leaves out” on the card of the ferry."
       ]
     }
   },
@@ -71,7 +71,7 @@
           "parameters": {
             "number": 4,
             "label": "Into the berth",
-            "say": "About 570 metres before Moss its status turns to docking. Its thrusters, one under each end, line it up, slow it down and stop it just clear of the fenders. The water is calm and there is no wind, so a real docking is harder than this one."
+            "say": "About 570 metres before Moss it no longer “sails”, it “docks”. Its thrusters, one under each end, line it up, slow it down and stop it just clear of the fenders. The water is calm and there is no wind, so a real docking is harder than this one."
           }
         },
         "explore": {

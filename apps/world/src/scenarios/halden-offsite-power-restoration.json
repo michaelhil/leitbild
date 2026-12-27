@@ -9,10 +9,10 @@
     "objectives": {
       "means": "What to reach in it.",
       "is": [
-        "Before the fault, note the export of the four unit bays, the switchyard voltage and the loading of the Hasle and Tegneby circuits and the NO1 corridors (the bays and the lines of the grid).",
-        "When the switchyard is isolated, confirm that its bays are de-energised (no voltage, no frequency) and that the Plants report loss of offsite power; follow the island frequency, the LFDD stages that operate and the reserves.",
-        "Restore offsite power: close one Hasle circuit onto the dead switchyard (dead-bus closing), check that the bays are energised and the Plants draw station service from the grid, then close the remaining five circuits; synchro-check limits the voltage-angle difference across each loop you close.",
-        "Restore the grid: raise hydro output until the frequency is back within the ±100 mHz standard range, then reconnect the load that automatic under-frequency shedding cut, one stage at a time, without another under-frequency excursion, and re-arm each stage."
+        "Before the fault, note what the four units export, the voltage of the switchyard, and how far the lines to Hasle and Tegneby are loaded.",
+        "When the switchyard is cut off, see that the units get no power from the grid any more, and follow the frequency, the load that is shed stage by stage, and the reserves.",
+        "Bring the power back: close one line to Hasle onto the dead switchyard, see that the units get power from the grid, then close the other five. A line closes onto two live ends only where their voltages stand close enough together.",
+        "Bring the grid back: raise the output of hydropower until the frequency is within 0.1 Hz of 50 Hz, then restore the load that was shed, one stage at a time and without another fall, and arm each stage again."
       ]
     }
   },
@@ -86,7 +86,7 @@
             "label": "Busbar fault isolates the Halden switchyard",
             "component": "../exercise/halden-four-unit/lines/curated-halden-pwr-hasle-1",
             "action": "open",
-            "say": "Inspect the switchyard fault outcome. The scheduled switchyard fault cue was attempted. Inspect circuit positions, each unit’s indications and the grid frequency before drawing conclusions. Check the cue notice for incomplete or uncertain actions. In the Grid operations panel, open Assets to inspect Hasle circuit 1 and its switching controls. If you closed the panel, reopen it under Tools in the left sidebar (in a narrow window, press Menu first). The Assistant can help explain observed changes.",
+            "say": "A fault in the switchyard has opened the six lines to Hasle and Tegneby. Do not take that for granted: look at the lines, at each unit's power and at the frequency. The lines are in /exercise/halden-four-unit, under lines; hasle 1 is the one to close first. An AI in the session can help to explain what you see.",
             "show": ["../exercise/halden-four-unit", "../exercise/halden-1", "../exercise/halden-2", "../exercise/halden-3", "../exercise/halden-4"]
           }
         },
@@ -140,7 +140,7 @@
           "parameters": {
             "time": 0,
             "label": "A fault is scheduled at +2 minutes",
-            "say": "A switchyard fault is scheduled in two minutes. Follow the grid frequency in the Grid operations panel. If you closed the panel, reopen it under Tools in the left sidebar (in a narrow window, press Menu first). To jump ahead, press Advance… next to the time and choose +2 min. You can close this briefing with × and read it again from Guide.",
+            "say": "In two minutes a fault cuts the switchyard off. Until then, follow the frequency in the panel of the grid. To come there sooner, set a higher speed: from the role /instructor.",
             "show": ["../exercise/halden-four-unit", "../exercise/halden-1", "../exercise/halden-2", "../exercise/halden-3", "../exercise/halden-4"]
           }
         }
@@ -155,7 +155,7 @@
           "parameters": {
             "number": 1,
             "label": "Find Unit 1",
-            "say": "Find Halden Unit 1. Use the Home and Fit buttons at the lower right of the map to frame it. Layers and panels are switched in the left sidebar (in a narrow window, press Menu first). The time of the session is set apart from this guide.",
+            "say": "Press Unit 1 below, or click it on the map: its card opens on the left. What you look at changes nothing for others. The speed is set from the role /instructor: where you are alone, take that role as well.",
             "show": ["../exercise/halden-1"]
           }
         },
@@ -163,8 +163,8 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 2,
-            "label": "Open the unit display",
-            "say": "Open the model-backed Unit 1 display. Read the time of the session and one lead indication. An opened display is a presentation result; it does not prove you have read the values.",
+            "label": "Read Unit 1",
+            "say": "Under “What you see”, open /exercise, then halden-1. It contains reactor, steam, power and safety: steam says what its generator gives, and power whether it has power from the grid.",
             "show": ["../exercise/halden-1"]
           }
         },
@@ -172,8 +172,8 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 3,
-            "label": "Ask the Assistant",
-            "say": "The suggestion is editable and is never sent automatically. Send it yourself, then use Inspect on the actual answer to follow what was looked at. If no provider is configured, Skip this optional task and continue with the live display.",
+            "label": "Ask an AI",
+            "say": "If an AI is in the session, ask it for a short report on the four units and the grid, and check what it says against the numbers you see. If none is there, go on by yourself. You ask one into a role under “AIs”, where this site has any.",
             "offers": "sitrep unit 1"
           }
         },
@@ -181,16 +181,16 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 4,
-            "label": "Find the grid connection",
-            "say": "Grid operations shows the shared grid and switchyard. Read the present circuit states and alarms before advancing. Alarms retain an entry even when their detail strip is hidden."
+            "label": "Find the connection to the grid",
+            "say": "The panel with the frequency stands on the page by itself. In /exercise/halden-four-unit, under lines, are the three lines to Hasle and the three to Tegneby: see that they are closed. Under alarms, each alarm stays until it is over."
           }
         },
         "fault-time": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 5,
-            "label": "Advance to the fault",
-            "say": "The fault occurs two minutes after the start. Let time pass until then. If it is later already, look at what followed in the log.",
+            "label": "Let time pass to the fault",
+            "say": "The fault comes two minutes after the start. Let time pass until then. If it is later already, read under “Written down” what followed.",
             "time": 120
           }
         },
@@ -198,8 +198,8 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 6,
-            "label": "Check the actual loss",
-            "say": "Read Unit 1 offsite-grid energisation and the grid alarms. This gate checks the current model indication is false; it does not infer that every circuit action or every turbine trip completed. If a cue is partial or evidence is unavailable, inspect it and Skip explicitly.",
+            "label": "See what was lost",
+            "say": "Read the power of Unit 1 and the alarms of the grid. This step goes on by itself when Unit 1 has no power from the grid. That does not say that every line opened or that every turbine tripped: look at them.",
             "show": ["../exercise/halden-1"],
             "until": "../exercise/halden-1/power.from-the-grid",
             "is true": false
@@ -209,8 +209,8 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 7,
-            "label": "Restore one path and verify",
-            "say": "In Grid operations inspect a Hasle circuit, close one circuit onto the dead switchyard using its supported control, and advance a small interval if needed. Check current energisation and station-service import; a closed breaker alone is not proof. This gate observes Unit 1 offsite energisation true. Finish the remaining circuits only after inspecting each synchro-check result.",
+            "label": "Bring one line back",
+            "say": "Under the lines of /exercise/halden-four-unit choose a line to Hasle and press close on its card. A line that is closed is no proof: see on the power of Unit 1 that it has power from the grid. This step goes on by itself when it has. Then close the other five, one after the other, and read each time whether the line was closed, or why not.",
             "until": "../exercise/halden-1/power.from-the-grid",
             "is true": true
           }
@@ -219,16 +219,16 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 8,
-            "label": "Separate restoration from recovery",
-            "say": "Read the actual plant and grid feedback. Restored offsite energisation does not mean a tripped turbine is generating again. Inspect station-service exchange, remaining alarms and continuing duties; keep the source and observation time with any conclusion."
+            "label": "What is back, and what is not",
+            "say": "A unit that has power from the grid does not yet give any: its turbine has tripped. Read what each unit takes from the grid and gives to it, which alarms stand, and what still has to be watched. Say with each number when you read it."
           }
         },
         "explore": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 9,
-            "label": "Continue exploring",
-            "say": "This guide is finished. The same session remains available. Pause or stop guidance whenever you wish; they do not make the time of the session stand. Copy the session before trying a different intervention. Going on says only that you chose to go on; it qualifies nobody."
+            "label": "Go on by yourself",
+            "say": "The guide ends here, and the session goes on. To try something else and not lose this, take the role /instructor, keep the session under “This session” and start a copy from what you kept."
           }
         }
       }

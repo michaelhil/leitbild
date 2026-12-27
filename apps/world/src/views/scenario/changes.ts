@@ -1,0 +1,37 @@
+// What a person changes in a scenario from the page (75 to 77): parameters, a component taken in, one taken out; and the request that
+// takes such a change back. No page and no session in it.
+import { type Answer, type Data, type Named, type Spec, type Use, scenarioOf, sortOf } from '@leitbild/scenario'
+
+/** A request, but for the role it is requested from. */
+export type ToRequest = { readonly component: string; readonly action: string; readonly sent?: Named<Data> }
+export type Typed = { readonly sent: Named<Data> } | { readonly wrong: string }
+
+/** Data as it stands in a field. */
+export const written = (data: Data | undefined): string =>
+  (data === undefined || data === null ? '' : typeof data === 'boolean' ? (data ? 'yes' : 'no') : typeof data === 'object' ? JSON.stringify(data) : String(data))
+/** What was typed, as data of the sort that is sent. Lists and data with names are typed as JSON; whether it fits, the session says. */
+const read = (text: string, says: Spec): Data => {
+  const sort = sortOf(says)
+  return sort === 'number' ? Number(text) : sort === 'true or false' ? text === 'yes' : sort === 'text' || sort === 'name' ? text : JSON.parse(text) as Data
+}
+/** What the fields of a form say. `now`: what they began with. `changes`: only what is otherwise is sent, and a field that was emptied
+ *  is not set any more; else all that has something in it. */
+export const sentFrom = (fields: Named<Spec>, typed: Readonly<Record<string, string>>, now: Named<Data>, changes: boolean): Typed => {
+  const sent: { [name: string]: Data } = {}
+  for (const [name, says] of Object.entries(fields)) {
+    const before = written(now[name]), text = typed[name] ?? before
+    if (changes ? text === before : text === '') continue
+    try { sent[name] = text === '' ? null : read(text, says) } catch { return { wrong: `What stands under ${name} is not JSON.` } }
+  }
+  return changes && Object.keys(sent).length === 0 ? { wrong: 'Nothing in it is otherwise than now.' } : { sent }
+}
+
+/** The request that takes a change back (98), if there is one: what was is sent as it is. */
+export const takesBack = ({ component, action, sent }: ToRequest, answer: Answer): ToRequest | undefined => {
+  if (!answer.done) return undefined
+  if (action === 'take in') return typeof sent?.name === 'string' ? { component: `${component === '/' ? '' : component}/${sent.name}`, action: 'take out' } : undefined
+  const was = answer.was as (Use & Named<Data>) | null | undefined
+  if (was === null || was === undefined) return undefined
+  if (action === 'take out') return { component: scenarioOf(component) ?? '/', action: 'take in', sent: was }
+  return action === 'set' ? { component, action, sent: was } : undefined
+}

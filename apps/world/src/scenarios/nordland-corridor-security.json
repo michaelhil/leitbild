@@ -58,7 +58,7 @@
             "label": "Svartisen – Rana 420 kV trips",
             "component": "../exercise/norway/lines/osm-ac345cb49df196e1",
             "action": "open",
-            "say": "Inspect the contingency outcome. The scheduled Svartisen – Rana trip has been attempted. Compare actual topology, affected load, branch trips and observation times in the original and remedied sessions. The default model predicts a different cascade when Smibelg – Sjona is open; verify the result and any partial cue failure rather than assuming that prediction occurred.",
+            "say": "The line from Svartisen to Rana was to trip now. See that it did. Then compare the lines, the load that is served and what else tripped, here and in your copy, at the same time. Do not take what was foreseen for what happened.",
             "show": ["../exercise/norway"]
           }
         },
@@ -67,7 +67,7 @@
           "parameters": {
             "time": 0,
             "label": "Compare a contingency at +10 minutes",
-            "say": "A corridor contingency is scheduled at ten minutes. Use Guide to compare two futures. Copy this session and verify the distinct identity before changing it. In the copy, use the Grid operations panel to inspect a remedy such as opening Smibelg – Sjona. If you closed the panel, reopen it under Tools in the left sidebar (in a narrow window, press Menu first). Review and confirm the actual operation. Advance both sessions to exactly the same time for comparison.",
+            "say": "In ten minutes the line from Svartisen to Rana trips. Make a copy of this session, open the line Smibelg to Sjona in it or take another remedy, and compare the two when the time has come. The guide leads you through it.",
             "show": ["../exercise/norway"]
           }
         }
@@ -81,41 +81,41 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 1,
-            "label": "Read the starting corridor",
-            "say": "Open Grid operations and inspect the Nordland corridor, its flows and current alarms. The scripted contingency is at ten minutes. Do not treat an authored prediction as an observed cascade."
+            "label": "Read the corridor",
+            "say": "On the card of /exercise/norway, screen outages tells which loss hits the grid hardest. Look at the lines of Nordland and at the alarms. The line from Svartisen to Rana trips ten minutes after the start. The speed is set from the role /instructor: where you are alone, take that role as well."
           }
         },
         "copy": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 2,
-            "label": "Create an independent copy",
-            "say": "Use the session copy control, name the copy Remedied, and verify its distinct session identity and checkpoint time before changing it. Keep this original as Unremedied. Going on does not prove that a copy exists."
+            "label": "Make a copy",
+            "say": "From the role /instructor, keep this session under “This session”, then start a copy from what you kept. The copy opens as another session, with a link of its own, and both go on from the same time. Leave this one as it is, and change only the copy."
           }
         },
         "remedy": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 3,
-            "label": "Ask the Assistant",
-            "say": "In the remedied copy, ask the Assistant for an evidence-based proposal. Review the exact session and operation targets before authorising changes. A no-provider route is manual Grid inspection; Skip this optional answer task.",
-            "offers": "Inspect this session and evaluate a preventive remedy for the Nordland corridor contingency. Describe evidence and proposed actions before making changes."
+            "label": "Look for a remedy",
+            "say": "In the copy, try remedies tells what a remedy would do, and changes nothing. If an AI is in the copy, you may send it the request below; read what it proposes before anything is changed. You ask one into a role under “AIs”, where this site has any.",
+            "offers": "Find a remedy for the loss of the line from Svartisen to Rana. Say what you tried, what it would do and what you propose, and change nothing yet."
           }
         },
         "apply": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 4,
-            "label": "Apply only the reviewed remedy",
-            "say": "In the remedied session use supported grid controls after reviewing their effects. Read back the resulting topology and flow. Keep the original unchanged. The guide never applies a remedy from an acknowledgement."
+            "label": "Take the remedy in the copy",
+            "say": "In the copy, request what you chose of the line or the generator itself, as open on the card of a line. Then read the line and what flows, and screen the outages once more. Leave this session as it is."
           }
         },
         "event-time": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 5,
-            "label": "Advance the original to ten minutes",
-            "say": "Advance this unremedied session to exactly ten minutes. Advance the remedied copy to the same exact target separately; do not use elapsed wall time to compare them.",
+            "label": "Let ten minutes pass",
+            "say": "Let time pass here until the line trips, ten minutes after the start. Let the copy come to the same time: read the time at the top of both pages.",
             "time": 600
           }
         },
@@ -123,16 +123,16 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 6,
-            "label": "Compare actual outcomes",
-            "say": "Compare affected load, branch trips, topology, frequency and timestamps in both sessions. Inspect the cue outcome if the scripted command failed or was uncertain. Write down what actually differed and what remains unknown; Continue is an explanation checkpoint, not a claim that the remedy was successful."
+            "label": "Compare the two",
+            "say": "Compare the load that is served, the lines that tripped and the frequency in both, each with its time. Write down what was different, and what you do not know. That you go on does not say that the remedy worked."
           }
         },
         "explore": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 7,
-            "label": "Continue exploring",
-            "say": "This guide is finished. The same session remains available. Pause or stop guidance whenever you wish; they do not make the time of the session stand. Copy the session before trying a different intervention. Going on says only that you chose to go on; it qualifies nobody."
+            "label": "Go on by yourself",
+            "say": "The guide ends here, and the session goes on. To try something else and not lose this, take the role /instructor, keep the session under “This session” and start a copy from what you kept."
           }
         }
       }

@@ -72,6 +72,17 @@ export const opensFrom = (role: Held, definition: Definition | undefined): (LonL
   const visual = visualOf(definition, 'map'), opens: unknown = visual === undefined ? undefined : followed(visual, role).opens ?? visual.opens
   return isLonLat(opens) ? opens : undefined
 }
+/** So many metres a view is to be up where nothing says it, and the least it is. */
+const ALONE = 2400, LOWEST = 200, HIGHEST = 24_000
+const metres = (a: LonLat, b: LonLat): number => Math.hypot((a.lon - b.lon) * Math.cos(a.lat * Math.PI / 180), a.lat - b.lat) * 111_195
+/** How it opens from a role that says nothing and is in a component with a place, as a driver is in a machine: over that component, so
+ *  near that it and the one nearest to it lie apart. */
+export const opensAround = (role: string, components: ReadonlyMap<string, Held>): (LonLat & { readonly up: number }) | undefined => {
+  const around = scenarioOf(role), at: unknown = around === undefined || around === '/' ? undefined : components.get(around)?.where
+  if (!isLonLat(at)) return undefined
+  const far = [...components.values()].flatMap(({ where }: { readonly where?: unknown }) => (isLonLat(where) ? [metres(at, where)] : [])).filter(each => each > 1)
+  return { lon: at.lon, lat: at.lat, up: far.length === 0 ? ALONE : Math.min(HIGHEST, Math.max(LOWEST, 10 * Math.min(...far))) }
+}
 
 /** The role to request an action from: of two that may, `first`, whose panel it is requested in; else the one in the component itself,
  *  as a bridge is, else the one taken last. */

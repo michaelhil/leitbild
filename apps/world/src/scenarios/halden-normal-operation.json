@@ -1,7 +1,7 @@
 {
   "form": "definition/1",
   "name": "halden-normal-operation",
-  "means": "Four fictional nuclear units at Halden run at full power on a summer night, with nothing scripted to happen. They export about 4.4 GW through one 420 kV switchyard, tied by three circuits each to Hasle and Tegneby, into the same Norwegian grid as the loss-of-offsite-power exercise. A rain shower drifts over the units from the southwest about 15 minutes in; weather is scenery here and does not change the Plants or the Grid. Use it to walk through the plants, the grid and the Assistant, or inject your own fault from a unit's Instructor actions.",
+  "means": "Four fictional nuclear units at Halden run at full power on a summer night, and nothing is about to happen. They export about 4.4 GW through one 420 kV switchyard, which three circuits each tie to Hasle and Tegneby, into the same Norwegian grid as in the scenario where they lose that connection. After about 15 minutes a rain shower comes over the units from the southwest; it changes neither the plants nor the grid. Walk through the plants and the grid, or cause a fault yourself with the faults of a unit.",
   "at": { "lon": 11.53, "lat": 59.18, "up": 0 },
   "session": { "time": 0, "speed": 0, "date": "2026-07-12T04:00:00.000Z" },
   "parameters": {
@@ -9,10 +9,10 @@
     "objectives": {
       "means": "What to reach in it.",
       "is": [
-        "Walk through steady full-power operation: each unit's live display, the export of the four unit bays, the switchyard voltage and the loading of the Hasle and Tegneby circuits and the NO1 corridors (the bays and the lines of the grid).",
-        "Follow the grid frequency and the reserves while all is steady; nothing in this session is scheduled to disturb them.",
-        "Watch the rain shower cross the complex and read the local weather at a unit or at the ground probe. Weather does not change Plant or Grid physics.",
-        "Optionally inject a fault yourself, from a unit's Instructor actions or by opening a circuit in the grid panel, and follow the response."
+        "Look at steady operation at full power: the main numbers of each unit, what the four units export, the voltage of the switchyard, and how far the lines to Hasle and Tegneby are loaded.",
+        "Follow the frequency of the grid and its reserves while all is steady; nothing is about to disturb them.",
+        "Watch the rain shower cross the plants, and read the weather at the probe on the ground. It changes neither the plants nor the grid.",
+        "If you like, cause a fault with the faults of a unit, or open a line of the grid, and follow what comes of it."
       ]
     }
   },
@@ -139,7 +139,7 @@
           "parameters": {
             "number": 1,
             "label": "Find a unit",
-            "say": "Locate Halden Unit 1. The Home and Fit buttons on the map and the layer and panel switches in the left sidebar (in a narrow window, press Menu first) change only what this screen shows; the execution controls change shared time. Use Guide to resume after closing a card.",
+            "say": "Press Unit 1 below, or click it on the map: its card opens on the left. Whatever you look at changes nothing for others. Then set Speed at the top to × 1: time passes for everybody in the session.",
             "show": ["../halden-1"]
           }
         },
@@ -147,8 +147,8 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 2,
-            "label": "Read a generated display",
-            "say": "Open Unit 1 and inspect a live lead value, its unit and the time of the session. Follow its model-backed detail; the same semantic evidence is available to agents.",
+            "label": "Read a unit",
+            "say": "Under “What you see”, open /halden-1. It contains reactor, steam, power and safety: click each and read its numbers with their units. An AI in the session reads the same numbers.",
             "show": ["../halden-1"]
           }
         },
@@ -156,8 +156,8 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 3,
-            "label": "Observe a separate process",
-            "say": "Inspect the ground weather probe. The drifting rain is modelled weather; this session does not automatically turn it into a plant fault. Distinguish coexistence from a declared coupling.",
+            "label": "Look at the weather",
+            "say": "The probe on the ground says the weather where it stands. The rain that comes is computed, and this scenario does not let it act on the plants: that both are here does not mean that one acts on the other.",
             "show": ["../weather-probe-halden-complex"]
           }
         },
@@ -165,16 +165,16 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 4,
-            "label": "Read the shared grid",
-            "say": "Open Grid operations. Read generation, load, exchange and current alarms. Local layout choices do not change the model."
+            "label": "Read the grid",
+            "say": "The panel with the frequency of the grid stands on the page by itself: read the generation, the demand, the reserve and the number of alarms. The grid itself, /halden-four-unit, contains the lines, the generators and the alarms one by one."
           }
         },
         "analyst": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 5,
-            "label": "Ask the Assistant",
-            "say": "Send or edit the suggestion yourself. Inspect the actual response and one tool result. The analyst may offer attention using the same tools as this guide. Accept or decline it; if no provider is available, Skip and continue exploring.",
+            "label": "Ask an AI",
+            "say": "If an AI is in the session, send it the question below, changed as you like, and check its answer against the numbers you see. If none is there, compare the two units yourself. You ask one into a role under “AIs”, where this site has any.",
             "offers": "Compare Halden Unit 1 and Unit 2 using what is so now. Explain a useful difference and offer to show the relevant display or location."
           }
         },
@@ -183,15 +183,15 @@
           "parameters": {
             "number": 6,
             "label": "Try a change on a copy",
-            "say": "Copy the session before applying an instructor fault. Verify the copied session identity, then compare its feedback with the original. This step says only that you mean to; it proves no physical result."
+            "say": "Under “This session”, give a name and what it is, press Keep, then start a copy from it. The copy opens as another session, with a link of its own. There, cause a fault with the faults of a unit, and compare it with this session at the same time."
           }
         },
         "explore": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 7,
-            "label": "Continue exploring",
-            "say": "This guide is finished. The same session remains available. Pause or stop guidance whenever you wish; they do not make the time of the session stand. Copy the session before trying a different intervention. Going on says only that you chose to go on; it qualifies nobody."
+            "label": "Go on by yourself",
+            "say": "The guide ends here, and the session goes on. To try something else and not lose this, keep the session under “This session” and start a copy from what you kept."
           }
         }
       }

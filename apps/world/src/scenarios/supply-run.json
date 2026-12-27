@@ -1,7 +1,7 @@
 {
   "form": "definition/1",
   "name": "supply-run",
-  "means": "A fictional 30-minute logistics exercise in Halden: keep kitchens, shelters, a clinic and a pumping station supplied from two depots, Tosterød in the west and Brekke in the east, with trucks of different payloads. A routine request needs a truck of at least 500 kg and an urgent bulk request a heavy truck of at least 1,000 kg; only Truck 2 and Truck 4 are heavy. Truck 2 joins at 2 minutes, the 300 kg Truck 1 is upgraded to 600 kg at 3 and a hired 700 kg Truck 5 joins at 5½. Three choices matter: divert Truck 2 from a routine request to the pumping station; give the scout camp and the farm shop to Truck 3 in one plan, so Truck 4 stays home for the clinic; and add the guest harbour after a busy truck's current job rather than send Truck 4 across town. Places and requests are invented for the exercise. How to play: tap a request, then Send to send the suggested truck. Or tap a truck, then tap a highlighted request on the map. For two requests in one plan, tap Truck 3 and R-5, then tap R-6 and choose Add to plan. The arrows beside queued stops change their order.",
+  "means": "A fictional 30-minute logistics exercise in Halden: keep kitchens, shelters, a clinic and a pumping station supplied from two depots, Tosterød in the west and Brekke in the east, with trucks of different payloads. A routine request needs a truck of at least 500 kg and an urgent bulk request a heavy truck of at least 1,000 kg; only Truck 2 and Truck 4 are heavy. Truck 2 joins at 2 minutes, the 300 kg Truck 1 is upgraded to 600 kg at 3 and a hired 700 kg Truck 5 joins at 5½. Three choices matter: divert Truck 2 from a routine request to the pumping station; give the scout camp and the farm shop to Truck 3 in one go, so Truck 4 stays home for the clinic; and add the guest harbour after a busy truck's current job rather than send Truck 4 across town. Places and requests are invented for the exercise. Click a request to see what it needs, and send a truck from the card of the truck. A truck can be given more than one request, one after the other.",
   "at": { "lon": 11.3775, "lat": 59.1315, "up": 0 },
   "session": { "time": 0, "speed": 0, "date": "2026-09-03T08:00:00.000Z" },
   "parameters": {
@@ -273,7 +273,7 @@
           "parameters": {
             "time": 1800,
             "label": "Scheduled request sequence complete",
-            "say": "End of the exercise. The authored 30-minute request sequence has ended; deliveries and the simulation may continue. Derive actual urgent-bulk response and maximum waiting times from history, then compare them with the 4-minute and 10-minute objectives. This card does not certify delivery."
+            "say": "The 30 minutes are over: no more requests come, and what is under way goes on. Read under “Written down” when each request was reached, and compare it with 4 minutes for the urgent ones and 10 for the others."
           }
         }
       }
@@ -286,8 +286,8 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 1,
-            "label": "Find depots and requests",
-            "say": "Open the Dispatch panel. Compare the first requests, their urgency and required capacity with Truck 3 and the two depots."
+            "label": "Find the depots and the requests",
+            "say": "The two depots and the first requests are on the map. Click a request to read how urgent it is and what it needs, and Truck 3 to read what it carries. The speed is set from the role /instructor: where you are alone, take that role as well."
           }
         },
         "dispatch": {
@@ -295,7 +295,7 @@
           "parameters": {
             "number": 2,
             "label": "Send the first truck",
-            "say": "Inspect Field kitchen and the suggested eligible units. Send Truck 3 from the request's card in the Dispatch panel. Acceptance is an assignment; delivery requires travel and work.",
+            "say": "Look at the field kitchen. Then click Truck 3 and order it to that request. That the order was accepted does not mean that anything has arrived: it has to drive there and unload.",
             "show": ["../exercise/calls/field-kitchen"]
           }
         },
@@ -303,8 +303,8 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 3,
-            "label": "Observe arrival",
-            "say": "Play or advance in small intervals, then pause when Truck 3 reaches its task. This gate reads the actual on-task phase. If you chose another truck or advanced past that phase, inspect the history and Skip this checkpoint explicitly.",
+            "label": "See it arrive",
+            "say": "Let time pass until Truck 3 is at work at a request: this step goes on by itself then. If you sent another truck, send Truck 3 to the next request.",
             "show": ["../exercise/truck-3"],
             "until": "../exercise/truck-3.does",
             "is text": "on-task"
@@ -314,24 +314,24 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 4,
-            "label": "Build a workable queue",
-            "say": "Queue the next request when the appropriate truck is busy. Watch the later lighter-truck capacity upgrade and newly arriving requests; verify actual capacity before dispatch rather than relying on the opening plan."
+            "label": "Plan more than one stop",
+            "say": "Give a truck that is busy its next request already. Truck 1 can carry more after three minutes, and more requests and trucks come. Read what a truck can carry now before you send it."
           }
         },
         "outcomes": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 5,
-            "label": "Review service evidence",
-            "say": "At a useful stopping point inspect delivery/task histories, urgent requests and maximum waits. Derive the summary from events and times. The guide does not score completion from elapsed time alone."
+            "label": "Look at how it went",
+            "say": "Whenever you stop, read under “Written down” when each request came in and when it was reached. Find the urgent ones and the longest wait."
           }
         },
         "explore": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 6,
-            "label": "Continue exploring",
-            "say": "This guide is finished. The same session remains available. Pause or stop guidance whenever you wish; those controls do not pause the shared simulation. Copy the session before trying a different intervention. Acknowledgements record your choice to continue, not a qualification."
+            "label": "Go on by yourself",
+            "say": "The guide ends here, and the session goes on. To try something else and not lose this, take the role /instructor, keep the session under “This session” and start a copy from what you kept."
           }
         }
       }

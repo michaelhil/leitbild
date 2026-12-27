@@ -5,9 +5,9 @@
 //
 // No name has a colon, so a line reads one way.
 
-import type { Answer, Data, Definition, Named, Seen, Spec } from '@leitbild/scenario'
+import type { Answer, Data, Definition, Line, Named, Seen, Spec } from '@leitbild/scenario'
 import { type Client, namesIn, saidBy } from './client.ts'
-import type { Held } from './held.ts'
+import { type Held, same } from './held.ts'
 import { dataOf, inWords, lineInWords, specOf, timeInWords, visualOf } from './visuals.ts'
 
 export type TextView = {
@@ -41,7 +41,7 @@ export const componentInText = (seen: Seen, definition: Definition | undefined):
 }
 
 export const createTextView = (client: Client, begin: { readonly session?: string; readonly from?: string } = {}): TextView => {
-  let session = begin.session === undefined ? undefined : client.session(begin.session), from = begin.from, told = 0
+  let session = begin.session === undefined ? undefined : client.session(begin.session), from = begin.from, told: Line | undefined
   const listed = (answer: Answer): string => (answer.done && Array.isArray(answer.seen) ? answer.seen.map(({ name, ...rest }: Named<Data>) => `${String(name)}${Object.keys(rest).length > 0 ? `  ${JSON.stringify(rest)}` : ''}`).join('\n') || 'Nothing.' : saidBy(answer))
 
   const enter = async (typed: string): Promise<string> => {
@@ -54,10 +54,10 @@ export const createTextView = (client: Client, begin: { readonly session?: strin
     if (word === 'start') {
       const answer = await client.start(rest)
       if (!answer.done || answer.session === undefined) return saidBy(answer)
-      session = client.session(answer.session), from = undefined, told = 0
+      session = client.session(answer.session), from = undefined, told = undefined
       return [`Session ${answer.session}.`, ...(answer.faults ?? []).map(fault => `${fault.component}: ${fault.why}`), listed(await session.roles())].join('\n')
     }
-    if (word === 'session' && rest !== '') return session = client.session(rest), from = undefined, told = 0, listed(await session.roles())
+    if (word === 'session' && rest !== '') return session = client.session(rest), from = undefined, told = undefined, listed(await session.roles())
     if (word === 'help' || word === '') return HELP
     if (session === undefined) return 'You are in no session: start one, or go into one with "session" and its name.'
     if (word === 'roles') return listed(await session.roles())
@@ -79,11 +79,13 @@ export const createTextView = (client: Client, begin: { readonly session?: strin
       return [`Time ${timeInWords(answer.time ?? 0)}.`, componentInText(seen, seen.of === undefined ? undefined : await client.definition(seen.of)), ...(lines.length > 0 ? ['  written down:', ...lines] : []), ...(answer.faults ?? []).map(fault => `  ${fault.component}: ${fault.why}`)].join('\n')
     }
     if (word === 'lines') {
-      const answer = await session.look(from, { since: told })
+      // The look begins with the line told last. Where that is another line now, the server had ended hard and went on from what it wrote
+      // last, and numbers came again (forms 7): then every line is told again.
+      const answer = await session.look(from, { since: told === undefined ? 0 : told.n - 1 }), goesOn = answer.done && same(answer.written?.[0], told)
       if (!answer.done) return saidBy(answer)
-      const lines = answer.written ?? []
-      // Where lines were cut, the next "lines" goes on after the last one told.
-      told = answer.cut === undefined ? (answer.n ?? told) : (lines.at(-1)?.n ?? told)
+      if (told !== undefined && !goesOn) { told = undefined; return `The session went on from an earlier time. Its lines again:\n${await enter('lines')}` }
+      const lines = (answer.written ?? []).slice(told === undefined ? 0 : 1)
+      told = lines.at(-1) ?? told
       return lines.map(line => `${line.n}  ${timeInWords(line.time)}  ${lineInWords(line)}`).join('\n') || 'Nothing since.'
     }
     if (component === undefined || action === '') return `Not understood: ${quoted(typed)}.\n${HELP}`

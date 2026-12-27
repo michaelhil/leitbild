@@ -1,7 +1,7 @@
 {
   "form": "definition/1",
   "name": "engineering-grid",
-  "means": "An open, paused Norway Grid research case with no future event script. Read actual demand, service and power balance; compare the Grid owner's remedial cases, then calculate explicitly assumed interval energy. Static screening is not a dynamic forecast.",
+  "means": "The grid of Norway for research, open and standing still, with nothing about to happen in it. Read the demand, what is served and the balance of power, compare what would help if a line were lost, and work out the energy over a time you say yourself. Trying what a loss would do is a sum of the grid as it is now, and no forecast.",
   "at": { "lon": 8.2, "lat": 60.4, "up": 0 },
   "session": { "time": 0, "speed": 0, "date": "2026-01-12T07:00:00.000Z" },
   "parameters": {
@@ -9,8 +9,8 @@
     "objectives": {
       "means": "What to reach in it.",
       "is": [
-        "Read owner-qualified power quantities with their original frame.",
-        "Compare Grid remedial alternatives and the energy consequences of assumed durations."
+        "Read the powers of the grid, each with its unit and the time it was read at.",
+        "Compare what different remedies would do, and what energy they would mean over a time you assume."
       ]
     }
   },
@@ -30,16 +30,16 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 1,
-            "label": "Keep power and energy distinct",
-            "say": "Read the engineering Grid basis. Use the owner's remedial-action evaluator for network alternatives. Supply an explicit duration to calculate energy; do not present a static screen as a future trajectory."
+            "label": "Power is not energy",
+            "say": "Read the panel of the grid. On the card of the grid, try remedies tells what the loss of lines would do with your remedies and without them; it changes nothing. For an energy, say over how many hours: a sum of one moment says nothing about later."
           }
         },
         "explore": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 2,
-            "label": "Inspect the alternatives",
-            "say": "Compare the owner's screening results and inspect the assumptions behind interval energy. Preserve any refused or unchanged alternative in the explanation. This guide is finished. The session remains available for further research."
+            "label": "Look at the other ways",
+            "say": "Compare what screen outages and try remedies tell, and what leaves out says about the law behind them. Name also a remedy that was refused or that changed nothing. The guide ends here, and the session goes on. To try something else and not lose this, keep the session under “This session” and start a copy from what you kept."
           }
         }
       }

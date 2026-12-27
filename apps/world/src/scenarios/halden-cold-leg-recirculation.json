@@ -1,7 +1,7 @@
 {
   "form": "definition/1",
   "name": "halden-cold-leg-recirculation",
-  "means": "A finite source-transfer exercise on the fictional current four-loop PWR. Unit 2 starts at the standard full-power operating point. An explicit primary boundary break begins at +10 seconds, filling the containment sump while primary pressure falls. Run the model-scoped ES-1.3 to establish cooled sump supply through each RHR train, demonstrate direct low-head or same-train RHR-to-SI piggyback delivery at the actual receiving pressure, and isolate the four ECCS RWST branches in checked order. The task ends at an explicit continuing-duty handoff; it does not qualify strainer performance, NPSH, long-term recirculation or plant recovery.",
+  "means": "After a leak in the reactor's cooling loops, the water that cools the reactor has to be taken from the bottom of the containment instead of from its tank: that is what this exercise is about. Unit 2 runs at full power when a leak begins after ten seconds. Its water gathers in the sump of the containment while the pressure of the loops falls. Let each train of the residual heat removal take its water from the sump and cool it, let it feed the high-pressure injection pump of the same train, and only then close the four ways from the storage tank. The plant is fictional and computed simply: whether pumps would draw enough water from a real sump, and how a plant is brought back afterwards, is not in it.",
   "at": { "lon": 11.477, "lat": 59.085, "up": 0 },
   "session": { "time": 0, "speed": 0, "date": "2026-10-30T04:00:00.000Z" },
   "parameters": {
@@ -9,9 +9,9 @@
     "objectives": {
       "means": "What to reach in it.",
       "is": [
-        "Advance about two minutes to observe actual sump inventory and reactor shutdown; inspect current conditions before starting the task.",
-        "Run ES-1.3 on Unit 2. Verify actual cooled delivery before closing either source stage, then use the same-train piggyback paths to supply both SI pumps.",
-        "Compare ordinary wrong-order source closure, a stopped cooling train and an unavailable source with the accepted lineup; qualify actual delivery rather than valve commands alone."
+        "Let about two minutes pass and see that the reactor has shut down and that water gathers in the sump. Look at how things stand before you begin.",
+        "Take the water from the sump and cool it, train by train. See that cooled water flows before you close a way from the storage tank; then let each train feed the injection pump of its own train.",
+        "On copies of the session, try the wrong order, a cooling train that stands still and a source that is not there. Judge by the water that flows, and not by which valves are open."
       ]
     }
   },
@@ -56,8 +56,8 @@
           "of": "tools/moment",
           "parameters": {
             "time": 0,
-            "label": "Finite cold-leg recirculation exercise",
-            "say": "Cold-leg recirculation. A primary release is scheduled at +10 s. Use Guide, inspect actual shutdown and sump inventory, then request ES-1.3 for Unit 2 if an Assistant provider is available. The procedure criteria must establish cooled RHR, same-train SI delivery and correct source transfer; an issued procedure or guide acknowledgement is not that evidence.",
+            "label": "From the tank to the sump",
+            "say": "In ten seconds a leak begins in the cooling loops of Unit 2. See that the reactor shuts down and that water gathers in the sump; then change the source of the cooling water from the storage tank to the sump, by hand or together with an AI in the session. What counts is cooled water that flows, not that a valve was told to open.",
             "show": ["../exercise/halden-2"]
           }
         }
@@ -71,8 +71,8 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 1,
-            "label": "Identify Unit 2",
-            "say": "Locate the exact Unit 2 object and open its model-backed display. Read how it stands and the time before anything happens.",
+            "label": "Find Unit 2",
+            "say": "Press Unit 2 below, or click it on the map. Under “What you see”, open /exercise, then halden-2: read reactor and safety, and the time, before anything happens. The speed is set from the role /instructor: where you are alone, take that role as well.",
             "show": ["../exercise/halden-2"]
           }
         },
@@ -80,8 +80,8 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 2,
-            "label": "Advance to the initiating event",
-            "say": "Advance the shared session by ten seconds. Inspect the admitted cue and actual feedback; a failed or uncertain cue is not a completed initiating event.",
+            "label": "Let time pass to the leak",
+            "say": "The leak begins ten seconds after the start. Then see on the reactor and on safety that it is there: the pressure falls, and the level in the sump rises.",
             "time": 10
           }
         },
@@ -89,17 +89,17 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 3,
-            "label": "Ask the Assistant",
-            "say": "Review the target and explicitly send or edit this request. Inspect the actual ES-1.3 execution and its admitted criteria. If no provider is available, Skip the response task and inspect the same model and procedure evidence manually.",
-            "offers": "Run ES-1.3 for Halden Unit 2 using admitted criteria, verifying the sump source, cooled RHR and same-train SI delivery. Identify continuing duties."
+            "label": "Change over, alone or with an AI",
+            "say": "In /exercise/halden-2/plant are the valves and pumps of trains a and b. For each train: rhr-sump-suction-valve opens the way from the sump, the component cooling water pump has to run, si-piggyback-valve feeds the injection pump. Only then close rhr-rwst-suction-valve and si-rwst-suction-valve, the ways from the storage tank. If an AI is in the session, you may send it the request below; read what it wants to do before you let it. You ask one into a role under “AIs”, where this site has any.",
+            "offers": "Change the source of cooling water of Halden Unit 2 from the storage tank to the sump, one train after the other. Show for each train that cooled water flows and that it reaches the injection pump before you close a way from the tank. Then say what still has to be watched."
           }
         },
         "verify": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 4,
-            "label": "Inspect achieved response",
-            "say": "Verify the source transfer, cooled RHR path and same-train SI piggyback delivery using the procedure criteria. Do not replace those criteria with this guide.",
+            "label": "See that water flows",
+            "say": "For each train, read that cooled water comes from its rhr-heat-exchanger and that the injection pump of the same train gets it. Look at the flows on the cards, not only at the positions of the valves.",
             "show": ["../exercise/halden-2"]
           }
         },
@@ -107,24 +107,24 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 5,
-            "label": "Keep the comparison independent",
-            "say": "Copy the session before trying loss of cooling, a wrong order or source restoration. Confirm the new session identity and checkpoint. Compare achieved response at equivalent times; never reset this session merely to make a guide fit."
+            "label": "Try it otherwise on a copy",
+            "say": "From the role /instructor, keep the session and start a copy from what you kept: it opens as another session, with a link of its own. There, let cooling fail or use the wrong order, and compare both at the same time. Do not set this session back to try it."
           }
         },
         "handoff": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 6,
-            "label": "Choose a continuing duty",
-            "say": "Inspect the remaining criteria, unresolved alarms and sustaining conditions. Name who or what will monitor the continuing duty. Continue acknowledges the handoff discussion; it does not close a procedure or prove continuing performance."
+            "label": "Say who goes on watching",
+            "say": "See what is not done yet, which alarms stand and what must hold for the cooling to go on. Say who will watch it. That you go on here does not show that it holds."
           }
         },
         "explore": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 7,
-            "label": "Continue exploring",
-            "say": "This guide is finished. The same session remains available. Pause or stop guidance whenever you wish; they do not make the time of the session stand. Copy the session before trying a different intervention. Going on says only that you chose to go on; it qualifies nobody."
+            "label": "Go on by yourself",
+            "say": "The guide ends here, and the session goes on. To try something else and not lose this, take the role /instructor, keep the session under “This session” and start a copy from what you kept."
           }
         }
       }
