@@ -6,10 +6,13 @@
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Supply request" },
     "icon": { "means": "The symbol it is drawn with on the map and the desk, by name.", "is": "package" },
-    "priority": { "means": "How urgent it is: one of the priorities the dispatch names. Not set: the least urgent.", "is": "P2" },
+    "priority": { "means": "How urgent it is: one of the priorities the dispatch names. Not set: the least urgent.", "is": "P2" }
+  },
+  "variables": {
     "requires": {
       "means": "What it needs, under \"list\": how many units (\"count\") of those that provide a service (\"provides\"), each meeting every comparison of its parameters (\"where\"), and what one and more of them are called (\"label\").",
       "sort": "data",
+      "for": ["engine"],
       "is": {
         "list": [
           {

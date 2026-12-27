@@ -10,15 +10,19 @@
     "extra-units": {
       "means": "Whether units it does not need may be sent to it too: such a unit drives there and stays until the call is closed or the unit is ordered elsewhere, and never counts towards what the call needs.",
       "is": true
-    },
+    }
+  },
+  "variables": {
     "requires": {
       "means": "What it needs, under \"list\": how many units (\"count\") of those that provide a service (\"provides\"), each meeting every comparison of its parameters (\"where\"), and what one and more of them are called (\"label\").",
       "sort": "data",
+      "for": ["engine"],
       "is": { "list": [{ "provides": "fire-suppression", "count": 2, "label": { "one": "fire engine", "other": "fire engines" } }] }
     },
     "questions": {
       "means": "Questions that may be asked on it, each once, under \"list\": its \"id\", its \"text\", the \"answer\", and the seconds from the asking until the answer shows (\"delay\").",
       "sort": "data",
+      "for": ["engine"],
       "is": {
         "list": [
           { "id": "where-does-the-smoke-go", "text": "Where does the smoke go?", "answer": "North, over the fence and towards the railway.", "delay": 8 },

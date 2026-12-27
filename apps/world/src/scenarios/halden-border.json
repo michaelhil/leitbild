@@ -1,7 +1,7 @@
 {
   "form": "definition/1",
   "name": "halden-border",
-  "means": "Thirty minutes of civil dispatch and border defence around Halden against a scripted Red armoured column. The civil desks answer a steady stream of ambulance, police and fire calls, with a burst at 12 minutes when a farm worker near Objective KNUT is caught in the crossfire, a clinic that stops accepting at 18 and a top-priority call at 22:30. Blue military screens the border with its recces and holds KNUT with tanks as reinforcements arrive, taking a new order every few minutes; it sees Red only through its observation post and recces, as anonymous contacts first and identified tanks once a recce is in place. Red is scripted here and its groups are not for players. A fictional exercise around Halden with no national markings: calls, forces and numbers are authored for play, not claims about real services or armed forces. How to play: pick \"Blue (one person)\", or split \"Civil desks\" and \"Blue military\" across two iPads; the role chip reopens the groups dialog. Tap a call to see its suggested units, then tap Dispatch. Or tap one of your units, then tap a highlighted destination. If it already has a target, choose Replace current target or Add to plan.",
+  "means": "Thirty minutes of civil dispatch and border defence around Halden against a scripted Red armoured column. The civil desks answer a steady stream of ambulance, police and fire calls, with a burst at 12 minutes when a farm worker near Objective KNUT is caught in the crossfire, a clinic that stops accepting at 18 and a top-priority call at 22:30. Blue military screens the border with its recces and holds KNUT with tanks as reinforcements arrive, taking a new order every few minutes; it sees Red only through its observation post and recces, as anonymous contacts first and identified tanks once a recce is in place. Red is scripted here and its groups are not for players. A fictional exercise around Halden with no national markings: calls, forces and numbers are authored for play, not claims about real services or armed forces. How to play: take the role \"Blue (one person)\", or let one person take \"Civil desks\" and another \"Blue military\". Choose a call on the desk to see what it needs and which units are suggested, and send them. Or choose a unit on the map and send it to a call, a site or a point; if it is busy, say whether that comes after what it does now or in place of it.",
   "at": { "lon": 11.4345, "lat": 59.135, "up": 0 },
   "session": { "time": 0, "speed": 0, "date": "2026-09-03T08:00:00.000Z" },
   "parameters": {
@@ -19,32 +19,35 @@
   "contains": {
     "controller": { "of": "people/desk", "parameters": { "label": "Controller", "opens": { "lon": 11.4345, "lat": 59.135, "up": 20000 } }, "role": { "for": ["person"] } },
     "blue-one-person": {
-      "of": "people/desk",
+      "of": "dispatch/desk",
+      "connected": ["blue/channel"],
       "parameters": { "label": "Blue (one person)", "opens": { "lon": 11.4345, "lat": 59.135, "up": 20000 } },
       "role": {
         "for": ["person"],
         "sees": ["blue", "dispatch", "halden-clinic", "ystehede", "knut", "guide-blue-one-person/card", "moments/card"],
-        "requests": ["blue/calls", "blue/ems", "blue/police", "blue/fire", "blue/blue-recce", "blue/blue-armour", "guide-blue-one-person/card"],
+        "requests": ["blue/calls", "blue/ems", "blue/police", "blue/fire", "blue/blue-recce", "blue/blue-armour", "blue/channel", "guide-blue-one-person/card"],
         "changes": []
       }
     },
     "civil-desks": {
-      "of": "people/desk",
+      "of": "dispatch/desk",
+      "connected": ["blue/channel"],
       "parameters": { "label": "Civil desks", "opens": { "lon": 11.4345, "lat": 59.135, "up": 20000 } },
       "role": {
         "for": ["person"],
         "sees": ["blue", "dispatch", "halden-clinic", "ystehede", "knut", "guide-civil-desks/card", "moments/card"],
-        "requests": ["blue/calls", "blue/ems", "blue/police", "blue/fire", "guide-civil-desks/card"],
+        "requests": ["blue/calls", "blue/ems", "blue/police", "blue/fire", "blue/channel", "guide-civil-desks/card"],
         "changes": []
       }
     },
     "blue-military": {
-      "of": "people/desk",
+      "of": "dispatch/desk",
+      "connected": ["blue/channel"],
       "parameters": { "label": "Blue military", "opens": { "lon": 11.4345, "lat": 59.135, "up": 20000 } },
       "role": {
         "for": ["person"],
         "sees": ["blue", "dispatch", "halden-clinic", "ystehede", "knut", "guide-blue-military/card", "moments/card"],
-        "requests": ["blue/calls", "blue/blue-recce", "blue/blue-armour", "guide-blue-military/card"],
+        "requests": ["blue/calls", "blue/blue-recce", "blue/blue-armour", "blue/channel", "guide-blue-military/card"],
         "changes": []
       }
     },
@@ -56,51 +59,60 @@
           "of": "dispatch/group",
           "parameters": { "label": "EMS", "category": "Civil" },
           "contains": {
-            "amb-1": { "of": "halden-border/blue-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "A1" } },
-            "amb-2": { "of": "halden-border/blue-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "A2" } },
+            "amb-1": { "of": "halden-border/blue-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "A1" }, "connected": ["../channel"] },
+            "amb-2": { "of": "halden-border/blue-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "A2" }, "connected": ["../channel"] },
             "amb-3": {
               "of": "halden-border/blue-ambulance",
               "at": { "lon": 11.387, "lat": 59.124 },
-              "parameters": { "label": "A3", "base": { "lon": 11.392, "lat": 59.126 } }
+              "parameters": { "label": "A3", "base": { "lon": 11.392, "lat": 59.126 } },
+              "connected": ["../channel"]
             },
             "amb-4": {
               "of": "halden-border/blue-ambulance",
               "at": { "lon": 11.387, "lat": 59.124 },
-              "parameters": { "label": "A4", "base": { "lon": 11.392, "lat": 59.126 } }
+              "parameters": { "label": "A4", "base": { "lon": 11.392, "lat": 59.126 } },
+              "connected": ["../channel"]
             },
-            "amb-5": { "of": "halden-border/blue-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "A5" } },
-            "helo-1": { "of": "halden-border/blue-helicopter", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "H1" } }
+            "amb-5": { "of": "halden-border/blue-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "A5" }, "connected": ["../channel"] },
+            "helo-1": { "of": "halden-border/blue-helicopter", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "H1" }, "connected": ["../channel"] }
           }
         },
         "police": {
           "of": "dispatch/group",
           "parameters": { "label": "Police", "category": "Civil" },
           "contains": {
-            "pol-1": { "of": "halden-border/blue-patrol-car", "at": { "lon": 11.388, "lat": 59.124 }, "parameters": { "label": "P1" } },
-            "pol-2": { "of": "halden-border/blue-patrol-car", "at": { "lon": 11.42, "lat": 59.13 }, "parameters": { "label": "P2" } }
+            "pol-1": { "of": "halden-border/blue-patrol-car", "at": { "lon": 11.388, "lat": 59.124 }, "parameters": { "label": "P1" }, "connected": ["../channel"] },
+            "pol-2": { "of": "halden-border/blue-patrol-car", "at": { "lon": 11.42, "lat": 59.13 }, "parameters": { "label": "P2" }, "connected": ["../channel"] }
           }
         },
         "fire": {
           "of": "dispatch/group",
           "parameters": { "label": "Fire", "category": "Civil" },
-          "contains": { "fire-1": { "of": "halden-border/blue-fire-engine", "at": { "lon": 11.395, "lat": 59.122 }, "parameters": { "label": "F1" } } }
+          "contains": {
+            "fire-1": { "of": "halden-border/blue-fire-engine", "at": { "lon": 11.395, "lat": 59.122 }, "parameters": { "label": "F1" }, "connected": ["../channel"] }
+          }
         },
         "blue-recce": {
           "of": "dispatch/group",
           "parameters": { "label": "Blue recce", "category": "Military" },
           "contains": {
             "blue-op-1": { "of": "halden-border/blue-observation-post", "at": { "lon": 11.51, "lat": 59.175 }, "parameters": { "label": "OP East" } },
-            "blue-recce-1": { "of": "halden-border/blue-recce", "at": { "lon": 11.45649, "lat": 59.12924 }, "parameters": { "label": "B-Recce 1" } },
-            "blue-recce-2": { "of": "halden-border/blue-recce", "at": { "lon": 11.43, "lat": 59.129 }, "parameters": { "label": "B-Recce 2" } }
+            "blue-recce-1": {
+              "of": "halden-border/blue-recce",
+              "at": { "lon": 11.45649, "lat": 59.12924 },
+              "parameters": { "label": "B-Recce 1" },
+              "connected": ["../channel"]
+            },
+            "blue-recce-2": { "of": "halden-border/blue-recce", "at": { "lon": 11.43, "lat": 59.129 }, "parameters": { "label": "B-Recce 2" }, "connected": ["../channel"] }
           }
         },
         "blue-armour": {
           "of": "dispatch/group",
           "parameters": { "label": "Blue armour", "category": "Military" },
           "contains": {
-            "blue-tank-1": { "of": "halden-border/blue-tank", "at": { "lon": 11.46198, "lat": 59.13148 }, "parameters": { "label": "B-Tank 1" } },
-            "blue-tank-2": { "of": "halden-border/blue-tank", "at": { "lon": 11.46635, "lat": 59.13154 }, "parameters": { "label": "B-Tank 2" } },
-            "blue-tank-3": { "of": "halden-border/blue-tank", "at": { "lon": 11.46209, "lat": 59.12922 }, "parameters": { "label": "B-Tank 3" } }
+            "blue-tank-1": { "of": "halden-border/blue-tank", "at": { "lon": 11.46198, "lat": 59.13148 }, "parameters": { "label": "B-Tank 1" }, "connected": ["../channel"] },
+            "blue-tank-2": { "of": "halden-border/blue-tank", "at": { "lon": 11.46635, "lat": 59.13154 }, "parameters": { "label": "B-Tank 2" }, "connected": ["../channel"] },
+            "blue-tank-3": { "of": "halden-border/blue-tank", "at": { "lon": 11.46209, "lat": 59.12922 }, "parameters": { "label": "B-Tank 3" }, "connected": ["../channel"] }
           }
         },
         "calls": {
@@ -109,7 +121,8 @@
             "blue-screen": { "of": "halden-border/screen", "at": { "lon": 11.47641, "lat": 59.15121 }, "parameters": { "label": "Screen east of Tistedal" } },
             "blue-overwatch": { "of": "halden-border/overwatch", "at": { "lon": 11.4745, "lat": 59.1385 }, "parameters": { "label": "Overwatch Rv21 east of KNUT" } }
           }
-        }
+        },
+        "channel": { "of": "talk/radio", "parameters": { "label": "Blue radio" } }
       }
     },
     "red": {
@@ -139,6 +152,7 @@
     "dispatch": {
       "of": "dispatch/dispatch",
       "parameters": {
+        "role": "engine-desk",
         "priorities": {
           "list": [{ "id": "P1", "label": "Acute", "code": "P1" }, { "id": "P2", "label": "Urgent", "code": "P2" }, { "id": "P3", "label": "Minor", "code": "P3" }]
         },
@@ -271,7 +285,13 @@
             "label": "A Blue tank arrives behind KNUT",
             "component": "../blue/blue-armour",
             "action": "take in",
-            "with": { "name": "reinforcement-1", "of": "halden-border/blue-tank", "at": { "lon": 11.45, "lat": 59.132 }, "parameters": { "label": "B-Tank 4" } }
+            "with": {
+              "name": "reinforcement-1",
+              "of": "halden-border/blue-tank",
+              "at": { "lon": 11.45, "lat": 59.132 },
+              "parameters": { "label": "B-Tank 4" },
+              "connected": ["../channel"]
+            }
           }
         },
         "hold-knut": {
@@ -306,7 +326,13 @@
             "label": "A Blue tank arrives at Halden",
             "component": "../blue/blue-armour",
             "action": "take in",
-            "with": { "name": "reinforcement-2", "of": "halden-border/blue-tank", "at": { "lon": 11.415, "lat": 59.135 }, "parameters": { "label": "B-Tank 5" } }
+            "with": {
+              "name": "reinforcement-2",
+              "of": "halden-border/blue-tank",
+              "at": { "lon": 11.415, "lat": 59.135 },
+              "parameters": { "label": "B-Tank 5" },
+              "connected": ["../channel"]
+            }
           }
         },
         "guard-north": {
@@ -666,7 +692,13 @@
             "label": "A Blue tank arrives at Halden",
             "component": "../blue/blue-armour",
             "action": "take in",
-            "with": { "name": "reinforcement-3", "of": "halden-border/blue-tank", "at": { "lon": 11.415, "lat": 59.135 }, "parameters": { "label": "B-Tank 6" } }
+            "with": {
+              "name": "reinforcement-3",
+              "of": "halden-border/blue-tank",
+              "at": { "lon": 11.415, "lat": 59.135 },
+              "parameters": { "label": "B-Tank 6" },
+              "connected": ["../channel"]
+            }
           }
         },
         "reinforcement-4": {
@@ -676,7 +708,13 @@
             "label": "A Blue recce arrives at Halden",
             "component": "../blue/blue-recce",
             "action": "take in",
-            "with": { "name": "reinforcement-4", "of": "halden-border/blue-recce", "at": { "lon": 11.413, "lat": 59.133 }, "parameters": { "label": "B-Recce 3" } }
+            "with": {
+              "name": "reinforcement-4",
+              "of": "halden-border/blue-recce",
+              "at": { "lon": 11.413, "lat": 59.133 },
+              "parameters": { "label": "B-Recce 3" },
+              "connected": ["../channel"]
+            }
           }
         },
         "call-18": {
@@ -749,32 +787,32 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 1,
-            "label": "Agree readiness before shared time",
-            "say": "Keep the session paused while players choose their roles and inspect their own picture. Each player tells the instructor when ready. The controller lets time pass when all agree. Guide acknowledgement is local progress and never a shared readiness vote."
+            "label": "Take a role before the time runs",
+            "say": "Leave the time standing until everybody has taken a role and looked at what it sees. The controller lets the time run when all have said that they are ready."
           }
         },
         "control": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 2,
-            "label": "Instructor check",
-            "say": "Verify Blue and, for a two-human exercise, Red screens independently. Let time pass only when all agree. Do not relay hidden orders or future script to a player."
+            "label": "Look over it as the controller",
+            "say": "As the controller you see both sides and may change everything. Look at what Blue sees and at what Red does, and do not tell the others what is still to come."
           }
         },
         "perspective": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 6,
-            "label": "Keep the perspective boundary",
-            "say": "A role or side change invalidates this guide attempt and its pending cues. Start a fresh compatible attempt in the new picture. Debrief only from permitted observations/history unless acting as the instructor. Continue into the exercise without a guide-generated score."
+            "label": "Keep to what your role sees",
+            "say": "What another role sees is not told here. Speak on the radio with those who are on it. When you take another role, begin the exercise again in a new session. Afterwards compare what your side found with what was there, together with the controller."
           }
         },
         "explore": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 7,
-            "label": "Continue exploring",
-            "say": "This guide is finished. The same session remains available. Pause or stop guidance whenever you wish; they do not make the time of the session stand. Copy the session before trying a different intervention. Going on says only that you chose to go on; it qualifies nobody."
+            "label": "Go on by yourself",
+            "say": "This guide has ended, and the session goes on. To try something else from here, keep the session and start another from what was kept."
           }
         }
       }
@@ -787,24 +825,24 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 1,
-            "label": "Agree readiness before shared time",
-            "say": "Keep the session paused while players choose their roles and inspect their own picture. Each player tells the instructor when ready. The controller lets time pass when all agree. Guide acknowledgement is local progress and never a shared readiness vote."
+            "label": "Take a role before the time runs",
+            "say": "Leave the time standing until everybody has taken a role and looked at what it sees. The controller lets the time run when all have said that they are ready."
           }
         },
         "civil": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 3,
-            "label": "Civil dispatch in your picture",
-            "say": "Inspect your own calls and eligible units in the Dispatch panel. Dispatch a response and inspect assignment and arrival history; do not infer hidden opposing positions from a missing map symbol."
+            "label": "Answer the civil calls",
+            "say": "Choose a call on the desk. It says what it needs, and \"Suggest\" names units for it. Send them, and see when they arrive. What you do not see on the map may still be there."
           }
         },
         "blue-recce": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 4,
-            "label": "Observe before identifying",
-            "say": "Inspect your Blue recce unit. Use its actual permitted tracks and their freshness before issuing an observation or movement order. A track is evidence with uncertainty, not truth-view access.",
+            "label": "Find before you name",
+            "say": "Choose your recce unit. What it finds stands on the map as a numbered contact with the time it was last seen; what kind of vehicle it is, you know only once a unit is close enough.",
             "show": ["../blue/blue-recce/blue-recce-1"]
           }
         },
@@ -812,8 +850,8 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 5,
-            "label": "Command from your own picture",
-            "say": "Inspect your Blue armour unit and its chain. Choose a supported task or map target, read back the accepted order, then inspect achieved movement. Queueing an order does not prove arrival or identification.",
+            "label": "Command your armour",
+            "say": "Choose a tank and send it to a call or a point. An order says where it is to go, not that it is there: watch it arrive. It may fire by itself, only in answer, or not at all, as you say.",
             "show": ["../blue/blue-armour/blue-tank-1"]
           }
         },
@@ -821,16 +859,16 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 6,
-            "label": "Keep the perspective boundary",
-            "say": "A role or side change invalidates this guide attempt and its pending cues. Start a fresh compatible attempt in the new picture. Debrief only from permitted observations/history unless acting as the instructor. Continue into the exercise without a guide-generated score."
+            "label": "Keep to what your role sees",
+            "say": "What another role sees is not told here. Speak on the radio with those who are on it. When you take another role, begin the exercise again in a new session. Afterwards compare what your side found with what was there, together with the controller."
           }
         },
         "explore": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 7,
-            "label": "Continue exploring",
-            "say": "This guide is finished. The same session remains available. Pause or stop guidance whenever you wish; they do not make the time of the session stand. Copy the session before trying a different intervention. Going on says only that you chose to go on; it qualifies nobody."
+            "label": "Go on by yourself",
+            "say": "This guide has ended, and the session goes on. To try something else from here, keep the session and start another from what was kept."
           }
         }
       }
@@ -843,32 +881,32 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 1,
-            "label": "Agree readiness before shared time",
-            "say": "Keep the session paused while players choose their roles and inspect their own picture. Each player tells the instructor when ready. The controller lets time pass when all agree. Guide acknowledgement is local progress and never a shared readiness vote."
+            "label": "Take a role before the time runs",
+            "say": "Leave the time standing until everybody has taken a role and looked at what it sees. The controller lets the time run when all have said that they are ready."
           }
         },
         "civil": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 3,
-            "label": "Civil dispatch in your picture",
-            "say": "Inspect your own calls and eligible units in the Dispatch panel. Dispatch a response and inspect assignment and arrival history; do not infer hidden opposing positions from a missing map symbol."
+            "label": "Answer the civil calls",
+            "say": "Choose a call on the desk. It says what it needs, and \"Suggest\" names units for it. Send them, and see when they arrive. What you do not see on the map may still be there."
           }
         },
         "perspective": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 6,
-            "label": "Keep the perspective boundary",
-            "say": "A role or side change invalidates this guide attempt and its pending cues. Start a fresh compatible attempt in the new picture. Debrief only from permitted observations/history unless acting as the instructor. Continue into the exercise without a guide-generated score."
+            "label": "Keep to what your role sees",
+            "say": "What another role sees is not told here. Speak on the radio with those who are on it. When you take another role, begin the exercise again in a new session. Afterwards compare what your side found with what was there, together with the controller."
           }
         },
         "explore": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 7,
-            "label": "Continue exploring",
-            "say": "This guide is finished. The same session remains available. Pause or stop guidance whenever you wish; they do not make the time of the session stand. Copy the session before trying a different intervention. Going on says only that you chose to go on; it qualifies nobody."
+            "label": "Go on by yourself",
+            "say": "This guide has ended, and the session goes on. To try something else from here, keep the session and start another from what was kept."
           }
         }
       }
@@ -881,16 +919,16 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 1,
-            "label": "Agree readiness before shared time",
-            "say": "Keep the session paused while players choose their roles and inspect their own picture. Each player tells the instructor when ready. The controller lets time pass when all agree. Guide acknowledgement is local progress and never a shared readiness vote."
+            "label": "Take a role before the time runs",
+            "say": "Leave the time standing until everybody has taken a role and looked at what it sees. The controller lets the time run when all have said that they are ready."
           }
         },
         "blue-recce": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 4,
-            "label": "Observe before identifying",
-            "say": "Inspect your Blue recce unit. Use its actual permitted tracks and their freshness before issuing an observation or movement order. A track is evidence with uncertainty, not truth-view access.",
+            "label": "Find before you name",
+            "say": "Choose your recce unit. What it finds stands on the map as a numbered contact with the time it was last seen; what kind of vehicle it is, you know only once a unit is close enough.",
             "show": ["../blue/blue-recce/blue-recce-1"]
           }
         },
@@ -898,8 +936,8 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 5,
-            "label": "Command from your own picture",
-            "say": "Inspect your Blue armour unit and its chain. Choose a supported task or map target, read back the accepted order, then inspect achieved movement. Queueing an order does not prove arrival or identification.",
+            "label": "Command your armour",
+            "say": "Choose a tank and send it to a call or a point. An order says where it is to go, not that it is there: watch it arrive. It may fire by itself, only in answer, or not at all, as you say.",
             "show": ["../blue/blue-armour/blue-tank-1"]
           }
         },
@@ -907,16 +945,16 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 6,
-            "label": "Keep the perspective boundary",
-            "say": "A role or side change invalidates this guide attempt and its pending cues. Start a fresh compatible attempt in the new picture. Debrief only from permitted observations/history unless acting as the instructor. Continue into the exercise without a guide-generated score."
+            "label": "Keep to what your role sees",
+            "say": "What another role sees is not told here. Speak on the radio with those who are on it. When you take another role, begin the exercise again in a new session. Afterwards compare what your side found with what was there, together with the controller."
           }
         },
         "explore": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 7,
-            "label": "Continue exploring",
-            "say": "This guide is finished. The same session remains available. Pause or stop guidance whenever you wish; they do not make the time of the session stand. Copy the session before trying a different intervention. Going on says only that you chose to go on; it qualifies nobody."
+            "label": "Go on by yourself",
+            "say": "This guide has ended, and the session goes on. To try something else from here, keep the session and start another from what was kept."
           }
         }
       }

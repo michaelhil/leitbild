@@ -53,8 +53,10 @@ test.each(SCENARIOS)('%s starts, and the engines whose code has not moved stand 
 /** A plant and a grid compute long: with them a scenario runs until its guides have ended, and for so many seconds at least. The moments
  *  that come later are run in the tests of the engines they act on. */
 const LONG = ['grid', 'plant'], SECONDS = 10
-/** What a person does where a step of a guide waits for a plant or a grid. */
-const DOES: Named<readonly [component: string, action: string]> = { '/guide/restore': ['/exercise/halden-four-unit/lines/curated-halden-pwr-hasle-1', 'close'] }
+/** What a person does where a step of a guide waits for something in the scenario. */
+const DOES: Named<readonly [component: string, action: string, sent?: Named<Data>]> = {
+  '/guide/restore': ['/exercise/halden-four-unit/lines/curated-halden-pwr-hasle-1', 'close'], '/guide/arrival': ['/exercise/calls/field-kitchen', 'send', { units: ['/exercise/truck-3'] }],
+}
 
 test.each(SCENARIOS)('%s runs: every moment comes, and each guide leads from its first step to its end', async name => {
   const { code, wish } = pretended(), { session, act, look, at, uses, from } = await start(name, code)
@@ -100,10 +102,12 @@ test.each(SCENARIOS)('%s runs: every moment comes, and each guide leads from its
   // Whoever takes part sees what is acted in and the cards, and nothing of what is to come.
   if (from !== '/instructor') return
   await act('/desk', 'take', undefined, from)
-  expect((await look('/exercise', '/desk')).done).toBe(true)
+  // How a fire burns is not for the desk: it sees what the units report.
+  const fires = uses.has('/exercise/fires')
+  for (const seen of fires ? ['/exercise/calls', '/exercise/fires/reports'] : ['/exercise']) expect((await look(seen, '/desk')).done).toBe(true)
   for (const [faults] of [...uses].filter(([, use]) => use.of === 'plant/faults')) expect(await act(faults, 'turbine-trip', undefined, '/desk')).toMatchObject({ done: false, because: 'role' })
   for (const card of ['/guide/card', '/moments/card']) expect((await look(card, '/desk')).done).toBe(true)
-  for (const hidden of ['/guide', '/moments', ...moments.map(([one]) => one)]) expect({ hidden, done: (await look(hidden, '/desk')).done }).toEqual({ hidden, done: false })
+  for (const hidden of ['/guide', '/moments', ...(fires ? ['/exercise/fires'] : []), ...moments.map(([one]) => one)]) expect({ hidden, done: (await look(hidden, '/desk')).done }).toEqual({ hidden, done: false })
 }, 30_000)
 
 test('the ferry of horten-moss-ferry leaves Horten, crosses and comes to Moss', async () => {

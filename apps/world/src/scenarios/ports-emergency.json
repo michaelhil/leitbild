@@ -1,7 +1,7 @@
 {
   "form": "definition/1",
   "name": "ports-emergency",
-  "means": "An exercise for one person who commands and also drives. A fire breaks out in the main hall of the Halden cable works, smoke drifts towards the railway, and casualties are met at the gate. Later a container falls on a lorry at the Moss quay, the ferry queue fills the junction before the port gate, and Horten sends help across. Halden harbour is the staging area. Everything that happens is invented, and says nothing about how the real places are protected or what is likely there. In the 3D view, what the exercise has put at a place stands still and is there from the beginning; the vehicles with blue lights at the cable works are the first crews, and take no orders. There is no smoke and no fire in 3D, the ferry does not sail, and from the seat of one unit the others are not seen.",
+  "means": "An exercise for one person who commands and also drives. A fire breaks out in the main hall of the Halden cable works, smoke drifts towards the railway, and casualties are met at the gate. Later a container falls on a lorry at the Moss quay, the ferry queue fills the junction before the port gate, and Horten sends help across. Halden harbour is the staging area. Everything that happens is invented, and says nothing about how the real places are protected or what is likely there. In the 3D view, what the exercise has put at a place stands still and is there from the beginning; the vehicles with blue lights at the cable works are the first crews, and take no orders. There is no smoke and no fire in 3D, the ferry does not sail, and whoever drives one unit does not see the others there.",
   "at": { "lon": 11.35, "lat": 59.121, "up": 0 },
   "session": { "time": 0, "speed": 0, "date": "2026-09-03T12:00:00.000Z" },
   "parameters": {
@@ -19,9 +19,67 @@
   },
   "contains": {
     "desk": {
-      "of": "people/desk",
+      "of": "dispatch/desk",
       "parameters": { "opens": { "lon": 11.35, "lat": 59.121, "up": 8700 } },
-      "role": { "sees": ["exercise", "guide/card", "moments/card"], "requests": ["exercise", "guide/card", "moments/card"], "changes": ["exercise"] }
+      "role": {
+        "sees": [
+          "exercise/horten-harbour",
+          "exercise/moss-harbour",
+          "exercise/halden-harbour",
+          "exercise/halden-cable-works",
+          "exercise/halden-clinic",
+          "exercise/moss-clinic",
+          "exercise/halden-units",
+          "exercise/moss-units",
+          "exercise/horten-units",
+          "exercise/line",
+          "exercise/train-1107",
+          "exercise/dispatch",
+          "exercise/calls",
+          "exercise/roads",
+          "exercise/channel",
+          "exercise/fires/reports",
+          "guide/card",
+          "moments/card"
+        ],
+        "requests": [
+          "exercise/horten-harbour",
+          "exercise/moss-harbour",
+          "exercise/halden-harbour",
+          "exercise/halden-cable-works",
+          "exercise/halden-clinic",
+          "exercise/moss-clinic",
+          "exercise/halden-units",
+          "exercise/moss-units",
+          "exercise/horten-units",
+          "exercise/line",
+          "exercise/train-1107",
+          "exercise/dispatch",
+          "exercise/calls",
+          "exercise/roads",
+          "exercise/channel",
+          "guide/card",
+          "moments/card"
+        ]
+      },
+      "connected": ["exercise/channel"]
+    },
+    "leader": {
+      "of": "dispatch/leader",
+      "connected": ["exercise/channel"],
+      "role": {
+        "sees": [
+          "exercise/halden-units",
+          "exercise/moss-units",
+          "exercise/horten-units",
+          "exercise/calls",
+          "exercise/channel",
+          "exercise/dispatch",
+          "exercise/fires/reports",
+          "moments/card"
+        ],
+        "requests": ["exercise/calls", "exercise/channel"]
+      }
     },
     "instructor": {
       "of": "people/desk",
@@ -41,22 +99,72 @@
           "of": "dispatch/group",
           "parameters": { "label": "Halden", "category": "Emergency units" },
           "contains": {
-            "halden-engine-1": { "of": "ports-emergency/exercise-fire-engine", "at": { "lon": 11.395, "lat": 59.122 }, "parameters": { "label": "Halden engine 1" } },
-            "halden-engine-2": { "of": "ports-emergency/exercise-fire-engine", "at": { "lon": 11.395, "lat": 59.122 }, "parameters": { "label": "Halden engine 2" } },
-            "halden-engine-3": { "of": "ports-emergency/exercise-fire-engine", "at": { "lon": 11.395, "lat": 59.122 }, "parameters": { "label": "Halden engine 3" } },
-            "halden-ambulance-1": { "of": "ports-emergency/exercise-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "Halden ambulance 1" } },
-            "halden-ambulance-2": { "of": "ports-emergency/exercise-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "Halden ambulance 2" } },
-            "halden-ambulance-3": { "of": "ports-emergency/exercise-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "Halden ambulance 3" } },
-            "halden-patrol-1": { "of": "ports-emergency/exercise-patrol-car", "at": { "lon": 11.388, "lat": 59.124 }, "parameters": { "label": "Halden patrol 1" } }
+            "halden-engine-1": {
+              "of": "ports-emergency/exercise-fire-engine",
+              "at": { "lon": 11.395, "lat": 59.122 },
+              "parameters": { "label": "Halden engine 1" },
+              "connected": ["../channel"]
+            },
+            "halden-engine-2": {
+              "of": "ports-emergency/exercise-fire-engine",
+              "at": { "lon": 11.395, "lat": 59.122 },
+              "parameters": { "label": "Halden engine 2" },
+              "connected": ["../channel"]
+            },
+            "halden-engine-3": {
+              "of": "ports-emergency/exercise-fire-engine",
+              "at": { "lon": 11.395, "lat": 59.122 },
+              "parameters": { "label": "Halden engine 3" },
+              "connected": ["../channel"]
+            },
+            "halden-ambulance-1": {
+              "of": "ports-emergency/exercise-ambulance",
+              "at": { "lon": 11.392, "lat": 59.126 },
+              "parameters": { "label": "Halden ambulance 1" },
+              "connected": ["../channel"]
+            },
+            "halden-ambulance-2": {
+              "of": "ports-emergency/exercise-ambulance",
+              "at": { "lon": 11.392, "lat": 59.126 },
+              "parameters": { "label": "Halden ambulance 2" },
+              "connected": ["../channel"]
+            },
+            "halden-ambulance-3": {
+              "of": "ports-emergency/exercise-ambulance",
+              "at": { "lon": 11.392, "lat": 59.126 },
+              "parameters": { "label": "Halden ambulance 3" },
+              "connected": ["../channel"]
+            },
+            "halden-patrol-1": {
+              "of": "ports-emergency/exercise-patrol-car",
+              "at": { "lon": 11.388, "lat": 59.124 },
+              "parameters": { "label": "Halden patrol 1" },
+              "connected": ["../channel"]
+            }
           }
         },
         "moss-units": {
           "of": "dispatch/group",
           "parameters": { "label": "Moss", "category": "Emergency units" },
           "contains": {
-            "moss-engine-1": { "of": "ports-emergency/exercise-fire-engine", "at": { "lon": 10.675, "lat": 59.437 }, "parameters": { "label": "Moss engine 1" } },
-            "moss-ambulance-1": { "of": "ports-emergency/exercise-ambulance", "at": { "lon": 10.675, "lat": 59.437 }, "parameters": { "label": "Moss ambulance 1" } },
-            "moss-patrol-1": { "of": "ports-emergency/exercise-patrol-car", "at": { "lon": 10.675, "lat": 59.437 }, "parameters": { "label": "Moss patrol 1" } }
+            "moss-engine-1": {
+              "of": "ports-emergency/exercise-fire-engine",
+              "at": { "lon": 10.675, "lat": 59.437 },
+              "parameters": { "label": "Moss engine 1" },
+              "connected": ["../channel"]
+            },
+            "moss-ambulance-1": {
+              "of": "ports-emergency/exercise-ambulance",
+              "at": { "lon": 10.675, "lat": 59.437 },
+              "parameters": { "label": "Moss ambulance 1" },
+              "connected": ["../channel"]
+            },
+            "moss-patrol-1": {
+              "of": "ports-emergency/exercise-patrol-car",
+              "at": { "lon": 10.675, "lat": 59.437 },
+              "parameters": { "label": "Moss patrol 1" },
+              "connected": ["../channel"]
+            }
           }
         },
         "horten-units": { "of": "dispatch/group", "parameters": { "label": "Horten, sent across", "category": "Emergency units" } },
@@ -236,7 +344,8 @@
             }
           }
         },
-        "fires": { "of": "fire/fires" }
+        "fires": { "of": "fire/fires", "parameters": { "seed": "ports-emergency" } },
+        "channel": { "of": "talk/radio", "parameters": { "label": "Emergency radio" } }
       }
     },
     "engine-desk": { "of": "tools/desk" },
@@ -345,7 +454,8 @@
               "name": "horten-engine-1",
               "of": "ports-emergency/exercise-fire-engine",
               "at": { "lon": 10.6536, "lat": 59.4319 },
-              "parameters": { "label": "Horten engine 1" }
+              "parameters": { "label": "Horten engine 1" },
+              "connected": ["../channel"]
             }
           }
         },
@@ -360,7 +470,8 @@
               "name": "horten-ambulance-1",
               "of": "ports-emergency/exercise-ambulance",
               "at": { "lon": 10.6536, "lat": 59.4319 },
-              "parameters": { "label": "Horten ambulance 1" }
+              "parameters": { "label": "Horten ambulance 1" },
+              "connected": ["../channel"]
             }
           }
         },
@@ -391,7 +502,7 @@
           "parameters": {
             "number": 1,
             "label": "Send units",
-            "say": "Calls come in on the Dispatch panel. Tap a call, then Dispatch to send the units it suggests. Fire engines and patrol cars stay at a call until you close it. To hold a unit ready at the staging area, tap the unit and then Halden harbour on the map."
+            "say": "Calls come in on the desk. Choose a call, and send the units it suggests. Fire engines and patrol cars stay at a call until you close it. To hold a unit ready at the staging area, send it to Halden harbour."
           }
         },
         "train": {
@@ -399,7 +510,7 @@
           "parameters": {
             "number": 2,
             "label": "Stop the train",
-            "say": "Train 1107 is on its way from Skjeberg to Halden and passes close to the cable works after about seven minutes. No unit can stop it: you do. On the Train dispatcher panel, type your name, choose Direct the trains, and then Tell it to wait; close this card if it lies over that button. When the smoke is gone, close the call, choose Let it leave and then Leave the seat, so that the signals are set for it again."
+            "say": "Train 1107 is on its way from Skjeberg to Halden and passes close to the cable works after about seven minutes. No unit can stop it: you do. Take the role of the train dispatcher of the line, and tell the train to wait. When the smoke is gone, close the call, let the train leave, and leave the role, so that the routes are set for it again."
           }
         },
         "explore": {
@@ -407,7 +518,7 @@
           "parameters": {
             "number": 3,
             "label": "Drive a unit yourself",
-            "say": "Tap an ambulance on its way and choose Ride along, then Take control. At the cable works an order ends at the gate, where the public road ends; behind the wheel you can drive on through it. A unit already at work on a call cannot be taken over, and one you drive yourself has not reached its call: let go of the wheel and it drives there by itself."
+            "say": "Take the role of the crew of an ambulance on its way. At the cable works an order ends at the gate, where the public road ends; by hand you can drive on through it. A unit at work on a call cannot be driven by hand, and one you drive has not reached its call: leave the role and it drives there by itself."
           }
         }
       }

@@ -1,0 +1,7 @@
+{
+  "form": "definition/1",
+  "name": "halden-emergency/road-weather",
+  "of": "weather/probe",
+  "means": "The weather where a unit is: it drives as the road there allows. It goes along with its unit, which stands on the map.",
+  "visuals": { "map": { "code": "marks" } }
+}

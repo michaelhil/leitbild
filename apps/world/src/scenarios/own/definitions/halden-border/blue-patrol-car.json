@@ -16,5 +16,6 @@
     "fired-factor": { "means": "Multiple of that after firing", "unit": "1", "is": 2 },
     "return-after-idle": { "means": "Idle time before it returns to base", "unit": "s", "is": 120 },
     "lexicon": { "means": "Its own words for what it does, by what they stand for.", "sort": "data", "is": { "on-task": "On scene" } }
-  }
+  },
+  "contains": { "crew": { "role": { "sees": [".", "../../channel"], "requests": [".", "../../channel"] } } }
 }
