@@ -91,7 +91,8 @@ test('a pump stops', async () => {
 ## The statements and their tests
 
 The title of a test begins with the number of the statement it is about: `test/statements-1-to-40.test.ts`, `-41-to-81`,
-`-82-to-112`. `test/try-outs.test.ts` runs longer stretches of use. These statements are carried out outside of this package:
+`-82-to-112`. `test/try-outs.test.ts` runs longer stretches of use, `test/holes.test.ts` tries ways
+round the rules. These statements are carried out outside of this package:
 
 - By the server that holds sessions: 88 (an agent takes away what it kept); of 74 that an earlier number is held while anything
   kept or resting names it; of 83 the proof of who an agent is.
