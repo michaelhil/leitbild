@@ -4,16 +4,18 @@
 //
 // It reaches the server through a port, so that a test runs it on a session in memory. It makes no time and no names itself.
 
-import type { Answer, AnswerFault, Data, Definition, Done, Line, LookMessage, Message, Named, Refused, Seen, Use } from '@leitbild/scenario'
+import type { Answer, AnswerFault, Data, Definition, Done, Line, LookMessage, Message, Named, Refused, RequestMessage, Seen, Use } from '@leitbild/scenario'
 import { type Changes, type Held, allIn, between, laidOver } from './held.ts'
 
+/** What stays open, until it is closed. */
+export type Open = { send(message: RequestMessage): void; close(): void }
 /** How messages reach the server of the sessions. */
 export type Transport = {
   /** One message, and its answer. It fails where the message or the answer did not get through: a refusal is an answer. */
   send(message: Message): Promise<Answer>
-  /** A look that stays open: `told` is given the first answer and each one after it (92). `broken` is called once, where the
-   *  look is over and no answer says so. What is given back closes it. */
-  open(look: LookMessage, told: (answer: Answer) => void, broken: (why: string) => void): () => void
+  /** What stays open, a look or a request: `told` is given the first answer and each one after it (92). `broken` is called once, where
+   *  the way to the server is lost; after `close` neither is. A request that stays open is sent again with `send`, with other data. */
+  open(message: LookMessage | RequestMessage, told: (answer: Answer) => void, broken: (why: string) => void): Open
 }
 export type Given = {
   readonly transport: Transport
@@ -42,9 +44,10 @@ export type Watch = {
   readonly faults: readonly AnswerFault[]
   close(): void
 }
-/** `tried`: answered as it would be, and nothing is changed (103). `open`: it stays open under the name `once`; sent again with that
- *  name `sent` may be otherwise, and sent with it and no `open` it ends (105). With no `once` the request gets a new name. */
-export type RequestMore = { readonly tried?: true } | { readonly open?: true; readonly once: string }
+/** `tried`: answered as it would be, and nothing is changed (103). With no `once` the request gets a name of its own. */
+export type RequestMore = { readonly tried?: true; readonly once?: string }
+/** A request that stays open (105): the engine follows what is sent until it is closed, or until the way to the server is lost. */
+export type HeldRequest = { change(sent: Named<Data>): void; close(): void }
 /** One session, as a view reaches it. */
 export type InSession = {
   readonly name: string
@@ -56,6 +59,8 @@ export type InSession = {
   watch(from: string, told: (told: Told) => void): Promise<Watch | Refused>
   /** Requests an action of a component, from a role or, for take, leave and end, with none. Requests are sent in the order given. */
   request(from: string | undefined, component: string, action: string, sent?: Named<Data>, more?: RequestMore): Promise<Answer>
+  /** Requests an action that stays open; `told` is given each answer to it. */
+  hold(from: string, component: string, action: string, sent: Named<Data>, told: (answer: Answer) => void): HeldRequest
 }
 export type Client = {
   /** What is filed under a name, or has a word: every definition or part of a name, also where the answers were cut. */
@@ -169,7 +174,7 @@ export const createClient = ({ transport, wait, newName }: Given): Client => {
           opened()
           void wait(Math.min(LONGEST, 2 ** tries)).then(() => { if (!held.closed) open(place, tries + 1, opened) })
         }
-        place.close = transport.open({ do: 'look', session: name, from, component: place.name, open: true, ...(place.use === undefined ? {} : { since: held.n }) }, answer => {
+        const { close } = transport.open({ do: 'look', session: name, from, component: place.name, open: true, ...(place.use === undefined ? {} : { since: held.n }) }, answer => {
           if (held.closed || place.is !== 'open') return
           if (!answer.done) {
             place.close()
@@ -188,6 +193,7 @@ export const createClient = ({ transport, wait, newName }: Given): Client => {
           opened()
           if (answer.cut !== undefined) void restOf(place.name, answer.cut.after)
         }, broken)
+        place.close = close
         if (held.closed || place.is !== 'open') place.close()
       }
       await Promise.all(all.map(place => new Promise<void>(opened => open(place, 0, opened))))
@@ -205,8 +211,15 @@ export const createClient = ({ transport, wait, newName }: Given): Client => {
       } as Watch
     }
 
+    const hold: InSession['hold'] = (from, component, action, sent, told) => {
+      const message = (data: Named<Data>): RequestMessage => ({ do: 'request', session: name, from, component, action, with: data, once, open: true }), once = newName()
+      // It is not opened again by itself: what was held would come back when nobody holds it any more.
+      const { send, close } = transport.open(message(sent), told, why => told({ done: false, because: 'server', why: `It is not held any more: ${why}`, instead: 'Look at what is so now, and request it again.' }))
+      return { change: data => send(message(data)), close }
+    }
+
     return {
-      name, watch,
+      name, watch, hold,
       roles: () => whole({ do: 'look', session: name }),
       look: (from, more = {}) => {
         const message: LookMessage = { do: 'look', session: name, from, ...more }

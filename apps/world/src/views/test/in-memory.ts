@@ -70,10 +70,12 @@ export const sessionsInMemory = (given: { readonly definitions: Definitions; rea
     /** The way one agent reaches the sessions. */
     of: (agent: string): Transport => ({
       send: message => send(agent, message),
-      open: (look, told) => {
-        const session = sessions.get(look.session ?? '')?.session
-        if (session === undefined) return void told(no('name', `There is no session ${look.session}.`)), () => undefined
-        return openLook(agent, session, look, told)
+      open: (message, told) => {
+        const session = sessions.get(message.session ?? '')?.session, not = { send: () => undefined, close: () => undefined }
+        if (session === undefined) return told(no('name', `There is no session ${message.session}.`)), not
+        // The package does not carry out a request that stays open yet either, and says so.
+        if (message.do === 'request') return void session.send(agent, message).then(told), not
+        return { ...not, close: openLook(agent, session, message, told) }
       },
     }),
     /** Real seconds pass in every session, and every open look is told. */

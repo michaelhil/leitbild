@@ -32,9 +32,9 @@ const server = Bun.serve<{ readonly agent: string; close?: () => void }>({
   },
   websocket: {
     message: (socket, text) => {
-      const read = checkMessage(JSON.parse(String(text))), look = read.data
-      if (look?.do !== 'look' || look.component === undefined) return void socket.send(JSON.stringify(refusal('a socket takes one look at a component that stays open')))
-      socket.data.close = sessions.of(socket.data.agent).open(look, answer => void socket.send(JSON.stringify(answer)), () => undefined)
+      const look = checkMessage(JSON.parse(String(text))).data
+      if (look === undefined || !('open' in look)) return void socket.send(JSON.stringify(refusal('a socket takes one message that stays open')))
+      socket.data.close = sessions.of(socket.data.agent).open(look, answer => void socket.send(JSON.stringify(answer)), () => undefined).close
     },
     close: socket => socket.data.close?.(),
   },

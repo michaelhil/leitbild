@@ -83,10 +83,10 @@ test('what an answer says that differs is laid over what is held', () => {
 
 /** A way to the server by hand: what is sent is held, and each open look is told or broken by the test. */
 const byHand = (answers: (message: Message) => Answer | Error) => {
-  const sent: Message[] = [], open: { readonly look: Message; readonly told: (answer: Answer) => void; readonly broken: (why: string) => void; closed: boolean }[] = []
+  const sent: Message[] = [], open: { readonly look: Message; readonly again: Message[]; readonly told: (answer: Answer) => void; readonly broken: (why: string) => void; closed: boolean }[] = []
   const transport: Transport = {
     send: async message => { sent.push(message); const answer = answers(message); if (answer instanceof Error) throw answer; return answer },
-    open: (look, told, broken) => { const one = { look, told, broken, closed: false }; open.push(one); return () => { one.closed = true } },
+    open: (look, told, broken) => { const one = { look, again: [] as Message[], told, broken, closed: false }; open.push(one); return { send: message => { one.again.push(message) }, close: () => { one.closed = true } } },
   }
   return { sent, open, client: clientOver(transport) }
 }
@@ -119,6 +119,19 @@ test('a request that did not get through is sent again under its name; requests 
   expect((sent[0] as { once: string }).once).toBe((sent[1] as { once: string }).once)
   fails = 9
   expect(await session.request('/r', '/a', 'stop')).toMatchObject({ done: false, because: 'server' })
+})
+
+test('a request that is held follows what is sent under one name, and is not taken up again by itself', async () => {
+  const { open, client } = byHand(() => new Error('not asked')), told: Answer[] = []
+  const held = client.session('s').hold('/r', '/a', 'steer', { course: 10 }, answer => told.push(answer))
+  held.change({ course: 20 })
+  expect(open[0]!.look).toMatchObject({ do: 'request', open: true, with: { course: 10 } })
+  expect(open[0]!.again).toEqual([{ ...open[0]!.look, with: { course: 20 } } as Message])
+  open[0]!.broken('lost')
+  await settle()
+  expect([open.length, told[0]]).toMatchObject([1, { done: false, because: 'server' }])
+  held.close()
+  expect(open[0]!.closed).toBe(true)
 })
 
 test('a list that was cut is asked for to its end, and a definition is told with what it is of', async () => {

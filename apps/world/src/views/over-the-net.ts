@@ -1,6 +1,6 @@
 // The four messages over HTTP and a socket: the transport of a page and of a terminal. A message is posted, and its answer is what
-// comes back. A look that stays open has a socket of its own: the look is the first thing sent on it, all that is received on it
-// is one answer of that look, and closing it ends the look. So nothing is sent beside the messages and the answers of the form.
+// comes back. What stays open, a look or a request, has a socket of its own at the same address: its message is the first sent on it,
+// all that is received on it are answers to it, and closing it ends it. So nothing is sent beside the messages and the answers.
 
 import { type Answer, type Message, checkAnswer } from '@leitbild/scenario'
 import type { Transport } from './client.ts'
@@ -16,7 +16,7 @@ const answerIn = (text: string): Answer => {
 /** `address`: where messages are posted; a look that stays open is held on a socket at the same address. */
 export const overTheNet = (address: string): Transport => ({
   send: async (message: Message) => answerIn(await (await fetch(address, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(message) })).text()),
-  open: (look, told, broken) => {
+  open: (message, told, broken) => {
     const socket = new WebSocket(address.replace(/^http/, 'ws'))
     let over = false
     const ends = (why?: string): void => {
@@ -25,7 +25,9 @@ export const overTheNet = (address: string): Transport => ({
       socket.close()
       if (why !== undefined) broken(why)
     }
-    socket.onopen = () => socket.send(JSON.stringify(look))
+    // The last one not sent yet goes when the socket is open: of a request that is held only the newest data count.
+    let next: Message | undefined = message
+    socket.onopen = () => { socket.send(JSON.stringify(next)); next = undefined }
     socket.onmessage = ({ data }) => {
       if (over) return
       let answer: Answer
@@ -33,7 +35,10 @@ export const overTheNet = (address: string): Transport => ({
       told(answer)
     }
     socket.onclose = () => ends('the way to the server is lost')
-    return () => ends()
+    return {
+      send: again => { if (next !== undefined) next = again; else if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(again)) },
+      close: () => ends(),
+    }
   },
 })
 
