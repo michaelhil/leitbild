@@ -3,7 +3,7 @@
 // closing it ends it. The requests that stay open share one more: each message on it is answered in its turn, and a request ends when its
 // last message is sent again with no `open`. So nothing is sent beside the messages and the answers.
 
-import { type Answer, type Message, checkAnswer } from '@leitbild/scenario'
+import { type Answer, type LookMessage, type Message, type RequestMessage, checkAnswer } from '@leitbild/scenario'
 import type { Transport } from './client.ts'
 
 type Opened = ReturnType<Transport['open']>
@@ -44,7 +44,7 @@ export const overTheNet = (address: string, proof?: string): Transport => {
   const more = (): void => { count += 1, forRequests() }
   const less = (): void => { if ((count -= 1) === 0) requests?.socket.close(), requests = undefined }
 
-  const look = (message: Message, told: (answer: Answer) => void, broken: (why: string) => void): Opened => {
+  const look = (message: LookMessage, told: (answer: Answer) => void, broken: (why: string) => void): Opened => {
     const socket = opened()
     let over = false
     const ends = (why?: string): void => {
@@ -63,7 +63,7 @@ export const overTheNet = (address: string, proof?: string): Transport => {
     more()
     return { send: () => undefined, close: () => ends() }
   }
-  const request = (message: Message, told: (answer: Answer) => void, broken: (why: string) => void): Opened => {
+  const request = (message: RequestMessage, told: (answer: Answer) => void, broken: (why: string) => void): Opened => {
     more()
     const { socket, waits, held } = forRequests()
     // `isSent`: the server has it, or will. `isThere`: it was not refused at the first, so there is something to end.
@@ -82,7 +82,7 @@ export const overTheNet = (address: string, proof?: string): Transport => {
       close: () => {
         if (over) return
         over = true, held.delete(one)
-        const { open: _open, ...ended } = last as Extract<Message, { readonly do: 'request' }>
+        const { open: _open, ...ended } = last
         if (isSent && isThere !== false && socket.readyState === WebSocket.OPEN) send(ended, () => undefined)
         less()
       },
@@ -92,7 +92,7 @@ export const overTheNet = (address: string, proof?: string): Transport => {
     send: async (message: Message) => answerIn(await (await fetch(address, {
       method: 'POST', headers: { 'content-type': 'application/json', ...(proof === undefined ? {} : { authorization: `Bearer ${proof}` }) }, body: JSON.stringify(message),
     })).text()),
-    open: (message, told, broken) => (message.do === 'request' ? request : look)(message, told, broken),
+    open: (message, told, broken) => (message.do === 'request' ? request(message, told, broken) : look(message, told, broken)),
   }
 }
 
