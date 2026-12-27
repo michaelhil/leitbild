@@ -6,7 +6,8 @@ import { STEP, pwr } from './plant.ts'
 const pump = (flow: number, running = true) => ({ of: 'pwr/pump#1', parameters: { capacity: 40 }, variables: { running, flow } })
 const unit = (leftOver = 0, loops = 2) => ({ of: 'pwr/unit#1', parameters: { loops }, variables: { 'left over': leftOver } })
 const read = (flow: number, more: { running?: boolean; leftOver?: number; loops?: number; computedTo?: number } = {}): Read =>
-  readOf('/unit', { '/unit': unit(more.leftOver, more.loops), '/unit/rcp-a': pump(flow, more.running), '/unit/bus': { of: 'pwr/bus#1', variables: { powered: true } } }, { computedTo: more.computedTo ?? 0 })
+  readOf('/unit', { '/unit': unit(more.leftOver, more.loops), '/unit/rcp-a': pump(flow, more.running),
+    '/unit/bus': { of: 'pwr/bus#1', variables: { powered: true } } }, { computedTo: more.computedTo ?? 0 })
 const started = async (on: Read): Promise<Engine> => {
   const engine = await pwr(on)
   if (isRefusal(engine)) throw new Error(engine.why)
@@ -16,7 +17,8 @@ const started = async (on: Read): Promise<Engine> => {
 test('the made-up read gives what it was given, and the engine moves all but itself', () => {
   const made = read(0)
   expect(made.moves).toEqual(['/unit/rcp-a', '/unit/bus'])
-  expect(made.component('/unit/rcp-a')).toEqual({ of: 'pwr/pump#1', ofs: ['pwr/pump'], properties: {}, parameters: { capacity: 40 }, variables: { running: true, flow: 0 }, connected: [], contains: [], actions: [] })
+  expect(made.component('/unit/rcp-a')).toEqual({ of: 'pwr/pump#1', ofs: ['pwr/pump'], properties: {}, parameters: { capacity: 40 },
+    variables: { running: true, flow: 0 }, connected: [], contains: [], actions: [] })
   expect(made.component('/elsewhere')).toBeUndefined()
   expect(made.requested).toEqual([])
 })
@@ -53,7 +55,8 @@ test('asked at once, it may refuse a change it cannot go on with, and says what 
 
 test('it carries out an action of a component it moves, and is told the role, not the agent', async () => {
   const on = read(20), engine = await started(on)
-  expect(await engine.carryOut!({ component: '/unit/rcp-a', action: 'stop', with: {}, from: '/instructor' }, on)).toEqual({ done: true, variables: { '/unit/rcp-a': { running: false } } })
+  expect(await engine.carryOut!({ component: '/unit/rcp-a', action: 'stop', with: {}, from: '/instructor' }, on)).toEqual({ done: true,
+    variables: { '/unit/rcp-a': { running: false } } })
 })
 
 test('it may refuse an action', async () => {
@@ -63,7 +66,8 @@ test('it may refuse an action', async () => {
 
 test('an action may only tell: its answer carries data, and no variables', async () => {
   const on = read(20)
-  expect(await (await started(on)).carryOut!({ component: '/unit', action: 'sum', with: {} }, on)).toEqual({ done: true, told: 'What its pumps move together.', tells: { sum: 20, pumps: 1 } })
+  expect(await (await started(on)).carryOut!({ component: '/unit', action: 'sum', with: {} }, on)).toEqual({ done: true,
+    told: 'What its pumps move together.', tells: { sum: 20, pumps: 1 } })
 })
 
 test('it reads the files its definition names, and no others', async () => {

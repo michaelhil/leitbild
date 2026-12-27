@@ -44,12 +44,14 @@ export const logLinesInMemory = (): LogLines => {
   return {
     add: (log, lines) => { const held = logs.get(log) ?? { lines: [], more: [], cut: -Infinity }; logs.set(log, held); held.more.push(...lines) },
     read: (log, since) => { const all = settled(log); return since === undefined ? all : all.slice(after(all, since)) },
-    cut: (log, before) => { const held = logs.get(log); if (held === undefined) return; if (held.more.some(line => line.time < before)) settled(log); held.cut = before },
+    cut: (log, before) => { const held = logs.get(log); if (held === undefined) return;
+    if (held.more.some(line => line.time < before)) settled(log); held.cut = before },
     cutTo: most => {
       const all = [...logs.keys()].map(log => ({ lines: settled(log), goes: 0 }))
       for (let over = all.reduce((sum, { lines }) => sum + lines.length, 0) - most; over > 0; over -= 1) {
         let oldest: (typeof all)[number] | undefined
-        for (const one of all) if (one.goes < one.lines.length && (oldest === undefined || one.lines[one.goes]!.n < oldest.lines[oldest.goes]!.n)) oldest = one
+        for (const one of all) if (one.goes < one.lines.length && (oldest === undefined
+          || one.lines[one.goes]!.n < oldest.lines[oldest.goes]!.n)) oldest = one
         oldest!.goes += 1
       }
       for (const { lines, goes } of all) if (goes > 0) lines.splice(0, goes)

@@ -1,7 +1,8 @@
 // What a definition says of one property, parameter or variable, and of data sent with an action (5): the spec.
 // And the check of data against it (6), which is used wherever data enters.
 
-import { type Check, type Checked, type Data, type Fault, type Named, type Shape, byName, dataWithNames, isData, isNamed, listOf, number, plain, same, shape, text, under, wrong } from './data.ts'
+import { type Check, type Checked, type Data, type Fault, type Named, type Shape, byName, dataWithNames, isData, isNamed, listOf, number,
+  plain, same, shape, text, under, wrong } from './data.ts'
 import { isPart, nameOrVariable } from './names.ts'
 
 export const SORTS = ['number', 'text', 'true or false', 'name', 'data'] as const
@@ -30,7 +31,8 @@ const sort: Check<SortOf> = (x, here, faults) => {
 }
 const sortOfData = (x: Data | undefined): SortOf | undefined => {
   if (Array.isArray(x)) { const inner = sortOfData(x[0]); return typeof inner === 'string' && inner !== 'data' ? [inner] : undefined }
-  return typeof x === 'number' ? 'number' : typeof x === 'string' ? 'text' : typeof x === 'boolean' ? 'true or false' : isNamed(x) ? 'data' : undefined
+  return typeof x === 'number' ? 'number' : typeof x === 'string' ? 'text' : typeof x === 'boolean' ? 'true or false' : isNamed(x) ? 'data'
+    : undefined
 }
 /** The sort a spec says; where it says none, the sort of its `is`. */
 export const sortOf = (spec: Spec): SortOf | undefined => spec.sort ?? sortOfData(spec.is)
@@ -41,7 +43,8 @@ export const fits = (spec: Spec, x: unknown, here: string, faults: Fault[]): voi
   const says = sortOf(spec), limits = spec.limits, unit = spec.unit === undefined ? '' : ` ${spec.unit}`
   const one = (s: Sort, item: unknown, at: string): void => {
     if (s === 'name') return void nameOrVariable(item, at, faults)
-    const ok = s === 'number' ? typeof item === 'number' && Number.isFinite(item) : s === 'text' ? typeof item === 'string' : s === 'true or false' ? typeof item === 'boolean' : isNamed(item) && isData(item)
+    const ok = s === 'number' ? typeof item === 'number' && Number.isFinite(item) : s === 'text' ? typeof item === 'string'
+      : s === 'true or false' ? typeof item === 'boolean' : isNamed(item) && isData(item)
     if (!ok) wrong(faults, at, `${show(item)} is not ${s === 'number' ? 'a number' : s === 'text' ? 'a text' : s === 'data' ? 'data with names' : s}`)
     else if (s === 'number' && limits !== undefined && ((item as number) < limits[0] || (item as number) > limits[1]))
       wrong(faults, at, `${show(item)} is outside its limits: it is at least ${limits[0]} and at most ${limits[1]}${unit}`)
@@ -66,7 +69,8 @@ const limits: Check<readonly [number, number]> = (x, here, faults) => {
   return [read[0] ?? 0, read[1] ?? 0]
 }
 // A unit is a text here: whoever writes definitions holds it to the table of units.
-export const spec: Shape<Spec> = shape<Spec>({ means: text, is: plain, sort, unit: text, limits, 'one of': listOf(plain), known: dataWithNames }, ['means'], (read, here, faults) => {
+export const spec: Shape<Spec> = shape<Spec>({ means: text, is: plain, sort, unit: text, limits, 'one of': listOf(plain),
+  known: dataWithNames }, ['means'], (read, here, faults) => {
   const says = sortOf(read)
   if (says === undefined) return wrong(faults, here, 'says no "sort", and no "is" to take the sort from')
   if (read.limits !== undefined && says !== 'number' && says[0] !== 'number') wrong(faults, under(here, "limits"), 'limits are for a number')

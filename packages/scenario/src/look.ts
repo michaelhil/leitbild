@@ -24,20 +24,24 @@ export const sessionNow = (on: Inside): SessionForm => tidy<SessionForm>({
 /** A component as a role sees it, without what it contains: no name of what the role may not see (48). */
 export const seenOf = (on: Inside, here: InCopy, rights: Rights): Seen => {
   const { copy } = on, near = nearIn(copy), scenario = scenarioOf(here.name) ?? '/', { sees } = rights, movedBy = near.movedBy.get(here.name)
-  const to = here.link && from(here, here.link.to), connected = (near.connected.get(here.name) ?? []).filter(sees).map(name => nameFrom(scenario, name))
+  const to = here.link && from(here, here.link.to), connected = (near.connected.get(here.name) ?? []).filter(sees).map(name =>
+    nameFrom(scenario, name))
   const carries = (action: string): boolean => {
     const end = through(copy, here, 'actions', action)
     return end !== undefined && (end.at.engine !== undefined || near.movedBy.get(end.at.name) !== undefined)
   }
   const isRole = here.role !== undefined
   return tidy<Seen>({
-    name: here.name, of: here.of, at: here.at, link: to !== undefined && sees(to) ? here.link : undefined, connected: connected.length > 0 ? connected : undefined,
-    parameters: seenNames(here.definition.parameters, here.parameters, scenario, sees), variables: seenNames(here.definition.variables, variablesOf(copy, here), scenario, sees),
+    name: here.name, of: here.of, at: here.at, link: to !== undefined && sees(to) ? here.link : undefined, connected: connected.length > 0
+      ? connected : undefined,
+    parameters: seenNames(here.definition.parameters, here.parameters, scenario, sees),
+      variables: seenNames(here.definition.variables, variablesOf(copy, here), scenario, sees),
     role: here.role && seenRole(here.role, scenario, sees), session: here.name === '/' ? sessionNow(on) : undefined,
     engine: here.engine && tidy({ 'computed to': here.engine['computed to'], stands: here.engine.stands }),
     'moved by': movedBy !== undefined && sees(movedBy) ? movedBy : undefined, where: whereOf(copy, here.name),
     'may be requested': rights.requests(here.name) ? Object.keys(here.definition.actions ?? {}).filter(carries) : [],
-    'may be changed': !rights.changes(here.name) ? [] : ['set', 'keep', ...(isScenario(here) ? ['take in'] : []), ...(isRole ? ['leave'] : []), here.name === '/' ? 'end' : 'take out'],
+    'may be changed': !rights.changes(here.name) ? [] : ['set', 'keep', ...(isScenario(here) ? ['take in'] : []),
+      ...(isRole ? ['leave'] : []), here.name === '/' ? 'end' : 'take out'],
   })
 }
 const inside = (on: Inside, here: InCopy, sees: Rights['sees']): Named<Use> => Object.fromEntries(here.contains.map(name => {
@@ -66,7 +70,8 @@ export const roleFor = (on: Inside, agent: string, name: string): { readonly rol
 /** "/" is seen from every role (58). Outside what the role may see, the words are the same whether or not a component is there (48). */
 export const notSeen = (on: Inside, rights: Rights, name: string): Answer | undefined =>
   (name === '/' ? undefined : !rights.sees(name) ? no('role', `The role ${rights.role} may not see ${name}.`, TELL)
-  : !on.copy.has(name) ? no('name', `There is no component ${name}.`, 'Look at the scenario around it, and take the name from that look.') : undefined)
+  : !on.copy.has(name) ? no('name', `There is no component ${name}.`, 'Look at the scenario around it, and take the name from that look.')
+    : undefined)
 
 const hasAll = (text: string, words: readonly string[]): boolean => words.every(word => text.includes(word))
 
@@ -75,7 +80,8 @@ export const look = (on: Inside, agent: string, sent: LookSent): Answer => {
   const list = (seen: readonly Named<Data>[], more: Partial<Done> = {}): Answer => cutList(on, sent, { ...base, ...more }, seen)
   if (sent.from === undefined) return list(nearIn(on.copy).roles.map(name => {
     const here = on.copy.get(name)!, forWhom = here.role!.for
-    return { name, of: here.of, role: tidy<Named<Data>>({ for: forWhom.length > 0 ? forWhom : ['whoever started'], 'at most': here.role!['at most'] }) }
+    return { name, of: here.of, role: tidy<Named<Data>>({ for: forWhom.length > 0 ? forWhom : ['whoever started'],
+      'at most': here.role!['at most'] }) }
   }))
   const found = roleFor(on, agent, sent.from)
   if ('done' in found) return found
@@ -83,24 +89,32 @@ export const look = (on: Inside, agent: string, sent: LookSent): Answer => {
   if (sent.component === undefined) {
     const words = sent.word?.toLowerCase().split(/\s+/).filter(word => word !== '')
     const seen = words === undefined ? places(role, 'sees').flatMap(place => { const here = on.copy.get(place); return here ? [told(here)] : [] })
-      : [...on.copy.all()].filter(here => rights.sees(here.name) && hasAll(`${lastPart(here.name)}\n${plainName(here.of)}\n${here.definition.means}`.toLowerCase(), words)).map(told)
-    return list(seen, words !== undefined && seen.length === 0 ? { told: 'No component that this role sees has the word.' } : sent.since === undefined ? {} : { written: linesTold(on, role, rights.sees, '/', sent.since) })
+      : [...on.copy.all()].filter(here => rights.sees(here.name)
+        && hasAll(`${lastPart(here.name)}\n${plainName(here.of)}\n${here.definition.means}`.toLowerCase(), words)).map(told)
+    return list(seen, words !== undefined && seen.length === 0 ? { told: 'No component that this role sees has the word.' }
+      : sent.since === undefined ? {} : { written: linesTold(on, role, rights.sees, '/', sent.since) })
   }
   const not = notSeen(on, rights, sent.component)
   if (not !== undefined) return not
   const here = on.copy.get(sent.component)!
-  if (!rights.sees(here.name)) { const faults = faultsNow(on, rights.sees); return asSent(sent, { ...base, seen: seenFrom(on, here, rights), ...(faults.length > 0 ? { faults } : {}) }) }
+  if (!rights.sees(here.name)) { const faults = faultsNow(on, rights.sees);
+  return asSent(sent, { ...base, seen: seenFrom(on, here, rights), ...(faults.length > 0 ? { faults } : {}) }) }
   const faults = here.name === '/' ? faultsNow(on, rights.sees) : []
-  const seen = tidy<Seen>({ ...seenOf(on, here, rights), contains: here.contains.length > 0 ? inside(on, here, rights.sees) as Seen['contains'] : undefined })
-  return cutOne(on, sent, { ...base, seen, written: linesTold(on, role, rights.sees, here.name, sent.since), ...(faults.length > 0 ? { faults } : {}) })
+  const seen = tidy<Seen>({ ...seenOf(on, here, rights), contains: here.contains.length > 0
+    ? inside(on, here, rights.sees) as Seen['contains'] : undefined })
+  return cutOne(on, sent, { ...base, seen, written: linesTold(on, role, rights.sees, here.name, sent.since),
+    ...(faults.length > 0 ? { faults } : {}) })
 }
 
-const asSent = (sent: LookSent, answer: Done): Answer => (sent.as === 'text' && answer.seen !== undefined ? { ...answer, seen: asText(answer.seen) } : answer)
+const asSent = (sent: LookSent, answer: Done): Answer => (sent.as === 'text' && answer.seen !== undefined
+  ? { ...answer, seen: asText(answer.seen) } : answer)
 /** As many as go into so many signs, from the first. */
-const asMany = <T>(all: readonly T[], room: number): number => { let used = 0, i = 0; for (; i < all.length && used <= room; i += 1) used += sizeOf(all[i]) + 1; return used > room ? i - 1 : i }
+const asMany = <T>(all: readonly T[], room: number): number => { let used = 0, i = 0;
+for (; i < all.length && used <= room; i += 1) used += sizeOf(all[i]) + 1; return used > room ? i - 1 : i }
 /** An answer above the limit is cut, and says so; the same look with `after` gives what was cut. A list is cut by its names. */
 const cutList = (on: Inside, sent: LookSent, answer: Done, seen: readonly Named<Data>[]): Answer => {
-  const from = sent.after === undefined ? 0 : seen.findIndex(one => one.name === sent.after) + 1, all = seen.slice(from), whole: Done = { ...answer, seen: all }
+  const from = sent.after === undefined ? 0 : seen.findIndex(one => one.name === sent.after) + 1, all = seen.slice(from),
+    whole: Done = { ...answer, seen: all }
   const most = on.limits.answer ?? Infinity
   if (sizeOf(whole) <= most) return asSent(sent, whole)
   const { written, ...bare } = answer, room = most - sizeOf(bare) - 100, some = all.slice(0, Math.max(1, asMany(all, room)))
@@ -117,8 +131,10 @@ const cutLines = (answer: Done, lines: readonly Line[], room: number): Done => {
 const cutOne = (on: Inside, sent: LookSent, answer: Done & { readonly seen: Seen }): Answer => {
   const most = on.limits.answer ?? Infinity, { after } = sent
   if (after === undefined && sizeOf(answer) <= most) return asSent(sent, answer)
-  const { written, ...bare } = answer, seen: Seen = answer.seen, all = Object.entries(seen.contains ?? {}), first = after === undefined ? 0 : all.findIndex(([name]) => name === after) + 1
-  const rest = all.slice(first), room = most - sizeOf({ ...bare, seen: { ...seen, contains: {} } }) - 100, some = rest.slice(0, Math.max(1, asMany(rest, room)))
+  const { written, ...bare } = answer, seen: Seen = answer.seen, all = Object.entries(seen.contains ?? {}), first = after === undefined ? 0
+    : all.findIndex(([name]) => name === after) + 1
+  const rest = all.slice(first), room = most - sizeOf({ ...bare, seen: { ...seen, contains: {} } }) - 100,
+    some = rest.slice(0, Math.max(1, asMany(rest, room)))
   const cut: Done = { ...bare, seen: rest.length === 0 ? seen : { ...seen, contains: Object.fromEntries(some) } }
   return asSent(sent, some.length < rest.length ? { ...cut, cut: { after: some.at(-1)![0] } } : cutLines(cut, written ?? [], room - sizeOf(some)))
 }

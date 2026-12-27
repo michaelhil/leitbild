@@ -21,7 +21,8 @@ export const definitions: readonly object[] = [
     contains: { 'rcp-a': { of: 'pwr/pump' }, bus: { of: 'pwr/bus' } },
   }),
   definition('site/plant', 'A plant with one unit.', { contains: { unit: { of: 'pwr/unit' } } }),
-  definition('site/instructor', 'The desk of whoever leads the exercise.', { role: { for: ['person', 'ai'], sees: ['.'], requests: ['.'], changes: ['.'] } }),
+  definition('site/instructor', 'The desk of whoever leads the exercise.',
+    { role: { for: ['person', 'ai'], sees: ['.'], requests: ['.'], changes: ['.'] } }),
   definition('site/guest', 'A chair for an AI that watches one pump.', { role: { for: ['ai'], sees: ['plant/unit/rcp-a'] } }),
   definition('site/owner', 'The desk of whoever started the session.', { role: { sees: ['.'], changes: ['.'] } }),
   definition('site/region', 'A region with one plant.', {
@@ -38,10 +39,12 @@ const towards = (flow: number, aim: number, seconds: number): number => flow + M
 
 /** The code "pwr": it moves pumps. Everything it carries from one computing to the next is a variable. */
 export const pwr: EngineCode = started => {
-  if ((started.component(started.engine)?.variables['left over'] as number) < 0) return { done: false, why: 'it was kept with less than no time left over' }
+  if ((started.component(started.engine)?.variables['left over'] as number) < 0)
+    return { done: false, why: 'it was kept with less than no time left over' }
   return {
     compute: (to, read) => {
-      const own = read.component(read.engine)!, left = (own.variables['left over'] as number) + (to - read.computedTo), steps = Math.floor(left / STEP + 1e-9)
+      const own = read.component(read.engine)!, left = (own.variables['left over'] as number) + (to - read.computedTo),
+        steps = Math.floor(left / STEP + 1e-9)
       if ((own.parameters.loops as number) > 3) return { done: false, why: 'it has pipes for three loops', instead: 'Send 1, 2 or 3.' }
       const variables: { [name: string]: Named<Data> } = { [read.engine]: { 'left over': Math.max(0, left - steps * STEP) } }
       for (const name of read.moves) {
@@ -57,7 +60,8 @@ export const pwr: EngineCode = started => {
         const flows = read.moves.map(name => read.component(name)!.variables.flow).filter(flow => typeof flow === 'number')
         return { done: true, told: 'What its pumps move together.', tells: { sum: flows.reduce((a, b) => a + b, 0), pumps: flows.length } }
       }
-      if (request.action === 'drive') return (request.with.turns as number) > 1200 ? { done: false, why: 'its motor turns at most 1200 times a minute', instead: 'Send 1200 or less.' } : { done: true }
+      if (request.action === 'drive') return (request.with.turns as number) > 1200
+        ? { done: false, why: 'its motor turns at most 1200 times a minute', instead: 'Send 1200 or less.' } : { done: true }
       const variables: Variables = { [request.component]: { running: request.action === 'start' } }
       return { done: true, variables }
     },

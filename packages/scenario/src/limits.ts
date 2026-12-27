@@ -14,11 +14,13 @@ export const limitsOf = (server: Limits, says: SessionForm): Limits | string => 
   if (own['requests in'] !== undefined) return 'its limits say "requests in", which whoever runs the server says alone'
   for (const name of LIMITS) {
     const most = server[name], said = own[name]
-    if (most !== undefined && said !== undefined && said > most) return `its limits say "${name}" ${said}, and the server holds ${most} at most: a scenario says less and never more`
+    if (most !== undefined && said !== undefined && said > most)
+      return `its limits say "${name}" ${said}, and the server holds ${most} at most: a scenario says less and never more`
     const holds = said ?? most
     if (holds !== undefined) out[name] = holds
   }
-  if ((says.speed ?? 1) > (out.speed ?? Infinity)) return `its speed is ${says.speed ?? 1}, and the time runs at most ${out.speed} times as fast as it is`
+  if ((says.speed ?? 1) > (out.speed ?? Infinity))
+    return `its speed is ${says.speed ?? 1}, and the time runs at most ${out.speed} times as fast as it is`
   return out
 }
 
@@ -44,7 +46,9 @@ export const tooMany = (on: Inside, agent: string): Refused | undefined => {
 /** Only the session's own lines are held against a request: those of its logs are cut (68). */
 export const tooManyLines = (on: Inside): Refused | undefined =>
   (on.lines.length < (on.limits.lines ?? Infinity) ? undefined
-  : above(`The session holds at most ${on.limits.lines} lines, and has them.`, 'Keep "/" with fewer of its lines and start a session from that, or end this session.'))
+  : above(`The session holds at most ${on.limits.lines} lines, and has them.`,
+    'Keep "/" with fewer of its lines and start a session from that, or end this session.'))
 export const tooFast = (limits: Limits, speed: number): Refused | undefined =>
-  (speed <= (limits.speed ?? Infinity) ? undefined : above(`The time runs at most ${limits.speed} times as fast as it is.`, `Send a speed from 0 to ${limits.speed}.`))
+  (speed <= (limits.speed ?? Infinity) ? undefined : above(`The time runs at most ${limits.speed} times as fast as it is.`,
+    `Send a speed from 0 to ${limits.speed}.`))
 export const sizeOf = (x: unknown): number => JSON.stringify(x)?.length ?? 0

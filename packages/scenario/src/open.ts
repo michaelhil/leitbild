@@ -45,7 +45,8 @@ const differs = (was: Named<unknown>, now: Named<unknown>): Tree => {
     const a = was[name], b = now[name]
     if (name === 'name' || name === 'contains' || same(a, b)) continue
     if ((name === 'parameters' || name === 'variables') && isNamed(a) && isNamed(b))
-      out[name] = Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].filter(one => !same(a[one], b[one])).map(one => [one, b[one] ?? null]))
+      out[name] = Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].filter(one => !same(a[one], b[one])).map(one =>
+        [one, b[one] ?? null]))
     else out[name] = b ?? (name === 'connected' ? [] : null)
   }
   return out
@@ -65,20 +66,26 @@ const treeOf = (root: string, all: readonly Entry[]): Tree => {
 const whole = ({ use }: ToldOnce): Tree => { const { name: _name, contains: _contains, ...rest } = use as Seen; return rest }
 
 /** What goes into one answer: as many as its limit lets, and at least one, so that each brings the look further. */
-const asMuch = (on: Inside, entries: readonly Entry[], lines: readonly Line[]): { readonly entries: readonly Entry[]; readonly lines: readonly Line[]; readonly cut?: string } => {
+const asMuch = (on: Inside, entries: readonly Entry[], lines: readonly Line[]): { readonly entries: readonly Entry[];
+readonly lines: readonly Line[]; readonly cut?: string } => {
   let room = (on.limits.answer ?? Infinity) - 300, many = 0, written = 0
-  for (const [name, told] of entries) { room -= sizeOf(told) + name.length + 30; if (room < 0 && many > 0) return { entries: entries.slice(0, many), lines: [], cut: entries[many - 1]![0] }; many += 1 }
-  for (const line of lines) { room -= sizeOf(line) + 1; if (room < 0 && many + written > 0) return { entries, lines: lines.slice(0, written), cut: String(lines[written - 1]?.n ?? 0) }; written += 1 }
+  for (const [name, told] of entries)
+    { room -= sizeOf(told) + name.length + 30; if (room < 0 && many > 0) return { entries: entries.slice(0, many), lines: [],
+    cut: entries[many - 1]![0] }; many += 1 }
+  for (const line of lines) { room -= sizeOf(line) + 1; if (room < 0 && many + written > 0) return { entries,
+    lines: lines.slice(0, written), cut: String(lines[written - 1]?.n ?? 0) }; written += 1 }
   return { entries, lines }
 }
 /** One answer of an open look, with what of it was not told yet. What did not fit stays untold, and comes in the next. */
 const nextOf = (on: Inside, open: OpenLook, entries: readonly Entry[], lines: readonly Line[]): Done => {
   const some = asMuch(on, entries, lines), before = new Map(open.before)
-  for (const [name, , now] of some.entries) if (now === undefined) { for (const one of before.keys()) if (isIn(one, name)) before.delete(one) } else before.set(name, now)
+  for (const [name, , now] of some.entries) if (now === undefined)
+    { for (const one of before.keys()) if (isIn(one, name)) before.delete(one) } else before.set(name, now)
   open.before = before, open.n = some.lines.length === lines.length ? on.count : some.lines.at(-1)?.n ?? open.n, open.time = on.time
   const seen = treeOf(open.component, some.entries)
   return {
-    done: true, seen: open.text ? asText(seen) : seen as unknown as Seen, ...(some.lines.length > 0 ? { written: some.lines } : {}), n: on.count, time: on.time,
+    done: true, seen: open.text ? asText(seen) : seen as unknown as Seen, ...(some.lines.length > 0 ? { written: some.lines } : {}),
+      n: on.count, time: on.time,
     ...(some.cut === undefined ? {} : { cut: { after: some.cut } }),
   }
 }
@@ -89,9 +96,12 @@ export const openLook = (on: Inside, who: Who, sent: LookSent, told: Told | unde
   if ('done' in found) return found
   const { role, rights } = found, component = sent.component!, not = notSeen(on, rights, component)
   if (not !== undefined) return not
-  if (told === undefined) return no('server', 'A look stays open only where later answers can be sent.', 'Look again with "since", the number of the last line you were told.')
-  const lines = rights.sees(component) ? linesTold(on, role, rights.sees, component, sent.since) : [], faults = component === '/' ? faultsNow(on, rights.sees) : []
-  const open: OpenLook = { who, role: sent.from!, component, told, before: new Map(), n: (lines[0]?.n ?? on.count + 1) - 1, time: on.time, text: sent.as === 'text', isNew: true }
+  if (told === undefined) return no('server', 'A look stays open only where later answers can be sent.',
+    'Look again with "since", the number of the last line you were told.')
+  const lines = rights.sees(component) ? linesTold(on, role, rights.sees, component, sent.since) : [], faults = component === '/'
+    ? faultsNow(on, rights.sees) : []
+  const open: OpenLook = { who, role: sent.from!, component, told, before: new Map(), n: (lines[0]?.n ?? on.count + 1) - 1, time: on.time,
+    text: sent.as === 'text', isNew: true }
   const first = nextOf(on, open, [...allNow(on, component, rights, new Map())].map(([name, one]) => [name, whole(one), one]), lines)
   if (!until?.aborted) on.openLooks.add(open)
   return { ...first, ...(first.written === undefined ? { written: [] } : {}), ...(faults.length > 0 ? { faults } : {}) }
@@ -112,7 +122,8 @@ export const tellOpen = (on: Inside): void => {
         if (was === undefined || Object.keys(told).length > 0) changed.push([name, told, one])
       }
       // Of what went, only the outermost is told: with it goes everything in it.
-      for (const name of before.keys()) if (!now.has(name) && !changed.some(([other, told]) => told === null && isIn(name, other))) changed.push([name, null])
+      for (const name of before.keys()) if (!now.has(name) && !changed.some(([other, told]) => told === null && isIn(name, other)))
+        changed.push([name, null])
       const written = open.n === on.count || !rights.sees(component) ? [] : linesTold(on, role, rights.sees, component, open.n)
       if (changed.length === 0 && written.length === 0 && open.time === on.time) { open.before = now, open.n = on.count; break }
       const answer = nextOf(on, open, changed, written)
@@ -138,5 +149,6 @@ export const endRequest = (on: Inside, key: string): Answer | undefined => {
 }
 /** Before the session keeps "/", rests or ends, all of them end; else only those whose role or component is gone. */
 export const endRequests = (on: Inside, which: 'all' | 'gone'): void => {
-  for (const [key, open] of [...on.openRequests]) if (which === 'all' || !hasTaken(open.who.agent, on.copy.get(open.from)) || !on.copy.has(open.component)) endRequest(on, key)
+  for (const [key, open] of [...on.openRequests])
+    if (which === 'all' || !hasTaken(open.who.agent, on.copy.get(open.from)) || !on.copy.has(open.component)) endRequest(on, key)
 }

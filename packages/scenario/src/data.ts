@@ -50,21 +50,27 @@ export const tidy = <T>(x: { [K in keyof T]: T[K] | undefined }): T =>
   Object.fromEntries(Object.entries(x).filter(([, said]) => said !== undefined)) as T
 
 export const text: Check<string> = (x, here, faults) => (typeof x === 'string' && x !== '' ? x : (wrong(faults, here, 'is not a text'), ''))
-export const number: Check<number> = (x, here, faults) => (typeof x === 'number' && Number.isFinite(x) ? x : (wrong(faults, here, 'is not a number'), 0))
-export const notBelow0: Check<number> = (x, here, faults) => (typeof x === 'number' && Number.isFinite(x) && x >= 0 ? x : (wrong(faults, here, 'is not a number of 0 or more'), 0))
+export const number: Check<number> = (x, here, faults) => (typeof x === 'number' && Number.isFinite(x) ? x
+  : (wrong(faults, here, 'is not a number'), 0))
+export const notBelow0: Check<number> = (x, here, faults) => (typeof x === 'number' && Number.isFinite(x) && x >= 0 ? x
+  : (wrong(faults, here, 'is not a number of 0 or more'), 0))
 /** The number of a line, or a count: 0, 1, 2 and so on. */
-export const whole: Check<number> = (x, here, faults) => (typeof x === 'number' && Number.isInteger(x) && x >= 0 ? x : (wrong(faults, here, 'is not a whole number of 0 or more'), 0))
+export const whole: Check<number> = (x, here, faults) => (typeof x === 'number' && Number.isInteger(x) && x >= 0 ? x
+  : (wrong(faults, here, 'is not a whole number of 0 or more'), 0))
 /** A name of the form that may not stand here, with the reason. */
 export const refuse = (why: string): Check<never> => (_x, here, faults) => wrong(faults, here, why) as never
 export const yes: Check<true> = (x, here, faults) => (x === true || wrong(faults, here, 'is true, or left out'), true)
 export const data: Check<Data> = (x, here, faults) => (isData(x) ? x : (wrong(faults, here, 'is not data'), null))
 /** Data but not null: where the form lets no null stand. */
 export const plain: Check<Data> = (x, here, faults) => (x !== null && isData(x) ? x : (wrong(faults, here, 'is not data'), 0))
-export const dataWithNames: Check<Named<Data>> = (x, here, faults) => (isNamed(x) && isData(x) ? (x as Named<Data>) : (wrong(faults, here, 'is not data with names'), {}))
+export const dataWithNames: Check<Named<Data>> = (x, here, faults) => (isNamed(x) && isData(x) ? (x as Named<Data>)
+  : (wrong(faults, here, 'is not data with names'), {}))
 export const oneOf = <T extends string | number | boolean>(...words: readonly T[]): Check<T> => (x, here, faults) =>
-  (words as readonly unknown[]).includes(x) ? (x as T) : (wrong(faults, here, `is ${JSON.stringify(x)}, and may be ${words.map(w => JSON.stringify(w)).join(', ')}`), words[0] as T)
+  (words as readonly unknown[]).includes(x) ? (x as T)
+    : (wrong(faults, here, `is ${JSON.stringify(x)}, and may be ${words.map(w => JSON.stringify(w)).join(', ')}`), words[0] as T)
 export const orNull = <T>(check: Check<T>): Check<T | null> => (x, here, faults) => (x === null ? null : check(x, here, faults))
-export const either = <A, B>(first: (x: unknown) => boolean, a: Check<A>, b: Check<B>): Check<A | B> => (x, here, faults) => (first(x) ? a(x, here, faults) : b(x, here, faults))
+export const either = <A, B>(first: (x: unknown) => boolean, a: Check<A>, b: Check<B>): Check<A | B> => (x, here, faults) =>
+  (first(x) ? a(x, here, faults) : b(x, here, faults))
 /** A check that is written further down the file, or that contains itself: found when it is first used. */
 export const lazy = <T>(check: () => Check<T>): Check<T> => (x, here, faults) => check()(x, here, faults)
 export const listOf = <T>(each: Check<T>): Check<T[]> => (x, here, faults) =>
@@ -80,12 +86,14 @@ export const byName = <T>(each: Check<T>, name: (x: string) => boolean, sep = '.
   return out
 }
 /** Data with the names of the form: each name with its check. Any other name is refused, and a needed one that is left out. */
-export const shape = <T>(table: Named<Check<unknown>>, needed: readonly string[] = [], also?: (read: T, here: string, faults: Fault[]) => void): Shape<T> =>
+export const shape = <T>(table: Named<Check<unknown>>, needed: readonly string[] = [], also?: (read: T, here: string, faults: Fault[]) =>
+  void): Shape<T> =>
   Object.assign((x: unknown, here: string, faults: Fault[]): T => {
     const out: { [name: string]: unknown } = {}
     if (!isNamed(x)) return wrong(faults, here, 'is not data with names'), out as T
     const before = faults.length
-    for (const name of Object.keys(x)) if (!Object.hasOwn(table, name)) wrong(faults, here, `the name "${name}" is not known here; known are: ${Object.keys(table).join(', ')}`)
+    for (const name of Object.keys(x)) if (!Object.hasOwn(table, name))
+      wrong(faults, here, `the name "${name}" is not known here; known are: ${Object.keys(table).join(', ')}`)
     for (const [name, check] of Object.entries(table)) {
       if (x[name] !== undefined) out[name] = check(x[name], under(here, name), faults)
       else if (needed.includes(name)) wrong(faults, here, `"${name}" is needed`)

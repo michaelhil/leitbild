@@ -128,7 +128,8 @@ export const isRefusal = (x: object): x is Refusal => 'done' in x && x.done === 
  *  The engine moves every component given but itself, unless `more` says which. Write every name in it full. */
 type ReadMore = Partial<Pick<Read, 'moves' | 'computedTo' | 'requested' | 'roles' | 'written'>> & { readonly files?: Named<Uint8Array> }
 export const readOf = (engine: string, components: Named<Partial<ReadComponent>>, more: ReadMore = {}): Read => ({
-  engine, roles: more.roles ?? [], written: more.written ?? [], moves: more.moves ?? Object.keys(components).filter(name => name !== engine), computedTo: more.computedTo ?? 0,
+  engine, roles: more.roles ?? [], written: more.written ?? [], moves: more.moves
+    ?? Object.keys(components).filter(name => name !== engine), computedTo: more.computedTo ?? 0,
   requested: more.requested ?? [],
   file: async name => more.files?.[name] ?? Promise.reject(new Error(`its definition names no file "${name}"`)),
   component: name => {

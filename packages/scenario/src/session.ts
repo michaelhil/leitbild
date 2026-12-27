@@ -40,7 +40,8 @@ const ENDED = (name: string): Refused => no('name', `There is no session ${name}
 export const startSession = async (given: Given): Promise<Started> => {
   const { name } = given, by = whoOf(given.by), step = given.step !== undefined && given.step > 0 ? given.step : 1
   if (!isPart(name) || right(given.by) !== undefined || readAgent(by.agent)?.is === 'engine' || readDefinitionName(given.scenario) === undefined)
-    return { answer: no('name', 'A session is started by a person or an AI, under a name of one part, from the name of a definition.', 'Say all three as the forms write them.') }
+    return { answer: no('name', 'A session is started by a person or an AI, under a name of one part, from the name of a definition.',
+      'Say all three as the forms write them.') }
   const first = await insideOf(given, by)
   if ('done' in first) return { answer: first }
   await startEngines(first)
@@ -98,9 +99,11 @@ export const startSession = async (given: Given): Promise<Started> => {
     const large = tooLarge(on?.limits ?? given.limits ?? {}, x)
     if (large !== undefined) return large
     const read = checkMessage(x), sent = read.data
-    if (sent === undefined) return no('message', `The message is not understood: ${words(read.faults)}.`, 'Send one of the four messages, as the guide writes them.')
+    if (sent === undefined) return no('message', `The message is not understood: ${words(read.faults)}.`,
+      'Send one of the four messages, as the guide writes them.')
     if ((sent.do !== 'look' && sent.do !== 'request') || !('session' in sent) || sent.session !== name)
-      return no('name', `This is the session ${name}: it takes a look and a request that name it.`, 'Send what names no session, or another, to whoever holds the sessions.')
+      return no('name', `This is the session ${name}: it takes a look and a request that name it.`,
+        'Send what names no session, or another, to whoever holds the sessions.')
     /** Whoever let the agent in says it is gone: what it holds open ends, and nothing else does. */
     const whenGone = (does: () => void): void => until?.addEventListener('abort', () => void inTurn(async () => does()), { once: true })
     return inTurn(async () => {
@@ -121,7 +124,8 @@ export const startSession = async (given: Given): Promise<Started> => {
       if (rest.action === 'end' && rest.tried === undefined) {
         const answer = await carry(now, who, rest)
         if (!answer.done) return answer
-        const stays = await staysOf(now, who), more = stays.length === 0 ? 'Nothing that you kept of it stays.' : `What you kept of it stays: ${stays.join(', ')}.`
+        const stays = await staysOf(now, who), more = stays.length === 0 ? 'Nothing that you kept of it stays.'
+          : `What you kept of it stays: ${stays.join(', ')}.`
         await ends(now)
         return { done: true, told: `The session ${name} has ended: its copy and its lines are gone, and nothing of it runs. ${more}`, stays }
       }
@@ -140,13 +144,15 @@ export const startSession = async (given: Given): Promise<Started> => {
     for (const role of nearIn(now.copy).roles) {
       const here = now.copy.get(role)!, letsGo = here.role!['when left']
       if (letsGo === undefined) continue
-      const stay = here.role!['taken by'].filter(agent => readAgent(agent)?.is === 'engine' || now.real - (now.lastFrom.get(`${role}\n${agent}`) ?? 0) < letsGo.after)
+      const stay = here.role!['taken by'].filter(agent => readAgent(agent)?.is === 'engine'
+        || now.real - (now.lastFrom.get(`${role}\n${agent}`) ?? 0) < letsGo.after)
       if (stay.length < here.role!['taken by'].length) now.copy.put({ ...here, role: { ...here.role!, 'taken by': stay } })
     }
   }
   const pass = async (seconds: number): Promise<void> => {
     if (on === undefined || is !== 'running' || !(seconds > 0)) return
-    const now = on, port = given['real time'], began = port?.now() ?? 0, from = now.time, spent = (): number => (port === undefined ? 0 : port.now() - began)
+    const now = on, port = given['real time'], began = port?.now() ?? 0, from = now.time, spent = (): number =>
+      (port === undefined ? 0 : port.now() - began)
     let slow = false
     for (let still = seconds; still > 1e-9;) {
       const left = whenLeft(now), until = left.it === 'runs on' ? Infinity : left.after - now.left, one = Math.min(still, until > 0 ? until : still)
@@ -169,13 +175,15 @@ export const startSession = async (given: Given): Promise<Started> => {
     listed: agent => {
       if (written !== undefined && is === 'resting') return listedFrom(written, agent)
       if (on === undefined) return undefined
-      const who: Who = whoOf(agent), now = on, roles = nearIn(now.copy).roles.filter(role => now.copy.get(role)!.role!['taken by'].includes(who.agent))
+      const who: Who = whoOf(agent), now = on, roles = nearIn(now.copy).roles.filter(role =>
+        now.copy.get(role)!.role!['taken by'].includes(who.agent))
       return roles.length === 0 && who.agent !== now.startedBy ? undefined : { name, scenario: now.copy.get('/')!.of, is: 'running', roles }
     },
     rest: () => inTurn(rest), pass: seconds => inTurn(() => pass(seconds)),
   }
   const faults = faultsNow(first, () => true)
   return { session, answer: {
-    done: true, session: name, seen: { name: '/', of: first.copy.get('/')!.of, session: sessionNow(first) }, n: first.count, time: first.time, ...(faults.length > 0 ? { faults } : {}),
+    done: true, session: name, seen: { name: '/', of: first.copy.get('/')!.of, session: sessionNow(first) }, n: first.count,
+      time: first.time, ...(faults.length > 0 ? { faults } : {}),
   } }
 }

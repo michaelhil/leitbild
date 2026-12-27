@@ -43,14 +43,16 @@ const workOut = (copy: Copy): Near => {
     if (here.role !== undefined) roles.push(here.name)
     if (here.link !== undefined) linked.push(here.name)
     // Said at either of the two, it holds for both.
-    for (const written of here.connected) { const there = from(here, written); if (there !== undefined) connect(here.name, there), connect(there, here.name) }
+    for (const written of here.connected)
+      { const there = from(here, written); if (there !== undefined) connect(here.name, there), connect(there, here.name) }
   }
   for (const here of copy.all()) {
     if (here.engine !== undefined || here.role !== undefined || here.link !== undefined) continue
     for (let around = scenarioOf(here.name); around !== undefined; around = scenarioOf(around)) {
       const scenario = copy.get(around)
       const nearest = scenario?.engine && moves(scenario, here) ? [scenario] : (enginesIn.get(around) ?? []).filter(engine => moves(engine, here))
-      if (nearest.length > 1) twice.push({ component: here.name, why: `two engines are equally near to it, and both move it: ${nearest.map(engine => engine.name).sort().join(' and ')}` })
+      if (nearest.length > 1) twice.push({ component: here.name,
+        why: `two engines are equally near to it, and both move it: ${nearest.map(engine => engine.name).sort().join(' and ')}` })
       if (nearest[0] === undefined) continue
       movedBy.set(here.name, nearest[0].name)
       moved.get(nearest[0].name)!.push(here.name)
@@ -70,7 +72,8 @@ const passed = (here: InCopy, there: InCopy, list: 'variables' | 'actions', name
   return other !== undefined && saidOf(there.definition[list] as Named<unknown> | undefined, other) !== undefined ? other : undefined
 }
 /** Where a variable or an action of a component leads through its links, to the end: its own, where it is not linked. */
-export const through = (copy: Copy, here: InCopy, list: 'variables' | 'actions', name: string): { readonly at: InCopy; readonly name: string } | undefined => {
+export const through = (copy: Copy, here: InCopy, list: 'variables' | 'actions', name: string): { readonly at: InCopy;
+readonly name: string } | undefined => {
   let at = here, called = name
   for (let hops = 0; at.link !== undefined; hops += 1) {
     const there = linkedTo(copy, at), next = there && passed(at, there, list, called)

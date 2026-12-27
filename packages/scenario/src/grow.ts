@@ -54,7 +54,8 @@ export const asUse = (kept: Definition): Use => {
 export const grow = async (by: Growing, name: string, use: Use, root?: Whole): Promise<Grown> => {
   const here: (InCopy | undefined)[] = [], refused: Wrong[] = [], told: Wrong[] = [], wholes = new Map<string, Whole | string>()
   const written = new Map<string, readonly Line[]>()
-  const refuse = (component: string, why: string, because?: Wrong['because']): void => void refused.push({ component, why, ...(because ? { because } : {}) })
+  const refuse = (component: string, why: string, because?: Wrong['because']): void =>
+    void refused.push({ component, why, ...(because ? { because } : {}) })
   const whole = async (of: string): Promise<Whole | string> => {
     const found = wholes.get(of) ?? await by.reader.whole(of, by.who)
     wholes.set(of, found)
@@ -72,7 +73,8 @@ export const grow = async (by: Growing, name: string, use: Use, root?: Whole): P
       }
       if (x !== null && what === 'parameters') fits(spec!, x, name, faults)
       // What an engine computed is held to its sort when it gives it, and not again when a session goes on.
-      for (const fault of what === 'parameters' ? faults : by.goesOn ? [] : variableFaults(specs, name, x) ?? []) refuse(component, `${fault.in}: ${fault.why}`)
+      for (const fault of what === 'parameters' ? faults : by.goesOn ? [] : variableFaults(specs, name, x) ?? [])
+        refuse(component, `${fault.in}: ${fault.why}`)
       if (x === null && what === 'parameters') delete out[name]
       else out[name] = x
     }
@@ -80,18 +82,21 @@ export const grow = async (by: Growing, name: string, use: Use, root?: Whole): P
   }
   /** `texts`: the definitions in whose text this use stands. One that is met again in its own text contains itself (20). */
   const place = async (name: string, use: Use, texts: readonly string[], far: number, root?: Whole): Promise<InCopy | undefined> => {
-    if (here.length + (by.already ?? 0) >= (by.limits?.components ?? Infinity)) return void refuse(name, `the session holds at most ${by.limits!.components} components`, 'limit')
+    if (here.length + (by.already ?? 0) >= (by.limits?.components ?? Infinity))
+      return void refuse(name, `the session holds at most ${by.limits!.components} components`, 'limit')
     if (far > (by.limits?.['far in'] ?? Infinity)) return void refuse(name, `a component is at most ${by.limits!['far in']} far in another`, 'limit')
     const said = use.of!, found = root ?? await whole(said.includes('#') ? said : by.pin?.(name, said) ?? said)
     if (typeof found === 'string') return void refuse(name, found, 'name')
     const { definition, ofs } = found, own = ofs[0]!, engine = definition.engine, kept = laid(engine, use.engine)
     if (texts.includes(own)) return void refuse(name, `the scenario ${own} contains itself`)
-    if (definition.role === undefined && use.role !== undefined) refuse(name, `it says "role", and its definition ${own} is no role: a use makes nothing a role`)
+    if (definition.role === undefined && use.role !== undefined)
+      refuse(name, `it says "role", and its definition ${own} is no role: a use makes nothing a role`)
     if (engine === undefined && use.engine !== undefined) refuse(name, `it says "engine", and its definition ${own} is no engine`)
     const lines = name === '/' ? undefined : use.written, contains: string[] = [], at = here.push(undefined) - 1
     const role = definition.role && laid(definition.role, use.role)
     if (lines !== undefined && engine === undefined) refuse(name, 'it brings lines, and is no log: a log is a component with an engine')
-    else if (lines !== undefined && by.brings !== true) told.push({ component: name, why: 'its lines are left out: only the scenario that was requested brings lines' })
+    else if (lines !== undefined && by.brings !== true) told.push({ component: name,
+      why: 'its lines are left out: only the scenario that was requested brings lines' })
     else if (lines !== undefined) written.set(name, lines)
     for (const [inner, innerUse] of Object.entries(containsOver(definition.contains, use.contains))) {
       const full = inScenario(name, inner), outer = saidOf(use.contains, inner)?.of !== undefined
@@ -100,7 +105,8 @@ export const grow = async (by: Growing, name: string, use: Use, root?: Whole): P
       const put = await place(full, innerUse, outer ? texts : [...texts, own], far + 1)
       if (put === undefined) continue
       contains.push(inner)
-      if (definition.takes !== undefined && !definition.takes.some(taken => put.ofs.includes(plainName(taken)))) refuse(full, `${name} takes only ${definition.takes.join(', ')}`)
+      if (definition.takes !== undefined && !definition.takes.some(taken => put.ofs.includes(plainName(taken))))
+        refuse(full, `${name} takes only ${definition.takes.join(', ')}`)
     }
     const put = tidy<InCopy>({
       name, of: definition.name, said, definition, ofs, contains, connected: use.connected ?? [], link: use.link ?? undefined,
@@ -108,7 +114,8 @@ export const grow = async (by: Growing, name: string, use: Use, root?: Whole): P
       parameters: startWith(name, 'parameters', definition.parameters, use.parameters),
       variables: startWith(name, 'variables', definition.variables, use.variables),
       engine: engine && tidy({
-        code: engine.code, moves: engine.moves ?? [], files: engine.files ?? [], 'computed to': (by.goesOn ? kept?.['computed to'] : undefined) ?? by.time,
+        code: engine.code, moves: engine.moves ?? [], files: engine.files ?? [],
+          'computed to': (by.goesOn ? kept?.['computed to'] : undefined) ?? by.time,
         stands: by.goesOn ? kept?.stands : undefined, left: kept?.['computed to'] === undefined ? undefined : true as const,
       }),
       role: role && tidy({

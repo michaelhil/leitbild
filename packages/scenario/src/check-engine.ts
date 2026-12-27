@@ -34,16 +34,20 @@ export const checkEngine = async (tried: EngineTried): Promise<string[]> => {
   if (base === undefined) return [`there is no definition ${tried.scenario}`]
   // Its own desk sees everything, whatever roles the scenario has.
   const more: Named<Definition> = {
-    [desk]: { form: 'definition/1', name: `${desk}#1`, means: 'The desk from which an engine is checked.', role: { sees: ['/'], requests: ['/'], changes: ['/'] } },
-    [withDesk]: { form: 'definition/1', name: `${withDesk}#1`, means: 'The scenario with the desk of the check.', of: base.name, contains: { [DESK]: { of: desk } } },
+    [desk]: { form: 'definition/1', name: `${desk}#1`, means: 'The desk from which an engine is checked.',
+      role: { sees: ['/'], requests: ['/'], changes: ['/'] } },
+    [withDesk]: { form: 'definition/1', name: `${withDesk}#1`, means: 'The scenario with the desk of the check.', of: base.name,
+      contains: { [DESK]: { of: desk } } },
   }
   const port: Definitions = {
-    read: name => saidOf(more, plainName(name)) ?? definitions.read(name), write: one => definitions.write(one), takeAway: name => definitions.takeAway(name),
+    read: name => saidOf(more, plainName(name)) ?? definitions.read(name), write: one => definitions.write(one), takeAway: name =>
+      definitions.takeAway(name),
     find: name => definitions.find(name), names: (under, every) => definitions.names(under, every),
   }
   const start = async (name: string, scenario: string): Promise<Session | undefined> => {
     const { session, answer } = await startSession({
-      definitions: port, code: tried.code, name, by: BY, scenario, ...(tried.files ? { files: tried.files } : {}), ...(tried.step ? { step: tried.step } : {}),
+      definitions: port, code: tried.code, name, by: BY, scenario, ...(tried.files ? { files: tried.files } : {}),
+        ...(tried.step ? { step: tried.step } : {}),
     })
     if (session === undefined) faults.push(`${scenario}: ${(answer as Refused).why}`)
     return session
@@ -51,7 +55,8 @@ export const checkEngine = async (tried: EngineTried): Promise<string[]> => {
   const say = (answer: Answer, what: string): Answer => { if (!answer.done) faults.push(`${what}: ${answer.why}`); return answer }
   const toDesk = async (session: Session): Promise<void> => {
     say(await session.request(BY, { component: from, action: 'take' }), 'the desk of the check is not taken')
-    say(await session.request(BY, { from, component: '/', action: 'set', with: { session: { speed: 1, 'when left': { it: 'runs on' } } } }), 'its speed is not set')
+    say(await session.request(BY, { from, component: '/', action: 'set', with: { session: { speed: 1, 'when left': { it: 'runs on' } } } }),
+      'its speed is not set')
   }
   const all = async (session: Session): Promise<ReadonlyMap<string, Use>> => {
     const out = new Map<string, Use>()
@@ -74,7 +79,8 @@ export const checkEngine = async (tried: EngineTried): Promise<string[]> => {
     say(await goesOn.request(BY, { from, ...request }), `${request.action} of ${request.component}`)
   }
   if (keptAt > now) await goesOn.pass(keptAt - now)
-  const answer = say(await goesOn.request(BY, { from, component: '/', action: 'keep', with: { as, means: 'What the check of an engine kept.' } }), 'it is not kept')
+  const answer = say(await goesOn.request(BY, { from, component: '/', action: 'keep',
+    with: { as, means: 'What the check of an engine kept.' } }), 'it is not kept')
   if (!answer.done) return faults
   // What a session kept for itself another may not read: the check gives it to the second session under its own name.
   const second = 'check-of-engine-2', kept = await definitions.read(as), again = `session/${second}/kept`
@@ -85,9 +91,11 @@ export const checkEngine = async (tried: EngineTried): Promise<string[]> => {
   await Promise.all([goesOn.pass(further), fromKept.pass(further)])
   const [a, b] = [await all(goesOn), await all(fromKept)]
   const far = (name: string): number => (typeof tolerance === 'number' ? tolerance : saidOf(tolerance, name) ?? 0)
-  const compare = (x: Data | undefined, y: Data | undefined, most: number): boolean => (typeof x === 'number' && typeof y === 'number' ? Math.abs(x - y) <= most
+  const compare = (x: Data | undefined, y: Data | undefined, most: number): boolean =>
+    (typeof x === 'number' && typeof y === 'number' ? Math.abs(x - y) <= most
     : Array.isArray(x) && Array.isArray(y) ? x.length === y.length && x.every((item, i) => compare(item, y[i], most))
-    : isNamed(x) && isNamed(y) ? [...new Set([...Object.keys(x), ...Object.keys(y)])].every(name => compare(x[name] as Data, y[name] as Data, most)) : x === y)
+    : isNamed(x) && isNamed(y) ? [...new Set([...Object.keys(x), ...Object.keys(y)])].every(name =>
+      compare(x[name] as Data, y[name] as Data, most)) : x === y)
   for (const [name, use] of a) {
     const other = b.get(name)
     if (other === undefined) { faults.push(`${name} is not there in what was started from what was kept`); continue }

@@ -20,8 +20,10 @@ export const goesOn = (given: Pick<Given, 'scenario' | 'name'>): boolean => plai
 
 /** Everything a session holds, before any engine runs; or why the scenario does not start, with every fault at once. */
 export const insideOf = async (given: Given, who: Who): Promise<Inside | Refused> => {
-  const reader: Reader = readerOf(given.definitions, given.name), rests = goesOn(given), rested = rests ? await reader.read(given.scenario) : undefined
-  const refuse = (because: Refused['because'], why: string): Refused => no(because, `The scenario ${given.scenario} does not start: ${why}.`, 'Mend what is wrong, and start it again.')
+  const reader: Reader = readerOf(given.definitions, given.name), rests = goesOn(given), rested = rests ? await reader.read(given.scenario)
+    : undefined
+  const refuse = (because: Refused['because'], why: string): Refused => no(because,
+    `The scenario ${given.scenario} does not start: ${why}.`, 'Mend what is wrong, and start it again.')
   const whole = await reader.whole(rested?.of ?? given.scenario, rests ? undefined : who)
   if (typeof whole === 'string') return refuse('name', whole)
   const own: Definition = rested ?? whole.definition, says: SessionForm = rested?.session ?? whole.definition.session ?? {}
@@ -38,10 +40,12 @@ export const insideOf = async (given: Given, who: Who): Promise<Inside | Refused
   logs.drop()
   let count = lines.at(-1)?.n ?? 0
   for (const [log, written] of grown.written) { logs.add(log, written); count = Math.max(count, written.at(-1)?.n ?? 0) }
-  if (lines.length > (limits.lines ?? Infinity) && !rests) return refuse('limit', `it brings ${lines.length} lines, and the session holds at most ${limits.lines}`)
+  if (lines.length > (limits.lines ?? Infinity) && !rests)
+    return refuse('limit', `it brings ${lines.length} lines, and the session holds at most ${limits.lines}`)
   const { time: _time, speed = 1, 'started by': startedBy = who.agent, 'first line': firstLine = count + 1, 'runs at': _runsAt, ...rest } = says
   const on: Inside = {
-    given, name: given.name, reader, copy, logs, startedBy, says: rest, limits, time, speed, runsAt: speed, count, firstLine, lines, heard: [], carriedOut: [], later: [],
+    given, name: given.name, reader, copy, logs, startedBy, says: rest, limits, time, speed, runsAt: speed, count, firstLine, lines,
+      heard: [], carriedOut: [], later: [],
     waiting: [], openLooks: new Set(), openRequests: new Map(), real: 0, left: 0, lastFrom: new Map(), sent: new Map(),
   }
   cutLogs(on)

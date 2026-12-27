@@ -38,14 +38,17 @@ const writing = async (on: Inside, style: Style, root: string, lines?: Writing['
     if (!name.includes('#')) name = (await on.reader.read(name))?.name ?? name
     of.set(here.name, name)
   }
-  const pin = (name: string, said: string): string | undefined => { const now = of.get(name); return now !== undefined && plainName(now) === said ? now : undefined }
+  const pin = (name: string, said: string): string | undefined => { const now = of.get(name); return now !== undefined
+    && plainName(now) === said ? now : undefined }
   return { on, style, root, of, growing: { reader: on.reader, time: 0, pin }, ...(lines ? { lines } : {}) }
 }
-const grown = async (w: Writing, name: string, of: string): Promise<Base> => new Map((await grow(w.growing, name, { of })).here.map(here => [here.name, here]))
+const grown = async (w: Writing, name: string, of: string): Promise<Base> =>
+  new Map((await grow(w.growing, name, { of })).here.map(here => [here.name, here]))
 /** What differs of names and data; null for what is not said any more. */
 const differs = (below: Named<Data>, now: Named<Data>, saysNull = false): Named<Data> | undefined => {
   const out = Object.fromEntries([...new Set([...Object.keys(below), ...Object.keys(now)])]
-    .filter(name => !same(saidOf(below, name) ?? null, saidOf(now, name) ?? null) || (saysNull && saidOf(now, name) === null && saidOf(below, name) === undefined)).map(name => [name, saidOf(now, name) ?? null]))
+    .filter(name => !same(saidOf(below, name) ?? null, saidOf(now, name) ?? null)
+      || (saysNull && saidOf(now, name) === null && saidOf(below, name) === undefined)).map(name => [name, saidOf(now, name) ?? null]))
   return Object.keys(out).length > 0 ? out : undefined
 }
 /** Names in what is kept of a component inside are written from where they stand, so that they hold wherever it is taken in. */
@@ -54,7 +57,8 @@ const written = (w: Writing, here: InCopy): InCopy => {
   const scenario = scenarioOf(here.name) ?? '/', near = (name: string): string => (name.startsWith('/') ? nameFrom(scenario, name) : name)
   const outside = (nearIn(w.on.copy).connected.get(here.name) ?? []).filter(name => !isIn(name, w.root)).map(name => nameFrom(scenario, name))
   return tidy<InCopy>({
-    ...here, parameters: withNames(here.definition.parameters, here.parameters, near), connected: [...new Set([...here.connected.map(near), ...outside])],
+    ...here, parameters: withNames(here.definition.parameters, here.parameters, near),
+      connected: [...new Set([...here.connected.map(near), ...outside])],
     link: here.link && { ...here.link, to: near(here.link.to) },
     role: here.role && { ...here.role, sees: here.role.sees.map(near), requests: here.role.requests.map(near), changes: here.role.changes.map(near) },
   })
@@ -88,7 +92,8 @@ const useOf = async (w: Writing, name: string, above: Base): Promise<Use> => {
   if (lines.length > 0) use.written = lines
   const contains: { [name: string]: Use | null } = {}
   for (const inner of below.contains) if (!here.contains.includes(inner)) contains[inner] = null
-  for (const inner of here.contains) { const one = await useOf(w, inScenario(name, inner), base); if (Object.keys(one).length > 0) contains[inner] = one }
+  for (const inner of here.contains) { const one = await useOf(w, inScenario(name, inner), base);
+  if (Object.keys(one).length > 0) contains[inner] = one }
   if (Object.keys(contains).length > 0) use.contains = contains
   return use
 }
@@ -101,7 +106,8 @@ export const useNow = async (on: Inside, name: string): Promise<Use> => {
 /** What differs, as a definition: a definition says everything of a parameter together, so each that differs is said whole (5). */
 const definitionOf = async (w: Writing, name: string, means: string): Promise<Definition> => {
   const of = w.of.get(w.root)!, base = await grown(w, w.root, of), use = await useOf(w, w.root, base), here = w.on.copy.get(w.root)!.definition
-  const specs = (own: Named<Spec> | undefined, now: Named<Data> | undefined): Named<Spec> | undefined => now && Object.fromEntries(Object.entries(now).map(([name, x]) => {
+  const specs = (own: Named<Spec> | undefined, now: Named<Data> | undefined): Named<Spec> | undefined => now
+    && Object.fromEntries(Object.entries(now).map(([name, x]) => {
     const { is: _is, ...spec } = saidOf(own, name) ?? { means: 'where it is now', sort: 'data' as const }
     return [name, { ...spec, sort: sortOf(saidOf(own, name) ?? spec) ?? 'data', ...(x === null ? {} : { is: x }) }]
   }))
@@ -119,26 +125,32 @@ const sessionOf = async (on: Inside, of: string): Promise<SessionForm> => {
 }
 
 /** Makes the definition that keep writes, and checks what a start would check, with the same words (71). */
-export const kept = async (on: Inside, who: Who, from: { readonly rights: Rights; readonly role: InCopy }, root: string, sent: Keep): Promise<Refused | Definition> => {
+export const kept = async (on: Inside, who: Who, from: { readonly rights: Rights; readonly role: InCopy }, root: string,
+  sent: Keep): Promise<Refused | Definition> => {
   const [first, whose] = sent.as.split('/'), own = first === 'session', { rights, role } = from
   if (own ? whose !== on.name : who.keeps === undefined || whose !== who.keeps)
     return no('role', `You keep under session/${on.name}/${who.keeps === undefined ? '' : ` or agent/${who.keeps}/`}, and under no other name.`, 'Give it such a name.')
   if (sent.written !== undefined && root !== '/') return no('data', '"written" is sent with a keep of "/" only.', 'Send it with no "written".')
-  const how = root === '/' ? sent.written ?? on.says['keep writes'] ?? 'none' : 'none', w = await writing(on, 'kept', root, log => (rights.sees(log) ? chosen(on.logs.read(log), how, on.time) : []))
-  const lines = chosen(on.lines, how, on.time).flatMap(line => toldOne(on, line, role, rights.sees) ?? []).map(line => { const { by: _by, ...rest } = line; return own ? line : rest })
+  const how = root === '/' ? sent.written ?? on.says['keep writes'] ?? 'none' : 'none',
+    w = await writing(on, 'kept', root, log => (rights.sees(log) ? chosen(on.logs.read(log), how, on.time) : []))
+  const lines = chosen(on.lines, how, on.time).flatMap(line => toldOne(on, line, role, rights.sees)
+    ?? []).map(line => { const { by: _by, ...rest } = line; return own ? line : rest })
   const written = tidy<Definition>({
     ...await definitionOf(w, sent.as, sent.means), for: sent.for === undefined || sent.for.length === 0 ? undefined : sent.for,
     session: root === '/' ? await sessionOf(on, w.of.get('/')!) : undefined, written: lines.length > 0 ? lines : undefined,
   })
   const { faults } = checkDefinition(written)
-  if (faults !== undefined) return no('data', `It cannot be written: ${faults.map(fault => `${fault.in}: ${fault.why}`).join('; ')}.`, 'Mend it, and keep it then.')
+  if (faults !== undefined) return no('data', `It cannot be written: ${faults.map(fault => `${fault.in}: ${fault.why}`).join('; ')}.`,
+    'Mend it, and keep it then.')
   const whole = await on.reader.whole(written, who)
   if (typeof whole === 'string') return no('name', `It would not start: ${whole}.`, 'Keep what it is of under a name of yours first.')
   const { time: _time, ...growing } = w.growing
   const again = await grow({ reader: growing.reader, who, time: on.time, brings: true, limits: on.limits }, root, { of: sent.as }, whole)
-  const wrong = again.refused.length > 0 ? again.refused : wrongIn(copyWith(again.here), again.here.map(here => here.name), root === '/' ? undefined : root)
+  const wrong = again.refused.length > 0 ? again.refused : wrongIn(copyWith(again.here), again.here.map(here => here.name), root === '/'
+    ? undefined : root)
   const limits = root === '/' ? limitsOf(on.given.limits ?? {}, whole.definition.session ?? {}) : {}
-  if (wrong.length > 0) { const refusal = refusedFor(rights.sees, wrong, 'Mend what "faults" names, and keep it then.'); return { ...refusal, why: `It would not start: ${refusal.why}.` } }
+  if (wrong.length > 0) { const refusal = refusedFor(rights.sees, wrong, 'Mend what "faults" names, and keep it then.');
+  return { ...refusal, why: `It would not start: ${refusal.why}.` } }
   return typeof limits === 'string' ? no('limit', `It would not start: ${limits}.`, 'Mend it, and keep it then.') : written
 }
 /** The whole session, for when it rests (78). */
