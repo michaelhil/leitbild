@@ -22,6 +22,7 @@ export { definitionOver, useOver } from './whole.ts'
 export { checkEngine, type EngineTried } from './check-engine.ts'
 export type { Agent, Given, RealTime, Session, Started, Told } from './given.ts'
 export { listedFrom, startSession } from './session.ts'
+export { type ProofKeys, type Proven, checkingKey, makeProof, proofKeys, readProof, whoIs } from './proof.ts'
 
 import { checked } from './data.ts'
 import { agent, componentName, definitionName, nameOrVariable } from './names.ts'
