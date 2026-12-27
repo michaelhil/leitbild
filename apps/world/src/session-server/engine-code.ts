@@ -2,8 +2,9 @@
 // `engines/sea/engine.ts` is the code "sea", and what it exports as `engine` is the engine's code. No list says which there are.
 
 import { createHash } from 'node:crypto'
+import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
-import { resolve, sep } from 'node:path'
+import { join, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { type EngineCode, type FileForm, type Named, isPart } from '@leitbild/scenario'
 
@@ -21,6 +22,10 @@ export const engineCodeIn = async (folder: string): Promise<Named<EngineCode>> =
   }
   return found
 }
+
+/** Where the definitions lie: those of each engine in its folder, and the scenarios beside the engines. A folder that is not there has none. */
+export const definitionsBeside = (source: string, code: Named<EngineCode>): string[] =>
+  [...Object.keys(code).map(name => join(source, 'engines', name, 'definitions')), join(source, 'scenarios')].filter(folder => existsSync(folder))
 
 /** Reads a file that an engine's definition names, from the first folder that has it with this checksum. Any other edition is not given (29, 112). */
 export const filesIn = (folders: readonly string[]) => async ({ file, checksum }: FileForm): Promise<Uint8Array> => {

@@ -1,19 +1,15 @@
-// The four messages over HTTP, and what stays open over a socket, at one path: /messages.
-// Over HTTP a message is the body of a POST, and its answer is the body that comes back. Over a socket an agent sends the same messages,
-// one after the other; the server counts them from 1, and every sending back is {"count", "message", "answer"}: `count` counts the
-// sendings of this socket, `message` says which message it answers. A message that stays open is answered again and again. A view that
-// finds a gap in `count`, or whose socket broke, opens its look anew and is told everything first. Several looks, one from each role an
-// agent has taken, share one socket.
+// The four messages at one path: /messages.
+// What is answered once is the body of a POST, and its answer is the body that comes back. What stays open has a socket of its own, at
+// the same path: the first that is sent on it is the look or the request with `"open": true`, and every text that comes back is one
+// answer. An open request is sent again on its socket, with the same `once` and other data. When the socket closes, what it held open ends.
 
 import type { Answer, Refused } from '@leitbild/scenario'
-import type { Agent, WhoIs } from './let-in.ts'
-import type { Sessions } from './sessions.ts'
+import type { Agent, Sessions } from './sessions.ts'
 
 export type ServerGiven = {
   readonly sessions: Sessions
-  readonly whoIs: WhoIs
-  /** The key that proofs are checked with. */
-  readonly key: CryptoKey
+  /** Who sent this, by the proof that came with it. Of a socket it is checked when the socket opens, and holds for as long as that is open. */
+  readonly whoIs: (request: Request) => Promise<Agent | Refused>
   readonly host: string
   readonly port: number
   /** How many signs a message may have, and how many may wait to be sent on one socket. */
@@ -21,48 +17,65 @@ export type ServerGiven = {
   readonly behind: number
   readonly tell: (words: string) => void
 }
-export type Sending = { readonly count: number; readonly message: number; readonly answer: Answer }
-type OfSocket = { readonly who: Agent; readonly gone: AbortController; messages: number; count: number }
+/** `holds`: what the socket holds open, once that was sent: a look, or a request by its `once`. */
+type OfSocket = { readonly who: Agent; readonly gone: AbortController; holds?: { readonly do: unknown; readonly once: unknown } }
 
 export const MESSAGES = '/messages'
+/** For how many real seconds an answer may take. Whoever passes messages on waits for 60. */
+const ANSWERS_WITHIN = 60
 const no = (because: Refused['because'], why: string, instead: string): Refused => ({ done: false, why, instead, because })
 
 export const serve = (given: ServerGiven): Bun.Server<OfSocket> => {
-  const { sessions, whoIs, key, request: most, tell } = given
-  /** One message as text: too long, it is not read; no JSON, it is not understood. What fails here is told, and the agent learns only that it did. */
-  const answerTo = async (who: Agent, raw: string, told?: (answer: Answer) => void, until?: AbortSignal): Promise<Answer> => {
+  const { sessions, whoIs, request: most, tell } = given
+  /** The text of a message: too long, it is not read; no JSON, it is not understood. */
+  const readFrom = (raw: string): { readonly message: unknown } | Refused => {
     if (raw.length > most) return no('limit', `A message has at most ${most} signs, and this one has ${raw.length}.`, 'Send less at once.')
-    let message: unknown
-    try { message = JSON.parse(raw) } catch { return no('message', 'The message is not JSON.', 'Send one of the four messages, as the guide writes them.') }
+    try { return { message: JSON.parse(raw) } } catch { return no('message', 'The message is not JSON.', 'Send one of the four messages, as the guide writes them.') }
+  }
+  /** What fails here is told to whoever runs the server, and the agent learns only that it did. */
+  const answerTo = async (who: Agent, message: unknown, told?: (answer: Answer) => void, until?: AbortSignal): Promise<Answer> => {
     try { return await sessions.send(who, message, told, until) }
     catch (failure) {
       tell(`a message of ${who.sort} ${who.name} failed: ${failure instanceof Error ? failure.stack : String(failure)}`)
       return no('server', 'The server failed while it carried this out.', 'Look at what is so now, then send it again, with the same "once" if it had one.')
     }
   }
+  /** Whether a message belongs on this socket: the first opens what it holds, and only an open request is sent again. */
+  const wrongHere = (socket: OfSocket, message: unknown): Refused | undefined => {
+    const sent = (typeof message === 'object' && message !== null ? message : {}) as { readonly do?: unknown; readonly once?: unknown; readonly open?: unknown }, { holds } = socket
+    if (holds === undefined) {
+      if (sent.open !== true) return no('message', 'A socket is for one look or request that stays open, and this does not say "open".', 'Send it with POST, or with "open": true.')
+      socket.holds = { do: sent.do, once: sent.once }
+      return undefined
+    }
+    return holds.do === 'request' && sent.do === 'request' && sent.once === holds.once ? undefined
+      : no('message', 'This socket already holds something else open.', 'Open one socket for each look and each request that stays open.')
+  }
   return Bun.serve<OfSocket>({
-    hostname: given.host, port: given.port, maxRequestBodySize: 4 * most,
+    hostname: given.host, port: given.port, maxRequestBodySize: 4 * most, idleTimeout: ANSWERS_WITHIN,
     fetch: async (request, server) => {
       if (new URL(request.url).pathname !== MESSAGES) return new Response('There is nothing here.', { status: 404 })
       const opens = request.headers.get('upgrade')?.toLowerCase() === 'websocket'
       if (!opens && (request.method !== 'POST' || !request.headers.get('content-type')?.startsWith('application/json')))
         return Response.json(no('message', 'A message is sent as JSON with POST, or over a socket.', 'Send POST with the content type application/json.'), { status: 405, headers: { allow: 'POST' } })
-      const who = await whoIs(request, key)
+      const who = await whoIs(request)
       if ('done' in who) return Response.json(who, { status: 401 })
-      if (!opens) return Response.json(await answerTo(who, await request.text()))
-      const data: OfSocket = { who, gone: new AbortController(), messages: 0, count: 0 }
-      return server.upgrade(request, { data }) ? undefined : new Response('No socket was opened.', { status: 400 })
+      if (opens) return server.upgrade(request, { data: { who, gone: new AbortController() } }) ? undefined : new Response('No socket was opened.', { status: 400 })
+      const read = readFrom(await request.text())
+      return Response.json('done' in read ? read : await answerTo(who, read.message))
     },
     websocket: {
       data: {} as OfSocket, maxPayloadLength: 4 * most, backpressureLimit: given.behind, closeOnBackpressureLimit: true,
       message: async (socket, raw) => {
-        const { who, gone } = socket.data, message = socket.data.messages += 1, early: Answer[] = []
-        const sends = (answer: Answer): void => { if (!gone.signal.aborted) socket.send(JSON.stringify({ count: socket.data.count += 1, message, answer } satisfies Sending)) }
+        const { who, gone } = socket.data, sends = (answer: Answer): void => { if (!gone.signal.aborted) socket.send(JSON.stringify(answer)) }
+        const read = readFrom(String(raw)), not = 'done' in read ? read : wrongHere(socket.data, read.message)
+        if ('done' in read || not !== undefined) return sends(not!)
         // The first answer is whole and goes first; what comes meanwhile waits for it.
-        let first = true
-        sends(await answerTo(who, String(raw), answer => { if (first) early.push(answer); else sends(answer) }, gone.signal))
-        first = false
-        early.forEach(sends)
+        let early: Answer[] | undefined = []
+        sends(await answerTo(who, read.message, answer => { if (early === undefined) sends(answer); else early.push(answer) }, gone.signal))
+        const waited = early
+        early = undefined
+        waited.forEach(sends)
       },
       close: socket => { socket.data.gone.abort() },
     },

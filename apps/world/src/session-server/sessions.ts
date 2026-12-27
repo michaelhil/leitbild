@@ -7,12 +7,12 @@ import {
   type Answer, type Data, type Definition, type EngineCode, type FileForm, type Given, type Later, type Limits, type Listed, type LookMessage, type Named, type RealTime,
   type Refused, type RequestMessage, type Session, type Use, checkMessage, listedFrom, readDefinitionName, startSession,
 } from '@leitbild/scenario'
-import { restNow } from './asked.ts'
-import type { DefinitionsHeld } from './definitions.ts'
-import type { Agent } from './let-in.ts'
+import type { DefinitionsHeld } from '../scenarios/store.ts'
 import type { ServerLimits } from './limits.ts'
 import { isFor, lookAtDefinitions, noDefinition, seenBy } from './look-at-definitions.ts'
 
+/** An agent that was let in. `for`: the name of the person an AI comes for (84). An AI always says it, and a person never. */
+export type Agent = { readonly name: string; readonly sort: 'person' | 'ai'; readonly for?: string }
 export type SessionsGiven = {
   readonly definitions: DefinitionsHeld
   readonly code: Named<EngineCode>
@@ -33,7 +33,7 @@ export type Sessions = {
   tick(): Promise<void>
   /** Clears away the sessions that rested for too long, and what was taken away and is named no more. */
   sweep(): Promise<void>
-  /** Lets every session rest, before the server stops. */
+  /** Lets every session rest, before the server stops. From then on no message is carried out. */
   stop(): Promise<void>
 }
 
@@ -46,8 +46,8 @@ type Known = {
   rested?: Definition
   /** The session where it is held in memory; none where it rests on disk. */
   held?: Promise<Session> | undefined
-  /** How many messages it has not answered yet, and how many looks and requests are open. */
-  busy: number; open: number
+  /** How many messages it has not answered yet, and what is open: each until its signal says that the agent is gone. */
+  busy: number; readonly open: Set<AbortSignal>
   /** When an agent last came, and up to when real time has passed in it. */
   came: number; passedTo: number
   passing: boolean
@@ -78,8 +78,9 @@ const restedAs = ({ form, name, means, of, session, ...more }: Definition): Defi
 
 export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   const { definitions, limits, now, tell } = given, known = new Map<string, Known>()
+  let stopping = false
   const know = (name: string, by: string): Known => {
-    const one: Known = { name, by, busy: 0, open: 0, came: now(), passedTo: now(), passing: false }
+    const one: Known = { name, by, busy: 0, open: new Set(), came: now(), passedTo: now(), passing: false }
     known.set(name, one)
     return one
   }
@@ -139,15 +140,11 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     if (one.held === undefined) { const full = tooMany(); if (full !== undefined) return full }
     one.busy += 1, one.came = now()
     try {
-      const opens = sent.open === true && until !== undefined
-      let isOpen = opens
-      const over = (): void => { if (isOpen) isOpen = false, one.open -= 1, one.came = now() }
-      if (opens) one.open += 1, until.addEventListener('abort', over, { once: true })
-      // What stays open is over when the agent has gone, and when it is refused, at once or later.
-      const session = await heldOf(one, who).catch(failure => { over(); throw failure })
-      const answer = await session.send(toPackage(who), sent, told && (later => { if (!later.done) over(); told(later) }), until)
-      if (!answer.done) over()
-      return answer
+      if (sent.open === true && until !== undefined && !until.aborted && !one.open.has(until)) {
+        one.open.add(until)
+        until.addEventListener('abort', () => { one.open.delete(until), one.came = now() }, { once: true })
+      }
+      return await (await heldOf(one, who)).send(toPackage(who), sent, told, until)
     } catch (failure) {
       if (failure instanceof CannotGoOn) return failure.answer
       throw failure
@@ -180,6 +177,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   }
 
   const send: Sessions['send'] = async (who, message, told, until) => {
+    if (stopping) return no('server', 'This server is stopping, and every session rests.', 'Send it again when the server is there again.')
     const { data: sent, faults } = checkMessage(message)
     if (sent === undefined) return no('message', `The message is not understood: ${faults!.map(fault => `${fault.in}: ${fault.why}`).join('; ')}.`, 'Send one of the four messages, as the guide writes them.')
     if ('open' in sent && sent.open && told === undefined) return no('message', 'What stays open is sent over a socket, and this came as one request.', 'Open a socket at the same path, or leave "open" out and send "since".')
@@ -191,13 +189,12 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
 
   /** Real time passes in one session. Engines slower than the time make it run slower, and hold up no other session. */
   const passIn = async (one: Known): Promise<void> => {
-    const session = await one.held!, to = now(), alone = one.busy === 0 && one.open === 0 && to - one.came > limits.runsOnAlone
+    const session = await one.held!, to = now(), alone = one.busy === 0 && one.open.size === 0 && to - one.came > limits.runsOnAlone
     if (session.is !== 'running') { one.passedTo = to; return settle(one, session) }
-    if (alone && await restNow(session)) return settle(one, session)
+    if (alone) { await session.rest(); return settle(one, session) }
     const seconds = Math.min(to - one.passedTo, TURN)
     one.passedTo = to
-    // A session left alone for too long, where the package cannot let it rest yet: no time passes in it until an agent comes.
-    if (alone || !(seconds > 0)) return
+    if (!(seconds > 0)) return
     await session.pass(seconds)
     await settle(one, session)
   }
@@ -225,9 +222,10 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
       await definitions.clear(limits.restsFor)
     },
     stop: async () => {
+      stopping = true
       await Promise.all([...known.values()].map(async one => {
-        const session = await one.held?.catch(() => undefined)
-        if (session?.is === 'running' && !await restNow(session)) tell(`the session ${one.name} is lost: the package cannot let it rest on request yet`)
+        try { await (await one.held?.catch(() => undefined))?.rest() }
+        catch (failure) { tell(`the session ${one.name} could not be written, and goes on from when it last rested: ${String(failure)}`) }
       }))
     },
   }
