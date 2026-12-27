@@ -24,25 +24,32 @@ const unit = (variables: Named<Data>): Named<Partial<ReadComponent>> => ({ '/uni
 const times = (written: readonly Kept[], variable: string): number[] => written.filter(line => variable in line.variables).map(line => line.time)
 
 test('a number is written when it differs, at most every so many seconds, and at least every 60; all else when it changes', async () => {
-  const { written } = await run(130, { of: ['/unit'], every: 5 }, time => unit({ runs: time, still: 7, on: time < 50, name: '/a' }))
+  const { written } = await run(130, { of: ['/unit.runs', '/unit.still', '/unit.on', '/unit.name'], every: 5 }, time => unit({ runs: time, still: 7, on: time < 50, name: '/a' }))
   expect(times(written, 'runs')).toEqual(Array.from({ length: 26 }, (_, i) => 5 * i))
   expect(times(written, 'still')).toEqual([0, 60, 120])
   expect(times(written, 'on')).toEqual([0, 50])
   expect(times(written, 'name')).toEqual([0])
 })
-test('it writes one variable, or a scenario with every component in it but itself', async () => {
-  const all = (time: number) => ({ '/': { contains: ['/unit', '/log'] }, '/unit': { variables: { a: time, b: time }, contains: ['/unit/pump'] }, '/unit/pump': { variables: { flow: 1 } } })
-  expect((await run(2, { of: ['/unit.a'] }, all)).written).toMatchObject([{ component: '/unit', variables: { a: 0 } }, { component: '/unit', variables: { a: 1 } }])
-  expect([...new Set((await run(2, { of: ['/'] }, all)).written.map(line => line.component))]).toEqual(['/unit', '/unit/pump'])
+test('it writes the variables it names and no other, those of one component in one line', async () => {
+  const all = (time: number) => ({ '/unit': { variables: { a: time, b: time, c: time }, contains: ['/unit/pump'] }, '/unit/pump': { variables: { flow: 1, speed: 2 } } })
+  expect((await run(1, { of: ['/unit.a', '/unit/pump.flow', '/unit.c'] }, all)).written).toEqual([{ n: 1, time: 0, component: '/unit', variables: { a: 0, c: 0 } }, { n: 2, time: 0, component: '/unit/pump', variables: { flow: 1 } }])
+})
+test('a whole component in "of" is refused, at the start and where it is set', async () => {
+  // At the start its engine stands, and the session goes on and says why (37).
+  const stands = await start({ grid: { of: 'try/part' }, 'flow log': { of: 'tools/log', parameters: { of: ['grid'] } } })
+  expect((await stands.look('/')).faults).toMatchObject([{ component: '/flow log', why: expect.stringContaining('names no variable in "/grid"') }])
+  const { session, look } = await start({ grid: { of: 'try/part' }, 'flow log': { of: 'tools/log', parameters: { of: ['grid.frequency'] } } })
+  expect(await session.request('person one', { from: '/learner', component: '/flow log', action: 'set', with: { parameters: { of: ['/grid.frequency', '/grid'] } } })).toMatchObject({ done: false, because: 'engine' })
+  expect(await look('/flow log')).toMatchObject({ seen: { parameters: { of: ['grid.frequency'] } } })
 })
 test('older lines are cut, and from "whole from" on every variable is in a line, also one that never changes', async () => {
-  const { written, whole } = await run(100, { of: ['/unit'], back: 20 }, time => unit({ runs: time, name: 'stands' }))
+  const { written, whole } = await run(100, { of: ['/unit.runs', '/unit.name'], back: 20 }, time => unit({ runs: time, name: 'stands' }))
   expect(written[0]!.time).toBeGreaterThanOrEqual(79)
   expect(written.find(line => line.n >= whole)!.n).toBe(whole)
   expect(times(written, 'name').length).toBeGreaterThan(0)
 })
 test('started again on its lines at any time, a log writes exactly what it would have (40)', async () => {
-  const parameters = { of: ['/unit'], every: 3, back: 25 }, components = (time: number) => unit({ runs: Math.floor(time / 2), still: 1, name: time % 7 === 0 ? 'x' : 'y', slow: 'z' })
+  const parameters = { of: ['/unit.runs', '/unit.still', '/unit.name', '/unit.slow'], every: 3, back: 25 }, components = (time: number) => unit({ runs: Math.floor(time / 2), still: 1, name: time % 7 === 0 ? 'x' : 'y', slow: 'z' })
   const whole = await run(90, parameters, components)
   for (const stopAt of [1, 2, 24, 25, 26, 60, 61, 89]) expect(await run(90, parameters, components, stopAt)).toEqual(whole)
 })
