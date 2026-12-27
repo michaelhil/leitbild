@@ -36,8 +36,8 @@ for (const name of SCENARIOS) test(`${name} is read and starts, and each engine 
   const engines: string[] = [], from = scenario.contains!.desk ? '/desk' : '/controller'
   for (const [at, use] of usesOf(scenario)) if (use.of && (await definitions.read(use.of))?.engine) engines.push(at)
   expect(engines.length).toBeGreaterThan(0)
-  expect(await session!.request('person one', { do: 'request', session: 'one', component: from, action: 'take' })).toMatchObject({ done: true })
-  const { faults = [] } = await session!.look('person one', { do: 'look', session: 'one', from, component: '/' }) as { faults?: { component: string }[] }
+  expect(await session!.request('person one', { component: from, action: 'take' })).toMatchObject({ done: true })
+  const { faults = [] } = await session!.look('person one', { from, component: '/' })
   expect([...new Set(faults.map(fault => fault.component))].sort()).toEqual(engines.sort())
 
   // What a moment requests is there to be requested: a scenario to take in, or an action that is offered.
