@@ -1,5 +1,5 @@
 // What the page shows of a session, worked out from what its roles see: no page and no session in it.
-import type { Definition, Line } from '@leitbild/scenario'
+import { type Definition, type Line, isIn } from '@leitbild/scenario'
 import type { Watch } from '../client.ts'
 import type { Held } from '../held.ts'
 import { type LonLat, dataOf, followed, isLonLat, visualOf } from '../visuals.ts'
@@ -26,6 +26,6 @@ export type Requestable = { readonly action: string; readonly from: string }
 /** The role that may change "/", and which actions of the session it may request there. */
 export type ToChange = { readonly from: string; readonly may: readonly string[] }
 /** What may be requested of one component, as the roles see it: an action that two roles may request is offered once,
- *  from the later one, which is the one taken last. */
+ *  from the role on the component itself if one may, else from the one taken last. */
 export const requestable = (watches: readonly Watch[], component: string): readonly Requestable[] =>
-  [...new Map(watches.flatMap(({ from, components }) => (components.get(component)?.['may be requested'] ?? []).map(action => [action, { action, from }] as const))).values()]
+  [...new Map([...watches].sort((a, b) => Number(isIn(a.from, component)) - Number(isIn(b.from, component))).flatMap(({ from, components }) => (components.get(component)?.['may be requested'] ?? []).map(action => [action, { action, from }] as const))).values()]

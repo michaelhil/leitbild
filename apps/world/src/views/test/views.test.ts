@@ -53,8 +53,8 @@ test('a person sails the ferry through the client, takes it over and gives it ba
   await session.request(undefined, BRIDGE, 'take')
   const bridge = await watched(session, BRIDGE)
   expect([...bridge.components.keys()]).toEqual([FERRY, BRIDGE])
-  // What may be requested stands in what the look holds open, and is offered from the role taken last.
-  expect(requestable([desk, bridge], FERRY)).toContainEqual({ action: 'steer', from: BRIDGE })
+  // What may be requested stands in what the look holds open, and is offered from the role on the component, whichever was taken last.
+  for (const watches of [[desk, bridge], [bridge, desk]]) expect(requestable(watches, FERRY)).toContainEqual({ action: 'steer', from: BRIDGE })
   expect(await session.request(BRIDGE, FERRY, 'steer', { course: 80, speed: 6 })).toMatchObject({ done: true })
   await pass(bridge, 20, 1)
   expect([variable(bridge, 'does'), variable(bridge, 'ordered course'), variable(bridge, 'ordered speed')]).toEqual(['hand', 80, 6])
