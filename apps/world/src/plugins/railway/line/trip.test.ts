@@ -134,6 +134,15 @@ test('at the end of a trip the train stands at the point that counts as the last
     expect(d.trains.find(t => t.id === 'train-1')!.forecast).toEqual([])
   }
 })
+test('a train whose timetable ends on the way is expected no farther than there, and nowhere once it stands there', async () => {
+  const lines = linesOf(), { net } = await trip('Vest', 'Øst', lines), expected = async (r: Session): Promise<string[]> => (await dispatcherOf(r)).trains.find(t => t.id === 'train-1')!.forecast.map(f => f.station)
+  for (const [timetable, first, atLast] of [[[], ['as', 'ost'], []], [[{ station: 'as', stands: 60 }], ['as'], []], [[{ station: 'haug', stands: 60 }], ['as'], []]] as const) {
+    const r = await openSession({ net, lines, things: await scene(lines, { trip: { from: 'Vest', to: 'Øst' } }, { from: 'vest-3a', timetable: [...timetable] }) }); let stood = 0
+    expect(await expected(r)).toEqual([...first])
+    for (let second = 0; stood < 90; second++) { if (second > 1_500) throw new Error('it never ends'); await r.advance(1); const v = await driverOf(r, 'train-1'); stood = v.speedKmh === 0 && second > 60 ? stood + 1 : 0 }
+    expect(await expected(r)).toEqual([...atLast])
+  }
+})
 test('where there is no room for signals of its own a stop is a halt, and trains stop at its platform too', async () => {
   const lines = linesOf(), { net } = await trip('Vest', 'Øst', lines), [halt] = net.halts, [from, to] = halt!.platform
   expect(net.halts.length).toBe(1); expect(halt).toMatchObject({ id: 'haug', label: 'Haug', track: 'as-ost' }); expect(to - from).toBeCloseTo(100, 0)
