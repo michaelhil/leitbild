@@ -4,6 +4,8 @@
   import type { Reach } from '../panel.ts'
   import { lineInWords, timeInWords } from '../visuals.ts'
   import { addressOf } from './address.ts'
+  import type { AIs } from './ais.ts'
+  import AskAI from './AskAI.svelte'
   import ChangeIt from './ChangeIt.svelte'
   import { type ToRequest, takesBack } from './changes.ts'
   import ComponentCard from './ComponentCard.svelte'
@@ -17,8 +19,8 @@
   import { type Panel, type ToChange, calledIn, definitionOf, linesOf, onMap, opensFrom, panelIn, pointedAt, requestable, roleFor, seenBy, standing, unheard } from './shown.ts'
 
   /** One session of any scenario: its map, its roles, the panels that stand by themselves, a card for the component that is chosen, and what was written down. */
-  const { client, session, from: asked, ground, goes }: {
-    readonly client: Client; readonly session: InSession; readonly ground: MapGround
+  const { client, ais, session, from: asked, ground, goes }: {
+    readonly client: Client; readonly ais: AIs; readonly session: InSession; readonly ground: MapGround
     /** The roles the address says: they are taken where this agent may, and the view opens from the first. */
     readonly from: readonly string[]; readonly goes: (session?: string) => void
   } = $props()
@@ -168,6 +170,7 @@
         {#if watches.length === 0 && begun}<p>Take a role to see what it sees.</p>{/if}
       </section>
     {/if}
+    {#if watches.length > 0}<AskAI {ais} session={session.name} roles={roles.filter(role => role.for.split(', ').includes('ai')).map(({ name }) => name)} />{/if}
     {#if all.size > 0}<section aria-label="What you see"><h2>What you see</h2><Contained names={outermost} {reach} {chosen} outer /></section>{/if}
 
     <OwnSession {client} {session} about={top} {change} {goes} renewed={() => { void begin() }} over={() => { roles = [] }} />

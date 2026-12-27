@@ -92,7 +92,7 @@ test('the grid is one picture: a line goes between the buses it is connected wit
     getLayer: (id: string) => (layers.has(id) ? {} : undefined), addLayer: ({ id }: { id: string }) => layers.add(id), removeLayer: (id: string) => layers.delete(id),
     on: (_: string, does: typeof click) => { click = does }, off: () => { click = undefined }, queryRenderedFeatures: () => [{ properties: { name: '/l' } }],
   }
-  const picture = drawAll({ map, styled: does => does() } as unknown as Ground, name => chosen.push(name)), of = () => drawn!.features.find(({ properties }) => properties.name === '/l')!
+  const picture = drawAll({ map, styled: (does: () => void) => does() } as unknown as Ground, name => chosen.push(name)), of = () => drawn!.features.find(({ properties }) => properties.name === '/l')!
   picture.show(shownWith(line('closed', 40)), new Set())
   expect(drawn!.features.length).toBe(3)
   expect(of()).toMatchObject({ geometry: { type: 'LineString', coordinates: [[10, 60], [11, 60]] }, properties: { of: 'line', pointed: false } })
