@@ -1,7 +1,7 @@
 // What a look that stays open has told, held as the one form: how one more answer is laid over it, and what came, went and
 // changed by that. Pure: no session, no page. What did not change stays the same data, so that a view can tell by comparing.
 
-import type { Named, Seen, Use } from '@leitbild/scenario'
+import { same, type Named, type Seen, type Use } from '@leitbild/scenario'
 
 const inside = (name: string, inner: string): string => (name === '/' ? `/${inner}` : `${name}/${inner}`)
 /** What an answer says that differs, laid over what was held (92). It is not how a use is laid over another: a component that says
@@ -40,5 +40,5 @@ export type Changes = { readonly came: readonly string[]; readonly went: readonl
 export const between = (before: ReadonlyMap<string, Held>, after: ReadonlyMap<string, Held>): Changes => ({
   came: [...after.keys()].filter(name => !before.has(name)),
   went: [...before.keys()].filter(name => !after.has(name)),
-  changed: [...after].filter(([name, now]) => { const was = before.get(name); return was !== undefined && was !== now && JSON.stringify(was) !== JSON.stringify(now) }).map(([name]) => name),
+  changed: [...after].filter(([name, now]) => { const was = before.get(name); return was !== undefined && !same(was, now) }).map(([name]) => name),
 })
