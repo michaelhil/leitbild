@@ -10,7 +10,7 @@ import type { ProcessPlantRuntimeInstance } from '../../plugins/process-plant/ru
 export const ALARM = 'plant/alarm', TRIP = 'plant/trip'
 type Lifecycle = ProcessPlantIcSnapshot['alarms'][number]
 /** What is requested of an alarm, as it waits until time next passes. */
-export type Answered = { readonly alarm: string; readonly does: 'acknowledge' | 'reset' | 'shelve' | 'unshelve'; readonly seconds?: number }
+export type Answered = { readonly alarm: string; readonly does: 'acknowledge' | 'reset' | 'shelve' | 'unshelve'; readonly seconds?: number; readonly from?: string }
 
 const tellsOf = (rule: ProcessPlantIcRule) => rule.effects.flatMap(effect => (effect.type === 'writeSignal' ? [] : [effect]))
 export const isTrip = (rule: ProcessPlantIcRule): boolean => tellsOf(rule).some(effect => effect.type === 'trip.enter')
@@ -27,7 +27,9 @@ const NO_TRIP = 'No trip of the protection: it was ordered, or it failed.'
 
 const no = (why: string, instead: string): Refusal => ({ done: false, why, instead })
 
-export const alarmsOf = (unit: ProcessPlantRuntimeInstance, secondOf: (elapsedMs: number) => number) => {
+export const alarmsOf = (unit: ProcessPlantRuntimeInstance, secondOf: (elapsedMs: number) => number, acknowledgedFrom: ReadonlyMap<string, string>) => {
+  /** From which role each was acknowledged last: the plant's own code does not hold that. */
+  const from = new Map(acknowledgedFrom)
   const { plant, runtime } = unit, rules = new Map(alarmRules(plant).map(rule => [String(rule.id), rule]))
   const eachOf = (of: ProcessPlantIcSnapshot): ReadonlyMap<string, readonly Lifecycle[]> => {
     const out = new Map<string, Lifecycle[]>()
@@ -38,7 +40,8 @@ export const alarmsOf = (unit: ProcessPlantRuntimeInstance, secondOf: (elapsedMs
   const latest = (times: readonly (number | undefined)[]): Data => { const said = times.filter(time => time !== undefined); return said.length === 0 ? null : secondOf(Math.max(...said)) }
 
   /** Carries out in a protection what was requested of an alarm. */
-  const putIn = (into: ProcessPlantProtectionRunner, { alarm, does, seconds }: Answered): void => {
+  const putIn = (into: ProcessPlantProtectionRunner, { alarm, does, seconds, from: role }: Answered): void => {
+    if (into === unit.protection && (does === 'acknowledge' || does === 'shelve')) { if (role === undefined) from.delete(alarm); else from.set(alarm, role) }
     const now = { elapsedMs: runtime.elapsedMs(), sceneId: unit.plant.id as never, sourceRuntimeId: unit.plant.id }
     if (does === 'reset') { into.resetActuation({ ...now, ruleId: alarm }); return }
     for (const one of eachOf(into.snapshot()).get(alarm)!) if (does !== 'acknowledge' || (came(one) && !one.acknowledged))
@@ -60,23 +63,26 @@ export const alarmsOf = (unit: ProcessPlantRuntimeInstance, secondOf: (elapsedMs
     /** Why it cannot be done now, or nothing. `now`: the plant as it will be with the orders that wait. */
     refusal: ({ alarm, does }: Answered, protection: ProcessPlantProtectionRunner, now: ProcessPlantRuntime): Refusal | undefined => {
       const rule = rules.get(alarm)!, snapshot = protection.snapshot(), all = eachOf(snapshot).get(alarm)!
-      if (does === 'acknowledge') return all.some(one => came(one) && !one.acknowledged) ? undefined : no('There is nothing to acknowledge: it has not come, or it was acknowledged.', 'Look at it: "standing" and "raised-at" say how it is.')
-      if (does === 'unshelve') return all.some(one => one.shelved) ? undefined : no('It is not shelved.', 'Look at it: "shelved-until" says until when it is.')
+      if (does === 'acknowledge') return all.some(one => came(one) && !one.acknowledged) ? undefined : no('There is nothing to acknowledge: it has not come, or it was acknowledged.', 'Look at it: "standing" and "since" say how it is.')
+      if (does === 'unshelve') return all.some(one => one.shelved) ? undefined : no('It is not shelved.', 'Look at it: "shelved until" says until when it is.')
       if (does === 'shelve') return undefined
-      if (isTrip(rule)) { const why = resetRefusal(plant, snapshot, alarm, resetContextFor({ ...unit, runtime: now, protection })); return why === null ? undefined : no(why, 'Remove first what the reason names, and look at "can-be-reset".') }
+      if (isTrip(rule)) { const why = resetRefusal(plant, snapshot, alarm, resetContextFor({ ...unit, runtime: now, protection })); return why === null ? undefined : no(why, 'Remove first what the reason names, and look at "can be reset".') }
       if (!rule.latch) return no('It needs no reset: it goes when what raised it is gone.', 'Request "acknowledge" of it.')
-      return all.some(one => one.resettable) ? undefined : no(all.some(one => one.active) ? 'What raised it still holds.' : 'It does not stand: there is nothing to reset.', 'Look at "can-be-reset".')
+      return all.some(one => one.resettable) ? undefined : no(all.some(one => one.active) ? 'What raised it still holds.' : 'It does not stand: there is nothing to reset.', 'Look at "can be reset".')
     },
-    /** Every alarm and trip as it is now. What is not set is left out. */
-    each: (protection: ProcessPlantProtectionRunner): ReadonlyMap<string, Named<Data>> => {
+    /** Every alarm and trip as it is with what waits. */
+    each: (waiting: readonly Answered[], protection: ProcessPlantProtectionRunner): ReadonlyMap<string, Named<Data>> => {
+      const roles = new Map<string, string | undefined>([...from, ...waiting.filter(one => one.does === 'acknowledge' || one.does === 'shelve').map(one => [one.alarm, one.from] as const)])
       const snapshot = protection.snapshot(), resets = new Map(actuationResets(plant, snapshot, resetContextFor({ ...unit, protection })).map(one => [one.ruleId, one]))
       return new Map([...eachOf(snapshot)].map(([id, all]) => {
         const standing = all.filter(one => one.active), counted = standing.length > 0 ? standing : all.filter(came), reset = resets.get(id), shelved = all.find(one => one.shelved)
+        // One that never came asks for nothing: it counts as acknowledged.
+        const acknowledged = counted.every(one => one.acknowledged)
         return [id, {
-          standing: standing.length > 0, acknowledged: counted.length > 0 && counted.every(one => one.acknowledged), why: standing[0]?.message ?? null,
-          'raised-at': latest(all.map(one => one.lastActiveElapsedMs)), 'ended-at': standing.length > 0 ? null : latest(all.map(one => one.lastClearedElapsedMs)), times: Math.max(...all.map(one => one.occurrenceCount)),
-          first: standing.some(one => one.firstOut), 'shelved-until': shelved?.shelvedUntilElapsedMs === undefined ? null : secondOf(shelved.shelvedUntilElapsedMs),
-          'can-be-reset': isTrip(rules.get(id)!) ? reset?.offered === true : all.some(one => one.resettable), ...(isTrip(rules.get(id)!) ? { 'not-reset-because': reset?.reason ?? null } : {}),
+          standing: standing.length > 0, acknowledged, 'acknowledged from': counted.length > 0 && acknowledged ? roles.get(id) ?? null : null, why: counted[0]?.message ?? '',
+          since: latest(all.map(one => one.lastActiveElapsedMs)), 'gone at': standing.length > 0 ? null : latest(all.map(one => one.lastClearedElapsedMs)), times: Math.max(...all.map(one => one.occurrenceCount)),
+          'came first': standing.some(one => one.firstOut), 'shelved until': shelved?.shelvedUntilElapsedMs === undefined ? null : secondOf(shelved.shelvedUntilElapsedMs),
+          'can be reset': isTrip(rules.get(id)!) ? reset?.offered === true : all.some(one => one.resettable), ...(isTrip(rules.get(id)!) ? { 'not reset because': reset?.reason ?? null } : {}),
         }]
       }))
     },

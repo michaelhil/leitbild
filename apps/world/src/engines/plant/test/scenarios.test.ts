@@ -13,7 +13,7 @@ const files = filesIn([join(import.meta.dir, '../..')])
 const halden = '/exercise/halden-four-unit/lines/curated-halden-pwr-'
 const tried: readonly [string, Pick<EngineTried, 'kept at' | 'further' | 'requests'>][] = [
   ['engineering-thermal', { 'kept at': 12, further: 15, requests: [{ time: 2, component: '/engineering-thermal/plant/turbine', action: 'set load', with: { to: 0.7, over: 20 } }] }],
-  ['halden-cold-leg-recirculation', { 'kept at': 25, further: 20, requests: [{ time: 24, component: '/exercise/halden-2/protection', action: 'acknowledge' }] }],
+  ['halden-cold-leg-recirculation', { 'kept at': 25, further: 20, requests: [{ time: 24, component: '/exercise/halden-2/protection', action: 'acknowledge all' }] }],
   ['halden-normal-operation', { 'kept at': 6, further: 6, requests: [{ time: 2, component: '/halden-3/plant/rcp-a', action: 'stop' }] }],
   // All six circuits open as in its moments, only sooner.
   ['halden-offsite-power-restoration', { 'kept at': 12, further: 10, requests: ['hasle-1', 'hasle-2', 'hasle-3', 'tegneby-1', 'tegneby-2', 'tegneby-3'].map(line => ({ time: 3, component: `${halden}${line}`, action: 'open' })) }],

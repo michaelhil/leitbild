@@ -90,7 +90,7 @@ test('a trip holds its parts until it is reset, a look tells why it tripped, and
   expect(await at('/unit/reactor')).toMatchObject({ tripped: true, 'tripped-by': expect.stringContaining('Reactor trip on safety injection, manual actuation') })
   expect(await at('/unit/safety')).toMatchObject({ 'safety-injection': true, 'started-by': expect.stringContaining('manual') })
   const injection = '/unit/protection/safety-injection-manual', before = await held('before')
-  expect(await at(injection)).toMatchObject({ standing: true, first: true, acknowledged: false, 'raised-at': 6, 'can-be-reset': false, 'not-reset-because': expect.stringContaining('60 s after it acted') })
+  expect(await at(injection)).toMatchObject({ standing: true, 'came first': true, acknowledged: false, since: 6, 'can be reset': false, 'not reset because': expect.stringContaining('60 s after it acted') })
   expect(await act(injection, 'reset')).toMatchObject({ done: false, because: 'engine', why: expect.stringContaining('60 s after it acted') })
   expect(await act(breakers[0]!, 'close')).toMatchObject({ done: false, because: 'engine', why: expect.stringContaining('refused until it is reset') })
   expect(await act(trip, 'reset')).toMatchObject({ done: false, because: 'engine' })
@@ -99,13 +99,13 @@ test('a trip holds its parts until it is reset, a look tells why it tripped, and
 
   await pass(60)
   expect(await act('/', 'set', { session: { speed: 0 } })).toMatchObject({ done: true })
-  expect(await act(injection, 'reset')).toMatchObject({ done: true, now: { variables: { standing: false, why: null } } })
+  expect(await act(injection, 'reset')).toMatchObject({ done: true, now: { variables: { standing: false, 'gone at': 70 } } })
   // The reset counts for the orders after it, also while the time stands.
   for (const breaker of breakers) expect(await act(breaker, 'close')).toMatchObject({ done: true })
   await act('/', 'set', { session: { speed: 1 } }); await pass(3)
   // The water in the steam generators is low by now: the reactor trips once more, and the reason is the new one.
   expect(await at('/unit/reactor')).toMatchObject({ tripped: true, 'tripped-by': expect.stringContaining('low-low level') })
-  expect(await at(injection)).toMatchObject({ standing: false, 'ended-at': 70 })
+  expect(await at(injection)).toMatchObject({ standing: false, 'gone at': 70, why: expect.stringContaining('safety injection') })
   // What the trip started runs on until somebody orders it otherwise.
   expect(await at('/unit/safety')).toMatchObject({ 'safety-injection': true })
 }, 30_000)
@@ -124,19 +124,19 @@ test('after its trip is reset and its breakers are closed the reactor is not tri
 
 test('alarms come, are counted, acknowledged, put away and brought back', async () => {
   const { act, pass, at } = await start(definitions), alarm = '/unit/alarms/rcp-a-trip'
-  expect(await at('/unit/alarms')).toEqual({ standing: 0, 'not-acknowledged': 0 })
+  expect(await at('/unit/alarms')).toEqual({ standing: 0, 'not acknowledged': 0, worst: '', first: null })
   expect(await act(alarm, 'acknowledge')).toMatchObject({ done: false, because: 'engine' })
   await act('/unit/plant/rcp-a', 'stop'); await pass(20)
   expect(await at(alarm)).toMatchObject({ standing: true, acknowledged: false, times: 1, why: expect.any(String) })
   const { standing } = await at('/unit/alarms')
   expect(await act(alarm, 'reset')).toMatchObject({ done: false, why: expect.stringContaining('needs no reset') })
-  expect(await act(alarm, 'acknowledge')).toMatchObject({ done: true, now: { variables: { acknowledged: true } } })
-  expect(await act(alarm, 'shelve', { seconds: 30 })).toMatchObject({ done: true, now: { variables: { 'shelved-until': 50 } } })
-  expect(await act('/unit/alarms', 'acknowledge')).toMatchObject({ done: true })
-  expect(await at('/unit/alarms')).toEqual({ standing: standing!, 'not-acknowledged': 0 })
+  expect(await act(alarm, 'acknowledge')).toMatchObject({ done: true, now: { variables: { acknowledged: true, 'acknowledged from': '/desk' } } })
+  expect(await act(alarm, 'shelve', { seconds: 30 })).toMatchObject({ done: true, now: { variables: { 'shelved until': 50 } } })
+  expect(await act('/unit/alarms', 'acknowledge all')).toMatchObject({ done: true })
+  expect(await at('/unit/alarms')).toMatchObject({ standing: standing!, 'not acknowledged': 0, worst: expect.any(String), first: expect.any(String) })
   await pass(5)
-  expect(await at(alarm)).toMatchObject({ standing: true, acknowledged: true, 'shelved-until': 50 })
-  expect(await act(alarm, 'unshelve')).toMatchObject({ done: true, now: { variables: { 'shelved-until': null } } })
+  expect(await at(alarm)).toMatchObject({ standing: true, acknowledged: true, 'acknowledged from': '/desk', 'shelved until': 50 })
+  expect(await act(alarm, 'unshelve')).toMatchObject({ done: true, now: { variables: { 'shelved until': null } } })
 }, 30_000)
 
 test('a unit has the power of the grid it is joined to, gives it its own, and is cut off by a fault of its own until it is ordered back', async () => {
@@ -177,7 +177,7 @@ test('kept in the middle of a transient and started from what was kept, every va
       { time: 12, component: '/unit/faults', action: 'leak', with: { pipe: 'rcp-a-to-core', area: 0.5 } },
       { time: 1, component: '/unit/plant/turbine', action: 'set load', with: { to: 0.6, over: 60 } },
       { time: 20.5, component: '/unit/plant/rcp-c', action: 'stop' },
-      { time: 20.5, component: '/unit/protection', action: 'acknowledge' },
+      { time: 20.5, component: '/unit/protection', action: 'acknowledge all' },
     ],
   })).toEqual([])
 }, 60_000)

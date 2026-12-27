@@ -55,7 +55,7 @@
           "safety.storage-tank-level",
           "protection.standing",
           "alarms.standing",
-          "alarms.not-acknowledged"
+          "alarms.not acknowledged"
         ],
         "every": 5
       }
