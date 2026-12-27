@@ -441,7 +441,9 @@ test('days on air alone with standing lead pumps, as when all power is gone: the
   // Reckoned before the run: standing lead lies in layers, so its coldest place is about 10 K farther below the mean, and the mean falls by just under 2 K an hour.
   within(standing.hours, 111, 4)
   within(turning.hours - standing.hours, (standing.belowMeanK - turning.belowMeanK) / standing.perHourK, 2)
-}, 30_000)
+  // Nine and a half days of the plant in two runs: 11.0 s alone on the PC (27 December 2026), where the ten days below took 13.3 s and then 30.4 s
+  // on GitHub's machine. Its slices stay at 5 s, because its hours were reckoned for them. So the limit is this test's own.
+}, 60_000)
 
 // The lead heaters: numbers and tolerances were written down before the first run.
 
@@ -500,11 +502,15 @@ test('left alone for ten days after a trip, the lead heaters keep all lead liqui
   side.orders['CORE.tripOrder'] = true
   side.run(300)
   let coldest = Infinity
-  side.run(10 * day, () => { coldest = Math.min(coldest, side.read('COLD.coldestLead')) }, 5)
+  // Slices of 20 s. Timed alone on 27 December 2026 with slices of 5, 10, 20, 30 and 60 s: the coldest lead of the ten days is 389.82, 389.81,
+  // 389.82, 389.82 and 389.82 °C, and the account closes to the same 6e-7 kW. Rods and neutrons go in tenths of a second inside every slice:
+  // 8.6 million of them for ten days, 7.5 s on the PC however coarse the slice, and about three times that on GitHub's machine, where slices
+  // of 5 s took 30.4 s. So the limit is this test's own.
+  side.run(10 * day, () => { coldest = Math.min(coldest, side.read('COLD.coldestLead')) }, 20)
   expect(coldest).toBeGreaterThan(380)
   expect(side.read('VESSEL.heaterPower')).toBeGreaterThanOrEqual(0)
   expect(side.worstKw()).toBeLessThan(5)
-}, 30_000)
+}, 60_000)
 
 // The gas over the lead and the relief tank. Reckoned by hand on 25 December, before the run, for 31 m³ under a lid whose underside follows the lead
 // (own sums): 500 °C and 506 mol at full power, where one mol more is 207 Pa.
