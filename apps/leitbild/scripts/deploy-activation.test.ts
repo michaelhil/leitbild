@@ -87,7 +87,7 @@ curl() {
       if test "$FAULT" = planning-health && test "$url" = http://127.0.0.1:3102/health; then return 22; fi
       if test "$FAULT" = sessions-health && test "$url" = http://127.0.0.1:4583/health; then return 22; fi ;;
     */messages) if test "$FAULT" = sessions-keys; then return 22; else echo '{"done":true}'; fi ;;
-    */ais) if test "$FAULT" = ais-key; then return 22; else echo '{"done":true,"ais":[]}'; fi ;;
+    */ais) touch "$FIXTURE/asked-for-ais"; if test "$FAULT" = ais-key || test "$FAULT" = ais-off; then return 22; else echo '{"done":true,"ais":[]}'; fi ;;
     */api/workspaces) test "$FAULT" != workspace || return 22 ;;
     */api/knowledge/index)
       if test "$FAULT" = knowledge; then echo '{"revision":"wrong","documents":[]}'
@@ -279,16 +279,18 @@ const withoutSessions = async (f: Awaited<ReturnType<typeof fixture>>): Promise<
   await f.put(`state/${sessions}.enabled`, 'not-found\n')
   await f.put(`state/${sessions}.load`, 'not-found\n')
 }
-for (const fault of ['success', 'sessions-health', 'sessions-keys', 'ais-key', 'public']) {
+for (const fault of ['success', 'sessions-health', 'sessions-keys', 'ais-off', 'ais-key', 'public']) {
   test(`adding the server of the sessions once its key is there: ${fault}`, async () => {
     const f = await fixture(fault, true)
     try {
       await withoutSessions(f)
       await f.put('env/sessions.env', 'a key\n')
-      const result = await f.run()
-      expect(result.code, result.stderr).toBe(fault === 'success' ? 0 : fault === 'sessions-health' ? 22 : 1)
-      expect(await readlink(join(f.root, 'deploy/current'))).toBe(fault === 'success' ? f.newRelease : f.oldRelease)
-      const isThere = fault === 'success'
+      if (fault === 'ais-key') await f.put('env/host.env', 'ASK_AIS_IN=yes\n')
+      const isThere = fault === 'success' || fault === 'ais-off', result = await f.run()
+      expect(result.code, result.stderr).toBe(isThere ? 0 : fault === 'sessions-health' ? 22 : 1)
+      expect(await readlink(join(f.root, 'deploy/current'))).toBe(isThere ? f.newRelease : f.oldRelease)
+      // Off, as it is unless the Host is told otherwise, nobody looks for the AIs.
+      expect(await Bun.file(join(f.root, 'asked-for-ais')).exists()).toBe(fault === 'ais-key')
       expect(await Bun.file(join(f.root, `systemd/${sessions}`)).exists()).toBe(isThere)
       expect(await readFile(join(f.root, `state/${sessions}.active`), 'utf8')).toBe(isThere ? 'active\n' : 'inactive\n')
       expect(await readFile(join(f.root, `state/${sessions}.enabled`), 'utf8')).toBe(isThere ? 'enabled\n' : 'disabled\n')

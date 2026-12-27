@@ -58,6 +58,17 @@ test('switched off, the Host finds none of the new addresses; switched on, it an
   expect((await asked(`${on}/scenarios/guide`))[1]).toContain(`${on}/messages`)
 })
 
+test('with the keys alone nobody asks an AI in: /ais is an address that does not exist, and it is there once that is said', async () => {
+  const env = { LETTING_IN_SIGNING_KEY: signing, SESSION_SERVER: at, AIS_SERVER: at }
+  for (const more of [{}, { ASK_AIS_IN: '' }, { ASK_AIS_IN: 'no' }]) {
+    const site = host(await switchedOnBy({ ...env, ...more }))
+    expect((await fetch(`${site}/letting-in`, { method: 'POST' })).status).toBe(200)
+    for (const method of ['GET', 'POST', 'DELETE']) expect(await asked(`${site}/ais`, { method })).toEqual(await asked(`${site}/no-such-address`, { method }))
+  }
+  // Asked by nobody who was let in, it says so.
+  expect((await asked(`${host(await switchedOnBy({ ...env, ASK_AIS_IN: 'yes' }))}/ais`))[0]).toBe(401)
+})
+
 test('let in, a visitor asks for messages and for AIs with a proof in place of the cookie, and for the map with neither', async () => {
   const on = host(await switchOn({ signing, sessions: at, ais: at })), back = await fetch(`${on}/letting-in`, { method: 'POST' }), { name } = await back.json() as { name: string }
   const cookie = back.headers.get('set-cookie')!.split(';')[0]!, who = { name, sort: 'person' }, body = '{"session":"one","name":"ada"}'

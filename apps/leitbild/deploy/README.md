@@ -21,12 +21,15 @@ health failure. The shared root and other products' snippets remain untouched.
 `leitbild-sessions.service` stands beside the other services and is added by hand once:
 
 1. On the server, make the pair of keys with `src/letting-in/make-keys.ts`. Write the signing key into
-   `/etc/leitbild/host.env`, and the checking key into `/etc/leitbild/sessions.env` and
-   `/etc/leitbild/agents.env` (samples here, mode 0600).
-2. Release with `--install`. It puts the unit in, starts it, and asks the Host for a message and for the
-   AIs as a visitor would. Where one of these fails, the release is taken back and the unit is removed.
+   `/etc/leitbild/host.env`, and the checking key into `/etc/leitbild/sessions.env` (samples here, mode 0600).
+2. Release with `--install`. It puts the unit in, starts it, and sends the Host a message
+   as a visitor would. Where one of these fails, the release is taken back and the unit is removed.
 
 Without `sessions.env`, a release leaves the service out and is as it was. Once the unit is there, every
 release restarts it. To switch it off: take the key out of `host.env` and `agents.env`, stop and disable the
 service, remove its unit file and `sessions.env`, and restart `leitbild-host` and `leitbild-agents`. Its data
 stays in `/var/lib/leitbild/sessions`.
+
+Asking an AI into a session costs the use of a model, for any visitor who does it. It is off until the owner
+says otherwise. To switch it on: `ASK_AIS_IN=yes` in both `host.env` and `agents.env`, the checking key in
+`agents.env` too, and restart `leitbild-host` and `leitbild-agents`. A release then looks at it as well.

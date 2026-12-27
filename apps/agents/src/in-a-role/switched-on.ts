@@ -2,8 +2,9 @@
 //
 //   LETTING_IN_CHECKING_KEY   the key that proofs are checked with, as the server of the sessions has it; it signs none
 //   SESSION_SERVER            where that server answers, as http://127.0.0.1:4583
+//   ASK_AIS_IN                yes: a person may ask an AI in, which costs the use of a model
 //
-// Left out, one or both: there are none, and /ais is not found.
+// One of them left out, or the last anything but yes: there are none, and /ais is not found.
 
 import { join } from 'node:path'
 import type { DeploymentRuntime } from '../core/deployment-runtime.ts'
@@ -16,8 +17,8 @@ import { assistantMind } from './mind.ts'
 type Given = { readonly host: string; readonly home: string; readonly deployment: Pick<DeploymentRuntime, 'providerSetup' | 'providerPolicy'> }
 
 export const aisBy = async (env: Readonly<Record<string, string | undefined>>, { host, home, deployment }: Given): Promise<Awaited<ReturnType<typeof runAIs>> | undefined> => {
-  const { LETTING_IN_CHECKING_KEY: checking, SESSION_SERVER: sessions } = env
-  if (checking === undefined || sessions === undefined) return undefined
+  const { LETTING_IN_CHECKING_KEY: checking, SESSION_SERVER: sessions, ASK_AIS_IN: asks } = env
+  if (checking === undefined || sessions === undefined || asks !== 'yes') return undefined
   // The model that a Room falls back to, and where it is not to be had, the same row of others.
   const llm = createLLMService({ router: deployment.providerSetup.router, getSystemChain: () => deployment.providerPolicy.getModelFallback() }).bound({ source: 'agent' })
   return runAIs({

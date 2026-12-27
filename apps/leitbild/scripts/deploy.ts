@@ -439,7 +439,8 @@ else
   systemctl reload caddy.service
 fi`
 
-/** As a visitor: let in by the Host, one message to the server of the sessions, and which AIs there are. Each needs its key, and all of one pair. */
+/** As a visitor: let in by the Host, one message to the server of the sessions, which needs one pair of keys; and, only where
+ *  the Host is told that AIs may be asked in, which AIs there are. */
 const sessionsAnswer = (): string => `if test "$with_sessions" -eq 1; then
   visitor="$activation_backup/visitor"
   curl -fsS -o /dev/null http://127.0.0.1:3100/scenarios/
@@ -448,8 +449,8 @@ const sessionsAnswer = (): string => `if test "$with_sessions" -eq 1; then
     echo "The Host and the server of the sessions do not answer a visitor: check that host.env and sessions.env hold one pair of keys" >&2
     exit 1
   fi
-  if ! curl -fsS -b "$visitor" http://127.0.0.1:3100/ais | jq -e '.done == true' > /dev/null; then
-    echo "The program of the AIs does not answer a visitor: check the checking key in agents.env" >&2
+  if grep -Eqs '^ASK_AIS_IN="?yes"?[[:space:]]*$' /etc/leitbild/host.env && ! curl -fsS -b "$visitor" http://127.0.0.1:3100/ais | jq -e '.done == true' > /dev/null; then
+    echo "The program of the AIs does not answer a visitor: check the checking key and ASK_AIS_IN in agents.env" >&2
     exit 1
   fi
 fi`
