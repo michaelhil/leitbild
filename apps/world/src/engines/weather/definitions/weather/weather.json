@@ -1,0 +1,48 @@
+{
+  "form": "definition/1",
+  "name": "weather/weather",
+  "means": "The weather everywhere in the scenario: the air as it is said here, the areas with weather of their own over it, and the ground, which gets wet, dries, freezes and thaws under them, second by second. The air is what is said and is no forecast. The ground is worked out by plain rules, with no slopes, no rivers and no friction of tyres. What it is at a place, a probe tells.",
+  "engine": {"code": "weather", "moves": ["weather/area", "weather/probe", "weather/ground"]},
+  "takes": ["weather/area", "weather/probe", "weather/ground"],
+  "parameters": {
+    "grid-resolution": {"means": "how fine the ground is worked out, by the numbers of the H3 grid of hexagons, a whole number: a higher one is more work; another one takes effect when the weather begins anew, with set and of", "is": 8, "limits": [0, 11]},
+    "air-temperature": {"means": "temperature of the air wherever no weather area is (273.15 is freezing point)", "is": 281.15, "unit": "K", "limits": [173.15, 343.15]},
+    "humidity": {"means": "humidity of the air wherever no weather area is (0 to 1)", "is": 0.65, "unit": "1", "limits": [0, 1]},
+    "wind": {"means": "speed of the wind wherever no weather area is", "is": 3, "unit": "m/s", "limits": [0, 150]},
+    "wind-from": {"means": "where the wind comes from wherever no weather area is (from true north, clockwise)", "is": 240, "unit": "deg", "limits": [0, 360]},
+    "visibility": {"means": "how far one sees wherever no weather area is", "is": 12000, "unit": "m", "limits": [0, 100000]},
+    "clouds": {"means": "how much of the sky is covered wherever no weather area is (0 to 1)", "is": 0.45, "unit": "1", "limits": [0, 1]},
+    "precipitation": {"means": "what falls wherever no weather area is (said together with rain)", "is": "none", "one of": ["none", "rain", "snow", "sleet", "freezing rain", "hail"]},
+    "rain": {"means": "how much falls wherever no weather area is (mm of water an hour, 0 where nothing falls)", "is": 0, "limits": [0, 500]},
+    "ground-temperature": {"means": "temperature of the ground, when the weather begins; another one takes effect when it begins anew, with set and of", "is": 281.15, "unit": "K", "limits": [173.15, 373.15]},
+    "wetness": {"means": "how wet the ground is (0 to 1), when the weather begins; another one takes effect when it begins anew, with set and of", "is": 0, "unit": "1", "limits": [0, 1]},
+    "standing-water": {"means": "how much of the ground is under water (0 to 1), when the weather begins; another one takes effect when it begins anew, with set and of", "is": 0, "unit": "1", "limits": [0, 1]},
+    "snow": {"means": "how much of the ground is under snow (0 to 1), when the weather begins; another one takes effect when it begins anew, with set and of", "is": 0, "unit": "1", "limits": [0, 1]},
+    "ice": {"means": "how much of the ground is under ice (0 to 1), when the weather begins; another one takes effect when it begins anew, with set and of", "is": 0, "unit": "1", "limits": [0, 1]},
+    "frost": {"means": "how much of the ground has frost (0 to 1), when the weather begins; another one takes effect when it begins anew, with set and of", "is": 0, "unit": "1", "limits": [0, 1]}
+  },
+  "variables": {
+    "ground": {"sort": "data", "means": "the ground wherever no part of it is contained here, as its engine needs it to go on: \"is\" has the temperature in degrees Celsius, wetness, standing water, snow, ice and frost, each from 0 to 1"}
+  },
+  "actions": {
+    "weather at": {
+      "means": "tell the weather at places now; it changes nothing",
+      "with": {
+        "places": {"sort": "data", "means": "under \"list\" at most 512 places, each with lon and lat"}
+      },
+      "tells": {"sort": "data", "means": "under \"places\", in the order they were sent, what a probe would tell there, by the same names and in the same units; and \"ground\", the part of the ground the place lies in, where the ground there is not as it is elsewhere: look at it for its hexagons"}
+    },
+    "set ground": {
+      "means": "set the ground inside an outline once, such as ice on a road; it goes on from there by itself",
+      "with": {
+        "outline": {"sort": "data", "means": "under \"list\" the 3 or more corners, each with lon and lat; the hexagons of the ground whose middle lies inside are set"},
+        "ground-temperature": {"means": "temperature of the ground; left out, it stays", "sort": "number", "unit": "K", "limits": [173.15, 373.15]},
+        "wetness": {"means": "how wet the ground is (0 to 1); left out, it stays", "sort": "number", "unit": "1", "limits": [0, 1]},
+        "standing-water": {"means": "how much of the ground is under water (0 to 1); left out, it stays", "sort": "number", "unit": "1", "limits": [0, 1]},
+        "snow": {"means": "how much of the ground is under snow (0 to 1); left out, it stays", "sort": "number", "unit": "1", "limits": [0, 1]},
+        "ice": {"means": "how much of the ground is under ice (0 to 1); left out, it stays", "sort": "number", "unit": "1", "limits": [0, 1]},
+        "frost": {"means": "how much of the ground has frost (0 to 1); left out, it stays", "sort": "number", "unit": "1", "limits": [0, 1]}
+      }
+    }
+  }
+}

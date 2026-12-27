@@ -1,0 +1,57 @@
+{
+  "form": "definition/1",
+  "name": "weather/area",
+  "means": "An ellipse on the map with weather of its own, such as a shower or a bank of fog. Where it is put, in lon and lat, is its middle. It stands until it is told to change. Whoever sets its place, its size or its air anew begins it anew there.",
+  "parameters": {
+    "label": {"means": "what it is called where it is shown", "is": "Weather area"},
+    "half-length": {"means": "half its length along its long axis", "is": 4000, "unit": "m", "limits": [1, 100000]},
+    "half-width": {"means": "half its width across its long axis", "is": 2000, "unit": "m", "limits": [1, 100000]},
+    "rotation": {"means": "which way its long axis points, counter-clockwise from east", "is": 0, "unit": "deg", "limits": [0, 360]},
+    "falloff": {"means": "how its weather fades: linear, from full at its middle to none at its edge; uniform, full everywhere inside it", "is": "linear", "one of": ["linear", "uniform"]},
+    "acts": {"means": "whether it acts on the weather", "is": true},
+    "priority": {"means": "where areas overlap, one with a higher number is laid over one with a lower", "is": 0, "limits": [-1000, 1000]},
+    "air-temperature": {"means": "temperature of the air inside it; not set, as it is outside (273.15 is freezing point)", "sort": "number", "unit": "K", "limits": [173.15, 343.15]},
+    "humidity": {"means": "humidity of the air inside it; not set, as it is outside (0 to 1)", "sort": "number", "unit": "1", "limits": [0, 1]},
+    "wind": {"means": "speed of the wind inside it; not set, as it is outside", "sort": "number", "unit": "m/s", "limits": [0, 150]},
+    "wind-from": {"means": "where the wind comes from inside it; not set, as it is outside (from true north, clockwise)", "sort": "number", "unit": "deg", "limits": [0, 360]},
+    "visibility": {"means": "how far one sees inside it; not set, as it is outside", "sort": "number", "unit": "m", "limits": [0, 100000]},
+    "clouds": {"means": "how much of the sky is covered inside it; not set, as it is outside (0 to 1)", "sort": "number", "unit": "1", "limits": [0, 1]},
+    "precipitation": {"means": "what falls inside it; not set, as it is outside (said together with rain)", "sort": "text", "one of": ["none", "rain", "snow", "sleet", "freezing rain", "hail"]},
+    "rain": {"means": "how much falls inside it; not set, as it is outside (mm of water an hour, 0 where nothing falls)", "sort": "number", "limits": [0, 500]}
+  },
+  "variables": {
+    "half-length now": {"sort": "number", "unit": "m", "means": "half its length now"},
+    "half-width now": {"sort": "number", "unit": "m", "means": "half its width now"},
+    "rotation now": {"sort": "number", "unit": "deg", "means": "which way its long axis points now, counter-clockwise from east"},
+    "air": {"sort": "data", "means": "the air in its middle that it brings now, by the names and units of its parameters"},
+    "severity": {"means": "how bad the weather is in its middle", "is": "normal", "one of": ["normal", "notice", "adverse", "hazard"]},
+    "outline": {"sort": "data", "means": "its edge now, as points on the earth; not set while it does not act"},
+    "changes until": {"sort": "number", "unit": "s", "means": "while it changes, when it has changed, in the time of the session"},
+    "course": {"sort": "data", "means": "what it was last told to change from and to, and when; only the engine reads it"}
+  },
+  "actions": {
+    "change": {
+      "means": "move and change evenly from what it is now to what is sent; what is left out stays. Told again before it is there, it goes on from where it is",
+      "with": {
+        "within": {"means": "how many seconds it takes; 0 or left out, at once", "sort": "number", "unit": "s", "limits": [0, 31536000]},
+        "where": {"sort": "data", "means": "where its middle comes to be, in lon and lat"},
+        "half-length": {"sort": "number", "unit": "m", "limits": [1, 100000], "means": "half its length then"},
+        "half-width": {"sort": "number", "unit": "m", "limits": [1, 100000], "means": "half its width then"},
+        "rotation": {"sort": "number", "unit": "deg", "limits": [0, 360], "means": "which way its long axis points then; it turns the shorter way"},
+        "air-temperature": {"means": "temperature of the air inside it then (273.15 is freezing point)", "sort": "number", "unit": "K", "limits": [173.15, 343.15]},
+        "humidity": {"means": "humidity of the air inside it then (0 to 1)", "sort": "number", "unit": "1", "limits": [0, 1]},
+        "wind": {"means": "speed of the wind inside it then", "sort": "number", "unit": "m/s", "limits": [0, 150]},
+        "wind-from": {"means": "where the wind comes from inside it then (from true north, clockwise)", "sort": "number", "unit": "deg", "limits": [0, 360]},
+        "visibility": {"means": "how far one sees inside it then", "sort": "number", "unit": "m", "limits": [0, 100000]},
+        "clouds": {"means": "how much of the sky is covered inside it then (0 to 1)", "sort": "number", "unit": "1", "limits": [0, 1]},
+        "precipitation": {"means": "what falls inside it then (said together with rain)", "sort": "text", "one of": ["none", "rain", "snow", "sleet", "freezing rain", "hail"]},
+        "rain": {"means": "how much falls inside it then (mm of water an hour, 0 where nothing falls)", "sort": "number", "limits": [0, 500]}
+      }
+    }
+  },
+  "visuals": {
+    "map": {"symbol": "cloud-rain", "colour": "#4669ff", "shows": {"label": "label", "line": "outline", "severity": "severity"}},
+    "text": {"shows": {"severity": "severity", "changes until": "changes until"}},
+    "panel": {"action": "change", "shows": {"label": "label", "severity": "severity", "changes until": "changes until"}}
+  }
+}
