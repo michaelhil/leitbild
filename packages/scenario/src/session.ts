@@ -2,51 +2,16 @@
 // A first, plain body. What it does not carry out yet it refuses, and says so: it never answers as if it had. The README lists both.
 // The session has no time of its own making: real seconds pass when `pass` says so, and its name is given.
 
-import type { Data, Fault, Named } from './data.ts'
-import { type InCopy, copyOf, tidy } from './copy.ts'
-import type { Definitions } from './definitions.ts'
+import { type Data, type Fault, type Named, same, saidOf, tidy } from './data.ts'
+import { type InCopy, copyOf } from './copy.ts'
 import { type Computed, type Engine, type EngineCode, type EngineRequest, type Later, type Read, type Refusal, type Requested, isRefusal } from './engine.ts'
-import type { Answer, AnswerFault, Because, FileForm, Line, Refused, Seen, SessionForm, Use } from './form.ts'
-import { type LookMessage, type RequestMessage, checkMessage } from './messages.ts'
+import type { Answer, AnswerFault, Because, Definition, Line, Listed, Refused, RoleForm, Seen, SessionForm, Use } from './form.ts'
+import type { Agent, Given, RequestSent, Session, Started } from './given.ts'
+import { type LookMessage, checkMessage } from './messages.ts'
 import { fullName, isIn, isPart, readAgent, readDefinitionName, scenarioOf } from './names.ts'
-import { type Spec, fits } from './spec.ts'
+import { type Spec, fits, sortOf } from './spec.ts'
 
-export type Given = {
-  /** Where the definitions lie. */
-  readonly definitions: Definitions
-  /** The code the server has, by the name a definition says under `engine` (21, 23). */
-  readonly code?: Named<EngineCode>
-  /** How a file is read that an engine's definition names: the one with this checksum, or it fails. The session reads no file itself. */
-  readonly files?: (file: FileForm) => Later<Uint8Array>
-  /** The name of the session: one part. The server gives it (55). */
-  readonly name: string
-  /** Who starts it, as the server says: `person one`, `ai ada` (83). */
-  readonly by: string
-  /** The scenario that is requested: the name of a definition (89). */
-  readonly scenario: string
-  /** The session's own step, in seconds of its time: the engines are called to compute up to each step. Left out: 1. */
-  readonly step?: number
-}
-export type Session = {
-  readonly name: string
-  readonly is: 'running' | 'resting' | 'ended'
-  /** A message from an agent the server has let in: a look or a request that names this session. It is checked, and refused
-   *  whole where it is not understood (106). Messages are carried out in the order they arrive (61).
-   *  `told` is given each later answer of a look that stays open (92). */
-  send(agent: string, message: unknown, told?: (answer: Answer) => void): Promise<Answer>
-  /** A look, with `do` and `session` filled in. */
-  look(agent: string, look?: Omit<LookMessage, 'do' | 'session'>, told?: (answer: Answer) => void): Promise<Answer>
-  /** A request, with `do` and `session` filled in. */
-  request(agent: string, request: Omit<RequestMessage, 'do' | 'session'>): Promise<Answer>
-  /** Real seconds pass. The time runs as its speed says, and never ahead of an engine (33). A session in which no agent has
-   *  looked or requested for as long as its scenario says rests, runs on or ends (78, 79); a look or a request lets it go on.
-   *  An agent is let go from a role that says so, after so many real seconds with no look and no request from that role. */
-  pass(seconds: number): Promise<void>
-}
-/** The answer to start (89), and the session where it was done. */
-export type Started = { readonly answer: Answer; readonly session?: Session }
-
-type Sent = Omit<RequestMessage, 'do' | 'session'>
+type Sent = RequestSent
 type List = 'sees' | 'requests' | 'changes'
 const no = (because: Because, why: string, instead: string): Refused => ({ done: false, why, instead, because })
 const notYet = (what: string): Refused => no('message', `Not carried out yet: ${what}.`, 'Do without it for now, or tell whoever gave you the task.')
@@ -56,8 +21,30 @@ const AROUND = 'Look at the scenario around it, and take the name from that look
 const words = (faults: readonly Fault[]): string => faults.map(fault => `${fault.in}: ${fault.why}`).join('; ')
 const shown = (x: unknown): string => JSON.stringify(x)
 
+const agentOf = (agent: Agent): string => (typeof agent === 'string' ? agent : agent.agent)
+/** The full names a text of the sort `name` leads to, for an engine, which reads no name from somewhere. */
+const full = (specs: Named<Spec> | undefined, said: Named<Data>, from: string): Named<Data> => {
+  const one = (x: Data): Data => (typeof x === 'string' ? fullName(from, x) ?? x : x)
+  return Object.fromEntries(Object.entries(said).map(([name, x]) => {
+    const spec = saidOf(specs, name), sort = spec && sortOf(spec)
+    return [name, sort === 'name' ? one(x) : Array.isArray(sort) && sort[0] === 'name' ? (x as Data[]).map(one) : x]
+  }))
+}
+/** How a look with no session tells a session that rests to an agent, from the definition it was written as (87): undefined where
+ *  the agent neither started it nor has a role in it. Nothing goes on for it. */
+export const listedFrom = (written: Definition, agent: Agent): Listed | undefined => {
+  const who = agentOf(agent), roles: string[] = []
+  const walk = (name: string, use: { readonly role?: RoleForm; readonly contains?: Named<Use | null> }): void => {
+    if (use.role?.['taken by']?.includes(who)) roles.push(name === '' ? '/' : name)
+    for (const [inner, one] of Object.entries(use.contains ?? {})) if (one !== null) walk(`${name}/${inner}`, one)
+  }
+  walk('', written)
+  return roles.length === 0 && written.session?.['started by'] !== who ? undefined
+    : { name: written.name.split('#')[0]!.split('/')[1]!, scenario: written.of ?? '', is: 'resting', roles }
+}
+
 export const startSession = async (given: Given): Promise<Started> => {
-  const { name, by } = given, code = given.code ?? {}, step = given.step !== undefined && given.step > 0 ? given.step : 1
+  const name = given.name, by = agentOf(given.by), code = given.code ?? {}, step = given.step !== undefined && given.step > 0 ? given.step : 1
   if (!isPart(name) || !['person', 'ai'].includes(readAgent(by)?.is ?? '') || readDefinitionName(given.scenario) === undefined)
     return { answer: no('name', 'A session is started by a person or an AI, under a name of one part, from the name of a definition.', 'Say all three as the forms write them.') }
   const { copy, refused, told } = await copyOf(given.definitions, given.scenario), top = copy.get('/'), says = top?.definition.session ?? {}
@@ -104,6 +91,12 @@ export const startSession = async (given: Given): Promise<Started> => {
 
   // ───────── the engines ─────────
 
+  /** Which engine carried out the request of a line: it does not read it again. */
+  const carriedBy = new Map<number, string>()
+  const withFull = (component: string, action: string, sent: Named<Data>): Named<Data> =>
+    full(saidOf(copy.get(component)?.definition.actions, action)?.with, sent, scenarioOf(component) ?? '/')
+  let count = 0
+  const next = (): number => (count += 1)
   /** What an engine may read (29): itself, the scenario it is in, what is connected to what it moves, what a role it has taken sees. */
   const readFor = (engine: string): Read => {
     const around = scenarioOf(engine) ?? '/', from = engines.get(engine)?.told ?? 0
@@ -113,10 +106,11 @@ export const startSession = async (given: Given): Promise<Started> => {
       full === engine || isIn(full, around) || moves.some(moved => connected.get(moved)?.has(full)) || roles.some(role => may(role, 'sees', full))
     return {
       engine, moves, computedTo: copy.get(engine)?.engine?.['computed to'] ?? time,
-      component: full => {
-        const here = mayRead(full) ? copy.get(full) : undefined
+      component: at1 => {
+        const here = mayRead(at1) ? copy.get(at1) : undefined
         return here && {
-          of: here.of, parameters: here.parameters, variables: here.variables, connected: [...(connected.get(full) ?? [])], contains: here.contains,
+          of: here.of, ofs: here.ofs, properties: Object.fromEntries(Object.entries(here.definition.properties ?? {}).flatMap(([n, spec]) => (spec.is === undefined ? [] : [[n, spec.is]]))),
+          parameters: full(here.definition.parameters, here.parameters, scenarioOf(at1) ?? '/'), variables: here.variables, connected: [...(connected.get(at1) ?? [])], contains: here.contains,
           ...(here.at ? { at: here.at } : {}), ...(here.role ? { taken: here.role['taken by'].length > 0 } : {}),
         }
       },
@@ -126,9 +120,10 @@ export const startSession = async (given: Given): Promise<Started> => {
         if (given.files === undefined) throw new Error(`no way was given to read its file "${file}"`)
         return given.files(named)
       },
-      requested: lines.filter(line => line.n > from && line.action !== undefined && mayRead(line.component)).map(line => ({
-        component: line.component, action: line.action!, with: line.with ?? {}, done: line.answer!.done,
-        ...(line.from ? { from: line.from } : {}), ...(line.tried ? { tried: true as const } : {}),
+      roles: roles.map(role => role.name), written: copy.get(engine)?.written ?? [],
+      requested: lines.filter(line => line.n > from && line.action !== undefined && line.tried === undefined && carriedBy.get(line.n) !== engine && mayRead(line.component)).map(line => ({
+        component: line.component, action: line.action!, with: withFull(line.component, line.action!, line.with ?? {}), done: line.answer!.done,
+        ...(line.from ? { from: line.from } : {}), ...(line.answer!.done && line.answer!.tells !== undefined ? { tells: line.answer!.tells } : {}),
       })),
     }
   }
@@ -142,7 +137,6 @@ export const startSession = async (given: Given): Promise<Started> => {
    *  Or says why it cannot be written; then nothing is. */
   const write = (engine: string, gave: Computed): string | undefined => {
     if (gave.takesIn !== undefined || gave.takesOut !== undefined) return 'not carried out yet: an engine that takes components in and out of itself'
-    if (gave.refuses !== undefined) return 'not carried out yet: a request that an engine refuses later'
     const all = Object.entries(gave.variables ?? {})
     for (const [component, variables] of all) {
       const here = copy.get(component), not = Object.keys(variables).find(variable => variable !== 'at' && here?.definition.variables?.[variable] === undefined)
@@ -150,6 +144,13 @@ export const startSession = async (given: Given): Promise<Started> => {
       if (not !== undefined) return `it gave "${not}" of ${component}, and the definition ${here.of} has no such variable`
     }
     for (const [component, variables] of all) { const here = copy.get(component)!; here.variables = { ...here.variables, ...variables } }
+    const own = copy.get(engine)!, wrote = Object.entries(gave.writes ?? {}).map(([component, variables]): Line => ({ n: next(), time: own.engine?.['computed to'] ?? time, component, variables }))
+    if (wrote.length > 0 || gave.cuts !== undefined) own.written = [...(own.written ?? []).filter(line => gave.cuts === undefined || line.time >= gave.cuts), ...wrote]
+    for (const { component, action, with: sent, from, why, instead } of gave.refuses ?? []) {
+      const line = [...lines].reverse().find(line => line.component === component && line.action === action && line.from === from && same(withFull(component, action, line.with ?? {}), sent)
+        && line.answer?.done === true && (line.answer.time ?? 0) > line.time && !lines.some(later => later.refuses === line.n))
+      if (line !== undefined) lines.push({ n: next(), time, component, action, refuses: line.n, answer: no('engine', why, instead ?? 'Look at the component, and request it again.') })
+    }
     waiting.push(...(gave.requests ?? []).map(request => [engine, request] as const))
     return undefined
   }
@@ -157,7 +158,7 @@ export const startSession = async (given: Given): Promise<Started> => {
    *  written in the order of their names (61). An engine that refuses or fails stands, and everything else goes on (37).
    *  `once more`: only an engine that has not yet read everything requested computes (35). */
   const round = async (to: number, onceMore = false): Promise<void> => {
-    const names = [...engines.keys()].filter(engine => copy.get(engine)!.engine!.stands === undefined && (!onceMore || readFor(engine).requested.length > 0)).sort(), upTo = lines.length
+    const names = [...engines.keys()].filter(engine => copy.get(engine)!.engine!.stands === undefined && (!onceMore || readFor(engine).requested.length > 0)).sort(), upTo = count
     const all = await Promise.all(names.map(engine => call(() => engines.get(engine)!.engine.compute(to, readFor(engine)))))
     names.forEach((engine, i) => {
       const here = copy.get(engine)!.engine!, gave = all[i]!, why = isRefusal(gave) ? gave.why : write(engine, gave)
@@ -178,7 +179,7 @@ export const startSession = async (given: Given): Promise<Started> => {
     const here = engine === undefined ? undefined : copy.get(engine)?.engine, runs = engine === undefined ? undefined : engines.get(engine)
     if (engine === undefined || here === undefined || runs === undefined || here.stands !== undefined) return undefined
     const gave = await call(() => runs.engine.compute(here['computed to'] ?? time, readFor(engine))), why = isRefusal(gave) ? gave.why : write(engine, gave)
-    runs.told = lines.length
+    runs.told = count
     return why === undefined ? undefined : { done: false, why, ...(isRefusal(gave) && gave.instead !== undefined ? { instead: gave.instead } : {}) }
   }
   /** Before a session ends, an engine that has not yet read everything requested computes once more (35). Each is told that it ends. */
@@ -206,7 +207,7 @@ export const startSession = async (given: Given): Promise<Started> => {
     // With no role: the roles of the session, and who may take each (86).
     if (sent.from === undefined) {
       const roles = [...copy.values()].filter(here => here.role !== undefined)
-      return { done: true, n: lines.length, time, seen: roles.map(here => ({ name: here.name, of: here.of, role: { for: here.role!.for.length > 0 ? here.role!.for : ['whoever started'] } })) }
+      return { done: true, n: count, time, seen: roles.map(here => ({ name: here.name, of: here.of, role: { for: here.role!.for.length > 0 ? here.role!.for : ['whoever started'] } })) }
     }
     if (role === undefined || !hasTaken(by, role)) return no('role', `You have not taken the role ${sent.from}.`, TAKE)
     const sees = (full: string): boolean => may(role, 'sees', full), at = sent.component, here = at === undefined ? undefined : copy.get(at)
@@ -216,7 +217,7 @@ export const startSession = async (given: Given): Promise<Started> => {
       && (at === undefined || isIn(line.component, at)) && (sent.since === undefined ? at !== undefined : line.n > sent.since))
     if (at === undefined) {
       const seen = places(role, 'sees').filter(place => copy.has(place)).map(place => ({ name: place, of: copy.get(place)!.of }))
-      return { done: true, n: lines.length, time, seen, ...(sent.since === undefined ? {} : { written }) }
+      return { done: true, n: count, time, seen, ...(sent.since === undefined ? {} : { written }) }
     }
     // Outside what the role may see, the words are the same whether or not a component is there (48).
     if (!sees(at)) return no('role', `The role ${sent.from} may not see ${at}.`, TELL)
@@ -224,7 +225,7 @@ export const startSession = async (given: Given): Promise<Started> => {
     // MODEL: 38 says a look at "/" names an engine that stands, and the forms give it no name of its own: it is told among `faults`.
     const standing: AnswerFault[] = [...copy.values()].flatMap(c => (c.engine?.stands === undefined ? [] : [{ component: c.name, why: `this engine stands since ${c.engine.stands.time}: ${c.engine.stands.why}` }]))
     const faults = at === '/' ? [...told, ...standing].filter(fault => sees(fault.component)) : []
-    return { done: true, seen: seenOf(here, role), written, n: lines.length, time, ...(faults.length > 0 ? { faults } : {}) }
+    return { done: true, seen: seenOf(here, role), written, n: count, time, ...(faults.length > 0 ? { faults } : {}) }
   }
 
   // ───────── a request ─────────
@@ -236,8 +237,8 @@ export const startSession = async (given: Given): Promise<Started> => {
     if (again !== undefined) return again.sent === as ? again.answer : no('message', `The name "${sent.once}" belongs to another request of yours.`, 'Give this request a name of its own.')
     const answer = await carried(by, sent)
     if (is === 'ended') return answer
-    lines.push(tidy<Line>({ n: lines.length + 1, time, component: sent.component, by, from: sent.from, action: sent.action, with: sent.with ?? {}, answer, once: sent.once }))
-    const whole: Answer = { ...answer, n: lines.length, time: answer.time ?? time }
+    lines.push(tidy<Line>({ n: next(), time, component: sent.component, by, from: sent.from, action: sent.action, with: sent.with ?? {}, answer, once: sent.once }))
+    const whole: Answer = { ...answer, n: count, time: answer.time ?? time }
     if (sent.once !== undefined) once.set(named, { sent: as, answer: whole })
     await requestsOfEngines()
     return whole
@@ -316,10 +317,11 @@ export const startSession = async (given: Given): Promise<Started> => {
         'Take the engine out, set its "of" to begin that part anew, or tell whoever gave you the task.')
     const why = fitting(spec.with, sentWith, `sent with ${action}:`)
     if (why !== undefined) return no('data', why, 'Send data that fits: a look at the definition says what the action is sent.')
-    const before = here.variables, request: Requested = { component: at, action, with: sentWith, ...(sent.from === undefined ? {} : { from: sent.from }) }
+    const before = here.variables, request: Requested = { component: at, action, with: withFull(at, action, sentWith), ...(sent.from === undefined ? {} : { from: sent.from }) }
     const gave = await call(() => runs.engine.carryOut!(request, readFor(engine))), failed = isRefusal(gave) ? gave.why : write(engine, gave)
     if (isRefusal(gave) || failed !== undefined)
       return no('engine', `The engine ${engine} refuses: ${failed}`, (isRefusal(gave) ? gave.instead : undefined) ?? 'Look at the component: it says what may be requested of it.')
+    carriedBy.set(count + 1, engine)
     const changed = Object.keys(gave.variables?.[at] ?? {}), now = Object.fromEntries(changed.map(variable => [variable, here.variables[variable]!]))
     const was = Object.fromEntries(changed.filter(variable => before[variable] !== undefined).map(variable => [variable, before[variable]!]))
     const says = gave.told ?? (changed.length > 0 ? `Now: ${shown(now)}. It was: ${shown(was)}.` : `Done: ${action}.`)
@@ -341,11 +343,12 @@ export const startSession = async (given: Given): Promise<Started> => {
 
   let last: Promise<unknown> = Promise.resolve()
   const inTurn = <T>(does: () => Promise<T>): Promise<T> => { const next = last.then(does); last = next.catch(() => undefined); return next }
-  const send: Session['send'] = async (agent, x) => {
+  const send: Session['send'] = async (who, x) => {
+    const agent = agentOf(who)
     const read = checkMessage(x), sent = read.data
     if (sent === undefined) return no('message', `The message is not understood: ${words(read.faults)}.`, 'Send one of the four messages, as the guide writes them.')
     if (readAgent(agent) === undefined) return no('server', `"${agent}" does not say an agent.`, 'Whoever lets an agent in says its sort and its name.')
-    if ((sent.do !== 'look' && sent.do !== 'request') || sent.session !== name)
+    if ((sent.do !== 'look' && sent.do !== 'request') || !('session' in sent) || sent.session !== name)
       return no('name', `This is the session ${name}: it takes a look and a request that name it.`, 'Send what names no session, or another, to whoever holds the sessions.')
     return inTurn(async () => {
       if (is === 'ended') return no('name', `There is no session ${name}: it has ended.`, 'Look with no "session" to find your sessions.')
@@ -356,8 +359,12 @@ export const startSession = async (given: Given): Promise<Started> => {
   }
   const session: Session = {
     name, get is() { return is }, send,
-    look: (agent, sent = {}, told) => send(agent, { do: 'look', session: name, ...sent }, told),
-    request: (agent, sent) => send(agent, { do: 'request', session: name, ...sent }),
+    look: (agent, sent = {}, told, until) => send(agent, { do: 'look', session: name, ...sent }, told, until),
+    request: (agent, sent, until) => send(agent, { do: 'request', session: name, ...sent }, undefined, until),
+    listed: agent => {
+      const who = agentOf(agent), roles = [...copy.values()].filter(here => hasTaken(who, here)).map(here => here.name)
+      return is === 'ended' || (roles.length === 0 && who !== by) ? undefined : { name, scenario: top.of, is, roles }
+    },
     pass: seconds => inTurn(async () => {
       if (is === 'ended' || !(seconds > 0)) return
       real += seconds
