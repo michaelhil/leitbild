@@ -17,13 +17,20 @@ export type ServerLimits = {
   /** For how many real seconds a session runs on with nobody in it, and for how many a resting session is held. */
   readonly runsOnAlone: number
   readonly restsFor: number
+  /** After how many real seconds a session that runs is written: what ran since is lost when the server ends hard. */
+  readonly writtenEvery: number
   /** How many real seconds an engine has to do what it is called for. Then it stands (37). */
   readonly engineHas: number
   /** How many definitions one answer lists. */
   readonly listed: number
+  /** How many looks of one agent are answered in so many real seconds, at sessions and definitions together; a start counts as one. A look
+   *  that stays open is one, however much it is told. And how many sockets one agent may have open. */
+  readonly looksOfOne: number
+  readonly looksIn: number
+  readonly socketsOfOne: number
   /** How many signs may wait to be sent to one agent. One that falls further behind is cut off, and is told everything anew when it comes back. */
   readonly behind: number
 }
 export const SERVER_LIMITS: ServerLimits = {
-  sessionsOfOne: 100, sessions: 5_000, running: 300, runsOnAlone: 24 * 3600, restsFor: 7 * 24 * 3600, engineHas: 10, listed: 200, behind: 16_000_000,
+  sessionsOfOne: 100, sessions: 5_000, running: 300, runsOnAlone: 24 * 3600, restsFor: 7 * 24 * 3600, writtenEvery: 60, engineHas: 10, listed: 200, looksOfOne: 300, looksIn: 10, socketsOfOne: 50, behind: 16_000_000,
 }
