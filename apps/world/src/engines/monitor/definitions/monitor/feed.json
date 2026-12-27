@@ -1,0 +1,35 @@
+{
+  "form": "definition/1",
+  "name": "monitor/feed",
+  "means": "A public source outside that a monitor reads again and again. The reports it gave are in the monitor, each saying its feed, and stay until the feed gives them no longer.",
+  "parameters": {
+    "label": {"means": "what it is called where it is shown", "is": "Feed"},
+    "on": {"means": "whether it is read; while it is not, its reports stay for as long as they are held", "is": true},
+    "adapter": {"means": "what sort of source it is: rss, headlines (rss or atom); geojson, points, lines and areas; usgs, earthquakes; met-forecast, the forecast for where this feed is put; met-alerts, weather warnings; vegvesen, one of three lists of the roads of Norway; media, one picture, film or sound", "sort": "text", "one of": ["rss", "geojson", "usgs", "met-forecast", "met-alerts", "vegvesen", "media"]},
+    "url": {"means": "the address it is read from: public, https, with no password or key in it. Needed for rss, geojson, usgs and media; met-alerts and vegvesen know theirs", "sort": "text"},
+    "dataset": {"means": "for vegvesen: which list it reads", "sort": "text", "one of": ["cameras", "road-weather", "traffic"]},
+    "format": {"means": "for media: what is at the address", "sort": "text", "one of": ["image", "youtube", "video", "audio", "hls"]},
+    "mapping": {"means": "for geojson: where in each feature its id, title, time and url stand, each as a way that begins with /, as /properties/title", "sort": "data"},
+    "interval": {"means": "how often it is read, in whole real seconds; never more often than its sort of source allows", "unit": "s", "is": 300, "limits": [60, 86400]},
+    "retention": {"means": "for how many whole real hours its reports are held when it cannot be read again", "unit": "h", "is": 24, "limits": [1, 168]},
+    "most": {"means": "how many of its reports are held at most, the newest", "is": 2000, "limits": [1, 5000]},
+    "attribution": {"means": "who its reports come from, as the source asks to be credited", "sort": "text"}
+  },
+  "variables": {
+    "does": {"is": "waits", "one of": ["waits", "reads", "has read", "cannot read", "is off"], "means": "how it stands: waits to be read; is being read now; was read; could not be read the last time; or is not to be read"},
+    "why": {"sort": "text", "means": "why it could not be read the last time"},
+    "read at": {"sort": "text", "means": "the day and hour outside when it was last read: its reports are as they were then"},
+    "next at": {"sort": "text", "means": "the day and hour outside when it is read again"},
+    "not before": {"sort": "text", "means": "the day and hour outside before which its source does not let it be read again"},
+    "gave": {"sort": "number", "means": "how many reports it gave, in all areas and beyond what is held"},
+    "holds": {"is": 0, "means": "how many of its reports are in the monitor"},
+    "source": {"sort": "text", "means": "what its reports were read from; where the feed is set to read from another, they go"}
+  },
+  "actions": {
+    "read now": {"means": "read it as soon as the time of the session runs on, where its source lets it be read again already"}
+  },
+  "visuals": {
+    "text": {"shows": {"called": "label", "does": "does", "why": "why", "read at": "read at", "next at": "next at", "reports": "holds", "given": "gave", "from": "attribution"}},
+    "panel": {"action": "read now"}
+  }
+}

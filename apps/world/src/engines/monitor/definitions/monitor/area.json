@@ -1,0 +1,12 @@
+{
+  "form": "definition/1",
+  "name": "monitor/area",
+  "means": "A part of the earth that a monitor watches. Where a monitor has one or more, it holds only the reports that touch one of them, and those that say no place. Where it has none, it holds those of all the earth.",
+  "parameters": {
+    "label": {"means": "what it is called where it is shown", "is": "Area"},
+    "west": {"means": "its western edge; greater than its eastern edge, it lies across 180 degrees; needed", "sort": "number", "unit": "deg", "limits": [-180, 180]},
+    "south": {"means": "its southern edge; needed", "sort": "number", "unit": "deg", "limits": [-90, 90]},
+    "east": {"means": "its eastern edge; needed", "sort": "number", "unit": "deg", "limits": [-180, 180]},
+    "north": {"means": "its northern edge; needed", "sort": "number", "unit": "deg", "limits": [-90, 90]}
+  }
+}

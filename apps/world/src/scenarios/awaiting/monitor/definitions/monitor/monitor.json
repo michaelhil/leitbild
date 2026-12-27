@@ -1,6 +1,0 @@
-{
-  "form": "definition/1",
-  "name": "monitor/monitor",
-  "means": "Reads public sources of reports, measurements and pictures as the day goes on outside, whatever the time of the session does.",
-  "engine": { "code": "monitor", "moves": ["monitor/feed"] }
-}

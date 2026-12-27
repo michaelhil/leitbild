@@ -1,0 +1,16 @@
+{
+  "form": "definition/1",
+  "name": "monitor/report/recording",
+  "of": "monitor/report",
+  "means": "A picture, a film or a sound that is found outside.",
+  "visuals": {
+    "map": {
+      "symbol": "video",
+      "colour": "#7d5ff5",
+      "shows": {
+        "label": "label",
+        "line": "shape"
+      }
+    }
+  }
+}

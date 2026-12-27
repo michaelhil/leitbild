@@ -1,0 +1,16 @@
+{
+  "form": "definition/1",
+  "name": "monitor/report/place",
+  "of": "monitor/report",
+  "means": "A point, a line or an area from a map outside.",
+  "visuals": {
+    "map": {
+      "symbol": "map-pin",
+      "colour": "#6e788c",
+      "shows": {
+        "label": "label",
+        "line": "shape"
+      }
+    }
+  }
+}
