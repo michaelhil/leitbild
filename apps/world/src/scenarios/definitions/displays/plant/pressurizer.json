@@ -846,7 +846,11 @@
       }
       ],
       "edges": [
-      { "id": "pressurizer-surge-line", "mediumKind": "fluid", "bindings": [] },
+      {
+      "id": "pressurizer-surge-line",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "pressurizer-surge-line.flow", "quantity": "flow", "unit": "kg/s" }]
+      },
       {
       "id": "unit-bus-a-to-pressurizer-heater",
       "mediumKind": "electric-ac",
@@ -877,18 +881,33 @@
       "id": "s0.edge",
       "mediumKind": "fluid",
       "bindings": [
-      { "role": "flow", "ref": "rcp-b.flow", "quantity": "flow", "unit": "kg/s" },
-      { "role": "flow", "ref": "rcp-c.flow", "quantity": "flow", "unit": "kg/s" },
-      { "role": "flow", "ref": "rcp-d.flow", "quantity": "flow", "unit": "kg/s" }
+      { "role": "flow", "ref": "rcp-a-to-core.flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "rcp-b-to-core.flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "rcp-c-to-core.flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "rcp-d-to-core.flow", "quantity": "flow", "unit": "kg/s" }
       ]
       },
-      { "id": "s1.edge", "mediumKind": "fluid", "bindings": [] },
+      {
+      "id": "s1.edge",
+      "mediumKind": "fluid",
+      "bindings": [
+      { "role": "flow", "ref": "rcs-hot-leg-a.flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "rcs-hot-leg-b.flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "rcs-hot-leg-c.flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "rcs-hot-leg-d.flow", "quantity": "flow", "unit": "kg/s" }
+      ]
+      },
       { "id": "s2.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
       { "id": "s3.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
       { "id": "s4.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
       { "id": "s5.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
       { "id": "s6.edge", "mediumKind": "steam", "bindings": [], "auxiliary": true },
-      { "id": "s7.edge", "mediumKind": "steam", "bindings": [], "auxiliary": true }
+      {
+      "id": "s7.edge",
+      "mediumKind": "steam",
+      "bindings": [{ "role": "flow", "ref": "pressurizer-safety-valves-to-tank.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      }
       ]
       }
     },
@@ -922,6 +941,13 @@
       "ref": "pressurizer.relief-valve-flowing",
       "turns": {},
       "states": [{ "value": "on", "label": "PORV flow", "active": true }, { "value": "off", "label": "PORV no flow" }]
+      },
+      {
+      "label": "Pressurizer PORV tailpipe temperature · PZR → Relief header",
+      "quantity": "temperature",
+      "unit": "degC",
+      "ref": "pressurizer-relief-to-tank.temperature",
+      "limits": [{ "at": 70, "says": "alarm high" }]
       },
       {
       "label": "Pressurizer code safety valves open",

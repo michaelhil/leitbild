@@ -448,7 +448,12 @@
       }
       ],
       "edges": [
-      { "id": "inverter-a-to-auxFeedwaterValveC-motor", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      {
+      "id": "inverter-a-to-auxFeedwaterValveC-motor",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "inverter-a-to-aux-feedwater-valve-c-motor.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
       {
       "id": "aux-feedwater-tank-to-motor-pump",
       "mediumKind": "fluid",
@@ -497,7 +502,12 @@
       "bindings": [{ "role": "flow", "ref": "aux-feedwater-pump-motor-b.flow", "quantity": "flow", "unit": "kg/s" }],
       "auxiliary": true
       },
-      { "id": "battery-a-to-inverter-a", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      {
+      "id": "battery-a-to-inverter-a",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "battery-a-to-inverter-a.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
       { "id": "s0.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
       { "id": "s1.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
       {

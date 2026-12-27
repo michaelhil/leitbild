@@ -166,6 +166,226 @@
     "service-water-pump-breaker-b": { "of": "plant/part/electrical-breaker", "parameters": { "part": "serviceWaterPumpBreakerB", "label": "SW Pump B Feeder Breaker" } },
     "rhr-heat-exchanger-b": { "of": "plant/part/heat-exchanger", "parameters": { "part": "rhrHeatExchangerB", "label": "RHR Heat Exchanger B" } },
     "component-cooling-heat-exchanger-b": { "of": "plant/part/heat-exchanger", "parameters": { "part": "componentCoolingHeatExchangerB", "label": "Component Cooling Heat Exchanger B" } },
-    "component-cooling-tank-b": { "of": "plant/part/process-tank", "parameters": { "part": "componentCoolingTankB", "label": "Component Cooling Water Inventory B" } }
+    "component-cooling-tank-b": { "of": "plant/part/process-tank", "parameters": { "part": "componentCoolingTankB", "label": "Component Cooling Water Inventory B" } },
+    "pressurizer-surge-line": { "of": "plant/pipe", "parameters": { "which": "pressurizer-surge-line", "label": "Reactor Core to Pressurizer" }, "connected": ["core", "pressurizer"] },
+    "rcs-hot-leg-a": { "of": "plant/pipe", "parameters": { "which": "rcs-hot-leg-a", "label": "Reactor Core to Steam Generator A" }, "connected": ["core", "sg-a"] },
+    "rcs-cold-leg-a": { "of": "plant/pipe", "parameters": { "which": "rcs-cold-leg-a", "label": "Steam Generator A to Reactor Coolant Pump A" }, "connected": ["sg-a", "rcp-a"] },
+    "rcp-a-to-core": { "of": "plant/pipe", "parameters": { "which": "rcp-a-to-core", "label": "Reactor Coolant Pump A to Reactor Core" }, "connected": ["rcp-a", "core"] },
+    "safety-injection-header-to-cold-leg-a": {
+      "of": "plant/pipe",
+      "parameters": { "which": "safety-injection-header-to-cold-leg-a", "label": "Safety Injection Header to Reactor Core" },
+      "connected": ["safety-injection-header", "core"]
+    },
+    "rcs-hot-leg-b": { "of": "plant/pipe", "parameters": { "which": "rcs-hot-leg-b", "label": "Reactor Core to Steam Generator B" }, "connected": ["core", "sg-b"] },
+    "rcs-cold-leg-b": { "of": "plant/pipe", "parameters": { "which": "rcs-cold-leg-b", "label": "Steam Generator B to Reactor Coolant Pump B" }, "connected": ["sg-b", "rcp-b"] },
+    "rcp-b-to-core": { "of": "plant/pipe", "parameters": { "which": "rcp-b-to-core", "label": "Reactor Coolant Pump B to Reactor Core" }, "connected": ["rcp-b", "core"] },
+    "safety-injection-header-to-cold-leg-b": {
+      "of": "plant/pipe",
+      "parameters": { "which": "safety-injection-header-to-cold-leg-b", "label": "Safety Injection Header to Reactor Core" },
+      "connected": ["safety-injection-header", "core"]
+    },
+    "rcs-hot-leg-c": { "of": "plant/pipe", "parameters": { "which": "rcs-hot-leg-c", "label": "Reactor Core to Steam Generator C" }, "connected": ["core", "sg-c"] },
+    "rcs-cold-leg-c": { "of": "plant/pipe", "parameters": { "which": "rcs-cold-leg-c", "label": "Steam Generator C to Reactor Coolant Pump C" }, "connected": ["sg-c", "rcp-c"] },
+    "rcp-c-to-core": { "of": "plant/pipe", "parameters": { "which": "rcp-c-to-core", "label": "Reactor Coolant Pump C to Reactor Core" }, "connected": ["rcp-c", "core"] },
+    "safety-injection-header-to-cold-leg-c": {
+      "of": "plant/pipe",
+      "parameters": { "which": "safety-injection-header-to-cold-leg-c", "label": "Safety Injection Header to Reactor Core" },
+      "connected": ["safety-injection-header", "core"]
+    },
+    "rcs-hot-leg-d": { "of": "plant/pipe", "parameters": { "which": "rcs-hot-leg-d", "label": "Reactor Core to Steam Generator D" }, "connected": ["core", "sg-d"] },
+    "rcs-cold-leg-d": { "of": "plant/pipe", "parameters": { "which": "rcs-cold-leg-d", "label": "Steam Generator D to Reactor Coolant Pump D" }, "connected": ["sg-d", "rcp-d"] },
+    "rcp-d-to-core": { "of": "plant/pipe", "parameters": { "which": "rcp-d-to-core", "label": "Reactor Coolant Pump D to Reactor Core" }, "connected": ["rcp-d", "core"] },
+    "safety-injection-header-to-cold-leg-d": {
+      "of": "plant/pipe",
+      "parameters": { "which": "safety-injection-header-to-cold-leg-d", "label": "Safety Injection Header to Reactor Core" },
+      "connected": ["safety-injection-header", "core"]
+    },
+    "pressurizer-relief-to-tank": {
+      "of": "plant/pipe",
+      "parameters": { "which": "pressurizer-relief-to-tank", "label": "Pressurizer to Pressurizer Relief Header" },
+      "connected": ["pressurizer", "pressurizer-relief-header"]
+    },
+    "pressurizer-safety-valves-to-tank": {
+      "of": "plant/pipe",
+      "parameters": { "which": "pressurizer-safety-valves-to-tank", "label": "Pressurizer to Pressurizer Relief Header" },
+      "connected": ["pressurizer", "pressurizer-relief-header"]
+    },
+    "pressurizer-relief-header-to-tank": {
+      "of": "plant/pipe",
+      "parameters": { "which": "pressurizer-relief-header-to-tank", "label": "Pressurizer Relief Header to Pressurizer Relief Tank" },
+      "connected": ["pressurizer-relief-header", "pressurizer-relief-tank"]
+    },
+    "feedwater-tank-to-main-feedwater-pump-a": {
+      "of": "plant/pipe",
+      "parameters": { "which": "feedwater-tank-to-main-feedwater-pump-a", "label": "Feedwater Tank to Main Feedwater Pump A" },
+      "connected": ["feedwater-tank", "main-feedwater-pump-a"]
+    },
+    "main-feedwater-pump-a-to-header": {
+      "of": "plant/pipe",
+      "parameters": { "which": "main-feedwater-pump-a-to-header", "label": "Main Feedwater Pump A to Main Feedwater Header" },
+      "connected": ["main-feedwater-pump-a", "feedwater-header"]
+    },
+    "condenser-to-condensate-pump-a": {
+      "of": "plant/pipe",
+      "parameters": { "which": "condenser-to-condensate-pump-a", "label": "Main Condenser to Condensate Pump A" },
+      "connected": ["condenser", "condensate-pump-a"]
+    },
+    "condensate-pump-a-to-feedwater-tank": {
+      "of": "plant/pipe",
+      "parameters": { "which": "condensate-pump-a-to-feedwater-tank", "label": "Condensate Pump A to Feedwater Tank" },
+      "connected": ["condensate-pump-a", "feedwater-tank"]
+    },
+    "feedwater-tank-to-main-feedwater-pump-b": {
+      "of": "plant/pipe",
+      "parameters": { "which": "feedwater-tank-to-main-feedwater-pump-b", "label": "Feedwater Tank to Main Feedwater Pump B" },
+      "connected": ["feedwater-tank", "main-feedwater-pump-b"]
+    },
+    "main-feedwater-pump-b-to-header": {
+      "of": "plant/pipe",
+      "parameters": { "which": "main-feedwater-pump-b-to-header", "label": "Main Feedwater Pump B to Main Feedwater Header" },
+      "connected": ["main-feedwater-pump-b", "feedwater-header"]
+    },
+    "condenser-to-condensate-pump-b": {
+      "of": "plant/pipe",
+      "parameters": { "which": "condenser-to-condensate-pump-b", "label": "Main Condenser to Condensate Pump B" },
+      "connected": ["condenser", "condensate-pump-b"]
+    },
+    "condensate-pump-b-to-feedwater-tank": {
+      "of": "plant/pipe",
+      "parameters": { "which": "condensate-pump-b-to-feedwater-tank", "label": "Condensate Pump B to Feedwater Tank" },
+      "connected": ["condensate-pump-b", "feedwater-tank"]
+    },
+    "turbine-exhaust-to-condenser": {
+      "of": "plant/pipe",
+      "parameters": { "which": "turbine-exhaust-to-condenser", "label": "Turbine Generator to Main Condenser" },
+      "connected": ["turbine", "condenser"]
+    },
+    "condenser-to-cooling-water-discharge": {
+      "of": "plant/pipe",
+      "parameters": { "which": "condenser-to-cooling-water-discharge", "label": "Main Condenser to Cooling Water Discharge" },
+      "connected": ["condenser", "cooling-water-discharge"]
+    },
+    "turbine-afw-pump-turbine-exhaust-to-atmosphere": {
+      "of": "plant/pipe",
+      "parameters": { "which": "turbine-afw-pump-turbine-exhaust-to-atmosphere", "label": "Turbine-Driven Auxiliary Feedwater Pump to Atmosphere" },
+      "connected": ["aux-feedwater-pump-turbine", "atmosphere"]
+    },
+    "boric-acid-tank-to-injection-valve": {
+      "of": "plant/pipe",
+      "parameters": { "which": "boric-acid-tank-to-injection-valve", "label": "Boric Acid Tank to Boric Acid Injection Valve" },
+      "connected": ["boric-acid-tank", "boric-acid-injection-valve"]
+    },
+    "boric-acid-injection-to-charging-pump": {
+      "of": "plant/pipe",
+      "parameters": { "which": "boric-acid-injection-to-charging-pump", "label": "Boric Acid Injection Valve to Charging Pump" },
+      "connected": ["boric-acid-injection-valve", "charging-pump"]
+    },
+    "battery-a-to-inverter-a": {
+      "of": "plant/cable",
+      "parameters": { "which": "battery-a-to-inverter-a", "label": "Vital DC Supply A — Battery and Charger to DC Inverter A" },
+      "connected": ["vital-battery-a", "dc-inverter-a"]
+    },
+    "inverter-a-to-discretionary-load-a": {
+      "of": "plant/cable",
+      "parameters": { "which": "inverter-a-to-discretionary-load-a", "label": "DC Inverter A to Train A Discretionary UPS Loads" },
+      "connected": ["dc-inverter-a", "dc-nonessential-load-a"]
+    },
+    "inverter-a-to-controls-load-a": {
+      "of": "plant/cable",
+      "parameters": { "which": "inverter-a-to-controls-load-a", "label": "DC Inverter A to Plant Controls Load A" },
+      "connected": ["dc-inverter-a", "plant-controls-load-a"]
+    },
+    "battery-b-to-inverter-b": {
+      "of": "plant/cable",
+      "parameters": { "which": "battery-b-to-inverter-b", "label": "Vital DC Supply B — Battery and Charger to DC Inverter B" },
+      "connected": ["vital-battery-b", "dc-inverter-b"]
+    },
+    "inverter-b-to-discretionary-load-b": {
+      "of": "plant/cable",
+      "parameters": { "which": "inverter-b-to-discretionary-load-b", "label": "DC Inverter B to Train B Discretionary UPS Loads" },
+      "connected": ["dc-inverter-b", "dc-nonessential-load-b"]
+    },
+    "inverter-b-to-controls-load-b": {
+      "of": "plant/cable",
+      "parameters": { "which": "inverter-b-to-controls-load-b", "label": "DC Inverter B to Plant Controls Load B" },
+      "connected": ["dc-inverter-b", "plant-controls-load-b"]
+    },
+    "inverter-a-to-delta-t-channel-a": {
+      "of": "plant/cable",
+      "parameters": { "which": "inverter-a-to-delta-t-channel-a", "label": "DC Inverter A to Loop A Delta-T Protection Channel" },
+      "connected": ["dc-inverter-a", "delta-t-channel-a"]
+    },
+    "inverter-a-to-delta-t-channel-c": {
+      "of": "plant/cable",
+      "parameters": { "which": "inverter-a-to-delta-t-channel-c", "label": "DC Inverter A to Loop C Delta-T Protection Channel" },
+      "connected": ["dc-inverter-a", "delta-t-channel-c"]
+    },
+    "inverter-b-to-delta-t-channel-b": {
+      "of": "plant/cable",
+      "parameters": { "which": "inverter-b-to-delta-t-channel-b", "label": "DC Inverter B to Loop B Delta-T Protection Channel" },
+      "connected": ["dc-inverter-b", "delta-t-channel-b"]
+    },
+    "inverter-b-to-delta-t-channel-d": {
+      "of": "plant/cable",
+      "parameters": { "which": "inverter-b-to-delta-t-channel-d", "label": "DC Inverter B to Loop D Delta-T Protection Channel" },
+      "connected": ["dc-inverter-b", "delta-t-channel-d"]
+    },
+    "inverter-a-to-aux-feedwater-valve-a-motor": {
+      "of": "plant/cable",
+      "parameters": { "which": "inverter-a-to-auxFeedwaterValveA-motor", "label": "DC Inverter A to Auxiliary Feedwater Valve A" },
+      "connected": ["dc-inverter-a", "aux-feedwater-valve-a"]
+    },
+    "inverter-a-to-aux-feedwater-valve-c-motor": {
+      "of": "plant/cable",
+      "parameters": { "which": "inverter-a-to-auxFeedwaterValveC-motor", "label": "DC Inverter A to Auxiliary Feedwater Valve C" },
+      "connected": ["dc-inverter-a", "aux-feedwater-valve-c"]
+    },
+    "inverter-a-to-steam-generator-relief-valve-a-motor": {
+      "of": "plant/cable",
+      "parameters": { "which": "inverter-a-to-steamGeneratorReliefValveA-motor", "label": "DC Inverter A to Steam Generator A Atmospheric Relief Valve" },
+      "connected": ["dc-inverter-a", "steam-generator-relief-valve-a"]
+    },
+    "inverter-a-to-steam-generator-relief-valve-c-motor": {
+      "of": "plant/cable",
+      "parameters": { "which": "inverter-a-to-steamGeneratorReliefValveC-motor", "label": "DC Inverter A to Steam Generator C Atmospheric Relief Valve" },
+      "connected": ["dc-inverter-a", "steam-generator-relief-valve-c"]
+    },
+    "inverter-a-to-aux-feedwater-turbine-steam-valve-c-motor": {
+      "of": "plant/cable",
+      "parameters": { "which": "inverter-a-to-auxFeedwaterTurbineSteamValveC-motor", "label": "DC Inverter A to TD AFW Pump Steam Supply Valve C" },
+      "connected": ["dc-inverter-a", "aux-feedwater-turbine-steam-valve-c"]
+    },
+    "inverter-b-to-aux-feedwater-valve-b-motor": {
+      "of": "plant/cable",
+      "parameters": { "which": "inverter-b-to-auxFeedwaterValveB-motor", "label": "DC Inverter B to Auxiliary Feedwater Valve B" },
+      "connected": ["dc-inverter-b", "aux-feedwater-valve-b"]
+    },
+    "inverter-b-to-aux-feedwater-valve-d-motor": {
+      "of": "plant/cable",
+      "parameters": { "which": "inverter-b-to-auxFeedwaterValveD-motor", "label": "DC Inverter B to Auxiliary Feedwater Valve D" },
+      "connected": ["dc-inverter-b", "aux-feedwater-valve-d"]
+    },
+    "inverter-b-to-steam-generator-relief-valve-b-motor": {
+      "of": "plant/cable",
+      "parameters": { "which": "inverter-b-to-steamGeneratorReliefValveB-motor", "label": "DC Inverter B to Steam Generator B Atmospheric Relief Valve" },
+      "connected": ["dc-inverter-b", "steam-generator-relief-valve-b"]
+    },
+    "inverter-b-to-steam-generator-relief-valve-d-motor": {
+      "of": "plant/cable",
+      "parameters": { "which": "inverter-b-to-steamGeneratorReliefValveD-motor", "label": "DC Inverter B to Steam Generator D Atmospheric Relief Valve" },
+      "connected": ["dc-inverter-b", "steam-generator-relief-valve-d"]
+    },
+    "inverter-b-to-aux-feedwater-turbine-steam-valve-b-motor": {
+      "of": "plant/cable",
+      "parameters": { "which": "inverter-b-to-auxFeedwaterTurbineSteamValveB-motor", "label": "DC Inverter B to TD AFW Pump Steam Supply Valve B" },
+      "connected": ["dc-inverter-b", "aux-feedwater-turbine-steam-valve-b"]
+    },
+    "safety-function-subcriticality": { "of": "plant/safety-function", "parameters": { "which": "safety-function-subcriticality", "label": "Subcriticality" } },
+    "safety-function-core-cooling": { "of": "plant/safety-function", "parameters": { "which": "safety-function-core-cooling", "label": "Core cooling" } },
+    "safety-function-heat-sink": { "of": "plant/safety-function", "parameters": { "which": "safety-function-heat-sink", "label": "Heat sink" } },
+    "safety-function-rcs-integrity": { "of": "plant/safety-function", "parameters": { "which": "safety-function-rcs-integrity", "label": "RCS integrity" } },
+    "safety-function-containment": { "of": "plant/safety-function", "parameters": { "which": "safety-function-containment", "label": "Containment" } },
+    "safety-function-rcs-inventory": { "of": "plant/safety-function", "parameters": { "which": "safety-function-rcs-inventory", "label": "RCS inventory" } },
+    "logic": { "of": "plant/logic", "parameters": { "which": "logic", "label": "Plant logic" } }
   }
 }

@@ -302,8 +302,18 @@
       }
       ],
       "edges": [
-      { "id": "inverter-a-to-auxFeedwaterTurbineSteamValveC-motor", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-      { "id": "battery-a-to-inverter-a", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      {
+      "id": "inverter-a-to-auxFeedwaterTurbineSteamValveC-motor",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "inverter-a-to-aux-feedwater-turbine-steam-valve-c-motor.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "battery-a-to-inverter-a",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "battery-a-to-inverter-a.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
       {
       "id": "sg-c-steam-to-turbine-afw-steam-valve-c",
       "mediumKind": "steam",

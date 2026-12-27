@@ -180,7 +180,7 @@
             { "label": "SG-B-PR: SG-B steam pressure", "variable": "sg-b.pressure", "unit": "MPa" },
             { "label": "SG-C-PR: SG-C steam pressure", "variable": "sg-c.pressure", "unit": "MPa" },
             { "label": "SG-D-PR: SG-D steam pressure", "variable": "sg-d.pressure", "unit": "MPa" },
-            { "label": "TE-411-HOT: RCS loop 1 hot-leg temperature", "unit": "degC" }
+            { "label": "TE-411-HOT: RCS loop 1 hot-leg temperature", "variable": "rcs-hot-leg-a.temperature", "unit": "K" }
           ]
         }
       },

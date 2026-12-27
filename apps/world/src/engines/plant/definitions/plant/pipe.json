@@ -1,0 +1,13 @@
+{
+  "form": "definition/1",
+  "name": "plant/pipe",
+  "of": "plant/read-out",
+  "means": "A pipe of the plant, from one part to another. Only those have a component of which no part tells what goes through them.",
+  "variables": {
+    "flow": { "means": "What goes through it.", "sort": "number", "unit": "kg/s" },
+    "temperature": { "means": "Temperature of what goes through it.", "sort": "number", "unit": "K" },
+    "pressure": { "means": "Pressure in it.", "sort": "number", "unit": "MPa" },
+    "pressure-drop": { "means": "Pressure lost along it.", "sort": "number", "unit": "MPa" },
+    "boron-concentration": { "means": "Boron in what goes through it, in parts in a million.", "sort": "number" }
+  }
+}

@@ -184,7 +184,7 @@
         "otherwise": ["IF required and not actuated, THEN actuate SI.", "IF not required, THEN go to Step 8."],
         "reads": {
           "list": [
-            { "label": "SI-ACTUATED: Safety injection signal" },
+            { "label": "SI-ACTUATED: Safety injection signal", "variable": "logic.safety-injection-actuated" },
             { "label": "PT-455: Pressurizer pressure", "variable": "pressurizer.pressure", "unit": "MPa" },
             { "label": "SI-BLOCKED: Low pressurizer pressure SI block", "variable": "safety-injection-block-logic.blocked" },
             { "label": "CTMT-PR: Containment pressure", "variable": "containment.pressure", "unit": "MPa" },
@@ -195,18 +195,30 @@
       "contains": {
         "si-actuated": {
           "of": "tools/procedure/way",
-          "parameters": { "number": 1, "label": "SI actuated", "to": "../verify-si-pumps", "to judge": ["Safety injection signal: yes"] }
+          "parameters": { "number": 1, "label": "SI actuated", "to": "../verify-si-pumps" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Safety injection signal: yes", "variable": "safety-injection-actuated", "is true": true },
+              "connected": ["../../../../plant/logic"]
+            }
+          }
         },
         "not-required": {
           "of": "tools/procedure/way",
-          "parameters": { "number": 2, "label": "Not required", "to": "../verify-afw", "to judge": ["Safety injection signal: no"] },
+          "parameters": { "number": 2, "label": "Not required", "to": "../verify-afw" },
           "contains": {
             "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Safety injection signal: no", "variable": "safety-injection-actuated", "is true": false },
+              "connected": ["../../../../plant/logic"]
+            },
+            "check-02": {
               "of": "tools/procedure/check",
               "parameters": { "label": "Pressurizer pressure: at least 12.7 MPa", "variable": "pressure", "unit": "MPa", "at least": 12.7 },
               "connected": ["../../../../plant/pressurizer"]
             },
-            "check-02": {
+            "check-03": {
               "of": "tools/procedure/check",
               "parameters": { "label": "Containment pressure: at most 0.128 MPa", "variable": "pressure", "unit": "MPa", "at most": 0.128 },
               "connected": ["../../../../plant/containment"]
@@ -226,10 +238,10 @@
           "list": [
             { "label": "SI-PUMP-A-RUNNING: High-head SI pump A running", "variable": "safety-injection-pump-a.running" },
             { "label": "SI-PUMP-B-RUNNING: High-head SI pump B running", "variable": "safety-injection-pump-b.running" },
-            { "label": "SI-CL-A-FLOW: SI flow to cold leg A" },
-            { "label": "SI-CL-B-FLOW: SI flow to cold leg B" },
-            { "label": "SI-CL-C-FLOW: SI flow to cold leg C" },
-            { "label": "SI-CL-D-FLOW: SI flow to cold leg D" },
+            { "label": "SI-CL-A-FLOW: SI flow to cold leg A", "variable": "safety-injection-header-to-cold-leg-a.flow", "unit": "kg/s" },
+            { "label": "SI-CL-B-FLOW: SI flow to cold leg B", "variable": "safety-injection-header-to-cold-leg-b.flow", "unit": "kg/s" },
+            { "label": "SI-CL-C-FLOW: SI flow to cold leg C", "variable": "safety-injection-header-to-cold-leg-c.flow", "unit": "kg/s" },
+            { "label": "SI-CL-D-FLOW: SI flow to cold leg D", "variable": "safety-injection-header-to-cold-leg-d.flow", "unit": "kg/s" },
             { "label": "SI-PUMP-A: High-head SI pump A run command", "variable": "safety-injection-pump-a.ordered-running" },
             { "label": "SI-PUMP-B: High-head SI pump B run command", "variable": "safety-injection-pump-b.ordered-running" }
           ]
@@ -238,12 +250,7 @@
       "contains": {
         "go-on": {
           "of": "tools/procedure/way",
-          "parameters": {
-            "number": 1,
-            "label": "Go on",
-            "to": "../verify-msl-isolation",
-            "to judge": ["SI flow to cold leg A: above 0; or SI flow to cold leg B: above 0; or SI flow to cold leg C: above 0; or SI flow to cold leg D: above 0"]
-          },
+          "parameters": { "number": 1, "label": "Go on", "to": "../verify-msl-isolation" },
           "contains": {
             "check-01": {
               "of": "tools/procedure/check",
@@ -254,6 +261,32 @@
               "of": "tools/procedure/check",
               "parameters": { "label": "High-head SI pump B running: yes", "variable": "running", "is true": true },
               "connected": ["../../../../plant/safety-injection-pump-b"]
+            },
+            "checks-03": {
+              "of": "tools/procedure/checks",
+              "parameters": { "label": "One of these", "one is enough": true },
+              "contains": {
+                "check-01": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "SI flow to cold leg A: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+                  "connected": ["../../../../../plant/safety-injection-header-to-cold-leg-a"]
+                },
+                "check-02": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "SI flow to cold leg B: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+                  "connected": ["../../../../../plant/safety-injection-header-to-cold-leg-b"]
+                },
+                "check-03": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "SI flow to cold leg C: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+                  "connected": ["../../../../../plant/safety-injection-header-to-cold-leg-c"]
+                },
+                "check-04": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "SI flow to cold leg D: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+                  "connected": ["../../../../../plant/safety-injection-header-to-cold-leg-d"]
+                }
+              }
             }
           }
         }

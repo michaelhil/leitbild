@@ -31,7 +31,7 @@ export type Word = {
 }
 export const localOf = (path: VariablePath | string): string => String(path).slice(String(path).indexOf('.') + 1)
 
-const wordOf = (said: Described, name: string): Word => {
+export const wordOf = (said: Described, name: string): Word => {
   const { unit } = said, warm = unit === 'degC' && said.quantity === 'temperature'
   return {
     name, said, ...(unit === 'degC' ? { unit: warm ? 'K' : 'dK' } : UNITS[unit] ?? { unit }),

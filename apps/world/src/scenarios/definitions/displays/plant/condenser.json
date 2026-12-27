@@ -411,11 +411,31 @@
       "mediumKind": "steam",
       "bindings": [{ "role": "flow", "ref": "turbine-stop-valve.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }]
       },
-      { "id": "turbine-exhaust-to-condenser", "mediumKind": "steam", "bindings": [] },
-      { "id": "condenser-to-condensate-pump-a", "mediumKind": "fluid", "bindings": [] },
-      { "id": "condensate-pump-a-to-feedwater-tank", "mediumKind": "fluid", "bindings": [] },
-      { "id": "condenser-to-condensate-pump-b", "mediumKind": "fluid", "bindings": [] },
-      { "id": "condensate-pump-b-to-feedwater-tank", "mediumKind": "fluid", "bindings": [] },
+      {
+      "id": "turbine-exhaust-to-condenser",
+      "mediumKind": "steam",
+      "bindings": [{ "role": "flow", "ref": "turbine-exhaust-to-condenser.flow", "quantity": "flow", "unit": "kg/s" }]
+      },
+      {
+      "id": "condenser-to-condensate-pump-a",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "condenser-to-condensate-pump-a.flow", "quantity": "flow", "unit": "kg/s" }]
+      },
+      {
+      "id": "condensate-pump-a-to-feedwater-tank",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "condensate-pump-a-to-feedwater-tank.flow", "quantity": "flow", "unit": "kg/s" }]
+      },
+      {
+      "id": "condenser-to-condensate-pump-b",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "condenser-to-condensate-pump-b.flow", "quantity": "flow", "unit": "kg/s" }]
+      },
+      {
+      "id": "condensate-pump-b-to-feedwater-tank",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "condensate-pump-b-to-feedwater-tank.flow", "quantity": "flow", "unit": "kg/s" }]
+      },
       {
       "id": "condenser-to-hotwell-reject-valve",
       "mediumKind": "fluid",
@@ -440,7 +460,12 @@
       "bindings": [{ "role": "flow", "ref": "circulating-water-pump.flow", "quantity": "flow", "unit": "kg/s" }],
       "auxiliary": true
       },
-      { "id": "condenser-to-cooling-water-discharge", "mediumKind": "fluid", "bindings": [], "auxiliary": true },
+      {
+      "id": "condenser-to-cooling-water-discharge",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "condenser-to-cooling-water-discharge.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
       {
       "id": "s0.edge",
       "mediumKind": "steam",

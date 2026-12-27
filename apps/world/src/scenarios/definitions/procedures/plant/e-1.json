@@ -54,7 +54,7 @@
         "does": ["SI signal SI-SIG active AND high-head SI pumps SI-PUMP-A / SI-PUMP-B running", "If SI not active and required, manually actuate SI"],
         "reads": {
           "list": [
-            { "label": "SI-SIG: Safety injection actuation signal (latched)" },
+            { "label": "SI-SIG: Safety injection actuation signal (latched)", "variable": "logic.safety-injection-actuated" },
             { "label": "SI-PUMP-A: High-head SI pump A status", "variable": "safety-injection-pump-a.ordered-running" },
             { "label": "SI-PUMP-B: High-head SI pump B status", "variable": "safety-injection-pump-b.ordered-running" }
           ]
@@ -287,8 +287,8 @@
         ],
         "reads": {
           "list": [
-            { "label": "TE-411-HOT: RCS loop 1 hot-leg temperature", "unit": "degC" },
-            { "label": "TE-411-COLD: RCS loop 1 cold-leg temperature", "unit": "degC" }
+            { "label": "TE-411-HOT: RCS loop 1 hot-leg temperature", "variable": "rcs-hot-leg-a.temperature", "unit": "K" },
+            { "label": "TE-411-COLD: RCS loop 1 cold-leg temperature", "variable": "rcs-cold-leg-a.temperature", "unit": "K" }
           ]
         }
       },

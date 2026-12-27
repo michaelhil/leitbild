@@ -425,10 +425,26 @@
       }
       ],
       "edges": [
-      { "id": "condenser-to-condensate-pump-a", "mediumKind": "fluid", "bindings": [] },
-      { "id": "condensate-pump-a-to-feedwater-tank", "mediumKind": "fluid", "bindings": [] },
-      { "id": "condenser-to-condensate-pump-b", "mediumKind": "fluid", "bindings": [] },
-      { "id": "condensate-pump-b-to-feedwater-tank", "mediumKind": "fluid", "bindings": [] },
+      {
+      "id": "condenser-to-condensate-pump-a",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "condenser-to-condensate-pump-a.flow", "quantity": "flow", "unit": "kg/s" }]
+      },
+      {
+      "id": "condensate-pump-a-to-feedwater-tank",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "condensate-pump-a-to-feedwater-tank.flow", "quantity": "flow", "unit": "kg/s" }]
+      },
+      {
+      "id": "condenser-to-condensate-pump-b",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "condenser-to-condensate-pump-b.flow", "quantity": "flow", "unit": "kg/s" }]
+      },
+      {
+      "id": "condensate-pump-b-to-feedwater-tank",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "condensate-pump-b-to-feedwater-tank.flow", "quantity": "flow", "unit": "kg/s" }]
+      },
       {
       "id": "turbine-generator-to-unit-aux-transformer",
       "mediumKind": "electric-ac",

@@ -396,25 +396,33 @@
       }
       ],
       "edges": [
-      { "id": "pressurizer-surge-line", "mediumKind": "fluid", "bindings": [] },
-      { "id": "rcs-hot-leg-a", "mediumKind": "fluid", "bindings": [] },
-      { "id": "rcs-cold-leg-a", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcp-a.flow", "quantity": "flow", "unit": "kg/s" }] },
-      { "id": "rcp-a-to-core", "mediumKind": "fluid", "bindings": [] },
-      { "id": "rcs-hot-leg-b", "mediumKind": "fluid", "bindings": [] },
-      { "id": "rcs-cold-leg-b", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcp-b.flow", "quantity": "flow", "unit": "kg/s" }] },
-      { "id": "rcp-b-to-core", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcp-b.flow", "quantity": "flow", "unit": "kg/s" }] },
-      { "id": "rcs-hot-leg-c", "mediumKind": "fluid", "bindings": [] },
-      { "id": "rcs-cold-leg-c", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcp-c.flow", "quantity": "flow", "unit": "kg/s" }] },
-      { "id": "rcp-c-to-core", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcp-c.flow", "quantity": "flow", "unit": "kg/s" }] },
-      { "id": "rcs-hot-leg-d", "mediumKind": "fluid", "bindings": [] },
-      { "id": "rcs-cold-leg-d", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcp-d.flow", "quantity": "flow", "unit": "kg/s" }] },
-      { "id": "rcp-d-to-core", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcp-d.flow", "quantity": "flow", "unit": "kg/s" }] },
+      {
+      "id": "pressurizer-surge-line",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "pressurizer-surge-line.flow", "quantity": "flow", "unit": "kg/s" }]
+      },
+      { "id": "rcs-hot-leg-a", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcs-hot-leg-a.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "rcs-cold-leg-a", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcs-cold-leg-a.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "rcp-a-to-core", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcp-a-to-core.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "rcs-hot-leg-b", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcs-hot-leg-b.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "rcs-cold-leg-b", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcs-cold-leg-b.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "rcp-b-to-core", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcp-b-to-core.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "rcs-hot-leg-c", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcs-hot-leg-c.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "rcs-cold-leg-c", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcs-cold-leg-c.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "rcp-c-to-core", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcp-c-to-core.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "rcs-hot-leg-d", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcs-hot-leg-d.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "rcs-cold-leg-d", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcs-cold-leg-d.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "rcp-d-to-core", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcp-d-to-core.flow", "quantity": "flow", "unit": "kg/s" }] },
       {
       "id": "s0.edge",
       "mediumKind": "fluid",
       "bindings": [
       { "role": "flow", "ref": "charging-pump.flow", "quantity": "flow", "unit": "kg/s" },
       { "role": "flow", "ref": "charging-pump-b.flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "safety-injection-header-to-cold-leg-a.flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "safety-injection-header-to-cold-leg-b.flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "safety-injection-header-to-cold-leg-c.flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "safety-injection-header-to-cold-leg-d.flow", "quantity": "flow", "unit": "kg/s" },
       { "role": "flow", "ref": "safety-accumulator-a.outlet-flow", "quantity": "flow", "unit": "kg/s" },
       { "role": "flow", "ref": "safety-accumulator-b.outlet-flow", "quantity": "flow", "unit": "kg/s" },
       { "role": "flow", "ref": "safety-accumulator-c.outlet-flow", "quantity": "flow", "unit": "kg/s" },
@@ -487,6 +495,8 @@
       { "label": "Intermediate-range startup rate · Core", "quantity": "log-rate", "unit": "DPM", "ref": "core.intermediate-range-startup-rate" },
       { "label": "Core fission power · Core", "quantity": "thermal-power", "unit": "MW", "ref": "core.power" },
       { "label": "Core thermal power · Core", "quantity": "thermal-power", "unit": "MW", "ref": "core.total-thermal-power" },
+      { "label": "RCS hot leg A temperature (Thot) · Core → SG A", "quantity": "temperature", "unit": "degC", "ref": "rcs-hot-leg-a.temperature" },
+      { "label": "RCS cold leg A temperature (Tcold) · SG A → RCP A", "quantity": "temperature", "unit": "degC", "ref": "rcs-cold-leg-a.temperature" },
       { "label": "Loop delta-T · dT channel A", "quantity": "temperature-difference", "unit": "degC", "ref": "delta-t-channel-a.delta-t" },
       {
       "label": "Primary loop flow · RCP A",
@@ -495,6 +505,8 @@
       "ref": "rcp-a.loop-flow",
       "limits": [{ "at": 2500, "says": "alarm low" }, { "at": 3000, "says": "trip low" }]
       },
+      { "label": "RCS hot leg B temperature (Thot) · Core → SG B", "quantity": "temperature", "unit": "degC", "ref": "rcs-hot-leg-b.temperature" },
+      { "label": "RCS cold leg B temperature (Tcold) · SG B → RCP B", "quantity": "temperature", "unit": "degC", "ref": "rcs-cold-leg-b.temperature" },
       { "label": "Loop delta-T · dT channel B", "quantity": "temperature-difference", "unit": "degC", "ref": "delta-t-channel-b.delta-t" },
       {
       "label": "Primary loop flow · RCP B",
@@ -503,6 +515,8 @@
       "ref": "rcp-b.loop-flow",
       "limits": [{ "at": 2500, "says": "alarm low" }, { "at": 3000, "says": "trip low" }]
       },
+      { "label": "RCS hot leg C temperature (Thot) · Core → SG C", "quantity": "temperature", "unit": "degC", "ref": "rcs-hot-leg-c.temperature" },
+      { "label": "RCS cold leg C temperature (Tcold) · SG C → RCP C", "quantity": "temperature", "unit": "degC", "ref": "rcs-cold-leg-c.temperature" },
       { "label": "Loop delta-T · dT channel C", "quantity": "temperature-difference", "unit": "degC", "ref": "delta-t-channel-c.delta-t" },
       {
       "label": "Primary loop flow · RCP C",
@@ -511,6 +525,8 @@
       "ref": "rcp-c.loop-flow",
       "limits": [{ "at": 2500, "says": "alarm low" }, { "at": 3000, "says": "trip low" }]
       },
+      { "label": "RCS hot leg D temperature (Thot) · Core → SG D", "quantity": "temperature", "unit": "degC", "ref": "rcs-hot-leg-d.temperature" },
+      { "label": "RCS cold leg D temperature (Tcold) · SG D → RCP D", "quantity": "temperature", "unit": "degC", "ref": "rcs-cold-leg-d.temperature" },
       { "label": "Loop delta-T · dT channel D", "quantity": "temperature-difference", "unit": "degC", "ref": "delta-t-channel-d.delta-t" },
       {
       "label": "Primary loop flow · RCP D",
@@ -519,6 +535,7 @@
       "ref": "rcp-d.loop-flow",
       "limits": [{ "at": 2500, "says": "alarm low" }, { "at": 3000, "says": "trip low" }]
       },
+      { "label": "Reactor trip", "quantity": "count", "unit": "1", "ref": "safety-function-subcriticality.checks-met" },
       {
       "label": "Rods on bottom · Core",
       "quantity": "state",

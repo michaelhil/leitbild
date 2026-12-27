@@ -1,0 +1,9 @@
+{
+  "form": "definition/1",
+  "name": "plant/read-out",
+  "means": "What the plant's own model works out and no part of the plant has. The engine of a unit moves all that are of it.",
+  "parameters": {
+    "which": { "means": "Which one it is, by its name in the plant's own model.", "sort": "text" },
+    "label": { "means": "What it is called where it is shown.", "sort": "text" }
+  }
+}

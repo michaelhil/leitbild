@@ -1178,23 +1178,43 @@
       }
       ],
       "edges": [
-      { "id": "pressurizer-surge-line", "mediumKind": "fluid", "bindings": [] },
-      { "id": "rcs-hot-leg-a", "mediumKind": "fluid", "bindings": [] },
-      { "id": "rcs-cold-leg-a", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcp-a.flow", "quantity": "flow", "unit": "kg/s" }] },
-      { "id": "rcp-a-to-core", "mediumKind": "fluid", "bindings": [] },
-      { "id": "rcs-hot-leg-b", "mediumKind": "fluid", "bindings": [] },
-      { "id": "rcs-cold-leg-b", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcp-b.flow", "quantity": "flow", "unit": "kg/s" }] },
-      { "id": "rcp-b-to-core", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcp-b.flow", "quantity": "flow", "unit": "kg/s" }] },
-      { "id": "rcs-hot-leg-c", "mediumKind": "fluid", "bindings": [] },
-      { "id": "rcs-cold-leg-c", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcp-c.flow", "quantity": "flow", "unit": "kg/s" }] },
-      { "id": "rcp-c-to-core", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcp-c.flow", "quantity": "flow", "unit": "kg/s" }] },
-      { "id": "rcs-hot-leg-d", "mediumKind": "fluid", "bindings": [] },
-      { "id": "rcs-cold-leg-d", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcp-d.flow", "quantity": "flow", "unit": "kg/s" }] },
-      { "id": "rcp-d-to-core", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcp-d.flow", "quantity": "flow", "unit": "kg/s" }] },
-      { "id": "feedwater-tank-to-main-feedwater-pump-a", "mediumKind": "fluid", "bindings": [] },
-      { "id": "feedwater-tank-to-main-feedwater-pump-b", "mediumKind": "fluid", "bindings": [] },
-      { "id": "main-feedwater-pump-a-to-header", "mediumKind": "fluid", "bindings": [] },
-      { "id": "main-feedwater-pump-b-to-header", "mediumKind": "fluid", "bindings": [] },
+      {
+      "id": "pressurizer-surge-line",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "pressurizer-surge-line.flow", "quantity": "flow", "unit": "kg/s" }]
+      },
+      { "id": "rcs-hot-leg-a", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcs-hot-leg-a.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "rcs-cold-leg-a", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcs-cold-leg-a.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "rcp-a-to-core", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcp-a-to-core.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "rcs-hot-leg-b", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcs-hot-leg-b.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "rcs-cold-leg-b", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcs-cold-leg-b.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "rcp-b-to-core", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcp-b-to-core.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "rcs-hot-leg-c", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcs-hot-leg-c.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "rcs-cold-leg-c", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcs-cold-leg-c.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "rcp-c-to-core", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcp-c-to-core.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "rcs-hot-leg-d", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcs-hot-leg-d.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "rcs-cold-leg-d", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcs-cold-leg-d.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "rcp-d-to-core", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcp-d-to-core.flow", "quantity": "flow", "unit": "kg/s" }] },
+      {
+      "id": "feedwater-tank-to-main-feedwater-pump-a",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "feedwater-tank-to-main-feedwater-pump-a.flow", "quantity": "flow", "unit": "kg/s" }]
+      },
+      {
+      "id": "feedwater-tank-to-main-feedwater-pump-b",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "feedwater-tank-to-main-feedwater-pump-b.flow", "quantity": "flow", "unit": "kg/s" }]
+      },
+      {
+      "id": "main-feedwater-pump-a-to-header",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "main-feedwater-pump-a-to-header.flow", "quantity": "flow", "unit": "kg/s" }]
+      },
+      {
+      "id": "main-feedwater-pump-b-to-header",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "main-feedwater-pump-b-to-header.flow", "quantity": "flow", "unit": "kg/s" }]
+      },
       {
       "id": "feedwater-header-to-control-valve-a",
       "mediumKind": "fluid",
@@ -1295,17 +1315,41 @@
       "mediumKind": "steam",
       "bindings": [{ "role": "flow", "ref": "turbine-stop-valve.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }]
       },
-      { "id": "turbine-exhaust-to-condenser", "mediumKind": "steam", "bindings": [] },
-      { "id": "condenser-to-condensate-pump-a", "mediumKind": "fluid", "bindings": [] },
-      { "id": "condensate-pump-a-to-feedwater-tank", "mediumKind": "fluid", "bindings": [] },
-      { "id": "condenser-to-condensate-pump-b", "mediumKind": "fluid", "bindings": [] },
-      { "id": "condensate-pump-b-to-feedwater-tank", "mediumKind": "fluid", "bindings": [] },
+      {
+      "id": "turbine-exhaust-to-condenser",
+      "mediumKind": "steam",
+      "bindings": [{ "role": "flow", "ref": "turbine-exhaust-to-condenser.flow", "quantity": "flow", "unit": "kg/s" }]
+      },
+      {
+      "id": "condenser-to-condensate-pump-a",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "condenser-to-condensate-pump-a.flow", "quantity": "flow", "unit": "kg/s" }]
+      },
+      {
+      "id": "condensate-pump-a-to-feedwater-tank",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "condensate-pump-a-to-feedwater-tank.flow", "quantity": "flow", "unit": "kg/s" }]
+      },
+      {
+      "id": "condenser-to-condensate-pump-b",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "condenser-to-condensate-pump-b.flow", "quantity": "flow", "unit": "kg/s" }]
+      },
+      {
+      "id": "condensate-pump-b-to-feedwater-tank",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "condensate-pump-b-to-feedwater-tank.flow", "quantity": "flow", "unit": "kg/s" }]
+      },
       {
       "id": "s0.edge",
       "mediumKind": "fluid",
       "bindings": [
       { "role": "flow", "ref": "charging-pump.flow", "quantity": "flow", "unit": "kg/s" },
       { "role": "flow", "ref": "charging-pump-b.flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "safety-injection-header-to-cold-leg-a.flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "safety-injection-header-to-cold-leg-b.flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "safety-injection-header-to-cold-leg-c.flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "safety-injection-header-to-cold-leg-d.flow", "quantity": "flow", "unit": "kg/s" },
       { "role": "flow", "ref": "safety-accumulator-a.outlet-flow", "quantity": "flow", "unit": "kg/s" },
       { "role": "flow", "ref": "safety-accumulator-b.outlet-flow", "quantity": "flow", "unit": "kg/s" },
       { "role": "flow", "ref": "safety-accumulator-c.outlet-flow", "quantity": "flow", "unit": "kg/s" },
@@ -1352,7 +1396,12 @@
       "bindings": [{ "role": "flow", "ref": "circulating-water-pump.flow", "quantity": "flow", "unit": "kg/s" }],
       "auxiliary": true
       },
-      { "id": "s8.edge", "mediumKind": "fluid", "bindings": [], "auxiliary": true }
+      {
+      "id": "s8.edge",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "condenser-to-cooling-water-discharge.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      }
       ]
       }
     },
@@ -1360,6 +1409,104 @@
       "means": "The values it writes, written by the same tool.",
       "is": {
       "list": [
+      {
+      "label": "Subcriticality (CSF)",
+      "quantity": "state",
+      "unit": "",
+      "ref": "safety-function-subcriticality.status",
+      "states": [
+      { "value": "green", "label": "GREEN" },
+      { "value": "yellow", "label": "YELLOW" },
+      { "value": "orange", "label": "ORANGE" },
+      { "value": "red", "label": "RED" },
+      { "value": "unknown", "label": "UNKNOWN" },
+      { "value": "not-monitored", "label": "NOT JUDGED" }
+      ]
+      },
+      {
+      "label": "Core cooling (CSF)",
+      "quantity": "state",
+      "unit": "",
+      "ref": "safety-function-core-cooling.status",
+      "states": [
+      { "value": "green", "label": "GREEN" },
+      { "value": "yellow", "label": "YELLOW" },
+      { "value": "orange", "label": "ORANGE" },
+      { "value": "red", "label": "RED" },
+      { "value": "unknown", "label": "UNKNOWN" },
+      { "value": "not-monitored", "label": "NOT JUDGED" }
+      ]
+      },
+      {
+      "label": "Heat sink (CSF)",
+      "quantity": "state",
+      "unit": "",
+      "ref": "safety-function-heat-sink.status",
+      "states": [
+      { "value": "green", "label": "GREEN" },
+      { "value": "yellow", "label": "YELLOW" },
+      { "value": "orange", "label": "ORANGE" },
+      { "value": "red", "label": "RED" },
+      { "value": "unknown", "label": "UNKNOWN" },
+      { "value": "not-monitored", "label": "NOT JUDGED" }
+      ]
+      },
+      {
+      "label": "RCS integrity (CSF)",
+      "quantity": "state",
+      "unit": "",
+      "ref": "safety-function-rcs-integrity.status",
+      "states": [
+      { "value": "green", "label": "GREEN" },
+      { "value": "yellow", "label": "YELLOW" },
+      { "value": "orange", "label": "ORANGE" },
+      { "value": "red", "label": "RED" },
+      { "value": "unknown", "label": "UNKNOWN" },
+      { "value": "not-monitored", "label": "NOT JUDGED" }
+      ]
+      },
+      {
+      "label": "Containment (CSF)",
+      "quantity": "state",
+      "unit": "",
+      "ref": "safety-function-containment.status",
+      "states": [
+      { "value": "green", "label": "GREEN" },
+      { "value": "yellow", "label": "YELLOW" },
+      { "value": "orange", "label": "ORANGE" },
+      { "value": "red", "label": "RED" },
+      { "value": "unknown", "label": "UNKNOWN" },
+      { "value": "not-monitored", "label": "NOT JUDGED" }
+      ]
+      },
+      {
+      "label": "RCS inventory (CSF)",
+      "quantity": "state",
+      "unit": "",
+      "ref": "safety-function-rcs-inventory.status",
+      "states": [
+      { "value": "green", "label": "GREEN" },
+      { "value": "yellow", "label": "YELLOW" },
+      { "value": "orange", "label": "ORANGE" },
+      { "value": "red", "label": "RED" },
+      { "value": "unknown", "label": "UNKNOWN" },
+      { "value": "not-monitored", "label": "NOT JUDGED" }
+      ]
+      },
+      {
+      "label": "Operating mode",
+      "quantity": "state",
+      "unit": "",
+      "ref": "logic.operating-mode",
+      "states": [
+      { "value": "Power operation", "label": "Power operation" },
+      { "value": "Startup", "label": "Startup" },
+      { "value": "Hot standby", "label": "Hot standby" },
+      { "value": "Hot shutdown", "label": "Hot shutdown" },
+      { "value": "Cold shutdown", "label": "Cold shutdown" },
+      { "value": "No declared mode holds", "label": "No declared mode holds" }
+      ]
+      },
       {
       "label": "Power-range neutron flux (reactor power) · Core",
       "quantity": "thermal-fraction",

@@ -51,7 +51,8 @@ const COMPARED = /(≥|≤|>|<) ?(\d+(?:\.\d+)?) ?(°F(?!\/)|%|psig)/g
 const SIGN = { '≥': '>=', '≤': '<=', '>': '>', '<': '<' } as const
 /** The limits in the words of a line of the reference procedures: only those with a sign, of something that is named right before. A value
  *  with "about" is not a limit; nor is one of a rate, or one that something is only to be done under. */
-export const limitsIn = (text: string): readonly Needs[] => {
+export const limitsIn = (text: string): readonly Needs[] => limitsSaid(text).map(ofEachLeg)
+const limitsSaid = (text: string): readonly Needs[] => {
   const found: Needs[] = []
   for (const clause of text.split(';')) for (let from = 0, match: RegExpExecArray | null; (match = COMPARED.exec(clause)) !== null; from = COMPARED.lastIndex) {
     const before = clause.slice(from, match.index), last = Math.max(0, before.lastIndexOf(', ')), near = [before.slice(last), before].find(part => /«/.test(part) || SUBJECTS.some(([word]) => word.test(part))) ?? ''
@@ -62,6 +63,13 @@ export const limitsIn = (text: string): readonly Needs[] => {
     found.push({ tag: named, is: { [WORD[SIGN[match[1] as keyof typeof SIGN]]]: +value.toPrecision(4) }, said: `${match[1]} ${match[2]} ${unit}` })
   }
   return found
+}
+/** The cold leg of each loop. The coldest of them is nothing the plant works out: it is at least so warm when each is, and at most when one is. */
+const COLD_LEGS = ['TE-411-COLD', 'TE-421-COLD', 'TE-431-COLD', 'TE-441-COLD']
+const ofEachLeg = (needs: Needs): Needs => {
+  if (!('tag' in needs) || needs.tag !== 'T-COLD') return needs
+  const each = COLD_LEGS.map(tag => ({ ...needs, tag }))
+  return needs.is['at least'] !== undefined || needs.is.above !== undefined ? { all: each } : { any: each }
 }
 /** For how long on end a way has to be so, in seconds, where its words say it. */
 export const holdsFor = (label: string): number => 60 * Number(/≥ ?(\d+) ?min/.exec(label)?.[1] ?? 0)

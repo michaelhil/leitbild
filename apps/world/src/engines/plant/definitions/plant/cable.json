@@ -1,0 +1,7 @@
+{
+  "form": "definition/1",
+  "name": "plant/cable",
+  "of": "plant/read-out",
+  "means": "A cable of the plant, from one part to another. Only those have a component of which no part tells whether they are live.",
+  "variables": { "energized": { "means": "Whether it is live.", "sort": "true or false" } }
+}

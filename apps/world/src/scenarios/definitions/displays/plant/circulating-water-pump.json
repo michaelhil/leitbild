@@ -363,7 +363,12 @@
       "bindings": [{ "role": "flow", "ref": "circulating-water-pump.flow", "quantity": "flow", "unit": "kg/s" }],
       "auxiliary": true
       },
-      { "id": "condenser-to-cooling-water-discharge", "mediumKind": "fluid", "bindings": [], "auxiliary": true },
+      {
+      "id": "condenser-to-cooling-water-discharge",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "condenser-to-cooling-water-discharge.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
       {
       "id": "turbine-generator-to-unit-aux-transformer",
       "mediumKind": "electric-ac",

@@ -10,6 +10,7 @@ import { compileProcessPlant } from '../../../plugins/process-plant/plant-compil
 import { createPwrReferencePlantDefinition } from '../../../plugins/process-plant/plant-definitions.ts'
 import { unitFaults } from '../../../scenarios/tools/units.ts'
 import { writtenAsText } from '../../../scenarios/tools/written-as-text.ts'
+import { READ_OUT, readOutsOf, variablesOfReadOuts } from '../read-outs.ts'
 import { alarmDefinitions } from './alarm-definitions.ts'
 import { definitionOf, kebab, localOf, ordersOf, PART, wordsOf, type Word } from '../words.ts'
 
@@ -64,9 +65,18 @@ export const definitions: readonly Definition[] = [
     }
   }),
   {
+    form, name: READ_OUT, means: 'What the plant\'s own model works out and no part of the plant has. The engine of a unit moves all that are of it.',
+    parameters: {
+      which: { means: 'Which one it is, by its name in the plant\'s own model.', sort: 'text' },
+      label: { means: 'What it is called where it is shown.', sort: 'text' },
+    },
+  },
+  ...Object.entries(variablesOfReadOuts(graph)).map(([name, { means, variables }]): Definition => ({ form, name, of: READ_OUT, means, variables })),
+  {
     form, name: 'plant/pwr', of: 'pwr/pwr',
     means: 'The plant of one unit with its parts, each a component of its own: pumps, valves, tanks, buses, breakers. Its engine computes all of them together. Fictional: for understanding and planning, not for operating a plant.',
-    contains: Object.fromEntries(graph.components.map((part): [string, Use] => [kebab(String(part.id)), { of: definitionOf(part), parameters: { part: String(part.id), label: part.label } }])),
+    contains: Object.fromEntries(graph.components.map((part): [string, Use] => [kebab(String(part.id)), { of: definitionOf(part), parameters: { part: String(part.id), label: part.label } }]).concat(
+      readOutsOf(plant).map(({ id, of, name, label, joins }): [string, Use] => [name, { of, parameters: { which: id, label }, ...(joins === undefined ? {} : { connected: joins }) }]))),
   },
   {
     form, name: 'plant/faults',
@@ -93,5 +103,5 @@ if (import.meta.main) {
   if (faults.length > 0) { console.error(faults.join('\n')); process.exit(1) }
   await rm(join(FOLDER, 'plant/part'), { recursive: true, force: true })
   for (const one of definitions) { const file = join(FOLDER, `${one.name}.json`); await mkdir(dirname(file), { recursive: true }); await writeFile(file, written(one)) }
-  console.log(`${definitions.length} definitions, ${graph.components.length} parts`)
+  console.log(`${definitions.length} definitions, ${graph.components.length} parts, ${readOutsOf(plant).length} beside them`)
 }

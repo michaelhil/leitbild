@@ -827,7 +827,12 @@
       "bindings": [{ "role": "flow", "ref": "aux-feedwater-turbine-steam-valve-c.inlet-flow", "quantity": "flow", "unit": "kg/s" }],
       "auxiliary": true
       },
-      { "id": "turbine-afw-pump-turbine-exhaust-to-atmosphere", "mediumKind": "steam", "bindings": [], "auxiliary": true },
+      {
+      "id": "turbine-afw-pump-turbine-exhaust-to-atmosphere",
+      "mediumKind": "steam",
+      "bindings": [{ "role": "flow", "ref": "turbine-afw-pump-turbine-exhaust-to-atmosphere.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
       {
       "id": "sg-b-steam-to-safety-valves-b",
       "mediumKind": "steam",

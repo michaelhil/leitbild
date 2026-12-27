@@ -1,0 +1,10 @@
+{
+  "form": "definition/1",
+  "name": "plant/logic",
+  "of": "plant/read-out",
+  "means": "What the plant's own logic says of the unit as a whole.",
+  "variables": {
+    "operating-mode": { "means": "The operating mode the unit is in. Not set: none that the plant knows.", "sort": "text" },
+    "safety-injection-actuated": { "means": "Whether safety injection was actuated and not reset, whatever runs of it.", "sort": "true or false" }
+  }
+}

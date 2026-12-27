@@ -11,12 +11,11 @@ import { createPwrReferencePlantDefinition } from '../../../plugins/process-plan
 import { procedureSources } from '../../../procedure-sources.ts'
 import { writtenAsText } from '../../../scenarios/tools/written-as-text.ts'
 import { binder } from '../../../views/display/tools/bind.ts'
-import { localOf, wordsOf } from '../../plant/words.ts'
 import { type Compare, type Needs, forbiddenFor, holdsFor, leftOutFor, limitsIn, needsOf, plainer } from './written.ts'
 
 const wiki = process.env.LEITBILD_KNOWLEDGE_REPOSITORY, FOLDER = join(import.meta.dir, '../../../scenarios/definitions/procedures'), SHELF = 'procedures/plant'
 if (wiki === undefined) throw new Error('Say where the wiki lies: LEITBILD_KNOWLEDGE_REPOSITORY=<its folder>')
-const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'unit' })), { graph } = plant, bind = binder(plant), words = wordsOf(graph)
+const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'unit' })), { graph } = plant, bind = binder(plant)
 const pages = await Promise.all(procedureSources[0]!.documentPaths!.map(async path => ({ path, read: parseProcedure(await Bun.file(join(wiki, path)).text()) })))
 const names = [...new Set(pages.filter(({ path }) => path.startsWith('archive/')).flatMap(({ read }) => [read.referencePlant ?? '', /(\S+)-style/.exec(read.appliesTo ?? '')?.[1] ?? '']))].filter(name => name !== '').flatMap(name => [name.toLowerCase(), name.charAt(0).toUpperCase() + name.slice(1)])
 const plain = plainer(leftOutFor(pages.find(({ read, path }) => path.startsWith('archive/') && read.referencePlant !== undefined)!.read.referencePlant!)), forbidden = forbiddenFor(names)
@@ -28,13 +27,20 @@ const human = (id: string): string => { const said = id.replaceAll('-', ' ').rep
 
 type Reading = { readonly label: string; readonly variable?: string; readonly unit?: string; readonly warm: boolean }
 const lacking = new Map<string, Set<string>>(), counted = { steps: 0, ways: 0, checked: 0, checks: 0, judged: 0, limits: [] as string[] }
+/** Tags of the procedures for what the plant's model has under another name: the same reading of the same part. */
+const SAME: { readonly [tag: string]: string } = {
+  ...Object.fromEntries(['A', 'B', 'C', 'D'].flatMap(loop => [[`ARV-${loop}`, `steamGeneratorReliefValve${loop}.effectivePositionFraction`], [`SI-CL-${loop}-FLOW`, `safety-injection-header-to-cold-leg-${loop.toLowerCase()}.flowKgPerS`]])),
+  'BLOCK-456A': 'pressurizer.blockValveEffectivePositionFraction', 'RT-PB': 'manualReactorTrip.pushbutton',
+}
+/** And those of what the plant's protection holds, which is no number of its model. */
+const HELD: { readonly [tag: string]: string } = { 'SI-ACTUATED': 'logic.safety-injection-actuated', 'SI-SIG': 'logic.safety-injection-actuated' }
 /** What a tag or a path of the plant's model reads, and where a component of the unit tells it. */
 const readingOf = (page: ParsedProcedure, name: string): Reading => {
-  if (name === 'T-COLD') { lacking.set(name, (lacking.get(name) ?? new Set()).add(page.procedureId)); return { label: 'T-COLD: Temperature of the coldest cold leg', warm: true } }
-  const tag = page.tags.find(({ id }) => id === name), binding = graph.signalBindingByTagId.get(name as never) ?? graph.signalBindingByPath.get(name as never) ?? (tag?.simPath === undefined ? undefined : graph.signalBindingByPath.get(tag.simPath as never) ?? graph.signalBindingByExternalRef.get(tag.simPath as never))
+  const tag = page.tags.find(({ id }) => id === name), binding = (name in SAME ? graph.signalBindingByPath.get(SAME[name] as never) : undefined) ?? graph.signalBindingByTagId.get(name as never) ?? graph.signalBindingByPath.get(name as never) ?? (tag?.simPath === undefined ? undefined : graph.signalBindingByPath.get(tag.simPath as never) ?? graph.signalBindingByExternalRef.get(tag.simPath as never))
+  if (name in HELD) return { label: tag === undefined ? `${name}: Safety injection actuated` : `${name}: ${plain(tag.description ?? name)}`, variable: HELD[name]!, warm: false }
   const variable = binding && bind.variableOf(String(binding.path)), label = tag === undefined ? (binding?.label ?? name) : `${name}: ${plain(tag.description ?? name)}`
   if (variable === undefined) lacking.set(name, (lacking.get(name) ?? new Set()).add(page.procedureId))
-  const part = binding && graph.components.find(({ id }) => String(binding.path).startsWith(`${id}.`)), word = part && words.get(part.kind)?.get(localOf(String(binding.path)))
+  const word = binding && bind.wordOf(String(binding.path))
   return { label, warm: binding?.unit === 'degC' && binding.quantity === 'temperature', ...(variable === undefined ? {} : { variable }), ...(word !== undefined ? { unit: word.unit ?? word.inWords ?? '' } : binding === undefined || binding.unit === 'boolean' ? {} : { unit: binding.unit }) }
 }
 
