@@ -19,7 +19,7 @@
   {#if named}<h2 title={held.name}>{calledIn(held, definition)}</h2>{/if}
   {#if loads === undefined}<p>{definition.means}</p><p class="quiet">This page has no panel “{visual.code}”.</p>
   {:else}
-    {#await loads then Panel}<Panel all={reach.all} definitions={reach.definitions} lines={reach.lines} time={reach.time} date={reach.date} may={reach.may} choose={reach.choose} {request} {hold} {held} {definition} {visual} follows={followed(visual, held)} />
+    {#await loads then Panel}<Panel all={reach.all} definitions={reach.definitions} lines={reach.lines} time={reach.time} date={reach.date} broken={reach.broken} may={reach.may} choose={reach.choose} {request} {hold} {held} {definition} {visual} follows={followed(visual, held)} />
     {:catch}<p class="wrong">The panel “{visual.code}” was not loaded. Load the page again.</p>{/await}
   {/if}
   {#if said?.done === false}<p class="wrong" role="alert">{saidBy(said)}</p>{/if}

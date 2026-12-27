@@ -22,7 +22,8 @@ h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
 .mark i { position: absolute; inset: -14px; pointer-events: none; }
 .mark i::before { content: ''; position: absolute; left: 50%; top: 0; translate: -50% 0; border: 6px solid transparent; border-top: 0; border-bottom: 9px solid var(--mark); }
 .mark.small { width: 16px; height: 16px; } .mark.small span { bottom: 16px; }
-.many .mark span { display: none; } .many .mark:hover span, .many .mark.pointed span { display: block; } .many .mark:hover { z-index: 1; }
+.many .mark:not(:hover, :focus-visible, .pointed) { width: 12px; height: 12px; border-width: 1px; } .many .mark:not(:hover, :focus-visible, .pointed) > * { display: none; }
+.many .mark:hover, .many .mark:focus-visible, .many .mark.pointed { z-index: 1; }
 .mark.pointed { outline: 3px solid #e0a100; outline-offset: 3px; }
 /* What several parts of the page and the panels use. */
 .rows { display: grid; gap: 2px; }

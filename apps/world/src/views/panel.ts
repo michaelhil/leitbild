@@ -24,6 +24,8 @@ export type Reach = {
   readonly time: number
   /** The day the scenario says, for `timeInWords`. */
   readonly date: string | undefined
+  /** Why nothing is told now: what is held is what was told last. Not set while the looks are open. */
+  readonly broken: string | undefined
   /** Whether an action, its own or one every component offers, may be requested of a component now. */
   may(component: string, action: string): boolean
   request(component: string, action: string, sent?: Named<Data>): Promise<Answer>

@@ -16,7 +16,8 @@
   import OwnSession from './OwnSession.svelte'
   import PanelOf from './PanelOf.svelte'
   import Roles from './Roles.svelte'
-  import { type Panel, type ToChange, calledIn, definitionOf, linesOf, onMap, opensFrom, panelIn, pointedAt, requestable, roleFor, seenBy, standing, unheard } from './shown.ts'
+  import { type Panel, type ToChange, calledIn, definitionOf, linesOf, onMap, opensAround, opensFrom, panelIn, pointedAt, requestable, roleFor, seenBy, standing, unheard } from './shown.ts'
+  import { mayChangeAll } from './who.ts'
 
   /** One session of any scenario: its map, its roles, the panels that stand by themselves, a card for the component that is chosen, and what was written down. */
   const { client, ais, session, from: asked, ground, goes }: {
@@ -27,7 +28,7 @@
   type Role = { readonly name: string; readonly of: string; readonly for: string; readonly most: number | undefined; readonly may: boolean }
   let roles = $state.raw<readonly Role[]>([]), watches = $state.raw<readonly Watch[]>([]), definitions = $state.raw<ReadonlyMap<string, Definition>>(new Map()), begun = $state(false)
   let near = $state.raw<readonly Watch[]>([])
-  let said = $state.raw<Answer>(), wrong = $state<string>(), chosen = $state<string>(), told = $state(0), place = $state<HTMLElement>(), drawn = $state.raw<ScenarioMap>(), change = $state.raw<ToChange>(), about = $state.raw<SessionForm>()
+  let said = $state.raw<Answer>(), wrong = $state<string>(), chosen = $state<string>(), told = $state(0), place = $state<HTMLElement>(), drawn = $state.raw<ScenarioMap>(), change = $state.raw<ToChange>(), about = $state.raw<SessionForm>(), scenario = $state<string>()
 
   const all = $derived((void told, seenBy(watches))), lines = $derived((void told, linesOf([...watches, ...near]))), shown = $derived(onMap(all, definitions))
   const time = $derived((void told, Math.max(0, ...watches.map(watch => watch.time)))), top = $derived(all.get('/')?.session ?? about)
@@ -37,13 +38,15 @@
   /** A look more for each panel whose lines the roles' own looks do not tell. As text, so that it is begun anew only when it is another. */
   const wanted = $derived((void told, JSON.stringify(unheard(own, watches))))
   const across = $derived([...own, ...(panel === undefined || stands ? [] : [panel])].filter(({ visual }) => visual.wide === true))
+  /** Who may set the speed, where this agent may not. */
+  const others = $derived(change?.may.includes('set') === true || scenario === undefined ? [] : mayChangeAll(definitions.get(scenario), roles, definitions))
   /** What the roles see that nothing else they see contains: where the list of components begins. */
   const outermost = $derived.by(() => { const inner = new Set([...all.values()].flatMap(held => held.contains)); return [...all.keys()].filter(name => !inner.has(name)) })
   const speeds = $derived([...new Set([0, 1, 10, 60, top?.speed ?? 1])].filter(speed => speed <= (top?.limits?.speed ?? Infinity)).sort((a, b) => a - b))
 
   /** `first`: the role whose panel it is given to; what is requested there is requested from that role where it may. */
   const reachFrom = (first?: string): Reach => ({
-    get all() { return all }, get definitions() { return definitions }, get lines() { return lines }, get time() { return time }, get date() { return top?.date },
+    get all() { return all }, get definitions() { return definitions }, get lines() { return lines }, get time() { return time }, get date() { return top?.date }, get broken() { return broken === undefined ? undefined : broken.why ?? 'the way to the server is lost' },
     may: (component, action) => (void told, roleFor(watches, component, action) !== undefined),
     request: async (component, action, sent) => {
       const role = roleFor(watches, component, action, first)
@@ -89,7 +92,7 @@
     watches = [...watches.filter(each => each.from !== from), answer]
     learnAll(), readdress()
     const role = answer.components.get(from)
-    if (opens && role?.of !== undefined) void client.definition(role.of).then(definition => { const at = opensFrom(role, definition); if (at !== undefined) drawn?.opensAt(at) })
+    if (opens && role?.of !== undefined) void client.definition(role.of).then(definition => { const at = opensFrom(role, definition) ?? opensAround(from, answer.components); if (at !== undefined) drawn?.opensAt(at) })
   }
   const begin = async (): Promise<void> => {
     const answer = await session.roles()
@@ -133,9 +136,13 @@
   // What may be done with the whole session is told in a look at "/", which is answered from every role (58).
   $effect(() => {
     let old = false
-    void Promise.all(watches.map(async ({ from }) => ({ from, seen: seenIn(await session.look(from, { component: '/' })) }))).then(looks => {
+    void Promise.all(watches.map(async ({ from }) => ({ from, seen: seenIn(await session.look(from, { component: '/' })) }))).then(async looks => {
+      // A role that does not see the whole is not told what it is of: the list of this agent's own sessions says it.
+      const its = looks.length === 0 || looks.some(({ seen }) => seen?.of !== undefined) ? undefined : mineIn(await client.mine()).sessions.find(each => each.name === session.name)?.scenario
       if (old) return
-      about = looks.find(({ seen }) => seen?.session !== undefined)?.seen?.session
+      const whole = looks.find(({ seen }) => seen?.session !== undefined)?.seen
+      about = whole?.session, scenario = whole?.of ?? its
+      learn(scenario)
       const { from, seen } = looks.find(each => (each.seen?.['may be changed']?.length ?? 0) > 0) ?? {}
       change = from === undefined ? undefined : { from, may: seen?.['may be changed'] ?? [] }
     })
@@ -150,6 +157,7 @@
       {#if change?.may.includes('set')}<label>Speed <select value={String(top?.speed ?? 1)} onchange={event => setSpeed(Number(event.currentTarget.value))}>{#each speeds as speed (speed)}<option value={String(speed)}>{speed === 0 ? 'stands' : `× ${speed}`}</option>{/each}</select></label>
       {:else if top !== undefined}<span class="quiet">{top.speed === 0 ? 'stands' : `× ${top.speed}`}</span>{/if}
     </header>
+    {#if top !== undefined && others.length > 0}<p class="quiet">{top.speed === 0 ? 'Time stands. ' : ''}The speed is set from {others.map(({ name, label }) => (label === name ? name : `“${label}” (${name})`)).join(' or ')}.</p>{/if}
     {#if (top?.['runs at'] ?? 0) < (top?.speed ?? 0) && top?.['runs at'] !== undefined}<p class="quiet">It runs at × {top['runs at']}: the engines compute no faster.</p>{/if}
     {#if broken !== undefined}<p class="wrong" role="alert">Not told anything now: {broken.why}. Trying again.</p>{/if}
     {#if wrong !== undefined}<p class="wrong" role="alert">{wrong}</p>{/if}

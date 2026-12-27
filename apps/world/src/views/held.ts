@@ -3,7 +3,8 @@
 
 import type { Named, Seen, Use } from '@leitbild/scenario'
 
-/** Whether two data say the same: the order of names carries no meaning. The package has it as `same`, and does not give it out. */
+// GOES WITH 4p: the package gives out `same`; then this one goes, and who reads it here reads it there.
+/** Whether two data say the same: the order of names carries no meaning. */
 export const same = (a: unknown, b: unknown): boolean => {
   if (a === b) return true
   if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null || Array.isArray(a) !== Array.isArray(b)) return false
