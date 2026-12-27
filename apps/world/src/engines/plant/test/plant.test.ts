@@ -19,7 +19,7 @@ test('the definitions of the parts are those the tool writes from the plant, eac
   expect(own).toHaveLength(parts.length + 7)
   // All of them are of the one that the engine of a unit moves; one with a controller is of the one without.
   expect(own.filter(one => one.name.startsWith('plant/part/') && !['plant/part', one.name.replace(' with controller', '')].includes(one.of!))).toEqual([])
-  expect(own.find(one => one.name === 'plant/unit')!.engine!.moves).toContain('plant/part')
+  for (const base of ['plant/part', 'plant/read-out']) expect(own.find(one => one.name === 'plant/unit')!.engine!.moves).toContain(base)
   expect(own.flatMap(one => [...checkDefinition(one).faults ?? [], ...unitFaults(units, one)])).toEqual([])
 })
 
@@ -59,6 +59,24 @@ test('the plant computes the same numbers as when it is driven by itself, a seco
   expect(await at('/unit/plant/core')).toMatchObject({ power: value('core.powerMw'), reactivity: value('core.reactivityPcm') })
   expect(await at('/unit/plant/rcp-b')).toMatchObject({ flow: value('rcpB.flowKgPerS') })
   expect(await at('/unit/plant/sg-a')).toMatchObject({ level: value('sgA.levelPercent'), pressure: value('sgA.pressureMPa') })
+}, 30_000)
+
+test('what goes through a pipe, whether a cable is live, how the safety functions stand and the operating mode are read of the plant', async () => {
+  const { act, look, pass, at } = await start(definitions), plant = '/unit/plant'
+  await pass(5)
+  const hot = (await at(`${plant}/rcs-hot-leg-a`)).temperature as number
+  expect(hot).toBeGreaterThan((await at(`${plant}/rcs-cold-leg-a`)).temperature as number); expect(hot).toBeGreaterThan(590)
+  expect(await at(`${plant}/inverter-a-to-controls-load-a`)).toEqual({ energized: true })
+  expect(await at(`${plant}/logic`)).toEqual({ 'operating-mode': 'Power operation', 'safety-injection-actuated': false })
+  expect(await at(`${plant}/safety-function-subcriticality`)).toMatchObject({ status: 'not-monitored', procedure: null })
+  expect(await at(`${plant}/safety-function-heat-sink`)).toMatchObject({ status: 'green' })
+  // A leak that was put in is not told, only what follows from it.
+  await act('/unit/faults', 'leak', { pipe: 'rcp-a-to-core', area: 0.5 }); await pass(60)
+  expect(Object.keys(await at(`${plant}/rcp-a-to-core`)).sort()).toEqual(['flow', 'pressure', 'pressure-drop', 'temperature'])
+  expect(await at(`${plant}/logic`)).toMatchObject({ 'operating-mode': expect.not.stringContaining('Power'), 'safety-injection-actuated': true })
+  expect((await at(`${plant}/safety-injection-header-to-cold-leg-b`)).flow as number).toBeGreaterThan(0)
+  expect(await at(`${plant}/safety-function-subcriticality`)).toMatchObject({ status: expect.not.stringContaining('not-monitored'), why: expect.any(String) })
+  expect(await look('/')).not.toHaveProperty('faults')
 }, 30_000)
 
 test('what the plant does not allow is refused in its own words, and orders that wait are judged together', async () => {

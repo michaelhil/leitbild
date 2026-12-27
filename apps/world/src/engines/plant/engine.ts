@@ -15,6 +15,7 @@ import { processPlantRuntimeStateSchema, runtimeStateEntryFor, type ProcessPlant
 import { ALARMS, tellAlarms } from '../alarms.ts'
 import { ALARM, alarmsOf, type Answered, CAUSES } from './alarms.ts'
 import { BAY, bayOf } from './bay.ts'
+import { READ_OUT, readOutsNow, readOutsOf } from './read-outs.ts'
 import { type Slow, slowOrder } from './slow-orders.ts'
 import { definitionOf, localOf, ordersOf, PART, wordsOf } from './words.ts'
 import { SUMMARY, summed } from './summary.ts'
@@ -56,17 +57,18 @@ export const engine: EngineCode = started => orRefuse(() => {
     return typeof role === 'string' ? [[String(parameters.alarm), role] as const] : []
   })))
   const partOf = new Map(graph.components.map(part => [String(part.id), part])), orders = new Map(graph.components.map(part => [String(part.id), ordersOf(part)]))
+  const readOuts = new Map(readOutsOf(plant).map(one => [one.id, one])), readOut = readOutsNow(unit)
 
   /** The component of each part of the plant. The plant's model fixes its parts: one that is missing, twice there or not known is refused. */
   type Parts = {
-    readonly parts: ReadonlyMap<string, string>; readonly alarms: ReadonlyMap<string, string>; readonly bay: string | undefined
+    readonly parts: ReadonlyMap<string, string>; readonly alarms: ReadonlyMap<string, string>; readonly readOuts: ReadonlyMap<string, string>; readonly bay: string | undefined
     /** The alarms, the trips and their lists as they were read, by name: of them only the variables change. */
     readonly listed: ReadonlyMap<string, ReadComponent>
     /** What tells of the unit as a whole, each with what of these it is. */
     readonly sums: readonly (readonly [name: string, of: string])[]
   }
   const readParts = (read: Read): Parts => {
-    const now = saidOf(read), found = new Map<string, string>(), told = new Map<string, string>(), sums: [string, string][] = [], listed = new Map<string, ReadComponent>()
+    const now = saidOf(read), found = new Map<string, string>(), told = new Map<string, string>(), beside = new Map<string, string>(), sums: [string, string][] = [], listed = new Map<string, ReadComponent>()
     let bay: string | undefined
     if (now.loops !== said.loops || now.start !== said.start) throw new Error('its loops and its operating point are read when the unit begins')
     for (const name of read.moves) {
@@ -80,18 +82,23 @@ export const engine: EngineCode = started => orRefuse(() => {
       const sum = here.ofs.find(of => Object.hasOwn(SUMMARY, of))
       if (sum !== undefined) sums.push([name, sum])
       if (here.ofs.includes(BAY)) bay ??= name
+      if (here.ofs.includes(READ_OUT)) {
+        const id = String(here.parameters.which), one = readOuts.get(id)
+        if (one === undefined || beside.has(id) || !here.ofs.includes(one.of)) throw new Error(`${name} is "${id}", and the plant has ${beside.has(id) ? 'it once' : 'none of that name and sort'}`)
+        beside.set(id, name)
+      }
       if (!here.ofs.includes(PART)) continue
       const id = String(here.parameters.part), part = partOf.get(id)
       if (part === undefined || here.ofs.find(of => of.startsWith(`${PART}/`)) !== definitionOf(part)) throw new Error(`${name} is "${id}", and the plant has no such part of this sort`)
       if (found.has(id)) throw new Error(`${name} and ${found.get(id)} are the same part "${id}"`)
       found.set(id, name)
     }
-    const missing = [...[...partOf.keys()].filter(id => !found.has(id)), ...[...alarms.rules.keys()].filter(id => !told.has(id))]
-    if (missing.length > 0) throw new Error(`the plant's model has parts or alarms that are not here: ${missing.slice(0, 5).join(', ')}${missing.length > 5 ? ` and ${missing.length - 5} more` : ''}`)
-    return { parts: found, alarms: told, bay, listed, sums }
+    const missing = [...[...partOf.keys()].filter(id => !found.has(id)), ...[...alarms.rules.keys()].filter(id => !told.has(id)), ...[...readOuts.keys()].filter(id => !beside.has(id))]
+    if (missing.length > 0) throw new Error(`the plant's model has parts, lines, safety functions or alarms that are not here: ${missing.slice(0, 5).join(', ')}${missing.length > 5 ? ` and ${missing.length - 5} more` : ''}`)
+    return { parts: found, alarms: told, readOuts: beside, bay, listed, sums }
   }
   /** The parts are read when the unit begins and when the session has changed its components, which it says by a computing in which no time
-   *  passes. In between they are the same: 290 components are not read again for every second. */
+   *  passes. In between they are the same: 360 components are not read again for every second. */
   let known: { readonly moves: readonly string[]; readonly parts: Parts } | undefined
   const partsIn = (read: Read, anew = false): Parts => {
     if (anew || known === undefined || known.moves.length !== read.moves.length || known.moves.some((name, i) => name !== read.moves[i])) known = { moves: read.moves, parts: readParts(read) }
@@ -128,7 +135,7 @@ export const engine: EngineCode = started => orRefuse(() => {
   }
 
   /** What the plant computed, as variables; and what is ordered shows as ordered at once, before anything follows from it. */
-  const variablesOf = ({ parts, alarms: named, bay: bayName, listed, sums }: Parts, waits: readonly Waits[], tried = false): Variables => {
+  const variablesOf = ({ parts, alarms: named, readOuts: beside, bay: bayName, listed, sums }: Parts, waits: readonly Waits[], tried = false): Variables => {
     const told = tellingOf(tried)
     const ordered = ordersIn(waits), slow = slowIn(ordered), now = new Map(ordered.filter(order => order.over === undefined).map(order => [order.path, order.to]))
     const out: { [name: string]: Named<Data> } = {}
@@ -142,6 +149,8 @@ export const engine: EngineCode = started => orRefuse(() => {
       }
       out[name] = { ...said, ...told(name, { 'slow-orders': Object.keys(slowly).length === 0 ? null : slowly }) }
     }
+    const readNow = readOut()
+    for (const [id, name] of beside) out[name] = readNow.get(id)!
     const answered = answeredIn(waits), each = alarms.each(answered, alarms.with(answered))
     for (const [id, name] of named) out[name] = told(name, each.get(id)!)
     // The lists say of them what every list of alarms says.
@@ -151,7 +160,7 @@ export const engine: EngineCode = started => orRefuse(() => {
   }
 
   const parts = partsIn(started)
-  if (!carried && ([...parts.parts.values()].some(name => Object.values(started.component(name)!.variables).some(x => x !== null && x !== undefined))
+  if (!carried && ([...parts.parts.values(), ...parts.readOuts.values()].some(name => Object.values(started.component(name)!.variables).some(x => x !== null && x !== undefined))
     || [...parts.alarms.values()].some(name => { const { times, standing } = started.component(name)!.variables; return times !== 0 || standing === true })))
     throw new Error('variables of its parts are said, and not what the plant carries: it can go on only from a whole that it gave itself')
 

@@ -4,7 +4,7 @@
   "means": "One unit of a pressurised water reactor plant with the code that works out its reactor, its loops, its turbine and its safety systems. Fictional: for understanding and planning, not for operating a plant.",
   "engine": {
     "code": "plant",
-    "moves": ["plant/pwr", "plant/part", "plant/reactor", "plant/steam", "plant/power", "plant/safety", "plant/faults", "plant/alarm", "plant/alarms", "plant/protection", "grid/bay"]
+    "moves": ["plant/pwr", "plant/part", "plant/read-out", "plant/reactor", "plant/steam", "plant/power", "plant/safety", "plant/faults", "plant/alarm", "plant/alarms", "plant/protection", "grid/bay"]
   },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Unit" },
