@@ -10,5 +10,6 @@
     "public": { "means": "Seen by every side", "is": false, "known": { "class": "unsourced" } },
     "detect-range": { "means": "Detection range", "is": 4000, "unit": "m", "known": { "class": "unsourced" } },
     "identify-range": { "means": "Identification range", "is": 800, "unit": "m", "known": { "class": "unsourced" } }
-  }
+  },
+  "contains": { "crew": null }
 }

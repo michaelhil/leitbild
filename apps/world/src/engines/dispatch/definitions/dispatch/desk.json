@@ -1,0 +1,19 @@
+{
+  "form": "definition/1",
+  "name": "dispatch/desk",
+  "means": "A desk from which units are sent to calls. The scenario says which calls and units it sees and which it may send.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Dispatch desk" },
+    "opens": {
+      "sort": "data",
+      "means": "How a map or a 3D view opens from here: \"lon\", \"lat\" and \"up\", the height in metres it is seen from. Not set: the view decides."
+    }
+  },
+  "role": { "for": ["person", "ai"], "sees": ["."], "requests": ["."] },
+  "visuals": {
+    "map": { "shows": { "opens": "opens" } },
+    "3d": { "shows": { "opens": "opens" } },
+    "text": { "shows": { "label": "label" } },
+    "panel": { "code": "desk", "opens": "by itself", "wide": true }
+  }
+}

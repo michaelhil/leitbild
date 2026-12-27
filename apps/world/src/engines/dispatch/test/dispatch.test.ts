@@ -1,0 +1,70 @@
+import { expect, test } from 'bun:test'
+import { scenario, start } from './tried.ts'
+
+const TRUCK = { of: 'supply-run/payload-truck', at: { lon: 11.38, lat: 59.13 }, parameters: { label: 'Truck', payload: 800 } }
+const CALLS = { of: 'dispatch/calls', contains: { kitchen: { of: 'supply-run/supply', at: { lon: 11.39, lat: 59.13 }, parameters: { label: 'Kitchen' } } } }
+
+test('a unit is sent to a call, drives there, works there, and the call is closed', async () => {
+  const { session, act, look, at } = await start(scenario({ truck: TRUCK, calls: CALLS }))
+  expect((await look('/')).faults).toBeUndefined()
+  expect(await at('/truck')).toMatchObject({ does: 'available', "goes at": 0 })
+  expect(await at('/calls/kitchen')).toMatchObject({ does: 'waits', 'came in': 0 })
+  expect(await act('/calls/kitchen', 'suggest')).toMatchObject({ done: true, tells: { units: [{ name: '/truck' }], covered: 1, needed: 1 } })
+  expect(await act('/calls/kitchen', 'send', { units: ['/truck'] })).toMatchObject({ done: true })
+  await session.pass(60)
+  const under = await at('/truck')
+  expect(under).toMatchObject({ call: '/calls/kitchen' })
+  const seen = new Set<string>()
+  for (let time = 60; time < 900; time += 10) { await session.pass(10); seen.add(`${(await at('/truck')).does}/${(await at('/calls/kitchen')).does}`) }
+  expect([...seen]).toContain('on-task/units there')
+  expect(await at('/calls/kitchen')).toMatchObject({ does: 'closed' })
+})
+
+test('what is refused leaves everything as it was, and says what to do instead', async () => {
+  const { act, look, session } = await start(scenario({ truck: TRUCK, calls: { ...CALLS, contains: { ...CALLS.contains, school: { of: 'supply-run/supply', at: { lon: 11.4, lat: 59.14 }, parameters: { label: 'School' } } } } }))
+  await act('/calls/kitchen', 'send', { units: ['/truck'] })
+  await session.pass(30)
+  const now = async () => JSON.stringify([await look('/truck'), await look('/calls/school')].map(({ seen }) => seen)), was = await now()
+  const refused = [
+    await act('/calls/school', 'send', { units: ['/truck'] }), await act('/calls/school', 'send', { units: ['/truck'], when: 'now', drops: '/calls/school' }), await act('/truck', 'order', {}),
+    await act('/truck', 'order', { to: ['/dispatch'] }), await act('/truck', 'drive', { at: { lon: 11.38, lat: 59.13 } }), await act('/calls/school', 'set kind', { kind: 'flood' }), await act('/truck', 'engage', { contact: 1 }),
+    await act('/calls/school', 'set', { parameters: { priority: 'P9' } }), await act('/truck', 'set', { parameters: { 'speed-factor': 9 } }),
+  ]
+  for (const answer of refused) expect(answer).toMatchObject({ done: false, why: expect.any(String), instead: expect.any(String) })
+  // What is only tried is answered and not done.
+  expect(await session.request('person one', { from: '/desk', component: '/truck', action: 'recall', tried: true })).toMatchObject({ done: true })
+  expect(await now()).toBe(was)
+  expect(await act('/calls/school', 'send', { units: ['/truck'], when: 'after' })).toMatchObject({ done: true })
+  expect((await look('/truck')).seen?.variables?.plan).toMatchObject({ list: [{ to: 'Kitchen', 'under way': true }, { to: 'School', 'under way': false }] })
+  expect(await act('/truck', 'undo')).toMatchObject({ done: true })
+  expect((await look('/truck')).seen?.variables?.plan).toMatchObject({ list: [{ to: 'Kitchen' }] })
+})
+
+test('a unit is driven by hand by its crew only, and goes on by itself when the crew leaves', async () => {
+  const { act, at, session, take } = await start(scenario({ truck: TRUCK, calls: CALLS }))
+  await act('/calls/kitchen', 'send', { units: ['/truck'] })
+  await session.pass(20)
+  expect(await take('/truck/crew')).toMatchObject({ done: true })
+  const { at: from } = await at('/truck') as { at: { lon: number; lat: number } }
+  const sent = { at: { lon: from.lon, lat: from.lat + 0.001 }, speed: 9 }
+  expect(await act('/truck', 'drive', sent, '/desk')).toMatchObject({ done: false })
+  expect(await act('/truck', 'drive', sent, '/truck/crew')).toMatchObject({ done: true })
+  expect(await at('/truck')).toMatchObject({ 'by hand': true, stopped: true, 'goes at': 9, at: { lat: from.lat + 0.001 } })
+  expect(await act('/truck', 'drive', { ...sent, at: { lon: 11.8, lat: 59.9 } }, '/truck/crew')).toMatchObject({ done: false })
+  await session.request('person one', { component: '/truck/crew', action: 'leave' })
+  await session.pass(5)
+  expect(await at('/truck')).toMatchObject({ 'by hand': false, stopped: false, does: 'en-route', call: '/calls/kitchen' })
+})
+
+test('ice and fog where a unit is slow it down', async () => {
+  const drive = async (weather: Record<string, number>) => {
+    const { act, at, session } = await start(scenario({ weather: { of: 'weather/weather', parameters: weather }, truck: { ...TRUCK, contains: { weather: { of: 'weather/probe' } } }, calls: CALLS }))
+    await act('/calls/kitchen', 'send', { units: ['/truck'] })
+    await session.pass(20)
+    return at('/truck')
+  }
+  const clear = await drive({}), fog = await drive({ visibility: 150 })
+  expect(clear['slowed by']).toBeUndefined()
+  expect(fog['slowed by']).toEqual(expect.any(String))
+  expect(fog['goes at'] as number).toBeLessThan(clear['goes at'] as number)
+})

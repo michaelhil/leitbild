@@ -1,0 +1,111 @@
+{
+  "form": "definition/1",
+  "name": "dispatch/unit",
+  "means": "Something that can be sent to a call, or a site that receives what others carry.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Dispatch unit" },
+    "icon": { "means": "Map icon", "sort": "text" },
+    "tags": { "means": "Tags", "sort": ["text"] },
+    "public": { "means": "Seen by every side", "sort": "true or false" },
+    "mobility-mode": { "means": "How it moves: road or direct", "sort": "text" },
+    "speed-factor": { "means": "Speed on roads, as a share of the road's own speed", "sort": "number", "unit": "1" },
+    "speed": { "means": "Speed in a straight line", "sort": "number", "unit": "m/s" },
+    "mobilize-time": { "means": "Time from alert to moving", "sort": "number", "unit": "s" },
+    "provides": { "means": "Services it brings", "sort": ["text"] },
+    "on-scene-time": { "means": "Time spent at a task", "sort": "number", "unit": "s" },
+    "carry-capacity": { "means": "Loads it carries at once", "sort": "number", "unit": "count" },
+    "carry-classes": { "means": "Load classes it carries", "sort": ["text"] },
+    "accepts": { "means": "Load classes it receives", "sort": ["text"] },
+    "slots": { "means": "Loads it receives at once", "sort": "number", "unit": "count" },
+    "handover-time": { "means": "Time to hand over one load", "sort": "number", "unit": "s" },
+    "accepting": { "means": "Whether it receives loads", "sort": "true or false" },
+    "detect-range": { "means": "Detection range", "sort": "number", "unit": "m" },
+    "identify-range": { "means": "Identification range", "sort": "number", "unit": "m" },
+    "signature-factor": { "means": "How far it is seen, as a share of a sensor's range", "sort": "number", "unit": "1" },
+    "halted-factor": { "means": "Share of that while halted", "sort": "number", "unit": "1" },
+    "conceal-after": { "means": "Time standing still before it counts as halted", "sort": "number", "unit": "s" },
+    "fired-factor": { "means": "Multiple of that after firing", "sort": "number", "unit": "1" },
+    "weapon-range": { "means": "Weapon range", "sort": "number", "unit": "m" },
+    "fire-rate": { "means": "Fire it adds to its target, as a multiple of one fire-second per second engaged", "sort": "number", "unit": "1" },
+    "targets": { "means": "Tags it may fire on", "sort": ["text"] },
+    "step-fire-time": { "means": "Fire it takes before it is damaged", "sort": "number", "unit": "s" },
+    "deliver-rule": { "means": "Where it takes its loads", "sort": "text" },
+    "return-after-idle": { "means": "Idle time before it returns to base", "sort": "number", "unit": "s" },
+    "rules-of-engagement": { "means": "Rules of engagement", "sort": "text" },
+    "withdraw-when-damaged": { "means": "Withdraws when damaged", "sort": "true or false" },
+    "described-by": { "means": "The shared component that shows it, by the name of its definition.", "sort": "text" },
+    "lexicon": { "means": "Its own words for what it does, by what they stand for.", "sort": "data" },
+    "on-step-lost": {
+      "means": "The call that comes in when it is hit: its definition (\"call\"), its \"label\", \"icon\" and \"priority\", and how many of each kind of load wait there (\"loads\").",
+      "sort": "data"
+    },
+    "base": { "means": "Where it returns to (\"lon\", \"lat\"). Not set: where it was taken in.", "sort": "data" }
+  },
+  "variables": {
+    "does": {
+      "means": "What it does now.",
+      "sort": "text",
+      "one of": ["available", "mobilizing", "en-route", "on-task", "transporting", "at-site", "returning", "holding", "destroyed"],
+      "is": "available"
+    },
+    "since": { "sort": "number", "unit": "s", "means": "The time since which it does that." },
+    "alerts": { "sort": ["text"], "means": "What is wrong with it or its orders." },
+    "call": { "sort": "name", "means": "The call it is sent to or is at." },
+    "site": { "sort": "name", "means": "The site it brings its load to or is at." },
+    "plan": {
+      "sort": "data",
+      "means": "Where it goes, in order, under \"list\": each stop with its \"id\", what it is (\"does\"), where \"to\", its \"lon\" and \"lat\", and whether it is \"under way\"."
+    },
+    "way": { "sort": "data", "means": "The way it goes now, as points." },
+    "goes at": { "sort": "number", "unit": "m/s", "means": "How fast it goes." },
+    "heading": { "sort": "number", "unit": "deg", "means": "Where it goes, from true north." },
+    "arrives at": { "sort": "number", "unit": "s", "means": "The time at which it will be where it goes now, as things are." },
+    "free at": { "sort": "number", "unit": "s", "means": "The time at which it will be done with its call, as things are." },
+    "slowed by": { "sort": "text", "means": "What on its way slows it." },
+    "load": { "sort": "data", "means": "What it carries, by kind." },
+    "received": { "sort": "data", "means": "What was brought to it, by kind." },
+    "condition": { "sort": "text", "one of": ["healthy", "damaged", "destroyed"], "means": "Whether it was hit." },
+    "stopped": { "sort": "true or false", "means": "Whether it was told to stand where it is. It keeps its plan." },
+    "by hand": { "sort": "true or false", "means": "Whether its crew drives it by hand." },
+    "fires": { "sort": "text", "one of": ["hold", "return-fire", "free"], "means": "When it fires." },
+    "fires at": { "sort": "number", "means": "The number of the contact it was told to fire at." },
+    "last order": { "sort": "data", "means": "What it was told last: \"by\" whom, \"what\", the \"time\", and \"why\" where that was said." }
+  },
+  "actions": {
+    "order": {
+      "means": "Give it a plan. If it is free, that begins now; if it is busy, \"when\" says when.",
+      "with": {
+        "to": { "sort": ["name"], "means": "Calls and sites it goes to, in this order." },
+        "stops": { "sort": "data", "means": "Points it goes to, under \"list\", in this order: each with \"lon\" and \"lat\". They come after what \"to\" names." },
+        "when": { "sort": "text", "one of": ["now", "after"], "means": "Needed where it is busy: \"after\" puts this behind what it does now, \"now\" drops that." },
+        "drops": { "sort": "name", "means": "With \"now\": the call it drops, which is the one it is at or on its way to." }
+      }
+    },
+    "recall": { "means": "Send it back to its base. Its plan is dropped." },
+    "undo": { "means": "Take its last order back, as long as nothing of it was carried out." },
+    "remove stop": { "means": "Take one stop out of its plan.", "with": { "stop": { "sort": "text", "means": "The \"id\" of the stop in \"plan\"." } } },
+    "halt": { "means": "Tell it to stand where it is. It keeps its plan." },
+    "go on": { "means": "Let it go on after it was told to stand." },
+    "drive": {
+      "means": "Drive it by hand, from the role of its crew: say where it is now and how fast it goes. Hold the request open and send it again as it moves. When it ends, or the crew leaves, the unit goes on by itself.",
+      "with": {
+        "at": { "sort": "data", "means": "Where it is now: \"lon\" and \"lat\", at most a kilometre from its last place." },
+        "speed": { "sort": "number", "unit": "m/s", "limits": [0, 300], "means": "How fast it goes." }
+      }
+    },
+    "may fire": {
+      "means": "Say when it fires: \"hold\" is never, \"return-fire\" only at what fired within the last minute, \"free\" at whatever it may.",
+      "with": { "when": { "sort": "text", "one of": ["hold", "return-fire", "free"], "means": "When it fires." } }
+    },
+    "engage": {
+      "means": "Name the contact it is to fire at first.",
+      "with": { "contact": { "sort": "number", "means": "The \"number\" of a contact of its side whose sort is known." } }
+    }
+  },
+  "visuals": {
+    "map": { "shows": { "symbol": "icon", "label": "label", "heading": "heading", "line": "way" }, "colour": "#1f6f8b" },
+    "text": { "shows": { "label": "label", "does": "does", "call": "call", "arrives at": "arrives at" } },
+    "panel": { "code": "unit", "shows": { "label": "label", "does": "does" } }
+  },
+  "contains": { "crew": { "of": "dispatch/crew" } }
+}

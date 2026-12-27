@@ -1,0 +1,53 @@
+<script lang="ts">
+  import type { Data, Named } from '@leitbild/scenario'
+  import type { PanelGiven } from '../../../views/panel.ts'
+  import { callsIn, doesOf, inMinutes, isBusy, labelOf, listIn, saidByDispatch, unitsIn } from '../seen.ts'
+
+  /** One unit or one site: what it does, where it goes, and the orders the role may give it. */
+  const given: PanelGiven = $props()
+  type Stop = { readonly id: string; readonly to: string; readonly 'under way': boolean }
+  type Contact = { readonly number: number; readonly label: string; readonly is: string }
+  // The panel of a crew shows the unit it is in.
+  const own = $derived(given.held.name), name = $derived(given.held.role === undefined ? own : own.slice(0, own.lastIndexOf('/'))), said = $derived(saidByDispatch(given)), units = $derived(unitsIn(given)), unit = $derived(units.find(one => one.name === name))
+  const places = $derived([...callsIn(given, said).filter(({ is }) => is.does !== 'closed'), ...units.filter(one => !one.moves)]), stops = $derived(listIn<Stop>(unit?.is.plan))
+  const contacts = $derived([...given.all.values()].filter(held => name.startsWith(`${held.name}/`)).flatMap(held => listIn<Contact>(held.variables?.contacts)).filter(({ is }) => is === 'identified'))
+  let to = $state(''), contact = $state(''), told = $state('')
+  const may = (action: string): boolean => given.may(name, action)
+  const tell = async (action: string, sent?: Named<Data>): Promise<void> => { const answer = await given.request(name, action, sent); told = answer.done ? answer.told ?? '' : '' }
+  const order = (when?: 'now' | 'after'): Promise<void> => tell('order', { to: [to], ...(when === undefined ? {} : { when }), ...(when === 'now' && typeof unit?.is.call === 'string' ? { drops: unit.is.call } : {}) })
+</script>
+
+{#if unit !== undefined}
+  <div class="unit">
+    <h2>{unit.label}</h2>
+    {#if unit.moves}
+      <p>{doesOf(unit, said)}{#if typeof unit.is.call === 'string'}: {labelOf(given, unit.is.call)}{/if}{#if typeof unit.is['arrives at'] === 'number'}, there in {inMinutes(Number(unit.is['arrives at']) - given.time)}{/if}</p>
+      {#if typeof unit.is['goes at'] === 'number' && unit.is['goes at'] > 0}<p>{Math.round(unit.is['goes at'] * 3.6)} km/h{#if unit.is['slowed by']}, slowed: {unit.is['slowed by']}{/if}</p>{/if}
+      {#if said.carried(unit.is.load)}<p>Carries {said.carried(unit.is.load)}</p>{/if}
+      {#if unit.is.condition !== undefined && unit.is.condition !== 'healthy'}<p class="alert">{unit.is.condition}</p>{/if}
+    {:else}<p>{unit.is.accepts === undefined ? 'A place units can be sent to.' : unit.is.accepting === false ? 'Takes nobody in now.' : 'Takes in.'}{#if said.carried(unit.is.received)} Received: {said.carried(unit.is.received)}.{/if}</p>{/if}
+    {#each Array.isArray(unit.is.alerts) ? unit.is.alerts : [] as alert (alert)}<p class="alert" role="alert">{alert}</p>{/each}
+    {#if stops.length > 0}<ol>{#each stops as stop (stop.id)}<li>{stop.to}{#if stop['under way']} <span class="quiet">now</span>{/if}{#if may('remove stop')} <button type="button" onclick={() => tell('remove stop', { stop: stop.id })}>Take out</button>{/if}</li>{/each}</ol>{/if}
+    {#if unit.moves && unit.is.does !== 'destroyed'}
+      {#if may('order')}
+        <label>Send it to <select bind:value={to}><option value="" disabled>Choose</option>{#each places as place (place.name)}<option value={place.name}>{place.label}</option>{/each}</select></label>
+        <div class="row">{#if isBusy(unit)}<button type="button" disabled={to === ''} onclick={() => order('after')}>After what it does now</button><button type="button" disabled={to === ''} onclick={() => order('now')}>Now, and drop that</button>{:else}<button type="button" disabled={to === ''} onclick={() => order()}>Send</button>{/if}</div>
+      {/if}
+      <div class="row">
+        {#if may('recall')}<button type="button" onclick={() => tell('recall')}>Send it back</button>{/if}
+        {#if may('undo') && unit.is['last order']}<button type="button" onclick={() => tell('undo')}>Take the last order back</button>{/if}
+        {#if unit.is.stopped === true}{#if may('go on')}<button type="button" onclick={() => tell('go on')}>Let it go on</button>{/if}{:else if may('halt')}<button type="button" onclick={() => tell('halt')}>Tell it to stand</button>{/if}
+      </div>
+      {#if typeof unit.is.fires === 'string'}
+        {#if may('may fire')}<label>It fires <select value={unit.is.fires} onchange={event => tell('may fire', { when: event.currentTarget.value })}><option value="hold">never</option><option value="return-fire">only in answer</option><option value="free">at what it may</option></select></label>{/if}
+        {#if may('engage') && contacts.length > 0}<label>First at <select bind:value={contact} onchange={() => tell('engage', { contact: Number(contact) })}><option value="" disabled>Choose</option>{#each contacts as one (one.number)}<option value={String(one.number)}>{one.label}</option>{/each}</select></label>{/if}
+      {/if}
+    {/if}
+    <p class="quiet" aria-live="polite">{told}</p>
+  </div>
+{/if}
+
+<style>
+  .unit { display: grid; gap: 8px; min-width: 0; } h2 { font-size: 16px; } h2, p, ol { margin: 0; } ol { padding-left: 18px; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; } button, select { min-height: 32px; } .alert { color: var(--wrong); font-weight: 600; }
+</style>
