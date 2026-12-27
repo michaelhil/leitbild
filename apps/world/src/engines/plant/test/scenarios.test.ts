@@ -21,10 +21,7 @@ const tried: readonly [string, Pick<EngineTried, 'kept at' | 'further' | 'reques
 ]
 /** What is no fault of a unit: a log names the lines of its own session. */
 const others = [/\/[^/ ]*log\.whole from is /]
-/** The grid's fault, to go from here with it: started from what was kept it works out one state without its stations, and so begins to
- *  count anew for the alarms that were about to come. In the other scenarios the grid goes on equal. */
-const GRID = { 'halden-normal-operation': /^\/halden-four-unit\// } as { readonly [scenario: string]: RegExp }
 test.each(tried)('%s, kept and started from what was kept, goes on as it was', async (scenario, more) => {
   const faults = await checkEngine({ definitions, code: MOVED, files, scenario, ...more })
-  expect(faults.filter(fault => ![...others, GRID[scenario]].some(other => other?.test(fault)))).toEqual([])
+  expect(faults.filter(fault => !others.some(other => other.test(fault)))).toEqual([])
 }, 60_000)
