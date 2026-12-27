@@ -1,4 +1,5 @@
 import type { CountryNetwork } from '../country/network.ts'
+import { STANDS_BEFORE } from '../engine/network.ts'
 import { RULE } from '../country/search.ts'
 import { partsOf, type Part, type StationOnWay, type TrainWay } from '../country/way.ts'
 import { buildLine, closeSignals, entrySignals, RULES } from './build.ts'
@@ -75,11 +76,13 @@ export const cutTrip = (net: CountryNetwork, way: TrainWay, ground: GroundOf): T
   })
   const joints = chains.flatMap(chain => chain.tracks.slice(1).map((track, k) => ({ from: chain.tracks[k]!.id, to: track.id })))
   const turns = chains.slice(1).map((chain, k) => ({ from: chains[k]!.tracks.at(-1)!.id, to: chain.tracks[0]!.id })), same = turns.length === 0 ? [] : sameRails(chains, tracks, starts)
+  // The map has the last station where the way ends, behind the signal at the end of the line, and no train comes there: it counts where one stands, before that signal and no farther than its platform reaches.
+  const reached = Math.min(last.at, last.to - RULES.endBefore - STANDS_BEFORE, last.platform?.[1] ?? Infinity)
   const twice = chains.slice(1).map((chain, k) => ` ${chain.kept[0]!.label} stands in the line twice: ${chains[k]!.kept.at(-1)!.id} is where the train comes in and changes ends, ${chain.kept[0]!.id} the same track where it goes on.`)
   const line = buildLine({
     id: `${first.id}-${last.id}`.slice(0, 61), label: `${first.label} to ${last.label}`,
     about: `The tracks a train takes from ${first.label} to ${last.label}, ${(way.lengthM / 1_000).toFixed(0)} km, cut from the map of ${net.source.date}. Only these tracks: no points, no trains that pass on another. Signals and sections are placed by our rule, not as in reality${way.tunnels.length === 0 ? '' : ', and so is how deep the tunnels lie'}.${way.warnings.map(warning => ` ${warning.text}`).join('')}${twice.join('')}`,
-    attribution: `${net.source.credit}, ${net.source.licence}.`, stations: kept.map(({ id, label, at }) => ({ id, label, km: at / 1_000 })), ...(halts.length === 0 ? {} : { halts }), tracks, points: [], joints, ...(turns.length === 0 ? {} : { turns, same }), crossings,
+    attribution: `${net.source.credit}, ${net.source.licence}.`, stations: kept.map((s, k) => ({ id: s.id, label: s.label, km: (k === kept.length - 1 ? reached : s.at) / 1_000 })), ...(halts.length === 0 ? {} : { halts }), tracks, points: [], joints, ...(turns.length === 0 ? {} : { turns, same }), crossings,
   })
   return { line, shape: shapeOf(net, way, chains, line, ground) }
 }

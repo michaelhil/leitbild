@@ -4,7 +4,7 @@ import { railwayOf } from '../country/source.ts'
 import { drawn, type Drawing } from '../country/test-drawing.ts'
 import { createRailwayRuntimeAdapter } from '../runtime.ts'
 import { createRailwaySceneSupport } from '../scene.ts'
-import { BEGIN, driveASecond, driverOf, openSession, type Session } from '../test-session.ts'
+import { BEGIN, dispatcherOf, driveASecond, driverOf, openSession, type Session } from '../test-session.ts'
 import { norway } from '../engine/country.ts'
 import { markOfLine } from '../run/run.ts'
 import { trackView, type SightView } from '../run/sight.ts'
@@ -121,6 +121,18 @@ test('a train\'s doors are open while it stands along a platform to call, are sh
     ends = opened === 2 ? open : 0
   }
   expect(opened).toBe(2)
+})
+test('at the end of a trip the train stands at the point that counts as the last station: its driver has arrived, and the dispatcher expects it nowhere', async () => {
+  const lines = linesOf(), { net } = await trip('Vest', 'Øst', lines), last = net.line.stations.at(-1)!, track = net.line.tracks.at(-1)!
+  // The map has the station where the way ends, behind the signal at the end of the line; it counts where a train stands before that signal.
+  expect((net.km({ track: track.id, at: net.standsAt(last.id, track.id, 'down', 105.5)! }) - last.km) * 1_000).toBeWithin(-60, 1)
+  for (const timetable of [[], [{ station: last.id, stands: 60 }]]) {
+    const r = await openSession({ net, lines, things: await scene(lines, { trip: { from: 'Vest', to: 'Øst' } }, { from: 'vest-3a', timetable }) }); let stood = 0
+    for (let second = 0; stood < 20; second++) { if (second > 1_500) throw new Error('it never ends'); await r.advance(1); const v = await driverOf(r, 'train-1'); stood = v.speedKmh === 0 && second > 60 ? stood + 1 : 0 }
+    const v = await driverOf(r, 'train-1'), d = await dispatcherOf(r); expect(Math.abs((net.stop(last.id).km - v.km!) * 1_000)).toBeLessThan(60)
+    if (timetable.length > 0) { expect(v.next?.station).toBe(last.id); expect(Math.abs(v.next!.km)).toBeLessThan(0.06) }
+    expect(d.trains.find(t => t.id === 'train-1')!.forecast).toEqual([])
+  }
 })
 test('where there is no room for signals of its own a stop is a halt, and trains stop at its platform too', async () => {
   const lines = linesOf(), { net } = await trip('Vest', 'Øst', lines), [halt] = net.halts, [from, to] = halt!.platform

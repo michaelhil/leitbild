@@ -78,12 +78,14 @@ export const dispatcherView = (known: Known, holder?: string): DispatcherView =>
     crossings: Object.fromEntries(Object.entries(state.interlocking.crossings).map(([id, c]) => [id, c.state])),
     routes: Object.values(state.interlocking.routes).map(route => ({ id: route.id, state: route.state, by: route.who, ...(route.until === undefined ? {} : { untilMs: route.until }) })),
     trains: [...trains].map(([id, train]) => {
-      const x = state.trains[id]!, at = known.entered[id]
+      const x = state.trains[id]!, at = known.entered[id], inside = at === undefined || x.stands !== 'here' ? undefined : net.section(at.section)
+      // A station on whose track the train is known to be is not expected any more: it is there.
+      const there = inside?.kind === 'track' ? inside.station : undefined
       return {
         id, label: train.label, direction: x.direction, here: x.stands === 'here', section: x.stands === 'here' ? at?.section ?? null : null,
         driver: known.seats[id]?.name ?? (x.driver === 'automatic' ? 'automatic' : 'nobody yet'), held: x.held,
         stands: x.stuck !== undefined ? 'stuck' : x.stop.past !== undefined ? 'past a signal at stop' : null,
-        forecast: forecast(known, x, train.settings),
+        forecast: forecast(known, x, train.settings).filter(f => f.station !== there),
       }
     }),
     messages: messagesFor(known, DISPATCHER), alarms: alarmsOf(r, label),
