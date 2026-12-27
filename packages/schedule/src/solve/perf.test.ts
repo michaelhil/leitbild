@@ -11,7 +11,7 @@ import { laneKCheck, laneKVerify, laneKVerifyBound } from './fixtures/lane-k.ts'
 import { SIZE_CURVE_SHA256, sizeCurveSubset } from './fixtures/size-curve.ts'
 import { trainAInputs } from './fixtures/train-a-case.ts'
 
-// Floors (design §9 row 8), OPT-IN: PLANNING_PERF=1 nice -n 10 bun test apps/planning/src/solve/perf.test.ts
+// Floors (design §9 row 8), OPT-IN: PLANNING_PERF=1 nice -n 10 bun test packages/schedule/src/solve/perf.test.ts
 // At the certified size (33 jobs per solve): Generate within 20 s and 200 MB, preview p95 within 300 ms.
 // Records the flagship Generate (wall, solver CPU, peak memory), the preview p95 through the real preview
 // (in a solver child: spawn, compile, repair, dates, float, check), and one Generate each of or's frozen

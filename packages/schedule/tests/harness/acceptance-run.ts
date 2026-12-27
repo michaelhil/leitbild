@@ -1,6 +1,6 @@
 // Acceptance run of lane K's harnesses against the integrated real solver (lane S through the operations'
 // solver port, lane K's checker), not doubles. Opt-in and slow (minutes):
-//   nice -n 10 bun apps/planning/tests/harness/acceptance-run.ts [seconds-per-generate]
+//   nice -n 10 bun packages/schedule/tests/harness/acceptance-run.ts [seconds-per-generate]
 // Rows: 1 counterfactual on every job of the flagship baseline and two edit-replans; 3 goals property over
 // random goal policies; 2 bounds soundness with the solver's real certificates; daylight saving solved
 // across the October change, checked against hand-written instants. Prints each row's result.

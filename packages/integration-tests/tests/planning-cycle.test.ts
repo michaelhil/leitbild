@@ -3,10 +3,10 @@
 // real planning facts query on a real Supply run. The scene's journal gains nothing from Planning, and every
 // result stays within 4 KB. Generate runs on the real solver and checker.
 import { afterAll, expect, test } from 'bun:test'
-import { planInputsSchema } from '../../../apps/planning/src/plan/schema.ts'
+import { planInputsSchema } from '../../schedule/src/plan/schema.ts'
 import { createPlanningStack } from './planning-stack.ts'
 
-const supplyRun = planInputsSchema.parse(await Bun.file(new URL('../../../apps/planning/src/plan/fixtures/supply-run.case2.json', import.meta.url)).json())
+const supplyRun = planInputsSchema.parse(await Bun.file(new URL('../../schedule/src/plan/fixtures/supply-run.case2.json', import.meta.url)).json())
 const stack = await createPlanningStack()
 afterAll(() => stack.close())
 // A person starts the Definition's World scene through Host's normal launch (A1); Planning never does.

@@ -1,7 +1,7 @@
 <script lang="ts">
   import Choice from './Choice.svelte'
-  import type { Edit } from '../plan/edit-schema.ts'
-  import type { TimeUnit } from '../time/units.ts'
+  import type { Edit } from '@leitbild/schedule/plan/edit-schema.ts'
+  import type { TimeUnit } from '@leitbild/schedule/time/units.ts'
   import { ruleEdit, type RuleForm } from './edit-forms.ts'
   import type { Context } from './status-text.ts'
 

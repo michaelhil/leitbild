@@ -2,14 +2,14 @@
 // the status as stored, proven in the solver child (lane S's `span`), so a read words them with no checker,
 // compile or bounds, and an out-of-date refusal keeps its words exactly, marked as the earlier plan's.
 import { afterAll, describe, expect, test } from 'bun:test'
-import { generate, type GenerateDeps } from '../solve/generate.ts'
-import { createSolverPool } from '../solve/pool.ts'
-import { searchEngine } from '../solve/search.ts'
-import { laneKCheck, laneKVerify, laneKVerifyBound, laneKVerifySpan } from '../solve/fixtures/lane-k.ts'
-import { ladderRungs, rungRequest } from '../solve/ladder.ts'
-import { planWith, trainAInputs, type Option } from './fixtures/choose.ts'
+import { generate, type GenerateDeps } from '@leitbild/schedule/solve/generate.ts'
+import { createSolverPool } from '@leitbild/schedule/solve/pool.ts'
+import { searchEngine } from '@leitbild/schedule/solve/search.ts'
+import { laneKCheck, laneKVerify, laneKVerifyBound, laneKVerifySpan } from '@leitbild/schedule/solve/fixtures/lane-k.ts'
+import { ladderRungs, rungRequest } from '@leitbild/schedule/solve/ladder.ts'
+import { planWith, trainAInputs, type Option } from '@leitbild/schedule/api/fixtures/choose.ts'
 import { createHarness } from './fixtures/harness.ts'
-import { createRealSolver } from './wiring.ts'
+import { createRealSolver } from '@leitbild/schedule/api/wiring.ts'
 
 const pool = createSolverPool()
 const real = await createHarness({ solver: createRealSolver(pool) })
@@ -68,7 +68,7 @@ describe('N2: a refused what-if gives each method\'s least outage against the ho
 
 describe('L1: a preview of a change of crews says what it cannot show, never "no job moves" or a fault', () => {
   test('on the real solver: the seal given to the electricians is said as a preview limit, with the job named', async () => {
-    const { swap } = await import('./fixtures/choose.ts')
+    const { swap } = await import('@leitbild/schedule/api/fixtures/choose.ts')
     const plan = await real.store.create(real.workspaceId, planWith(real.workspaceId, [swap]))
     const seal = trainAInputs.jobs.find(entry => entry.key === 'CCWA-SEAL')!
     const answer = await real.call('planning.plan.edit', { resource: plan.id, input: { edits: [{ edit: 'job', key: seal.key, needs: [{ anyOf: ['elec-station'], amount: 1 }] }], preview: true } })

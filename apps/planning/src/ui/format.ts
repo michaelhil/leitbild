@@ -1,9 +1,9 @@
 // Planner words for times, durations, money and where a value comes from. Times are civil time in
 // the plan's zone ("Mon 07:00"); durations are hours or minutes; nothing is shown as a count of seconds.
 import type { PlanningFact, PlanningFactBasis } from '@leitbild/contracts'
-import type { Source } from '../plan/schema.ts'
-import { isTimeUnit, timeUnitMs } from '../time/units.ts'
-import { localParts } from '../time/zone.ts'
+import type { Source } from '@leitbild/schedule/plan/schema.ts'
+import { isTimeUnit, timeUnitMs } from '@leitbild/schedule/time/units.ts'
+import { localParts } from '@leitbild/schedule/time/zone.ts'
 
 const weekdayWords = { sun: 'Sun', mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat' } as const
 const monthWords = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const

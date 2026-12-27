@@ -1,0 +1,10 @@
+{
+  "form": "definition/1",
+  "name": "planning/need",
+  "means": "What the task needs that contains this: a crew or a tool.",
+  "parameters": {
+    "any of": { "means": "The crews or tools of which one does it.", "sort": ["name"], "is": [] },
+    "how many": { "means": "How many of it.", "is": 1, "limits": [1, 20] },
+    "hands over": { "means": "Whether one shift may hand the task over to the next.", "is": false }
+  }
+}

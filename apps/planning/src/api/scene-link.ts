@@ -4,7 +4,7 @@
 // scene ids only and keeps exactly the linked plans of the Workspace's latest listing. It lives as long as the
 // Module API that owns it (one per service) and is rebuilt from the files after a restart.
 import { resourceIdSchema, type WorkspaceId } from '@leitbild/contracts'
-import { isPlanningError } from '../errors.ts'
+import { isPlanningError } from '@leitbild/schedule/errors.ts'
 import type { PlanStore, PlanSummary } from '../plan/store.ts'
 
 /** `sceneId` null: the stored plan is damaged, or its scene id cannot name a Resource. No link, and no second read. */

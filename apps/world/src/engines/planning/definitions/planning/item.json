@@ -1,0 +1,19 @@
+{
+  "form": "definition/1",
+  "name": "planning/item",
+  "means": "Something that work is done on, or that stands in for it meanwhile.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown. Not set: its name.", "sort": "text" },
+    "component": { "means": "What it is in the same session.", "sort": "name" },
+    "fed by": { "means": "The items without which it is out as well.", "sort": ["name"], "is": [] },
+    "does": { "means": "What it is there for, in one word that the items share that stand in for each other.", "sort": "text" },
+    "group": { "means": "The group it is counted in.", "sort": "name" },
+    "taken out for work": { "means": "Whether it must be out of service while work is done on it.", "is": true },
+    "note": { "means": "What whoever plans should know of it.", "sort": "text" }
+  },
+  "variables": {
+    "out from": { "means": "When it is taken out of service.", "sort": "text" },
+    "back at": { "means": "When it is back in service.", "sort": "text" }
+  },
+  "visuals": { "text": { "shows": { "out from": "out from", "back at": "back at" } } }
+}

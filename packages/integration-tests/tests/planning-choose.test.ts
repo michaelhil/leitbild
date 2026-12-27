@@ -4,12 +4,12 @@
 // explore, change and compare. Every result fits 4 KB. Planning runs on lane S's solver and lane K's checker; lane K's own judge
 // (buysHonesty) reads every "what overtime buys" section.
 import { afterAll, expect, test } from 'bun:test'
-import { buysHonesty } from '../../../apps/planning/tests/harness/buys-honesty.ts'
-import { sectionDataSchemas } from '../../../apps/planning/src/api/contract.ts'
-import { rungsOf } from '../../../apps/planning/src/plan/buys.ts'
-import { methodCombinations } from '../../../apps/planning/src/solve/keys.ts'
-import { ladderRungs, rungRequest } from '../../../apps/planning/src/solve/ladder.ts'
-import { formulationOf } from '../../../apps/planning/src/solve/compile.ts'
+import { buysHonesty } from '../../schedule/tests/harness/buys-honesty.ts'
+import { sectionDataSchemas } from '../../schedule/src/api/contract.ts'
+import { rungsOf } from '../../schedule/src/plan/buys.ts'
+import { methodCombinations } from '../../schedule/src/solve/keys.ts'
+import { ladderRungs, rungRequest } from '../../schedule/src/solve/ladder.ts'
+import { formulationOf } from '../../schedule/src/solve/compile.ts'
 import { createPlanningClient } from '../../../apps/planning/src/ui/api.ts'
 import { bundledPlanDefinitions } from '../../../apps/planning/src/definitions/index.ts'
 import { trainACaseRead } from '../../../apps/planning/src/api/fixtures/train-a-definition.ts'

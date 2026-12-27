@@ -1,0 +1,11 @@
+{
+  "form": "definition/1",
+  "name": "planning/rule/longest out",
+  "means": "A group of items is out for so many hours at most, from the first that is taken out to the last that is back.",
+  "of": "planning/rule",
+  "parameters": {
+    "group": { "means": "The group.", "sort": "name" },
+    "hours": { "means": "For how long at most.", "sort": "number", "unit": "h", "limits": [0.5, 10000] },
+    "once": { "means": "Whether it may be taken out only once.", "is": false }
+  }
+}

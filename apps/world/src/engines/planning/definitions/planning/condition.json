@@ -1,0 +1,15 @@
+{
+  "form": "definition/1",
+  "name": "planning/condition",
+  "means": "What must be so before the task starts that contains this: a variable of a component in the same session, read as it is now.",
+  "parameters": {
+    "variable": { "means": "The variable, as component.variable.", "sort": "name" },
+    "is true": { "means": "It must be true, or false.", "sort": "true or false" },
+    "is text": { "means": "It must be this text.", "sort": "text" },
+    "at least": { "means": "It must be at least this, in its own unit.", "sort": "number" },
+    "at most": { "means": "It must be at most this, in its own unit.", "sort": "number" },
+    "say": { "means": "What it means, in words.", "sort": "text" }
+  },
+  "variables": { "holds": { "means": "Whether it is so now. Not set: it cannot be read.", "sort": "true or false" } },
+  "visuals": { "text": { "shows": { "holds": "holds" } } }
+}

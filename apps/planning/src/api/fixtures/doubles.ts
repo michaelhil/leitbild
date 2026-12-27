@@ -5,10 +5,11 @@ import {
   planningFactsInputSchema, planningFactsOutputSchema,
   type PlanningSubject, type WorkspaceResourceReference,
 } from '@leitbild/contracts'
-import { planningError } from '../../errors.ts'
-import { combineWorldFacts, type Plan, type PlanInputs } from '../../plan/schema.ts'
-import { durationMs } from '../../time/units.ts'
-import type { CheckViolation, GenerateVariant, SolverPort, WorldFactsPort } from '../operations.ts'
+import { planningError } from '@leitbild/schedule/errors.ts'
+import { combineWorldFacts, type Plan, type PlanInputs } from '@leitbild/schedule/plan/schema.ts'
+import { durationMs } from '@leitbild/schedule/time/units.ts'
+import type { WorldFactsPort } from '../operations.ts'
+import type { CheckViolation, GenerateVariant, SolverPort } from '@leitbild/schedule/api/solver-port.ts'
 
 type Option = NonNullable<Plan['options']>['options'][number]
 

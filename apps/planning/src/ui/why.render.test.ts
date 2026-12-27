@@ -5,7 +5,7 @@
 // section, the measures that changed and the jobs that moved; "not available yet" and "no earlier set" in words.
 import { describe, expect, test } from 'bun:test'
 import type { Component } from 'svelte'
-import { recommendedFactsSchema, sectionDataSchemas, versusFactsSchema } from '../api/contract.ts'
+import { recommendedFactsSchema, sectionDataSchemas, versusFactsSchema } from '@leitbild/schedule/api/contract.ts'
 import { refusalText } from './api.ts'
 import { hourMs, identifiers, modelOf, optionOf, runBasis, status, trainACaseInputs, trainAInputs, trainARows } from './fixtures/plans.ts'
 import { readableText, registerSvelte, renderHtml, routineBreaches } from './fixtures/svelte-ssr.ts'

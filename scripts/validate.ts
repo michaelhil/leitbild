@@ -37,6 +37,7 @@ export const READS_THE_CLOCK: ReadonlyArray<string> = [
   'packages/components/tests/marks.test.ts',
   'packages/integration-tests/tests/people-chat.test.ts',
   'packages/integration-tests/tests/procedure-evidence-context.test.ts',
+  'packages/schedule/src/solve/',                                    // the solver's own, moved from there
   'packages/street/test/units.test.ts',
 ]
 export const readsTheClock = (file: string): boolean => READS_THE_CLOCK.some(entry => entry.endsWith('/') ? file.startsWith(entry) : file === entry)

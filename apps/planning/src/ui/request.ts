@@ -1,7 +1,7 @@
 // What a Generate request asked for, in words. The screen names each what-if it asks for with
 // requestLabel, and Generate names a default option by its method; so a stored option's label, compared
 // exactly with those two forms, says which request made it, also after a reload has reset the controls.
-import type { PlanInputs } from '../plan/schema.ts'
+import type { PlanInputs } from '@leitbild/schedule/plan/schema.ts'
 import type { OptionView } from './model.ts'
 
 /** The name the screen gives a what-if: its methods, then "days only" when crew-hour purchases are excluded. */

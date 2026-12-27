@@ -5,13 +5,13 @@
 // (api/operations.ts), so the solver's explain never sees them (api/wiring.ts). This file checks that none
 // is refused any more, and that none is answered by something else.
 import { afterAll, describe, expect, test } from 'bun:test'
-import { isPlanningError } from '../errors.ts'
+import { isPlanningError } from '@leitbild/schedule/errors.ts'
 import { trainACase, withTrainACase } from './fixtures/train-a-definition.ts'
-import { variantsOf } from '../solve/generate.ts'
-import { createSolverPool } from '../solve/pool.ts'
-import { planWith, rebuild, setAt, swap } from './fixtures/choose.ts'
+import { variantsOf } from '@leitbild/schedule/solve/generate.ts'
+import { createSolverPool } from '@leitbild/schedule/solve/pool.ts'
+import { planWith, rebuild, setAt, swap } from '@leitbild/schedule/api/fixtures/choose.ts'
 import { createHarness } from './fixtures/harness.ts'
-import { createRealSolver } from './wiring.ts'
+import { createRealSolver } from '@leitbild/schedule/api/wiring.ts'
 
 const pool = createSolverPool()
 const real = await createHarness({ definitions: withTrainACase, solver: createRealSolver(pool) })

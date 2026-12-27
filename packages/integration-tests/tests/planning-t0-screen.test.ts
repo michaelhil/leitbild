@@ -13,8 +13,8 @@ import { readableText, registerSvelte, renderHtml } from '../../../apps/planning
 import { createTimeFormat } from '../../../apps/planning/src/ui/format.ts'
 import { createNames } from '../../../apps/planning/src/ui/model.ts'
 import type { Preview } from '../../../apps/planning/src/ui/preview.ts'
-import type { Edit } from '../../../apps/planning/src/plan/edit-schema.ts'
-import type { Weekday } from '../../../apps/planning/src/time/zone.ts'
+import type { Edit } from '../../schedule/src/plan/edit-schema.ts'
+import type { Weekday } from '../../schedule/src/time/zone.ts'
 import { createPlanningStack } from './planning-stack.ts'
 
 registerSvelte()

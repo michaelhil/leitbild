@@ -65,6 +65,7 @@
       "dependencies": {
         "@leitbild/contracts": "workspace:*",
         "@leitbild/module-runtime": "workspace:*",
+        "@leitbild/schedule": "workspace:*",
         "svelte": "^5.57.2",
         "zod": "^4.4.3",
       },
@@ -105,6 +106,7 @@
         "@leitbild/module-runtime": "workspace:*",
         "@leitbild/procmd": "workspace:*",
         "@leitbild/scenario": "workspace:*",
+        "@leitbild/schedule": "workspace:*",
         "@leitbild/sea": "workspace:*",
         "@leitbild/street": "workspace:*",
         "@mapbox/vector-tile": "^2.0.4",
@@ -221,6 +223,19 @@
         "typescript": "^6.0.3",
       },
     },
+    "packages/schedule": {
+      "name": "@leitbild/schedule",
+      "version": "1.0.0",
+      "dependencies": {
+        "@leitbild/contracts": "workspace:*",
+        "@leitbild/module-runtime": "workspace:*",
+        "zod": "^4.4.3",
+      },
+      "devDependencies": {
+        "@types/bun": "1.4.0",
+        "typescript": "^6.0.3",
+      },
+    },
     "packages/sea": {
       "name": "@leitbild/sea",
       "version": "1.0.0",
@@ -300,6 +315,8 @@
     "@leitbild/procmd": ["@leitbild/procmd@workspace:packages/procmd"],
 
     "@leitbild/scenario": ["@leitbild/scenario@workspace:packages/scenario"],
+
+    "@leitbild/schedule": ["@leitbild/schedule@workspace:packages/schedule"],
 
     "@leitbild/sea": ["@leitbild/sea@workspace:packages/sea"],
 

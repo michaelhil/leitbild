@@ -5,9 +5,9 @@ import {
   baselineInputSchema, createInputSchema, deleteInputSchema, editInputSchema, explainInputSchema, generateInputSchema, publishedInputSchema,
   buysRowSchema, generateResultSchema, readInputSchema, refreshInputSchema, resultLimitBytes, schemaMapKeywords, sectionDataSchemas, statusOutSchema, stripForPublication,
   explainResultSchema, optionItemSchema, recommendedFactsSchema, strippedKeywords, summaryDataSchema, versusFactsSchema,
-} from './contract.ts'
+} from '@leitbild/schedule/api/contract.ts'
 import { statusOut } from './operations.ts'
-import { optionSchema } from '../plan/schema.ts'
+import { optionSchema } from '@leitbild/schedule/plan/schema.ts'
 import { scheduleDisplayInputSchema } from './schedule-display-contract.ts'
 
 const inputs: Record<string, z.ZodType> = {
@@ -130,7 +130,7 @@ describe('published operation inputs', () => {
   })
 })
 
-const trainA: any = await Bun.file(new URL('../plan/fixtures/train-a.fragment.json', import.meta.url)).json()
+const trainA: any = await Bun.file(new URL('../../../../packages/schedule/src/plan/fixtures/train-a.fragment.json', import.meta.url)).json()
 
 describe('read section data and option warnings', () => {
   const plan = { id: '0c4008f3-ffac-47ce-9be0-a0c71e68a781', title: 'Train A work week', revision: 3, updatedAt: '2026-11-12T09:05:00Z' }

@@ -2,11 +2,11 @@
 // next option in rank, the trade in units, the unpriced caveats, and what is proven about the outage. Built
 // from stored, checked options only. Options and expected figures come from increment 1's real Train A options.
 import { describe, expect, test } from 'bun:test'
-import { explainResultSchema } from '../api/contract.ts'
-import { formulation, found, planWith, provenOn, rebuild, refused, swap, trainAInputs, variantOf, type Option } from '../api/fixtures/choose.ts'
-import { rungStanding } from '../check/buys.ts'
-import { optionSchema } from './schema.ts'
-import { nameOf, valueWords } from './summary.ts'
+import { explainResultSchema } from '@leitbild/schedule/api/contract.ts'
+import { formulation, found, planWith, provenOn, rebuild, refused, swap, trainAInputs, variantOf, type Option } from '@leitbild/schedule/api/fixtures/choose.ts'
+import { rungStanding } from '@leitbild/schedule/check/buys.ts'
+import { optionSchema } from '@leitbild/schedule/plan/schema.ts'
+import { nameOf, valueWords } from '@leitbild/schedule/plan/summary.ts'
 import { outageFloor, whyRecommended, whyRecommendedLines } from './why.ts'
 
 const goal = (option: Option, k: number) => option.status.word === 'validated feasible' ? option.status.goals[k]!.value : NaN

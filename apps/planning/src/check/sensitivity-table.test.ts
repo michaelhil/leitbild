@@ -2,8 +2,8 @@ import { afterAll, describe, expect, test } from 'bun:test'
 import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { checkPlan } from './check.ts'
-import { judgedInputs, judgeRetiming } from './retime.ts'
+import { checkPlan } from '@leitbild/schedule/check/check.ts'
+import { judgedInputs, judgeRetiming } from '@leitbild/schedule/check/retime.ts'
 import { tableFor } from '../../tests/harness/sensitivity-table.ts'
 
 // The +25 % sensitivity table (lane K batch 2, decision 3; fix round): it runs on a stored plan's baseline,
@@ -12,7 +12,7 @@ import { tableFor } from '../../tests/harness/sensitivity-table.ts'
 // plan is the committed increment 1 Train A plan file (plan/fixtures/increment-1-plan.json), made through the
 // Module's own operations with its baseline "Freeze"; the coordinator runs the script on the published demo.
 const script = Bun.fileURLToPath(new URL('../../tests/harness/sensitivity-table.ts', import.meta.url))
-const file = await Bun.file(Bun.fileURLToPath(new URL('../plan/fixtures/increment-1-plan.json', import.meta.url))).text()
+const file = await Bun.file(Bun.fileURLToPath(new URL('../../../../packages/schedule/src/plan/fixtures/increment-1-plan.json', import.meta.url))).text()
 const ids = JSON.parse(file.split('\n')[1]!) as { readonly id: string; readonly workspaceId: string }
 const root = await mkdtemp(join(tmpdir(), 'lane-k-sensitivity-'))
 const module = join(root, 'workspaces', ids.workspaceId, 'planning')

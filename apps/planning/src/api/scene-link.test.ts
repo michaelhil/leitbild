@@ -4,7 +4,7 @@ import { afterAll, describe, expect, spyOn, test } from 'bun:test'
 import { join } from 'node:path'
 import { ABOUT_RELATION, moduleResourceDescriptorSchema } from '@leitbild/contracts'
 import { createPlanDefinitions } from '../definitions/index.ts'
-import { planningError } from '../errors.ts'
+import { planningError } from '@leitbild/schedule/errors.ts'
 import { createHarness, type Harness } from './fixtures/harness.ts'
 import { createPlanningModuleApi } from './module-api.ts'
 

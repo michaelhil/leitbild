@@ -1,0 +1,13 @@
+{
+  "form": "definition/1",
+  "name": "planning/rule",
+  "means": "A rule that every option keeps. Each sort of rule is a definition of its own.",
+  "parameters": {
+    "say": { "means": "The rule in words, as whoever set it says it.", "sort": "text" },
+    "known": {
+      "means": "How its times are known: planned by whoever is responsible, assumed, or looked up in what the note names.",
+      "is": "assumed",
+      "one of": ["planned", "assumed", "looked up"]
+    }
+  }
+}

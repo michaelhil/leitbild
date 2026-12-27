@@ -1,7 +1,7 @@
 <script lang="ts">
   import Choice from './Choice.svelte'
-  import type { Edit } from '../plan/edit-schema.ts'
-  import type { TimeUnit } from '../time/units.ts'
+  import type { Edit } from '@leitbild/schedule/plan/edit-schema.ts'
+  import type { TimeUnit } from '@leitbild/schedule/time/units.ts'
   import { crewEdit, estimateEdit, localInputValue, lockEdit, unlockEdit, type Built } from './edit-forms.ts'
   import { floatText, type NameKind, type WhyStart } from './explain-text.ts'
   import Said from './Said.svelte'

@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { embeddedViewPublicationSchema } from '@leitbild/contracts'
-import { certificateSchema, instantSchema, keySchema, labelSchema, planInputsSchema } from '../plan/schema.ts'
-import { statusOutSchema } from './contract.ts'
+import { certificateSchema, instantSchema, keySchema, labelSchema, planInputsSchema } from '@leitbild/schedule/plan/schema.ts'
+import { statusOutSchema } from '@leitbild/schedule/api/contract.ts'
 
 const digestSchema = z.string().regex(/^[a-f0-9]{64}$/)
 export const scheduleDisplayInputSchema = z.object({

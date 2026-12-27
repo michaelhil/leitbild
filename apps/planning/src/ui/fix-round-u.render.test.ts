@@ -4,8 +4,8 @@
 // comparison, G6 "finish this group first", G7 the smaller words and the ladder legend.
 import { describe, expect, test } from 'bun:test'
 import type { Component } from 'svelte'
-import { recommendedFactsSchema, sectionDataSchemas, versusFactsSchema } from '../api/contract.ts'
-import { robustSchema } from '../plan/schema.ts'
+import { recommendedFactsSchema, sectionDataSchemas, versusFactsSchema } from '@leitbild/schedule/api/contract.ts'
+import { robustSchema } from '@leitbild/schedule/plan/schema.ts'
 import { attentionCards, pessimisticCard } from './attention.ts'
 import { identifiers, modelOf, optionOf, runBasis, status, trainACaseInputs, trainAPlanned } from './fixtures/plans.ts'
 import { readableText, registerSvelte, renderHtml, routineBreaches } from './fixtures/svelte-ssr.ts'
@@ -97,11 +97,11 @@ describe('the unplaced card, from the checker\'s own judgement', () => {
   test('"<job> could not be done: <crew> has no slot long enough left after <instant>, within <N> days after the window"', async () => {
     // The real stored record: lane S's Swap option on the flagship, re-timed and judged by lane K
     // (solve/retime.ts robustOf with lane K's judgement), as Generate stores it.
-    const { generate } = await import('../solve/generate.ts')
-    const { searchEngine } = await import('../solve/search.ts')
-    const { laneKCheck, laneKJudgeRetimed, laneKVerify, laneKVerifyBound } = await import('../solve/fixtures/lane-k.ts')
-    const { trainAInputs: flagshipOf } = await import('../solve/fixtures/train-a-case.ts')
-    const { robustOf } = await import('../solve/retime.ts')
+    const { generate } = await import('@leitbild/schedule/solve/generate.ts')
+    const { searchEngine } = await import('@leitbild/schedule/solve/search.ts')
+    const { laneKCheck, laneKJudgeRetimed, laneKVerify, laneKVerifyBound } = await import('@leitbild/schedule/solve/fixtures/lane-k.ts')
+    const { trainAInputs: flagshipOf } = await import('@leitbild/schedule/solve/fixtures/train-a-case.ts')
+    const { robustOf } = await import('@leitbild/schedule/solve/retime.ts')
     const flagship = flagshipOf({ read: true })
     const solved = (await generate({ engine: searchEngine(), check: laneKCheck, verify: laneKVerify, verifyBound: laneKVerifyBound }, { inputs: flagship, revision: 1, previous: null, input: { variants: [{ label: 'Swap', methods: [{ choice: 'SWA-method', option: 'swap' }] }] }, by: { kind: 'service', name: 'test' }, signal: new AbortController().signal, seed: 1, evals: 600 })).optionSet.options[0]!
     const robust = robustSchema.parse(robustOf(flagship, solved, laneKJudgeRetimed))

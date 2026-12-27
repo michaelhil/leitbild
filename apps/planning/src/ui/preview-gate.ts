@@ -1,7 +1,7 @@
 // One solver runs at a time in Planning, for Generate and for edit previews alike. While a Generate the
 // person started is running, a preview waits here and runs when Generate ends, so the screen never shows
 // the Module's "solver busy" for the person's own run. Only the latest preview asked for is kept.
-import type { Edit } from '../plan/edit-schema.ts'
+import type { Edit } from '@leitbild/schedule/plan/edit-schema.ts'
 
 export interface HeldPreview { readonly edits: readonly Edit[]; readonly label: string }
 

@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto'
-import { planningError } from '../errors.ts'
-import type { Plan } from '../plan/schema.ts'
+import { planningError } from '@leitbild/schedule/errors.ts'
+import type { Plan } from '@leitbild/schedule/plan/schema.ts'
 import { inputsDigest } from '../plan/store.ts'
-import { resultLimitBytes, type StatusOut } from './contract.ts'
+import { resultLimitBytes, type StatusOut } from '@leitbild/schedule/api/contract.ts'
 import { scheduleDisplayResultSchema, type ScheduleDisplayResult } from './schedule-display-contract.ts'
 
 type Option = NonNullable<Plan['options']>['options'][number]

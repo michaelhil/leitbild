@@ -1,8 +1,8 @@
 import { afterAll, describe, expect, test } from 'bun:test'
-import { planInputsSchema } from '../plan/schema.ts'
+import { planInputsSchema } from '@leitbild/schedule/plan/schema.ts'
 import { trainACase, withTrainACase } from './fixtures/train-a-definition.ts'
 import { createSolverDouble, testCertifiedSize } from './fixtures/doubles.ts'
-import { clip, jobsPerSolve } from '../plan/summary.ts'
+import { clip, jobsPerSolve } from '@leitbild/schedule/plan/summary.ts'
 import { createHarness } from './fixtures/harness.ts'
 
 const harness = await createHarness({ definitions: withTrainACase })
@@ -196,7 +196,7 @@ describe('refusals name their cause and stay within 4 KB', () => {
   })
 
   test('one Generate at a time across Planning: solver_busy is a retryable refusal in planner words (lane S, 69d554e05)', async () => {
-    const { planningError } = await import('../errors.ts')
+    const { planningError } = await import('@leitbild/schedule/errors.ts')
     const busy = await createHarness({ definitions: withTrainACase, solver: { ...createSolverDouble(), generate: async () => { throw planningError(409, 'solver_busy', 'Planning is generating another plan; try again in about 20 seconds.') } } })
     try {
       const plan = await busy.create(trainACase.id)

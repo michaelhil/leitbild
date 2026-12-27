@@ -1,10 +1,10 @@
 // Form fields to edits in the plan's edit vocabulary. Keys are made here from names and never shown.
 // A form that cannot become a valid edit says why in planner words; nothing is guessed.
 import type { PlanningSubject } from '@leitbild/contracts'
-import { editSchema, type Edit } from '../plan/edit-schema.ts'
-import type { PlanInputs, Source } from '../plan/schema.ts'
-import { isKnownUnit, isTimeUnit, type TimeUnit } from '../time/units.ts'
-import { isTimeZone, localParts, localToInstant, type Weekday } from '../time/zone.ts'
+import { editSchema, type Edit } from '@leitbild/schedule/plan/edit-schema.ts'
+import type { PlanInputs, Source } from '@leitbild/schedule/plan/schema.ts'
+import { isKnownUnit, isTimeUnit, type TimeUnit } from '@leitbild/schedule/time/units.ts'
+import { isTimeZone, localParts, localToInstant, type Weekday } from '@leitbild/schedule/time/zone.ts'
 
 export type Built = { readonly ok: true; readonly edits: readonly Edit[] } | { readonly ok: false; readonly problems: readonly string[] }
 

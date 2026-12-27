@@ -7,15 +7,15 @@ import {
   alsoRuleSchema, attributeSchema, calendarSchema, caveatSchema, certificateSchema, changeSchema, combineWorldFacts, datedRowSchema, durationSchema, durationWithSchema, editKindSchema,
   equipmentSchema, goalProofBreaks, goalSchema, jobSchema, leadSchema, methodChoiceSchema, optionLeadIssue, optionSchema, planInputsSchema, planSchema, purchaseSchema, resourceSchema,
   robustSchema, ruleSchema, statusSchema, type WorldFactCopy,
-} from './schema.ts'
-import { editSchema } from './edit-schema.ts'
-import { applyEdits } from './edits.ts'
+} from '@leitbild/schedule/plan/schema.ts'
+import { editSchema } from '@leitbild/schedule/plan/edit-schema.ts'
+import { applyEdits } from '@leitbild/schedule/plan/edits.ts'
 import { createPlanStore } from './store.ts'
-import { editInputSchema, generateResultSchema } from '../api/contract.ts'
-import { checkPlan, inputCodes } from '../check/check.ts'
-import { shownNotes } from './fixtures/train-a-case.convert.ts'
+import { editInputSchema, generateResultSchema } from '@leitbild/schedule/api/contract.ts'
+import { checkPlan, inputCodes } from '@leitbild/schedule/check/check.ts'
+import { shownNotes } from '@leitbild/schedule/plan/fixtures/train-a-case.convert.ts'
 
-const fixture = async (name: string): Promise<any> => Bun.file(new URL(`./fixtures/${name}`, import.meta.url)).json()
+const fixture = async (name: string): Promise<any> => Bun.file(new URL(`../../../../packages/schedule/src/plan/fixtures/${name}`, import.meta.url)).json()
 const trainA = await fixture('train-a.fragment.json')
 const supplyRun = await fixture('supply-run.case2.json')
 
@@ -683,7 +683,7 @@ describe('increment 2: re-timing, bought metrics and the previous option set', (
   })
 
   test('the previous option set is an option set of the plan schema; untyped content is refused', async () => {
-    const [, line] = (await Bun.file(new URL('./fixtures/increment-1-plan.json', import.meta.url)).text()).split('\n')
+    const [, line] = (await Bun.file(new URL('../../../../packages/schedule/src/plan/fixtures/increment-1-plan.json', import.meta.url)).text()).split('\n')
     const { frozenInputs: _frozen, baselines: _baselines, ...stored } = JSON.parse(line!)
     const plan = { ...stored, baselines: [] }
     expect(planSchema.safeParse({ ...plan, previousOptions: plan.options }).success).toBe(true)
@@ -706,7 +706,7 @@ describe('no crew numbers in the dated rows (adversary r2 decision 3)', () => {
 describe('an increment 1 plan file reads unchanged (design §2.1, D7, C9)', () => {
   // increment-1-plan.json: written at 1212cfe0e by fixtures/increment-1-plan.make.ts (removed later with the Train A Definition) (create, link, refresh, Generate, baseline 'Freeze').
   test('its plan, options and saved baseline read through the store as a plan of this schema, not damaged', async () => {
-    const text = await Bun.file(new URL('./fixtures/increment-1-plan.json', import.meta.url)).text()
+    const text = await Bun.file(new URL('../../../../packages/schedule/src/plan/fixtures/increment-1-plan.json', import.meta.url)).text()
     const stored = JSON.parse(text.split('\n')[1]!)
     const root = await mkdtemp(join(tmpdir(), 'planning-inc1-'))
     try {

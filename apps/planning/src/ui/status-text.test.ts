@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { statusWordSchema } from '../plan/schema.ts'
+import { statusWordSchema } from '@leitbild/schedule/plan/schema.ts'
 import { runBasis, status, trainAInputs } from './fixtures/plans.ts'
 import { createTimeFormat } from './format.ts'
 import { createNames } from './model.ts'

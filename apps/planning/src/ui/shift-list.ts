@@ -1,7 +1,7 @@
 // The phone view's schedule: shift by shift, then job by job, with who does it. Shifts are 12-hour
 // blocks anchored at the window's start time of day; a window shorter than a shift is one block.
-import type { PlanInputs } from '../plan/schema.ts'
-import { timeUnitMs } from '../time/units.ts'
+import type { PlanInputs } from '@leitbild/schedule/plan/schema.ts'
+import { timeUnitMs } from '@leitbild/schedule/time/units.ts'
 import type { TimeFormat } from './format.ts'
 import { joinWords, type DatedRow } from './model.ts'
 import { jobMark } from './timeline-layout.ts'

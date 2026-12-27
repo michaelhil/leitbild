@@ -3,8 +3,8 @@
 // assembled and validated once more as one stored plan's inputs.
 import type { z } from 'zod'
 import type { InspectionView } from '@leitbild/contracts'
-import { sectionDataSchemas, summaryDataSchema, type PagedSectionName } from '../api/contract.ts'
-import { planInputsSchema, type PlanInputs } from '../plan/schema.ts'
+import { sectionDataSchemas, summaryDataSchema, type PagedSectionName } from '@leitbild/schedule/api/contract.ts'
+import { planInputsSchema, type PlanInputs } from '@leitbild/schedule/plan/schema.ts'
 import type { PlanningClient } from './api.ts'
 import type { DatedRow, OptionView, PlanModel } from './model.ts'
 

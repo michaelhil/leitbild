@@ -1,0 +1,10 @@
+{
+  "form": "definition/1",
+  "name": "planning/rule/least test",
+  "means": "A test is given at least so much time.",
+  "of": "planning/rule",
+  "parameters": {
+    "task": { "means": "The task, one that tests and puts back.", "sort": "name" },
+    "hours": { "means": "How long at least.", "sort": "number", "unit": "h", "limits": [0.01, 10000] }
+  }
+}

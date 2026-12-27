@@ -8,7 +8,7 @@ import { finishOf, prepare as prepareProblem } from './decode.ts'
 import { checkPlan } from '../check/check.ts'
 import { twinPlan, twinV3Options } from '../../tests/harness/twin-plan.ts'
 
-// The solver gate (acceptance row 9), ON DEMAND: PLANNING_GATE=1 nice -n 10 bun test apps/planning/src/solve/gate.test.ts
+// The solver gate (acceptance row 9), ON DEMAND: PLANNING_GATE=1 nice -n 10 bun test packages/schedule/src/solve/gate.test.ts
 // It reads or's frozen gate files (PLANNING_GATE_DIR, default the review folder's or/gate), runs this
 // engine on twin v3 and its U1, U2 and S240 subsets at 10 thread-CPU-s (or's half-core measure) with
 // three seeds, re-checks every plan with or's independent bench checker, and applies or's pass rule

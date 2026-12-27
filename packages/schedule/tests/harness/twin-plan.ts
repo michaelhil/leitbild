@@ -5,7 +5,7 @@
 // closers, per-night contractor resources, a Friday tool day, a rebooking mode with a fixed cost). It makes
 // no judgement: what the plan schema cannot say is listed in `notes`.
 //
-//   bun apps/planning/tests/harness/twin-plan.ts <twin.json> [<solution run.json> ...]
+//   bun packages/schedule/tests/harness/twin-plan.ts <twin.json> [<solution run.json> ...]
 import { planInputsSchema, type PlanInputs } from '../../src/plan/schema.ts'
 import { checkPlan, type CheckRow, type CheckVariant } from '../../src/check/check.ts'
 

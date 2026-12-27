@@ -1,7 +1,7 @@
 <script lang="ts">
   import Choice from './Choice.svelte'
-  import type { Edit } from '../plan/edit-schema.ts'
-  import type { Weekday } from '../time/zone.ts'
+  import type { Edit } from '@leitbild/schedule/plan/edit-schema.ts'
+  import type { Weekday } from '@leitbild/schedule/time/zone.ts'
   import { crewEdits, purchaseAllowedEdit, type CrewForm } from './edit-forms.ts'
   import { moneyText, sourceMark } from './format.ts'
   import MarkTag from './MarkTag.svelte'

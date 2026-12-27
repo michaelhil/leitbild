@@ -8,15 +8,15 @@ import {
   type ModuleCapabilityInvocation, type ModuleResourceDescriptor, type WorkspaceId,
 } from '@leitbild/contracts'
 import { createModuleCapabilityRegistry, type CapabilityRegistration } from '@leitbild/module-runtime'
-import { isPlanningError, planningError } from '../errors.ts'
-import { expectedFor } from '../plan/edits.ts'
+import { isPlanningError, planningError } from '@leitbild/schedule/errors.ts'
+import { expectedFor } from '@leitbild/schedule/plan/edits.ts'
 import type { PlanStore, PlanSummary } from '../plan/store.ts'
-import type { Edit } from '../plan/edit-schema.ts'
+import type { Edit } from '@leitbild/schedule/plan/edit-schema.ts'
 import { definitionDescriptors, planDefinitionType } from '../definitions/index.ts'
 import {
   baselineInputSchema, createInputSchema, deleteInputSchema, editInputSchema, explainInputSchema, explainResultSchema,
   generateInputSchema, generateResultSchema, publishedInputSchema, readInputSchema, refreshInputSchema, writeResultSchema,
-} from './contract.ts'
+} from '@leitbild/schedule/api/contract.ts'
 import { planReference, sceneReference, type PlanningOperations } from './operations.ts'
 import { createSceneLinks } from './scene-link.ts'
 import type { PlanDefinitionsPort } from '../definitions/index.ts'

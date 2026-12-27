@@ -2,9 +2,9 @@
 // changes between the two revisions from the change log, the goal values, the method and purchases, and
 // each job that moved, was added or left. Expected lines are computed here from the two real options.
 import { describe, expect, test } from 'bun:test'
-import { explainResultSchema } from '../api/contract.ts'
-import { planWith, rebuild, refused, swap, trainAInputs, variantOf, type Option } from '../api/fixtures/choose.ts'
-import { nameOf, timeWords, valueWords } from './summary.ts'
+import { explainResultSchema } from '@leitbild/schedule/api/contract.ts'
+import { planWith, rebuild, refused, swap, trainAInputs, variantOf, type Option } from '@leitbild/schedule/api/fixtures/choose.ts'
+import { nameOf, timeWords, valueWords } from '@leitbild/schedule/plan/summary.ts'
 import { versusLines } from './versus.ts'
 
 const workspace = crypto.randomUUID()

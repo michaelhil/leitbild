@@ -13,6 +13,7 @@
   "dependencies": {
     "@leitbild/contracts": "workspace:*",
     "@leitbild/module-runtime": "workspace:*",
+    "@leitbild/schedule": "workspace:*",
     "svelte": "^5.57.2",
     "zod": "^4.4.3"
   },

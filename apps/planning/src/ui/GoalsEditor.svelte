@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Edit } from '../plan/edit-schema.ts'
+  import type { Edit } from '@leitbild/schedule/plan/edit-schema.ts'
   import { draftOf, goalRows, goalsEditOf, goalsFromDraft, goalsLabel, moved, sameGoals, type GoalDraft } from './goals-editor.ts'
   import type { Goal } from './model.ts'
   import type { Context } from './status-text.ts'

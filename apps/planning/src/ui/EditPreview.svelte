@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Edit } from '../plan/edit-schema.ts'
+  import type { Edit } from '@leitbild/schedule/plan/edit-schema.ts'
   import { authorityWords } from './api.ts'
   import Choice from './Choice.svelte'
   import { crewEdit } from './edit-forms.ts'

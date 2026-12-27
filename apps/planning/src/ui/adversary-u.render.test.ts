@@ -1,12 +1,12 @@
 // The adversary fixes on the pessimistic card (impl/inc23/batch2-adversary-fixes.md, B2 and M1), on real
 // records: lane S's Generate on the flagship with lane K's judgement, as the store keeps them.
 import { describe, expect, test } from 'bun:test'
-import { judgeRetiming } from '../check/retime.ts'
-import { robustNotWorkedOutSchema, robustSchema, type PlanInputs } from '../plan/schema.ts'
-import { generate, type GenerateDeps } from '../solve/generate.ts'
-import { laneKCheck, laneKJudgeRetimed, laneKVerify, laneKVerifyBound } from '../solve/fixtures/lane-k.ts'
-import { trainAInputs } from '../solve/fixtures/train-a-case.ts'
-import { searchEngine } from '../solve/search.ts'
+import { judgeRetiming } from '@leitbild/schedule/check/retime.ts'
+import { robustNotWorkedOutSchema, robustSchema, type PlanInputs } from '@leitbild/schedule/plan/schema.ts'
+import { generate, type GenerateDeps } from '@leitbild/schedule/solve/generate.ts'
+import { laneKCheck, laneKJudgeRetimed, laneKVerify, laneKVerifyBound } from '@leitbild/schedule/solve/fixtures/lane-k.ts'
+import { trainAInputs } from '@leitbild/schedule/solve/fixtures/train-a-case.ts'
+import { searchEngine } from '@leitbild/schedule/solve/search.ts'
 import { pessimisticCard } from './attention.ts'
 import { identifiers, itemOf } from './fixtures/plans.ts'
 import { routineBreaches } from './fixtures/svelte-ssr.ts'

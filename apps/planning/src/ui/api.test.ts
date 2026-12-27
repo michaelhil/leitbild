@@ -1,7 +1,7 @@
 // The screen reaches Planning and World only through Host's invoke route, with the plan Resource or
 // the Definition as the target and the revision in the envelope. Refusals keep their code.
 import { describe, expect, test } from 'bun:test'
-import { createInputSchema } from '../api/contract.ts'
+import { createInputSchema } from '@leitbild/schedule/api/contract.ts'
 import { createPlanningClient, isRequestError, refusalText } from './api.ts'
 
 const workspace = '0b4b9a52-2f7e-4c1a-9d3e-00000000000a'

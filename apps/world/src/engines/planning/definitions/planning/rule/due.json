@@ -1,0 +1,10 @@
+{
+  "form": "definition/1",
+  "name": "planning/rule/due",
+  "means": "A task is finished by an hour.",
+  "of": "planning/rule",
+  "parameters": {
+    "task": { "means": "The task.", "sort": "name" },
+    "by": { "means": "The hour. A day and hour with its offset, such as \"2026-11-18T07:00+01:00\".", "sort": "text" }
+  }
+}

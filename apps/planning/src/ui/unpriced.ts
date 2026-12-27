@@ -1,7 +1,7 @@
 // What a method option leaves unpriced (its caveats, design §2.2), said beside every option that uses it,
 // in why recommended and in a what-if's card: "Weeks without a ready SW spare: 10 weeks". The values are the
 // plan's own, from its method options; nothing here is computed about a schedule.
-import type { PlanInputs } from '../plan/schema.ts'
+import type { PlanInputs } from '@leitbild/schedule/plan/schema.ts'
 import { quantityText, type Mark } from './format.ts'
 import type { DatedRow, OptionView } from './model.ts'
 

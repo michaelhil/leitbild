@@ -2,8 +2,8 @@
 // state for the screen to show; the screen holds no other logic. Planning is the only Module written to:
 // World is only read, through its planning-facts query.
 import type { PlanningSubject } from '@leitbild/contracts'
-import type { Edit } from '../plan/edit-schema.ts'
-import { staleRefusalPreface, type VersusFacts } from '../api/contract.ts'
+import type { Edit } from '@leitbild/schedule/plan/edit-schema.ts'
+import { staleRefusalPreface, type VersusFacts } from '@leitbild/schedule/api/contract.ts'
 import { isRequestError, refusalAuthority, refusalNearest, refusalText, SCENE, type ExplainResult, type GenerateInput, type PlanningClient } from './api.ts'
 import type { BuysPage } from './ladder.ts'
 import { whatIfRequest, type WhatIfVariant } from './what-if.ts'

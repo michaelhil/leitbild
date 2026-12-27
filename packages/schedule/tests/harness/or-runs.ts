@@ -3,7 +3,7 @@
 // demands), never from the product checker, so the two derivations meet only at the check.
 //
 // Regenerate the fixture (reads the review folder, verifies nothing is edited by hashing each run):
-//   bun apps/planning/tests/harness/or-runs.ts <R>/or/runs apps/planning/tests/harness/fixtures/or-v02-runs.json
+//   bun packages/schedule/tests/harness/or-runs.ts <R>/or/runs packages/schedule/tests/harness/fixtures/or-v02-runs.json
 import type { CaseActual, CaseChoices, CaseProgress } from './train-a-case.ts'
 import type { CheckRow } from '../../src/check/check.ts'
 

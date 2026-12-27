@@ -1,0 +1,6 @@
+{
+  "form": "definition/1",
+  "name": "planning/group",
+  "means": "Items that are counted together, such as one train.",
+  "parameters": { "label": { "means": "What it is called where it is shown. Not set: its name.", "sort": "text" } }
+}

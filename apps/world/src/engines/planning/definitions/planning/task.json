@@ -1,0 +1,48 @@
+{
+  "form": "definition/1",
+  "name": "planning/task",
+  "means": "One task of a schedule. When it starts and finishes and who does it stands in it as the option says that is shown.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown. Not set: its name.", "sort": "text" },
+    "does": {
+      "means": "Whether it is work, takes its items out of service, or tests them and puts them back.",
+      "is": "work",
+      "one of": ["work", "takes out", "tests and puts back"]
+    },
+    "on": { "means": "The items it is done on. Work is on one item or none.", "sort": ["name"], "is": [] },
+    "lasts": { "means": "How long it takes.", "sort": "number", "unit": "h", "limits": [0, 10000] },
+    "at least": { "means": "How long it takes if all goes well.", "sort": "number", "unit": "h", "limits": [0, 10000] },
+    "at most": { "means": "How long it takes if it goes badly.", "sort": "number", "unit": "h", "limits": [0, 10000] },
+    "counts": {
+      "means": "Whether it goes on only while those who do it are at work, or at all hours.",
+      "is": "working hours",
+      "one of": ["working hours", "all hours"]
+    },
+    "in one go": { "means": "Whether it is done without a break between shifts.", "is": true },
+    "after": { "means": "The tasks that must be finished before it starts.", "sort": ["name"], "is": [] },
+    "not before": { "means": "The hour before which it cannot start. A day and hour with its offset, such as \"2026-11-18T07:00+01:00\".", "sort": "text" },
+    "aims at": {
+      "means": "The hour by which it should be finished; to be late is a goal, not a rule. A day and hour with its offset, such as \"2026-11-18T07:00+01:00\".",
+      "sort": "text"
+    },
+    "fixed at": {
+      "means": "The hour at which it starts, whatever the schedule says. A day and hour with its offset, such as \"2026-11-18T07:00+01:00\".",
+      "sort": "text"
+    },
+    "way": { "means": "The way it belongs to: it is done only where that way is chosen.", "sort": "name" },
+    "tags": { "means": "Words by which a goal finds it.", "is": [], "sort": ["text"] },
+    "known": {
+      "means": "How its times are known: planned by whoever is responsible, assumed, or looked up in what the note names.",
+      "is": "assumed",
+      "one of": ["planned", "assumed", "looked up"]
+    },
+    "note": { "means": "What whoever plans should know of it.", "sort": "text" }
+  },
+  "variables": {
+    "starts": { "means": "When it starts.", "sort": "text" },
+    "finishes": { "means": "When it is finished.", "sort": "text" },
+    "by": { "means": "Who and what it is done with.", "is": [], "sort": ["name"] },
+    "spare": { "means": "By how much it can be longer or later before a limit is broken.", "sort": "number", "unit": "h" }
+  },
+  "visuals": { "text": { "shows": { "starts": "starts", "finishes": "finishes", "by": "by", "spare": "spare" } } }
+}

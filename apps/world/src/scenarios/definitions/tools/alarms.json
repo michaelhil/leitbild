@@ -1,0 +1,18 @@
+{
+  "form": "definition/1",
+  "name": "tools/alarms",
+  "means": "The alarms of something, together: they are the components it contains. The same engine moves it and them.",
+  "takes": ["tools/alarm"],
+  "parameters": { "label": { "is": "Alarms", "means": "what it is called where it is shown" } },
+  "variables": {
+    "standing": { "is": 0, "unit": "count", "means": "how many stand" },
+    "not acknowledged": { "is": 0, "unit": "count", "means": "how many ask for attention" },
+    "worst": { "is": "", "means": "the priority of the most pressing one that stands or asks for attention; empty when there is none" },
+    "first": { "sort": "name", "means": "the one that was raised first of those that stand or ask for attention; not set when there is none" }
+  },
+  "actions": { "acknowledge all": { "means": "say that every one of them was seen" } },
+  "visuals": {
+    "text": { "shows": { "label": "label", "standing": "standing", "not acknowledged": "not acknowledged", "worst": "worst" } },
+    "panel": { "code": "alarms", "opens": "by itself", "shows": { "label": "label", "standing": "standing", "not acknowledged": "not acknowledged", "first": "first" } }
+  }
+}

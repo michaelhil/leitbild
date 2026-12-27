@@ -2,10 +2,10 @@
 // the previous option set, kept from before the last Generate on a newer revision. Said from structure only:
 // the input changes between the two revisions from the change log's own summaries, the goal values when the
 // goals stayed as they were, the method and purchases, and each job that moved, was added or left.
-import { clip, goalName, nameOf, names, timeWords, valueWords } from './summary.ts'
-import { isTimeUnit, timeUnitMs } from '../time/units.ts'
-import type { Plan, PlanInputs } from './schema.ts'
-import type { VersusFacts } from '../api/contract.ts'
+import { clip, goalName, nameOf, names, timeWords, valueWords } from '@leitbild/schedule/plan/summary.ts'
+import { isTimeUnit, timeUnitMs } from '@leitbild/schedule/time/units.ts'
+import type { Plan, PlanInputs } from '@leitbild/schedule/plan/schema.ts'
+import type { VersusFacts } from '@leitbild/schedule/api/contract.ts'
 import { fitLines, listWords } from './why.ts'
 
 type Option = NonNullable<Plan['options']>['options'][number]

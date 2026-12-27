@@ -11,107 +11,42 @@ import {
   inspectionViewSchema, planningFactsOutputSchema, workspaceResourceReferenceSchema,
   type AccessContext, type InspectionView, type PlanningFactsInput, type PlanningFactsOutput, type WorkspaceId, type WorkspaceResourceReference,
 } from '@leitbild/contracts'
-import { isPlanningError, planningError } from '../errors.ts'
-import { applyEdits, requireAuthority, type ChangeRecord, type EditOutcome, type StoredActor, type Weakening } from '../plan/edits.ts'
+import { isPlanningError, planningError } from '@leitbild/schedule/errors.ts'
+import { applyEdits, requireAuthority, type ChangeRecord, type EditOutcome, type StoredActor, type Weakening } from '@leitbild/schedule/plan/edits.ts'
 import { definitionRevision, startPlan } from '../definitions/start.ts'
 import { guidedPlanDefinitionIds, maintenanceDemoDefinitionId, type PlanDefinition, type PlanDefinitionsPort } from '../definitions/index.ts'
-import { outTogether, readiness, worldRefs, worldSubjects, type ReadinessItem } from '../plan/readiness.ts'
-import { buysItems, methodLadders, type FinishCause } from '../plan/buys.ts'
-import { rungStanding } from '../check/buys.ts'
+import { outTogether, readiness, worldRefs, worldSubjects, type ReadinessItem } from '@leitbild/schedule/plan/readiness.ts'
+import { buysItems, methodLadders } from '@leitbild/schedule/plan/buys.ts'
+import { rungStanding } from '@leitbild/schedule/check/buys.ts'
 import { changesSince, versus } from '../plan/versus.ts'
 import { dominatedWithin, optionName, outageFloor, whyRecommended } from '../plan/why.ts'
-import { refusalLines } from '../solve/explain.ts'
-import { withExtraRules } from '../solve/keys.ts'
+import { refusalLines } from '@leitbild/schedule/solve/explain.ts'
+import { withExtraRules } from '@leitbild/schedule/solve/keys.ts'
 import {
   certificateSchema, certifiedSizeSchema, optionSetSchema, planInputsSchema,
   type CertifiedSize, type Plan, type PlanInputs, type Status, type WorldFactCopy,
-} from '../plan/schema.ts'
-import type { Edit } from '../plan/edit-schema.ts'
+} from '@leitbild/schedule/plan/schema.ts'
+import type { Edit } from '@leitbild/schedule/plan/edit-schema.ts'
 import { assertRevision, inputsDigest, ownOption, type PlanStore, type RevisionGuard } from '../plan/store.ts'
 import {
   attentionKind, basisWords, buildSection, clip, datedWords, names, jobsPerSolve, sizeBand, sizeCautionWarning, sizeRefusalWords, weakeningWords, byteLength, changeLines, changeSummary, nameOf, optionWarning, readinessText,
   methodWords, spanAndCost, statusSentence, timeWords, valueWords, type OptionState, type Section, type SectionContext,
-} from '../plan/summary.ts'
-import type { Grid } from '../time/units.ts'
+} from '@leitbild/schedule/plan/summary.ts'
 import { scheduleDisplay } from './schedule-display.ts'
+import type { CheckViolation, ExplainResult, SolverPort } from '@leitbild/schedule/api/solver-port.ts'
 import type { scheduleDisplayInputSchema } from './schedule-display-contract.ts'
 import {
   compactLineLength, explainResultSchema, generateResultSchema, resultLimitBytes, sectionDataSchemas, staleRefusalPreface, writeResultSchema, type ItemStatus,
   type baselineInputSchema, type createInputSchema, type editInputSchema, type explainInputSchema, type generateInputSchema, type readInputSchema, type StatusOut,
-} from './contract.ts'
+} from '@leitbild/schedule/api/contract.ts'
 
 type Option = NonNullable<Plan['options']>['options'][number]
 type OptionSet = NonNullable<Plan['options']>
 type DatedRow = Option['rows'][number]
 export type WriteResult = z.infer<typeof writeResultSchema>
 export type GenerateResult = z.infer<typeof generateResultSchema>
-export type ExplainResult = z.infer<typeof explainResultSchema>
-export type GenerateVariant = NonNullable<z.infer<typeof generateInputSchema>['variants']>[number]
-/** The explain asks the solver answers; recommended and versus are answered here from stored options. */
-export type SolverAsk = Exclude<z.infer<typeof explainInputSchema>['ask'], 'recommended' | 'versus'>
 
 // ───────────── ports ─────────────
-
-/** One finding of the independent checker, as keys and a code; summary.ts words it. */
-export interface CheckViolation { readonly code: string; readonly about: readonly string[]; readonly words?: string }
-
-/** Lane S: compile, bounds, the Engine in its Worker pool, decode, date, float, status and rank. */
-export interface SolverPort {
-  readonly certifiedSize: CertifiedSize
-  /** Compiler, bounds and engine versions, the grid and the zone data. A stored proof applies only on an equal one. */
-  readonly formulation: (grid: Grid) => string
-  /**
-   * Options for the variants (default: one per method option), ranked. `stored` is the plan's current set:
-   * per variant the better of stored and new is kept, so a stop never demotes a valid option.
-   */
-  readonly generate: (request: {
-    readonly inputs: PlanInputs
-    readonly inputsRevision: number
-    readonly variants: readonly GenerateVariant[] | undefined
-    readonly seconds: number
-    readonly stored: OptionSet | null
-    /**
-     * The what-ifs are added to `stored` (each starting from the best stored option that buys no more): the
-     * set returned is the whole set to store. Without it the set returned replaces the stored one.
-     */
-    readonly keep?: true
-    readonly at: string
-    readonly by: StoredActor
-    readonly signal: AbortSignal
-    /** Who stopped it, once the signal fires: the person (their request ended) or Host (Planning stopping). */
-    readonly stoppedByWho?: () => 'person' | 'host' | undefined
-  }) => Promise<OptionSet>
-  /** The solver's own asks about one option's schedule. Why recommended and the comparison are the service's (plan/why.ts, plan/versus.ts). */
-  readonly explain: (request: {
-    readonly inputs: PlanInputs
-    readonly option: Option
-    readonly ask: SolverAsk
-    readonly job: string | undefined
-    readonly cursor: string | undefined
-  }) => Promise<ExplainResult>
-  /**
-   * The first cause of what sets the finish of `option`'s own schedule (explain finish's first cause), or
-   * undefined when its chain names none. On the option's own compile, in this process: no solver child.
-   */
-  readonly finishCause: (request: { readonly inputs: PlanInputs; readonly option: Option }) => Promise<FinishCause | undefined>
-  /** Repairs `option`'s own schedule on the edited inputs (only what the edit forces moves), then checks it. */
-  /** `signal`: the request's own; a preview it aborts is stopped and its solver child killed. */
-  readonly preview: (request: { readonly inputs: PlanInputs; readonly option: Option; readonly signal?: AbortSignal }) => Promise<{
-    readonly rows: readonly DatedRow[]
-    readonly violations: readonly CheckViolation[]
-    /** Lane S: the slot nearest a lock where the locked job's links, calendar, window and crews hold, against the saved option. */
-    readonly nearestAllowed?: { readonly job: string; readonly at: string }
-    /** Lane K's findings for a locked job at its lock time, against the saved option's rows: words that match the plan on screen. */
-    readonly lockFindings?: readonly CheckViolation[]
-    /**
-     * Lane S: the first job the edit leaves with no slot for its crews and tools before the horizon (it and the
-     * jobs waiting on it are not in `rows`); with lane K's crew or tool that has no slot long enough left, and from when.
-     */
-    readonly unplaced?: { readonly job: string; readonly resource?: string; readonly after?: string }
-    /** Lane S: the edit leaves this job's row on crews or tools that no longer serve it; `rows` are then the option's own, not re-timed. */
-    readonly crewsChanged?: { readonly job: string }
-  }>
-}
 
 /** World's published facts query, called through Host as the caller. A read: Planning never writes World. */
 export interface WorldFactsPort {

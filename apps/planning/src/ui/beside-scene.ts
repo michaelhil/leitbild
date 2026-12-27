@@ -1,10 +1,10 @@
 // The Library beside a scene: the plans linked to it, the Definitions this scene allows, what Planning can read
 // in it, and starting a plan for it with the operations the plan screen uses to link a scene.
 import { ABOUT_RELATION, type ModuleDefinitionDescriptor, type ModuleResourceDescriptor } from '@leitbild/contracts'
-import type { Edit } from '../plan/edit-schema.ts'
+import type { Edit } from '@leitbild/schedule/plan/edit-schema.ts'
 import { PLAN, refusalText, SCENE, type PlanningClient } from './api.ts'
 import { goalsEdit, planEdits, type PlanForm } from './edit-forms.ts'
-import { summaryDataSchema } from '../api/contract.ts'
+import { summaryDataSchema } from '@leitbild/schedule/api/contract.ts'
 import type { Progress } from './plan-actions.ts'
 
 /** The scene a plan is about, from the `about` link Planning publishes on a linked plan; null for an unlinked plan. */

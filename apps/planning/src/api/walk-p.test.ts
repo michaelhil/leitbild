@@ -2,15 +2,15 @@
 // V4 the estimate preview on the option the planner has on the timeline; V9 the what-if keep rule as stored;
 // V11 the out-of-date count of the plan's own options. On the real solver and checker where the walk was.
 import { afterAll, describe, expect, test } from 'bun:test'
-import { createSolverPool } from '../solve/pool.ts'
-import { createRealSolver } from './wiring.ts'
+import { createSolverPool } from '@leitbild/schedule/solve/pool.ts'
+import { createRealSolver } from '@leitbild/schedule/api/wiring.ts'
 import { createSolverDouble } from './fixtures/doubles.ts'
-import { formulation, ladderFor, planWith, rebuild, swap, trainAInputs, variantOf } from './fixtures/choose.ts'
-import { sectionDataSchemas } from './contract.ts'
+import { formulation, ladderFor, planWith, rebuild, swap, trainAInputs, variantOf } from '@leitbild/schedule/api/fixtures/choose.ts'
+import { sectionDataSchemas } from '@leitbild/schedule/api/contract.ts'
 import { createHarness } from './fixtures/harness.ts'
 import { trainACase, withTrainACase } from './fixtures/train-a-definition.ts'
 import { summarize } from '../plan/store.ts'
-import { optionSchema } from '../plan/schema.ts'
+import { optionSchema } from '@leitbild/schedule/plan/schema.ts'
 
 const pool = createSolverPool()
 const real = await createHarness({ definitions: withTrainACase, solver: createRealSolver(pool) })

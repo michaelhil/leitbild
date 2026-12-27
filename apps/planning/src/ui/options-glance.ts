@@ -2,7 +2,7 @@
 // value on each goal, and under its name its status. A refused option says "Not possible" and its cause in
 // hours, in one short line. Built from the options as read; nothing here is computed about a schedule.
 // What-ifs are never rows here: each answers on its own card.
-import type { PlanInputs } from '../plan/schema.ts'
+import type { PlanInputs } from '@leitbild/schedule/plan/schema.ts'
 import { quantityText, type Mark } from './format.ts'
 import { otherWarnings, planOptions, sizeCautionOf, type OptionView, type PlanModel } from './model.ts'
 import { shortCause } from './outcome.ts'

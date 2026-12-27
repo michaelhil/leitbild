@@ -1,0 +1,53 @@
+// What every engine that has alarms does with them: it raises them, lets them go, and carries out what is requested of them. An alarm
+// is a component of tools/alarm, a list of them one of tools/alarms; the definition of the engine names both under `moves`.
+//
+//   compute:   variables: { ...own, ...tellAlarms(read, to, { '/unit/alarms/pressure-low': pressure < 12.8 ? `${pressure} MPa` : undefined }) }
+//   carryOut:  return carryOutAlarm(request, read) ?? …the engine's own actions
+//
+// When an alarm is raised is the engine's: it owns the cause. Nothing here knows a cause.
+import type { CarriedOut, Named, Data, Read, Refusal, Requested } from '@leitbild/scenario'
+
+export const ALARM = 'tools/alarm', ALARMS = 'tools/alarms'
+/** Why an alarm stands, in words with its numbers; undefined where its cause is not there. */
+export type Causes = { readonly [alarm: string]: string | undefined }
+type Told = { readonly [name: string]: Named<Data> }
+const PRIORITIES = ['notice', 'caution', 'warning', 'alarm', 'emergency']
+
+const isOf = (read: Read, name: string, of: string): boolean => read.component(name)?.ofs.includes(of) === true
+const moved = (read: Read, of: string): readonly string[] => read.moves.filter(name => isOf(read, name, of))
+/** The names of the alarms the engine moves. */
+export const alarmsOf = (read: Read): readonly string[] => moved(read, ALARM)
+
+/** What a list says of the alarms in it, with what of them is told now. */
+const listed = (read: Read, told: Told): Told => Object.fromEntries(moved(read, ALARMS).map(list => {
+  const all = read.component(list)!.contains.filter(name => isOf(read, name, ALARM)).map(name => ({ name, priority: read.component(name)!.parameters.priority as string, is: { ...read.component(name)!.variables, ...told[name] } }))
+  const open = all.filter(({ is }) => is.standing === true || is.acknowledged === false).sort((a, b) => (a.is.since as number) - (b.is.since as number) || (a.name < b.name ? -1 : 1))
+  return [list, {
+    standing: all.filter(({ is }) => is.standing === true).length, 'not acknowledged': all.filter(({ is }) => is.acknowledged === false).length,
+    worst: PRIORITIES[Math.max(-1, ...open.map(({ priority }) => PRIORITIES.indexOf(priority)))] ?? '', first: open[0]?.name ?? null,
+  }]
+}))
+
+/** The variables of the alarms and their lists at this time. An alarm that is not named under `causes` is left as it is. */
+export const tellAlarms = (read: Read, time: number, causes: Causes): Told => {
+  const told: { [name: string]: Named<Data> } = {}
+  for (const [name, why] of Object.entries(causes)) {
+    const alarm = read.component(name)
+    if (alarm === undefined) throw new Error(`there is no alarm ${name}`)
+    const { standing, times } = alarm.variables
+    if (why !== undefined && standing !== true) told[name] = { standing: true, acknowledged: false, why, since: time, 'gone at': null, times: (times as number) + 1, 'acknowledged from': null }
+    if (why === undefined && standing === true) told[name] = { standing: false, 'gone at': time }
+  }
+  return { ...told, ...listed(read, told) }
+}
+
+/** Carries out what is requested of an alarm or of a list. Undefined: the request is of neither, and the engine's own. */
+export const carryOutAlarm = ({ component, action, from }: Requested, read: Read): CarriedOut | Refusal | undefined => {
+  const one = isOf(read, component, ALARM)
+  if (!one && !isOf(read, component, ALARMS)) return undefined
+  if (action !== (one ? 'acknowledge' : 'acknowledge all')) return { done: false, why: `${action} is not carried out by an alarm` }
+  const open = (one ? [component] : read.component(component)!.contains.filter(name => isOf(read, name, ALARM))).filter(name => read.component(name)!.variables.acknowledged === false)
+  if (open.length === 0) return { done: false, why: one ? 'it is acknowledged already, or was never raised' : 'none of them asks for attention', instead: 'Look at the variable "acknowledged".' }
+  const told = Object.fromEntries(open.map(name => [name, { acknowledged: true, 'acknowledged from': from ?? null }]))
+  return { done: true, variables: { ...told, ...listed(read, told) } }
+}

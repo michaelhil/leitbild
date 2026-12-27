@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import type { Component } from 'svelte'
 import definition from '../definitions/nuclear-maintenance-planning.plan-definition.json'
-import { planInputsSchema } from '../plan/schema.ts'
+import { planInputsSchema } from '@leitbild/schedule/plan/schema.ts'
 import type { ExplainResult } from './api.ts'
 import { createTimeFormat } from './format.ts'
 import { modelOf, trainAPlanned } from './fixtures/plans.ts'

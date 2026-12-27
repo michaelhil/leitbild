@@ -2,16 +2,16 @@
 // B1, an Agent told out-of-date statuses are current; B3, a refused what-if speaking through one method's proof.
 // Each from the adversary's own repro.
 import { afterAll, describe, expect, test } from 'bun:test'
-import { verifyCertificate } from '../check/certificate.ts'
-import { optionSchema } from '../plan/schema.ts'
-import { explainRefusal } from '../solve/explain.ts'
-import { withExtraRules } from '../solve/keys.ts'
-import { createSolverPool } from '../solve/pool.ts'
-import { sectionDataSchemas } from './contract.ts'
+import { verifyCertificate } from '@leitbild/schedule/check/certificate.ts'
+import { optionSchema } from '@leitbild/schedule/plan/schema.ts'
+import { explainRefusal } from '@leitbild/schedule/solve/explain.ts'
+import { withExtraRules } from '@leitbild/schedule/solve/keys.ts'
+import { createSolverPool } from '@leitbild/schedule/solve/pool.ts'
+import { sectionDataSchemas } from '@leitbild/schedule/api/contract.ts'
 import { createSolverDouble } from './fixtures/doubles.ts'
-import { formulation, planWith, rebuild, swap, trainAInputs, type Option } from './fixtures/choose.ts'
+import { formulation, planWith, rebuild, swap, trainAInputs, type Option } from '@leitbild/schedule/api/fixtures/choose.ts'
 import { createHarness } from './fixtures/harness.ts'
-import { createRealSolver } from './wiring.ts'
+import { createRealSolver } from '@leitbild/schedule/api/wiring.ts'
 
 const pool = createSolverPool()
 const real = await createHarness({ solver: createRealSolver(pool) })

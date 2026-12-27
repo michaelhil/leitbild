@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte'
   import type { PlanningSubject } from '@leitbild/contracts'
-  import type { Edit } from '../plan/edit-schema.ts'
+  import type { Edit } from '@leitbild/schedule/plan/edit-schema.ts'
   import { isNotBuilt, isRequestError, refusalText, type GenerateInput, type PlanningClient } from './api.ts'
   import { attentionCards, needsFirstWorldRead, type CardAction } from './attention.ts'
   import AttentionColumn from './AttentionColumn.svelte'
@@ -44,7 +44,7 @@
   import { whatIfAskedNotice, whatIfCard, whatIfChoices, whatIfsClearedNotice, type WhatIfKind, type WhatIfVariant } from './what-if.ts'
   import WhyNotPossible from './WhyNotPossible.svelte'
   import WhyRecommended from './WhyRecommended.svelte'
-  import type { RecommendedFacts, VersusFacts } from '../api/contract.ts'
+  import type { RecommendedFacts, VersusFacts } from '@leitbild/schedule/api/contract.ts'
   import { carryOver, compareView, moreMoved, panelClosedNotice, policyLines, previousFor, previousRows, recommendedAnswer, versusAnswer, whyView, type Answer, type CompareView, type WhyView } from './why-text.ts'
   import WorkList from './WorkList.svelte'
 

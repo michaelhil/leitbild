@@ -1,0 +1,16 @@
+{
+  "form": "definition/1",
+  "name": "planning/link",
+  "means": "How one task waits for another, where more is to be said than \"after\".",
+  "parameters": {
+    "from": { "means": "The task that is waited for.", "sort": "name" },
+    "to": { "means": "The task that waits.", "sort": "name" },
+    "waits for": {
+      "means": "The finish of the first before the start of the second; the start of the first before the start of the second; or the finish of the first before the finish of the second.",
+      "is": "finish before start",
+      "one of": ["finish before start", "start before start", "finish before finish"]
+    },
+    "hours": { "means": "How long between them.", "is": 0, "unit": "h", "limits": [0, 10000] },
+    "way": { "means": "The way it belongs to.", "sort": "name" }
+  }
+}

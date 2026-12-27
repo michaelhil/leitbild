@@ -7,13 +7,13 @@
 // bought time, nothing earlier) and lane K judges it (check/retime.ts): the longest outage from the checker
 // on the judged rows, the outcome from judgeRetiming. The wiki copy names what the header says.
 // Cases: every job with its own estimate at +25 %; every three-point job at its high estimate; each alone.
-import { judgedInputs, judgeRetiming, rangedJobs, type RetimeJudgement } from '../../src/check/retime.ts'
-import { checkPlan, type CheckRow } from '../../src/check/check.ts'
-import type { Plan, PlanInputs } from '../../src/plan/schema.ts'
-import { compile } from '../../src/solve/compile.ts'
-import { dateSchedule, undate } from '../../src/solve/date.ts'
-import { finishOf, prepare, repair } from '../../src/solve/decode.ts'
-import { atHigh, retimedRows } from '../../src/solve/retime.ts'
+import { judgedInputs, judgeRetiming, rangedJobs, type RetimeJudgement } from '@leitbild/schedule/check/retime.ts'
+import { checkPlan, type CheckRow } from '@leitbild/schedule/check/check.ts'
+import type { Plan, PlanInputs } from '@leitbild/schedule/plan/schema.ts'
+import { compile } from '@leitbild/schedule/solve/compile.ts'
+import { dateSchedule, undate } from '@leitbild/schedule/solve/date.ts'
+import { finishOf, prepare, repair } from '@leitbild/schedule/solve/decode.ts'
+import { atHigh, retimedRows } from '@leitbild/schedule/solve/retime.ts'
 import { workspaceIdSchema } from '@leitbild/contracts'
 import { createPlanStore } from '../../src/plan/store.ts'
 

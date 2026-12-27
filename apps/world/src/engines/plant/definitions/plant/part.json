@@ -5,5 +5,11 @@
   "parameters": {
     "part": { "means": "Which part it is, by its name in the plant's own model.", "sort": "text" },
     "label": { "means": "What it is called where it is shown.", "sort": "text" }
+  },
+  "variables": {
+    "slow-orders": {
+      "means": "The orders of it that go slowly and are under way, each by the variable it moves: from what (from), to what (to), how far it is as a share (so-far), and the second of the session at which it is there (there-at). Not set: none.",
+      "sort": "data"
+    }
   }
 }

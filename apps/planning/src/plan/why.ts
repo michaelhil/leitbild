@@ -3,12 +3,12 @@
 // goal's unit, the method caveats the ranking does not price, and what its status says about the outage goal.
 // Built from stored, checked options only (the caller passes only options fresh on the plan's revision and
 // formulation); keys come from rank.ts exactly as Generate ranks. Prose is generated here, never stored.
-import { byteLength, clip, goalName, goalUnit, nameOf, names, valueWords } from './summary.ts'
-import type { Plan, PlanInputs } from './schema.ts'
-import { outageGoal, rungStanding } from '../check/buys.ts'
-import { resultLimitBytes, type RecommendedFacts } from '../api/contract.ts'
-import { rankableOf } from '../solve/generate.ts'
-import { dominatedBy } from '../solve/rank.ts'
+import { byteLength, clip, goalName, goalUnit, nameOf, names, valueWords } from '@leitbild/schedule/plan/summary.ts'
+import type { Plan, PlanInputs } from '@leitbild/schedule/plan/schema.ts'
+import { outageGoal, rungStanding } from '@leitbild/schedule/check/buys.ts'
+import { resultLimitBytes, type RecommendedFacts } from '@leitbild/schedule/api/contract.ts'
+import { rankableOf } from '@leitbild/schedule/solve/generate.ts'
+import { dominatedBy } from '@leitbild/schedule/solve/rank.ts'
 
 type Option = NonNullable<Plan['options']>['options'][number]
 type Feasible = Extract<Option['status'], { word: 'validated feasible' }>

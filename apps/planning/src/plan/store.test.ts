@@ -4,13 +4,13 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { workspaceIdSchema } from '@leitbild/contracts'
 import { createPlanStore, encodePlan, summarize } from './store.ts'
-import { planInputsSchema, type Plan } from './schema.ts'
+import { planInputsSchema, type Plan } from '@leitbild/schedule/plan/schema.ts'
 
 const roots: string[] = []
 afterEach(async () => { for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true }) })
 const tempRoot = async () => { const root = await mkdtemp(join(tmpdir(), 'planning-store-')); roots.push(root); return root }
 const workspaceId = workspaceIdSchema.parse('5d1b0a9e-6c1e-4d5e-9f00-0000000000a1')
-const supplyRun = planInputsSchema.parse(await Bun.file(new URL('./fixtures/supply-run.case2.json', import.meta.url)).json())
+const supplyRun = planInputsSchema.parse(await Bun.file(new URL('../../../../packages/schedule/src/plan/fixtures/supply-run.case2.json', import.meta.url)).json())
 
 const planFor = (id: string = crypto.randomUUID()): Plan => ({
   id, workspaceId, revision: 1, createdAt: '2026-11-11T08:00:00Z', updatedAt: '2026-11-11T08:00:00Z',

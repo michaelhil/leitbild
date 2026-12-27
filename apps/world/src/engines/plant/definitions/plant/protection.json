@@ -1,0 +1,565 @@
+{
+  "form": "definition/1",
+  "name": "plant/protection",
+  "of": "tools/alarms",
+  "means": "The trips of a unit, each a component: what its protection does by itself, why, and what it holds until it is reset.",
+  "parameters": { "label": { "is": "Protection", "means": "What it is called where it is shown." } },
+  "contains": {
+    "reactor-high-power-trip": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "reactor-high-power-trip",
+        "label": "Reactor high-power trip",
+        "part of": "Reactor protection",
+        "priority": "alarm",
+        "does": ["Reactor trip"],
+        "holds": ["../plant/reactor-trip-breaker-a", "../plant/reactor-trip-breaker-b", "../plant/core"]
+      }
+    },
+    "reactor-overtemperature-delta-t-trip": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "reactor-overtemperature-delta-t-trip",
+        "label": "Reactor overtemperature delta-T trip",
+        "part of": "Reactor protection",
+        "priority": "alarm",
+        "does": ["Reactor trip"],
+        "holds": ["../plant/reactor-trip-breaker-a", "../plant/reactor-trip-breaker-b", "../plant/core"]
+      }
+    },
+    "reactor-overpower-delta-t-trip": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "reactor-overpower-delta-t-trip",
+        "label": "Reactor overpower delta-T trip",
+        "part of": "Reactor protection",
+        "priority": "alarm",
+        "does": ["Reactor trip"],
+        "holds": ["../plant/reactor-trip-breaker-a", "../plant/reactor-trip-breaker-b", "../plant/core"]
+      }
+    },
+    "reactor-low-primary-flow-trip": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "reactor-low-primary-flow-trip",
+        "label": "RCS inventory loss (simulator trip)",
+        "part of": "Reactor protection",
+        "priority": "alarm",
+        "does": ["Reactor trip"],
+        "holds": ["../plant/reactor-trip-breaker-a", "../plant/reactor-trip-breaker-b", "../plant/core"]
+      }
+    },
+    "reactor-turbine-trip": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "reactor-turbine-trip",
+        "label": "Reactor trip on turbine trip",
+        "part of": "Reactor protection",
+        "priority": "alarm",
+        "does": ["Reactor trip"],
+        "holds": ["../plant/reactor-trip-breaker-a", "../plant/reactor-trip-breaker-b", "../plant/core"]
+      }
+    },
+    "reactor-rcp-breaker-open-trip": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "reactor-rcp-breaker-open-trip",
+        "label": "Reactor trip on reactor coolant pump breaker open",
+        "part of": "Reactor protection",
+        "priority": "alarm",
+        "does": ["Reactor trip"],
+        "holds": ["../plant/reactor-trip-breaker-a", "../plant/reactor-trip-breaker-b", "../plant/core"]
+      }
+    },
+    "reactor-low-rcp-flow-trip": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "reactor-low-rcp-flow-trip",
+        "label": "Reactor low reactor coolant pump flow trip",
+        "part of": "Reactor protection",
+        "priority": "alarm",
+        "does": ["Reactor trip"],
+        "holds": ["../plant/reactor-trip-breaker-a", "../plant/reactor-trip-breaker-b", "../plant/core"]
+      }
+    },
+    "reactor-manual-trip": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "reactor-manual-trip",
+        "label": "Manual reactor trip",
+        "part of": "Reactor protection",
+        "priority": "alarm",
+        "does": ["Reactor trip"],
+        "holds": ["../plant/reactor-trip-breaker-a", "../plant/reactor-trip-breaker-b", "../plant/core"]
+      }
+    },
+    "pzr-pressure-low-reactor-trip": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "pzr-pressure-low-reactor-trip",
+        "label": "Pressurizer pressure low reactor trip",
+        "part of": "Reactor protection",
+        "priority": "alarm",
+        "does": ["Reactor trip"],
+        "holds": ["../plant/reactor-trip-breaker-a", "../plant/reactor-trip-breaker-b", "../plant/core"]
+      }
+    },
+    "pzr-pressure-high-reactor-trip": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "pzr-pressure-high-reactor-trip",
+        "label": "Pressurizer pressure high reactor trip",
+        "part of": "Reactor protection",
+        "priority": "alarm",
+        "does": ["Reactor trip"],
+        "holds": ["../plant/reactor-trip-breaker-a", "../plant/reactor-trip-breaker-b", "../plant/core"]
+      }
+    },
+    "sg-a-level-low-low-afw-actuation": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "sg-a-level-low-low-afw-actuation",
+        "label": "Steam generator A low-low level auxiliary feedwater actuation",
+        "part of": "Steam generators",
+        "priority": "alarm",
+        "does": ["Auxiliary feedwater start"],
+        "holds": [
+          "../plant/aux-feedwater-pump-motor",
+          "../plant/aux-feedwater-pump-motor-b",
+          "../plant/aux-feedwater-valve-a",
+          "../plant/aux-feedwater-valve-b",
+          "../plant/aux-feedwater-valve-c",
+          "../plant/aux-feedwater-valve-d"
+        ]
+      }
+    },
+    "sg-a-level-low-low-reactor-trip": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "sg-a-level-low-low-reactor-trip",
+        "label": "Steam generator A low-low level reactor trip",
+        "part of": "Reactor protection",
+        "priority": "alarm",
+        "does": ["Reactor trip"],
+        "holds": ["../plant/reactor-trip-breaker-a", "../plant/reactor-trip-breaker-b", "../plant/core"]
+      }
+    },
+    "sg-a-level-high-high-feedwater-isolation": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "sg-a-level-high-high-feedwater-isolation",
+        "label": "Steam generator A high-high level feedwater isolation and turbine trip",
+        "part of": "Steam generators",
+        "priority": "alarm",
+        "does": ["Feedwater isolation", "Turbine trip"],
+        "holds": [
+          "../plant/main-feedwater-pump-a",
+          "../plant/main-feedwater-pump-b",
+          "../plant/feedwater-control-valve-a",
+          "../plant/feedwater-control-valve-b",
+          "../plant/feedwater-control-valve-c",
+          "../plant/feedwater-control-valve-d",
+          "../plant/turbine-stop-valve",
+          "../plant/turbine"
+        ]
+      }
+    },
+    "sg-b-level-low-low-afw-actuation": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "sg-b-level-low-low-afw-actuation",
+        "label": "Steam generator B low-low level auxiliary feedwater actuation",
+        "part of": "Steam generators",
+        "priority": "alarm",
+        "does": ["Auxiliary feedwater start"],
+        "holds": [
+          "../plant/aux-feedwater-pump-motor",
+          "../plant/aux-feedwater-pump-motor-b",
+          "../plant/aux-feedwater-valve-a",
+          "../plant/aux-feedwater-valve-b",
+          "../plant/aux-feedwater-valve-c",
+          "../plant/aux-feedwater-valve-d"
+        ]
+      }
+    },
+    "sg-b-level-low-low-reactor-trip": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "sg-b-level-low-low-reactor-trip",
+        "label": "Steam generator B low-low level reactor trip",
+        "part of": "Reactor protection",
+        "priority": "alarm",
+        "does": ["Reactor trip"],
+        "holds": ["../plant/reactor-trip-breaker-a", "../plant/reactor-trip-breaker-b", "../plant/core"]
+      }
+    },
+    "sg-b-level-high-high-feedwater-isolation": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "sg-b-level-high-high-feedwater-isolation",
+        "label": "Steam generator B high-high level feedwater isolation and turbine trip",
+        "part of": "Steam generators",
+        "priority": "alarm",
+        "does": ["Feedwater isolation", "Turbine trip"],
+        "holds": [
+          "../plant/main-feedwater-pump-a",
+          "../plant/main-feedwater-pump-b",
+          "../plant/feedwater-control-valve-a",
+          "../plant/feedwater-control-valve-b",
+          "../plant/feedwater-control-valve-c",
+          "../plant/feedwater-control-valve-d",
+          "../plant/turbine-stop-valve",
+          "../plant/turbine"
+        ]
+      }
+    },
+    "sg-c-level-low-low-afw-actuation": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "sg-c-level-low-low-afw-actuation",
+        "label": "Steam generator C low-low level auxiliary feedwater actuation",
+        "part of": "Steam generators",
+        "priority": "alarm",
+        "does": ["Auxiliary feedwater start"],
+        "holds": [
+          "../plant/aux-feedwater-pump-motor",
+          "../plant/aux-feedwater-pump-motor-b",
+          "../plant/aux-feedwater-valve-a",
+          "../plant/aux-feedwater-valve-b",
+          "../plant/aux-feedwater-valve-c",
+          "../plant/aux-feedwater-valve-d"
+        ]
+      }
+    },
+    "sg-c-level-low-low-reactor-trip": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "sg-c-level-low-low-reactor-trip",
+        "label": "Steam generator C low-low level reactor trip",
+        "part of": "Reactor protection",
+        "priority": "alarm",
+        "does": ["Reactor trip"],
+        "holds": ["../plant/reactor-trip-breaker-a", "../plant/reactor-trip-breaker-b", "../plant/core"]
+      }
+    },
+    "sg-c-level-high-high-feedwater-isolation": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "sg-c-level-high-high-feedwater-isolation",
+        "label": "Steam generator C high-high level feedwater isolation and turbine trip",
+        "part of": "Steam generators",
+        "priority": "alarm",
+        "does": ["Feedwater isolation", "Turbine trip"],
+        "holds": [
+          "../plant/main-feedwater-pump-a",
+          "../plant/main-feedwater-pump-b",
+          "../plant/feedwater-control-valve-a",
+          "../plant/feedwater-control-valve-b",
+          "../plant/feedwater-control-valve-c",
+          "../plant/feedwater-control-valve-d",
+          "../plant/turbine-stop-valve",
+          "../plant/turbine"
+        ]
+      }
+    },
+    "sg-d-level-low-low-afw-actuation": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "sg-d-level-low-low-afw-actuation",
+        "label": "Steam generator D low-low level auxiliary feedwater actuation",
+        "part of": "Steam generators",
+        "priority": "alarm",
+        "does": ["Auxiliary feedwater start"],
+        "holds": [
+          "../plant/aux-feedwater-pump-motor",
+          "../plant/aux-feedwater-pump-motor-b",
+          "../plant/aux-feedwater-valve-a",
+          "../plant/aux-feedwater-valve-b",
+          "../plant/aux-feedwater-valve-c",
+          "../plant/aux-feedwater-valve-d"
+        ]
+      }
+    },
+    "sg-d-level-low-low-reactor-trip": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "sg-d-level-low-low-reactor-trip",
+        "label": "Steam generator D low-low level reactor trip",
+        "part of": "Reactor protection",
+        "priority": "alarm",
+        "does": ["Reactor trip"],
+        "holds": ["../plant/reactor-trip-breaker-a", "../plant/reactor-trip-breaker-b", "../plant/core"]
+      }
+    },
+    "sg-d-level-high-high-feedwater-isolation": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "sg-d-level-high-high-feedwater-isolation",
+        "label": "Steam generator D high-high level feedwater isolation and turbine trip",
+        "part of": "Steam generators",
+        "priority": "alarm",
+        "does": ["Feedwater isolation", "Turbine trip"],
+        "holds": [
+          "../plant/main-feedwater-pump-a",
+          "../plant/main-feedwater-pump-b",
+          "../plant/feedwater-control-valve-a",
+          "../plant/feedwater-control-valve-b",
+          "../plant/feedwater-control-valve-c",
+          "../plant/feedwater-control-valve-d",
+          "../plant/turbine-stop-valve",
+          "../plant/turbine"
+        ]
+      }
+    },
+    "sg-level-low-low-turbine-afw-start": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "sg-level-low-low-turbine-afw-start",
+        "label": "Turbine-driven auxiliary feedwater start on low-low level in two steam generators",
+        "part of": "Feedwater",
+        "priority": "alarm",
+        "does": ["Auxiliary feedwater start"],
+        "holds": ["../plant/aux-feedwater-pump-turbine", "../plant/aux-feedwater-turbine-steam-valve-b", "../plant/aux-feedwater-turbine-steam-valve-c"]
+      }
+    },
+    "safety-injection-low-pzr-pressure": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "safety-injection-low-pzr-pressure",
+        "label": "Safety injection on low pressurizer pressure",
+        "part of": "Safety injection",
+        "priority": "alarm",
+        "does": ["Safety injection", "Reactor trip", "Feedwater isolation", "Auxiliary feedwater start"],
+        "holds": [
+          "../plant/safety-injection-pump-a",
+          "../plant/safety-injection-pump-b",
+          "../plant/reactor-trip-breaker-a",
+          "../plant/reactor-trip-breaker-b",
+          "../plant/core",
+          "../plant/main-feedwater-pump-a",
+          "../plant/main-feedwater-pump-b",
+          "../plant/feedwater-control-valve-a",
+          "../plant/feedwater-control-valve-b",
+          "../plant/feedwater-control-valve-c",
+          "../plant/feedwater-control-valve-d",
+          "../plant/aux-feedwater-pump-motor",
+          "../plant/aux-feedwater-pump-motor-b",
+          "../plant/aux-feedwater-valve-a",
+          "../plant/aux-feedwater-valve-b",
+          "../plant/aux-feedwater-valve-c",
+          "../plant/aux-feedwater-valve-d"
+        ]
+      }
+    },
+    "safety-injection-containment-pressure-high-1": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "safety-injection-containment-pressure-high-1",
+        "label": "Safety injection on containment pressure Hi-1",
+        "part of": "Safety injection",
+        "priority": "alarm",
+        "does": ["Safety injection", "Reactor trip", "Feedwater isolation", "Auxiliary feedwater start"],
+        "holds": [
+          "../plant/safety-injection-pump-a",
+          "../plant/safety-injection-pump-b",
+          "../plant/reactor-trip-breaker-a",
+          "../plant/reactor-trip-breaker-b",
+          "../plant/core",
+          "../plant/main-feedwater-pump-a",
+          "../plant/main-feedwater-pump-b",
+          "../plant/feedwater-control-valve-a",
+          "../plant/feedwater-control-valve-b",
+          "../plant/feedwater-control-valve-c",
+          "../plant/feedwater-control-valve-d",
+          "../plant/aux-feedwater-pump-motor",
+          "../plant/aux-feedwater-pump-motor-b",
+          "../plant/aux-feedwater-valve-a",
+          "../plant/aux-feedwater-valve-b",
+          "../plant/aux-feedwater-valve-c",
+          "../plant/aux-feedwater-valve-d"
+        ]
+      }
+    },
+    "safety-injection-manual": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "safety-injection-manual",
+        "label": "Manual safety injection",
+        "part of": "Safety injection",
+        "priority": "alarm",
+        "does": ["Safety injection", "Reactor trip", "Feedwater isolation", "Auxiliary feedwater start"],
+        "holds": [
+          "../plant/safety-injection-pump-a",
+          "../plant/safety-injection-pump-b",
+          "../plant/reactor-trip-breaker-a",
+          "../plant/reactor-trip-breaker-b",
+          "../plant/core",
+          "../plant/main-feedwater-pump-a",
+          "../plant/main-feedwater-pump-b",
+          "../plant/feedwater-control-valve-a",
+          "../plant/feedwater-control-valve-b",
+          "../plant/feedwater-control-valve-c",
+          "../plant/feedwater-control-valve-d",
+          "../plant/aux-feedwater-pump-motor",
+          "../plant/aux-feedwater-pump-motor-b",
+          "../plant/aux-feedwater-valve-a",
+          "../plant/aux-feedwater-valve-b",
+          "../plant/aux-feedwater-valve-c",
+          "../plant/aux-feedwater-valve-d"
+        ]
+      }
+    },
+    "containment-pressure-high-2-steam-line-isolation": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "containment-pressure-high-2-steam-line-isolation",
+        "label": "Steam line isolation on containment pressure Hi-2",
+        "part of": "Main steam",
+        "priority": "alarm",
+        "does": ["Steam line isolation"],
+        "holds": [
+          "../plant/main-steam-isolation-valve-a",
+          "../plant/main-steam-isolation-valve-b",
+          "../plant/main-steam-isolation-valve-c",
+          "../plant/main-steam-isolation-valve-d"
+        ]
+      }
+    },
+    "containment-pressure-high-3-spray": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "containment-pressure-high-3-spray",
+        "label": "Containment spray on containment pressure Hi-3",
+        "part of": "Containment",
+        "priority": "alarm",
+        "does": ["Containment spray"],
+        "holds": ["../plant/containment-spray-pump-a", "../plant/containment-spray-pump-b"]
+      }
+    },
+    "loss-of-offsite-power-afw-actuation": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "loss-of-offsite-power-afw-actuation",
+        "label": "Loss of offsite power auxiliary feedwater actuation",
+        "part of": "Feedwater",
+        "priority": "alarm",
+        "does": ["Auxiliary feedwater start"],
+        "holds": [
+          "../plant/aux-feedwater-pump-turbine",
+          "../plant/aux-feedwater-turbine-steam-valve-b",
+          "../plant/aux-feedwater-turbine-steam-valve-c",
+          "../plant/aux-feedwater-valve-a",
+          "../plant/aux-feedwater-valve-b",
+          "../plant/aux-feedwater-valve-c",
+          "../plant/aux-feedwater-valve-d"
+        ]
+      }
+    },
+    "reactor-trip-turbine-trip": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "reactor-trip-turbine-trip",
+        "label": "Turbine trip on reactor trip (P-4)",
+        "part of": "Balance of plant",
+        "priority": "alarm",
+        "does": ["Turbine trip"],
+        "holds": ["../plant/turbine-stop-valve", "../plant/turbine"]
+      }
+    },
+    "reactor-trip-low-tavg-feedwater-isolation": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "reactor-trip-low-tavg-feedwater-isolation",
+        "label": "Feedwater isolation on reactor trip with low Tavg (P-4)",
+        "part of": "Feedwater",
+        "priority": "alarm",
+        "does": ["Feedwater isolation"],
+        "holds": ["../plant/feedwater-control-valve-a", "../plant/feedwater-control-valve-b", "../plant/feedwater-control-valve-c", "../plant/feedwater-control-valve-d"]
+      }
+    },
+    "main-feedwater-pumps-tripped-afw-start": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "main-feedwater-pumps-tripped-afw-start",
+        "label": "Auxiliary feedwater start on trip of all main feedwater pumps",
+        "part of": "Feedwater",
+        "priority": "alarm",
+        "does": ["Auxiliary feedwater start"],
+        "holds": [
+          "../plant/aux-feedwater-pump-motor",
+          "../plant/aux-feedwater-pump-motor-b",
+          "../plant/aux-feedwater-valve-a",
+          "../plant/aux-feedwater-valve-b",
+          "../plant/aux-feedwater-valve-c",
+          "../plant/aux-feedwater-valve-d"
+        ]
+      }
+    },
+    "turbine-trip-on-loss-of-load": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "turbine-trip-on-loss-of-load",
+        "label": "Turbine trip on loss of load, grid boundary dead",
+        "part of": "Balance of plant",
+        "priority": "alarm",
+        "does": ["Turbine trip"],
+        "holds": ["../plant/turbine-stop-valve", "../plant/turbine"]
+      }
+    },
+    "turbine-trip-on-grid-underfrequency": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "turbine-trip-on-grid-underfrequency",
+        "label": "Turbine trip on grid underfrequency",
+        "part of": "Balance of plant",
+        "priority": "alarm",
+        "does": ["Turbine trip"],
+        "holds": ["../plant/turbine-stop-valve", "../plant/turbine"]
+      }
+    },
+    "turbine-trip-on-grid-overfrequency": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "turbine-trip-on-grid-overfrequency",
+        "label": "Turbine trip on grid overfrequency",
+        "part of": "Balance of plant",
+        "priority": "alarm",
+        "does": ["Turbine trip"],
+        "holds": ["../plant/turbine-stop-valve", "../plant/turbine"]
+      }
+    },
+    "turbine-trip-on-sustained-low-grid-frequency": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "turbine-trip-on-sustained-low-grid-frequency",
+        "label": "Turbine trip on 30 min of grid frequency below 49 Hz",
+        "part of": "Balance of plant",
+        "priority": "alarm",
+        "does": ["Turbine trip"],
+        "holds": ["../plant/turbine-stop-valve", "../plant/turbine"]
+      }
+    },
+    "turbine-trip-on-sustained-high-grid-frequency": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "turbine-trip-on-sustained-high-grid-frequency",
+        "label": "Turbine trip on 30 min of grid frequency above 51 Hz",
+        "part of": "Balance of plant",
+        "priority": "alarm",
+        "does": ["Turbine trip"],
+        "holds": ["../plant/turbine-stop-valve", "../plant/turbine"]
+      }
+    },
+    "turbine-manual-trip": {
+      "of": "plant/trip",
+      "parameters": {
+        "alarm": "turbine-manual-trip",
+        "label": "Manual turbine trip",
+        "part of": "Balance of plant",
+        "priority": "alarm",
+        "does": ["Turbine trip"],
+        "holds": ["../plant/turbine-stop-valve", "../plant/turbine"]
+      }
+    }
+  }
+}

@@ -8,12 +8,12 @@ import { bundledPlanDefinitions, definitionRevisionId } from './index.ts'
 import { startPlan } from './start.ts'
 
 const read = (path: string) => Bun.file(new URL(path, import.meta.url)).json()
-const fixture = async (name: string) => read(`../plan/fixtures/${name}`)
+const fixture = async (name: string) => read(`../../../../packages/schedule/src/plan/fixtures/${name}`)
 
 describe('Definition fidelity', () => {
   test('Supply run is the converted case2 fixture, unchanged, from the frozen case2 v1.1', async () => {
     expect((await read('./supply-run.plan-definition.json')).inputs).toEqual(await fixture('supply-run.case2.json'))
-    const recorded = (await Bun.file(new URL('../plan/fixtures/supply-run.case2.sha256', import.meta.url)).text()).trim().split(/\s+/)
+    const recorded = (await Bun.file(new URL('../../../../packages/schedule/src/plan/fixtures/supply-run.case2.sha256', import.meta.url)).text()).trim().split(/\s+/)
     expect(recorded).toEqual(['b1f7ee7d112ebfb55fbb3a683f958c96019a785f7d8f272642e6e6ed6637e542', 'case2-v1.1.json'])
   })
 

@@ -15,8 +15,8 @@ import { join, resolve } from 'node:path'
 import { z } from 'zod'
 import { workspaceIdSchema, type WorkspaceId } from '@leitbild/contracts'
 import { stableJson } from '@leitbild/module-runtime'
-import { planningError } from '../errors.ts'
-import { instantSchema, labelSchema, planInputsSchema, planSchema, wordsSchema, type Plan, type PlanInputs } from './schema.ts'
+import { planningError } from '@leitbild/schedule/errors.ts'
+import { instantSchema, labelSchema, planInputsSchema, planSchema, wordsSchema, type Plan, type PlanInputs } from '@leitbild/schedule/plan/schema.ts'
 
 const planIdSchema = z.uuid()
 const markerSchema = z.object({ workspaceId: workspaceIdSchema, moduleId: z.literal('planning') }).strict()

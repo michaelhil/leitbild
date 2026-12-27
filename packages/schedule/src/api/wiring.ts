@@ -15,7 +15,7 @@ import { clip, methodWords, nameOf, timeWords, valueWords } from '../plan/summar
 import { isPlanningError, planningError } from '../errors.ts'
 import { byteLength } from '../plan/summary.ts'
 import { resultLimitBytes } from './contract.ts'
-import type { ExplainResult, SolverAsk, SolverPort } from './operations.ts'
+import type { ExplainResult, SolverAsk, SolverPort } from './solver-port.ts'
 
 type Option = NonNullable<Plan['options']>['options'][number]
 
