@@ -1,6 +1,7 @@
 // Which variable of a part says what passes a line of the plant. The plant's own model computes a flow for each pipe and a supply for each
-// cable, and the model of the unit has components only for its parts. So the tool runs the plant through a few mishaps and takes, of the two
-// parts a line joins, a variable that was the same as the line's own at every second read, and that was not the same all the time.
+// cable, and the model of the unit has components only for its parts and for the lines of which no part tells it
+// (engines/plant/read-outs.ts). For the others the tool runs the plant through a few mishaps and takes, of the two parts a line joins, a
+// variable that was the same as the line's own at every second read, and that was not the same all the time.
 // A line with none is drawn with no reading: nothing is guessed.
 import { commandsForProcessPlantAction } from '../../../plugins/process-plant/actions.ts'
 import type { VariablePath } from '../../../plugins/process-plant/graph/index.ts'
