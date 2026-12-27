@@ -23,7 +23,7 @@ export const definitions: readonly object[] = [
       steer: { means: 'Order a course, a speed or both, from its bridge.', with: { course: number('deg', 'the way it is to go', { limits: [0, 360] }), speed: number('kn', 'its speed; 0 stops it', { limits: [0, 15] }) } },
     },
     visuals: {
-      map: { code: 'vessel', symbol: 'ship', colour: '#1f6f8b', shows: { heading: 'heading', line: 'route' } },
+      map: { symbol: 'ship', colour: '#1f6f8b', shows: { heading: 'heading', line: 'route' } },
       text: { shows: { 'what it does': 'does', 'bound for': 'berth', speed: 'speed', heading: 'heading' } },
       panel: { code: 'helm', action: 'steer', shows: { course: 'ordered course', speed: 'ordered speed' } },
     },

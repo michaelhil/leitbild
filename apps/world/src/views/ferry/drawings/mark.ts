@@ -1,28 +1,38 @@
-// The plain mark: a round disc in the colour of the visual, with the symbol it names, and the component's name.
+// The plain mark: a round disc with the `symbol` and the `colour` the visual names, and the component's name. It follows two names
+// under `shows`, where the visual has them: `heading`, in degrees from true north, as a pointer; and `line`, as a way on the map.
 import { Marker } from '@shared/map'
-import symbols from '../../../core/map-symbols/common.json'
 import { glide } from '../glide.ts'
-import type { Drawing, DrawingCode, Ground } from '../map.ts'
+import type { DrawingCode } from '../map.ts'
+import { wayOn } from '../way.ts'
 
-export const draw: DrawingCode = (ground, chosen) => markOn(ground, chosen)
-/** The mark, with its place in the page, for a drawing that adds to it. */
-export const markOn = ({ map }: Ground, chosen: () => void): Drawing & { readonly mark: HTMLElement } => {
-  const mark = document.createElement('button'), marker = new Marker({ element: mark }), glides = glide(at => marker.setLngLat([at.lon, at.lat]))
+const COLOUR = '#475467'
+/** All symbols lie in one large file, so it is read once, and only when a mark is drawn. */
+let read: Promise<ReadonlyMap<string, string>> | undefined
+const symbols = () => (read ??= import('../../../core/map-symbols/catalog.json').then(({ default: { icons } }) => new Map(icons.map(icon => [icon.id, icon.body]))))
+
+export const draw: DrawingCode = (ground, chosen) => {
+  const mark = document.createElement('button'), marker = new Marker({ element: mark }), way = wayOn(ground), glides = glide(at => marker.setLngLat([at.lon, at.lat]))
   mark.className = 'mark', mark.type = 'button'
+  mark.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg><span></span><i hidden></i>'
   mark.addEventListener('click', chosen)
+  const symbol = mark.querySelector('svg')!, label = mark.querySelector('span')!, pointer = mark.querySelector('i')!
   let on = false
   return {
-    mark,
-    show: ({ name, visual, at }) => {
-      const symbol = typeof visual.symbol === 'string' && Object.hasOwn(symbols, visual.symbol) ? symbols[visual.symbol as keyof typeof symbols] : ''
-      if (!on) {
-        mark.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${symbol}</svg><span></span>`)
-        mark.querySelector('span')!.textContent = name.slice(name.lastIndexOf('/') + 1)
-      }
-      if (typeof visual.colour === 'string') mark.style.setProperty('--mark', visual.colour)
+    show: ({ name, visual, follows: { heading, line }, at }) => {
+      const colour = typeof visual.colour === 'string' ? visual.colour : COLOUR
       glides.to(at)
-      if (!on) marker.addTo(map), on = true
+      if (!on) {
+        void symbols().then(all => { symbol.innerHTML = all.get(String(visual.symbol)) ?? '' })
+        label.textContent = name.slice(name.lastIndexOf('/') + 1)
+        marker.addTo(ground.map)
+        mark.setAttribute('aria-label', name)
+        on = true
+      }
+      mark.style.setProperty('--mark', colour)
+      pointer.hidden = typeof heading !== 'number'
+      if (typeof heading === 'number') pointer.style.transform = `rotate(${heading}deg)`
+      way.show(line, colour)
     },
-    takeAway: () => { glides.end(); marker.remove() },
+    takeAway: () => { glides.end(); way.takeAway(); marker.remove() },
   }
 }

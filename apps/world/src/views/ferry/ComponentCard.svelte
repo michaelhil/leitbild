@@ -1,7 +1,7 @@
 <script lang="ts">
   import { type Answer, type Data, type Definition, type Named, isIn } from '@leitbild/scenario'
   import type { Component } from 'svelte'
-  import { type InSession, type Watch, saidBy } from '../client.ts'
+  import { type InSession, type Watch, saidBy, seenIn } from '../client.ts'
   import type { Held } from '../held.ts'
   import { dataOf, followed, inWords, specOf, visualOf } from '../visuals.ts'
   import ActionForm from './ActionForm.svelte'
@@ -19,7 +19,7 @@
     const name = held.name, looks = watches.filter(watch => watch.components.has(name)).map(watch => watch.from)
     let old = false
     void Promise.all(looks.map(async from => ({ from, answer: await session.look(from, { component: name }) }))).then(all => {
-      if (!old) may = requestable(all.flatMap(({ from, answer }) => (answer.done && answer.seen !== undefined && 'may be requested' in answer.seen ? [{ from, seen: answer.seen }] : [])))
+      if (!old) may = requestable(all.flatMap(({ from, answer }) => { const seen = seenIn(answer); return seen === undefined ? [] : [{ from, seen }] }))
     })
     return () => { old = true }
   })

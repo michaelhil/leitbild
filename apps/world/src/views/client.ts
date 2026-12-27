@@ -78,6 +78,9 @@ const LONGEST = 30
 const NONE: Told = { came: [], went: [], changed: [], written: [] }
 const inside = (name: string, place: string): boolean => place === '/' || name === place || name.startsWith(`${place}/`)
 const words = (failure: unknown): string => (failure instanceof Error ? failure.message : String(failure))
+/** The one component a look told, and undefined where it was refused or told a list. */
+export const seenIn = (answer: Answer): Seen | undefined =>
+  answer.done && typeof answer.seen === 'object' && !Array.isArray(answer.seen) && !('form' in answer.seen) ? answer.seen as Seen : undefined
 /** Of a list of data that each say `name`: the names. */
 export const namesIn = (answer: Answer): string[] =>
   answer.done && Array.isArray(answer.seen) ? answer.seen.flatMap(each => (typeof each.name === 'string' ? [each.name] : [])) : []

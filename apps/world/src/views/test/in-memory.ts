@@ -60,6 +60,7 @@ export const sessionsInMemory = (given: { readonly definitions: Definitions; rea
       if (session !== undefined) sessions.set(name, { session, by: agent, scenario: message.scenario, time: '' })
       return answer
     }
+    if (message.do === 'request' && 'name' in message) return no('message', 'This server keeps nothing.')
     if (message.session === undefined) return { done: true, seen: [...sessions].filter(([, { by }]) => by === agent).map(([name, { session, scenario }]) => ({ name, scenario, is: session.is, roles: [] })) }
     const answer = await sessions.get(message.session)?.session.send(agent, message) ?? no('name', `There is no session ${message.session}.`)
     if (message.do === 'request') await tellAll()

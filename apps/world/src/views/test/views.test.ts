@@ -52,7 +52,7 @@ test('a person sails the ferry through the client, takes it over and gives it ba
   await sessions.pass(120)
   expect([variable(desk, 'does'), variable(desk, 'speed')]).toEqual(['sails', 12])
   expect(desk.lines.map(line => `${line.component} ${line.action}`)).toEqual([`${DESK} take`, `${SHIP} steer`, `${BRIDGE} take`, `${SHIP} steer`, `${BRIDGE} leave`])
-  expect((await client.definition(desk.components.get(SHIP)!.of!))?.visuals?.map).toMatchObject({ code: 'vessel' })
+  expect((await client.definition(desk.components.get(SHIP)!.of!))?.visuals?.map).toMatchObject({ symbol: 'ship' })
 })
 
 test('a text sails the same ferry: what a page can do, a text can do', async () => {

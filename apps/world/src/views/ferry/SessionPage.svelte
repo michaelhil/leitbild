@@ -1,6 +1,6 @@
 <script lang="ts">
   import { type Answer, type Data, type Definition, type Named } from '@leitbild/scenario'
-  import { type Client, type InSession, type Watch, saidBy } from '../client.ts'
+  import { type Client, type InSession, type Watch, saidBy, seenIn } from '../client.ts'
   import { lineInWords, timeInWords } from '../visuals.ts'
   import ComponentCard from './ComponentCard.svelte'
   import { type FerryMap, createFerryMap } from './map.ts'
@@ -66,7 +66,7 @@
   $effect(() => {
     const sees = watches.filter(each => each.components.has('/')).map(each => each.from)
     void Promise.all(sees.map(async from => ({ from, answer: await session.look(from, { component: '/' }) }))).then(looks => {
-      speeds = looks.find(({ answer }) => answer.done && answer.seen !== undefined && 'may be changed' in answer.seen && answer.seen['may be changed']?.includes('set'))?.from
+      speeds = looks.find(({ answer }) => seenIn(answer)?.['may be changed']?.includes('set'))?.from
     })
   })
 </script>
