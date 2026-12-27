@@ -151,7 +151,8 @@ test.each(failing)('dampers $name: the lead reaches its limit about when one lum
     let cools = 0
     while (unit.read(path) > wallC && cools < 6 * hourS) { expect(unit.alarms()).toContain(hot); unit.run(60, () => { hear(unit) }); cools += 60 }
     console.log(`all lead was below ${wallC} °C again ${(cools / 60).toFixed(0)} minutes after that`)
-    unit.run(2); expect(unit.alarms()).not.toContain(hot); expect(unit.over()).toContain(`Over: ${hot}`)
+    // Since the pool has an alarm of its own (above 480 °C), the one that is over stands under it: "Over: Cold pool too hot after the trip (+2 follow)".
+    unit.run(2); expect(unit.alarms()).not.toContain(hot); expect(unit.over().join()).toMatch(/Over: Cold pool too hot after the trip \(\+\d follows?\)/u)
   } else { expect(unit.alarms().some(title => title.startsWith('Lead cold '))).toBe(true); expect(unit.alarms()).toContain(soon!) }
   expect([...wrong]).toEqual([])
 })
