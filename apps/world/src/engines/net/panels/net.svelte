@@ -32,6 +32,7 @@
 </script>
 
 <div class="net">
+  <h2>{follows.label}</h2>
   <p class="quiet">On it: {#each onIt as name, i (i)}{i > 0 ? ', ' : ''}<span class:there={there.includes(name)} title={there.includes(name) ? 'somebody is there' : 'nobody is there'}>{name}</span>{:else}nobody{/each}</p>
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <ol bind:this={list} role="log" aria-label="What was said" tabindex="0">
@@ -43,7 +44,7 @@
 </div>
 
 <style>
-  .net { display: grid; gap: 8px; } p, ol { margin: 0; padding: 0; }
+  .net { display: grid; gap: 8px; } h2 { font-size: 16px; } h2, p, ol { margin: 0; padding: 0; }
   ol { display: grid; align-content: start; gap: 4px; max-height: 220px; overflow: auto; list-style: none; } li { overflow-wrap: anywhere; }
   .there { color: var(--text); font-weight: 600; } form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; } input { min-width: 0; }
 </style>
