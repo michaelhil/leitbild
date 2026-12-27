@@ -3,7 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "exports": { ".": "./src/index.ts" },
+  "exports": {
+    ".": "./src/index.ts",
+    "./guide": "./src/guide.ts",
+    "./guide.md": "./guide.md",
+    "./test-plant": "./test/plant.ts"
+  },
   "scripts": { "check": "tsc --noEmit", "test": "bun test" },
   "devDependencies": { "@types/bun": "1.4.0", "typescript": "^6.0.3" },
   "engines": { "bun": "1.4.0" }
