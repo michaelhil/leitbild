@@ -35,7 +35,7 @@ export const dispatchOver = (routing: RoutingAdapter): EngineCode => started => 
     const now = inStep(run, read)
     if (typeof now === 'string') return no(now)
     // The components were changed, or the session is about to rest. It may still take the change back, so nothing is held yet.
-    if (to === read.computedTo) return { variables: changedIn(variablesOf(now, told), read) }
+    if (to === read.computedTo) return { variables: changedIn(variablesOf(now, read, told), read) }
     let law = inTheWeather(now.law, read)
     for (const unitId of letGo(law, read)) {
       const went = await executeIntent(law, { kind: 'unit.halt', unitId, halted: false } as Parameters<typeof executeIntent>[1], { by: handLostBy, commandable: commandsEveryUnit }, ports)
@@ -43,7 +43,7 @@ export const dispatchOver = (routing: RoutingAdapter): EngineCode => started => 
       if (went.ok) law = went.state
     }
     law = shown((await advanceEngine(law, Math.round(to * 1_000), ports)).state)
-    const { run: next, requests } = takenIn({ ...now, law }, read), variables = variablesOf(next, told)
+    const { run: next, requests } = takenIn({ ...now, law }, read), variables = variablesOf(next, read, told)
     run = told = next
     return { variables: { ...changedIn(variables, read), ...(read.component(read.engine)!.variables.kept ? { [read.engine]: { kept: null } } : {}) }, requests }
   }
@@ -63,7 +63,7 @@ export const dispatchOver = (routing: RoutingAdapter): EngineCode => started => 
       law = gave.state
       notes.push(...gave.notes)
     }
-    const next: Run = { ...now, law, orders: asked.orders }, variables = changedIn(variablesOf(next, told), read)
+    const next: Run = { ...now, law, orders: asked.orders }, variables = changedIn(variablesOf(next, read, told), read)
     if (request.tried !== true) run = told = next
     return { done: true, variables, ...(notes.length === 0 ? {} : { told: `${notes.join('. ')}.` }) }
   }

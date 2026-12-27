@@ -11,6 +11,7 @@
   const own = $derived(given.held.name), name = $derived(given.held.role === undefined ? own : own.slice(0, own.lastIndexOf('/'))), said = $derived(saidByDispatch(given)), units = $derived(unitsIn(given)), unit = $derived(units.find(one => one.name === name))
   const places = $derived([...callsIn(given, said).filter(({ is }) => is.does !== 'closed'), ...units.filter(one => !one.moves)]), stops = $derived(listIn<Stop>(unit?.is.plan))
   const contacts = $derived([...given.all.values()].filter(held => name.startsWith(`${held.name}/`)).flatMap(held => listIn<Contact>(held.variables?.contacts)).filter(({ is }) => is === 'identified'))
+  const ordered = $derived(unit?.is['last order'] as { readonly by: string; readonly what: string } | null | undefined ?? undefined)
   let to = $state(''), contact = $state(''), told = $state('')
   const may = (action: string): boolean => given.may(name, action)
   const tell = async (action: string, sent?: Named<Data>): Promise<void> => { const answer = await given.request(name, action, sent); told = answer.done ? answer.told ?? '' : '' }
@@ -26,6 +27,7 @@
       {#if said.carried(unit.is.load)}<p>Carries {said.carried(unit.is.load)}</p>{/if}
       {#if unit.is.condition !== undefined && unit.is.condition !== 'healthy'}<p class="alert">{unit.is.condition}</p>{/if}
     {:else}<p>{unit.is.accepts === undefined ? 'A place units can be sent to.' : unit.is.accepting === false ? 'Takes nobody in now.' : 'Takes in.'}{#if said.carried(unit.is.received)} Received: {said.carried(unit.is.received)}.{/if}</p>{/if}
+    {#if ordered !== undefined}<p class="quiet">Last order: {ordered.what}, {typeof unit.is['ordered from'] === 'string' ? labelOf(given, unit.is['ordered from']) : ordered.by}</p>{/if}
     {#each Array.isArray(unit.is.alerts) ? unit.is.alerts : [] as alert (alert)}<p class="alert" role="alert">{alert}</p>{/each}
     {#if stops.length > 0}<ol>{#each stops as stop (stop.id)}<li>{stop.to}{#if stop['under way']} <span class="quiet">now</span>{/if}{#if may('remove stop')} <button type="button" onclick={() => tell('remove stop', { stop: stop.id })}>Take out</button>{/if}</li>{/each}</ol>{/if}
     {#if unit.moves && unit.is.does !== 'destroyed'}

@@ -842,7 +842,7 @@
           "parameters": {
             "number": 4,
             "label": "Find before you name",
-            "say": "Choose your recce unit. What it finds stands on the map as a numbered contact with the time it was last seen; what kind of vehicle it is, you know only once a unit is close enough.",
+            "say": "Choose your recce unit. What it finds stands on the map as a numbered contact: click it to read when it was last seen. What kind of vehicle it is, you know only once a unit is close enough.",
             "show": ["../blue/blue-recce/blue-recce-1"]
           }
         },
@@ -928,7 +928,7 @@
           "parameters": {
             "number": 4,
             "label": "Find before you name",
-            "say": "Choose your recce unit. What it finds stands on the map as a numbered contact with the time it was last seen; what kind of vehicle it is, you know only once a unit is close enough.",
+            "say": "Choose your recce unit. What it finds stands on the map as a numbered contact: click it to read when it was last seen. What kind of vehicle it is, you know only once a unit is close enough.",
             "show": ["../blue/blue-recce/blue-recce-1"]
           }
         },

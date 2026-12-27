@@ -10,7 +10,7 @@
     }
   },
   "visuals": {
-    "map": { "code": "marks", "colour": "#c0261c", "shows": { "marks": "reports" } },
+    "map": { "code": "marks", "symbol": "flame", "colour": "#c0261c", "shows": { "marks": "reports" } },
     "text": { "shows": { "reports": "reports" } },
     "panel": { "code": "reports", "shows": { "reports": "reports" } }
   }

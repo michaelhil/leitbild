@@ -69,7 +69,8 @@
     "by hand": { "sort": "true or false", "means": "Whether its crew drives it by hand." },
     "fires": { "sort": "text", "one of": ["hold", "return-fire", "free"], "means": "When it fires." },
     "fires at": { "sort": "number", "means": "The number of the contact it was told to fire at." },
-    "last order": { "sort": "data", "means": "What it was told last: \"by\" whom, \"what\", the \"time\", and \"why\" where that was said." }
+    "last order": { "sort": "data", "means": "What it was told last: \"by\" whom, \"what\", the \"time\", and \"why\" where that was said." },
+    "ordered from": { "sort": "name", "means": "The role that gave the last order. Not set where the unit did it by itself." }
   },
   "actions": {
     "order": {

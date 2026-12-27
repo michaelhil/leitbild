@@ -17,7 +17,10 @@ test('a unit is sent to a call, drives there, works there, and the call is close
   const seen = new Set<string>()
   for (let time = 60; time < 900; time += 10) { await session.pass(10); seen.add(`${(await at('/truck')).does}/${(await at('/calls/kitchen')).does}`) }
   expect([...seen]).toContain('on-task/units there')
-  expect(await at('/calls/kitchen')).toMatchObject({ does: 'closed' })
+  const closed = await at('/calls/kitchen')
+  expect(closed).toMatchObject({ does: 'closed', 'came in': 0 })
+  expect(closed['reached at']).toBeGreaterThan(0)
+  expect(closed['reached at'] as number).toBeLessThan(closed['closed at'] as number)
 })
 
 test('what is refused leaves everything as it was, and says what to do instead', async () => {

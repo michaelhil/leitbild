@@ -30,6 +30,7 @@
     },
     "does": { "sort": "text", "is": "waits", "one of": ["waits", "units on the way", "units there", "closed"], "means": "How far it has come." },
     "came in": { "sort": "number", "unit": "s", "means": "The time at which it came in." },
+    "reached at": { "sort": "number", "unit": "s", "means": "The time at which the first unit was there." },
     "closed at": { "sort": "number", "unit": "s", "means": "The time at which it was closed." },
     "there": { "sort": ["name"], "means": "The units that are there." },
     "on the way": { "sort": ["name"], "means": "The units on their way to it." },
@@ -43,6 +44,7 @@
     "advice followed": { "sort": "true or false", "means": "Whether what was sent is what that advice said." },
     "may be asked": { "sort": "data", "means": "The questions that can still be asked on it, under \"list\": the \"id\" and the \"text\" of each." },
     "asked": { "sort": "data", "means": "What was asked on it, under \"list\": the \"text\", \"by\" whom, the \"time\", and the \"answer\" once it has come." },
+    "asked from": { "sort": "name", "means": "The role that asked last." },
     "kind": { "sort": "text", "means": "What kind of incident it was said to be." }
   },
   "actions": {

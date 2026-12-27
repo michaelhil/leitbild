@@ -67,8 +67,7 @@ const needOf = ({ provides, count, label, where = [] }: Need): TaskTemplate['req
     property: parameter, ...(equals === undefined ? {} : { equals }), ...(atLeast === undefined ? {} : { atLeast }), ...(atMost === undefined ? {} : { atMost }) })) as TaskTemplate['requires'][number]['where'],
 })
 
-/** What a call needs, asks and advises are variables that only this engine reads: from a role a call is seen without them.
- *  MODEL: 39 has such variables for what an engine carries; here a definition says them. A parameter only its engine reads would fit better. */
+/** What a call needs, asks and advises are variables that only this engine reads, set by the scenario: from a role a call is seen without them. */
 const templateOf = (here: ReadComponent, id: string, typesOf: (definition: string) => string): TaskTemplate => {
   const { icon, 'extra-units': extra, priority } = here.parameters, { requires, questions, advice } = here.variables
   const { units, ...said } = (advice ?? {}) as { readonly text?: string; readonly after?: number; readonly units?: readonly Many[] }, asks = listIn<NonNullable<TaskTemplate['questions']>[number]>(questions)

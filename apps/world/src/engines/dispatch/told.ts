@@ -1,6 +1,6 @@
 // What the run says as variables: of each unit, each call and each side. A side is told of another only what its own units have found;
 // that is the law's own rule of contacts, and the one thing here that is not a list of a role.
-import type { Data, Named, Variables } from '@leitbild/scenario'
+import type { Data, Named, Read, Variables } from '@leitbild/scenario'
 import type { GeoJsonPoint } from '../../core/model/index.ts'
 import { assignedTo } from '../../plugins/fieldwork/engine/coverage.ts'
 import { arrivalInS, freeInS, legUnderWay } from '../../plugins/fieldwork/engine/estimates.ts'
@@ -9,6 +9,7 @@ import { legPosition, offWay, paceOf } from '../../plugins/fieldwork/engine/move
 import { isMoving } from '../../plugins/fieldwork/engine/rules.ts'
 import { capabilityOf } from '../../plugins/fieldwork/unit-capabilities.ts'
 import { nameOf, type Run } from './run.ts'
+import { lastOf } from './setup.ts'
 
 const lonLat = ({ coordinates: [lon, lat] }: GeoJsonPoint): { readonly lon: number; readonly lat: number } => ({ lon, lat })
 const seconds = (ms: number | undefined): number | null => (ms === undefined ? null : ms / 1_000)
@@ -26,6 +27,13 @@ const wayOf = (leg: Leg): Data => {
 /** The number under which a side knows a contact: the last part of the law's own name for it. */
 export const numberOf = (track: string): number => Number(track.slice(track.lastIndexOf(':') + 1))
 
+/** Who ordered, as the law holds it: the full name of a role, or its own word. The name is told as a name, which the session leaves out for
+ *  whoever may not see that role; so where the engine cannot see the role itself, the words beside it say no more than that. */
+const whoOf = (by: string, read: Read, { law }: Run): { readonly by: string; readonly from: string | null } => {
+  if (!by.startsWith('/')) return { by: by.replace('standing-order:', 'by itself: '), from: null }
+  const role = read.component(by), unit = law.units.get(by.slice(0, by.lastIndexOf('/')))
+  return { by: role === undefined ? 'from outside' : unit === undefined ? String(role.parameters.label ?? lastOf(by)) : `the crew of ${unit.label}`, from: by }
+}
 const planOf = ({ units, tasks }: EngineState, unit: UnitRecord): Data => ({
   list: unit.orders.map(({ id, kind, target, state }) => {
     const place = 'taskId' in target ? tasks.get(target.taskId) : 'siteId' in target ? units.get(target.siteId) : undefined
@@ -33,31 +41,32 @@ const planOf = ({ units, tasks }: EngineState, unit: UnitRecord): Data => ({
     return { id, does: kind, to: 'trackId' in target ? `Contact ${numberOf(target.trackId)}` : place?.label ?? 'a point on the map', ...(at === undefined ? {} : lonLat(at)), 'under way': state === 'active' }
   }),
 })
-const unitTold = (run: Run, unit: UnitRecord, withWay: boolean): Named<Data> => {
+const unitTold = (run: Run, read: Read, unit: UnitRecord, withWay: boolean): Named<Data> => {
   const { law } = run, motion = motionOf(law, unit.id), type = unitTypeOf(law.catalog, unit), { leg } = unit, now = law.timeMs / 1_000, does = { does: unit.phase, since: unit.phaseSinceMs / 1_000, alerts: unit.alerts.map(alert => alert.message) }
   if (capabilityOf(type, 'mobility') === undefined) return { ...does, received: { ...unit.received }, condition: unit.integrity }
   const moves = isMoving(unit) && leg !== undefined && leg.durationMs > 0, on = leg !== undefined && !offWay(unit, motion) ? legPosition(leg, motion.progressMs).segmentIndex : undefined
   const heading = on === undefined ? undefined : bearing(leg!.geometry.coordinates[on - 1]!, leg!.geometry.coordinates[on]!), arrives = legUnderWay(unit) ? arrivalInS(law, unit) : undefined, free = freeInS(law, unit)
+  const last = unit.lastAction, who = last === undefined ? undefined : whoOf(last.by, read, run)
   return {
     ...does, at: { ...lonLat(motion.point), ...(heading === undefined ? {} : { turn: -heading }) }, condition: unit.integrity, load: { ...unit.load }, plan: planOf(law, unit),
     call: unit.taskId === undefined ? null : nameOf(run, unit.taskId), site: unit.siteId ?? null, ...(withWay ? { way: leg === undefined ? null : wayOf(leg) } : {}),
     'goes at': unit.held === true ? motion.speedMps ?? 0 : moves ? +(leg.distanceM / (leg.durationMs / 1_000) * paceOf(unit, motion.impacts)).toFixed(2) : 0, ...(heading === undefined ? {} : { heading }),
     'arrives at': arrives === undefined ? null : Math.round(now + arrives), 'free at': free === undefined ? null : Math.round(now + free), 'slowed by': motion.impacts[0]?.label ?? null,
     stopped: unit.held === true, 'by hand': unit.byHand === true, fires: unit.roe ?? null, 'fires at': unit.target === undefined ? null : numberOf(unit.target),
-    'last order': unit.lastAction === undefined ? null : { by: unit.lastAction.by.replace('standing-order:', 'by itself: '), what: unit.lastAction.verb, time: unit.lastAction.atMs / 1_000, ...(unit.lastAction.cause === undefined ? {} : { why: unit.lastAction.cause }) },
+    'last order': last === undefined ? null : { by: who!.by, what: last.verb, time: last.atMs / 1_000, ...(last.cause === undefined ? {} : { why: last.cause }) }, 'ordered from': who?.from ?? null,
   }
 }
-const callTold = (run: Run, call: TaskRecord): Named<Data> => {
+const callTold = (run: Run, read: Read, call: TaskRecord): Named<Data> => {
   const { law } = run, { config } = law.catalog, kind = templateOf(law.catalog, call), sent = assignedTo(law.units.values(), call), there = sent.filter(unit => unit.phase === 'on-task'), asked = call.asked ?? []
   const questions = kind.questions ?? [], names = (all: readonly UnitRecord[]): string[] => all.map(unit => unit.id)
   return {
-    does: call.closedAtMs !== undefined ? 'closed' : there.length > 0 ? 'units there' : sent.length > 0 ? 'units on the way' : 'waits', 'came in': call.createdAtMs / 1_000, 'closed at': seconds(call.closedAtMs),
+    does: call.closedAtMs !== undefined ? 'closed' : there.length > 0 ? 'units there' : sent.length > 0 ? 'units on the way' : 'waits', 'came in': call.createdAtMs / 1_000, 'reached at': seconds(call.arrivedAtMs?.[0]), 'closed at': seconds(call.closedAtMs),
     there: names(there), 'on the way': names(sent.filter(unit => unit.phase !== 'on-task')), waiting: { ...call.loads }, alerts: call.alerts.map(alert => alert.message),
     needs: config.needsHidden === true ? null : { list: call.coverage.requirements.map((need, i) => ({ what: kind.requires[i]!.label.other, count: need.count, sent: need.enRoute, there: need.onTask, done: need.completed })) },
     'told advice': call.advice === undefined ? null : kind.advice?.text ?? null, 'advice followed': call.advice?.followed ?? null,
     'may be asked': { list: questions.filter(({ id }) => !asked.some(one => one.question === id)).map(({ id, text }) => ({ id, text })) },
-    asked: { list: asked.map(one => { const said = questions.find(({ id }) => id === one.question); return { text: said?.text ?? one.question, by: one.by, time: one.askedAtMs / 1_000, ...(one.answeredAtMs === undefined ? {} : { answer: said?.answer ?? '' }) } }) },
-    kind: config.incidentTypes?.find(type => type.id === call.incident?.type)?.label ?? null,
+    asked: { list: asked.map(one => { const said = questions.find(({ id }) => id === one.question); return { text: said?.text ?? one.question, by: whoOf(one.by, read, run).by, time: one.askedAtMs / 1_000, ...(one.answeredAtMs === undefined ? {} : { answer: said?.answer ?? '' }) } }) },
+    'asked from': asked.length === 0 ? null : whoOf(asked.at(-1)!.by, read, run).from, kind: config.incidentTypes?.find(type => type.id === call.incident?.type)?.label ?? null,
   }
 }
 /** What a side has found of others: where each contact was last seen, and once it is known what it is. No name of a unit is in it. */
@@ -70,10 +79,10 @@ const contactsOf = ({ combat, sides }: EngineState, run: Run, side: string): Dat
 })
 
 /** `was`: the run whose ways the components have already; a way that is the same is not told again. */
-export const variablesOf = (run: Run, was?: Run): Variables => {
+export const variablesOf = (run: Run, read: Read, was?: Run): Variables => {
   const { law } = run, told: { [name: string]: Named<Data> } = {}
-  for (const unit of law.units.values()) told[unit.id] = unitTold(run, unit, was === undefined || was.law.units.get(unit.id)?.leg !== unit.leg)
-  for (const call of law.tasks.values()) { const name = nameOf(run, call.id); if (run.said.has(name)) told[name] = callTold(run, call) }
+  for (const unit of law.units.values()) told[unit.id] = unitTold(run, read, unit, was === undefined || was.law.units.get(unit.id)?.leg !== unit.leg)
+  for (const call of law.tasks.values()) { const name = nameOf(run, call.id); if (run.said.has(name)) told[name] = callTold(run, read, call) }
   for (const side of law.sides) told[side] = { contacts: contactsOf(law, run, side) }
   return told
 }

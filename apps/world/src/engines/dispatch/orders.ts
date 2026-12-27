@@ -4,7 +4,7 @@ import { commandsEveryUnit, type EngineActor, type Intent } from '../../plugins/
 import type { EngineState } from '../../plugins/fieldwork/engine/model.ts'
 import { refusalCode } from '../../plugins/fieldwork/refusal.ts'
 import { idOf, isUnit, type Run, whyOf } from './run.ts'
-import { lastOf, pointOf } from './setup.ts'
+import { pointOf } from './setup.ts'
 
 type Stop = Extract<Intent, { kind: 'order' }>['stops'][number]
 export type Asked = { readonly intents: readonly Intent[]; readonly by: EngineActor; readonly orders: number }
@@ -68,14 +68,12 @@ const ofACall = ({ component, action, with: sent }: Requested, run: Run): readon
 
 /** A request as the intents it is, or why it is none. */
 export const askedOf = (request: Requested, read: Read, run: Run): Asked | Refusal => {
-  const { component, from } = request, role = from === undefined ? undefined : read.component(from), orders = run.orders + 1
+  const { component, from } = request, orders = run.orders + 1
   if (!run.law.units.has(component) && !run.law.tasks.has(idOf(run, component))) return no(`${component} offers nothing of its own.`)
   const intents = run.law.units.has(component) ? ofAUnit(request, read, run) : ofACall(request, run)
   if ('done' in intents) return intents
-  // MODEL: 29 tells an engine the role and not what the role is called: a role outside the engine's scenario is named by its own name.
-  const inside = from !== undefined && from.startsWith(`${component}/`) ? `the crew of ${run.law.units.get(component)?.label ?? component}` : undefined
-  const by = inside ?? (role?.parameters.label as string | undefined) ?? (from === undefined ? 'nobody' : lastOf(from))
-  return { intents, orders, by: { by, commandable: commandsEveryUnit, commandId: `order-${orders}` as NonNullable<EngineActor['commandId']> } }
+  // The law holds the role's full name; what is told of it is a name and its label, see told.ts.
+  return { intents, orders, by: { by: from ?? 'nobody', commandable: commandsEveryUnit, commandId: `order-${orders}` as NonNullable<EngineActor['commandId']> } }
 }
 
 /** The units that were driven by hand and that nobody drives now: their crew left, or no longer holds "drive" open. They go on by themselves. */

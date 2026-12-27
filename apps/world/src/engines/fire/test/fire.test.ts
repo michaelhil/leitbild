@@ -64,7 +64,7 @@ test('kept while it burns and while it is fought, a fire goes on as it was', asy
   for (const time of [60.5, 260]) expect(await checkEngine({ definitions: definitions(small), code: MOVED, scenario: 'tried', 'kept at': time, further: 200, requests: [{ time: 5, component: '/calls/bin', action: 'send', with: { units: ['/town/unit'] } }] })).toEqual([])
 })
 test('the incident leader sends to calls and to nothing else, and a crew speaks as its unit and sees no other', async () => {
-  const { take, act, look, session } = await start('fire-desk', '/instructor', MOVED)
+  const { take, act, look, at, session } = await start('fire-desk', '/instructor', MOVED)
   await session.pass(245)
   await take('/leader', 'person two')
   await take('/exercise/town/engine-1/crew', 'person three')
@@ -72,7 +72,18 @@ test('the incident leader sends to calls and to nothing else, and a crew speaks 
   expect(await leader('/exercise/town/engine-1', 'recall')).toMatchObject({ done: false, because: 'role' })
   expect(await leader(CALL, 'send', { units: ['/exercise/town/engine-1'] })).toMatchObject({ done: true })
   expect(await look(FIRE, '/leader', 'person two')).toMatchObject({ done: false })
+  // Who ordered is told as a name to whoever may see that role, and to nobody else: the engine does not see it, and says no more than that.
+  expect(await at('/exercise/town/engine-1')).toMatchObject({ 'ordered from': '/leader', 'last order': { by: 'from outside', what: 'send' } })
+  const crewSees = await at('/exercise/town/engine-1', crew, 'person three')
+  expect(crewSees['last order']).toMatchObject({ by: 'from outside' })
+  expect(crewSees['ordered from']).toBeUndefined()
+  expect(JSON.stringify(crewSees)).not.toContain('leader')
   expect(await act('/exercise/channel', 'say', { words: 'Engine 1 turns out.' }, crew, 'person three')).toMatchObject({ done: true, told: expect.stringContaining('Engine 1') })
   expect((await look('/exercise/town/engine-2', crew, 'person three')).done).toBe(false)
   expect((await look('/exercise/town/engine-1', crew, 'person three')).seen?.variables).toMatchObject({ plan: { list: [{ to: 'C-1 Tistedal: smoke from the house across the road' }] } })
 })
+test('fire-desk kept while two units are on their way to a fire goes on as it was', async () => {
+  // A log taken in while it runs names its first whole line by a number of the session, and a session started without the lines counts anew: both are right.
+  expect(await checkEngine({ definitions: definitions(), code: MOVED, scenario: 'fire-desk', 'kept at': 700, further: 200, tolerance: { 'whole from': Infinity },
+    requests: [{ time: 260, component: CALL, action: 'send', with: { units: ['/exercise/town/engine-1', '/exercise/town/engine-2'] } }] })).toEqual([])
+}, 20_000)
