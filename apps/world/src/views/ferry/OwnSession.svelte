@@ -60,7 +60,7 @@
     <p class="quiet">{left?.it === 'runs on' ? 'It runs on when nobody looks.' : left === undefined ? 'When nobody looks, it does what its scenario says.' : `When nobody has looked for ${left.after ?? 30} seconds, it ${left.it ?? 'rests'}.`}</p>
     <div><button type="button" onclick={() => goes()}>{left?.it === 'rests' ? 'Let it rest' : 'Stop looking'}</button> <Confirm label="End" loses="Its lines and what it kept for itself are gone." does={end} /></div>
   {:else}<button type="button" onclick={() => goes()}>To your sessions</button>{/if}
-  {#if said !== undefined}<p role="status" class:wrong={!said.done}>{saidBy(said)}{said.done && said.stays !== undefined && said.stays.length > 0 ? ` What stays: ${said.stays.join(', ')}.` : ''}</p>{/if}
+  {#if said !== undefined}<p role="status" class:wrong={!said.done}>{saidBy(said)}</p>{/if}
 </section>
 
 <style>

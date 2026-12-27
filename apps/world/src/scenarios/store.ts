@@ -79,7 +79,7 @@ export const definitionsOnDisk = async (data: string, folders: readonly string[]
     }
   }
 
-  // MODEL: 8 gives a definition the next number when it is written again. Here a file of people's also gets the next number when
+  // A definition gets the next number when it is written again (8). A file of people's also gets the next number when
   // a definition it is of, or that it contains, was written again: else one number would mean two things, and what was kept
   // would not start as it was kept (74).
   const digestOf = (name: string, around: readonly string[]): string => {
