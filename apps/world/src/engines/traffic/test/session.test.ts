@@ -1,6 +1,6 @@
 // The traffic in a session in memory: what comes and goes, what a person or an AI sees and requests, and what goes on after a keep.
 import { expect, test } from 'bun:test'
-import { checkEngine, type Data, type Named, type Use } from '@leitbild/scenario'
+import { checkEngine, type Data, type Message, type Named, type Use } from '@leitbild/scenario'
 import halden from '../../../scenarios/halden-emergency.json' with { type: 'json' }
 import ports from '../../../scenarios/ports-emergency.json' with { type: 'json' }
 import { AREA, code, definitions, files, metres, scenario, start, TAXI, VAN, whole } from './definitions.ts'
@@ -71,6 +71,31 @@ test('an agent takes a vehicle and steers it by a request held open; it leaves, 
   const after = await variables('/traffic/van')
   expect(metres(after.at, left.at)).toBeGreaterThan(30)
   expect(await faults()).toBeUndefined()
+}, 60_000)
+
+test('a hand on the wheel that is gone leaves the vehicle ordered nothing, also while the time stands; what was ordered since holds', async () => {
+  const { session, variables } = await start(definitions(scenario({ van: VAN }))), cab = '/traffic/van/cab'
+  await session.request('ai ada', { component: cab, action: 'take' })
+  const orders = async () => { const { 'ordered wheel': wheel, 'ordered go': go } = await variables('/traffic/van'); return [wheel, go] }
+  /** Holds "steer" open, and gives what ends it: the way to the server that is lost. */
+  const holds = async (once: string, sent: Named<Data>) => {
+    const way = new AbortController()
+    const answer = await session.send('ai ada', { do: 'request', session: session.name, from: cab, component: '/traffic/van', action: 'steer', with: sent, once, open: true } as Message, () => undefined, way.signal)
+    expect(answer).toMatchObject({ done: true })
+    return () => way.abort()
+  }
+  await session.pass(1)
+  const first = await holds('one', { wheel: 0.3, go: 0.5 })
+  await session.pass(2)
+  expect(await orders()).toEqual([0.3, 0.5])
+  // No time passes: what is kept has it at rest already.
+  first(); await session.write()
+  expect(await orders()).toEqual([0, 0])
+  const second = await holds('two', { wheel: 0.1, go: 0.5 })
+  await session.pass(1)
+  await session.request('ai ada', { from: cab, component: '/traffic/van', action: 'steer', with: { wheel: -0.2, go: 0.1 } })
+  second(); await session.pass(1)
+  expect(await orders()).toEqual([-0.2, 0.1])
 }, 60_000)
 
 test('whoever has the cab and is gone is let go after ten seconds, and the vehicle drives by itself', async () => {
