@@ -3,13 +3,13 @@
 // the same path: the first that is sent on it is the look or the request with `"open": true`, and every text that comes back is one
 // answer. An open request is sent again on its socket, with the same `once` and other data. When the socket closes, what it held open ends.
 
-import type { Answer, Refused } from '@leitbild/scenario'
-import type { Agent, Sessions } from './sessions.ts'
+import type { Answer, Proven, Refused } from '@leitbild/scenario'
+import type { Sessions } from './sessions.ts'
 
 export type ServerGiven = {
   readonly sessions: Sessions
   /** Who sent this, by the proof that came with it. Of a socket it is checked when the socket opens, and holds for as long as that is open. */
-  readonly whoIs: (request: Request) => Promise<Agent | Refused>
+  readonly whoIs: (request: Request) => Promise<Proven | Refused>
   readonly host: string
   readonly port: number
   /** How many signs a message may have, and how many may wait to be sent on one socket. */
@@ -18,7 +18,7 @@ export type ServerGiven = {
   readonly tell: (words: string) => void
 }
 /** `holds`: what the socket holds open, once that was sent: a look, or a request by its `once`. */
-type OfSocket = { readonly who: Agent; readonly gone: AbortController; holds?: { readonly do: unknown; readonly once: unknown } }
+type OfSocket = { readonly who: Proven; readonly gone: AbortController; holds?: { readonly do: unknown; readonly once: unknown } }
 
 export const MESSAGES = '/messages'
 /** For how many real seconds an answer may take. Whoever passes messages on waits for 60. */
@@ -33,7 +33,7 @@ export const serve = (given: ServerGiven): Bun.Server<OfSocket> => {
     try { return { message: JSON.parse(raw) } } catch { return no('message', 'The message is not JSON.', 'Send one of the four messages, as the guide writes them.') }
   }
   /** What fails here is told to whoever runs the server, and the agent learns only that it did. */
-  const answerTo = async (who: Agent, message: unknown, told?: (answer: Answer) => void, until?: AbortSignal): Promise<Answer> => {
+  const answerTo = async (who: Proven, message: unknown, told?: (answer: Answer) => void, until?: AbortSignal): Promise<Answer> => {
     try { return await sessions.send(who, message, told, until) }
     catch (failure) {
       tell(`a message of ${who.sort} ${who.name} failed: ${failure instanceof Error ? failure.stack : String(failure)}`)

@@ -11,7 +11,7 @@ type Ferry = { readonly time: number; readonly seen: { readonly variables: Named
 const BRIDGE = '/ferry/bridge'
 
 test('the ferry is started, taken over, watched and steered over sockets, kept in mid-crossing, and ended', async () => {
-  expect(await running.send(one, { do: 'look at definitions', word: 'ferry horten' })).toMatchObject({ seen: [{ name: 'horten-moss-ferry#1' }] })
+  expect(await running.send(one, { do: 'look at definitions', word: 'ferry Oslofjord' })).toMatchObject({ seen: [{ name: 'horten-moss-ferry#1' }] })
   const started = await running.send(one, { do: 'start', scenario: 'horten-moss-ferry' }) as Done, session = started.session!
   expect(started).toMatchObject({ done: true, seen: { of: 'horten-moss-ferry#1' } }); expect(started).not.toHaveProperty('faults')
   const request = (component: string, action: string, more: object = {}): Promise<Answer> => running.send(one, { do: 'request', session, component, action, ...more })
@@ -32,12 +32,13 @@ test('the ferry is started, taken over, watched and steered over sockets, kept i
     helm.send({ do: 'request', session, from: BRIDGE, component: '/ferry', action: 'steer', with: { course, speed: 10 }, once: 'helm', open: true })
     expect(await helm.next()).toMatchObject({ done: true, now: { variables: { 'ordered course': course } } })
   }
-  for (const course of [80, 85, 90]) { await steer(course); await running.pass(5) }
-  // What is not understood changes nothing, and another request needs another socket.
+  for (const course of [80, 85]) { await steer(course); await running.pass(5) }
+  // What does not fit changes nothing, and another request needs another socket.
   helm.send({ do: 'request', session, from: BRIDGE, component: '/ferry', action: 'steer', with: { course: 400 }, once: 'helm', open: true })
   expect(await helm.next()).toMatchObject({ done: false, because: 'data' })
   helm.send({ do: 'request', session, from: BRIDGE, component: '/ferry', action: 'steer', with: { course: 10 }, once: 'another', open: true })
   expect(await helm.next()).toMatchObject({ done: false, because: 'message' })
+  await steer(90); await running.pass(5)
   // The look is told each order, and the heading as it comes round.
   let ordered: Data | undefined
   while (ordered !== 90) ordered = ((await look.next()) as unknown as { seen?: { variables?: Named<Data> } }).seen?.variables?.['ordered course'] ?? ordered
@@ -46,6 +47,7 @@ test('the ferry is started, taken over, watched and steered over sockets, kept i
   expect((await ferry()).seen.variables).toMatchObject({ does: 'hand', 'ordered course': 90 })
   await helm.close(); await look.close()
 
+  // The request that stayed open is one line, with the last that was sent (105).
   const { written } = await running.send(one, { do: 'look', session, from: '/desk', component: '/ferry' }) as unknown as { written: { action: string; with: object }[] }
   expect(written.filter(line => line.action === 'steer')).toMatchObject([{ with: { course: 90, speed: 10 } }])
   expect(await request('/', 'keep', { from: '/desk', with: { as: 'agent/one/half way', means: 'The ferry in mid-crossing.' } })).toMatchObject({ done: true })

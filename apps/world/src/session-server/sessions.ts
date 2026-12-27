@@ -4,15 +4,13 @@
 
 import { randomBytes } from 'node:crypto'
 import {
-  type Answer, type Data, type Definition, type EngineCode, type FileForm, type Given, type Later, type Limits, type Listed, type LookMessage, type Named, type RealTime,
+  type Answer, type Data, type Definition, type EngineCode, type FileForm, type Given, type Later, type Limits, type Listed, type LookMessage, type Named, type Proven, type RealTime,
   type Refused, type RequestMessage, type Session, type Use, checkMessage, listedFrom, readDefinitionName, startSession,
 } from '@leitbild/scenario'
 import type { DefinitionsHeld } from '../scenarios/store.ts'
 import type { ServerLimits } from './limits.ts'
 import { isFor, lookAtDefinitions, noDefinition, seenBy } from './look-at-definitions.ts'
 
-/** An agent that was let in. `for`: the name of the person an AI comes for (84). An AI always says it, and a person never. */
-export type Agent = { readonly name: string; readonly sort: 'person' | 'ai'; readonly for?: string }
 export type SessionsGiven = {
   readonly definitions: DefinitionsHeld
   readonly code: Named<EngineCode>
@@ -28,7 +26,7 @@ export type SessionsGiven = {
 }
 export type Sessions = {
   /** One of the four messages, from an agent that was let in. `told` is given each later answer of what stays open, until `until`. */
-  send(who: Agent, message: unknown, told?: (answer: Answer) => void, until?: AbortSignal): Promise<Answer>
+  send(who: Proven, message: unknown, told?: (answer: Answer) => void, until?: AbortSignal): Promise<Answer>
   /** Real time has gone on: every session that runs is told how far. None waits for another, and one that is still busy with the last time is left out. */
   tick(): Promise<void>
   /** Clears away the sessions that rested for too long, and what was taken away and is named no more. */
@@ -53,10 +51,10 @@ type Known = {
   passing: boolean
 }
 /** The name an agent keeps under: its own, and for an AI that of the person it comes for (84). */
-const keeperOf = (who: Agent): string => who.for ?? who.name
+const keeperOf = (who: Proven): string => who.for ?? who.name
 /** An agent as the forms write one, and as the package is told one (84). */
-const written = (who: Agent): string => `${who.sort} ${who.name}`
-const toPackage = (who: Agent): Given['by'] => (who.for === undefined ? written(who) : { agent: written(who), for: who.for })
+const written = (who: Proven): string => `${who.sort} ${who.name}`
+const toPackage = (who: Proven): Given['by'] => (who.for === undefined ? written(who) : { agent: written(who), for: who.for })
 const SIGNS = '0123456789abcdefghjkmnpqrstvwxyz'
 /** A name that cannot be guessed: sixteen signs of five bits each. */
 const newName = (): string => [...randomBytes(16)].map((byte, i) => (i > 0 && i % 4 === 0 ? '-' : '') + SIGNS[byte % 32]).join('')
@@ -92,7 +90,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   }
 
   const realTime: RealTime = { now, after: given.after, 'an engine has': limits.engineHas }
-  const begin = (name: string, who: Agent, scenario: string): ReturnType<typeof startSession> =>
+  const begin = (name: string, who: Proven, scenario: string): ReturnType<typeof startSession> =>
     startSession({ definitions, code: given.code, files: given.files, name, by: toPackage(who), scenario, limits: given.sessionLimits, 'real time': realTime })
 
   const running = (): number => [...known.values()].filter(one => one.held !== undefined).length
@@ -108,7 +106,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     if (rested !== undefined && one.busy === 0 && session.is === 'resting') one.rested = restedAs(rested), one.held = undefined
   }
 
-  const start = async (who: Agent, scenario: string): Promise<Answer> => {
+  const start = async (who: Proven, scenario: string): Promise<Answer> => {
     const by = written(who), found = definitions.find(scenario), definition = found === undefined ? undefined : await definitions.read(found)
     if (definition === undefined || !isFor(keeperOf(who), definition)) return noDefinition(scenario)
     if ([...known.values()].filter(one => one.by === by).length >= limits.sessionsOfOne)
@@ -127,14 +125,14 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   }
 
   /** The session in memory. One that rests goes on from what was written: the same name, and whoever started it (78). */
-  const heldOf = (one: Known, who: Agent): Promise<Session> => one.held ??= (async () => {
+  const heldOf = (one: Known, who: Proven): Promise<Session> => one.held ??= (async () => {
     const { answer, session } = await begin(one.name, who, `session/${one.name}`)
     if (session === undefined) { one.held = undefined; throw new CannotGoOn(answer) }
     one.passedTo = now()
     return session
   })().catch(failure => { one.held = undefined; throw failure })
 
-  const toSession = async (who: Agent, sent: (LookMessage | RequestMessage) & { readonly session: string }, told?: (answer: Answer) => void, until?: AbortSignal): Promise<Answer> => {
+  const toSession = async (who: Proven, sent: (LookMessage | RequestMessage) & { readonly session: string }, told?: (answer: Answer) => void, until?: AbortSignal): Promise<Answer> => {
     const one = known.get(sent.session)
     if (one === undefined) return no('name', `There is no session ${sent.session}.`, 'Look with no "session" to find your sessions.')
     if (one.held === undefined) { const full = tooMany(); if (full !== undefined) return full }
@@ -156,7 +154,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   }
 
   /** A look with no session: the sessions the agent started or has a role in, and what it kept (87). It wakes none of them. */
-  const own = async (who: Agent): Promise<Answer> => {
+  const own = async (who: Proven): Promise<Answer> => {
     const keeps = `agent/${keeperOf(who)}`, sessions: Listed[] = []
     for (const one of known.values()) {
       const session = await one.held?.catch(() => undefined), { rested } = one
@@ -167,7 +165,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     return { done: true, seen: [...sessions, ...kept], 'keeps under': keeps }
   }
   /** An agent takes away a definition under its own name, unless another definition under its name is of it (88). */
-  const takeAway = async (who: Agent, name: string): Promise<Answer> => {
+  const takeAway = async (who: Proven, name: string): Promise<Answer> => {
     const mine = `agent/${keeperOf(who)}`, found = name.startsWith(`${mine}/`) ? definitions.find(name) : undefined
     if (found === undefined) return no('name', `There is no definition ${name} under your name.`, 'Look with no "session" to see what you kept.')
     for (const other of definitions.names(mine, true)) if ((await definitions.read(other))?.of === found)

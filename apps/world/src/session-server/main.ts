@@ -6,9 +6,9 @@
 
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
+import { checkingKey, whoIs } from '@leitbild/scenario'
 import { definitionsOnDisk } from '../scenarios/store.ts'
 import { definitionsBeside, engineCodeIn, filesIn } from './engine-code.ts'
-import { checkingKey, whoIs } from './let-in.ts'
 import { SERVER_LIMITS, SESSION_LIMITS } from './limits.ts'
 import { MESSAGES, serve } from './server.ts'
 import { holdSessions } from './sessions.ts'
@@ -32,7 +32,7 @@ const sessions = await holdSessions({
 })
 await sessions.sweep()
 const proofs = await checkingKey(key)
-const server = serve({ sessions, whoIs: request => whoIs(request, proofs), host: said.host, port, request: SESSION_LIMITS.request, behind: SERVER_LIMITS.behind, tell })
+const server = serve({ sessions, whoIs: request => whoIs(request, proofs, Date.now()), host: said.host, port, request: SESSION_LIMITS.request, behind: SERVER_LIMITS.behind, tell })
 const ticks = setInterval(() => void sessions.tick(), 100), sweeps = setInterval(() => void sessions.sweep().catch(failure => tell(`the sweep failed: ${String(failure)}`)), 3_600_000)
 tell(`sessions at http://${said.host}:${server.port}${MESSAGES}; ${definitions.names('').length} definitions; code of engines: ${Object.keys(code).join(', ') || 'none'}`)
 
