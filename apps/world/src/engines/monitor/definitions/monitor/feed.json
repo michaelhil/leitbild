@@ -29,6 +29,7 @@
     "read now": {"means": "read it as soon as the time of the session runs on, where its source lets it be read again already"}
   },
   "visuals": {
-    "text": {"shows": {"called": "label", "does": "does", "why": "why", "read at": "read at", "next at": "next at", "reports": "holds", "given": "gave", "from": "attribution"}}
+    "text": {"shows": {"called": "label", "does": "does", "why": "why", "read at": "read at", "next at": "next at", "reports": "holds", "given": "gave", "from": "attribution"}},
+    "panel": {"action": "read now"}
   }
 }

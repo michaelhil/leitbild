@@ -42,11 +42,18 @@ const definitionOf = (one: Decoded): string => ({
   feature: 'monitor/report/place', media: one.category === 'camera' ? 'monitor/report/camera' : 'monitor/report/recording',
 })[one.kind]
 
+type Coordinates = readonly (number | Coordinates)[]
+/** Every line in the coordinates of a line or an area, each as its points: of an area its edge, and that of each hole in it. */
+const linesIn = (coordinates: Coordinates): Data[] => (typeof (coordinates[0] as Coordinates)[0] === 'number'
+  ? [{ points: (coordinates as [number, number][]).map(([lon, lat]) => ({ at: { lon, lat } })) }] : (coordinates as Coordinates[]).flatMap(linesIn))
 const placeOf = ({ geometry }: Decoded): { at?: Data; shape?: Data } => {
   if (geometry === undefined) return {}
   if (geometry.type === 'Point') return { at: { lon: geometry.coordinates[0], lat: geometry.coordinates[1] } }
   const [west, south, east, north] = geometryBounds(geometry)
-  return { at: { lon: (west + east) / 2, lat: (south + north) / 2 }, shape: geometry as unknown as Data }
+  // Single points are no way from one to the next: each is a line of its own.
+  const shape = geometry.type === 'MultiPoint' ? { is: 'points', lines: geometry.coordinates.flatMap(one => linesIn([one])) }
+    : { is: geometry.type.endsWith('Polygon') ? 'area' : 'line', lines: linesIn(geometry.coordinates) }
+  return { at: { lon: (west + east) / 2, lat: (south + north) / 2 }, shape }
 }
 const reportOf = (one: Decoded, address: string, later: readonly Decoded[]): Report => {
   const details = Object.fromEntries(Object.entries(one.details).filter(([, said]) => said !== ''))

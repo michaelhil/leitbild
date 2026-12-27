@@ -9,7 +9,7 @@
       "colour": "#7d5ff5",
       "shows": {
         "label": "label",
-        "shape": "shape"
+        "line": "shape"
       }
     }
   }

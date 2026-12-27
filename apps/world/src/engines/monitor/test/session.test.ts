@@ -26,7 +26,7 @@ test('the prepared scenario starts, and a look tells every feed, and every repor
   expect([...reports.keys()].sort()).toEqual(['Camera a', 'Camera b', 'Gale warning', 'The bridge', 'The pass'])
   expect(await one.look(reports.get('Camera a')!.name)).toMatchObject({ of: 'monitor/report/camera#1', parameters: { feed: '/cameras' }, variables: { at: { lon: 10, lat: 60 }, 'measured at': hour(-0.1), media: { list: [{ format: 'image', url: 'https://example.org/a.jpg', available: true }] } } })
   expect(await one.variables(reports.get('The pass')!.name)).toMatchObject({ measures: { 'air-temperature': { is: 0, unit: '°C' }, 'wind-speed': { is: 4, unit: 'm/s' } }, 'measured at': hour(-0.2) })
-  expect(await one.look(reports.get('Gale warning')!.name)).toMatchObject({ of: 'monitor/report/notice#1', variables: { at: { lon: 6, lat: 59 }, severity: 'moderate', 'valid from': hour(2), 'valid until': hour(20), link: 'https://example.org/gale', details: { instruction: 'Keep small boats in the harbour.' }, shape: { type: 'Polygon' } } })
+  expect(await one.look(reports.get('Gale warning')!.name)).toMatchObject({ of: 'monitor/report/notice#1', variables: { at: { lon: 6, lat: 59 }, severity: 'moderate', 'valid from': hour(2), 'valid until': hour(20), link: 'https://example.org/gale', details: { instruction: 'Keep small boats in the harbour.' }, shape: { is: 'area', lines: [{ points: [{ at: { lon: 5, lat: 58 } }, { at: { lon: 7, lat: 58 } }, { at: { lon: 7, lat: 60 } }, { at: { lon: 5, lat: 58 } }] }] } } })
   expect(await one.variables(reports.get('The bridge')!.name)).toMatchObject({ 'valid from': hour(5) })
   expect(await one.faults()).toBeUndefined()
 })
@@ -154,6 +154,22 @@ test('a forecast is one report, for where its feed is put, with the hours that f
   expect(reports.size).toBe(2); expect(outside.asked).toHaveLength(1)
   expect(await one.look(reports.get('The town')!.name)).toMatchObject({ of: 'monitor/report/forecast#1', variables: { at, 'valid at': hour(0), measures: { air_temperature: { is: 2, unit: 'celsius' } }, later: { samples: [{ 'valid at': hour(1) }, { 'valid at': hour(2), measures: { air_temperature: { is: 4 } } }] } } })
   expect(await one.look(reports.get('A film')!.name)).toMatchObject({ of: 'monitor/report/recording#1', variables: { media: { list: [{ format: 'hls', url: 'https://example.org/film.m3u8' }] } } })
+})
+
+test('lines, areas with holes and single points from a map outside keep their shape', async () => {
+  const square = (from: number, to: number): number[][] => [[from, from], [to, from], [to, to], [from, from]]
+  const map = { type: 'FeatureCollection', features: [
+    { type: 'Feature', id: 'a', properties: { title: 'A lake' }, geometry: { type: 'Polygon', coordinates: [square(0, 9), square(3, 4)] } },
+    { type: 'Feature', id: 'b', properties: { title: 'Two buoys' }, geometry: { type: 'MultiPoint', coordinates: [[1, 2], [3, 4]] } },
+    { type: 'Feature', id: 'c', properties: { title: 'A way' }, geometry: { type: 'LineString', coordinates: [[1, 2], [3, 4]] } },
+  ] }
+  const one = await start(madeUp({ 'https://example.org/map': JSON.stringify(map) }), definitions({ map: feed({ adapter: 'geojson', url: 'https://example.org/map', mapping: { id: '/id', title: '/properties/title' } }) }))
+  await one.pass(3)
+  const reports = await one.reports(), shape = async (label: string) => (await one.variables(reports.get(label)!.name)).shape as { is: string; lines: { points: unknown[] }[] }
+  const sizes = ({ is, lines }: Awaited<ReturnType<typeof shape>>) => [is, ...lines.map(line => line.points.length)]
+  expect(sizes(await shape('A lake'))).toEqual(['area', 4, 4])
+  expect(sizes(await shape('Two buoys'))).toEqual(['points', 1, 1])
+  expect(sizes(await shape('A way'))).toEqual(['line', 2])
 })
 
 test('a scenario with a feed that does not fit starts, and the monitor stands and says why', async () => {

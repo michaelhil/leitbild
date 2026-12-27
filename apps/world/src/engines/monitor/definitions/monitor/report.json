@@ -19,11 +19,10 @@
     "measures": {"sort": "data", "means": "what was measured or is forecast: by name, is and unit"},
     "later": {"sort": "data", "means": "of a forecast: samples, a list of the hours that follow, each with valid at and measures"},
     "media": {"sort": "data", "means": "pictures, films and sounds outside: list, each with format, url, label, and available where the source says whether it is there"},
-    "shape": {"sort": "data", "means": "of a line or an area: the whole of it as type and coordinates in degrees, longitude first. Where it is put is then only its middle"}
+    "shape": {"sort": "data", "means": "of what is no single point: is, points, line or area; and lines, each the points along it or along its edge. Where it is put is then only its middle"}
   },
   "visuals": {
-    "map": {"symbol": "newspaper", "colour": "#6e788c", "shows": {"label": "label", "shape": "shape"}},
-    "text": {"shows": {"title": "label", "says": "says", "about": "about", "severity": "severity", "measured at": "measured at", "published at": "published at", "changed at": "changed at", "valid at": "valid at", "valid from": "valid from", "valid until": "valid until", "measures": "measures", "details": "details", "original": "link"}},
-    "panel": {"code": "report", "shows": {"media": "media", "measures": "measures", "later": "later", "link": "link"}}
+    "map": {"symbol": "newspaper", "colour": "#6e788c", "shows": {"label": "label", "line": "shape"}},
+    "text": {"shows": {"title": "label", "says": "says", "about": "about", "severity": "severity", "measured at": "measured at", "published at": "published at", "changed at": "changed at", "valid at": "valid at", "valid from": "valid from", "valid until": "valid until", "measures": "measures", "details": "details", "original": "link", "later": "later", "media": "media"}}
   }
 }
