@@ -1,0 +1,179 @@
+// Definitions on disk: the port of @leitbild/scenario over folders.
+//
+// What people write lies in the folders given, a definition per file, and its path is its name or the end of it: room/door is
+// written in `<folder>/room/door.json`, or anywhere below as `…/definitions/room/door.json`. It is read once, when the store is made.
+// What sessions and agents keep, and a session that rests, lies in the data folder, each with its number in the file's name:
+//   definitions/agent/one/monday#2.json   what is there
+//   held/pwr/pump#1.json                  what is found by its number only: named by something kept, and changed or taken away since (74)
+//   numbers.json                          the last number of each name, so that no number is given twice
+
+import { createHash } from 'node:crypto'
+import { mkdir, readFile, rename, rm, stat } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
+import { type Definition, type Definitions, type Named, type Use, checkDefinition, readDefinitionName } from '@leitbild/scenario'
+
+/** The port, and what whoever holds sessions needs beside it. */
+export type DefinitionsHeld = Definitions & {
+  /** The name with its number under which an agent finds a definition. Undefined: there is none, or it was taken away. */
+  find(name: string): string | undefined
+  /** The names, with numbers, of the definition `under` and of all that is filed under it, in order: the newest of each, or `every` number. "" is all. */
+  names(under: string, every?: true): readonly string[]
+  /** When a kept definition was written, in milliseconds since 1970. */
+  writtenAt(name: string): Promise<number>
+  /** Clears away what is held, was put there more than so many seconds ago, and is named by nothing kept or resting any more. */
+  clear(seconds: number): Promise<void>
+}
+type Last = { readonly number: number; readonly digest?: string }
+type Where = 'definitions' | 'held'
+
+const byPeople = (name: string): boolean => !/^(session|agent)(\/|$)/.test(name)
+/** A session at rest: `session/` and its name, and nothing more. */
+const isSession = (name: string): boolean => /^session\/[^/]+$/.test(name)
+const inOrder = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0)
+const ifThere = (failure: unknown): undefined => { if ((failure as NodeJS.ErrnoException).code === 'ENOENT') return undefined; throw failure }
+/** A definition with every definition that it names under `of`, itself or in what it contains, named as `named` says. */
+const naming = <T extends Definition | Use>(said: T, named: (name: string) => string): T => ({
+  ...said, ...(said.of === undefined ? {} : { of: named(said.of) }),
+  ...(said.contains === undefined ? {} : { contains: Object.fromEntries(Object.entries(said.contains).map(([name, use]) => [name, use && naming(use, named)])) }),
+})
+const namesIn = (said: Definition): string[] => { const all: string[] = []; naming(said, name => (all.push(name), name)); return all }
+
+/** Reads what people wrote, by name. Every fault is told at once, each with its file. */
+export const writtenByPeople = async (folders: readonly string[]): Promise<Map<string, Definition>> => {
+  const all = new Map<string, Definition>(), faults: string[] = []
+  for (const folder of folders) for await (const found of new Bun.Glob('**/*.{json,toml}').scan({ cwd: folder })) {
+    const file = join(folder, found), path = found.replaceAll('\\', '/'), lies = path.replace(/^(?:.*\/)?definitions\//, '').replace(/\.(json|toml)$/, '')
+    const fault = (why: string): void => void faults.push(`${file}: ${why}`)
+    try {
+      const raw = await readFile(file, 'utf8'), read = checkDefinition(path.endsWith('.toml') ? Bun.TOML.parse(raw) : JSON.parse(raw)), name = read.data?.name
+      if (name === undefined) read.faults!.forEach(one => fault(`${one.in}: ${one.why}`))
+      else if (`/${name}`.endsWith(`/${lies}`) && byPeople(name) && !all.has(name)) all.set(name, read.data!)
+      else fault(!byPeople(name) ? 'a file that people write says no "kept", and lies under no "session" and no "agent"' : all.has(name) ? `the definition ${name} is written in two files` : `it says it is ${name}, and lies at ${lies}`)
+    } catch (failure) { fault(failure instanceof Error ? failure.message : String(failure)) }
+  }
+  if (faults.length > 0) throw new Error(`definitions are refused:\n${faults.sort(inOrder).map(one => `  ${one}`).join('\n')}`)
+  return all
+}
+
+/** The store over the data folder of a server and the folders in which people's definitions lie. */
+export const definitionsOnDisk = async (data: string, folders: readonly string[]): Promise<DefinitionsHeld> => {
+  const people = await writtenByPeople(folders), numbersFile = join(data, 'numbers.json')
+  const last = new Map(Object.entries(JSON.parse(await readFile(numbersFile, 'utf8').catch(ifThere) ?? '{}') as Named<Last>))
+  /** The numbers of each name kept that are there, lowest first; and what is held, by name and number. */
+  const kept = new Map<string, number[]>(), held = new Set<string>()
+  const fileOf = (where: Where, full: string): string => join(data, where, `${full}.json`)
+
+  /** Written beside its place and then put there: a server that fails here leaves the one before whole. */
+  const put = async (file: string, x: unknown): Promise<void> => {
+    await mkdir(dirname(file), { recursive: true })
+    await Bun.write(`${file}.new`, JSON.stringify(x))
+    await rename(`${file}.new`, file)
+  }
+  for (const where of ['definitions', 'held'] as const) {
+    await mkdir(join(data, where), { recursive: true })
+    for await (const path of new Bun.Glob('**/*.json').scan({ cwd: join(data, where) })) {
+      const full = path.replaceAll('\\', '/').slice(0, -'.json'.length), name = readDefinitionName(full)
+      if (name?.number === undefined) throw new Error(`${join(data, where, path)} is not named as a definition with its number`)
+      if (where === 'held') held.add(full)
+      else kept.set(name.name, [...(kept.get(name.name) ?? []), name.number].sort((a, b) => a - b))
+    }
+  }
+
+  // MODEL: 8 gives a definition the next number when it is written again. Here a file of people's also gets the next number when
+  // a definition it is of, or that it contains, was written again: else one number would mean two things, and what was kept
+  // would not start as it was kept (74).
+  const digestOf = (name: string, around: readonly string[]): string => {
+    const said = people.get(name)
+    return said === undefined || around.includes(name) ? name
+      : createHash('sha256').update(JSON.stringify([said, namesIn(said).map(one => digestOf(one.split('#')[0]!, [...around, name]))])).digest('hex')
+  }
+  let changed = false
+  for (const name of people.keys()) {
+    const digest = digestOf(name, []), before = last.get(name)
+    if (before?.digest !== digest) last.set(name, { number: (before?.number ?? 0) + 1, digest }), changed = true
+  }
+  if (changed) await put(numbersFile, Object.fromEntries(last))
+
+  const numberNow = (name: string): number | undefined => (byPeople(name) ? (people.has(name) ? last.get(name)!.number : undefined) : kept.get(name)?.at(-1))
+  const isNow = (name: string, number: number): boolean => (byPeople(name) ? numberNow(name) === number : kept.get(name)?.includes(number) === true)
+  const readFrom = async (where: Where, full: string): Promise<Definition> => {
+    const checked = checkDefinition(JSON.parse(await readFile(fileOf(where, full), 'utf8')))
+    if (checked.faults !== undefined) throw new Error(`the definition ${full} on this server is refused: ${checked.faults.map(fault => `${fault.in}: ${fault.why}`).join('; ')}`)
+    return checked.data
+  }
+  const read = async (name: string): Promise<Definition | undefined> => {
+    const asked = readDefinitionName(name), number = asked && (asked.number ?? numberNow(asked.name)), full = `${asked?.name}#${number}`
+    if (asked === undefined || number === undefined) return undefined
+    if (isNow(asked.name, number)) return byPeople(asked.name) ? { ...people.get(asked.name)!, name: full } : readFrom('definitions', full)
+    return held.has(full) ? readFrom('held', full) : undefined
+  }
+  /** Holds what people wrote and something kept names, with everything it names itself: the file may be another tomorrow (74). */
+  const hold = async (names: readonly string[]): Promise<void> => {
+    for (const each of names) {
+      const { name, number } = readDefinitionName(each)!, full = `${name}#${number ?? numberNow(name)}`, said = people.get(name)
+      if (said === undefined || held.has(full) || full !== `${name}#${numberNow(name)}`) continue
+      const inside = naming(said, one => (one.includes('#') || !people.has(one) ? one : `${one}#${numberNow(one)}`))
+      held.add(full)
+      await hold(namesIn(inside))
+      await put(fileOf('held', full), { ...inside, name: full })
+    }
+  }
+  const names: DefinitionsHeld['names'] = (under, every) =>
+    [...people.keys(), ...kept.keys()].filter(name => under === '' || name === under || name.startsWith(`${under}/`)).sort(inOrder)
+      .flatMap(name => (every && !byPeople(name) ? kept.get(name)! : [numberNow(name)!]).map(number => `${name}#${number}`))
+
+  // Whatever writes comes after what was written before it: two that are written at once get two numbers.
+  let before: Promise<unknown> = Promise.resolve()
+  const inTurn = <T>(does: () => Promise<T>): Promise<T> => { const mine = before.then(does); before = mine.catch(() => {}); return mine }
+
+  return {
+    read, names,
+    write: definition => inTurn(async () => {
+      const { name } = readDefinitionName(definition.name)!
+      if (byPeople(name)) throw new Error(`${name} is a definition for all: people write it, and no session (10)`)
+      const there = kept.get(name) ?? [], number = Math.max(last.get(name)?.number ?? 0, there.at(-1) ?? 0) + 1, full = `${name}#${number}`
+      await hold(namesIn(definition))
+      await put(fileOf('definitions', full), { ...definition, name: full })
+      // A session at rest is one session: when it is written again, nothing names how it rested before.
+      kept.set(name, isSession(name) ? [number] : [...there, number])
+      if (isSession(name)) for (const earlier of there) await rm(fileOf('definitions', `${name}#${earlier}`), { force: true })
+      return full
+    }),
+    // With a number: that one. With none: every number, and everything filed under the name.
+    takeAway: name => inTurn(async () => {
+      const asked = readDefinitionName(name)
+      if (asked === undefined || byPeople(name)) throw new Error(`${name} is no definition that a session or an agent kept`)
+      for (const full of names(asked.name, true).filter(one => asked.number === undefined || one === name)) {
+        const each = readDefinitionName(full)!, left = kept.get(each.name)!.filter(number => number !== each.number)
+        // What an agent kept may still be named by something kept, or by a session that runs: it is held until it is cleared away.
+        if (full.startsWith('agent/')) {
+          last.set(each.name, { number: Math.max(last.get(each.name)?.number ?? 0, each.number!) })
+          await put(numbersFile, Object.fromEntries(last))
+          await put(fileOf('held', full), await readFrom('definitions', full))
+          held.add(full)
+        }
+        if (left.length > 0) kept.set(each.name, left); else kept.delete(each.name)
+        await rm(fileOf('definitions', full), { force: true })
+      }
+      if (isSession(name)) await rm(join(data, 'definitions', asked.name), { recursive: true, force: true })
+    }),
+    find: name => {
+      const asked = readDefinitionName(name), number = asked && (asked.number ?? numberNow(asked.name))
+      return asked !== undefined && number !== undefined && isNow(asked.name, number) ? `${asked.name}#${number}` : undefined
+    },
+    writtenAt: async name => (await stat(fileOf('definitions', name))).mtimeMs,
+    clear: seconds => inTurn(async () => {
+      const named = new Set<string>()
+      const follow = async (where: Where, full: string): Promise<void> => {
+        for (const name of namesIn(await readFrom(where, full))) if (held.has(name) && !named.has(name)) named.add(name), await follow('held', name)
+      }
+      if (held.size > 0) for (const [name, numbers] of kept) for (const number of numbers) await follow('definitions', `${name}#${number}`)
+      for (const full of [...held]) {
+        const file = fileOf('held', full)
+        if (named.has(full) || Date.now() - (await stat(file)).mtimeMs < seconds * 1000) continue
+        held.delete(full)
+        await rm(file, { force: true })
+      }
+    }),
+  }
+}
