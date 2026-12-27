@@ -90,9 +90,7 @@ export const change = async (on: Inside, does: () => Promise<Refused | undefined
 const unchanged = (a: InCopy | undefined, b: InCopy | undefined): boolean => a !== undefined && b !== undefined && a.runs === b.runs
   && (['of', 'at', 'link', 'connected', 'contains', 'parameters', 'variables', 'role', 'definition'] as const).every(name => a[name] === b[name])
 
-
-/** Who requests a change, from a role with these rights. */
-/** `leftOut`: something of what was is not told, since the role may not see it. */
+/** Who requests a change, from a role with these rights. `leftOut`: something of what was is not told, since the role may not see it. */
 export type Doing = { readonly on: Inside; readonly who: Who; readonly rights: Rights; leftOut?: true }
 /** What a component was, as the role that changes it is told (48). */
 export const wasTold = (doing: Doing, here: InCopy, was: Use): Use => {

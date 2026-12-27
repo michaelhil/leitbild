@@ -12,7 +12,7 @@ import { inScenario, nameFrom, scenarioOf } from './names.ts'
 import { from, nearIn, through } from './near.ts'
 import { namesIn } from './rights.ts'
 import { type Spec, fits } from './spec.ts'
-import { takeIn, takeOut } from './take.ts'
+import { takeIn, takeOut, withCarried } from './take.ts'
 
 type Mutable = { -readonly [name in keyof Use]: Use[name] }
 const NO_PLACE = { pos: [0, 0, 0], turn: 0 } as const
@@ -143,23 +143,24 @@ export const setOne = async (doing: Doing, here: InCopy, use: Use): Promise<Refu
   if (over !== undefined) return refusedFor(() => true, [over], 'Send what the role has itself, or tell whoever gave you the task.')
   const told = wasTold(doing, here, was)
   if (use.contains === undefined) return { now: use, was: told }
-  const inside: { [name: string]: Use | null } = {}
+  const inside: { [name: string]: Use | null } = {}, more: string[] = []
   for (const [inner, one] of Object.entries(use.contains)) {
     const there = copy.get(inScenario(name, inner))
     if (there === undefined && one === null) continue
     const did = there === undefined ? await takeIn(doing, copy.get(name)!, { name: inner, ...one! }) : one === null
       ? await takeOut(doing, there) : await setOne(doing, there, one)
     if ('done' in did) return did
+    if (did.told !== undefined) more.push(did.told)
     const { name: _name, ...before } = did.was ?? {}
     inside[inner] = did.was === null ? null : before
   }
-  return { now: use, was: { ...told, contains: inside } }
+  return { now: use, was: { ...told, contains: inside }, ...(more.length > 0 ? { told: more.join(' ') } : {}) }
 }
 
 /** A new copy of a definition stands where the component was (75). Of "/", the session starts again (76). */
 const setOf = async (doing: Doing, here: InCopy, use: Use): Promise<Refused | Did> => {
   const { on, rights } = doing, { copy } = on, name = here.name, top = name === '/', { session, ...sent } = use
-  const before = await useNow(on, name, (one, use) => wasTold(doing, one, use)), around = copy.get(scenarioOf(name) ?? '')
+  const carried = await withCarried(on, name), before = await useNow(on, name, (one, use) => wasTold(doing, one, use)), around = copy.get(scenarioOf(name) ?? '')
   const beforeSession: SessionForm = { ...on.says, time: on.time, speed: on.speed }
   if (top) {
     const said = await on.reader.whole(use.of!, doing.who)
@@ -192,7 +193,7 @@ const setOf = async (doing: Doing, here: InCopy, use: Use): Promise<Refused | Di
       ? { ...one, role: { ...old.role, for: one.role.for } } : undefined)
     if (over !== undefined) return refusedFor(() => true, [over], 'Set it from a role that has as much.')
   }
-  const told = [...grown.told.map(one => `${one.component}: ${one.why}.`),
+  const told = [...(carried === '' ? [] : [carried]), ...grown.told.map(one => `${one.component}: ${one.why}.`),
     ...left.map(role => `The role ${role} is not there any more: whoever had it has it no longer.`)].join(' ')
   const now: Use = { ...use, of: grown.here[0]!.of }
   return { now: top ? { ...now, session: { ...use.session, time: on.time, speed: on.speed } } : now, was: top

@@ -29,7 +29,7 @@ test('a control room is built from nothing by an AI, kept, changed by a person, 
   done(await second.session.request(TWO, { component: '/b/operator', action: 'leave' }))
   await one.to('take out', '/b')
   await one.to('keep', '/', { as: 'agent/one/control room b', means: 'One chair and a panel.' })
-  expect(Object.keys((await port.read('agent/one/control room a'))!.contains!).sort()).toEqual(['a', 'b', 'designer', 'panel'])
+  expect(Object.keys((await port.read('agent/one/control room a'))!.contains!).sort()).toEqual(['a', 'b', 'panel'])
   expect(await port.read('agent/one/control room b')).toMatchObject({ of: 'agent/one/control room a#1', contains: { b: null } })
 })
 

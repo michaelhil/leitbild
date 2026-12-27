@@ -99,25 +99,35 @@ export const takeOut = async (doing: Doing, here: InCopy): Promise<Refused | Did
   const taken = within(on.copy, here.name).find(one => one.role?.['taken by'].length)
   if (taken !== undefined) return no('role', `The role ${taken.name} is taken: a role that is taken is not taken out.`,
     'Let whoever has it leave first.')
-  const was = { name: lastPart(here.name), ...await useNow(on, here.name, (one, use) => wasTold(doing, one, use)) }
+  const told = await withCarried(on, here.name), was = { name: lastPart(here.name), ...await useNow(on, here.name, (one, use) => wasTold(doing, one, use)) }
   dropFrom(on.copy, here.name)
-  return { now: null, was }
+  return { now: null, was, ...(told === '' ? {} : { told }) }
+}
+
+/** What the engines in a component carry goes along in what it was (39). One that cannot give it holds nothing up: that is told. */
+export const withCarried = async (on: Inside, name: string): Promise<string> => {
+  const engines = within(on.copy, name).filter(one => one.engine !== undefined), not = [...engines.flatMap(({ name: engine, engine: own }) =>
+    (own!.stands === undefined ? [] : [{ engine, why: `it stands: ${own!.stands.why}` }])), ...await carriesAll(on, engines.map(one => one.name))]
+  return not.map(({ engine, why }) => `What ${engine} carried is not in what was: ${why.replace(/\.$/, '')}.`).join(' ')
 }
 
 const ROLES = 'Look at the session with no "from" to see its roles.'
-/** A role is for a sort of agent, for one agent by its written name, or for whoever started: an AI that comes for that person is not
- *  that person (84). */
-export const take = (on: Inside, by: string, name: string, tried: boolean): Answer => {
-  const here = on.copy.get(name), role = here?.role, who = readAgent(by)!
-  // The same words whether nothing is there or no role: with no role an agent sees roles, and nothing else (48, 86).
-  if (role === undefined) return no('name', `There is no role ${name}.`, ROLES)
-  const forWhom = role.for.length > 0 ? role.for : ['whoever started']
+/** Whether a role is for this agent: for its sort, for it by its written name, or for whoever started: an AI that comes for that person
+ *  is not that person (84). An engine takes a role only in the scenario it is in (31). */
+export const notFor = (on: Inside, { name, role }: InCopy, by: string): Refused | undefined => {
+  const forWhom = role!.for.length > 0 ? role!.for : ['whoever started'], who = readAgent(by)!
   if (!(forWhom.includes(who.is) || forWhom.includes(by) || (forWhom.includes('whoever started') && by === on.startedBy)))
     return no('role', `The role ${name} is not for you: it is for ${forWhom.join(', ')}.`,
       'Take a role that is for you, or tell whoever gave you the task.')
-  // An engine takes a role only in the scenario it is in (31).
-  if (who.is === 'engine' && scenarioOf(who.name) !== scenarioOf(name))
-    return no('role', `The engine ${who.name} takes a role only in the scenario it is in.`, 'Put the role beside the engine.')
+  return who.is === 'engine' && scenarioOf(who.name) !== scenarioOf(name)
+    ? no('role', `The engine ${who.name} takes a role only in the scenario it is in.`, 'Put the role beside the engine.') : undefined
+}
+export const take = (on: Inside, by: string, name: string, tried: boolean): Answer => {
+  const here = on.copy.get(name), role = here?.role
+  // The same words whether nothing is there or no role: with no role an agent sees roles, and nothing else (48, 86).
+  if (role === undefined) return no('name', `There is no role ${name}.`, ROLES)
+  const not = notFor(on, here!, by)
+  if (not !== undefined) return not
   const has = role['taken by'].includes(by)
   if (!has && role['taken by'].length >= (role['at most'] ?? Infinity))
     return no('role', `The role ${name} is taken: at most ${role['at most']} ${role['at most'] === 1 ? 'agent has' : 'agents have'} it at once.`, 'Wait until it is left, or take another role.')

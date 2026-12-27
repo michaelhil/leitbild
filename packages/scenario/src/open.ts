@@ -141,9 +141,10 @@ export const endRequest = (on: Inside, key: string): Answer | undefined => {
   const open = on.openRequests.get(key)
   if (open === undefined) return undefined
   on.openRequests.delete(key)
-  const { who, from, component, action, once, with: sent, answer, through, carriedBy } = open
+  const { who, from, component, action, once, with: sent, answer, through, request } = open
   const line = addLine(on, { component, by: who.agent, from, action, with: sent, answer, once, ...(through === undefined ? {} : { through }) })
-  heardOf(on, line, { ...(carriedBy === undefined ? {} : { carriedBy }) })
+  // The engine that carried it out reads it too, as any other: so it learns that nobody holds it open any more.
+  heardOf(on, line, request === undefined ? {} : { request })
   return { ...answer, n: line.n, time: answer.time ?? line.time }
 }
 /** Before the session rests or ends, all of them end; else only those whose role or component is gone. */

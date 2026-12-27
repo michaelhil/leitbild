@@ -402,7 +402,7 @@
   {
    "id": 7,
    "word": "component",
-   "text": "A definition may be of another definition: then it says only what differs, it has the same variables and actions, and an engine that moves the one moves the other."
+   "text": "A definition may be of another definition: then it says only what differs, it has all that one's variables and actions and may say more, and an engine that moves that one moves it too."
   },
   {
    "id": 8,
@@ -512,12 +512,12 @@
   {
    "id": 29,
    "word": "engine",
-   "text": "An engine reads what is in the scenario it is in, what is connected to a component it moves, and what a role it has taken may see: properties, parameters, variables, and what was requested since it last computed; and it reads the files its definition names. It reads no more when it carries out an action, and it is told the role a request came from, not the agent."
+   "text": "An engine reads what is in the scenario it is in, what is connected to it or to a component it moves, and what a role it has taken may see: properties, parameters, variables, and what was requested since it last computed; and it reads the files its definition names, and the day the scenario says. It reads no more when it carries out an action, and it is told the role a request came from, not the agent."
   },
   {
    "id": 30,
    "word": "engine",
-   "text": "An engine reads nothing older than what was requested since it last computed. What it needs later it holds in variables."
+   "text": "An engine reads nothing older than what was requested since it last computed. What it needs later it holds in variables, or carries itself until the session requests it (statement 39)."
   },
   {
    "id": 31,
@@ -527,7 +527,7 @@
   {
    "id": 32,
    "word": "engine",
-   "text": "The session calls the engines: compute up to this time. An engine has its own inner step, need not be done at once, and may be another program."
+   "text": "The session calls the engines: compute up to this time. An engine has its own inner step, need not be done at once, may be another program, and may bring in what is outside, where its definition says so."
   },
   {
    "id": 33,
@@ -562,7 +562,7 @@
   {
    "id": 39,
    "word": "engine",
-   "text": "When the session keeps or rests, it requests of each engine all it carries, and waits for it. The engine gives it as variables, of its components and of itself; one of its own may be data that only this engine reads."
+   "text": "When the session keeps or rests, it requests of each engine all it carries, and waits for it; and of an engine that is taken out, is set anew or gets another name. The engine gives it as variables, of its components and of itself. A definition may say of a variable that it is for the engine: then only the engine that moves the component reads it, and no look tells it."
   },
   {
    "id": 40,
@@ -692,7 +692,7 @@
   {
    "id": 65,
    "word": "session",
-   "text": "How variables ran is written by a log: a component with an engine that says what is to be written, and the session numbers it. Its parameters say which components and variables, how often, and how far back."
+   "text": "How variables ran is written by a log: a component with an engine that says what is to be written, and the session numbers it. Its parameters say which components and variables, how often, and how far back. Another engine may write lines of its own variables in the same way."
   },
   {
    "id": 66,
@@ -977,6 +977,7 @@
     "is",
     "sort",
     "unit",
+    "for",
     "limits",
     "one of",
     "known"

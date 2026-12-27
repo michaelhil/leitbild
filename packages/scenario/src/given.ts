@@ -52,7 +52,8 @@ export type Session = {
   readonly name: string
   readonly is: 'running' | 'resting' | 'ended'
   /** A message from an agent the server has let in: a look or a request that names this session. It is checked, and refused
-   *  whole where it is not understood (106). Messages are carried out in the order they arrive (61).
+   *  whole where it is not understood (106). Messages are carried out in the order they arrive (61);
+   *  only a look that is not held open waits for no engine that computes, but for what its agent requested before (92).
    *  `told` is given each later answer of a look that stays open (92). `until` ends what stays open: whoever let the agent in
    *  aborts it when the agent is gone. A look that stays open with no `until` holds the session: it never rests. */
   send(agent: Agent, message: unknown, told?: Told, until?: AbortSignal): Promise<Answer>
@@ -68,6 +69,9 @@ export type Session = {
   /** The session rests now, whether or not it was left (78): it is written whole through the definitions, and goes on when an agent
    *  comes again, or when it is started under its own name after the server was stopped. What stays open ends. */
   rest(): Promise<void>
+  /** The session is written as if it rested now, over what was written before, and runs on: what is open stays open. After the
+   *  server stopped with no rest, the session is started under its own name and goes on from there. */
+  write(): Promise<void>
   /** How a look with no session tells this one to an agent (87): undefined where the agent neither started it nor has a role in
    *  it, and when it has ended. It lets nothing go on. */
   listed(agent: Agent): Listed | undefined

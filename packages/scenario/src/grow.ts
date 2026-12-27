@@ -14,8 +14,6 @@ export type Growing = {
   readonly who?: Who
   /** The time of the session: from here on an engine computes. */
   readonly time: number
-  /** The number that is meant where a use says a name with none. */
-  readonly pin?: (name: string, said: string) => string | undefined
   /** The scenario that was requested brings its lines, and no other does (73). */
   readonly brings?: boolean
   /** A session that rested goes on: who has taken a role, and which engine stands, is as it was (78). */
@@ -85,7 +83,7 @@ export const grow = async (by: Growing, name: string, use: Use, root?: Whole): P
     if (here.length + (by.already ?? 0) >= (by.limits?.components ?? Infinity))
       return void refuse(name, `the session holds at most ${by.limits!.components} components`, 'limit')
     if (far > (by.limits?.['far in'] ?? Infinity)) return void refuse(name, `a component is at most ${by.limits!['far in']} far in another`, 'limit')
-    const said = use.of!, found = root ?? await whole(said.includes('#') ? said : by.pin?.(name, said) ?? said)
+    const said = use.of!, found = root ?? await whole(said)
     if (typeof found === 'string') return void refuse(name, found, 'name')
     const { definition, ofs } = found, own = ofs[0]!, engine = definition.engine, kept = laid(engine, use.engine)
     if (texts.includes(own)) return void refuse(name, `the scenario ${own} contains itself`)
@@ -109,7 +107,7 @@ export const grow = async (by: Growing, name: string, use: Use, root?: Whole): P
       if (not !== undefined) refuse(full, not)
     }
     const put = tidy<InCopy>({
-      name, of: definition.name, said, definition, ofs, contains, connected: use.connected ?? [], link: use.link ?? undefined,
+      name, of: definition.name, definition, ofs, contains, connected: use.connected ?? [], link: use.link ?? undefined,
       at: use.at ?? (name === '/' ? definition.at : undefined), runs: undefined,
       parameters: startWith(name, 'parameters', definition.parameters, use.parameters),
       variables: startWith(name, 'variables', definition.variables, use.variables),
@@ -126,6 +124,6 @@ export const grow = async (by: Growing, name: string, use: Use, root?: Whole): P
     here[at] = put
     return put
   }
-  await place(name, use, [], name === '/' ? 0 : name.split('/').length - 1, root)
+  await place(name, await by.reader.numbered(use), [], name === '/' ? 0 : name.split('/').length - 1, root)
   return { here: here.filter(one => one !== undefined), refused, told, written }
 }

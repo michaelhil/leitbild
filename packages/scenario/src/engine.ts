@@ -52,17 +52,23 @@ export type Read = {
   readonly moves: readonly string[]
   /** The time up to which it has computed. When it starts: the time it starts at. */
   readonly computedTo: number
-  /** A component by its full name: the engine itself, what is in the scenario the engine is in, what is connected to a component
-   *  it moves, and what a role it has taken may see. Undefined: not there, or not for it to read. */
+  /** The day and hour that time 0 stands for, as the scenario says it. Left out: the scenario has no day. */
+  readonly date?: string
+  /** A component by its full name: the engine itself, what is in the scenario the engine is in, what is connected to it or to a
+   *  component it moves, and what a role it has taken may see. Undefined: not there, or not for it to read. While they are as they
+   *  were, `variables` of what it moves and `parameters` are the same data as at the last computing: compare them with `===`. */
   component(name: string): ReadComponent | undefined
   /** What was requested since it last computed, of the components it may read, in the order it was carried out, each with
-   *  whether it was done, and with what an action told that only tells (101). What was only tried and what this engine carried
-   *  out itself is left out. Nothing older is ever read: what an engine needs later it holds in variables (30). */
+   *  whether it was done, and with what an action told that only tells (101). What was only tried is left out, and so is what this
+   *  engine carried out itself, but for a request that was held open: it is here once it has ended, with its last data (105).
+   *  Nothing older is ever read: what an engine needs later it holds in variables, or carries until `carries` is called (30). */
   readonly requested: readonly (Requested & { readonly done: boolean; readonly tells?: Data })[]
   /** The full names of the roles this engine has taken now (31). */
   readonly roles: readonly string[]
-  /** Of a log: its own lines, as the session holds them (65). The list holds until the engine computes next. */
+  /** The lines it wrote, of a log or of variables of its own, as the session holds them (65). The list holds until the engine computes next. */
   readonly written: readonly Line[]
+  /** The names of the files its definition names under `engine`, in that order. */
+  readonly files: readonly string[]
   /** One of the files its definition names under `engine`, by the name it has there. It reads those and no others: for any
    *  other name this fails, and code that fails has refused. */
   file(name: string): Promise<Uint8Array>
@@ -82,10 +88,11 @@ export type Computed = {
   /** Components it takes out of itself, by full name: only components it moves (28). */
   readonly takesOut?: readonly string[]
   readonly requests?: readonly EngineRequest[]
-  /** Of a log: what is to be written now, by the full name of the component, its variables. The session makes a line of each and
+  /** What is to be written now, by the full name of the component, its variables: a log writes those of what it reads, any other
+   *  engine variables of its own. The session makes a line of each and
    *  numbers it (65). The time of the line is the time the variables are of: `read.computedTo`. */
   readonly writes?: Variables
-  /** Of a log: its lines from before this time are let go. */
+  /** The lines it wrote from before this time are let go. */
   readonly cuts?: number
   /** Requests it said it would carry out later, and now refuses (100): the newest such request of this component, action,
    *  role and what was sent. */
@@ -109,10 +116,12 @@ export type Engine = {
    *  nothing is changed (36). While the time runs, a refusal or a failure lets the engine stand (37). */
   compute(to: number, read: Read): Later<Computed | Refusal>
   /** Carry out an action of a component it moves, or of itself (95). Tried, it answers as it would and changes nothing (103).
-   *  A failure is a refusal (36). Left out: every such request is refused. */
+   *  A failure is a refusal (36). Where it refuses or fails, what it carries in its code is as it was: the session gives back the
+   *  variables, and has no call to undo the rest. Left out: every such request is refused. */
   carryOut?(request: Requested, read: Read): Later<CarriedOut | Refusal>
-  /** Give all it carries beyond the variables the session has, before the session keeps or rests (39): variables of its
-   *  components and of itself; one of its own may be data that only this engine reads. Left out: it carries nothing more. */
+  /** Give all it carries in its code beyond the variables the session has: before the session keeps or rests, and before the engine
+   *  is taken out, set anew or gets another name (39). It gives variables of its components and of itself; one that its definition
+   *  says is `for` the engine only this engine reads. Left out: it carries nothing more. */
   carries?(read: Read): Later<Variables>
   /** The session ends, or the engine is taken out: let go of whatever it has outside, such as another program. */
   end?(): Later<void>
@@ -126,11 +135,11 @@ export const isRefusal = (x: object): x is Refusal => 'done' in x && x.done === 
 
 /** A made-up read, to try an engine's code alone, with no session: components by full name; what is left out of one is empty.
  *  The engine moves every component given but itself, unless `more` says which. Write every name in it full. */
-type ReadMore = Partial<Pick<Read, 'moves' | 'computedTo' | 'requested' | 'roles' | 'written'>> & { readonly files?: Named<Uint8Array> }
+type ReadMore = Partial<Pick<Read, 'moves' | 'computedTo' | 'requested' | 'roles' | 'written' | 'date'>> & { readonly files?: Named<Uint8Array> }
 export const readOf = (engine: string, components: Named<Partial<ReadComponent>>, more: ReadMore = {}): Read => ({
   engine, roles: more.roles ?? [], written: more.written ?? [], moves: more.moves
     ?? Object.keys(components).filter(name => name !== engine), computedTo: more.computedTo ?? 0,
-  requested: more.requested ?? [],
+  requested: more.requested ?? [], files: Object.keys(more.files ?? {}), ...(more.date === undefined ? {} : { date: more.date }),
   file: async name => more.files?.[name] ?? Promise.reject(new Error(`its definition names no file "${name}"`)),
   component: name => {
     const given = saidOf(components, name)

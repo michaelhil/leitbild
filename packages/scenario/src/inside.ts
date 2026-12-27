@@ -28,7 +28,7 @@ export type OpenLook = {
 export type ToldOnce = { readonly here: unknown; readonly shape: number; readonly use: Use }
 export type OpenRequest = {
   readonly who: Who; readonly from: string; readonly component: string; readonly action: string; readonly once: string
-  with: Named<Data>; answer: Answer; through?: string; carriedBy?: string
+  with: Named<Data>; answer: Answer; through?: string; request?: Requested
 }
 export type Inside = {
   readonly given: Given; readonly name: string; readonly reader: Reader; readonly copy: Copy; readonly logs: LogLines
@@ -49,6 +49,9 @@ export type Inside = {
   waiting: (readonly [engine: string, request: EngineRequest])[]
   readonly openLooks: Set<OpenLook>
   readonly openRequests: Map<string, OpenRequest>
+  /** While engines compute, the copy is whole, as it was last computed. `looks`: called when that begins (92). */
+  isComputing: boolean
+  looks?: () => void
   /** Real seconds that passed, the seconds since an agent came, and when each agent last came from each role. */
   real: number; left: number
   readonly lastFrom: Map<string, number>

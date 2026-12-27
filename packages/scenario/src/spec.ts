@@ -17,6 +17,8 @@ export type Spec = {
   readonly sort?: SortOf
   readonly unit?: string
   /** `[least, most]`, for a number. */
+  /** Of a variable: only the engine that moves the component reads it, and no look tells it (39). */
+  readonly for?: readonly ['engine']
   readonly limits?: readonly [number, number]
   readonly 'one of'?: readonly Data[]
   /** How the data is known. It is carried and never read. */
@@ -68,9 +70,13 @@ const limits: Check<readonly [number, number]> = (x, here, faults) => {
   if (read.length !== 2 || read[0]! > read[1]!) wrong(faults, here, 'limits are [least, most]')
   return [read[0] ?? 0, read[1] ?? 0]
 }
+const forEngine: Check<readonly ['engine']> = (x, here, faults) => {
+  if (!same(x, ['engine'])) wrong(faults, here, 'is ["engine"]: a variable is for all, or for its engine alone')
+  return ['engine']
+}
 // A unit is a text here: whoever writes definitions holds it to the table of units.
 export const spec: Shape<Spec> = shape<Spec>({ means: text, is: plain, sort, unit: text, limits, 'one of': listOf(plain),
-  known: dataWithNames }, ['means'], (read, here, faults) => {
+  known: dataWithNames, for: forEngine }, ['means'], (read, here, faults) => {
   const says = sortOf(read)
   if (says === undefined) return wrong(faults, here, 'says no "sort", and no "is" to take the sort from')
   if (read.limits !== undefined && says !== 'number' && says[0] !== 'number') wrong(faults, under(here, "limits"), 'limits are for a number')
@@ -78,4 +84,10 @@ export const spec: Shape<Spec> = shape<Spec>({ means: text, is: plain, sort, uni
   all?.forEach((item, i) => fits(alone, item, under(here, `one of[${i}]`), faults))
   if (read.is !== undefined) fits(read, read.is, under(here, "is"), faults)
 })
-export const action: Shape<ActionSpec> = shape<ActionSpec>({ means: text, with: byName(spec, isPart), tells: spec }, ['means'])
+/** Of a property, a parameter and what is sent with an action, which are for all. */
+export const specForAll: Check<Spec> = (x, here, faults) => {
+  const read = spec(x, here, faults)
+  if (read.for !== undefined) wrong(faults, under(here, 'for'), 'only a variable is for the engine alone')
+  return read
+}
+export const action: Shape<ActionSpec> = shape<ActionSpec>({ means: text, with: byName(specForAll, isPart), tells: specForAll }, ['means'])

@@ -2,8 +2,16 @@
 // Whoever holds definitions on a server builds this port; `definitionsInMemory` is the one for tests.
 
 import type { Later } from './engine.ts'
-import { type Definition, checkDefinition } from './form.ts'
+import { type Definition, type Use, checkDefinition } from './form.ts'
 import { readDefinitionName } from './names.ts'
+
+/** A definition or a use, with every definition it names under `of`, itself or in what it contains, named as `named` says. */
+export const naming = <T extends Definition | Use>(said: T, named: (name: string) => string): T => ({
+  ...said, ...(said.of === undefined ? {} : { of: named(said.of) }),
+  ...(said.contains === undefined ? {} : { contains: Object.fromEntries(Object.entries(said.contains).map(([name, use]) =>
+    [name, use && naming(use, named)])) }),
+})
+export const namesIn = (said: Definition | Use): string[] => { const all: string[] = []; naming(said, name => (all.push(name), name)); return all }
 
 export type Definitions = {
   /** The definition of this name, told with its number in its name: `pwr/pump#3`. Named with no number: the newest (8). */
@@ -23,26 +31,43 @@ export type Definitions = {
   names(under: string, every?: true): Later<readonly string[]>
 }
 
-/** Definitions held in memory, in the order they are written: a name written again gets the next number.
+/** Definitions held in memory, in the order they are written: a name written again gets the next number, and so does every
+ *  definition that means another now, since it names that one with no number: a number means the same for good (8).
  *  Each is checked as it enters; a wrong one fails here with every fault, since a test is written wrongly. */
 export const definitionsInMemory = (written: readonly unknown[] = []): Definitions => {
   const numbers = new Map<string, Definition[]>(), gone = new Set<string>()
-  const write = (definition: Definition): string => {
-    const name = readDefinitionName(definition.name)!.name, held = numbers.get(name) ?? []
+  const there = (name: string): readonly Definition[] => (numbers.get(name) ?? []).filter(one => !gone.has(one.name))
+  const find = (name: string): string | undefined => {
+    const read = readDefinitionName(name)
+    return read && (read.number === undefined ? there(read.name).at(-1) : there(read.name).find(one => one.name === name))?.name
+  }
+  const add = (name: string, definition: Definition): string => {
+    const held = numbers.get(name) ?? []
     numbers.set(name, held)
     if (/^session\/[^/]+$/.test(name)) for (const earlier of held) gone.add(earlier.name)
     held.push({ ...definition, name: `${name}#${held.length + 1}` })
     return `${name}#${held.length}`
   }
+  const write = (definition: Definition): string => {
+    const { name } = readDefinitionName(definition.name)!, again = new Map<string, Definition>()
+    const meansAnother = (one: string): void => {
+      const now = there(one).at(-1)
+      if (now === undefined || again.has(one)) return
+      again.set(one, now)
+      for (const other of numbers.keys()) { const newest = there(other).at(-1); if (newest && namesIn(newest).includes(one)) meansAnother(other) }
+    }
+    if (!/^(session|agent)\//.test(name)) meansAnother(name)
+    // Each earlier one says the numbers it meant till now.
+    const were = [...again].map(([one, now]) => [one, naming(now, inner => find(inner) ?? inner)] as const)
+    for (const [one, was] of were) numbers.get(one)![readDefinitionName(was.name)!.number! - 1] = was
+    const full = add(name, definition)
+    for (const [one, now] of again) if (one !== name) add(one, now)
+    return full
+  }
   for (const [i, x] of written.entries()) {
     const read = checkDefinition(x)
     if (read.faults !== undefined) throw new Error(`definition ${i + 1} of those given is refused:\n${read.faults.map(fault => `  ${fault.in}: ${fault.why}`).join('\n')}`)
     write(read.data)
-  }
-  const there = (name: string): readonly Definition[] => (numbers.get(name) ?? []).filter(one => !gone.has(one.name))
-  const find = (name: string): string | undefined => {
-    const read = readDefinitionName(name)
-    return read && (read.number === undefined ? there(read.name).at(-1) : there(read.name).find(one => one.name === name))?.name
   }
   return {
     read: name => {

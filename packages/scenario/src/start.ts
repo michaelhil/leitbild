@@ -46,7 +46,7 @@ export const insideOf = async (given: Given, who: Who): Promise<Inside | Refused
   const on: Inside = {
     given, name: given.name, reader, copy, logs, startedBy, says: rest, limits, time, speed, runsAt: speed, count, firstLine, lines,
       heard: [], carriedOut: [], later: [],
-    waiting: [], openLooks: new Set(), openRequests: new Map(), real: 0, left: 0, lastFrom: new Map(), sent: new Map(),
+    waiting: [], isComputing: false, openLooks: new Set(), openRequests: new Map(), real: 0, left: 0, lastFrom: new Map(), sent: new Map(),
   }
   cutLogs(on)
   return on

@@ -6,7 +6,7 @@ import { type Check, type Data, type Fault, type Named, type Shape, byName, chec
   notBelow0, number, oneOf, orNull, refuse, shape, text, under, whole, wrong, yes } from './data.ts'
 import { SESSION_ACTIONS, agent, componentName, definitionName, fullComponentName, isPart, isSessionAction, part, readComponentName,
   readDefinitionName } from './names.ts'
-import { type ActionSpec, type Spec, action, spec } from './spec.ts'
+import { type ActionSpec, type Spec, action, spec, specForAll } from './spec.ts'
 
 /** Where a component is put (12): metres from where the scenario around it is, or on the earth. `from` stands only in what is sent with an action. */
 export type At = ({ readonly pos: readonly [number, number, number] } | { readonly lon: number; readonly lat: number;
@@ -200,23 +200,29 @@ export const seen = shape<Seen>(seenNames, ['name']), seenInside: Check<SeenInsi
 export const forAgents: Check<readonly string[] | 'all'> = either(x => typeof x === 'string', oneOf('all'), listOf(part))
 const form: Check<'definition/1'> = (x, here, faults) => (x === 'definition/1' ? x
   : (wrong(faults, here, `the form ${JSON.stringify(x)} is not known: this reads "definition/1"`), 'definition/1'))
+const LISTS = ['properties', 'parameters', 'variables', 'actions'] as const
+/** The names used more than once across the four lists of a definition, each where it stands the second time. */
+export const usedTwice = (read: Pick<Definition, (typeof LISTS)[number]>): readonly (readonly [list: string, name: string])[] => {
+  const used = new Set<string>()
+  return LISTS.flatMap(list => Object.keys(read[list] ?? {}).flatMap(name => { const twice = used.has(name); used.add(name); return twice
+    ? [[list, name] as const] : [] }))
+}
 const definitionBy = (kept: boolean): Shape<Definition> => shape<Definition>({
   form, name: definitionName, means: text, of: definitionName, kept: yes,
   for: forAgents,
-  properties: byName(spec, isPart), parameters: byName(spec, isPart), variables: byName(spec, isPart), actions: byName(action, isPart),
+  properties: byName(specForAll, isPart), parameters: byName(specForAll, isPart), variables: byName(spec, isPart), actions: byName(action, isPart),
   visuals: byName(visual, isPart), takes: listOf(definitionName), engine: engineIn(true, kept), role: roleIn(kept, true),
     session: sessionIn(kept), at,
   contains: byName(orNull(kept ? insideBySession : inside), isPart, '/'), written: lines,
 }, ['form', 'name', 'means'], (read, here, faults) => {
-  const used = new Set<string>(), first = readDefinitionName(read.name)?.name.split('/')[0] ?? ''
-  for (const list of ['properties', 'parameters', 'variables', 'actions'] as const) for (const name of Object.keys(read[list] ?? {})) {
+  const first = readDefinitionName(read.name)?.name.split('/')[0] ?? ''
+  for (const [list, name] of usedTwice(read)) wrong(faults, under(here, `${list}.${name}`),
+    `the name "${name}" is used twice: a name is used once across properties, parameters, variables and actions`)
+  for (const list of LISTS) for (const name of Object.keys(read[list] ?? {})) {
     if (name === 'at') wrong(faults, under(here, `${list}.at`),
       '"at" says where a component is, and is no name of an author: where an engine has moved it to, the variable "at" says without the definition')
-    if (used.has(name)) wrong(faults, under(here, `${list}.${name}`),
-      `the name "${name}" is used twice: a name is used once across properties, parameters, variables and actions`)
     if (list === 'actions' && isSessionAction(name))
       wrong(faults, under(here, `actions.${name}`), `"${name}" is an action every component offers: no action of a component's own has this name`)
-    used.add(name)
   }
   // A definition that is of no other says the whole role: without "sees" nothing is seen from it (43).
   if (read.of === undefined && read.role !== undefined && read.role.sees === undefined) for (const list of ['requests', 'changes'] as const)

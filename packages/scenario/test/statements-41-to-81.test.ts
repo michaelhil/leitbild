@@ -51,7 +51,7 @@ test('45: a role says who may take it, and one that says nothing is for whoever 
 test('46: several may take one role; where it says how many at most, one more is refused, and is not told who has it', async () => {
   const { session, to, seen } = await atDesk('a/one', [scenario('a/one', { street: { of: 'road/street' }, amb: { of: 'road/crew ambulance' } })])
   const cab = { component: '/amb/cab', action: 'take' }
-  expect((await session.look(ONE) as Done).seen).toContainEqual({ name: '/amb/cab', of: 'road/cab#1', role: { for: ['person', 'ai'], 'at most': 1 } })
+  expect((await session.look(ONE) as Done).seen).toContainEqual({ name: '/amb/cab', of: 'road/cab#1', role: { for: ['person', 'ai'], 'at most': 1 }, 'may be changed': ['take'] })
   done(await session.request(TWO, cab))
   const not = refused(await session.request(ADA, cab), 'role', 'at most 1 agent has it at once')
   expect(JSON.stringify(not)).not.toContain('two')

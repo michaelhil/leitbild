@@ -2,7 +2,7 @@
 // It has no time of its own making: real seconds pass when `pass` says so, and its name is given.
 
 import { carriesAll, end, round } from './engines.ts'
-import type { Fault, Named } from './data.ts'
+import { type Fault, type Named, copyOf } from './data.ts'
 import type { Answer, Definition, Listed, Refused, RoleForm, Use } from './form.ts'
 import type { Agent, Given, LookSent, RequestSent, Session, Started, Told } from './given.ts'
 import { type Inside, comes, whenLeft } from './inside.ts'
@@ -48,31 +48,49 @@ export const startSession = async (given: Given): Promise<Started> => {
 
   /** What the session holds while it runs. At rest it holds nothing, and is what was written (78). */
   let on: Inside | undefined = first, is: Session['is'] = 'running', written: Definition | undefined, last: Promise<unknown> = Promise.resolve()
-  /** One after the other, in the order they arrive (61). Then every open look is told what changed. */
+  /** One after the other, in the order they arrive (61). Then every open look is told what changed. What it gives is a copy. */
   const inTurn = <T>(does: () => Promise<T>): Promise<T> => {
-    const now = last.then(async () => { const made = await does(); if (on !== undefined) endRequests(on, 'gone'), tellOpen(on); return made })
+    const now = last.then(async () => { const made = copyOf(await does()); if (on !== undefined) endRequests(on, 'gone'), tellOpen(on); return made })
     last = now.catch(() => undefined)
     return now
   }
+  /** Looks that are not held open wait for the requests their agent sent before them, and for no engine that computes (92). */
+  const looks = new Set<() => void>(), requests = new Set<Who>()
+  const withLooks = (now: Inside): Inside => { now.looks = () => { for (const answers of [...looks]) answers() }; return now }
+  withLooks(first)
   const allEngines = async (now: Inside): Promise<void> => end(now, nearIn(now.copy).engines.flatMap(engine => now.copy.get(engine)!.runs ?? []))
   const goOn = async (): Promise<Inside | Refused> => {
     if (on !== undefined) return on
     const again = await insideOf({ ...given, scenario: `session/${name}` }, by)
     if ('done' in again) return again
-    on = again, is = 'running', written = undefined
+    on = withLooks(again), is = 'running', written = undefined
     await startEngines(again)
     return again
+  }
+  /** The session whole, with all its engines carry (39); one that cannot give it stands in what is written. */
+  const whole = async (now: Inside): Promise<Definition> => {
+    for (const { engine, why } of await carriesAll(now, nearIn(now.copy).engines)) {
+      const here = now.copy.get(engine)!
+      now.copy.put({ ...here, engine: { ...here.engine!, stands: { time: now.time, why } } })
+    }
+    return atRest(now)
+  }
+  /** Engines read what was requested and they have not read, and what they request then is carried out. */
+  const settle = async (now: Inside): Promise<void> => { await round(now, now.time, 'once more'); await requestsOfEngines(now) }
+  /** Writes what a session at rest would be, and runs on. A request that is open has no line yet: only what it did is written. */
+  const write = async (): Promise<void> => {
+    if (on === undefined || is !== 'running') return
+    const now = on
+    await settle(now)
+    const journal = now.copy.begin(), waits = now.later.length
+    await given.definitions.write(await whole(now).finally(() => { journal.back(), now.later.length = waits }))
   }
   const rest = async (): Promise<void> => {
     if (on === undefined || is !== 'running') return
     const now = on
     endRequests(now, 'all')
-    await round(now, now.time, 'once more')
-    for (const { engine, why } of await carriesAll(now, nearIn(now.copy).engines)) {
-      const here = now.copy.get(engine)!
-      now.copy.put({ ...here, engine: { ...here.engine!, stands: { time: now.time, why } } })
-    }
-    written = await atRest(now)
+    await settle(now)
+    written = await whole(now)
     const full = await given.definitions.write(written)
     written = { ...written, name: full }
     tellOpen(now), endLooks(now, no('server', `The session ${name} rests.`, 'Look again: it goes on where it was.'))
@@ -91,28 +109,46 @@ export const startSession = async (given: Given): Promise<Started> => {
     on = undefined, is = 'ended'
   }
 
+  const inside = async (): Promise<Inside | Refused> => (is === 'ended' ? ENDED(name) : goOn())
   const send = async (agent: Agent, x: unknown, told?: Told, until?: AbortSignal): Promise<Answer> => {
     const not = right(agent), who = whoOf(agent)
     if (not !== undefined) return no('server', not, 'Whoever lets an agent in says its sort and its name.')
     const large = tooLarge(on?.limits ?? given.limits ?? {}, x)
     if (large !== undefined) return large
-    const read = checkMessage(x), sent = read.data
-    if (sent === undefined) return no('message', `The message is not understood: ${words(read.faults)}.`,
+    const read = checkMessage(x), of = read.data
+    if (of === undefined) return no('message', `The message is not understood: ${words(read.faults)}.`,
       'Send one of the four messages, as the guide writes them.')
+    // What an agent sends and is told is its own: writing into it later changes nothing here.
+    const sent = copyOf(of), tells: Told | undefined = told && (answer => told(copyOf(answer)))
     if ((sent.do !== 'look' && sent.do !== 'request') || !('session' in sent) || sent.session !== name)
       return no('name', `This is the session ${name}: it takes a look and a request that name it.`,
         'Send what names no session, or another, to whoever holds the sessions.')
     /** Whoever let the agent in says it is gone: what it holds open ends, and nothing else does. */
     const whenGone = (does: () => void): void => until?.addEventListener('abort', () => void inTurn(async () => does()), { once: true })
-    return inTurn(async () => {
-      if (is === 'ended') return ENDED(name)
-      const now = await goOn()
+    if (sent.do === 'look' && sent.open !== true) {
+      const { do: _do, session: _session, open: _open, ...rest } = sent, before = [...requests].filter(one => one.agent === who.agent)
+      const looked = (now: Inside): Answer => { comes(now, sent.from, who.agent); return look(now, who.agent, rest) }
+      return new Promise((tell, fail) => {
+        const now = (): void => {
+          if (on?.isComputing && !before.some(one => requests.has(one))) looks.delete(now), tell(copyOf(looked(on)))
+        }
+        looks.add(now), now()
+        if (looks.has(now)) inTurn(async () => {
+          if (!looks.delete(now)) return
+          const it = await inside()
+          tell(copyOf('done' in it ? it : looked(it)))
+        }).catch(fail)
+      })
+    }
+    const mine = { ...who }
+    if (sent.do === 'request') requests.add(mine)
+    const gives = inTurn<Answer>(async () => {
+      const now = await inside()
       if ('done' in now) return now
       if (sent.do === 'look') {
-        const { do: _do, session: _session, open, ...rest } = sent
+        const { do: _do, session: _session, open: _open, ...rest } = sent
         comes(now, sent.from, who.agent)
-        if (open !== true) return look(now, who.agent, rest)
-        const before = new Set(now.openLooks), answer = openLook(now, who, rest, told, until)
+        const before = new Set(now.openLooks), answer = openLook(now, who, rest, tells, until)
         for (const one of now.openLooks) if (!before.has(one)) whenGone(() => void on?.openLooks.delete(one))
         // What did not fit in the first answer is sent once that was given.
         if (answer.done && answer.cut !== undefined) queueMicrotask(() => void inTurn(async () => undefined))
@@ -132,7 +168,9 @@ export const startSession = async (given: Given): Promise<Started> => {
       const was = now.openRequests.has(key), answer = await carryOpen(now, who, rest, until)
       if (!was && now.openRequests.has(key)) whenGone(() => { if (on !== undefined) endRequest(on, key) })
       return answer
-    })
+    }), gone = (): void => void requests.delete(mine)
+    void gives.then(gone, gone)
+    return gives
   }
 
   /** Lets go every agent that did not come from a role for as long as the role says (53). An open look counts as one that comes. */
@@ -177,11 +215,11 @@ export const startSession = async (given: Given): Promise<Started> => {
         now.copy.get(role)!.role!['taken by'].includes(who.agent))
       return roles.length === 0 && who.agent !== now.startedBy ? undefined : { name, scenario: now.copy.get('/')!.of, is: 'running', roles }
     },
-    rest: () => inTurn(rest), pass: seconds => inTurn(() => pass(seconds)),
+    rest: () => inTurn(rest), write: () => inTurn(write), pass: seconds => inTurn(() => pass(seconds)),
   }
   const faults = faultsNow(first, () => true)
-  return { session, answer: {
+  return { session, answer: copyOf<Answer>({
     done: true, session: name, seen: { name: '/', of: first.copy.get('/')!.of, session: sessionNow(first) }, n: first.count,
       time: first.time, ...(faults.length > 0 ? { faults } : {}),
-  } }
+  }) }
 }

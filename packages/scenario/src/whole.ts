@@ -2,8 +2,8 @@
 // And a use laid over what was said before it, which is how a scenario says only what differs (16, 17).
 
 import { type Named, saidOf, tidy } from './data.ts'
-import type { Definitions } from './definitions.ts'
-import { type Definition, type Use, checkDefinition } from './form.ts'
+import { type Definitions, namesIn, naming } from './definitions.ts'
+import { type Definition, type Use, checkDefinition, usedTwice } from './form.ts'
 import type { Agent } from './given.ts'
 import { plainName, readAgent } from './names.ts'
 
@@ -21,16 +21,16 @@ export type Reader = {
   /** The definition of this name, or the one given, whole; or why there is none for this agent. With no agent, the session reads. */
   whole(name: string | Definition, who?: Who): Promise<Whole | string>
   read(name: string): Promise<Definition | undefined>
+  /** With the number that each name of a definition in it means now (8). */
+  numbered<T extends Definition | Use>(said: T): Promise<T>
 }
 
 export const laid = <T extends object>(below: T | undefined, above: T | undefined): T | undefined =>
   (below === undefined ? above : above === undefined ? below : { ...below, ...above })
-/** Another `of` is a new copy. The same definition with its number, where no number was said, is not: it says which one is meant (74). */
-const isAnother = (before: string | undefined, of: string | undefined): boolean =>
-  of !== undefined && of !== before && !(before !== undefined && !before.includes('#') && plainName(of) === before)
-/** What a use says, laid over what was said before: what it names again differs, and null is "not there" (16, 17). */
+/** What a use says, laid over what was said before: what it names again differs, null is "not there", and another `of` is a new
+ *  copy (16, 17). Both say the numbers of their definitions, or neither does. */
 export const useOver = (before: Use | null | undefined, use: Use | null): Use | null =>
-  use === null || before === null || before === undefined || isAnother(before.of, use.of) ? use
+  use === null || before === null || before === undefined || (use.of !== undefined && use.of !== before.of) ? use
   : tidy<Use>({
     ...before, ...use, parameters: laid(before.parameters, use.parameters), variables: laid(before.variables, use.variables),
     role: laid(before.role, use.role), engine: laid(before.engine, use.engine),
@@ -64,25 +64,29 @@ export const readerOf = (definitions: Definitions, session: string): Reader => {
   // By name with its number: what is written under a number is never written again (8).
   const held = new Map<string, All>()
   const read = async (name: string): Promise<Definition | undefined> => held.get(name)?.all[0] ?? await definitions.read(name)
-  const make = async (said: Definition, chain: readonly string[]): Promise<All | string> => {
-    const found = held.get(said.name), own = plainName(said.name)
+  const numbered = async <T extends Definition | Use>(said: T): Promise<T> => {
+    const now = new Map<string, string>()
+    for (const name of namesIn(said)) if (!name.includes('#') && !now.has(name)) now.set(name, await definitions.find(name) ?? name)
+    return now.size === 0 ? said : naming(said, name => now.get(name) ?? name)
+  }
+  const make = async (raw: Definition, chain: readonly string[]): Promise<All | string> => {
+    const found = held.get(raw.name), own = plainName(raw.name)
     if (found !== undefined) return found
     if (chain.includes(own)) return `the definition ${own} is of itself`
-    const { faults } = checkDefinition(said)
-    if (faults !== undefined) return `the definition ${said.name} is not as the form says: ${faults.map(fault => `${fault.in}: ${fault.why}`).join('; ')}`
+    const { faults } = checkDefinition(raw)
+    if (faults !== undefined) return `the definition ${raw.name} is not as the form says: ${faults.map(fault => `${fault.in}: ${fault.why}`).join('; ')}`
+    const said = await numbered(raw)
     if (said.of === undefined) return { definition: said, ofs: [own], all: [said] }
     const baseSaid = await read(said.of)
     if (baseSaid === undefined) return `there is no definition ${said.of}, and ${own} is of it`
     const base = await make(baseSaid, [...chain, own])
     if (typeof base === 'string') return base
-    const below = base.definition, more = (['variables', 'actions'] as const).flatMap(list =>
-      Object.keys(said[list] ?? {}).filter(name => saidOf(below[list] as Named<unknown> | undefined, name) === undefined))
-    if (more.length > 0)
-      return `the definition ${own} is of ${plainName(below.name)} and has the same variables and actions: it cannot add ${more.join(', ')}`
-    return { ofs: [own, ...base.ofs], all: [said, ...base.all], definition: definitionOver(below, said) }
+    const definition = definitionOver(base.definition, said), twice = usedTwice(definition).map(([, name]) => name)
+    if (twice.length > 0) return `the definition ${own}, with what it has of ${plainName(base.definition.name)}, uses a name twice: ${twice.join(', ')}`
+    return { ofs: [own, ...base.ofs], all: [said, ...base.all], definition }
   }
   return {
-    read,
+    read, numbered,
     whole: async (name, who) => {
       const said = typeof name === 'string' ? await read(name) : name
       if (said === undefined) return `there is no definition ${name as string}`
