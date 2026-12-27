@@ -1,4 +1,4 @@
-// Writes the definitions of the plant's parts and faults from the plant's own model, after that model was changed:
+// Writes the definitions of the plant's parts, faults, alarms and trips from the plant's own model, after that model was changed:
 //   bun apps/world/src/engines/plant/tools/write-parts.ts
 // The other definitions of the unit are written by hand.
 import { mkdir, rm, writeFile } from 'node:fs/promises'
@@ -10,9 +10,10 @@ import { compileProcessPlant } from '../../../plugins/process-plant/plant-compil
 import { createPwrReferencePlantDefinition } from '../../../plugins/process-plant/plant-definitions.ts'
 import { unitFaults } from '../../../scenarios/tools/units.ts'
 import { writtenAsText } from '../../../scenarios/tools/written-as-text.ts'
+import { alarmDefinitions } from './alarm-definitions.ts'
 import { definitionOf, kebab, localOf, ordersOf, PART, wordsOf, type Word } from '../words.ts'
 
-const { graph } = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'unit' }))
+const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'unit' })), { graph } = plant
 const words = wordsOf(graph), form = 'definition/1' as const
 type Part = (typeof graph.components)[number]
 const sentence = (x: string): string => `${x[0]!.toUpperCase()}${x.slice(1)}.`
@@ -49,6 +50,9 @@ export const definitions: readonly Definition[] = [
       part: { means: 'Which part it is, by its name in the plant\'s own model.', sort: 'text' },
       label: { means: 'What it is called where it is shown.', sort: 'text' },
     },
+    variables: {
+      'slow-orders': { means: 'The orders of it that go slowly and are under way, each by the variable it moves: from what (from), to what (to), how far it is as a share (so-far), and the second of the session at which it is there (there-at). Not set: none.', sort: 'data' },
+    },
   },
   ...[...sorts].map(([name, part]): Definition => {
     // One with a controller is of the one without, and says what its controller adds.
@@ -78,6 +82,7 @@ export const definitions: readonly Definition[] = [
       }])),
     },
   },
+  ...alarmDefinitions(plant),
 ]
 
 export const FOLDER = join(import.meta.dir, '../definitions')

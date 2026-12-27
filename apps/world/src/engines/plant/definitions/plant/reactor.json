@@ -5,10 +5,11 @@
   "variables": {
     "power": { "means": "Thermal power of the core.", "sort": "number", "unit": "MW" },
     "tripped": { "means": "Whether a breaker is open that holds the control rods up: they fall then.", "sort": "true or false" },
+    "tripped-by": { "means": "Why it tripped: what came first. Not set while it is not tripped. It stays when that trip is reset, until the breakers are closed again.", "sort": "text" },
     "pressure": { "means": "Pressure in the pressurizer.", "sort": "number", "unit": "MPa" },
     "level": { "means": "Level in the pressurizer.", "sort": "number", "unit": "%" },
     "average-temperature": { "means": "Average temperature of the water in the loops.", "sort": "number", "unit": "K" },
     "subcooling": { "means": "How far the water is from boiling.", "sort": "number", "unit": "dK" }
   },
-  "visuals": { "text": { "shows": { "power": "power", "tripped": "tripped", "pressure": "pressure", "level": "level", "average-temperature": "average-temperature", "subcooling": "subcooling" } } }
+  "visuals": { "text": { "shows": { "power": "power", "tripped": "tripped", "tripped by": "tripped-by", "pressure": "pressure", "level": "level", "average-temperature": "average-temperature", "subcooling": "subcooling" } } }
 }

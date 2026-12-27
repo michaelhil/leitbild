@@ -27,6 +27,7 @@
   "apps/world/src/core/workspaces/runtime-registry.test.ts": 3,
   "apps/world/src/engines/grid/test/session.test.ts": 12,
   "apps/world/src/engines/plant/test/plant.test.ts": 9,
+  "apps/world/src/engines/plant/test/scenarios.test.ts": 10,
   "apps/world/src/engines/procedure/test/procedure.test.ts": 11,
   "apps/world/src/engines/rail/test/session.test.ts": 3,
   "apps/world/src/engines/traffic/test/session.test.ts": 15,

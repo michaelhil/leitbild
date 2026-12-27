@@ -4,10 +4,11 @@
   "means": "What cools a unit after a leak.",
   "variables": {
     "safety-injection": { "means": "Whether a pump of safety injection runs.", "sort": "true or false" },
+    "started-by": { "means": "Why safety injection runs: what came first. Not set while it does not run.", "sort": "text" },
     "injected": { "means": "Water that safety injection gives to the loops.", "sort": "number", "unit": "kg/s" },
     "containment-pressure": { "means": "Pressure in the containment.", "sort": "number", "unit": "MPa" },
     "sump-level": { "means": "Level in the sump of the containment.", "sort": "number", "unit": "%" },
     "storage-tank-level": { "means": "Level in the tank that injection takes its water from.", "sort": "number", "unit": "%" }
   },
-  "visuals": { "text": { "shows": { "safety-injection": "safety-injection", "injected": "injected", "containment-pressure": "containment-pressure", "sump-level": "sump-level", "storage-tank-level": "storage-tank-level" } } }
+  "visuals": { "text": { "shows": { "safety-injection": "safety-injection", "started by": "started-by", "injected": "injected", "containment-pressure": "containment-pressure", "sump-level": "sump-level", "storage-tank-level": "storage-tank-level" } } }
 }
