@@ -1,0 +1,59 @@
+{
+  "form": "definition/1",
+  "name": "sea/vessel",
+  "means": "A vessel that sails its route from berth to berth and back by itself, and is steered from its bridge while the bridge is taken. A vessel that states its draught and its thrusters docks by them; any other is only guided at its berths, along a drawn curve.",
+  "parameters": {
+    "length": {"sort": "number", "unit": "m", "limits": [1, 500], "means": "its length over all; needed"},
+    "width": {"sort": "number", "unit": "m", "limits": [0.5, 100], "means": "the breadth of its hull; needed"},
+    "displacement": {"sort": "number", "unit": "kg", "limits": [100, 1000000000], "means": "the weight of the water it pushes away; needed"},
+    "top-speed": {"sort": "number", "unit": "km/h", "limits": [1, 111], "means": "the fastest it sails; needed"},
+    "service-speed": {"sort": "number", "unit": "km/h", "limits": [1, 111], "means": "how fast it sails where its route says no speed; not set, its top speed"},
+    "power": {"sort": "number", "unit": "kW", "limits": [1, 200000], "means": "what its propulsion gives together at top speed; needed"},
+    "reversal-time": {"sort": "number", "unit": "s", "limits": [0.1, 600], "means": "from full ahead to full astern; not set, a rule by its length"},
+    "draught": {"sort": "number", "unit": "m", "limits": [0.1, 40], "means": "how deep it lies in the water; needed to dock by thrusters"},
+    "thruster-pull": {"sort": "number", "unit": "kN", "limits": [0.1, 5000], "means": "the pull of each of its two thrusters at rest, any way; needed to dock by thrusters"},
+    "thruster-place": {"sort": "number", "unit": "m", "limits": [0.1, 250], "means": "from its middle to the thruster ahead and to the one astern; needed to dock by thrusters"},
+    "route": {"sort": "data", "means": "Its way over the water: points, a list of 2 to 100, from the berth where it begins, with its bow pointing out, to a berth at the end. Each point says at (lon, lat) and may say knots, the fastest it sails to and from there, and berth: name, out (the way out to sea along the berth, degrees from true north) and lies (how many seconds it lies there). At a berth the point is where the middle of the vessel lies. The point next to a berth lies on the berth's own line, at least four of the vessel's lengths out. Nothing checks it against land, depth or other vessels. Needed; another route takes effect when the vessel begins anew, with set and of"}
+  },
+  "variables": {
+    "does": {"is": "lies", "one of": ["lies", "undocks", "guided-out", "sails", "docks", "guided-in", "stopped", "hand"], "means": "what it does now: lies at its berth; undocks or docks by its own thrusters; is guided out or in along a drawn curve, where nothing pushes it; sails by itself; has stopped and finds no way into its berth; or is steered by hand from its bridge"},
+    "berth": {"sort": "text", "means": "the berth it lies at, comes from or goes to"},
+    "waits": {"is": "no", "one of": ["no", "here", "berth"], "means": "whether it is told to wait until it is told to sail: here, on the water; or at the berth where it lies or is bound"},
+    "why": {"sort": "text", "means": "where it has stopped, why"},
+    "heading": {"sort": "number", "unit": "deg", "means": "where its bow points, from true north"},
+    "speed": {"sort": "number", "unit": "kn", "means": "its speed through the water along its heading; below 0 it goes astern"},
+    "astern": {"is": false, "means": "whether it goes, or lies as it came, with its stern first"},
+    "ordered course": {"sort": "number", "unit": "deg", "means": "steered by hand: the way it is to go over the water, from true north"},
+    "ordered speed": {"sort": "number", "unit": "kn", "means": "steered by hand: how fast it is to go"},
+    "way": {"is": 1, "one of": [1, -1], "means": "1 while it sails its route in the order it is written, -1 on the way back"},
+    "next point": {"sort": "number", "means": "the point of its route it sails to, or lies at, counted from 0"},
+    "to go": {"sort": "number", "unit": "m", "means": "how far it is to the next berth; not set while it lies, waits on the water, has stopped or is steered by hand"},
+    "there at": {"sort": "number", "unit": "s", "means": "about when it is at the next berth, in the time of the session"},
+    "leaves at": {"sort": "number", "unit": "s", "means": "when it leaves the berth it lies at, in the time of the session; not set where it is told to wait"},
+    "voyage": {"sort": "data", "means": "all that its engine needs to go on from here; only the engine reads it"}
+  },
+  "actions": {
+    "sail": {"means": "leave the berth now, or sail on where it was told to wait"},
+    "wait": {"means": "wait until it is told to sail: at the berth where it lies or is being brought in, else on the water as soon as it can stand; too near a berth to stand before it, it goes in and waits there"},
+    "steer": {
+      "means": "Order a course, a speed or both, from its bridge and on open water. The end that leads goes on leading. Nothing keeps it off the shore, shallow water or other vessels but whoever steers.",
+      "with": {
+        "course": {"sort": "number", "unit": "deg", "limits": [0, 360], "means": "the way it is to go over the water, from true north"},
+        "speed": {"sort": "number", "unit": "kn", "limits": [0, 60], "means": "its speed through the water; 0 stops it"}
+      }
+    },
+    "way back": {
+      "means": "tell whether it would come into its berth by itself from where it is, if the bridge were left now",
+      "tells": {"sort": "data", "means": "comes in: true or false; why: where it would not, the reason and what helps"}
+    },
+    "leaves out": {
+      "means": "tell what the law that sails it leaves out, and what is assumed of this vessel; read it before anything is judged by how it sails or docks",
+      "tells": {"sort": "data", "means": "on open water, at a berth, and assumed: each a list of sentences"}
+    }
+  },
+  "visuals": {
+    "map": {"symbol": "ship", "colour": "#1f6f8b", "shows": {"heading": "heading", "line": "route", "next point": "next point", "way": "way"}},
+    "text": {"shows": {"does": "does", "berth": "berth", "speed": "speed", "heading": "heading", "there at": "there at"}}
+  },
+  "contains": {"bridge": {"of": "sea/bridge"}}
+}
