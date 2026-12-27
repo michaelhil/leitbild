@@ -3,6 +3,7 @@ import { expect, test } from 'bun:test'
 import { checkEngine, type Data, type Message, type Named, type Use } from '@leitbild/scenario'
 import halden from '../../../scenarios/halden-emergency.json' with { type: 'json' }
 import ports from '../../../scenarios/ports-emergency.json' with { type: 'json' }
+import { pointOf } from '../roads.ts'
 import { AREA, code, definitions, files, metres, scenario, start, TAXI, VAN, whole } from './definitions.ts'
 
 test('cars come and go as components, and a look at the traffic tells how many there are', async () => {
@@ -149,6 +150,26 @@ test('an area that no file of roads has: the engine stands and says so', async (
   const { faults } = await start(definitions(scenario({}, { area: { lon: 5, lat: 60, radius: 500 } })))
   expect(await faults()).toEqual([expect.objectContaining({ component: '/traffic', why: expect.stringContaining('none of its files of roads') })])
 })
+
+test('what it tells is rounded: a place to the centimetre, a heading to a tenth, a speed to a hundredth; what it computes on is not', async () => {
+  const from = definitions(scenario({ van: VAN })), { session, look } = await start(from), digits = (x: number): number => String(x).split('.')[1]?.length ?? 0
+  await session.pass(20)
+  const told = Object.entries((await look('/traffic'))!.contains!).flatMap(([name, { variables }]) => (variables?.at ? [{ name, ...variables as { at: { lon: number; lat: number; turn: number }; heading: number; speed: number } }] : []))
+  await session.write()
+  const kept = (await from.read((await from.find(`session/${session.name}`))!))!.contains!.traffic!.variables!.drive as unknown as { readonly law: { readonly cars: readonly { readonly id: string; readonly x: number; readonly y: number; readonly h: number; readonly v: number }[] } }
+  expect(told.length).toBeGreaterThan(5); expect(kept.law.cars.length).toBe(told.length)
+  for (const { name, at, heading, speed } of told) {
+    // Seven places of a degree are 11 mm to the north, and less to the east.
+    expect([at.lon, at.lat].every(x => digits(x) <= 7) && [at.turn, heading].every(x => digits(x) <= 1) && digits(speed) <= 2).toBe(true)
+    const car = kept.law.cars.find(({ id }) => id === (name === 'van' ? ':van' : name.replace('-', '')))!, [east, north] = pointOf(at)!
+    expect(Math.hypot(east - car.x, north - car.y)).toBeLessThan(0.01); expect(Math.abs(speed - car.v)).toBeLessThan(0.0051)
+  }
+  // Of what drives, everything is held finer than it is told.
+  const drives = kept.law.cars.filter(({ v }) => v > 1)
+  expect(drives.length).toBeGreaterThan(3)
+  for (const { x, y } of drives) expect(Math.max(digits(x), digits(y))).toBeGreaterThan(4)
+  expect(drives.filter(({ v }) => digits(v) > 4).length).toBeGreaterThan(0)
+}, 60_000)
 
 test('kept and started from what was kept, every component and every variable equals a run never kept', async () => {
   // Kept while the taxi stands on its way.
