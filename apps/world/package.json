@@ -9,6 +9,7 @@
     "start": "bun run build:ui && bun run src/index.ts",
     "dev": "bun run build:ui && bun --watch src/index.ts",
     "build:ui": "vite build",
+    "build:views": "vite build --config src/views/vite.config.ts",
     "check": "tsc --noEmit && svelte-check --tsconfig tsconfig.json --fail-on-warnings",
     "maps:download": "bun run scripts/maps/download-osm.ts",
     "maps:fonts": "bun run scripts/maps/install-map-fonts.ts",
@@ -34,6 +35,7 @@
   "dependencies": {
     "@leitbild/knowledge": "workspace:*",
     "@leitbild/procmd": "workspace:*",
+    "@leitbild/scenario": "workspace:*",
     "@leitbild/sea": "workspace:*",
     "@leitbild/street": "workspace:*",
     "@shared/components": "workspace:*",

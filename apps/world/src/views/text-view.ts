@@ -1,0 +1,96 @@
+// A view as text, for a terminal or for an AI (108): it shows what a role may see and passes requests on, through the one client.
+// What is typed is a word, or the name of a component, a colon and an action, with what is sent as JSON:
+//
+//   /ferry: steer {"course": 90, "speed": 8}
+//
+// No name has a colon, so a line reads one way.
+
+import type { Answer, Data, Definition, Named, Seen, Spec } from '@leitbild/scenario'
+import { type Client, namesIn, saidBy } from './client.ts'
+import type { Held } from './held.ts'
+import { dataOf, inWords, lineInWords, specOf, timeInWords, visualOf } from './visuals.ts'
+
+export type TextView = {
+  /** What is typed, and what the view says to it. */
+  enter(typed: string): Promise<string>
+}
+const HELP = [
+  'definitions [name]       what can be started and taken in', 'mine                     your sessions, and what you kept',
+  'start <scenario>         start a session', 'session <name>           go into a session', 'roles                    who may take what',
+  'take <role>              take a role, and look from it', 'leave                    leave the role you look from', 'look [component]         what the role sees, or one component',
+  'lines                    what was written down since you last asked', '<component>: <action> [{"name": data}]   request an action',
+].join('\n')
+const quoted = (text: string): string => JSON.stringify(text)
+
+/** One component as text: what it means, its data, what may be requested of it, what it contains, its lines (91, 109). */
+export const componentInText = (seen: Seen, definition: Definition | undefined): string => {
+  const held = { ...seen, contains: [] } as Held, shows = Object.entries((visualOf(definition, 'text')?.shows ?? {}) as Named<string>)
+  const all = [...Object.keys(definition?.variables ?? seen.variables ?? {}), ...Object.keys(definition?.parameters ?? seen.parameters ?? {})].map(name => [name, name] as const)
+  const sent = (specs: Named<Spec> = {}): string => (Object.keys(specs).length === 0 ? '' : ` {${Object.entries(specs).map(([name, spec]) => `${quoted(name)}: ${spec.unit ?? spec.sort ?? 'data'}`).join(', ')}}`)
+  const own = (seen['may be requested'] ?? []).map(action => `  ${seen.name}: ${action}${sent(definition?.actions?.[action]?.with)}  ${definition?.actions?.[action]?.means ?? ''}`)
+  // Meanings and names were written by others: they are told as data, in marks of quotation (93).
+  return [
+    `${seen.name}, ${seen.of ?? 'of no definition told'}${definition === undefined ? '' : `: ${quoted(definition.means)}`}`,
+    ...(dataOf(held, 'at') === undefined ? [] : [`  at: ${inWords(dataOf(held, 'at'))}`]),
+    ...(shows.length > 0 ? shows : all).map(([name, of]) => `  ${name}: ${inWords(dataOf(held, of), specOf(definition, of)?.unit)}`),
+    ...(seen['moved by'] === undefined ? [] : [`  moved by ${seen['moved by']}`]),
+    ...(seen.engine?.stands === undefined ? [] : [`  it stands since ${seen.engine.stands.time}: ${seen.engine.stands.why}`]),
+    ...(Object.keys(seen.contains ?? {}).length === 0 ? [] : [`  contains: ${Object.entries(seen.contains!).map(([name, use]) => `${name} (${use?.of ?? ''})`).join(', ')}`]),
+    ...(own.length === 0 ? [] : ['  you may request:', ...own.map(line => `  ${line}`)]),
+  ].join('\n')
+}
+
+export const createTextView = (client: Client, begin: { readonly session?: string; readonly from?: string } = {}): TextView => {
+  let session = begin.session === undefined ? undefined : client.session(begin.session), from = begin.from, told = 0
+  const listed = (answer: Answer): string => (answer.done && Array.isArray(answer.seen) ? answer.seen.map(({ name, ...rest }: Named<Data>) => `${String(name)}${Object.keys(rest).length > 0 ? `  ${JSON.stringify(rest)}` : ''}`).join('\n') || 'Nothing.' : saidBy(answer))
+
+  const enter = async (typed: string): Promise<string> => {
+    const [, component, action = '', json] = /^(\/[^:]*):\s*([^{]*?)\s*(\{.*\})?$/s.exec(typed.trim()) ?? [], [word = '', ...more] = typed.trim().split(' '), rest = more.join(' ')
+    if (word === 'definitions') {
+      const answer = await client.definitions(rest === '' ? {} : { name: rest })
+      return answer.done && !Array.isArray(answer.seen) ? JSON.stringify(answer.seen, null, 1) : listed(answer)
+    }
+    if (word === 'mine') return listed(await client.mine())
+    if (word === 'start') {
+      const answer = await client.start(rest)
+      if (!answer.done || answer.session === undefined) return saidBy(answer)
+      session = client.session(answer.session), from = undefined, told = 0
+      return [`Session ${answer.session}.`, ...(answer.faults ?? []).map(fault => `${fault.component}: ${fault.why}`), listed(await session.roles())].join('\n')
+    }
+    if (word === 'session' && rest !== '') return session = client.session(rest), from = undefined, told = 0, listed(await session.roles())
+    if (word === 'help' || word === '') return HELP
+    if (session === undefined) return 'You are in no session: start one, or go into one with "session" and its name.'
+    if (word === 'roles') return listed(await session.roles())
+    if (word === 'take') {
+      const answer = await session.request(undefined, rest, 'take')
+      if (answer.done) from = rest
+      return saidBy(answer)
+    }
+    if (from === undefined) return 'You have no role: "roles" says who may take what, and "take" takes one.'
+    if (word === 'leave') {
+      const answer = await session.request(undefined, from, 'leave')
+      if (answer.done) from = undefined
+      return saidBy(answer)
+    }
+    if (word === 'look') {
+      const answer = await session.look(from, rest === '' ? {} : { component: rest })
+      if (!answer.done || rest === '') return answer.done ? `Time ${timeInWords(answer.time ?? 0)}. You see: ${namesIn(answer).join(', ')}` : saidBy(answer)
+      const seen = answer.seen as Seen, lines = (answer.written ?? []).map(line => `  ${line.n}  ${lineInWords(line)}`)
+      return [`Time ${timeInWords(answer.time ?? 0)}.`, componentInText(seen, seen.of === undefined ? undefined : await client.definition(seen.of)), ...(lines.length > 0 ? ['  written down:', ...lines] : []), ...(answer.faults ?? []).map(fault => `  ${fault.component}: ${fault.why}`)].join('\n')
+    }
+    if (word === 'lines') {
+      const answer = await session.look(from, { since: told })
+      if (!answer.done) return saidBy(answer)
+      const lines = answer.written ?? []
+      // Where lines were cut, the next "lines" goes on after the last one told.
+      told = answer.cut === undefined ? (answer.n ?? told) : (lines.at(-1)?.n ?? told)
+      return lines.map(line => `${line.n}  ${timeInWords(line.time)}  ${lineInWords(line)}`).join('\n') || 'Nothing since.'
+    }
+    if (component === undefined || action === '') return `Not understood: ${quoted(typed)}.\n${HELP}`
+    let sent: Named<Data> | undefined
+    try { sent = json === undefined ? undefined : JSON.parse(json) } catch { return `What is sent is not JSON: ${json}` }
+    const answer = await session.request(from, component, action, sent)
+    return answer.done && answer.tells !== undefined ? `${saidBy(answer)} ${JSON.stringify(answer.tells)}` : saidBy(answer)
+  }
+  return { enter }
+}
