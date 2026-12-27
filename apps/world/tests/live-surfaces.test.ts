@@ -32,6 +32,7 @@ describe('the views a screen may show of each shipped scene', () => {
       ['horten-moss-ferry', 'Horten to Moss · A ferry that sails itself'],
       ['ports-emergency', 'Emergency at the ports'],
       ['halden-cold-leg-recirculation', 'Halden: cold-leg recirculation'],
+      ['lfr-01', 'LFR-01'],
     ])
     // The views other sites' scenes already store keep their ids and surfaces.
     const offsite = liveSurfaceItems[0]!

@@ -284,5 +284,31 @@
         "surface": "map:scene"
       }
     ]
+  },
+  {
+    "scene": "lfr-01",
+    "label": "LFR-01",
+    "views": [
+      {
+        "id": "dashboard",
+        "label": "Dashboard",
+        "surface": "display:dashboard"
+      },
+      {
+        "id": "unit-lfr-unit",
+        "label": "LFR-01 overview",
+        "surface": "display:lfr-unit"
+      },
+      {
+        "id": "procedures-lfr-unit",
+        "label": "LFR-01 procedures",
+        "surface": "procedures:lfr-unit"
+      },
+      {
+        "id": "map",
+        "label": "Map",
+        "surface": "map:scene"
+      }
+    ]
   }
 ]
