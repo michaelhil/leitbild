@@ -1,0 +1,51 @@
+{
+  "form": "definition/1",
+  "name": "lead/live-steam-feedwater-heater/channel-cover",
+  "means": "Closes the only opening that a person can reach in by. The feedwater presses on it with the weight of 380 t.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Low-alloy steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 510,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent", "range": 60 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["cover-nuts"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "holds-pressure": {
+      "means": "Holds back pressure until that is let off",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": [
+        "Valves to the steam generators shut and tagged",
+        "Feedwater, steam and drain shut, locked and tagged",
+        "Heater colder than 40 °C",
+        "Drained, and the cocks of both sides left open",
+        "Both sides proved empty: no steam, no water, no pressure"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-refitting": {
+      "means": "Before it goes back",
+      "is": ["Both ends of the same tube plugged, and tight under air from the shell", "Tools, plugs and rags counted, none left inside"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Cover of the channel" } }
+}

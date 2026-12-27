@@ -1,0 +1,27 @@
+{
+  "form": "definition/1",
+  "name": "drone/caged-inspection-drone/tail-lamp",
+  "means": "Red on the left, green on the right, a white bar behind. No flash on top: in dust it would blind the camera. The real one shows its state and its battery by the colour of a lamp [8]; ours shows them on the screen.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Light-emitting diodes under clear plastic",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weights with and without the scanner.",
+        "made": "agent"
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weights with and without the scanner.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Lamps that show where it is" } }
+}

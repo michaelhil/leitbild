@@ -1,0 +1,53 @@
+{
+  "form": "definition/1",
+  "name": "emergency/emergency-fire-engine/wheel",
+  "means": "Single wheels in front, twin wheels at the back.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Rubber and steel",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "mass": { "means": "Mass", "is": 110, "unit": "kg", "known": { "class": "assumed", "evidence": "Tyre 65, rim 45.", "made": "agent", "range": 15 } },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 660,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "110 kg over the 170 l that tyre, air and rim fill together.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 6,
+      "unit": "count",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Pressure, cuts, nuts tight.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Wheel" } }
+}

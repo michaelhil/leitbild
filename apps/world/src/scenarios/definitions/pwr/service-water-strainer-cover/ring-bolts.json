@@ -1,0 +1,27 @@
+{
+  "form": "definition/1",
+  "name": "pwr/service-water-strainer-cover/ring-bolts",
+  "means": "Hold the ring with the screen under the dome. Their locking nuts are new every time.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } },
+    "count": { "means": "How many there are", "is": 4, "unit": "count", "known": { "class": "document", "evidence": "[2] p. 7.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 0.3,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent", "range": 0.15 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Cover stands on trestles under the ring", "Slings on the dome, slack taken"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Bolts of the ring" } }
+}

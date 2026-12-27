@@ -1,0 +1,94 @@
+{
+  "form": "definition/1",
+  "name": "pwr/service-water-strainer-cover",
+  "means": "Closes the strainer and carries all its works. One lift brings motor, gear, arm and screen out together. That the published weight includes screen and ring is our reading.",
+  "properties": {
+    "diameter": {
+      "means": "Diameter over the blocks for the bolts",
+      "is": 1250,
+      "unit": "mm",
+      "known": { "class": "computed", "evidence": "Scaled from the drawing in [1] p. 2.", "made": "agent", "range": 40 }
+    },
+    "height": {
+      "means": "Height from the ring under the screen to the top of the drive",
+      "is": 1418,
+      "unit": "mm",
+      "known": {
+        "class": "computed",
+        "evidence": "3,048 mm in all ([1] p. 2) less 1,650 to the joint, and the ring that hangs 20 mm below it. The end of the shaft hangs 40 mm lower still.",
+        "made": "agent",
+        "range": 80
+      }
+    },
+    "mass": {
+      "means": "Mass as it is lifted",
+      "is": 671,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[1] p. 2: 1,480 lb; p. 1 says that motor, gear and works lift off with the cover.", "made": "agent", "range": 35 }
+    },
+    "lifting-points": { "means": "Lugs for the slings", "is": 3, "unit": "count", "known": { "class": "document", "evidence": "[1] p. 2, drawing.", "made": "agent" } },
+    "mass-without-screen": {
+      "means": "Mass of the second lift, off the screen",
+      "is": 590,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "Worked out, not published: the dome with what is lifted with it (drive, shaft seal, vent valve, arm) as drawn, about 600 kg; the published 671 kg less our screen and ring, 576. Plan the rigging for 600.",
+        "made": "agent",
+        "range": 10
+      }
+    },
+    "screen-diameter": {
+      "means": "Diameter of the screen",
+      "is": 835,
+      "unit": "mm",
+      "known": { "class": "computed", "evidence": "Scaled from the drawing in [1] p. 2.", "made": "agent", "range": 40 }
+    },
+    "screen-height": {
+      "means": "Height of the screen",
+      "is": 680,
+      "unit": "mm",
+      "known": { "class": "computed", "evidence": "Scaled from the drawing in [1] p. 2.", "made": "agent", "range": 50 }
+    },
+    "screen-area": {
+      "means": "Area of the screen",
+      "is": 1.78,
+      "unit": "m2",
+      "known": { "class": "computed", "evidence": "From diameter and height; nine times the pipe, half of it open.", "made": "agent", "range": 0.2 }
+    },
+    "motor-power": {
+      "means": "Power of the motor",
+      "is": 0.19,
+      "unit": "kW",
+      "known": { "class": "document", "evidence": "[3] p. 6: 1/4 hp for another maker's strainer of the same size.", "made": "agent" }
+    },
+    "hand-turning-speed": {
+      "means": "Speed for turning the arm by hand",
+      "is": 5,
+      "unit": "rpm",
+      "known": { "class": "document", "evidence": "[2] p. 6, about, with a wrench on the flats of the shaft.", "made": "agent" }
+    },
+    "before-running": {
+      "means": "Before it goes back on the body, in this order",
+      "is": ["Screen clean and undamaged", "Arm goes round without touching the screen"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": { "means": "Must be off first", "sort": ["text"] },
+    "before-lifting": { "means": "Before it is lifted", "sort": ["text"] },
+    "before-refitting": { "means": "Before it goes back", "sort": ["text"] },
+    "arm-clearance": { "means": "Gap between arm and screen", "sort": "number", "unit": "mm" },
+    "screen-life": { "means": "How long a screen lasts", "sort": "number", "unit": "y" }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Cover of the service water strainer" } },
+  "contains": {
+    "dome": { "of": "pwr/service-water-strainer-cover/dome" },
+    "drive": { "of": "pwr/service-water-strainer-cover/drive" },
+    "shaft-seal": { "of": "pwr/service-water-strainer-cover/shaft-seal" },
+    "backwash-arm": { "of": "pwr/service-water-strainer-cover/backwash-arm" },
+    "screen": { "of": "pwr/service-water-strainer-cover/screen" },
+    "support-ring": { "of": "pwr/service-water-strainer-cover/support-ring" },
+    "ring-bolts": { "of": "pwr/service-water-strainer-cover/ring-bolts" },
+    "arm-bush": { "of": "pwr/service-water-strainer-cover/arm-bush" },
+    "vent-valve": { "of": "pwr/service-water-strainer-cover/vent-valve" }
+  }
+}

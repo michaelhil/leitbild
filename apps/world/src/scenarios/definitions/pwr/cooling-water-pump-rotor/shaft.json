@@ -1,0 +1,16 @@
+{
+  "form": "definition/1",
+  "name": "pwr/cooling-water-pump-rotor/shaft",
+  "means": "Carries everything else. Water never touches it: sleeves cover it from the impeller to the seals.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Chromium steel", "known": { "class": "document", "evidence": "[1] p. 8: 1.4021.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 46,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "1,205 mm long ([1] p. 18), 80 mm, and 75 at the coupling.", "made": "agent", "range": 4 }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Shaft" } }
+}

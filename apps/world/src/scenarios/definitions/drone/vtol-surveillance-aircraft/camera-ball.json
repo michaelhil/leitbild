@@ -1,0 +1,53 @@
+{
+  "form": "definition/1",
+  "name": "drone/vtol-surveillance-aircraft/camera-ball",
+  "means": "Day camera, thermal camera and distance meter in one ball that stays still while the aircraft moves. It looks all round; behind, the aircraft's own legs come into the picture.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Aluminium, dark glass",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine and the camera ball only; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 5,
+      "unit": "kg",
+      "known": {
+        "class": "decided",
+        "evidence": "Balls of this size weigh 4.3 to 5.4 kg [14]. It is the load, not part of the empty weight.",
+        "made": "agent",
+        "range": 0.6
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1180,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "5 kg over the 4.2 l its closed shape holds as drawn.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine and the camera ball only; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Glass clean and whole, turns freely.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine and the camera ball only; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Camera ball" } }
+}

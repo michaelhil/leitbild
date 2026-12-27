@@ -1,0 +1,37 @@
+{
+  "form": "definition/1",
+  "name": "grid/unit-auxiliary-transformer/cable-boxes",
+  "means": "One for each low winding. From here cables go in the ground to the switchgear of the house.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel plate; copper cables",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 300,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent", "range": 100 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 470,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "300 kg over the 0.64 m3 of the closed box, which is mostly air.", "made": "agent" }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 2,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Cable boxes of the house side" } }
+}

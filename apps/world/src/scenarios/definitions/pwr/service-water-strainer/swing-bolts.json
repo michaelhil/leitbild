@@ -1,0 +1,41 @@
+{
+  "form": "definition/1",
+  "name": "pwr/service-water-strainer/swing-bolts",
+  "means": "Hold the cover down. Each hangs on a pin: loosen the nut and the bolt swings out of its slot, so nothing can fall or get lost.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } },
+    "count": {
+      "means": "How many there are",
+      "is": 24,
+      "unit": "count",
+      "known": {
+        "class": "computed",
+        "evidence": "Counted in the photograph of this size, [1] p. 1: 11 on the half that can be seen. The number is not stated anywhere for this size.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 1.7,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "M24 bolt of 330 mm with its forged eye, nut and washer; the size is assumed. The pin it hangs on stays in the body's fork.",
+        "made": "agent",
+        "range": 0.4
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Drive isolated, locked and proved dead", "Shut off and drained"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Swing bolts" } }
+}

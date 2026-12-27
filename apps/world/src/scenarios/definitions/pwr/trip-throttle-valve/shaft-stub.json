@@ -1,0 +1,10 @@
+{
+  "form": "definition/1",
+  "name": "pwr/trip-throttle-valve/shaft-stub",
+  "means": "Stands for the turbine, which is not shown: a piece of its shaft with the collar, in a plain stand.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Stub of the turbine shaft" } }
+}

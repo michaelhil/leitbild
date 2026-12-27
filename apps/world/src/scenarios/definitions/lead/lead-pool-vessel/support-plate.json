@@ -1,0 +1,25 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-pool-vessel/support-plate",
+  "means": "Carries nothing: it holds the fuel down. An assembly weighs about 425 kg, and the lead lifts it with 555. Each foot is latched into this plate.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Stainless steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 4310,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent", "range": 430 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Support plate" } }
+}

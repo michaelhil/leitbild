@@ -1,0 +1,44 @@
+{
+  "form": "definition/1",
+  "name": "drone/supply-ground-vehicle/deck",
+  "means": "Flat, rough underfoot, longer than half the machine. Eight rings fold up for straps; a slotted edge takes hooks. People stand and kneel on it.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Aluminium plate",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give 1,300 kg.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 95,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give 1,300 kg.",
+        "made": "agent",
+        "range": 20
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1250,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "95 kg over the 75.9 l its closed shape holds as drawn.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give 1,300 kg.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Deck" } }
+}

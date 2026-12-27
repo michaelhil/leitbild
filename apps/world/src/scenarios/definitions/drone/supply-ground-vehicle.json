@@ -1,0 +1,563 @@
+{
+  "form": "definition/1",
+  "name": "drone/supply-ground-vehicle",
+  "means": "Carries boxes, pallets, water, tools or a stretcher where a van cannot go or people should not: to a fire crew in the forest, along a farm track, down a mine, across a works yard. Nobody sits on it. It is driven by hand from afar, follows a person, or repeats a way it has been shown.",
+  "properties": {
+    "layout": {
+      "means": "How it is laid out",
+      "is": "Our own layout. A narrow upright head across the front holds computers, lamps and a mast that folds sideways into it; behind it the deck is flat and empty. The three battery packs slide out at the rear, because tyres cover both sides of the hull. Sockets and main switch are on the left end of the head, where no load can block them. The winch sits in front.",
+      "known": { "class": "decided", "evidence": "Real ones have two corner turrets, a stalk with cameras or no head at all [1] [2] [5].", "made": "agent" }
+    },
+    "not-drawn": {
+      "means": "Belongs to it, and is not drawn",
+      "is": [
+        "A stretcher, hose boxes, water tank and generator: loads like any other",
+        "The trailer and the tow bar",
+        "The controller the operator carries",
+        "Motors, chains and cables inside the closed hull",
+        "A crane or tipping deck: none of the sheets we read shows a carrier that unloads itself"
+      ],
+      "known": { "class": "decided", "evidence": "Stretchers on deck [3].", "made": "agent" }
+    },
+    "length": {
+      "means": "Length",
+      "is": 3,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Real ones 2.50 [3] [4] to 3.20 m [1].", "made": "agent", "range": 0.05 }
+    },
+    "width": {
+      "means": "Width",
+      "is": 1.6,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Real ones 1.40 [3] to 2.10 m [4].", "made": "agent", "range": 0.03 }
+    },
+    "height": {
+      "means": "Height, mast folded",
+      "is": 1.22,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Real ones 0.96 [1] to 1.16 m [4], without our head.", "made": "agent", "range": 0.03 }
+    },
+    "height-mast-up": {
+      "means": "Height, mast up",
+      "is": 1.75,
+      "unit": "m",
+      "known": {
+        "class": "decided",
+        "evidence": "So that the camera looks over a load of two layers of boxes. The stalk of a farm carrier stands at 1.63 m [5].",
+        "made": "agent",
+        "range": 0.03
+      }
+    },
+    "mass": {
+      "means": "Weight ready to drive, no load",
+      "is": 1300,
+      "unit": "kg",
+      "known": {
+        "class": "decided",
+        "evidence": "The second version of an eight-wheeled carrier weighs just that, by its maker's sheet of 2025 [1]; its forerunner about 1,130 kg empty, by an article [13]. Others 1,431 kg with their battery [2] and 1,600 [3].",
+        "made": "agent",
+        "range": 50
+      }
+    },
+    "gross-mass": {
+      "means": "Highest weight, with load",
+      "is": 2300,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "1,300 and 1,000 kg. The bare platform [2] may weigh 2,721 kg on land.", "made": "agent" }
+    },
+    "payload": {
+      "means": "Load on firm ground, at most",
+      "is": 1000,
+      "unit": "kg",
+      "known": { "class": "decided", "evidence": "As the eight-wheeled one [1] [13]. Others 750 [4] to 1,270 kg [3].", "made": "agent" }
+    },
+    "payload-rough": {
+      "means": "Load on rough ground, at most",
+      "is": 750,
+      "unit": "kg",
+      "known": { "class": "decided", "evidence": "The rated load of a tracked carrier [4].", "made": "agent" }
+    },
+    "battery-energy": {
+      "means": "Energy in the three battery packs, full",
+      "is": 30,
+      "unit": "kWh",
+      "known": { "class": "decided", "evidence": "Real ones 20 [1] and 42 kWh [2].", "made": "agent" }
+    },
+    "link-range": {
+      "means": "Reach of its own radio, in sight",
+      "is": 1.5,
+      "unit": "km",
+      "known": {
+        "class": "decided",
+        "evidence": "As the tracked carrier [4]; small ones 0.3 to 0.5 km [7]. Over the mobile network as far as that goes.",
+        "made": "agent"
+      }
+    },
+    "temperature": {
+      "means": "Air it works in, −20 to +45 °C",
+      "is": [253, 318],
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "As one sheet has it [6]. The battery can be charged only above freezing [2].", "made": "agent" }
+    },
+    "crew": {
+      "means": "Operators",
+      "is": 1,
+      "unit": "count",
+      "known": {
+        "class": "decided",
+        "evidence": "Two more people load it. How many carriers one operator can watch depends on how much they do alone.",
+        "made": "agent"
+      }
+    },
+    "top-speed": {
+      "means": "Top speed",
+      "is": 25,
+      "unit": "km/h",
+      "known": {
+        "class": "decided",
+        "evidence": "Real ones 16 [3], 20 [4], 32 [2] and 40 km/h [1] [13]. It has no springs: on rough ground a driver slows to 10 to 15.",
+        "made": "agent"
+      }
+    },
+    "follow-speed": {
+      "means": "Fastest behind a person or along a known way",
+      "is": 10,
+      "unit": "km/h",
+      "known": { "class": "assumed", "evidence": "Own choice.", "made": "agent" }
+    },
+    "people-speed": {
+      "means": "Fastest with people near it",
+      "is": 6,
+      "unit": "km/h",
+      "known": { "class": "assumed", "evidence": "Own choice: a brisk walk.", "made": "agent" }
+    },
+    "range-empty": {
+      "means": "Farthest, empty, on firm gravel",
+      "is": 73,
+      "unit": "km",
+      "known": {
+        "class": "computed",
+        "evidence": "27 kWh at 0.37 for a kilometre, at 10 km/h. Real ones 50 [1] and 72 km [2], over ground nobody names; with a battery like ours that would be 75 and 51. Ours is at the good end.",
+        "made": "agent"
+      }
+    },
+    "range-loaded": {
+      "means": "Farthest, full, on firm gravel",
+      "is": 43,
+      "unit": "km",
+      "known": { "class": "computed", "evidence": "27 kWh at 0.62 for a kilometre, at 10 km/h, with 1,000 kg.", "made": "agent" }
+    },
+    "range-rough": {
+      "means": "Farthest over a field with 750 kg",
+      "is": 29,
+      "unit": "km",
+      "known": { "class": "computed", "evidence": "27 kWh at 0.93 for a kilometre, at 10 km/h. In mud, at 5 km/h, 17 km.", "made": "agent" }
+    },
+    "standing-time": {
+      "means": "Standing still with all sensors on",
+      "is": 67,
+      "unit": "h",
+      "known": { "class": "computed", "evidence": "27 kWh over 0.4 kW.", "made": "agent" }
+    },
+    "charge-time": {
+      "means": "Charging from empty: at a wall socket, at a strong one",
+      "is": [9, 3],
+      "unit": "h",
+      "known": { "class": "computed", "evidence": "30 kWh at 3.3 and at 11 kW.", "made": "agent" }
+    },
+    "track": {
+      "means": "Between the wheels of both sides, middle to middle",
+      "is": 1.3,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "1.60 m over the tyres less one tyre of 0.30.", "made": "agent" }
+    },
+    "wheelbase": {
+      "means": "From the first axle to the last",
+      "is": 1.72,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Twice 0.86 m. No maker publishes it.", "made": "agent", "range": 0.04 }
+    },
+    "wheel-radius": {
+      "means": "Middle of a wheel to the tread",
+      "is": 0.37,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Half of 0.74 m. Real tyres 0.58 [5] and 0.76 m [2] across.", "made": "agent", "range": 0.02 }
+    },
+    "ground-clearance": {
+      "means": "Free height under the hull",
+      "is": 0.26,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Real ones 0.25 [1] [2] and 0.40 m [4].", "made": "agent", "range": 0.02 }
+    },
+    "mass-height": {
+      "means": "Middle of the weight above the ground, empty and full",
+      "is": [0.54, 0.86],
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "From the weights of the parts and where they sit; a tonne of load taken to have its middle 0.40 m above the deck. No maker publishes it.",
+        "made": "agent",
+        "range": 0.08
+      }
+    },
+    "motor-power": {
+      "means": "Power of both motors together, for hours",
+      "is": 24,
+      "unit": "kW",
+      "known": { "class": "decided", "evidence": "Two of 12 kW, about twice that for a short time. The bare platform has 47.7 kW [2].", "made": "agent" }
+    },
+    "running-gear": {
+      "means": "Resistance of the running gear, added to the ground's, as a share of the weight",
+      "is": 0,
+      "unit": "1",
+      "known": {
+        "class": "decided",
+        "evidence": "Wheels are the measure: nothing is added. The ground's own share: road 0.04 of the weight, firm gravel 0.07, field 0.12, mud or sand 0.20, all our judgement; for deep mud that is mild.",
+        "made": "agent"
+      }
+    },
+    "standby-power": {
+      "means": "Used by computers, sensors and lamps all the time",
+      "is": 0.4,
+      "unit": "kW",
+      "known": { "class": "assumed", "evidence": "Own estimate.", "made": "agent", "range": 0.1 }
+    },
+    "drive-efficiency": {
+      "means": "Of the battery's energy, what reaches the ground",
+      "is": 75,
+      "unit": "%",
+      "known": { "class": "assumed", "evidence": "Own estimate, the same for both ground vehicles.", "made": "agent", "range": 7 }
+    },
+    "usable-energy": {
+      "means": "Of the battery's energy, what it may use",
+      "is": 27,
+      "unit": "kWh",
+      "known": { "class": "computed", "evidence": "Nine tenths of 30: at a tenth it stops by itself.", "made": "agent" }
+    },
+    "slope": {
+      "means": "Steepest climb",
+      "is": 31,
+      "unit": "deg",
+      "known": {
+        "class": "computed",
+        "evidence": "60 % on three makers' sheets [2] [3] [4], turned into degrees; with how much load is not said. It needs dry, firm ground: on wet grass or snow ours slips at 13 to 18 degrees, by our sum.",
+        "made": "agent"
+      }
+    },
+    "side-slope": {
+      "means": "Steepest slope to drive along",
+      "is": 17,
+      "unit": "deg",
+      "known": { "class": "document", "evidence": "[2] 30 %, also [4]. That ours warns at 14 degrees is our own.", "made": "agent" }
+    },
+    "step": {
+      "means": "Highest step it climbs",
+      "is": 0.25,
+      "unit": "m",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own estimate, two thirds of a wheel's radius; with a tonne on, count on 0.20. A fire service's tracked one crosses 0.30 m [7].",
+        "made": "agent",
+        "range": 0.05
+      }
+    },
+    "ditch": {
+      "means": "Widest ditch it crosses",
+      "is": 0.5,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Own estimate. A tracked carrier 0.90 m [4].", "made": "agent", "range": 0.1 }
+    },
+    "wading": {
+      "means": "Deepest water",
+      "is": 0.6,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] Also [3]. The eight-wheeled ones can swim with a smaller load [1] [2]; ours does not.", "made": "agent" }
+    },
+    "stopping-distance": {
+      "means": "Stops from 25 km/h within",
+      "is": 8,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "At 3 m/s², our choice, so that a load stays put. From 10 km/h 1.3 m. Each 0.3 s by which the picture is late adds 2.1 m at 25 km/h.",
+        "made": "agent",
+        "range": 2
+      }
+    },
+    "turning-circle": {
+      "means": "Circle it needs to turn on the spot",
+      "is": 3.4,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "Corner to corner of 3.00 by 1.60 m. It has no steered wheels: one side runs forward, the other back.",
+        "made": "agent"
+      }
+    },
+    "pull": {
+      "means": "Pulls, at most",
+      "is": 10,
+      "unit": "kN",
+      "known": { "class": "decided", "evidence": "The tracked carrier 15 kN [4].", "made": "agent", "range": 2 }
+    },
+    "towed-speed": {
+      "means": "May be towed, empty, at",
+      "is": 70,
+      "unit": "km/h",
+      "known": { "class": "document", "evidence": "[1] Also [3]. Both are PDFs read once; an article on the forerunner of [1] says 69 [13].", "made": "agent" }
+    },
+    "view-widest": {
+      "means": "Driving camera sees across",
+      "is": 90,
+      "unit": "deg",
+      "known": { "class": "decided", "evidence": "No maker states an angle.", "made": "agent" }
+    },
+    "zoom": {
+      "means": "Zoom of the driving camera, times",
+      "is": 1,
+      "unit": "1",
+      "known": { "class": "decided", "evidence": "It is for driving, not for looking far; that is the scout's work.", "made": "agent" }
+    },
+    "camera-tilt": {
+      "means": "Driving camera tilts, lowest and highest",
+      "is": [-30, 20],
+      "unit": "deg",
+      "known": { "class": "decided", "evidence": "Own choice.", "made": "agent" }
+    },
+    "camera-pan": {
+      "means": "Driving camera turns aside, to the right and to the left",
+      "is": [-120, 120],
+      "unit": "deg",
+      "known": { "class": "decided", "evidence": "Own choice, so that nobody has to turn 2 t on the spot to look aside.", "made": "agent" }
+    },
+    "camera-height": {
+      "means": "Driving camera above the ground",
+      "is": 1.65,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Own choice, with the mast up. With the mast down there is no picture from it.", "made": "agent" }
+    },
+    "surround-view": {
+      "means": "Each of the four low cameras sees across",
+      "is": 120,
+      "unit": "deg",
+      "known": {
+        "class": "decided",
+        "evidence": "In front, behind and on both sides; together they show the ground from above. An operator whose four cameras did not show what the tracks would hit next needed nearly 40 minutes for a short way [10].",
+        "made": "agent"
+      }
+    },
+    "scanner-range": {
+      "means": "Its laser scanners see a person at",
+      "is": 40,
+      "unit": "m",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own estimate. One at the front left, one at the rear right. They miss holes, water, glass, wire and thin branches.",
+        "made": "agent",
+        "range": 10
+      }
+    },
+    "when-link-lost": {
+      "means": "By itself when the link is lost",
+      "is": "own-track",
+      "known": {
+        "class": "decided",
+        "evidence": "Our choice, after a robot maker's patent [8]: back along its recorded way to where the link last worked. That any product does it is not confirmed. That ours brakes at once is our own rule.",
+        "made": "agent"
+      }
+    },
+    "link-wait": {
+      "means": "Waits that long first, braked",
+      "is": 60,
+      "unit": "s",
+      "known": {
+        "class": "decided",
+        "evidence": "The patent gives 60 seconds as an example [8]. What the robot does meanwhile is not written there: the brake is our own rule.",
+        "made": "agent"
+      }
+    },
+    "when-battery-low": {
+      "means": "By itself when the battery is low",
+      "is": "warn",
+      "known": { "class": "decided", "evidence": "It says what is left and offers the way home; the operator decides.", "made": "agent" }
+    },
+    "battery-low": { "means": "Battery is low at", "is": 30, "unit": "%", "known": { "class": "assumed", "evidence": "Own choice.", "made": "agent" } },
+    "when-battery-critical": {
+      "means": "By itself when the battery is nearly empty",
+      "is": "stop",
+      "known": { "class": "decided", "evidence": "It stops, brakes and flashes, and keeps only the radio.", "made": "agent" }
+    },
+    "battery-critical": {
+      "means": "Battery is nearly empty at",
+      "is": 10,
+      "unit": "%",
+      "known": { "class": "assumed", "evidence": "Own choice, the same for both ground vehicles.", "made": "agent" }
+    },
+    "when-position-lost": {
+      "means": "By itself without satellites",
+      "is": "warn",
+      "known": {
+        "class": "decided",
+        "evidence": "One maker's kit goes on without them, by laser map and wheels [9]. Ours says so, slows to 5 km/h, and stops when it is no longer sure.",
+        "made": "agent"
+      }
+    },
+    "when-fence": { "means": "By itself at the fence", "is": "stop", "known": { "class": "decided", "evidence": "Own choice: it stops 3 m before it.", "made": "agent" } },
+    "person-distance": {
+      "means": "With a person ahead: slows at, stops at",
+      "is": [8, 2],
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Own choice. No maker's figure was found.", "made": "agent" }
+    },
+    "deck-size": {
+      "means": "Deck to load on: length, width",
+      "is": [2.1, 1.5],
+      "unit": "m",
+      "known": {
+        "class": "decided",
+        "evidence": "Two pallets crosswise. A six-wheeled one has 2.0 x 1.3 m [3]. A stretcher is 2.29 m long over its handles [11]: they stick out 0.19 m.",
+        "made": "agent"
+      }
+    },
+    "deck-height": {
+      "means": "Deck above the ground",
+      "is": 0.88,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "The tyres need 0.06 m of air under it. A farm carrier 0.70 m [5].", "made": "agent", "range": 0.03 }
+    },
+    "wheel-size": {
+      "means": "A tyre: diameter, width",
+      "is": [0.74, 0.3],
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Within the real ones, 0.58 [5] to 0.76 m [2].", "made": "agent" }
+    },
+    "wheel-gap": {
+      "means": "Gap between one tyre and the next",
+      "is": 12,
+      "unit": "cm",
+      "known": {
+        "class": "computed",
+        "evidence": "0.86 m between axles less 0.74. A fist fits in, no more; eight-wheeled ones stand tyre to tyre.",
+        "made": "agent",
+        "range": 1
+      }
+    },
+    "pallet-size": {
+      "means": "A pallet: length, width, height",
+      "is": [1.2, 0.8, 0.144],
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[12] The European one.", "made": "agent" }
+    },
+    "charge-voltage": { "means": "Charged from", "is": 230, "unit": "V", "known": { "class": "decided", "evidence": "A European wall socket.", "made": "agent" } },
+    "outlet-power": {
+      "means": "Gives to tools and pumps, at 230 V",
+      "is": 3,
+      "unit": "kW",
+      "known": { "class": "decided", "evidence": "Others 0.8 kW at 120 V [3] and 1.5 kW at 24 V [6].", "made": "agent" }
+    },
+    "load-time": {
+      "means": "Two people load 600 kg by hand in",
+      "is": 8,
+      "unit": "min",
+      "known": { "class": "assumed", "evidence": "Own estimate. A pallet by fork-lift 2 minutes, straps 3 more.", "made": "agent", "range": 4 }
+    },
+    "pack-change-time": {
+      "means": "Two people change the three packs in",
+      "is": 10,
+      "unit": "min",
+      "known": { "class": "assumed", "evidence": "Own estimate: 65 kg each, slid from rail to rail.", "made": "agent", "range": 4 }
+    },
+    "unloading": {
+      "means": "How the load comes off",
+      "is": "By hand, by fork-lift or by crane. Somebody has to be at the far end",
+      "known": { "class": "decided", "evidence": "No sheet we read shows a carrier that unloads itself.", "made": "agent" }
+    },
+    "lamps": {
+      "means": "Lamps",
+      "is": "White in front, red behind, one amber on top of the mast that flashes when it is about to move by itself",
+      "known": { "class": "decided", "evidence": "The same rule for both ground vehicles.", "made": "agent" }
+    },
+    "before-running": {
+      "means": "Before it drives off, in this order",
+      "is": [
+        "Load low, middle on the deck, strapped",
+        "Side boards up, mast up and latched",
+        "Four stop buttons out, tried once",
+        "Cameras clean, all pictures live",
+        "Battery enough for the way there and back, for this ground and this load",
+        "Nobody within 5 metres, horn sounded"
+      ],
+      "known": { "class": "assumed", "evidence": "Own list; no maker's was read.", "made": "agent" }
+    },
+    "noise": { "means": "Noise", "sort": "number", "unit": "dB(A)" }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Supply carrier" },
+    "flying": {
+      "means": "Who drives: hand (By hand), hold (Stands, braked), own-track (Back along its own track), point (On its way to a point), stop (Stopped for good), down (Tipped over).",
+      "sort": "text",
+      "one of": ["hand", "hold", "own-track", "point", "stop", "down"]
+    },
+    "load": {
+      "means": "Load: none, pallet (Pallet with boxes), rough (Water, all it takes on rough ground), full (Boxes, all it takes), heavy (Too much).",
+      "sort": "text",
+      "one of": ["none", "pallet", "rough", "full", "heavy"]
+    },
+    "lock": { "means": "Keep looking there: off, on.", "sort": "text", "one of": ["off", "on"] },
+    "picture": { "means": "Take a picture: off, on (Now).", "sort": "text", "one of": ["off", "on"] },
+    "link": { "means": "Radio link: on (There), lost.", "sort": "text", "one of": ["on", "lost"] },
+    "position": { "means": "Its position: known, lost.", "sort": "text", "one of": ["known", "lost"] },
+    "slow": { "means": "Slow gear, a tenth: off, on.", "sort": "text", "one of": ["off", "on"] },
+    "ground": { "means": "The ground is: road, gravel (Firm gravel), field, mud (Mud or sand).", "sort": "text", "one of": ["road", "gravel", "field", "mud"] }
+  },
+  "variables": {
+    "speed": { "means": "Speed", "sort": "number", "unit": "km/h" },
+    "battery": { "means": "Battery", "sort": "number", "unit": "%" },
+    "turn-back": { "means": "Must turn back in, if it goes on like this", "sort": "number", "unit": "min" },
+    "home": { "means": "Distance home", "sort": "number", "unit": "m" },
+    "carries": { "means": "Load", "sort": "number", "unit": "kg" },
+    "tips": { "means": "Of what tips it over", "sort": "number", "unit": "%" },
+    "farther": { "means": "Can go farther and still get home", "sort": "number", "unit": "km" },
+    "climb": { "means": "Nose up", "sort": "number", "unit": "deg" },
+    "lean": { "means": "Left side up", "sort": "number", "unit": "deg" },
+    "heading": { "means": "Heading, from north to the east", "sort": "number", "unit": "deg" },
+    "power": { "means": "Takes from the battery", "sort": "number", "unit": "kW" },
+    "side-left": { "means": "Left wheels, in turn", "sort": "number" },
+    "side-right": { "means": "Right wheels, in turn", "sort": "number" },
+    "acts-in": { "means": "Acts by itself in", "sort": "number", "unit": "s" },
+    "distance": { "means": "To what the camera looks at", "sort": "number", "unit": "m" },
+    "zoom now": { "means": "Zoom, times", "sort": "number", "unit": "1" },
+    "camera-tilt now": { "means": "Camera up", "sort": "number", "unit": "deg" },
+    "camera-pan now": { "means": "Camera to the left", "sort": "number", "unit": "deg" },
+    "ahead": { "means": "Back and ahead", "sort": "number", "unit": "1" },
+    "turn": { "means": "Turn", "sort": "number", "unit": "1" },
+    "look-up": { "means": "Camera, down and up", "sort": "number", "unit": "1" },
+    "look-aside": { "means": "Camera, right and left", "sort": "number", "unit": "1" }
+  },
+  "actions": {
+    "move the levers": {
+      "means": "Holds each lever that is named where it is said, until it is said again.",
+      "with": {
+        "ahead": { "means": "Back and ahead: -1 is Back, 1 is Ahead.", "sort": "number", "limits": [-1, 1] },
+        "turn": { "means": "Turn: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] },
+        "look-up": { "means": "Camera, down and up: -1 is Down, 1 is Up.", "sort": "number", "limits": [-1, 1] },
+        "look-aside": { "means": "Camera, right and left: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] }
+      }
+    }
+  },
+  "contains": {
+    "hull": { "of": "drone/supply-ground-vehicle/hull" },
+    "deck": { "of": "drone/supply-ground-vehicle/deck" },
+    "side-boards": { "of": "drone/supply-ground-vehicle/side-boards" },
+    "head": { "of": "drone/supply-ground-vehicle/head" },
+    "mast": { "of": "drone/supply-ground-vehicle/mast" },
+    "laser-scanner": { "of": "drone/supply-ground-vehicle/laser-scanner" },
+    "bumper": { "of": "drone/supply-ground-vehicle/bumper" },
+    "winch": { "of": "drone/supply-ground-vehicle/winch" },
+    "stop-button": { "of": "drone/supply-ground-vehicle/stop-button" },
+    "battery-pack": { "of": "drone/supply-ground-vehicle/battery-pack" },
+    "drive-motor": { "of": "drone/supply-ground-vehicle/drive-motor" },
+    "wheel": { "of": "drone/supply-ground-vehicle/wheel" },
+    "load-pallet": { "of": "drone/supply-ground-vehicle/load-pallet" }
+  }
+}

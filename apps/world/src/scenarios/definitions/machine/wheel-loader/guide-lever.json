@@ -1,0 +1,46 @@
+{
+  "form": "definition/1",
+  "name": "machine/wheel-loader/guide-lever",
+  "means": "Holds the short link to the boom and guides it. With it the bucket stays nearly level while the boom goes up, and the tilt force stays high from bottom to top.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Cast steel",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    },
+    "mass": { "means": "Mass", "is": 90, "unit": "kg", "known": { "class": "computed", "evidence": "Worked out from the drawn solid.", "made": "agent", "range": 25 } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["bucket", "front-link"],
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Pins in place and greased.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Guide lever" } }
+}

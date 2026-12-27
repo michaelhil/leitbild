@@ -1,0 +1,270 @@
+{
+  "form": "definition/1",
+  "name": "pwr/switchgear-cubicle",
+  "means": "Joins one motor to the bus bars through its breaker, and keeps people away from 6.6 kV. The breaker is moved in and out with the door shut. Many plants have such a machine; this one is sized for a pressurized water reactor with four loops and 3,400 MW of heat.",
+  "properties": {
+    "height": {
+      "means": "Height",
+      "is": 2200,
+      "unit": "mm",
+      "limits": [2100, 2675],
+      "known": { "class": "document", "evidence": "[1] p. 1/11 and 2/3: 2,200 mm; 2,675 with the duct for hot gas on top.", "made": "agent" }
+    },
+    "width": { "means": "Width", "is": 800, "unit": "mm", "known": { "class": "document", "evidence": "[1] p. 1/11: up to 1,250 A, above 31.5 kA.", "made": "agent" } },
+    "depth": {
+      "means": "Depth",
+      "is": 1340,
+      "unit": "mm",
+      "limits": [1300, 1340],
+      "known": { "class": "document", "evidence": "[1] p. 2/3: 1,340. By p. 1/11, note 3, a vacuum breaker can do with 1,300.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass with the breaker, without relays and wiring",
+      "is": 1134,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "Cubicle 900 ([1] p. 8/2, without auxiliary apparatus), breaker 174 ([4] p. 24), three current transformers 60 kg ([1] p. 7/5).",
+        "made": "agent",
+        "range": 60
+      }
+    },
+    "mass-not-drawn": {
+      "means": "Of that: what is not listed as a part",
+      "is": 381,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "Bolts, stiffeners, the drives of the shutters and locks, flaps and duct on the roof: 900 kg published less the parts listed here.",
+        "made": "agent",
+        "range": 90
+      }
+    },
+    "mass-empty": {
+      "means": "Mass without breaker and transformers",
+      "is": 900,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[1] p. 8/2: 800 mm wide, 630 to 2,000 A.", "made": "agent" }
+    },
+    "system-voltage": {
+      "means": "Voltage it works at",
+      "is": 6.6,
+      "unit": "kV",
+      "known": { "class": "decided", "evidence": "The voltage of the plant's big motors.", "made": "agent" }
+    },
+    "rated-voltage": { "means": "Highest voltage it is made for", "is": 12, "unit": "kV", "known": { "class": "document", "evidence": "[1] p. 1/8.", "made": "agent" } },
+    "rated-current": {
+      "means": "Current it may carry all the time",
+      "is": 1250,
+      "unit": "A",
+      "known": { "class": "document", "evidence": "[1] p. 2/3, the 40 kA version.", "made": "agent" }
+    },
+    "short-circuit-current": {
+      "means": "Short circuit it can stand for 3 s",
+      "is": 40000,
+      "unit": "A",
+      "known": { "class": "document", "evidence": "[1] p. 1/5 and 2/3: 40 kA.", "made": "agent" }
+    },
+    "arc-current": {
+      "means": "Arc inside that it can contain for 1 s, only with the gas duct on the roof and a room at least 3 m high",
+      "is": 40000,
+      "unit": "A",
+      "known": {
+        "class": "document",
+        "evidence": "[1] p. 1/8: 40 kA for 1 s, doors shut. [1] p. 5/8 to 5/11: only with the gas duct on the roof (2,675 mm high, not drawn here), in a room at least 3 m high, its gases led where nobody is.",
+        "made": "agent"
+      }
+    },
+    "earthing-switch-short-time": {
+      "means": "Short circuit the earthing switch can carry for 3 s",
+      "is": 40000,
+      "unit": "A",
+      "known": { "class": "document", "evidence": "[1] p. 1/8: 40 kA for 3 s in a cubicle 800 mm wide.", "made": "agent" }
+    },
+    "earthing-switch-making": {
+      "means": "Short circuit the earthing switch can be closed on, peak",
+      "is": 120000,
+      "unit": "A",
+      "known": {
+        "class": "document",
+        "evidence": "[1] p. 1/8: 80 and 120 kA at 12 kV, without saying which goes with 40 kA; 80 is less than 2.5 times 40.",
+        "made": "agent"
+      }
+    },
+    "clearances": {
+      "means": "Gaps in air that bare copper would want wider",
+      "is": "Not a clearance study. Gaps in air on this drawing under 120 mm: bus bars to the edge of the opening in the side wall, 50 mm; upper branches to the other phases' bars, 95, and to the wall of the bus bar room, 83, both where they are covered; the open earthing switch over the cable bars, 96.",
+      "known": {
+        "class": "computed",
+        "evidence": "Measured on the model. Bare conductors at 75 kV of impulse want about 120 mm (IEC 61936-1, table 1) where no test proves less. The bus bar room, scaled from [1] p. 1/11, is 370 mm deep: bars, branches and walls cannot all stand 120 apart in it, so the maker's cubicle rests on its type tests at 75 kV ([1] p. 1/8). Where the bars and branches lie in it is our own; the earthing switch and the cable bars stand where [1] p. 8/4 shows them, scaled. In a row the opening in the side wall meets the next cubicle's.",
+        "made": "agent"
+      }
+    },
+    "breaker-stops": {
+      "means": "Where it may stand: service and test, never between",
+      "is": [0, 200],
+      "unit": "mm",
+      "known": { "class": "decided", "evidence": "[2] p. 31 for the rule; the 200 mm are ours, see the breaker.", "made": "agent" }
+    },
+    "crank-turns": {
+      "means": "Turns of the crank from one to the other",
+      "is": 20,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[3] p. 40: about 20 up to 17.5 kV; the same in [2] p. 31.", "made": "agent" }
+    },
+    "crank-torque-limit": {
+      "means": "Highest torque on the crank",
+      "is": 25,
+      "unit": "N.m",
+      "known": { "class": "document", "evidence": "[3] p. 40 and 41: must not be exceeded.", "made": "agent" }
+    },
+    "crank-force": {
+      "means": "Force on a crank of 100 mm at the torque limit: stop there",
+      "is": 250,
+      "unit": "N",
+      "limits": [0, 250],
+      "known": {
+        "class": "computed",
+        "evidence": "The torque limit on a crank of 100 mm, its length judged from a photograph in [3] p. 41. [2] p. 31 gives 260 N as normal and 400 N as the most on its own lever. Not a force to ask of a person: one arm gives steadily some 50 to 75 N (EN 1005-3). What it normally takes is not published.",
+        "made": "agent"
+      }
+    },
+    "crank-height": {
+      "means": "Crank above the floor",
+      "is": 741,
+      "unit": "mm",
+      "known": {
+        "class": "computed",
+        "evidence": "Underside of the truck at 720, the screw 21.5 above it ([4] p. 65). The front drawing in [1] p. 1/11 gives 733 when scaled.",
+        "made": "agent",
+        "range": 30
+      }
+    },
+    "rail-height": {
+      "means": "Breaker rail above the floor",
+      "is": 716,
+      "unit": "mm",
+      "known": {
+        "class": "computed",
+        "evidence": "Scaled from the side view in [1] p. 1/11: the floor of the breaker room stands at about 710, the rail 6 above it.",
+        "made": "agent",
+        "range": 30
+      }
+    },
+    "cable-height": {
+      "means": "Cable ends above the floor",
+      "is": 465,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] p. 8/4, 1,250 A in 800 mm width.", "made": "agent" }
+    },
+    "cables-for-each-phase": {
+      "means": "Cables for each phase, at most",
+      "is": 3,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[1] p. 2/3 and 8/4.", "made": "agent" }
+    },
+    "interlocks": {
+      "means": "Locks of the cubicle; the sliders on this page do not have them",
+      "is": [
+        "The breaker moves only when it is open, the earthing switch is open and the control plug is in",
+        "The earthing switch closes only with the breaker in test or out",
+        "The breaker cannot go into service while the earthing switch is closed",
+        "The door of the cable room opens only when the earthing switch is closed",
+        "The door of the breaker opens only in test"
+      ],
+      "known": { "class": "document", "evidence": "[2] p. 9.", "made": "agent" }
+    },
+    "aisle": {
+      "means": "Free floor in front",
+      "is": 1500,
+      "unit": "mm",
+      "limits": [1200, 2500],
+      "known": { "class": "decided", "evidence": "The service truck with the breaker on it, 800 mm, and a person behind it.", "made": "agent" }
+    },
+    "before-racking": {
+      "means": "Before the breaker is moved in or out, in this order",
+      "is": [
+        "Breaker switched off from the control room, its control switch blocked and tagged, its control supply left on",
+        "Breaker open, seen on its sign",
+        "Breaker door shut",
+        "Control plug in",
+        "Earthing switch open"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-earthing": {
+      "means": "Before the earthing switch is closed, in this order",
+      "is": [
+        "Lamps seen alight before switching off",
+        "Breaker in the test position, or out",
+        "Breaker door shut",
+        "Cable door shut",
+        "Motor stands still",
+        "Three lamps out",
+        "In doubt: a tester at the sockets of the lamps"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-opening": {
+      "means": "Before the door of the cable room is opened, in this order",
+      "is": ["Breaker in the test position, its crank hole locked and tagged", "Three lamps out", "Earthing switch closed, locked and tagged"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-touching": {
+      "means": "Before a hand goes to the cable ends, in this order",
+      "is": ["Cable door open", "Tester checked on its proving unit, before and after", "Cable ends found dead, all three"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-running": {
+      "means": "Before it carries current again, in this order",
+      "is": [
+        "Breaker on its rail, hooked in",
+        "Control plug in",
+        "Spring wound",
+        "Breaker door shut",
+        "Tools and earths counted, none missing",
+        "Cable door shut",
+        "Earthing switch open",
+        "Insulation of cable and motor measured with the earthing switch open",
+        "Breaker in the service position"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "over-before-running": {
+      "means": "Must be over before it carries current again, in this order",
+      "is": [
+        "Earthing switch closed, locked and tagged",
+        "Breaker in the test position, its crank hole locked and tagged",
+        "Breaker switched off from the control room, its control switch blocked and tagged, its control supply left on"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "incident-energy": { "means": "Heat of an arc at the place of the person", "sort": "text" },
+    "service-truck-mass": { "means": "Mass of the service truck", "sort": "number", "unit": "kg" }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Switchgear cubicle" },
+    "breaker-position": {
+      "means": "Breaker, how far pulled back",
+      "is": 0,
+      "unit": "mm",
+      "limits": [0, 200],
+      "known": { "class": "decided", "evidence": "0 is service, 200 is test.", "made": "agent" }
+    }
+  },
+  "contains": {
+    "frame": { "of": "pwr/switchgear-cubicle/frame" },
+    "breaker": { "of": "pwr/switchgear-cubicle/breaker" },
+    "breaker-door": { "of": "pwr/switchgear-cubicle/breaker-door" },
+    "cable-door": { "of": "pwr/switchgear-cubicle/cable-door" },
+    "shutters": { "of": "pwr/switchgear-cubicle/shutters" },
+    "bus-bars": { "of": "pwr/switchgear-cubicle/bus-bars" },
+    "branches": { "of": "pwr/switchgear-cubicle/branches" },
+    "fixed-contacts": { "of": "pwr/switchgear-cubicle/fixed-contacts" },
+    "insulators": { "of": "pwr/switchgear-cubicle/insulators" },
+    "earthing-switch": { "of": "pwr/switchgear-cubicle/earthing-switch" },
+    "current-transformers": { "of": "pwr/switchgear-cubicle/current-transformers" },
+    "cables": { "of": "pwr/switchgear-cubicle/cables" },
+    "control-room": { "of": "pwr/switchgear-cubicle/control-room" }
+  }
+}

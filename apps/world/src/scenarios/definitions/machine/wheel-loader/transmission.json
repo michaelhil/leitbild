@@ -1,0 +1,56 @@
+{
+  "form": "definition/1",
+  "name": "machine/wheel-loader/transmission",
+  "means": "Four gears each way, changed by itself. In front of the gears sits the converter, which pushes hardest when the machine stands still in the heap and locks up when it rolls. The parking brake holds it, put on by springs.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Cast iron housing, steel",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 1100,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "With its converter. Between the drawn solid, 1,010 kg, and the 1,000 and 1,173 kg on two other loaders [6] [7].",
+        "made": "agent",
+        "range": 200
+      }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["cab", "drive-shafts", "hydraulic-pumps"],
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Oil in the glass.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Transmission in slings before its mounts are open"],
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Transmission" } }
+}

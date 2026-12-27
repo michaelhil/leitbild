@@ -1,0 +1,19 @@
+{
+  "form": "definition/1",
+  "name": "harbour/guard-booth/arm",
+  "means": "Lies across the lane and rises to upright.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Aluminium, white and red",
+      "known": { "class": "assumed", "evidence": "Own words; whatever comes from a source names it.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own words; whatever comes from a source names it.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Barrier arm" } }
+}

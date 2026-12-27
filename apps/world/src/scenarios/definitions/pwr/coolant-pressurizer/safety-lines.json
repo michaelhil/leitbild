@@ -1,0 +1,20 @@
+{
+  "form": "definition/1",
+  "name": "pwr/coolant-pressurizer/safety-lines",
+  "means": "One from the vessel to each safety valve. Each dips below its valve: the water that stays in the dip keeps the steam off the valve's seat.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Stainless steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "count": { "means": "How many there are", "is": 3, "unit": "count", "known": { "class": "document", "evidence": "[1] The number it states.", "made": "agent" } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Safety valve lines" } }
+}

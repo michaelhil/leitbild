@@ -1,0 +1,16 @@
+{
+  "form": "definition/1",
+  "name": "room/room",
+  "means": "A room of a building as a scene holds it: its floor, its height, and the walls that close it in. A wall is a thing of its own with a name for life, and the room lists its walls, so two rooms may share one, and a door in it opens from both.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Room" },
+    "width": { "means": "Width", "sort": "number", "unit": "m" },
+    "depth": { "means": "Depth", "sort": "number", "unit": "m" },
+    "height": { "means": "Height to the ceiling", "sort": "number", "unit": "m" },
+    "wall-thickness": { "means": "Thickness of its walls", "sort": "number", "unit": "m" },
+    "outline": { "means": "Corners, when the room is not its box", "sort": "data" },
+    "walls": { "means": "Its walls, one for each edge, from the first corner round", "sort": ["name"] },
+    "raised-floor": { "means": "Raised floor", "sort": "data" },
+    "ceiling": { "means": "Lamps in the ceiling", "sort": "data" }
+  }
+}

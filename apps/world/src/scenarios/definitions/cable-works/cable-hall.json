@@ -1,0 +1,128 @@
+{
+  "form": "definition/1",
+  "name": "cable-works/cable-hall",
+  "means": "A tall hall beside the quay of a works for sea cables, and its landmark from the fjord. What stands inside is not told in what was read.",
+  "properties": {
+    "make": {
+      "means": "Make",
+      "is": "Grovberg",
+      "known": { "class": "decided", "evidence": "A fictional make and model that stands in for the real ones.", "made": "agent" }
+    },
+    "model": {
+      "means": "Model",
+      "is": "KAIHALL 33",
+      "known": {
+        "class": "decided",
+        "evidence": "Kaihall is Norwegian for a hall on a quay; 33 is its height in metres. A fictional make and model that stands in for the real ones.",
+        "made": "agent"
+      }
+    },
+    "not-drawn": {
+      "means": "Left out",
+      "is": ["Everything inside", "Doors and gates that no picture shows", "Gutters, pipes and ladders", "Signs"],
+      "known": { "class": "decided", "evidence": "It is seen from outside and from afar.", "made": "agent" }
+    },
+    "length": {
+      "means": "Length of the tall hall",
+      "is": 56.4,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] The outline on the open map; its south end from the survey [2].", "made": "agent", "range": 0.5 }
+    },
+    "width": {
+      "means": "Width of the tall hall",
+      "is": 31.3,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] The outline on the open map.", "made": "agent", "range": 0.3 }
+    },
+    "height": {
+      "means": "Roof of the tall hall, over the floor",
+      "is": 33.4,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] +37.95 m, flat, less the floor's +4.5 m.", "made": "agent", "range": 0.4 }
+    },
+    "front-length": {
+      "means": "Depth of the low front",
+      "is": 20.5,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] From the step in the roof to the outline's end [1].", "made": "agent", "range": 0.5 }
+    },
+    "front-width": {
+      "means": "Width of the low front",
+      "is": 31.4,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] The outline on the open map.", "made": "agent", "range": 0.3 }
+    },
+    "front-height": {
+      "means": "Roof of the low front, over the floor",
+      "is": 10.7,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] +15.2 m, flat.", "made": "agent", "range": 0.4 }
+    },
+    "annex-length": {
+      "means": "Length of the annex",
+      "is": 25.7,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] The outline on the open map.", "made": "agent", "range": 0.5 }
+    },
+    "annex-width": {
+      "means": "Width of the annex",
+      "is": 12.7,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] The outline on the open map.", "made": "agent", "range": 0.3 }
+    },
+    "annex-height": {
+      "means": "Roof of the annex, over the floor",
+      "is": 11.5,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] +16.05 m, flat.", "made": "agent", "range": 0.4 }
+    },
+    "ground-level": {
+      "means": "Its floor, over the sea",
+      "is": 4.5,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] The yard: 4.5 m in the east, 4.8 m in the west, 3.8 m in the south.", "made": "agent", "range": 0.3 }
+    },
+    "bays-long": {
+      "means": "Bays on a long side (counted by eye)",
+      "is": 11,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Counted on the west side [3]; the east side agrees as far as it can be seen [4].", "made": "agent" }
+    },
+    "bays-short": {
+      "means": "Bays on a short side (counted by eye)",
+      "is": 6,
+      "unit": "count",
+      "known": {
+        "class": "assumed",
+        "evidence": "Counted on the south side [4]. The upper part of the north side was seen in a satellite view and agrees, by eye; its lower part is hidden there and taken to be alike.",
+        "made": "agent"
+      }
+    },
+    "band-height": {
+      "means": "Orange band under the roof (our own estimate)",
+      "is": 3.8,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "By eye, against the width of a bay [3].", "made": "agent", "range": 0.4 }
+    },
+    "colours": {
+      "means": "Colours (by eye)",
+      "is": "Orange end bays and roof band with slim white bracing before them; white panels between, with dark joints. The low front and the annex are white with an orange edge to the roof.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Two small photographs of 2021 or earlier [3] [4]; the annex's orange edge by eye from a satellite view.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Hall by the quay, orange and white" } },
+  "contains": {
+    "walls": { "of": "cable-works/cable-hall/walls" },
+    "panels": { "of": "cable-works/cable-hall/panels" },
+    "orange-bays": { "of": "cable-works/cable-hall/orange-bays" },
+    "bracing": { "of": "cable-works/cable-hall/bracing" },
+    "roof": { "of": "cable-works/cable-hall/roof" },
+    "low-front": { "of": "cable-works/cable-hall/low-front" },
+    "openings": { "of": "cable-works/cable-hall/openings" },
+    "annex": { "of": "cable-works/cable-hall/annex" }
+  }
+}

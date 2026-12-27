@@ -1,0 +1,53 @@
+{
+  "form": "definition/1",
+  "name": "machine/wheel-loader/operator-seat",
+  "means": "Rides on air and can be set to the operator's weight and size. Belt on before the engine starts: who jumps from a tipping machine is crushed by it. The right armrest carries the loader lever, the left one the steering lever.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel, foam, cloth",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 65,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "With both armrests and the consoles on them. 40 kg on a bigger loader [7], a simpler seat.",
+        "made": "agent",
+        "range": 20
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 570,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "65 kg over the 114 l its closed shapes hold.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Belt whole, its lock holds.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Operator's seat" } }
+}

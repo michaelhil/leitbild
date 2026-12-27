@@ -1,0 +1,54 @@
+{
+  "form": "definition/1",
+  "name": "harbour/ferry-berth/lifting-tower",
+  "means": "A steel tube driven like a pile on each side of the bridge. Its head carries a cylinder; a plate on its inner side guides the bridge sideways. The inner one is tied to the side quay, the outer one stayed back to the abutment.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel, hot-dip galvanised",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, where no document is named. The standard draws the bridge and leaves towers, quay and fenders to each place.",
+        "made": "agent"
+      }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 2,
+      "unit": "count",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, where no document is named. The standard draws the bridge and leaves towers, quay and fenders to each place.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 3700,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "Tubes of 12.5 and 10 mm wall from the dredged bottom to the top, with head and guide plate.",
+        "made": "agent",
+        "range": 1200
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 510,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "Mean of what is drawn: the tubes are drawn solid, from the dredged bottom up.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, where no document is named. The standard draws the bridge and leaves towers, quay and fenders to each place.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Lifting tower" } }
+}

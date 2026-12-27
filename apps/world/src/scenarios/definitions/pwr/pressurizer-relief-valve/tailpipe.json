@@ -1,0 +1,25 @@
+{
+  "form": "definition/1",
+  "name": "pwr/pressurizer-relief-valve/tailpipe",
+  "means": "Leads the steam to the relief tank, where it blows into water and becomes water. It is cold as long as the valve is tight.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Stainless steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 22,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn: a 4 inch pipe with a wall of 6 mm, and one flange.", "made": "agent", "range": 5 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Start of the tailpipe" } }
+}

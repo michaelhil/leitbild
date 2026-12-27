@@ -1,0 +1,30 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-shutdown-rods/tungsten",
+  "means": "The upper 40 cm of the same pins are tungsten alloy. It absorbs almost nothing. Its only work is to be heavy: it makes the rod sink eight times as hard.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Tungsten alloy: our choice",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 70, "unit": "kg", "known": { "class": "decided", "evidence": "4 litres of 17,500 kg/m³.", "made": "agent", "range": 4 } },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 17500,
+      "unit": "kg/m3",
+      "known": {
+        "class": "assumed",
+        "evidence": "A usual tungsten alloy with nickel and iron. Lead dissolves nickel, so it has to stay closed in steel.",
+        "made": "agent"
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Tungsten on the heavy rod" } }
+}

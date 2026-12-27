@@ -1,0 +1,19 @@
+{
+  "form": "definition/1",
+  "name": "emergency/emergency-ambulance/cabinets",
+  "means": "Hold everything in its place. Left: the oxygen at the rear doors, then a worktop for the devices. Right: a locker at the rear doors, and a rack by the side door.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Plastic-faced board and aluminium",
+      "known": { "class": "assumed", "evidence": "Own judgement, read from no source. A density is the mean of a thing as drawn, with the air in it.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own judgement, read from no source. A density is the mean of a thing as drawn, with the air in it.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Cabinets" } }
+}

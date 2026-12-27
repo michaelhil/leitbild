@@ -1,0 +1,67 @@
+{
+  "form": "definition/1",
+  "name": "harbour/ferry-berth/fender-panel",
+  "means": "A steel shield faced with slippery plates, on legs that stand on the bottom, with rubber elements between it and the quay. The ferry's ledges (its belting, the two rubbing strakes along its sides) slide along the shields as it comes in.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel, polyethylene, rubber",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, where no document is named. The standard draws the bridge and leaves towers, quay and fenders to each place.",
+        "made": "agent"
+      }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 13,
+      "unit": "count",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, where no document is named. The standard draws the bridge and leaves towers, quay and fenders to each place.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 4500,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, where no document is named. The standard draws the bridge and leaves towers, quay and fenders to each place.",
+        "made": "agent",
+        "range": 1500
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 785,
+      "unit": "kg/m3",
+      "known": {
+        "class": "computed",
+        "evidence": "Mean of what is drawn: the shield is a welded box and the legs are pipes, drawn solid; with the rubber elements.",
+        "made": "agent"
+      }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": "No ferry in the berth; chains and the elements' bolts off; lifted from the quay with a crane.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, where no document is named. The standard draws the bridge and leaves towers, quay and fenders to each place.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "No plate torn off.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, where no document is named. The standard draws the bridge and leaves towers, quay and fenders to each place.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Fender panel" } }
+}

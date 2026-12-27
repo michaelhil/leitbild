@@ -1,0 +1,31 @@
+{
+  "form": "definition/1",
+  "name": "emergency/emergency-ambulance/portable-oxygen",
+  "means": "Goes with the crew to the patient.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Aluminium cylinder, plastic guard",
+      "known": { "class": "assumed", "evidence": "Own judgement, read from no source. A density is the mean of a thing as drawn, with the air in it.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 4.5,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[20] p. 4: a 3 l cylinder in a Norwegian aircraft.", "made": "agent", "range": 0.7 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 790,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "4.5 kg over the 5.7 l its closed shape holds.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own judgement, read from no source. A density is the mean of a thing as drawn, with the air in it.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Portable oxygen" } }
+}

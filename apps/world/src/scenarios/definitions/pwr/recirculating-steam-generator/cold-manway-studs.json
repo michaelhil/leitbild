@@ -1,0 +1,41 @@
+{
+  "form": "definition/1",
+  "name": "pwr/recirculating-steam-generator/cold-manway-studs",
+  "means": "Press the cover on its gasket. Stretched, not turned to a torque, so that all pull the same. Leaking water with boric acid has eaten such studs: each one is looked at.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Alloy steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 20,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[7] And the same in a notice of the regulator [18].", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 4,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From their size, 38 mm and some 0.4 m long, with the nut.", "made": "agent", "range": 1.5 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["hot-manway-insert"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Hot side open to the vent, water still below the tube sheet"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Cold-side manway: studs" } }
+}

@@ -1,0 +1,192 @@
+{
+  "form": "definition/1",
+  "name": "pwr/emergency-diesel-generator",
+  "means": "Starts by itself within seconds when the grid fails, and supplies the pumps that keep the reactor cool. A pressurized water reactor with four loops and 3,400 MW of heat has two, each of about 7 MW. This one gives less than half of that: it is shown because its sizes and weights are public.",
+  "properties": {
+    "length": { "means": "Length", "is": 8840, "unit": "mm", "known": { "class": "document", "evidence": "[1] p. 1. With its flexible hoses 9,840.", "made": "agent" } },
+    "width": {
+      "means": "Width",
+      "is": 2315,
+      "unit": "mm",
+      "known": {
+        "class": "document",
+        "evidence": "[1] p. 1. With its flexible hoses 3,130. The page does not say what the 2,315 mm span. The model here takes them as the frame's width; its two exhaust pipes, laid out by us, stand out to 2.6 m.",
+        "made": "agent"
+      }
+    },
+    "height": { "means": "Height", "is": 3640, "unit": "mm", "known": { "class": "document", "evidence": "[1] p. 1. With its flexible hoses 4,405.", "made": "agent" } },
+    "mass": { "means": "Mass", "is": 52450, "unit": "kg", "known": { "class": "document", "evidence": "[1] p. 1.", "made": "agent" } },
+    "cylinder-count": { "means": "Cylinders, in two rows of eight", "is": 16, "unit": "count", "known": { "class": "document", "evidence": "[1] p. 1.", "made": "agent" } },
+    "bore": { "means": "Diameter of a cylinder", "is": 260, "unit": "mm", "known": { "class": "document", "evidence": "[1] p. 1.", "made": "agent" } },
+    "stroke": { "means": "Travel of a piston", "is": 260, "unit": "mm", "known": { "class": "document", "evidence": "[1] p. 1.", "made": "agent" } },
+    "power": { "means": "Power", "is": 3200, "unit": "kW", "known": { "class": "document", "evidence": "[1] p. 1.", "made": "agent" } },
+    "highest-power": { "means": "Highest power, for a short time", "is": 3520, "unit": "kW", "known": { "class": "document", "evidence": "[1] p. 1.", "made": "agent" } },
+    "speed": { "means": "Speed", "is": 1000, "unit": "rpm", "known": { "class": "document", "evidence": "[1] p. 1.", "made": "agent" } },
+    "voltage": { "means": "Voltage", "is": 6.3, "unit": "kV", "known": { "class": "document", "evidence": "[1] p. 1.", "made": "agent" } },
+    "frequency": { "means": "Frequency", "is": 50, "unit": "Hz", "known": { "class": "document", "evidence": "[1] p. 1.", "made": "agent" } },
+    "generator-efficiency": {
+      "means": "Efficiency of the generator",
+      "is": 96,
+      "unit": "%",
+      "known": { "class": "assumed", "evidence": "From another maker's generator of 3,500 kW, 6.3 kV, 1,000 rpm ([5] p. 137).", "made": "agent" }
+    },
+    "power-factor": {
+      "means": "Power factor",
+      "is": "0.8",
+      "known": { "class": "assumed", "evidence": "From the same generator of another maker ([5] p. 137).", "made": "agent" }
+    },
+    "current": {
+      "means": "Current at full power",
+      "is": 367,
+      "unit": "A",
+      "known": { "class": "computed", "evidence": "3,200 kW at 6.3 kV and a power factor of 0.8.", "made": "agent", "range": 10 }
+    },
+    "shaft-power": {
+      "means": "Power of the engine",
+      "is": 3333,
+      "unit": "kW",
+      "known": { "class": "computed", "evidence": "Power over efficiency.", "made": "agent", "range": 20 }
+    },
+    "mean-pressure": {
+      "means": "Mean pressure on the pistons",
+      "is": 1.81,
+      "unit": "MPa",
+      "known": {
+        "class": "computed",
+        "evidence": "From power, speed and 220.9 l of cylinders. The top rating of this family: its 12-cylinder sets on [1] run at 1.21 and 1.51 MPa.",
+        "made": "agent",
+        "range": 0.05
+      }
+    },
+    "fuel-flow": {
+      "means": "Diesel oil at full power",
+      "is": 0.8,
+      "unit": "m3/h",
+      "known": { "class": "computed", "evidence": "About 205 g for a kilowatt-hour, usual for this size and not read, at 850 kg/m³.", "made": "agent", "range": 0.06 }
+    },
+    "air-flow": {
+      "means": "Air the engine takes in at full power",
+      "is": 6,
+      "unit": "kg/s",
+      "known": { "class": "computed", "evidence": "Own estimate, usual for such an engine.", "made": "agent", "range": 1 }
+    },
+    "heat-to-water": {
+      "means": "Heat that the cooling water carries away",
+      "is": 2.4,
+      "unit": "MW",
+      "known": { "class": "computed", "evidence": "Own estimate: 30 % of the fuel's heat.", "made": "agent", "range": 0.4 }
+    },
+    "cooling-water-flow": {
+      "means": "Cooling water",
+      "is": 170,
+      "unit": "m3/h",
+      "known": { "class": "computed", "evidence": "Own estimate: that heat at 12 degrees of warming; 1.4 m/s in two pipes of 150 mm.", "made": "agent", "range": 40 }
+    },
+    "start-time": {
+      "means": "Longest time from the start signal to taking load",
+      "is": 10,
+      "unit": "s",
+      "known": {
+        "class": "decided",
+        "evidence": "What is usually asked of such sets, and the reference plant's. This maker's own time was not found; a sister set of 4,000 kW is said to need 15 s; that was not read in a document, only in a line of a search result.",
+        "made": "agent"
+      }
+    },
+    "overspeed-trip": {
+      "means": "Speed at which it stops itself, as on a sister engine",
+      "is": 1135,
+      "unit": "rpm",
+      "known": {
+        "class": "document",
+        "evidence": "[2] p. 5: 1,115 to 1,155 rpm, the engine with 12 cylinders of the same family and speed.",
+        "made": "agent",
+        "range": 20
+      }
+    },
+    "work-temperature": {
+      "means": "Warmest that water and oil may be when work starts",
+      "is": 323,
+      "unit": "K",
+      "known": { "class": "document", "evidence": "[3] section 1.4 (no page numbers): 40 to 50 °C.", "made": "agent" }
+    },
+    "wait-before-doors": {
+      "means": "Wait after a stop before a crankcase door is opened",
+      "is": 15,
+      "unit": "min",
+      "known": { "class": "document", "evidence": "[2] p. 3: at least 10 to 15 minutes; oil mist can explode.", "made": "agent" }
+    },
+    "injector-height": {
+      "means": "Height of the injector's outer end, left row",
+      "is": 2.47,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "From the engine's drawn geometry; the injector leans 30 degrees ([6] p. 1).", "made": "agent", "range": 0.1 }
+    },
+    "injector-reach": {
+      "means": "Reach to the injector across from the platform's edge, over the exhaust pipe",
+      "is": 0.71,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "From the edge of a platform beside the exhaust pipe, 1.1 m from the middle of the engine. From where the fitter stands, 450 mm toward the free end, the injector's end and its two nuts are 0.74 to 0.83 m away across and 0.92 to 0.98 m above the deck.",
+        "made": "agent",
+        "range": 0.1
+      }
+    },
+    "pipe-tightening-force": {
+      "means": "Pull at the spanner for the injection pipe",
+      "is": 250,
+      "unit": "N",
+      "known": { "class": "computed", "evidence": "One hand at 350 mm ([4] p. 1); about what one arm gives, so 90 N·m.", "made": "agent", "range": 75 }
+    },
+    "before-running": {
+      "means": "Before it is ready to start again, in this order",
+      "is": [
+        "Injector and pipe tight",
+        "Leak-off pipe on, new washers",
+        "Turned over with open cocks, nothing came out",
+        "Test run without a drop at the pipe",
+        "Line-up checked by a second person, set declared operable"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "over-before-running": {
+      "means": "Must be over before it is ready to start again",
+      "is": [
+        "Fuel shut off and locked",
+        "Starting locked out",
+        "Generator earthed, its breaker locked open",
+        "Indicator cocks open",
+        "Fuel racks locked at zero",
+        "Set out of readiness, started only by hand"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "starting-air-pressure": { "means": "Pressure of the starting air", "sort": "number", "unit": "MPa" },
+    "injector-interval": { "means": "How often the injectors are taken out and tested", "sort": "number", "unit": "y" },
+    "noise": { "means": "Noise beside it", "sort": "number" }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Emergency diesel generator" } },
+  "contains": {
+    "injector": { "of": "pwr/emergency-diesel-generator/injector" },
+    "injection-pipe": { "of": "pwr/emergency-diesel-generator/injection-pipe" },
+    "other-injectors": { "of": "pwr/emergency-diesel-generator/other-injectors" },
+    "other-injection-pipes": { "of": "pwr/emergency-diesel-generator/other-injection-pipes" },
+    "injection-pumps": { "of": "pwr/emergency-diesel-generator/injection-pumps" },
+    "head-covers": { "of": "pwr/emergency-diesel-generator/head-covers" },
+    "cylinder-heads": { "of": "pwr/emergency-diesel-generator/cylinder-heads" },
+    "cylinder-sets": { "of": "pwr/emergency-diesel-generator/cylinder-sets" },
+    "engine-block": { "of": "pwr/emergency-diesel-generator/engine-block" },
+    "crankshaft": { "of": "pwr/emergency-diesel-generator/crankshaft" },
+    "rest-of-engine": { "of": "pwr/emergency-diesel-generator/rest-of-engine" },
+    "water-pumps": { "of": "pwr/emergency-diesel-generator/water-pumps" },
+    "turbochargers": { "of": "pwr/emergency-diesel-generator/turbochargers" },
+    "exhaust-pipes": { "of": "pwr/emergency-diesel-generator/exhaust-pipes" },
+    "crankcase-doors": { "of": "pwr/emergency-diesel-generator/crankcase-doors" },
+    "oil-cooler": { "of": "pwr/emergency-diesel-generator/oil-cooler" },
+    "charge-air-coolers": { "of": "pwr/emergency-diesel-generator/charge-air-coolers" },
+    "pipes-and-filters": { "of": "pwr/emergency-diesel-generator/pipes-and-filters" },
+    "coupling": { "of": "pwr/emergency-diesel-generator/coupling" },
+    "generator": { "of": "pwr/emergency-diesel-generator/generator" },
+    "base-frame": { "of": "pwr/emergency-diesel-generator/base-frame" }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "form": "definition/1",
+  "name": "harbour/ferry-berth/main-girders",
+  "means": "Five steel girders that span from the bearings on land to the ferry, or to the lifting beam when no ferry is in. Under each girder's land end a round bar rocks in a seat on the abutment: that line is the bridge's hinge.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel, hot-dip galvanised",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, where no document is named. The standard draws the bridge and leaves towers, quay and fenders to each place.",
+        "made": "agent"
+      }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 5,
+      "unit": "count",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, where no document is named. The standard draws the bridge and leaves towers, quay and fenders to each place.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 4750.8,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[1] 23,754.0 kg for the five with their stiffeners and bearings.", "made": "agent", "range": 475 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, where no document is named. The standard draws the bridge and leaves towers, quay and fenders to each place.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Nothing lies in the gap at the abutment.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, where no document is named. The standard draws the bridge and leaves towers, quay and fenders to each place.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Main girders" } }
+}

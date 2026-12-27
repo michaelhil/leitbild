@@ -1,0 +1,27 @@
+{
+  "form": "definition/1",
+  "name": "pwr/emergency-diesel-generator/crankshaft",
+  "means": "Turns the push of the pistons into rotation and drives the generator.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material; cast iron in this family, steel in two of its types, ours not known", "sort": "text" },
+    "mass": {
+      "means": "Mass",
+      "is": 1985,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[3] annex 7 (no page numbers), the railway engine of 16 cylinders.", "made": "agent" }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 7200,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Crankshaft" } }
+}

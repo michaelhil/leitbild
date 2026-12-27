@@ -1,0 +1,35 @@
+{
+  "form": "definition/1",
+  "name": "pwr/safety-injection-pump/inner-casing-lower",
+  "means": "Together with the upper half it makes eleven chambers. In each the water leaves the rim of one impeller, slows down, turns round a wall and comes to the next impeller. When the inside is drawn out, this half carries all the rest: cover, rotor and outer bearing. Other pumps have a ring for each stage instead of two halves.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Cast stainless steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 118, "unit": "kg", "known": { "class": "computed", "evidence": "From the sizes drawn.", "made": "agent", "range": 20 } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["cover-bolts", "bearing-drive-end"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["The inside hangs level on two slings, and nobody stands beside it"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-refitting": {
+      "means": "Before it goes back",
+      "is": ["Barrel clean and dry, looked into with a lamp by a second person", "Locknut of the new shaft locked, seen by a second person"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Inner casing, lower half" } }
+}

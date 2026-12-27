@@ -1,0 +1,41 @@
+{
+  "form": "definition/1",
+  "name": "lead/live-steam-feedwater-heater/drain-valve",
+  "means": "Lets the condensed steam out, just so much that a little always stands below and no steam gets away. When it sticks shut, water rises over the tubes and hides them from the steam. This water goes on to the heater before this one.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 125,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "From the sizes drawn, which are our own, with a piece of pipe. Its drive is drawn as a full block and weighs less than that.",
+        "made": "agent",
+        "range": 30
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "holds-pressure": {
+      "means": "Holds back pressure until that is let off",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "leaves-open": {
+      "means": "Leaves an opening when it is out",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Feedwater, steam and drain shut, locked and tagged", "Both sides proved empty: no steam, no water, no pressure"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Drain valve" } }
+}

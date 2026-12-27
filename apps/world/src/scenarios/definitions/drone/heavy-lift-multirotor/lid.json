@@ -1,0 +1,44 @@
+{
+  "form": "definition/1",
+  "name": "drone/heavy-lift-multirotor/lid",
+  "means": "Keeps rain off the batteries. Two latches at the rear, hinged in front: it stands open by itself while the batteries are changed.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Moulded plastic",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the stated 42.5 kg without batteries.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 1.2,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the stated 42.5 kg without batteries.",
+        "made": "agent",
+        "range": 0.4
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 520,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "1.2 kg over the 2.3 l its closed shape holds as drawn; really it is hollow.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the stated 42.5 kg without batteries.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Lid over the batteries" } }
+}

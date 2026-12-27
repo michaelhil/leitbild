@@ -1,0 +1,36 @@
+{
+  "form": "definition/1",
+  "name": "pwr/main-steam-isolation-valve/packing",
+  "means": "Rings of graphite round the stem, pressed down by a flange. They keep the steam in. Too tight, they hold the stem back.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Graphite, gland of stainless steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 23,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent", "range": 5 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 6000,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Mostly the steel of the gland, with the graphite.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["yoke"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Packing with its gland" } }
+}

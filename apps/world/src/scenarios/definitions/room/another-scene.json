@@ -1,0 +1,10 @@
+{
+  "form": "definition/1",
+  "name": "room/another-scene",
+  "means": "Is shown on a screen.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Another scene" },
+    "app": { "means": "Program", "sort": "text" },
+    "item": { "means": "Scene", "sort": "text" }
+  }
+}

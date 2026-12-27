@@ -1,0 +1,378 @@
+{
+  "form": "definition/1",
+  "name": "machine/tipper-truck",
+  "means": "Carries gravel and crushed rock from a quarry or a pit to a building site, a road or a plant, on public roads, and tips it over its tail.",
+  "properties": {
+    "make": {
+      "means": "Make",
+      "is": "Grovberg",
+      "known": { "class": "decided", "evidence": "A fictional make and model that stands in for the real ones.", "made": "agent" }
+    },
+    "model": {
+      "means": "Model",
+      "is": "ROY-320",
+      "known": {
+        "class": "decided",
+        "evidence": "ROY stands for Road Or Yard: it works on both. 320 is the weight it may have on the road, 32.0 t. A fictional make and model that stands in for the real ones.",
+        "made": "agent"
+      }
+    },
+    "drawn": {
+      "means": "What is drawn",
+      "is": "Outline, axles, pins and wheels by the sources; the look of the cab, the body and all that is on them is our own. Pipes, cables and the inside of the engine are not drawn.",
+      "known": { "class": "decided", "evidence": "What the sources do not show is drawn as such trucks usually look.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Weight, empty, without driver",
+      "is": 15100,
+      "unit": "kg",
+      "known": {
+        "class": "document",
+        "evidence": "[3] A registered truck of this kind with a body of this kind: 15,140 kg. The bare chassis weighs 9,545 kg, give or take 3 %, without fuel [1].",
+        "made": "agent",
+        "range": 300
+      }
+    },
+    "gross-limit": {
+      "means": "Highest weight on the road",
+      "is": 32000,
+      "unit": "kg",
+      "known": {
+        "class": "document",
+        "evidence": "[4] Norwegian rule for a truck with four axles. The truck itself is built for more: 35 t [1] to 44 t [3], off the road.",
+        "made": "agent"
+      }
+    },
+    "payload": {
+      "means": "Load on the road, at most",
+      "is": 16800,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "32,000 less 15,100, less 75 for the driver, rounded down. As the registered truck [3].", "made": "agent" }
+    },
+    "body-volume": {
+      "means": "Body, level full",
+      "is": 13.8,
+      "unit": "m3",
+      "known": { "class": "computed", "evidence": "5.8 by 2.38 by 1.0 m. Another of the kind is listed with 14.8 [3].", "made": "agent" }
+    },
+    "length": { "means": "Length", "is": 8.71, "unit": "m", "known": { "class": "document", "evidence": "[3] The registered truck.", "made": "agent" } },
+    "width": {
+      "means": "Width",
+      "is": 2.55,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] The body outside, and the most the road allows.", "made": "agent" }
+    },
+    "height": {
+      "means": "Height, body down",
+      "is": 3.13,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] The roof of the day cab, 3,132 mm, unladen.", "made": "agent", "range": 0.05 }
+    },
+    "height-raised": {
+      "means": "Height, body fully up",
+      "is": 6.5,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "The front wall, 5.4 m from the hinge and half a metre higher than the sides, turned by 50 degrees. Power lines and roofs are the danger.",
+        "made": "agent",
+        "range": 0.3
+      }
+    },
+    "turning-circle": {
+      "means": "Turning circle between kerbs",
+      "is": 14.5,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] For this wheelbase; between walls 16.0. The maker says that it is worked out, not measured.", "made": "agent" }
+    },
+    "top-speed": {
+      "means": "Top speed",
+      "is": 80,
+      "unit": "km/h",
+      "known": { "class": "document", "evidence": "[4] The law's limit for a truck of this weight. A limiter holds it.", "made": "agent" }
+    },
+    "power": {
+      "means": "Engine power",
+      "is": 405,
+      "unit": "kW",
+      "known": { "class": "document", "evidence": "[3] The registered truck. The chassis is sold with engines up to 412 kW [1].", "made": "agent" }
+    },
+    "engine-brake": {
+      "means": "Engine brake, at most",
+      "is": 340,
+      "unit": "kW",
+      "known": { "class": "document", "evidence": "[5] At 2,300 rpm. A retarder, which this one does not have, gives up to 440.", "made": "agent" }
+    },
+    "tip-angle": {
+      "means": "Body fully up",
+      "is": 50,
+      "unit": "deg",
+      "limits": [47, 53],
+      "known": {
+        "class": "assumed",
+        "evidence": "No maker of such bodies publishes it. 45 to 50 degrees are usual behind a front cylinder.",
+        "made": "agent",
+        "range": 3
+      }
+    },
+    "raise-time": {
+      "means": "Time to raise the body",
+      "is": 30,
+      "unit": "s",
+      "limits": [27, 35],
+      "known": { "class": "decided", "evidence": "[6] Front cylinders of this class are listed with 27 to 35 s.", "made": "agent" }
+    },
+    "lower-time": {
+      "means": "Time to lower the body",
+      "is": 20,
+      "unit": "s",
+      "limits": [15, 24],
+      "known": { "class": "decided", "evidence": "[6] Listed with 15 to 35 s; with the usual pumps, 15 to 24.", "made": "agent" }
+    },
+    "wheelbase": {
+      "means": "From the front axle to the first driven one",
+      "is": 3.4,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] Stated on the sheet for this chassis.", "made": "agent" }
+    },
+    "axle-gap": {
+      "means": "Between the two driven axles",
+      "is": 1.37,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] Stated on the sheet for this chassis.", "made": "agent" }
+    },
+    "last-axle-gap": {
+      "means": "From the second driven axle to the last one",
+      "is": 1.38,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] Stated on the sheet for this chassis.", "made": "agent" }
+    },
+    "front-overhang": {
+      "means": "From the front axle to the bumper",
+      "is": 1.52,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] Stated on the sheet for this chassis.", "made": "agent" }
+    },
+    "front-axle-load": {
+      "means": "Of the empty weight, on the front axle, last axle down",
+      "is": 6400,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "Own sum: 4,635 kg of the bare chassis [1], 0.8 t of the body, 0.5 of the front cylinder with its oil tank and 0.4 of driver, fuel and brackets. Rounded up.",
+        "made": "agent",
+        "range": 400
+      }
+    },
+    "load-point": {
+      "means": "Behind the first driven axle: where the three rear axles together carry",
+      "is": 1.259,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] The maker's theoretical wheelbase of 4,659 mm less 3,400.", "made": "agent" }
+    },
+    "load-middle": {
+      "means": "Behind the first driven axle: where the middle of a legal load may lie",
+      "is": [0.483, 1.002],
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] For its own weights and an evenly spread load.", "made": "agent" }
+    },
+    "front-axle-limit": {
+      "means": "Front axle, at most on the road",
+      "is": 9000,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[3] The registered truck. The chassis is sold with 7.5 to 10 t [1].", "made": "agent" }
+    },
+    "rear-axles-limit": {
+      "means": "The three rear axles together, at most on the road",
+      "is": 24000,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[4] That the rule for three axles close together is meant for this layout is our reading.", "made": "agent" }
+    },
+    "track": {
+      "means": "Between the front wheels, middle to middle",
+      "is": 2.06,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Own estimate: 2.37 m over the tyres less one tyre of 0.315. The last axle the same.", "made": "agent", "range": 0.03 }
+    },
+    "rear-track": {
+      "means": "Between the twin wheels of a driven axle, middle to middle",
+      "is": 1.84,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Own estimate: usual for twin wheels within 2.50 m.", "made": "agent", "range": 0.03 }
+    },
+    "tyre-width": { "means": "Width of a tyre", "is": 0.315, "unit": "m", "known": { "class": "document", "evidence": "[1] 315/80 R22.5 on every axle.", "made": "agent" } },
+    "tyre-radius": {
+      "means": "Middle of a wheel to the tread, not loaded",
+      "is": 0.538,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "Half of 22.5 inches and 80 % of 315 mm.", "made": "agent" }
+    },
+    "axle-height": {
+      "means": "Middle of the wheels above the ground",
+      "is": 0.505,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Own estimate: the loaded tyre gives some 33 mm.", "made": "agent", "range": 0.015 }
+    },
+    "last-axle-locks": {
+      "means": "Above this speed the last axle no longer steers",
+      "is": 38,
+      "unit": "km/h",
+      "known": { "class": "document", "evidence": "[5] Stated on the page.", "made": "agent" }
+    },
+    "body-length": {
+      "means": "Body, inside: long",
+      "is": 5.8,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[3] Trucks of the kind are listed with 5.6 to 5.8 m.", "made": "agent", "range": 0.2 }
+    },
+    "body-width": { "means": "Body, inside: wide", "is": 2.38, "unit": "m", "known": { "class": "document", "evidence": "[2] Stated on the sheet.", "made": "agent" } },
+    "body-side": {
+      "means": "Body, inside: height of its sides",
+      "is": 1,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "[2] Made from 0.9 to 1.4 m.", "made": "agent" }
+    },
+    "body-front": {
+      "means": "Inside of the body's front wall, ahead of the middle between the driven axles",
+      "is": 2.9,
+      "unit": "m",
+      "known": {
+        "class": "decided",
+        "evidence": "So that the cylinder has room behind the cab and the middle of the load lies where the maker wants it.",
+        "made": "agent",
+        "range": 0.1
+      }
+    },
+    "floor-height": {
+      "means": "Body's floor above the ground",
+      "is": 1.41,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "1,064 mm to the top of the frame [1] and 340 from there to the floor plate [2], with the plate.",
+        "made": "agent",
+        "range": 0.03
+      }
+    },
+    "side-height": {
+      "means": "Top of the body's sides above the ground",
+      "is": 2.41,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "The floor and a side of 1.0 m. A loader that dumps at 3.22 m clears it by 0.8.", "made": "agent", "range": 0.03 }
+    },
+    "tailgate-height": {
+      "means": "Height of the tailgate",
+      "is": 0.4,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] It opens by itself as the body rises, and stops when it lies in line with the floor.", "made": "agent" }
+    },
+    "frame-height": {
+      "means": "Top of the frame above the ground",
+      "is": 1.064,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] Stated on the sheet for this chassis.", "made": "agent" }
+    },
+    "hinge-behind": {
+      "means": "Hinge of the body, behind the middle between the driven axles",
+      "is": 2.45,
+      "unit": "m",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own estimate: 0.45 m ahead of the floor's end, behind the last axle. No sheet states it.",
+        "made": "agent",
+        "range": 0.1
+      }
+    },
+    "hinge-height": {
+      "means": "Hinge of the body above the ground",
+      "is": 1.15,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Own estimate: just above the frame.", "made": "agent", "range": 0.05 }
+    },
+    "eye-height": {
+      "means": "Driver's eye above the ground",
+      "is": 2.6,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Own estimate from the cab's outline. Not published.", "made": "agent", "range": 0.15 }
+    },
+    "gears": {
+      "means": "Gears",
+      "is": 12,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[1] They change by themselves; the run does not show them.", "made": "agent" }
+    },
+    "mass-beside-parts": {
+      "means": "Not among the parts: fuel, oil, water",
+      "is": 280,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "What is left of the empty weight.", "made": "agent" }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Tipper truck" },
+    "direction": { "means": "Direction: forward, neutral, reverse.", "sort": "text", "one of": ["forward", "neutral", "reverse"] },
+    "parking-brake": { "means": "Parking brake: on, off.", "sort": "text", "one of": ["on", "off"] },
+    "tip": { "means": "Tip: on, off.", "sort": "text", "one of": ["on", "off"] },
+    "lower": { "means": "Lower: on, off.", "sort": "text", "one of": ["on", "off"] },
+    "last-axle": { "means": "Last axle: auto (Lifts when empty), down.", "sort": "text", "one of": ["auto", "down"] },
+    "engine": { "means": "Engine: off (Engine off), on (Runs).", "sort": "text", "one of": ["off", "on"] }
+  },
+  "variables": {
+    "speed": { "means": "Speed", "sort": "number", "unit": "km/h" },
+    "load": { "means": "Load in the body", "sort": "number", "unit": "t" },
+    "gross": { "means": "Whole truck", "sort": "number", "unit": "t" },
+    "angle": { "means": "Body angle", "sort": "number", "unit": "deg" },
+    "lean": { "means": "Lean to the side", "sort": "number", "unit": "deg" },
+    "front": { "means": "On the front axle, about", "sort": "number", "unit": "t" },
+    "rear": { "means": "On the rear axles, about", "sort": "number", "unit": "t" },
+    "tipped": { "means": "Tipped", "sort": "number", "unit": "t" },
+    "spill": { "means": "Stone spilt beside the body", "sort": "number", "unit": "t" },
+    "touches": { "means": "Touched the wall", "sort": "number", "unit": "count" },
+    "gear": { "means": "Direction, below nought in reverse", "sort": "number", "unit": "1" },
+    "danger": { "means": "Of what makes it fall over, how much is there", "sort": "number", "unit": "1" },
+    "followed": { "means": "Left wheel of the last axle", "sort": "number", "unit": "deg" },
+    "tips": { "means": "Body", "sort": "number", "unit": "deg" },
+    "leaned": { "means": "Lean on the springs", "sort": "number", "unit": "deg" },
+    "lifted": { "means": "Last axle, lifted", "sort": "number", "unit": "m" },
+    "wheel-left": { "means": "Left wheels, in turn", "sort": "number" },
+    "wheel-right": { "means": "Right wheels, in turn", "sort": "number" },
+    "beat": { "means": "Cylinders that fire in a second", "sort": "number", "unit": "Hz" },
+    "effort": { "means": "How hard the engine works, of what it can", "sort": "number", "unit": "1" },
+    "slip": { "means": "Tyres run on the ground", "sort": "number", "unit": "m/s" },
+    "stirs": { "means": "Stone that runs out", "sort": "number", "unit": "kg/s" },
+    "steer": { "means": "Steering wheel", "sort": "number", "unit": "1" },
+    "body": { "means": "Body lever", "sort": "number", "unit": "1" },
+    "throttle": { "means": "Accelerator", "sort": "number", "unit": "1" },
+    "brake": { "means": "Brake", "sort": "number", "unit": "1" },
+    "horn": { "means": "Horn", "sort": "number", "unit": "1" },
+    "go": { "means": "Go", "sort": "number", "unit": "1" },
+    "turn": { "means": "Turn", "sort": "number", "unit": "1" }
+  },
+  "actions": {
+    "move the levers": {
+      "means": "Holds each lever that is named where it is said, until it is said again.",
+      "with": {
+        "steer": { "means": "Steering wheel: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] },
+        "body": { "means": "Body lever: -1 is Lower, 1 is Raise.", "sort": "number", "limits": [-1, 1] },
+        "throttle": { "means": "Accelerator: 0 is let go, 1 is Down.", "sort": "number", "limits": [0, 1] },
+        "brake": { "means": "Brake: 0 is let go, 1 is Down.", "sort": "number", "limits": [0, 1] },
+        "horn": { "means": "Horn: 0 is let go, 1 is On.", "sort": "number", "limits": [0, 1] },
+        "go": { "means": "Go: -1 is Back, 1 is Forward.", "sort": "number", "limits": [-1, 1] },
+        "turn": { "means": "Turn: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] }
+      }
+    }
+  },
+  "contains": {
+    "cab": { "of": "machine/tipper-truck/cab" },
+    "frame": { "of": "machine/tipper-truck/frame" },
+    "engine": { "of": "machine/tipper-truck/engine" },
+    "fuel-tank": { "of": "machine/tipper-truck/fuel-tank" },
+    "tipper-body": { "of": "machine/tipper-truck/tipper-body" },
+    "tailgate": { "of": "machine/tipper-truck/tailgate" },
+    "tipping-cylinder": { "of": "machine/tipper-truck/tipping-cylinder" },
+    "front-axle": { "of": "machine/tipper-truck/front-axle" },
+    "driven-axles": { "of": "machine/tipper-truck/driven-axles" },
+    "last-axle": { "of": "machine/tipper-truck/last-axle" },
+    "wheel": { "of": "machine/tipper-truck/wheel" }
+  }
+}

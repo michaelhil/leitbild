@@ -1,0 +1,10 @@
+{
+  "form": "definition/1",
+  "name": "machine/belt-conveyor/tail-guard",
+  "means": "Mesh that reaches well past the place where the belt runs onto the drum, so that a hand does not get there. It comes off only when the drive is locked off.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel mesh", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Tail guard" } }
+}

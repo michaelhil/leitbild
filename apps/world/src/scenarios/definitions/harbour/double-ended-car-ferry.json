@@ -1,0 +1,395 @@
+{
+  "form": "definition/1",
+  "name": "harbour/double-ended-car-ferry",
+  "means": "Carries cars, lorries and people across a sheltered strait, half an hour each way, all day. Cars drive on at one end and off at the other. It runs on its battery, charged at the quay while it loads.",
+  "properties": {
+    "make": {
+      "means": "Make",
+      "is": "Grovberg",
+      "known": { "class": "decided", "evidence": "A fictional make and model that stands in for the real ones.", "made": "agent" }
+    },
+    "model": {
+      "means": "Model",
+      "is": "SUND 140",
+      "known": {
+        "class": "decided",
+        "evidence": "Sund is Norwegian for a strait. 140 is its length in metres, rounded. A fictional make and model that stands in for the real ones.",
+        "made": "agent"
+      }
+    },
+    "drawn": {
+      "means": "What is drawn",
+      "is": "The outline over the water, the decks, the houses and the masts by the sizes of real ones, scaled from photographs. What is under the water, the walls inside the hull, the places of the lamps and all that is in the wheelhouse are our own. Machines inside are plain bodies. Colours and marks are our own, and it bears no name.",
+      "known": { "class": "decided", "evidence": "Own choice.", "made": "agent" }
+    },
+    "length": {
+      "means": "Length over all",
+      "is": 142.9,
+      "unit": "m",
+      "known": {
+        "class": "document",
+        "evidence": "[1] Of a sister of 2016. The electric one is printed with 143.24 m [9] [10], and with 143 and 144 m [3] [2].",
+        "made": "agent"
+      }
+    },
+    "length-between-perpendiculars": {
+      "means": "Length that counts in sums of the hull",
+      "is": 133.6,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[13] One page has 137.2 m [4].", "made": "agent" }
+    },
+    "width": {
+      "means": "Breadth of the hull",
+      "is": 20.7,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] [3] Moulded: without plate and ledges.", "made": "agent" }
+    },
+    "width-over-ledges": {
+      "means": "Breadth over the rubbing ledges",
+      "is": 21,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[4] As printed there.", "made": "agent" }
+    },
+    "depth": {
+      "means": "From the keel to the car deck",
+      "is": 7.15,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] [3] [5] Moulded depth to the main deck, which is the car deck.", "made": "agent" }
+    },
+    "draught": {
+      "means": "Draught it is designed for",
+      "is": 4.5,
+      "unit": "m",
+      "known": {
+        "class": "document",
+        "evidence": "[5] About 4.5 m in summer. A ferry register has 4.62 m for the electric one. Empty, the drawn form floats at about 3.8 m.",
+        "made": "agent"
+      }
+    },
+    "deepest-draught": { "means": "Deepest draught the hull is built for", "is": 5, "unit": "m", "known": { "class": "document", "evidence": "[1] [3]", "made": "agent" } },
+    "car-deck-height": {
+      "means": "Car deck over the water, at 4.5 m draught",
+      "is": 2.65,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "Own sum: 7.15 m less 4.5 m. Empty, it lies about 0.7 m higher, at 3.35 m.", "made": "agent" }
+    },
+    "air-draught": {
+      "means": "Top of the highest mast over the water, at 4.5 m draught",
+      "is": 29.5,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Scaled from a photograph [11]. No page gives it. Empty, it stands about 0.6 m higher.", "made": "agent", "range": 1.5 }
+    },
+    "gross-tonnage": {
+      "means": "Gross tonnage, a measure of all its closed rooms",
+      "is": 7911,
+      "unit": "1",
+      "known": { "class": "document", "evidence": "[3] [10] 7,865 and 7,870 are also printed.", "made": "agent" }
+    },
+    "deadweight": {
+      "means": "What it may carry: cars, people, stores",
+      "is": 1350,
+      "unit": "t",
+      "known": {
+        "class": "document",
+        "evidence": "[3] [10] [13] The builder's sheet has 1,780 t beside the deepest draught [1]. That the 1,350 t belong to the draught of 4.5 m is our assumption.",
+        "made": "agent"
+      }
+    },
+    "displacement": {
+      "means": "Weight of the water it pushes away at 4.5 m draught",
+      "is": 4960000,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "Own sum over the form as it is drawn, which is our own: 4,839 m³ of sea water of 1,025 kg/m³. Not published.",
+        "made": "agent",
+        "range": 600000
+      }
+    },
+    "mass": {
+      "means": "Weight of the empty ship",
+      "is": 3610,
+      "unit": "t",
+      "known": {
+        "class": "computed",
+        "evidence": "Own sum: what it pushes away less what it may carry. Not published. A press report of nearly 2,000 t is not used: no hull of this size is that light.",
+        "made": "agent",
+        "range": 600
+      }
+    },
+    "fullness": {
+      "means": "Share of its block of length, breadth and draught that the hull fills",
+      "is": 0.39,
+      "unit": "1",
+      "known": {
+        "class": "computed",
+        "evidence": "Own sum over the drawn form. A double-ended ferry of 111 m publishes 0.36 [12]; that such ferries lie between 0.30 and 0.40 is our own band.",
+        "made": "agent",
+        "range": 0.04
+      }
+    },
+    "waterplane": {
+      "means": "Area of the waterline",
+      "is": 2086,
+      "unit": "m2",
+      "known": { "class": "computed", "evidence": "Own sum over the drawn form at this draught: 21.4 t sink it 1 cm.", "made": "agent", "range": 150 }
+    },
+    "cars": {
+      "means": "Cars",
+      "is": 200,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[2] [3] [9] The builder's sheet has 202 [1].", "made": "agent" }
+    },
+    "lorries": {
+      "means": "Lorries with trailers, in place of the cars",
+      "is": 24,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[4] [10] The builder's sheet has at least 18 [1].", "made": "agent" }
+    },
+    "people": { "means": "People", "is": 600, "unit": "count", "known": { "class": "document", "evidence": "[1] [2] [3]", "made": "agent" } },
+    "evacuation": {
+      "means": "People its escape chutes and rafts take",
+      "is": 900,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[9] As printed there.", "made": "agent" }
+    },
+    "car-deck-length": { "means": "Car deck length", "is": 139.2, "unit": "m", "known": { "class": "document", "evidence": "[1] As printed there.", "made": "agent" } },
+    "clear-height": {
+      "means": "Clear height over the car deck",
+      "is": 5,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[4] [13] The sign over the end says so too [14].", "made": "agent" }
+    },
+    "drive-on-width": { "means": "Width of the way on and off at each end", "is": 12, "unit": "m", "known": { "class": "document", "evidence": "[4] [13]", "made": "agent" } },
+    "lanes": {
+      "means": "Lanes",
+      "is": 7,
+      "unit": "count",
+      "known": {
+        "class": "document",
+        "evidence": "[13] The marks on the deck in photographs agree: four on one side of a solid line and three on the other [6].",
+        "made": "agent"
+      }
+    },
+    "lane-width": {
+      "means": "Width of a lane",
+      "is": 2.5,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Own: not published. Seven such lanes fit between the frames beside a stair casing.", "made": "agent", "range": 0.2 }
+    },
+    "lane-length": {
+      "means": "Length of all lanes together",
+      "is": 892,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "Own sum: four lanes of 136 m and three of 116 m. 4.46 m for each of 200 cars.", "made": "agent", "range": 30 }
+    },
+    "axle-load": {
+      "means": "Heaviest axle",
+      "is": 15,
+      "unit": "t",
+      "known": { "class": "document", "evidence": "[14] The sign on the ship, read from a photograph.", "made": "agent" }
+    },
+    "thrusters": {
+      "means": "Thrusters, one under each end on the middle line",
+      "is": 2,
+      "unit": "count",
+      "known": {
+        "class": "document",
+        "evidence": "[1] [2] Each turns all the way round under the hull. Its propeller pulls, ahead of the leg [7], and its blades turn on the hub [1].",
+        "made": "agent"
+      }
+    },
+    "thruster-power": { "means": "Power of each thruster's motor", "is": 2250, "unit": "kW", "known": { "class": "document", "evidence": "[1] [2]", "made": "agent" } },
+    "power": { "means": "Power of both together", "is": 4500, "unit": "kW", "known": { "class": "computed", "evidence": "Own sum.", "made": "agent" } },
+    "thruster-pull": {
+      "means": "Pull of each thruster at rest, any way",
+      "is": 250,
+      "unit": "kN",
+      "known": {
+        "class": "computed",
+        "evidence": "Own sum: 2,250 kW on a propeller of 2.6 m could pull 380 kN at rest if nothing were lost; two thirds of it is ordinary for one without a ring round it. Makers give 130 to 165 N for each kW of thrusters with a ring; this is 111. This ship's is not published.",
+        "made": "agent",
+        "range": 50
+      }
+    },
+    "thruster-place": {
+      "means": "Thrusters from the middle, ahead and astern",
+      "is": 60.6,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Scaled from the builder's small plan [6]: about 9 m inboard of the car deck's end.", "made": "agent", "range": 1 }
+    },
+    "propeller-diameter": {
+      "means": "Propeller, across",
+      "is": 2.6,
+      "unit": "m",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own: this ship's is not published. The maker allows 2.3 to 2.8 m for this size of thruster [7].",
+        "made": "agent",
+        "range": 0.3
+      }
+    },
+    "reversal-time": {
+      "means": "From full ahead to full astern",
+      "is": 15,
+      "unit": "s",
+      "known": {
+        "class": "computed",
+        "evidence": "Own sum: a thruster turns half round at 2 turns a minute. Turning its blades instead may be quicker; this ship's is not published.",
+        "made": "agent",
+        "range": 4
+      }
+    },
+    "steering-rate": {
+      "means": "How fast a thruster turns round",
+      "is": 2,
+      "unit": "rpm",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own: 12 degrees a second is usual for thrusters of this size. This ship's is not published.",
+        "made": "agent",
+        "range": 0.5
+      }
+    },
+    "battery": {
+      "means": "Battery",
+      "is": 4300,
+      "unit": "kWh",
+      "known": { "class": "document", "evidence": "[9] [10] 4,000 kWh and more than 4,000 are also printed [2] [3].", "made": "agent" }
+    },
+    "battery-mass": { "means": "Weight of the battery", "is": 48, "unit": "t", "known": { "class": "document", "evidence": "[15] As printed there.", "made": "agent" } },
+    "charging-power": {
+      "means": "Charging at the quay, at most",
+      "is": 7.2,
+      "unit": "MW",
+      "known": {
+        "class": "document",
+        "evidence": "[9] Through a hatch in either side, by the plug of a tower on the quay that connects by itself in 15 seconds [8]. The tower's maker and one page give 9 MW [8] [2].",
+        "made": "agent"
+      }
+    },
+    "charging-time": {
+      "means": "Connected at each call",
+      "is": 10,
+      "unit": "min",
+      "known": { "class": "document", "evidence": "[15] 10 to 13 minutes.", "made": "agent", "range": 3 }
+    },
+    "generator-sets": {
+      "means": "Diesel generator sets in reserve, two at each end",
+      "is": 4,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[2] [3] [9] That two stand at each end is read from one page [2].", "made": "agent" }
+    },
+    "generator-power": { "means": "Power of each generator set", "is": 1100, "unit": "kW", "known": { "class": "document", "evidence": "[2] As printed there.", "made": "agent" } },
+    "service-speed": { "means": "Speed in service (13.5 knots)", "is": 25, "unit": "km/h", "known": { "class": "document", "evidence": "[1] Of the sisters.", "made": "agent" } },
+    "top-speed": {
+      "means": "Top speed (15 knots)",
+      "is": 27.8,
+      "unit": "km/h",
+      "known": {
+        "class": "decided",
+        "evidence": "[9] has up to 15 knots for the electric one and calls it service speed; for a sister [1] has more than 18. That 15 is the most this one makes is our choice.",
+        "made": "agent",
+        "range": 3
+      }
+    },
+    "crossing": {
+      "means": "The crossing it is built for",
+      "is": 10.5,
+      "unit": "km",
+      "known": { "class": "decided", "evidence": "10, 10.5 and 10.8 km are printed; [16] has 10.8.", "made": "agent", "range": 0.4 }
+    },
+    "crossing-time": { "means": "Time for the crossing", "is": 30, "unit": "min", "known": { "class": "document", "evidence": "[16] About half an hour.", "made": "agent" } },
+    "tactical-diameter": {
+      "means": "Tactical diameter: how far to the side it has come when it has turned half round, at service speed with both thrusters hard over",
+      "sort": "number",
+      "unit": "m"
+    },
+    "track-reach": { "means": "Track reach: the way it runs on in a full stop from service speed", "sort": "number", "unit": "m" },
+    "steering-places": {
+      "means": "Steering places, back to back; the one that looks ahead is used",
+      "is": 2,
+      "unit": "count",
+      "known": {
+        "class": "document",
+        "evidence": "[6] A photograph of a sister's wheelhouse. Which hand holds which thruster's lever is our own, borrowed from a smaller ferry.",
+        "made": "agent"
+      }
+    },
+    "eye-height": {
+      "means": "Eye of a seated officer over the water, at 4.5 m draught",
+      "is": 21.6,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Own: 1.5 m over a wheelhouse floor scaled from a photograph [11]. No page gives it.", "made": "agent", "range": 0.5 }
+    },
+    "rescue-boat-length": {
+      "means": "Rescue boat",
+      "is": 6.15,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] One, under a davit with one arm, on the saloon's deck [6].", "made": "agent" }
+    },
+    "mass-beside-parts": {
+      "means": "Not among the parts: cables, pipes, lining, furniture, escape chutes and rafts, anchors, paint, water and oil on board",
+      "is": 350,
+      "unit": "t",
+      "known": { "class": "assumed", "evidence": "Own estimate, a tenth of the empty ship.", "made": "agent" }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Double-ended car ferry" },
+    "steers": {
+      "means": "Who steers: hand (By hand), orders (By orders), steady (Steady as she goes), stop.",
+      "sort": "text",
+      "one of": ["hand", "orders", "steady", "stop"]
+    }
+  },
+  "variables": {
+    "knots": { "means": "Speed through the water, in kn", "sort": "number" },
+    "heading": { "means": "Heading", "sort": "number", "unit": "deg" },
+    "course": { "means": "Ordered course", "sort": "number", "unit": "deg" },
+    "ordered": { "means": "Ordered speed, in kn", "sort": "number" },
+    "swing": { "means": "Rate of turn, to starboard, in °/min", "sort": "number" },
+    "helm": { "means": "Helm, to starboard", "sort": "number", "unit": "%" },
+    "thrust": { "means": "Thrust of the engine, ahead", "sort": "number", "unit": "%" },
+    "mark": { "means": "To the next mark", "sort": "number", "unit": "m" },
+    "mark-bearing": { "means": "Bearing of the next mark", "sort": "number", "unit": "deg" },
+    "quay": { "means": "Off the quay", "sort": "number", "unit": "m" },
+    "touches": { "means": "Touched the quay", "sort": "number", "unit": "count" },
+    "screw": { "means": "Screw", "sort": "number", "unit": "rpm" },
+    "steer": { "means": "Helm", "sort": "number", "unit": "1" },
+    "ahead": { "means": "Thrust handle (it stays)", "sort": "number", "unit": "1" },
+    "go": { "means": "Ordered speed", "sort": "number", "unit": "1" },
+    "turn": { "means": "Ordered course", "sort": "number", "unit": "1" }
+  },
+  "actions": {
+    "move the levers": {
+      "means": "Holds each lever that is named where it is said, until it is said again.",
+      "with": {
+        "steer": { "means": "Helm: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] },
+        "ahead": { "means": "Thrust handle (it stays): -1 is Astern, 1 is Ahead.", "sort": "number", "limits": [-1, 1] },
+        "go": { "means": "Ordered speed: -1 is Slower, 1 is Faster.", "sort": "number", "limits": [-1, 1] },
+        "turn": { "means": "Ordered course: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] }
+      }
+    }
+  },
+  "contains": {
+    "hull": { "of": "harbour/double-ended-car-ferry/hull", "parameters": { "label": "Hull" } },
+    "machinery": { "of": "harbour/double-ended-car-ferry/machinery", "parameters": { "label": "Machinery inside the hull" } },
+    "car-deck": { "of": "harbour/double-ended-car-ferry/car-deck", "parameters": { "label": "Car deck" } },
+    "superstructure": { "of": "harbour/double-ended-car-ferry/superstructure", "parameters": { "label": "Sun deck, saloon and crew house" } },
+    "wheelhouse": { "of": "harbour/double-ended-car-ferry/wheelhouse", "parameters": { "label": "Wheelhouse" } },
+    "bridge": { "of": "harbour/double-ended-car-ferry/steering-places", "parameters": { "label": "Steering places" } },
+    "thruster-1": { "of": "harbour/double-ended-car-ferry/thruster", "parameters": { "label": "Thruster 1, under end 1" } },
+    "thruster-2": { "of": "harbour/double-ended-car-ferry/thruster", "parameters": { "label": "Thruster 2, under end 2" } },
+    "propeller-1": { "of": "harbour/double-ended-car-ferry/propeller", "parameters": { "label": "Propeller of thruster 1" } },
+    "propeller-2": { "of": "harbour/double-ended-car-ferry/propeller", "parameters": { "label": "Propeller of thruster 2" } },
+    "gate-1": { "of": "harbour/double-ended-car-ferry/gate", "parameters": { "label": "Gate of end 1" } },
+    "gate-2": { "of": "harbour/double-ended-car-ferry/gate", "parameters": { "label": "Gate of end 2" } },
+    "flap-1": { "of": "harbour/double-ended-car-ferry/drop-flap", "parameters": { "label": "Drop flap of end 1" } },
+    "flap-2": { "of": "harbour/double-ended-car-ferry/drop-flap", "parameters": { "label": "Drop flap of end 2" } },
+    "davit": { "of": "harbour/double-ended-car-ferry/davit", "parameters": { "label": "Davit of the rescue boat" } },
+    "rescue-boat": { "of": "harbour/double-ended-car-ferry/rescue-boat", "parameters": { "label": "Rescue boat" } },
+    "charging-hatch-port": { "of": "harbour/double-ended-car-ferry/charging-hatch", "parameters": { "label": "Charging hatch, boat side" } },
+    "charging-hatch-starboard": { "of": "harbour/double-ended-car-ferry/charging-hatch", "parameters": { "label": "Charging hatch, funnel side" } }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "form": "definition/1",
+  "name": "pwr/main-steam-isolation-valve/yoke",
+  "means": "Carries the actuator above the bonnet and takes its push. Through its window one sees the stem, the only place where a person sees where the gate really is.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Cast steel", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 1050,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent", "range": 250 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["cylinder", "position-switches", "oil-unit", "terminal-box"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Yoke" } }
+}

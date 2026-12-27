@@ -1,0 +1,22 @@
+{
+  "form": "definition/1",
+  "name": "pwr/motor-operated-gate-valve/actuator",
+  "means": "Opens and shuts a valve by motor, and by hand when there is no power. It stops by itself when the valve has arrived or pushes too hard.",
+  "of": "pwr/valve-actuator",
+  "properties": {
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": [
+        "Breaker of the motor opened, locked and tagged",
+        "Pipe section shut off, drained, vented and tagged",
+        "Stem clamped",
+        "Checked dead at the terminals",
+        "Cables marked and off",
+        "Stem nut screwed out at the top",
+        "Match marks on housing and yoke"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Actuator" } }
+}

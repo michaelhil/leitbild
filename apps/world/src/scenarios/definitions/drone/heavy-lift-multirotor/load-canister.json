@@ -1,0 +1,53 @@
+{
+  "form": "definition/1",
+  "name": "drone/heavy-lift-multirotor/load-canister",
+  "means": "A long round container, closed against water, for medicine, blood, batteries or spare parts. A lid with a clamp ring at each end, two carrying handles. Opened by hand on the ground.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Dark plastic, aluminium clamp rings",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the stated 42.5 kg without batteries.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 5,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Empty, with its plate and two cradles. With the satellite aerial on board 23.9 kg go in.",
+        "made": "agent",
+        "range": 1.5
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 99,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "5 kg over the 50.3 l its closed shape holds as drawn; really it is hollow.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the stated 42.5 kg without batteries.",
+        "made": "agent"
+      }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Rotors still, canister steadied by two people", "Both levers of the canister open"],
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the stated 42.5 kg without batteries.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Supply canister" } }
+}

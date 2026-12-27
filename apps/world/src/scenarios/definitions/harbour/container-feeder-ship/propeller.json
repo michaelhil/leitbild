@@ -1,0 +1,15 @@
+{
+  "form": "definition/1",
+  "name": "harbour/container-feeder-ship/propeller",
+  "means": "Four blades whose pitch is set from the bridge, 4.9 m across. It turns one way at one speed; the pitch alone gives ahead, stop and astern. At zero pitch it still turns, and it shields the rudder from the flow.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Bronze", "known": { "class": "assumed", "evidence": "Own judgement, where no source is named.", "made": "agent" } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own judgement, where no source is named.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Propeller" } }
+}

@@ -1,0 +1,22 @@
+{
+  "form": "definition/1",
+  "name": "pwr/switchgear-cubicle/insulators",
+  "means": "Hold the bars away from the earthed steel: three posts carry the cable bars, and a plate with three rings lets the bus bars through to the next cubicle.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Epoxy resin", "known": { "class": "document", "evidence": "[1] p. 1/7.", "made": "agent" } },
+    "mass": { "means": "Mass", "is": 7, "unit": "kg", "known": { "class": "assumed", "evidence": "All of them together.", "made": "agent", "range": 3 } },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1900,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Epoxy resin filled with quartz.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Insulators" } }
+}

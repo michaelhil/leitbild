@@ -1,0 +1,109 @@
+{
+  "form": "definition/1",
+  "name": "pwr/diesel-injector",
+  "means": "Holds the fuel back until the pressure lifts a needle, then sprays it as mist into the cylinder. Its values here are those of railway engines of this family, rated lower than the set it sits in; ours may be set otherwise.",
+  "properties": {
+    "length": {
+      "means": "Length",
+      "is": 344,
+      "unit": "mm",
+      "known": { "class": "assumed", "evidence": "Not published; the drawn size, assumed.", "made": "agent", "range": 50 }
+    },
+    "diameter": {
+      "means": "Thickness of the body",
+      "is": 60,
+      "unit": "mm",
+      "known": { "class": "assumed", "evidence": "Not published; drawn size assumed.", "made": "agent", "range": 10 }
+    },
+    "mass": {
+      "means": "Mass as it is lifted out",
+      "is": 6,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "Not published; computed from the drawn size, which is assumed.", "made": "agent", "range": 1.5 }
+    },
+    "opening-pressure": {
+      "means": "Pressure that lifts the needle, lowest and highest",
+      "is": [31.4, 31.9],
+      "unit": "MPa",
+      "known": { "class": "document", "evidence": "[1] p. 5, section 1.2: 320 to 325 kgf/cm²; the same in [2] section 8.2.12.2.", "made": "agent" }
+    },
+    "closing-pressure": {
+      "means": "Pressure at which it closes again",
+      "is": 17.9,
+      "unit": "MPa",
+      "known": { "class": "document", "evidence": "[2] section 8.2.12.2 (no page numbers): 160 to 205 kgf/cm².", "made": "agent", "range": 2.2 }
+    },
+    "drop-test-pressure": {
+      "means": "Pressure of the drop test",
+      "is": 29.4,
+      "unit": "MPa",
+      "known": { "class": "document", "evidence": "[2] section 8.2.12.2 (no page numbers): 20 kgf/cm² below the opening pressure.", "made": "agent" }
+    },
+    "drop-test-time": {
+      "means": "Time in which no drop may form in that test",
+      "is": 15,
+      "unit": "s",
+      "known": { "class": "document", "evidence": "[2] section 8.2.12.2 (no page numbers).", "made": "agent" }
+    },
+    "leak-test-time": {
+      "means": "Shortest time for a fall from 24.5 to 19.6 MPa",
+      "is": 5,
+      "unit": "s",
+      "known": { "class": "document", "evidence": "[2] section 8.2.12.2 (no page numbers), on a bench without a pressure store; 10 s with one.", "made": "agent" }
+    },
+    "needle-lift": {
+      "means": "How far the needle lifts, least and most",
+      "is": [0.75, 0.8],
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[2] section 8.2.12.3 (no page numbers).", "made": "agent" }
+    },
+    "hole-count": {
+      "means": "Spray holes",
+      "is": 9,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[3] p. 1, all engines of the family but the one with 20 cylinders.", "made": "agent" }
+    },
+    "hole-diameter": {
+      "means": "Diameter of a spray hole",
+      "is": 0.4,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[3] p. 1, for engines with a mean pressure above 1.09 MPa.", "made": "agent" }
+    },
+    "tilt": { "means": "Tilt against the cylinder", "is": 30, "unit": "deg", "known": { "class": "document", "evidence": "[3] p. 1, degrees.", "made": "agent" } },
+    "flange-torque": {
+      "means": "Torque at the two nuts that hold it",
+      "is": 98,
+      "unit": "N.m",
+      "known": { "class": "document", "evidence": "[3] p. 1: 78.5 to 117 N·m.", "made": "agent", "range": 19.5 }
+    },
+    "life": {
+      "means": "Running hours for which the wear of its holes stays within the limit",
+      "is": 12500,
+      "unit": "h",
+      "known": { "class": "document", "evidence": "[3] p. 1: 10,000 to 15,000 h.", "made": "agent", "range": 2500 }
+    },
+    "before-running": {
+      "means": "Before it goes into the engine, in this order; the ring after the bench, whose clamp can nick it",
+      "is": ["Sprays as mist, with a clear chatter", "No drop in 15 seconds", "New ring on"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": { "means": "Must be off first", "sort": ["text"] },
+    "before-lifting": { "means": "Before it is lifted", "sort": ["text"] },
+    "before-refitting": { "means": "Before it goes back", "sort": ["text"] }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Diesel injector" } },
+  "contains": {
+    "body": { "of": "pwr/diesel-injector/body" },
+    "nozzle-body": { "of": "pwr/diesel-injector/nozzle-body" },
+    "nozzle-tip": { "of": "pwr/diesel-injector/nozzle-tip" },
+    "cap-nut": { "of": "pwr/diesel-injector/cap-nut" },
+    "spring": { "of": "pwr/diesel-injector/spring" },
+    "push-rod": { "of": "pwr/diesel-injector/push-rod" },
+    "spring-plate": { "of": "pwr/diesel-injector/spring-plate" },
+    "adjusting-screw": { "of": "pwr/diesel-injector/adjusting-screw" },
+    "closing-nut": { "of": "pwr/diesel-injector/closing-nut" },
+    "slot-filter": { "of": "pwr/diesel-injector/slot-filter" },
+    "sealing-ring": { "of": "pwr/diesel-injector/sealing-ring" },
+    "copper-washers": { "of": "pwr/diesel-injector/copper-washers" }
+  }
+}

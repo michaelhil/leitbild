@@ -1,0 +1,25 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-pool-vessel/core-barrel",
+  "means": "Parts the hot lead from the cold. Two thin shells with a still layer between them, because lead of 550 °C stands on one side and of 420 on the other. Eight ducts lead from it to the steam generators; the openings above the lead let the gas be the same on both sides.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Stainless steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 18700,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent", "range": 1900 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Core barrel" } }
+}

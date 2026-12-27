@@ -1,0 +1,45 @@
+{
+  "form": "definition/1",
+  "name": "lead/spiral-tube-steam-generator/head",
+  "means": "Closes the opening in the lid. The bundle, the collector and the shell hang on it. Under it hangs 0.15 m of insulation, level with the insulation under the lid: thin steel sheets with argon between them. The unit is held here and grows down when it gets warm. A little argon flows down the narrow gap between shell and lid and keeps the vapour of the lead out of it.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Stainless steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 640,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent", "range": 80 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["head-bolts"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "leaves-open": {
+      "means": "Leaves an opening when it is out",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": [
+        "All eight pumps switched off, no unit fed, and the air cooling carries the heat",
+        "Two feedwater valves and two steam valves shut, locked and proved",
+        "Held down until it hangs on the hook, for the lead pushes it up",
+        "Flask tight on the lid, filled with argon"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Head of the unit" } }
+}

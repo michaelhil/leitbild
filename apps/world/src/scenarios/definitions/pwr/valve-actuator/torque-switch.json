@@ -1,0 +1,41 @@
+{
+  "form": "definition/1",
+  "name": "pwr/valve-actuator/torque-switch",
+  "means": "Stops the motor when the worm has moved far enough against its springs. It does not act when the wheel is turned by hand.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Contacts on moulded plastic, dial with two pointers",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 1,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent", "range": 0.5 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1900,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Moulded plastic with contacts of brass.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["switch-cover"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Actuator locked off and checked dead", "Wires marked and off"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Torque switch" } }
+}

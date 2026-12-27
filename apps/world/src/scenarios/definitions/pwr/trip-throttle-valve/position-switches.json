@@ -1,0 +1,15 @@
+{
+  "form": "definition/1",
+  "name": "pwr/trip-throttle-valve/position-switches",
+  "means": "Tell the control room open or shut. They count the drive's turns, by hand wheel or motor: after a trip they still say open. They see neither the stem nor the latch.",
+  "of": "machine/machine-part",
+  "properties": {
+    "count": {
+      "means": "How many there are",
+      "is": 2,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Position switch" } }
+}

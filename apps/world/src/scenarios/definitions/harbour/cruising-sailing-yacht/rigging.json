@@ -1,0 +1,37 @@
+{
+  "form": "definition/1",
+  "name": "harbour/cruising-sailing-yacht/rigging",
+  "means": "Wires hold the mast: one ahead to the bow, which also carries the rolled headsail, one aft, and three to each side. The mainsheet holds the boom down and in.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Stainless steel wire, rope",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. The builder publishes the weight of the whole, of the keel and of the engine; the other parts' weights are ours, set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "mass": { "means": "Mass", "is": 50, "unit": "kg", "known": { "class": "assumed", "evidence": "With the gear that rolls the headsail.", "made": "agent" } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. The builder publishes the weight of the whole, of the keel and of the engine; the other parts' weights are ours, set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "No broken strand, pins secured.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. The builder publishes the weight of the whole, of the keel and of the engine; the other parts' weights are ours, set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Stays, shrouds and mainsheet" } }
+}

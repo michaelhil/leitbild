@@ -1,0 +1,30 @@
+{
+  "form": "definition/1",
+  "name": "pwr/recirculating-steam-generator/shell",
+  "means": "Holds the pressure of the steam and the water round the tubes. Narrow below, wide above, with a cone between.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Low-alloy steel plate or forgings, 77 mm thick below and 89 mm above",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 81000,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "Own build-up from the sizes stated here and from published elevations; a single part within about 30 %.",
+        "made": "agent",
+        "range": 15000
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Shell" } }
+}

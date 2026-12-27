@@ -1,0 +1,419 @@
+{
+  "form": "definition/1",
+  "name": "drone/first-person-view-drone",
+  "means": "Goes fast, low and into narrow places, with the pilot seeing through its one fixed camera as if sitting in it. Good for a quick look into a hall, a ravine or behind a hill, for racing and films, and for carrying a small parcel once. It is cheap, has no safety net, and is lost easily.",
+  "properties": {
+    "layout": {
+      "means": "How it is built",
+      "is": "Our own shape from published sizes: a flat cross of carbon arms, a narrow body of two plates on posts through which one can look, and a battery on top that is the biggest thing on it. Three long slots in the top plate, round arm ends, light grey printed parts. No shell, no legs: it stands on four rubber pads, and with a parcel it starts from two blocks.",
+      "known": {
+        "class": "decided",
+        "evidence": "Sizes follow [1] and [2]. Cut-outs, pads, cheeks and aerial are ours, so that it is nobody's product.",
+        "made": "agent"
+      }
+    },
+    "not-drawn": {
+      "means": "Belongs to it, and not drawn",
+      "is": [
+        "Goggles, hand controller, aerial on a mast",
+        "A satellite receiver: many have one, ours has none",
+        "A heat camera in place of the usual one",
+        "Solder joints and the small wires inside"
+      ],
+      "known": { "class": "decided", "evidence": "What is seen and touched at the start is drawn.", "made": "agent" }
+    },
+    "how-flown": {
+      "means": "How it is flown",
+      "is": "By lean. The right lever asks for a lean, the left one for push and turning. Let go, it levels out and coasts on for a long way: it has no brakes. To stop, it is leaned back. The quicker way of flying, in which it keeps any lean until told otherwise, is not shown here.",
+      "known": { "class": "decided", "evidence": "The easier of the two usual ways. Racing pilots use the other one.", "made": "agent" }
+    },
+    "length": {
+      "means": "Length over the propellers",
+      "is": 0.55,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "0.297 m between the motors along each side [1] and one propeller.", "made": "agent", "range": 0.01 }
+    },
+    "width": {
+      "means": "Width over the propellers",
+      "is": 0.55,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "As its length: the motors make a square.", "made": "agent", "range": 0.01 }
+    },
+    "height": {
+      "means": "Height with its aerial up",
+      "is": 0.19,
+      "unit": "m",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own estimate from pictures; 0.09 m to the top of the battery. The plates alone are 35 mm high [1].",
+        "made": "agent",
+        "range": 0.02
+      }
+    },
+    "motor-spacing": {
+      "means": "From motor to motor, corner to corner",
+      "is": 0.42,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] Others of this size have 0.39 to 0.45.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Weight ready to fly, without a load",
+      "is": 1.9,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "The sum of the parts. A sister machine is stated with 1.71 kg [3].", "made": "agent", "range": 0.1 }
+    },
+    "gross-mass": {
+      "means": "Highest weight at take-off",
+      "is": 4.4,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "1.9 and 2.5 kg. Published by nobody for this one.", "made": "agent", "range": 0.1 }
+    },
+    "payload": {
+      "means": "Parcel at most",
+      "is": 2.5,
+      "unit": "kg",
+      "known": { "class": "decided", "evidence": "1.5 to 2.5 kg is the maker's word for a sister machine [3]. Others claim 3 to 3.5.", "made": "agent" }
+    },
+    "battery-energy": {
+      "means": "Energy in the battery",
+      "is": 0.178,
+      "unit": "kWh",
+      "known": {
+        "class": "computed",
+        "evidence": "8 Ah, the size its maker names [3] [4], at 22.2 V. The maker's page of such a battery says the same 177.6 Wh [13].",
+        "made": "agent"
+      }
+    },
+    "time-empty": {
+      "means": "Time in the air, nothing carried",
+      "is": 35,
+      "unit": "min",
+      "known": {
+        "class": "decided",
+        "evidence": "The maker's 40 min, standing still with a battery of 8 Ah [4], belong to about 1.71 kg (860 g and that battery). Brought to our 1.9 kg: 40 x (1.71/1.9)^1.38 = 34.6. The same maker also says 25 min [1], 20 for a sister machine [3], and 26 for one of 1.91 kg whose battery it does not name [14].",
+        "made": "agent",
+        "range": 8
+      }
+    },
+    "time-empty-speed": {
+      "means": "Speed for that time",
+      "is": 0,
+      "unit": "m/s",
+      "known": { "class": "decided", "evidence": "Standing still, as the 40 min it comes from [4].", "made": "agent" }
+    },
+    "time-loaded": {
+      "means": "Time in the air with a parcel of 2.5 kg",
+      "is": 11,
+      "unit": "min",
+      "known": {
+        "class": "decided",
+        "evidence": "From the time without a load: 35 x (1.9/4.4)^1.38 = 11.0. Other sellers promise 7 to 10, seen in search extracts only. In print are 15 km at 67 km/h with 2.5 kg [5], so 13.4 min at 18.6 m/s: a figure the flight model will be held against, not an input.",
+        "made": "agent",
+        "range": 3
+      }
+    },
+    "time-loaded-mass": { "means": "Weight for that time", "is": 4.4, "unit": "kg", "known": { "class": "computed", "evidence": "1.9 and 2.5 kg.", "made": "agent" } },
+    "time-loaded-speed": {
+      "means": "Speed for that time",
+      "is": 0,
+      "unit": "m/s",
+      "known": { "class": "decided", "evidence": "Standing still, as the time without a load.", "made": "agent" }
+    },
+    "top-speed": {
+      "means": "Top speed",
+      "is": 38.9,
+      "unit": "m/s",
+      "known": { "class": "document", "evidence": "[1] 140 km/h, the maker's claim, without a load. Others of this kind 120 to 150.", "made": "agent" }
+    },
+    "top-speed-loaded": {
+      "means": "Flown at most with a parcel of 2.5 kg",
+      "is": 25,
+      "unit": "m/s",
+      "known": { "class": "assumed", "evidence": "Own choice of a limit, not of what the air allows. Looked for and not found.", "made": "agent", "range": 5 }
+    },
+    "parcel-size": {
+      "means": "Parcel: length, width, height",
+      "is": [0.2, 0.12, 0.1],
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Our own plain box, hung lengthwise under the belly.", "made": "agent" }
+    },
+    "cruise-speed": {
+      "means": "Speed on the way",
+      "is": 18.6,
+      "unit": "m/s",
+      "known": {
+        "class": "decided",
+        "evidence": "67 km/h with its load stands in a news report [5]; 50 to 70 were seen. Our choice until somebody has read that page a second time: it now refuses.",
+        "made": "agent"
+      }
+    },
+    "climb-speed": {
+      "means": "Climbs at most",
+      "is": 25,
+      "unit": "m/s",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own rough sum for a push of 100 N and 1.9 kg, so without a load; with the parcel much less. Looked for and not found.",
+        "made": "agent",
+        "range": 5
+      }
+    },
+    "sink-speed": {
+      "means": "Sinks at most",
+      "is": 8,
+      "unit": "m/s",
+      "known": { "class": "assumed", "evidence": "Own estimate: faster, it falls into its own air and shakes. Looked for and not found.", "made": "agent", "range": 3 }
+    },
+    "touch-speed": {
+      "means": "Hardest landing it takes",
+      "is": 2,
+      "unit": "m/s",
+      "known": { "class": "assumed", "evidence": "Own estimate: a fall from 20 cm, on its pads. Looked for and not found.", "made": "agent", "range": 1 }
+    },
+    "greatest-lean": {
+      "means": "Leans at most",
+      "is": 60,
+      "unit": "deg",
+      "known": {
+        "class": "document",
+        "evidence": "[7] The first setting of an open program that many such machines fly with, in the way of flying that levels out by itself.",
+        "made": "agent"
+      }
+    },
+    "turn-rate": {
+      "means": "Turns on the spot at most",
+      "is": 60,
+      "unit": "rpm",
+      "known": {
+        "class": "decided",
+        "evidence": "360 degrees a second, our setting. At the very end of the lever the usual one is 670, seen in a search extract only.",
+        "made": "agent",
+        "range": 10
+      }
+    },
+    "greatest-thrust": {
+      "means": "Push of all four rotors together, at most",
+      "is": 100,
+      "unit": "N",
+      "known": {
+        "class": "decided",
+        "evidence": "The battery sets it, not the motors. Its maker allows 17.5 times 8 Ah, so 140 A [13]; at 35 A a motor the table [6] gives 2.6 kg, 102 N for four, with propellers of 10.5 inches. Ours have 10, so a little less. The table ends at 3.5 kg a motor, but takes 257 A for that.",
+        "made": "agent",
+        "range": 15
+      }
+    },
+    "rotors": {
+      "means": "Rotors",
+      "is": 4,
+      "unit": "count",
+      "known": {
+        "class": "document",
+        "evidence": "[1] Two pairs of propellers. That two turn each way is so on every quadcopter; the page does not say it.",
+        "made": "agent"
+      }
+    },
+    "rotors-per-arm": {
+      "means": "Rotors on each arm",
+      "is": 1,
+      "unit": "count",
+      "known": { "class": "decided", "evidence": "As on every machine of this kind that we looked at.", "made": "agent" }
+    },
+    "rotor-diameter": { "means": "Diameter of a rotor", "is": 0.254, "unit": "m", "known": { "class": "document", "evidence": "[1] 10 inches, three blades.", "made": "agent" } },
+    "link-range": {
+      "means": "Reach of link and picture, in sight",
+      "is": 5,
+      "unit": "km",
+      "known": {
+        "class": "decided",
+        "evidence": "A smaller one was flown out to more than 5 km and back [8]. That one row of trees can be enough to end the picture, and a hill always is, is our view.",
+        "made": "agent"
+      }
+    },
+    "height-limit": {
+      "means": "Highest place above the sea",
+      "is": 6000,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] The maker's claim. European law keeps it below 120 m above the ground [9].", "made": "agent" }
+    },
+    "wind-limit": { "means": "Wind it is allowed to fly in", "sort": "number", "unit": "m/s" },
+    "temperature": {
+      "means": "Air temperature, lowest and highest",
+      "is": [263, 313],
+      "unit": "K",
+      "known": { "class": "document", "evidence": "[1] -10 to 40 °C. Not in rain: that is our rule, for its boards lie open.", "made": "agent" }
+    },
+    "crew": {
+      "means": "Crew",
+      "is": 2,
+      "unit": "count",
+      "known": { "class": "decided", "evidence": "The pilot sees only the picture, so an observer stands beside and watches the air [9].", "made": "agent" }
+    },
+    "view-widest": {
+      "means": "Widest view, from side to side",
+      "is": 120,
+      "unit": "deg",
+      "known": {
+        "class": "decided",
+        "evidence": "Up to 155 degrees are published [10], with lines that bend towards the edge. Our picture is flat, and flat pictures wider than this look wrong.",
+        "made": "agent",
+        "range": 15
+      }
+    },
+    "zoom": {
+      "means": "Zoom, times the widest view",
+      "is": 1,
+      "unit": "1",
+      "known": { "class": "decided", "evidence": "None: a fixed lens. To see more, it flies nearer.", "made": "agent" }
+    },
+    "camera-tilt": {
+      "means": "Camera looks up by, fixed in flight",
+      "is": [25, 25],
+      "unit": "deg",
+      "known": {
+        "class": "decided",
+        "evidence": "It flies nose down, so a camera that looks up then looks ahead. Standing still it sees more sky than ground.",
+        "made": "agent"
+      }
+    },
+    "camera-tilt-settings": {
+      "means": "Before the start a screw sets it between",
+      "is": [15, 40],
+      "unit": "deg",
+      "known": { "class": "assumed", "evidence": "Own estimate of what is usual: more for fast flying.", "made": "agent" }
+    },
+    "picture-delay": {
+      "means": "The picture comes late by",
+      "is": [30, 50],
+      "unit": "ms",
+      "known": { "class": "document", "evidence": "[11] The usual digital links; the older ones 10 to 20. At 40 m/s, 50 ms are 2 m of way.", "made": "agent" }
+    },
+    "when-link-lost": {
+      "means": "When the link is lost",
+      "is": "fall",
+      "known": {
+        "class": "document",
+        "evidence": "[12] Keeps the last lever positions for 0.3 s, then levels its levers with the motors idling, then stops the motors and falls. So set when it is new; with a satellite receiver, which ours has not, flying home can be chosen instead.",
+        "made": "agent"
+      }
+    },
+    "link-wait": {
+      "means": "From the loss to the stop of the motors",
+      "is": 1.5,
+      "unit": "s",
+      "known": { "class": "document", "evidence": "[12] 1.5 s in the newest version described there, 1 s in the one before.", "made": "agent" }
+    },
+    "when-battery-low": {
+      "means": "When the battery is low",
+      "is": "warn",
+      "known": {
+        "class": "assumed",
+        "evidence": "From what is usual: a word flashes in the picture, nothing comes home. The pilot turns back at half.",
+        "made": "agent"
+      }
+    },
+    "battery-low": {
+      "means": "Battery low at",
+      "is": 20,
+      "unit": "%",
+      "known": { "class": "assumed", "evidence": "Own choice. The real ones watch the voltage, not a share.", "made": "agent" }
+    },
+    "when-battery-critical": {
+      "means": "When the battery is almost empty",
+      "is": "fall",
+      "known": { "class": "assumed", "evidence": "Own reading: nothing lands it. The motors grow weak and it comes down where it is.", "made": "agent" }
+    },
+    "battery-critical": { "means": "Battery almost empty at", "is": 5, "unit": "%", "known": { "class": "assumed", "evidence": "Own choice.", "made": "agent" } },
+    "when-position-lost": {
+      "means": "When it does not know where it is",
+      "is": "none",
+      "known": {
+        "class": "decided",
+        "evidence": "Ours never has one: no satellite receiver. It never holds a place by itself, and distance home is unknown; pilot and observer know where it is, or nobody does.",
+        "made": "agent"
+      }
+    },
+    "when-fence": {
+      "means": "At the fence",
+      "is": "none",
+      "known": { "class": "decided", "evidence": "It does not know where it is, so it cannot keep to one.", "made": "agent" }
+    },
+    "before-running": {
+      "means": "Before it takes off",
+      "is": [
+        "Observer beside the pilot, air and ground clear",
+        "Propellers whole, nuts tight",
+        "Battery full, both straps tight, its lead clear of the propellers",
+        "Parcel tied, its weight under the middle",
+        "Picture clear, nobody else on the same channel",
+        "Goggles on last"
+      ],
+      "known": { "class": "assumed", "evidence": "Our own short list. Nobody stands within reach once the battery is plugged in.", "made": "agent" }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "First-person-view drone" },
+    "flying": {
+      "means": "Who flies: hand (By hand), hold (Levels out and coasts), rise (Takes off), land (Lands), fall (Falls), ground (On the ground), down.",
+      "sort": "text",
+      "one of": ["hand", "hold", "rise", "land", "fall", "ground", "down"]
+    },
+    "load as set": { "means": "Load: none, parcel (Parcel, all it takes), heavy (Too much).", "sort": "text", "one of": ["none", "parcel", "heavy"] },
+    "picture": { "means": "Take a picture: off, on (Now).", "sort": "text", "one of": ["off", "on"] },
+    "link": { "means": "Radio link: on (There), lost.", "sort": "text", "one of": ["on", "lost"] },
+    "height as set": { "means": "Its height: hand (By hand), held.", "sort": "text", "one of": ["hand", "held"] },
+    "wind as set": { "means": "Wind from the west, with gusts: 0 (None), 5 (5 m/s), 10 (10 m/s), 15 (15 m/s).", "sort": "text", "one of": ["0", "5", "10", "15"] }
+  },
+  "variables": {
+    "height now": { "means": "Height above the ground", "sort": "number", "unit": "m" },
+    "speed": { "means": "Speed over the ground", "sort": "number", "unit": "m/s" },
+    "battery": { "means": "Battery", "sort": "number", "unit": "%" },
+    "turn-back": { "means": "Latest moment to turn back, from now", "sort": "number", "unit": "min" },
+    "distance-home": { "means": "Distance home", "sort": "number", "unit": "m" },
+    "load": { "means": "Load", "sort": "number", "unit": "kg" },
+    "acts-in": { "means": "Acts by itself in", "sort": "number", "unit": "s" },
+    "distance": { "means": "To what the camera looks at", "sort": "number", "unit": "m" },
+    "zoom now": { "means": "Zoom, times", "sort": "number", "unit": "1" },
+    "camera-tilt now": { "means": "Camera up", "sort": "number", "unit": "deg" },
+    "camera-pan": { "means": "Camera to the left", "sort": "number", "unit": "deg" },
+    "turn-back-without": { "means": "Latest moment to turn back, without its load", "sort": "number", "unit": "min" },
+    "above-home": { "means": "Height above home", "sort": "number", "unit": "m" },
+    "climb": { "means": "Climbs", "sort": "number", "unit": "m/s" },
+    "lean": { "means": "Leans", "sort": "number", "unit": "deg" },
+    "wind": { "means": "Wind now", "sort": "number", "unit": "m/s" },
+    "power": { "means": "Power", "sort": "number", "unit": "kW" },
+    "over-ground": { "means": "Speed over the ground", "sort": "number", "unit": "m/s" },
+    "mass now": { "means": "Weight now", "sort": "number", "unit": "kg" },
+    "rotor": { "means": "Rotors turn", "sort": "number", "unit": "rpm" },
+    "touches": { "means": "Touched something", "sort": "number", "unit": "count" },
+    "ahead": { "means": "Lean, back and ahead", "sort": "number", "unit": "1" },
+    "aside": { "means": "Lean, right and left", "sort": "number", "unit": "1" },
+    "turn": { "means": "Turn, right and left", "sort": "number", "unit": "1" },
+    "up": { "means": "Less and more push", "sort": "number", "unit": "1" }
+  },
+  "actions": {
+    "move the levers": {
+      "means": "Holds each lever that is named where it is said, until it is said again.",
+      "with": {
+        "ahead": { "means": "Lean, back and ahead: -1 is Back, 1 is Ahead.", "sort": "number", "limits": [-1, 1] },
+        "aside": { "means": "Lean, right and left: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] },
+        "turn": { "means": "Turn, right and left: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] },
+        "up": { "means": "Less and more push: -1 is Less, 1 is More.", "sort": "number", "limits": [-1, 1] }
+      }
+    }
+  },
+  "contains": {
+    "body-plates": { "of": "drone/first-person-view-drone/body-plates" },
+    "arm": { "of": "drone/first-person-view-drone/arm" },
+    "pad": { "of": "drone/first-person-view-drone/pad" },
+    "motor": { "of": "drone/first-person-view-drone/motor" },
+    "propeller": { "of": "drone/first-person-view-drone/propeller" },
+    "battery": { "of": "drone/first-person-view-drone/battery" },
+    "battery-strap": { "of": "drone/first-person-view-drone/battery-strap" },
+    "power-lead": { "of": "drone/first-person-view-drone/power-lead" },
+    "electronics": { "of": "drone/first-person-view-drone/electronics" },
+    "video-aerial": { "of": "drone/first-person-view-drone/video-aerial" },
+    "camera": { "of": "drone/first-person-view-drone/camera" },
+    "lamps": { "of": "drone/first-person-view-drone/lamps" },
+    "load-parcel": { "of": "drone/first-person-view-drone/load-parcel" }
+  }
+}

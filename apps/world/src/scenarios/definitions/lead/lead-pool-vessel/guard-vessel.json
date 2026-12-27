@@ -1,0 +1,21 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-pool-vessel/guard-vessel",
+  "means": "The guard vessel of the plant's screens: a second pot, 15 cm outside the first, dry and empty. If the vessel leaks, the lead stays in the gap. Air rises along its outside without a fan, always a little, and much when the dampers open. It carries heat away when nothing else does.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 43700,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent", "range": 3500 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Outer vessel" } }
+}

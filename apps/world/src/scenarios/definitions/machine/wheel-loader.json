@@ -1,0 +1,957 @@
+{
+  "form": "definition/1",
+  "name": "machine/wheel-loader",
+  "means": "Digs into a heap, carries the load low and tips it into a truck, some 25 to 35 seconds a round. It bends in the middle to steer: arms and bucket swing with the front half, the cab sits on the rear half.",
+  "properties": {
+    "make": {
+      "means": "Make",
+      "is": "Grovberg",
+      "known": { "class": "decided", "evidence": "A fictional make and model that stands in for the real one.", "made": "agent" }
+    },
+    "model": {
+      "means": "Model",
+      "is": "HAL-220",
+      "known": {
+        "class": "decided",
+        "evidence": "HAL stands for Heavy Autonomous Loader. That is a name only: a person drives this machine, in the cab or from afar, and it never drives itself. A fictional make and model that stands in for the real one.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Weight ready to work",
+      "is": 31550,
+      "unit": "kg",
+      "known": {
+        "class": "document",
+        "evidence": "[1] p. 10: operating weight without load, with this bucket and these tyres. Other buckets make it up to 33,850 kg; tyres with a thicker tread add up to 1,780 kg (p. 11). That full tanks and an operator of 75 kg are in it is our reading.",
+        "made": "agent"
+      }
+    },
+    "bucket-volume": {
+      "means": "Bucket",
+      "is": 5.2,
+      "unit": "m3",
+      "known": { "class": "document", "evidence": "[1] p. 10: heaped. The same machine is sold with buckets of 5.0 to 8.2 m³.", "made": "agent" }
+    },
+    "payload": {
+      "means": "Load in the bucket, at most",
+      "is": 9000,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "Read off the maker's chart of buckets [1] p. 11: for this bucket it ends at 1.73 t/m³ when just full and at 1.65 when 105 % full, both 9.0 t. Half the tipping load at full turn, the rule of the trade for buckets [13] [14], would be 10,425 kg.",
+        "made": "agent",
+        "range": 150
+      }
+    },
+    "top-speed": {
+      "means": "Top speed",
+      "is": 36.5,
+      "unit": "km/h",
+      "known": { "class": "document", "evidence": "[1] p. 6: forward in fourth gear; 36.1 in reverse.", "made": "agent" }
+    },
+    "power": {
+      "means": "Engine power",
+      "is": 279,
+      "unit": "kW",
+      "known": { "class": "document", "evidence": "[1] p. 6: net by ISO 9249, at 1,300 to 1,400 rpm. 273 kW in the generation before [2] p. 16.", "made": "agent" }
+    },
+    "tipping-load": {
+      "means": "Tipping load at full turn",
+      "is": 20850,
+      "unit": "kg",
+      "known": {
+        "class": "document",
+        "evidence": "[1] p. 10: bent by 37 degrees. With this much in the bucket, arms level, the rear wheels leave the ground. The maker's page on the web rounds it to 21,000 kg [3].",
+        "made": "agent"
+      }
+    },
+    "length": {
+      "means": "Length, bucket on the ground",
+      "is": 9.18,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] p. 10. The bucket of 5.6 m³ with teeth: 9.48 m.", "made": "agent" }
+    },
+    "width": { "means": "Width over the bucket", "is": 3.4, "unit": "m", "known": { "class": "document", "evidence": "[1] p. 10.", "made": "agent" } },
+    "height": {
+      "means": "Height",
+      "is": 3.71,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] p. 8: the roof of the cab. A beacon on it stands about 0.2 m higher, by the drawing.", "made": "agent" }
+    },
+    "dump-height": {
+      "means": "Height under the edge when it dumps",
+      "is": 3.22,
+      "unit": "m",
+      "known": {
+        "class": "document",
+        "evidence": "[1] p. 10: boom up, bucket tipped 45 degrees, to the bolted-on edge. The bucket of 5.6 m³ with teeth: 3.02 m.",
+        "made": "agent"
+      }
+    },
+    "turning-circle": {
+      "means": "Turning circle over the bucket",
+      "is": 15.76,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] p. 10: the diameter that stays clear, bucket carried low.", "made": "agent" }
+    },
+    "fuel-tank": { "means": "Fuel tank", "is": 366, "unit": "l", "known": { "class": "document", "evidence": "[1] p. 7.", "made": "agent" } },
+    "fuel-use": {
+      "means": "Fuel for an hour on average, guaranteed by the maker",
+      "is": 22.7,
+      "unit": "l/h",
+      "known": {
+        "class": "document",
+        "evidence": "[10] A web page without page numbers: the maker guarantees 22.7 l/h or less, measured by the machine's own reports to the maker, and pays back part of what is used above that. For machines under 36 months and 5,000 hours; a page for the United States, which does not say for which generation.",
+        "made": "agent"
+      }
+    },
+    "length-without-bucket": {
+      "means": "Length without the bucket",
+      "is": 7.49,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] p. 8. To the pins that carry the bucket.", "made": "agent" }
+    },
+    "wheelbase": { "means": "Between the axles", "is": 3.7, "unit": "m", "known": { "class": "document", "evidence": "[1] p. 8.", "made": "agent" } },
+    "rear-overhang": { "means": "From the rear axle back", "is": 2.24, "unit": "m", "known": { "class": "document", "evidence": "[1] p. 8.", "made": "agent" } },
+    "axle-to-joint": {
+      "means": "From each axle to the joint in the middle",
+      "is": 1.85,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "Half the wheelbase. The two stated turning radii come out only with the joint midway, and the drawing shows it there.",
+        "made": "agent",
+        "range": 0.01
+      }
+    },
+    "track": {
+      "means": "Between the wheels of an axle, middle to middle",
+      "is": 2.4,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] p. 8.", "made": "agent" }
+    },
+    "width-over-tyres": { "means": "Width over the tyres", "is": 3.15, "unit": "m", "known": { "class": "document", "evidence": "[1] p. 8.", "made": "agent" } },
+    "ground-clearance": {
+      "means": "Free height under the machine",
+      "is": 0.52,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] p. 8. The 600 mm in the table on p. 6 are for the rear axle swung by 15 degrees.", "made": "agent" }
+    },
+    "axle-height": {
+      "means": "Middle of the wheels above the ground, empty",
+      "is": 0.86,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "Scaled from the drawing [1] p. 8, whose tyres are drawn unloaded; another reading of it gave 0.87 m.",
+        "made": "agent",
+        "range": 0.02
+      }
+    },
+    "hood-height": {
+      "means": "Highest place of the hood",
+      "is": 3.06,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "Scaled from the drawing [1] p. 8. It falls to about 2.4 m at the rear.", "made": "agent", "range": 0.06 }
+    },
+    "stack-height": {
+      "means": "Top of the exhaust stack",
+      "is": 3.58,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "Scaled from the drawing [1] p. 8.", "made": "agent", "range": 0.03 }
+    },
+    "cab-width": {
+      "means": "Width of the cab",
+      "is": 1.8,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "Scaled from the view from above [1] p. 8.", "made": "agent", "range": 0.03 }
+    },
+    "eye-height": {
+      "means": "Operator's eye above the ground",
+      "is": 3.25,
+      "unit": "m",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own estimate from the drawing [1] p. 8: the cab's floor at about 2.0 m and 1.25 m to the eye of a person sitting. Not published.",
+        "made": "agent",
+        "range": 0.15
+      }
+    },
+    "eye-behind-axle": {
+      "means": "Operator's eye behind the front axle",
+      "is": 2.25,
+      "unit": "m",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own estimate from the drawing [1] p. 8; two readings of it gave 2.17 and 2.50 m. So 0.3 to 0.7 m behind the joint.",
+        "made": "agent",
+        "range": 0.25
+      }
+    },
+    "steering-angle": { "means": "Bends to each side by", "is": 37, "unit": "deg", "known": { "class": "document", "evidence": "[1] pp. 7 and 8.", "made": "agent" } },
+    "turning-radius-outer": { "means": "Turning radius, outside of the tyres", "is": 7.1, "unit": "m", "known": { "class": "document", "evidence": "[1] p. 8.", "made": "agent" } },
+    "turning-radius-inner": { "means": "Turning radius, inside of the tyres", "is": 3.96, "unit": "m", "known": { "class": "document", "evidence": "[1] p. 8.", "made": "agent" } },
+    "rear-axle-swing": {
+      "means": "Rear axle swings to each side by",
+      "is": 15,
+      "unit": "deg",
+      "known": { "class": "document", "evidence": "[1] p. 6. The front axle is fixed to its frame, as in the generation before [2] p. 17.", "made": "agent" }
+    },
+    "speeds-forward": {
+      "means": "Top speed in each gear, forward",
+      "is": [6.7, 11.6, 21.7, 36.5],
+      "unit": "km/h",
+      "known": { "class": "document", "evidence": "[1] p. 6: first to fourth gear.", "made": "agent" }
+    },
+    "speeds-reverse": {
+      "means": "Top speed in each gear, reverse",
+      "is": [6.6, 11.4, 21.4, 36.1],
+      "unit": "km/h",
+      "known": { "class": "document", "evidence": "[1] p. 6: first to fourth gear.", "made": "agent" }
+    },
+    "stopping-distance": {
+      "means": "Longest stopping distance allowed from 20 km/h",
+      "is": 10.3,
+      "unit": "m",
+      "known": {
+        "class": "document",
+        "evidence": "[12] p. 8: the limit of ISO 3450 in its edition of 1996, for machines under 32 t; 20.7 m from 30 km/h. The maker says the brakes comply with the standard [1] p. 6; how short they are is not published. Our own estimate for a good brake, 3.5 m/s² after 0.3 s, is 6 m.",
+        "made": "agent"
+      }
+    },
+    "steering-time": {
+      "means": "From full left to full right, at the quickest",
+      "is": 2,
+      "unit": "s",
+      "known": {
+        "class": "computed",
+        "evidence": "6.8 l in the two cylinders at the stated 202 l/min and 1,900 rpm; 3.2 s at 1,200 rpm, 4.8 s at 800. Not published; another maker's loader of 51 t, which bends 86 degrees in all, takes 3.4 s at full engine speed and 5.6 s at idle [25].",
+        "made": "agent",
+        "range": 0.2
+      }
+    },
+    "hinge-height": {
+      "means": "Pins of the bucket above the ground, boom up",
+      "is": 4.64,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] p. 8. 4.66 m in the generation before [2] p. 19.", "made": "agent" }
+    },
+    "hinge-height-carry": {
+      "means": "Pins of the bucket above the ground when it carries",
+      "is": 0.59,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] p. 8: the carry position of the standard the sheet uses.", "made": "agent" }
+    },
+    "hinge-height-ground": {
+      "means": "Pins of the bucket above the ground, bucket flat on it",
+      "is": 0.41,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "4.64 m less the 4.23 m under the level bucket.", "made": "agent", "range": 0.02 }
+    },
+    "level-bucket-height": { "means": "Height under the level bucket, boom up", "is": 4.23, "unit": "m", "known": { "class": "document", "evidence": "[1] p. 8.", "made": "agent" } },
+    "load-over-height": { "means": "Highest side it can load over", "is": 4.04, "unit": "m", "known": { "class": "document", "evidence": "[1] p. 8.", "made": "agent" } },
+    "raised-height": {
+      "means": "Height over all, boom up",
+      "is": 6.37,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] p. 10. Keep it in mind under wires and roofs.", "made": "agent" }
+    },
+    "dump-reach": {
+      "means": "Reach ahead of the tyres when it dumps",
+      "is": 1.34,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] p. 10: boom up, bucket tipped 45 degrees. The bucket of 5.6 m³ with teeth: 1.54 m.", "made": "agent" }
+    },
+    "low-dump-reach": {
+      "means": "Reach ahead of the tyres, edge at 2.13 m",
+      "is": 2.07,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] pp. 8 and 10: bucket tipped 45 degrees at the height the standard asks for.", "made": "agent" }
+    },
+    "digging-depth": {
+      "means": "Digs below the ground it stands on, bucket level",
+      "is": 0.125,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] p. 8.", "made": "agent" }
+    },
+    "rollback-ground": { "means": "Bucket rolls back on the ground by", "is": 43, "unit": "deg", "known": { "class": "document", "evidence": "[1] p. 8.", "made": "agent" } },
+    "rollback-carry": { "means": "Bucket rolls back when carrying by", "is": 47, "unit": "deg", "known": { "class": "document", "evidence": "[1] p. 8.", "made": "agent" } },
+    "rollback-raised": { "means": "Bucket rolls back with the boom up by", "is": 56, "unit": "deg", "known": { "class": "document", "evidence": "[1] p. 8.", "made": "agent" } },
+    "dump-angle": { "means": "Bucket tips forward with the boom up by", "is": 48, "unit": "deg", "known": { "class": "document", "evidence": "[1] p. 8.", "made": "agent" } },
+    "digging-angle": { "means": "Bucket tips forward at the ground by", "is": 65, "unit": "deg", "known": { "class": "document", "evidence": "[1] p. 8.", "made": "agent" } },
+    "lift-time": {
+      "means": "Boom from the ground to the top",
+      "is": 6.8,
+      "unit": "s",
+      "known": {
+        "class": "document",
+        "evidence": "[1] p. 7. With which load is not printed there; an older sheet of the same maker says with load, by ISO 14397 [21] p. 15. Our reading: the pumps set it, with 384 of their 454 l/min at 1,900 rpm, so a slower engine lifts slower, in 10.8 s at 1,200 rpm. The pins of the bucket then rise at 0.5 m/s near the ground and 0.8 near the top.",
+        "made": "agent"
+      }
+    },
+    "dump-time": {
+      "means": "Bucket tips out in",
+      "is": 1.6,
+      "unit": "s",
+      "known": {
+        "class": "document",
+        "evidence": "[1] p. 7, where the line is called tilt; that it means dumping is our reading. With the boom up and the same 384 l/min as for lifting it comes out at 1.6 s.",
+        "made": "agent"
+      }
+    },
+    "lower-time": {
+      "means": "Boom down again, bucket empty",
+      "is": 3.2,
+      "unit": "s",
+      "known": {
+        "class": "document",
+        "evidence": "[1] p. 7. Our reading: the same at any engine speed, for 816 l/min leave the cylinders, more than the pumps give; weight and the valve set it.",
+        "made": "agent"
+      }
+    },
+    "hydraulic-time": { "means": "Lifting, dumping and lowering together", "is": 11.6, "unit": "s", "known": { "class": "document", "evidence": "[1] p. 7.", "made": "agent" } },
+    "lever-delay": {
+      "means": "Boom starts to move after the lever by",
+      "is": 0.4,
+      "unit": "s",
+      "known": { "class": "document", "evidence": "[22] printed p. 15: 0.3 to 0.5 s, on a smaller loader of this maker.", "made": "agent", "range": 0.1 }
+    },
+    "boom-length": {
+      "means": "Boom, from its pivot to the pins of the bucket",
+      "is": 3.24,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "Fitted, so that heights, reaches and lengths of the table [1] pp. 8 and 10 come out. The drawing there shows 3.15 to 3.18 m, but its front end is about 0.1 m short of its own table.",
+        "made": "agent",
+        "range": 0.05
+      }
+    },
+    "boom-pivot-height": {
+      "means": "Pivot of the boom above the ground",
+      "is": 2.335,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "Fitted to the table [1] pp. 8 and 10. The drawing there has it at 2.35 m.", "made": "agent", "range": 0.03 }
+    },
+    "boom-pivot-behind-axle": {
+      "means": "Pivot of the boom behind the front axle",
+      "is": 0.96,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "Fitted to the table [1] pp. 8 and 10, with the reaches counted from the loaded tyre; that is our reading. The drawing there gives 0.99 m; a photograph of the next size down gave 0.96 too.",
+        "made": "agent",
+        "range": 0.05
+      }
+    },
+    "boom-angle-highest": {
+      "means": "Boom points up at the top by",
+      "is": 45.4,
+      "unit": "deg",
+      "known": { "class": "computed", "evidence": "From its length, its pivot and the stated 4.64 m.", "made": "agent", "range": 1 }
+    },
+    "boom-angle-lowest": {
+      "means": "Boom points down at its lowest by",
+      "is": 39.3,
+      "unit": "deg",
+      "known": {
+        "class": "computed",
+        "evidence": "From its length, its pivot and the digging depth [1] p. 8: the pins are then 0.285 m above the ground. With the bucket flat on the ground it is 36.5.",
+        "made": "agent",
+        "range": 1
+      }
+    },
+    "lift-cylinder-shortest": {
+      "means": "Lift cylinder drawn in, from pin to pin",
+      "is": 1403,
+      "unit": "mm",
+      "known": {
+        "class": "computed",
+        "evidence": "Fitted to the table [1] pp. 7 and 8. With its stated stroke of 768 mm it is 2,171 mm long when out; the boom uses the whole stroke.",
+        "made": "agent",
+        "range": 30
+      }
+    },
+    "tilt-cylinder-shortest": {
+      "means": "Tilt cylinder drawn in, from pin to pin",
+      "is": 969,
+      "unit": "mm",
+      "known": {
+        "class": "computed",
+        "evidence": "Fitted to the table [1] pp. 7 and 8. With its stated stroke of 455 mm it is 1,424 mm long when out. Longer rolls the bucket back. Its rear pin is the least sure of all.",
+        "made": "agent",
+        "range": 100
+      }
+    },
+    "tilt-dump-travel": {
+      "means": "Tilt cylinder draws in to dump, boom up, by",
+      "is": 276,
+      "unit": "mm",
+      "known": { "class": "computed", "evidence": "From fully rolled back to dumped, 56 to 48 degrees, with our pins.", "made": "agent", "range": 15 }
+    },
+    "crank-upper": {
+      "means": "Crank, from its pivot up to the long link",
+      "is": 888,
+      "unit": "mm",
+      "known": { "class": "computed", "evidence": "Fitted to the angles of the bucket [1] p. 8, its shape taken from the drawing there.", "made": "agent", "range": 30 }
+    },
+    "crank-lower": {
+      "means": "Crank, from its pivot down to the tilt cylinder",
+      "is": 439,
+      "unit": "mm",
+      "known": { "class": "computed", "evidence": "Fitted to the angles of the bucket [1] p. 8, its shape taken from the drawing there.", "made": "agent", "range": 30 }
+    },
+    "long-link-length": {
+      "means": "Long link, from pin to pin",
+      "is": 1406,
+      "unit": "mm",
+      "known": { "class": "computed", "evidence": "Fitted to the angles of the bucket [1] p. 8, its shape taken from the drawing there.", "made": "agent", "range": 30 }
+    },
+    "front-link-length": {
+      "means": "Short link at the bucket, from end pin to end pin",
+      "is": 750,
+      "unit": "mm",
+      "known": {
+        "class": "computed",
+        "evidence": "Fitted to the angles of the bucket [1] p. 8. The guide lever holds it 401 mm from its upper end.",
+        "made": "agent",
+        "range": 30
+      }
+    },
+    "guide-lever-length": {
+      "means": "Guide lever, from the boom to the short link",
+      "is": 630,
+      "unit": "mm",
+      "known": { "class": "computed", "evidence": "Fitted to the angles of the bucket [1] p. 8, its shape taken from the drawing there.", "made": "agent", "range": 30 }
+    },
+    "bucket-pins-apart": {
+      "means": "On the bucket, from the boom's pins to the link's pin",
+      "is": 498,
+      "unit": "mm",
+      "known": { "class": "computed", "evidence": "Fitted to the angles of the bucket and the breakout force [1] pp. 8 and 10.", "made": "agent", "range": 30 }
+    },
+    "level-drift-back": {
+      "means": "A level bucket rolls back on its way up by, at most",
+      "is": 4.8,
+      "unit": "deg",
+      "known": {
+        "class": "computed",
+        "evidence": "With the boom level and the bucket's lever not touched, from our pins. The maker calls it parallel and gives no figure [1] p. 7. A bucket rolled fully back on the ground stays between 41 and 47 degrees, so it never tips forward.",
+        "made": "agent",
+        "range": 1.5
+      }
+    },
+    "level-drift-forward": {
+      "means": "A level bucket has tipped forward at the top by",
+      "is": 3.4,
+      "unit": "deg",
+      "known": { "class": "computed", "evidence": "As the line before. It passes level with its pins at about 4.1 m.", "made": "agent", "range": 1.5 }
+    },
+    "tipping-load-straight": { "means": "Tipping load, machine straight", "is": 23770, "unit": "kg", "known": { "class": "document", "evidence": "[1] p. 10.", "made": "agent" } },
+    "tipping-load-35": { "means": "Tipping load, bent by 35 degrees", "is": 21150, "unit": "kg", "known": { "class": "document", "evidence": "[1] p. 10.", "made": "agent" } },
+    "breakout-force": {
+      "means": "Force at the bucket's edge when it breaks loose",
+      "is": 241,
+      "unit": "kN",
+      "known": { "class": "document", "evidence": "[1] p. 10. The maker's page on the web has 245 kN for the same bucket [3].", "made": "agent" }
+    },
+    "rear-axle-load": {
+      "means": "Of the weight, on the rear axle, empty",
+      "is": 16800,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "Not published. With the bucket down. From the tipping load of 23,770 kg, taken to stand 0.3 m ahead of the bucket's pins with the boom level, where a full load has its middle in the bucket as drawn; 0.2 m would give 16,300 kg, 0.5 m 18,200. The weights of the parts below, each where it is drawn, give 16,700.",
+        "made": "agent",
+        "range": 1000
+      }
+    },
+    "front-axle-load": {
+      "means": "Of the weight, on the front axle, empty",
+      "is": 14750,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "Not published. The rest of the stated weight.", "made": "agent", "range": 1000 }
+    },
+    "gravel-density": {
+      "means": "A cubic metre of sand or gravel",
+      "is": 1600,
+      "unit": "kg/m3",
+      "known": {
+        "class": "document",
+        "evidence": "[1] p. 11, the example. Moist gravel is heavier, about 1,900 kg/m³ in another maker's table [14], converted by us.",
+        "made": "agent"
+      }
+    },
+    "bucket-fill": {
+      "means": "How full sand or gravel makes the bucket",
+      "is": 105,
+      "unit": "%",
+      "known": { "class": "document", "evidence": "[1] p. 11, about. Earth and clay 110, broken stone 100.", "made": "agent" }
+    },
+    "bucket-load": {
+      "means": "Load in the bucket with sand or gravel",
+      "is": 8700,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "5.2 m³, 105 % full, 1.6 t for a cubic metre. A bucket 5 % more or less full is 0.4 t.",
+        "made": "agent",
+        "range": 450
+      }
+    },
+    "carry-height": {
+      "means": "Bucket's lowest edge above the ground when driving loaded",
+      "is": 0.35,
+      "unit": "m",
+      "known": {
+        "class": "document",
+        "evidence": "[15] printed p. 73: 30 to 40 cm, in the manual of a much smaller loader of another make. An army manual has 25 to 36 cm [16] pp. 5-5 and 5-6.",
+        "made": "agent",
+        "range": 0.05
+      }
+    },
+    "displacement": {
+      "means": "Engine, size of its six cylinders together",
+      "is": 12.8,
+      "unit": "l",
+      "known": { "class": "document", "evidence": "[1] p. 6.", "made": "agent" }
+    },
+    "power-speed": { "means": "Engine speed of full power", "is": [1300, 1400], "unit": "rpm", "known": { "class": "document", "evidence": "[1] p. 6.", "made": "agent" } },
+    "torque": {
+      "means": "Greatest torque of the engine",
+      "is": 2265,
+      "unit": "N.m",
+      "known": { "class": "document", "evidence": "[1] p. 6: net by ISO 9249.", "made": "agent" }
+    },
+    "torque-speed": { "means": "Engine speed of the greatest torque", "is": 1100, "unit": "rpm", "known": { "class": "document", "evidence": "[1] p. 6.", "made": "agent" } },
+    "economic-speed": { "means": "Engine speed that saves fuel", "is": [800, 1600], "unit": "rpm", "known": { "class": "document", "evidence": "[1] p. 6.", "made": "agent" } },
+    "curve-speed": {
+      "means": "Engine speed, points of the curve",
+      "is": [800, 900, 1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900],
+      "unit": "rpm",
+      "known": {
+        "class": "computed",
+        "evidence": "Chosen points of the curve in [1] p. 6. Its line of torque ends at 1,800 rpm, that of power goes on to 1,900.",
+        "made": "agent"
+      }
+    },
+    "curve-torque": {
+      "means": "Torque at these speeds",
+      "is": [1700, 1950, 2140, 2265, 2200, 2050, 1900, 1740, 1580, 1450, 1330, 1260],
+      "unit": "N.m",
+      "known": {
+        "class": "computed",
+        "evidence": "Read off the picture in [1] p. 6, which still shows the engine of the generation before, with 2,218 N·m at the top; times 1.021, so that top and power are the stated ones. The last point is worked out from the power, about 247 kW.",
+        "made": "agent",
+        "range": 30
+      }
+    },
+    "gears": {
+      "means": "Gears, forward and in reverse",
+      "is": 4,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[1] p. 6. They change by themselves: all four forward, the second to the fourth in reverse.", "made": "agent" }
+    },
+    "stall-ratio": {
+      "means": "The converter multiplies the engine's torque at standstill by",
+      "is": 2.02,
+      "unit": "1",
+      "known": { "class": "document", "evidence": "[1] p. 6. It can lock up from first gear on [1] p. 12.", "made": "agent" }
+    },
+    "gear-ratios": {
+      "means": "Turns of the engine for one turn of a wheel, first to fourth gear",
+      "is": [94.6, 54.6, 29.2, 17.4],
+      "unit": "1",
+      "known": {
+        "class": "computed",
+        "evidence": "Not published. From the stated top speeds, taken at 1,900 rpm with the converter locked, and the way a tyre rolls in one turn; each within about 4 %, for the sheet does not say with which tyre the speeds were measured. In the generation before it was one 30 mm bigger in radius [2] p. 17.",
+        "made": "agent"
+      }
+    },
+    "push": {
+      "means": "Push at the wheels in first gear, pedal fully down, standing",
+      "is": 296,
+      "unit": "kN",
+      "known": {
+        "class": "computed",
+        "evidence": "Not published. From torque, converter and the ratio of first gear, with 12 % lost on the way; the converter then holds the engine at about 1,600 rpm, and its size is our assumption. On gravel the tyres let go before that, at about 186 kN. With 100 kW going into lift and tilt at the same time a quarter less is left.",
+        "made": "agent",
+        "range": 40
+      }
+    },
+    "axle-lock-speeds": {
+      "means": "The lock of the front axle closes by itself up to, by hand up to",
+      "is": [12, 25],
+      "unit": "km/h",
+      "known": { "class": "document", "evidence": "[3] A web page. It makes both front wheels turn alike on loose ground.", "made": "agent" }
+    },
+    "lift-cylinder-bore": { "means": "Lift cylinder, bore", "is": 190, "unit": "mm", "known": { "class": "document", "evidence": "[1] p. 7. There are two.", "made": "agent" } },
+    "lift-cylinder-rod": { "means": "Lift cylinder, rod", "is": 90, "unit": "mm", "known": { "class": "document", "evidence": "[1] p. 7.", "made": "agent" } },
+    "lift-cylinder-stroke": { "means": "Lift cylinder, stroke", "is": 768, "unit": "mm", "known": { "class": "document", "evidence": "[1] p. 7.", "made": "agent" } },
+    "tilt-cylinder-bore": { "means": "Tilt cylinder, bore", "is": 250, "unit": "mm", "known": { "class": "document", "evidence": "[1] p. 7. There is one.", "made": "agent" } },
+    "tilt-cylinder-rod": { "means": "Tilt cylinder, rod", "is": 120, "unit": "mm", "known": { "class": "document", "evidence": "[1] p. 7.", "made": "agent" } },
+    "tilt-cylinder-stroke": { "means": "Tilt cylinder, stroke", "is": 455, "unit": "mm", "known": { "class": "document", "evidence": "[1] p. 7.", "made": "agent" } },
+    "steering-cylinder-bore": { "means": "Steering cylinder, bore", "is": 100, "unit": "mm", "known": { "class": "document", "evidence": "[1] p. 7. There are two.", "made": "agent" } },
+    "steering-cylinder-rod": { "means": "Steering cylinder, rod", "is": 60, "unit": "mm", "known": { "class": "document", "evidence": "[1] p. 7.", "made": "agent" } },
+    "steering-cylinder-stroke": { "means": "Steering cylinder, stroke", "is": 525, "unit": "mm", "known": { "class": "document", "evidence": "[1] p. 7.", "made": "agent" } },
+    "pump-speed": {
+      "means": "Engine speed at which the pumps' flow is stated",
+      "is": 1900,
+      "unit": "rpm",
+      "known": { "class": "document", "evidence": "[1] p. 7: each at 10 MPa.", "made": "agent" }
+    },
+    "pump-1-flow": {
+      "means": "First pump, for lifting and tilting: flow",
+      "is": 252,
+      "unit": "l/min",
+      "known": { "class": "document", "evidence": "[1] p. 7.", "made": "agent" }
+    },
+    "pump-1-pressure": { "means": "First pump: highest pressure", "is": 29, "unit": "MPa(g)", "known": { "class": "document", "evidence": "[1] p. 7.", "made": "agent" } },
+    "pump-2-flow": {
+      "means": "Second pump, for steering first, then lifting and tilting: flow",
+      "is": 202,
+      "unit": "l/min",
+      "known": { "class": "document", "evidence": "[1] p. 7.", "made": "agent" }
+    },
+    "pump-2-pressure": { "means": "Second pump: highest pressure", "is": 31, "unit": "MPa(g)", "known": { "class": "document", "evidence": "[1] p. 7.", "made": "agent" } },
+    "pump-3-flow": {
+      "means": "Third pump, for brakes and cooling fan: flow",
+      "is": 83,
+      "unit": "l/min",
+      "known": { "class": "document", "evidence": "[1] p. 7.", "made": "agent" }
+    },
+    "pump-3-pressure": { "means": "Third pump: highest pressure", "is": 25, "unit": "MPa(g)", "known": { "class": "document", "evidence": "[1] p. 7.", "made": "agent" } },
+    "steering-pressure": { "means": "Highest pressure in the steering", "is": 21, "unit": "MPa(g)", "known": { "class": "document", "evidence": "[1] p. 7.", "made": "agent" } },
+    "tyre": {
+      "means": "Tyres",
+      "is": "29.5 R25 L3",
+      "known": { "class": "document", "evidence": "[1] p. 8. The name says: 29.5 inches wide, on a rim of 25 inches, with the tread for rock.", "made": "agent" }
+    },
+    "tyre-diameter": {
+      "means": "Diameter of a tyre, not loaded",
+      "is": 1861,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[4] A web page: one make of this size. Another make has 1,887 mm [5].", "made": "agent", "range": 30 }
+    },
+    "tyre-width": {
+      "means": "Width of a tyre",
+      "is": 765,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[4] A web page: one make of this size.", "made": "agent" }
+    },
+    "tyre-loaded-radius": {
+      "means": "Middle of the wheel above the ground under full load",
+      "is": 818,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[4] A web page: one make of this size.", "made": "agent" }
+    },
+    "tyre-circumference": {
+      "means": "Way for one turn of the wheel",
+      "is": 5555,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[4] A web page: one make of this size.", "made": "agent" }
+    },
+    "urea-tank": { "means": "Tank for the exhaust cleaning fluid", "is": 31, "unit": "l", "known": { "class": "document", "evidence": "[1] p. 7.", "made": "agent" } },
+    "engine-oil": { "means": "Engine oil", "is": 50, "unit": "l", "known": { "class": "document", "evidence": "[1] p. 7.", "made": "agent" } },
+    "coolant": { "means": "Coolant", "is": 55, "unit": "l", "known": { "class": "document", "evidence": "[1] p. 7.", "made": "agent" } },
+    "hydraulic-oil": { "means": "Hydraulic oil in the tank", "is": 226, "unit": "l", "known": { "class": "document", "evidence": "[1] p. 7.", "made": "agent" } },
+    "transmission-oil": { "means": "Transmission oil", "is": 48, "unit": "l", "known": { "class": "document", "evidence": "[1] p. 7.", "made": "agent" } },
+    "axle-oil": { "means": "Axle oil, front and rear", "is": [77, 71], "unit": "l", "known": { "class": "document", "evidence": "[1] p. 7.", "made": "agent" } },
+    "mass-beside-parts": {
+      "means": "Weight that is no part here: fluids, operator, valves with hoses and everything small",
+      "is": [915, 75, 710],
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "Fluids from the amounts above, with about 100 l in cylinders and hoses. The operator by the usual 75 kg. The last closes the sum to 31,550 kg; the main valve and two batteries are in it, 90 and 53 kg each on a bigger loader [7].",
+        "made": "agent"
+      }
+    },
+    "voltage": { "means": "Voltage", "is": 24, "unit": "V", "known": { "class": "document", "evidence": "[1] p. 6.", "made": "agent" } },
+    "battery-charge": {
+      "means": "Charge of each of the two batteries",
+      "is": 170,
+      "unit": "A.h",
+      "known": { "class": "document", "evidence": "[1] p. 6: two of 12 V, one after the other.", "made": "agent" }
+    },
+    "noise": {
+      "means": "Noise at the operator's ear",
+      "is": 70,
+      "unit": "dB(A)",
+      "known": { "class": "document", "evidence": "[1] p. 6: by ISO 6396. Outside, its sound power is 109 dB(A).", "made": "agent" }
+    },
+    "lever-pattern": {
+      "means": "Which way the loader lever goes",
+      "is": ["Back: raise", "Forward: lower", "Left: roll back", "Right: dump"],
+      "known": {
+        "class": "decided",
+        "evidence": "From another maker's loader of 24 t [9] pp. 0004 00-21 and 22. Likely the same here: the manual of this machine is not public. Ours has the one lever for both, which [1] p. 14 sells as an option. As a rule there are two, side by side: then back raises and rolls back, forward lowers and dumps, as on the maker's smaller loader [20] printed p. 55.",
+        "made": "agent"
+      }
+    },
+    "steering-pattern": {
+      "means": "How it steers",
+      "is": "Wheel or lever set how fast it bends, not how far. Let go, it stays bent: nothing springs straight.",
+      "known": {
+        "class": "decided",
+        "evidence": "The manual of the maker's smaller loader says it of the lever: how far it is moved sets how fast the steering reacts [20] printed p. 77. That the bend stays when it is let go follows from that, and is not written there.",
+        "made": "agent"
+      }
+    },
+    "kick-down-speed": {
+      "means": "Kick-down to first gear works below",
+      "is": 10,
+      "unit": "km/h",
+      "known": {
+        "class": "document",
+        "evidence": "[20] printed p. 76: the maker's smaller loader. Pressed above it, it waits eight seconds for the speed to fall; pressed again, or after a change of direction, it ends in second gear.",
+        "made": "agent"
+      }
+    },
+    "round-time": {
+      "means": "One round, from the heap to the truck and back",
+      "is": [25, 35],
+      "unit": "s",
+      "known": {
+        "class": "document",
+        "evidence": "[23] p. 2: loaders in general, by place and operator. Filling the bucket is a quarter of that time and 35 to 40 % of the fuel.",
+        "made": "agent"
+      }
+    },
+    "round-time-remote": {
+      "means": "Driven from a distance, a round takes longer by",
+      "is": 70,
+      "unit": "%",
+      "known": {
+        "class": "document",
+        "evidence": "[24] p. 3: measured on the next size down of this maker with three experienced operators after two hours of training. The camera alone made the picture 150 to 250 ms late; the delay of the whole chain is not given. They moved 42 % less in the same time.",
+        "made": "agent"
+      }
+    },
+    "options-fitted": {
+      "means": "Extras of the maker that ours has",
+      "is": [
+        "One lever for lifting and tilting",
+        "Steering lever at the left armrest",
+        "Boom suspension",
+        "Audible reverse alarm",
+        "Emergency stop",
+        "Beacon",
+        "Lowest ladder step hung in rubber"
+      ],
+      "known": {
+        "class": "decided",
+        "evidence": "The maker sells them as options, [1] pp. 14 and 15. Frame lock bar, rear camera, lever lock, boom kick-out and bucket positioner are standard, p. 13.",
+        "made": "agent"
+      }
+    },
+    "cranking-time": {
+      "means": "Longest turn of the starter; then two minutes' rest",
+      "is": 30,
+      "unit": "s",
+      "known": { "class": "document", "evidence": "[9] p. 0005 00-4: another maker's loader.", "made": "agent" }
+    },
+    "oil-pressure-time": {
+      "means": "Oil warning must be gone after",
+      "is": 10,
+      "unit": "s",
+      "known": { "class": "document", "evidence": "[9] p. 0005 00-4: another maker's loader. If it is not, stop the engine.", "made": "agent" }
+    },
+    "cool-down-time": {
+      "means": "Idle before the engine is stopped",
+      "is": 3,
+      "unit": "min",
+      "known": { "class": "document", "evidence": "[11] A web page: 2 to 3 minutes, for the turbocharger. Another maker asks for 5 [9] p. 0005 00-7.", "made": "agent" }
+    },
+    "before-running": {
+      "means": "Before it drives off, in this order",
+      "is": [
+        "Nothing drips under the machine",
+        "Bucket, boom, links and cylinders whole, pins in place",
+        "Four tyres whole and full, all nuts in place",
+        "Joint in the middle whole, hoses dry",
+        "Steps, windows, mirrors, lamps and camera whole and clean",
+        "Oil, coolant and fuel between their marks",
+        "Nobody near, nothing behind or under it",
+        "Belt on",
+        "Engine runs, no warning on the screen",
+        "Bucket and steering tried over their whole way",
+        "Parking brake holds, brake pedals firm",
+        "Horn, lamps and reverse alarm work",
+        "Looked all round again, horn sounded"
+      ],
+      "known": {
+        "class": "assumed",
+        "evidence": "After the daily checks and the start of another maker's loader, [9] pp. 0012 00-1 ff. and 0005 00-4, shortened.",
+        "made": "agent"
+      }
+    },
+    "over-before-running": {
+      "means": "Must be over before it drives off",
+      "is": ["Frame lock bar across the joint", "Engine off, key with whoever works on it", "Loader lever locked", "Parking brake on"],
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    },
+    "before-leaving": {
+      "means": "Before it is left alone, in this order",
+      "is": [
+        "Level, firm ground, out of the way",
+        "Bucket flat on the ground",
+        "Neutral, brake set",
+        "Engine idled, then off",
+        "Lever moved both ways to let the pressure out, then locked",
+        "Down the ladder facing the machine, three points of contact",
+        "Door locked"
+      ],
+      "known": {
+        "class": "assumed",
+        "evidence": "[9] p. 0005 00-7, another maker's loader, shortened; the ladder p. 0005 00-2; the locked door is ours. Its battery switch is for a machine that stands for a month or longer (p. 0004 00-6).",
+        "made": "agent"
+      }
+    },
+    "before-remote": {
+      "means": "Before it is driven from a distance, in this order",
+      "is": [
+        "Walk-round done at the machine",
+        "Zone closed, one person there with a stop and a radio",
+        "Remote switched on at the machine, its light shows it",
+        "The machine has answered with lamp or horn: it is the right one",
+        "Every camera live and clean, none frozen",
+        "Delay of the picture read and within its limit",
+        "Every stop tried, and the loss of the link",
+        "All controls at rest, then reset"
+      ],
+      "known": {
+        "class": "assumed",
+        "evidence": "From a Canadian guide, [17] p. 8 (switched on at the machine, a light shows it), p. 11 (looked at and tried out in every shift) and p. 25 (people kept out), and from ISO 15817, [18] p. 3 (the right machine answers, a lost link stops it, a reset by intent), p. 4 (levers at rest) and p. 5 (stops). The person there, the cameras and the delay of the picture are in neither: they are ours, as are order and wording. The machine is not sold with remote driving in [1].",
+        "made": "agent"
+      }
+    },
+    "idle-speed": { "means": "Engine speed at idle", "sort": "number", "unit": "rpm" },
+    "highest-engine-speed": { "means": "Highest engine speed", "sort": "number", "unit": "rpm" },
+    "tyre-pressure": { "means": "Pressure in the tyres", "sort": "number", "unit": "bar(g)" },
+    "lever-force": { "means": "Force to move the loader lever", "sort": "number", "unit": "N" },
+    "hidden-ground": { "means": "Ground ahead that the bucket hides from the operator", "sort": "number", "unit": "m" }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Wheel loader" },
+    "direction": { "means": "Direction: forward, neutral, reverse.", "sort": "text", "one of": ["forward", "neutral", "reverse"] },
+    "parking-brake": { "means": "Parking brake: on, off.", "sort": "text", "one of": ["on", "off"] },
+    "kick-down": { "means": "First gear: on (Kick down), off (By itself).", "sort": "text", "one of": ["on", "off"] },
+    "return-to-dig": { "means": "Return to dig: on, off.", "sort": "text", "one of": ["on", "off"] },
+    "carry": { "means": "Carry: on, off.", "sort": "text", "one of": ["on", "off"] },
+    "raise-to-height": { "means": "Raise to height: on, off.", "sort": "text", "one of": ["on", "off"] },
+    "tip": { "means": "Tip: on, off.", "sort": "text", "one of": ["on", "off"] },
+    "float": { "means": "Float: on, off.", "sort": "text", "one of": ["on", "off"] },
+    "lever-lock": { "means": "Lever lock: on (Locked), off (Free).", "sort": "text", "one of": ["on", "off"] },
+    "engine as set": { "means": "Engine: off (Engine off), on (Runs).", "sort": "text", "one of": ["off", "on"] },
+    "delay": {
+      "means": "Added delay, constant: 0 (None), 0.1 (0.1 s), 0.2 (0.2 s), 0.3 (0.3 s), 0.5 (0.5 s).",
+      "sort": "text",
+      "one of": ["0", "0.1", "0.2", "0.3", "0.5"]
+    }
+  },
+  "variables": {
+    "speed": { "means": "Speed", "sort": "number", "unit": "km/h" },
+    "load": { "means": "Load in the bucket", "sort": "number", "unit": "t" },
+    "edge": { "means": "Cutting edge above the ground", "sort": "number", "unit": "m" },
+    "angle": { "means": "Bucket angle", "sort": "number", "unit": "deg" },
+    "engine": { "means": "Engine speed", "sort": "number", "unit": "rpm" },
+    "push now": { "means": "Push at the wheels", "sort": "number", "unit": "kN" },
+    "height now": { "means": "Bucket's pins above the ground", "sort": "number", "unit": "m" },
+    "gear": { "means": "Gear, below nought in reverse", "sort": "number", "unit": "1" },
+    "lifted": { "means": "Lift cylinders, out", "sort": "number", "unit": "m" },
+    "tilted": { "means": "Tilt cylinder, out", "sort": "number", "unit": "m" },
+    "bend": { "means": "Bent to the left", "sort": "number", "unit": "deg" },
+    "axle": { "means": "Rear axle, left side up", "sort": "number", "unit": "deg" },
+    "wheel-front-left": { "means": "Front wheel, left, in turn", "sort": "number" },
+    "wheel-front-right": { "means": "Front wheel, right, in turn", "sort": "number" },
+    "wheel-rear-left": { "means": "Rear wheel, left, in turn", "sort": "number" },
+    "wheel-rear-right": { "means": "Rear wheel, right, in turn", "sort": "number" },
+    "spin": { "means": "Time the wheels have spun", "sort": "number", "unit": "s" },
+    "spill": { "means": "Gravel spilt on the way", "sort": "number", "unit": "kg" },
+    "touches": { "means": "Touched the lorry or the wall", "sort": "number", "unit": "count" },
+    "carried-high": { "means": "Time driven with a high bucket", "sort": "number", "unit": "s" },
+    "rear": { "means": "Weight on the rear wheels", "sort": "number", "unit": "t" },
+    "on-lorry": { "means": "Load on the lorry", "sort": "number", "unit": "t" },
+    "over-lorry": { "means": "Cutting edge in over the lorry", "sort": "number", "unit": "m" },
+    "beat": { "means": "Cylinders that fire in a second", "sort": "number", "unit": "Hz" },
+    "effort": { "means": "How hard the engine works, of what it can at this speed", "sort": "number", "unit": "1" },
+    "presses": { "means": "How hard the pump presses, of its most", "sort": "number", "unit": "1" },
+    "slip": { "means": "Tyres run on the ground", "sort": "number", "unit": "m/s" },
+    "stirs": { "means": "Gravel on the move at the bucket", "sort": "number", "unit": "kg/s" },
+    "steer": { "means": "Steering lever", "sort": "number", "unit": "1" },
+    "lift": { "means": "Loader lever, back and forward", "sort": "number", "unit": "1" },
+    "tilt": { "means": "Loader lever, left and right", "sort": "number", "unit": "1" },
+    "throttle": { "means": "Accelerator", "sort": "number", "unit": "1" },
+    "brake": { "means": "Brake", "sort": "number", "unit": "1" },
+    "brake-left": { "means": "Left brake, lets go of the drive first", "sort": "number", "unit": "1" },
+    "horn": { "means": "Horn", "sort": "number", "unit": "1" },
+    "go": { "means": "Go", "sort": "number", "unit": "1" },
+    "turn": { "means": "Turn", "sort": "number", "unit": "1" }
+  },
+  "actions": {
+    "move the levers": {
+      "means": "Holds each lever that is named where it is said, until it is said again.",
+      "with": {
+        "steer": { "means": "Steering lever: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] },
+        "lift": { "means": "Loader lever, back and forward: -1 is Lower, 1 is Raise.", "sort": "number", "limits": [-1, 1] },
+        "tilt": { "means": "Loader lever, left and right: -1 is Dump, 1 is Roll back.", "sort": "number", "limits": [-1, 1] },
+        "throttle": { "means": "Accelerator: 0 is let go, 1 is Down.", "sort": "number", "limits": [0, 1] },
+        "brake": { "means": "Brake: 0 is let go, 1 is Down.", "sort": "number", "limits": [0, 1] },
+        "brake-left": { "means": "Left brake, lets go of the drive first: 0 is let go, 1 is Down.", "sort": "number", "limits": [0, 1] },
+        "horn": { "means": "Horn: 0 is let go, 1 is On.", "sort": "number", "limits": [0, 1] },
+        "go": { "means": "Go: -1 is Back, 1 is Forward.", "sort": "number", "limits": [-1, 1] },
+        "turn": { "means": "Turn: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] }
+      }
+    }
+  },
+  "contains": {
+    "bucket": { "of": "machine/wheel-loader/bucket" },
+    "cutting-edge": { "of": "machine/wheel-loader/cutting-edge" },
+    "boom": { "of": "machine/wheel-loader/boom" },
+    "bell-crank": { "of": "machine/wheel-loader/bell-crank" },
+    "long-link": { "of": "machine/wheel-loader/long-link" },
+    "front-link": { "of": "machine/wheel-loader/front-link" },
+    "guide-lever": { "of": "machine/wheel-loader/guide-lever" },
+    "lift-cylinder-left": { "of": "machine/wheel-loader/lift-cylinder-left" },
+    "lift-cylinder-right": { "of": "machine/wheel-loader/lift-cylinder-right" },
+    "tilt-cylinder": { "of": "machine/wheel-loader/tilt-cylinder" },
+    "front-frame": { "of": "machine/wheel-loader/front-frame" },
+    "hitch": { "of": "machine/wheel-loader/hitch" },
+    "frame-lock-bar": { "of": "machine/wheel-loader/frame-lock-bar" },
+    "steering-cylinder-left": { "of": "machine/wheel-loader/steering-cylinder-left" },
+    "steering-cylinder-right": { "of": "machine/wheel-loader/steering-cylinder-right" },
+    "rear-frame": { "of": "machine/wheel-loader/rear-frame" },
+    "counterweight": { "of": "machine/wheel-loader/counterweight" },
+    "hood": { "of": "machine/wheel-loader/hood" },
+    "ladders-and-decks": { "of": "machine/wheel-loader/ladders-and-decks" },
+    "hydraulic-tank": { "of": "machine/wheel-loader/hydraulic-tank" },
+    "fuel-tank": { "of": "machine/wheel-loader/fuel-tank" },
+    "cooler": { "of": "machine/wheel-loader/cooler" },
+    "rear-camera": { "of": "machine/wheel-loader/rear-camera" },
+    "cab": { "of": "machine/wheel-loader/cab" },
+    "operator-seat": { "of": "machine/wheel-loader/operator-seat" },
+    "steering-wheel": { "of": "machine/wheel-loader/steering-wheel" },
+    "loader-lever": { "of": "machine/wheel-loader/loader-lever" },
+    "steering-lever": { "of": "machine/wheel-loader/steering-lever" },
+    "direction-switch": { "of": "machine/wheel-loader/direction-switch" },
+    "pedals": { "of": "machine/wheel-loader/pedals" },
+    "screens": { "of": "machine/wheel-loader/screens" },
+    "mirrors": { "of": "machine/wheel-loader/mirrors" },
+    "wheel-front-left": { "of": "machine/wheel-loader/wheel-front-left" },
+    "wheel-front-right": { "of": "machine/wheel-loader/wheel-front-right" },
+    "wheel-rear-left": { "of": "machine/wheel-loader/wheel-rear-left" },
+    "wheel-rear-right": { "of": "machine/wheel-loader/wheel-rear-right" },
+    "front-axle": { "of": "machine/wheel-loader/front-axle" },
+    "rear-axle": { "of": "machine/wheel-loader/rear-axle" },
+    "drive-shafts": { "of": "machine/wheel-loader/drive-shafts" },
+    "transmission": { "of": "machine/wheel-loader/transmission" },
+    "hydraulic-pumps": { "of": "machine/wheel-loader/hydraulic-pumps" },
+    "engine": { "of": "machine/wheel-loader/engine" }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "form": "definition/1",
+  "name": "harbour/yard-light-mast",
+  "means": "Lights a large yard from few places, over the tops of the stacks. The ring with the lights comes down the shaft on wire ropes, so that nobody climbs up to mend them.",
+  "properties": {
+    "make": { "means": "Make", "is": "Grovberg", "known": { "class": "decided", "evidence": "A fictional make that stands in for the real ones.", "made": "agent" } },
+    "model": {
+      "means": "Model",
+      "is": "MAST 30",
+      "known": { "class": "decided", "evidence": "30 for its height in metres. A fictional model that stands in for the real ones.", "made": "agent" }
+    },
+    "not-drawn": {
+      "means": "Left out",
+      "is": ["Winch, ropes and door", "Lightning rod", "Lowering of the ring"],
+      "known": { "class": "decided", "evidence": "Too small to be seen from fifty metres.", "made": "agent" }
+    },
+    "height": { "means": "Height", "is": 30, "unit": "m", "known": { "class": "document", "evidence": "[1] p. 9", "made": "agent" } },
+    "foot-width": { "means": "Shaft at the foot, across", "is": 720, "unit": "mm", "known": { "class": "document", "evidence": "[1] p. 9", "made": "agent" } },
+    "top-width": { "means": "Shaft at the top, across", "is": 230, "unit": "mm", "known": { "class": "document", "evidence": "[1] p. 9", "made": "agent" } },
+    "ring-width": {
+      "means": "Ring that carries the lights, across",
+      "is": 1.2,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] p. 1: at least 1.2 m for a mast of this height. The maker's own has 0.86 m [1].", "made": "agent" }
+    },
+    "floodlights": {
+      "means": "Floodlights",
+      "is": 8,
+      "unit": "count",
+      "known": { "class": "decided", "evidence": "Own. The maker shows layouts for 3 to 12 [1] p. 8.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Weight with its lights",
+      "is": 2708,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[1] p. 9; 2,432 kg without.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Yard light mast" } },
+  "contains": {
+    "shaft": { "of": "harbour/yard-light-mast/shaft" },
+    "head-ring": { "of": "harbour/yard-light-mast/head-ring" },
+    "floodlights": { "of": "harbour/yard-light-mast/floodlights" },
+    "flood": { "of": "harbour/yard-light-mast/flood" }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "form": "definition/1",
+  "name": "drone/heavy-lift-multirotor/battery",
+  "means": "Two side by side, pushed in from above until they click. Both together last 18 minutes with a full load. Below +10 °C they warm themselves first.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Lithium cells in a ribbed plastic case",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the stated 42.5 kg without batteries.",
+        "made": "agent"
+      }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 2,
+      "unit": "count",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the stated 42.5 kg without batteries.",
+        "made": "agent"
+      }
+    },
+    "mass": { "means": "Mass", "is": 11.3, "unit": "kg", "known": { "class": "document", "evidence": "[1] As stated for one battery.", "made": "agent", "range": 0.2 } },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 870,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "11.3 kg over the 12.9 l its closed shape holds as drawn.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the stated 42.5 kg without batteries.",
+        "made": "agent"
+      }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Motors still, machine switched off", "Lid open"],
+      "known": { "class": "assumed", "evidence": "The first after [3] p. 42.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Battery" } }
+}

@@ -1,0 +1,41 @@
+{
+  "form": "definition/1",
+  "name": "pwr/pwr",
+  "means": "A pressurised water reactor plant as a scene places it: one unit with its reactor, its primary loops, its turbine and the bay by which it feeds the grid. Fictional: it stands for the plants of its kind, no real one. For understanding and planning, not for operating a plant.",
+  "properties": {
+    "thermal-power": {
+      "means": "Rated thermal power of the core",
+      "is": 3400,
+      "unit": "MW",
+      "known": { "class": "unsourced", "evidence": "The reference plant of the plant simulation, whose numbers are stated without a source.", "made": "agent" }
+    },
+    "cycle-efficiency": {
+      "means": "Share of the thermal power the turbine turns into electrical power",
+      "is": 0.34,
+      "unit": "1",
+      "known": { "class": "unsourced", "evidence": "The reference plant of the plant simulation, whose numbers are stated without a source.", "made": "agent" }
+    },
+    "electrical-power": {
+      "means": "Rated electrical power, gross",
+      "is": 1156,
+      "unit": "MW",
+      "known": { "class": "computed", "evidence": "Rated thermal power times the cycle efficiency.", "made": "agent" }
+    },
+    "grid-voltage": {
+      "means": "Voltage of the bay it feeds",
+      "is": 420,
+      "unit": "kV",
+      "known": { "class": "decided", "evidence": "The transmission level the plant is joined to.", "made": "agent" }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Pressurised water reactor plant" },
+    "loops": {
+      "means": "Primary loops, each with a steam generator and a reactor coolant pump",
+      "is": 4,
+      "unit": "count",
+      "limits": [2, 6],
+      "known": { "class": "decided", "evidence": "Four, as the reference plant; plants of this kind are built with two to six.", "made": "agent" }
+    }
+  }
+}

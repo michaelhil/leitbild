@@ -1,0 +1,15 @@
+{
+  "form": "definition/1",
+  "name": "harbour/container-feeder-ship/hatch-covers",
+  "means": "Folding steel covers over the three holds, opened by hydraulics. Closed, they carry the boxes on deck: a stack may weigh 80 to 100 t and no more.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel", "known": { "class": "assumed", "evidence": "Own judgement, where no source is named.", "made": "agent" } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own judgement, where no source is named.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Hatch covers" } }
+}

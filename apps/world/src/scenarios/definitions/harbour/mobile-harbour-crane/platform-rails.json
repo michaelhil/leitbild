@@ -1,0 +1,44 @@
+{
+  "form": "definition/1",
+  "name": "harbour/mobile-harbour-crane/platform-rails",
+  "means": "Handrails of the platform, its side landing, the house's roof and the cab's platform, and the ladder from the carrier to the landing; they turn with the crane.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel tube",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 350,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent",
+        "range": 150
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1360,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "350 kg over the 258 l its closed shapes hold: the tubes are drawn as full bars.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Handrails" } }
+}

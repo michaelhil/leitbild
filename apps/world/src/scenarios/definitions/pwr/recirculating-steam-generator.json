@@ -1,0 +1,435 @@
+{
+  "form": "definition/1",
+  "name": "pwr/recirculating-steam-generator",
+  "means": "Boils water with the heat of the reactor, and keeps the two waters apart. It is about as tall as a house of seven storeys. The reactor's water flows inside thousands of thin tubes; other water boils outside them, and its steam drives the turbine. This one is for a pressurized water reactor with four loops and 3,400 MW of heat, which has four.",
+  "properties": {
+    "level-warning": {
+      "means": "What the level does not say",
+      "is": "The level can tell the opposite of the truth for a minute. When the turbine takes more steam, the pressure falls, more bubbles form between the tubes and push water out: the level rises, though there is less water. Cold feedwater makes bubbles vanish: the level falls, though there is more. Crews have been misled by this, mostly at low power, and have cut the feedwater when it was needed.",
+      "known": { "class": "document", "evidence": "[13] And the training manual [1], pages 3.2-14 to 3.2-16.", "made": "agent" }
+    },
+    "leak-meaning": {
+      "means": "What a leaking tube means",
+      "is": "A hole in a tube lets the reactor's water into the steam, because its pressure is more than twice as high. That water carries radioactivity out of the building, past the tight building round the reactor. So the tubes are inspected, a worn one is plugged at both ends, and after a break the crew brings the pressure of the loop down to that of the steam.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "height": {
+      "means": "Height, without supports",
+      "is": 20.62,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] 67 feet 8 inches.", "made": "agent", "range": 0.1 }
+    },
+    "upper-diameter": {
+      "means": "Width of the upper part, outside",
+      "is": 4.477,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] 176.25 inches.", "made": "agent", "range": 0.02 }
+    },
+    "lower-diameter": {
+      "means": "Width of the lower part, outside",
+      "is": 3.44,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] 135.42 inches; 3.29 m inside [3].", "made": "agent", "range": 0.02 }
+    },
+    "mass": {
+      "means": "Mass of what is listed here, empty and dry, without supports",
+      "is": 280,
+      "unit": "t",
+      "known": {
+        "class": "decided",
+        "evidence": "The parts listed here add up to 275 t; pipes, brackets and welds are not listed and make it about 280 t. A real unit of this height is heavier: 312 and 327 t are published (neither was read in the document itself: both are known only from a line of it in a search result), and 330 t for a larger one [15].",
+        "made": "agent",
+        "range": 30
+      }
+    },
+    "heat": {
+      "means": "Heat it passes at full power",
+      "is": 855,
+      "unit": "MW",
+      "known": {
+        "class": "computed",
+        "evidence": "What it takes to turn the stated feedwater into the stated steam: 475.5 kg/s × 1,797 kJ/kg. Published: 868 MW [2].",
+        "made": "agent",
+        "range": 15
+      }
+    },
+    "coolant-flow": {
+      "means": "Water of the reactor through the tubes",
+      "is": 4250,
+      "unit": "kg/s",
+      "limits": [3900, 4900],
+      "known": { "class": "decided", "evidence": "As the plant simulation; published 3,950 to 4,010 [2].", "made": "agent" }
+    },
+    "coolant-in": {
+      "means": "Reactor's water in, at full power",
+      "is": 600,
+      "unit": "K",
+      "known": {
+        "class": "computed",
+        "evidence": "327 °C, from the heat and the flow. Published 326 °C, twice: at the same steam pressure [3], and for a plant of the same power [6]. The plant simulation has 323.",
+        "made": "agent",
+        "range": 2
+      }
+    },
+    "coolant-out": {
+      "means": "Reactor's water out, at full power",
+      "is": 565,
+      "unit": "K",
+      "known": {
+        "class": "computed",
+        "evidence": "292 °C, from the heat and the flow. Published 292.5 °C for a plant of the same power, with 4,310 kg/s in each loop [6]. The plant simulation has 288, only 3 K warmer than the steam at 6.9 MPa: published tubes of this surface cannot cool the water that far.",
+        "made": "agent",
+        "range": 2
+      }
+    },
+    "coolant-pressure": {
+      "means": "Pressure of the reactor's water, absolute",
+      "is": 15.5,
+      "unit": "MPa",
+      "known": { "class": "decided", "evidence": "As the plant simulation; published 2,250 psi, absolute (its source was not noted).", "made": "agent", "range": 0.1 }
+    },
+    "coolant-volume": {
+      "means": "Reactor's water inside",
+      "is": 27.4,
+      "unit": "m3",
+      "known": { "class": "document", "evidence": "[2] 966 cubic feet.", "made": "agent", "range": 0.3 }
+    },
+    "heat-transfer": {
+      "means": "Heat through each square metre of tube, for each kelvin of difference",
+      "is": 8560,
+      "unit": "W/(m2.K)",
+      "limits": [7500, 9500],
+      "known": { "class": "computed", "evidence": "From the stated heat, surface and temperatures.", "made": "agent" }
+    },
+    "steam-flow": {
+      "means": "Steam at full power",
+      "is": 475.5,
+      "unit": "kg/s",
+      "known": {
+        "class": "decided",
+        "evidence": "As the plant simulation; published 3.76 to 3.78 million pounds an hour, 474 to 476 kg/s [2].",
+        "made": "agent",
+        "range": 3
+      }
+    },
+    "steam-pressure": {
+      "means": "Steam pressure at full power, absolute",
+      "is": 6.9,
+      "unit": "MPa",
+      "limits": [5.4, 7],
+      "known": { "class": "decided", "evidence": "As the plant simulation; published 5.4 to 6.0 [2] and 6.98 [3].", "made": "agent" }
+    },
+    "steam-pressure-no-load": {
+      "means": "Steam pressure with the reactor hot and no load, absolute",
+      "is": 7.6,
+      "unit": "MPa",
+      "known": {
+        "class": "decided",
+        "evidence": "As the plant simulation; published 1,092 psi gauge, 7.6 absolute (its source was not noted). It is higher because no heat flows: steam and reactor water are equally hot.",
+        "made": "agent",
+        "range": 0.1
+      }
+    },
+    "feedwater-temperature": {
+      "means": "Feedwater at full power",
+      "is": 500,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "227 °C, as the plant simulation; published 432.8 °F, 223 °C [2].", "made": "agent", "range": 1 }
+    },
+    "recirculation-ratio": {
+      "means": "How often the water goes round before it has all become steam",
+      "is": 4.2,
+      "unit": "1",
+      "limits": [3.2, 5.2],
+      "known": { "class": "decided", "evidence": "As the plant simulation; published 3.25 [16], 3.7 [15] and 5.2 [13]. At 10 % power 33.5 [13].", "made": "agent" }
+    },
+    "water-mass": {
+      "means": "Water inside at full power",
+      "is": 45,
+      "unit": "t",
+      "known": {
+        "class": "document",
+        "evidence": "[2] 59.5 m³, 44 t, in a generator of the same duty by another maker; 47.6 t in one of an older kind [16]. The plant simulation counts 100 t, but uses it as a measure of height: at the usual level it holds about 40 t.",
+        "made": "agent",
+        "range": 3
+      }
+    },
+    "water-mass-no-load": {
+      "means": "Water inside, hot and without load, at the same level",
+      "is": 73,
+      "unit": "t",
+      "known": {
+        "class": "document",
+        "evidence": "[2] 99.8 m³, in the same other generator; the report marks this figure as one from before the plant ran. Without bubbles there is room for more water.",
+        "made": "agent",
+        "range": 3
+      }
+    },
+    "steam-room": {
+      "means": "Room for water and steam",
+      "is": 160,
+      "unit": "m3",
+      "known": {
+        "class": "document",
+        "evidence": "[2] 158 and 166 m³, water and steam together, in that other generator with load and without.",
+        "made": "agent",
+        "range": 14
+      }
+    },
+    "level": {
+      "means": "Level kept in service",
+      "is": 55,
+      "unit": "%",
+      "limits": [44, 66],
+      "known": { "class": "decided", "evidence": "As the plant simulation; one published plant kept 43 to 56 % [5].", "made": "agent" }
+    },
+    "level-trip": {
+      "means": "Level at which the reactor is shut down and auxiliary feedwater starts",
+      "is": 20,
+      "unit": "%",
+      "known": {
+        "class": "decided",
+        "evidence": "As the plant simulation. Below this the tubes would soon no longer be covered well enough to take the reactor's heat.",
+        "made": "agent",
+        "range": 1
+      }
+    },
+    "level-high": {
+      "means": "Level at which feedwater is cut off and the turbine stopped",
+      "is": 82,
+      "unit": "%",
+      "known": {
+        "class": "decided",
+        "evidence": "As the plant simulation; published 82.4 % (its source was not noted). Above this the separators drown, and water would go to the turbine with the steam.",
+        "made": "agent",
+        "range": 1
+      }
+    },
+    "narrow-range-bottom": {
+      "means": "Height of 0 % on the level scale, above the tube sheet",
+      "is": 9.27,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "Set so that 55 % is the published normal water level, 37 feet above the tube sheet [17]. The tubes end 0.5 m below it.",
+        "made": "agent",
+        "range": 0.2
+      }
+    },
+    "narrow-range-span": {
+      "means": "Height from 0 to 100 % on the level scale",
+      "is": 3.66,
+      "unit": "m",
+      "known": {
+        "class": "document",
+        "evidence": "[1] The upper 12 feet. The wide range goes from the tube sheet to the same top: 0 % narrow is 72 % wide.",
+        "made": "agent",
+        "range": 0.1
+      }
+    },
+    "auxiliary-flow": {
+      "means": "Auxiliary feedwater into one generator",
+      "is": 27.6,
+      "unit": "kg/s",
+      "known": { "class": "decided", "evidence": "As the plant simulation: 110.4 kg/s for four.", "made": "agent", "range": 1 }
+    },
+    "auxiliary-temperature": {
+      "means": "Auxiliary feedwater, temperature",
+      "is": 311,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "38 °C, as the plant simulation: it comes from a tank, not through the heaters.", "made": "agent", "range": 10 }
+    },
+    "relief-opens": {
+      "means": "Relief valve to the open air opens, absolute",
+      "is": 7.86,
+      "unit": "MPa",
+      "known": { "class": "decided", "evidence": "As the plant simulation; published 1,125 psi, gauge (its source was not noted).", "made": "agent", "range": 0.05 }
+    },
+    "safety-opens": {
+      "means": "First safety valve opens, absolute",
+      "is": 8.27,
+      "unit": "MPa",
+      "known": { "class": "decided", "evidence": "As the plant simulation; published 1,185 psi, gauge, the design pressure [1].", "made": "agent", "range": 0.08 }
+    },
+    "design-pressure": {
+      "means": "Design pressure of the steam side, gauge",
+      "is": 8.17,
+      "unit": "MPa(g)",
+      "known": { "class": "document", "evidence": "[1] 1,185 psi.", "made": "agent", "range": 0.02 }
+    },
+    "design-pressure-coolant": {
+      "means": "Design pressure of the reactor side, gauge",
+      "is": 17.13,
+      "unit": "MPa(g)",
+      "known": { "class": "document", "evidence": "[1] 2,485 psi.", "made": "agent", "range": 0.02 }
+    },
+    "tube-count": { "means": "Tubes", "is": 5626, "unit": "count", "known": { "class": "document", "evidence": "[2] And [3].", "made": "agent" } },
+    "tube-diameter": { "means": "Tube, outside", "is": 17.46, "unit": "mm", "known": { "class": "document", "evidence": "[3] 0.6875 inch.", "made": "agent", "range": 0.05 } },
+    "tube-wall": {
+      "means": "Tube, wall",
+      "is": 1.016,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[3] 0.040 inch: thinner than most coins, it holds back 8.6 MPa.", "made": "agent", "range": 0.03 }
+    },
+    "tube-length": {
+      "means": "Tube, length outside the tube sheet, on average",
+      "is": 16.57,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "The published surface over the published number and width of the tubes.", "made": "agent", "range": 0.1 }
+    },
+    "tube-pitch": {
+      "means": "Distance from tube to tube",
+      "is": 24.9,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[3] 0.980 inch, in squares.", "made": "agent", "range": 0.1 }
+    },
+    "tube-surface": {
+      "means": "Surface that passes the heat",
+      "is": 5114,
+      "unit": "m2",
+      "known": { "class": "document", "evidence": "[2] 55,050 square feet: about two thirds of a football pitch.", "made": "agent", "range": 20 }
+    },
+    "bundle-height": {
+      "means": "Top of the highest tube, above the tube sheet",
+      "is": 8.8,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[3] 346.3 inches.", "made": "agent", "range": 0.05 }
+    },
+    "tube-break-flow": {
+      "means": "Water that flows out of one broken tube",
+      "is": 29,
+      "unit": "kg/s",
+      "limits": [5, 35],
+      "known": {
+        "class": "document",
+        "evidence": "[12] 637 US gallons a minute for a tube broken right through; ruptures so far 112 to 760. Weighed at the density of the reactor's water.",
+        "made": "agent"
+      }
+    },
+    "plugged-allowed": {
+      "means": "Tubes that may be plugged before it passes too little heat",
+      "is": 10,
+      "unit": "%",
+      "known": { "class": "document", "evidence": "[4] For a somewhat larger unit.", "made": "agent" }
+    },
+    "coolant-in-bore": {
+      "means": "Opening for the reactor's water in",
+      "is": 0.737,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[4] 29 inches, the hot pipe of the loop.", "made": "agent", "range": 0.01 }
+    },
+    "coolant-out-bore": {
+      "means": "Opening for the reactor's water out",
+      "is": 0.787,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[4] 31 inches, the pipe to the pump; the coolant pump here has the same.", "made": "agent", "range": 0.01 }
+    },
+    "steam-bore": {
+      "means": "Opening of the steam nozzle",
+      "is": 0.72,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "As the plant simulation's steam pipe.", "made": "agent", "range": 0.05 }
+    },
+    "restrictor-throat": {
+      "means": "Narrowest passage for the steam, seven throats together",
+      "is": 0.13,
+      "unit": "m2",
+      "known": { "class": "document", "evidence": "[4] As one throat 16 inches wide.", "made": "agent", "range": 0.005 }
+    },
+    "manway-bore": {
+      "means": "Opening of a manway",
+      "is": 406,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[2] 16 inches, four of them: two into the head, two into the steam side.", "made": "agent", "range": 10 }
+    },
+    "manway-stud-tension": {
+      "means": "Pull each stud of the lower manways is stretched to",
+      "is": 217,
+      "unit": "kN",
+      "known": {
+        "class": "document",
+        "evidence": "[7] 48,750 pounds, table 4.1. The water presses the cover with some 142 kN for each stud.",
+        "made": "agent",
+        "range": 10
+      }
+    },
+    "dose": {
+      "means": "What radiation means for the work",
+      "is": "Where it is worst, at the open head, 200 millisieverts an hour were published: there a worker reaches the limit of a whole year, 20 in most countries, in six minutes. So people practise on a full-size copy, stay for minutes, wait somewhere shielded, and let a machine arm do what it can. One published job of testing and plugging was planned with 55 millisieverts for all its workers together.",
+      "known": {
+        "class": "document",
+        "evidence": "[10] Pages 2 to 4: between 0.3 and 50 millisieverts an hour near it, 1 to 200 where one touches it.",
+        "made": "agent"
+      }
+    },
+    "before-running": {
+      "means": "Before it runs again, in this order",
+      "is": [
+        "Both lower manways shut, their studs stretched to the right pull",
+        "Plugged tube written into the tube map",
+        "Loop filled and vented",
+        "Manways tight under pressure"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "over-before-running": {
+      "means": "Must be over before it runs again, in this order",
+      "is": [
+        "Vent path out of the reactor vessel open",
+        "Loop without pressure, drained below the tube sheet",
+        "Steam and feedwater valves of this generator shut and locked",
+        "Coolant pump of this loop locked off"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "tubes-plugged-now": { "means": "Tubes plugged so far", "sort": "number", "unit": "count" }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Steam generator" },
+    "demand": { "means": "Turbine load: 100 (100 %), 50 (50 %), 30 (30 %), 10 (10 %).", "sort": "text", "one of": ["100", "50", "30", "10"] },
+    "feed as set": { "means": "Feedwater: auto (Automatic), 0 (Shut), 120 (120 %).", "sort": "text", "one of": ["auto", "0", "120"] },
+    "reactor": { "means": "Reactor: on (Running), off (Shut down).", "sort": "text", "one of": ["on", "off"] }
+  },
+  "variables": {
+    "level now": { "means": "Level, as on the scale", "sort": "number", "unit": "%" },
+    "water": { "means": "Water inside: no control room shows it", "sort": "number", "unit": "t" },
+    "bubbles": { "means": "Steam among the tubes, by volume", "sort": "number", "unit": "%" },
+    "steam": { "means": "Steam out", "sort": "number", "unit": "kg/s" },
+    "feed": { "means": "Feedwater in", "sort": "number", "unit": "kg/s" },
+    "pressure": { "means": "Steam pressure, absolute", "sort": "number", "unit": "MPa" },
+    "wide": { "means": "Level over the whole height", "sort": "number", "unit": "%" },
+    "pointer": { "means": "Pointer on the scale", "sort": "number", "unit": "m" },
+    "beads": { "means": "Beads that go round with the water", "sort": "number", "unit": "mm" },
+    "hot": { "means": "Reactor's water, coming in", "sort": "number", "unit": "K" },
+    "bend": { "means": "The same at the top of the tubes", "sort": "number", "unit": "K" },
+    "cold": { "means": "The same, going out", "sort": "number", "unit": "K" },
+    "sinks": { "means": "Sinking water", "sort": "number", "unit": "K" },
+    "fed": { "means": "Feedwater", "sort": "number", "unit": "K" }
+  },
+  "contains": {
+    "shell": { "of": "pwr/recirculating-steam-generator/shell" },
+    "steam-dome": { "of": "pwr/recirculating-steam-generator/steam-dome" },
+    "flow-restrictor": { "of": "pwr/recirculating-steam-generator/flow-restrictor" },
+    "steam-dryers": { "of": "pwr/recirculating-steam-generator/steam-dryers" },
+    "separators": { "of": "pwr/recirculating-steam-generator/separators" },
+    "feed-ring": { "of": "pwr/recirculating-steam-generator/feed-ring" },
+    "tube-bundle": { "of": "pwr/recirculating-steam-generator/tube-bundle" },
+    "support-plates": { "of": "pwr/recirculating-steam-generator/support-plates" },
+    "anti-vibration-bars": { "of": "pwr/recirculating-steam-generator/anti-vibration-bars" },
+    "wrapper": { "of": "pwr/recirculating-steam-generator/wrapper" },
+    "tube-sheet": { "of": "pwr/recirculating-steam-generator/tube-sheet" },
+    "channel-head": { "of": "pwr/recirculating-steam-generator/channel-head" },
+    "divider-plate": { "of": "pwr/recirculating-steam-generator/divider-plate" },
+    "level-taps": { "of": "pwr/recirculating-steam-generator/level-taps" },
+    "hot-manway-studs": { "of": "pwr/recirculating-steam-generator/hot-manway-studs" },
+    "hot-manway-cover": { "of": "pwr/recirculating-steam-generator/hot-manway-cover" },
+    "hot-manway-insert": { "of": "pwr/recirculating-steam-generator/hot-manway-insert" },
+    "cold-manway-studs": { "of": "pwr/recirculating-steam-generator/cold-manway-studs" },
+    "cold-manway-cover": { "of": "pwr/recirculating-steam-generator/cold-manway-cover" },
+    "cold-manway-insert": { "of": "pwr/recirculating-steam-generator/cold-manway-insert" },
+    "secondary-manway-covers": { "of": "pwr/recirculating-steam-generator/secondary-manway-covers" },
+    "handhole-cover": { "of": "pwr/recirculating-steam-generator/handhole-cover" },
+    "handhole-covers": { "of": "pwr/recirculating-steam-generator/handhole-covers" },
+    "supports": { "of": "pwr/recirculating-steam-generator/supports" }
+  }
+}

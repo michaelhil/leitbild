@@ -1,0 +1,48 @@
+{
+  "form": "definition/1",
+  "name": "harbour/ferry-berth/front-beam",
+  "means": "The bridge's end towards the ferry: a box across all girders with a thick round tube as its nose. The nose lies on the ferry's shelf and takes its push; the ferry's flap lands on the flat plate behind it and its hook drops into the slot.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel, hot-dip galvanised",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, where no document is named. The standard draws the bridge and leaves towers, quay and fenders to each place.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 8765,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[1] The drawing's list of weights.", "made": "agent", "range": 880 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 880,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "Mean of what is drawn: the box and the nose tube are drawn solid.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, where no document is named. The standard draws the bridge and leaves towers, quay and fenders to each place.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Slot free of stones and ice.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, where no document is named. The standard draws the bridge and leaves towers, quay and fenders to each place.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Front beam" } }
+}

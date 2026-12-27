@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "machine/belt-conveyor/feed-hopper",
+  "means": "Lets the stone fall onto the middle of the belt. The skirts keep it there until it moves as fast as the belt.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Sheet steel, a rubber curtain",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Feed hopper with skirts" } }
+}

@@ -1,0 +1,10 @@
+{
+  "form": "definition/1",
+  "name": "pwr/turbine-driven-feedwater-pump/pump-casing-lower",
+  "means": "Holds both pipes, so that the upper half comes off without touching them. Between the impellers stand walls; round their outer edge the water turns back to the middle and into the next impeller. The rings and seals that keep the gaps at the shaft tight are left out.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Cast steel", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Lower half of the pump casing" } }
+}

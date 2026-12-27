@@ -1,0 +1,30 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-oxygen-station/doser-heater",
+  "means": "Its rods warm the lead by about 20 °C, and that is all that moves the lead here. It is the switch of the doser. If a contact sticks, it goes on dosing.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Heating wire in ceramic, in steel tubes",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 7,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "Six rods with the tube for their cables; three rods are drawn.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["oxide-bed"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Heater of the doser" } }
+}

@@ -1,0 +1,58 @@
+{
+  "form": "definition/1",
+  "name": "grid/halden-four-unit-grid",
+  "means": "The Norwegian transmission grid with a fictional station of four pressurised water reactor units at Halden added: its 420 kV switchyard and the lines that join it to the grid, a bay for each unit. The station is designed, not real.",
+  "properties": {
+    "nominal-frequency": {
+      "means": "Nominal frequency",
+      "is": 50,
+      "unit": "Hz",
+      "known": {
+        "class": "decided",
+        "evidence": "The Norway transmission grid model with a designed addition: the station's switchyard and its lines, whose routes are drawn, not mapped.",
+        "made": "agent"
+      }
+    },
+    "units": {
+      "means": "Units the station's switchyard takes",
+      "is": 4,
+      "unit": "count",
+      "known": {
+        "class": "decided",
+        "evidence": "The Norway transmission grid model with a designed addition: the station's switchyard and its lines, whose routes are drawn, not mapped.",
+        "made": "agent"
+      }
+    },
+    "bay-voltage": {
+      "means": "Voltage of each unit's bay",
+      "is": 420,
+      "unit": "kV",
+      "known": {
+        "class": "decided",
+        "evidence": "The Norway transmission grid model with a designed addition: the station's switchyard and its lines, whose routes are drawn, not mapped.",
+        "made": "agent"
+      }
+    },
+    "bay-export": {
+      "means": "Most a bay takes from the grid to its unit",
+      "is": 100,
+      "unit": "MW",
+      "known": {
+        "class": "decided",
+        "evidence": "The Norway transmission grid model with a designed addition: the station's switchyard and its lines, whose routes are drawn, not mapped.",
+        "made": "agent"
+      }
+    },
+    "bay-import": {
+      "means": "Most a bay takes from its unit into the grid",
+      "is": 1100,
+      "unit": "MW",
+      "known": {
+        "class": "decided",
+        "evidence": "The Norway transmission grid model with a designed addition: the station's switchyard and its lines, whose routes are drawn, not mapped.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Norway transmission grid with a four-unit station at Halden" } }
+}

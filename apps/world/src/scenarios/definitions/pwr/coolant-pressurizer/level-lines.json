@@ -1,0 +1,19 @@
+{
+  "form": "definition/1",
+  "name": "pwr/coolant-pressurizer/level-lines",
+  "means": "Compares the weight of the water in the vessel with that of a full pipe beside it. One of three or four such pairs is drawn. It measures the height of water in this vessel, nothing else.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Stainless steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Level measurement" } }
+}

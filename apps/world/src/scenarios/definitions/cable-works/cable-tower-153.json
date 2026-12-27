@@ -1,0 +1,133 @@
+{
+  "form": "definition/1",
+  "name": "cable-works/cable-tower-153",
+  "means": "The newer of two towers in which a works puts the insulation on high-voltage cables for the sea. A cable that hangs straight down while the plastic sets stays round, with the conductor in its middle; hence the height.",
+  "properties": {
+    "make": {
+      "means": "Make",
+      "is": "Grovberg",
+      "known": { "class": "decided", "evidence": "A fictional make and model that stands in for the real ones.", "made": "agent" }
+    },
+    "model": {
+      "means": "Model",
+      "is": "TÅRN 153",
+      "known": {
+        "class": "decided",
+        "evidence": "Tårn is Norwegian for tower; 153 is the level of its top over the sea, in metres. A fictional make and model that stands in for the real ones.",
+        "made": "agent"
+      }
+    },
+    "not-drawn": {
+      "means": "Left out",
+      "is": ["Floors, lifts, pipes and machines inside", "The halls round the foot", "Signs"],
+      "known": { "class": "decided", "evidence": "It is seen from outside, and its place brings the halls.", "made": "agent" }
+    },
+    "top-level": {
+      "means": "Its top, over the sea; published as its height",
+      "is": 152.89,
+      "unit": "m",
+      "known": {
+        "class": "document",
+        "evidence": "[1] It does not say from where it is measured. Our own reading: from the sea, by [2] and the plan's limit of +155 m [3].",
+        "made": "agent"
+      }
+    },
+    "height": {
+      "means": "Height over its ground, to the lamp on its head",
+      "is": 148.5,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "The top's level less the ground's.", "made": "agent", "range": 1 }
+    },
+    "roof-height": {
+      "means": "Height of the main roof over the ground",
+      "is": 137.4,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] +141.7 m on ground at +4.4 m. The plan's text says 138 m [3].", "made": "agent", "range": 0.6 }
+    },
+    "head-depth": {
+      "means": "Depth of the raised head; it runs over the whole width",
+      "is": 5.6,
+      "unit": "m",
+      "known": {
+        "class": "document",
+        "evidence": "[2] 5.5 to 6 m in a grid of 1 m, along the side that bears 208 degrees; its end is seen in [9].",
+        "made": "agent",
+        "range": 0.4
+      }
+    },
+    "side": {
+      "means": "Side of its square plan",
+      "is": 19.9,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[4] The outline on the open map, measured.", "made": "agent", "range": 0.2 }
+    },
+    "ground-level": {
+      "means": "Ground at its foot, over the sea",
+      "is": 4.4,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] The terrain model.", "made": "agent", "range": 0.2 }
+    },
+    "built": {
+      "means": "Built",
+      "is": "2022: cast in 69 days, day and night, about 2.5 m a day",
+      "known": { "class": "document", "evidence": "[5] The report on its casting.", "made": "agent" }
+    },
+    "concrete-volume": {
+      "means": "Concrete in it",
+      "is": 6930,
+      "unit": "m3",
+      "known": { "class": "document", "evidence": "[6] A talk's slides, seen in a search extract only.", "made": "agent" }
+    },
+    "concrete-mass": {
+      "means": "Weight of its concrete",
+      "is": 17000,
+      "unit": "t",
+      "known": { "class": "document", "evidence": "[5] 17,000 to 17,500 t, and 900 t of steel in it.", "made": "agent", "range": 500 }
+    },
+    "lights": {
+      "means": "Obstacle light",
+      "is": "Steady red on the top and at half height, on all four sides.",
+      "known": {
+        "class": "decided",
+        "evidence": "The rule for 100 to 150 m: steady red on the top, and red between, at most 75 m apart, four to a level on a square thing [7]. From 150 m on it asks for flashing white. Which lamps it really has was not found.",
+        "made": "agent"
+      }
+    },
+    "lamp-level": {
+      "means": "Height of its lower red lamps (our own)",
+      "is": 68.5,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Half height, as the rule asks [7].", "made": "agent" }
+    },
+    "hall-height": {
+      "means": "Roofs of the building round its foot, over the ground",
+      "is": "10 to 26 m",
+      "known": { "class": "document", "evidence": "[2] It stands in a notch of the new factory building.", "made": "agent" }
+    },
+    "process": {
+      "means": "What happens inside",
+      "is": [
+        "The conductor is drawn up to the top",
+        "It turns over a wheel and comes down through a tube",
+        "Hot plastic is pressed round it",
+        "Under pressure and heat the plastic sets, and the cable cools on its way to the foot"
+      ],
+      "known": { "class": "document", "evidence": "[8] the same process at another works, planned.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Cable tower, 153 m" } },
+  "contains": {
+    "shaft": { "of": "cable-works/cable-tower-153/shaft" },
+    "roof": { "of": "cable-works/cable-tower-153/roof" },
+    "roof-rail": { "of": "cable-works/cable-tower-153/roof-rail" },
+    "head": { "of": "cable-works/cable-tower-153/head" },
+    "head-rail": { "of": "cable-works/cable-tower-153/head-rail" },
+    "windows": { "of": "cable-works/cable-tower-153/windows" },
+    "door": { "of": "cable-works/cable-tower-153/door" },
+    "louvre": { "of": "cable-works/cable-tower-153/louvre" },
+    "stair": { "of": "cable-works/cable-tower-153/stair" },
+    "stair-landings": { "of": "cable-works/cable-tower-153/stair-landings" },
+    "light-seats": { "of": "cable-works/cable-tower-153/light-seats" },
+    "obstacle-light": { "of": "cable-works/cable-tower-153/obstacle-light" }
+  }
+}

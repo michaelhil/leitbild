@@ -1,0 +1,25 @@
+{
+  "form": "definition/1",
+  "name": "lead/spiral-tube-steam-generator/lead-guide",
+  "means": "Hot lead would run over the uppermost tubes only, for it is lighter. The holes cost it a little pressure and share it out evenly over the height. A plate above and one below keep the lead from going round the tubes. In truth the holes are many and small; here they are few and large.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Stainless steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 170,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent", "range": 40 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Shells with holes, inside and outside the bundle" } }
+}

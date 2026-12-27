@@ -1,0 +1,26 @@
+{
+  "form": "definition/1",
+  "name": "pwr/motor-operated-gate-valve/stem",
+  "means": "Pulls the wedge up and pushes it down without turning. How much of it stands out on top shows how far the valve is open.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Forged 13 % chromium steel, ASTM A182 F6a", "known": { "class": "document", "evidence": "[1] p. 9.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 17,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "54 mm thick and 980 mm long, less its thread.", "made": "agent", "range": 4 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["wedge"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Stem" } }
+}

@@ -1,0 +1,35 @@
+{
+  "form": "definition/1",
+  "name": "pwr/switchgear-cubicle/breaker-door",
+  "means": "Stays shut while the breaker is moved, and holds an arc back. It has a window, a hole for the crank and the sign for the position.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel sheet, painted, with a glass window",
+      "known": { "class": "document", "evidence": "[1] p. 1/4 and 1/7.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 22,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "2 mm sheet with its channels and the window 16 kg; the rest is the rods and bolts of its locks.",
+        "made": "agent",
+        "range": 8
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Breaker in the test position"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Door of the breaker room" } }
+}

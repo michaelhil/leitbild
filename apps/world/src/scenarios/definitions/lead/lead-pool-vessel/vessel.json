@@ -1,0 +1,25 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-pool-vessel/vessel",
+  "means": "One pot of steel, 6 m across, with a round bottom and not a single opening in its wall. It hangs by its rim. At the lowest point the lead presses with 6 bar, although the gas above has hardly any pressure: that is only its weight.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Stainless steel, inside with a layer that resists lead: our choice",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 54100,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent", "range": 4300 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Inner vessel" } }
+}

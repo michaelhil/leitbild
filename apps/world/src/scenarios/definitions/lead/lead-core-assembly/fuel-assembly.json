@@ -1,0 +1,41 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-core-assembly/fuel-assembly",
+  "means": "Goes in and out in one piece, after years, straight up. Nobody takes it apart in the plant: head and rods come out of the can on this page only.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Mixed oxide of uranium and plutonium, in steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 425, "unit": "kg", "known": { "class": "computed", "evidence": "286 of fuel and 139 of steel.", "made": "agent" } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["plug-fingers"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": [
+        "The reactor stays shut down with this place empty and any one absorber missing, confirmed by the reactor engineer",
+        "Ninety days since the shutdown",
+        "All eight pumps switched off, locked and tagged",
+        "Flask bolted on, full of argon, its inner wall at 380 °C",
+        "The mast holds this assembly down, and its scale has been tried"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-refitting": {
+      "means": "Before it goes back",
+      "is": ["The place is free and the claws are whole, felt with the gauge", "New assembly dry, clean and at 380 °C in argon"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Fuel assembly" } }
+}

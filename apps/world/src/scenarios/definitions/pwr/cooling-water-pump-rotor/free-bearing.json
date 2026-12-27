@@ -1,0 +1,30 @@
+{
+  "form": "definition/1",
+  "name": "pwr/cooling-water-pump-rotor/free-bearing",
+  "means": "Carries half the rotor and takes the small push along the shaft. Greased for life. A nut with a lock washer holds it. It is pulled off to reach the seals, and a new one goes back.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Bearing steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 4.5,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "A sealed ball bearing of 170 mm outside on its bush; the bearing's size is not given.", "made": "agent", "range": 1 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["free-bearing-housing"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Ball bearing, free end" } }
+}

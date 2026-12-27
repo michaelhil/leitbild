@@ -1,0 +1,44 @@
+{
+  "form": "definition/1",
+  "name": "harbour/open-motor-boat/cowl",
+  "means": "The engine's hood. It keeps spray out and noise in, and lifts off after two latches. Drawn closed and full.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Plastic",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 5,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent",
+        "range": 2
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 42.6,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "5 kg over the 117 l its closed shapes hold: drawn as a full block; it is a thin cover.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Cowl" } }
+}

@@ -1,0 +1,494 @@
+{
+  "form": "definition/1",
+  "name": "harbour/ferry-berth",
+  "means": "Lets cars, lorries and people cross between the land and the deck of a car ferry at any tide. The bridge hangs in its cylinders until the ferry has pushed into the berth, is lowered onto the ferry, and then floats with it.",
+  "properties": {
+    "make": {
+      "means": "Make",
+      "is": "Grovberg",
+      "known": { "class": "decided", "evidence": "A fictional make and model that stands in for the real ones.", "made": "agent" }
+    },
+    "model": {
+      "means": "Model",
+      "is": "KAI 18",
+      "known": {
+        "class": "decided",
+        "evidence": "KAI is Norwegian for quay; 18 is the bridge's length in metres. A fictional make and model that stands in for the real ones.",
+        "made": "agent"
+      }
+    },
+    "drawn": {
+      "means": "What is drawn",
+      "is": "Bridge, bearings, lifting beam, towers, cylinders and abutment by the standard's drawings and model; side quay, fender panels and lamps by the handbook's rules and sketches. The hydraulic unit, pipes and cables, the barrier on land and the ferry's flap are not drawn.",
+      "known": { "class": "decided", "evidence": "The scope of the component.", "made": "agent" }
+    },
+    "bridge-length": {
+      "means": "Bridge, over all",
+      "is": 18.852,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] Drawing ALL-03 of the 12 x 18 bridge.", "made": "agent" }
+    },
+    "bridge-width": {
+      "means": "Bridge, width of the deck",
+      "is": 12,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] The widest of the standard's three; the rules ask for it on large crossings [3].", "made": "agent" }
+    },
+    "bearing-to-nose": {
+      "means": "From the bearings to the tip of the nose",
+      "is": 18.092,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "[1] The drawing's chain of sizes without the 760 mm behind the bearings.", "made": "agent" }
+    },
+    "rear-overhang": { "means": "Bridge behind its bearings", "is": 0.76, "unit": "m", "known": { "class": "document", "evidence": "[1] 605 and 155 mm.", "made": "agent" } },
+    "bridge-mass": {
+      "means": "Weight of the bridge that moves",
+      "is": 78485,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "[1] The drawing's list without the steel cast into the abutment and the two gates. The hydraulics are sized for 79,957 kg [4], which is 1,472 kg more: the range reaches it.",
+        "made": "agent",
+        "range": 1500
+      }
+    },
+    "bridge-mass-lifted": {
+      "means": "Weight the hydraulics are sized for",
+      "is": 79957,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[4] Table of the standard bridges.", "made": "agent" }
+    },
+    "mass-middle": {
+      "means": "Middle of the bridge's weight, from the bearings",
+      "is": 8.93,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[4] Table of the standard bridges.", "made": "agent" }
+    },
+    "quay-level": {
+      "means": "Top of abutment and side quay, and the deck with the bridge level, over mean sea level",
+      "is": 2.2,
+      "unit": "m",
+      "known": {
+        "class": "document",
+        "evidence": "[3] Table 2-1, guide level for this part of the country, given to the national height datum of its time. It is taken as mean sea level here: the present datum lies within a few centimetres of it [6].",
+        "made": "agent",
+        "range": 0.15
+      }
+    },
+    "slope-limit": {
+      "means": "Steepest slope of the bridge with traffic, up or down",
+      "is": 7,
+      "unit": "deg",
+      "known": { "class": "document", "evidence": "[5] 13.9.5.2.", "made": "agent" }
+    },
+    "slope-down": {
+      "means": "Slope at the lowest working position",
+      "is": 4.98,
+      "unit": "deg",
+      "known": {
+        "class": "computed",
+        "evidence": "The deck at the nose 1.0 m over lowest astronomical tide [3], on 18.09 m. The safety beam catches the bridge just below.",
+        "made": "agent",
+        "range": 0.1
+      }
+    },
+    "slope-up": {
+      "means": "Slope at the upper stop",
+      "is": 7,
+      "unit": "deg",
+      "known": {
+        "class": "decided",
+        "evidence": "The rules' limit. The handbook asks for at least highest astronomical tide + 3.5 m at the nose [3], which is 5.0 degrees here; a car deck 2.65 m over the water needs 5.8 at the high water of twenty years.",
+        "made": "agent"
+      }
+    },
+    "twist-limit": {
+      "means": "Twist about its length that the bridge takes as the ferry rolls",
+      "is": 5,
+      "unit": "deg",
+      "known": { "class": "document", "evidence": "[5] 13.9.5.1; beyond it the ferry lets go or leaves. Not drawn.", "made": "agent" }
+    },
+    "roadway-width": {
+      "means": "Roadway, between the walkway's railing and the far edge",
+      "is": 10.6,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "12.0 m less the walkway.", "made": "agent", "range": 0.1 }
+    },
+    "walkway-width": {
+      "means": "Walkway",
+      "is": 1.4,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] Behind its own railing, on either side of the bridge.", "made": "agent" }
+    },
+    "railing-height": {
+      "means": "Railings over the deck",
+      "is": 1,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] Both edge railings and the walkway's.", "made": "agent" }
+    },
+    "girder-gap": { "means": "Between main girders", "is": 3, "unit": "m", "known": { "class": "document", "evidence": "[1] Five of them, A to E.", "made": "agent" } },
+    "girder-depth": {
+      "means": "Depth of a main girder",
+      "is": 0.89,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] [2] A rolled H section of the 900 series.", "made": "agent" }
+    },
+    "front-beam-length": { "means": "Front beam, along the bridge", "is": 1.37, "unit": "m", "known": { "class": "document", "evidence": "[1] Drawing FB.", "made": "agent" } },
+    "nose-diameter": {
+      "means": "Nose: a tube across the front",
+      "is": 0.508,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] 508 by 32 mm, 12.3 m long, its top level with the deck.", "made": "agent" }
+    },
+    "nose-length": {
+      "means": "Length of the nose tube",
+      "is": 12.3,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] From 150 mm outside one edge girder's middle to 150 mm outside the other's.", "made": "agent" }
+    },
+    "slot": {
+      "means": "Slot for the ferry's locking hook, width",
+      "is": 0.37,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] Drawing FB, section A: a trough across the front beam, just seaward of the girders' ends.", "made": "agent" }
+    },
+    "slot-floor": {
+      "means": "Bars across the slot, below the deck",
+      "is": 0.18,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] Three angle bars that the hook lies over; the hook is 0.15 m deep [5].", "made": "agent" }
+    },
+    "bearing-depth": {
+      "means": "Bearing axis below the deck",
+      "is": 0.928,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] A half-round bar of 200 mm under each girder's end.", "made": "agent" }
+    },
+    "lifting-beam-out": {
+      "means": "Lifting beam, from the bearings",
+      "is": 12.115,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] Drawing ALL-03.", "made": "agent" }
+    },
+    "lifting-beam-length": {
+      "means": "Lifting beam, long",
+      "is": 13.13,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] An H section of the 600 series under the girders.", "made": "agent" }
+    },
+    "apron-length": {
+      "means": "Hinged plate from the bridge's rear onto the abutment",
+      "is": 1,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] 30 mm thick, on rods of 20 mm.", "made": "agent" }
+    },
+    "tower-gap": {
+      "means": "Between the two lifting towers",
+      "is": 14.643,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] Shown for orientation: the standard does not draw the towers.", "made": "agent" }
+    },
+    "tower-ahead": {
+      "means": "Towers landward of the lifting beam's middle",
+      "is": 0.05,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] Measured in the building model, where the towers are shown for orientation.", "made": "agent" }
+    },
+    "tower-diameter": {
+      "means": "Tower: tube below, tube above",
+      "is": [0.813, 0.61],
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] The same tube as the quay's piles, narrowed over the deck.", "made": "agent" }
+    },
+    "tower-top": {
+      "means": "Top of a tower over the quay's level",
+      "is": 6.26,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] Measured in the building model, where the towers are shown for orientation.", "made": "agent" }
+    },
+    "pin-height": {
+      "means": "Upper pin of a cylinder over the quay's level",
+      "is": 5.4,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] Measured in the building model, where the towers are shown for orientation.", "made": "agent" }
+    },
+    "eye-height": {
+      "means": "Lower pin of a cylinder over the deck, on the lifting beam's end",
+      "is": 0.13,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] Measured in the building model, where the towers are shown for orientation.", "made": "agent" }
+    },
+    "pin-gap": {
+      "means": "Between the two cylinders",
+      "is": 13.02,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] Measured in the building model, where the towers are shown for orientation.", "made": "agent" }
+    },
+    "cylinder-bore": { "means": "Cylinder: bore", "is": 0.18, "unit": "m", "known": { "class": "document", "evidence": "[4] Table of the standard bridges.", "made": "agent" } },
+    "rod-diameter": {
+      "means": "Cylinder: rod",
+      "is": 0.08,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[4] Hung with the rod down, which eases maintenance [3].", "made": "agent" }
+    },
+    "stroke": {
+      "means": "Cylinder: stroke",
+      "is": 3.3,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "[3] The shortest of the usual ones (3.3, 3.6, 4.0 m); the tide here is small.", "made": "agent" }
+    },
+    "stroke-spare": {
+      "means": "Least stroke that must be left over at the lower stop",
+      "is": 0.03,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[3] Chapter 2.4: so that a burst hose does not wreck the cylinder. Here 0.71 m is left.", "made": "agent" }
+    },
+    "cylinder-dead-length": {
+      "means": "A cylinder's length beyond its stroke, pin to pin: least and most",
+      "is": [0.425, 0.46],
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[4] Table of the standard bridges; 0.44 m is taken here.", "made": "agent" }
+    },
+    "safety-beam-ahead": {
+      "means": "Safety beam's middle, seaward of the lifting beam's",
+      "is": 0.394,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] The building model.", "made": "agent" }
+    },
+    "cylinder-load": {
+      "means": "Load on one cylinder, bridge alone",
+      "is": 295,
+      "unit": "kN",
+      "known": { "class": "document", "evidence": "[4] 354 kN with snow.", "made": "agent" }
+    },
+    "working-pressure": {
+      "means": "Oil pressure lifting the bridge",
+      "is": 144,
+      "unit": "bar",
+      "known": { "class": "document", "evidence": "[4] 174 bar with snow; the system is built for 180.", "made": "agent" }
+    },
+    "pump-flow": {
+      "means": "Oil flow of the main pump",
+      "is": 90,
+      "unit": "l/min",
+      "known": { "class": "document", "evidence": "[4] Table of the standard bridges.", "made": "agent" }
+    },
+    "lifting-speed": {
+      "means": "Speed of the cylinders (2 m a minute)",
+      "is": 0.0333,
+      "unit": "m/s",
+      "known": { "class": "document", "evidence": "[4] 0.5 to 1 m a minute on the emergency circuit.", "made": "agent" }
+    },
+    "safety-beam-top": {
+      "means": "Top of the safety beam over mean sea level",
+      "is": 0.185,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "22 mm under the girders at its seaward edge and 35 mm at its middle, at the lowest working position. The building model shows it lower, for no place in particular [2].",
+        "made": "agent",
+        "range": 0.05
+      }
+    },
+    "ferry-length-limit": {
+      "means": "Longest ferry of the class",
+      "is": 150,
+      "unit": "m",
+      "known": {
+        "class": "document",
+        "evidence": "[3] Table 2-1, large crossings. The rules allow a ferry 4/3 as long as the quay [5], which is 147 m for this quay: the handbook's table goes a little past the rule.",
+        "made": "agent"
+      }
+    },
+    "ferry-car-deck": {
+      "means": "Car deck of the ferry it is laid out for, over the water",
+      "is": 2.65,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "The ferry of this library.", "made": "agent" }
+    },
+    "ferry-lower-ledge": {
+      "means": "Lower ledge of that ferry, over the water",
+      "is": 1,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "The ferry of this library.", "made": "agent" }
+    },
+    "ferry-beam": {
+      "means": "Beam of the ferry it is laid out for, over its belting",
+      "is": 21,
+      "unit": "m",
+      "known": {
+        "class": "decided",
+        "evidence": "The ferry of this library. The handbook's class ends at 19 m; wider berths are drawn for their ferry [3].",
+        "made": "agent"
+      }
+    },
+    "draught-limit": { "means": "Deepest draught", "is": 5, "unit": "m", "known": { "class": "document", "evidence": "[3] Large crossings.", "made": "agent" } },
+    "depth": {
+      "means": "Least depth of water in the berth, below mean sea level",
+      "is": 6.67,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "[3] Lowest tide, draught, 0.3 m trim, 0.25 m swell and 0.75 m to spare.", "made": "agent", "range": 0.1 }
+    },
+    "deck-height": {
+      "means": "Car deck over the waterline at the ferry's end, allowed",
+      "is": [1.7, 2.8],
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[5] 13.9.2.7.", "made": "agent" }
+    },
+    "recess": {
+      "means": "Shelf on the ferry that the nose lies on: along the ferry, from and to",
+      "is": [0.51, 0.6],
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[5] 13.9.2.2: at least 0.60 m below the car deck and two thirds of the bridge's width.", "made": "agent" }
+    },
+    "flap-length": {
+      "means": "The ferry's flap",
+      "is": 1.5,
+      "unit": "m",
+      "known": {
+        "class": "document",
+        "evidence": "[5] 1.5 or 2.7 m, the same on every ferry of a crossing; hinged at the back of the recess, level with the car deck.",
+        "made": "agent"
+      }
+    },
+    "hook-breaks": {
+      "means": "Pull at which the ferry's locking hook breaks",
+      "is": 300,
+      "unit": "kN",
+      "known": { "class": "document", "evidence": "[5] 13.9.2.3.", "made": "agent" }
+    },
+    "push": {
+      "means": "Push of a berthing ferry on the nose, no traffic on the bridge",
+      "is": 1000,
+      "unit": "kN",
+      "known": {
+        "class": "document",
+        "evidence": "[5] Table 13.1, ferries of 2,000 to 4,000 t; 300 kN with traffic. A heavier ferry is judged on its own, and this berth's is heavier: the loads here are the class's, not that ferry's.",
+        "made": "agent"
+      }
+    },
+    "centre-distance": {
+      "means": "From the bridge's centreline to the fenders' face",
+      "is": 10.5,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Half the ferry's beam, set for this berth. About 8.5 m for the ferries of the handbook's class [3].", "made": "agent" }
+    },
+    "quay-length": {
+      "means": "Fender wall, from the bridge's front seaward",
+      "is": 110,
+      "unit": "m",
+      "known": {
+        "class": "document",
+        "evidence": "[3] Table 2-1, large crossings. Its rule of at least three quarters of the longest ferry gives 112.5 m: the table stays a little under its own rule.",
+        "made": "agent"
+      }
+    },
+    "quay-width": { "means": "Side quay, width", "is": 6, "unit": "m", "known": { "class": "document", "evidence": "[3] At least.", "made": "agent" } },
+    "pile-diameter": {
+      "means": "Steel pipe piles",
+      "is": 0.813,
+      "unit": "m",
+      "known": {
+        "class": "decided",
+        "evidence": "The towers' tube [2], taken for the piles too. The handbook asks for at least 0.80 m for a pile anchored in rock [3].",
+        "made": "agent"
+      }
+    },
+    "fender-levels": {
+      "means": "Fender panels: bottom and top over mean sea level",
+      "is": [-0.5, 4.5],
+      "unit": "m",
+      "known": {
+        "class": "decided",
+        "evidence": "By the handbook's rule [3], half a metre past the ledges of the ferry (its lower ledge and its car deck, stated here), at the water levels of twenty years, to the nearest tenth. The handbook's guide levels for this part of the country, for the tide alone, are +0.5 and +3.5 m.",
+        "made": "agent"
+      }
+    },
+    "fender-clear": {
+      "means": "No ferry strikes the side quay nearer the bridge's front than",
+      "is": 5,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[5] 13.9.3.3.", "made": "agent" }
+    },
+    "side-impact": {
+      "means": "Blow of the ferry on the side quay's outer end",
+      "is": 2000,
+      "unit": "kN",
+      "known": { "class": "document", "evidence": "[5] Table 13.2, ferries of 2,000 to 4,000 t; half of it further in.", "made": "agent" }
+    },
+    "fender-energy": { "means": "Energy a fender takes", "is": 500, "unit": "kN.m", "known": { "class": "document", "evidence": "[5] Table 13.2.", "made": "agent" } },
+    "bollard-pull": {
+      "means": "Pull on a bollard",
+      "is": 800,
+      "unit": "kN",
+      "known": { "class": "document", "evidence": "[5] Table 13.2; the bollard breaks before the quay does.", "made": "agent" }
+    },
+    "tide-high": {
+      "means": "Highest tide the sun and moon alone can raise",
+      "is": 0.29,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "[6] The place's level over chart datum, less mean sea level's 0.574 m over it.", "made": "agent" }
+    },
+    "tide-low": {
+      "means": "Lowest tide the sun and moon alone can leave",
+      "is": -0.37,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "[6] The place's level over chart datum, less mean sea level's 0.574 m over it.", "made": "agent" }
+    },
+    "high-water-yearly": {
+      "means": "High water once a year, with weather",
+      "is": 1,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "[6] The place's level over chart datum, less mean sea level's 0.574 m over it.", "made": "agent" }
+    },
+    "low-water-yearly": {
+      "means": "Low water once a year, with weather",
+      "is": -0.71,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "[6] The place's level over chart datum, less mean sea level's 0.574 m over it.", "made": "agent" }
+    },
+    "high-water-20": {
+      "means": "High water once in twenty years",
+      "is": 1.38,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "[6] The place's level over chart datum, less mean sea level's 0.574 m over it.", "made": "agent" }
+    },
+    "low-water-20": {
+      "means": "Low water once in twenty years",
+      "is": -0.97,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "[6] The place's level over chart datum, less mean sea level's 0.574 m over it.", "made": "agent" }
+    },
+    "high-water-200": {
+      "means": "High water once in two hundred years",
+      "is": 1.63,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[6] 0.57 m under the quay's level.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Ferry berth" } },
+  "contains": {
+    "main-girders": { "of": "harbour/ferry-berth/main-girders" },
+    "plate-deck": { "of": "harbour/ferry-berth/plate-deck" },
+    "front-beam": { "of": "harbour/ferry-berth/front-beam" },
+    "rear-cross-beam": { "of": "harbour/ferry-berth/rear-cross-beam" },
+    "lifting-beam": { "of": "harbour/ferry-berth/lifting-beam" },
+    "bridge-railing": { "of": "harbour/ferry-berth/bridge-railing" },
+    "walkway-railing": { "of": "harbour/ferry-berth/walkway-railing" },
+    "abutment": { "of": "harbour/ferry-berth/abutment" },
+    "bridge-fender": { "of": "harbour/ferry-berth/bridge-fender" },
+    "lifting-tower": { "of": "harbour/ferry-berth/lifting-tower" },
+    "safety-beam": { "of": "harbour/ferry-berth/safety-beam" },
+    "tower-stay": { "of": "harbour/ferry-berth/tower-stay" },
+    "lifting-cylinder": { "of": "harbour/ferry-berth/lifting-cylinder" },
+    "side-quay": { "of": "harbour/ferry-berth/side-quay" },
+    "fender-panel": { "of": "harbour/ferry-berth/fender-panel" },
+    "bollard": { "of": "harbour/ferry-berth/bollard" },
+    "rescue-ladder": { "of": "harbour/ferry-berth/rescue-ladder" },
+    "machine-house": { "of": "harbour/ferry-berth/machine-house" },
+    "light-mast": { "of": "harbour/ferry-berth/light-mast" },
+    "signal-lamps": { "of": "harbour/ferry-berth/signal-lamps" },
+    "marker-light": { "of": "harbour/ferry-berth/marker-light" },
+    "roll-gate": { "of": "harbour/ferry-berth/roll-gate" }
+  }
+}

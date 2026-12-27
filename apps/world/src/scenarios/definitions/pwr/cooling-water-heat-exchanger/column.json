@@ -1,0 +1,21 @@
+{
+  "form": "definition/1",
+  "name": "pwr/cooling-water-heat-exchanger/column",
+  "means": "Holds up the far end of the carrying bar.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Channel section of steel, 300 x 100 mm", "known": { "class": "document", "evidence": "[1] p. 1.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 200,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "4.3 m of that section at 46 kg a metre.", "made": "agent", "range": 15 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Rear column" } }
+}

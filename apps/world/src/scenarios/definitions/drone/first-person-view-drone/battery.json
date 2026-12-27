@@ -1,0 +1,71 @@
+{
+  "form": "definition/1",
+  "name": "drone/first-person-view-drone/battery",
+  "means": "The biggest thing on it, under two straps on a soft mat. There is no switch: plugged in, it is on.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Twelve lithium cells in shrink film, six pairs in a row",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a plate, a strap or a wire of such a machine weighs: these weights are our estimates, set so that all together fit the stated weights of frame, motors and battery.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 0.86,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "840 g on a maker's page [13]; up to 904 in dealers' lists, seen in search extracts only.",
+        "made": "agent",
+        "range": 0.04
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 2180,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "0.86 kg over the 0.40 l its closed shape holds as drawn.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a plate, a strap or a wire of such a machine weighs: these weights are our estimates, set so that all together fit the stated weights of frame, motors and battery.",
+        "made": "agent"
+      }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["battery-strap"],
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a plate, a strap or a wire of such a machine weighs: these weights are our estimates, set so that all together fit the stated weights of frame, motors and battery.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Swollen, dented or warm: do not use it.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a plate, a strap or a wire of such a machine weighs: these weights are our estimates, set so that all together fit the stated weights of frame, motors and battery.",
+        "made": "agent"
+      }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["On the ground, motors stopped", "Plug pulled first, by the plug and not by the wires"],
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a plate, a strap or a wire of such a machine weighs: these weights are our estimates, set so that all together fit the stated weights of frame, motors and battery.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Battery" } }
+}

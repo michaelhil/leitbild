@@ -1,0 +1,43 @@
+{
+  "form": "definition/1",
+  "name": "pwr/feedwater-control-valve/casing-bolts",
+  "means": "Twenty of them clamp the rim of the diaphragm between the two halves. Too loose, and the rubber works itself out; too tight, and it is crushed.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 0.06,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "One bolt of 12 mm; its nut is fixed to the lower half.", "made": "agent", "range": 0.03 }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 20,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "holds-pressure": {
+      "means": "Holds back pressure until that is let off",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": [
+        "Shut-off piece of the line drained, its drain left open and tagged",
+        "Body, bonnet and pipe measured, none hotter than 50 °C",
+        "Air shut off, vented, locked and tagged",
+        "Spring relieved, its turns counted",
+        "Gauges at zero, the drain of the air open"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Bolt of the casing" } }
+}

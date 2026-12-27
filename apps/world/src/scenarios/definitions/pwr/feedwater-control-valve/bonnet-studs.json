@@ -1,0 +1,41 @@
+{
+  "form": "definition/1",
+  "name": "pwr/feedwater-control-valve/bonnet-studs",
+  "means": "Twelve of them hold the bonnet down. The water pushes against it with some 900 kN: as much as 60 cars weigh.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Alloy steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 1.8, "unit": "kg", "known": { "class": "computed", "evidence": "One stud of 36 mm with its nut.", "made": "agent", "range": 0.5 } },
+    "count": {
+      "means": "How many there are",
+      "is": 12,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["yoke"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "holds-pressure": {
+      "means": "Holds back pressure until that is let off",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Feedwater pumps stopped, locked and tagged", "Isolation valve of this line shut, locked and tagged"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Bonnet stud with its nut" } }
+}

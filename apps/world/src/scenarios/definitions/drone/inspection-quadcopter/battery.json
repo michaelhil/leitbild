@@ -1,0 +1,65 @@
+{
+  "form": "definition/1",
+  "name": "drone/inspection-quadcopter/battery",
+  "means": "One of two bricks that slide into the tail side by side. One is enough to keep the machine switched on while the other is changed; it flies on both only. Five small lamps show the charge.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Lithium-ion cells in a black plastic case, orange pull",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weight without batteries.",
+        "made": "agent"
+      }
+    },
+    "mass": { "means": "Mass", "is": 1.35, "unit": "kg", "known": { "class": "document", "evidence": "[1] About 1.35 kg each.", "made": "agent" } },
+    "count": {
+      "means": "How many there are",
+      "is": 2,
+      "unit": "count",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weight without batteries.",
+        "made": "agent"
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weight without batteries.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Swollen, cracked or wet: do not use it.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weight without batteries.",
+        "made": "agent"
+      }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["On the ground, motors stopped, blades still"],
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weight without batteries.",
+        "made": "agent"
+      }
+    },
+    "before-refitting": {
+      "means": "Before it goes back",
+      "is": ["Both batteries charged alike", "Warmer than 15 °C"],
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weight without batteries.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Battery" } }
+}

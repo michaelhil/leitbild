@@ -1,0 +1,20 @@
+{
+  "form": "definition/1",
+  "name": "harbour/ferry-quay-barrier/counterweight-lever",
+  "means": "Points away from the arm and carries the plates on a pin that sticks out towards the door: level when the arm is down, hanging when it is up.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel flat bar with a pin",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 11, "unit": "kg", "known": { "class": "computed", "evidence": "From the sizes drawn.", "made": "agent", "range": 3 } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Counterweight lever" } }
+}

@@ -1,0 +1,39 @@
+{
+  "form": "definition/1",
+  "name": "harbour/ferry-berth/abutment",
+  "means": "The concrete block on land that the bridge is hinged on. Its seat carries the bearings, its back wall the rubber fenders that take the ferry's push.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Reinforced concrete",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, where no document is named. The standard draws the bridge and leaves towers, quay and fenders to each place.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 93300,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "[2] 38.9 m3 as it is drawn here; every place founds its own.", "made": "agent", "range": 10000 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 2400,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "Reinforced concrete.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, where no document is named. The standard draws the bridge and leaves towers, quay and fenders to each place.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Abutment" } }
+}

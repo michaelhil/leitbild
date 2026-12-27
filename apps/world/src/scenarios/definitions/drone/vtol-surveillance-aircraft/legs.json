@@ -1,0 +1,44 @@
+{
+  "form": "definition/1",
+  "name": "drone/vtol-surveillance-aircraft/legs",
+  "means": "Two slim legs and a skid tube under each boom; the body hangs free. They give a little.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Carbon and spring steel",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine and the camera ball only; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent"
+      }
+    },
+    "mass": { "means": "Mass", "is": 0.5, "unit": "kg", "known": { "class": "assumed", "evidence": "One side.", "made": "agent", "range": 0.15 } },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1040,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "0.5 kg over the 0.48 l its closed shape holds as drawn.", "made": "agent" }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 2,
+      "unit": "count",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine and the camera ball only; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent"
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine and the camera ball only; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Legs" } }
+}

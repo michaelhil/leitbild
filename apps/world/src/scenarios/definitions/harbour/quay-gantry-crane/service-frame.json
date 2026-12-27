@@ -1,0 +1,44 @@
+{
+  "form": "definition/1",
+  "name": "harbour/quay-gantry-crane/service-frame",
+  "means": "Carries a hoist over the machinery house, by which its machines are lifted out through the roof and let down behind the crane.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 5000,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent",
+        "range": 2000
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 842,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "5000 kg over the 5940 l its closed shapes hold: the posts are drawn full; they are hollow.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Service hoist frame" } }
+}

@@ -1,0 +1,31 @@
+{
+  "form": "definition/1",
+  "name": "pwr/emergency-diesel-generator/generator",
+  "means": "Six poles at 1,000 rpm give 50 Hz. It cools itself with air from the room.",
+  "of": "machine/machine-part",
+  "properties": {
+    "mass": {
+      "means": "Mass",
+      "is": 18700,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "From another maker's generator of 3,500 kW ([5] p. 137), with its base plate; so ours is lighter. Our set's maker does not name its weight.",
+        "made": "agent",
+        "range": 3500
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 935,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "Mean over its box, as it is drawn closed: 18,700 kg in 3.4 x 2.1 x 2.8 m.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Generator" } }
+}

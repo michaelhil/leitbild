@@ -1,0 +1,31 @@
+{
+  "form": "definition/1",
+  "name": "emergency/emergency-ambulance/fire-extinguisher",
+  "means": "For a small fire in or at the vehicle: 2 kg of powder, spent in about ten seconds.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel bottle, powder",
+      "known": { "class": "assumed", "evidence": "Own judgement, read from no source. A density is the mean of a thing as drawn, with the air in it.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 3.5,
+      "unit": "kg",
+      "known": { "class": "decided", "evidence": "Three data sheets of such bottles have 3.5 to 3.7 kg, seen in search extracts only.", "made": "agent", "range": 0.5 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1350,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "3.5 kg over the 2.6 l its closed shape holds.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own judgement, read from no source. A density is the mean of a thing as drawn, with the air in it.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Fire extinguisher" } }
+}

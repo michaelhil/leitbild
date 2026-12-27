@@ -1,0 +1,40 @@
+{
+  "form": "definition/1",
+  "name": "drone/heavy-lift-multirotor/load-box",
+  "means": "A foam box in an aluminium frame for parcels, tools, medicine or food. Its left side is a flap, so it can be emptied while it hangs on the machine.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Hard foam, aluminium frame", "known": { "class": "document", "evidence": "[1] As stated there.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 4.5,
+      "unit": "kg",
+      "known": { "class": "decided", "evidence": "Empty, with its plate. The real one 3 kg [1]. That leaves 25.5 kg for the goods.", "made": "agent", "range": 1 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 38,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "4.5 kg over the 117.5 l its closed shape holds as drawn; really it is hollow.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the stated 42.5 kg without batteries.",
+        "made": "agent"
+      }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Rotors still, box steadied by two people", "Both levers of the box open"],
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the stated 42.5 kg without batteries.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Cargo box" } }
+}

@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "pwr/control-rod-drive/indicator-pointer",
+  "means": "Orange. Points to where the rod is, as the coils of the position indicator feel it. It jumps six steps at a time.",
+  "of": "machine/machine-part",
+  "properties": {
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Pointer of the position indicator" } }
+}

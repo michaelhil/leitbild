@@ -1,0 +1,44 @@
+{
+  "form": "definition/1",
+  "name": "harbour/ferry-berth/tower-stay",
+  "means": "A steel tube that holds the outer tower against the abutment along the berth.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel, hot-dip galvanised",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, where no document is named. The standard draws the bridge and leaves towers, quay and fenders to each place.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 900,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, where no document is named. The standard draws the bridge and leaves towers, quay and fenders to each place.",
+        "made": "agent",
+        "range": 300
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 930,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "Mean of what is drawn: a tube, drawn solid.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, where no document is named. The standard draws the bridge and leaves towers, quay and fenders to each place.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Tower stay" } }
+}

@@ -1,0 +1,20 @@
+{
+  "form": "definition/1",
+  "name": "pwr/main-steam-isolation-valve/position-switches",
+  "means": "Two switches at the yoke. The lower one says fully shut, the upper one fully open, and nothing tells what lies between.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Cast housings",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 8, "unit": "kg", "known": { "class": "computed", "evidence": "Both, from the sizes drawn.", "made": "agent", "range": 2 } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Position switches" } }
+}

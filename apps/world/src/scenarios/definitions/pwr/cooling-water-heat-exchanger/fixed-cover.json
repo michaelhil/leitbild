@@ -1,0 +1,36 @@
+{
+  "form": "definition/1",
+  "name": "pwr/cooling-water-heat-exchanger/fixed-cover",
+  "means": "Stands on the floor and carries all four pipes, so nothing has to be unbolted from a pipe to open it.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Carbon steel, painted",
+      "known": { "class": "document", "evidence": "[2] p. 6, typically; paint: [3] p. 4.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 5440,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "130 mm thick, with the outline and holes of the drawing in [1] p. 1; part of the published 11,963 kg.",
+        "made": "agent",
+        "range": 300
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 7850,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Fixed cover" } }
+}

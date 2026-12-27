@@ -1,0 +1,387 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-relief-system",
+  "means": "When a steam generator tube breaks, steam blows into the lead and the argon over it is pressed together. Before that can lift the lid, a thin metal foil bursts. The gas runs through a pipe into a tank of water: the steam turns to water there, and the argon leaves through a filter.",
+  "properties": {
+    "lesson": {
+      "means": "What it costs",
+      "is": "The foil opens within about two seconds, by itself, without power or a signal. But it cannot shut again. So the argon that kept the air away from the lead is lost too, and the plant stands still until a new foil is in.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "suck-back": {
+      "means": "Why there is a flap",
+      "is": "Afterwards the pipe is full of steam. Where steam turns to water it leaves nearly nothing behind, and the tank would press its water up the pipe, towards the hot lead. So a small flap lets gas from the tank into the pipe. Such flaps are used on steam pipes that end under water ([5]).",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "steam-direction": {
+      "means": "What is different from a water-cooled plant",
+      "is": "In a water-cooled plant a broken steam generator tube lets reactor water out. Here it lets steam in: the steam stands at 165 bar, the lead at hardly any. The vessel is built for almost no pressure.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "tests-note": {
+      "means": "What was measured elsewhere",
+      "is": "Others have broken tubes in lead-bismuth, with water of 16 bar. Their vessel came to at most 4 bar, and such foils gave relief ([3], abstract only). It was another vessel, with a tenth of our water pressure: it shows that such foils work, not that our numbers are right.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "sizes-note": {
+      "means": "Where its sizes come from",
+      "is": "We found no published setting of the foils, no pipe size and no tank size for a lead-cooled plant. All of them are our own.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "gas-pressure": {
+      "means": "Gas over the lead, normally",
+      "is": 0.105,
+      "unit": "MPa",
+      "known": { "class": "decided", "evidence": "1.05 bar, as the plant simulation: just above the air outside, so that no air gets in.", "made": "agent" }
+    },
+    "gas-room": {
+      "means": "Room for gas over the lead",
+      "is": 31,
+      "unit": "m3",
+      "known": {
+        "class": "decided",
+        "evidence": "As the plant simulation: a metre of height over the lead, less the insulation of the lid, pumps, steam generators and rods.",
+        "made": "agent"
+      }
+    },
+    "lid-below": {
+      "means": "Underside of the lid at full power",
+      "is": 753.15,
+      "unit": "K",
+      "known": { "class": "computed", "evidence": "480 °C, as the plant simulation.", "made": "agent" }
+    },
+    "argon-supply": {
+      "means": "Argon that the supply can bring",
+      "is": 0.01,
+      "unit": "kg/s",
+      "known": { "class": "decided", "evidence": "10 g/s, as the plant simulation.", "made": "agent" }
+    },
+    "argon-vent": {
+      "means": "Argon that the ordinary vent lets out",
+      "is": 0.01,
+      "unit": "kg/s",
+      "known": { "class": "decided", "evidence": "10 g/s, as the plant simulation. A broken tube brings some 200 times as much.", "made": "agent" }
+    },
+    "low-alarm": {
+      "means": "Alarm when that gas falls below",
+      "is": 0.102,
+      "unit": "MPa",
+      "known": { "class": "decided", "evidence": "1.02 bar, as the plant simulation.", "made": "agent" }
+    },
+    "high-alarm": {
+      "means": "Alarm when that gas rises above",
+      "is": 0.115,
+      "unit": "MPa",
+      "known": { "class": "decided", "evidence": "1.15 bar, as the plant simulation.", "made": "agent" }
+    },
+    "trip-pressure": {
+      "means": "Reactor shuts down at",
+      "is": 0.13,
+      "unit": "MPa",
+      "known": { "class": "decided", "evidence": "1.30 bar, as the plant simulation. Then the broken steam generator is shut off.", "made": "agent" }
+    },
+    "foil-one": {
+      "means": "First foil bursts at",
+      "is": 0.151,
+      "unit": "MPa",
+      "known": {
+        "class": "decided",
+        "evidence": "1.51 bar, own: above the shutdown, far below what the lid may bear. It holds within 0.14 bar ([4]). On its tab stands the difference, 0.50 bar.",
+        "made": "agent",
+        "range": 0.014
+      }
+    },
+    "foil-two": {
+      "means": "Second foil bursts at",
+      "is": 0.171,
+      "unit": "MPa",
+      "known": { "class": "decided", "evidence": "1.71 bar, own: so that one broken tube costs nearly always one foil and not two.", "made": "agent", "range": 0.014 }
+    },
+    "lid-limit": {
+      "means": "The gas has to stay below",
+      "is": 0.2,
+      "unit": "MPa",
+      "known": { "class": "decided", "evidence": "2.0 bar, own, because of the lid: its bolts and seals set the limit, not the vessel.", "made": "agent" }
+    },
+    "lid-area": { "means": "Lid that the gas presses on", "is": 28.3, "unit": "m2", "known": { "class": "computed", "evidence": "6.0 m across inside.", "made": "agent" } },
+    "lid-lift": {
+      "means": "Lift on it at that limit",
+      "is": 2800,
+      "unit": "kN",
+      "known": { "class": "computed", "evidence": "0.99 bar more than outside. It is the weight of 285 t.", "made": "agent" }
+    },
+    "foil-warm": {
+      "means": "Foil and holder are kept at",
+      "is": 473.15,
+      "unit": "K",
+      "known": {
+        "class": "decided",
+        "evidence": "200 °C, own: a heating cable holds it. A foil is weaker when it is hotter; at an unknown temperature nobody knows when it bursts.",
+        "made": "agent"
+      }
+    },
+    "foil-force": {
+      "means": "Force on the first foil when it bursts",
+      "is": 2.6,
+      "unit": "kN",
+      "known": { "class": "computed", "evidence": "0.50 bar more below than above, on an opening of 260 mm.", "made": "agent" }
+    },
+    "foil-thickness": {
+      "means": "Thickness of the foil",
+      "is": 0.2,
+      "unit": "mm",
+      "known": {
+        "class": "decided",
+        "evidence": "Own; drawn ten times as thick. One scored layer of 0.2 mm would be far too strong for 0.5 bar: so two layers.",
+        "made": "agent",
+        "range": 0.1
+      }
+    },
+    "pipe-bore": {
+      "means": "Each relief pipe, inside",
+      "is": 260,
+      "unit": "mm",
+      "known": { "class": "computed", "evidence": "As the plant simulation: one pipe carries the steam of two broken tubes.", "made": "agent" }
+    },
+    "pipe-outside": { "means": "Each relief pipe, outside", "is": 273, "unit": "mm", "known": { "class": "decided", "evidence": "Own: a usual pipe.", "made": "agent" } },
+    "pipe-length": {
+      "means": "Length of each pipe from the lid to the tank",
+      "is": 14,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Own.", "made": "agent", "range": 2 }
+    },
+    "warm-pipe": {
+      "means": "Of it insulated and kept warm, from the lid on",
+      "is": 3,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Own: so that no water stands on the foil.", "made": "agent" }
+    },
+    "lid-above-floor": {
+      "means": "Top of the lid above the floor of the tank",
+      "is": 4.3,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "From the layout of the plant to scale. Drawn as 1.9 m.", "made": "agent" }
+    },
+    "holder-top": {
+      "means": "Top of a holder above the lid",
+      "is": 2.15,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Own: above the heads of the lead pumps.", "made": "agent" }
+    },
+    "bend-top": {
+      "means": "Highest point of the pipe above the lid",
+      "is": 2.75,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "Holder, flange and a bend of 0.375 m.", "made": "agent" }
+    },
+    "pipe-in-vessel": {
+      "means": "Pipe ends below the top of the lid",
+      "is": 0.68,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Through the lid of 0.40 m and its insulation of 0.15 m, and a little further.", "made": "agent" }
+    },
+    "tank-volume": {
+      "means": "Room in the tank",
+      "is": 8.6,
+      "unit": "m3",
+      "known": { "class": "decided", "evidence": "As the plant simulation; the sizes drawn give the same.", "made": "agent" }
+    },
+    "tank-inside": { "means": "Tank, across inside", "is": 2000, "unit": "mm", "known": { "class": "decided", "evidence": "Own.", "made": "agent" } },
+    "tank-height": {
+      "means": "Tank, height with legs and flanges",
+      "is": 3700,
+      "unit": "mm",
+      "known": { "class": "decided", "evidence": "Own: so that it stands under the ceiling of its room.", "made": "agent" }
+    },
+    "tank-water": { "means": "Water in it", "is": 5, "unit": "m3", "known": { "class": "decided", "evidence": "As the plant simulation.", "made": "agent" } },
+    "water-depth": { "means": "How deep that stands", "is": 1.76, "unit": "m", "known": { "class": "computed", "evidence": "From the sizes of the tank.", "made": "agent" } },
+    "level-alarm": { "means": "Alarm when there is less than", "is": 4.5, "unit": "m3", "known": { "class": "decided", "evidence": "Own.", "made": "agent" } },
+    "water-cold": {
+      "means": "Water in the tank, normally",
+      "is": 298.15,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "25 °C, as the plant simulation.", "made": "agent" }
+    },
+    "hot-alarm": {
+      "means": "First alarm: water warmer than",
+      "is": 313.15,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "40 °C, as the plant simulation: more steam has come than one shut-off steam generator gives.", "made": "agent" }
+    },
+    "hot-limit": {
+      "means": "Limit of the water",
+      "is": 353.15,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "80 °C, as the plant simulation. Near boiling the steam no longer turns to water quietly.", "made": "agent" }
+    },
+    "spreader-depth": {
+      "means": "First holes of a spreader under the water",
+      "is": 0.6,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "As the plant simulation, which counts 0.06 bar for it.", "made": "agent" }
+    },
+    "spreader-holes": {
+      "means": "Holes in each spreader",
+      "is": 684,
+      "unit": "count",
+      "known": { "class": "computed", "evidence": "Of 10 mm: together as large as the pipe.", "made": "agent" }
+    },
+    "spreader-hole": {
+      "means": "Each hole, across",
+      "is": 10,
+      "unit": "mm",
+      "known": { "class": "decided", "evidence": "Own; drawn as squares of the same area.", "made": "agent" }
+    },
+    "flap-bore": { "means": "Opening behind each flap", "is": 80, "unit": "mm", "known": { "class": "decided", "evidence": "As the plant simulation.", "made": "agent" } },
+    "vent-bore": {
+      "means": "Vent of the tank, inside",
+      "is": 250,
+      "unit": "mm",
+      "known": {
+        "class": "computed",
+        "evidence": "As the plant simulation: argon does not turn to water, and most of it comes in the first three seconds.",
+        "made": "agent"
+      }
+    },
+    "blowdown-flow": {
+      "means": "Steam that can come from a shut steam generator besides",
+      "is": 9.5,
+      "unit": "kg/s",
+      "known": { "class": "computed", "evidence": "As the plant simulation: 165 bar through 25 mm.", "made": "agent" }
+    },
+    "tube-flow": {
+      "means": "Steam and water into the lead when one tube breaks right through",
+      "is": 2.3,
+      "unit": "kg/s",
+      "known": {
+        "class": "computed",
+        "evidence": "Our own sum: 1.8 from the side of the steam, 0.5 through the small hole at the tube's inlet.",
+        "made": "agent",
+        "range": 0.3
+      }
+    },
+    "unit-holds": {
+      "means": "What the shut steam generator still holds",
+      "is": 25,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "As the plant simulation. It all goes into the lead.", "made": "agent", "range": 3 }
+    },
+    "work-lead": {
+      "means": "Lead during the work",
+      "is": 673.15,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "400 °C: where the plant holds it after a shutdown. Colder is no use: lead freezes at 327 °C.", "made": "agent" }
+    },
+    "work-pressure": {
+      "means": "Tent and gas over the lead during the work: more than in the hall",
+      "is": 250,
+      "unit": "Pa",
+      "known": { "class": "decided", "evidence": "2 to 3 millibars, own. With more, hot argon would shoot out of the open pipe.", "made": "agent", "range": 50 }
+    },
+    "oxygen-limit": {
+      "means": "Oxygen allowed in the argon tent",
+      "is": 0.01,
+      "unit": "%",
+      "known": { "class": "decided", "evidence": "Own, the same wherever the lead is open.", "made": "agent" }
+    },
+    "air-harm": {
+      "means": "Why no air may get in",
+      "is": "10 litres of air carry 3 g of oxygen. All the lead of this plant is to hold between 1 and 13 g.",
+      "known": { "class": "computed", "evidence": "Own sum for 1,330 t of lead.", "made": "agent" }
+    },
+    "bolt-torque": {
+      "means": "Turning force on each bolt",
+      "is": 250,
+      "unit": "N.m",
+      "known": { "class": "decided", "evidence": "Own, for bolts of 20 mm and a soft metal seal.", "made": "agent", "range": 25 }
+    },
+    "test-pressure": {
+      "means": "Gas over the lead for the leak test",
+      "is": 0.107,
+      "unit": "MPa",
+      "known": { "class": "decided", "evidence": "1.07 bar, own: as far as the ordinary vent lets it.", "made": "agent" }
+    },
+    "test-time": { "means": "How long that is watched", "is": 60, "unit": "min", "known": { "class": "decided", "evidence": "Own.", "made": "agent" } },
+    "refill-argon": {
+      "means": "Argon that flushes and fills the room over the lead again",
+      "is": 70,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "Three fillings, two hours at 10 g/s. The dryer takes out the rest in a day.", "made": "agent", "range": 5 }
+    },
+    "mass": {
+      "means": "Mass of what is drawn, without water",
+      "is": 3900,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "The parts listed here added up.", "made": "agent", "range": 350 }
+    },
+    "mass-full": {
+      "means": "Mass of the tank with its water",
+      "is": 7000,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "2 t of steel and 5 t of water.", "made": "agent", "range": 300 }
+    },
+    "pipe-mass": {
+      "means": "Mass of a metre of relief pipe",
+      "is": 41,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "273 mm outside, 260 inside.", "made": "agent" }
+    },
+    "before-running": {
+      "means": "Before it counts as ready again, in this order",
+      "is": ["New foil tight, and watched for an hour", "Wire of the new foil gives its signal, its holder at 200 °C", "Tank at 5 m³ and colder than 40 °C"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "over-before-running": {
+      "means": "Must be over before it counts as ready again",
+      "is": [
+        "Stopper tight in the standpipe",
+        "Tent and gas over the lead at the same pressure",
+        "Heating cable of the first holder dead and tagged, the holder cooled",
+        "Argon tent tight round the first holder"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Relief system over the lead" },
+    "valve": { "means": "Steam valve: shuts, sticks.", "sort": "text", "one of": ["shuts", "sticks"] },
+    "flap as set": { "means": "Flap in the pipe: works, stuck.", "sort": "text", "one of": ["works", "stuck"] }
+  },
+  "variables": {
+    "pressure": { "means": "Gas over the lead", "sort": "number", "unit": "bar" },
+    "came": { "means": "Steam let into the lead", "sort": "number", "unit": "kg" },
+    "argon": { "means": "Argon left over the lead", "sort": "number", "unit": "kg" },
+    "tank": { "means": "Water in the tank", "sort": "number", "unit": "K" },
+    "climbs": { "means": "Water level in the pipe", "sort": "number", "unit": "m" },
+    "foil": { "means": "Leaves of the foil", "sort": "number", "unit": "rad" },
+    "flap": { "means": "Flap", "sort": "number", "unit": "rad" },
+    "water": { "means": "Drawn water in the pipe", "sort": "number", "unit": "m" },
+    "beads": { "means": "Beads in the pipes", "sort": "number", "unit": "m" },
+    "beads-away": { "means": "Beads in the pipe: out of sight while next to nothing flows", "sort": "number", "unit": "m" },
+    "more-away": { "means": "Every other bead: out of sight while little flows", "sort": "number", "unit": "m" },
+    "vent-away": { "means": "Beads in the vent: the same", "sort": "number", "unit": "m" },
+    "steam": { "means": "Steam that rises through the lead", "sort": "number", "unit": "m" },
+    "steam-away": { "means": "Steam in the lead: out of sight while next to none comes", "sort": "number", "unit": "m" }
+  },
+  "contains": {
+    "tank": { "of": "lead/lead-relief-system/tank" },
+    "tank-water": { "of": "lead/lead-relief-system/tank-water" },
+    "spreaders": { "of": "lead/lead-relief-system/spreaders" },
+    "breaker": { "of": "lead/lead-relief-system/breaker" },
+    "tank-vent": { "of": "lead/lead-relief-system/tank-vent" },
+    "vent-filter": { "of": "lead/lead-relief-system/vent-filter" },
+    "level-gauge": { "of": "lead/lead-relief-system/level-gauge" },
+    "tank-thermometer": { "of": "lead/lead-relief-system/tank-thermometer" },
+    "standpipes": { "of": "lead/lead-relief-system/standpipes" },
+    "standpipe-insulation": { "of": "lead/lead-relief-system/standpipe-insulation" },
+    "first-bolts": { "of": "lead/lead-relief-system/first-bolts" },
+    "first-spool": { "of": "lead/lead-relief-system/first-spool" },
+    "first-ring": { "of": "lead/lead-relief-system/first-ring" },
+    "first-foil": { "of": "lead/lead-relief-system/first-foil" },
+    "first-seat": { "of": "lead/lead-relief-system/first-seat" },
+    "second-holder": { "of": "lead/lead-relief-system/second-holder" },
+    "second-foil": { "of": "lead/lead-relief-system/second-foil" },
+    "first-pipe": { "of": "lead/lead-relief-system/first-pipe" },
+    "second-pipe": { "of": "lead/lead-relief-system/second-pipe" }
+  }
+}

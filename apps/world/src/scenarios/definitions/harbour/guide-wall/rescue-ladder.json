@@ -1,0 +1,24 @@
+{
+  "form": "definition/1",
+  "name": "harbour/guide-wall/rescue-ladder",
+  "means": "The way out of the water. It reaches a metre below the lowest tide.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel, signal yellow",
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named.", "made": "agent" }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Clear of ice and weed.",
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Rescue ladder" } }
+}

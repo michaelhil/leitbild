@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "lead/spiral-tube-steam-generator/crust",
+  "means": "Grows in the run where the feedwater is colder than freezing lead. A few millimetres are enough to shut the gap. The same tubes are drawn again beside the unit, 16 times as large.",
+  "of": "machine/machine-part",
+  "properties": {
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Lead frozen on the outermost tubes" } }
+}

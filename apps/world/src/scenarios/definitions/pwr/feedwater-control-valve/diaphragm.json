@@ -1,0 +1,41 @@
+{
+  "form": "definition/1",
+  "name": "pwr/feedwater-control-valve/diaphragm",
+  "means": "A sheet of rubber with cloth in it, clamped at its rim. The air under it lifts the valve. If it tears, the valve shuts, whatever the control room asks for.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Nitrile rubber on cloth",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 3.2,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, about twice as thick as such a sheet is.", "made": "agent", "range": 1 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1200,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Rubber with cloth in it.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["diaphragm-plate"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-refitting": {
+      "means": "Before it goes back",
+      "is": ["Faces of both casings clean and dry, without sealant", "New diaphragm checked for type, age and cracks"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Diaphragm" } }
+}

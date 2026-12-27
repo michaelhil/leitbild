@@ -1,0 +1,7 @@
+{
+  "form": "definition/1",
+  "name": "grid/line-end-tower/wires",
+  "means": "Three phases. Strings of insulators hold them at the tower and at the portal; a wire hangs down to the first apparatus of the yard.",
+  "of": "machine/machine-part",
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Phases with their insulators" } }
+}

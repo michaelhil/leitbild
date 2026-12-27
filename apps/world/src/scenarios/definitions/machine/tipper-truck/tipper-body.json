@@ -1,0 +1,48 @@
+{
+  "form": "definition/1",
+  "name": "machine/tipper-truck/tipper-body",
+  "means": "An open box of wear steel, hinged behind the last axle. Raised, its load runs out over the tail. Never drive on with it up: it catches wires and bridges, and the truck stands badly.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Wear steel",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 3900,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "With its frame, ladders and the guard over the cab.", "made": "agent", "range": 500 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1820,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "3,900 kg over the 2.14 m³ its drawn shapes hold: its plates are drawn thicker than they are.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Lies on the frame before the truck drives on. No cracks at the hinge.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Body" } }
+}

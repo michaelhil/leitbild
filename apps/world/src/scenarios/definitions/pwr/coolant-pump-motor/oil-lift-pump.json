@@ -1,0 +1,20 @@
+{
+  "form": "definition/1",
+  "name": "pwr/coolant-pump-motor/oil-lift-pump",
+  "means": "Puts oil under the thrust pads before a start, so that metal never rubs on metal.",
+  "of": "machine/machine-part",
+  "properties": {
+    "mass": {
+      "means": "Mass",
+      "is": 200,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent", "range": 100 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Oil lift pump" } }
+}

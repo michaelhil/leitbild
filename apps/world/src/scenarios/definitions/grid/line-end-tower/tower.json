@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "grid/line-end-tower/tower",
+  "means": "Two lattice legs and an arm. It must stand when the line pulls on one side only.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel angles, galvanized, bolted together",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Tower" } }
+}

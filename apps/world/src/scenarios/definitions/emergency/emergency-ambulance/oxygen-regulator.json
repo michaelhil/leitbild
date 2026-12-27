@@ -1,0 +1,51 @@
+{
+  "form": "definition/1",
+  "name": "emergency/emergency-ambulance/oxygen-regulator",
+  "means": "Brings the pressure of its cylinder down to about 4 bar and shows on a gauge what is left. Its hose leads to the changeover valve.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Brass, rubber hose",
+      "known": { "class": "assumed", "evidence": "Own judgement, read from no source. A density is the mean of a thing as drawn, with the air in it.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 1.5,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. A density is the mean of a thing as drawn, with the air in it.",
+        "made": "agent",
+        "range": 0.7
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 7000,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Own judgement, read from no source. A density is the mean of a thing as drawn, with the air in it.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own judgement, read from no source. A density is the mean of a thing as drawn, with the air in it.", "made": "agent" }
+    },
+    "holds-pressure": {
+      "means": "Holds back pressure until that is let off",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "[26] p. 1 and [21] p. 16: the pressure is let off before the regulator comes off.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Ambulance off duty, no patient in it", "Both agree which cylinder is empty", "Valve of the empty cylinder closed", "Pressure let off, gauge at zero"],
+      "known": { "class": "assumed", "evidence": "[26] p. 1 and [21] p. 16; the first is our own.", "made": "agent" }
+    },
+    "before-refitting": {
+      "means": "Before it goes back",
+      "is": ["New cylinder strapped in", "Sealing ring whole, no grease on it"],
+      "known": { "class": "assumed", "evidence": "[26] p. 1 and [21] p. 17.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Regulator with its hose" } }
+}

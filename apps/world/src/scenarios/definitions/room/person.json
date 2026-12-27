@@ -1,0 +1,17 @@
+{
+  "form": "definition/1",
+  "name": "room/person",
+  "means": "Stands or sits in the scene, and sees and reaches what a body of that size can.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Person" },
+    "sex": { "means": "Sex", "sort": "text", "one of": ["female", "male"] },
+    "tone": { "means": "Skin tone", "sort": "text" },
+    "glasses": { "means": "Glasses", "sort": "true or false" },
+    "headset": { "means": "Headset", "sort": "true or false" },
+    "preset": { "means": "Body size by name", "sort": "text" },
+    "body": { "means": "Body sizes", "sort": "data" },
+    "posture": { "means": "Posture", "sort": "text" },
+    "reaches": { "means": "What eyes, hands and feet are at", "sort": "data" },
+    "drawn-by": { "means": "The component whose bodies draw this person", "sort": "text" }
+  }
+}

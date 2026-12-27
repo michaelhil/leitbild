@@ -1,0 +1,34 @@
+{
+  "form": "definition/1",
+  "name": "drone/vtol-surveillance-aircraft/tail",
+  "means": "Two panels that meet in a ridge, like a roof over the booms' ends. Their flaps work as rudder and elevator at once. On the ridge sits the white flash.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Carbon fibre over foam, painted",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine and the camera ball only; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent"
+      }
+    },
+    "mass": { "means": "Mass", "is": 1.2, "unit": "kg", "known": { "class": "assumed", "evidence": "Both panels, joined.", "made": "agent", "range": 0.3 } },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 190,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "1.2 kg over the 6.3 l its closed shape holds as drawn; really it is hollow.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine and the camera ball only; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Tail" } }
+}

@@ -1,0 +1,40 @@
+{
+  "form": "definition/1",
+  "name": "pwr/reactor-coolant-pump/motor-stand",
+  "means": "Carries the motor above the seals; people work through its openings.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Welded steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 6300,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "Own build-up from the sizes in a published sectional drawing; its sum comes within 6 % of the one total published with them, a single part within about 35 %.",
+        "made": "agent",
+        "range": 2200
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["motor", "main-studs"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Snubbers that hold its top against the building undone"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Motor stand" } }
+}

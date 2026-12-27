@@ -1,0 +1,577 @@
+{
+  "form": "definition/1",
+  "name": "drone/long-endurance-aircraft",
+  "means": "Watches an area, a border or a stretch of sea for most of a day and night: camera ball for the single thing, sea radar for all ships around. It needs a runway. A crew of two sits at a desk, near the runway or far away by satellite.",
+  "properties": {
+    "layout": {
+      "means": "What to know before flying it",
+      "is": "It cannot stop, and everything takes time: half a turn 35 seconds, 1,000 m higher four to eight minutes, a place 20 km away six and a half. With hands off it flies straight on; watching is flying a wide circle. Every round the sun and the near side of houses change, and a narrow street is open for a part of it only.",
+      "known": {
+        "class": "decided",
+        "evidence": "Our own machine after several published ones. The stick asks for a bank and a climb, the aircraft holds itself. By satellite nobody lands it by hand: the picture comes too late.",
+        "made": "agent"
+      }
+    },
+    "not-drawn": {
+      "means": "Belongs to it, and not drawn",
+      "is": [
+        "The picture of the thermal camera and of the radar",
+        "Wheel bays, engine and boxes inside",
+        "Runway, desk and satellite station",
+        "Signs of any country or service"
+      ],
+      "known": {
+        "class": "decided",
+        "evidence": "Never seen in a picture: wheel bays from near, the diesel in its bay, filler caps, the aircraft from straight above.",
+        "made": "agent"
+      }
+    },
+    "span": {
+      "means": "Span of the wing",
+      "is": 16.5,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Real ones: 12 [7], 14.8 [1], 15 [8], 16.6 [2], 17 [4], 17.5 [6], 20 [9] [12] and 26 m [10].", "made": "agent" }
+    },
+    "length": {
+      "means": "Length",
+      "is": 8.6,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Real ones 6.5 to 14 m; 8.23 [1], 8.5 [2], 8.53 [4] and 8.6 [6] near this span.", "made": "agent" }
+    },
+    "height": {
+      "means": "Height on its wheels",
+      "is": 2.8,
+      "unit": "m",
+      "known": {
+        "class": "decided",
+        "evidence": "Real ones 2.1 [1] to 3.8 m [9]. Ours has to stand high: nose up by 8 degrees the propeller still clears the runway by 0.2 m.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Weight ready, tanks full, without its sensors",
+      "is": 1165,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "865 empty and 300 of fuel.", "made": "agent", "range": 60 }
+    },
+    "payload": {
+      "means": "Load: what it watches with",
+      "is": 135,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "Camera ball 45, sea radar in its pod 75, receivers 15. Real ones carry 150 to 360 kg [4] [6] [7] [8].",
+        "made": "agent",
+        "range": 20
+      }
+    },
+    "gross-mass": {
+      "means": "Full weight",
+      "is": 1300,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "The sum of the next line. Real ones 1,020 [1], 1,150 [2], 1,180 [8], 1,633 [4] and 1,700 kg [6].",
+        "made": "agent",
+        "range": 60
+      }
+    },
+    "mass-made-of": {
+      "means": "Of that: empty, fuel, camera ball, sea radar with pod, receivers",
+      "is": [865, 300, 45, 75, 15],
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "Empty weight judged: real ones have 0.5 [1] to 0.8 [4] of their full weight, ours 0.67. No weight is kept for anything under the wings.",
+        "made": "agent"
+      }
+    },
+    "time-cruise": {
+      "means": "Time in the air",
+      "is": 20,
+      "unit": "h",
+      "known": {
+        "class": "computed",
+        "evidence": "At 5,000 m, 52 m/s through the air, full weight at the start; 15 kg for start and climb, 40 kg left at the end. Published: 18 and more with a record of 27 [7], 20 and more for the same one [11], 24 [1], 25 [4], 30 [6], 36 [8] and 52 h [2], mostly without a word about the load. A later version of one flew 45 h, and 37 with a load [4].",
+        "made": "agent",
+        "range": 4
+      }
+    },
+    "time-cruise-speed": {
+      "means": "That time is flown at, through the air",
+      "is": 52,
+      "unit": "m/s",
+      "known": { "class": "computed", "evidence": "40 m/s on the instrument at 5,000 m: 40 / root 0.601. 186 km/h; in 20 h 3,700 km.", "made": "agent" }
+    },
+    "working-height": {
+      "means": "Height it watches from",
+      "is": 5000,
+      "unit": "m",
+      "known": {
+        "class": "decided",
+        "evidence": "Published working height 4,900 m [7], on another page 5,500 for the same one [11]. Below the cloud it must come down.",
+        "made": "agent"
+      }
+    },
+    "cruise-speed": {
+      "means": "Usual speed on its instrument",
+      "is": 40,
+      "unit": "m/s",
+      "known": {
+        "class": "decided",
+        "evidence": "Near the ground that is the speed through the air; 52 at 5,000 m. Published 36 to 46 [1], 36 [3] [5], 31 for the slowest [8].",
+        "made": "agent"
+      }
+    },
+    "top-speed": {
+      "means": "Top speed near the ground",
+      "is": 62,
+      "unit": "m/s",
+      "known": {
+        "class": "computed",
+        "evidence": "Where drag takes all the engine gives, sum above: 62.5. Published 60.2 [1], 57.5 [2] and 60.3 [6]; 85.9 for one with the same engine [4] fits only high up.",
+        "made": "agent",
+        "range": 3
+      }
+    },
+    "top-speed-high": {
+      "means": "Top speed through the air at 5,000 m",
+      "is": 66,
+      "unit": "m/s",
+      "known": {
+        "class": "computed",
+        "evidence": "51 on the instrument. With 95 kW left there; how much the turbo really leaves is not published.",
+        "made": "agent",
+        "range": 5
+      }
+    },
+    "stall-speed": {
+      "means": "Stall speed, level, full weight, on the instrument",
+      "is": 29.5,
+      "unit": "m/s",
+      "known": {
+        "class": "computed",
+        "evidence": "Root of 2 x 12,750 N / (1.225 x 15 m² x 1.6), flaps up. Not raised by any margin; times 1.2 the slowest it accepts is 35.4. 31.0 in a bank of 25 degrees, 32.6 at 35; 26.2 with the tanks nearly empty. Published: 27.8 m/s for 1,020 kg on 11.45 m² [1], after which the 1.6 was set, so no check; 21.7 for 550 kg [3].",
+        "made": "agent",
+        "range": 2
+      }
+    },
+    "stall-speed-flaps": {
+      "means": "The same with flaps down",
+      "is": 27,
+      "unit": "m/s",
+      "known": { "class": "computed", "evidence": "Lift number 1.9.", "made": "agent", "range": 2 }
+    },
+    "approach-speed": {
+      "means": "Speed on the way down to the runway",
+      "is": 35,
+      "unit": "m/s",
+      "known": { "class": "computed", "evidence": "1.3 times 27. Wheels touch at about 30. Published by nobody for this class.", "made": "agent" }
+    },
+    "link-range": {
+      "means": "Direct radio link reaches",
+      "is": 250,
+      "unit": "km",
+      "known": {
+        "class": "decided",
+        "evidence": "Published: over 250 [6], under 300 km [11]. The earth hides it beyond 291 km from 5,000 m, beyond 130 from 1,000. Farther only by satellite, from anywhere.",
+        "made": "agent"
+      }
+    },
+    "link-delay": {
+      "means": "By satellite, until a command reaches the aircraft",
+      "is": 1.2,
+      "unit": "s",
+      "known": {
+        "class": "document",
+        "evidence": "[12] A larger one; the page itself marks the number as without a source. The way back of the picture is not told: if it takes as long, the pilot sees the answer after more than two seconds. Another page speaks of several seconds [1].",
+        "made": "agent"
+      }
+    },
+    "height-limit": {
+      "means": "Highest height above the sea",
+      "is": 8000,
+      "unit": "m",
+      "known": {
+        "class": "decided",
+        "evidence": "Published 6,100 and 6,700 on one page [7], 7,600 for the same one [11] and for another [1], 8,800 [4], 9,100 [6] [8] and 10,000 m [2]. With half its fuel gone ours needs 59 kW up there at 38 m/s on its instrument, 64 at its usual 40; whether the turbo still gives that is not published.",
+        "made": "agent"
+      }
+    },
+    "wind-limit": {
+      "means": "Wind across the runway, at most",
+      "is": 10,
+      "unit": "m/s",
+      "known": { "class": "decided", "evidence": "One has landed in 13 m/s [4]. On its circle it takes more: the wind moves the circle.", "made": "agent" }
+    },
+    "temperature": { "means": "Works between", "sort": "number", "unit": "K" },
+    "crew": {
+      "means": "People at the desk",
+      "is": 2,
+      "unit": "count",
+      "known": {
+        "class": "decided",
+        "evidence": "A pilot, who decides, and a sensor operator. Pages on two real ones name a third on the ground, for the mission or for reading the pictures [1] [12]; ours does without. A second crew near the runway starts and lands it.",
+        "made": "agent"
+      }
+    },
+    "supervised": {
+      "means": "Such aircraft one person can look after, pictures included",
+      "is": 2,
+      "unit": "count",
+      "known": {
+        "class": "decided",
+        "evidence": "Our choice. A study says that one trained operator can steer three at most, and aims at two; of ten who tried three, seven gave up before the end. Up to 15 if he only watches their health [13].",
+        "made": "agent"
+      }
+    },
+    "runway": {
+      "means": "Runway it asks for",
+      "is": 1200,
+      "unit": "m",
+      "known": {
+        "class": "assumed",
+        "evidence": "Paved, 20 m wide. Our sums: 350 m to lift off at 32 m/s with 2,900 N of pull, 300 m to stop from 30 at 1.5 m/s², the rest is margin. A special short-field one needs 120 to 300 m, seen in a search result only.",
+        "made": "agent"
+      }
+    },
+    "wing-area": {
+      "means": "Wing area",
+      "is": 15,
+      "unit": "m2",
+      "known": {
+        "class": "computed",
+        "evidence": "Our own outline, sum above. 11.45 m² published for a span of 14.8 [1]; 12.9 follow from 89 kg/m² for 16.6 [2]; a design study for 1,450 kg takes 14, seen in a search result only [14].",
+        "made": "agent",
+        "range": 0.5
+      }
+    },
+    "drag-still": {
+      "means": "Drag number without lift",
+      "is": 0.035,
+      "unit": "1",
+      "known": {
+        "class": "assumed",
+        "evidence": "Drag = q x wing area x (this + the next number x lift number squared). Chosen with an eye on the published top speeds of three real ones [1] [2] [6], so those are half a check only. Camera ball and pod are in it.",
+        "made": "agent",
+        "range": 0.005
+      }
+    },
+    "drag-lift": {
+      "means": "Drag number that grows with lift squared",
+      "is": 0.022,
+      "unit": "1",
+      "known": { "class": "computed", "evidence": "1 / (3.14 x 0.80 x 18.2). The 0.80 is the usual loss of a straight wing, our view.", "made": "agent", "range": 0.002 }
+    },
+    "lift-most": {
+      "means": "Highest lift number of the wing: flaps up, flaps down",
+      "is": [1.6, 1.9],
+      "unit": "1",
+      "known": {
+        "class": "assumed",
+        "evidence": "Set after the published stall of a real one, which asks for 1.85, flaps not told [1].",
+        "made": "agent",
+        "range": 0.15
+      }
+    },
+    "engine-power": {
+      "means": "Engine, at the shaft",
+      "is": 120,
+      "unit": "kW",
+      "known": { "class": "decided", "evidence": "Real ones 75 [7], 86 [1], 123 [4] and 130 kW [6]. The diesel of light aircraft gives 123.5 [15].", "made": "agent" }
+    },
+    "engine-power-high": {
+      "means": "Engine at 5,000 m",
+      "is": 95,
+      "unit": "kW",
+      "known": { "class": "assumed", "evidence": "Not published. The turbo holds full power to some height, then it falls with the air.", "made": "agent", "range": 10 }
+    },
+    "propeller-share": {
+      "means": "Of the shaft's power the propeller turns into push",
+      "is": 0.75,
+      "unit": "1",
+      "known": { "class": "assumed", "evidence": "Usual for a propeller of 2 m whose blades change their angle.", "made": "agent", "range": 0.05 }
+    },
+    "standby-power": {
+      "means": "Electric power for sensors, links and computers",
+      "is": 6,
+      "unit": "kW",
+      "known": { "class": "assumed", "evidence": "Costs 7 kW at the engine.", "made": "agent", "range": 2 }
+    },
+    "fuel": {
+      "means": "Fuel, diesel or jet fuel",
+      "is": 300,
+      "unit": "kg",
+      "known": { "class": "decided", "evidence": "375 l, in the wings. Real ones 261 [4] and 387 kg [1], and one of 1,000 kg has tanks for 500 l [5].", "made": "agent" }
+    },
+    "fuel-flow": {
+      "means": "Fuel it burns while watching",
+      "is": 0.0034,
+      "unit": "kg/s",
+      "known": {
+        "class": "computed",
+        "evidence": "12.3 kg/h, the mean over the 20 hours at 5,000 m: 13.0 at full weight, 11.6 at the end. Near the ground at 40 m/s only 9.8. A diesel of this size burns 35 l/h at 123.5 kW and 19 at 60 % [15], which is 0.23 and 0.21 kg/kWh; we take 0.22.",
+        "made": "agent",
+        "range": 0.0005
+      }
+    },
+    "climb-speed": {
+      "means": "Climbs near the ground",
+      "is": 4,
+      "unit": "m/s",
+      "known": {
+        "class": "computed",
+        "evidence": "At 40 m/s and full weight: 4.3 with 0.75 from the propeller, 3.8 with 0.70, which is likelier at low speed. Published 2.5 [2] and 4.6 [3].",
+        "made": "agent",
+        "range": 0.6
+      }
+    },
+    "climb-speed-high": {
+      "means": "Climbs at 5,000 m",
+      "is": 2,
+      "unit": "m/s",
+      "known": {
+        "class": "computed",
+        "evidence": "(95 - 7) x 0.75 = 66.0 kW of push less 39.1 for the drag: 26.9 kW / 12,750 N = 2.1. The climb to 5,000 m takes about 27 minutes.",
+        "made": "agent",
+        "range": 0.6
+      }
+    },
+    "sink-speed": {
+      "means": "Comes down, engine idling",
+      "is": 4,
+      "unit": "m/s",
+      "known": { "class": "computed", "evidence": "At 52 m/s on the instrument: lift over drag 12.6. At 40 m/s it sinks 2.4.", "made": "agent" }
+    },
+    "touch-speed": { "means": "Hardest touch its wheels take", "is": 2.5, "unit": "m/s", "known": { "class": "assumed", "evidence": "Published by nobody.", "made": "agent" } },
+    "glide-ratio": {
+      "means": "Glides, for each metre of height, metres",
+      "is": 16.8,
+      "unit": "1",
+      "known": {
+        "class": "computed",
+        "evidence": "At 40 m/s on the instrument, engine off, its blades turned into the wind. From 5,000 m that is 84 km and half an hour: an engine that stops is a decision, not a fall.",
+        "made": "agent",
+        "range": 1.5
+      }
+    },
+    "greatest-bank": { "means": "Steepest bank", "is": 35, "unit": "deg", "known": { "class": "decided", "evidence": "By hand; 25 by its own orders.", "made": "agent" } },
+    "roll-rate": {
+      "means": "Rolls by",
+      "is": 2.5,
+      "unit": "rpm",
+      "known": { "class": "assumed", "evidence": "15 degrees a second, at most.", "made": "agent", "range": 0.8 }
+    },
+    "turn-radius": {
+      "means": "Turning radius in a bank of 25 degrees: near the ground, at 5,000 m",
+      "is": [350, 580],
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "40² and 51.6² / (9.81 x tan 25°). Full circle up there 71 s.", "made": "agent" }
+    },
+    "circle-radius": {
+      "means": "Circle it flies to watch a place",
+      "is": 4000,
+      "unit": "m",
+      "known": {
+        "class": "decided",
+        "evidence": "Our view, 3 to 5 km. From 5,000 m it then looks 51 degrees down over 6.4 km. Bank 4 degrees, one round eight minutes.",
+        "made": "agent"
+      }
+    },
+    "view-widest": {
+      "means": "Widest view of the ball",
+      "is": 30,
+      "unit": "deg",
+      "known": { "class": "assumed", "evidence": "Not published where we looked.", "made": "agent" }
+    },
+    "zoom": {
+      "means": "Zoom",
+      "is": 60,
+      "unit": "1",
+      "known": {
+        "class": "computed",
+        "evidence": "From 30 degrees to 0.5. Narrowest views of 0.29 to 0.72 degrees are published, seen in search results only.",
+        "made": "agent"
+      }
+    },
+    "camera-tilt": {
+      "means": "Camera looks down and up by",
+      "is": [-120, 10],
+      "unit": "deg",
+      "known": {
+        "class": "assumed",
+        "evidence": "From level; -120 is straight down and 30 degrees backwards. The bulge of the nose is above it. One ball of this size is stated with -90 to +90, seen in a search result only [16].",
+        "made": "agent"
+      }
+    },
+    "camera-pan": {
+      "means": "Camera looks round by",
+      "is": [-180, 180],
+      "unit": "deg",
+      "known": {
+        "class": "decided",
+        "evidence": "Without end, also from 180 on. Stated so for a ball of this size, seen in a search result only [16].",
+        "made": "agent"
+      }
+    },
+    "camera-turn-speed": {
+      "means": "Camera turns by",
+      "is": 10,
+      "unit": "rpm",
+      "known": { "class": "assumed", "evidence": "60 degrees a second by hand.", "made": "agent", "range": 5 }
+    },
+    "picture-width": {
+      "means": "Ground across the narrowest picture from its circle",
+      "is": 57,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "2 x 6,400 m x tan(0.51 / 2 degrees). Over 1,920 points that is 3 cm each, in clear air.", "made": "agent" }
+    },
+    "nose-view": {
+      "means": "View of the pilot's camera in the nose",
+      "is": 30,
+      "unit": "deg",
+      "known": {
+        "class": "decided",
+        "evidence": "Stated for a larger one, seen in a search result only. A narrow picture without edges: height and sink are read from numbers.",
+        "made": "agent"
+      }
+    },
+    "radar-horizon": {
+      "means": "Farthest ship the radar could see from 5,000 m",
+      "is": 290,
+      "unit": "km",
+      "known": {
+        "class": "computed",
+        "evidence": "4.12 x root of 5,000. A ship's mast adds some 10 km. That is the earth's edge; how small a boat it finds is told by no page we read.",
+        "made": "agent"
+      }
+    },
+    "when-link-lost": {
+      "means": "When the link is lost",
+      "is": "home",
+      "known": {
+        "class": "decided",
+        "evidence": "Flies on, circles, then flies the way filed before and back to its runway. A test of such rules by a space agency has it turn for home after one minute, seen in a search result only [17]. An old filed way is a known trap.",
+        "made": "agent"
+      }
+    },
+    "link-wait": {
+      "means": "Flies on without the link for",
+      "is": 90,
+      "unit": "s",
+      "known": { "class": "assumed", "evidence": "One to two minutes in our paper, from search results.", "made": "agent", "range": 30 }
+    },
+    "link-circle-time": {
+      "means": "Then circles before it turns home for",
+      "is": 300,
+      "unit": "s",
+      "known": { "class": "assumed", "evidence": "Set before each flight; what is usual was not found.", "made": "agent", "range": 180 }
+    },
+    "when-battery-low": {
+      "means": "When fuel is low",
+      "is": "warn",
+      "known": { "class": "decided", "evidence": "The fuel, not a battery. Only a warning: the crew has a time at which it must leave.", "made": "agent" }
+    },
+    "battery-low": {
+      "means": "Fuel is low at",
+      "is": 15,
+      "unit": "%",
+      "known": { "class": "assumed", "evidence": "45 kg, 3.7 hours or 690 km in still air.", "made": "agent", "range": 5 }
+    },
+    "when-battery-critical": {
+      "means": "When fuel is gone",
+      "is": "glide",
+      "known": { "class": "decided", "evidence": "The engine stops and it glides to the nearest field it knows.", "made": "agent" }
+    },
+    "battery-critical": { "means": "Fuel is gone at", "is": 1, "unit": "%", "known": { "class": "assumed", "evidence": "The rest the pumps do not reach.", "made": "agent" } },
+    "when-position-lost": {
+      "means": "When it does not know where it is",
+      "is": "warn",
+      "known": {
+        "class": "decided",
+        "evidence": "Flies on by its own reckoning with growing doubt. One maker says his finds its way and lands by itself without satellites too [7].",
+        "made": "agent"
+      }
+    },
+    "when-fence": {
+      "means": "At the fence",
+      "is": "circle",
+      "known": {
+        "class": "decided",
+        "evidence": "Own view: it cannot stop, so it turns inside. At 5,000 m with 15 m/s behind it begins 920 m before it: 580 x (1 + 2 x 15 / 51.6).",
+        "made": "agent"
+      }
+    },
+    "noise": { "means": "Noise on the ground when it passes at 1,000 m", "sort": "number", "unit": "dB(A)" }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Long-endurance aircraft" },
+    "flying": {
+      "means": "Who flies: hand (By hand), hold (Flies straight on), circle (Circles), home (Flies home), point (On its way to a point), glide (Glides), down.",
+      "sort": "text",
+      "one of": ["hand", "hold", "circle", "home", "point", "glide", "down"]
+    },
+    "lock": { "means": "Keep looking there: off, on.", "sort": "text", "one of": ["off", "on"] },
+    "picture": { "means": "Take a picture: off, on (Now).", "sort": "text", "one of": ["off", "on"] },
+    "link": { "means": "Radio link: on (There), lost.", "sort": "text", "one of": ["on", "lost"] },
+    "position": { "means": "Its position: known, lost.", "sort": "text", "one of": ["known", "lost"] },
+    "wind as set": { "means": "Wind from the west, with gusts: 0 (None), 5 (5 m/s), 10 (10 m/s), 15 (15 m/s).", "sort": "text", "one of": ["0", "5", "10", "15"] }
+  },
+  "variables": {
+    "height now": { "means": "Height above the ground", "sort": "number", "unit": "m" },
+    "speed": { "means": "Speed through the air, as its instrument shows it", "sort": "number", "unit": "m/s" },
+    "battery": { "means": "Fuel", "sort": "number", "unit": "%" },
+    "turn-back": { "means": "Latest moment to turn back, from now", "sort": "number", "unit": "h" },
+    "distance-home": { "means": "Distance home", "sort": "number", "unit": "m" },
+    "acts-in": { "means": "Acts by itself in", "sort": "number", "unit": "s" },
+    "distance": { "means": "To what the camera looks at", "sort": "number", "unit": "m" },
+    "zoom now": { "means": "Zoom, times", "sort": "number", "unit": "1" },
+    "camera-tilt now": { "means": "Camera up", "sort": "number", "unit": "deg" },
+    "camera-pan now": { "means": "Camera to the left", "sort": "number", "unit": "deg" },
+    "turn-back-without": { "means": "Latest moment to turn back, without its load", "sort": "number", "unit": "h" },
+    "above-home": { "means": "Height above home", "sort": "number", "unit": "m" },
+    "climb": { "means": "Climbs", "sort": "number", "unit": "m/s" },
+    "lean": { "means": "Leans", "sort": "number", "unit": "deg" },
+    "wind": { "means": "Wind now", "sort": "number", "unit": "m/s" },
+    "power": { "means": "Power", "sort": "number", "unit": "kW" },
+    "over-ground": { "means": "Speed over the ground", "sort": "number", "unit": "m/s" },
+    "mass now": { "means": "Weight now", "sort": "number", "unit": "kg" },
+    "rotor": { "means": "Rotors turn", "sort": "number", "unit": "rpm" },
+    "propeller": { "means": "Propeller turns", "sort": "number", "unit": "rpm" },
+    "touches": { "means": "Touched something", "sort": "number", "unit": "count" },
+    "ahead": { "means": "Speed", "sort": "number", "unit": "1" },
+    "turn": { "means": "Bank, right and left", "sort": "number", "unit": "1" },
+    "up": { "means": "Down and up", "sort": "number", "unit": "1" },
+    "look-up": { "means": "Camera, down and up", "sort": "number", "unit": "1" },
+    "look-aside": { "means": "Camera, right and left", "sort": "number", "unit": "1" },
+    "look-near": { "means": "Zoom", "sort": "number", "unit": "1" }
+  },
+  "actions": {
+    "move the levers": {
+      "means": "Holds each lever that is named where it is said, until it is said again.",
+      "with": {
+        "ahead": { "means": "Speed: -1 is Slower, 1 is Faster.", "sort": "number", "limits": [-1, 1] },
+        "turn": { "means": "Bank, right and left: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] },
+        "up": { "means": "Down and up: -1 is Down, 1 is Up.", "sort": "number", "limits": [-1, 1] },
+        "look-up": { "means": "Camera, down and up: -1 is Down, 1 is Up.", "sort": "number", "limits": [-1, 1] },
+        "look-aside": { "means": "Camera, right and left: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] },
+        "look-near": { "means": "Zoom: -1 is Wide, 1 is Near.", "sort": "number", "limits": [-1, 1] }
+      }
+    }
+  },
+  "contains": {
+    "body": { "of": "drone/long-endurance-aircraft/body" },
+    "nose-hood": { "of": "drone/long-endurance-aircraft/nose-hood" },
+    "satellite-dish": { "of": "drone/long-endurance-aircraft/satellite-dish" },
+    "electronics": { "of": "drone/long-endurance-aircraft/electronics" },
+    "wing": { "of": "drone/long-endurance-aircraft/wing" },
+    "tail-panel": { "of": "drone/long-endurance-aircraft/tail-panel" },
+    "engine": { "of": "drone/long-endurance-aircraft/engine" },
+    "propeller": { "of": "drone/long-endurance-aircraft/propeller" },
+    "main-leg": { "of": "drone/long-endurance-aircraft/main-leg" },
+    "nose-leg": { "of": "drone/long-endurance-aircraft/nose-leg" },
+    "camera-ball": { "of": "drone/long-endurance-aircraft/camera-ball" },
+    "radar-pod": { "of": "drone/long-endurance-aircraft/radar-pod" },
+    "fittings": { "of": "drone/long-endurance-aircraft/fittings" }
+  }
+}

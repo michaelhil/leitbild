@@ -1,0 +1,54 @@
+{
+  "form": "definition/1",
+  "name": "drone/caged-inspection-drone/lamp",
+  "means": "A short drum set with rows of light-emitting diodes left and right of the camera. Only those rows shine that light what the camera looks at. Outside, they are the only thing seen of it in the dark.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Light-emitting diodes under clear plastic, bare metal ends",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weights with and without the scanner.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 0.05,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weights with and without the scanner.",
+        "made": "agent",
+        "range": 0.02
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1120,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "0.05 kg over the 0.04 l its closed shape holds as drawn.", "made": "agent" }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 2,
+      "unit": "count",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weights with and without the scanner.",
+        "made": "agent"
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weights with and without the scanner.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Work lamp" } }
+}

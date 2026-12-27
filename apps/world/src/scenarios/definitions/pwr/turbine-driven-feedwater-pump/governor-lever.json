@@ -1,0 +1,10 @@
+{
+  "form": "definition/1",
+  "name": "pwr/turbine-driven-feedwater-pump/governor-lever",
+  "means": "Turns on a pin in its middle: when the governor's rod goes up, the valve shuts.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Governor's lever" } }
+}

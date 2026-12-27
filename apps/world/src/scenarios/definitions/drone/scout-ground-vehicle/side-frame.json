@@ -1,0 +1,54 @@
+{
+  "form": "definition/1",
+  "name": "drone/scout-ground-vehicle/side-frame",
+  "means": "Holds the belt: a front wheel that also tightens it, four road wheels below, two rollers above.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Aluminium plate, rubber-tyred wheels",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give 320 kg.",
+        "made": "agent"
+      }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 2,
+      "unit": "count",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give 320 kg.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 15,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give 320 kg.",
+        "made": "agent",
+        "range": 4
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1850,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "15 kg over the 8.1 l its closed shape holds as drawn.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give 320 kg.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Side frame with its wheels" } }
+}

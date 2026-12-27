@@ -1,0 +1,31 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-shutdown-rods/light-rod",
+  "means": "Eighteen pins of boron carbide. It stops neutrons better than anything else here, and it is light: in lead it shoots up like a cork, with the force of 90 kg.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Boron carbide in steel tubes: our choice",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 45.5,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "13 litres of 3,500 kg/m³, with its end plates.", "made": "agent", "range": 3 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 3500,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Own: carbide, steel tubes and the gas in them together.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Light rod: absorber" } }
+}

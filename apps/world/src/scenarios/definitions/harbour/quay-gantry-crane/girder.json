@@ -1,0 +1,44 @@
+{
+  "form": "definition/1",
+  "name": "harbour/quay-gantry-crane/girder",
+  "means": "The fixed half of the trolley's way: one steel box hung under the cross beams, with the houses on it and the trolley's rails on its wide lower plate.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Welded steel plate",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 73000,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent",
+        "range": 15000
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 507,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "73000 kg over the 144078 l its closed shapes hold: the box is drawn full; it is hollow.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Girder" } }
+}

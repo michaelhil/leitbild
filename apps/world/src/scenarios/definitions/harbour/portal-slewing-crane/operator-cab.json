@@ -1,0 +1,44 @@
+{
+  "form": "definition/1",
+  "name": "harbour/portal-slewing-crane/operator-cab",
+  "means": "Beside the boom's foot, so that the driver sees load, hook and quay past the boom.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel and glass",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 1400,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent",
+        "range": 500
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 595,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "1400 kg over the 2352 l its closed shapes hold: with seat, consoles and heating.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Operator's cab" } }
+}

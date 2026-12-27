@@ -1,0 +1,238 @@
+{
+  "form": "definition/1",
+  "name": "emergency/police-patrol-car",
+  "means": "Brings two officers to a call, quickly when it is urgent, warns others with blue lights and siren, and shields a scene on the road. It takes along what they need in the first minutes.",
+  "properties": {
+    "make": {
+      "means": "Make",
+      "is": "Grovberg",
+      "known": { "class": "decided", "evidence": "A fictional make and model that stands in for the real ones.", "made": "agent" }
+    },
+    "model": {
+      "means": "Model",
+      "is": "VIK-260",
+      "known": {
+        "class": "decided",
+        "evidence": "VIK stands for the Norwegian words vakt, innsats, kontroll: watch, response, checks. 260 is the weight it may have, 2.60 t. A fictional make and model that stands in for the real ones.",
+        "made": "agent"
+      }
+    },
+    "marking": {
+      "means": "Marking",
+      "is": "White, one blue band along each side, the word POLITI in plain letters of our own on sides, front and back. No emblem.",
+      "known": {
+        "class": "decided",
+        "evidence": "Not the real marking: the police claim their pattern as a registered design, and a public emblem, or anything easily mistaken for one, may not be used without leave [5].",
+        "made": "agent"
+      }
+    },
+    "not-drawn": {
+      "means": "Left out",
+      "is": [
+        "Weapons, and where they are kept",
+        "Breath tester and speed measuring",
+        "Doors and a tailgate that open, and what lies in the boot",
+        "People",
+        "The siren's sound"
+      ],
+      "known": { "class": "decided", "evidence": "Not needed to drive it or to send it.", "made": "agent" }
+    },
+    "crew": {
+      "means": "Crew",
+      "is": 2,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "The usual patrol. No source read says so as a rule.", "made": "agent" }
+    },
+    "seats": {
+      "means": "Seats",
+      "is": 5,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[1] With the equipment it may not carry five grown people.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Weight, equipped, nobody on board",
+      "is": 2280,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "The car 1,982 kg [2] and about 300 kg of police equipment [4], rounded.", "made": "agent", "range": 60 }
+    },
+    "gross-limit": {
+      "means": "Highest weight allowed",
+      "is": 2600,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "The car and the 650 kg it may carry as a police car [4] are 2,632; rounded down. The figure on a real one's plate was not found.",
+        "made": "agent"
+      }
+    },
+    "length": { "means": "Length", "is": 4.959, "unit": "m", "known": { "class": "document", "evidence": "[1] Stated on the page.", "made": "agent" } },
+    "width": { "means": "Width without mirrors", "is": 1.879, "unit": "m", "known": { "class": "document", "evidence": "[1] Stated on the page.", "made": "agent" } },
+    "width-with-mirrors": { "means": "Width with mirrors", "is": 2.052, "unit": "m", "known": { "class": "document", "evidence": "[1] Stated on the page.", "made": "agent" } },
+    "height": {
+      "means": "Height, with blue lights",
+      "is": 1.67,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "The roof at 1.537 m [1] and a light bar with its feet, 0.13 m: own estimate.", "made": "agent", "range": 0.03 }
+    },
+    "top-speed": { "means": "Top speed", "is": 180, "unit": "km/h", "known": { "class": "document", "evidence": "[1] Held by a limiter.", "made": "agent" } },
+    "power": {
+      "means": "Engine power",
+      "is": 140,
+      "unit": "kW",
+      "known": { "class": "document", "evidence": "[8] Diesel, 190 hp. That this engine is the police's rests on one source.", "made": "agent" }
+    },
+    "speeds-up": {
+      "means": "From 0 to 100 km/h, two on board",
+      "is": 10.5,
+      "unit": "s",
+      "known": { "class": "computed", "evidence": "The car alone needs 8.8 s [1]; ours weighs 500 kg more.", "made": "agent", "range": 1 }
+    },
+    "stops-in": {
+      "means": "Stops from 100 km/h, dry road, foot on the brake",
+      "is": 43,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "From the grip when braking, and the moment in which the brakes come on. The car alone was measured with 35 m [1]; other tests come out at about 40.",
+        "made": "agent",
+        "range": 4
+      }
+    },
+    "turning-circle": {
+      "means": "Turning circle",
+      "is": 11.8,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[3] 11.8 to the left, 12.0 to the right. Whether kerb or wall is meant is not said.", "made": "agent", "range": 0.3 }
+    },
+    "wheelbase": { "means": "Between the axles", "is": 2.941, "unit": "m", "known": { "class": "document", "evidence": "[1] Stated on the page.", "made": "agent" } },
+    "front-overhang": {
+      "means": "From the front axle to the nose",
+      "is": 0.893,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] Stated on the page.", "made": "agent" }
+    },
+    "track": {
+      "means": "Between the front wheels, middle to middle",
+      "is": 1.652,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] Stated on the page.", "made": "agent" }
+    },
+    "rear-track": {
+      "means": "Between the rear wheels, middle to middle",
+      "is": 1.643,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] Stated on the page.", "made": "agent" }
+    },
+    "clearance": {
+      "means": "Free under the car",
+      "is": 0.2,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] 201 mm; others give 195 to 210.", "made": "agent", "range": 0.01 }
+    },
+    "front-share": {
+      "means": "Of the weight on the front wheels, on patrol",
+      "is": 48,
+      "unit": "%",
+      "known": { "class": "computed", "evidence": "Empty 53 [3]; the equipment lies over the rear axle and the crew sits in the middle.", "made": "agent", "range": 2 }
+    },
+    "tyre-width": { "means": "Width of a tyre", "is": 0.235, "unit": "m", "known": { "class": "document", "evidence": "[3] 235/50 R19.", "made": "agent" } },
+    "tyre-radius": {
+      "means": "Middle of a wheel to the tread",
+      "is": 0.359,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "Half of 19 inches and 50 % of 235 mm.", "made": "agent" }
+    },
+    "eye-height": {
+      "means": "Driver's eye above the ground",
+      "is": 1.2,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Own estimate; not published.", "made": "agent", "range": 0.05 }
+    },
+    "air-area": {
+      "means": "Area with which it meets the air, times its shape",
+      "is": 0.95,
+      "unit": "m2",
+      "known": { "class": "computed", "evidence": "0.36 [1] by 2.37 m² are 0.85; the light bar adds a tenth: own estimate.", "made": "agent", "range": 0.1 }
+    },
+    "grip-along": {
+      "means": "Grip on a dry road when braking, as a share of the weight",
+      "is": 0.95,
+      "unit": "1",
+      "limits": [0.85, 1.05],
+      "known": { "class": "computed", "evidence": "Between 0.98 and 1.1, which tests of the car alone give, and 0.86 in a bend; less for its load.", "made": "agent" }
+    },
+    "grip": {
+      "means": "Grip on a dry road in a bend, as a share of the weight",
+      "is": 0.85,
+      "unit": "1",
+      "limits": [0.8, 0.95],
+      "known": { "class": "assumed", "evidence": "Measured in a circle: 0.86. Read in a search extract only.", "made": "agent" }
+    },
+    "blue-flashes": {
+      "means": "Blue lights flash",
+      "is": 2,
+      "unit": "Hz",
+      "limits": [1.7, 3.3],
+      "known": {
+        "class": "decided",
+        "evidence": "[6] The rule for the two extra lights in front is 100 to under 200 flashes a minute. Roof and rear are drawn alike.",
+        "made": "agent"
+      }
+    },
+    "siren": {
+      "means": "Siren",
+      "is": "Two tones, one slow and one quick. Only together with blue lights, and only when needed; the quick one for 10 s at most.",
+      "known": { "class": "document", "evidence": "[6] [7]", "made": "agent" }
+    },
+    "free-way": {
+      "means": "Emergency driving",
+      "is": "Who demands free way must show blue lights. The siren may be added. The car may go faster than the limit, but the driver must be able to stop at a red light.",
+      "known": { "class": "document", "evidence": "[7] No highest speed is named.", "made": "agent" }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Police patrol car" },
+    "direction": { "means": "Direction: forward, neutral, reverse.", "sort": "text", "one of": ["forward", "neutral", "reverse"] },
+    "parking-brake": { "means": "Parking brake: on, off.", "sort": "text", "one of": ["on", "off"] },
+    "blue": { "means": "Blue lights: off, on, siren (With siren).", "sort": "text", "one of": ["off", "on", "siren"] }
+  },
+  "variables": {
+    "speed": { "means": "Speed", "sort": "number", "unit": "km/h" },
+    "stops": { "means": "Stops in, with a second to react", "sort": "number", "unit": "m" },
+    "braking": { "means": "Of that with the foot on the brake", "sort": "number", "unit": "m" },
+    "used": { "means": "Grip in use", "sort": "number", "unit": "%" },
+    "touches": { "means": "Hit something", "sort": "number", "unit": "count" },
+    "slip": { "means": "Goes wide", "sort": "number", "unit": "m/s2" },
+    "front-left": { "means": "Front left wheel, in turn", "sort": "number" },
+    "front-right": { "means": "Front right wheel, in turn", "sort": "number" },
+    "rear-left": { "means": "Rear left wheel, in turn", "sort": "number" },
+    "rear-right": { "means": "Rear right wheel, in turn", "sort": "number" },
+    "beat": { "means": "Cylinders that fire in a second", "sort": "number", "unit": "Hz" },
+    "effort": { "means": "How hard the engine works, of what it can", "sort": "number", "unit": "1" },
+    "steer": { "means": "Steering wheel", "sort": "number", "unit": "1" },
+    "throttle": { "means": "Accelerator", "sort": "number", "unit": "1" },
+    "brake": { "means": "Brake", "sort": "number", "unit": "1" },
+    "horn": { "means": "Horn", "sort": "number", "unit": "1" },
+    "go": { "means": "Go", "sort": "number", "unit": "1" },
+    "turn": { "means": "Turn", "sort": "number", "unit": "1" }
+  },
+  "actions": {
+    "move the levers": {
+      "means": "Holds each lever that is named where it is said, until it is said again.",
+      "with": {
+        "steer": { "means": "Steering wheel: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] },
+        "throttle": { "means": "Accelerator: 0 is let go, 1 is Down.", "sort": "number", "limits": [0, 1] },
+        "brake": { "means": "Brake: 0 is let go, 1 is Down.", "sort": "number", "limits": [0, 1] },
+        "horn": { "means": "Horn: 0 is let go, 1 is On.", "sort": "number", "limits": [0, 1] },
+        "go": { "means": "Go: -1 is Back, 1 is Forward.", "sort": "number", "limits": [-1, 1] },
+        "turn": { "means": "Turn: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] }
+      }
+    }
+  },
+  "contains": {
+    "body": { "of": "emergency/police-patrol-car/body" },
+    "wheel": { "of": "emergency/police-patrol-car/wheel" },
+    "warning-lights": { "of": "emergency/police-patrol-car/warning-lights" },
+    "map-screen": { "of": "emergency/police-patrol-car/map-screen" }
+  }
+}

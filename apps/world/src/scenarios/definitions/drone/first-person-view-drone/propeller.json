@@ -1,0 +1,67 @@
+{
+  "form": "definition/1",
+  "name": "drone/first-person-view-drone/propeller",
+  "means": "Three blades, strongly twisted. By our reading of the motor's table [6] some 4,500 turns a minute standing still, nearly 7,000 with the parcel, 10,000 at full push. One nut holds it. Two turn each way: in the wrong place the machine turns over at the start.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Nylon with glass fibre, yellow tips",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a plate, a strap or a wire of such a machine weighs: these weights are our estimates, set so that all together fit the stated weights of frame, motors and battery.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 0.024,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "23.8 g in a dealer's list, seen in a search extract only.", "made": "agent", "range": 0.002 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 2030,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "0.024 kg over the 0.01 l its closed shape holds as drawn.", "made": "agent" }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 4,
+      "unit": "count",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a plate, a strap or a wire of such a machine weighs: these weights are our estimates, set so that all together fit the stated weights of frame, motors and battery.",
+        "made": "agent"
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a plate, a strap or a wire of such a machine weighs: these weights are our estimates, set so that all together fit the stated weights of frame, motors and battery.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Nicks, bends, loose nut: change it.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a plate, a strap or a wire of such a machine weighs: these weights are our estimates, set so that all together fit the stated weights of frame, motors and battery.",
+        "made": "agent"
+      }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Battery unplugged"],
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a plate, a strap or a wire of such a machine weighs: these weights are our estimates, set so that all together fit the stated weights of frame, motors and battery.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Propeller" } }
+}

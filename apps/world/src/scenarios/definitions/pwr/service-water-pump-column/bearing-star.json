@@ -1,0 +1,31 @@
+{
+  "form": "definition/1",
+  "name": "pwr/service-water-pump-column/bearing-star",
+  "means": "A ring clamped in the joint on top of this section, three arms and a hub with a grooved rubber bearing. The water it stands in is its only lubricant: dry, it is ruined in moments.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Grey cast iron, rubber in a steel shell",
+      "known": { "class": "document", "evidence": "[1] p. 6-37, parts 383 and 545.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 27,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "Ring 440 x 26, three arms, hub 150 x 200 ([1] PDF p. 63 shows its shape), cast iron.", "made": "agent", "range": 6 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 7000,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Bearing star with rubber bearing" } }
+}

@@ -1,0 +1,26 @@
+{
+  "form": "definition/1",
+  "name": "pwr/cooling-water-pump-motor/terminal-box",
+  "means": "Where the three cables end. Seen from the shaft end it leans to the right, and the cables come in from below. It stays shut for mechanical work: proving the motor dead is done at its switchboard.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel, welded", "known": { "class": "document", "evidence": "[1] p. 20.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 130,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent", "range": 50 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Motor locked off"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Terminal box" } }
+}

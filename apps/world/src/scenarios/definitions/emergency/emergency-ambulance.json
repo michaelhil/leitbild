@@ -1,0 +1,540 @@
+{
+  "form": "definition/1",
+  "name": "emergency/emergency-ambulance",
+  "means": "Brings a crew of two with their equipment to somebody ill or injured, and takes that person to hospital lying down, with one of the crew beside them. An intensive care vehicle has a ventilator and syringe pumps as well.",
+  "properties": {
+    "layout": {
+      "means": "The inside",
+      "is": "Our own layout from published parts. Tighter than published ones: beside the side seat 0.13 m is free, the seat does not fold up, and the oxygen cupboard is open to the room. Belted in the head seat nobody reaches the head of a patient sitting up; with the seat slid forward and the stretcher's back down a tall man does, a small woman only with her belt off.",
+      "known": {
+        "class": "decided",
+        "evidence": "No inside of a finished Norwegian ambulance is published. An English specification asks for 0.62 m beside the stretcher with the seats folded [7] p. 55, and a closed oxygen cupboard with windows for the gauges and air straight to the outside [7] p. 74.",
+        "made": "agent"
+      }
+    },
+    "not-drawn": {
+      "means": "Asked for, and not drawn",
+      "is": [
+        "The word AMBULANSE and the sign with 113, in front, on both sides and at the back",
+        "A sign for oxidising gas on the rear door",
+        "Carrying sheet, short spinal board, warm infusion, blankets, helmets, belt cutter, warning triangles, torch, a portable radio each, intercom",
+        "A suction unit fixed in the vehicle; the one drawn is the portable one"
+      ],
+      "known": {
+        "class": "document",
+        "evidence": "[8] section 7.1.2 for the markings; for the rest tables 1, 2, 3, 6, 8, 9, 10 and 11. Our models carry no words or signs; the green and white stripe is allowed, not asked for, section 7.1.3.",
+        "made": "agent"
+      }
+    },
+    "length": {
+      "means": "Length, doors shut",
+      "is": 5.932,
+      "unit": "m",
+      "known": {
+        "class": "document",
+        "evidence": "[1] p. 5: without a rear step; the sheet says ± 3 % under its drawing. A second van of this class is 5.986 m long [3] p. 2.",
+        "made": "agent",
+        "range": 0.18
+      }
+    },
+    "width": {
+      "means": "Width without mirrors",
+      "is": 2.02,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] p. 5, ± 3 %; the second van has 2.04 m [3] p. 2.", "made": "agent", "range": 0.06 }
+    },
+    "height": {
+      "means": "Height, with blue lights",
+      "is": 2.733,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "The van's roof at 2.667 m [1] p. 5 and a light bar of 0.066 m [12] p. 1. With four driven wheels and empty, the same van stands at 2.785 m without lights [4]; an aerial comes on top.",
+        "made": "agent",
+        "range": 0.12
+      }
+    },
+    "gross-mass": {
+      "means": "Highest weight allowed, with everybody on board",
+      "is": 4100,
+      "unit": "kg",
+      "known": {
+        "class": "decided",
+        "evidence": "A builder's panel van ambulance of this length [5] p. 4. Others are approved for 3,880 kg [1] and 4,250 kg [6] p. 4.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Weight ready to go, nobody on board",
+      "is": 3500,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "The sum of the next line. No published weight of a finished Norwegian ambulance was found.",
+        "made": "agent",
+        "range": 150
+      }
+    },
+    "mass-made-of": {
+      "means": "Of that: the van, its conversion, the equipment",
+      "is": [2491, 650, 360],
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "Van 2,566 kg [4], the one with four driven wheels, less a driver of 75. Equipment 300, its fastenings 30 and radios 30, the allowance in an English specification [7] p. 114. The conversion is our estimate, 150 either way.",
+        "made": "agent"
+      }
+    },
+    "seats": {
+      "means": "Seats",
+      "is": 4,
+      "unit": "count",
+      "known": { "class": "decided", "evidence": "Two in the cab [6] p. 3 and two with the patient.", "made": "agent" }
+    },
+    "seats-with-patient": {
+      "means": "Of these, with the patient",
+      "is": 2,
+      "unit": "count",
+      "known": {
+        "class": "decided",
+        "evidence": "One at the head end and one at the side, as in [6] p. 3. Others have one and two [5] p. 3, [7] pp. 51 and 69.",
+        "made": "agent"
+      }
+    },
+    "patient-places": {
+      "means": "Places for patients lying down",
+      "is": 1,
+      "unit": "count",
+      "known": { "class": "decided", "evidence": "This type of ambulance may have one or two [8] p. 21.", "made": "agent" }
+    },
+    "power": {
+      "means": "Engine power",
+      "is": 140,
+      "unit": "kW",
+      "known": { "class": "document", "evidence": "[2] p. 1: diesel, 190 hp. Others have 125 kW [1] and 137 kW [6] p. 4.", "made": "agent" }
+    },
+    "top-speed": {
+      "means": "Top speed of the van",
+      "is": 160,
+      "unit": "km/h",
+      "known": { "class": "document", "evidence": "[4] A test of the van before it is converted; a web page without page numbers.", "made": "agent" }
+    },
+    "oxygen-main": {
+      "means": "Oxygen in the main cylinders",
+      "is": 4000,
+      "unit": "l",
+      "known": {
+        "class": "computed",
+        "evidence": "Two cylinders of 10 l at 200 bar; the supplier's table gives 2,100 l for one [27], so this is on the safe side. The Norwegian list asks for at least 2,000 l [8] p. 28; that two of 10 l are usual is our assumption.",
+        "made": "agent"
+      }
+    },
+    "oxygen-main-time": {
+      "means": "The main cylinders last, at 15 and at 10 l/min",
+      "is": [267, 400],
+      "unit": "min",
+      "known": {
+        "class": "computed",
+        "evidence": "4,000 l over the flow, down to an empty cylinder. Crews change before it is empty, so count on less.",
+        "made": "agent"
+      }
+    },
+    "oxygen-portable": {
+      "means": "Oxygen in the portable cylinder",
+      "is": 600,
+      "unit": "l",
+      "known": {
+        "class": "computed",
+        "evidence": "One cylinder of 3 l at 200 bar, the size in two Norwegian lists, one of them [20] p. 4. The least asked for is 400 l [8] p. 28.",
+        "made": "agent"
+      }
+    },
+    "oxygen-portable-time": {
+      "means": "The portable cylinder lasts, at 15 and at 10 l/min",
+      "is": [40, 60],
+      "unit": "min",
+      "known": { "class": "computed", "evidence": "600 l over the flow, again down to an empty cylinder: count on less.", "made": "agent" }
+    },
+    "floor-height": {
+      "means": "Floor of the van above the ground, at the rear doors",
+      "is": 0.673,
+      "unit": "m",
+      "known": {
+        "class": "document",
+        "evidence": "[1] p. 5: empty, the van with driven rear wheels, whose sizes and doors are drawn. Weight and tank are those of the van with four driven wheels [4], which stands 0.12 m higher at the roof; its floor is probably higher by as much. Load and equipment move it by up to 0.05 m [3]; the floor covering adds about 0.03 m.",
+        "made": "agent",
+        "range": 0.12
+      }
+    },
+    "driving-range": {
+      "means": "Distance on one tank",
+      "is": 715,
+      "unit": "km",
+      "limits": [664, 930],
+      "known": { "class": "computed", "evidence": "93 l at 13 l for 100 km; at 14 and at 10 l, 664 and 930 km.", "made": "agent" }
+    },
+    "width-with-mirrors": {
+      "means": "Width with mirrors",
+      "is": 2.345,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] p. 5; the second van has 2.427 m [3] p. 2.", "made": "agent", "range": 0.08 }
+    },
+    "wheelbase": { "means": "Between the axles", "is": 3.665, "unit": "m", "known": { "class": "document", "evidence": "[1] p. 5.", "made": "agent" } },
+    "front-overhang": { "means": "From the front axle forward", "is": 1.021, "unit": "m", "known": { "class": "document", "evidence": "[1] p. 5.", "made": "agent" } },
+    "rear-overhang": {
+      "means": "From the rear axle back, to the bumper",
+      "is": 1.246,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "What the other two lengths leave of 5.932 m.", "made": "agent" }
+    },
+    "turning-circle": {
+      "means": "Turning circle",
+      "is": 13.4,
+      "unit": "m",
+      "known": {
+        "class": "document",
+        "evidence": "[1] p. 5: from kerb to kerb or from wall to wall is not said. The second van has 13.9 m [3] p. 2.",
+        "made": "agent",
+        "range": 0.5
+      }
+    },
+    "steering-angle": {
+      "means": "Front wheels turn to each side by, at most",
+      "is": 38.4,
+      "unit": "deg",
+      "known": {
+        "class": "computed",
+        "evidence": "What the turning circle needs from kerb to kerb, with this wheelbase, a track of 1.713 m [1] p. 5 and tyres 0.225 m wide, when no wheel rubs: a single wheel in the middle of the axle; the one inside the bend stands at 44 degrees, the outer one at 34. 2 degrees are half a metre of the circle.",
+        "made": "agent",
+        "range": 2
+      }
+    },
+    "steering-ratio": {
+      "means": "Turns of the steering wheel, for one turn of the front wheels",
+      "is": 16,
+      "unit": "count",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own estimate; vans have about 14 to 18, none is published for this one. From end to end it is then 3.4 turns.",
+        "made": "agent",
+        "range": 2
+      }
+    },
+    "eye-height": {
+      "means": "Driver's eye above the ground",
+      "is": 1.92,
+      "unit": "m",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own estimate from the drawing [1] p. 5: the cab's floor at 0.735 m, the loaded seat 0.39 m above it, and 0.80 m to the eye of a man of middle height; a small woman's is 0.1 m lower, a tall man's 0.06 m higher. The front passenger's is the same.",
+        "made": "agent",
+        "range": 0.1
+      }
+    },
+    "eye-behind-axle": {
+      "means": "Driver's eye behind the front axle",
+      "is": 1.12,
+      "unit": "m",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own estimate from the seat in the same drawing [1] p. 5: the eye 0.225 m in front of the headrest, as a man of middle height has 0.185 m from the middle between his eyes to the back of his head and leaves some 0.04 m to the headrest.",
+        "made": "agent",
+        "range": 0.1
+      }
+    },
+    "fuel-tank": {
+      "means": "Fuel tank",
+      "is": 93,
+      "unit": "l",
+      "known": {
+        "class": "document",
+        "evidence": "[4] Diesel; the van with four driven wheels. With driven rear wheels only, 71 l [1] p. 2. A web page without page numbers.",
+        "made": "agent"
+      }
+    },
+    "fuel-use": {
+      "means": "Fuel for 100 km",
+      "is": 13,
+      "unit": "l/100km",
+      "limits": [10, 14],
+      "known": { "class": "decided", "evidence": "Norwegian ambulances use 10 to 14 l, says a trade magazine [11].", "made": "agent" }
+    },
+    "licence": {
+      "means": "Driving licence",
+      "is": "C1",
+      "known": { "class": "document", "evidence": "[10] For 3,500 to 7,500 kg, from 18 years; a web page without page numbers.", "made": "agent" }
+    },
+    "crew": {
+      "means": "Crew, at least",
+      "is": 2,
+      "unit": "count",
+      "known": {
+        "class": "document",
+        "evidence": "[9] § 11: two, both with health training, and at least one of them an authorised ambulance worker or paramedic. Both hold the licence, and at least one the certificate for emergency driving.",
+        "made": "agent"
+      }
+    },
+    "people": {
+      "means": "People on board at most, with the patient",
+      "is": 5,
+      "unit": "count",
+      "known": { "class": "computed", "evidence": "Four seats and one lying place.", "made": "agent" }
+    },
+    "person-mass": { "means": "Reckoned for each person", "is": 75, "unit": "kg", "known": { "class": "document", "evidence": "[7] p. 114.", "made": "agent" } },
+    "spare-mass": {
+      "means": "Weight left over with five people on board",
+      "is": 225,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "4,100 less 3,500 and five times 75 kg; as uncertain as the weight ready to go. The heaviest patient with all four seats taken is 18 kg too much: 4,100 less 3,500, 300 and 318.",
+        "made": "agent",
+        "range": 150
+      }
+    },
+    "mains-voltage": {
+      "means": "Mains voltage while parked",
+      "is": 230,
+      "unit": "V",
+      "known": { "class": "assumed", "evidence": "Norwegian mains. The source for such inlets is English, with 110 V [7] pp. 86 and 87.", "made": "agent" }
+    },
+    "rear-step": {
+      "means": "Rear step: height above the ground, depth",
+      "is": [0.46, 0.17],
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "Scaled from the views of sheet [1] p. 5.", "made": "agent", "range": 0.02 }
+    },
+    "rear-door-width": { "means": "Rear doors, clear width", "is": 1.555, "unit": "m", "known": { "class": "document", "evidence": "[1] p. 5.", "made": "agent" } },
+    "rear-door-height": {
+      "means": "Rear doors, clear height",
+      "is": 1.846,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] p. 5; a second van with four driven wheels has 1.74 m [3] p. 2.", "made": "agent" }
+    },
+    "side-door-width": { "means": "Side door, clear width", "is": 1.26, "unit": "m", "known": { "class": "document", "evidence": "[1] p. 5.", "made": "agent" } },
+    "side-door-height": {
+      "means": "Side door, clear height",
+      "is": 1.818,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] p. 5; a second van with four driven wheels has 1.722 m [3] p. 2.", "made": "agent" }
+    },
+    "inside-length": {
+      "means": "Patient compartment, length",
+      "is": 3.23,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "The bare van's 3.316 m [1] p. 5, less 0.046 for the partition and 0.04 for the lining of the rear doors, both our estimates.",
+        "made": "agent",
+        "range": 0.05
+      }
+    },
+    "inside-width": {
+      "means": "Patient compartment, width between the walls",
+      "is": 1.73,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "The bare van's 1.783 m [1] p. 5, less 0.026 of lining on each side, our estimate. The cabinets stand inside this.",
+        "made": "agent",
+        "range": 0.03
+      }
+    },
+    "inside-height": {
+      "means": "Patient compartment, height to stand in",
+      "is": 1.89,
+      "unit": "m",
+      "known": {
+        "class": "decided",
+        "evidence": "The least an English specification allows [7] p. 55; the bare van has 2.009 m [1] p. 5. A tall man in shoes touches the ceiling, and the rail over the stretcher hangs at 1.80 m.",
+        "made": "agent"
+      }
+    },
+    "passage-width": {
+      "means": "Free beside the stretcher: at the locker on the right, and at the side seat",
+      "is": [0.26, 0.13],
+      "unit": "m",
+      "known": {
+        "class": "decided",
+        "evidence": "Our own layout: it has the stretcher, two seats and the locker in a van of this width. Nobody passes the side seat, so the side door and the rear doors lead to two separate places. An English specification asks for 0.62 m at both, with the seats folded [7] p. 55.",
+        "made": "agent"
+      }
+    },
+    "seat-height": {
+      "means": "Seat above the floor, at most",
+      "is": 0.47,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[7] pp. 51 and 70: an English specification, for all seats beside the patient.", "made": "agent" }
+    },
+    "stretcher-length": { "means": "Stretcher, length", "is": 2, "unit": "m", "known": { "class": "document", "evidence": "[13] p. 9; it shortens to 1.63 m.", "made": "agent" } },
+    "stretcher-width": {
+      "means": "Stretcher, width",
+      "is": 0.6,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[13] p. 9; 0.698 m over its push handles.", "made": "agent" }
+    },
+    "patient-height": {
+      "means": "Patient above the ground on the stretcher, lowest and highest",
+      "is": [0.38, 1.33],
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[13] p. 9: the surface the patient lies on.", "made": "agent" }
+    },
+    "platform-load": {
+      "means": "The loading platform carries, stretcher included",
+      "is": 400,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[14] p. 9.", "made": "agent" }
+    },
+    "patient-mass": {
+      "means": "Heaviest patient on the stretcher",
+      "is": 318,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "What the platform carries less the stretcher's 82 kg. The stretcher alone carries 320 kg [13] p. 9.",
+        "made": "agent"
+      }
+    },
+    "aid-loads": {
+      "means": "Heaviest person on the carrying chair, the scoop stretcher, the vacuum mattress",
+      "is": [228, 227, 150],
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[22] p. 4, [23] p. 8 and [24] p. 2.", "made": "agent" }
+    },
+    "platform-size": {
+      "means": "Loading platform: length, width, height",
+      "is": [2000, 570, 260],
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[14] p. 9.", "made": "agent" }
+    },
+    "monitor-size": {
+      "means": "Monitor: width, depth, height",
+      "is": [305, 195, 296],
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[15] p. 2.", "made": "agent" }
+    },
+    "backpack-size": {
+      "means": "Emergency backpack: width, depth, height",
+      "is": [460, 200, 560],
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[19] p. 4.", "made": "agent" }
+    },
+    "chair-size": {
+      "means": "Carrying chair, folded: width, depth, height",
+      "is": [520, 200, 953],
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[22] p. 4; unfolded it is 710 mm deep.", "made": "agent" }
+    },
+    "scoop-size": {
+      "means": "Scoop stretcher, at its shortest: length, width, height",
+      "is": [1635, 425, 70],
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[23] p. 8; it pulls out to 2,000 mm, and folds to 1,200 x 425 x 80.", "made": "agent" }
+    },
+    "oxygen-cylinders": {
+      "means": "Main oxygen cylinders",
+      "is": 2,
+      "unit": "count",
+      "known": {
+        "class": "decided",
+        "evidence": "So that one feeds the outlets while the other is changed. How many Norwegian ambulances carry was not found.",
+        "made": "agent"
+      }
+    },
+    "oxygen-cylinder-size": {
+      "means": "Main oxygen cylinder: diameter, height",
+      "is": [144, 940],
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[18] A web page without page numbers.", "made": "agent" }
+    },
+    "oxygen-cylinder-volume": {
+      "means": "Inside a main and a portable cylinder",
+      "is": [10, 3],
+      "unit": "l",
+      "known": { "class": "decided", "evidence": "10 l is sold in Norway [27] section 6.5; Norwegian lists have 3 l for the portable one [20] p. 4.", "made": "agent" }
+    },
+    "oxygen-pressure": {
+      "means": "Pressure in a full cylinder",
+      "is": 200,
+      "unit": "bar",
+      "known": { "class": "document", "evidence": "[27] Section 6.5: the cylinders of 10 l.", "made": "agent" }
+    },
+    "oxygen-flow": {
+      "means": "Flow the oxygen outlets must give, at least",
+      "is": 15,
+      "unit": "l/min",
+      "known": { "class": "document", "evidence": "[8] p. 28.", "made": "agent" }
+    },
+    "oxygen-outlet-pressure": {
+      "means": "Pressure at the oxygen outlets",
+      "is": 3.9,
+      "unit": "bar",
+      "known": { "class": "document", "evidence": "[21] p. 7: British, of 2001.", "made": "agent" }
+    },
+    "battery-times": {
+      "means": "On battery: monitor, suction unit, chest compression device",
+      "is": [7, 0.75, 0.75],
+      "unit": "h",
+      "known": {
+        "class": "document",
+        "evidence": "[15] p. 2, 7 to 10 h; [16] p. 23, 45 min at full strength and over 3 h at the lowest; [17] p. 3, 45 min as a rule.",
+        "made": "agent"
+      }
+    },
+    "before-running": {
+      "means": "Before it goes back on duty with a new oxygen cylinder, in this order",
+      "is": ["Regulator on, all outlets closed", "No leak at the new joint", "Oxygen flows from the new cylinder", "Both gauges read"],
+      "known": { "class": "assumed", "evidence": "Own judgement, read from no source. A density is the mean of a thing as drawn, with the air in it.", "made": "agent" }
+    },
+    "over-before-running": {
+      "means": "Must be over before it goes back on duty",
+      "is": ["Ambulance off duty, no patient in it"],
+      "known": { "class": "assumed", "evidence": "Own judgement, read from no source. A density is the mean of a thing as drawn, with the air in it.", "made": "agent" }
+    },
+    "oxygen-reserve": {
+      "means": "Oxygen left in a cylinder when crews change it, at least",
+      "is": 20,
+      "unit": "l",
+      "known": { "class": "computed", "evidence": "About 2 bar stay in, so that no dirt gets in [27] section 6.6: 2 bar in 10 l.", "made": "agent" }
+    },
+    "stretcher-battery-time": { "means": "How long the stretcher works on one battery", "sort": "number", "unit": "h" },
+    "warm-up-time": { "means": "Time to warm the patient compartment in frost", "sort": "number", "unit": "min" }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Emergency ambulance" } },
+  "contains": {
+    "body": { "of": "emergency/emergency-ambulance/body" },
+    "exterior-fittings": { "of": "emergency/emergency-ambulance/exterior-fittings" },
+    "warning-lights": { "of": "emergency/emergency-ambulance/warning-lights" },
+    "running-gear": { "of": "emergency/emergency-ambulance/running-gear" },
+    "rear-door-left": { "of": "emergency/emergency-ambulance/rear-door-left" },
+    "rear-door-right": { "of": "emergency/emergency-ambulance/rear-door-right" },
+    "side-door": { "of": "emergency/emergency-ambulance/side-door" },
+    "cab": { "of": "emergency/emergency-ambulance/cab" },
+    "cab-lining": { "of": "emergency/emergency-ambulance/cab-lining" },
+    "radio-terminal": { "of": "emergency/emergency-ambulance/radio-terminal" },
+    "lining": { "of": "emergency/emergency-ambulance/lining" },
+    "floor": { "of": "emergency/emergency-ambulance/floor" },
+    "partition": { "of": "emergency/emergency-ambulance/partition" },
+    "cabinets": { "of": "emergency/emergency-ambulance/cabinets" },
+    "attendant-seat-head": { "of": "emergency/emergency-ambulance/attendant-seat-head" },
+    "attendant-seat-side": { "of": "emergency/emergency-ambulance/attendant-seat-side" },
+    "loading-platform": { "of": "emergency/emergency-ambulance/loading-platform" },
+    "stretcher": { "of": "emergency/emergency-ambulance/stretcher" },
+    "patient-monitor": { "of": "emergency/emergency-ambulance/patient-monitor" },
+    "suction-unit": { "of": "emergency/emergency-ambulance/suction-unit" },
+    "chest-compressor": { "of": "emergency/emergency-ambulance/chest-compressor" },
+    "oxygen-supply": { "of": "emergency/emergency-ambulance/oxygen-supply" },
+    "oxygen-regulator": { "of": "emergency/emergency-ambulance/oxygen-regulator" },
+    "oxygen-cylinder": { "of": "emergency/emergency-ambulance/oxygen-cylinder" },
+    "oxygen-panel": { "of": "emergency/emergency-ambulance/oxygen-panel" },
+    "portable-oxygen": { "of": "emergency/emergency-ambulance/portable-oxygen" },
+    "emergency-backpack": { "of": "emergency/emergency-ambulance/emergency-backpack" },
+    "medicine-bag": { "of": "emergency/emergency-ambulance/medicine-bag" },
+    "carrying-chair": { "of": "emergency/emergency-ambulance/carrying-chair" },
+    "scoop-stretcher": { "of": "emergency/emergency-ambulance/scoop-stretcher" },
+    "vacuum-mattress": { "of": "emergency/emergency-ambulance/vacuum-mattress" },
+    "splint-bag": { "of": "emergency/emergency-ambulance/splint-bag" },
+    "fire-extinguisher": { "of": "emergency/emergency-ambulance/fire-extinguisher" },
+    "waste-and-sharps": { "of": "emergency/emergency-ambulance/waste-and-sharps" }
+  }
+}

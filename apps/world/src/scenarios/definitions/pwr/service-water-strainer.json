@@ -1,0 +1,189 @@
+{
+  "form": "definition/1",
+  "name": "pwr/service-water-strainer",
+  "means": "Catches whatever the river sends along before it can block a heat exchanger. A hollow arm inside goes round the screen and lets the dirt be flushed out while the water keeps flowing. Many plants have such a machine; this one is sized for a pressurized water reactor with four loops and 3,400 MW of heat.",
+  "properties": {
+    "height": {
+      "means": "Height to the top of the drive",
+      "is": 3048,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] p. 2, dimension D: 120 in.", "made": "agent", "range": 50 }
+    },
+    "width": {
+      "means": "Width, from pipe flange to pipe flange",
+      "is": 1372,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] p. 2, dimension B: 54 in.", "made": "agent", "range": 15 }
+    },
+    "body-diameter": {
+      "means": "Diameter of the body",
+      "is": 1067,
+      "unit": "mm",
+      "known": {
+        "class": "computed",
+        "evidence": "Taken from the photograph and the drawing ([1] p. 1 and 2); 42 in fits the published weights.",
+        "made": "agent",
+        "range": 25
+      }
+    },
+    "mass": { "means": "Mass, empty", "is": 1678, "unit": "kg", "known": { "class": "document", "evidence": "[1] p. 2: 3,700 lb.", "made": "agent", "range": 90 } },
+    "water-content": {
+      "means": "Water in it, to be drained",
+      "is": 1910,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes; the data sheet's full weight would make it 2,858 kg.", "made": "agent", "range": 150 }
+    },
+    "mass-full": {
+      "means": "Mass, full of water",
+      "is": 3590,
+      "unit": "kg",
+      "limits": [3400, 4540],
+      "known": { "class": "computed", "evidence": "Empty mass plus water. [1] p. 2 says 10,000 lb (4,536 kg), which its own sizes do not bear out.", "made": "agent" }
+    },
+    "pipe-height": {
+      "means": "Height of the middle of both pipes",
+      "is": 940,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] p. 2, dimension C: 37 in.", "made": "agent", "range": 10 }
+    },
+    "pipe-size": { "means": "Outside diameter of the pipes", "is": 508, "unit": "mm", "known": { "class": "document", "evidence": "[1] p. 2: 20 in.", "made": "agent" } },
+    "joint-height": {
+      "means": "Height of the joint between body and cover",
+      "is": 1650,
+      "unit": "mm",
+      "known": { "class": "computed", "evidence": "Scaled from the drawing in [1] p. 2.", "made": "agent", "range": 80 }
+    },
+    "rated-flow": {
+      "means": "Rated flow",
+      "is": 1620,
+      "unit": "m3/h",
+      "known": {
+        "class": "decided",
+        "evidence": "450 kg/s, the service water pump of the simulated plant; in the middle of the published chart for this size.",
+        "made": "agent",
+        "range": 80
+      }
+    },
+    "curve-flow": {
+      "means": "Flow, points of the curve below",
+      "is": [600, 900, 1200, 1500, 1800],
+      "unit": "m3/h",
+      "known": {
+        "class": "document",
+        "evidence": "[1] p. 2, chart, line for 20 in. The line begins at about 650 m³/h; the first point is extended by us.",
+        "made": "agent"
+      }
+    },
+    "curve-pressure-drop": {
+      "means": "Pressure lost in the clean strainer at that flow",
+      "is": [0.6, 1.5, 2.8, 4.5, 6.8],
+      "unit": "kPa",
+      "known": { "class": "document", "evidence": "[1] p. 2, chart read by eye: 0.4 psi at 5,300 gpm, 1 psi at 8,000.", "made": "agent", "range": 0.7 }
+    },
+    "screen-opening": {
+      "means": "Width of the slots in the screen",
+      "is": 1.6,
+      "unit": "mm",
+      "known": { "class": "decided", "evidence": "A standard slot ([3] p. 4), about a third of the gap between the plates of the heat exchanger.", "made": "agent" }
+    },
+    "screen-open-share": {
+      "means": "Share of the screen that is open",
+      "is": 0.51,
+      "unit": "1",
+      "known": { "class": "document", "evidence": "[3] p. 4, for this slot.", "made": "agent" }
+    },
+    "rinse-flow": {
+      "means": "Water that leaves with the dirt while it rinses",
+      "is": 64,
+      "unit": "m3/h",
+      "limits": [57, 70],
+      "known": { "class": "document", "evidence": "[3] p. 7: 250 to 310 gpm for another maker's strainer of the same size and rinsing pipe.", "made": "agent" }
+    },
+    "arm-speed": { "means": "Highest speed of the arm", "is": 2, "unit": "rpm", "known": { "class": "document", "evidence": "[3] p. 8.", "made": "agent" } },
+    "highest-pressure": {
+      "means": "Highest working pressure",
+      "is": 16,
+      "unit": "bar(g)",
+      "known": {
+        "class": "decided",
+        "evidence": "Not less than the pump in front of it may give with its outlet shut (the service water pump of this library). 150 psi (10.3 bar) is the usual rating of the kind ([3] p. 8), and the pump comes above that at small flow; this maker builds to the customer's figure.",
+        "made": "agent"
+      }
+    },
+    "pressure-drop-alarm": {
+      "means": "Pressure loss at which the maker warns",
+      "is": 103,
+      "unit": "kPa",
+      "known": {
+        "class": "document",
+        "evidence": "[2] p. 4: 15 psi is a warning to be looked into; above it the screen may be damaged for good. Stopping it there is our own rule.",
+        "made": "agent"
+      }
+    },
+    "blow-off-interval": {
+      "means": "Time between two flushings of the bottom",
+      "is": 168,
+      "unit": "h",
+      "known": { "class": "document", "evidence": "[2] p. 4: about once a week, for 2 to 3 minutes.", "made": "agent" }
+    },
+    "rinse-before-stop": {
+      "means": "Time to rinse before it is stopped",
+      "is": 6,
+      "unit": "min",
+      "known": { "class": "document", "evidence": "[2] p. 4, at least.", "made": "agent" }
+    },
+    "oil-interval": {
+      "means": "Running time between oil changes in the gear",
+      "is": 2500,
+      "unit": "h",
+      "known": { "class": "document", "evidence": "[2] p. 5, or six months; the first one after 250 hours.", "made": "agent" }
+    },
+    "removal-height": {
+      "means": "Height the machine needs while the cover comes off",
+      "is": 3124,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] p. 2, dimension E: 123 in. The cover rises only 76 mm and then goes sideways.", "made": "agent" }
+    },
+    "hook-height": {
+      "means": "Height of the hook for the lift",
+      "is": 4.2,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "Holes of the lugs on the dome at about 2.6 m, 76 to 90 mm of lift, three sling legs of 1.5 m (1.46 m upright) and 0.1 m of shackle and hook; shorter legs would press on the gear.",
+        "made": "agent",
+        "range": 0.1
+      }
+    },
+    "nut-height": {
+      "means": "Height of the nuts of the swing bolts",
+      "is": 1830,
+      "unit": "mm",
+      "known": {
+        "class": "computed",
+        "evidence": "Scaled from the drawing in [1] p. 2: above the shoulder of most people, so a platform of about 0.6 m is needed.",
+        "made": "agent",
+        "range": 80
+      }
+    },
+    "before-running": {
+      "means": "Before it runs again, in this order",
+      "is": ["Swing bolts tightened in three rounds", "Arm turned once by hand", "Filled and vented"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "over-before-running": {
+      "means": "Must be over before it runs, in this order",
+      "is": ["Pump of this train stopped, its breaker locked open and tagged", "Shut off and drained", "Drive isolated, locked and proved dead"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "nut-torque": { "means": "Tightening torque of the swing bolts", "sort": "number", "unit": "N.m" },
+    "overhaul-time": { "means": "Time to open and clean it", "sort": "number", "unit": "h" }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Service water strainer" } },
+  "contains": {
+    "body": { "of": "pwr/service-water-strainer/body" },
+    "cover": { "of": "pwr/service-water-strainer/cover" },
+    "swing-bolts": { "of": "pwr/service-water-strainer/swing-bolts" },
+    "cover-ring": { "of": "pwr/service-water-strainer/cover-ring" }
+  }
+}

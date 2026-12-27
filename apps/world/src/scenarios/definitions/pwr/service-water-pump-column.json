@@ -1,0 +1,70 @@
+{
+  "form": "definition/1",
+  "name": "pwr/service-water-pump-column",
+  "means": "Leads the water up and holds the pump below it. In its upper joint sits a bearing that keeps the long shaft straight.",
+  "properties": {
+    "length": { "means": "Length", "is": 1525, "unit": "mm", "known": { "class": "document", "evidence": "[1] p. 2-2 and 2-13.", "made": "agent" } },
+    "nominal-diameter": {
+      "means": "Nominal diameter of the pipe",
+      "is": 400,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] p. 3-13: 400 or 500 for this pump size.", "made": "agent" }
+    },
+    "wall-thickness": {
+      "means": "Wall of the pipe",
+      "is": 6.3,
+      "unit": "mm",
+      "known": { "class": "computed", "evidence": "From the published weights of two lengths ([1] p. 2-13).", "made": "agent", "range": 0.5 }
+    },
+    "shaft-diameter": {
+      "means": "Diameter of the shaft",
+      "is": 70,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] p. 2-13; the thickest for this pump size (p. 3-2).", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass of the whole section",
+      "is": 312,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[1] p. 2-13: 312.46 kg with pipe, bearing star, shaft, joint and bolts.", "made": "agent", "range": 15 }
+    },
+    "mass-pipe": {
+      "means": "Mass of the pipe, the heaviest piece of it",
+      "is": 204,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "1.525 m of 63 kg a metre and two flanges of about 54 kg (600 across, 48 thick).", "made": "agent", "range": 15 }
+    },
+    "bearing-clearance": {
+      "means": "Play of the shaft in its rubber bearing, new",
+      "is": [0.35, 0.74],
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] p. 3-6, shaft of 70 mm.", "made": "agent" }
+    },
+    "highest-speed": {
+      "means": "Highest speed for this length and shaft",
+      "is": 1800,
+      "unit": "rpm",
+      "known": { "class": "document", "evidence": "[1] p. 2-2.", "made": "agent" }
+    },
+    "straightness": {
+      "means": "How far the shaft may run out, over its length",
+      "is": 0.06,
+      "unit": "mm",
+      "known": { "class": "computed", "evidence": "[2] p. 13: 0.0005 in a foot.", "made": "agent" }
+    },
+    "off-first": { "means": "Must be off first", "sort": ["text"] },
+    "before-lifting": { "means": "Before it is lifted", "sort": ["text"] },
+    "before-refitting": { "means": "Before it goes back", "sort": ["text"] },
+    "joint-bolt-torque": { "means": "Tightening torque of the joint studs", "sort": "number", "unit": "N.m" },
+    "bearing-life": { "means": "How long a rubber bearing lasts", "sort": "number", "unit": "h" }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Service water pump column section" } },
+  "contains": {
+    "joint-bolts": { "of": "pwr/service-water-pump-column/joint-bolts" },
+    "pipe": { "of": "pwr/service-water-pump-column/pipe" },
+    "bearing-star": { "of": "pwr/service-water-pump-column/bearing-star" },
+    "shaft": { "of": "pwr/service-water-pump-column/shaft" },
+    "shaft-sleeve": { "of": "pwr/service-water-pump-column/shaft-sleeve" },
+    "shaft-joint": { "of": "pwr/service-water-pump-column/shaft-joint" }
+  }
+}

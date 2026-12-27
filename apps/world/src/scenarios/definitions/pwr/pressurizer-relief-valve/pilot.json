@@ -1,0 +1,30 @@
+{
+  "form": "definition/1",
+  "name": "pwr/pressurizer-relief-valve/pilot",
+  "means": "A thin rod with an iron plunger on top. Its lower tip shuts the hole in the middle of the main disc. The coil pulls the plunger up through the wall of a tube, so no stem comes out, and nobody outside sees it move. If it sticks up, the valve stays open.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Magnetic stainless steel, tip of a hard cobalt alloy",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 0.7, "unit": "kg", "known": { "class": "computed", "evidence": "From the sizes drawn.", "made": "agent", "range": 0.2 } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["relief-bonnet"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-refitting": {
+      "means": "Before it goes back",
+      "is": ["Pilot slides in its tube by its own weight"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Pilot with its plunger" } }
+}

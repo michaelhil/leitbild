@@ -1,0 +1,56 @@
+{
+  "form": "definition/1",
+  "name": "harbour/ferry-quay-barrier/arm",
+  "means": "What closes the road. A hollow bar, white, with red reflecting fields of half a metre.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Aluminium that withstands seawater",
+      "known": { "class": "document", "evidence": "[1] p. 26: glass-fibre reinforced plastic or seawater-resistant aluminium.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 18,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "A tube of 120 x 80 mm with a wall of 3 mm, which is ours; makers use 86 x 120 to 100 x 175 mm ([6], [7]) and publish no wall. 3.14 kg/m over 5.5 m, end caps and foil. Ours: no document gives the weight of such an arm, so it may be a third off.",
+        "made": "agent",
+        "range": 6
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 2700,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["counterweight-plates"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": [
+        "Arm down, standing on its leg",
+        "Motor's supply off and locked",
+        "Lever blocked",
+        "Plates off the lever, so that nothing swings when the arm's weight is gone",
+        "Two people at the arm, then the four bolts through its sleeve"
+      ],
+      "known": {
+        "class": "assumed",
+        "evidence": "Ours, for looking at how it is built, not an order of work. One maker of a barrier with plates has the arm on its rest and a trestle while the plates are fitted ([8] p. 10). Two makers warn that a balanced mechanism without its arm can move by itself and kill ([7] p. 136, [9] p. 35); theirs are balanced otherwise, so their orders are not taken over.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Arm" } }
+}

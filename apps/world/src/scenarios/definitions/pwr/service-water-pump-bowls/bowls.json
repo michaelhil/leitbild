@@ -1,0 +1,43 @@
+{
+  "form": "definition/1",
+  "name": "pwr/service-water-pump-bowls/bowls",
+  "means": "Each takes the whirling water from its impeller and leads it, straightened, to the next one.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Grey cast iron", "known": { "class": "document", "evidence": "[1] PDF p. 16, table 2, part 112.", "made": "agent" } },
+    "count": {
+      "means": "How many there are",
+      "is": 4,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 225,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "300 kg a stage ([1] p. 2-11) less the turning part of 63 ([1] p. 2-13), ring, bearing and bolts.",
+        "made": "agent",
+        "range": 15
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 7200,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["discharge-casing"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Pump bowls" } }
+}

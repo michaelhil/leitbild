@@ -1,0 +1,122 @@
+{
+  "form": "definition/1",
+  "name": "pwr/turbine-building",
+  "means": "Keeps weather off the turbine set, carries it on a table high above the condensers, and gives the cranes room to lift its rotors out. Nothing in it is needed to cool the reactor after a trip.",
+  "properties": {
+    "limits": {
+      "means": "Our own, no real plant",
+      "is": "A fictional building. Its main sizes and floor heights follow published figures; everything else is our own choice. It is no drawing of a real plant, and nothing was calculated for strength, shielding, earthquake or fire.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "length": {
+      "means": "Length with the first part",
+      "is": 117,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "[1]. Other buildings of this type measure 104 m and about 116 m on a map.", "made": "agent", "range": 7 }
+    },
+    "width": {
+      "means": "Width",
+      "is": 52,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Measured on a map at 52 m; a search extract says about 50 m.", "made": "agent", "range": 2 }
+    },
+    "height": {
+      "means": "Height to the top of the roof",
+      "is": 46.9,
+      "unit": "m",
+      "known": {
+        "class": "decided",
+        "evidence": "[2]: a final height of 254 feet, read as a level of the plant, whose ground is at 100 feet.",
+        "made": "agent",
+        "range": 2
+      }
+    },
+    "first-part-length": {
+      "means": "Length of the lower first part",
+      "is": 12.9,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "One step of the columns, from a map.", "made": "agent", "range": 1 }
+    },
+    "first-part-height": {
+      "means": "Height of the first part",
+      "is": 21,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Own: just below the machine floor.", "made": "agent", "range": 2 }
+    },
+    "floor-1": { "means": "Pit under the condensers", "is": -3.35, "unit": "m", "known": { "class": "document", "evidence": "[3] level 89 feet.", "made": "agent" } },
+    "floor-2": { "means": "Ground floor", "is": 0, "unit": "m", "known": { "class": "document", "evidence": "[3] level 100 feet.", "made": "agent" } },
+    "floor-3": { "means": "Pipe floor", "is": 6.25, "unit": "m", "known": { "class": "document", "evidence": "[4] level 120 feet 6 inches.", "made": "agent" } },
+    "floor-4": {
+      "means": "Heater and switchgear floor",
+      "is": 12.57,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[5] level 141 feet 3 inches, from a request to change the switchgear rooms.", "made": "agent" }
+    },
+    "floor-5": {
+      "means": "Machine floor",
+      "is": 21.34,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[4] level 170 feet, the raised version of the building.", "made": "agent" }
+    },
+    "floor-6": {
+      "means": "Feed tank floor",
+      "is": 29.3,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "8.0 m above the machine floor, as in the building of [1].", "made": "agent", "range": 0.5 }
+    },
+    "column-lines": { "means": "Lines of columns across the hall", "is": 12, "unit": "count", "known": { "class": "document", "evidence": "[1] states it.", "made": "agent" } },
+    "crane-large": { "means": "Load of the large crane", "is": 240, "unit": "t", "known": { "class": "document", "evidence": "[1] states it.", "made": "agent" } },
+    "crane-small": { "means": "Load of the small crane", "is": 120, "unit": "t", "known": { "class": "document", "evidence": "[1] states it.", "made": "agent" } },
+    "crane-span": { "means": "From crane rail to crane rail", "is": 37.7, "unit": "m", "known": { "class": "document", "evidence": "[1] states it.", "made": "agent" } },
+    "crane-rail": {
+      "means": "Height of the crane rails",
+      "is": 37,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Own: high enough to carry one turbine casing over another.", "made": "agent", "range": 2 }
+    },
+    "heaviest-lift": {
+      "means": "Heaviest thing lifted in service, a low-pressure rotor",
+      "is": 200,
+      "unit": "t",
+      "known": {
+        "class": "document",
+        "evidence": "[6] a forging of 190 t; other extracts lie between 160 and 200 t. The generator's stator, 445 t, came in once on jacks.",
+        "made": "agent",
+        "range": 40
+      }
+    },
+    "lorry-door": {
+      "means": "Width and height of the lorry door",
+      "is": [8, 7],
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Own. An open shaft above it reaches the machine floor.", "made": "agent" }
+    },
+    "steel": { "means": "Steel in the frame", "sort": "number", "unit": "t" },
+    "simulation-differs": {
+      "means": "Where the simulation of LD-01 differs",
+      "is": [
+        "Feed tank: open, 40 °C, 120 m3, level with its pumps; here high in the hall, closed and hot",
+        "Condenser: one tank of 200 m2 for its water; here three shells",
+        "Feed heaters: none calculated, the feedwater always arrives at 226.7 °C; here two vessels, and two more would sit in the necks of the condensers",
+        "Reheat of the steam: none calculated; here two reheaters"
+      ],
+      "known": {
+        "class": "decided",
+        "evidence": "Compared with the program of 24 December 2026. The building follows the published plant; the simulation follows later.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Turbine building" } },
+  "contains": {
+    "storey-1": { "of": "pwr/turbine-building/floor-1", "parameters": { "label": "Pit" } },
+    "storey-2": { "of": "pwr/turbine-building/floor-2", "parameters": { "label": "Ground floor" } },
+    "storey-3": { "of": "pwr/turbine-building/floor-3", "parameters": { "label": "Pipe floor" } },
+    "storey-4": { "of": "pwr/turbine-building/floor-4", "parameters": { "label": "Heater and switchgear floor" } },
+    "storey-5": { "of": "pwr/turbine-building/floor-5", "parameters": { "label": "Machine floor" } },
+    "storey-6": { "of": "pwr/turbine-building/floor-6", "parameters": { "label": "Feed tank floor and crane rails" } },
+    "roof": { "of": "pwr/turbine-building/roof" },
+    "crane-large": { "of": "pwr/turbine-building/crane", "parameters": { "label": "Large bridge crane, 240 t" } },
+    "crane-small": { "of": "pwr/turbine-building/crane", "parameters": { "label": "Small bridge crane, 120 t" } }
+  }
+}

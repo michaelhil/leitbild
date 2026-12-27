@@ -1,0 +1,37 @@
+{
+  "form": "definition/1",
+  "name": "pwr/cooling-water-pump-rotor/free-seal-cover",
+  "means": "Holds the ring of the seal that stands still, and brings the flushing water to it.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Cast iron", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 9,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "A ring of 240 mm outside, 92 bore and 33 mm thick, scaled from the drawing in [1] p. 15.",
+        "made": "agent",
+        "range": 3
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 7200,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["free-bearing"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Seal cover, free end" } }
+}

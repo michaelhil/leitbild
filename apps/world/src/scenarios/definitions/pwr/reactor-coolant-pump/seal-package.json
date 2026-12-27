@@ -1,0 +1,19 @@
+{
+  "form": "definition/1",
+  "name": "pwr/reactor-coolant-pump/seal-package",
+  "means": "Three seals in a row keep the reactor water in where the shaft comes out. The first leaks on purpose: clean water injected below it flows up through a thin film and is led away. Drawn in outline only: the rings, and the channels for the water, are simplified.",
+  "of": "pwr/coolant-pump-seals",
+  "properties": {
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["small-pipes", "pump-coupling-half"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Water under the shaft kept low by the control room", "Shaft on its backseat"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Shaft seal package" } }
+}

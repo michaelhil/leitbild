@@ -1,0 +1,39 @@
+{
+  "form": "definition/1",
+  "name": "harbour/double-ended-car-ferry/propeller",
+  "means": "Four blades that turn on the hub: their angle sets the thrust, ahead or astern, while the motor keeps turning. Drawn at one angle.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Bronze",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No page gives the weight of the ship or of any part of it; ours are set so that together they give the weight that the drawn form carries.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 4000,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "Own estimate for a propeller of 2.6 m with blades that turn.", "made": "agent", "range": 1500 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 6321,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "4 t over the 0.63 m³ its plain shapes hold: what is not drawn is weighed with them.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No page gives the weight of the ship or of any part of it; ours are set so that together they give the weight that the drawn form carries.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Propeller" } }
+}

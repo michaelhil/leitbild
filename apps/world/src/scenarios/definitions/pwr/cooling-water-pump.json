@@ -1,0 +1,228 @@
+{
+  "form": "definition/1",
+  "name": "pwr/cooling-water-pump",
+  "means": "Drives clean cooling water round a closed circuit, from the heat exchangers to the coolers of the plant and back. One in each of two trains; both run. Many plants have such a machine; this one is sized for a pressurized water reactor with four loops and 3,400 MW of heat.",
+  "properties": {
+    "length": {
+      "means": "Length with motor",
+      "is": 3253,
+      "unit": "mm",
+      "known": {
+        "class": "computed",
+        "evidence": "515 + 730 + 5 ([1] p. 30) + 2,003 mm for the motor ([5] p. 34). Another maker's set for this duty: 3,245 mm ([4] p. 12).",
+        "made": "agent",
+        "range": 40
+      }
+    },
+    "width": {
+      "means": "Width, from pipe flange to pipe flange",
+      "is": 1200,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] p. 18: 650 + 550 mm.", "made": "agent", "range": 15 }
+    },
+    "height": {
+      "means": "Height of the pump on its frame",
+      "is": 1245,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] p. 18 and 30: frame 200, feet to shaft 630, shaft to top 415 mm.", "made": "agent", "range": 15 }
+    },
+    "height-motor": {
+      "means": "Height to the top of the motor's terminal box",
+      "is": 1705,
+      "unit": "mm",
+      "known": { "class": "computed", "evidence": "Shaft at 830 mm ([1] p. 30), less 400, plus 1,275 mm ([5] p. 34).", "made": "agent", "range": 40 }
+    },
+    "mass-set": {
+      "means": "Mass, with motor and frame, dry",
+      "is": 4410,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "Pump, motor, frame, coupling and guard added up; another maker's set for this duty and motor: 4,270 kg ([4] p. 12).",
+        "made": "agent",
+        "range": 300
+      }
+    },
+    "mass": {
+      "means": "Mass of the pump alone, dry",
+      "is": 1215,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[1] p. 18.", "made": "agent", "range": 120 }
+    },
+    "water-content": {
+      "means": "Water in the pump, to be drained",
+      "is": 180,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[1] p. 18.", "made": "agent", "range": 10 }
+    },
+    "shaft-height": {
+      "means": "Height of the shaft and of the joint between the casing halves",
+      "is": 830,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] p. 30, above the underside of the frame.", "made": "agent" }
+    },
+    "pipe-height": { "means": "Height of the middle of both pipes", "is": 480, "unit": "mm", "known": { "class": "document", "evidence": "[1] p. 30.", "made": "agent" } },
+    "rated-flow": {
+      "means": "Rated flow",
+      "is": 1260,
+      "unit": "m3/h",
+      "known": {
+        "class": "decided",
+        "evidence": "350 kg/s, the cooling water pump of the reference plant; inside the published field of this size ([1] p. 2).",
+        "made": "agent",
+        "range": 60
+      }
+    },
+    "rated-head": {
+      "means": "Rated head",
+      "is": 100,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "1.0 MPa, the same pump; inside the published field of this size ([1] p. 2).", "made": "agent", "range": 4 }
+    },
+    "rated-speed": {
+      "means": "Speed at rated flow",
+      "is": 1494,
+      "unit": "rpm",
+      "known": { "class": "computed", "evidence": "The motor turns at 1,493 rpm at full power ([5] p. 23) and is four fifths loaded.", "made": "agent", "range": 3 }
+    },
+    "impeller-diameter": {
+      "means": "Diameter of the impeller, cut down for this duty",
+      "is": 570,
+      "unit": "mm",
+      "known": { "class": "computed", "evidence": "From the chart's line for the full 622 mm ([1] p. 2 and 10).", "made": "agent", "range": 15 }
+    },
+    "curve-flow": {
+      "means": "Flow, points of the curve below",
+      "is": [900, 1080, 1260, 1440],
+      "unit": "m3/h",
+      "known": { "class": "computed", "evidence": "Even steps inside the published field, which ends at 850 and 1,480 m³/h for this impeller.", "made": "agent" }
+    },
+    "curve-head": {
+      "means": "Head at that flow",
+      "is": [112, 107, 100, 92],
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "The chart's line for the full impeller at 1,450 rpm ([1] p. 2), read by eye and moved to 570 mm and 1,493 rpm, the motor's speed at full power; at the rated 1,494 rpm the head is 0.1 m more.",
+        "made": "agent",
+        "range": 4
+      }
+    },
+    "efficiency": {
+      "means": "Efficiency at rated flow",
+      "is": 0.85,
+      "unit": "1",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement for a pump of this kind and size; its curve with efficiency was not found.",
+        "made": "agent",
+        "range": 0.04
+      }
+    },
+    "shaft-power": {
+      "means": "Power at the shaft at rated flow",
+      "is": 402,
+      "unit": "kW",
+      "known": { "class": "computed", "evidence": "342 kW in the water, divided by the efficiency.", "made": "agent", "range": 20 }
+    },
+    "required-suction-head": {
+      "means": "Suction head it needs",
+      "is": 4.5,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "Own estimate from speed, flow and two inlets; not published. The system should offer at least 1.5 m or 20 % more ([3] p. 14).",
+        "made": "agent",
+        "range": 1.5
+      }
+    },
+    "highest-pressure": {
+      "means": "Highest working pressure",
+      "is": 16,
+      "unit": "bar(g)",
+      "known": { "class": "document", "evidence": "[1] p. 1 and 15, with the single seals used here. The casing alone may have 24 bar(g), p. 8.", "made": "agent" }
+    },
+    "highest-temperature": { "means": "Highest water temperature", "is": 378, "unit": "K", "known": { "class": "document", "evidence": "[1] p. 1 and 8: 105 °C.", "made": "agent" } },
+    "bearing-stop": {
+      "means": "Bearing temperature at which the pump is stopped",
+      "is": 355,
+      "unit": "K",
+      "known": { "class": "document", "evidence": "[3] p. 13: 180 °F = 82 °C, for ball bearings of another maker's pump.", "made": "agent" }
+    },
+    "nozzle-force": {
+      "means": "Highest pull or push of a pipe on its nozzle, in any direction",
+      "is": 4000,
+      "unit": "N",
+      "known": { "class": "document", "evidence": "[1] p. 10, grey cast iron casing.", "made": "agent" }
+    },
+    "alignment-limit": {
+      "means": "How far the two shafts may be out of line at the coupling",
+      "is": 0.05,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[3] p. 9, sideways; at an angle at most 0.5 mm in a metre.", "made": "agent" }
+    },
+    "headroom": {
+      "means": "Free height needed above the casing to get the rotor out",
+      "is": 830,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] p. 18 and 30: the space to keep above the casing cover.", "made": "agent" }
+    },
+    "hook-height": {
+      "means": "Height of the hook for the lift",
+      "is": 2.5,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "Top of the casing at 1,245 mm, 830 mm free above it, and slings of about 0.4 m.", "made": "agent", "range": 0.2 }
+    },
+    "reach-joint-bolts": {
+      "means": "Reach from the edge of the casing to the near and far joint bolts on one side",
+      "is": [0.1, 0.21],
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "Scaled from the drawings in [1] p. 7 and 18: the joint flange ends about 450 mm from the shaft's line, the bolts stand 240 to 355 mm from it. The flange hangs out over the frame, so it stops the body.",
+        "made": "agent"
+      }
+    },
+    "before-running": {
+      "means": "Before it runs again, in this order",
+      "is": ["Shafts run true", "Coupling guard on", "Pump filled and vented"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "over-before-running": {
+      "means": "Must be over before it runs, in this order",
+      "is": ["Pump shut off and drained", "Motor locked off"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "bearing-life": { "means": "Running time after which the bearings are changed", "sort": "number", "unit": "h" },
+    "overhaul-time": { "means": "Time to open and overhaul it", "sort": "number", "unit": "h" },
+    "noise": { "means": "Noise at one metre", "sort": "number" },
+    "joint-bolt-torque": { "means": "Tightening torque of the casing joint bolts", "sort": "number", "unit": "N.m" }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Cooling water pump" },
+    "motor": { "means": "Motor: on, off.", "sort": "text", "one of": ["on", "off"] },
+    "outlet": { "means": "Outlet valve: open, half (Half shut), nearly (Nearly shut), shut.", "sort": "text", "one of": ["open", "half", "nearly", "shut"] },
+    "water as set": { "means": "Tank above the pump: full (Normal), low.", "sort": "text", "one of": ["full", "low"] },
+    "supply": { "means": "Power supply: normal, low (80 %), none.", "sort": "text", "one of": ["normal", "low", "none"] }
+  },
+  "variables": {
+    "flow": { "means": "Flow", "sort": "number", "unit": "m3/h" },
+    "head": { "means": "Head", "sort": "number", "unit": "m" },
+    "speed": { "means": "Speed", "sort": "number", "unit": "rpm" },
+    "power": { "means": "Power at the shaft", "sort": "number", "unit": "kW" },
+    "current": { "means": "Motor current", "sort": "number", "unit": "A" },
+    "spare": { "means": "Suction head to spare", "sort": "number", "unit": "m" },
+    "water": { "means": "Water in the pump", "sort": "number", "unit": "K" }
+  },
+  "contains": {
+    "motor": { "of": "pwr/cooling-water-pump/motor" },
+    "rotor": { "of": "pwr/cooling-water-pump/rotor" },
+    "casing-lower": { "of": "pwr/cooling-water-pump/casing-lower" },
+    "casing-upper": { "of": "pwr/cooling-water-pump/casing-upper" },
+    "joint-bolts": { "of": "pwr/cooling-water-pump/joint-bolts" },
+    "flush-pipes": { "of": "pwr/cooling-water-pump/flush-pipes" },
+    "coupling-motor-half": { "of": "pwr/cooling-water-pump/coupling-motor-half" },
+    "coupling-guard": { "of": "pwr/cooling-water-pump/coupling-guard" },
+    "base-frame": { "of": "pwr/cooling-water-pump/base-frame" }
+  }
+}

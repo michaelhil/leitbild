@@ -1,0 +1,37 @@
+{
+  "form": "definition/1",
+  "name": "harbour/cruising-sailing-yacht/mainsail",
+  "means": "The sail behind the mast. Hoisted, it is a tall triangle with its belly to the side away from the wind; lowered, it lies in folds on the boom.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Polyester cloth",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. The builder publishes the weight of the whole, of the keel and of the engine; the other parts' weights are ours, set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 18,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. The builder publishes the weight of the whole, of the keel and of the engine; the other parts' weights are ours, set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. The builder publishes the weight of the whole, of the keel and of the engine; the other parts' weights are ours, set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Mainsail" } }
+}

@@ -1,0 +1,56 @@
+{
+  "form": "definition/1",
+  "name": "pwr/cooling-water-heat-exchanger/plates",
+  "means": "The two waters run on either side of each plate. The pressed pattern keeps the plates apart, stirs the water and stiffens them. A rubber cord round the edge seals each gap. The first plate has rings round all four holes against the fixed cover; the last one, against the movable cover, has no holes.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Titanium, rubber gasket",
+      "known": { "class": "decided", "evidence": "Titanium stands sea water; offered for this type ([1] p. 2).", "made": "agent" }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 185,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 12.1,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[1] p. 2, with gasket; in stainless steel 20.4.", "made": "agent", "range": 0.6 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 4130,
+      "unit": "kg/m3",
+      "known": {
+        "class": "computed",
+        "evidence": "Mean of the titanium and the rubber gasket over the volume drawn: the two masses of [1] p. 2 (above) give 10.7 kg of titanium and 1.4 kg of gasket. The gasket is drawn thinner than it is, without the groove it lies in.",
+        "made": "agent"
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["movable-cover"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Both sides shut off and drained, the drains open and dry", "Plates numbered", "Cover rolled back and chained to the column"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-refitting": {
+      "means": "Before it goes back",
+      "is": ["Plate clean, gasket whole and in its groove", "Plate turned the right way round"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Plates with gaskets" } }
+}

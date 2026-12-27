@@ -1,0 +1,39 @@
+{
+  "form": "definition/1",
+  "name": "drone/scout-ground-vehicle/camera-head",
+  "means": "Day camera and range finder in the left pod, heat camera in the right one, a spot lamp below. It turns without end and tilts. At full zoom a tenth of a degree of sway moves the picture by 4 %: stop, wait, then zoom.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Cast aluminium, glass",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give 320 kg.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 14,
+      "unit": "kg",
+      "known": { "class": "decided", "evidence": "As a head on the market [12], seen in a search extract only.", "made": "agent", "range": 3 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 980,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "14 kg over the 14.2 l its closed shape holds as drawn.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give 320 kg.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Camera head" } }
+}

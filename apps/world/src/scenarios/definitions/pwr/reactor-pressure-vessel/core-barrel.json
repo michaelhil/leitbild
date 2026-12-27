@@ -1,0 +1,20 @@
+{
+  "form": "definition/1",
+  "name": "pwr/reactor-pressure-vessel/core-barrel",
+  "means": "Hangs on a ledge under the flange, carries the fuel and parts the water that goes down from the water that comes up. Below it a thick plate with holes; round the fuel a wall with steps that follows its edge; outside four plates that keep some of the neutrons off the vessel. Holes in the lower plates are drawn only near the cut.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Stainless steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 114000, "unit": "kg", "known": { "class": "computed", "evidence": "From the sizes drawn.", "made": "agent", "range": 13000 } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Core barrel and lower internals" } }
+}

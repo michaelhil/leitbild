@@ -1,0 +1,26 @@
+{
+  "form": "definition/1",
+  "name": "pwr/service-water-strainer-cover/screen",
+  "means": "A drum of wedge-shaped wire, open at both ends and smooth inside, where the dirt stops. It seats on a seal at each end, on the ring below and under the plate above, so that no water passes it outside the slots. Hosed from the outside in; it must not dry out dirty.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Stainless steel", "known": { "class": "document", "evidence": "[3] p. 4.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 50,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "1.78 m² of wire 2.4 mm wide with slots of 1.6, rods and two end rings.", "made": "agent", "range": 15 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["dome"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Screen" } }
+}

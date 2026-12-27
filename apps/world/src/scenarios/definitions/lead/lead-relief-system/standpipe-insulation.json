@@ -1,0 +1,37 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-relief-system/standpipe-insulation",
+  "means": "The cable holds foil and holder at 200 °C, whatever the lead does. Without it water would settle on the foil, and nobody would know its strength.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Mineral wool in thin sheet steel, heating cable on the pipe",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 75,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, with wool of 100 kg in a cubic metre.", "made": "agent", "range": 8 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 595,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "75 kg over the volume drawn: wool, sheet and cable together.", "made": "agent" }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 2,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Insulation and heating cable of a standpipe" } }
+}

@@ -1,0 +1,37 @@
+{
+  "form": "definition/1",
+  "name": "pwr/vital-battery/terminal-plates",
+  "means": "Where the cables to the battery switch end; never on a post itself. The cables go down into a box in the floor and on to the switch.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Copper, plated with lead, on insulators; steel angles and a steel box in the floor",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 2,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 17,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "Each: a plate of 300 x 100 x 10 mm and the two bars to the posts, 4.3 kg of copper; two insulators; their steel angles and the box in the floor, 10.5 kg; the two cables down to the floor with their lugs and sleeves, 2.2 kg. All sizes are assumed.",
+        "made": "agent",
+        "range": 4
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 6800,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "A mean of copper, steel, cable and plastic.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Terminal plates" } }
+}

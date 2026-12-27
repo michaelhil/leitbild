@@ -1,0 +1,19 @@
+{
+  "form": "definition/1",
+  "name": "emergency/emergency-ambulance/waste-and-sharps",
+  "means": "A rigid box for used needles that cannot be opened again, and a bin with a bag beside it. From the side seat it is across the patient: a needle goes into it from the head seat or standing.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Plastic",
+      "known": { "class": "assumed", "evidence": "Own judgement, read from no source. A density is the mean of a thing as drawn, with the air in it.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own judgement, read from no source. A density is the mean of a thing as drawn, with the air in it.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Waste and sharps boxes" } }
+}

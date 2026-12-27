@@ -1,0 +1,20 @@
+{
+  "form": "definition/1",
+  "name": "pwr/emergency-diesel-generator/coupling",
+  "means": "Joins crankshaft and generator and takes the jolts of the cylinders out.",
+  "of": "machine/machine-part",
+  "properties": {
+    "mass": {
+      "means": "Mass",
+      "is": 600,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent", "range": 200 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Coupling with its guard" } }
+}

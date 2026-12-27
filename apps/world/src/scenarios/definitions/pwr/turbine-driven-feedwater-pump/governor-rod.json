@@ -1,0 +1,10 @@
+{
+  "form": "definition/1",
+  "name": "pwr/turbine-driven-feedwater-pump/governor-rod",
+  "means": "Moved by oil. The governor pumps its own oil, driven by the shaft: as long as the shaft stands, there is no pressure.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Governor's rod" } }
+}

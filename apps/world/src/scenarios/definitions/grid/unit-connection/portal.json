@@ -1,0 +1,7 @@
+{
+  "form": "definition/1",
+  "name": "grid/unit-connection/portal",
+  "means": "Holds the wires high. Its legs stand so wide that any of the three transformers can be pulled out between them.",
+  "of": "machine/machine-part",
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Portal at the transformers" } }
+}

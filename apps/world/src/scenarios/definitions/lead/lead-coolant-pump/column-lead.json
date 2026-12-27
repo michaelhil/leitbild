@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-coolant-pump/column-lead",
+  "means": "Drawn as a colour behind the shaft. While the pump runs, the lead stands lower here than in the pool outside, for the steam generator takes some of its height. The beads run with it; they are drawn far too large.",
+  "of": "machine/machine-part",
+  "properties": {
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Lead in the column" } }
+}

@@ -1,0 +1,33 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-core-assembly/plug-fingers",
+  "means": "Three posts press on each head and keep it down. Between them hangs the thermometer of this assembly. They go away with the plug. Drawn 0.6 m long; in truth 4 m.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Heat-resistant steel: our choice",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 75,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "What is drawn, for three assemblies. The whole plug weighs many tonnes.", "made": "agent", "range": 5 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": [
+        "The reactor stays shut down with this place empty and any one absorber missing, confirmed by the reactor engineer",
+        "All eight pumps switched off, locked and tagged"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Fingers of the lid's plug, with the thermometers" } }
+}

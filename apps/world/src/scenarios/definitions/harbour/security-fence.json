@@ -1,0 +1,72 @@
+{
+  "form": "definition/1",
+  "name": "harbour/security-fence",
+  "means": "Shows where the port's secured area begins and keeps people out of it. Ports with ships on international voyages must control who comes in.",
+  "properties": {
+    "make": { "means": "Make", "is": "Grovberg", "known": { "class": "decided", "evidence": "A fictional make that stands in for the real ones.", "made": "agent" } },
+    "model": {
+      "means": "Model",
+      "is": "GJERDE 24",
+      "known": {
+        "class": "decided",
+        "evidence": "Norwegian for fence; 24 for its height in decimetres. A fictional model that stands in for the real ones.",
+        "made": "agent"
+      }
+    },
+    "not-drawn": {
+      "means": "Left out",
+      "is": ["Every second and more of the mesh's wires", "Foundations", "Signs", "Corner posts and stays"],
+      "known": { "class": "decided", "evidence": "Too fine to be seen from fifty metres; the mesh is drawn with fewer, thicker wires.", "made": "agent" }
+    },
+    "mesh-height": {
+      "means": "Height of the mesh",
+      "is": 2.4,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] p. 4: at least 2.40 m, without the topping.", "made": "agent" }
+    },
+    "height": {
+      "means": "Height with the arms (our own sum)",
+      "is": 2.755,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "Gap, mesh and the 305 mm by which the arm rises.", "made": "agent", "range": 0.05 }
+    },
+    "pitch": {
+      "means": "From post to post",
+      "is": 2.52,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] p. 1: at most 2,520 mm for a panel of 2,515 mm.", "made": "agent" }
+    },
+    "post-width": { "means": "Post, along the fence", "is": 60, "unit": "mm", "known": { "class": "document", "evidence": "[2] p. 1", "made": "agent" } },
+    "post-depth": { "means": "Post, across the fence", "is": 80, "unit": "mm", "known": { "class": "document", "evidence": "[2] p. 1", "made": "agent" } },
+    "ground-gap": { "means": "Gap under the mesh, at most", "is": 50, "unit": "mm", "known": { "class": "document", "evidence": "[2] p. 2", "made": "agent" } },
+    "mesh-opening": {
+      "means": "Mesh of the real panel",
+      "is": "76.2 x 12.5 mm, wires of 4 mm",
+      "known": { "class": "document", "evidence": "[2] p. 2: too narrow for fingers and toes. Drawn coarser.", "made": "agent" }
+    },
+    "barbed-wires": {
+      "means": "Barbed wires on top",
+      "is": 3,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[1] p. 4: at least three rows are advised.", "made": "agent" }
+    },
+    "arm-out": {
+      "means": "The top wire leans out by",
+      "is": 305,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[3] p. 1: 12 in, at 45 degrees.", "made": "agent" }
+    },
+    "clear-strip": {
+      "means": "Keep movable things away from the fence by",
+      "is": 2,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] p. 6: advised, so that nobody climbs over on them.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Security fence" } },
+  "contains": {
+    "post": { "of": "harbour/security-fence/post" },
+    "mesh": { "of": "harbour/security-fence/mesh" },
+    "barbed-wire": { "of": "harbour/security-fence/barbed-wire" }
+  }
+}

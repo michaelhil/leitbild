@@ -1,0 +1,53 @@
+{
+  "form": "definition/1",
+  "name": "drone/vtol-surveillance-aircraft/engine",
+  "means": "One small petrol engine behind the body, bare in the wind that cools it. On its shaft sits the generator, beside it the silencer. Its drone is heard for about a kilometre.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Aluminium, steel",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine and the camera ball only; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 4.4,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "One engine of this size weighs 3.0 kg without generator and propeller [19]; generator 0.8, silencer 0.5, mount 0.1 are our view. Another maker gives 7.8 kg for the whole set with propeller [18].",
+        "made": "agent",
+        "range": 2.5
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1640,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "4.4 kg over the 2.7 l its closed shape holds as drawn.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine and the camera ball only; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Screws, hoses, soot where none should be.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine and the camera ball only; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Engine" } }
+}

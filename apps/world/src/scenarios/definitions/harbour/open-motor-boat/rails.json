@@ -1,0 +1,44 @@
+{
+  "form": "definition/1",
+  "name": "harbour/open-motor-boat/rails",
+  "means": "A low rail on each side of the bow and a grab rail on each side of the console. People hold on to them at speed.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Stainless steel tube",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 16,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent",
+        "range": 5
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 5880,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "16 kg over the 2.72 l its closed shapes hold: the tubes are drawn solid.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Rails" } }
+}

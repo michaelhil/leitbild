@@ -1,0 +1,348 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-shutdown-rods",
+  "means": "Two of the twelve rods that stop a reactor cooled with liquid lead. Magnets hold them above the core. When the magnets let go, the rods have to go in, and in lead that is not a matter of course. Fictional, for understanding, not for work.",
+  "properties": {
+    "how-it-works": {
+      "means": "How they work",
+      "is": "Each rod hangs on a thin stem from a magnet in its drive on the lid. The left one is heavy: 70 kg of tungsten alloy sit on its absorber, and it sinks. The right one is light and would float: a strong spring pushes it in, and a latch keeps it there. There are six rods of each kind, and the six of one kind alone can stop the reactor.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "what-is-drawn": {
+      "means": "What you see here",
+      "is": "A rod with its drive is 9.5 m long and at most 30 cm wide. So the lower and the upper end stand side by side, each to scale; 1.8 m between them are left out. The narrow picture in the middle shows the whole, unbroken, one third as large. Of everything hollow only the back half is drawn.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "steel-floats": {
+      "means": "Steel floats in lead",
+      "is": "Lead is a third heavier than steel, so a rod of steel floats up in it. The part of our heavy rod that stops the chain reaction is only 3 % heavier than lead: of its 139 kg, 4 are left down there. The pumps, which press lead up through the core, are enough to keep it out. So tungsten sits on it.",
+      "known": { "class": "computed", "evidence": "From the masses and volumes below. The density is our choice: the least that [1] asks for.", "made": "agent" }
+    },
+    "two-ways": {
+      "means": "Why two kinds",
+      "is": "The six heavy rods and the six light rods work in different ways on purpose. What stops the one kind does not stop the other: dirt in the tubes and strong pumps slow the heavy rods; a broken spring stops the light ones.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "drive-and-rod": {
+      "means": "Two readings, never one",
+      "is": "The drive knows where its magnet stands, not where the rod is. After the magnet has let go, only the rod's own end switches tell: two coils round its tube, one where the rod hangs when it is out, one below the core. Lead is opaque: nobody can look.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "stroke": {
+      "means": "Way from out to in",
+      "is": 1.4,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "1.3 m of core and 0.1 m of room above it.", "made": "agent" }
+    },
+    "delay": {
+      "means": "From the order to the first movement",
+      "is": 0.5,
+      "unit": "s",
+      "known": { "class": "decided", "evidence": "Own, as in the study of [4]: switches, the magnet's field that has to die away, and the first pull.", "made": "agent" }
+    },
+    "limit": {
+      "means": "Longest time allowed from the order to quite in",
+      "is": 3,
+      "unit": "s",
+      "known": { "class": "decided", "evidence": "Own. [4] lets its rods take 3 s for the fall alone. Later than this there is an alarm.", "made": "agent" }
+    },
+    "heavy-fall": {
+      "means": "Heavy rod: from the order to quite in, pumps running",
+      "is": 2.5,
+      "unit": "s",
+      "known": {
+        "class": "computed",
+        "evidence": "As the plant simulation calculates it; the run on this page shows it. In lead of 335 °C 2.7 s.",
+        "made": "agent",
+        "range": 0.1
+      }
+    },
+    "light-fall": { "means": "Light rod: the same", "is": 1.45, "unit": "s", "known": { "class": "computed", "evidence": "The same.", "made": "agent", "range": 0.05 } },
+    "test-fall": {
+      "means": "Heavy rod in a test: lead of 400 °C, pumps at 20 %",
+      "is": 2.5,
+      "unit": "s",
+      "known": {
+        "class": "computed",
+        "evidence": "Own sum with the laws of the run. Slower than the last time is a warning, even below 3 s.",
+        "made": "agent",
+        "range": 0.2
+      }
+    },
+    "published-fall": {
+      "means": "Published: a rod of 250 kg over 0.8 m in lead-bismuth",
+      "is": 0.585,
+      "unit": "s",
+      "known": {
+        "class": "document",
+        "evidence": "[2] A calculation, not a test; [2] says itself that measured falls are missing. By our equation the same rod takes 0.80 s: we count more drag, and let the lead beside the rod be moved too. That is the careful side.",
+        "made": "agent"
+      }
+    },
+    "bare-force": {
+      "means": "Heavy rod without its tungsten: what is left of its weight",
+      "is": 39,
+      "unit": "N",
+      "known": { "class": "computed", "evidence": "139 kg less 135 kg of lead of 550 °C.", "made": "agent", "range": 1 }
+    },
+    "pump-push": {
+      "means": "What the pumps press against it",
+      "is": 40,
+      "unit": "N",
+      "known": {
+        "class": "computed",
+        "evidence": "5 % of the core's 0.80 bar on 100 cm²; the throttle at the foot of the tube keeps the rest away. Without the throttle it would be 800 N.",
+        "made": "agent"
+      }
+    },
+    "core-loss": {
+      "means": "Pressure lost in the core at full flow",
+      "is": 80,
+      "unit": "kPa",
+      "known": { "class": "computed", "evidence": "As the plant simulation.", "made": "agent" }
+    },
+    "push-share": {
+      "means": "Share of it that the throttle lets through",
+      "is": 0.05,
+      "unit": "1",
+      "known": { "class": "decided", "evidence": "Own; as the plant simulation.", "made": "agent" }
+    },
+    "heavy-mass": {
+      "means": "Heavy rod with its tungsten",
+      "is": 209,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "139 kg of absorber and 70 kg of tungsten alloy.", "made": "agent" }
+    },
+    "heavy-volume": {
+      "means": "Lead it pushes aside",
+      "is": 17,
+      "unit": "l",
+      "known": { "class": "computed", "evidence": "13 l of absorber and 4 l of tungsten alloy.", "made": "agent" }
+    },
+    "heavy-force": {
+      "means": "What is left of its weight in the lead",
+      "is": 318,
+      "unit": "N",
+      "known": { "class": "computed", "evidence": "In lead of 550 °C: as much as 32 kg weigh in air.", "made": "agent", "range": 2 }
+    },
+    "ballast-mass": {
+      "means": "Tungsten alloy on it",
+      "is": 70,
+      "unit": "kg",
+      "known": {
+        "class": "decided",
+        "evidence": "Own: 4 litres of 17,500 kg/m³. With 2 litres the rod would need 2.8 s without any push of the pumps.",
+        "made": "agent"
+      }
+    },
+    "ballast-volume": { "means": "Its volume", "is": 4, "unit": "l", "known": { "class": "decided", "evidence": "Own.", "made": "agent" } },
+    "light-mass": {
+      "means": "Light rod",
+      "is": 45.5,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "13 litres of boron carbide in steel tubes, 3,500 kg/m³ on average.", "made": "agent" }
+    },
+    "light-volume": { "means": "Lead it pushes aside", "is": 13, "unit": "l", "known": { "class": "computed", "evidence": "100 cm² over 1.3 m.", "made": "agent" } },
+    "float-force": {
+      "means": "What lifts it",
+      "is": 878,
+      "unit": "N",
+      "known": { "class": "computed", "evidence": "135 kg of lead of 550 °C less 45.5 kg.", "made": "agent", "range": 3 }
+    },
+    "spring-force": { "means": "Spring, rod out", "is": 2000, "unit": "N", "known": { "class": "decided", "evidence": "Own: more than twice the lift.", "made": "agent" } },
+    "spring-end-force": {
+      "means": "Spring, rod in",
+      "is": 1000,
+      "unit": "N",
+      "known": {
+        "class": "decided",
+        "evidence": "Own. Lead and pumps press up with about 920 N, and the stem, which floats, with 55 to 70 more. So hardly anything is left, and in colder lead nothing: the latch is needed to keep the rod in.",
+        "made": "agent"
+      }
+    },
+    "absorber-density": {
+      "means": "Density of the dense absorber",
+      "is": 10700,
+      "unit": "kg/m3",
+      "known": {
+        "class": "decided",
+        "evidence": "Own: the least that [1] asks for, so that a rod parked above the core sinks in lead of 400 °C. Steel tubes and gaps are counted in.",
+        "made": "agent"
+      }
+    },
+    "rod-section": {
+      "means": "Section of the absorber",
+      "is": 0.01,
+      "unit": "m2",
+      "known": { "class": "decided", "evidence": "Own: 18 pins of 26.6 mm round the stem. The rods of [3] have 19 pins.", "made": "agent" }
+    },
+    "tube-bore": {
+      "means": "Guide tube, inside",
+      "is": 209.9,
+      "unit": "mm",
+      "known": { "class": "decided", "evidence": "Own: 346 cm², all that fits into one place of the core. The rod fills 29 % of it.", "made": "agent" }
+    },
+    "hot-temperature": {
+      "means": "Lead round the rods at full power",
+      "is": 823.15,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "550 °C, the lead that leaves the core in the plant simulation.", "made": "agent" }
+    },
+    "bank-effect": {
+      "means": "What the six rods of one kind take from the chain reaction",
+      "is": 2,
+      "unit": "%",
+      "known": {
+        "class": "decided",
+        "evidence": "2,000 pcm of reactivity, as the plant simulation. Six of one kind, with the best of them stuck and lead of 335 °C, are still enough by about a quarter of that.",
+        "made": "agent"
+      }
+    },
+    "best-rod-effect": {
+      "means": "Of it the best single rod",
+      "is": 0.45,
+      "unit": "%",
+      "known": { "class": "decided", "evidence": "450 pcm, as the plant simulation.", "made": "agent" }
+    },
+    "gas-pressure": {
+      "means": "Argon over the lead and in the drives",
+      "is": 0.105,
+      "unit": "MPa",
+      "known": { "class": "decided", "evidence": "As the plant simulation: a little above the air outside, so that a leak goes outwards.", "made": "agent" }
+    },
+    "rods-of-a-kind": {
+      "means": "Rods of each kind",
+      "is": 6,
+      "unit": "count",
+      "known": { "class": "decided", "evidence": "Twelve in all. Four more rods, with motors only, set the power; they are not drawn.", "made": "agent" }
+    },
+    "length": {
+      "means": "From the foot in the core to the top of the drive",
+      "is": 9.5,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "7.05 m below the top of the lid, 2.5 above.", "made": "agent", "range": 0.1 }
+    },
+    "left-out": {
+      "means": "Of it left out between the two large pictures",
+      "is": 1.8,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "Stem and guide tube go on there, and nothing else.", "made": "agent", "range": 0.1 }
+    },
+    "drive-height": {
+      "means": "Drive above the lid",
+      "is": 2.5,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Own: 1.4 m for the way of the rod, the rest for the magnet, the screw and the motor.", "made": "agent", "range": 0.05 }
+    },
+    "drive-width": {
+      "means": "Drive, across",
+      "is": 300,
+      "unit": "mm",
+      "known": { "class": "decided", "evidence": "From the layout of the plant to scale.", "made": "agent" }
+    },
+    "drive-pitch": {
+      "means": "From one rod to its nearest neighbour",
+      "is": 386,
+      "unit": "mm",
+      "known": {
+        "class": "computed",
+        "evidence": "The places in the core are 223 mm apart; the next rod is one place further, across a corner. Between two drives 86 mm are left.",
+        "made": "agent"
+      }
+    },
+    "lift-mass": {
+      "means": "Drive that is lifted off in one piece",
+      "is": 190,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "Housing 128, motor 35, screw 17, magnet 7, from the sizes drawn. With the gate, which stays, it is a quarter of a tonne.",
+        "made": "agent",
+        "range": 30
+      }
+    },
+    "lift-speed": {
+      "means": "The motor draws a rod out at",
+      "is": 0.005,
+      "unit": "m/s",
+      "known": { "class": "decided", "evidence": "Own: almost five minutes for the whole way. The run on this page does it in a few seconds.", "made": "agent" }
+    },
+    "before-running": {
+      "means": "Before the drive gets current again, in this order",
+      "is": [
+        "Argon tight at the foot of the drive, measured for an hour",
+        "Cables on by their marks, and the insulation measured",
+        "Nobody at the drives, tools counted"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "over-before-running": {
+      "means": "Must be over before the plant counts on this rod again",
+      "is": ["Fuses of this drive out", "Trip breakers open, locked and tagged", "This rod written out of service in the log"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-drawing-out": {
+      "means": "Before this rod is drawn out",
+      "is": ["The reactor stays shut down with this rod all the way out, confirmed by the reactor engineer"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-startup": {
+      "means": "Before the rod is handed back, in this order",
+      "is": ["Magnet carries the rod, and its weight is right", "Rod in within 3 s of the order, timed three times"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "measured-fall": { "means": "Measured fall of a heavy rod from above in pure lead", "sort": "number", "unit": "s" }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Shutdown rods in lead" },
+    "order": { "means": "Magnets: hold, go (Let go).", "sort": "text", "one of": ["hold", "go"] },
+    "missing": { "means": "What is missing: nothing, tungsten, spring.", "sort": "text", "one of": ["nothing", "tungsten", "spring"] },
+    "pumps": { "means": "Pumps: run (Full), low (20 %), off.", "sort": "text", "one of": ["run", "low", "off"] }
+  },
+  "variables": {
+    "heavy": { "means": "Heavy rod: how far in", "sort": "number", "unit": "mm" },
+    "light": { "means": "Light rod: how far in", "sort": "number", "unit": "mm" },
+    "heavy-time": { "means": "Heavy rod: time since the order", "sort": "number", "unit": "s" },
+    "light-time": { "means": "Light rod: time since the order", "sort": "number", "unit": "s" },
+    "magnet1": { "means": "Magnet of the heavy rod", "sort": "number", "unit": "mm" },
+    "magnet2": { "means": "Magnet of the light rod", "sort": "number", "unit": "mm" },
+    "latch": { "means": "Latch pushed back", "sort": "number", "unit": "mm" },
+    "bead": { "means": "Beads beside the rods", "sort": "number", "unit": "mm" },
+    "behind": { "means": "Tungsten left behind by the rod", "sort": "number", "unit": "mm" },
+    "aside": { "means": "Tungsten taken aside", "sort": "number", "unit": "mm" },
+    "ring1": { "means": "Ring 1 of the spring", "sort": "number", "unit": "mm" },
+    "ring2": { "means": "Ring 2 of the spring", "sort": "number", "unit": "mm" },
+    "ring3": { "means": "Ring 3 of the spring", "sort": "number", "unit": "mm" },
+    "ring4": { "means": "Ring 4 of the spring", "sort": "number", "unit": "mm" },
+    "ring5": { "means": "Ring 5 of the spring", "sort": "number", "unit": "mm" },
+    "ring6": { "means": "Ring 6 of the spring", "sort": "number", "unit": "mm" },
+    "ring7": { "means": "Ring 7 of the spring", "sort": "number", "unit": "mm" },
+    "ring8": { "means": "Ring 8 of the spring", "sort": "number", "unit": "mm" },
+    "ring9": { "means": "Ring 9 of the spring", "sort": "number", "unit": "mm" },
+    "ring10": { "means": "Ring 10 of the spring", "sort": "number", "unit": "mm" },
+    "ring11": { "means": "Ring 11 of the spring", "sort": "number", "unit": "mm" }
+  },
+  "contains": {
+    "heavy-rod": { "of": "lead/lead-shutdown-rods/heavy-rod" },
+    "tungsten": { "of": "lead/lead-shutdown-rods/tungsten" },
+    "heavy-stem": { "of": "lead/lead-shutdown-rods/heavy-stem" },
+    "heavy-drive": { "of": "lead/lead-shutdown-rods/heavy-drive" },
+    "heavy-drive-bolts": { "of": "lead/lead-shutdown-rods/heavy-drive-bolts" },
+    "heavy-gasket": { "of": "lead/lead-shutdown-rods/heavy-gasket" },
+    "heavy-motor": { "of": "lead/lead-shutdown-rods/heavy-motor" },
+    "heavy-screw": { "of": "lead/lead-shutdown-rods/heavy-screw" },
+    "heavy-magnet": { "of": "lead/lead-shutdown-rods/heavy-magnet" },
+    "heavy-gate": { "of": "lead/lead-shutdown-rods/heavy-gate" },
+    "gate-slide": { "of": "lead/lead-shutdown-rods/gate-slide" },
+    "light-rod": { "of": "lead/lead-shutdown-rods/light-rod" },
+    "light-stem": { "of": "lead/lead-shutdown-rods/light-stem" },
+    "spring": { "of": "lead/lead-shutdown-rods/spring" },
+    "pusher": { "of": "lead/lead-shutdown-rods/pusher" },
+    "latch": { "of": "lead/lead-shutdown-rods/latch" },
+    "light-drive": { "of": "lead/lead-shutdown-rods/light-drive" },
+    "light-magnet": { "of": "lead/lead-shutdown-rods/light-magnet" },
+    "guide-tubes": { "of": "lead/lead-shutdown-rods/guide-tubes" },
+    "throttles": { "of": "lead/lead-shutdown-rods/throttles" },
+    "end-switches": { "of": "lead/lead-shutdown-rods/end-switches" }
+  }
+}

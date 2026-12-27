@@ -1,0 +1,25 @@
+{
+  "form": "definition/1",
+  "name": "pwr/pressurizer-relief-valve/inlet-pipe",
+  "means": "Brings the steam. The block valve is welded into it; its flange carries the relief valve. Between the two valves it has a small drain, shut by a cap.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Stainless steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 30,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn: a 3 inch pipe with a wall of 11.1 mm, and one flange.", "made": "agent", "range": 6 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Pipe from the pressurizer, on both sides of the block valve" } }
+}

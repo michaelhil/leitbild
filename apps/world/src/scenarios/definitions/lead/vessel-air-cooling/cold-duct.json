@@ -1,0 +1,25 @@
+{
+  "form": "definition/1",
+  "name": "lead/vessel-air-cooling/cold-duct",
+  "means": "Brings outside air down into the pit. The four are not equally long: in the plant two carry 26 % of the air each and two 24. If one is blocked, the others bring nearly as much. One is drawn here without its near side, and from each 3.5 m are left out.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel sheet",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 4,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Cold duct" } }
+}

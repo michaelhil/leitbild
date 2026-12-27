@@ -1,0 +1,19 @@
+{
+  "form": "definition/1",
+  "name": "pwr/coolant-pump-motor/lower-bearing",
+  "means": "Holds the motor shaft sideways above the coupling, in an oil pot with its own cooler. On site its pads are changed; the pot comes off in a workshop.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "White-metal pads on steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Lower guide bearing" } }
+}

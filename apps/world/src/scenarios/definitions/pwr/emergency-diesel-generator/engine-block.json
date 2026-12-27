@@ -1,0 +1,26 @@
+{
+  "form": "definition/1",
+  "name": "pwr/emergency-diesel-generator/engine-block",
+  "means": "Holds the two rows of cylinders and the crankshaft. Eight doors on each side open the crankcase.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel, welded from castings and plate",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 5200, "unit": "kg", "known": { "class": "document", "evidence": "[3] annex 7 (no page numbers).", "made": "agent" } },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 7850,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Engine block" } }
+}

@@ -1,0 +1,44 @@
+{
+  "form": "definition/1",
+  "name": "harbour/double-ended-car-ferry/hull",
+  "means": "Floats the ship and holds the car deck. Slim under the water and wide over it; the keel rises to a flat over each thruster. At each end a shelf under the car deck takes the berth's bridge. Inside: battery rooms, engine rooms and thruster rooms.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No page gives the weight of the ship or of any part of it; ours are set so that together they give the weight that the drawn form carries.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 2200900,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "What is left of the empty ship when the other parts and what is beside them are taken off. No weight of such a hull was found: whether this one is right nobody can tell from it.",
+        "made": "agent",
+        "range": 600000
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 848,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "2,201 t over the 2,596 m³ its plain shapes hold: what is not drawn is weighed with them.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No page gives the weight of the ship or of any part of it; ours are set so that together they give the weight that the drawn form carries.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Hull" } }
+}

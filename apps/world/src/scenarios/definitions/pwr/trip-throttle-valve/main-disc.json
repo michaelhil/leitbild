@@ -1,0 +1,15 @@
+{
+  "form": "definition/1",
+  "name": "pwr/trip-throttle-valve/main-disc",
+  "means": "Shuts downwards onto the seat. Steam helps it to shut and holds it shut. It slides like a piston in a sleeve, and the steam above it, in the balancing chamber, presses it down. The chamber empties through the pilot; the way to it is drawn as a scheme, where real discs have balance holes.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Stainless steel, hard-faced at the seat",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 1.3, "unit": "kg", "known": { "class": "computed", "evidence": "From the sizes drawn.", "made": "agent", "range": 0.45 } }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Main disc" } }
+}

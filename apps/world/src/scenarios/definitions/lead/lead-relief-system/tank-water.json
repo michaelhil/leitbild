@@ -1,0 +1,19 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-relief-system/tank-water",
+  "means": "Takes up the heat of the steam: about 4 °C for one broken tube that is shut off in time. If the steam does not stop, it is too hot after three and a half minutes.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Clean water, drawn as a sheet behind the cut",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Water in the tank" } }
+}

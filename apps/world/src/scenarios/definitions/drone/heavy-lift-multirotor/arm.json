@@ -1,0 +1,44 @@
+{
+  "form": "definition/1",
+  "name": "drone/heavy-lift-multirotor/arm",
+  "means": "Holds a pair of motors out. Folds back beside the body for the road, the front ones backwards, the rear ones forwards and just below them. A lever at its root locks it.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Carbon tube, aluminium hinge",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the stated 42.5 kg without batteries.",
+        "made": "agent"
+      }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 4,
+      "unit": "count",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the stated 42.5 kg without batteries.",
+        "made": "agent"
+      }
+    },
+    "mass": { "means": "Mass", "is": 1.5, "unit": "kg", "known": { "class": "assumed", "evidence": "With hinge and lock.", "made": "agent", "range": 0.4 } },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 660,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "1.5 kg over the 2.3 l its closed shape holds as drawn.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the stated 42.5 kg without batteries.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Arm" } }
+}

@@ -1,0 +1,19 @@
+{
+  "form": "definition/1",
+  "name": "harbour/toll-gantry/supports",
+  "means": "At each end the beam lies on the middle of a short cross beam, which stands on two legs. Two legs one behind the other keep the gantry from tipping along the road in the wind.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel, hot-dip galvanised",
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named. No drawing of such a gantry was found.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named. No drawing of such a gantry was found.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Legs and cross beams" } }
+}

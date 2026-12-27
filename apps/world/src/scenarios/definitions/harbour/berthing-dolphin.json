@@ -1,0 +1,108 @@
+{
+  "form": "definition/1",
+  "name": "harbour/berthing-dolphin",
+  "means": "Stands in the water off the end of a quay and gives a ferry something to lie against and moor to where the quay is shorter than the ship. It takes the push of the ship through fenders into its piles. People walk out to it for mooring and inspection.",
+  "properties": {
+    "make": {
+      "means": "Make",
+      "is": "Grovberg",
+      "known": { "class": "decided", "evidence": "A fictional make and model that stands in for the real ones.", "made": "agent" }
+    },
+    "model": {
+      "means": "Model",
+      "is": "DALB 8",
+      "known": {
+        "class": "decided",
+        "evidence": "DALB from Norwegian dykdalb, a dolphin; 8 is the cap's length in metres. A fictional make and model that stands in for the real ones.",
+        "made": "agent"
+      }
+    },
+    "drawn": {
+      "means": "What is drawn",
+      "is": "Cap, piles, fender panels on both long sides, a double bollard, railings, a ladder, a red light, and one walkway. The piles are drawn to 7.5 m under the sea, about where the sea floor lies at the outer of the two mapped ones (7.3 m, [5]), not into it. Water, power and cables are not drawn.",
+      "known": { "class": "decided", "evidence": "The scope of the component.", "made": "agent" }
+    },
+    "cap-size": {
+      "means": "Cap, along the walkway and across",
+      "is": [8, 7],
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "Scaled from the map [1]: the inner of two; the outer is about 10 by 9 m, as the drawn one at another port is [2].",
+        "made": "agent",
+        "range": 0.5
+      }
+    },
+    "cap-thick": { "means": "Cap, thick", "is": 1, "unit": "m", "known": { "class": "document", "evidence": "[2] Section of the dolphin.", "made": "agent" } },
+    "cap-top": {
+      "means": "Top of the cap over mean sea level",
+      "is": 3.5,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "The height model at the middle of the two mapped dolphins: 3.56 and 3.49 m [5]. The drawn one stands at 2.0 m [2].",
+        "made": "agent",
+        "range": 0.3
+      }
+    },
+    "fender-line": {
+      "means": "Fenders' face from the middle of the cap, on either side",
+      "is": 4.1,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Ours: 0.6 m out from the cap. The drawing has 1.25 m [2].", "made": "agent", "range": 0.1 }
+    },
+    "fender-top": {
+      "means": "Top of the fender panels over mean sea level",
+      "is": 4.5,
+      "unit": "m",
+      "known": {
+        "class": "assumed",
+        "evidence": "Ours: as at the ferry berth of this library, for the same ferry. The drawn ones reach from 0.8 to 5.6 m [2].",
+        "made": "agent",
+        "range": 0.1
+      }
+    },
+    "pile-count": { "means": "Piles", "is": 6, "unit": "count", "known": { "class": "document", "evidence": "[2] Two rows of three.", "made": "agent" } },
+    "pile-diameter": { "means": "Steel pipe piles, across", "is": 1.2, "unit": "m", "known": { "class": "document", "evidence": "[2] With a wall of 30 mm.", "made": "agent" } },
+    "pile-wall": { "means": "Wall of a pile", "is": 30, "unit": "mm", "known": { "class": "document", "evidence": "[2] In the drawing's section.", "made": "agent" } },
+    "bollard-pull": { "means": "Pull the double bollard is made for", "is": 981, "unit": "kN", "known": { "class": "document", "evidence": "[2] 100 t.", "made": "agent" } },
+    "walkway-length": {
+      "means": "Walkway, from its feet on the cap to its far end",
+      "is": 23.3,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "The map has 22.1 m from this cap's edge to the wall, and 20.6 m to another such cap [1]; with 0.6 m on this cap and 0.6 m on the wall.",
+        "made": "agent",
+        "range": 1.5
+      }
+    },
+    "walkway-width": {
+      "means": "Walkway, between its girders",
+      "is": 1.4,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "Seen from above, 1.3 to 1.6 m [3]. The drawing's port asks for 1.5 m at least [2].", "made": "agent", "range": 0.15 }
+    },
+    "cap-mass": {
+      "means": "Weight of the concrete",
+      "is": 184,
+      "unit": "t",
+      "known": { "class": "computed", "evidence": "73.4 m3 at 2,500 kg/m3.", "made": "agent", "range": 10 }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Berthing dolphin" } },
+  "contains": {
+    "piles": { "of": "harbour/berthing-dolphin/piles" },
+    "cap": { "of": "harbour/berthing-dolphin/cap" },
+    "fender-panels": { "of": "harbour/berthing-dolphin/fender-panels" },
+    "bollard": { "of": "harbour/berthing-dolphin/bollard" },
+    "railing": { "of": "harbour/berthing-dolphin/railing" },
+    "rescue-ladder": { "of": "harbour/berthing-dolphin/rescue-ladder" },
+    "marker-light": { "of": "harbour/berthing-dolphin/marker-light" },
+    "marker-lamp": { "of": "harbour/berthing-dolphin/marker-lamp" },
+    "walkway": { "of": "harbour/berthing-dolphin/walkway" },
+    "walkway-deck": { "of": "harbour/berthing-dolphin/walkway-deck" },
+    "walkway-feet": { "of": "harbour/berthing-dolphin/walkway-feet" },
+    "walkway-steps": { "of": "harbour/berthing-dolphin/walkway-steps" }
+  }
+}

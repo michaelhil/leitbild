@@ -1,0 +1,339 @@
+{
+  "form": "definition/1",
+  "name": "pwr/turbine-driven-feedwater-pump",
+  "means": "Brings water to the steam generators when the normal feedwater has stopped, so that the heat of the shut down reactor has somewhere to go. It needs no mains power: a small turbine turns it, with steam from the same generators that it feeds. It belongs to a pressurized water reactor with four steam generators and 3,400 MW of heat. With its steam valves it is as long as a small car.",
+  "properties": {
+    "how-it-turns": {
+      "means": "How it works",
+      "is": "Ten jets of steam hit pockets cut in the rim of one solid wheel. Each jet turns round in a pocket, turns round again in a chamber of the ring that stands still, and hits the wheel once more, up to five times. Then the steam leaves to the open air. On the same line of shafts six impellers lift the water, one after the other.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "cold-line": {
+      "means": "What went wrong at real plants",
+      "is": "A steam line that has been cold for long holds water. At the start the water reaches the wheel before the steam does. The wheel hardly turns, the governor asks for more and opens its valve fully. Then the water is gone, full steam comes, and the governor shuts too late. The wheel runs too fast, and the trip valve, which is there for just that, falls shut. At one plant this stayed unexplained for weeks, because the second try worked: the first one had blown the line dry.",
+      "known": { "class": "document", "evidence": "[7] The same in [8]; the mechanism in words in the supplement of [6].", "made": "agent" }
+    },
+    "real-and-ours": {
+      "means": "What is real here and what is ours",
+      "is": "A fictional machine, for understanding, not for work on a real one. Flow, head, speed, power, wheel, nozzles and trips are published. All outside sizes, the inside of the pump, the governor's lever and all weights are our own: no open source shows them for a machine of this size.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "length": {
+      "means": "Length of all that is shown",
+      "is": 3610,
+      "unit": "mm",
+      "known": { "class": "decided", "evidence": "Own: from the cut end of the steam pipe to the end of the return pipe.", "made": "agent", "range": 100 }
+    },
+    "shaft-height": {
+      "means": "Middle of the shaft above the floor",
+      "is": 900,
+      "unit": "mm",
+      "known": { "class": "decided", "evidence": "Own; the same as at the trip-and-throttle valve of this library.", "made": "agent" }
+    },
+    "wheel-diameter": { "means": "Turbine wheel", "is": 610, "unit": "mm", "known": { "class": "document", "evidence": "[10] 24 inches.", "made": "agent" } },
+    "wheel-gap": {
+      "means": "Gap between the wheel and the ring round it",
+      "is": 8,
+      "unit": "mm",
+      "limits": [3, 10],
+      "known": { "class": "decided", "evidence": "[13] about 1 cm or less.", "made": "agent" }
+    },
+    "impeller-diameter": {
+      "means": "Impellers of the pump",
+      "is": 240,
+      "unit": "mm",
+      "known": {
+        "class": "computed",
+        "evidence": "From the head of each and the speed: six impellers at 4,350 rpm, 54.7 m/s at the rim, add 138 m each.",
+        "made": "agent",
+        "range": 20
+      }
+    },
+    "rated-flow": {
+      "means": "Water it brings, rated",
+      "is": 55.2,
+      "unit": "kg/s",
+      "limits": [55, 57],
+      "known": {
+        "class": "decided",
+        "evidence": "As the plant simulation's pump. Published: 880 US gallons a minute, 55.5 l/s ([2]), and 900, 56.8 l/s ([1]).",
+        "made": "agent"
+      }
+    },
+    "rated-head": {
+      "means": "Pressure it adds at that flow",
+      "is": 8.1,
+      "unit": "MPa",
+      "limits": [8, 8.3],
+      "known": {
+        "class": "document",
+        "evidence": "[1] 2,714 feet. Others 2,696 and 2,730 feet ([3], [15]), and about 1,200 psi ([2]). The plant simulation's pump has 9.0 MPa.",
+        "made": "agent"
+      }
+    },
+    "shutoff-head": {
+      "means": "Pressure it adds when no water flows",
+      "is": 11,
+      "unit": "MPa",
+      "known": { "class": "document", "evidence": "[1] 1,590 psi gauge, 10.96 MPa, with the pressure in front of it. As the plant simulation's pump.", "made": "agent" }
+    },
+    "rated-speed": {
+      "means": "Speed, rated",
+      "is": 4350,
+      "unit": "rpm",
+      "known": { "class": "document", "evidence": "[1] Another four-loop plant has about 4,500 ([4]).", "made": "agent" }
+    },
+    "rated-power": {
+      "means": "Power the pump takes at the rated point",
+      "is": 671,
+      "unit": "kW",
+      "known": { "class": "document", "evidence": "[1] 900 horsepower. The turbine is rated for 1,100, 820 kW ([2]).", "made": "agent" }
+    },
+    "stages": {
+      "means": "Impellers, one after the other",
+      "is": 6,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Nobody states it plainly. Six fit the head at this speed.", "made": "agent" }
+    },
+    "nozzles": { "means": "Steam nozzles", "is": 10, "unit": "count", "known": { "class": "document", "evidence": "[10] Five low and five high.", "made": "agent" } },
+    "chambers": {
+      "means": "Reversing chambers behind each nozzle",
+      "is": 4,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[10] For a sister machine.", "made": "agent" }
+    },
+    "start-time": {
+      "means": "From the order to full speed, at most",
+      "is": 30,
+      "unit": "s",
+      "limits": [30, 90],
+      "known": {
+        "class": "decided",
+        "evidence": "As the plant simulation's pump. Published limits: rated flow within 60 s ([2]), 90 s in a test every three months ([4]).",
+        "made": "agent"
+      }
+    },
+    "smallest-flow": {
+      "means": "Least flow, so that the water does not heat up in the pump",
+      "is": 15.8,
+      "unit": "kg/s",
+      "known": { "class": "document", "evidence": "[15] 250 US gallons a minute, for a somewhat smaller pump.", "made": "agent" }
+    },
+    "tank-water": {
+      "means": "Water kept ready for it",
+      "is": 1060,
+      "unit": "m3",
+      "known": { "class": "document", "evidence": "[2] At least 280,000 US gallons.", "made": "agent" }
+    },
+    "tank-lasts": {
+      "means": "How long that water lasts at the rated flow",
+      "is": 5.3,
+      "unit": "h",
+      "known": { "class": "computed", "evidence": "The water kept ready over the rated flow.", "made": "agent" }
+    },
+    "steam-pressure": {
+      "means": "Steam pressure at the start, absolute",
+      "is": 7,
+      "unit": "MPa",
+      "limits": [0.8, 8.9],
+      "known": { "class": "decided", "evidence": "About as the plant simulation begins, 6.9. The turbine is built for 0.69 to 8.79 MPa gauge ([2]).", "made": "agent" }
+    },
+    "full-power-down-to": {
+      "means": "Steam pressure down to which it brings the full flow, absolute",
+      "is": 4.24,
+      "unit": "MPa",
+      "known": { "class": "document", "evidence": "[3] p. 91: 600 psi gauge, an estimate. It stops near 120 psi gauge, 0.93 MPa.", "made": "agent" }
+    },
+    "steam-flow": {
+      "means": "Steam it takes at the rated load",
+      "is": 3.9,
+      "unit": "kg/s",
+      "limits": [3, 5],
+      "known": { "class": "document", "evidence": "[17] 31,000 pounds an hour, at a three-loop plant. The run needs 3.1.", "made": "agent" }
+    },
+    "idle-speed": {
+      "means": "Speed the governor holds first, before it climbs",
+      "is": 1000,
+      "unit": "rpm",
+      "known": { "class": "document", "evidence": "[4] About 1,000.", "made": "agent" }
+    },
+    "electric-trip-speed": {
+      "means": "Speed at which the electric trip acts",
+      "is": 5003,
+      "unit": "rpm",
+      "limits": [4610, 5438],
+      "known": {
+        "class": "computed",
+        "evidence": "115 % ([5]), as at the trip-and-throttle valve of this library. Other plants have 106 % ([4]) and 125 % ([6]).",
+        "made": "agent"
+      }
+    },
+    "mechanical-trip-speed": {
+      "means": "Speed at which the mechanical trip acts",
+      "is": 5438,
+      "unit": "rpm",
+      "limits": [5438, 6525],
+      "known": { "class": "computed", "evidence": "125 % ([5]), as at the trip-and-throttle valve of this library. Others have 150 % ([6]).", "made": "agent" }
+    },
+    "governor-stroke": {
+      "means": "Stem of the governor valve that shows when it is fully open",
+      "is": 51,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[12] 2 inches. We take it for the whole stroke.", "made": "agent" }
+    },
+    "trip-valve-stroke": {
+      "means": "How far the trip valve opens",
+      "is": 45,
+      "unit": "mm",
+      "known": { "class": "assumed", "evidence": "As the trip-and-throttle valve of this library, whose stroke is our own.", "made": "agent", "range": 15 }
+    },
+    "spin": {
+      "means": "Moment of inertia of wheel and pump",
+      "is": 40,
+      "unit": "kg.m2",
+      "limits": [10, 45],
+      "known": {
+        "class": "assumed",
+        "evidence": "[9] pages 25 and 26: a computer model of a smaller machine of this kind takes 10 for the wheel and 30 for the pump. Neither is measured, and both are taken over here for a larger machine. What is drawn here has about 11: the wheel 9.6 and the rotor of the pump about 1.5, our own sums from the sizes drawn. The run takes 40, and its test shows that 12 ends in the same trip.",
+        "made": "agent"
+      }
+    },
+    "friction": { "means": "Friction of the bearings", "is": 10, "unit": "N.m", "known": { "class": "document", "evidence": "[9] A value of a model.", "made": "agent" } },
+    "oil-band": {
+      "means": "Good band of the oil level in a sight glass",
+      "is": 6,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[14] About a quarter of an inch, in a glass of about 3 inches.", "made": "agent" }
+    },
+    "oil-temperature": { "means": "Oil, at most", "is": 344, "unit": "K", "known": { "class": "document", "evidence": "[13] 160 °F, 71 °C.", "made": "agent" } },
+    "oil-settles": {
+      "means": "Time the governor's oil may need after a stop",
+      "is": 30,
+      "unit": "min",
+      "known": { "class": "document", "evidence": "[6] A start before that can end in an overspeed trip.", "made": "agent" }
+    },
+    "job-time": {
+      "means": "Time for the work at the machine in an operator test",
+      "is": 17,
+      "unit": "min",
+      "known": { "class": "document", "evidence": "[12] Time the test allows.", "made": "agent" }
+    },
+    "above-generator": {
+      "means": "How far above the generators' pressure the pump is held by hand",
+      "is": 0.35,
+      "unit": "MPa",
+      "limits": [0.35, 0.7],
+      "known": { "class": "document", "evidence": "[12] 50 to 100 psi.", "made": "agent" }
+    },
+    "example-pressure": {
+      "means": "Highest generator pressure in the example, gauge",
+      "is": 6.93,
+      "unit": "MPa(g)",
+      "known": { "class": "document", "evidence": "[12] 1,005 psi.", "made": "agent" }
+    },
+    "example-discharge": {
+      "means": "Discharge pressure at which water flows in the example, gauge",
+      "is": 7.45,
+      "unit": "MPa(g)",
+      "known": { "class": "document", "evidence": "[12] 1,080 psi.", "made": "agent" }
+    },
+    "before-linkage": {
+      "means": "Before a hand goes to the governor's lever, in this order",
+      "is": [
+        "Trip valve seen shut, shaft seen standing still",
+        "Breaker of the trip valve's motor open, locked and tagged",
+        "A second person stays at the trip valve and lets nobody touch it"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-opening": {
+      "means": "Before the trip valve is opened by hand, in this order",
+      "is": [
+        "Control room answers on the radio",
+        "Trip valve seen shut, shaft seen standing still",
+        "Normal control supply off, the other one on",
+        "Trip valve latched and its linkage reset, seen at the valve",
+        "Control room still cannot run the pump from its desk",
+        "Steam line blown dry, its drain shut",
+        "Stem of the governor valve shows two inches",
+        "Highest generator pressure known",
+        "Discharge gauge in view from the hand wheel",
+        "Nobody at the shaft, the lever or the exhaust"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-running": {
+      "means": "Before it is left ready to start, in this order",
+      "is": [
+        "Control room no longer needs the pump",
+        "Oil in both sight glasses in the good band",
+        "Governor's lever free, its valve open",
+        "Normal control supply on again",
+        "Trip valve latched and open, on its motor",
+        "Control room sees the trip lamp out"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "over-before-running": {
+      "means": "Must be over before it is left ready to start, in this order",
+      "is": [
+        "Breaker of the trip valve's motor open, locked and tagged",
+        "A second person stays at the trip valve and lets nobody touch it",
+        "Steam supply valves shut and tagged"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": { "means": "Mass of the machine", "sort": "number", "unit": "kg" },
+    "start-trace": { "means": "Speed against time in a real start", "sort": "text" },
+    "curve": { "means": "Full curve of the pump, more than three points", "sort": "text" }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Turbine-driven auxiliary feedwater pump" },
+    "pump": { "means": "Pump: run (Start), stop.", "sort": "text", "one of": ["run", "stop"] },
+    "steam as set": { "means": "Steam, MPa: high (7), middle (3), low (1).", "sort": "text", "one of": ["high", "middle", "low"] },
+    "feed as set": { "means": "Feed, kg/s: some (15), full (55).", "sort": "text", "one of": ["some", "full"] }
+  },
+  "variables": {
+    "speed": { "means": "Speed", "sort": "number", "unit": "rpm" },
+    "governor": { "means": "Governor valve open", "sort": "number", "unit": "mm" },
+    "water": { "means": "Water in the steam line", "sort": "number", "unit": "kg" },
+    "steam": { "means": "Steam to the wheel", "sort": "number", "unit": "kg/s" },
+    "trip": { "means": "Trip valve open", "sort": "number", "unit": "mm" },
+    "discharge": { "means": "Pressure the pump adds", "sort": "number", "unit": "MPa" },
+    "feed": { "means": "Water to the generators", "sort": "number", "unit": "kg/s" },
+    "beads": { "means": "Beads of water and steam", "sort": "number", "unit": "mm" },
+    "reaches": { "means": "What reaches the wheel", "sort": "number", "unit": "K" }
+  },
+  "contains": {
+    "steam-pipe": { "of": "pwr/turbine-driven-feedwater-pump/steam-pipe" },
+    "steam-drain": { "of": "pwr/turbine-driven-feedwater-pump/steam-drain" },
+    "drain-wheel": { "of": "pwr/turbine-driven-feedwater-pump/drain-wheel" },
+    "trip-valve": { "of": "pwr/turbine-driven-feedwater-pump/trip-valve" },
+    "trip-stem": { "of": "pwr/turbine-driven-feedwater-pump/trip-stem" },
+    "governor-valve": { "of": "pwr/turbine-driven-feedwater-pump/governor-valve" },
+    "governor-stem": { "of": "pwr/turbine-driven-feedwater-pump/governor-stem" },
+    "governor-lever": { "of": "pwr/turbine-driven-feedwater-pump/governor-lever" },
+    "governor-rod": { "of": "pwr/turbine-driven-feedwater-pump/governor-rod" },
+    "governor": { "of": "pwr/turbine-driven-feedwater-pump/governor" },
+    "turbine-casing-lower": { "of": "pwr/turbine-driven-feedwater-pump/turbine-casing-lower" },
+    "turbine-casing-upper": { "of": "pwr/turbine-driven-feedwater-pump/turbine-casing-upper" },
+    "turbine-bolts": { "of": "pwr/turbine-driven-feedwater-pump/turbine-bolts" },
+    "turbine-rotor": { "of": "pwr/turbine-driven-feedwater-pump/turbine-rotor" },
+    "turbine-bearing-housings": { "of": "pwr/turbine-driven-feedwater-pump/turbine-bearing-housings" },
+    "turbine-bearing-caps": { "of": "pwr/turbine-driven-feedwater-pump/turbine-bearing-caps" },
+    "turbine-oil-rings": { "of": "pwr/turbine-driven-feedwater-pump/turbine-oil-rings" },
+    "exhaust-pipe": { "of": "pwr/turbine-driven-feedwater-pump/exhaust-pipe" },
+    "coupling": { "of": "pwr/turbine-driven-feedwater-pump/coupling" },
+    "coupling-guard": { "of": "pwr/turbine-driven-feedwater-pump/coupling-guard" },
+    "pump-casing-lower": { "of": "pwr/turbine-driven-feedwater-pump/pump-casing-lower" },
+    "pump-casing-upper": { "of": "pwr/turbine-driven-feedwater-pump/pump-casing-upper" },
+    "pump-bolts": { "of": "pwr/turbine-driven-feedwater-pump/pump-bolts" },
+    "pump-rotor": { "of": "pwr/turbine-driven-feedwater-pump/pump-rotor" },
+    "pump-bearing-housings": { "of": "pwr/turbine-driven-feedwater-pump/pump-bearing-housings" },
+    "pump-bearing-caps": { "of": "pwr/turbine-driven-feedwater-pump/pump-bearing-caps" },
+    "discharge-gauge": { "of": "pwr/turbine-driven-feedwater-pump/discharge-gauge" },
+    "oil-cooler": { "of": "pwr/turbine-driven-feedwater-pump/oil-cooler" },
+    "return-line": { "of": "pwr/turbine-driven-feedwater-pump/return-line" },
+    "baseplate": { "of": "pwr/turbine-driven-feedwater-pump/baseplate" }
+  }
+}

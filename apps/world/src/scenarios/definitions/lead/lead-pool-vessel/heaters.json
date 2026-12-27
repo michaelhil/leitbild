@@ -1,0 +1,27 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-pool-vessel/heaters",
+  "means": "Five more. The one across the vessel stands in the cut and is drawn open too. Five are enough to hold the lead warm on the coldest day.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 3450,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent", "range": 860 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 3480,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Partly drawn as closed bodies.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "The other lead heaters" } }
+}

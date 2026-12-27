@@ -1,0 +1,10 @@
+{
+  "form": "definition/1",
+  "name": "pwr/turbine-driven-feedwater-pump/governor-valve",
+  "means": "Lets through as much steam as the governor asks for. The steam comes in from the side, goes down through the seat and on to the turbine.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Cast steel", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Governor valve" } }
+}

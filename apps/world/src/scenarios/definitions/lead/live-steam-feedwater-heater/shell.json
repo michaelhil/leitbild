@@ -1,0 +1,44 @@
+{
+  "form": "definition/1",
+  "name": "lead/live-steam-feedwater-heater/shell",
+  "means": "Holds the steam round the tubes. Its short pipes are for steam and gas on top and for the condensed water below. It is welded to the tube plate. To see the tubes one has to cut that weld and draw the shell off to the end. In service it lies under 0.2 m of insulation, which is not drawn.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Low-alloy chromium steel: our choice",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 14600,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent", "range": 1400 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["foot-bolts", "relief-valve"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "leaves-open": {
+      "means": "Leaves an opening when it is out",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": [
+        "Feedwater, steam and drain shut, locked and tagged",
+        "Both sides proved empty: no steam, no water, no pressure",
+        "Tubes carried on blocks before the weld is cut"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Shell" } }
+}

@@ -1,0 +1,39 @@
+{
+  "form": "definition/1",
+  "name": "drone/long-endurance-aircraft/engine",
+  "means": "Four cylinders and a turbo, in the closed rear of the body. It breathes through two inlets low on its cheeks; the exhaust leaves on the right. When it stops there is half an hour to find a field.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Aluminium and steel",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine, and for camera ball and radar in search results; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 205,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "186 kg dry for the published diesel [15]; coolers, inlets and exhaust 19, our view.", "made": "agent", "range": 20 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1750,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "205 kg over the 117.2 l its closed shape holds as drawn.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine, and for camera ball and radar in search results; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Engine" } }
+}

@@ -1,0 +1,36 @@
+{
+  "form": "definition/1",
+  "name": "pwr/safety-injection-accumulator/check-studs",
+  "means": "Press the cover on its gasket. Drawn as they come out; in a real valve the nuts come off and the studs may stay.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Alloy steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "count": { "means": "How many there are", "is": 12, "unit": "count", "known": { "class": "assumed", "evidence": "Own choice for this model.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 2.5,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "One with its nut, from the sizes drawn.", "made": "agent", "range": 1 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": [
+        "Isolation valve shut",
+        "Valves that could refill the loop or the tank shut, locked and tagged",
+        "Pipe empty, shown at both test connections",
+        "Air measured, enough oxygen"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Check valve, studs with their nuts" } }
+}

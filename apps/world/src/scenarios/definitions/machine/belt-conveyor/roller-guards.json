@@ -1,0 +1,10 @@
+{
+  "form": "definition/1",
+  "name": "machine/belt-conveyor/roller-guards",
+  "means": "Keep hands from the place where the belt runs onto a return roller, wherever one can be reached from the ground.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel mesh", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Roller guards" } }
+}

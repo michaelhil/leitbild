@@ -1,0 +1,57 @@
+{
+  "form": "definition/1",
+  "name": "harbour/open-motor-boat/hull",
+  "means": "The outer shell: a V bottom that lifts the boat onto the plane, a hard chine that throws the water aside, the transom that carries the engine, and a bathing platform on each side of it.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Glass-fibre laminate",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 400,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent",
+        "range": 80
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 787,
+      "unit": "kg/m3",
+      "known": {
+        "class": "computed",
+        "evidence": "400 kg over the 508 l its closed shapes hold: the shell is drawn thicker than its laminate and the platforms full; stiffeners are weighed with it.",
+        "made": "agent"
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "No water in the bilge; the drain plug in.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Hull" } }
+}

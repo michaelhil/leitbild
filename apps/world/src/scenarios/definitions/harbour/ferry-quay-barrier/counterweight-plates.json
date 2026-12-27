@@ -1,0 +1,50 @@
+{
+  "form": "definition/1",
+  "name": "harbour/ferry-quay-barrier/counterweight-plates",
+  "means": "Balance the arm, so that a small motor lifts it. Six side by side on the lever's pin, held by a nut and a lock nut, in the middle of the box; each can be lifted by one person, and all come off towards the door.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel plate, 300 x 300 x 30 mm",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 21,
+      "unit": "kg",
+      "known": {
+        "class": "decided",
+        "evidence": "Ours. Makers' plates weigh 17 to 29 kg each ([8] p. 4, [9] p. 48). [1] p. 26 says only: a gear motor with counterweight.",
+        "made": "agent",
+        "range": 2
+      }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 6,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["door"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Arm down, standing on its leg", "Motor's supply off and locked", "Lever blocked"],
+      "known": {
+        "class": "assumed",
+        "evidence": "Ours, for looking at how it is built, not an order of work: with the arm on its leg and the lever blocked, nothing moves when the plates come off. With the arm upright it would fall as they do.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Counterweight plates" } }
+}

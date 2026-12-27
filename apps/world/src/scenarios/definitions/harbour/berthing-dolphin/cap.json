@@ -1,0 +1,24 @@
+{
+  "form": "definition/1",
+  "name": "harbour/berthing-dolphin/cap",
+  "means": "One block of concrete that ties the piles together, so that they take the push as one. Walls under both long sides carry the fenders.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Reinforced concrete",
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named.", "made": "agent" }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Kerb whole and yellow; nothing left lying on the cap.",
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Cap" } }
+}

@@ -1,0 +1,15 @@
+{
+  "form": "definition/1",
+  "name": "machine/belt-conveyor/carrying-rollers",
+  "means": "Three in a row bend the belt into a trough. They have no drive: the belt turns them.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Carrying rollers" } }
+}

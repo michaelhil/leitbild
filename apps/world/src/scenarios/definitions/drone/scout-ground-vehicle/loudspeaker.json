@@ -1,0 +1,44 @@
+{
+  "form": "definition/1",
+  "name": "drone/scout-ground-vehicle/loudspeaker",
+  "means": "Speaks with people it finds, and lets the operator hear.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Plastic",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give 320 kg.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 2,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give 320 kg.",
+        "made": "agent",
+        "range": 0.6
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1450,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "2 kg over the 1.4 l its closed shape holds as drawn.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give 320 kg.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Loudspeaker and microphone" } }
+}

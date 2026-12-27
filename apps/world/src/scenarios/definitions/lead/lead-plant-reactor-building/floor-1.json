@@ -1,0 +1,15 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-plant-reactor-building/floor-1",
+  "means": "The outer vessel ends one metre above it, so that a person can look at it from below with a lamp and a camera.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Concrete", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Pit floor" } }
+}

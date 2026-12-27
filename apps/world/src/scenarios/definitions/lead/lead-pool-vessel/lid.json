@@ -1,0 +1,31 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-pool-vessel/lid",
+  "means": "A hollow box of 50 mm plates with 33 openings. Without lead everything hangs from it, about 140 t with the machines; in the lead much of that pushes upwards instead. Once it is on, it is not lifted again. It has to have one temperature: otherwise it bends, and swings the pumps against the wall.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Carbon steel: our choice",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 22800,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent", "range": 1800 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 7850,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Steel. The insulation under it is a part of its own.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Lid" } }
+}

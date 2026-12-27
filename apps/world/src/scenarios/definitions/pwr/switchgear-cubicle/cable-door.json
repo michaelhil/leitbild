@@ -1,0 +1,26 @@
+{
+  "form": "definition/1",
+  "name": "pwr/switchgear-cubicle/cable-door",
+  "means": "Opens only when the earthing switch has tied the cables to earth.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel sheet, painted", "known": { "class": "document", "evidence": "[1] p. 1/4.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 16,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "2 mm sheet with its channels 11 kg; the rest is the rods and bolts of its locks.", "made": "agent", "range": 6 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Breaker in the test position, its crank hole locked and tagged", "Earthing switch closed, locked and tagged"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Door of the cable room" } }
+}

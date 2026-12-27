@@ -1,0 +1,30 @@
+{
+  "form": "definition/1",
+  "name": "pwr/vital-battery/cell",
+  "means": "Stores electricity as a change in its plates and acid, and gives it back at about 2 volts.",
+  "of": "pwr/battery-cell",
+  "properties": {
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["cell-connectors", "back-row-rails", "foam-at-cell"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": [
+        "Another battery carries the loads",
+        "Battery switch open and locked",
+        "Front posts under boards",
+        "Two belts flat in their bays, cell hangs level",
+        "Nobody in the path of the cell"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-refitting": {
+      "means": "Before it goes back",
+      "is": ["New cell charged and checked"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Cell to be replaced" } }
+}

@@ -1,0 +1,20 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-oxygen-station/sensor-tip",
+  "means": "A tube of zirconia, shut at its foot, as thick as a finger. Oxygen can creep through it, electrons cannot: that makes the voltage. Inside lies bismuth with its oxide, and a wire of molybdenum stands in it. Ceramic breaks like a cup: a knock, or a jump from cold to hot, is enough.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Zirconia with a little yttria, bismuth, molybdenum",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 0.03, "unit": "kg", "known": { "class": "computed", "evidence": "From the sizes drawn.", "made": "agent" } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Ceramic foot of the sensor" } }
+}

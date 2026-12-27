@@ -1,0 +1,253 @@
+{
+  "form": "definition/1",
+  "name": "pwr/vital-battery",
+  "means": "Keeps instruments, controls and breakers alive when every other supply is gone. How long it lasts decides how long a blackout can be endured. Many plants have such a machine; this one is sized for a pressurized water reactor with four loops and 3,400 MW of heat.",
+  "properties": {
+    "length": {
+      "means": "Length of a rack",
+      "is": 3.75,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "15 cells of 235 mm ([2] p. 2) with 9.5 mm between them ([5] p. 4) are 3.66 m; the rails under and beside them end with the rails across the two ends.",
+        "made": "agent",
+        "range": 0.1
+      }
+    },
+    "depth": {
+      "means": "Depth of a rack",
+      "is": 1.11,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "Two rows of cells 368 mm wide ([2] p. 2) between three uprights, laid out after the drawings in [5] p. 6 and 24; no maker's drawing with sizes was found.",
+        "made": "agent",
+        "range": 0.08
+      }
+    },
+    "height": {
+      "means": "Height to the top of the back posts",
+      "is": 1.07,
+      "unit": "m",
+      "known": {
+        "class": "decided",
+        "evidence": "Below the usual limit of 1.2 m from the floor to the top of the upper jars ([6] p. 11).",
+        "made": "agent",
+        "range": 0.08
+      }
+    },
+    "aisle": {
+      "means": "Aisle between the racks",
+      "is": 1.2,
+      "unit": "m",
+      "known": {
+        "class": "decided",
+        "evidence": "Our own choice. Whether a lifting truck that carries a cell stands and turns in it is not checked against any truck. No published least width was found.",
+        "made": "agent",
+        "range": 0.2
+      }
+    },
+    "mass": {
+      "means": "Mass, both racks with cells",
+      "is": 9.2,
+      "unit": "t",
+      "known": { "class": "computed", "evidence": "60 cells of 137 kg ([2] p. 2), two racks and the copper.", "made": "agent", "range": 0.3 }
+    },
+    "cells": {
+      "means": "Cells, one after the other",
+      "is": 60,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[3] p. 6: 60 cells, as typically used in nuclear power plants.", "made": "agent" }
+    },
+    "nominal-voltage": {
+      "means": "Nominal voltage",
+      "is": 125,
+      "unit": "V",
+      "known": { "class": "document", "evidence": "[4] p. 10: a 125 V plant with 60 cells.", "made": "agent" }
+    },
+    "float-voltage": {
+      "means": "Voltage while kept charged",
+      "is": 135,
+      "unit": "V",
+      "known": { "class": "document", "evidence": "[4] p. 10: 60 cells at 2.25 V.", "made": "agent", "range": 1.5 }
+    },
+    "end-voltage": {
+      "means": "Voltage at which it counts as empty",
+      "is": 105,
+      "unit": "V",
+      "known": { "class": "computed", "evidence": "60 times 1.75 V, where the published tests stop ([1] p. 5).", "made": "agent" }
+    },
+    "rated-charge": {
+      "means": "Charge it gives in 8 hours",
+      "is": 1496,
+      "unit": "A.h",
+      "known": { "class": "document", "evidence": "[2] p. 2 and [1] p. 1; measured 1,490 ([1] p. 14). In a row the charge is that of one cell.", "made": "agent" }
+    },
+    "rated-current": { "means": "Current for 8 hours", "is": 187, "unit": "A", "known": { "class": "document", "evidence": "[2] p. 3 and [1] p. 5.", "made": "agent" } },
+    "energy": {
+      "means": "Energy it gives in 8 hours",
+      "is": 173,
+      "unit": "kWh",
+      "known": {
+        "class": "computed",
+        "evidence": "1,490 Ah at a mean of 1.93 V in each of 60 cells; the mean is our own estimate for this current.",
+        "made": "agent",
+        "range": 5
+      }
+    },
+    "energy-slow": {
+      "means": "Energy it gives in 48 hours",
+      "is": 232,
+      "unit": "kWh",
+      "known": {
+        "class": "computed",
+        "evidence": "1,984 Ah ([1] p. 14) at the mean voltage of the measured curve ([1] p. 16). The slower, the more it gives.",
+        "made": "agent",
+        "range": 7
+      }
+    },
+    "load-current": {
+      "means": "Load in a blackout, before and after loads are switched off",
+      "is": [112, 38],
+      "unit": "A",
+      "known": { "class": "document", "evidence": "[1] p. 9 and 52, run 14: the loads of one pressurized water reactor, scaled to this size of cell.", "made": "agent" }
+    },
+    "load-time": { "means": "When each of these loads begins", "is": [0, 2], "unit": "h", "known": { "class": "document", "evidence": "[1] p. 9 and 52.", "made": "agent" } },
+    "blackout-time": {
+      "means": "How long it lasts then",
+      "is": 47.7,
+      "unit": "h",
+      "known": {
+        "class": "document",
+        "evidence": "[1] p. 52, measured on a new battery at 25 °C; 42 to 45 h were expected. The plant these loads come from planned with 29 h ([1] p. 35).",
+        "made": "agent",
+        "range": 1.5
+      }
+    },
+    "blackout-time-planned": {
+      "means": "How long the plant these loads come from planned it to last",
+      "is": 29,
+      "unit": "h",
+      "known": {
+        "class": "document",
+        "evidence": "[1] p. 35: the plant's own sizing by IEEE 485 with these loads, ageing 1.25, 60 °F (16 °C), 1.78 V a cell.",
+        "made": "agent"
+      }
+    },
+    "blackout-time-unshed": {
+      "means": "How long it lasts if nothing is switched off",
+      "is": 14.9,
+      "unit": "h",
+      "known": { "class": "computed", "evidence": "112 A all the time, between the measured runs at 135 and 73 A ([1] p. 14).", "made": "agent", "range": 1.5 }
+    },
+    "short-circuit-current": {
+      "means": "Current if a tool joins two posts",
+      "is": 11.7,
+      "unit": "kA",
+      "known": { "class": "computed", "evidence": "From the one-minute currents of the cell ([2] p. 3 and 4).", "made": "agent", "range": 2.5 }
+    },
+    "room-temperature": {
+      "means": "Temperature of the room",
+      "is": 298,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "25 °C: the ratings of [2] are for it.", "made": "agent", "range": 2 }
+    },
+    "hydrogen-highest": {
+      "means": "Most hydrogen allowed in the room's air",
+      "is": 0.8,
+      "unit": "%",
+      "known": { "class": "document", "evidence": "[7] p. 6: a fifth of the 4 % that can explode.", "made": "agent" }
+    },
+    "life": { "means": "Expected life", "is": 20, "unit": "y", "known": { "class": "document", "evidence": "[2] p. 2.", "made": "agent" } },
+    "post-height-front": {
+      "means": "Height of the posts, front row",
+      "is": 0.77,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "A cell of 572 mm ([2] p. 2) on rails 0.20 m above the floor.", "made": "agent", "range": 0.05 }
+    },
+    "post-height-back": {
+      "means": "Height of the posts, back row",
+      "is": 1.07,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "A cell of 572 mm on rails 0.50 m above the floor.", "made": "agent", "range": 0.08 }
+    },
+    "reach-back-posts": {
+      "means": "Reach to the near and far posts of a back cell, from the front of the rack",
+      "is": [0.73, 0.9],
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "Sum of the rack's layout; over the front row's posts, 0.77 m above the floor.", "made": "agent" }
+    },
+    "voltage-between-rows": {
+      "means": "Voltage between a front cell and the back cell behind it, from one end of the rack to the other",
+      "is": [4, 62],
+      "unit": "V",
+      "known": { "class": "computed", "evidence": "2 to 30 cells of 2.06 V lie between them, also when the battery is switched off.", "made": "agent" }
+    },
+    "pull-on-spanner": {
+      "means": "Pull on the torque wrench",
+      "is": 93,
+      "unit": "N",
+      "known": {
+        "class": "assumed",
+        "evidence": "An assumed 14 N·m on an insulated wrench of 150 mm; no source for the torque was found.",
+        "made": "agent",
+        "range": 20
+      }
+    },
+    "push-on-cell": {
+      "means": "Push to slide a cell on its rails",
+      "is": 400,
+      "unit": "N",
+      "known": {
+        "class": "computed",
+        "evidence": "1,344 N of weight, with friction of 0.3 on greased plastic, which is assumed. Pushed at the corners, where the jar is stiff.",
+        "made": "agent",
+        "range": 150
+      }
+    },
+    "before-running": {
+      "means": "Before it is switched on again, in this order",
+      "is": [
+        "Bolted contacts tight and their resistance measured",
+        "Whole battery measured, no cell reversed",
+        "Voltage of the battery matches the supply's",
+        "Charged until the current is steady, every cell's voltage read"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "over-before-running": {
+      "means": "Must be over before it is in service again, in this order",
+      "is": ["Front posts under boards", "Battery switch open and locked", "Another battery carries the loads"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "rack-mass-published": { "means": "Mass of such a rack, from its maker", "sort": "number", "unit": "kg" },
+    "bolt-torque": { "means": "Tightening torque of the connector bolts", "sort": "number", "unit": "N.m" },
+    "room-size": { "means": "Size of the battery room", "sort": "text" }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Vital battery" },
+    "loads": { "means": "Loads: all, needed, none.", "sort": "text", "one of": ["all", "needed", "none"] }
+  },
+  "variables": {
+    "voltage": { "means": "Battery voltage", "sort": "number", "unit": "V" },
+    "current": { "means": "Current", "sort": "number", "unit": "A" },
+    "left": { "means": "Charge left at this load", "sort": "number", "unit": "A.h" },
+    "density": { "means": "Density of the acid", "sort": "number", "unit": "kg/m3" },
+    "all": { "means": "Lasts with all loads", "sort": "number", "unit": "h" },
+    "needed": { "means": "Lasts with the needed loads", "sort": "number", "unit": "h" }
+  },
+  "contains": {
+    "cell": { "of": "pwr/vital-battery/cell" },
+    "other-cells": { "of": "pwr/vital-battery/other-cells" },
+    "cell-connectors": { "of": "pwr/vital-battery/cell-connectors" },
+    "other-connectors": { "of": "pwr/vital-battery/other-connectors" },
+    "row-cables": { "of": "pwr/vital-battery/row-cables" },
+    "terminal-plates": { "of": "pwr/vital-battery/terminal-plates" },
+    "cover-at-cell": { "of": "pwr/vital-battery/cover-at-cell" },
+    "post-covers": { "of": "pwr/vital-battery/post-covers" },
+    "racks": { "of": "pwr/vital-battery/racks" },
+    "back-row-rails": { "of": "pwr/vital-battery/back-row-rails" },
+    "foam-at-cell": { "of": "pwr/vital-battery/foam-at-cell" },
+    "foam-spacers": { "of": "pwr/vital-battery/foam-spacers" }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "form": "definition/1",
+  "name": "harbour/toll-gantry/tag-readers",
+  "means": "One over each lane. It sends a radio signal down to the lane, and hears the answer of the tag behind a car's windscreen. That the flat units on the beam are these is our reading of them.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Plastic housing over an antenna",
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named. No drawing of such a gantry was found.", "made": "agent" }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 3,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named. No drawing of such a gantry was found.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named. No drawing of such a gantry was found.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Tag readers" } }
+}

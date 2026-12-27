@@ -1,0 +1,34 @@
+{
+  "form": "definition/1",
+  "name": "drone/supply-ground-vehicle/side-boards",
+  "means": "Up, they keep boxes on and guide a pallet or a stretcher. Let down, they hang beside the deck, and it is open on three sides.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Folded aluminium sheet",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give 1,300 kg.",
+        "made": "agent"
+      }
+    },
+    "mass": { "means": "Mass", "is": 20, "unit": "kg", "known": { "class": "assumed", "evidence": "All three: 8, 8 and 4.", "made": "agent", "range": 5 } },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 6090,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "20 kg over the 3.3 l its closed shape holds as drawn.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give 1,300 kg.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Side boards and tailboard" } }
+}

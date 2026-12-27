@@ -1,0 +1,31 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-shutdown-rods/heavy-rod",
+  "means": "Eighteen pins of a dense boride of tungsten round the stem, 1.3 m long, as long as the core. In air they weigh as much as two people. In lead 4 kg are left.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Boride of tungsten in steel tubes: our choice, after [1]",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 139,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "13 litres of 10,700 kg/m³, with its end plates.", "made": "agent", "range": 7 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 10700,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "[1]; the thin steel tubes are counted with it.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Heavy rod: absorber" } }
+}

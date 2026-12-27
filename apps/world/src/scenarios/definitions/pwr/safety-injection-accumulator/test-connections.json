@@ -1,0 +1,20 @@
+{
+  "form": "definition/1",
+  "name": "pwr/safety-injection-accumulator/test-connections",
+  "means": "A small pipe behind each check valve, seen from the loop, with a cap on it. If a check valve lets water back, it comes out here and is measured. In an outage the pipe is drained here.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Stainless steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "count": { "means": "How many there are", "is": 2, "unit": "count", "known": { "class": "assumed", "evidence": "One for each check valve.", "made": "agent" } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Test connections" } }
+}

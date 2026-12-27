@@ -1,0 +1,58 @@
+{
+  "form": "definition/1",
+  "name": "drone/supply-ground-vehicle/battery-pack",
+  "means": "Three of 10 kWh side by side in the stern. A hatch folds down, and each slides out to the rear on rollers. Two people to a pack.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Lithium cells in an aluminium box",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give 1,300 kg.",
+        "made": "agent"
+      }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 3,
+      "unit": "count",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give 1,300 kg.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 65,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "10 kWh at 6.5 kg for each; real ones 6.2 [6] and 6.8 kg [2].", "made": "agent", "range": 8 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1380,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "65 kg over the 47.0 l its closed shape holds as drawn.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give 1,300 kg.",
+        "made": "agent"
+      }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Main switch off", "Rear hatch down, plug out, two people at the pack"],
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give 1,300 kg.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Battery pack" } }
+}

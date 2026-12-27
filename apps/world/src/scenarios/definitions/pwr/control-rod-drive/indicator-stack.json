@@ -1,0 +1,35 @@
+{
+  "form": "definition/1",
+  "name": "pwr/control-rod-drive/indicator-stack",
+  "means": "Feel through the steel tube how far up the drive rod reaches. One coil stands for six steps. A real one has 42 coils on 4 m, three more than the 39 that the way of the rod needs; two pieces of it are drawn.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Copper coils on a tube of stainless steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 100,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "Own sum: 42 coils and 4 m of tube, whole, of the sizes drawn here.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["cables"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Way up free, lifting gear checked"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Coils of the position indicator" } }
+}

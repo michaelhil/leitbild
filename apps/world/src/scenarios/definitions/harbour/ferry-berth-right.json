@@ -1,0 +1,18 @@
+{
+  "form": "definition/1",
+  "name": "harbour/ferry-berth-right",
+  "means": "Lets cars, lorries and people cross between the land and the deck of a car ferry at any tide. The bridge hangs in its cylinders until the ferry has pushed into the berth, is lowered onto the ferry, and then floats with it.",
+  "of": "harbour/ferry-berth",
+  "properties": {
+    "model": {
+      "means": "Model",
+      "is": "KAI 18 R",
+      "known": {
+        "class": "decided",
+        "evidence": "The KAI 18 with its quay on the right, seen towards land. A fictional make and model that stands in for the real ones.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Ferry berth, quay on the right" } }
+}

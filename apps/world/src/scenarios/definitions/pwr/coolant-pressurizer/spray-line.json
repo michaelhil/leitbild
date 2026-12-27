@@ -1,0 +1,19 @@
+{
+  "form": "definition/1",
+  "name": "pwr/coolant-pressurizer/spray-line",
+  "means": "Brings water from the cold side of two loops; the pressure of the coolant pumps drives it, so without them there is no such spray. Its dip before the nozzle stays full of water and keeps the steam out. The two spray valves stand further back and are not drawn.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Stainless steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Spray line" } }
+}

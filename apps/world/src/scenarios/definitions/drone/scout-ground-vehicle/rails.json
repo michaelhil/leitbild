@@ -1,0 +1,44 @@
+{
+  "form": "definition/1",
+  "name": "drone/scout-ground-vehicle/rails",
+  "means": "Tubes along both sides of the deck to tie a load to and to lift by, two white lamps in front, two red ones behind, an eye for a rope at each end.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel tube, rubber blocks",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give 320 kg.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 7,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "The tubes as drawn, solid, 6.6 kg; the lamps with their leads the rest. The brackets they are screwed to count with the hull.",
+        "made": "agent",
+        "range": 2
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 8330,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "7 kg over the 0.84 l that is drawn.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give 320 kg.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Rails, lamps and tow eyes" } }
+}

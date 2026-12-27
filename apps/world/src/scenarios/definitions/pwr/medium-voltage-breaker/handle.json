@@ -1,0 +1,15 @@
+{
+  "form": "definition/1",
+  "name": "pwr/medium-voltage-breaker/handle",
+  "means": "Its other end is the catch that holds the front bar in the cubicle. Both handles slid inwards free the truck.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel, zinc-plated",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 0.4, "unit": "kg", "known": { "class": "assumed", "evidence": "One handle with its catch.", "made": "agent", "range": 0.2 } }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Handle with its catch" } }
+}

@@ -1,0 +1,37 @@
+{
+  "form": "definition/1",
+  "name": "pwr/valve-actuator/limit-switch",
+  "means": "Counts the turns of the worm shaft, by motor or by hand. Stops the motor at open and sends open and shut to the control room.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Gear frame with four drums and 16 contacts", "known": { "class": "document", "evidence": "[3] p. 6.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 3,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent", "range": 1 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 4500,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Own judgement for gears and contacts in moulded plastic, taken together.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["switch-cover"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Actuator locked off and checked dead", "Wires marked and off"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Limit switch" } }
+}

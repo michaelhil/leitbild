@@ -1,0 +1,31 @@
+{
+  "form": "definition/1",
+  "name": "pwr/recirculating-steam-generator/anti-vibration-bars",
+  "means": "Lie between the tubes in the bends, where the flow is fastest and no plate holds them. Tubes that shake wear thin.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Stainless steel bar",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 4,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[4] Four sets in a published unit.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 130,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "Own build-up for a whole set, within about half. One bar of each set is drawn.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Anti-vibration bars" } }
+}

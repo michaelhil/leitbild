@@ -1,0 +1,33 @@
+{
+  "form": "definition/1",
+  "name": "harbour/ferry-berth/safety-beam",
+  "means": "Joins the two towers under the bridge. If a hose bursts, the bridge comes to rest on this beam before the cylinders reach their ends; it also passes side blows from the outer tower to the quay.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel, hot-dip galvanised",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, where no document is named. The standard draws the bridge and leaves towers, quay and fenders to each place.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 3080,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "[2] An H section of the 550 series, 15.5 m long.", "made": "agent", "range": 300 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, where no document is named. The standard draws the bridge and leaves towers, quay and fenders to each place.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Safety beam" } }
+}

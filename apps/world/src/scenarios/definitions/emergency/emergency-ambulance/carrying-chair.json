@@ -1,0 +1,26 @@
+{
+  "form": "definition/1",
+  "name": "emergency/emergency-ambulance/carrying-chair",
+  "means": "Takes a sitting patient down stairs, on tracks that slide over the steps. Folded in the locker at the rear right, behind the scoop stretcher, which comes out first.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Aluminium tube, plastic, cloth",
+      "known": { "class": "assumed", "evidence": "Own judgement, read from no source. A density is the mean of a thing as drawn, with the air in it.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 14.9, "unit": "kg", "known": { "class": "document", "evidence": "[22] p. 4.", "made": "agent", "range": 2 } },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1330,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "14.9 kg over the 11.2 l its closed shape holds.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own judgement, read from no source. A density is the mean of a thing as drawn, with the air in it.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Carrying chair" } }
+}
