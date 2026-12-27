@@ -46,7 +46,7 @@ test('the package has the words of the model: eight words, 112 statements, and t
   expect(never.size).toBeGreaterThan(40)
 })
 
-test.each(['guide.md', 'README.md'])('%s uses no word that is never used for a concept', async page => {
+test.each(['src/guide.md', 'README.md'])('%s uses no word that is never used for a concept', async page => {
   expect(found(textOf(await text(page)), never)).toEqual([])
 })
 

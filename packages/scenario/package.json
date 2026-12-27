@@ -6,7 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./guide": "./src/guide.ts",
-    "./guide.md": "./guide.md",
+    "./guide.md": "./src/guide.md",
     "./test-plant": "./test/plant.ts"
   },
   "scripts": { "check": "tsc --noEmit", "test": "bun test" },
