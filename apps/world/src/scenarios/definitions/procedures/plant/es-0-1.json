@@ -1,0 +1,339 @@
+{
+  "form": "definition/1",
+  "name": "procedures/plant/es-0-1",
+  "of": "tools/procedure",
+  "means": "ES-0.1 Reactor Trip Response, as a procedure of the plant of this site. Its limits are those of its source, whether the plant meets them or not.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "ES-0.1 Reactor Trip Response" },
+    "applies": {
+      "means": "What it was written for, and what it is not for.",
+      "is": "Written for the fictional plant of this site, to study and to practise. No licensed operator has reviewed it, and it is for no real plant."
+    },
+    "source": { "means": "Where its text comes from, and under what terms.", "is": "Written for the wiki of this site." },
+    "about": { "means": "The plant it is for.", "is": "../plant" },
+    "always": {
+      "means": "What holds in every step of it.",
+      "is": [
+        "SI actuation. IF pressurizer pressure is below 12.7 MPa with SI not blocked, OR containment pressure is above 0.128 MPa, THEN actuate SI AND go to E-0, Step 1.",
+        "RCP stop. IF safety injection is running AND subcooling margin is below 16.7°C, THEN stop all four reactor coolant pumps.",
+        "AFW control. Keep total AFW AT LEAST 27.8 kg/s, OR ANY narrow-range level ABOVE 10%. Hold each level 40% TO 70% with AFW valves. Valves stop at 20% open while AFW START stands. IF a level rises above 75% with its valve at 20%, THEN go to FR-H.3. IF a level falls below 40% with its valve BELOW 20%, THEN open the valve to 20%. IF that valve is AT LEAST 20% open, THEN open it 10% further each minute until the level rises."
+      ]
+    }
+  },
+  "contains": {
+    "check-feed": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 1,
+        "label": "Check feed",
+        "does": ["Total AFW flow AT LEAST 27.8 kg/s, OR ANY narrow-range level ABOVE 10%."],
+        "otherwise": [
+          "1. Start motor-driven AFW pumps A and B.",
+          "2. Fully open turbine-driven AFW steam valves B and C. Start the turbine-driven AFW pump.",
+          "3. Fully open AFW valves A through D.",
+          "4. IF the line stays unmet, THEN go to FR-H.1, Step 1."
+        ],
+        "reads": {
+          "list": [
+            { "label": "AFW-FLOW: Total AFW flow", "variable": "aux-feedwater-header.outlet-flow", "unit": "kg/s" },
+            { "label": "SG-A-LVL-NR: SG A narrow-range level", "variable": "sg-a.level", "unit": "%" },
+            { "label": "SG-B-LVL-NR: SG B narrow-range level", "variable": "sg-b.level", "unit": "%" },
+            { "label": "SG-C-LVL-NR: SG C narrow-range level", "variable": "sg-c.level", "unit": "%" },
+            { "label": "SG-D-LVL-NR: SG D narrow-range level", "variable": "sg-d.level", "unit": "%" },
+            { "label": "AFW-PUMP-A: Motor-driven AFW pump A run command", "variable": "aux-feedwater-pump-motor.ordered-running" },
+            { "label": "AFW-PUMP-B: Motor-driven AFW pump B run command", "variable": "aux-feedwater-pump-motor-b.ordered-running" },
+            { "label": "TDAFW-STM-B: Turbine-driven AFW steam valve from SG B", "variable": "aux-feedwater-turbine-steam-valve-b.position", "unit": "1" },
+            { "label": "TDAFW-STM-C: Turbine-driven AFW steam valve from SG C", "variable": "aux-feedwater-turbine-steam-valve-c.position", "unit": "1" },
+            { "label": "AFW-PUMP-T: Turbine-driven AFW pump run command", "variable": "aux-feedwater-pump-turbine.ordered-running" },
+            { "label": "AFW-A-CV: AFW valve A demand", "variable": "aux-feedwater-valve-a.position", "unit": "1" },
+            { "label": "AFW-B-CV: AFW valve B demand", "variable": "aux-feedwater-valve-b.position", "unit": "1" },
+            { "label": "AFW-C-CV: AFW valve C demand", "variable": "aux-feedwater-valve-c.position", "unit": "1" },
+            { "label": "AFW-D-CV: AFW valve D demand", "variable": "aux-feedwater-valve-d.position", "unit": "1" }
+          ]
+        }
+      },
+      "contains": {
+        "feed-in-hand": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Feed in hand", "to": "../check-steam-release" },
+          "contains": {
+            "checks-01": {
+              "of": "tools/procedure/checks",
+              "parameters": { "label": "One of these", "one is enough": true },
+              "contains": {
+                "check-01": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "Total AFW flow: at least 27.8 kg/s", "variable": "outlet-flow", "unit": "kg/s", "at least": 27.8 },
+                  "connected": ["../../../../../plant/aux-feedwater-header"]
+                },
+                "check-02": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "SG A narrow-range level: above 10 %", "variable": "level", "unit": "%", "above": 10 },
+                  "connected": ["../../../../../plant/sg-a"]
+                },
+                "check-03": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "SG B narrow-range level: above 10 %", "variable": "level", "unit": "%", "above": 10 },
+                  "connected": ["../../../../../plant/sg-b"]
+                },
+                "check-04": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "SG C narrow-range level: above 10 %", "variable": "level", "unit": "%", "above": 10 },
+                  "connected": ["../../../../../plant/sg-c"]
+                },
+                "check-05": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "SG D narrow-range level: above 10 %", "variable": "level", "unit": "%", "above": 10 },
+                  "connected": ["../../../../../plant/sg-d"]
+                }
+              }
+            }
+          }
+        },
+        "no-feed": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "No feed", "goes on in": "FR-H.1 Response to Loss of Secondary Heat Sink" } }
+      }
+    },
+    "check-steam-release": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 2,
+        "label": "Check steam release",
+        "does": ["A. Steam generator pressures — ALL BELOW 8.1 MPa.", "B. RCS average temperature — STABLE AT OR TRENDING TO 292°C."],
+        "otherwise": [
+          "1. Select turbine bypass AUTO. Verify it opens.",
+          "2. IF the bypass does not open, THEN select all four atmospheric relief valve controllers AUTO at 7.86 MPa.",
+          "IF above 294°C, THEN do the actions in 2a.",
+          "IF below 288°C AND falling:",
+          "1. Stop steam release: close any open turbine bypass or atmospheric relief valve.",
+          "2. Reduce AFW flow, keeping the Step 1 line met.",
+          "3. IF it continues, THEN close all main steam isolation valves."
+        ],
+        "reads": {
+          "list": [
+            { "label": "SG-A-PRESS: SG A pressure", "variable": "sg-a.pressure", "unit": "MPa" },
+            { "label": "SG-B-PRESS: SG B pressure", "variable": "sg-b.pressure", "unit": "MPa" },
+            { "label": "SG-C-PRESS: SG C pressure", "variable": "sg-c.pressure", "unit": "MPa" },
+            { "label": "SG-D-PRESS: SG D pressure", "variable": "sg-d.pressure", "unit": "MPa" },
+            { "label": "TURB-BYP-AUTO: Turbine bypass controller mode", "variable": "turbine-bypass-valve.controller-automatic" },
+            { "label": "TURB-BYP-POS: Turbine bypass valve position", "variable": "turbine-bypass-valve.effective-position", "unit": "1" },
+            { "label": "SG-A-ARV-AUTO: SG A atmospheric relief valve controller mode", "variable": "steam-generator-relief-valve-a.controller-automatic" },
+            { "label": "SG-B-ARV-AUTO: SG B atmospheric relief valve controller mode", "variable": "steam-generator-relief-valve-b.controller-automatic" },
+            { "label": "SG-C-ARV-AUTO: SG C atmospheric relief valve controller mode", "variable": "steam-generator-relief-valve-c.controller-automatic" },
+            { "label": "SG-D-ARV-AUTO: SG D atmospheric relief valve controller mode", "variable": "steam-generator-relief-valve-d.controller-automatic" },
+            { "label": "TAVG: RCS average temperature", "variable": "vessel.mean-primary-coolant-temperature", "unit": "K" },
+            { "label": "SG-A-ARV-POS: SG A atmospheric relief valve position", "variable": "steam-generator-relief-valve-a.effective-position", "unit": "1" },
+            { "label": "SG-B-ARV-POS: SG B atmospheric relief valve position", "variable": "steam-generator-relief-valve-b.effective-position", "unit": "1" },
+            { "label": "SG-C-ARV-POS: SG C atmospheric relief valve position", "variable": "steam-generator-relief-valve-c.effective-position", "unit": "1" },
+            { "label": "SG-D-ARV-POS: SG D atmospheric relief valve position", "variable": "steam-generator-relief-valve-d.effective-position", "unit": "1" },
+            { "label": "AFW-A-CV: AFW valve A demand", "variable": "aux-feedwater-valve-a.position", "unit": "1" },
+            { "label": "AFW-B-CV: AFW valve B demand", "variable": "aux-feedwater-valve-b.position", "unit": "1" },
+            { "label": "AFW-C-CV: AFW valve C demand", "variable": "aux-feedwater-valve-c.position", "unit": "1" },
+            { "label": "AFW-D-CV: AFW valve D demand", "variable": "aux-feedwater-valve-d.position", "unit": "1" },
+            { "label": "MSIV-A: Main steam isolation valve A demand", "variable": "main-steam-isolation-valve-a.position", "unit": "1" },
+            { "label": "MSIV-B: Main steam isolation valve B demand", "variable": "main-steam-isolation-valve-b.position", "unit": "1" },
+            { "label": "MSIV-C: Main steam isolation valve C demand", "variable": "main-steam-isolation-valve-c.position", "unit": "1" },
+            { "label": "MSIV-D: Main steam isolation valve D demand", "variable": "main-steam-isolation-valve-d.position", "unit": "1" }
+          ]
+        }
+      },
+      "contains": {
+        "go-on": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Go on", "to": "../check-faulted-sg" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SG A pressure: below 8.1 MPa", "variable": "pressure", "unit": "MPa", "below": 8.1 },
+              "connected": ["../../../../plant/sg-a"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SG B pressure: below 8.1 MPa", "variable": "pressure", "unit": "MPa", "below": 8.1 },
+              "connected": ["../../../../plant/sg-b"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SG C pressure: below 8.1 MPa", "variable": "pressure", "unit": "MPa", "below": 8.1 },
+              "connected": ["../../../../plant/sg-c"]
+            },
+            "check-04": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SG D pressure: below 8.1 MPa", "variable": "pressure", "unit": "MPa", "below": 8.1 },
+              "connected": ["../../../../plant/sg-d"]
+            }
+          }
+        }
+      }
+    },
+    "check-faulted-sg": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 3,
+        "label": "Check for a faulted steam generator",
+        "does": [
+          "Is any steam generator uncontrolled: pressure falling more than 0.05 MPa a minute, or more than 0.1 MPa below the others with level dropping behind theirs? A small fault can take 4 minutes or more to show."
+        ],
+        "otherwise": ["IF ANY but not ALL, THEN go to E-2, Step 1.", "IF ALL, THEN go to ECA-2.1, Step 1."],
+        "reads": {
+          "list": [
+            { "label": "SG-A-PRESS: SG A pressure", "variable": "sg-a.pressure", "unit": "MPa" },
+            { "label": "SG-B-PRESS: SG B pressure", "variable": "sg-b.pressure", "unit": "MPa" },
+            { "label": "SG-C-PRESS: SG C pressure", "variable": "sg-c.pressure", "unit": "MPa" },
+            { "label": "SG-D-PRESS: SG D pressure", "variable": "sg-d.pressure", "unit": "MPa" },
+            { "label": "SG-A-LVL-NR: SG A narrow-range level", "variable": "sg-a.level", "unit": "%" },
+            { "label": "SG-B-LVL-NR: SG B narrow-range level", "variable": "sg-b.level", "unit": "%" },
+            { "label": "SG-C-LVL-NR: SG C narrow-range level", "variable": "sg-c.level", "unit": "%" },
+            { "label": "SG-D-LVL-NR: SG D narrow-range level", "variable": "sg-d.level", "unit": "%" }
+          ]
+        }
+      },
+      "contains": {
+        "none": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "None", "to": "../check-reactor-coolant" } },
+        "any-but-not-all": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "ANY but not ALL", "goes on in": "E-2 Faulted Steam Generator Isolation" } },
+        "all": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 3, "label": "ALL", "goes on in": "ECA-2.1 Uncontrolled Depressurization of All Steam Generators" }
+        }
+      }
+    },
+    "check-reactor-coolant": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 4,
+        "label": "Check reactor coolant and hold",
+        "does": [
+          "A. Is any steam generator uncontrolled: pressure falling more than 0.05 MPa a minute, or more than 0.1 MPa below the others with level dropping behind theirs?",
+          "B. ALL of:",
+          "Reactor coolant leakage — AT MOST 0.063 kg/s.",
+          "Pressurizer level — ABOVE 17%.",
+          "Total AFW flow AT LEAST 27.8 kg/s, OR ANY narrow-range level ABOVE 10%."
+        ],
+        "otherwise": [
+          "IF any is, THEN go to Step 3.",
+          "IF leakage or pressurizer level is not met, THEN go to E-0, Step 14.",
+          "IF feed is not met, THEN go to Step 1.",
+          "IF steam release is not met, THEN go to Step 2."
+        ],
+        "reads": {
+          "list": [
+            { "label": "SG-A-PRESS: SG A pressure", "variable": "sg-a.pressure", "unit": "MPa" },
+            { "label": "SG-B-PRESS: SG B pressure", "variable": "sg-b.pressure", "unit": "MPa" },
+            { "label": "SG-C-PRESS: SG C pressure", "variable": "sg-c.pressure", "unit": "MPa" },
+            { "label": "SG-D-PRESS: SG D pressure", "variable": "sg-d.pressure", "unit": "MPa" },
+            { "label": "SG-A-LVL-NR: SG A narrow-range level", "variable": "sg-a.level", "unit": "%" },
+            { "label": "SG-B-LVL-NR: SG B narrow-range level", "variable": "sg-b.level", "unit": "%" },
+            { "label": "SG-C-LVL-NR: SG C narrow-range level", "variable": "sg-c.level", "unit": "%" },
+            { "label": "SG-D-LVL-NR: SG D narrow-range level", "variable": "sg-d.level", "unit": "%" },
+            { "label": "RCS-LEAK-RATE: Reactor coolant leakage estimate", "variable": "rcs-inventory-balance.leak-rate", "unit": "kg/s" },
+            { "label": "PZR-LVL: Pressurizer level", "variable": "pressurizer.level", "unit": "%" },
+            { "label": "AFW-FLOW: Total AFW flow", "variable": "aux-feedwater-header.outlet-flow", "unit": "kg/s" }
+          ]
+        }
+      },
+      "contains": {
+        "uncontrolled": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "Uncontrolled", "to": "../check-faulted-sg" } },
+        "cooldown": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "Cooldown", "goes on in": "ES-0.2 Natural Circulation Cooldown" } },
+        "end-this-procedure": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 3, "label": "End this procedure", "ends": true },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Reactor coolant leakage estimate: at most 0.063 kg/s", "variable": "leak-rate", "unit": "kg/s", "at most": 0.063 },
+              "connected": ["../../../../plant/rcs-inventory-balance"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Pressurizer level: above 17 %", "variable": "level", "unit": "%", "above": 17 },
+              "connected": ["../../../../plant/pressurizer"]
+            },
+            "checks-03": {
+              "of": "tools/procedure/checks",
+              "parameters": { "label": "One of these", "one is enough": true },
+              "contains": {
+                "check-01": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "Total AFW flow: at least 27.8 kg/s", "variable": "outlet-flow", "unit": "kg/s", "at least": 27.8 },
+                  "connected": ["../../../../../plant/aux-feedwater-header"]
+                },
+                "check-02": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "SG A narrow-range level: above 10 %", "variable": "level", "unit": "%", "above": 10 },
+                  "connected": ["../../../../../plant/sg-a"]
+                },
+                "check-03": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "SG B narrow-range level: above 10 %", "variable": "level", "unit": "%", "above": 10 },
+                  "connected": ["../../../../../plant/sg-b"]
+                },
+                "check-04": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "SG C narrow-range level: above 10 %", "variable": "level", "unit": "%", "above": 10 },
+                  "connected": ["../../../../../plant/sg-c"]
+                },
+                "check-05": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "SG D narrow-range level: above 10 %", "variable": "level", "unit": "%", "above": 10 },
+                  "connected": ["../../../../../plant/sg-d"]
+                }
+              }
+            }
+          }
+        },
+        "not-in-hand": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 4, "label": "Not in hand", "goes on in": "E-0 Reactor Trip or Safety Injection, at the step check-sgtr" },
+          "contains": {
+            "checks-01": {
+              "of": "tools/procedure/checks",
+              "parameters": { "label": "One of these", "one is enough": true },
+              "contains": {
+                "check-01": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "Reactor coolant leakage estimate: above 0.063 kg/s", "variable": "leak-rate", "unit": "kg/s", "above": 0.063 },
+                  "connected": ["../../../../../plant/rcs-inventory-balance"]
+                },
+                "check-02": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "Pressurizer level: at most 17 %", "variable": "level", "unit": "%", "at most": 17 },
+                  "connected": ["../../../../../plant/pressurizer"]
+                }
+              }
+            }
+          }
+        },
+        "feed-lost": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 5, "label": "Feed lost", "to": "../check-feed" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Total AFW flow: below 27.8 kg/s", "variable": "outlet-flow", "unit": "kg/s", "below": 27.8 },
+              "connected": ["../../../../plant/aux-feedwater-header"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SG A narrow-range level: at most 10 %", "variable": "level", "unit": "%", "at most": 10 },
+              "connected": ["../../../../plant/sg-a"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SG B narrow-range level: at most 10 %", "variable": "level", "unit": "%", "at most": 10 },
+              "connected": ["../../../../plant/sg-b"]
+            },
+            "check-04": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SG C narrow-range level: at most 10 %", "variable": "level", "unit": "%", "at most": 10 },
+              "connected": ["../../../../plant/sg-c"]
+            },
+            "check-05": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SG D narrow-range level: at most 10 %", "variable": "level", "unit": "%", "at most": 10 },
+              "connected": ["../../../../plant/sg-d"]
+            }
+          }
+        }
+      }
+    }
+  }
+}

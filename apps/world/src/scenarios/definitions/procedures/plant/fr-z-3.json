@@ -1,0 +1,148 @@
+{
+  "form": "definition/1",
+  "name": "procedures/plant/fr-z-3",
+  "of": "tools/procedure",
+  "means": "FR-Z.3 Response to High Containment Radiation, as a procedure of the plant of this site. Its limits are those of its source, whether the plant meets them or not.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "FR-Z.3 Response to High Containment Radiation" },
+    "applies": {
+      "means": "What it was written for, and what it is not for.",
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+    },
+    "source": {
+      "means": "Where its text comes from, and under what terms.",
+      "is": "Adapted from FR-Z.3 of pwr-ops by its contributors, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, https://github.com/samsinn-wikis/pwr-ops. Changed: brought into steps, ways and checks, limits written in the units of this site, names of real plants and of papers on them left out. This does not imply that they endorse it."
+    },
+    "about": { "means": "The plant it is for.", "is": "../plant" }
+  },
+  "contains": {
+    "verify-high-radiation": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 1,
+        "label": "Verify high radiation",
+        "does": [
+          "Containment area radiation CTMT-RAD and noble-gas monitor CTMT-NG above alert threshold (typically >10 mR/hr area dose rate, >10× background on the noble-gas channel); detector self-test status to rule out instrument failure"
+        ],
+        "cautions": [
+          "Pre-existing background from a prior event (post-LOCA settled inventory) can read elevated; FR-Z.3 entry is the RATE of rise or a new step-change, not absolute level alone"
+        ],
+        "reads": {
+          "list": [
+            { "label": "CTMT-RAD: Containment area radiation monitor", "variable": "containment.radiation-source-term", "unit": "mSv/h" },
+            { "label": "CTMT-NG: Containment noble-gas activity monitor" }
+          ]
+        }
+      },
+      "contains": {
+        "high-radiation-confirmed-rate-of-rise": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "High radiation confirmed (rate of rise or step-change)",
+            "because": "YELLOW-path response: identify source before declaring fuel damage",
+            "to": "../identify-source"
+          }
+        },
+        "spurious-or-detector-fault": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Spurious or detector fault",
+            "because": "Return to diagnostic flow; flag detector for maintenance",
+            "goes on in": "E-0 Reactor Trip or Safety Injection"
+          }
+        }
+      }
+    },
+    "identify-source": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 2,
+        "label": "Identify source",
+        "does": ["Identify the source of containment radiation"],
+        "reads": {
+          "list": [
+            {
+              "label": "CET-AVG: Core-exit thermocouple average (5+ representative locations across the core)",
+              "variable": "core.core-exit-temperature",
+              "unit": "K"
+            }
+          ]
+        }
+      },
+      "contains": {
+        "fuel-damage-indicated-cets-t-sat": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Fuel damage indicated (CETs ≥ T_sat AND coolant activity elevated)",
+            "because": "Severe-accident-territory; isolation must be confirmed; EAL classification consequential",
+            "to": "../ensure-isolation"
+          }
+        },
+        "primary-leakage-only-clad-activity-normal": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Primary leakage only (clad activity normal, LOCA in progress)",
+            "because": "LOCA management is the operative response; containment radiation is a consequence",
+            "goes on in": "E-1 Loss of Reactor or Secondary Coolant"
+          }
+        },
+        "spurious-or-non-fuel-source": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 3,
+            "label": "Spurious or non-fuel source",
+            "because": "False alarm; return to diagnostic flow",
+            "goes on in": "E-0 Reactor Trip or Safety Injection"
+          }
+        }
+      }
+    },
+    "ensure-isolation": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 3,
+        "label": "Ensure isolation",
+        "does": [
+          "Verify Phase A AND Phase B containment isolation complete and persistent; verify containment-spray CSPRAY-A / CSPRAY-B status (iodine removal via spray-additive is preferred)",
+          "Coordinate with Shift Supervisor / Emergency Coordinator to evaluate EAL classification (Site Area Emergency or General Emergency thresholds based on coolant-activity and offsite release potential)",
+          "Verify operating crews and offsite ERO are notified per emergency-plan protocol"
+        ],
+        "cautions": [
+          "Time: 5 minutes — fuel-damage radiation release is the most consequential indicator of an evolving severe event",
+          "Declare emergency action level WITHOUT waiting for full diagnostic confirmation — under-declaration is the worse error than over-declaration; SS / EC must authorize the EAL call within ~15 min of recognition",
+          "This procedure interfaces with the plant's emergency-plan procedures (E-Plan); EAL matrix is in a separate document not part of this EOP set"
+        ],
+        "reads": {
+          "list": [
+            { "label": "CSPRAY-A: Containment spray pump A status", "variable": "containment-spray-pump-a.ordered-running" },
+            { "label": "CSPRAY-B: Containment spray pump B status", "variable": "containment-spray-pump-b.ordered-running" }
+          ]
+        }
+      },
+      "contains": {
+        "isolation-verified-complete": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Isolation verified complete",
+            "because": "High pressure may follow from continued release; containment-pressure response engages",
+            "goes on in": "FR-Z.1 Response to High Containment Pressure"
+          }
+        },
+        "isolation-gap-identified": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Isolation gap identified",
+            "because": "Same fallthrough — high-pressure response addresses containment integrity regardless of isolation state at entry",
+            "goes on in": "FR-Z.1 Response to High Containment Pressure"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,102 @@
+// What a display reads now: the variables its definition names, taken from what the roles see. Pure, and with no drawing code in it, so the
+// page of the session loads none.
+// A display names what it shows in a parameter, and is connected with nothing: a role that sees the display and not the plant is told
+// nothing of the plant. A display for such a role would need a link for each variable it draws; the overview has well over thirty.
+import { type Data, fullName, scenarioOf } from '@leitbild/scenario'
+import type { VignetteSection } from '../../features/displays/compose/model.ts'
+import type { Observation } from '../../core/observation/model.ts'
+import type { Held } from '../held.ts'
+
+/** How a number or true and false is said as on, off or in between: off up to the one, on from the other. With neither, it is true or false. */
+export type Turns = { readonly 'off to'?: number; readonly 'on from'?: number }
+/** How a variable is read where it does not stand in the drawing as it is. */
+export type ReadAs = {
+  /** It is on, off or in between. */
+  readonly turns?: Turns
+  /** It is a share between two ends: how far a group of rods is in. */
+  readonly share?: { readonly 'none at': number; readonly 'all at': number }
+  /** What is ordered of the same part, and how many seconds it may take to follow before that is said. */
+  readonly ordered?: { readonly ref: string; readonly turns: Turns; readonly within: { readonly on: number; readonly off: number } }
+  /** Orders of which one list, when all of it was ordered, should have brought it about. */
+  readonly 'should be on after'?: readonly (readonly { readonly ref: string; readonly is: number | boolean }[])[]
+}
+type Section = Extract<VignetteSection, { kind: 'topology' }>
+type Bound<T> = T extends { readonly bindings: readonly (infer B)[] } ? Omit<T, 'bindings'> & { readonly bindings: readonly (B & ReadAs)[] } : T
+/** What the property `drawing` of a display holds: what today's drawing code draws, with each `ref` as component.variable. */
+export type Drawn = Pick<Section, 'rows' | 'layout'> & { readonly nodes: readonly Bound<Section['nodes'][number]>[]; readonly edges: readonly Bound<Section['edges'][number]>[] }
+type Binding = Drawn['nodes'][number]['bindings'][number]
+/** A value that a display writes in a row, from its property `values`. `traced`: with how it ran since the display was opened. */
+export type Row = Pick<Binding, 'ref' | 'unit' | 'quantity' | 'states' | 'decades'> & ReadAs & { readonly label: string; readonly traced?: true; readonly limits?: readonly { readonly at: number; readonly says: string }[] }
+
+/** The rows that the property `values` of a display holds. */
+export const rowsOf = (values: Data | undefined): readonly Row[] => (values as { readonly list?: readonly Row[] } | undefined)?.list ?? []
+
+/** Everything a display reads, each variable once. */
+export const bindingsOf = (drawn: Drawn | undefined, rows: readonly Row[] = []): readonly (Pick<Binding, 'ref' | 'unit' | 'quantity' | 'states'> & ReadAs)[] => {
+  const all = [...(drawn?.nodes ?? []), ...(drawn?.edges ?? [])].flatMap(one => [...one.bindings, ...('stop' in one ? one.stop?.far.flatMap(far => far.bindings as readonly Binding[]) ?? [] : [])])
+  const flags = all.flatMap(({ while: flag }) => (flag === undefined ? [] : [{ ref: flag, unit: '', quantity: 'state' as const }]))
+  return [...new Map([...flags, ...rows, ...all].map(one => [one.ref, one])).values()]
+}
+/** Every name of a variable that a display says, also of what is ordered. */
+export const namedBy = (drawn: Drawn | undefined, rows: readonly Row[] = []): readonly string[] =>
+  [...new Set(bindingsOf(drawn, rows).flatMap(one => [one.ref, ...(one.ordered === undefined ? [] : [one.ordered.ref]), ...(one['should be on after'] ?? []).flat().map(order => order.ref)]))]
+/** The component a display shows, by its full name. */
+export const shownBy = (display: Held): string => fullName(scenarioOf(display.name) ?? '/', String(display.parameters?.shown ?? '')) ?? display.name
+
+export const turned = (x: Data, turns: Turns): 'on' | 'off' | 'between' | null => {
+  if (typeof x === 'boolean') return x ? 'on' : 'off'
+  if (typeof x !== 'number') return null
+  return x <= (turns['off to'] ?? 0) ? 'off' : x >= (turns['on from'] ?? 0) ? 'on' : 'between'
+}
+/** The scale of units says kelvin; a drawing for people says degrees Celsius. */
+const drawnAs = (x: Data, { unit, quantity, turns, share }: Pick<Binding, 'unit' | 'quantity'> & ReadAs): Observation['value'] => {
+  if (turns !== undefined) return turned(x, turns)
+  if (share !== undefined) return typeof x === 'number' ? Math.min(1, Math.max(0, (x - share['none at']) / (share['all at'] - share['none at']))) : null
+  return typeof x === 'number' ? (unit === 'degC' && quantity === 'temperature' ? x - 273.15 : x) : typeof x === 'boolean' || typeof x === 'string' ? x : null
+}
+
+/** What whoever draws holds of what it was told before: since when an order is not followed, and how what is traced ran. */
+export type Before = { readonly unfollowed: Map<string, { readonly wanted: string; readonly since: number }>; readonly ran: Map<string, readonly { readonly t: number; readonly v: number }[]> }
+export const nothingBefore = (): Before => ({ unfollowed: new Map(), ran: new Map() })
+const WINDOW = 600
+
+const PRIORITIES = ['notice', 'caution', 'warning', 'alarm', 'emergency'] as const
+/** The highest priority of the alarms that stand, by the full name of the component each is about. */
+const alarmed = (all: ReadonlyMap<string, Held>): ReadonlyMap<string, Observation['priority']> => {
+  const worst = new Map<string, Observation['priority']>()
+  for (const held of all.values()) {
+    const about = held.parameters?.about, priority = PRIORITIES.find(one => one === held.parameters?.priority)
+    if (held.variables?.standing !== true || typeof about !== 'string' || priority === undefined) continue
+    const name = fullName(scenarioOf(held.name) ?? '/', about)
+    if (name !== undefined && PRIORITIES.indexOf(priority) > PRIORITIES.indexOf(worst.get(name) as typeof priority)) worst.set(name, priority)
+  }
+  return worst
+}
+
+/** What the display reads, as today's drawing code takes it. What no role sees, and what is not set, is told as not known. */
+export const readingsOf = (drawn: Drawn | undefined, rows: readonly Row[], shown: string, all: ReadonlyMap<string, Held>, time: number, before: Before = nothingBefore()): readonly Observation[] => {
+  const at = new Date(time * 1000).toISOString(), alarms = alarmed(all)
+  const read = (ref: string): Data => { const dot = ref.lastIndexOf('.'); return all.get(`${shown}/${ref.slice(0, dot)}`)?.variables?.[ref.slice(dot + 1)] ?? null }
+  /** The order that the part does not follow, in the words of its drawing. */
+  const unfollowed = ({ ref, states, ordered, 'should be on after': lists }: Pick<Binding, 'ref' | 'states'> & ReadAs, now: Observation['value']): string | undefined => {
+    if (now === null) return undefined
+    if (lists !== undefined) return now === 'off' && lists.some(list => list.every(one => read(one.ref) === one.is)) ? 'CMD trip' : undefined
+    if (ordered === undefined) return undefined
+    const order = read(ordered.ref), wanted = turned(order, ordered.turns)
+    if (wanted === null || wanted === now) { before.unfollowed.delete(ref); return undefined }
+    const has = before.unfollowed.get(ref), since = has?.wanted === String(order) && has.since <= time ? has.since : time
+    before.unfollowed.set(ref, { wanted: String(order), since })
+    if (time - since <= ordered.within[wanted === 'off' ? 'off' : 'on']) return undefined
+    return `CMD ${wanted === 'between' ? `${Math.round(100 * Number(order))} %` : states?.find(state => state.value === wanted)?.label ?? wanted}`
+  }
+  return bindingsOf(drawn, rows).map(binding => {
+    const { ref } = binding, value = drawnAs(read(ref), binding), why = unfollowed(binding, value)
+    if (typeof value === 'number') {
+      const had = before.ran.get(ref) ?? [], last = had.at(-1)
+      // Of time that went back nothing is held: it ran another way.
+      if (last === undefined || time > last.t) before.ran.set(ref, [...had.filter(point => point.t >= time - WINDOW), { t: time, v: value }])
+      else if (time < last.t) before.ran.set(ref, [{ t: time, v: value }])
+    }
+    return { ref, at, clock: 'simulation', value, quality: value === null ? 'bad' : 'good', priority: alarms.get(`${shown}/${ref.slice(0, ref.lastIndexOf('.'))}`) ?? 'none', ...(why === undefined ? {} : { why }) }
+  })
+}

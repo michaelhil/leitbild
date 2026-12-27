@@ -1,0 +1,220 @@
+{
+  "form": "definition/1",
+  "name": "displays/plant/turbine-bypass-valve",
+  "of": "tools/display",
+  "means": "Turbine Bypass Valve: what is read of it, and what it is joined to.",
+  "properties": {
+    "drawing": {
+      "means": "The drawing, written by the tool views/display/tools/write-displays.ts.",
+      "is": {
+      "rows": 12,
+      "layout": {
+      "family": "flow",
+      "unit": "grid",
+      "width": 15,
+      "height": 11,
+      "nodes": [
+      {
+      "id": "mainSteamHeader",
+      "x": 0.5,
+      "y": 7.875,
+      "width": 8,
+      "height": 0.25,
+      "ports": {
+      "inletA": { "x": 4.5, "y": 8, "face": "bottom" },
+      "outletA": { "x": 4.5, "y": 8, "face": "top" },
+      "outletC": { "x": 4.5, "y": 8, "face": "top" }
+      },
+      "text": { "x": 8.75, "y": 7.333333333333333, "width": 3.6666666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "condenser",
+      "x": 0,
+      "y": 1,
+      "width": 2,
+      "height": 2,
+      "ports": { "steamInlet": { "x": 1, "y": 3, "face": "bottom" } },
+      "text": { "x": 2, "y": 0.8333333333333334, "width": 4.125, "height": 2.3333333333333335, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "turbineBypassValve",
+      "x": 0,
+      "y": 4,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 1, "y": 6, "face": "bottom" }, "outlet": { "x": 1, "y": 4, "face": "top" } },
+      "text": { "x": 2, "y": 4, "width": 3.9583333333333335, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "s0",
+      "x": 4,
+      "y": 10,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 5, "y": 10, "face": "top" } },
+      "text": { "x": 6, "y": 10.166666666666666, "width": 3.5, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      },
+      {
+      "id": "s1",
+      "x": 7,
+      "y": 4,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 8, "y": 5, "face": "bottom" } },
+      "text": { "x": 9, "y": 4.166666666666667, "width": 5.708333333333333, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      }
+      ],
+      "edges": [
+      { "id": "s1.edge", "points": [[8, 8], [8, 5]], "gaps": [] },
+      { "id": "main-steam-header-to-turbine-bypass-valve.0", "points": [[1, 8], [1, 6]], "gaps": [] },
+      { "id": "turbine-bypass-valve-to-condenser.0", "points": [[1, 4], [1, 3]], "gaps": [] },
+      { "id": "s0.edge", "points": [[5, 10], [5, 8]], "gaps": [] }
+      ],
+      "crossings": 0,
+      "hash": "21e4a6bf8952442044f40ac392f155f7bbb33b90d7d1470548e31ba9e331ce88"
+      },
+      "nodes": [
+      {
+      "id": "mainSteamHeader",
+      "class": "junction",
+      "label": "Main Steam Header",
+      "bindings": [{ "role": "flow", "ref": "main-steam-header.outlet-flow", "quantity": "flow", "unit": "kg/s" }],
+      "shortLabel": "Steam header",
+      "element": "main-steam-header"
+      },
+      {
+      "id": "turbineBypassValve",
+      "class": "switch",
+      "label": "Turbine Bypass Valve",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "turbine-bypass-valve.effective-position",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "ordered": {
+      "ref": "turbine-bypass-valve.position",
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "within": { "on": 14.978661367769956, "off": 29.95732273553991 }
+      },
+      "commanded": true
+      },
+      { "role": "position", "ref": "turbine-bypass-valve.effective-position", "quantity": "fraction", "unit": "1" }
+      ],
+      "shortLabel": "Turbine bypass",
+      "element": "turbine-bypass-valve"
+      },
+      {
+      "id": "condenser",
+      "class": "transfer",
+      "label": "Main Condenser",
+      "bindings": [
+      { "role": "value", "ref": "condenser.condensate-level", "word": "LVL", "quantity": "level", "unit": "%" },
+      { "role": "value", "ref": "condenser.back-pressure", "quantity": "pressure", "unit": "Pa" },
+      { "role": "level", "ref": "condenser.condensate-level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+      ],
+      "shortLabel": "Condenser",
+      "element": "condenser"
+      },
+      {
+      "id": "s0",
+      "class": "stop",
+      "label": "from MSIV ×4",
+      "bindings": [],
+      "stop": {
+      "direction": "in",
+      "lines": ["from MSIV ×4"],
+      "far": [
+      { "id": "mainSteamIsolationValveA", "label": "MSIV A", "element": "main-steam-isolation-valve-a", "bindings": [] },
+      { "id": "mainSteamIsolationValveB", "label": "MSIV B", "element": "main-steam-isolation-valve-b", "bindings": [] },
+      { "id": "mainSteamIsolationValveC", "label": "MSIV C", "element": "main-steam-isolation-valve-c", "bindings": [] },
+      { "id": "mainSteamIsolationValveD", "label": "MSIV D", "element": "main-steam-isolation-valve-d", "bindings": [] }
+      ]
+      }
+      },
+      {
+      "id": "s1",
+      "class": "stop",
+      "label": "to Turbine stop valves",
+      "bindings": [],
+      "stop": {
+      "direction": "out",
+      "lines": ["to Turbine stop valves"],
+      "far": [{ "id": "turbineStopValve", "label": "Turbine stop valves", "element": "turbine-stop-valve", "bindings": [] }]
+      }
+      }
+      ],
+      "edges": [
+      {
+      "id": "main-steam-header-to-turbine-bypass-valve",
+      "mediumKind": "steam",
+      "bindings": [{ "role": "flow", "ref": "turbine-bypass-valve.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }]
+      },
+      {
+      "id": "turbine-bypass-valve-to-condenser",
+      "mediumKind": "steam",
+      "bindings": [{ "role": "flow", "ref": "turbine-bypass-valve.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }]
+      },
+      {
+      "id": "s0.edge",
+      "mediumKind": "steam",
+      "bindings": [
+      { "role": "flow", "ref": "main-steam-isolation-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "main-steam-isolation-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "main-steam-isolation-valve-c.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "main-steam-isolation-valve-d.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }
+      ]
+      },
+      {
+      "id": "s1.edge",
+      "mediumKind": "steam",
+      "bindings": [{ "role": "flow", "ref": "turbine-stop-valve.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }]
+      }
+      ]
+      }
+    },
+    "values": {
+      "means": "The values it writes, written by the same tool.",
+      "is": {
+      "list": [
+      {
+      "label": "Steam valve effective position · Turbine bypass",
+      "quantity": "fraction",
+      "unit": "1",
+      "ref": "turbine-bypass-valve.effective-position",
+      "traced": true
+      },
+      { "label": "Steam valve inlet flow · Turbine bypass", "quantity": "flow", "unit": "kg/s", "ref": "turbine-bypass-valve.inlet-flow" },
+      { "label": "Steam valve outlet flow · Turbine bypass", "quantity": "flow", "unit": "kg/s", "ref": "turbine-bypass-valve.outlet-flow" },
+      {
+      "label": "State · Turbine bypass",
+      "quantity": "state",
+      "unit": "",
+      "ref": "turbine-bypass-valve.effective-position",
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "ordered": {
+      "ref": "turbine-bypass-valve.position",
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "within": { "on": 14.978661367769956, "off": 29.95732273553991 }
+      },
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ]
+      }
+      ]
+      }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Turbine Bypass Valve" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}

@@ -1,0 +1,711 @@
+{
+  "form": "definition/1",
+  "name": "displays/plant/rcp-b",
+  "of": "tools/display",
+  "means": "Reactor Coolant Pump B: what is read of it, and what it is joined to.",
+  "properties": {
+    "drawing": {
+      "means": "The drawing, written by the tool views/display/tools/write-displays.ts.",
+      "is": {
+      "rows": 28,
+      "layout": {
+      "family": "flow",
+      "unit": "grid",
+      "width": 49,
+      "height": 27,
+      "nodes": [
+      {
+      "id": "unitBusB",
+      "x": 6.5,
+      "y": 4.875,
+      "width": 35,
+      "height": 0.25,
+      "ports": { "inlet": { "x": 24, "y": 5, "face": "bottom" }, "outlet": { "x": 24, "y": 5, "face": "top" } },
+      "text": { "x": 3.4583333333333335, "y": 4, "width": 2.7916666666666665, "height": 2, "lines": 3, "side": "left" }
+      },
+      {
+      "id": "unitAuxTransformer",
+      "x": 6.5,
+      "y": 18.875,
+      "width": 8,
+      "height": 0.25,
+      "ports": { "primary": { "x": 10.5, "y": 19, "face": "bottom" }, "secondary": { "x": 10.5, "y": 19, "face": "top" } },
+      "text": { "x": 14.75, "y": 18.333333333333332, "width": 1.75, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "unitBusBreakerB",
+      "x": 6,
+      "y": 7,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 7, "y": 9, "face": "bottom" }, "outlet": { "x": 7, "y": 7, "face": "top" } },
+      "text": { "x": 8, "y": 7, "width": 3.9583333333333335, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "offsiteGrid",
+      "x": 6,
+      "y": 21,
+      "width": 2,
+      "height": 2,
+      "ports": { "outlet": { "x": 7, "y": 21, "face": "top" } },
+      "text": { "x": 8, "y": 21.333333333333332, "width": 1.75, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "pressurizer",
+      "x": 15,
+      "y": 10,
+      "width": 5,
+      "height": 4,
+      "ports": {
+      "backupHeaterPower": { "x": 17, "y": 14, "face": "bottom" },
+      "blockValvePower": { "x": 18, "y": 14, "face": "bottom" },
+      "heaterPower": { "x": 19, "y": 14, "face": "bottom" },
+      "surgeLine": { "x": 16, "y": 14, "face": "bottom" }
+      },
+      "text": { "x": 20, "y": 10.333333333333334, "width": 4.125, "height": 3.3333333333333335, "lines": 4, "side": "right" }
+      },
+      {
+      "id": "turbine",
+      "x": 11,
+      "y": 21,
+      "width": 2,
+      "height": 2,
+      "ports": { "generatorOutput": { "x": 12, "y": 21, "face": "top" } },
+      "text": { "x": 13, "y": 21, "width": 3.125, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "core",
+      "x": 2,
+      "y": 22,
+      "width": 2,
+      "height": 5,
+      "ports": {
+      "coldLegB": { "x": 4, "y": 25, "face": "right" },
+      "hotLegA": { "x": 4, "y": 24, "face": "right" },
+      "hotLegB": { "x": 4, "y": 24.5, "face": "right" }
+      },
+      "text": { "x": 0.375, "y": 17.333333333333332, "width": 5.25, "height": 4.666666666666667, "lines": 6, "side": "top" }
+      },
+      {
+      "id": "s5",
+      "x": 6,
+      "y": 1,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 7, "y": 2, "face": "bottom" } },
+      "text": { "x": 8, "y": 0.8333333333333334, "width": 7.875, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "s4",
+      "x": 13,
+      "y": 7,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 14, "y": 8, "face": "bottom" } },
+      "text": { "x": 15, "y": 6.833333333333333, "width": 7.333333333333333, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "s1",
+      "x": 18,
+      "y": 21,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 19, "y": 21, "face": "top" } },
+      "text": { "x": 20, "y": 20.833333333333332, "width": 5.208333333333333, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "s2",
+      "x": 26,
+      "y": 21,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 27, "y": 21, "face": "top" } },
+      "text": { "x": 28, "y": 20.833333333333332, "width": 2.9166666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "s3",
+      "x": 32,
+      "y": 21,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 33, "y": 21, "face": "top" } },
+      "text": { "x": 34, "y": 20.833333333333332, "width": 4.125, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "s0",
+      "x": 25,
+      "y": 11,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 26, "y": 12, "face": "bottom" } },
+      "text": { "x": 27, "y": 11.166666666666666, "width": 4.708333333333333, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      },
+      {
+      "id": "rcpB",
+      "x": 40,
+      "y": 1,
+      "width": 3,
+      "height": 2,
+      "ports": { "inlet": { "x": 42, "y": 3, "face": "bottom" }, "outlet": { "x": 42, "y": 1, "face": "top" }, "power": { "x": 41, "y": 3, "face": "bottom" } },
+      "text": { "x": 43, "y": 1, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "sgB",
+      "x": 41,
+      "y": 11,
+      "width": 2,
+      "height": 2,
+      "ports": { "primaryInlet": { "x": 42, "y": 13, "face": "bottom" }, "primaryOutlet": { "x": 42, "y": 11, "face": "top" } },
+      "text": { "x": 43, "y": 10.833333333333334, "width": 4.125, "height": 2.3333333333333335, "lines": 3, "side": "right" }
+      }
+      ],
+      "edges": [
+      { "id": "s5.edge", "points": [[7, 5], [7, 2]], "gaps": [] },
+      { "id": "unit-bus-b-to-rcpB.0", "points": [[41, 5], [41, 3]], "gaps": [] },
+      { "id": "unit-aux-transformer-to-unit-bus-breaker-b.0", "points": [[7, 19], [7, 9]], "gaps": [] },
+      { "id": "s4.edge", "points": [[14, 19], [14, 8]], "gaps": [] },
+      { "id": "unit-bus-breaker-b-to-unit-bus-b.0", "points": [[7, 7], [7, 5]], "gaps": [] },
+      { "id": "offsite-grid-to-unit-aux-transformer.0", "points": [[7, 21], [7, 19]], "gaps": [] },
+      { "id": "turbine-generator-to-unit-aux-transformer.0", "points": [[12, 21], [12, 19]], "gaps": [] },
+      { "id": "pressurizer-surge-line.0", "points": [[4, 24], [17, 24], [17, 16.5], [16, 16.5], [16, 14]], "gaps": [] },
+      { "id": "s0.edge", "points": [[4, 24], [39, 24], [39, 16.5], [26, 16.5], [26, 12]], "gaps": [[26, 15.5]] },
+      { "id": "rcs-hot-leg-b.0", "points": [[4, 24.5], [42, 24.5], [42, 13]], "gaps": [] },
+      { "id": "s1.edge", "points": [[19, 21], [19, 16], [17, 16], [17, 14]], "gaps": [[19, 17]] },
+      { "id": "s2.edge", "points": [[27, 21], [27, 17], [18, 17], [18, 14]], "gaps": [[18, 16]] },
+      { "id": "s3.edge", "points": [[33, 21], [33, 15.5], [19, 15.5], [19, 14]], "gaps": [[33, 16.5]] },
+      { "id": "rcp-b-to-core.0", "points": [[42, 1], [42, 0.5], [48, 0.5], [48, 25], [4, 25]], "gaps": [] },
+      { "id": "rcs-cold-leg-b.0", "points": [[42, 11], [42, 3]], "gaps": [] }
+      ],
+      "crossings": 4,
+      "hash": "6d4a8f64d5c4b809ff89c3118910b8ecd8e66927283027e216fc9414e03e3a23"
+      },
+      "nodes": [
+      {
+      "id": "core",
+      "class": "source",
+      "label": "Reactor Core",
+      "bindings": [
+      {
+      "role": "stopped",
+      "ref": "core.rods-on-bottom",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "Rods on bottom", "active": true }, { "value": "off", "label": "Rods off bottom" }],
+      "turns": {},
+      "should be on after": [
+      [
+      { "ref": "reactor-trip-breaker-a.ordered-closed", "is": false },
+      { "ref": "reactor-trip-breaker-b.ordered-closed", "is": false },
+      { "ref": "core.rod-insertion", "is": 1 }
+      ]
+      ]
+      },
+      { "role": "value", "ref": "core.source-range-count-rate", "quantity": "count-rate", "unit": "cps" },
+      { "role": "value", "ref": "core.intermediate-range-current", "quantity": "current", "unit": "A", "decades": true, "while": "core.above-p6" },
+      { "role": "value", "ref": "core.power-range", "word": "PWR", "quantity": "thermal-fraction", "unit": "%", "while": "core.above-p10" },
+      { "role": "value", "ref": "core.core-exit-temperature", "trace": true, "quantity": "temperature", "unit": "degC" },
+      { "role": "level", "ref": "vessel.collapsed-liquid-level", "word": "LVL", "quantity": "level", "unit": "%" },
+      {
+      "role": "position",
+      "ref": "core.shutdown-bank-a-steps-withdrawn",
+      "group": "1",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.shutdown-bank-b-steps-withdrawn",
+      "group": "1",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.shutdown-bank-c-steps-withdrawn",
+      "group": "1",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.shutdown-bank-d-steps-withdrawn",
+      "group": "1",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.control-bank-a-steps-withdrawn",
+      "group": "2",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.control-bank-b-steps-withdrawn",
+      "group": "2",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.control-bank-c-steps-withdrawn",
+      "group": "2",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.control-bank-d-steps-withdrawn",
+      "group": "2",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      }
+      ],
+      "shortLabel": "Core",
+      "element": "core"
+      },
+      {
+      "id": "pressurizer",
+      "class": "store",
+      "label": "Pressurizer",
+      "bindings": [
+      { "role": "value", "ref": "pressurizer.pressure", "quantity": "pressure", "unit": "MPa" },
+      { "role": "value", "ref": "pressurizer.level", "word": "LVL", "quantity": "level", "unit": "%" },
+      { "role": "level", "ref": "pressurizer.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" },
+      { "role": "program", "ref": "pressurizer.level-program", "quantity": "level", "unit": "%" }
+      ],
+      "shortLabel": "PZR",
+      "element": "pressurizer"
+      },
+      {
+      "id": "sgB",
+      "class": "transfer",
+      "label": "Steam Generator B",
+      "bindings": [
+      { "role": "value", "ref": "sg-b.level", "word": "LVL", "quantity": "level", "unit": "%" },
+      { "role": "value", "ref": "sg-b.pressure", "quantity": "pressure", "unit": "MPa" },
+      { "role": "level", "ref": "sg-b.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+      ],
+      "shortLabel": "SG B",
+      "element": "sg-b"
+      },
+      {
+      "id": "rcpB",
+      "class": "mover",
+      "label": "Reactor Coolant Pump B",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "rcp-b.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "rcp-b.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ],
+      "shortLabel": "RCP B",
+      "element": "rcp-b"
+      },
+      {
+      "id": "turbine",
+      "class": "sink",
+      "label": "Turbine Generator",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "turbine.output-breaker-closed",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "ON LINE", "active": true }, { "value": "off", "label": "OFF LINE" }],
+      "turns": {}
+      },
+      { "role": "value", "ref": "turbine.electric", "quantity": "electric-power", "unit": "MW" }
+      ],
+      "shortLabel": "Turbine",
+      "element": "turbine"
+      },
+      {
+      "id": "offsiteGrid",
+      "class": "bus",
+      "label": "420 kV Grid Interface",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "offsite-grid.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      }
+      ],
+      "shortLabel": "Grid",
+      "element": "offsite-grid"
+      },
+      {
+      "id": "unitAuxTransformer",
+      "class": "bus",
+      "label": "Unit Auxiliary Transformer",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "unit-aux-transformer.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      }
+      ],
+      "shortLabel": "UAT",
+      "element": "unit-aux-transformer"
+      },
+      {
+      "id": "unitBusBreakerB",
+      "class": "switch",
+      "label": "Unit Bus Supply Breaker B",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "unit-bus-breaker-b.closed",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+      "turns": {},
+      "ordered": { "ref": "unit-bus-breaker-b.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ],
+      "shortLabel": "Unit BKR B",
+      "element": "unit-bus-breaker-b"
+      },
+      {
+      "id": "unitBusB",
+      "class": "bus",
+      "label": "Unit Bus B",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "unit-bus-b.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      },
+      { "role": "value", "ref": "unit-bus-b.voltage-kv", "quantity": "voltage", "unit": "kV" }
+      ],
+      "shortLabel": "Unit Bus B",
+      "element": "unit-bus-b"
+      },
+      {
+      "id": "s0",
+      "class": "stop",
+      "label": "to SG A, SG C, SG D",
+      "bindings": [],
+      "stop": {
+      "direction": "out",
+      "lines": ["to SG A, SG C, SG D"],
+      "far": [
+      { "id": "sgA", "label": "SG A", "element": "sg-a", "bindings": [] },
+      { "id": "sgC", "label": "SG C", "element": "sg-c", "bindings": [] },
+      { "id": "sgD", "label": "SG D", "element": "sg-d", "bindings": [] }
+      ]
+      }
+      },
+      {
+      "id": "s1",
+      "class": "stop",
+      "label": "from PZR HTR BKR A",
+      "bindings": [],
+      "stop": {
+      "direction": "in",
+      "lines": ["from PZR HTR BKR A"],
+      "far": [
+      {
+      "id": "pressurizerBackupHeaterBreakerA",
+      "label": "PZR HTR BKR A",
+      "element": "pressurizer-backup-heater-breaker-a",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "pressurizer-backup-heater-breaker-a.closed",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+      "turns": {},
+      "ordered": { "ref": "pressurizer-backup-heater-breaker-a.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ]
+      }
+      ]
+      }
+      },
+      {
+      "id": "s2",
+      "class": "stop",
+      "label": "from Bus A",
+      "bindings": [],
+      "stop": {
+      "direction": "in",
+      "lines": ["from Bus A"],
+      "far": [
+      {
+      "id": "safetyBusA",
+      "label": "Bus A",
+      "element": "safety-bus-a",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "safety-bus-a.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      }
+      ]
+      }
+      ]
+      }
+      },
+      {
+      "id": "s3",
+      "class": "stop",
+      "label": "from Unit Bus A",
+      "bindings": [],
+      "stop": {
+      "direction": "in",
+      "lines": ["from Unit Bus A"],
+      "far": [
+      {
+      "id": "unitBusA",
+      "label": "Unit Bus A",
+      "element": "unit-bus-a",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "unit-bus-a.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      }
+      ]
+      }
+      ]
+      }
+      },
+      {
+      "id": "s4",
+      "class": "stop",
+      "label": "to Offsite BKR ×2, Unit BKR A",
+      "bindings": [],
+      "stop": {
+      "direction": "out",
+      "lines": ["to Offsite BKR ×2, Unit BKR A"],
+      "far": [
+      {
+      "id": "offsiteBreakerA",
+      "label": "Offsite BKR A",
+      "element": "offsite-breaker-a",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "offsite-breaker-a.closed",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+      "turns": {},
+      "ordered": { "ref": "offsite-breaker-a.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ]
+      },
+      {
+      "id": "offsiteBreakerB",
+      "label": "Offsite BKR B",
+      "element": "offsite-breaker-b",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "offsite-breaker-b.closed",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+      "turns": {},
+      "ordered": { "ref": "offsite-breaker-b.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ]
+      },
+      {
+      "id": "unitBusBreakerA",
+      "label": "Unit BKR A",
+      "element": "unit-bus-breaker-a",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "unit-bus-breaker-a.closed",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+      "turns": {},
+      "ordered": { "ref": "unit-bus-breaker-a.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ]
+      }
+      ]
+      }
+      },
+      {
+      "id": "s5",
+      "class": "stop",
+      "label": "to Cond pump B, MFW B, RCP D",
+      "bindings": [],
+      "stop": {
+      "direction": "out",
+      "lines": ["to Cond pump B, MFW B, RCP D"],
+      "far": [
+      {
+      "id": "condensatePumpB",
+      "label": "Cond pump B",
+      "element": "condensate-pump-b",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "condensate-pump-b.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "condensate-pump-b.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ]
+      },
+      {
+      "id": "mainFeedwaterPumpB",
+      "label": "MFW B",
+      "element": "main-feedwater-pump-b",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "main-feedwater-pump-b.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "main-feedwater-pump-b.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ]
+      },
+      {
+      "id": "rcpD",
+      "label": "RCP D",
+      "element": "rcp-d",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "rcp-d.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "rcp-d.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ]
+      }
+      ]
+      }
+      }
+      ],
+      "edges": [
+      { "id": "pressurizer-surge-line", "mediumKind": "fluid", "bindings": [] },
+      { "id": "rcs-hot-leg-b", "mediumKind": "fluid", "bindings": [] },
+      { "id": "rcs-cold-leg-b", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcp-b.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "rcp-b-to-core", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcp-b.flow", "quantity": "flow", "unit": "kg/s" }] },
+      {
+      "id": "turbine-generator-to-unit-aux-transformer",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "turbine.output-breaker-closed", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "offsite-grid-to-unit-aux-transformer",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "offsite-grid.available", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "unit-aux-transformer-to-unit-bus-breaker-b",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "unit-aux-transformer.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "unit-bus-breaker-b-to-unit-bus-b",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "unit-bus-breaker-b.ordered-closed", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "unit-bus-b-to-rcpB",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "unit-bus-b.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      { "id": "s0.edge", "mediumKind": "fluid", "bindings": [] },
+      { "id": "s1.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      { "id": "s2.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      { "id": "s3.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      { "id": "s4.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      { "id": "s5.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true }
+      ]
+      }
+    },
+    "values": {
+      "means": "The values it writes, written by the same tool.",
+      "is": {
+      "list": [
+      { "label": "Running · RCP B", "quantity": "state", "unit": "", "ref": "rcp-b.running", "turns": {}, "traced": true },
+      {
+      "label": "Primary loop flow · RCP B",
+      "quantity": "flow",
+      "unit": "kg/s",
+      "ref": "rcp-b.loop-flow",
+      "traced": true,
+      "limits": [{ "at": 2500, "says": "alarm low" }, { "at": 3000, "says": "trip low" }]
+      },
+      { "label": "Flow · RCP B", "quantity": "flow", "unit": "kg/s", "ref": "rcp-b.flow" },
+      { "label": "Developed head · RCP B", "quantity": "pressure-difference", "unit": "Pa", "ref": "rcp-b.developed-head" },
+      { "label": "Primary loop target flow · RCP B", "quantity": "flow", "unit": "kg/s", "ref": "rcp-b.loop-flow-target" },
+      {
+      "label": "State · RCP B",
+      "quantity": "state",
+      "unit": "",
+      "ref": "rcp-b.running",
+      "turns": {},
+      "ordered": { "ref": "rcp-b.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }]
+      }
+      ]
+      }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Reactor Coolant Pump B" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}

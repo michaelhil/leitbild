@@ -1,0 +1,146 @@
+{
+  "form": "definition/1",
+  "name": "procedures/plant/fr-h-5",
+  "of": "tools/procedure",
+  "means": "FR-H.5 Response to Steam Generator Low Level, as a procedure of the plant of this site. Its limits are those of its source, whether the plant meets them or not.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "FR-H.5 Response to Steam Generator Low Level" },
+    "applies": {
+      "means": "What it was written for, and what it is not for.",
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+    },
+    "source": {
+      "means": "Where its text comes from, and under what terms.",
+      "is": "Adapted from FR-H.5 of pwr-ops by its contributors, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, https://github.com/samsinn-wikis/pwr-ops. Changed: brought into steps, ways and checks, limits written in the units of this site, names of real plants and of papers on them left out. This does not imply that they endorse it."
+    },
+    "about": { "means": "The plant it is for.", "is": "../plant" }
+  },
+  "contains": {
+    "verify-low-level": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 1,
+        "label": "Verify low level",
+        "does": [
+          "SG narrow-range levels SG-A-LVL-NR / SG-B-LVL-NR / SG-C-LVL-NR / SG-D-LVL-NR; identify which SG(s) below low setpoint AND trending down; AFW alignment AFW-A-CV / AFW-B-CV / AFW-C-CV / AFW-D-CV to affected SG"
+        ],
+        "cautions": [
+          "A single SG transient during post-trip equalization is not FR-H.5 entry; criterion is sustained low level with downward trend, no obvious overfeed elsewhere"
+        ],
+        "reads": {
+          "list": [
+            { "label": "SG-A-LVL-NR: SG-A narrow-range level", "variable": "sg-a.level", "unit": "%" },
+            { "label": "SG-B-LVL-NR: SG-B narrow-range level", "variable": "sg-b.level", "unit": "%" },
+            { "label": "SG-C-LVL-NR: SG-C narrow-range level", "variable": "sg-c.level", "unit": "%" },
+            { "label": "SG-D-LVL-NR: SG-D narrow-range level", "variable": "sg-d.level", "unit": "%" },
+            { "label": "AFW-A-CV: SG-A AFW control valve position", "variable": "aux-feedwater-valve-a.position", "unit": "1" },
+            { "label": "AFW-B-CV: SG-B AFW control valve position", "variable": "aux-feedwater-valve-b.position", "unit": "1" },
+            { "label": "AFW-C-CV: SG-C AFW control valve position", "variable": "aux-feedwater-valve-c.position", "unit": "1" },
+            { "label": "AFW-D-CV: SG-D AFW control valve position", "variable": "aux-feedwater-valve-d.position", "unit": "1" }
+          ]
+        }
+      },
+      "contains": {
+        "low-level-confirmed-and-trending-down": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Low level confirmed AND trending down",
+            "because": "Action required before progression toward FR-H.1",
+            "to": "../restore-feedwater"
+          }
+        },
+        "recovered-or-stabilized": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Recovered or stabilized",
+            "because": "Transient resolved; return to diagnostic flow",
+            "goes on in": "E-0 Reactor Trip or Safety Injection"
+          }
+        }
+      }
+    },
+    "restore-feedwater": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 2,
+        "label": "Restore feedwater",
+        "does": [
+          "Verify AFW pump status AFW-PUMP-A / AFW-PUMP-B / AFW-PUMP-T — all available pumps running",
+          "Open AFW control valve to affected SG fully (place on MANUAL if auto-control is throttling against the demand)",
+          "If main feedwater available (post-trip with MFW recoverable), attempt MFW restart to affected SG via startup-feedwater path",
+          "Confirm AFW suction supply CST-LVL (condensate storage tank) adequate; if CST level low, align makeup or switch to alternate AFW suction"
+        ],
+        "cautions": [
+          "Time: 5 minutes — SG dryout from low-low can occur within 10-15 minutes at decay-heat power if no feed is restored",
+          "Do NOT throttle AFW to other SGs to redistribute to the low SG — total AFW flow capacity is what matters; redistribution risks dropping a previously-adequate SG",
+          "If level is responding slowly to maximum AFW, the cause may be a tube leak on the affected SG (slow SGTR) — monitor N-16 indicators"
+        ],
+        "reads": {
+          "list": [
+            { "label": "AFW-PUMP-A: Motor-driven AFW pump A status", "variable": "aux-feedwater-pump-motor.ordered-running" },
+            { "label": "AFW-PUMP-B: Motor-driven AFW pump B status", "variable": "aux-feedwater-pump-motor-b.ordered-running" },
+            { "label": "AFW-PUMP-T: Turbine-driven AFW pump status", "variable": "aux-feedwater-pump-turbine.ordered-running" },
+            { "label": "CST-LVL: Condensate storage tank level", "variable": "aux-feedwater-tank.level", "unit": "%" }
+          ]
+        }
+      },
+      "contains": {
+        "level-recovering-toward-normal-band": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Level recovering toward normal band",
+            "because": "Feedwater restoration succeeded; transition to monitoring",
+            "to": "../monitor"
+          }
+        },
+        "level-continues-falling-despite-maximum-afw": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Level continues falling despite maximum AFW",
+            "because": "Total heat-sink loss is imminent; RED-path response is required",
+            "goes on in": "FR-H.1 Response to Loss of Secondary Heat Sink"
+          }
+        }
+      }
+    },
+    "monitor": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 3,
+        "label": "Monitor",
+        "does": ["SG level SG-A-LVL-NR (or affected SG) trend, AFW flow indication, CST CST-LVL level"],
+        "cautions": ["Time: Re-evaluate every 5 minutes until level is stable above the low setpoint for ≥15 min"],
+        "reads": {
+          "list": [
+            { "label": "SG-A-LVL-NR: SG-A narrow-range level", "variable": "sg-a.level", "unit": "%" },
+            { "label": "CST-LVL: Condensate storage tank level", "variable": "aux-feedwater-tank.level", "unit": "%" }
+          ]
+        }
+      },
+      "contains": {
+        "level-stable-above-low-setpoint-for": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Level stable above low setpoint for ≥15 min",
+            "because": "Heat sink CSF returned to GREEN; return to diagnostic flow",
+            "goes on in": "E-0 Reactor Trip or Safety Injection"
+          }
+        },
+        "continued-degradation": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Continued degradation",
+            "because": "Escalate to RED-path response",
+            "goes on in": "FR-H.1 Response to Loss of Secondary Heat Sink"
+          }
+        }
+      }
+    }
+  }
+}

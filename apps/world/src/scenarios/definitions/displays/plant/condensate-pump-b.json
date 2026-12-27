@@ -1,0 +1,401 @@
+{
+  "form": "definition/1",
+  "name": "displays/plant/condensate-pump-b",
+  "of": "tools/display",
+  "means": "Condensate Pump B: what is read of it, and what it is joined to.",
+  "properties": {
+    "drawing": {
+      "means": "The drawing, written by the tool views/display/tools/write-displays.ts.",
+      "is": {
+      "rows": 18,
+      "layout": {
+      "family": "flow",
+      "unit": "grid",
+      "width": 37,
+      "height": 17,
+      "nodes": [
+      {
+      "id": "unitBusB",
+      "x": 17.875,
+      "y": 5.5,
+      "width": 0.25,
+      "height": 6,
+      "ports": { "inlet": { "x": 18, "y": 8.5, "face": "left" }, "outlet": { "x": 18, "y": 8.5, "face": "right" } },
+      "text": { "x": 16.604166666666668, "y": 3.25, "width": 2.7916666666666665, "height": 2, "lines": 3, "side": "top" }
+      },
+      {
+      "id": "condensatePumpA",
+      "x": 9,
+      "y": 12,
+      "width": 2,
+      "height": 3,
+      "ports": { "inlet": { "x": 9, "y": 13, "face": "left" }, "outlet": { "x": 11, "y": 13, "face": "right" }, "power": { "x": 9, "y": 14, "face": "left" } },
+      "text": { "x": 8.25, "y": 15, "width": 3.5, "height": 2, "lines": 3, "side": "bottom" }
+      },
+      {
+      "id": "condensatePumpB",
+      "x": 21,
+      "y": 4,
+      "width": 2,
+      "height": 3,
+      "ports": { "inlet": { "x": 21, "y": 5, "face": "left" }, "outlet": { "x": 23, "y": 6, "face": "right" }, "power": { "x": 21, "y": 6, "face": "left" } },
+      "text": { "x": 20.25, "y": 7, "width": 3.5, "height": 2, "lines": 3, "side": "bottom" }
+      },
+      {
+      "id": "condenser",
+      "x": 2,
+      "y": 2,
+      "width": 2,
+      "height": 2,
+      "ports": { "condensateOutlet": { "x": 4, "y": 3, "face": "right" } },
+      "text": { "x": 0.9375, "y": 4, "width": 4.125, "height": 2.3333333333333335, "lines": 3, "side": "bottom" }
+      },
+      {
+      "id": "unitBusBreakerB",
+      "x": 9,
+      "y": 7,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 9, "y": 8, "face": "left" }, "outlet": { "x": 11, "y": 8, "face": "right" } },
+      "text": { "x": 8.020833333333334, "y": 9, "width": 3.9583333333333335, "height": 2, "lines": 3, "side": "bottom" }
+      },
+      {
+      "id": "feedwaterTank",
+      "x": 30,
+      "y": 7,
+      "width": 2,
+      "height": 4,
+      "ports": { "inlet": { "x": 30, "y": 10, "face": "left" } },
+      "text": { "x": 32, "y": 7.75, "width": 4.125, "height": 2.5, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "s3",
+      "x": 22,
+      "y": 10,
+      "width": 1,
+      "height": 2,
+      "ports": { "end": { "x": 22, "y": 11, "face": "left" } },
+      "text": { "x": 23, "y": 10.333333333333334, "width": 5.958333333333333, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "s1",
+      "x": 3,
+      "y": 12,
+      "width": 1,
+      "height": 2,
+      "ports": { "end": { "x": 4, "y": 13, "face": "right" } },
+      "text": { "x": 1.4375, "y": 14, "width": 4.125, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "s0",
+      "x": 10,
+      "y": 0,
+      "width": 1,
+      "height": 2,
+      "ports": { "end": { "x": 10, "y": 1, "face": "left" } },
+      "text": { "x": 11, "y": 0.6666666666666666, "width": 4.375, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      },
+      {
+      "id": "s2",
+      "x": 3,
+      "y": 7,
+      "width": 1,
+      "height": 2,
+      "ports": { "end": { "x": 4, "y": 8, "face": "right" } },
+      "text": { "x": 2.1041666666666665, "y": 9, "width": 2.7916666666666665, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      }
+      ],
+      "edges": [
+      { "id": "unit-bus-b-to-condensatePumpB.0", "points": [[18, 6], [21, 6]], "gaps": [] },
+      { "id": "s3.edge", "points": [[18, 11], [22, 11]], "gaps": [] },
+      { "id": "condensate-pump-a-to-feedwater-tank.0", "points": [[11, 13], [29.5, 13], [29.5, 10], [30, 10]], "gaps": [] },
+      { "id": "condensate-pump-b-to-feedwater-tank.0", "points": [[23, 6], [29.5, 6], [29.5, 10], [30, 10]], "gaps": [] },
+      { "id": "condenser-to-condensate-pump-a.0", "points": [[4, 3], [7.5, 3], [7.5, 13], [9, 13]], "gaps": [[7.5, 8]] },
+      { "id": "condenser-to-condensate-pump-b.0", "points": [[4, 3], [20, 3], [20, 5], [21, 5]], "gaps": [] },
+      { "id": "s0.edge", "points": [[4, 3], [7.5, 3], [7.5, 1], [10, 1]], "gaps": [] },
+      { "id": "unit-bus-breaker-b-to-unit-bus-b.0", "points": [[11, 8], [18, 8]], "gaps": [] },
+      { "id": "s1.edge", "points": [[4, 13], [7, 13], [7, 14], [9, 14]], "gaps": [] },
+      { "id": "s2.edge", "points": [[4, 8], [9, 8]], "gaps": [] }
+      ],
+      "crossings": 1,
+      "hash": "ee33ff023c8cad137e2aa31c251be7f6c8bd03528ee3fa2d541707129c17d2da"
+      },
+      "nodes": [
+      {
+      "id": "feedwaterTank",
+      "class": "store",
+      "label": "Feedwater Tank",
+      "bindings": [
+      { "role": "value", "ref": "feedwater-tank.level", "word": "LVL", "quantity": "level", "unit": "%" },
+      { "role": "level", "ref": "feedwater-tank.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+      ],
+      "shortLabel": "FW tank",
+      "element": "feedwater-tank"
+      },
+      {
+      "id": "condenser",
+      "class": "transfer",
+      "label": "Main Condenser",
+      "bindings": [
+      { "role": "value", "ref": "condenser.condensate-level", "word": "LVL", "quantity": "level", "unit": "%" },
+      { "role": "value", "ref": "condenser.back-pressure", "quantity": "pressure", "unit": "Pa" },
+      { "role": "level", "ref": "condenser.condensate-level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+      ],
+      "shortLabel": "Condenser",
+      "element": "condenser"
+      },
+      {
+      "id": "condensatePumpA",
+      "class": "mover",
+      "label": "Condensate Pump A",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "condensate-pump-a.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "condensate-pump-a.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ],
+      "shortLabel": "Cond pump A",
+      "element": "condensate-pump-a"
+      },
+      {
+      "id": "condensatePumpB",
+      "class": "mover",
+      "label": "Condensate Pump B",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "condensate-pump-b.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "condensate-pump-b.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ],
+      "shortLabel": "Cond pump B",
+      "element": "condensate-pump-b"
+      },
+      {
+      "id": "unitBusBreakerB",
+      "class": "switch",
+      "label": "Unit Bus Supply Breaker B",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "unit-bus-breaker-b.closed",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+      "turns": {},
+      "ordered": { "ref": "unit-bus-breaker-b.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ],
+      "shortLabel": "Unit BKR B",
+      "element": "unit-bus-breaker-b"
+      },
+      {
+      "id": "unitBusB",
+      "class": "bus",
+      "label": "Unit Bus B",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "unit-bus-b.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      },
+      { "role": "value", "ref": "unit-bus-b.voltage-kv", "quantity": "voltage", "unit": "kV" }
+      ],
+      "shortLabel": "Unit Bus B",
+      "element": "unit-bus-b"
+      },
+      {
+      "id": "s0",
+      "class": "stop",
+      "label": "to Hotwell reject",
+      "bindings": [],
+      "stop": {
+      "direction": "out",
+      "lines": ["to Hotwell reject"],
+      "far": [{ "id": "hotwellRejectValve", "label": "Hotwell reject", "element": "hotwell-reject-valve", "bindings": [] }]
+      }
+      },
+      {
+      "id": "s1",
+      "class": "stop",
+      "label": "from Unit Bus A",
+      "bindings": [],
+      "stop": {
+      "direction": "in",
+      "lines": ["from Unit Bus A"],
+      "far": [
+      {
+      "id": "unitBusA",
+      "label": "Unit Bus A",
+      "element": "unit-bus-a",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "unit-bus-a.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      }
+      ]
+      }
+      ]
+      }
+      },
+      {
+      "id": "s2",
+      "class": "stop",
+      "label": "from UAT",
+      "bindings": [],
+      "stop": {
+      "direction": "in",
+      "lines": ["from UAT"],
+      "far": [
+      {
+      "id": "unitAuxTransformer",
+      "label": "UAT",
+      "element": "unit-aux-transformer",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "unit-aux-transformer.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      }
+      ]
+      }
+      ]
+      }
+      },
+      {
+      "id": "s3",
+      "class": "stop",
+      "label": "to MFW B, RCP B, RCP D",
+      "bindings": [],
+      "stop": {
+      "direction": "out",
+      "lines": ["to MFW B, RCP B, RCP D"],
+      "far": [
+      {
+      "id": "mainFeedwaterPumpB",
+      "label": "MFW B",
+      "element": "main-feedwater-pump-b",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "main-feedwater-pump-b.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "main-feedwater-pump-b.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ]
+      },
+      {
+      "id": "rcpB",
+      "label": "RCP B",
+      "element": "rcp-b",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "rcp-b.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "rcp-b.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ]
+      },
+      {
+      "id": "rcpD",
+      "label": "RCP D",
+      "element": "rcp-d",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "rcp-d.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "rcp-d.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ]
+      }
+      ]
+      }
+      }
+      ],
+      "edges": [
+      { "id": "condenser-to-condensate-pump-a", "mediumKind": "fluid", "bindings": [] },
+      { "id": "condensate-pump-a-to-feedwater-tank", "mediumKind": "fluid", "bindings": [] },
+      { "id": "condenser-to-condensate-pump-b", "mediumKind": "fluid", "bindings": [] },
+      { "id": "condensate-pump-b-to-feedwater-tank", "mediumKind": "fluid", "bindings": [] },
+      {
+      "id": "unit-bus-breaker-b-to-unit-bus-b",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "unit-bus-breaker-b.ordered-closed", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "unit-bus-b-to-condensatePumpB",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "unit-bus-b.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "s0.edge",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "hotwell-reject-valve.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      { "id": "s1.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      { "id": "s2.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      { "id": "s3.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true }
+      ]
+      }
+    },
+    "values": {
+      "means": "The values it writes, written by the same tool.",
+      "is": {
+      "list": [
+      {
+      "label": "State · Cond pump B",
+      "quantity": "state",
+      "unit": "",
+      "ref": "condensate-pump-b.running",
+      "turns": {},
+      "ordered": { "ref": "condensate-pump-b.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }]
+      }
+      ]
+      }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Condensate Pump B" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}

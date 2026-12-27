@@ -1,0 +1,461 @@
+{
+  "form": "definition/1",
+  "name": "displays/plant/containment-spray-pump-a",
+  "of": "tools/display",
+  "means": "Containment Spray Pump A: what is read of it, and what it is joined to.",
+  "properties": {
+    "drawing": {
+      "means": "The drawing, written by the tool views/display/tools/write-displays.ts.",
+      "is": {
+      "rows": 25,
+      "layout": {
+      "family": "flow",
+      "unit": "grid",
+      "width": 25,
+      "height": 24,
+      "nodes": [
+      {
+      "id": "safetyBusA",
+      "x": 1.5,
+      "y": 11.875,
+      "width": 11,
+      "height": 0.25,
+      "ports": { "inlet": { "x": 7, "y": 12, "face": "bottom" }, "outlet": { "x": 7, "y": 12, "face": "top" } },
+      "text": { "x": 12.75, "y": 11, "width": 2.7083333333333335, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "containmentSprayHeader",
+      "x": 0.5,
+      "y": 5.875,
+      "width": 19,
+      "height": 0.25,
+      "ports": {
+      "inletA": { "x": 10, "y": 6, "face": "bottom" },
+      "inletB": { "x": 10, "y": 6, "face": "bottom" },
+      "outletA": { "x": 10, "y": 6, "face": "top" }
+      },
+      "text": { "x": 19.75, "y": 5.333333333333333, "width": 3.2083333333333335, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "containmentSprayPumpA",
+      "x": 0,
+      "y": 8,
+      "width": 3,
+      "height": 2,
+      "ports": { "inlet": { "x": 1, "y": 10, "face": "bottom" }, "outlet": { "x": 1, "y": 8, "face": "top" }, "power": { "x": 2, "y": 10, "face": "bottom" } },
+      "text": { "x": 3, "y": 8, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "containmentSprayPumpB",
+      "x": 18,
+      "y": 14,
+      "width": 3,
+      "height": 2,
+      "ports": {
+      "inlet": { "x": 19, "y": 16, "face": "bottom" },
+      "outlet": { "x": 19, "y": 14, "face": "top" },
+      "power": { "x": 20, "y": 16, "face": "bottom" }
+      },
+      "text": { "x": 21, "y": 14, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "containment",
+      "x": 7,
+      "y": 0,
+      "width": 2,
+      "height": 4,
+      "ports": { "sprayIn": { "x": 8, "y": 4, "face": "bottom" } },
+      "text": { "x": 9, "y": 0.3333333333333333, "width": 4.125, "height": 3.3333333333333335, "lines": 4, "side": "right" }
+      },
+      {
+      "id": "dieselGeneratorA",
+      "x": 14,
+      "y": 21,
+      "width": 2,
+      "height": 2,
+      "ports": { "outlet": { "x": 15, "y": 21, "face": "top" } },
+      "text": { "x": 16, "y": 20.666666666666668, "width": 3.1666666666666665, "height": 2.6666666666666665, "lines": 4, "side": "right" }
+      },
+      {
+      "id": "offsiteBreakerA",
+      "x": 4,
+      "y": 14,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 5, "y": 16, "face": "bottom" }, "outlet": { "x": 5, "y": 14, "face": "top" } },
+      "text": { "x": 6, "y": 14, "width": 3.9583333333333335, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "dieselBreakerA",
+      "x": 11,
+      "y": 14,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 12, "y": 16, "face": "bottom" }, "outlet": { "x": 12, "y": 14, "face": "top" } },
+      "text": { "x": 13, "y": 14, "width": 3.9583333333333335, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "rwst",
+      "x": 7,
+      "y": 20,
+      "width": 2,
+      "height": 4,
+      "ports": { "outlet": { "x": 8, "y": 20, "face": "top" } },
+      "text": { "x": 9, "y": 20.75, "width": 4.125, "height": 2.5, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "s1",
+      "x": 7,
+      "y": 8,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 8, "y": 9, "face": "bottom" } },
+      "text": { "x": 9, "y": 8.166666666666666, "width": 8.291666666666666, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      },
+      {
+      "id": "s0",
+      "x": 20,
+      "y": 21,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 21, "y": 21, "face": "top" } },
+      "text": { "x": 22, "y": 20.833333333333332, "width": 2.9166666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "s2",
+      "x": 1,
+      "y": 21,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 2, "y": 21, "face": "top" } },
+      "text": { "x": 3, "y": 20.833333333333332, "width": 2.7916666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      }
+      ],
+      "edges": [
+      { "id": "safety-bus-a-to-containmentSprayPumpA.0", "points": [[2, 12], [2, 10]], "gaps": [] },
+      { "id": "s1.edge", "points": [[8, 12], [8, 9]], "gaps": [] },
+      { "id": "containment-spray-header-to-containment.0", "points": [[8, 6], [8, 4]], "gaps": [] },
+      { "id": "containment-spray-pump-a-to-header.0", "points": [[1, 8], [1, 6]], "gaps": [] },
+      { "id": "containment-spray-pump-b-to-header.0", "points": [[19, 14], [19, 6]], "gaps": [] },
+      { "id": "diesel-generator-a-to-breaker-a.0", "points": [[15, 21], [15, 17], [12, 17], [12, 16]], "gaps": [[15, 18]] },
+      { "id": "offsite-breaker-a-to-safety-bus-a.0", "points": [[5, 14], [5, 12]], "gaps": [] },
+      { "id": "diesel-breaker-a-to-safety-bus-a.0", "points": [[12, 14], [12, 12]], "gaps": [] },
+      { "id": "rwst-to-containment-spray-pump-a.0", "points": [[8, 20], [8, 18], [1, 18], [1, 10]], "gaps": [] },
+      { "id": "rwst-to-containment-spray-pump-b.0", "points": [[8, 20], [8, 18], [19, 18], [19, 16]], "gaps": [] },
+      { "id": "s0.edge", "points": [[21, 21], [21, 19], [20, 19], [20, 16]], "gaps": [] },
+      { "id": "s2.edge", "points": [[2, 21], [2, 19], [5, 19], [5, 16]], "gaps": [[5, 18]] }
+      ],
+      "crossings": 2,
+      "hash": "302e8a028485b02a4eacac5372ac1183163664259ff153dd6bdbc60543244722"
+      },
+      "nodes": [
+      {
+      "id": "rwst",
+      "class": "store",
+      "label": "Refueling Water Storage Tank",
+      "bindings": [
+      { "role": "value", "ref": "rwst.level", "word": "LVL", "quantity": "level", "unit": "%" },
+      { "role": "level", "ref": "rwst.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+      ],
+      "shortLabel": "RWST",
+      "element": "rwst"
+      },
+      {
+      "id": "containmentSprayPumpA",
+      "class": "mover",
+      "label": "Containment Spray Pump A",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "containment-spray-pump-a.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "containment-spray-pump-a.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ],
+      "shortLabel": "CS A",
+      "element": "containment-spray-pump-a"
+      },
+      {
+      "id": "containmentSprayPumpB",
+      "class": "mover",
+      "label": "Containment Spray Pump B",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "containment-spray-pump-b.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "containment-spray-pump-b.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ],
+      "shortLabel": "CS B",
+      "element": "containment-spray-pump-b"
+      },
+      {
+      "id": "containmentSprayHeader",
+      "class": "junction",
+      "label": "Containment Spray Header",
+      "bindings": [{ "role": "flow", "ref": "containment-spray-header.outlet-flow", "quantity": "flow", "unit": "kg/s" }],
+      "shortLabel": "CS header",
+      "element": "containment-spray-header"
+      },
+      {
+      "id": "containment",
+      "class": "store",
+      "label": "Containment",
+      "bindings": [
+      { "role": "value", "ref": "containment.pressure", "quantity": "pressure", "unit": "MPa" },
+      { "role": "value", "ref": "containment.sump-level", "word": "LVL", "quantity": "level", "unit": "%" },
+      { "role": "level", "ref": "containment.sump-level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+      ],
+      "shortLabel": "CTMT",
+      "element": "containment"
+      },
+      {
+      "id": "safetyBusA",
+      "class": "bus",
+      "label": "Safety Bus A",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "safety-bus-a.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      },
+      { "role": "value", "ref": "safety-bus-a.voltage-kv", "quantity": "voltage", "unit": "kV" }
+      ],
+      "shortLabel": "Bus A",
+      "element": "safety-bus-a"
+      },
+      {
+      "id": "offsiteBreakerA",
+      "class": "switch",
+      "label": "Offsite Breaker A",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "offsite-breaker-a.closed",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+      "turns": {},
+      "ordered": { "ref": "offsite-breaker-a.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ],
+      "shortLabel": "Offsite BKR A",
+      "element": "offsite-breaker-a"
+      },
+      {
+      "id": "dieselGeneratorA",
+      "class": "mover",
+      "label": "Emergency Diesel Generator A",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "diesel-generator-a.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "diesel-generator-a.ordered-start", "turns": {}, "within": { "on": 12.5, "off": 2 } },
+      "commanded": true
+      },
+      { "role": "value", "ref": "diesel-generator-a.output", "quantity": "electric-power", "unit": "kW" }
+      ],
+      "shortLabel": "EDG A",
+      "element": "diesel-generator-a"
+      },
+      {
+      "id": "dieselBreakerA",
+      "class": "switch",
+      "label": "Diesel Breaker A",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "diesel-breaker-a.closed",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+      "turns": {},
+      "ordered": { "ref": "diesel-breaker-a.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ],
+      "shortLabel": "EDG BKR A",
+      "element": "diesel-breaker-a"
+      },
+      {
+      "id": "s0",
+      "class": "stop",
+      "label": "from Bus B",
+      "bindings": [],
+      "stop": {
+      "direction": "in",
+      "lines": ["from Bus B"],
+      "far": [
+      {
+      "id": "safetyBusB",
+      "label": "Bus B",
+      "element": "safety-bus-b",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "safety-bus-b.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      }
+      ]
+      }
+      ]
+      }
+      },
+      {
+      "id": "s1",
+      "class": "stop",
+      "label": "to CCW A feeder, CFC A +11 more",
+      "bindings": [],
+      "stop": {
+      "direction": "out",
+      "lines": ["to CCW A feeder, CFC A +11 more"],
+      "far": [
+      { "id": "componentCoolingWaterPumpBreakerA", "label": "CCW A feeder", "element": "component-cooling-water-pump-breaker-a", "bindings": [] },
+      { "id": "containmentFanCoolersA", "label": "CFC A", "element": "containment-fan-coolers-a", "bindings": [] },
+      { "id": "chargingPump", "label": "CHG A", "element": "charging-pump", "bindings": [] },
+      { "id": "vitalBatteryA", "label": "DC supply A", "element": "vital-battery-a", "bindings": [] },
+      { "id": "safetyInjectionPumpA", "label": "HHSI A", "element": "safety-injection-pump-a", "bindings": [] },
+      { "id": "loadCentresA", "label": "LC A", "element": "load-centres-a", "bindings": [] },
+      { "id": "auxFeedwaterPumpMotor", "label": "MD AFW A", "element": "aux-feedwater-pump-motor", "bindings": [] },
+      { "id": "pressurizer", "label": "PZR", "element": "pressurizer", "bindings": [] },
+      { "id": "pressurizerBackupHeaterBreakerA", "label": "PZR HTR BKR A", "element": "pressurizer-backup-heater-breaker-a", "bindings": [] },
+      { "id": "rhrPumpA", "label": "RHR A", "element": "rhr-pump-a", "bindings": [] },
+      { "id": "rhrShutdownSuctionValveA1", "label": "RHR A RCS inner", "element": "rhr-shutdown-suction-valve-a1", "bindings": [] },
+      { "id": "rhrShutdownSuctionValveA2", "label": "RHR A RCS outer", "element": "rhr-shutdown-suction-valve-a2", "bindings": [] },
+      { "id": "serviceWaterPumpBreakerA", "label": "SW A feeder", "element": "service-water-pump-breaker-a", "bindings": [] }
+      ]
+      }
+      },
+      {
+      "id": "s2",
+      "class": "stop",
+      "label": "from UAT",
+      "bindings": [],
+      "stop": {
+      "direction": "in",
+      "lines": ["from UAT"],
+      "far": [
+      {
+      "id": "unitAuxTransformer",
+      "label": "UAT",
+      "element": "unit-aux-transformer",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "unit-aux-transformer.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      }
+      ]
+      }
+      ]
+      }
+      }
+      ],
+      "edges": [
+      {
+      "id": "rwst-to-containment-spray-pump-a",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "containment-spray-pump-a.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "rwst-to-containment-spray-pump-b",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "containment-spray-pump-b.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "containment-spray-pump-a-to-header",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "containment-spray-pump-a.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "containment-spray-pump-b-to-header",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "containment-spray-pump-b.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "containment-spray-header-to-containment",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "containment-spray-header.inlet-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "offsite-breaker-a-to-safety-bus-a",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "offsite-breaker-a.ordered-closed", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "diesel-generator-a-to-breaker-a",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "diesel-generator-a.running", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "diesel-breaker-a-to-safety-bus-a",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "diesel-breaker-a.ordered-closed", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "safety-bus-a-to-containmentSprayPumpA",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "safety-bus-a.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      { "id": "s0.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      { "id": "s1.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      { "id": "s2.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true }
+      ]
+      }
+    },
+    "values": {
+      "means": "The values it writes, written by the same tool.",
+      "is": {
+      "list": [
+      { "label": "Running · CS A", "quantity": "state", "unit": "", "ref": "containment-spray-pump-a.running", "turns": {}, "traced": true },
+      { "label": "Flow · CS A", "quantity": "flow", "unit": "kg/s", "ref": "containment-spray-pump-a.flow" },
+      {
+      "label": "State · CS A",
+      "quantity": "state",
+      "unit": "",
+      "ref": "containment-spray-pump-a.running",
+      "turns": {},
+      "ordered": { "ref": "containment-spray-pump-a.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }]
+      }
+      ]
+      }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Containment Spray Pump A" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}

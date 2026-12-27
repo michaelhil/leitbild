@@ -1,0 +1,151 @@
+{
+  "form": "definition/1",
+  "name": "procedures/plant/eca-1-2",
+  "of": "tools/procedure",
+  "means": "ECA-1.2 LOCA Outside Containment, as a procedure of the plant of this site. Its limits are those of its source, whether the plant meets them or not.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "ECA-1.2 LOCA Outside Containment" },
+    "applies": {
+      "means": "What it was written for, and what it is not for.",
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+    },
+    "source": {
+      "means": "Where its text comes from, and under what terms.",
+      "is": "Adapted from ECA-1.2 of pwr-ops by its contributors, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, https://github.com/samsinn-wikis/pwr-ops. Changed: brought into steps, ways and checks, limits written in the units of this site, names of real plants and of papers on them left out. This does not imply that they endorse it."
+    },
+    "about": { "means": "The plant it is for.", "is": "../plant" }
+  },
+  "contains": {
+    "identify-leak-location": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 1,
+        "label": "Identify leak location",
+        "does": ["Identify the leak location based on auxiliary-building radiation, system-pressure mismatches, and inventory tracking"],
+        "cautions": [
+          "Leak-location identification under ISLOCA can be slow because the leak path is by definition non-obvious; defensive isolation is preferred to forensic certainty"
+        ],
+        "reads": {
+          "list": [
+            { "label": "MAB-RAD: Main auxiliary building area radiation monitor" },
+            { "label": "CTMT-PR: Containment building pressure", "variable": "containment.pressure", "unit": "MPa" },
+            { "label": "CTMT-SUMP-LVL: Containment recirculation sump level", "variable": "containment.sump-level", "unit": "%" },
+            { "label": "CCW-RAD: Component cooling water outlet radiation monitor (letdown HX outlet)" }
+          ]
+        }
+      },
+      "contains": {
+        "leak-located": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Leak located", "because": "Isolation is the immediate response", "to": "../isolate-leak" }
+        },
+        "cannot-locate-after-exhausting-symptom-evidence": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 2, "label": "Cannot locate after exhausting symptom evidence", "because": "Rediagnosis required", "goes on in": "ES-0.0 Rediagnosis" }
+        }
+      }
+    },
+    "isolate-leak": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 2,
+        "label": "Isolate leak",
+        "does": [
+          "Isolate the leak path at the closest accessible boundary — RHR motor-operated valves RHR-ISOL, letdown-line isolation LET-ISOL, or other system-specific path",
+          "Verify isolation by observing the downstream pressure / level / flow indication"
+        ],
+        "cautions": [
+          "Time: 5 minutes of leak-location identification — every minute of continued ISLOCA contributes to off-containment release",
+          "Isolation may sometimes worsen conditions briefly — for instance, isolating RHR may strand RCS coolant in the affected loop; balance against the radiological-release reduction"
+        ],
+        "reads": {
+          "list": [
+            { "label": "RHR-ISOL: RHR system isolation valve (representative)" },
+            { "label": "LET-ISOL: CVCS letdown isolation valve", "variable": "letdown-valve.position", "unit": "1" }
+          ]
+        }
+      },
+      "contains": {
+        "leak-isolated-successfully": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Leak isolated successfully",
+            "because": "Return to LOCA management with the leak now bounded",
+            "goes on in": "E-1 Loss of Reactor or Secondary Coolant"
+          }
+        },
+        "isolation-impossible-or-partial": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Isolation impossible or partial",
+            "because": "Defensive action — minimize SI flow into the leak path while preserving core cooling",
+            "to": "../limit-leak-impact"
+          }
+        }
+      }
+    },
+    "limit-leak-impact": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 3,
+        "label": "Limit leak impact",
+        "does": [
+          "Minimize SI flow SI-PUMP-A / SI-PUMP-B into the leak path while maintaining the subcooling margin SUB-MARGIN ≥ 30 °F at the core exit",
+          "Increase letdown to balance charging if letdown path is unaffected — maintains RCS inventory in the leak-bypass"
+        ],
+        "cautions": ["This step trades core-cooling margin against radiological release; require shift-supervisor authorization for any SI reduction below normal demand"],
+        "reads": {
+          "list": [
+            { "label": "SI-PUMP-A: High-head SI pump A status", "variable": "safety-injection-pump-a.ordered-running" },
+            { "label": "SI-PUMP-B: High-head SI pump B status", "variable": "safety-injection-pump-b.ordered-running" },
+            { "label": "SUB-MARGIN: RCS subcooling margin (T_sat at PT-455 minus hot-leg temperature)", "variable": "vessel.subcooling-margin", "unit": "dK" }
+          ]
+        }
+      },
+      "contains": {
+        "stabilized-core-cooling-adequate-release-rate": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Stabilized (core cooling adequate, release rate bounded)",
+            "because": "Holding pattern; continue restoration attempts",
+            "to": "../monitor"
+          }
+        },
+        "cannot-stabilize": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Cannot stabilize",
+            "because": "Inadequate-core-cooling response engages when SI is insufficient",
+            "goes on in": "FR-C.1 Response to Inadequate Core Cooling"
+          }
+        }
+      }
+    },
+    "monitor": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 4,
+        "label": "Monitor",
+        "does": ["Leak rate (via MAB-RAD trend, downstream system pressure if measurable); core cooling status"],
+        "cautions": ["Time: Re-evaluate every 15 minutes during continued ISLOCA management"],
+        "reads": { "list": [{ "label": "MAB-RAD: Main auxiliary building area radiation monitor" }] }
+      },
+      "contains": {
+        "leak-isolated-or-rate-decreasing": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Leak isolated or rate decreasing",
+            "because": "Return to normal LOCA management",
+            "goes on in": "E-1 Loss of Reactor or Secondary Coolant"
+          }
+        },
+        "continuing": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "Continuing", "because": "Holding pattern", "to": "../monitor" } }
+      }
+    }
+  }
+}

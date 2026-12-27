@@ -1,0 +1,775 @@
+{
+  "form": "definition/1",
+  "name": "procedures/plant/e-0",
+  "of": "tools/procedure",
+  "means": "E-0 Reactor Trip or Safety Injection, as a procedure of the plant of this site. Its limits are those of its source, whether the plant meets them or not.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "E-0 Reactor Trip or Safety Injection" },
+    "applies": {
+      "means": "What it was written for, and what it is not for.",
+      "is": "Written for the fictional plant of this site, to study and to practise. No licensed operator has reviewed it, and it is for no real plant."
+    },
+    "source": { "means": "Where its text comes from, and under what terms.", "is": "Written for the wiki of this site." },
+    "about": { "means": "The plant it is for.", "is": "../plant" },
+    "always": {
+      "means": "What holds in every step of it.",
+      "is": [
+        "SI. IF SI actuates after the not-required route at Step 4, THEN go to E-0, Step 5.",
+        "RCP stop. IF safety injection is running AND subcooling margin is below 16.7°C, THEN stop all four reactor coolant pumps.",
+        "AFW control. Keep total AFW AT LEAST 27.8 kg/s, OR ANY narrow-range level ABOVE 10%. Hold each level 40% TO 70% with AFW valves. Valves stop at 20% open while AFW START stands. IF a level rises above 75% with its valve at 20%, THEN go to FR-H.3. IF a level falls below 40% with its valve BELOW 20%, THEN open the valve to 20%. IF that valve is AT LEAST 20% open, THEN open it 10% further each minute until the level rises."
+      ]
+    }
+  },
+  "contains": {
+    "verify-reactor-trip": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 1,
+        "label": "Verify reactor trip",
+        "does": [
+          "ALL of:",
+          "Reactor trip breakers A and B — OPEN.",
+          "Rods on bottom — ON.",
+          "Power range — BELOW 5%.",
+          "Intermediate-range startup rate — ZERO OR NEGATIVE."
+        ],
+        "otherwise": ["1. Press TRIP REACTOR.", "2. IF power range stays at or above 5%, OR startup rate stays above 0, THEN go to FR-S.1, Step 1."],
+        "reads": {
+          "list": [
+            { "label": "TRIP-BKR-A-POS: Reactor trip breaker A position", "variable": "reactor-trip-breaker-a.closed" },
+            { "label": "TRIP-BKR-B-POS: Reactor trip breaker B position", "variable": "reactor-trip-breaker-b.closed" },
+            { "label": "ROD-BOTTOM: Rods on bottom", "variable": "core.rods-on-bottom" },
+            { "label": "NIS-PR-AVG: Power-range neutron flux", "variable": "core.power-range", "unit": "%" },
+            { "label": "NIS-IR-SUR: Intermediate-range startup rate", "variable": "core.intermediate-range-startup-rate", "unit": "decades a minute" },
+            { "label": "RX-TRIP-MAN: TRIP REACTOR pushbutton", "variable": "manual-reactor-trip.pushbutton" }
+          ]
+        }
+      },
+      "contains": {
+        "reactor-tripped": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Reactor tripped", "to": "../verify-turbine-trip" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Reactor trip breaker A position: no", "variable": "closed", "is true": false },
+              "connected": ["../../../../plant/reactor-trip-breaker-a"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Reactor trip breaker B position: no", "variable": "closed", "is true": false },
+              "connected": ["../../../../plant/reactor-trip-breaker-b"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Rods on bottom: yes", "variable": "rods-on-bottom", "is true": true },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-04": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Power-range neutron flux: below 5 %", "variable": "power-range", "unit": "%", "below": 5 },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-05": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Intermediate-range startup rate: at most 0 decades a minute",
+                "variable": "intermediate-range-startup-rate",
+                "unit": "decades a minute",
+                "at most": 0
+              },
+              "connected": ["../../../../plant/core"]
+            }
+          }
+        },
+        "not-tripped": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 2, "label": "Not tripped", "goes on in": "FR-S.1 Response to Nuclear Power Generation / ATWS" }
+        }
+      }
+    },
+    "verify-turbine-trip": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 2,
+        "label": "Verify turbine trip",
+        "does": ["Turbine stop valve — CLOSED."],
+        "otherwise": ["1. Press TRIP TURBINE.", "2. IF it stays open, THEN close all main steam isolation valves."],
+        "reads": {
+          "list": [
+            { "label": "TURB-STOP-POS: Turbine stop valve position", "variable": "turbine-stop-valve.effective-position", "unit": "1" },
+            { "label": "TURB-TRIP-MAN: TRIP TURBINE pushbutton", "variable": "manual-turbine-trip.pushbutton" },
+            { "label": "MSIV-A: Main steam isolation valve A demand", "variable": "main-steam-isolation-valve-a.position", "unit": "1" },
+            { "label": "MSIV-B: Main steam isolation valve B demand", "variable": "main-steam-isolation-valve-b.position", "unit": "1" },
+            { "label": "MSIV-C: Main steam isolation valve C demand", "variable": "main-steam-isolation-valve-c.position", "unit": "1" },
+            { "label": "MSIV-D: Main steam isolation valve D demand", "variable": "main-steam-isolation-valve-d.position", "unit": "1" }
+          ]
+        }
+      },
+      "contains": {
+        "go-on": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Go on", "to": "../verify-ac-buses" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Turbine stop valve position: 0", "variable": "effective-position", "unit": "1", "at least": 0, "at most": 0 },
+              "connected": ["../../../../plant/turbine-stop-valve"]
+            }
+          }
+        }
+      }
+    },
+    "verify-ac-buses": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 3,
+        "label": "Verify emergency AC",
+        "does": ["Emergency AC buses A and B — AT LEAST ONE ENERGIZED."],
+        "otherwise": ["IF both are dead, THEN go to ECA-0.0."],
+        "reads": {
+          "list": [
+            { "label": "BUS-A-ENERGIZED: Emergency AC bus A", "variable": "safety-bus-a.energized" },
+            { "label": "BUS-B-ENERGIZED: Emergency AC bus B", "variable": "safety-bus-b.energized" }
+          ]
+        }
+      },
+      "contains": {
+        "a-bus-energized": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "A bus energized", "to": "../check-si-status" },
+          "contains": {
+            "checks-01": {
+              "of": "tools/procedure/checks",
+              "parameters": { "label": "One of these", "one is enough": true },
+              "contains": {
+                "check-01": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "Emergency AC bus A: yes", "variable": "energized", "is true": true },
+                  "connected": ["../../../../../plant/safety-bus-a"]
+                },
+                "check-02": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "Emergency AC bus B: yes", "variable": "energized", "is true": true },
+                  "connected": ["../../../../../plant/safety-bus-b"]
+                }
+              }
+            }
+          }
+        },
+        "both-dead": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 2, "label": "Both dead", "goes on in": "ECA-0.0 Loss of AC power and finite vital DC support — Current PWR model" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Emergency AC bus A: no", "variable": "energized", "is true": false },
+              "connected": ["../../../../plant/safety-bus-a"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Emergency AC bus B: no", "variable": "energized", "is true": false },
+              "connected": ["../../../../plant/safety-bus-b"]
+            }
+          }
+        }
+      }
+    },
+    "check-si-status": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 4,
+        "label": "Check if SI is actuated",
+        "does": ["Is SI actuated or required? Required: pressurizer pressure below 12.7 MPa, not blocked, OR containment pressure above 0.128 MPa."],
+        "otherwise": ["IF required and not actuated, THEN actuate SI.", "IF not required, THEN go to Step 8."],
+        "reads": {
+          "list": [
+            { "label": "SI-ACTUATED: Safety injection signal" },
+            { "label": "PT-455: Pressurizer pressure", "variable": "pressurizer.pressure", "unit": "MPa" },
+            { "label": "SI-BLOCKED: Low pressurizer pressure SI block", "variable": "safety-injection-block-logic.blocked" },
+            { "label": "CTMT-PR: Containment pressure", "variable": "containment.pressure", "unit": "MPa" },
+            { "label": "SI-MAN: Actuate SI pushbutton", "variable": "manual-safety-injection.pushbutton" }
+          ]
+        }
+      },
+      "contains": {
+        "si-actuated": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "SI actuated", "to": "../verify-si-pumps", "to judge": ["Safety injection signal: yes"] }
+        },
+        "not-required": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 2, "label": "Not required", "to": "../verify-afw", "to judge": ["Safety injection signal: no"] },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Pressurizer pressure: at least 12.7 MPa", "variable": "pressure", "unit": "MPa", "at least": 12.7 },
+              "connected": ["../../../../plant/pressurizer"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Containment pressure: at most 0.128 MPa", "variable": "pressure", "unit": "MPa", "at most": 0.128 },
+              "connected": ["../../../../plant/containment"]
+            }
+          }
+        }
+      }
+    },
+    "verify-si-pumps": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 5,
+        "label": "Verify high-head SI",
+        "does": ["High-head SI pumps A and B — RUNNING.", "SI flow to ANY cold leg — ABOVE 0 kg/s."],
+        "otherwise": ["Start any stopped pump.", "IF flow stays absent, go on."],
+        "reads": {
+          "list": [
+            { "label": "SI-PUMP-A-RUNNING: High-head SI pump A running", "variable": "safety-injection-pump-a.running" },
+            { "label": "SI-PUMP-B-RUNNING: High-head SI pump B running", "variable": "safety-injection-pump-b.running" },
+            { "label": "SI-CL-A-FLOW: SI flow to cold leg A" },
+            { "label": "SI-CL-B-FLOW: SI flow to cold leg B" },
+            { "label": "SI-CL-C-FLOW: SI flow to cold leg C" },
+            { "label": "SI-CL-D-FLOW: SI flow to cold leg D" },
+            { "label": "SI-PUMP-A: High-head SI pump A run command", "variable": "safety-injection-pump-a.ordered-running" },
+            { "label": "SI-PUMP-B: High-head SI pump B run command", "variable": "safety-injection-pump-b.ordered-running" }
+          ]
+        }
+      },
+      "contains": {
+        "go-on": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Go on",
+            "to": "../verify-msl-isolation",
+            "to judge": ["SI flow to cold leg A: above 0; or SI flow to cold leg B: above 0; or SI flow to cold leg C: above 0; or SI flow to cold leg D: above 0"]
+          },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "High-head SI pump A running: yes", "variable": "running", "is true": true },
+              "connected": ["../../../../plant/safety-injection-pump-a"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "High-head SI pump B running: yes", "variable": "running", "is true": true },
+              "connected": ["../../../../plant/safety-injection-pump-b"]
+            }
+          }
+        }
+      }
+    },
+    "verify-msl-isolation": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 6,
+        "label": "Verify steam isolation",
+        "does": ["IF steam isolation is actuated or required: ALL main steam isolation valves CLOSED. Required: containment pressure above 0.147 MPa."],
+        "otherwise": ["Close each.", "IF one fails, identify it and go on."],
+        "reads": {
+          "list": [
+            { "label": "MSIV-A-POS: Main steam isolation valve A position", "variable": "main-steam-isolation-valve-a.effective-position", "unit": "1" },
+            { "label": "MSIV-B-POS: Main steam isolation valve B position", "variable": "main-steam-isolation-valve-b.effective-position", "unit": "1" },
+            { "label": "MSIV-C-POS: Main steam isolation valve C position", "variable": "main-steam-isolation-valve-c.effective-position", "unit": "1" },
+            { "label": "MSIV-D-POS: Main steam isolation valve D position", "variable": "main-steam-isolation-valve-d.effective-position", "unit": "1" },
+            { "label": "CTMT-PR: Containment pressure", "variable": "containment.pressure", "unit": "MPa" },
+            { "label": "MSIV-A: Main steam isolation valve A demand", "variable": "main-steam-isolation-valve-a.position", "unit": "1" },
+            { "label": "MSIV-B: Main steam isolation valve B demand", "variable": "main-steam-isolation-valve-b.position", "unit": "1" },
+            { "label": "MSIV-C: Main steam isolation valve C demand", "variable": "main-steam-isolation-valve-c.position", "unit": "1" },
+            { "label": "MSIV-D: Main steam isolation valve D demand", "variable": "main-steam-isolation-valve-d.position", "unit": "1" }
+          ]
+        }
+      },
+      "contains": { "go-on": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "Go on", "to": "../verify-feedwater-isolation" } } }
+    },
+    "verify-feedwater-isolation": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 7,
+        "label": "Verify feedwater isolation",
+        "does": ["Main feedwater regulating valves — ALL CLOSED.", "Main feedwater pumps A and B — STOPPED."],
+        "otherwise": ["Close each valve. Stop both pumps. Go on."],
+        "reads": {
+          "list": [
+            { "label": "MFW-A-CV-POS: Main feedwater regulating valve A position", "variable": "feedwater-control-valve-a.effective-position", "unit": "1" },
+            { "label": "MFW-B-CV-POS: Main feedwater regulating valve B position", "variable": "feedwater-control-valve-b.effective-position", "unit": "1" },
+            { "label": "MFW-C-CV-POS: Main feedwater regulating valve C position", "variable": "feedwater-control-valve-c.effective-position", "unit": "1" },
+            { "label": "MFW-D-CV-POS: Main feedwater regulating valve D position", "variable": "feedwater-control-valve-d.effective-position", "unit": "1" },
+            { "label": "MFW-PUMP-A-RUNNING: Main feedwater pump A running", "variable": "main-feedwater-pump-a.running" },
+            { "label": "MFW-PUMP-B-RUNNING: Main feedwater pump B running", "variable": "main-feedwater-pump-b.running" },
+            { "label": "MFW-A-CV: Main feedwater regulating valve A demand", "variable": "feedwater-control-valve-a.position", "unit": "1" },
+            { "label": "MFW-B-CV: Main feedwater regulating valve B demand", "variable": "feedwater-control-valve-b.position", "unit": "1" },
+            { "label": "MFW-C-CV: Main feedwater regulating valve C demand", "variable": "feedwater-control-valve-c.position", "unit": "1" },
+            { "label": "MFW-D-CV: Main feedwater regulating valve D demand", "variable": "feedwater-control-valve-d.position", "unit": "1" },
+            { "label": "MFW-PUMP-A-RUN: Main feedwater pump A run command", "variable": "main-feedwater-pump-a.ordered-running" },
+            { "label": "MFW-PUMP-B-RUN: Main feedwater pump B run command", "variable": "main-feedwater-pump-b.ordered-running" }
+          ]
+        }
+      },
+      "contains": {
+        "go-on": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Go on", "to": "../verify-afw" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Main feedwater regulating valve A position: 0", "variable": "effective-position", "unit": "1", "at least": 0, "at most": 0 },
+              "connected": ["../../../../plant/feedwater-control-valve-a"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Main feedwater regulating valve B position: 0", "variable": "effective-position", "unit": "1", "at least": 0, "at most": 0 },
+              "connected": ["../../../../plant/feedwater-control-valve-b"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Main feedwater regulating valve C position: 0", "variable": "effective-position", "unit": "1", "at least": 0, "at most": 0 },
+              "connected": ["../../../../plant/feedwater-control-valve-c"]
+            },
+            "check-04": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Main feedwater regulating valve D position: 0", "variable": "effective-position", "unit": "1", "at least": 0, "at most": 0 },
+              "connected": ["../../../../plant/feedwater-control-valve-d"]
+            },
+            "check-05": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Main feedwater pump A running: no", "variable": "running", "is true": false },
+              "connected": ["../../../../plant/main-feedwater-pump-a"]
+            },
+            "check-06": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Main feedwater pump B running: no", "variable": "running", "is true": false },
+              "connected": ["../../../../plant/main-feedwater-pump-b"]
+            }
+          }
+        }
+      }
+    },
+    "verify-afw": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 8,
+        "label": "Check feed",
+        "does": ["Total AFW flow AT LEAST 27.8 kg/s, OR ANY narrow-range level ABOVE 10%."],
+        "otherwise": [
+          "1. Start motor-driven AFW pumps A and B.",
+          "2. Fully open turbine-driven AFW steam valves B and C. Start the turbine-driven AFW pump.",
+          "3. Fully open AFW valves A through D.",
+          "4. IF the line stays unmet, THEN go to FR-H.1, Step 1."
+        ],
+        "reads": {
+          "list": [
+            { "label": "AFW-FLOW: Total AFW flow", "variable": "aux-feedwater-header.outlet-flow", "unit": "kg/s" },
+            { "label": "SG-A-LVL-NR: SG A narrow-range level", "variable": "sg-a.level", "unit": "%" },
+            { "label": "SG-B-LVL-NR: SG B narrow-range level", "variable": "sg-b.level", "unit": "%" },
+            { "label": "SG-C-LVL-NR: SG C narrow-range level", "variable": "sg-c.level", "unit": "%" },
+            { "label": "SG-D-LVL-NR: SG D narrow-range level", "variable": "sg-d.level", "unit": "%" },
+            { "label": "AFW-PUMP-A: Motor-driven AFW pump A run command", "variable": "aux-feedwater-pump-motor.ordered-running" },
+            { "label": "AFW-PUMP-B: Motor-driven AFW pump B run command", "variable": "aux-feedwater-pump-motor-b.ordered-running" },
+            { "label": "TDAFW-STM-B: Turbine-driven AFW steam valve from SG B", "variable": "aux-feedwater-turbine-steam-valve-b.position", "unit": "1" },
+            { "label": "TDAFW-STM-C: Turbine-driven AFW steam valve from SG C", "variable": "aux-feedwater-turbine-steam-valve-c.position", "unit": "1" },
+            { "label": "AFW-PUMP-T: Turbine-driven AFW pump run command", "variable": "aux-feedwater-pump-turbine.ordered-running" },
+            { "label": "AFW-A-CV: AFW valve A demand", "variable": "aux-feedwater-valve-a.position", "unit": "1" },
+            { "label": "AFW-B-CV: AFW valve B demand", "variable": "aux-feedwater-valve-b.position", "unit": "1" },
+            { "label": "AFW-C-CV: AFW valve C demand", "variable": "aux-feedwater-valve-c.position", "unit": "1" },
+            { "label": "AFW-D-CV: AFW valve D demand", "variable": "aux-feedwater-valve-d.position", "unit": "1" }
+          ]
+        }
+      },
+      "contains": {
+        "feed-in-hand": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Feed in hand", "to": "../check-containment-spray" },
+          "contains": {
+            "checks-01": {
+              "of": "tools/procedure/checks",
+              "parameters": { "label": "One of these", "one is enough": true },
+              "contains": {
+                "check-01": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "Total AFW flow: at least 27.8 kg/s", "variable": "outlet-flow", "unit": "kg/s", "at least": 27.8 },
+                  "connected": ["../../../../../plant/aux-feedwater-header"]
+                },
+                "check-02": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "SG A narrow-range level: above 10 %", "variable": "level", "unit": "%", "above": 10 },
+                  "connected": ["../../../../../plant/sg-a"]
+                },
+                "check-03": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "SG B narrow-range level: above 10 %", "variable": "level", "unit": "%", "above": 10 },
+                  "connected": ["../../../../../plant/sg-b"]
+                },
+                "check-04": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "SG C narrow-range level: above 10 %", "variable": "level", "unit": "%", "above": 10 },
+                  "connected": ["../../../../../plant/sg-c"]
+                },
+                "check-05": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "SG D narrow-range level: above 10 %", "variable": "level", "unit": "%", "above": 10 },
+                  "connected": ["../../../../../plant/sg-d"]
+                }
+              }
+            }
+          }
+        },
+        "no-feed": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "No feed", "goes on in": "FR-H.1 Response to Loss of Secondary Heat Sink" } }
+      }
+    },
+    "check-containment-spray": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 9,
+        "label": "Check containment spray",
+        "does": ["IF containment pressure is at or above 0.186 MPa: both spray pumps RUNNING, spray flow ABOVE 0."],
+        "otherwise": ["Start both pumps. Go on."],
+        "reads": {
+          "list": [
+            { "label": "CTMT-PR: Containment pressure", "variable": "containment.pressure", "unit": "MPa" },
+            { "label": "CSPRAY-A-RUNNING: Containment spray pump A running", "variable": "containment-spray-pump-a.running" },
+            { "label": "CSPRAY-B-RUNNING: Containment spray pump B running", "variable": "containment-spray-pump-b.running" },
+            { "label": "SPRAY-FLOW: Containment spray flow", "variable": "containment.spray-flow", "unit": "kg/s" },
+            { "label": "CSPRAY-A: Containment spray pump A run command", "variable": "containment-spray-pump-a.ordered-running" },
+            { "label": "CSPRAY-B: Containment spray pump B run command", "variable": "containment-spray-pump-b.ordered-running" }
+          ]
+        }
+      },
+      "contains": { "go-on": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "Go on", "to": "../check-pzr-relief" } } }
+    },
+    "check-pzr-relief": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 10,
+        "label": "Verify PZR relief closed",
+        "does": ["Pressurizer PORV A OR its block valve — CLOSED.", "Pressurizer safety valve — NOT OPEN."],
+        "otherwise": ["1. Close the PORV, then the block valve.", "2. IF it cannot be isolated, THEN go to E-1."],
+        "reads": {
+          "list": [
+            { "label": "PORV-456A-POS: Pressurizer PORV A position", "variable": "pressurizer.relief-valve-effective-position", "unit": "1" },
+            { "label": "MOV-8000A-POS: PORV A block valve position", "variable": "pressurizer.block-valve-effective-position", "unit": "1" },
+            { "label": "PSV-8010-OPEN: Pressurizer safety valves", "variable": "pressurizer.safety-valves-open" },
+            { "label": "PORV-456A: Pressurizer PORV A demand", "variable": "pressurizer.relief-valve-position", "unit": "1" },
+            { "label": "MOV-8000A: PORV A block valve demand", "variable": "pressurizer.block-valve-position", "unit": "1" }
+          ]
+        }
+      },
+      "contains": {
+        "relief-closed": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Relief closed", "to": "../check-sg-levels" },
+          "contains": {
+            "checks-01": {
+              "of": "tools/procedure/checks",
+              "parameters": { "label": "One of these", "one is enough": true },
+              "contains": {
+                "check-01": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "Pressurizer PORV A position: 0", "variable": "relief-valve-effective-position", "unit": "1", "at least": 0, "at most": 0 },
+                  "connected": ["../../../../../plant/pressurizer"]
+                },
+                "check-02": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "PORV A block valve position: 0", "variable": "block-valve-effective-position", "unit": "1", "at least": 0, "at most": 0 },
+                  "connected": ["../../../../../plant/pressurizer"]
+                }
+              }
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Pressurizer safety valves: no", "variable": "safety-valves-open", "is true": false },
+              "connected": ["../../../../plant/pressurizer"]
+            }
+          }
+        },
+        "cannot-isolate": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "Cannot isolate", "goes on in": "E-1 Loss of Reactor or Secondary Coolant" } }
+      }
+    },
+    "check-sg-levels": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 11,
+        "label": "Check for high SG level",
+        "does": ["Steam generator narrow-range levels — ALL BELOW 82%."],
+        "otherwise": ["1. Verify main feedwater valves CLOSED.", "2. Reduce AFW to that steam generator, as the foldout says."],
+        "reads": {
+          "list": [
+            { "label": "SG-A-LVL-NR: SG A narrow-range level", "variable": "sg-a.level", "unit": "%" },
+            { "label": "SG-B-LVL-NR: SG B narrow-range level", "variable": "sg-b.level", "unit": "%" },
+            { "label": "SG-C-LVL-NR: SG C narrow-range level", "variable": "sg-c.level", "unit": "%" },
+            { "label": "SG-D-LVL-NR: SG D narrow-range level", "variable": "sg-d.level", "unit": "%" },
+            { "label": "MFW-A-CV-POS: Main feedwater regulating valve A position", "variable": "feedwater-control-valve-a.effective-position", "unit": "1" },
+            { "label": "MFW-B-CV-POS: Main feedwater regulating valve B position", "variable": "feedwater-control-valve-b.effective-position", "unit": "1" },
+            { "label": "MFW-C-CV-POS: Main feedwater regulating valve C position", "variable": "feedwater-control-valve-c.effective-position", "unit": "1" },
+            { "label": "MFW-D-CV-POS: Main feedwater regulating valve D position", "variable": "feedwater-control-valve-d.effective-position", "unit": "1" },
+            { "label": "AFW-A-CV: AFW valve A demand", "variable": "aux-feedwater-valve-a.position", "unit": "1" },
+            { "label": "AFW-B-CV: AFW valve B demand", "variable": "aux-feedwater-valve-b.position", "unit": "1" },
+            { "label": "AFW-C-CV: AFW valve C demand", "variable": "aux-feedwater-valve-c.position", "unit": "1" },
+            { "label": "AFW-D-CV: AFW valve D demand", "variable": "aux-feedwater-valve-d.position", "unit": "1" }
+          ]
+        }
+      },
+      "contains": {
+        "go-on": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Go on", "to": "../check-steam-release" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SG A narrow-range level: below 82 %", "variable": "level", "unit": "%", "below": 82 },
+              "connected": ["../../../../plant/sg-a"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SG B narrow-range level: below 82 %", "variable": "level", "unit": "%", "below": 82 },
+              "connected": ["../../../../plant/sg-b"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SG C narrow-range level: below 82 %", "variable": "level", "unit": "%", "below": 82 },
+              "connected": ["../../../../plant/sg-c"]
+            },
+            "check-04": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SG D narrow-range level: below 82 %", "variable": "level", "unit": "%", "below": 82 },
+              "connected": ["../../../../plant/sg-d"]
+            }
+          }
+        }
+      }
+    },
+    "check-steam-release": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 12,
+        "label": "Check steam release",
+        "does": ["A. Steam generator pressures — ALL BELOW 8.1 MPa.", "B. RCS average temperature — STABLE AT OR TRENDING TO 292°C."],
+        "otherwise": [
+          "1. Select turbine bypass AUTO. Verify it opens.",
+          "2. IF the bypass does not open, THEN select all four atmospheric relief valve controllers AUTO at 7.86 MPa.",
+          "IF above 294°C, THEN do the actions in 12a.",
+          "IF below 288°C AND falling:",
+          "1. Stop steam release: close any open turbine bypass or atmospheric relief valve.",
+          "2. Reduce AFW flow, keeping the Step 8 line met.",
+          "3. IF it continues, THEN close all main steam isolation valves."
+        ],
+        "reads": {
+          "list": [
+            { "label": "SG-A-PRESS: SG A pressure", "variable": "sg-a.pressure", "unit": "MPa" },
+            { "label": "SG-B-PRESS: SG B pressure", "variable": "sg-b.pressure", "unit": "MPa" },
+            { "label": "SG-C-PRESS: SG C pressure", "variable": "sg-c.pressure", "unit": "MPa" },
+            { "label": "SG-D-PRESS: SG D pressure", "variable": "sg-d.pressure", "unit": "MPa" },
+            { "label": "TURB-BYP-AUTO: Turbine bypass controller mode", "variable": "turbine-bypass-valve.controller-automatic" },
+            { "label": "TURB-BYP-POS: Turbine bypass valve position", "variable": "turbine-bypass-valve.effective-position", "unit": "1" },
+            { "label": "SG-A-ARV-AUTO: SG A atmospheric relief valve controller mode", "variable": "steam-generator-relief-valve-a.controller-automatic" },
+            { "label": "SG-B-ARV-AUTO: SG B atmospheric relief valve controller mode", "variable": "steam-generator-relief-valve-b.controller-automatic" },
+            { "label": "SG-C-ARV-AUTO: SG C atmospheric relief valve controller mode", "variable": "steam-generator-relief-valve-c.controller-automatic" },
+            { "label": "SG-D-ARV-AUTO: SG D atmospheric relief valve controller mode", "variable": "steam-generator-relief-valve-d.controller-automatic" },
+            { "label": "TAVG: RCS average temperature", "variable": "vessel.mean-primary-coolant-temperature", "unit": "K" },
+            { "label": "SG-A-ARV-POS: SG A atmospheric relief valve position", "variable": "steam-generator-relief-valve-a.effective-position", "unit": "1" },
+            { "label": "SG-B-ARV-POS: SG B atmospheric relief valve position", "variable": "steam-generator-relief-valve-b.effective-position", "unit": "1" },
+            { "label": "SG-C-ARV-POS: SG C atmospheric relief valve position", "variable": "steam-generator-relief-valve-c.effective-position", "unit": "1" },
+            { "label": "SG-D-ARV-POS: SG D atmospheric relief valve position", "variable": "steam-generator-relief-valve-d.effective-position", "unit": "1" },
+            { "label": "AFW-A-CV: AFW valve A demand", "variable": "aux-feedwater-valve-a.position", "unit": "1" },
+            { "label": "AFW-B-CV: AFW valve B demand", "variable": "aux-feedwater-valve-b.position", "unit": "1" },
+            { "label": "AFW-C-CV: AFW valve C demand", "variable": "aux-feedwater-valve-c.position", "unit": "1" },
+            { "label": "AFW-D-CV: AFW valve D demand", "variable": "aux-feedwater-valve-d.position", "unit": "1" },
+            { "label": "MSIV-A: Main steam isolation valve A demand", "variable": "main-steam-isolation-valve-a.position", "unit": "1" },
+            { "label": "MSIV-B: Main steam isolation valve B demand", "variable": "main-steam-isolation-valve-b.position", "unit": "1" },
+            { "label": "MSIV-C: Main steam isolation valve C demand", "variable": "main-steam-isolation-valve-c.position", "unit": "1" },
+            { "label": "MSIV-D: Main steam isolation valve D demand", "variable": "main-steam-isolation-valve-d.position", "unit": "1" }
+          ]
+        }
+      },
+      "contains": {
+        "go-on": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Go on", "to": "../check-faulted-sg" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SG A pressure: below 8.1 MPa", "variable": "pressure", "unit": "MPa", "below": 8.1 },
+              "connected": ["../../../../plant/sg-a"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SG B pressure: below 8.1 MPa", "variable": "pressure", "unit": "MPa", "below": 8.1 },
+              "connected": ["../../../../plant/sg-b"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SG C pressure: below 8.1 MPa", "variable": "pressure", "unit": "MPa", "below": 8.1 },
+              "connected": ["../../../../plant/sg-c"]
+            },
+            "check-04": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SG D pressure: below 8.1 MPa", "variable": "pressure", "unit": "MPa", "below": 8.1 },
+              "connected": ["../../../../plant/sg-d"]
+            }
+          }
+        }
+      }
+    },
+    "check-faulted-sg": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 13,
+        "label": "Check for a faulted steam generator",
+        "does": [
+          "Is any steam generator uncontrolled: pressure falling more than 0.05 MPa a minute, or more than 0.1 MPa below the others with level dropping behind theirs? A small fault can take 4 minutes or more to show."
+        ],
+        "otherwise": ["IF ANY but not ALL, THEN go to E-2, Step 1.", "IF ALL, THEN go to ECA-2.1, Step 1."],
+        "reads": {
+          "list": [
+            { "label": "SG-A-PRESS: SG A pressure", "variable": "sg-a.pressure", "unit": "MPa" },
+            { "label": "SG-B-PRESS: SG B pressure", "variable": "sg-b.pressure", "unit": "MPa" },
+            { "label": "SG-C-PRESS: SG C pressure", "variable": "sg-c.pressure", "unit": "MPa" },
+            { "label": "SG-D-PRESS: SG D pressure", "variable": "sg-d.pressure", "unit": "MPa" },
+            { "label": "SG-A-LVL-NR: SG A narrow-range level", "variable": "sg-a.level", "unit": "%" },
+            { "label": "SG-B-LVL-NR: SG B narrow-range level", "variable": "sg-b.level", "unit": "%" },
+            { "label": "SG-C-LVL-NR: SG C narrow-range level", "variable": "sg-c.level", "unit": "%" },
+            { "label": "SG-D-LVL-NR: SG D narrow-range level", "variable": "sg-d.level", "unit": "%" }
+          ]
+        }
+      },
+      "contains": {
+        "none": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "None", "to": "../check-sgtr" } },
+        "any-but-not-all": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "ANY but not ALL", "goes on in": "E-2 Faulted Steam Generator Isolation" } },
+        "all": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 3, "label": "ALL", "goes on in": "ECA-2.1 Uncontrolled Depressurization of All Steam Generators" }
+        }
+      }
+    },
+    "check-sgtr": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 14,
+        "label": "Check for tube leak",
+        "does": ["ALL of:", "Reactor coolant leakage — AT MOST 0.063 kg/s.", "Steam generator radiation — ALL AT MOST 0.03 mSv/h."],
+        "otherwise": ["IF containment pressure and radiation are steady, THEN go to E-3.", "IF either is rising, THEN go to E-1."],
+        "reads": {
+          "list": [
+            { "label": "RCS-LEAK-RATE: Reactor coolant leakage estimate", "variable": "rcs-inventory-balance.leak-rate", "unit": "kg/s" },
+            { "label": "SG-A-N16: SG A secondary radiation", "variable": "sg-a.secondary-radiation", "unit": "mSv/h" },
+            { "label": "SG-B-N16: SG B secondary radiation", "variable": "sg-b.secondary-radiation", "unit": "mSv/h" },
+            { "label": "SG-C-N16: SG C secondary radiation", "variable": "sg-c.secondary-radiation", "unit": "mSv/h" },
+            { "label": "SG-D-N16: SG D secondary radiation", "variable": "sg-d.secondary-radiation", "unit": "mSv/h" },
+            { "label": "CTMT-PR: Containment pressure", "variable": "containment.pressure", "unit": "MPa" },
+            { "label": "CTMT-RAD: Containment radiation", "variable": "containment.radiation-source-term", "unit": "mSv/h" }
+          ]
+        }
+      },
+      "contains": {
+        "no-leak": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "No leak", "to": "../check-rcs-conditions" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Reactor coolant leakage estimate: at most 0.063 kg/s", "variable": "leak-rate", "unit": "kg/s", "at most": 0.063 },
+              "connected": ["../../../../plant/rcs-inventory-balance"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SG A secondary radiation: at most 0.03 mSv/h", "variable": "secondary-radiation", "unit": "mSv/h", "at most": 0.03 },
+              "connected": ["../../../../plant/sg-a"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SG B secondary radiation: at most 0.03 mSv/h", "variable": "secondary-radiation", "unit": "mSv/h", "at most": 0.03 },
+              "connected": ["../../../../plant/sg-b"]
+            },
+            "check-04": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SG C secondary radiation: at most 0.03 mSv/h", "variable": "secondary-radiation", "unit": "mSv/h", "at most": 0.03 },
+              "connected": ["../../../../plant/sg-c"]
+            },
+            "check-05": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SG D secondary radiation: at most 0.03 mSv/h", "variable": "secondary-radiation", "unit": "mSv/h", "at most": 0.03 },
+              "connected": ["../../../../plant/sg-d"]
+            }
+          }
+        },
+        "containment-steady": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "Containment steady", "goes on in": "E-3 Steam Generator Tube Rupture" } },
+        "rising": { "of": "tools/procedure/way", "parameters": { "number": 3, "label": "Rising", "goes on in": "E-1 Loss of Reactor or Secondary Coolant" } }
+      }
+    },
+    "check-rcs-conditions": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 15,
+        "label": "Check for loss of coolant",
+        "does": ["ALL of:", "Containment pressure — BELOW 0.186 MPa.", "Containment radiation — BELOW 0.5 mSv/h.", "Pressurizer level — ABOVE 17%."],
+        "otherwise": ["Go to E-1.", "IF signs conflict, THEN go to ES-0.0."],
+        "reads": {
+          "list": [
+            { "label": "CTMT-PR: Containment pressure", "variable": "containment.pressure", "unit": "MPa" },
+            { "label": "CTMT-RAD: Containment radiation", "variable": "containment.radiation-source-term", "unit": "mSv/h" },
+            { "label": "PZR-LVL: Pressurizer level", "variable": "pressurizer.level", "unit": "%" }
+          ]
+        }
+      },
+      "contains": {
+        "normal": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Normal", "to": "../choose-next-procedure" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Containment pressure: below 0.186 MPa", "variable": "pressure", "unit": "MPa", "below": 0.186 },
+              "connected": ["../../../../plant/containment"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Containment radiation: below 0.5 mSv/h", "variable": "radiation-source-term", "unit": "mSv/h", "below": 0.5 },
+              "connected": ["../../../../plant/containment"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Pressurizer level: above 17 %", "variable": "level", "unit": "%", "above": 17 },
+              "connected": ["../../../../plant/pressurizer"]
+            }
+          }
+        },
+        "not-normal": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "Not normal", "goes on in": "E-1 Loss of Reactor or Secondary Coolant" } },
+        "signs-conflict": { "of": "tools/procedure/way", "parameters": { "number": 3, "label": "Signs conflict", "goes on in": "ES-0.0 Rediagnosis" } }
+      }
+    },
+    "choose-next-procedure": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 16,
+        "label": "Choose the next procedure",
+        "does": ["Is SI running?"],
+        "otherwise": ["IF running, THEN go to ES-1.1.", "IF not, THEN go to ES-0.1."],
+        "reads": {
+          "list": [
+            { "label": "SI-PUMP-A-RUNNING: High-head SI pump A running", "variable": "safety-injection-pump-a.running" },
+            { "label": "SI-PUMP-B-RUNNING: High-head SI pump B running", "variable": "safety-injection-pump-b.running" }
+          ]
+        }
+      },
+      "contains": {
+        "si-running": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "SI running", "goes on in": "ES-1.1 SI Termination" } },
+        "not-running": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 2, "label": "Not running", "goes on in": "ES-0.1 Reactor Trip Response" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "High-head SI pump A running: no", "variable": "running", "is true": false },
+              "connected": ["../../../../plant/safety-injection-pump-a"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "High-head SI pump B running: no", "variable": "running", "is true": false },
+              "connected": ["../../../../plant/safety-injection-pump-b"]
+            }
+          }
+        }
+      }
+    }
+  }
+}

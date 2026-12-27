@@ -1,0 +1,16 @@
+{
+  "form": "definition/1",
+  "name": "displays/plant/containment-spray-additive-tank",
+  "of": "tools/display",
+  "means": "Containment Spray Sodium Hydroxide Additive Tank: what is read of it, and what it is joined to.",
+  "properties": {
+    "values": {
+      "means": "The values it writes, written by the same tool.",
+      "is": { "list": [{ "label": "Tank level · Spray additive", "quantity": "level", "unit": "%", "ref": "containment-spray-additive-tank.level", "traced": true }] }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Containment Spray Sodium Hydroxide Additive Tank" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}

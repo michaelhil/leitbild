@@ -1,0 +1,155 @@
+{
+  "form": "definition/1",
+  "name": "procedures/plant/eca-3-2",
+  "of": "tools/procedure",
+  "means": "ECA-3.2 SGTR with Loss of Reactor Coolant — Saturated Recovery, as a procedure of the plant of this site. Its limits are those of its source, whether the plant meets them or not.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "ECA-3.2 SGTR with Loss of Reactor Coolant — Saturated Recovery" },
+    "applies": {
+      "means": "What it was written for, and what it is not for.",
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+    },
+    "source": {
+      "means": "Where its text comes from, and under what terms.",
+      "is": "Adapted from ECA-3.2 of pwr-ops by its contributors, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, https://github.com/samsinn-wikis/pwr-ops. Changed: brought into steps, ways and checks, limits written in the units of this site, names of real plants and of papers on them left out. This does not imply that they endorse it."
+    },
+    "about": { "means": "The plant it is for.", "is": "../plant" }
+  },
+  "contains": {
+    "confirm-saturated": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 1,
+        "label": "Confirm saturated",
+        "does": [
+          "Subcooling margin SUB-MARGIN at or near zero; pressurizer level PZR-LVL off-scale low or empty; core-exit thermocouples CET-AVG at T_sat; RVLS RVLS-DYN showing voiding above core"
+        ],
+        "cautions": ["Saturated SGTR is the FR-C.1 precursor — if vessel level drops or CETs go superheated, escalate immediately"],
+        "reads": {
+          "list": [
+            { "label": "SUB-MARGIN: RCS subcooling margin (T_sat at PT-455 minus hot-leg temperature)", "variable": "vessel.subcooling-margin", "unit": "dK" },
+            { "label": "PZR-LVL: Pressurizer level", "variable": "pressurizer.level", "unit": "%" },
+            {
+              "label": "CET-AVG: Core-exit thermocouple average (5+ representative locations across the core)",
+              "variable": "core.core-exit-temperature",
+              "unit": "K"
+            },
+            {
+              "label": "RVLS-DYN: Reactor vessel level indication system, dynamic-pressure-compensated channel",
+              "variable": "vessel.collapsed-liquid-level",
+              "unit": "%"
+            }
+          ]
+        }
+      },
+      "contains": {
+        "saturated-confirmed": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Saturated confirmed", "because": "Saturated-recovery procedure engages", "to": "../stabilize-inventory" }
+        },
+        "subcooling-restored-transient-saturation-only": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Subcooling restored (transient saturation only)",
+            "because": "Subcooled-recovery resumes",
+            "goes on in": "ECA-3.1 SGTR with Loss of Reactor Coolant — Subcooled Recovery"
+          }
+        }
+      }
+    },
+    "stabilize-inventory": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 2,
+        "label": "Stabilize inventory",
+        "does": [
+          "Maintain SI SI-PUMP-A / SI-PUMP-B flow at maximum available; allow RCS pressure PT-455 to track ruptured-SG pressure SG-A-PR / SG-B-PR / SG-C-PR / SG-D-PR (the equilibrium condition under saturated SGTR)",
+          "Verify core cooling adequate via CET CET-AVG and RVLS RVLS-DYN — must remain at T_sat with core covered, NOT superheating"
+        ],
+        "cautions": ["Monitor for inadequate core cooling continuously; any CET superheating or RVLS dropping toward core elevation escalates to FR-C.1"],
+        "reads": {
+          "list": [
+            { "label": "SI-PUMP-A: High-head SI pump A status", "variable": "safety-injection-pump-a.ordered-running" },
+            { "label": "SI-PUMP-B: High-head SI pump B status", "variable": "safety-injection-pump-b.ordered-running" },
+            { "label": "PT-455: Pressurizer pressure (wide range)", "variable": "pressurizer.pressure", "unit": "MPa" },
+            { "label": "SG-A-PR: SG-A steam pressure", "variable": "sg-a.pressure", "unit": "MPa" },
+            { "label": "SG-B-PR: SG-B steam pressure", "variable": "sg-b.pressure", "unit": "MPa" },
+            { "label": "SG-C-PR: SG-C steam pressure", "variable": "sg-c.pressure", "unit": "MPa" },
+            { "label": "SG-D-PR: SG-D steam pressure", "variable": "sg-d.pressure", "unit": "MPa" },
+            {
+              "label": "CET-AVG: Core-exit thermocouple average (5+ representative locations across the core)",
+              "variable": "core.core-exit-temperature",
+              "unit": "K"
+            },
+            {
+              "label": "RVLS-DYN: Reactor vessel level indication system, dynamic-pressure-compensated channel",
+              "variable": "vessel.collapsed-liquid-level",
+              "unit": "%"
+            }
+          ]
+        }
+      },
+      "contains": {
+        "inventory-stable-cets-at-t-sat": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Inventory stable (CETs at T_sat, RVLS stable above core)",
+            "because": "Ready to cool down via intact-SG path",
+            "to": "../cooldown-saturated"
+          }
+        },
+        "inventory-loss-continuing": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Inventory loss continuing",
+            "because": "Inadequate-core-cooling response",
+            "goes on in": "FR-C.1 Response to Inadequate Core Cooling"
+          }
+        }
+      }
+    },
+    "cooldown-saturated": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 3,
+        "label": "Cooldown saturated",
+        "does": ["Cool down using intact SGs at maximum allowed rate (100 °F/hr) via condenser dump or ARVs ARV-A / ARV-B / ARV-C / ARV-D on intact SGs"],
+        "cautions": [
+          "Time: Speed matters — every minute of saturated SGTR drives continuing radiological release through the ruptured SG",
+          "As cooldown progresses, ruptured-SG pressure drops in parallel with RCS pressure; subcooling will return as cooldown succeeds, allowing transition back to ECA-3.1 trajectory"
+        ],
+        "reads": {
+          "list": [
+            { "label": "ARV-A: SG-A atmospheric relief valve position" },
+            { "label": "ARV-B: SG-B atmospheric relief valve position" },
+            { "label": "ARV-C: SG-C atmospheric relief valve position" },
+            { "label": "ARV-D: SG-D atmospheric relief valve position" }
+          ]
+        }
+      },
+      "contains": {
+        "cooldown-achieved-and-subcooling-restored": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Cooldown achieved AND subcooling restored",
+            "because": "Post-SGTR blowdown cooldown procedure",
+            "goes on in": "ES-3.2 Post-SGTR Cooldown Using Blowdown"
+          }
+        },
+        "cooldown-not-progressing": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Cooldown not progressing",
+            "because": "Alternative pressure-control procedure when steam-dump path is impaired",
+            "goes on in": "ECA-3.3 SGTR Without Pressurizer Pressure Control"
+          }
+        }
+      }
+    }
+  }
+}

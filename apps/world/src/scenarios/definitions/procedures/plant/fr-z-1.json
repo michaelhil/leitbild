@@ -1,0 +1,173 @@
+{
+  "form": "definition/1",
+  "name": "procedures/plant/fr-z-1",
+  "of": "tools/procedure",
+  "means": "FR-Z.1 Response to High Containment Pressure, as a procedure of the plant of this site. Its limits are those of its source, whether the plant meets them or not.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "FR-Z.1 Response to High Containment Pressure" },
+    "applies": {
+      "means": "What it was written for, and what it is not for.",
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+    },
+    "source": {
+      "means": "Where its text comes from, and under what terms.",
+      "is": "Adapted from FR-Z.1 of pwr-ops by its contributors, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, https://github.com/samsinn-wikis/pwr-ops. Changed: brought into steps, ways and checks, limits written in the units of this site, names of real plants and of papers on them left out. This does not imply that they endorse it."
+    },
+    "about": { "means": "The plant it is for.", "is": "../plant" }
+  },
+  "contains": {
+    "verify-high-pressure": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 1,
+        "label": "Verify high pressure",
+        "does": [
+          "Containment pressure CTMT-PR above containment-spray actuation setpoint AND rising; Phase B isolation signal PHASE-B-SIG status; containment radiation CTMT-RAD as a co-indicator"
+        ],
+        "cautions": [
+          "Containment-pressure rise after a LOCA inside containment is expected; FR-Z.1 entry is the rate or magnitude exceeding spray-actuation-setpoint, not normal post-LOCA pressurization"
+        ],
+        "reads": {
+          "list": [
+            { "label": "CTMT-PR: Containment building pressure", "variable": "containment.pressure", "unit": "MPa" },
+            { "label": "PHASE-B-SIG: Containment Phase B isolation signal (latched)" },
+            { "label": "CTMT-RAD: Containment area radiation monitor", "variable": "containment.radiation-source-term", "unit": "mSv/h" }
+          ]
+        }
+      },
+      "contains": {
+        "high-pressure-confirmed-above-spray-setpoint": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "High pressure confirmed (above spray setpoint, rising or sustained)",
+            "because": "RED-path response; verify upstream isolation before relying on spray alone",
+            "to": "../verify-isolation"
+          }
+        },
+        "false-alarm-pressure-recovered-or-in": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "False alarm, pressure recovered or in normal post-trip band",
+            "because": "Return to diagnostic flow",
+            "goes on in": "E-0 Reactor Trip or Safety Injection"
+          }
+        }
+      }
+    },
+    "verify-isolation": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 2,
+        "label": "Verify isolation",
+        "does": [
+          "Phase A isolation complete (containment ventilation isolated, sample lines closed, non-essential penetrations closed); Phase B isolation actuated",
+          "If Phase A or B not verified complete, manually initiate; verify all containment-isolation-valve indications closed"
+        ],
+        "cautions": ["Time: 2 minutes — every minute of unisolated containment with rising pressure adds to release potential"],
+        "reads": { "list": [{ "label": "PHASE-B-SIG: Containment Phase B isolation signal (latched)" }] }
+      },
+      "contains": {
+        "phase-a-and-phase-b-verified": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Phase A AND Phase B verified or manually initiated",
+            "because": "Isolation is prerequisite to effective spray response",
+            "to": "../verify-spray"
+          }
+        },
+        "cannot-verify-isolation": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Cannot verify isolation",
+            "because": "Parallel-path action — spray initiated alongside continued isolation troubleshooting",
+            "to": "../verify-spray"
+          }
+        }
+      }
+    },
+    "verify-spray": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 3,
+        "label": "Verify spray",
+        "does": [
+          "Verify containment spray pumps CSPRAY-A / CSPRAY-B running AND spray flow SPRAY-FLOW established",
+          "If pumps not auto-running, manually start; verify spray-additive (sodium hydroxide / spray-additive tank NAOH-LVL) injecting if iodine-removal additive system is in service"
+        ],
+        "cautions": [
+          "Time: 5 minutes of high-pressure confirmation",
+          "Containment spray injects RWST inventory into containment as a fine spray — this is irreversible from containment-cleanup perspective and consumes RWST inventory at ~3000 gpm per train",
+          "Spray actuation drives a rapid containment-pressure decrease followed by potential vacuum if heat-removal exceeds source — monitor CTMT-PR continuously; sub-atmospheric containment is its own (lesser) hazard"
+        ],
+        "reads": {
+          "list": [
+            { "label": "CSPRAY-A: Containment spray pump A status", "variable": "containment-spray-pump-a.ordered-running" },
+            { "label": "CSPRAY-B: Containment spray pump B status", "variable": "containment-spray-pump-b.ordered-running" },
+            { "label": "SPRAY-FLOW: Containment spray total flow (header)", "variable": "containment.spray-flow", "unit": "kg/s" },
+            { "label": "NAOH-LVL: Containment-spray sodium hydroxide additive tank level", "variable": "containment-spray-additive-tank.level", "unit": "%" },
+            { "label": "CTMT-PR: Containment building pressure", "variable": "containment.pressure", "unit": "MPa" }
+          ]
+        }
+      },
+      "contains": {
+        "spray-established-and-containment-pressure": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Spray established AND containment pressure responding",
+            "because": "Spray is performing the containment-pressure-removal function",
+            "to": "../monitor"
+          }
+        },
+        "cannot-start-spray-both-pumps-unavailable": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Cannot start spray (both pumps unavailable, no flow path)",
+            "because": "Containment-flooding response engages when spray fails — ORANGE-path containment management",
+            "goes on in": "FR-Z.2 Response to Containment Flooding"
+          }
+        }
+      }
+    },
+    "monitor": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 4,
+        "label": "Monitor",
+        "does": ["Containment pressure CTMT-PR trend; containment temperature; containment radiation CTMT-RAD; spray flow rate sustained"],
+        "cautions": ["Time: Re-evaluate every 5 minutes"],
+        "reads": {
+          "list": [
+            { "label": "CTMT-PR: Containment building pressure", "variable": "containment.pressure", "unit": "MPa" },
+            { "label": "CTMT-RAD: Containment area radiation monitor", "variable": "containment.radiation-source-term", "unit": "mSv/h" }
+          ]
+        }
+      },
+      "contains": {
+        "pressure-decreasing-toward-post-accident-no": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Pressure decreasing toward post-accident no-load (LOCA: ~5-10 psig sustained)",
+            "because": "Containment CSF restored to GREEN; return to diagnostic flow",
+            "goes on in": "E-0 Reactor Trip or Safety Injection"
+          }
+        },
+        "pressure-continues-to-rise-despite-spray": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Pressure continues to rise despite spray",
+            "because": "Spray inadequate; containment-flooding response handles the regime where sump fills before pressure controls",
+            "goes on in": "FR-Z.2 Response to Containment Flooding"
+          }
+        }
+      }
+    }
+  }
+}

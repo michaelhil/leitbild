@@ -1,0 +1,225 @@
+{
+  "form": "definition/1",
+  "name": "procedures/plant/fr-h-1",
+  "of": "tools/procedure",
+  "means": "FR-H.1 Response to Loss of Secondary Heat Sink, as a procedure of the plant of this site. Its limits are those of its source, whether the plant meets them or not.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "FR-H.1 Response to Loss of Secondary Heat Sink" },
+    "applies": {
+      "means": "What it was written for, and what it is not for.",
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+    },
+    "source": {
+      "means": "Where its text comes from, and under what terms.",
+      "is": "Adapted from FR-H.1 of pwr-ops by its contributors, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, https://github.com/samsinn-wikis/pwr-ops. Changed: brought into steps, ways and checks, limits written in the units of this site, names of real plants and of papers on them left out. This does not imply that they endorse it."
+    },
+    "about": { "means": "The plant it is for.", "is": "../plant" }
+  },
+  "contains": {
+    "verify-loss": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 1,
+        "label": "Verify loss",
+        "does": [
+          "AFW pumps AFW-PUMP-A / AFW-PUMP-B / AFW-PUMP-T status (all stopped or faulted); main feedwater isolation MFW-A-CV status; SG narrow-range levels SG-A-LVL-NR / SG-B-LVL-NR / SG-C-LVL-NR / SG-D-LVL-NR below low-low setpoint and falling"
+        ],
+        "cautions": [
+          "Time: 2 minutes — establish the loss-of-heat-sink diagnosis before AFW recovery efforts diverge into too many parallel paths",
+          "A single non-running AFW pump is NOT loss of heat sink; criterion requires ALL feedwater paths unavailable simultaneously"
+        ],
+        "reads": {
+          "list": [
+            { "label": "AFW-PUMP-A: Motor-driven AFW pump A status", "variable": "aux-feedwater-pump-motor.ordered-running" },
+            { "label": "AFW-PUMP-B: Motor-driven AFW pump B status", "variable": "aux-feedwater-pump-motor-b.ordered-running" },
+            { "label": "AFW-PUMP-T: Turbine-driven AFW pump status", "variable": "aux-feedwater-pump-turbine.ordered-running" },
+            { "label": "MFW-A-CV: SG-A main feedwater control valve position", "variable": "feedwater-control-valve-a.position", "unit": "1" },
+            { "label": "SG-A-LVL-NR: SG-A narrow-range level", "variable": "sg-a.level", "unit": "%" },
+            { "label": "SG-B-LVL-NR: SG-B narrow-range level", "variable": "sg-b.level", "unit": "%" },
+            { "label": "SG-C-LVL-NR: SG-C narrow-range level", "variable": "sg-c.level", "unit": "%" },
+            { "label": "SG-D-LVL-NR: SG-D narrow-range level", "variable": "sg-d.level", "unit": "%" }
+          ]
+        }
+      },
+      "contains": {
+        "all-feedwater-confirmed-lost-and-sg": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "All feedwater confirmed lost AND SG levels falling on all SGs",
+            "because": "Bleed-and-feed must be established BEFORE the heat sink is fully lost — waiting until SG dryout greatly extends RCS heatup",
+            "to": "../establish-bleed-feed"
+          }
+        },
+        "afw-recoverable-one-path-identified-as": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "AFW recoverable (one path identified as restorable within minutes)",
+            "because": "AFW restoration is far preferable to bleed-and-feed; pursue in parallel with bleed-and-feed preparation",
+            "to": "../restore-afw"
+          }
+        }
+      }
+    },
+    "restore-afw": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 2,
+        "label": "Restore AFW",
+        "does": [
+          "Dispatch operators to restore TDAFW AFW-PUMP-T if steam supply available (turbine-driven AFW survives station blackout because it runs on SG steam)",
+          "If motor-driven AFW available on any train, restart and align to at least one SG",
+          "If all primary AFW paths failed, attempt alternate feedwater: condensate booster pump, condensate transfer pump cross-tie, or any other condensate-source-to-SG path documented in the plant's loss-of-feedwater procedures"
+        ],
+        "cautions": ["Time: 5 minutes — AFW restoration is time-critical; bleed-and-feed remains the fallback"],
+        "reads": { "list": [{ "label": "AFW-PUMP-T: Turbine-driven AFW pump status", "variable": "aux-feedwater-pump-turbine.ordered-running" }] }
+      },
+      "contains": {
+        "afw-or-alternate-feedwater-restored-flow": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "AFW or alternate feedwater restored, flow to at least one SG",
+            "because": "Heat sink restored to GREEN; return to diagnostic flow at E-0",
+            "goes on in": "E-0 Reactor Trip or Safety Injection"
+          }
+        },
+        "afw-restoration-unsuccessful": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "AFW restoration unsuccessful",
+            "because": "Bleed-and-feed becomes the operating cooling method",
+            "to": "../establish-bleed-feed"
+          }
+        }
+      }
+    },
+    "establish-bleed-feed": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 3,
+        "label": "Establish bleed feed",
+        "does": [
+          "Verify ALL SI pumps SI-PUMP-A / SI-PUMP-B running and aligned for RCS injection from RWST",
+          "Open BOTH pressurizer PORVs PORV-456A AND PORV-456B and lock them open via control-room signal; verify block valves BLOCK-456A / BLOCK-456B OPEN",
+          "Ensure containment sump CTMT-SUMP-LVL level is monitored — confirms the bleed path is intact"
+        ],
+        "cautions": [
+          "Time: 10 minutes of total feedwater loss — RCS heatup at decay-heat power saturates the RCS within ~15-20 min from start of feedwater loss; bleed-and-feed must be in service before pressurizer relief valves lift on their own",
+          "Bleed-and-feed at full SI flow + open PORVs consumes RWST inventory at ~3000 gpm; ES-1.3 cold-leg recirculation transfer MUST be ready before RWST low-low — coordinate sump recirculation alignment in parallel with bleed-and-feed",
+          "This action delivers the entire RWST contents into containment sump as borated water; containment radiological consequences are significant but the alternative is core damage"
+        ],
+        "reads": {
+          "list": [
+            { "label": "SI-PUMP-A: High-head SI pump A status", "variable": "safety-injection-pump-a.ordered-running" },
+            { "label": "SI-PUMP-B: High-head SI pump B status", "variable": "safety-injection-pump-b.ordered-running" },
+            { "label": "RWST-LVL: Refueling water storage tank level", "variable": "rwst.level", "unit": "%" },
+            { "label": "PORV-456A: Pressurizer PORV 456A position", "variable": "pressurizer.relief-valve-position", "unit": "1" },
+            { "label": "PORV-456B: Pressurizer PORV 456B position" },
+            { "label": "BLOCK-456A: Pressurizer PORV 456A block valve position" },
+            { "label": "BLOCK-456B: Pressurizer PORV 456B block valve position" },
+            { "label": "CTMT-SUMP-LVL: Containment recirculation sump level", "variable": "containment.sump-level", "unit": "%" }
+          ]
+        }
+      },
+      "contains": {
+        "bleed-and-feed-established-porvs-open": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Bleed-and-feed established (PORVs open, SI injecting, sump level rising)",
+            "because": "Establishment confirmed; verify it produces cooling",
+            "to": "../verify-cooling"
+          }
+        },
+        "cannot-establish-bleed-and-feed-si": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Cannot establish bleed-and-feed (SI unavailable OR PORVs cannot open)",
+            "because": "Without bleed-and-feed the next failure mode is inadequate core cooling — RED-path core-cooling response takes precedence",
+            "goes on in": "FR-C.1 Response to Inadequate Core Cooling"
+          }
+        }
+      }
+    },
+    "verify-cooling": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 4,
+        "label": "Verify cooling",
+        "does": [
+          "RCS temperatures (T_hot via TE-411-HOT; T_cold trends) stable or decreasing; pressurizer pressure PT-455 stable or decreasing; subcooling margin SUB-MARGIN maintained"
+        ],
+        "cautions": ["Time: Hold this step for ≥10 min of stable, improving trends — bleed-and-feed thermodynamics take longer to stabilize than valve actions suggest"],
+        "reads": {
+          "list": [
+            { "label": "TE-411-HOT: RCS loop 1 hot-leg temperature", "unit": "degC" },
+            { "label": "PT-455: Pressurizer pressure (wide range)", "variable": "pressurizer.pressure", "unit": "MPa" },
+            { "label": "SUB-MARGIN: RCS subcooling margin (T_sat at PT-455 minus hot-leg temperature)", "variable": "vessel.subcooling-margin", "unit": "dK" }
+          ]
+        }
+      },
+      "contains": {
+        "rcs-temperatures-stable-or-trending-down": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "RCS temperatures stable or trending down",
+            "because": "Bleed-and-feed is performing the heat-sink function; transition to monitoring loop",
+            "to": "../monitor"
+          }
+        },
+        "temperatures-continuing-to-rise-or-pressurizer": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Temperatures continuing to rise or pressurizer pressure rising despite open PORVs",
+            "because": "Bleed-and-feed insufficient — escalating toward inadequate core cooling",
+            "goes on in": "FR-C.1 Response to Inadequate Core Cooling"
+          }
+        }
+      }
+    },
+    "monitor": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 5,
+        "label": "Monitor",
+        "does": ["Feedwater restoration status (any AFW or alternate feedwater path restored); bleed-and-feed performance; ES-1.3 recirculation transfer readiness"],
+        "cautions": ["Time: Re-evaluate every 15 minutes; RWST depletion is the critical timeline driver"]
+      },
+      "contains": {
+        "afw-or-alternate-feedwater-restored-and": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "AFW or alternate feedwater restored and flow established to ≥1 SG",
+            "because": "Secondary heat sink restored; return to diagnostic flow (bleed-and-feed can be terminated per E-0 / ES-1.1)",
+            "goes on in": "E-0 Reactor Trip or Safety Injection"
+          }
+        },
+        "bleed-and-feed-continuing-rwst-trending": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Bleed-and-feed continuing, RWST trending toward low-low",
+            "because": "Cold-leg recirculation transfer must occur before RWST exhaustion",
+            "goes on in": "ES-1.3 Source transfer and cold-leg recirculation — Current PWR model"
+          }
+        },
+        "continuing-on-bleed-and-feed-no": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 3,
+            "label": "Continuing on bleed-and-feed, no AFW prospect, recirc not yet needed",
+            "because": "Stable operating loop on the bleed-and-feed alternative; continue monitoring",
+            "to": "../monitor"
+          }
+        }
+      }
+    }
+  }
+}

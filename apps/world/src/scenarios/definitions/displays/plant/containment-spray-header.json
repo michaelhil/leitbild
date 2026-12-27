@@ -1,0 +1,177 @@
+{
+  "form": "definition/1",
+  "name": "displays/plant/containment-spray-header",
+  "of": "tools/display",
+  "means": "Containment Spray Header: what is read of it, and what it is joined to.",
+  "properties": {
+    "drawing": {
+      "means": "The drawing, written by the tool views/display/tools/write-displays.ts.",
+      "is": {
+      "rows": 8,
+      "layout": {
+      "family": "flow",
+      "unit": "grid",
+      "width": 21,
+      "height": 7,
+      "nodes": [
+      {
+      "id": "containmentSprayHeader",
+      "x": 11.875,
+      "y": 1.5,
+      "width": 0.25,
+      "height": 1,
+      "ports": { "inletA": { "x": 12, "y": 2, "face": "left" }, "outletA": { "x": 12, "y": 2, "face": "right" } },
+      "text": { "x": 10.395833333333334, "y": 2.75, "width": 3.2083333333333335, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "containmentSprayPumpA",
+      "x": 7,
+      "y": 1,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 7, "y": 2, "face": "left" }, "outlet": { "x": 9, "y": 2, "face": "right" } },
+      "members": ["containmentSprayPumpA", "containmentSprayPumpB"],
+      "text": { "x": 6.416666666666667, "y": 3, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "bottom" }
+      },
+      {
+      "id": "containment",
+      "x": 14,
+      "y": 0,
+      "width": 2,
+      "height": 4,
+      "ports": { "sprayIn": { "x": 14, "y": 2, "face": "left" } },
+      "text": { "x": 16, "y": 0.3333333333333333, "width": 4.125, "height": 3.3333333333333335, "lines": 4, "side": "right" }
+      },
+      {
+      "id": "rwst",
+      "x": 2,
+      "y": 0,
+      "width": 2,
+      "height": 4,
+      "ports": { "outlet": { "x": 4, "y": 2, "face": "right" } },
+      "text": { "x": 0.9375, "y": 4, "width": 4.125, "height": 2.5, "lines": 3, "side": "bottom" }
+      }
+      ],
+      "edges": [
+      { "id": "containment-spray-header-to-containment.0", "points": [[12, 2], [14, 2]], "gaps": [] },
+      { "id": "containment-spray-pump-a-to-header.0", "points": [[9, 2], [12, 2]], "gaps": [] },
+      { "id": "rwst-to-containment-spray-pump-a.0", "points": [[4, 2], [7, 2]], "gaps": [] }
+      ],
+      "crossings": 0,
+      "hash": "af8a223169d0da634e7978fa949ad54866882354c231881568f8031716ab32ab"
+      },
+      "nodes": [
+      {
+      "id": "rwst",
+      "class": "store",
+      "label": "Refueling Water Storage Tank",
+      "bindings": [
+      { "role": "value", "ref": "rwst.level", "word": "LVL", "quantity": "level", "unit": "%" },
+      { "role": "level", "ref": "rwst.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+      ],
+      "shortLabel": "RWST",
+      "element": "rwst"
+      },
+      {
+      "id": "containmentSprayPumpA",
+      "class": "mover",
+      "label": "Containment Spray Pump A",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "containment-spray-pump-a.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "containment-spray-pump-a.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ],
+      "shortLabel": "CS A",
+      "element": "containment-spray-pump-a"
+      },
+      {
+      "id": "containmentSprayPumpB",
+      "class": "mover",
+      "label": "Containment Spray Pump B",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "containment-spray-pump-b.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "containment-spray-pump-b.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ],
+      "shortLabel": "CS B",
+      "element": "containment-spray-pump-b"
+      },
+      {
+      "id": "containmentSprayHeader",
+      "class": "junction",
+      "label": "Containment Spray Header",
+      "bindings": [{ "role": "flow", "ref": "containment-spray-header.outlet-flow", "quantity": "flow", "unit": "kg/s" }],
+      "shortLabel": "CS header",
+      "element": "containment-spray-header"
+      },
+      {
+      "id": "containment",
+      "class": "store",
+      "label": "Containment",
+      "bindings": [
+      { "role": "value", "ref": "containment.pressure", "quantity": "pressure", "unit": "MPa" },
+      { "role": "value", "ref": "containment.sump-level", "word": "LVL", "quantity": "level", "unit": "%" },
+      { "role": "level", "ref": "containment.sump-level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+      ],
+      "shortLabel": "CTMT",
+      "element": "containment"
+      }
+      ],
+      "edges": [
+      {
+      "id": "rwst-to-containment-spray-pump-a",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "containment-spray-pump-a.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "rwst-to-containment-spray-pump-b",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "containment-spray-pump-b.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "containment-spray-pump-a-to-header",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "containment-spray-pump-a.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "containment-spray-pump-b-to-header",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "containment-spray-pump-b.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "containment-spray-header-to-containment",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "containment-spray-header.inlet-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      }
+      ]
+      }
+    },
+    "values": {
+      "means": "The values it writes, written by the same tool.",
+      "is": { "list": [{ "label": "Process header outlet flow · CS header", "quantity": "flow", "unit": "kg/s", "ref": "containment-spray-header.outlet-flow" }] }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Containment Spray Header" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}

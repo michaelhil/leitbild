@@ -1,0 +1,34 @@
+{
+  "form": "definition/1",
+  "name": "displays/plant/load-sequencer-b",
+  "of": "tools/display",
+  "means": "Load Sequencer B: what is read of it, and what it is joined to.",
+  "properties": {
+    "values": {
+      "means": "The values it writes, written by the same tool.",
+      "is": {
+      "list": [
+      {
+      "label": "Load sequencer step · SEQ B",
+      "quantity": "count",
+      "unit": "1",
+      "ref": "load-sequencer-b.step",
+      "states": [
+      { "value": "0", "label": "step 0" },
+      { "value": "1", "label": "step 1" },
+      { "value": "2", "label": "step 2 · Diesel generator B load sequencer auxiliary feedwater step" },
+      { "value": "3", "label": "step 3 · Diesel generator B load sequencer component cooling water pump step" },
+      { "value": "4", "label": "step 4 · Diesel generator B load sequencer service water pump step" },
+      { "value": "5", "label": "step 5 · Diesel generator B load sequencer containment fan coolers step" }
+      ],
+      "traced": true
+      }
+      ]
+      }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Load Sequencer B" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}

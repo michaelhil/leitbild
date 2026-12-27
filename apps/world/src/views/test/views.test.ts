@@ -9,7 +9,7 @@ import { overTheNet } from '../over-the-net.ts'
 import { createTextView } from '../text-view.ts'
 import { addressOf, readAddress } from '../scenario/address.ts'
 import { evenly } from '../scenario/evenly.ts'
-import { calledIn, linesIn, onMap, opensFrom, panelIn, pointedAt, requestable, roleFor, standing, unheard } from '../scenario/shown.ts'
+import { calledIn, linesIn, onMap, opensFrom, panelIn, partOfIn, pointedAt, requestable, roleFor, standing, togetherWith, unheard } from '../scenario/shown.ts'
 import { lineInWords, timeInWords } from '../visuals.ts'
 
 const FERRY = '/ferry', BRIDGE = '/ferry/bridge', DESK = '/desk'
@@ -180,6 +180,12 @@ test('panels: a role that is taken, one that opens by itself, one that is chosen
   expect(unheard([one!, log], [desk])).toEqual([{ name: '/log', from: DESK }])
   const near = await session.watch(DESK, () => undefined, '/log') as Watch
   expect([near.places, unheard([log], [desk, near])]).toEqual([['/log'], []])
+
+  // One panel for the alarms of two units, and it knows which list is of which.
+  const alarms: Definition = { form: 'definition/1', name: 'tools/alarms#1', means: 'Alarms.', visuals: { panel: { code: 'alarms', opens: 'once' } } }, held = (name: string, more: object = {}): Held => ({ ...all.get('/guide/card')!, name, contains: [], ...more })
+  const both = new Map([held('/a', { parameters: { label: 'Unit 1' } }), held('/a/alarms', { of: alarms.name }), held('/b'), held('/b/alarms', { of: alarms.name })].map(each => [each.name, each])), known = new Map([[alarms.name, alarms]])
+  const [list, ...others] = standing(both, known, [])
+  expect([list!.held.name, others.length, togetherWith(list!.visual, both, known).map(each => partOfIn(each, both, known))]).toEqual(['/a/alarms', 0, ['Unit 1', 'b']])
   for (const watch of [desk, bridge, near]) watch.close()
   await session.request(undefined, '/', 'end')
 }, 30_000)

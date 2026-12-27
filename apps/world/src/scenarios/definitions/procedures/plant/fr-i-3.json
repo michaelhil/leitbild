@@ -1,0 +1,144 @@
+{
+  "form": "definition/1",
+  "name": "procedures/plant/fr-i-3",
+  "of": "tools/procedure",
+  "means": "FR-I.3 Response to Voids in Reactor Vessel, as a procedure of the plant of this site. Its limits are those of its source, whether the plant meets them or not.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "FR-I.3 Response to Voids in Reactor Vessel" },
+    "applies": {
+      "means": "What it was written for, and what it is not for.",
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+    },
+    "source": {
+      "means": "Where its text comes from, and under what terms.",
+      "is": "Adapted from FR-I.3 of pwr-ops by its contributors, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, https://github.com/samsinn-wikis/pwr-ops. Changed: brought into steps, ways and checks, limits written in the units of this site, names of real plants and of papers on them left out. This does not imply that they endorse it."
+    },
+    "about": { "means": "The plant it is for.", "is": "../plant" }
+  },
+  "contains": {
+    "verify-voids": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 1,
+        "label": "Verify voids",
+        "does": [
+          "Reactor vessel level RVLS-DYN indicating two-phase or voided in the upper head region; head-vent line HV-LINE activity (any flow at the head vent during venting attempts confirms voids); subcooling SUB-MARGIN positive at core exit"
+        ],
+        "cautions": [
+          "RVLS instrumentation is sensitive to natural-circulation flow direction; verify voids persist for ≥ 2 minutes and corroborate with at least one secondary indication (RCS sample for non-condensables, pressurizer-level mismatch with charging-letdown balance) before action"
+        ],
+        "reads": {
+          "list": [
+            {
+              "label": "RVLS-DYN: Reactor vessel level indication system, dynamic-pressure-compensated channel",
+              "variable": "vessel.collapsed-liquid-level",
+              "unit": "%"
+            },
+            { "label": "HV-LINE: Reactor vessel head vent line position / activity" },
+            { "label": "SUB-MARGIN: RCS subcooling margin (T_sat at PT-455 minus hot-leg temperature)", "variable": "vessel.subcooling-margin", "unit": "dK" }
+          ]
+        }
+      },
+      "contains": {
+        "voids-confirmed-rvls-showing-upper-head": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Voids confirmed (RVLS showing upper-head voiding, subcooling positive at core)",
+            "because": "YELLOW-path action is to vent voids before they grow toward core",
+            "to": "../vent-voids"
+          }
+        },
+        "false-alarm-or-transient": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 2, "label": "False alarm or transient", "because": "Return to diagnostic flow", "goes on in": "E-0 Reactor Trip or Safety Injection" }
+        }
+      }
+    },
+    "vent-voids": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 2,
+        "label": "Vent voids",
+        "does": [
+          "Open reactor vessel head vent HV-LINE (vents to pressurizer relief tank or containment depending on alignment)",
+          "Maintain SI flow SI-PUMP-A / SI-PUMP-B to make up for void volume as vent reduces inventory; verify subcooling margin SUB-MARGIN maintained",
+          "If head vent unavailable, use pressurizer PORVs PORV-456A / PORV-456B as alternate vent path (pressurizer PORV vents from top of pressurizer, drives subcooled water up the surge line as void collapses)"
+        ],
+        "cautions": [
+          "Time: 15 minutes — vessel-head voiding is slow-changing in most scenarios; act before voids reach core elevation",
+          "Head-vent operation can release non-condensable gases (hydrogen from radiolysis, nitrogen from accumulators); coordinate with rad-engineering if hydrogen monitoring shows elevated levels"
+        ],
+        "reads": {
+          "list": [
+            { "label": "HV-LINE: Reactor vessel head vent line position / activity" },
+            { "label": "SI-PUMP-A: High-head SI pump A status", "variable": "safety-injection-pump-a.ordered-running" },
+            { "label": "SI-PUMP-B: High-head SI pump B status", "variable": "safety-injection-pump-b.ordered-running" },
+            { "label": "SUB-MARGIN: RCS subcooling margin (T_sat at PT-455 minus hot-leg temperature)", "variable": "vessel.subcooling-margin", "unit": "dK" },
+            { "label": "PORV-456A: Pressurizer PORV 456A position", "variable": "pressurizer.relief-valve-position", "unit": "1" },
+            { "label": "PORV-456B: Pressurizer PORV 456B position" }
+          ]
+        }
+      },
+      "contains": {
+        "voids-vented-rvls-recovering-head-vent": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Voids vented (RVLS recovering, head-vent flow returning to single-phase) AND subcooling maintained",
+            "because": "YELLOW-path action succeeded; verify maintenance of recovery",
+            "to": "../monitor"
+          }
+        },
+        "cannot-vent-voids-or-subcooling-lost": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Cannot vent voids or subcooling lost during venting",
+            "because": "Degraded-core-cooling response engages when voiding response cannot maintain subcooling",
+            "goes on in": "FR-C.2 Response to Degraded Core Cooling"
+          }
+        }
+      }
+    },
+    "monitor": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 3,
+        "label": "Monitor",
+        "does": ["RVLS-DYN; SUB-MARGIN; head-vent line indicators"],
+        "cautions": ["Time: Re-evaluate every 15 min during continued recovery"],
+        "reads": {
+          "list": [
+            {
+              "label": "RVLS-DYN: Reactor vessel level indication system, dynamic-pressure-compensated channel",
+              "variable": "vessel.collapsed-liquid-level",
+              "unit": "%"
+            },
+            { "label": "SUB-MARGIN: RCS subcooling margin (T_sat at PT-455 minus hot-leg temperature)", "variable": "vessel.subcooling-margin", "unit": "dK" }
+          ]
+        }
+      },
+      "contains": {
+        "vessel-level-recovered-full-water-level": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Vessel level recovered (full water level above core) AND subcooling stable",
+            "because": "Inventory CSF returned to GREEN",
+            "goes on in": "E-0 Reactor Trip or Safety Injection"
+          }
+        },
+        "voiding-continues-to-expand-or-subcooling": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Voiding continues to expand OR subcooling lost",
+            "because": "RED-path inadequate-core-cooling response",
+            "goes on in": "FR-C.1 Response to Inadequate Core Cooling"
+          }
+        }
+      }
+    }
+  }
+}

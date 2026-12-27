@@ -91,18 +91,39 @@ export type Panel = { readonly held: Held; readonly definition: Definition; read
 export const panelIn = (held: Held | undefined, all: ReadonlyMap<string, Held>, definitions: Definitions, watches: readonly Watch[]): Panel | undefined => {
   const definition = definitionOf(held, definitions), visual = visualOf(definition, 'panel')
   if (held === undefined || definition === undefined || visual === undefined) return undefined
-  if (typeof visual.action === 'string' && visual.opens !== 'by itself') {
+  if (typeof visual.action === 'string' && visual.opens !== 'by itself' && visual.opens !== 'once') {
     const from = roleFor(watches, held.name, visual.action)
     if (from === undefined || (!isIn(from, held.name) && held.contains.some(name => all.get(name)?.role !== undefined))) return undefined
   }
   return { held, definition, visual }
 }
-/** The panels that stand without being chosen: of each role taken, and where the visual says so. */
-export const standing = (all: ReadonlyMap<string, Held>, definitions: Definitions, watches: readonly Watch[]): readonly Panel[] =>
-  [...all.values()].flatMap(held => {
-    const visual = visualOf(definitionOf(held, definitions), 'panel')
-    return visual !== undefined && (visual.opens === 'by itself' || watches.some(({ from }) => from === held.name)) ? panelIn(held, all, definitions, watches) ?? [] : []
+/** The panels that stand without being chosen: of each role taken, and where the visual says so. One that opens `once` stands once for
+ *  everything on the page that has it, and gathers by itself what it is for (`togetherWith`). */
+export const standing = (all: ReadonlyMap<string, Held>, definitions: Definitions, watches: readonly Watch[]): readonly Panel[] => {
+  const once = new Set<string>()
+  return [...all.values()].flatMap(held => {
+    const visual = visualOf(definitionOf(held, definitions), 'panel'), code = String(visual?.code)
+    if (visual?.opens === 'once') { if (once.has(code)) return []; once.add(code) }
+    return visual !== undefined && (visual.opens === 'by itself' || visual.opens === 'once' || watches.some(({ from }) => from === held.name)) ? panelIn(held, all, definitions, watches) ?? [] : []
   })
+}
+/** Every component whose panel is drawn by the same code as this one's, in order. */
+export const togetherWith = (visual: Visual, all: ReadonlyMap<string, Held>, definitions: Definitions): readonly Held[] =>
+  [...all.values()].filter(held => visualOf(definitionOf(held, definitions), 'panel')?.code === visual.code)
+/** What a shelf offers: its definition says it. */
+export type Offer = { readonly of: string; readonly label: string }
+export const offersOf = (shelf: Held | undefined, definitions: Definitions): readonly Offer[] =>
+  ((shelf && definitionOf(shelf, definitions)?.properties?.offers?.is) as { readonly list?: readonly Offer[] } | undefined)?.list ?? []
+/** The components in one, in the order they were taken in. */
+export const inside = (held: Held, all: ReadonlyMap<string, Held>): readonly Held[] => held.contains.flatMap(name => all.get(name) ?? [])
+/** The component that this one was taken into. */
+export const takenInAt = (held: Held, all: ReadonlyMap<string, Held>): Held | undefined => all.get(scenarioOf(held.name) ?? '')
+/** What a component is part of, in words: of the alarms of a unit, the unit. */
+export const partOfIn = (held: Held, all: ReadonlyMap<string, Held>, definitions: Definitions): string => {
+  const around = takenInAt(held, all)
+  if (around === undefined || around.name === '/') return ''
+  return typeof around.parameters?.label === 'string' ? around.parameters.label : calledIn(around, definitionOf(around, definitions))
+}
 /** The components of those panels whose own lines no look tells that is open: what an engine writes of itself, as what was said on a
  *  net, is told only by a look at it. Each with the role to look from. */
 export const unheard = (panels: readonly Panel[], watches: readonly Watch[]): readonly { readonly name: string; readonly from: string }[] =>

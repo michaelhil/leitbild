@@ -1,0 +1,114 @@
+{
+  "form": "definition/1",
+  "name": "procedures/plant/es-3-2",
+  "of": "tools/procedure",
+  "means": "ES-3.2 Post-SGTR Cooldown Using Blowdown, as a procedure of the plant of this site. Its limits are those of its source, whether the plant meets them or not.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "ES-3.2 Post-SGTR Cooldown Using Blowdown" },
+    "applies": {
+      "means": "What it was written for, and what it is not for.",
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+    },
+    "source": {
+      "means": "Where its text comes from, and under what terms.",
+      "is": "Adapted from ES-3.2 of pwr-ops by its contributors, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, https://github.com/samsinn-wikis/pwr-ops. Changed: brought into steps, ways and checks, limits written in the units of this site, names of real plants and of papers on them left out. This does not imply that they endorse it."
+    },
+    "about": { "means": "The plant it is for.", "is": "../plant" }
+  },
+  "contains": {
+    "align-blowdown": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 1,
+        "label": "Align blowdown",
+        "does": [
+          "Blowdown path availability — condensate-receiver-tank line BLOWDOWN-A path (or B/C/D as identified) AND atmospheric ARV ARV-A (or B/C/D) availability; radiation-release projections via plant emergency-dose-projection software"
+        ],
+        "cautions": ["Atmospheric blowdown is a controlled radiological release — must be authorized by SS / Emergency Coordinator before initiation"],
+        "reads": { "list": [{ "label": "BLOWDOWN-A: SG-A blowdown isolation valve position" }, { "label": "ARV-A: SG-A atmospheric relief valve position" }] }
+      },
+      "contains": {
+        "blowdown-path-available-and-radiological-release": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Blowdown path available AND radiological release within authorized limits",
+            "because": "Ready to blow down",
+            "to": "../initiate-blowdown"
+          }
+        },
+        "no-safe-blowdown-path-available": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "No safe blowdown path available",
+            "because": "Steam-dump alternative procedure",
+            "goes on in": "ES-3.3 Post-SGTR Cooldown Using Steam Dump"
+          }
+        }
+      }
+    },
+    "initiate-blowdown": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 2,
+        "label": "Initiate blowdown",
+        "does": [
+          "Open BLOWDOWN-A (or B/C/D as identified) to condensate-receiver-tank pathway; verify flow established",
+          "Monitor radiological release via MAB-RAD (main auxiliary building rad) and ARV exhaust monitors if atmospheric path is in use",
+          "Throttle blowdown to maintain ruptured-SG level in controlled band — too low risks dryout, too high risks overfill"
+        ],
+        "cautions": [
+          "Time: Blowdown is a controlled-rate operation — typical rate determined by ruptured-SG level trend and radiological constraints",
+          "Monitor radiation-release continuously; if release approaches federally-imposed limits, throttle further or stop blowdown and transition to ES-3.3",
+          "Condensate receiver tank has finite capacity; blowdown must be sequenced with tank-drain operations to keep capacity available"
+        ],
+        "reads": { "list": [{ "label": "BLOWDOWN-A: SG-A blowdown isolation valve position" }, { "label": "MAB-RAD: Main auxiliary building area radiation monitor" }] }
+      },
+      "contains": {
+        "blowdown-controlled-levels-manageable-radiation": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Blowdown controlled, levels manageable, radiation within limits",
+            "because": "Blowdown operating; proceed to cooldown loop",
+            "to": "../cooldown"
+          }
+        },
+        "release-approaching-limits-or-cannot-control": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Release approaching limits OR cannot control",
+            "because": "High-containment-radiation response engages (release path through ruptured SG is functionally equivalent)",
+            "goes on in": "FR-Z.3 Response to High Containment Radiation"
+          }
+        }
+      }
+    },
+    "cooldown": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 3,
+        "label": "Cooldown",
+        "does": ["Cool down using intact SGs at allowable rate (≤50 °F/hr); maintain ruptured-SG blowdown throughout cooldown"],
+        "cautions": ["Time: Cooldown 12-24 hr to RHR cut-in"]
+      },
+      "contains": {
+        "cooldown-complete-to-mode-4": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Cooldown complete to Mode 4", "because": "Post-SGTR cooldown via blowdown successful", "ends": true }
+        },
+        "heat-sink-lost-on-intact-sgs": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Heat sink lost on intact SGs",
+            "because": "Heat-sink response",
+            "goes on in": "FR-H.1 Response to Loss of Secondary Heat Sink"
+          }
+        }
+      }
+    }
+  }
+}

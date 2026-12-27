@@ -1,0 +1,16 @@
+{
+  "form": "definition/1",
+  "name": "tools/shelf",
+  "means": "What may be opened at something, and is not open yet: definitions by name, such as its displays or its procedures. Whoever opens one takes it into the shelf, where everybody who sees the shelf sees it; whoever closes it takes it out. Request take in of it with a name and with one of what it offers as \"of\".",
+  "takes": ["tools/display", "tools/procedure"],
+  "properties": {
+    "offers": { "sort": "data", "means": "what it offers, in order: under list, each with the definition it is of and its label" }
+  },
+  "parameters": {
+    "label": { "is": "Shelf", "means": "what it is called where it is shown" }
+  },
+  "visuals": {
+    "text": { "shows": { "label": "label" } },
+    "panel": { "code": "shelf", "opens": "once", "shows": { "label": "label" } }
+  }
+}

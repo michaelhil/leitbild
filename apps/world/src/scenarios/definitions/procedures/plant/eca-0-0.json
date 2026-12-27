@@ -1,0 +1,1873 @@
+{
+  "form": "definition/1",
+  "name": "procedures/plant/eca-0-0",
+  "of": "tools/procedure",
+  "means": "ECA-0.0 Loss of AC power and finite vital DC support — Current PWR model, as a procedure of the plant of this site. Its limits are those of its source, whether the plant meets them or not.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "ECA-0.0 Loss of AC power and finite vital DC support — Current PWR model" },
+    "applies": {
+      "means": "What it was written for, and what it is not for.",
+      "is": "Written for the fictional plant of this site, to study and to practise. No licensed operator has reviewed it, and it is for no real plant."
+    },
+    "source": {
+      "means": "Where its text comes from, and under what terms.",
+      "is": "Adapted from ECA-0.0 of pwr-ops by its contributors, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, https://github.com/samsinn-wikis/pwr-ops. Changed: brought into steps, ways and checks, limits written in the units of this site, names of real plants and of papers on them left out, and written anew for the plant of this site. This does not imply that they endorse it."
+    },
+    "about": { "means": "The plant it is for.", "is": "../plant" }
+  },
+  "contains": {
+    "verify-ac-loss": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 1,
+        "label": "Check actual AC supply loss",
+        "does": [
+          "Verify that both unit buses UNIT-BUS-A-ENERGIZED and UNIT-BUS-B-ENERGIZED indicate de-energized.",
+          "Verify that both safety buses BUS-A-ENERGIZED and BUS-B-ENERGIZED indicate de-energized.",
+          "Verify that both emergency diesel generators EDG-A-RUN and EDG-B-RUN indicate stopped."
+        ],
+        "otherwise": [
+          "If any bus is energized or either diesel is running, record the sources in service.",
+          "Where it is not known: Remain at this step. Obtain current bus and diesel generator indications."
+        ],
+        "reads": {
+          "list": [
+            { "label": "UNIT-BUS-A-ENERGIZED: Unit bus A energized status", "variable": "unit-bus-a.energized" },
+            { "label": "UNIT-BUS-B-ENERGIZED: Unit bus B energized status", "variable": "unit-bus-b.energized" },
+            { "label": "BUS-A-ENERGIZED: Safety bus A energized status", "variable": "safety-bus-a.energized" },
+            { "label": "BUS-B-ENERGIZED: Safety bus B energized status", "variable": "safety-bus-b.energized" },
+            { "label": "EDG-A-RUN: Emergency diesel generator A running status", "variable": "diesel-generator-a.running" },
+            { "label": "EDG-B-RUN: Emergency diesel generator B running status", "variable": "diesel-generator-b.running" }
+          ]
+        }
+      },
+      "contains": {
+        "whole-unit-ac-loss-established": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Whole-unit AC loss established", "to": "../restore-vital-support" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Safety bus A energized status: no", "variable": "energized", "is true": false },
+              "connected": ["../../../../plant/safety-bus-a"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Safety bus B energized status: no", "variable": "energized", "is true": false },
+              "connected": ["../../../../plant/safety-bus-b"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Unit bus A energized status: no", "variable": "energized", "is true": false },
+              "connected": ["../../../../plant/unit-bus-a"]
+            },
+            "check-04": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Unit bus B energized status: no", "variable": "energized", "is true": false },
+              "connected": ["../../../../plant/unit-bus-b"]
+            },
+            "check-05": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Emergency diesel generator A running status: no", "variable": "running", "is true": false },
+              "connected": ["../../../../plant/diesel-generator-a"]
+            },
+            "check-06": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Emergency diesel generator B running status: no", "variable": "running", "is true": false },
+              "connected": ["../../../../plant/diesel-generator-b"]
+            }
+          }
+        },
+        "whole-unit-ac-loss-not-established": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Whole-unit AC loss not established",
+            "to": "../handover",
+            "to judge": [
+              "A person judges the demonstrated failed response and directs the next remedy. Retain useful cooling; a partial response does not establish the whole-unit objective."
+            ]
+          }
+        },
+        "evidence-unresolved": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 3,
+            "label": "Evidence unresolved",
+            "to": "../verify-ac-loss",
+            "to judge": ["Required current evidence is missing, invalid or contradictory. Request input; do not substitute a demand, stale proof or inferred success."]
+          }
+        }
+      }
+    },
+    "restore-vital-support": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 2,
+        "label": "Connect finite storage and verify vital support",
+        "does": [
+          "If a storage isolator is open, close it using DC-A-ISOLATOR-CLOSE or.",
+          "Both storage isolators indicate closed.",
+          "Both stored-energy diagnostics DC-A-ENERGY-MJ and DC-B-ENERGY-MJ exceed 0 MJ.",
+          "Essential service is at least 0.4 MW on each train.",
+          "All four delta-T channels have power.",
+          "All four atmospheric relief valve motors have power.",
+          "All four auxiliary feedwater valve motors have power.",
+          "Both turbine-driven feedwater motive-steam valve motors have power."
+        ],
+        "cautions": ["An energized rail under AC does not prove that backup storage is connected."],
+        "otherwise": [
+          "Retain useful support. Record the affected train and equipment without power.",
+          "Where it is not known: Remain at this step. Obtain current storage isolator, battery and equipment power indications."
+        ],
+        "reads": {
+          "list": [
+            {
+              "label": "DC-A-ISOLATOR-CLOSE: Close the storage battery isolator; does not isolate the separate AC charger from the DC rail",
+              "variable": "vital-battery-a.battery-connected"
+            },
+            {
+              "label": "DC-B-ISOLATOR-CLOSE: Close the storage battery isolator; does not isolate the separate AC charger from the DC rail",
+              "variable": "vital-battery-b.battery-connected"
+            },
+            { "label": "DC-A-ISOLATOR-POS: Actual storage battery isolator contact state", "variable": "vital-battery-a.battery-connection-closed" },
+            { "label": "DC-B-ISOLATOR-POS: Actual storage battery isolator contact state", "variable": "vital-battery-b.battery-connection-closed" },
+            { "label": "DC-A-ENERGY-MJ: Finite stored battery energy, a simulator diagnostic", "variable": "vital-battery-a.stored-energy", "unit": "MJ" },
+            { "label": "DC-B-ENERGY-MJ: Finite stored battery energy, a simulator diagnostic", "variable": "vital-battery-b.stored-energy", "unit": "MJ" },
+            { "label": "CTRL-A-SERVED-MW: Actual served essential UPS support load", "variable": "plant-controls-load-a.served-mw", "unit": "MW" },
+            { "label": "CTRL-B-SERVED-MW: Actual served essential UPS support load", "variable": "plant-controls-load-b.served-mw", "unit": "MW" },
+            { "label": "DT-A-POWER: Actual vital supply to delta-T channel A processing electronics", "variable": "delta-t-channel-a.supply-available" },
+            { "label": "DT-B-POWER: Actual vital supply to delta-T channel B processing electronics", "variable": "delta-t-channel-b.supply-available" },
+            { "label": "DT-C-POWER: Actual vital supply to delta-T channel C processing electronics", "variable": "delta-t-channel-c.supply-available" },
+            { "label": "DT-D-POWER: Actual vital supply to delta-T channel D processing electronics", "variable": "delta-t-channel-d.supply-available" },
+            {
+              "label": "SG-A-ARV-MOTOR-POWER: Actual modeled vital actuator supply available",
+              "variable": "steam-generator-relief-valve-a.motor-power-available"
+            },
+            {
+              "label": "SG-B-ARV-MOTOR-POWER: Actual modeled vital actuator supply available",
+              "variable": "steam-generator-relief-valve-b.motor-power-available"
+            },
+            {
+              "label": "SG-C-ARV-MOTOR-POWER: Actual modeled vital actuator supply available",
+              "variable": "steam-generator-relief-valve-c.motor-power-available"
+            },
+            {
+              "label": "SG-D-ARV-MOTOR-POWER: Actual modeled vital actuator supply available",
+              "variable": "steam-generator-relief-valve-d.motor-power-available"
+            },
+            { "label": "AFW-FCV-A-MOTOR-POWER: Actual modeled vital actuator supply available", "variable": "aux-feedwater-valve-a.motor-power-available" },
+            { "label": "AFW-FCV-B-MOTOR-POWER: Actual modeled vital actuator supply available", "variable": "aux-feedwater-valve-b.motor-power-available" },
+            { "label": "AFW-FCV-C-MOTOR-POWER: Actual modeled vital actuator supply available", "variable": "aux-feedwater-valve-c.motor-power-available" },
+            { "label": "AFW-FCV-D-MOTOR-POWER: Actual modeled vital actuator supply available", "variable": "aux-feedwater-valve-d.motor-power-available" },
+            {
+              "label": "TDAFW-STEAM-B-MOTOR-POWER: Actual modeled vital actuator supply available",
+              "variable": "aux-feedwater-turbine-steam-valve-b.motor-power-available"
+            },
+            {
+              "label": "TDAFW-STEAM-C-MOTOR-POWER: Actual modeled vital actuator supply available",
+              "variable": "aux-feedwater-turbine-steam-valve-c.motor-power-available"
+            }
+          ]
+        }
+      },
+      "contains": {
+        "whole-unit-vital-support-established": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Whole-unit vital support established", "to": "../verify-reactor-trip" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual storage battery isolator contact state: yes", "variable": "battery-connection-closed", "is true": true },
+              "connected": ["../../../../plant/vital-battery-a"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Finite stored battery energy, a simulator diagnostic: above 0 MJ", "variable": "stored-energy", "unit": "MJ", "above": 0 },
+              "connected": ["../../../../plant/vital-battery-a"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual served essential UPS support load: at least 0.4 MW", "variable": "served-mw", "unit": "MW", "at least": 0.4 },
+              "connected": ["../../../../plant/plant-controls-load-a"]
+            },
+            "check-04": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual storage battery isolator contact state: yes", "variable": "battery-connection-closed", "is true": true },
+              "connected": ["../../../../plant/vital-battery-b"]
+            },
+            "check-05": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Finite stored battery energy, a simulator diagnostic: above 0 MJ", "variable": "stored-energy", "unit": "MJ", "above": 0 },
+              "connected": ["../../../../plant/vital-battery-b"]
+            },
+            "check-06": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual served essential UPS support load: at least 0.4 MW", "variable": "served-mw", "unit": "MW", "at least": 0.4 },
+              "connected": ["../../../../plant/plant-controls-load-b"]
+            },
+            "check-07": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual vital supply to delta-T channel A processing electronics: yes", "variable": "supply-available", "is true": true },
+              "connected": ["../../../../plant/delta-t-channel-a"]
+            },
+            "check-08": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual modeled vital actuator supply available: yes", "variable": "motor-power-available", "is true": true },
+              "connected": ["../../../../plant/aux-feedwater-valve-a"]
+            },
+            "check-09": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam valve modeled actuator supply available: yes", "variable": "motor-power-available", "is true": true },
+              "connected": ["../../../../plant/steam-generator-relief-valve-a"]
+            },
+            "check-10": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual vital supply to delta-T channel B processing electronics: yes", "variable": "supply-available", "is true": true },
+              "connected": ["../../../../plant/delta-t-channel-b"]
+            },
+            "check-11": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual modeled vital actuator supply available: yes", "variable": "motor-power-available", "is true": true },
+              "connected": ["../../../../plant/aux-feedwater-valve-b"]
+            },
+            "check-12": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam valve modeled actuator supply available: yes", "variable": "motor-power-available", "is true": true },
+              "connected": ["../../../../plant/steam-generator-relief-valve-b"]
+            },
+            "check-13": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual vital supply to delta-T channel C processing electronics: yes", "variable": "supply-available", "is true": true },
+              "connected": ["../../../../plant/delta-t-channel-c"]
+            },
+            "check-14": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual modeled vital actuator supply available: yes", "variable": "motor-power-available", "is true": true },
+              "connected": ["../../../../plant/aux-feedwater-valve-c"]
+            },
+            "check-15": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam valve modeled actuator supply available: yes", "variable": "motor-power-available", "is true": true },
+              "connected": ["../../../../plant/steam-generator-relief-valve-c"]
+            },
+            "check-16": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual vital supply to delta-T channel D processing electronics: yes", "variable": "supply-available", "is true": true },
+              "connected": ["../../../../plant/delta-t-channel-d"]
+            },
+            "check-17": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual modeled vital actuator supply available: yes", "variable": "motor-power-available", "is true": true },
+              "connected": ["../../../../plant/aux-feedwater-valve-d"]
+            },
+            "check-18": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam valve modeled actuator supply available: yes", "variable": "motor-power-available", "is true": true },
+              "connected": ["../../../../plant/steam-generator-relief-valve-d"]
+            },
+            "check-19": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual modeled vital actuator supply available: yes", "variable": "motor-power-available", "is true": true },
+              "connected": ["../../../../plant/aux-feedwater-turbine-steam-valve-b"]
+            },
+            "check-20": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual modeled vital actuator supply available: yes", "variable": "motor-power-available", "is true": true },
+              "connected": ["../../../../plant/aux-feedwater-turbine-steam-valve-c"]
+            }
+          }
+        },
+        "whole-unit-support-not-established": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Whole-unit support not established",
+            "to": "../handover",
+            "to judge": [
+              "A person judges the demonstrated failed response and directs the next remedy. Retain useful cooling; a partial response does not establish the whole-unit objective."
+            ]
+          }
+        },
+        "evidence-unresolved": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 3,
+            "label": "Evidence unresolved",
+            "to": "../restore-vital-support",
+            "to judge": ["Required current evidence is missing, invalid or contradictory. Request input; do not substitute a demand, stale proof or inferred success."]
+          }
+        }
+      }
+    },
+    "verify-reactor-trip": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 3,
+        "label": "Verify the modeled shutdown response",
+        "does": [
+          "If the trip response is incomplete, use TRIP REACTOR RX-TRIP-MAN on the Core faceplate.",
+          "Verify that both reactor trip breakers TRIP-BKR-A-POS and TRIP-BKR-B-POS indicate open.",
+          "Verify that the rods-on-bottom indication ROD-BOTTOM is on.",
+          "Verify that power range NIS-PR-AVG is below 5%."
+        ],
+        "otherwise": [
+          "Keep the trip in effect. Record which shutdown indication fails.",
+          "Where it is not known: Remain at this step. Obtain current breaker, rods-on-bottom and power-range indications."
+        ],
+        "reads": {
+          "list": [
+            {
+              "label": "RX-TRIP-MAN: Manual reactor trip pushbutton command; momentary: pressed, it opens both reactor trip breakers in any mode",
+              "variable": "manual-reactor-trip.pushbutton"
+            },
+            { "label": "TRIP-BKR-A-POS: Reactor trip breaker A position feedback, closed while true", "variable": "reactor-trip-breaker-a.closed" },
+            { "label": "TRIP-BKR-B-POS: Reactor trip breaker B position feedback, closed while true", "variable": "reactor-trip-breaker-b.closed" },
+            {
+              "label": "ROD-BOTTOM: Rod bottom indication: every rod at or below the rod bottom bistable, 20 steps withdrawn",
+              "variable": "core.rods-on-bottom"
+            },
+            {
+              "label": "NIS-PR-AVG: Power-range nuclear instrumentation average, neutron flux in percent of rated thermal power over its 0 to 120 % span",
+              "variable": "core.power-range",
+              "unit": "%"
+            }
+          ]
+        }
+      },
+      "contains": {
+        "shutdown-indications-verified": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Shutdown indications verified", "to": "../establish-feedwater" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Reactor trip breaker A position feedback, closed while true: no", "variable": "closed", "is true": false },
+              "connected": ["../../../../plant/reactor-trip-breaker-a"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Reactor trip breaker B position feedback, closed while true: no", "variable": "closed", "is true": false },
+              "connected": ["../../../../plant/reactor-trip-breaker-b"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Rod bottom indication: every rod at or below the rod bottom bistable, 20 steps withdrawn: yes",
+                "variable": "rods-on-bottom",
+                "is true": true
+              },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-04": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Power-range nuclear instrumentation average, neutron flux in percent of rated thermal power over its 0 to 120 % span: below 5 %",
+                "variable": "power-range",
+                "unit": "%",
+                "below": 5
+              },
+              "connected": ["../../../../plant/core"]
+            }
+          }
+        },
+        "required-shutdown-indication-failed": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Required shutdown indication failed",
+            "to": "../handover",
+            "to judge": [
+              "A person judges the demonstrated failed response and directs the next remedy. Retain useful cooling; a partial response does not establish the whole-unit objective."
+            ]
+          }
+        },
+        "evidence-unresolved": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 3,
+            "label": "Evidence unresolved",
+            "to": "../verify-reactor-trip",
+            "to judge": ["Required current evidence is missing, invalid or contradictory. Request input; do not substitute a demand, stale proof or inferred success."]
+          }
+        }
+      }
+    },
+    "establish-feedwater": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 4,
+        "label": "Establish actual steam-driven feedwater delivery",
+        "does": [
+          "If the turbine-driven auxiliary feedwater pump is stopped, start it.",
+          "If motive steam is absent, fully open motive-steam valves B TDAFW-STM-B and C.",
+          "If a steam generator receives less than 1 kg/s, fully open its AFW valve.",
+          "Verify condensate storage tank level CST-LVL is above 0%.",
+          "Verify the turbine-driven pump is running AFW-PUMP-T-RUNNING and delivers more than 0 kg/s.",
+          "Verify positive motive-steam flow from steam generator B TDAFW-STM-B-FLOW or C.",
+          "Verify at least 1 kg/s of auxiliary feedwater to each steam generator.",
+          "Verify all four narrow-range levels are above 0% and below 100%.",
+          "Verify all four wide-range levels are above 0% and below 100%.",
+          "Read core-exit temperature CET-AVG and check the safety functions. Record any challenged or unresolved condition.",
+          "Recheck the shutdown screen, storage isolators, essential service, and selected instrument and motor supplies."
+        ],
+        "cautions": ["This path check does not establish adequate net cooling or blackout endurance."],
+        "otherwise": [
+          "If the lineup fails to deliver feedwater, retain useful cooling. Check steam supply, feedwater supply, power, valve positions and pump response.",
+          "Where it is not known: Obtain current equipment and delivered-flow indications before continuing.",
+          "If a required check fails, retain useful cooling. Check the lineup for the affected equipment.",
+          "Where it is not known: Remain at this step. Obtain the missing indications."
+        ],
+        "reads": {
+          "list": [
+            { "label": "AFW-PUMP-T: Turbine-driven auxiliary feedwater pump run command", "variable": "aux-feedwater-pump-turbine.ordered-running" },
+            {
+              "label": "TDAFW-STM-B: Turbine-driven auxiliary feedwater pump steam supply valve B position demand",
+              "variable": "aux-feedwater-turbine-steam-valve-b.position",
+              "unit": "1"
+            },
+            {
+              "label": "TDAFW-STM-C: Turbine-driven auxiliary feedwater pump steam supply valve C position demand",
+              "variable": "aux-feedwater-turbine-steam-valve-c.position",
+              "unit": "1"
+            },
+            { "label": "AFW-A-CV: Auxiliary feedwater valve A position demand", "variable": "aux-feedwater-valve-a.position", "unit": "1" },
+            { "label": "AFW-B-CV: Auxiliary feedwater valve B position demand", "variable": "aux-feedwater-valve-b.position", "unit": "1" },
+            { "label": "AFW-C-CV: Auxiliary feedwater valve C position demand", "variable": "aux-feedwater-valve-c.position", "unit": "1" },
+            { "label": "AFW-D-CV: Auxiliary feedwater valve D position demand", "variable": "aux-feedwater-valve-d.position", "unit": "1" },
+            {
+              "label": "CST-LVL: Condensate storage tank level, the auxiliary feedwater pumps' suction; its lowest 62 % is the auxiliary feedwater reserve",
+              "variable": "aux-feedwater-tank.level",
+              "unit": "%"
+            },
+            { "label": "AFW-PUMP-T-RUNNING: Turbine-driven auxiliary feedwater pump run feedback", "variable": "aux-feedwater-pump-turbine.running" },
+            {
+              "label": "TDAFW-STM-B-FLOW: Steam flow from steam generator B to the turbine-driven auxiliary feedwater pump turbine",
+              "variable": "aux-feedwater-turbine-steam-valve-b.inlet-flow",
+              "unit": "kg/s"
+            },
+            {
+              "label": "TDAFW-STM-C-FLOW: Steam flow from steam generator C to the turbine-driven auxiliary feedwater pump turbine",
+              "variable": "aux-feedwater-turbine-steam-valve-c.inlet-flow",
+              "unit": "kg/s"
+            },
+            { "label": "AFW-A-FLOW: Auxiliary feedwater flow to steam generator A", "variable": "aux-feedwater-valve-a.inlet-flow", "unit": "kg/s" },
+            { "label": "AFW-B-FLOW: Auxiliary feedwater flow to steam generator B", "variable": "aux-feedwater-valve-b.inlet-flow", "unit": "kg/s" },
+            { "label": "AFW-C-FLOW: Auxiliary feedwater flow to steam generator C", "variable": "aux-feedwater-valve-c.inlet-flow", "unit": "kg/s" },
+            { "label": "AFW-D-FLOW: Auxiliary feedwater flow to steam generator D", "variable": "aux-feedwater-valve-d.inlet-flow", "unit": "kg/s" },
+            { "label": "SG-A-LVL-NR: Steam generator A narrow-range level", "variable": "sg-a.level", "unit": "%" },
+            { "label": "SG-B-LVL-NR: Steam generator B narrow-range level", "variable": "sg-b.level", "unit": "%" },
+            { "label": "SG-C-LVL-NR: Steam generator C narrow-range level", "variable": "sg-c.level", "unit": "%" },
+            { "label": "SG-D-LVL-NR: Steam generator D narrow-range level", "variable": "sg-d.level", "unit": "%" },
+            {
+              "label": "SG-A-LVL-WR: Steam generator A wide-range level, from just above the tube sheet to the narrow range's upper tap above the separators",
+              "variable": "sg-a.wide-range-level",
+              "unit": "%"
+            },
+            {
+              "label": "SG-B-LVL-WR: Steam generator B wide-range level, from just above the tube sheet to the narrow range's upper tap above the separators",
+              "variable": "sg-b.wide-range-level",
+              "unit": "%"
+            },
+            {
+              "label": "SG-C-LVL-WR: Steam generator C wide-range level, from just above the tube sheet to the narrow range's upper tap above the separators",
+              "variable": "sg-c.wide-range-level",
+              "unit": "%"
+            },
+            {
+              "label": "SG-D-LVL-WR: Steam generator D wide-range level, from just above the tube sheet to the narrow range's upper tap above the separators",
+              "variable": "sg-d.wide-range-level",
+              "unit": "%"
+            },
+            {
+              "label": "CET-AVG: Core-exit thermocouple average: the fuelled channels' outlet, above the mixed vessel outlet by the core bypass flow",
+              "variable": "core.core-exit-temperature",
+              "unit": "K"
+            }
+          ]
+        }
+      },
+      "contains": {
+        "current-whole-unit-support-and-feedwater": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Current whole-unit support and feedwater path established", "to": "../shed-discretionary-loads" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual storage battery isolator contact state: yes", "variable": "battery-connection-closed", "is true": true },
+              "connected": ["../../../../plant/vital-battery-a"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Finite stored battery energy, a simulator diagnostic: above 0 MJ", "variable": "stored-energy", "unit": "MJ", "above": 0 },
+              "connected": ["../../../../plant/vital-battery-a"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual served essential UPS support load: at least 0.4 MW", "variable": "served-mw", "unit": "MW", "at least": 0.4 },
+              "connected": ["../../../../plant/plant-controls-load-a"]
+            },
+            "check-04": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual storage battery isolator contact state: yes", "variable": "battery-connection-closed", "is true": true },
+              "connected": ["../../../../plant/vital-battery-b"]
+            },
+            "check-05": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Finite stored battery energy, a simulator diagnostic: above 0 MJ", "variable": "stored-energy", "unit": "MJ", "above": 0 },
+              "connected": ["../../../../plant/vital-battery-b"]
+            },
+            "check-06": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual served essential UPS support load: at least 0.4 MW", "variable": "served-mw", "unit": "MW", "at least": 0.4 },
+              "connected": ["../../../../plant/plant-controls-load-b"]
+            },
+            "check-07": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual vital supply to delta-T channel A processing electronics: yes", "variable": "supply-available", "is true": true },
+              "connected": ["../../../../plant/delta-t-channel-a"]
+            },
+            "check-08": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual modeled vital actuator supply available: yes", "variable": "motor-power-available", "is true": true },
+              "connected": ["../../../../plant/aux-feedwater-valve-a"]
+            },
+            "check-09": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam valve modeled actuator supply available: yes", "variable": "motor-power-available", "is true": true },
+              "connected": ["../../../../plant/steam-generator-relief-valve-a"]
+            },
+            "check-10": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual vital supply to delta-T channel B processing electronics: yes", "variable": "supply-available", "is true": true },
+              "connected": ["../../../../plant/delta-t-channel-b"]
+            },
+            "check-11": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual modeled vital actuator supply available: yes", "variable": "motor-power-available", "is true": true },
+              "connected": ["../../../../plant/aux-feedwater-valve-b"]
+            },
+            "check-12": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam valve modeled actuator supply available: yes", "variable": "motor-power-available", "is true": true },
+              "connected": ["../../../../plant/steam-generator-relief-valve-b"]
+            },
+            "check-13": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual vital supply to delta-T channel C processing electronics: yes", "variable": "supply-available", "is true": true },
+              "connected": ["../../../../plant/delta-t-channel-c"]
+            },
+            "check-14": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual modeled vital actuator supply available: yes", "variable": "motor-power-available", "is true": true },
+              "connected": ["../../../../plant/aux-feedwater-valve-c"]
+            },
+            "check-15": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam valve modeled actuator supply available: yes", "variable": "motor-power-available", "is true": true },
+              "connected": ["../../../../plant/steam-generator-relief-valve-c"]
+            },
+            "check-16": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual vital supply to delta-T channel D processing electronics: yes", "variable": "supply-available", "is true": true },
+              "connected": ["../../../../plant/delta-t-channel-d"]
+            },
+            "check-17": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual modeled vital actuator supply available: yes", "variable": "motor-power-available", "is true": true },
+              "connected": ["../../../../plant/aux-feedwater-valve-d"]
+            },
+            "check-18": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam valve modeled actuator supply available: yes", "variable": "motor-power-available", "is true": true },
+              "connected": ["../../../../plant/steam-generator-relief-valve-d"]
+            },
+            "check-19": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual modeled vital actuator supply available: yes", "variable": "motor-power-available", "is true": true },
+              "connected": ["../../../../plant/aux-feedwater-turbine-steam-valve-b"]
+            },
+            "check-20": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual modeled vital actuator supply available: yes", "variable": "motor-power-available", "is true": true },
+              "connected": ["../../../../plant/aux-feedwater-turbine-steam-valve-c"]
+            },
+            "check-21": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Reactor trip breaker A position feedback, closed while true: no", "variable": "closed", "is true": false },
+              "connected": ["../../../../plant/reactor-trip-breaker-a"]
+            },
+            "check-22": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Reactor trip breaker B position feedback, closed while true: no", "variable": "closed", "is true": false },
+              "connected": ["../../../../plant/reactor-trip-breaker-b"]
+            },
+            "check-23": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Rod bottom indication: every rod at or below the rod bottom bistable, 20 steps withdrawn: yes",
+                "variable": "rods-on-bottom",
+                "is true": true
+              },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-24": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Power-range nuclear instrumentation average, neutron flux in percent of rated thermal power over its 0 to 120 % span: below 5 %",
+                "variable": "power-range",
+                "unit": "%",
+                "below": 5
+              },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-25": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Condensate storage tank level, the auxiliary feedwater pumps' suction; its lowest 62 % is the auxiliary feedwater reserve: above 0 %",
+                "variable": "level",
+                "unit": "%",
+                "above": 0
+              },
+              "connected": ["../../../../plant/aux-feedwater-tank"]
+            },
+            "check-26": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Turbine-driven auxiliary feedwater pump run feedback: yes", "variable": "running", "is true": true },
+              "connected": ["../../../../plant/aux-feedwater-pump-turbine"]
+            },
+            "check-27": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/aux-feedwater-pump-turbine"]
+            },
+            "checks-28": {
+              "of": "tools/procedure/checks",
+              "parameters": { "label": "One of these", "one is enough": true },
+              "contains": {
+                "check-01": {
+                  "of": "tools/procedure/check",
+                  "parameters": {
+                    "label": "Steam flow from steam generator B to the turbine-driven auxiliary feedwater pump turbine: above 0 kg/s",
+                    "variable": "inlet-flow",
+                    "unit": "kg/s",
+                    "above": 0
+                  },
+                  "connected": ["../../../../../plant/aux-feedwater-turbine-steam-valve-b"]
+                },
+                "check-02": {
+                  "of": "tools/procedure/check",
+                  "parameters": {
+                    "label": "Steam flow from steam generator C to the turbine-driven auxiliary feedwater pump turbine: above 0 kg/s",
+                    "variable": "inlet-flow",
+                    "unit": "kg/s",
+                    "above": 0
+                  },
+                  "connected": ["../../../../../plant/aux-feedwater-turbine-steam-valve-c"]
+                }
+              }
+            },
+            "check-29": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Auxiliary feedwater flow to steam generator A: at least 1 kg/s", "variable": "inlet-flow", "unit": "kg/s", "at least": 1 },
+              "connected": ["../../../../plant/aux-feedwater-valve-a"]
+            },
+            "check-30": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Auxiliary feedwater flow to steam generator B: at least 1 kg/s", "variable": "inlet-flow", "unit": "kg/s", "at least": 1 },
+              "connected": ["../../../../plant/aux-feedwater-valve-b"]
+            },
+            "check-31": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Auxiliary feedwater flow to steam generator C: at least 1 kg/s", "variable": "inlet-flow", "unit": "kg/s", "at least": 1 },
+              "connected": ["../../../../plant/aux-feedwater-valve-c"]
+            },
+            "check-32": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Auxiliary feedwater flow to steam generator D: at least 1 kg/s", "variable": "inlet-flow", "unit": "kg/s", "at least": 1 },
+              "connected": ["../../../../plant/aux-feedwater-valve-d"]
+            },
+            "check-33": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam generator A narrow-range level: above 0 %", "variable": "level", "unit": "%", "above": 0 },
+              "connected": ["../../../../plant/sg-a"]
+            },
+            "check-34": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam generator A narrow-range level: below 100 %", "variable": "level", "unit": "%", "below": 100 },
+              "connected": ["../../../../plant/sg-a"]
+            },
+            "check-35": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Steam generator A wide-range level, from just above the tube sheet to the narrow range's upper tap above the separators: above 0 %",
+                "variable": "wide-range-level",
+                "unit": "%",
+                "above": 0
+              },
+              "connected": ["../../../../plant/sg-a"]
+            },
+            "check-36": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Steam generator A wide-range level, from just above the tube sheet to the narrow range's upper tap above the separators: below 100 %",
+                "variable": "wide-range-level",
+                "unit": "%",
+                "below": 100
+              },
+              "connected": ["../../../../plant/sg-a"]
+            },
+            "check-37": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam generator B narrow-range level: above 0 %", "variable": "level", "unit": "%", "above": 0 },
+              "connected": ["../../../../plant/sg-b"]
+            },
+            "check-38": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam generator B narrow-range level: below 100 %", "variable": "level", "unit": "%", "below": 100 },
+              "connected": ["../../../../plant/sg-b"]
+            },
+            "check-39": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Steam generator B wide-range level, from just above the tube sheet to the narrow range's upper tap above the separators: above 0 %",
+                "variable": "wide-range-level",
+                "unit": "%",
+                "above": 0
+              },
+              "connected": ["../../../../plant/sg-b"]
+            },
+            "check-40": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Steam generator B wide-range level, from just above the tube sheet to the narrow range's upper tap above the separators: below 100 %",
+                "variable": "wide-range-level",
+                "unit": "%",
+                "below": 100
+              },
+              "connected": ["../../../../plant/sg-b"]
+            },
+            "check-41": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam generator C narrow-range level: above 0 %", "variable": "level", "unit": "%", "above": 0 },
+              "connected": ["../../../../plant/sg-c"]
+            },
+            "check-42": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam generator C narrow-range level: below 100 %", "variable": "level", "unit": "%", "below": 100 },
+              "connected": ["../../../../plant/sg-c"]
+            },
+            "check-43": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Steam generator C wide-range level, from just above the tube sheet to the narrow range's upper tap above the separators: above 0 %",
+                "variable": "wide-range-level",
+                "unit": "%",
+                "above": 0
+              },
+              "connected": ["../../../../plant/sg-c"]
+            },
+            "check-44": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Steam generator C wide-range level, from just above the tube sheet to the narrow range's upper tap above the separators: below 100 %",
+                "variable": "wide-range-level",
+                "unit": "%",
+                "below": 100
+              },
+              "connected": ["../../../../plant/sg-c"]
+            },
+            "check-45": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam generator D narrow-range level: above 0 %", "variable": "level", "unit": "%", "above": 0 },
+              "connected": ["../../../../plant/sg-d"]
+            },
+            "check-46": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam generator D narrow-range level: below 100 %", "variable": "level", "unit": "%", "below": 100 },
+              "connected": ["../../../../plant/sg-d"]
+            },
+            "check-47": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Steam generator D wide-range level, from just above the tube sheet to the narrow range's upper tap above the separators: above 0 %",
+                "variable": "wide-range-level",
+                "unit": "%",
+                "above": 0
+              },
+              "connected": ["../../../../plant/sg-d"]
+            },
+            "check-48": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Steam generator D wide-range level, from just above the tube sheet to the narrow range's upper tap above the separators: below 100 %",
+                "variable": "wide-range-level",
+                "unit": "%",
+                "below": 100
+              },
+              "connected": ["../../../../plant/sg-d"]
+            }
+          }
+        },
+        "required-response-not-established": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Required response not established",
+            "to": "../handover",
+            "to judge": [
+              "A person judges the demonstrated failed response and directs the next remedy. Retain useful cooling; a partial response does not establish the whole-unit objective."
+            ]
+          }
+        },
+        "evidence-unresolved": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 3,
+            "label": "Evidence unresolved",
+            "to": "../establish-feedwater",
+            "to judge": ["Required current evidence is missing, invalid or contradictory. Request input; do not substitute a demand, stale proof or inferred success."]
+          }
+        }
+      }
+    },
+    "shed-discretionary-loads": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 5,
+        "label": "Shed discretionary UPS loads and verify finite battery response",
+        "does": [
+          "On resumption, retain recorded opening times for feeders that still indicate open.",
+          "Open each connected discretionary UPS feeder.",
+          "Record five seconds of advancing simulation time after the later accepted feeder opening operation.",
+          "Verify both discretionary served-load readings are 0 MW.",
+          "Verify each essential served-load reading remains at least 0.4 MW.",
+          "In each recorded sample, verify each battery discharge diagnostic is above 0 MW and at most 0.422 MW.",
+          "Verify each stored-energy diagnostic decreases across the recorded interval.",
+          "Verify AC remains lost, offsite supply is absent, and neither charger has AC.",
+          "Recheck shutdown, vital support and actual feedwater delivery."
+        ],
+        "cautions": ["Five seconds verifies sampled response. It is neither a coping time nor an uninterrupted hold."],
+        "otherwise": [
+          "If AC has returned as shown below, go to Step 6. If the battery response fails, retain useful support and record the failed check.",
+          "Where it is not known: Remain at this step. Obtain the missing recordings or feeder operation times. Count only advancing simulation time."
+        ],
+        "reads": {
+          "list": [
+            {
+              "label": "DC-A-DISCRETIONARY-CONNECTED: Train A discretionary UPS load feeder; open to shed actual load",
+              "variable": "dc-nonessential-load-a.connected"
+            },
+            {
+              "label": "DC-B-DISCRETIONARY-CONNECTED: Train B discretionary UPS load feeder; open to shed actual load",
+              "variable": "dc-nonessential-load-b.connected"
+            }
+          ]
+        }
+      },
+      "contains": {
+        "finite-battery-response-and-retained-actual": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Finite battery response and retained actual support demonstrated",
+            "to": "../handover",
+            "to judge": ["Over the last 5 seconds, too, as the lines of the step say it."]
+          },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Safety bus A energized status: no", "variable": "energized", "is true": false, "for": 5 },
+              "connected": ["../../../../plant/safety-bus-a"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Safety bus B energized status: no", "variable": "energized", "is true": false, "for": 5 },
+              "connected": ["../../../../plant/safety-bus-b"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Unit bus A energized status: no", "variable": "energized", "is true": false, "for": 5 },
+              "connected": ["../../../../plant/unit-bus-a"]
+            },
+            "check-04": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Unit bus B energized status: no", "variable": "energized", "is true": false, "for": 5 },
+              "connected": ["../../../../plant/unit-bus-b"]
+            },
+            "check-05": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Emergency diesel generator A running status: no", "variable": "running", "is true": false, "for": 5 },
+              "connected": ["../../../../plant/diesel-generator-a"]
+            },
+            "check-06": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Emergency diesel generator B running status: no", "variable": "running", "is true": false, "for": 5 },
+              "connected": ["../../../../plant/diesel-generator-b"]
+            },
+            "check-07": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Grid source energized: no", "variable": "energized", "is true": false, "for": 5 },
+              "connected": ["../../../../plant/offsite-grid"]
+            },
+            "check-08": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual storage battery isolator contact state: yes", "variable": "battery-connection-closed", "is true": true, "for": 5 },
+              "connected": ["../../../../plant/vital-battery-a"]
+            },
+            "check-09": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Finite stored battery energy, a simulator diagnostic: above 0 MJ", "variable": "stored-energy", "unit": "MJ", "above": 0, "for": 5 },
+              "connected": ["../../../../plant/vital-battery-a"]
+            },
+            "check-10": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual served essential UPS support load: at least 0.4 MW", "variable": "served-mw", "unit": "MW", "at least": 0.4, "for": 5 },
+              "connected": ["../../../../plant/plant-controls-load-a"]
+            },
+            "check-11": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual storage battery isolator contact state: yes", "variable": "battery-connection-closed", "is true": true, "for": 5 },
+              "connected": ["../../../../plant/vital-battery-b"]
+            },
+            "check-12": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Finite stored battery energy, a simulator diagnostic: above 0 MJ", "variable": "stored-energy", "unit": "MJ", "above": 0, "for": 5 },
+              "connected": ["../../../../plant/vital-battery-b"]
+            },
+            "check-13": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual served essential UPS support load: at least 0.4 MW", "variable": "served-mw", "unit": "MW", "at least": 0.4, "for": 5 },
+              "connected": ["../../../../plant/plant-controls-load-b"]
+            },
+            "check-14": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual vital supply to delta-T channel A processing electronics: yes", "variable": "supply-available", "is true": true, "for": 5 },
+              "connected": ["../../../../plant/delta-t-channel-a"]
+            },
+            "check-15": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual modeled vital actuator supply available: yes", "variable": "motor-power-available", "is true": true, "for": 5 },
+              "connected": ["../../../../plant/aux-feedwater-valve-a"]
+            },
+            "check-16": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam valve modeled actuator supply available: yes", "variable": "motor-power-available", "is true": true, "for": 5 },
+              "connected": ["../../../../plant/steam-generator-relief-valve-a"]
+            },
+            "check-17": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual vital supply to delta-T channel B processing electronics: yes", "variable": "supply-available", "is true": true, "for": 5 },
+              "connected": ["../../../../plant/delta-t-channel-b"]
+            },
+            "check-18": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual modeled vital actuator supply available: yes", "variable": "motor-power-available", "is true": true, "for": 5 },
+              "connected": ["../../../../plant/aux-feedwater-valve-b"]
+            },
+            "check-19": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam valve modeled actuator supply available: yes", "variable": "motor-power-available", "is true": true, "for": 5 },
+              "connected": ["../../../../plant/steam-generator-relief-valve-b"]
+            },
+            "check-20": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual vital supply to delta-T channel C processing electronics: yes", "variable": "supply-available", "is true": true, "for": 5 },
+              "connected": ["../../../../plant/delta-t-channel-c"]
+            },
+            "check-21": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual modeled vital actuator supply available: yes", "variable": "motor-power-available", "is true": true, "for": 5 },
+              "connected": ["../../../../plant/aux-feedwater-valve-c"]
+            },
+            "check-22": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam valve modeled actuator supply available: yes", "variable": "motor-power-available", "is true": true, "for": 5 },
+              "connected": ["../../../../plant/steam-generator-relief-valve-c"]
+            },
+            "check-23": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual vital supply to delta-T channel D processing electronics: yes", "variable": "supply-available", "is true": true, "for": 5 },
+              "connected": ["../../../../plant/delta-t-channel-d"]
+            },
+            "check-24": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual modeled vital actuator supply available: yes", "variable": "motor-power-available", "is true": true, "for": 5 },
+              "connected": ["../../../../plant/aux-feedwater-valve-d"]
+            },
+            "check-25": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam valve modeled actuator supply available: yes", "variable": "motor-power-available", "is true": true, "for": 5 },
+              "connected": ["../../../../plant/steam-generator-relief-valve-d"]
+            },
+            "check-26": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual modeled vital actuator supply available: yes", "variable": "motor-power-available", "is true": true, "for": 5 },
+              "connected": ["../../../../plant/aux-feedwater-turbine-steam-valve-b"]
+            },
+            "check-27": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual modeled vital actuator supply available: yes", "variable": "motor-power-available", "is true": true, "for": 5 },
+              "connected": ["../../../../plant/aux-feedwater-turbine-steam-valve-c"]
+            },
+            "check-28": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Reactor trip breaker A position feedback, closed while true: no", "variable": "closed", "is true": false, "for": 5 },
+              "connected": ["../../../../plant/reactor-trip-breaker-a"]
+            },
+            "check-29": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Reactor trip breaker B position feedback, closed while true: no", "variable": "closed", "is true": false, "for": 5 },
+              "connected": ["../../../../plant/reactor-trip-breaker-b"]
+            },
+            "check-30": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Rod bottom indication: every rod at or below the rod bottom bistable, 20 steps withdrawn: yes",
+                "variable": "rods-on-bottom",
+                "is true": true,
+                "for": 5
+              },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-31": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Power-range nuclear instrumentation average, neutron flux in percent of rated thermal power over its 0 to 120 % span: below 5 %",
+                "variable": "power-range",
+                "unit": "%",
+                "below": 5,
+                "for": 5
+              },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-32": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Condensate storage tank level, the auxiliary feedwater pumps' suction; its lowest 62 % is the auxiliary feedwater reserve: above 0 %",
+                "variable": "level",
+                "unit": "%",
+                "above": 0,
+                "for": 5
+              },
+              "connected": ["../../../../plant/aux-feedwater-tank"]
+            },
+            "check-33": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Turbine-driven auxiliary feedwater pump run feedback: yes", "variable": "running", "is true": true, "for": 5 },
+              "connected": ["../../../../plant/aux-feedwater-pump-turbine"]
+            },
+            "check-34": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0, "for": 5 },
+              "connected": ["../../../../plant/aux-feedwater-pump-turbine"]
+            },
+            "checks-35": {
+              "of": "tools/procedure/checks",
+              "parameters": { "label": "One of these", "one is enough": true },
+              "contains": {
+                "check-01": {
+                  "of": "tools/procedure/check",
+                  "parameters": {
+                    "label": "Steam flow from steam generator B to the turbine-driven auxiliary feedwater pump turbine: above 0 kg/s",
+                    "variable": "inlet-flow",
+                    "unit": "kg/s",
+                    "above": 0,
+                    "for": 5
+                  },
+                  "connected": ["../../../../../plant/aux-feedwater-turbine-steam-valve-b"]
+                },
+                "check-02": {
+                  "of": "tools/procedure/check",
+                  "parameters": {
+                    "label": "Steam flow from steam generator C to the turbine-driven auxiliary feedwater pump turbine: above 0 kg/s",
+                    "variable": "inlet-flow",
+                    "unit": "kg/s",
+                    "above": 0,
+                    "for": 5
+                  },
+                  "connected": ["../../../../../plant/aux-feedwater-turbine-steam-valve-c"]
+                }
+              }
+            },
+            "check-36": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Auxiliary feedwater flow to steam generator A: at least 1 kg/s", "variable": "inlet-flow", "unit": "kg/s", "at least": 1, "for": 5 },
+              "connected": ["../../../../plant/aux-feedwater-valve-a"]
+            },
+            "check-37": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Auxiliary feedwater flow to steam generator B: at least 1 kg/s", "variable": "inlet-flow", "unit": "kg/s", "at least": 1, "for": 5 },
+              "connected": ["../../../../plant/aux-feedwater-valve-b"]
+            },
+            "check-38": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Auxiliary feedwater flow to steam generator C: at least 1 kg/s", "variable": "inlet-flow", "unit": "kg/s", "at least": 1, "for": 5 },
+              "connected": ["../../../../plant/aux-feedwater-valve-c"]
+            },
+            "check-39": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Auxiliary feedwater flow to steam generator D: at least 1 kg/s", "variable": "inlet-flow", "unit": "kg/s", "at least": 1, "for": 5 },
+              "connected": ["../../../../plant/aux-feedwater-valve-d"]
+            },
+            "check-40": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam generator A narrow-range level: above 0 %", "variable": "level", "unit": "%", "above": 0, "for": 5 },
+              "connected": ["../../../../plant/sg-a"]
+            },
+            "check-41": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam generator A narrow-range level: below 100 %", "variable": "level", "unit": "%", "below": 100, "for": 5 },
+              "connected": ["../../../../plant/sg-a"]
+            },
+            "check-42": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Steam generator A wide-range level, from just above the tube sheet to the narrow range's upper tap above the separators: above 0 %",
+                "variable": "wide-range-level",
+                "unit": "%",
+                "above": 0,
+                "for": 5
+              },
+              "connected": ["../../../../plant/sg-a"]
+            },
+            "check-43": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Steam generator A wide-range level, from just above the tube sheet to the narrow range's upper tap above the separators: below 100 %",
+                "variable": "wide-range-level",
+                "unit": "%",
+                "below": 100,
+                "for": 5
+              },
+              "connected": ["../../../../plant/sg-a"]
+            },
+            "check-44": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam generator B narrow-range level: above 0 %", "variable": "level", "unit": "%", "above": 0, "for": 5 },
+              "connected": ["../../../../plant/sg-b"]
+            },
+            "check-45": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam generator B narrow-range level: below 100 %", "variable": "level", "unit": "%", "below": 100, "for": 5 },
+              "connected": ["../../../../plant/sg-b"]
+            },
+            "check-46": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Steam generator B wide-range level, from just above the tube sheet to the narrow range's upper tap above the separators: above 0 %",
+                "variable": "wide-range-level",
+                "unit": "%",
+                "above": 0,
+                "for": 5
+              },
+              "connected": ["../../../../plant/sg-b"]
+            },
+            "check-47": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Steam generator B wide-range level, from just above the tube sheet to the narrow range's upper tap above the separators: below 100 %",
+                "variable": "wide-range-level",
+                "unit": "%",
+                "below": 100,
+                "for": 5
+              },
+              "connected": ["../../../../plant/sg-b"]
+            },
+            "check-48": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam generator C narrow-range level: above 0 %", "variable": "level", "unit": "%", "above": 0, "for": 5 },
+              "connected": ["../../../../plant/sg-c"]
+            },
+            "check-49": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam generator C narrow-range level: below 100 %", "variable": "level", "unit": "%", "below": 100, "for": 5 },
+              "connected": ["../../../../plant/sg-c"]
+            },
+            "check-50": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Steam generator C wide-range level, from just above the tube sheet to the narrow range's upper tap above the separators: above 0 %",
+                "variable": "wide-range-level",
+                "unit": "%",
+                "above": 0,
+                "for": 5
+              },
+              "connected": ["../../../../plant/sg-c"]
+            },
+            "check-51": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Steam generator C wide-range level, from just above the tube sheet to the narrow range's upper tap above the separators: below 100 %",
+                "variable": "wide-range-level",
+                "unit": "%",
+                "below": 100,
+                "for": 5
+              },
+              "connected": ["../../../../plant/sg-c"]
+            },
+            "check-52": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam generator D narrow-range level: above 0 %", "variable": "level", "unit": "%", "above": 0, "for": 5 },
+              "connected": ["../../../../plant/sg-d"]
+            },
+            "check-53": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam generator D narrow-range level: below 100 %", "variable": "level", "unit": "%", "below": 100, "for": 5 },
+              "connected": ["../../../../plant/sg-d"]
+            },
+            "check-54": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Steam generator D wide-range level, from just above the tube sheet to the narrow range's upper tap above the separators: above 0 %",
+                "variable": "wide-range-level",
+                "unit": "%",
+                "above": 0,
+                "for": 5
+              },
+              "connected": ["../../../../plant/sg-d"]
+            },
+            "check-55": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Steam generator D wide-range level, from just above the tube sheet to the narrow range's upper tap above the separators: below 100 %",
+                "variable": "wide-range-level",
+                "unit": "%",
+                "below": 100,
+                "for": 5
+              },
+              "connected": ["../../../../plant/sg-d"]
+            },
+            "check-56": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual train A discretionary UPS served load: 0 MW", "variable": "served-mw", "unit": "MW", "at least": 0, "at most": 0, "for": 5 },
+              "connected": ["../../../../plant/dc-nonessential-load-a"]
+            },
+            "check-57": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual integrated charger AC supply available: no", "variable": "charger-available", "is true": false, "for": 5 },
+              "connected": ["../../../../plant/vital-battery-a"]
+            },
+            "check-58": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual interval-mean battery discharge: above 0 MW", "variable": "discharge-power", "unit": "MW", "above": 0, "for": 5 },
+              "connected": ["../../../../plant/vital-battery-a"]
+            },
+            "check-59": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual interval-mean battery discharge: at most 0.422 MW", "variable": "discharge-power", "unit": "MW", "at most": 0.422, "for": 5 },
+              "connected": ["../../../../plant/vital-battery-a"]
+            },
+            "check-60": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual train B discretionary UPS served load: 0 MW", "variable": "served-mw", "unit": "MW", "at least": 0, "at most": 0, "for": 5 },
+              "connected": ["../../../../plant/dc-nonessential-load-b"]
+            },
+            "check-61": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual integrated charger AC supply available: no", "variable": "charger-available", "is true": false, "for": 5 },
+              "connected": ["../../../../plant/vital-battery-b"]
+            },
+            "check-62": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual interval-mean battery discharge: above 0 MW", "variable": "discharge-power", "unit": "MW", "above": 0, "for": 5 },
+              "connected": ["../../../../plant/vital-battery-b"]
+            },
+            "check-63": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual interval-mean battery discharge: at most 0.422 MW", "variable": "discharge-power", "unit": "MW", "at most": 0.422, "for": 5 },
+              "connected": ["../../../../plant/vital-battery-b"]
+            }
+          }
+        },
+        "usable-offsite-source-returned-with-diesel": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Usable offsite source returned with diesel breakers open, or both safety buses already have AC",
+            "to": "../restore-essential-ac"
+          },
+          "contains": {
+            "checks-01": {
+              "of": "tools/procedure/checks",
+              "parameters": { "label": "One of these", "one is enough": true },
+              "contains": {
+                "checks-01": {
+                  "of": "tools/procedure/checks",
+                  "parameters": { "label": "All of these" },
+                  "contains": {
+                    "check-01": {
+                      "of": "tools/procedure/check",
+                      "parameters": { "label": "Grid source energized: yes", "variable": "energized", "is true": true },
+                      "connected": ["../../../../../../plant/offsite-grid"]
+                    },
+                    "check-02": {
+                      "of": "tools/procedure/check",
+                      "parameters": {
+                        "label": "Offsite supply voltage fraction, as the undervoltage relays read it on the Plant's side: the grid's voltage while the grid is available, none while it is lost: at least 0.7",
+                        "variable": "supply-voltage",
+                        "unit": "1",
+                        "at least": 0.7
+                      },
+                      "connected": ["../../../../../../plant/offsite-grid"]
+                    },
+                    "check-03": {
+                      "of": "tools/procedure/check",
+                      "parameters": { "label": "Diesel breaker A position feedback, closed while true: no", "variable": "closed", "is true": false },
+                      "connected": ["../../../../../../plant/diesel-breaker-a"]
+                    },
+                    "check-04": {
+                      "of": "tools/procedure/check",
+                      "parameters": { "label": "Diesel breaker B position feedback, closed while true: no", "variable": "closed", "is true": false },
+                      "connected": ["../../../../../../plant/diesel-breaker-b"]
+                    }
+                  }
+                },
+                "checks-02": {
+                  "of": "tools/procedure/checks",
+                  "parameters": { "label": "All of these" },
+                  "contains": {
+                    "check-01": {
+                      "of": "tools/procedure/check",
+                      "parameters": { "label": "Safety bus A energized status: yes", "variable": "energized", "is true": true },
+                      "connected": ["../../../../../../plant/safety-bus-a"]
+                    },
+                    "check-02": {
+                      "of": "tools/procedure/check",
+                      "parameters": { "label": "Safety bus B energized status: yes", "variable": "energized", "is true": true },
+                      "connected": ["../../../../../../plant/safety-bus-b"]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required-battery-backed-response-not-established": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 3,
+            "label": "Required battery-backed response not established",
+            "to": "../handover",
+            "to judge": [
+              "A person judges the demonstrated failed response and directs the next remedy. Retain useful cooling; a partial response does not establish the whole-unit objective."
+            ]
+          }
+        },
+        "evidence-unresolved": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 4,
+            "label": "Evidence unresolved",
+            "to": "../shed-discretionary-loads",
+            "to judge": ["Required current evidence is missing, invalid or contradictory. Request input; do not substitute a demand, stale proof or inferred success."]
+          }
+        }
+      }
+    },
+    "restore-essential-ac": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 6,
+        "label": "Restore essential AC and charger service from an actual source",
+        "does": [
+          "Check the AC indication on each safety bus.",
+          "If both safety buses have AC, retain their sources.",
+          "If both safety buses are de-energized, verify that offsite supply is energized and GRID-VOLTAGE is at least 0.7 of nominal.",
+          "Before closing either offsite breaker, verify both diesel breakers indicate open.",
+          "If both safety buses are de-energized and the source checks pass, close both offsite breakers.",
+          "Verify both safety buses are energized.",
+          "Verify that neither safety bus has both its offsite and diesel breakers closed.",
+          "If both buses are energized and neither has parallel sources, enable both integrated chargers at the DC supply panels.",
+          "Verify both chargers indicate available.",
+          "Verify that each charger AC-input diagnostic is above 0 MW and each battery discharge diagnostic is 0 MW.",
+          "Recheck the Step 2 vital support indications. Verify both storage isolators remain closed and each train still serves at least 0.4 MW.",
+          "Recheck shutdown and actual steam-driven feedwater delivery."
+        ],
+        "cautions": [
+          "Closing offsite and diesel breakers together can connect unsynchronized sources.",
+          "Charger service does not prove fully charged storage or complete plant recovery."
+        ],
+        "otherwise": [
+          "If only one safety bus is energized, stop breaker operations. Verify the supply and breaker positions. Obtain direction before operating breakers again.",
+          "Where it is not known: If the source lineup is uncertain, stop breaker operations. Obtain the missing supply and breaker indications before operating breakers again.",
+          "Retain useful sources and cooling. Record which bus or charger failed to restore essential service.",
+          "Where it is not known: Remain at this step. Obtain current source, breaker position and served-load indications."
+        ],
+        "reads": {
+          "list": [
+            {
+              "label": "GRID-VOLTAGE: Offsite supply voltage fraction, as the undervoltage relays read it on the Plant's side: the grid's voltage while the grid is available, none while it is lost",
+              "variable": "offsite-grid.supply-voltage",
+              "unit": "1"
+            },
+            { "label": "BRK-EDG-A-POS: Diesel breaker A position feedback, closed while true", "variable": "diesel-breaker-a.closed" },
+            { "label": "BRK-EDG-B-POS: Diesel breaker B position feedback, closed while true", "variable": "diesel-breaker-b.closed" },
+            { "label": "BRK-OFFSITE-A-CLOSED: Offsite breaker A close command", "variable": "offsite-breaker-a.ordered-closed" },
+            { "label": "BRK-OFFSITE-B-CLOSED: Offsite breaker B close command", "variable": "offsite-breaker-b.ordered-closed" },
+            { "label": "BUS-A-ENERGIZED: Safety bus A energized status", "variable": "safety-bus-a.energized" },
+            { "label": "BUS-B-ENERGIZED: Safety bus B energized status", "variable": "safety-bus-b.energized" },
+            { "label": "DC-A-CHARGER-AVAILABLE: Actual integrated charger AC supply available", "variable": "vital-battery-a.charger-available" },
+            { "label": "DC-B-CHARGER-AVAILABLE: Actual integrated charger AC supply available", "variable": "vital-battery-b.charger-available" }
+          ]
+        }
+      },
+      "contains": {
+        "essential-ac-and-charger-response-demonstrated": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Essential AC and charger response demonstrated", "to": "../handover" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual storage battery isolator contact state: yes", "variable": "battery-connection-closed", "is true": true },
+              "connected": ["../../../../plant/vital-battery-a"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Finite stored battery energy, a simulator diagnostic: above 0 MJ", "variable": "stored-energy", "unit": "MJ", "above": 0 },
+              "connected": ["../../../../plant/vital-battery-a"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual served essential UPS support load: at least 0.4 MW", "variable": "served-mw", "unit": "MW", "at least": 0.4 },
+              "connected": ["../../../../plant/plant-controls-load-a"]
+            },
+            "check-04": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual storage battery isolator contact state: yes", "variable": "battery-connection-closed", "is true": true },
+              "connected": ["../../../../plant/vital-battery-b"]
+            },
+            "check-05": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Finite stored battery energy, a simulator diagnostic: above 0 MJ", "variable": "stored-energy", "unit": "MJ", "above": 0 },
+              "connected": ["../../../../plant/vital-battery-b"]
+            },
+            "check-06": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual served essential UPS support load: at least 0.4 MW", "variable": "served-mw", "unit": "MW", "at least": 0.4 },
+              "connected": ["../../../../plant/plant-controls-load-b"]
+            },
+            "check-07": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual vital supply to delta-T channel A processing electronics: yes", "variable": "supply-available", "is true": true },
+              "connected": ["../../../../plant/delta-t-channel-a"]
+            },
+            "check-08": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual modeled vital actuator supply available: yes", "variable": "motor-power-available", "is true": true },
+              "connected": ["../../../../plant/aux-feedwater-valve-a"]
+            },
+            "check-09": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam valve modeled actuator supply available: yes", "variable": "motor-power-available", "is true": true },
+              "connected": ["../../../../plant/steam-generator-relief-valve-a"]
+            },
+            "check-10": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual vital supply to delta-T channel B processing electronics: yes", "variable": "supply-available", "is true": true },
+              "connected": ["../../../../plant/delta-t-channel-b"]
+            },
+            "check-11": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual modeled vital actuator supply available: yes", "variable": "motor-power-available", "is true": true },
+              "connected": ["../../../../plant/aux-feedwater-valve-b"]
+            },
+            "check-12": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam valve modeled actuator supply available: yes", "variable": "motor-power-available", "is true": true },
+              "connected": ["../../../../plant/steam-generator-relief-valve-b"]
+            },
+            "check-13": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual vital supply to delta-T channel C processing electronics: yes", "variable": "supply-available", "is true": true },
+              "connected": ["../../../../plant/delta-t-channel-c"]
+            },
+            "check-14": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual modeled vital actuator supply available: yes", "variable": "motor-power-available", "is true": true },
+              "connected": ["../../../../plant/aux-feedwater-valve-c"]
+            },
+            "check-15": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam valve modeled actuator supply available: yes", "variable": "motor-power-available", "is true": true },
+              "connected": ["../../../../plant/steam-generator-relief-valve-c"]
+            },
+            "check-16": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual vital supply to delta-T channel D processing electronics: yes", "variable": "supply-available", "is true": true },
+              "connected": ["../../../../plant/delta-t-channel-d"]
+            },
+            "check-17": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual modeled vital actuator supply available: yes", "variable": "motor-power-available", "is true": true },
+              "connected": ["../../../../plant/aux-feedwater-valve-d"]
+            },
+            "check-18": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam valve modeled actuator supply available: yes", "variable": "motor-power-available", "is true": true },
+              "connected": ["../../../../plant/steam-generator-relief-valve-d"]
+            },
+            "check-19": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual modeled vital actuator supply available: yes", "variable": "motor-power-available", "is true": true },
+              "connected": ["../../../../plant/aux-feedwater-turbine-steam-valve-b"]
+            },
+            "check-20": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual modeled vital actuator supply available: yes", "variable": "motor-power-available", "is true": true },
+              "connected": ["../../../../plant/aux-feedwater-turbine-steam-valve-c"]
+            },
+            "check-21": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Reactor trip breaker A position feedback, closed while true: no", "variable": "closed", "is true": false },
+              "connected": ["../../../../plant/reactor-trip-breaker-a"]
+            },
+            "check-22": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Reactor trip breaker B position feedback, closed while true: no", "variable": "closed", "is true": false },
+              "connected": ["../../../../plant/reactor-trip-breaker-b"]
+            },
+            "check-23": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Rod bottom indication: every rod at or below the rod bottom bistable, 20 steps withdrawn: yes",
+                "variable": "rods-on-bottom",
+                "is true": true
+              },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-24": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Power-range nuclear instrumentation average, neutron flux in percent of rated thermal power over its 0 to 120 % span: below 5 %",
+                "variable": "power-range",
+                "unit": "%",
+                "below": 5
+              },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-25": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Condensate storage tank level, the auxiliary feedwater pumps' suction; its lowest 62 % is the auxiliary feedwater reserve: above 0 %",
+                "variable": "level",
+                "unit": "%",
+                "above": 0
+              },
+              "connected": ["../../../../plant/aux-feedwater-tank"]
+            },
+            "check-26": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Turbine-driven auxiliary feedwater pump run feedback: yes", "variable": "running", "is true": true },
+              "connected": ["../../../../plant/aux-feedwater-pump-turbine"]
+            },
+            "check-27": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/aux-feedwater-pump-turbine"]
+            },
+            "checks-28": {
+              "of": "tools/procedure/checks",
+              "parameters": { "label": "One of these", "one is enough": true },
+              "contains": {
+                "check-01": {
+                  "of": "tools/procedure/check",
+                  "parameters": {
+                    "label": "Steam flow from steam generator B to the turbine-driven auxiliary feedwater pump turbine: above 0 kg/s",
+                    "variable": "inlet-flow",
+                    "unit": "kg/s",
+                    "above": 0
+                  },
+                  "connected": ["../../../../../plant/aux-feedwater-turbine-steam-valve-b"]
+                },
+                "check-02": {
+                  "of": "tools/procedure/check",
+                  "parameters": {
+                    "label": "Steam flow from steam generator C to the turbine-driven auxiliary feedwater pump turbine: above 0 kg/s",
+                    "variable": "inlet-flow",
+                    "unit": "kg/s",
+                    "above": 0
+                  },
+                  "connected": ["../../../../../plant/aux-feedwater-turbine-steam-valve-c"]
+                }
+              }
+            },
+            "check-29": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Auxiliary feedwater flow to steam generator A: at least 1 kg/s", "variable": "inlet-flow", "unit": "kg/s", "at least": 1 },
+              "connected": ["../../../../plant/aux-feedwater-valve-a"]
+            },
+            "check-30": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Auxiliary feedwater flow to steam generator B: at least 1 kg/s", "variable": "inlet-flow", "unit": "kg/s", "at least": 1 },
+              "connected": ["../../../../plant/aux-feedwater-valve-b"]
+            },
+            "check-31": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Auxiliary feedwater flow to steam generator C: at least 1 kg/s", "variable": "inlet-flow", "unit": "kg/s", "at least": 1 },
+              "connected": ["../../../../plant/aux-feedwater-valve-c"]
+            },
+            "check-32": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Auxiliary feedwater flow to steam generator D: at least 1 kg/s", "variable": "inlet-flow", "unit": "kg/s", "at least": 1 },
+              "connected": ["../../../../plant/aux-feedwater-valve-d"]
+            },
+            "check-33": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam generator A narrow-range level: above 0 %", "variable": "level", "unit": "%", "above": 0 },
+              "connected": ["../../../../plant/sg-a"]
+            },
+            "check-34": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam generator A narrow-range level: below 100 %", "variable": "level", "unit": "%", "below": 100 },
+              "connected": ["../../../../plant/sg-a"]
+            },
+            "check-35": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Steam generator A wide-range level, from just above the tube sheet to the narrow range's upper tap above the separators: above 0 %",
+                "variable": "wide-range-level",
+                "unit": "%",
+                "above": 0
+              },
+              "connected": ["../../../../plant/sg-a"]
+            },
+            "check-36": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Steam generator A wide-range level, from just above the tube sheet to the narrow range's upper tap above the separators: below 100 %",
+                "variable": "wide-range-level",
+                "unit": "%",
+                "below": 100
+              },
+              "connected": ["../../../../plant/sg-a"]
+            },
+            "check-37": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam generator B narrow-range level: above 0 %", "variable": "level", "unit": "%", "above": 0 },
+              "connected": ["../../../../plant/sg-b"]
+            },
+            "check-38": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam generator B narrow-range level: below 100 %", "variable": "level", "unit": "%", "below": 100 },
+              "connected": ["../../../../plant/sg-b"]
+            },
+            "check-39": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Steam generator B wide-range level, from just above the tube sheet to the narrow range's upper tap above the separators: above 0 %",
+                "variable": "wide-range-level",
+                "unit": "%",
+                "above": 0
+              },
+              "connected": ["../../../../plant/sg-b"]
+            },
+            "check-40": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Steam generator B wide-range level, from just above the tube sheet to the narrow range's upper tap above the separators: below 100 %",
+                "variable": "wide-range-level",
+                "unit": "%",
+                "below": 100
+              },
+              "connected": ["../../../../plant/sg-b"]
+            },
+            "check-41": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam generator C narrow-range level: above 0 %", "variable": "level", "unit": "%", "above": 0 },
+              "connected": ["../../../../plant/sg-c"]
+            },
+            "check-42": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam generator C narrow-range level: below 100 %", "variable": "level", "unit": "%", "below": 100 },
+              "connected": ["../../../../plant/sg-c"]
+            },
+            "check-43": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Steam generator C wide-range level, from just above the tube sheet to the narrow range's upper tap above the separators: above 0 %",
+                "variable": "wide-range-level",
+                "unit": "%",
+                "above": 0
+              },
+              "connected": ["../../../../plant/sg-c"]
+            },
+            "check-44": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Steam generator C wide-range level, from just above the tube sheet to the narrow range's upper tap above the separators: below 100 %",
+                "variable": "wide-range-level",
+                "unit": "%",
+                "below": 100
+              },
+              "connected": ["../../../../plant/sg-c"]
+            },
+            "check-45": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam generator D narrow-range level: above 0 %", "variable": "level", "unit": "%", "above": 0 },
+              "connected": ["../../../../plant/sg-d"]
+            },
+            "check-46": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam generator D narrow-range level: below 100 %", "variable": "level", "unit": "%", "below": 100 },
+              "connected": ["../../../../plant/sg-d"]
+            },
+            "check-47": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Steam generator D wide-range level, from just above the tube sheet to the narrow range's upper tap above the separators: above 0 %",
+                "variable": "wide-range-level",
+                "unit": "%",
+                "above": 0
+              },
+              "connected": ["../../../../plant/sg-d"]
+            },
+            "check-48": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Steam generator D wide-range level, from just above the tube sheet to the narrow range's upper tap above the separators: below 100 %",
+                "variable": "wide-range-level",
+                "unit": "%",
+                "below": 100
+              },
+              "connected": ["../../../../plant/sg-d"]
+            },
+            "check-49": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Safety bus A energized status: yes", "variable": "energized", "is true": true },
+              "connected": ["../../../../plant/safety-bus-a"]
+            },
+            "check-50": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual integrated charger AC supply available: yes", "variable": "charger-available", "is true": true },
+              "connected": ["../../../../plant/vital-battery-a"]
+            },
+            "check-51": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual integrated charger AC input: above 0 MW", "variable": "charger-input", "unit": "MW", "above": 0 },
+              "connected": ["../../../../plant/vital-battery-a"]
+            },
+            "check-52": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual interval-mean battery discharge: 0 MW", "variable": "discharge-power", "unit": "MW", "at least": 0, "at most": 0 },
+              "connected": ["../../../../plant/vital-battery-a"]
+            },
+            "checks-53": {
+              "of": "tools/procedure/checks",
+              "parameters": { "label": "One of these", "one is enough": true },
+              "contains": {
+                "check-01": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "Offsite breaker A position feedback, closed while true: no", "variable": "closed", "is true": false },
+                  "connected": ["../../../../../plant/offsite-breaker-a"]
+                },
+                "check-02": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "Diesel breaker A position feedback, closed while true: no", "variable": "closed", "is true": false },
+                  "connected": ["../../../../../plant/diesel-breaker-a"]
+                }
+              }
+            },
+            "check-54": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Safety bus B energized status: yes", "variable": "energized", "is true": true },
+              "connected": ["../../../../plant/safety-bus-b"]
+            },
+            "check-55": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual integrated charger AC supply available: yes", "variable": "charger-available", "is true": true },
+              "connected": ["../../../../plant/vital-battery-b"]
+            },
+            "check-56": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual integrated charger AC input: above 0 MW", "variable": "charger-input", "unit": "MW", "above": 0 },
+              "connected": ["../../../../plant/vital-battery-b"]
+            },
+            "check-57": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Actual interval-mean battery discharge: 0 MW", "variable": "discharge-power", "unit": "MW", "at least": 0, "at most": 0 },
+              "connected": ["../../../../plant/vital-battery-b"]
+            },
+            "checks-58": {
+              "of": "tools/procedure/checks",
+              "parameters": { "label": "One of these", "one is enough": true },
+              "contains": {
+                "check-01": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "Offsite breaker B position feedback, closed while true: no", "variable": "closed", "is true": false },
+                  "connected": ["../../../../../plant/offsite-breaker-b"]
+                },
+                "check-02": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "Diesel breaker B position feedback, closed while true: no", "variable": "closed", "is true": false },
+                  "connected": ["../../../../../plant/diesel-breaker-b"]
+                }
+              }
+            }
+          }
+        },
+        "essential-ac-response-incomplete": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Essential AC response incomplete",
+            "to": "../handover",
+            "to judge": [
+              "A person judges the demonstrated failed response and directs the next remedy. Retain useful cooling; a partial response does not establish the whole-unit objective."
+            ]
+          }
+        },
+        "evidence-unresolved": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 3,
+            "label": "Evidence unresolved",
+            "to": "../restore-essential-ac",
+            "to judge": ["Required current evidence is missing, invalid or contradictory. Request input; do not substitute a demand, stale proof or inferred success."]
+          }
+        }
+      }
+    },
+    "handover": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 7,
+        "label": "Hand over continuing monitoring and select the next objective",
+        "does": [
+          "Record the power sources, remaining battery energy, steam generator levels and delivered feedwater.",
+          "Record core-exit temperature, unresolved conditions and the time of the readings.",
+          "Name the operator who will continue power, cooling and safety-function checks.",
+          "Confirm that operator accepts the duty.",
+          "Agree to the next recovery task. Verify its entry conditions before starting it.",
+          "The continuing operator accepts the duty and agrees to the next recovery task."
+        ],
+        "otherwise": [
+          "Retain useful cooling and continue the checks until the duty is accepted.",
+          "Where it is not known: Remain at this step until the continuing operator and next recovery task are confirmed."
+        ]
+      },
+      "contains": {
+        "continuing-duties-accepted-and-next-task": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Continuing duties accepted and next task agreed",
+            "ends": true,
+            "to judge": [
+              "A named operator accepts continuing source, cooling and safety-function review and states the next objective. This does not establish complete recovery."
+            ]
+          }
+        },
+        "responsibility-or-next-objective-unresolved": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Responsibility or next objective unresolved",
+            "to": "../handover",
+            "to judge": ["Responsibility or next objective remains unresolved. Retain responsibility and request input."]
+          }
+        }
+      }
+    }
+  }
+}

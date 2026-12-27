@@ -25,6 +25,8 @@
     "protection": { "of": "plant/protection" },
     "alarms": { "of": "plant/alarms" },
     "faults": { "of": "plant/faults" },
+    "displays": { "of": "displays/plant" },
+    "procedures": { "of": "procedures/plant" },
     "log": {
       "of": "tools/log",
       "parameters": {
