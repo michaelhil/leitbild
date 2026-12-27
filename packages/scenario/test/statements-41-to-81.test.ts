@@ -9,14 +9,17 @@ test('41: a use makes nothing a role: a role is a component whose definition say
   refused((await begin('a/one', [scenario('a/one', { amb: { of: 'road/ambulance', role: { sees: ['.'] } } })])).answer, 'data', 'is no role')
   const { tryTo, session } = await atDesk()
   refused(await tryTo('set', '/amb', { role: { sees: ['.'] } }), 'data', '/amb is no role')
-  expect(await session.request(TWO, { component: '/amb', action: 'take' })).toMatchObject({ done: false, because: 'name', why: 'There is no role /amb.' })
+  expect(await session.request(TWO, { component: '/amb', action: 'take' })).toMatchObject({ done: false, because: 'name',
+    why: 'There is no role /amb.' })
 })
 test('42, 47: a role has three lists, and only by whoever has taken it is what they name seen, requested and changed', async () => {
-  const { session } = await atDesk('a/one', [role({ sees: ['plant', 'amb'], requests: ['plant'], changes: ['amb'] }), scenario('a/one', { desk: { of: 'a/desk' }, plant: { of: 'site/plant' }, amb: { of: 'road/ambulance' }, street: { of: 'road/street' } })])
+  const { session } = await atDesk('a/one', [role({ sees: ['plant', 'amb'], requests: ['plant'], changes: ['amb'] }),
+    scenario('a/one', { desk: { of: 'a/desk' }, plant: { of: 'site/plant' }, amb: { of: 'road/ambulance' }, street: { of: 'road/street' } })])
   const two = handOf(session, TWO, '/desk')
   refused(await two.tryTo('stop', PUMP), 'role', 'You have not taken the role /desk')
   done(await session.request(TWO, { component: '/desk', action: 'take' }))
-  expect((await session.look(TWO, { from: '/desk' }) as Done).seen).toEqual([{ name: '/plant', of: 'site/plant#1' }, { name: '/amb', of: 'road/ambulance#1' }])
+  expect((await session.look(TWO, { from: '/desk' }) as Done).seen).toEqual([{ name: '/plant', of: 'site/plant#1' },
+    { name: '/amb', of: 'road/ambulance#1' }])
   await two.to('stop', PUMP)
   await two.to('set', '/amb', { parameters: { speed: 1 } })
   refused(await two.tryTo('start', '/amb'), 'role', 'may not request start of /amb')
@@ -24,11 +27,13 @@ test('42, 47: a role has three lists, and only by whoever has taken it is what t
 })
 test('43: what may be requested or changed from a role may be seen from it', async () => {
   expect(checkDefinition(role({ sees: ['plant'], requests: ['yard'] })).faults).toBeDefined()
-  const { tryTo } = await atDesk('a/one', [role({ sees: ['plant'], requests: ['plant'] }), scenario('a/one', { desk: { of: 'a/desk' }, plant: { of: 'site/plant' } })])
+  const { tryTo } = await atDesk('a/one', [role({ sees: ['plant'], requests: ['plant'] }),
+    scenario('a/one', { desk: { of: 'a/desk' }, plant: { of: 'site/plant' } })])
   refused(await tryTo('set', '/desk', { role: { sees: [] } }), 'data', 'is not seen from it')
 })
 test('44: a place is read from where the role is, and stays as it is written when the role is put elsewhere', async () => {
-  const { to, session, seen } = await atDesk('a/one', [role({ sees: ['.'] }), scenario('a/one', { a: { of: 'road/town', contains: { desk: { of: 'a/desk' } } }, b: { of: 'road/town' } })])
+  const { to, session, seen } = await atDesk('a/one', [role({ sees: ['.'] }),
+    scenario('a/one', { a: { of: 'road/town', contains: { desk: { of: 'a/desk' } } }, b: { of: 'road/town' } })])
   done(await session.request(TWO, { component: '/a/desk', action: 'take' }))
   await to('take in', '/b', { name: 'desk', component: '/a/desk' })
   expect((await seen('/b/desk')).role).toMatchObject({ sees: ['.'], 'taken by': [TWO] })
@@ -36,7 +41,8 @@ test('44: a place is read from where the role is, and stays as it is written whe
   refused(await session.look(TWO, { from: '/b/desk', component: '/a' }), 'role', 'may not see /a')
 })
 test('45: a role says who may take it, and one that says nothing is for whoever started the session', async () => {
-  const { session } = await atDesk('a/one', [role({ for: ['person two'], sees: ['.'] }), role({ for: [], sees: ['.'] }, 'a/own'), scenario('a/one', { desk: { of: 'a/desk' }, own: { of: 'a/own' } })])
+  const { session } = await atDesk('a/one', [role({ for: ['person two'], sees: ['.'] }), role({ for: [], sees: ['.'] }, 'a/own'),
+    scenario('a/one', { desk: { of: 'a/desk' }, own: { of: 'a/own' } })])
   refused(await session.request('person three', { component: '/desk', action: 'take' }), 'role', 'it is for person two')
   done(await session.request(TWO, { component: '/desk', action: 'take' }))
   refused(await session.request(TWO, { component: '/own', action: 'take' }), 'role', 'whoever started')
@@ -61,7 +67,8 @@ test('46: several may take one role; where it says how many at most, one more is
 /** Someone who sees the room and the ambulance, in a session where other matters lie outside. */
 const inRoom = async (): Promise<Awaited<ReturnType<typeof atDesk>> & { readonly two: ReturnType<typeof handOf> }> => {
   const begun = await atDesk('a/one', [role({ sees: ['room', 'amb'], requests: ['room', 'amb'], changes: ['room'] }),
-    scenario('a/one', { desk: { of: 'a/desk' }, room: { of: 'room/room' }, plant: { of: 'site/plant' }, street: { of: 'road/street' }, amb: { of: 'road/ambulance', connected: ['plant'] } })])
+    scenario('a/one', { desk: { of: 'a/desk' }, room: { of: 'room/room' }, plant: { of: 'site/plant' }, street: { of: 'road/street' },
+      amb: { of: 'road/ambulance', connected: ['plant'] } })])
   done(await begun.session.request(TWO, { component: '/desk', action: 'take' }))
   return { ...begun, two: handOf(begun.session, TWO, '/desk') }
 }
@@ -71,7 +78,9 @@ test('48: no answer tells what is outside what the role may see: not a name, not
   await to('set', '/amb', { parameters: { home: 'plant' } })
   await to('stop', PUMP)
   await to('start', '/amb')
-  const seen = [await two.look('/room'), await two.look('/room/gauge'), await two.look('/amb', { since: 0 }), await two.look('/'), await two.tryTo('set', '/amb', {}), await session.look(TWO, { from: '/desk', since: 0 }), await session.look(TWO, { from: '/desk', word: 'plant' })]
+  const seen = [await two.look('/room'), await two.look('/room/gauge'), await two.look('/amb', { since: 0 }), await two.look('/'),
+    await two.tryTo('set', '/amb', {}), await session.look(TWO, { from: '/desk', since: 0 }),
+    await session.look(TWO, { from: '/desk', word: 'plant' })]
   for (const answer of seen) for (const word of ['plant', '/street', '/instructor', ONE]) expect(JSON.stringify(answer)).not.toContain(word)
   await to('set', '/street', { of: 'road/street' })
   expect((await tryTo('drive', '/amb') as { why: string }).why).toBe((await two.tryTo('drive', '/amb') as { why: string }).why)
@@ -88,13 +97,17 @@ test('49: through a linked component a role sees and requests what the link pass
 })
 test('50: no request gives a role, a link, a connection or a name in a parameter more than the requesting role has', async () => {
   const { two } = await inRoom()
-  for (const sent of [{ link: { to: '../plant/unit/rcp-a', as: { shows: 'flow' } } }, { link: { to: '../nothing', as: { shows: 'flow' } } }, { connected: ['../plant'] }]) refused(await two.tryTo('set', '/room/gauge', sent), 'role', 'no request gives more than the role has')
+  for (const sent of [{ link: { to: '../plant/unit/rcp-a', as: { shows: 'flow' } } }, { link: { to: '../nothing', as: { shows: 'flow' } } },
+    { connected: ['../plant'] }]) refused(await two.tryTo('set', '/room/gauge', sent), 'role', 'no request gives more than the role has')
   refused(await two.tryTo('take in', '/room', { name: 'spy', of: 'road/ambulance', parameters: { home: '../plant' } }), 'role', 'may not see /plant')
-  refused(await two.tryTo('take in', '/room', { name: 'spy', of: 'a/desk', role: { sees: ['..'], requests: [], changes: [] } }), 'role', 'may not see /')
+  refused(await two.tryTo('take in', '/room', { name: 'spy', of: 'a/desk', role: { sees: ['..'], requests: [], changes: [] } }), 'role',
+    'may not see /')
   refused(await two.tryTo('set', '/room/operator', { role: { changes: ['/amb'], sees: ['.', '/amb'] } }), 'role', 'may not change /amb')
 })
 test('51: under another name or elsewhere, every name that led somewhere leads there still', async () => {
-  const { to, seen, variables, look } = await atDesk('a/one', [scenario('a/one', { town: { of: 'road/town' }, plant: { of: 'site/plant' }, a: { of: 'road/town', connected: ['plant'] }, gauge: { of: 'room/indicator', link: { to: 'plant/unit/rcp-a', as: { shows: 'flow' } } },
+  const { to, seen, variables, look } = await atDesk('a/one',
+    [scenario('a/one', { town: { of: 'road/town' }, plant: { of: 'site/plant' }, a: { of: 'road/town', connected: ['plant'] },
+    gauge: { of: 'room/indicator', link: { to: 'plant/unit/rcp-a', as: { shows: 'flow' } } },
     amb: { of: 'road/ambulance', parameters: { home: 'plant/unit' } } })])
   const answer = await to('take in', '/town', { name: 'power plant', component: '/plant' })
   expect(answer.was).toBeNull()
@@ -127,7 +140,8 @@ test('53: an agent leaves a role or is let go from it by a role that may change 
   expect((await seen('/desk')).role?.['taken by']).toEqual([])
 })
 test('54, 55: a session runs on its own copy, under a name of one part', async () => {
-  const definitions = definitionsInMemory(town), a = await atDesk('site/town', [], { definitions }), b = await atDesk('site/town', [], { definitions, name: 'try-2' })
+  const definitions = definitionsInMemory(town), a = await atDesk('site/town', [], { definitions }),
+    b = await atDesk('site/town', [], { definitions, name: 'try-2' })
   await a.to('take out', '/amb')
   expect((await b.seen('/amb')).name).toBe('/amb')
   refused((await begin('site/town', [], { name: 'try/2' })).answer, 'name', 'a name of one part')
@@ -140,7 +154,8 @@ test('58: a session has one time, and every role sees it at "/", with nothing el
   const { session, two } = await inRoom()
   await session.pass(3)
   const { seen, time } = await two.look('/')
-  expect([time, seen]).toEqual([3, { name: '/', session: { time: 3, speed: 1, 'when left': { it: 'rests', after: 30 }, 'keep writes': 'none', 'runs at': 1, 'first line': 1 } }] as never)
+  expect([time, seen]).toEqual([3, { name: '/', session: { time: 3, speed: 1, 'when left': { it: 'rests', after: 30 },
+    'keep writes': 'none', 'runs at': 1, 'first line': 1 } }] as never)
   refused(await two.tryTo('set', '/', { session: { speed: 0 } }), 'role', 'may not change /')
 })
 test('59, 60: the session carries out what no engine does, and only on request from a role that may change the component', async () => {
@@ -152,8 +167,11 @@ test('59, 60: the session carries out what no engine does, and only on request f
 test('61: requests are carried out in the order they arrive, those of engines in the order of their names', async () => {
   const wants = { form: 'definition/1', means, engine: { code: 'wants', moves: [] } }, desk = role({ for: ['engine'], sees: ['.'], requests: ['.'] })
   const own = { of: 'road/town', contains: { desk: { of: 'a/desk', role: { sees: ['/'], requests: ['/'] } }, engine: { of: 'a/engine' } } }
-  const { look, session } = await atDesk('a/one', [desk, { ...wants, name: 'a/engine' }, scenario('a/one', { b: own, a: own, amb: { of: 'road/ambulance' }, street: { of: 'road/street' } })], { code: { ...code, wants: () => ({ compute: (_to, read) => {
-    const near = read.engine.replace('/engine', '/desk'); return { requests: read.roles.length > 0 ? [{ from: near, component: '/amb', action: near.startsWith('/a/') ? 'start' : 'stop' }] : [{ component: near, action: 'take' }] }
+  const { look, session } = await atDesk('a/one', [desk, { ...wants, name: 'a/engine' },
+    scenario('a/one', { b: own, a: own, amb: { of: 'road/ambulance' }, street: { of: 'road/street' } })],
+    { code: { ...code, wants: () => ({ compute: (_to, read) => {
+    const near = read.engine.replace('/engine', '/desk'); return { requests: read.roles.length > 0
+      ? [{ from: near, component: '/amb', action: near.startsWith('/a/') ? 'start' : 'stop' }] : [{ component: near, action: 'take' }] }
   } }) } })
   await session.pass(1)
   expect((await look('/amb')).written?.map(line => line.by)).toEqual(['engine /a/engine', 'engine /b/engine'])
@@ -163,7 +181,8 @@ test('62: the session writes down every request with its answer, as one numbered
   await to('set', '/amb', { parameters: { speed: 3 } }, { once: 'mine' })
   await tryTo('fly', '/amb')
   expect((await look('/amb')).written).toMatchObject([
-    { n: 2, time: 0, component: '/amb', by: ONE, from, action: 'set', with: { parameters: { speed: 3 } }, once: 'mine', answer: { done: true, was: { parameters: { speed: 2 } } } }, { n: 3, action: 'fly', answer: { done: false } }])
+    { n: 2, time: 0, component: '/amb', by: ONE, from, action: 'set', with: { parameters: { speed: 3 } }, once: 'mine',
+      answer: { done: true, was: { parameters: { speed: 2 } } } }, { n: 3, action: 'fly', answer: { done: false } }])
 })
 test('63: what is written down is told from a role as far as it may see, with how many lines there are', async () => {
   const { to, two } = await inRoom()
@@ -185,7 +204,8 @@ test('65, 66: a log says what is written of variables and the session numbers it
   await to('stop', PUMP)
   await session.pass(1)
   expect((await look('/log')).written).toMatchObject([
-    { n: 1, time: 0, component: PUMP, variables: { flow: 0, running: true } }, { n: 3, time: 1, variables: { flow: 8 } }, { n: 5, time: 2, variables: { flow: 20, running: false } }])
+    { n: 1, time: 0, component: PUMP, variables: { flow: 0, running: true } }, { n: 3, time: 1, variables: { flow: 8 } },
+      { n: 5, time: 2, variables: { flow: 20, running: false } }])
   // Its lines are told by a look at the log alone.
   expect((await look('/', { since: 0 })).written?.map(line => line.action)).toEqual(['take', 'stop'])
   expect((await look('/log', { since: 1 })).written?.map(line => line.n)).toEqual([3, 5])
@@ -239,7 +259,8 @@ test('68: where its logs would pass the limit their oldest lines are cut: no eng
   done(await session.request(ONE, { component: '/', action: 'end' }))
 })
 const everything = async (seen: (name: string) => Promise<Use & { readonly contains?: unknown }>, name = '/'): Promise<Named<unknown>> => {
-  const { session: _session, engine: _engine, written: _written, of, ...one } = await seen(name), out: { [name: string]: unknown } = { [name]: { ...one, of: name === '/' ? '' : of } }
+  const { session: _session, engine: _engine, written: _written, of, ...one } = await seen(name),
+    out: { [name: string]: unknown } = { [name]: { ...one, of: name === '/' ? '' : of } }
   for (const inner of Object.keys(one.contains ?? {})) Object.assign(out, await everything(seen, name === '/' ? `/${inner}` : `${name}/${inner}`))
   return out
 }
@@ -253,7 +274,10 @@ test('69: keep writes what differs from the first definition that is not a sessi
   const kept = done(await session.request(ONE, { from, component: '/', action: 'keep', with: { as: 'session/try-1/a', means: 'In the middle.' } }))
   expect(kept.seen).toEqual([{ name: 'session/try-1/a#1', means: 'In the middle.' }])
   const written = (await port.read('session/try-1/a'))!
-  expect(written).toMatchObject({ of: 'site/town#1', kept: true, session: { time: 4 }, contains: { amb: { variables: { going: true, along: 8 } }, room: { contains: { gauge: { link: { to: '../plant/unit/rcp-a' }, parameters: { label: 'RCP A' } } } }, 'crew room': { contains: { gauge: null } } } })
+  expect(written).toMatchObject({ of: 'site/town#1', kept: true, session: { time: 4 },
+    contains: { amb: { variables: { going: true, along: 8 } },
+    room: { contains: { gauge: { link: { to: '../plant/unit/rcp-a' }, parameters: { label: 'RCP A' } } } },
+    'crew room': { contains: { gauge: null } } } })
   expect(checkDefinition(written).faults).toBeUndefined()
   const before = await everything(seen)
   await to('set', '/', { of: 'session/try-1/a' })
@@ -267,7 +291,8 @@ test('69: keep writes what differs from the first definition that is not a sessi
 })
 test('70: keep writes under the name of the session or of the agent, and under no other', async () => {
   const { to, tryTo, port, session } = await atDesk()
-  for (const as of ['agent/two/x', 'session/try-2/x']) refused(await tryTo('keep', '/amb', { as, means }), 'role', 'You keep under session/try-1/ or agent/one/')
+  for (const as of ['agent/two/x', 'session/try-2/x'])
+    refused(await tryTo('keep', '/amb', { as, means }), 'role', 'You keep under session/try-1/ or agent/one/')
   await to('keep', '/amb', { as: 'agent/one/mine', means })
   await to('keep', '/amb', { as: 'agent/one/ours', means, for: ['two'] })
   await to('keep', '/amb', { as: 'agent/one/all', means, for: 'all' })
@@ -288,7 +313,8 @@ test('71: a scenario that would not start is not kept, and it is refused with th
   await to('set', '/amb', { parameters: { home: 'room' } })
   expect((await to('take out', '/room')).faults).toEqual([{ component: '/amb', why: 'its parameter "home" names /room, and no component is there' }])
   expect((await look('/')).faults).toMatchObject([{ component: '/amb' }])
-  expect(refused(await tryTo('keep', '/', { as: 'agent/one/x', means }), 'data', 'It would not start').faults).toEqual([{ component: '/amb', why: 'its parameter "home" names /room, and no component is there' }])
+  expect(refused(await tryTo('keep', '/', { as: 'agent/one/x', means }), 'data',
+    'It would not start').faults).toEqual([{ component: '/amb', why: 'its parameter "home" names /room, and no component is there' }])
   await to('keep', '/amb', { as: 'agent/one/x', means })
   await to('set', '/amb', { parameters: { home: null } })
   await to('keep', '/', { as: 'agent/one/x', means })
@@ -306,7 +332,10 @@ test('72, 73: keep of "/" takes lines along: all, none or the last seconds; a se
   expect([kept.every(line => line.by === undefined), kept[1]!.from]).toEqual([true, from])
   const again = await atDesk('agent/one/b', [], { definitions: port, name: 'try-2' }), all = await again.look('/', { since: 0 })
   expect([(all.seen as { session: Named<Data> }).session['first line'], all.written!.at(-1)!.n]).toEqual([kept.at(-1)!.n + 1, kept.at(-1)!.n + 1])
-  const inside = await atDesk('a/one', [], { definitions: definitionsInMemory([...town, { ...definition('x/y', means), contains: { log: { of: 'tools/log', written: [{ n: 1, time: 0, component: '/amb', variables: { along: 1 } }] } } }, scenario('a/one', { amb: { of: 'road/ambulance' } })]) })
+  const inside = await atDesk('a/one', [],
+    { definitions: definitionsInMemory([...town, { ...definition('x/y', means),
+    contains: { log: { of: 'tools/log', written: [{ n: 1, time: 0, component: '/amb', variables: { along: 1 } }] } } },
+    scenario('a/one', { amb: { of: 'road/ambulance' } })]) })
   expect((await inside.to('take in', '/', { name: 'x', of: 'x/y' })).told).toContain('its lines are left out')
   expect((await inside.look('/x/log')).written).toEqual([])
 })
@@ -316,7 +345,8 @@ test('75: to set "of" gives a component a new copy: only its name and where it i
   await to('start', '/amb')
   await session.pass(2)
   const answer = await to('set', '/amb', { of: 'road/crew ambulance' })
-  expect(await seen('/amb')).toMatchObject({ of: 'road/crew ambulance#1', at: { pos: [5, 5, 0] }, parameters: { speed: 2 }, variables: { along: 0 }, contains: { cab: {} } })
+  expect(await seen('/amb')).toMatchObject({ of: 'road/crew ambulance#1', at: { pos: [5, 5, 0] }, parameters: { speed: 2 },
+    variables: { along: 0 }, contains: { cab: {} } })
   await to('set', '/amb', answer.was as object)
   expect(await seen('/amb')).toMatchObject({ of: 'road/ambulance#1', parameters: { speed: 9 }, variables: { along: 18 } })
 })
@@ -338,7 +368,9 @@ test('76: to set "of" of "/" starts the session again: roles are still taken if 
   expect((await seen(PUMP)).variables).toMatchObject({ flow: 8 })
 })
 test('77: a component enters a scenario from the definitions, or as it is, with its variables and who has a role in it; and leaves it', async () => {
-  const { to, session, seen, variables } = await atDesk('a/one', [scenario('a/one', { street: { of: 'road/street' }, town: { of: 'road/town', contains: { street: { of: 'road/street' } } }, amb: { of: 'road/crew ambulance' } })])
+  const { to, session, seen, variables } = await atDesk('a/one',
+    [scenario('a/one', { street: { of: 'road/street' }, town: { of: 'road/town', contains: { street: { of: 'road/street' } } },
+    amb: { of: 'road/crew ambulance' } })])
   done(await session.request(TWO, { component: '/amb/cab', action: 'take' }))
   await to('start', '/amb')
   await session.pass(2)
@@ -349,7 +381,8 @@ test('77: a component enters a scenario from the definitions, or as it is, with 
   expect((await variables('/town/amb')).along).toBe(6)
   done(await session.request(TWO, { component: '/town/amb/cab', action: 'leave' }))
   const out = await to('take out', '/town/amb')
-  expect(out).toMatchObject({ told: '/town/amb is taken out.', now: null, was: { name: 'amb', of: 'road/crew ambulance#1', variables: { along: 6 } } })
+  expect(out).toMatchObject({ told: '/town/amb is taken out.', now: null, was: { name: 'amb', of: 'road/crew ambulance#1',
+    variables: { along: 6 } } })
   await to('take in', '/town', out.was as object)
   expect((await variables('/town/amb')).along).toBe(6)
 })
@@ -366,7 +399,8 @@ test('78, 79: a session that is left rests, is written whole, and is the same se
   const again = await begin('session/try-1', [], { definitions: port, by: TWO }), one = handOf(again.session)
   done(again.answer)
   expect(await everything(one.seen)).toEqual(before)
-  expect([(await one.seen('/')).session, (await one.look('/log', { since: 0 })).written]).toMatchObject([{ speed: 0.5, 'started by': ONE, 'first line': 1 }, lines])
+  expect([(await one.seen('/')).session, (await one.look('/log', { since: 0 })).written]).toMatchObject([{ speed: 0.5, 'started by': ONE,
+    'first line': 1 }, lines])
   expect((await one.look('/', { since: 0 })).written?.map(line => [line.n, line.by])).toEqual([[2, ONE], [3, TWO], [4, ONE], [5, ONE]])
   await session.look(ONE, { from })
   expect(session.is).toBe('running')

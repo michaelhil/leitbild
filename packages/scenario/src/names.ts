@@ -77,11 +77,16 @@ export const readAgent = (x: string): { readonly is: 'person' | 'ai' | 'engine';
 const nameCheck = (ok: (x: string) => boolean, what: string): Check<string> => (x, here, faults) =>
   typeof x === 'string' && ok(x) ? x : (wrong(faults, here, `${JSON.stringify(x)} is not ${what}`), '')
 export const part = nameCheck(isPart, 'a name of one part: small letters, digits, and inside it single spaces and hyphens')
-export const definitionName = nameCheck(x => readDefinitionName(x) !== undefined, 'the name of a definition: 1 to 4 parts joined by "/", and its number after "#"')
-export const definitionNameWithNoNumber = nameCheck(x => readDefinitionName(x) !== undefined && !x.includes('#'), 'the name of a definition with no number')
+export const definitionName = nameCheck(x => readDefinitionName(x) !== undefined,
+  'the name of a definition: 1 to 4 parts joined by "/", and its number after "#"')
+export const definitionNameWithNoNumber = nameCheck(x => readDefinitionName(x) !== undefined && !x.includes('#'),
+  'the name of a definition with no number')
 /** A component by name, full or read from where it is said: also a place in the lists of a role (44). */
-export const componentName = nameCheck(x => { const read = readComponentName(x); return read !== undefined && read.variable === undefined }, 'the name of a component')
-export const fullComponentName = nameCheck(x => { const read = readComponentName(x); return read?.full === true && read.variable === undefined }, 'a full name, with "/" first')
+export const componentName = nameCheck(x => { const read = readComponentName(x); return read !== undefined && read.variable === undefined },
+  'the name of a component')
+export const fullComponentName = nameCheck(x => { const read = readComponentName(x); return read?.full === true
+  && read.variable === undefined }, 'a full name, with "/" first')
 /** Data of the sort `name`: a component, or one of its variables as `name.variable`. */
 export const nameOrVariable = nameCheck(x => readComponentName(x) !== undefined, 'the name of a component, or name.variable')
-export const agent = nameCheck(x => readAgent(x) !== undefined, 'an agent: "person" or "ai", a space and a name of one part, or "engine" and its full name')
+export const agent = nameCheck(x => readAgent(x) !== undefined,
+  'an agent: "person" or "ai", a space and a name of one part, or "engine" and its full name')

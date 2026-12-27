@@ -18,7 +18,8 @@ export type Later = {
 }
 /** `before`: what was last told, by full name. */
 export type OpenLook = {
-  readonly who: Who; readonly role: string; readonly component: string; readonly told: Told; before: ReadonlyMap<string, ToldOnce>; n: number; time: number; readonly text: boolean
+  readonly who: Who; readonly role: string; readonly component: string; readonly told: Told; before: ReadonlyMap<string, ToldOnce>;
+  n: number; time: number; readonly text: boolean
   /** Opened in this turn: its first answer is not given yet. */
   isNew: boolean
 }
@@ -52,7 +53,8 @@ export type Inside = {
   readonly lastFrom: Map<string, number>
   readonly sent: Map<string, readonly number[]>
 }
-export const comes = (on: Inside, role: string | undefined, agent: string): void => { on.left = 0; if (role !== undefined) on.lastFrom.set(`${role}\n${agent}`, on.real) }
+export const comes = (on: Inside, role: string | undefined, agent: string): void => { on.left = 0;
+if (role !== undefined) on.lastFrom.set(`${role}\n${agent}`, on.real) }
 export const WHEN_LEFT = { it: 'rests', after: 30 } as const
 export const whenLeft = (on: Inside): { readonly it: 'rests' | 'runs on' | 'ends'; readonly after: number } =>
   ({ it: on.says['when left']?.it ?? WHEN_LEFT.it, after: on.says['when left']?.after ?? WHEN_LEFT.after })

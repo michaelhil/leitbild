@@ -2,12 +2,15 @@
 // A name of the model is told from a name of an author by where it stands: `properties`, `parameters` and `variables` hold only
 // the names an author gives, and no check here reads a name inside them.
 
-import { type Check, type Data, type Fault, type Named, type Shape, byName, checked, data, dataWithNames, either, isNamed, lazy, listOf, notBelow0, number, oneOf, orNull, plain, refuse, shape, text, under, whole, wrong, yes } from './data.ts'
-import { SESSION_ACTIONS, agent, componentName, definitionName, fullComponentName, isPart, isSessionAction, part, readComponentName, readDefinitionName } from './names.ts'
+import { type Check, type Data, type Fault, type Named, type Shape, byName, checked, data, dataWithNames, either, isNamed, lazy, listOf,
+  notBelow0, number, oneOf, orNull, plain, refuse, shape, text, under, whole, wrong, yes } from './data.ts'
+import { SESSION_ACTIONS, agent, componentName, definitionName, fullComponentName, isPart, isSessionAction, part, readComponentName,
+  readDefinitionName } from './names.ts'
 import { type ActionSpec, type Spec, action, spec } from './spec.ts'
 
 /** Where a component is put (12): metres from where the scenario around it is, or on the earth. `from` stands only in what is sent with an action. */
-export type At = ({ readonly pos: readonly [number, number, number] } | { readonly lon: number; readonly lat: number; readonly up?: number }) & { readonly turn?: number; readonly from?: string }
+export type At = ({ readonly pos: readonly [number, number, number] } | { readonly lon: number; readonly lat: number;
+  readonly up?: number }) & { readonly turn?: number; readonly from?: string }
 /** `as`: a name of its own, and the name there (14). */
 export type Link = { readonly to: string; readonly as?: Named<string> }
 export type Stands = { readonly time: number; readonly why: string }
@@ -29,7 +32,8 @@ export type LetGo = { readonly it: 'let go'; readonly after: number }
  *  session ends. `at most`: so many agents have it at once, and no more; said nowhere, any number. `taken by` is written by the session only. */
 export type RoleForm = {
   readonly 'when left'?: LetGo | null; readonly for?: readonly string[] | null; readonly sees?: readonly string[] | null
-  readonly requests?: readonly string[] | null; readonly changes?: readonly string[] | null; readonly 'at most'?: number | null; readonly 'taken by'?: readonly string[]
+  readonly requests?: readonly string[] | null; readonly changes?: readonly string[] | null; readonly 'at most'?: number | null;
+  readonly 'taken by'?: readonly string[]
 }
 export type WhenLeft = { readonly it: 'rests' | 'runs on' | 'ends'; readonly after?: number }
 /** What stands under `session`: it holds where the scenario is the one that was requested. The last three are written by the
@@ -94,7 +98,8 @@ const xyz: Check<readonly [number, number, number]> = (x, here, faults) => {
   if (read.length !== 3) wrong(faults, here, 'pos is [x, y, z] in metres')
   return [read[0] ?? 0, read[1] ?? 0, read[2] ?? 0]
 }
-const atWith = (from: Named<Check<unknown>>): Shape<At> => shape<At>({ pos: xyz, turn: number, lon: number, lat: number, up: number, ...from }, [], (read, here, faults) => {
+const atWith = (from: Named<Check<unknown>>): Shape<At> =>
+  shape<At>({ pos: xyz, turn: number, lon: number, lat: number, up: number, ...from }, [], (read, here, faults) => {
   const earth = 'lon' in read || 'lat' in read || 'up' in read
   if (earth === 'pos' in read) wrong(faults, here, 'says "pos", or "lon" and "lat": not both and not neither')
   else if (earth && !('lon' in read && 'lat' in read)) wrong(faults, here, 'says "lon" and "lat" together')
@@ -121,7 +126,8 @@ const holds = (seen: string, place: string): boolean | undefined => {
 const WHO = ['person', 'ai', 'engine', 'whoever started']
 const forWhom: Check<string> = (x, here, faults) => (WHO.includes(x as string) ? (x as string) : agent(x, here, faults))
 const letGo = shape<LetGo>({ it: oneOf('let go'), after: notBelow0 }, ['it', 'after'])
-const atLeast1: Check<number> = (x, here, faults) => (whole(x, here, faults) > 0 ? (x as number) : (wrong(faults, here, 'is a number of agents, at least 1'), 1))
+const atLeast1: Check<number> = (x, here, faults) => (whole(x, here, faults) > 0 ? (x as number)
+  : (wrong(faults, here, 'is a number of agents, at least 1'), 1))
 const roleNames = {
   'when left': letGo, for: listOf(forWhom), sees: listOf(componentName), requests: listOf(componentName), changes: listOf(componentName),
   'at most': atLeast1,
@@ -133,11 +139,13 @@ export const roleIn = (bySession: boolean, definition: boolean): Shape<RoleForm>
   // Where a form says `sees`, what it lets request and change is held to it (43). The whole role is checked where a scenario starts.
   const sees = read.sees
   if (sees) for (const list of ['requests', 'changes'] as const) for (const place of read[list] ?? [])
-    if (sees.every(seen => holds(seen, place) === false)) wrong(faults, under(here, list), `"${place}" is not seen: every place in "${list}" is also in "sees"`)
+    if (sees.every(seen => holds(seen, place) === false))
+      wrong(faults, under(here, list), `"${place}" is not seen: every place in "${list}" is also in "sees"`)
 })
 
 const DATE = /^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)$/
-const date: Check<string> = (x, here, faults) => (typeof x === 'string' && DATE.test(x) ? x : (wrong(faults, here, 'is not a day and hour with its zone, as 2027-01-12T07:00:00+01:00'), ''))
+const date: Check<string> = (x, here, faults) => (typeof x === 'string' && DATE.test(x) ? x
+  : (wrong(faults, here, 'is not a day and hour with its zone, as 2027-01-12T07:00:00+01:00'), ''))
 export const whenLeft = shape<WhenLeft>({ it: oneOf('rests', 'runs on', 'ends'), after: notBelow0 }, ['it'])
 export const allNoneOrSeconds: Check<'all' | 'none' | number> = either(x => typeof x === 'number', notBelow0, oneOf('all', 'none'))
 const limits = shape<Limits>(Object.fromEntries(LIMITS.map(name => [name, notBelow0])))
@@ -161,7 +169,8 @@ export const line: Shape<Line> = shape<Line>({
 }, ['n', 'time', 'component'], (read, here, faults) => {
   if (read.refuses !== undefined && (read.by ?? read.from ?? read.with) !== undefined)
     wrong(faults, here, 'a line that refuses an earlier request says no "by", "from" or "with": they stand in the line it refuses')
-  if ((read.action === undefined) === (read.variables === undefined)) wrong(faults, here, 'a line has an action with its answer, or variables: not both and not neither')
+  if ((read.action === undefined) === (read.variables === undefined))
+    wrong(faults, here, 'a line has an action with its answer, or variables: not both and not neither')
   else if (read.action !== undefined && read.answer === undefined) wrong(faults, here, 'a request is written with its answer')
 })
 /** `written`: lines in the order of `n`. */
@@ -182,39 +191,49 @@ export const useAsSent = useNames(false, true)
 export const use = shape<Use>(useAsSent), useBySession = shape<Use>(useNames(true, true))
 const inside = shape<Use>(useNames(false, false)), insideBySession = shape<Use>(useNames(true, false))
 // What an open look tells of a component that is moved by nothing any more is `null` (92).
-const seenOnly = { name: fullComponentName, 'moved by': orNull(fullComponentName), where: orNull(at), 'may be requested': listOf(part), 'may be changed': listOf(oneOf(...SESSION_ACTIONS)) }
+const seenOnly = { name: fullComponentName, 'moved by': orNull(fullComponentName), where: orNull(at), 'may be requested': listOf(part),
+  'may be changed': listOf(oneOf(...SESSION_ACTIONS)) }
 const seenNames = { ...useNames(true, true), ...seenOnly, contains: byName(orNull(lazy(() => seenInside)), isPart, '/') }
 export const seen = shape<Seen>(seenNames, ['name']), seenInside: Check<SeenInside> = shape<SeenInside>(seenNames)
 
 /** For whom a definition under an agent's name is, beside that agent: names of agents, or all (70). */
 export const forAgents: Check<readonly string[] | 'all'> = either(x => typeof x === 'string', oneOf('all'), listOf(part))
-const form: Check<'definition/1'> = (x, here, faults) => (x === 'definition/1' ? x : (wrong(faults, here, `the form ${JSON.stringify(x)} is not known: this reads "definition/1"`), 'definition/1'))
+const form: Check<'definition/1'> = (x, here, faults) => (x === 'definition/1' ? x
+  : (wrong(faults, here, `the form ${JSON.stringify(x)} is not known: this reads "definition/1"`), 'definition/1'))
 const definitionBy = (kept: boolean): Shape<Definition> => shape<Definition>({
   form, name: definitionName, means: text, of: definitionName, kept: yes,
   for: forAgents,
   properties: byName(spec, isPart), parameters: byName(spec, isPart), variables: byName(spec, isPart), actions: byName(action, isPart),
-  visuals: byName(visual, isPart), takes: listOf(definitionName), engine: engineIn(true, kept), role: roleIn(kept, true), session: sessionIn(kept), at,
+  visuals: byName(visual, isPart), takes: listOf(definitionName), engine: engineIn(true, kept), role: roleIn(kept, true),
+    session: sessionIn(kept), at,
   contains: byName(orNull(kept ? insideBySession : inside), isPart, '/'), written: lines,
 }, ['form', 'name', 'means'], (read, here, faults) => {
   const used = new Set<string>(), first = readDefinitionName(read.name)?.name.split('/')[0] ?? ''
   for (const list of ['properties', 'parameters', 'variables', 'actions'] as const) for (const name of Object.keys(read[list] ?? {})) {
-    if (name === 'at') wrong(faults, under(here, `${list}.at`), '"at" says where a component is, and is no name of an author: where an engine has moved it to, the variable "at" says without the definition')
-    if (used.has(name)) wrong(faults, under(here, `${list}.${name}`), `the name "${name}" is used twice: a name is used once across properties, parameters, variables and actions`)
-    if (list === 'actions' && isSessionAction(name)) wrong(faults, under(here, `actions.${name}`), `"${name}" is an action every component offers: no action of a component's own has this name`)
+    if (name === 'at') wrong(faults, under(here, `${list}.at`),
+      '"at" says where a component is, and is no name of an author: where an engine has moved it to, the variable "at" says without the definition')
+    if (used.has(name)) wrong(faults, under(here, `${list}.${name}`),
+      `the name "${name}" is used twice: a name is used once across properties, parameters, variables and actions`)
+    if (list === 'actions' && isSessionAction(name))
+      wrong(faults, under(here, `actions.${name}`), `"${name}" is an action every component offers: no action of a component's own has this name`)
     used.add(name)
   }
   // A definition that is of no other says the whole role: without "sees" nothing is seen from it (43).
   if (read.of === undefined && read.role !== undefined && read.role.sees === undefined) for (const list of ['requests', 'changes'] as const)
     if (read.role[list]?.length) wrong(faults, under(here, `role.${list}`), `the role says no "sees": every place in "${list}" is also in "sees"`)
-  if (read.for !== undefined && first !== 'agent') wrong(faults, under(here, 'for'), '"for" is said at the top of a definition under "agent" only: who else may request it')
+  if (read.for !== undefined && first !== 'agent')
+    wrong(faults, under(here, 'for'), '"for" is said at the top of a definition under "agent" only: who else may request it')
   // Whose a definition is, its first part says (9). Only a session writes under `session` and `agent`, and it says `kept`.
-  if (kept !== (first === 'session' || first === 'agent')) wrong(faults, under(here, "name"), kept ? 'what a session wrote lies under "session" or "agent"' : 'no file that people write begins with "session" or "agent"')
+  if (kept !== (first === 'session' || first === 'agent'))
+    wrong(faults, under(here, "name"), kept ? 'what a session wrote lies under "session" or "agent"'
+    : 'no file that people write begins with "session" or "agent"')
 })
 const asPeopleWrite = definitionBy(false), asKept = definitionBy(true)
 export const definition: Check<Definition> = (x, here, faults) => (isNamed(x) && x.kept === true ? asKept : asPeopleWrite)(x, here, faults)
 
 const fault = shape<AnswerFault>({ component: fullComponentName, why: text }, ['component', 'why'])
-const seenList = listOf<Named<Data>>((x, here, faults) => { const read = dataWithNames(x, here, faults); if (typeof read.name !== 'string') wrong(faults, here, 'says no "name"'); return read })
+const seenList = listOf<Named<Data>>((x, here, faults) => { const read = dataWithNames(x, here, faults);
+if (typeof read.name !== 'string') wrong(faults, here, 'says no "name"'); return read })
 const anySeen: Check<Seen | Definition | readonly Named<Data>[] | string> =
   either(x => typeof x === 'string', text, either(Array.isArray, seenList, either(x => isNamed(x) && 'form' in x, definition, seen)))
 // What "take out" answers under `was` is sent back as it is with "take in", which needs a name (98).
@@ -222,10 +241,12 @@ const wasSo = shape<Use & { readonly name?: string }>({ ...useNames(true, true),
 export const answer: Shape<Answer> = shape<Answer>({
   done: oneOf(true, false), told: text, now: orNull(useBySession), was: orNull(wasSo), seen: anySeen, written: lines, tells: data, session: part,
   stays: listOf(definitionName), 'keeps under': definitionName,
-  n: whole, time: notBelow0, why: text, instead: text, because: oneOf(...BECAUSE), faults: listOf(fault), cut: shape<{ readonly after: string }>({ after: text }, ['after']),
+  n: whole, time: notBelow0, why: text, instead: text, because: oneOf(...BECAUSE), faults: listOf(fault),
+    cut: shape<{ readonly after: string }>({ after: text }, ['after']),
 }, ['done'], (read, here, faults: Fault[]) => {
   const refusal = ['why', 'instead', 'because'].filter(name => name in read)
-  if (read.done ? refusal.length > 0 : refusal.length < 3) wrong(faults, here, read.done ? `what was done says no "${refusal[0]}"` : 'a refusal says "why", "instead" and "because"')
+  if (read.done ? refusal.length > 0 : refusal.length < 3)
+    wrong(faults, here, read.done ? `what was done says no "${refusal[0]}"` : 'a refusal says "why", "instead" and "because"')
 })
 
 /** The names of the form that the session alone writes, by where they stand. */
@@ -237,7 +258,9 @@ export const BY_SESSION = {
 export type Listed = { readonly name: string; readonly scenario: string; readonly is: 'running' | 'resting'; readonly roles: readonly string[] }
 export const LISTED = ['name', 'scenario', 'is', 'roles'] as const
 export const NAMES = {
-  file: file.names, limits: LIMITS, listed: LISTED, definition: asPeopleWrite.names, use: use.names, engine: Object.keys(engineNames), role: Object.keys(roleNames), session: Object.keys(sessionNames), whenLeft: whenLeft.names, at: atSent.names, link: link.names, visual: read4.names, line: line.names, answer: answer.names }
+  file: file.names, limits: LIMITS, listed: LISTED, definition: asPeopleWrite.names, use: use.names, engine: Object.keys(engineNames),
+    role: Object.keys(roleNames), session: Object.keys(sessionNames), whenLeft: whenLeft.names, at: atSent.names, link: link.names,
+    visual: read4.names, line: line.names, answer: answer.names }
 
 export const checkDefinition = checked(definition)
 /** A use as people write it and as it is sent with a request. */

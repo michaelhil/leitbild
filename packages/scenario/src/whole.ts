@@ -55,7 +55,8 @@ export const definitionOver = (below: Definition, said: Definition): Definition 
 export const isFor = (definition: Pick<Definition, 'name' | 'for'>, who: Who, session?: string): boolean => {
   const [first, whose] = plainName(definition.name).split('/')
   if (first === 'session') return whose === session
-  return first !== 'agent' || definition.for === 'all' || (who.keeps !== undefined && (who.keeps === whose || definition.for?.includes(who.keeps) === true))
+  return first !== 'agent' || definition.for === 'all' || (who.keeps !== undefined
+    && (who.keeps === whose || definition.for?.includes(who.keeps) === true))
 }
 
 type All = Whole & { readonly all: readonly Definition[] }

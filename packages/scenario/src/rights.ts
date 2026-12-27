@@ -28,14 +28,16 @@ export const namesIn = (specs: Named<Spec> | undefined, said: Named<Data>, scena
   Object.entries(said).flatMap(([under, x]) => {
     const spec = saidOf(specs, under), sort = spec && sortOf(spec)
     const all = sort === 'name' ? [x] : Array.isArray(sort) && sort[0] === 'name' && Array.isArray(x) ? x : []
-    return all.flatMap(name => { const to = typeof name === 'string' ? fullName(scenario, name) : undefined; return to === undefined ? [] : [{ under, to }] })
+    return all.flatMap(name => { const to = typeof name === 'string' ? fullName(scenario, name) : undefined; return to === undefined ? []
+      : [{ under, to }] })
   })
 /** Data with every name in it written anew. `anew` gives undefined for a name that goes. */
 export const withNames = (specs: Named<Spec> | undefined, said: Named<Data>, anew: (name: string) => string | undefined): Named<Data> =>
   Object.fromEntries(Object.entries(said).flatMap(([under, x]): [string, Data][] => {
     const spec = saidOf(specs, under), sort = spec && sortOf(spec)
     if (sort === 'name' && typeof x === 'string') { const now = anew(x); return now === undefined ? [] : [[under, now]] }
-    if (Array.isArray(sort) && sort[0] === 'name' && Array.isArray(x)) return [[under, x.flatMap(name => (typeof name === 'string' ? anew(name) ?? [] : [name]))]]
+    if (Array.isArray(sort) && sort[0] === 'name' && Array.isArray(x))
+      return [[under, x.flatMap(name => (typeof name === 'string' ? anew(name) ?? [] : [name]))]]
     return [[under, x]]
   }))
 /** Data with full names, for an engine, which reads no name from somewhere. */
@@ -46,11 +48,13 @@ export const fullNames = (specs: Named<Spec> | undefined, said: Named<Data>, sce
 export const seenNames = (specs: Named<Spec> | undefined, said: Named<Data>, scenario: string, sees: Sees): Named<Data> =>
   withNames(specs, said, name => { const to = fullName(scenario, name); return to === undefined || sees(withNoVariable(to)) ? name : undefined })
 export const seenRole = (role: RoleForm, scenario: string, sees: Sees): RoleForm => {
-  const list = (all: readonly string[] | null | undefined): readonly string[] | undefined => all?.filter(place => { const to = fullName(scenario, place); return to !== undefined && sees(to) })
+  const list = (all: readonly string[] | null | undefined): readonly string[] | undefined =>
+    all?.filter(place => { const to = fullName(scenario, place); return to !== undefined && sees(to) })
   return tidy<RoleForm>({ ...role, sees: list(role.sees), requests: list(role.requests), changes: list(role.changes) })
 }
 export const toldTo = (sees: Sees, faults: readonly Wrong[]): AnswerFault[] =>
-  faults.filter(fault => sees(fault.component)).map(({ component, why, to, less }) => ({ component, why: to !== undefined && less !== undefined && !sees(to) ? less : why }))
+  faults.filter(fault => sees(fault.component)).map(({ component, why, to, less }) =>
+    ({ component, why: to !== undefined && less !== undefined && !sees(to) ? less : why }))
 
 /** What lies in a request or an answer from another role, without the names this role may not see. Texts say names in any words, so of
  *  them only whether it was done is told. */
@@ -67,7 +71,8 @@ const without = (copy: Copy, x: Data, scenario: string, sees: Sees): Data | unde
   }))
 }
 const answerTold = (copy: Copy, answer: Answer, scenario: string, sees: Sees): Answer => {
-  if (!answer.done) return { done: false, why: 'It was refused.', instead: 'Look at the component from a role that sees more.', because: answer.because }
+  if (!answer.done) return { done: false, why: 'It was refused.', instead: 'Look at the component from a role that sees more.',
+    because: answer.because }
   const { told: _told, faults, now, was, tells, stays: _stays, ...rest } = answer
   const less = <T>(x: T): T | undefined => (x === undefined ? undefined : without(copy, x as Data, scenario, sees) as T | undefined)
   return tidy<Answer>({

@@ -12,7 +12,8 @@ import { nearIn } from './near.ts'
 import { type Sees, toldTo } from './rights.ts'
 
 /** What the change brought about beside what was requested (99). */
-export type Changed = { readonly moved: readonly (readonly [component: string, engine: string | undefined])[]; readonly faults: readonly AnswerFault[] }
+export type Changed = { readonly moved: readonly (readonly [component: string, engine: string | undefined])[];
+  readonly faults: readonly AnswerFault[] }
 export type Changing = {
   readonly tried: boolean; readonly sees: Sees
   /** Called once, when the change stays. */
@@ -22,12 +23,15 @@ export const isRefused = (x: object): x is Refused => 'done' in x && x.done === 
 /** One refusal of everything that is wrong, with every fault the role may be told. */
 export const refusedFor = (sees: Sees, wrong: readonly Wrong[], instead = 'Mend what "faults" names, and send it again.'): Refused => {
   const faults = toldTo(sees, wrong), why = faults.map(fault => `${fault.component}: ${fault.why}`).join('; ')
-  return { ...no(wrong[0]?.because ?? 'data', why === '' ? 'Something this role may not see is against it.' : why, instead), ...(faults.length > 0 ? { faults } : {}) }
+  return { ...no(wrong[0]?.because ?? 'data', why === '' ? 'Something this role may not see is against it.' : why, instead),
+    ...(faults.length > 0 ? { faults } : {}) }
 }
 export const engineName = (sees: Sees, engine: string): string => (sees(engine) ? `The engine ${engine}` : 'The engine that moves it')
 
-export const change = async (on: Inside, does: () => Promise<Refused | undefined>, { tried, sees, settled }: Changing): Promise<Refused | Changed> => {
-  const { copy } = on, journal = copy.begin(), before = nearIn(copy), nowhere = leadsNowhere(copy), { time, speed, says, limits } = on, waits = on.later.length
+export const change = async (on: Inside, does: () => Promise<Refused | undefined>, { tried, sees, settled }: Changing):
+  Promise<Refused | Changed> => {
+  const { copy } = on, journal = copy.begin(), before = nearIn(copy), nowhere = leadsNowhere(copy), { time, speed, says, limits } = on,
+    waits = on.later.length
   let asked: string[] = []
   const undo = async (): Promise<void> => {
     const fresh = started(on, journal.before)
@@ -43,13 +47,15 @@ export const change = async (on: Inside, does: () => Promise<Refused | undefined
   const names = [...journal.before.keys()].filter(name => copy.has(name)), wrong = wrongIn(copy, names)
   if (wrong.length > 0) return refuse(refusedFor(sees, wrong))
 
-  const starts = names.filter(name => { const here = copy.get(name)!; return here.engine !== undefined && here.engine.stands === undefined && here.runs === undefined }).sort(byName)
+  const starts = names.filter(name => { const here = copy.get(name)!; return here.engine !== undefined && here.engine.stands === undefined
+    && here.runs === undefined }).sort(byName)
   for (const name of starts) await startEngine(on, name)
   // Asked at once: the engines that moved or move what changed, and an engine that itself changed (35). One that stands is left out.
   const now = nearIn(copy), touched = new Set<string>(), moved: [string, string | undefined][] = []
   for (const [name, was] of journal.before) {
     if (unchanged(was, copy.get(name))) continue
-    for (const engine of [before.movedBy.get(name), now.movedBy.get(name), copy.get(name)?.engine && name]) if (engine !== undefined) touched.add(engine)
+    for (const engine of [before.movedBy.get(name), now.movedBy.get(name), copy.get(name)?.engine && name]) if (engine !== undefined)
+      touched.add(engine)
   }
   if (now !== before) for (const here of copy.all()) {
     const was = before.movedBy.get(here.name), is = now.movedBy.get(here.name)
@@ -61,11 +67,14 @@ export const change = async (on: Inside, does: () => Promise<Refused | undefined
   const all = await Promise.all(asked.map(name => computeOnce(on, name, copy.get(name)!.engine!['computed to'])))
   for (const [i, name] of asked.entries()) {
     const gave = all[i]!, why = isRefusal(gave) ? gave.why : await give(on, name, gave)
-    if (why !== undefined) return refuse(no('engine', `${engineName(sees, name)} cannot go on with it: ${why}`, (gave as Refusal).instead ?? 'Send other data, or leave it as it is.'))
+    if (why !== undefined) return refuse(no('engine', `${engineName(sees, name)} cannot go on with it: ${why}`, (gave as Refusal).instead
+      ?? 'Send other data, or leave it as it is.'))
   }
   const were = new Set(nowhere.map(one => `${one.component} ${one.why}`))
-  const stands = starts.flatMap(name => { const why = copy.get(name)?.engine?.stands?.why; return why === undefined ? [] : [{ component: name, why: `this engine stands: ${why}` }] })
-  const changed: Changed = { moved: moved.filter(([name]) => sees(name)), faults: toldTo(sees, [...leadsNowhere(copy).filter(one => !were.has(`${one.component} ${one.why}`)), ...stands]) }
+  const stands = starts.flatMap(name => { const why = copy.get(name)?.engine?.stands?.why; return why === undefined ? []
+    : [{ component: name, why: `this engine stands: ${why}` }] })
+  const changed: Changed = { moved: moved.filter(([name]) => sees(name)), faults: toldTo(sees,
+    [...leadsNowhere(copy).filter(one => !were.has(`${one.component} ${one.why}`)), ...stands]) }
   if (tried) { await undo(); return changed }
   journal.stay()
   for (const name of asked) running(on, name)!.told = on.count

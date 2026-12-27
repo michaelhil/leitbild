@@ -1,7 +1,8 @@
 // Every example of the forms is taken: one test for each. The examples lie in forms-examples.json, as the forms write them.
 import { expect, test } from 'bun:test'
 import {
-  type Checked, type SessionAction, FORM, checkAnswer, checkComponentName, checkDefinition, checkDefinitionName, checkLine, checkMessage, checkNameOrVariable,
+  type Checked, type SessionAction, FORM, checkAnswer, checkComponentName, checkDefinition, checkDefinitionName, checkLine, checkMessage,
+    checkNameOrVariable,
   checkSeen, checkSent, checkSpec, checkUse,
 } from '../src/index.ts'
 import { checkAt, checkVisuals } from './parts.ts'
@@ -11,7 +12,8 @@ const examples: Example[] = await Bun.file(new URL('./forms-examples.json', impo
 const concepts: { form: { where: string; names: string[] }[] } = await Bun.file(new URL('../concepts.json', import.meta.url)).json()
 
 const each = (x: unknown, check: (item: unknown, name: string) => Checked<unknown>): Checked<unknown>[] =>
-  Array.isArray(x) ? x.map((item, i) => check(item, String(i))) : Object.entries(x as { [name: string]: unknown }).map(([name, item]) => check(item, name))
+  Array.isArray(x) ? x.map((item, i) => check(item, String(i))) : Object.entries(x as { [name: string]: unknown }).map(([name, item]) =>
+    check(item, name))
 const isComponent = (name: unknown): boolean => typeof name === 'string' && (name.startsWith('/') || name.startsWith('.') || name.includes('.'))
 /** How each sort of example is checked. */
 const checks: { readonly [sort: string]: (x: unknown) => Checked<unknown>[] } = {
@@ -33,7 +35,8 @@ test('the forms have 60 examples, of the eleven sorts', () => {
   expect([...new Set(examples.map(example => example.sort))].sort()).toEqual(Object.keys(checks).sort())
 })
 
-test.each(examples.map((example, i) => [`${i + 1}, ${example.sort}, of "${example.section}"`, example] as const))('example %s is taken', (_name, example) => {
+test.each(examples.map((example, i) => [`${i + 1}, ${example.sort}, of "${example.section}"`, example] as const))('example %s is taken',
+  (_name, example) => {
   for (const read of checks[example.sort]!(example.data)) expect(read.faults ?? []).toEqual([])
 })
 
@@ -46,8 +49,10 @@ test('what was decided after the examples were written is taken: when a role let
   const kept = { form: 'definition/1', name: 'agent/one/monday afternoon', means: 'The region on Monday afternoon.', kept: true }
   expect(checkDefinition({ ...kept, for: ['two', 'ada'] }).faults).toBeUndefined()
   expect(checkDefinition({ ...kept, for: 'all' }).faults).toBeUndefined()
-  expect(checkDefinition({ form: 'definition/1', name: 'site/operator', means: 'A desk.', role: { for: ['person'], sees: ['plant'], 'when left': { it: 'let go', after: 30 } } }).faults).toBeUndefined()
-  expect(checkDefinition({ form: 'definition/1', name: 'pwr/unit', means: 'A unit.', engine: { code: 'pwr', moves: ['pwr/pump'], files: [{ file: 'tables.bin', checksum: 'sha256:9f2c' }] } }).faults).toBeUndefined()
+  expect(checkDefinition({ form: 'definition/1', name: 'site/operator', means: 'A desk.',
+    role: { for: ['person'], sees: ['plant'], 'when left': { it: 'let go', after: 30 } } }).faults).toBeUndefined()
+  expect(checkDefinition({ form: 'definition/1', name: 'pwr/unit', means: 'A unit.',
+    engine: { code: 'pwr', moves: ['pwr/pump'], files: [{ file: 'tables.bin', checksum: 'sha256:9f2c' }] } }).faults).toBeUndefined()
 })
 
 test('the names of the form are those of the table, row by row', () => {

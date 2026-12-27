@@ -8,11 +8,15 @@ import { type Rights, namesIn, places } from './rights.ts'
 import { sortOf } from './spec.ts'
 
 /** A name in a parameter that leads nowhere (11): no component is there, or it has no such variable. */
-const namesNowhere = (copy: Copy, here: InCopy): Wrong[] => namesIn(here.definition.parameters, here.parameters, scenarioOf(here.name) ?? '/').flatMap(({ under, to }) => {
+const namesNowhere = (copy: Copy, here: InCopy): Wrong[] => namesIn(here.definition.parameters, here.parameters, scenarioOf(here.name)
+  ?? '/').flatMap(({ under, to }) => {
   const component = withNoVariable(to), there = copy.get(component), variable = to.slice(component.length + 1)
-  if (there === undefined) return [{ component: here.name, to: component, why: `its parameter "${under}" names ${component}, and no component is there`, less: `its parameter "${under}" names a component that is not there` }]
+  if (there === undefined) return [{ component: here.name, to: component,
+    why: `its parameter "${under}" names ${component}, and no component is there`,
+    less: `its parameter "${under}" names a component that is not there` }]
   if (variable === '' || variable === 'at' || saidOf(there.definition.variables, variable) !== undefined) return []
-  return [{ component: here.name, to: component, why: `its parameter "${under}" names ${to}, and ${there.of} has no variable "${variable}"`, less: `its parameter "${under}" names a variable that is not there` }]
+  return [{ component: here.name, to: component, why: `its parameter "${under}" names ${to}, and ${there.of} has no variable "${variable}"`,
+    less: `its parameter "${under}" names a variable that is not there` }]
 })
 const nowhere = new WeakMap<Copy, { readonly shape: number; readonly wrong: readonly Wrong[] }>()
 /** What leads nowhere now: links, connections and places, which a session may have, and names, which it has where a component was taken out. */
@@ -21,11 +25,15 @@ export const leadsNowhere = (copy: Copy): readonly Wrong[] => {
   if (found?.shape === copy.shape) return found.wrong
   const wrong = [...copy.all()].flatMap((here): Wrong[] => [
     ...(here.link !== undefined && linkedTo(copy, here) === undefined
-      ? [{ component: here.name, to: from(here, here.link.to) ?? '/', why: `its link leads to ${here.link.to}, and no component is there`, less: 'its link leads nowhere' }] : []),
+      ? [{ component: here.name, to: from(here, here.link.to) ?? '/', why: `its link leads to ${here.link.to}, and no component is there`,
+        less: 'its link leads nowhere' }] : []),
     ...here.connected.filter(name => !copy.has(from(here, name) ?? '')).map(name =>
-      ({ component: here.name, to: from(here, name) ?? '/', why: `it is connected with ${name}, and no component is there`, less: 'it is connected with a component that is not there' })),
-    ...(['sees', 'requests', 'changes'] as const).flatMap(list => (here.role?.[list] ?? []).filter(place => !copy.has(from(here, place) ?? '')).map(place =>
-      ({ component: here.name, to: from(here, place) ?? '/', why: `"${place}" in its list "${list}" names a place with nothing there`, less: `a place in its list "${list}" has nothing there` }))),
+      ({ component: here.name, to: from(here, name) ?? '/', why: `it is connected with ${name}, and no component is there`,
+        less: 'it is connected with a component that is not there' })),
+    ...(['sees', 'requests', 'changes'] as const).flatMap(list => (here.role?.[list] ?? []).filter(place =>
+      !copy.has(from(here, place) ?? '')).map(place =>
+      ({ component: here.name, to: from(here, place) ?? '/', why: `"${place}" in its list "${list}" names a place with nothing there`,
+        less: `a place in its list "${list}" has nothing there` }))),
     ...namesNowhere(copy, here),
   ])
   nowhere.set(copy, { shape: copy.shape, wrong })
@@ -37,7 +45,8 @@ const linkWrong = (copy: Copy, here: InCopy): string | undefined => {
   if (here.role !== undefined) return 'a role is not linked'
   for (let around = scenarioOf(here.name); around !== undefined; around = scenarioOf(around)) {
     const scenario = copy.get(around)
-    if (scenario?.engine !== undefined && moves(scenario, here)) return `it is in the engine ${around}, which moves it: such a component is not linked`
+    if (scenario?.engine !== undefined && moves(scenario, here))
+      return `it is in the engine ${around}, which moves it: such a component is not linked`
   }
   const met: string[] = []
   for (let at: InCopy | undefined = here; at?.link !== undefined; at = linkedTo(copy, at)) {
@@ -49,14 +58,17 @@ const linkWrong = (copy: Copy, here: InCopy): string | undefined => {
   for (const [name, other] of Object.entries(as ?? {})) {
     const list = saidOf(own.variables, name) !== undefined ? 'variables' : saidOf(own.actions, name) !== undefined ? 'actions' : undefined
     if (list === undefined) return `its link says "${name}", and it has no such variable or action of its own`
-    if (saidOf(there.definition[list] as Named<unknown> | undefined, other) === undefined) return `its link leads "${name}" to "${other}", and ${there.name} has none of that name among its ${list}`
+    if (saidOf(there.definition[list] as Named<unknown> | undefined, other) === undefined)
+      return `its link leads "${name}" to "${other}", and ${there.name} has none of that name among its ${list}`
   }
   let passes = 0
   for (const list of ['variables', 'actions'] as const) for (const name of Object.keys(own[list] ?? {})) {
-    const other = as === undefined ? name : saidOf(as, name), a = saidOf(own.variables, name), b = other === undefined ? undefined : saidOf(there.definition.variables, other)
+    const other = as === undefined ? name : saidOf(as, name), a = saidOf(own.variables, name), b = other === undefined ? undefined
+      : saidOf(there.definition.variables, other)
     if (other === undefined || saidOf(there.definition[list] as Named<unknown> | undefined, other) === undefined) continue
     passes += 1
-    if (list === 'variables' && a && b && String(sortOf(a)) !== String(sortOf(b))) return `its link leads "${name}" to "${other}", which is of another sort`
+    if (list === 'variables' && a && b && String(sortOf(a)) !== String(sortOf(b)))
+      return `its link leads "${name}" to "${other}", which is of another sort`
   }
   return passes === 0 ? `its link passes nothing: it and ${there.name} have no name in common, and "as" says none` : undefined
 }
@@ -66,7 +78,8 @@ const filesWrong = (copy: Copy): Wrong[] => {
   const engines = nearIn(copy).engines.map(name => copy.get(name)!)
   for (const engine of engines) for (const { file, checksum } of engine.engine!.files) {
     const other = read.get(file)
-    if (other !== undefined && other.checksum !== checksum) wrong.push({ component: engine.name, why: `its file ${file} has the checksum ${checksum}, and for ${other.by} it has ${other.checksum}` })
+    if (other !== undefined && other.checksum !== checksum)
+      wrong.push({ component: engine.name, why: `its file ${file} has the checksum ${checksum}, and for ${other.by} it has ${other.checksum}` })
     else read.set(file, { checksum, by: engine.of })
   }
   if (read.size > 0) for (const here of copy.all()) {
@@ -74,7 +87,8 @@ const filesWrong = (copy: Copy): Wrong[] => {
     met.add(here.definition)
     for (const visual of Object.values(here.definition.visuals ?? {})) {
       const other = typeof visual.file === 'string' ? read.get(visual.file) : undefined
-      if (other !== undefined && other.checksum !== visual.checksum) wrong.push({ component: here.name, why: `its visual names the file ${visual.file as string} with the checksum ${visual.checksum as string}, and the engine ${other.by} reads it with ${other.checksum}` })
+      if (other !== undefined && other.checksum !== visual.checksum)
+        wrong.push({ component: here.name, why: `its visual names the file ${visual.file as string} with the checksum ${visual.checksum as string}, and the engine ${other.by} reads it with ${other.checksum}` })
     }
   }
   return wrong
@@ -101,13 +115,19 @@ export const wrongIn = (copy: Copy, names: Iterable<string>, only?: string): Wro
 /** What a change gives that the requesting role has not (50, 51): a link, a connection, a name in a parameter, a place of a role. It is
  *  held to the name, whether or not a component is there. `was`: what the component said before, which is not given now. */
 export const tooMuch = (copy: Copy, rights: Rights, here: InCopy, was?: InCopy): Wrong | undefined => {
-  const over = (to: string, what: string): Wrong => ({ component: here.name, because: 'role', why: `The role ${rights.role} may not ${what} ${to}: no request gives more than the role has.` })
+  const over = (to: string, what: string): Wrong =>
+    ({ component: here.name, because: 'role', why: `The role ${rights.role} may not ${what} ${to}: no request gives more than the role has.` })
   if (here.link !== undefined && here.link !== was?.link) {
-    const to = from(here, here.link.to), as = here.link.as, actions = Object.keys(here.definition.actions ?? {}).filter(name => as === undefined || saidOf(as, name) !== undefined)
+    const to = from(here, here.link.to), as = here.link.as, actions = Object.keys(here.definition.actions ?? {}).filter(name =>
+      as === undefined || saidOf(as, name) !== undefined)
     if (to === undefined || !rights.sees(to)) return over(to ?? here.link.to, 'see')
-    if (actions.some(name => { const there = copy.get(to); return there === undefined || through(copy, here, 'actions', name) !== undefined }) && !rights.requests(to)) return over(to, 'request anything of')
+    if (actions.some(name => { const there = copy.get(to); return there === undefined
+      || through(copy, here, 'actions', name) !== undefined }) && !rights.requests(to)) return over(to, 'request anything of')
   }
-  for (const name of here.connected) if (!was?.connected.includes(name)) { const to = from(here, name); if (to === undefined || !rights.sees(to)) return over(to ?? name, 'see') }
+  for (const name of here.connected) {
+    const to = was?.connected.includes(name) ? name : from(here, name)
+    if (!was?.connected.includes(name) && (to === undefined || !rights.sees(to))) return over(to ?? name, 'see')
+  }
   if (here.parameters !== was?.parameters) {
     const before = was === undefined ? [] : namesIn(was.definition.parameters, was.parameters, scenarioOf(was.name) ?? '/').map(one => one.to)
     for (const { to } of namesIn(here.definition.parameters, here.parameters, scenarioOf(here.name) ?? '/'))
@@ -118,7 +138,8 @@ export const tooMuch = (copy: Copy, rights: Rights, here: InCopy, was?: InCopy):
     const anew = was?.role === undefined || was.name !== here.name || !same(was.role.for, here.role.for)
     for (const list of ['sees', 'requests', 'changes'] as const) for (const place of here.role[list]) {
       const to = from(here, place)
-      if ((anew || !was.role![list].includes(place)) && (to === undefined || !rights[list](to))) return over(to ?? place, list === 'sees' ? 'see' : list === 'requests' ? 'request anything of' : 'change')
+      if ((anew || !was.role![list].includes(place)) && (to === undefined || !rights[list](to)))
+        return over(to ?? place, list === 'sees' ? 'see' : list === 'requests' ? 'request anything of' : 'change')
     }
   }
   return undefined

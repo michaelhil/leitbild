@@ -4,33 +4,40 @@ import { expect, test } from 'bun:test'
 import ts from 'typescript'
 
 const root = new URL('../', import.meta.url)
-const concepts: { never: { word: string; say: string }[]; statements: { id: number }[]; words: { word: string }[] } = await Bun.file(new URL('concepts.json', root)).json()
+const concepts: { never: { word: string; say: string }[]; statements: { id: number }[]; words: { word: string }[] } =
+  await Bun.file(new URL('concepts.json', root)).json()
 const never = new Set(concepts.never.map(entry => entry.word.toLowerCase()))
 /** Words of today's code that name no concept of the model: never in a comment or a name here. */
-const neverInCode = new Set([...never, ...['resource', 'module', 'snapshot', 'event', 'command', 'handler', 'manager', 'service', 'context'].flatMap(word => [word, `${word}s`])])
+const neverInCode = new Set([...never, ...['resource', 'module', 'snapshot', 'event', 'command', 'handler', 'manager', 'service',
+  'context'].flatMap(word => [word, `${word}s`])])
 /** Names the language and its tools have given, and not this package: they name no concept. */
 const ofTheLanguage = new Set(['Object', 'values', 'toMatchObject', 'ScriptTarget', 'addEventListener'])
 
 /** The text of a page as it is read: without what is quoted, and without what is code. */
 const textOf = (raw: string): string =>
   raw.split('\n').filter(line => !line.trimStart().startsWith('>')).join('\n').replace(/```[\s\S]*?```/g, ' ').replace(/`[^`]*`/g, ' ')
-const found = (text: string, words: ReadonlySet<string>): string[] => [...new Set((text.toLowerCase().match(/[a-z][a-z'-]*/g) ?? []).filter(word => words.has(word)))]
+const found = (text: string, words: ReadonlySet<string>): string[] =>
+  [...new Set((text.toLowerCase().match(/[a-z][a-z'-]*/g) ?? []).filter(word => words.has(word)))]
 
 /** Of one file of code: its comments, the names it gives and uses, and the texts it writes. */
 const read = (file: string, raw: string): { comments: string; names: string; texts: string } => {
-  const source = ts.createSourceFile(file, raw, ts.ScriptTarget.Latest, true), comments = new Map<number, string>(), names: string[] = [], texts: string[] = []
+  const source = ts.createSourceFile(file, raw, ts.ScriptTarget.Latest, true), comments = new Map<number, string>(), names: string[] = [],
+    texts: string[] = []
   const walk = (node: ts.Node): void => {
     if (ts.isJSDoc(node)) return
     for (const range of [...(ts.getLeadingCommentRanges(raw, node.getFullStart()) ?? []), ...(ts.getTrailingCommentRanges(raw, node.getEnd()) ?? [])])
       comments.set(range.pos, raw.slice(range.pos, range.end))
     if (ts.isIdentifier(node) && !ofTheLanguage.has(node.text)) names.push(node.text.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_0-9]+/g, ' '))
-    if (ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node)) texts.push(node.text === 'object' ? '' : node.text)
+    if (ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node))
+      texts.push(node.text === 'object' ? '' : node.text)
     node.getChildren(source).forEach(walk)
   }
   walk(source)
   return { comments: [...comments.values()].join('\n').replace(/`[^`]*`/g, ' '), names: names.join(' '), texts: texts.join('\n') }
 }
-const files = async (pattern: string): Promise<string[]> => (await Array.fromAsync(new Bun.Glob(pattern).scan({ cwd: root.pathname.replace(/^\/([A-Za-z]:)/, '$1') }))).map(file => file.replaceAll('\\', '/')).sort()
+const files = async (pattern: string): Promise<string[]> =>
+  (await Array.fromAsync(new Bun.Glob(pattern).scan({ cwd: root.pathname.replace(/^\/([A-Za-z]:)/, '$1') }))).map(file =>
+  file.replaceAll('\\', '/')).sort()
 const text = (file: string): Promise<string> => Bun.file(new URL(file, root)).text()
 
 test('the package has the words of the model: eight words, 112 statements, and the words never to use', () => {

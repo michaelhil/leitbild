@@ -3,7 +3,8 @@
 import { type Data, isNamed } from './data.ts'
 
 const plain = (x: Data): boolean => !isNamed(x) && !Array.isArray(x)
-const one = (x: Data): string => (x === null ? 'not set' : x === true ? 'yes' : x === false ? 'no' : typeof x === 'string' && /[\n:]|^$|^\s|\s$/.test(x) ? JSON.stringify(x) : String(x))
+const one = (x: Data): string => (x === null ? 'not set' : x === true ? 'yes' : x === false ? 'no' : typeof x === 'string'
+  && /[\n:]|^$|^\s|\s$/.test(x) ? JSON.stringify(x) : String(x))
 const lines = (x: Data, far: string): string[] => {
   if (Array.isArray(x)) return x.every(plain) ? [far + (x.map(one).join(', ') || 'none')] : x.flatMap(item => (plain(item) ? [`${far}- ${one(item)}`]
     : lines(item, `${far}  `).map((line, i) => (i === 0 ? `${far}- ${line.trimStart()}` : line))))

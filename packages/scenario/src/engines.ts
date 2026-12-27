@@ -33,7 +33,8 @@ export const readFor = (on: Inside, engine: string): Read => {
       const { definition } = here, where = whereOf(copy, name)
       const one: ReadComponent = {
         of: here.of, ofs: here.ofs, variables: variablesOf(copy, here), connected: near.connected.get(name) ?? [], contains: directlyIn(here),
-        properties: Object.fromEntries(Object.entries(definition.properties ?? {}).flatMap(([property, spec]) => (spec.is === undefined ? [] : [[property, spec.is]]))),
+        properties: Object.fromEntries(Object.entries(definition.properties ?? {}).flatMap(([property, spec]) =>
+          (spec.is === undefined ? [] : [[property, spec.is]]))),
         parameters: fullNames(definition.parameters, here.parameters, scenarioOf(name) ?? '/'), actions: Object.keys(definition.actions ?? {}),
         ...(here.at ? { at: here.at } : {}), ...(where ? { where } : {}), ...(here.role ? { taken: here.role['taken by'].length > 0 } : {}),
       }
@@ -59,7 +60,8 @@ const unread = (on: Inside, engine: string, told: number, mayRead: (name: string
 
 /** Calls an engine's code and waits for it, for so many real seconds at most (37). Code that fails has refused (36). */
 export const call = async <T extends object>(on: Inside, does: () => Soon<T | Refusal>): Promise<T | Refusal> => {
-  const runs = (async () => does())().catch((failure: unknown): Refusal => ({ done: false, why: `its code failed: ${failure instanceof Error ? failure.message : String(failure)}` }))
+  const runs = (async () => does())().catch((failure: unknown): Refusal =>
+    ({ done: false, why: `its code failed: ${failure instanceof Error ? failure.message : String(failure)}` }))
   const port = on.given['real time']
   if (port === undefined) return runs
   return new Promise(tell => {
@@ -91,7 +93,8 @@ const notOfSort = (here: InCopy, name: string, x: unknown): string | undefined =
   if (spec !== undefined) fits({ means: spec.means, sort: sortOf(spec)! }, x, name, faults)
   return faults[0] && `${faults[0].in}: ${faults[0].why}`
 }
-const whereWrong = (x: unknown): string | undefined => { const { faults } = checkVariableAt(x); return faults && `at: ${faults.map(fault => fault.why).join('; ')}` }
+const whereWrong = (x: unknown): string | undefined => { const { faults } = checkVariableAt(x); return faults
+  && `at: ${faults.map(fault => fault.why).join('; ')}` }
 
 /** Writes what an engine gave into the copy: variables of itself and of the components it moves (27), and components it takes in and
  *  out of itself (28). Or says why it cannot be. Lines, later refusals and requests wait until everything is settled. */
@@ -102,7 +105,8 @@ export const give = async (on: Inside, engine: string, gave: Computed): Promise<
     if (here === undefined || (name !== engine && near.movedBy.get(name) !== engine)) return `it gave variables of ${name}, which it does not move`
     let now: { [name: string]: Data } | undefined
     for (const [variable, x] of Object.entries(asHeld(variables) as Named<Data>)) {
-      if (variable !== 'at' && saidOf(here.definition.variables, variable) === undefined) return `it gave "${variable}" of ${name}, and the definition ${here.of} has no such variable`
+      if (variable !== 'at' && saidOf(here.definition.variables, variable) === undefined)
+        return `it gave "${variable}" of ${name}, and the definition ${here.of} has no such variable`
       const not = notOfSort(here, variable, x)
       if (not !== undefined) return `what it gave of ${name} does not fit: ${not}`
       if (!same(x, here.variables[variable])) (now ??= { ...here.variables })[variable] = x
@@ -117,8 +121,10 @@ export const give = async (on: Inside, engine: string, gave: Computed): Promise<
   }
   for (const [name, use] of Object.entries(gave.takesIn ?? {})) {
     const full = inScenario(engine, name)
-    if (!isPart(name) || use.of === undefined || copy.has(full)) return `it takes in "${name}": that is no name, or it is there already, or no "of" is said`
-    const grown = await grow({ reader: on.reader, who: { agent: `engine ${engine}` }, time: on.time, limits: on.limits, already: copy.size }, full, use)
+    if (!isPart(name) || use.of === undefined || copy.has(full))
+      return `it takes in "${name}": that is no name, or it is there already, or no "of" is said`
+    const grown = await grow({ reader: on.reader, who: { agent: `engine ${engine}` }, time: on.time, limits: on.limits,
+      already: copy.size }, full, use)
     putIn(copy, grown.here)
     const names = grown.here.map(here => here.name), wrong = [...grown.refused, ...wrongIn(copy, names)][0]
     if (wrong !== undefined) return `it takes in "${name}": ${wrong.component}: ${wrong.why}`
@@ -126,11 +132,13 @@ export const give = async (on: Inside, engine: string, gave: Computed): Promise<
     for (const inner of names) if (copy.get(inner)!.engine !== undefined) await startEngine(on, inner)
   }
   for (const [name, variables] of Object.entries(gave.writes ?? {})) {
-    const here = copy.get(name), not = here && Object.keys(variables).find(variable => variable !== 'at' && saidOf(here.definition.variables, variable) === undefined)
+    const here = copy.get(name), not = here && Object.keys(variables).find(variable => variable !== 'at'
+      && saidOf(here.definition.variables, variable) === undefined)
     if (here === undefined || not !== undefined) return `it writes "${not ?? ''}" of ${name}, which is not there`
   }
   on.later.push({
-    engine, time, writes: gave.writes ?? {}, refuses: gave.refuses ?? [], requests: gave.requests ?? [], ...(gave.cuts === undefined ? {} : { cuts: gave.cuts }),
+    engine, time, writes: gave.writes ?? {}, refuses: gave.refuses ?? [], requests: gave.requests ?? [],
+      ...(gave.cuts === undefined ? {} : { cuts: gave.cuts }),
   })
   return undefined
 }
@@ -142,8 +150,10 @@ export const carryLater = (on: Inside): void => {
     if (later.cuts !== undefined) on.logs.cut(later.engine, later.cuts)
     for (const { component, action, with: sent, from, why, instead } of later.refuses) {
       const line = lastLine(on.lines, one => (one.through ?? one.component) === component && one.from === from && one.answer?.done === true
-        && (one.answer.time ?? 0) > one.time && one.tried === undefined && lineSays(on, one, action, sent) && !on.lines.some(other => other.refuses === one.n))
-      if (line !== undefined) on.lines.push({ n: next(on), time: on.time, component: line.component, action: line.action!, refuses: line.n, answer: no('engine', why, instead ?? 'Look at the component, and request it again.') })
+        && (one.answer.time ?? 0) > one.time && one.tried === undefined && lineSays(on, one, action, sent)
+          && !on.lines.some(other => other.refuses === one.n))
+      if (line !== undefined) on.lines.push({ n: next(on), time: on.time, component: line.component, action: line.action!, refuses: line.n,
+        answer: no('engine', why, instead ?? 'Look at the component, and request it again.') })
     }
     on.waiting.push(...later.requests.map(request => [later.engine, request] as const))
   }
@@ -157,7 +167,8 @@ const computeOnce = (on: Inside, name: string, to: number): Promise<Computed | R
   const { engine } = on.copy.get(name)!.runs!
   return call(on, () => engine.compute(to, readFor(on, name)))
 }
-const running = (on: Inside, name: string): Runs | undefined => { const here = on.copy.get(name); return here?.engine?.stands === undefined ? here?.runs : undefined }
+const running = (on: Inside, name: string): Runs | undefined => { const here = on.copy.get(name); return here?.engine?.stands === undefined
+  ? here?.runs : undefined }
 /** Every engine that does not stand computes up to `to`, each on the variables as they were before (34). What they gave is written in
  *  the order of their names (61). An engine that refuses or fails stands, and everything else goes on (37).
  *  `onceMore`: only an engine that reads what was requested and has not read all of it (35). */
@@ -197,8 +208,10 @@ const forget = (on: Inside): void => {
 }
 type Before = ReadonlyMap<string, InCopy | undefined>
 /** The engines that run now and did not before, and those that ran before and do not now. */
-export const started = (on: Inside, before: Before): Runs[] => [...before].flatMap(([name, was]) => { const runs = on.copy.get(name)?.runs; return runs !== undefined && runs !== was?.runs ? [runs] : [] })
-export const gone = (on: Inside, before: Before): Runs[] => [...before].flatMap(([name, was]) => (was?.runs !== undefined && was.runs !== on.copy.get(name)?.runs ? [was.runs] : []))
+export const started = (on: Inside, before: Before): Runs[] =>
+  [...before].flatMap(([name, was]) => { const runs = on.copy.get(name)?.runs; return runs !== undefined && runs !== was?.runs ? [runs] : [] })
+export const gone = (on: Inside, before: Before): Runs[] => [...before].flatMap(([name, was]) =>
+  (was?.runs !== undefined && was.runs !== on.copy.get(name)?.runs ? [was.runs] : []))
 export { computeOnce, running }
 
 /** Before the session keeps or rests, each engine gives all it carries, as variables of its components and of itself (39). */
@@ -207,7 +220,8 @@ export const carriesAll = async (on: Inside, names: readonly string[]): Promise<
   for (const engine of names) {
     const runs = running(on, engine)
     if (runs?.engine.carries === undefined) continue
-    const gave = await call(on, () => runs.engine.carries!(readFor(on, engine))), why = isRefusal(gave) ? gave.why : await give(on, engine, { variables: gave })
+    const gave = await call(on, () => runs.engine.carries!(readFor(on, engine))), why = isRefusal(gave) ? gave.why
+      : await give(on, engine, { variables: gave })
     if (why !== undefined) not.push({ engine, why })
   }
   return not

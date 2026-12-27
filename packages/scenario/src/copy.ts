@@ -80,7 +80,8 @@ export const copyWith = (components: Iterable<InCopy> = []): Copy => {
         back: () => {
           over()
           for (const [name, was] of journal.before) if (was === undefined) held.delete(name); else held.set(name, was)
-          if (journal.order !== undefined) held = new Map(journal.order.flatMap(name => { const here = held.get(name); return here ? [[name, here]] : [] }))
+          if (journal.order !== undefined) held =
+            new Map(journal.order.flatMap(name => { const here = held.get(name); return here ? [[name, here]] : [] }))
           if (journal.before.size > 0) shape += 1
         },
       }

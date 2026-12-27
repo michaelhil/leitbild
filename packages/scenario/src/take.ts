@@ -18,7 +18,8 @@ import { type Did, type Doing, growing } from './set.ts'
 const AROUND = 'Look at the scenario around it, and take the name from that look.'
 /** Whether a component can be taken into this one: a scenario is a component that contains components (15), and so is an engine that
  *  moves some, which may be in it (24). */
-export const isScenario = (here: InCopy): boolean => here.name === '/' || here.definition.contains !== undefined || here.definition.takes !== undefined || here.contains.length > 0 || (here.engine?.moves.length ?? 0) > 0
+export const isScenario = (here: InCopy): boolean => here.name === '/' || here.definition.contains !== undefined
+  || here.definition.takes !== undefined || here.contains.length > 0 || (here.engine?.moves.length ?? 0) > 0
 
 export const takeIn = async (doing: Doing, here: InCopy, sent: TakeIn): Promise<Refused | Did> => {
   const { on, rights } = doing, { name, component, ...use } = sent, full = inScenario(here.name, name), takes = here.definition.takes
@@ -29,35 +30,45 @@ export const takeIn = async (doing: Doing, here: InCopy, sent: TakeIn): Promise<
   if (use.session !== undefined) return no('data', '"session" is said of "/" only.', 'Send it with no "session".')
   const grown = await grow(growing(doing), full, use), root = grown.here[0]
   if (grown.refused.length > 0 || root === undefined) return refusedFor(() => true, grown.refused)
-  if (takes !== undefined && !takes.some(taken => root.ofs.includes(plainName(taken)))) return no('data', `${here.name} takes only ${takes.join(', ')}.`, 'Take in one of these.')
+  if (takes !== undefined && !takes.some(taken => root.ofs.includes(plainName(taken))))
+    return no('data', `${here.name} takes only ${takes.join(', ')}.`, 'Take in one of these.')
   putIn(on.copy, grown.here)
-  for (const one of grown.here) { const over = tooMuch(on.copy, rights, one); if (over !== undefined) return refusedFor(() => true, [over], 'Take it in from a role that has as much.') }
-  return { now: { ...use, of: root.of }, was: null, ...(grown.told.length > 0 ? { told: grown.told.map(one => `${one.component}: ${one.why}.`).join(' ') } : {}) }
+  for (const one of grown.here) { const over = tooMuch(on.copy, rights, one);
+  if (over !== undefined) return refusedFor(() => true, [over], 'Take it in from a role that has as much.') }
+  return { now: { ...use, of: root.of }, was: null, ...(grown.told.length > 0
+    ? { told: grown.told.map(one => `${one.component}: ${one.why}.`).join(' ') } : {}) }
 }
 
 /** A component of this session enters as it is, under another name or elsewhere: with its variables and whoever has a role in it. Every
  *  name that led somewhere leads there still (51), but the places of a role, which stay as they are written (44). */
 const moveIn = async ({ on, rights }: Doing, here: InCopy, full: string, component: string, more: readonly string[]): Promise<Refused | Did> => {
   const { copy } = on, takes = here.definition.takes
-  if (more.length > 0) return no('data', `${component} enters as it is: nothing else is sent with "component".`, 'Take it in, then set what is to differ.')
-  if (!rights.sees(component)) return no('role', `The role ${rights.role} may not see ${component}.`, 'Request it from a role that may, or tell whoever gave you the task.')
+  if (more.length > 0) return no('data', `${component} enters as it is: nothing else is sent with "component".`,
+    'Take it in, then set what is to differ.')
+  if (!rights.sees(component)) return no('role', `The role ${rights.role} may not see ${component}.`,
+    'Request it from a role that may, or tell whoever gave you the task.')
   const moved = copy.get(component)
   if (moved === undefined) return no('name', `There is no component ${component}.`, AROUND)
-  if (!rights.changes(component)) return no('role', `The role ${rights.role} may not change ${component}.`, 'Request it from a role that may, or tell whoever gave you the task.')
+  if (!rights.changes(component)) return no('role', `The role ${rights.role} may not change ${component}.`,
+    'Request it from a role that may, or tell whoever gave you the task.')
   if (isIn(here.name, component)) return no('data', `${component} cannot be taken into itself.`, 'Take it into another scenario.')
-  if (takes !== undefined && !takes.some(taken => moved.ofs.includes(plainName(taken)))) return no('data', `${here.name} takes only ${takes.join(', ')}.`, 'Take in one of these.')
+  if (takes !== undefined && !takes.some(taken => moved.ofs.includes(plainName(taken))))
+    return no('data', `${here.name} takes only ${takes.join(', ')}.`, 'Take in one of these.')
   // An engine that gets another name starts anew on all it carried.
   const not = (await carriesAll(on, within(copy, component).filter(one => one.engine).map(one => one.name)))[0]
   if (not !== undefined) return no('engine', `The engine ${not.engine} cannot be moved: ${not.why}`, 'Try again, or take it in from the definitions.')
-  const goesTo = (name: string): string => { const [at = '', ...rest] = name.split('.'); return isIn(at, component) ? [full + at.slice(component.length), ...rest].join('.') : name }
+  const goesTo = (name: string): string => { const [at = '', ...rest] = name.split('.'); return isIn(at, component)
+    ? [full + at.slice(component.length), ...rest].join('.') : name }
   const anew = (one: InCopy): InCopy => {
     const old = scenarioOf(one.name) ?? '/', name = goesTo(one.name), scenario = scenarioOf(name) ?? '/'
     const leads = (written: string): string => {
       const to = fullName(old, written)
       return to === undefined || fullName(scenario, written) === goesTo(to) ? written : nameFrom(scenario, goesTo(to))
     }
-    const parameters = withNames(one.definition.parameters, one.parameters, leads), connected = one.connected.map(leads), link = one.link && { ...one.link, to: leads(one.link.to) }
-    const isSame = link?.to === one.link?.to && connected.every((to, i) => to === one.connected[i]) && JSON.stringify(parameters) === JSON.stringify(one.parameters)
+    const parameters = withNames(one.definition.parameters, one.parameters, leads), connected = one.connected.map(leads), link = one.link
+      && { ...one.link, to: leads(one.link.to) }
+    const isSame = link?.to === one.link?.to && connected.every((to, i) => to === one.connected[i])
+      && JSON.stringify(parameters) === JSON.stringify(one.parameters)
     if (name === one.name) return isSame ? one : tidy<InCopy>({ ...one, parameters, connected, link })
     const { runs: _runs, ...rest } = one
     return tidy<InCopy>({ ...rest, name, parameters, connected, link, engine: one.engine && { ...one.engine, left: true } })
@@ -71,7 +82,8 @@ const moveIn = async ({ on, rights }: Doing, here: InCopy, full: string, compone
     const over = tooMuch(copy, rights, one, was)
     if (over !== undefined) return refusedFor(() => true, [over], 'Take it in from a role that has as much.')
   }
-  return { now: { of: moved.of }, was: null, told: `${component} is ${full} now, as it is. To take that back, take in ${full} as "component" where it was.` }
+  return { now: { of: moved.of }, was: null,
+    told: `${component} is ${full} now, as it is. To take that back, take in ${full} as "component" where it was.` }
 }
 /** What follows once a component has another name for good: the lines of its logs go with it, and who last looked from its roles. */
 export const goneTo = (on: Inside, component: string, full: string): void => {
@@ -85,7 +97,8 @@ export const goneTo = (on: Inside, component: string, full: string): void => {
 export const takeOut = async ({ on }: Doing, here: InCopy): Promise<Refused | Did> => {
   if (here.name === '/') return no('data', '"/" is not taken out.', 'To have nothing left of the session, request "end".')
   const taken = within(on.copy, here.name).find(one => one.role?.['taken by'].length)
-  if (taken !== undefined) return no('role', `The role ${taken.name} is taken: a role that is taken is not taken out.`, 'Let whoever has it leave first.')
+  if (taken !== undefined) return no('role', `The role ${taken.name} is taken: a role that is taken is not taken out.`,
+    'Let whoever has it leave first.')
   const was = { name: lastPart(here.name), ...await useNow(on, here.name) }
   dropFrom(on.copy, here.name)
   return { now: null, was }
@@ -100,9 +113,11 @@ export const take = (on: Inside, by: string, name: string, tried: boolean): Answ
   if (role === undefined) return no('name', `There is no role ${name}.`, ROLES)
   const forWhom = role.for.length > 0 ? role.for : ['whoever started']
   if (!(forWhom.includes(who.is) || forWhom.includes(by) || (forWhom.includes('whoever started') && by === on.startedBy)))
-    return no('role', `The role ${name} is not for you: it is for ${forWhom.join(', ')}.`, 'Take a role that is for you, or tell whoever gave you the task.')
+    return no('role', `The role ${name} is not for you: it is for ${forWhom.join(', ')}.`,
+      'Take a role that is for you, or tell whoever gave you the task.')
   // An engine takes a role only in the scenario it is in (31).
-  if (who.is === 'engine' && scenarioOf(who.name) !== scenarioOf(name)) return no('role', `The engine ${who.name} takes a role only in the scenario it is in.`, 'Put the role beside the engine.')
+  if (who.is === 'engine' && scenarioOf(who.name) !== scenarioOf(name))
+    return no('role', `The engine ${who.name} takes a role only in the scenario it is in.`, 'Put the role beside the engine.')
   const has = role['taken by'].includes(by)
   if (!has && role['taken by'].length >= (role['at most'] ?? Infinity))
     return no('role', `The role ${name} is taken: at most ${role['at most']} ${role['at most'] === 1 ? 'agent has' : 'agents have'} it at once.`, 'Wait until it is left, or take another role.')
@@ -116,10 +131,13 @@ export const take = (on: Inside, by: string, name: string, tried: boolean): Answ
 /** An agent leaves a role; or, from a role that may change that role, another agent is let go (53). */
 export const leave = (on: Inside, by: string, name: string, tried: boolean, who = by, mayChange = false): Answer => {
   const here = on.copy.get(name), role = here?.role
-  if (who !== by && !mayChange) return no('role', `Another agent is let go from ${name} only from a role that may change it.`, 'Send "from" with such a role, or tell whoever gave you the task.')
+  if (who !== by && !mayChange) return no('role', `Another agent is let go from ${name} only from a role that may change it.`,
+    'Send "from" with such a role, or tell whoever gave you the task.')
   if (role === undefined) return no('name', `There is no role ${name}.`, ROLES)
-  if (!role['taken by'].includes(who)) return who === by ? no('role', `You have not taken the role ${name}.`, 'Nothing is to be done: you do not have it.')
+  if (!role['taken by'].includes(who)) return who === by
+    ? no('role', `You have not taken the role ${name}.`, 'Nothing is to be done: you do not have it.')
     : no('role', `${who} has not taken the role ${name}.`, 'Nothing is to be done.')
   if (!tried) on.copy.put({ ...here!, role: { ...role, 'taken by': role['taken by'].filter(agent => agent !== who) } })
-  return { done: true, told: who === by ? `You ${tried ? 'can leave' : 'have left'} ${name}.` : `${who} ${tried ? 'can be' : 'is'} let go from ${name}.` }
+  return { done: true, told: who === by ? `You ${tried ? 'can leave' : 'have left'} ${name}.`
+    : `${who} ${tried ? 'can be' : 'is'} let go from ${name}.` }
 }
