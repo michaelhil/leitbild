@@ -3,10 +3,11 @@
   import { writeAddress } from './address.ts'
   import { type Messages, mineIn, saidBy } from './messages.ts'
   import { type Scenario, scenariosFrom } from './scenarios.ts'
+  import WhatItIs from './WhatItIs.svelte'
   import YourSessions from './YourSessions.svelte'
   import YourKept from './YourKept.svelte'
 
-  /** The sessions of this agent, what it kept, and every scenario to start. */
+  /** The front: what a scenario is, the sessions of this agent, what it kept, and every scenario to start. */
   const { messages }: { readonly messages: Messages } = $props()
   let scenarios = $state.raw<readonly Scenario[]>(), mine = $state.raw<Answer>(), said = $state.raw<Answer>(), wrong = $state<string>()
   const { sessions, kept } = $derived(mine === undefined ? { sessions: [], kept: [] } : mineIn(mine))
@@ -22,11 +23,13 @@
 <main>
   {#if wrong !== undefined}<p class="wrong" role="alert">{wrong}</p>{/if}
   {#if said !== undefined}<p role="status" class:wrong={!said.done}>{saidBy(said)}</p>{/if}
+  <!-- Known only when the sessions are: until then nothing stands here that would jump away. -->
+  {#if mine !== undefined}<WhatItIs first={sessions.length === 0 && kept.length === 0} />{/if}
   {#if sessions.length > 0}<YourSessions {messages} {sessions} {answered} />{/if}
   {#if kept.length > 0}<YourKept {messages} {kept} {answered} />{/if}
   <section aria-labelledby="scenarios">
-    <h1 id="scenarios">Scenarios</h1>
-    <p class="quiet">Open one to read what it is about, and start your own session of it.</p>
+    <h2 id="scenarios">Scenarios</h2>
+    <p class="quiet">Open one to read what it is about, and to start it.</p>
     {#if scenarios === undefined}<p role="status">{wrong === undefined ? 'Looking …' : ''}</p>
     {:else}<ul>
       {#each scenarios as { name, label, means } (name)}
