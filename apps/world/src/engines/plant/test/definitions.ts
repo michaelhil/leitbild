@@ -10,7 +10,7 @@ import { engine as moment } from '../../moment/engine.ts'
 import { engine as plant } from '../engine.ts'
 
 const source = join(import.meta.dir, '../../..')
-const folders = [join(source, 'scenarios'), ...['grid', 'guide', 'log', 'moment', 'plant'].map(name => join(source, 'engines', name, 'definitions'))]
+const folders = [join(source, 'scenarios'), ...new Set([...new Bun.Glob('*/definitions/**/*.json').scanSync(join(source, 'engines'))].map(file => join(source, 'engines', file.split(/[\\/]/)[0]!, 'definitions')))]
 export const code = { guide, log, moment, plant }
 /** A bay of a grid that has power or has none, as the test wishes. */
 export const joined: Definition = {

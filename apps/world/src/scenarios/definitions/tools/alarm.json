@@ -1,0 +1,22 @@
+{
+  "form": "definition/1",
+  "name": "tools/alarm",
+  "means": "One alarm: something that is as it should not be, and whether somebody has seen it. The engine that knows the cause raises it and lets it go; it stands from when the cause is there until it is gone. Whoever is to act acknowledges it, once each time it is raised. An alarm that is not acknowledged asks for attention, also when its cause has gone.",
+  "parameters": {
+    "label": { "is": "", "means": "what is wrong, in a few words that stay the same" },
+    "priority": { "is": "alarm", "one of": ["notice", "caution", "warning", "alarm", "emergency"], "means": "how much it presses, the least first" },
+    "about": { "sort": "name", "means": "the component it is about: a view points at it" },
+    "then": { "is": "", "means": "what to do when it stands" }
+  },
+  "variables": {
+    "standing": { "is": false, "means": "whether its cause is there now" },
+    "acknowledged": { "is": true, "means": "whether somebody has seen it since it was raised last; true while it was never raised" },
+    "why": { "is": "", "means": "the cause as it was when it was raised last, with its numbers" },
+    "since": { "sort": "number", "unit": "s", "means": "when it was raised last; not set before" },
+    "gone at": { "sort": "number", "unit": "s", "means": "when its cause went, where it does not stand; not set while it stands" },
+    "times": { "is": 0, "unit": "count", "means": "how often it was raised" },
+    "acknowledged from": { "sort": "name", "means": "the role it was acknowledged from; not set while it is not acknowledged" }
+  },
+  "actions": { "acknowledge": { "means": "say that it was seen" } },
+  "visuals": { "text": { "shows": { "label": "label", "priority": "priority", "standing": "standing", "acknowledged": "acknowledged", "why": "why" } } }
+}

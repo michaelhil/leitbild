@@ -7,7 +7,8 @@
     "lowest-level": { "means": "Level in the steam generator where it is lowest.", "sort": "number", "unit": "%" },
     "feedwater": { "means": "Feedwater to all steam generators.", "sort": "number", "unit": "kg/s" },
     "turbine-tripped": { "means": "Whether the stop valve of the turbine is shut.", "sort": "true or false" },
+    "turbine-tripped-by": { "means": "Why it is shut: what came first. Not set while it is open. It stays when that trip is reset, until the valve is open again.", "sort": "text" },
     "electrical-power": { "means": "What the generator gives.", "sort": "number", "unit": "MW" }
   },
-  "visuals": { "text": { "shows": { "pressure": "pressure", "lowest-level": "lowest-level", "feedwater": "feedwater", "turbine-tripped": "turbine-tripped", "electrical-power": "electrical-power" } } }
+  "visuals": { "text": { "shows": { "pressure": "pressure", "lowest-level": "lowest-level", "feedwater": "feedwater", "turbine-tripped": "turbine-tripped", "turbine tripped by": "turbine-tripped-by", "electrical-power": "electrical-power" } } }
 }

@@ -4,7 +4,7 @@
   "means": "One unit of a pressurised water reactor plant with the code that works out its reactor, its loops, its turbine and its safety systems. Fictional: for understanding and planning, not for operating a plant.",
   "engine": {
     "code": "plant",
-    "moves": ["plant/pwr", "plant/part", "plant/reactor", "plant/steam", "plant/power", "plant/safety", "plant/faults", "grid/bay"]
+    "moves": ["plant/pwr", "plant/part", "plant/reactor", "plant/steam", "plant/power", "plant/safety", "plant/faults", "plant/alarm", "plant/alarms", "plant/protection", "grid/bay"]
   },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Unit" },
@@ -22,6 +22,8 @@
     "steam": { "of": "plant/steam" },
     "power": { "of": "plant/power" },
     "safety": { "of": "plant/safety" },
+    "protection": { "of": "plant/protection" },
+    "alarms": { "of": "plant/alarms" },
     "faults": { "of": "plant/faults" },
     "log": {
       "of": "tools/log",
@@ -29,6 +31,7 @@
         "of": [
           "reactor.power",
           "reactor.tripped",
+          "reactor.tripped-by",
           "reactor.pressure",
           "reactor.level",
           "reactor.average-temperature",
@@ -37,6 +40,7 @@
           "steam.lowest-level",
           "steam.feedwater",
           "steam.turbine-tripped",
+          "steam.turbine-tripped-by",
           "steam.electrical-power",
           "power.from-the-grid",
           "power.safety-bus-a",
@@ -44,10 +48,14 @@
           "power.diesel-a",
           "power.diesel-b",
           "safety.safety-injection",
+          "safety.started-by",
           "safety.injected",
           "safety.containment-pressure",
           "safety.sump-level",
-          "safety.storage-tank-level"
+          "safety.storage-tank-level",
+          "protection.standing",
+          "alarms.standing",
+          "alarms.not acknowledged"
         ],
         "every": 5
       }
