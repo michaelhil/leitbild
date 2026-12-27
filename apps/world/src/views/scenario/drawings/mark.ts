@@ -1,6 +1,7 @@
 // The plain mark: a round disc with a symbol, the component's name or label, a pointer and a way, each as drawing.ts says. A component
 // whose definition has no visual for the map gets a small disc with no symbol.
 import { Marker } from '@shared/map'
+import { nameOn } from '../fan.ts'
 import { glide } from '../glide.ts'
 import type { DrawingCode } from '../../drawing.ts'
 import { wayOn } from '../way.ts'
@@ -18,8 +19,8 @@ export const draw: DrawingCode = (ground, chosen) => {
   const symbol = mark.querySelector('svg')!, label = mark.querySelector('span')!, pointer = mark.querySelector('i')!
   let on = false, drawn: string | undefined
   return {
-    show: ({ name, visual, follows, at, means }, pointed) => {
-      const { label: text, heading, line, colour: hue = visual.colour, symbol: sign = visual.symbol } = follows, colour = typeof hue === 'string' ? hue : COLOUR
+    show: (shown, pointed) => {
+      const { name, visual, follows, at, means } = shown, { heading, line, colour: hue = visual.colour, symbol: sign = visual.symbol } = follows, colour = typeof hue === 'string' ? hue : COLOUR
       if (at !== undefined) glides.to(at)
       if (at !== undefined && !on) marker.addTo(ground.map), on = true
       if (at === undefined && on) marker.remove(), on = false
@@ -27,11 +28,17 @@ export const draw: DrawingCode = (ground, chosen) => {
       mark.classList.toggle('small', sign === undefined)
       mark.classList.toggle('pointed', pointed)
       mark.setAttribute('aria-label', name), mark.title = means
-      label.textContent = typeof text === 'string' && text !== '' ? text : name.slice(name.lastIndexOf('/') + 1)
+      label.textContent = nameOn(shown)
       mark.style.setProperty('--mark', colour)
       pointer.hidden = typeof heading !== 'number'
       if (typeof heading === 'number') pointer.style.transform = `rotate(${heading}deg)`
       way.show(line, colour)
+    },
+    aside: aside => {
+      const [x, y] = aside?.by ?? [0, 0]
+      mark.style.translate = x === 0 && y === 0 ? '' : `${x}px ${y}px`
+      mark.classList.toggle('away', aside?.away === true)
+      mark.dataset.name = aside?.label ?? 'above'
     },
     takeAway: () => { glides.end(); way.takeAway(); marker.remove() },
   }

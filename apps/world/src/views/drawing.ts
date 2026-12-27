@@ -12,6 +12,7 @@
 
 import type { MapLibreMap } from '@shared/map'
 import type { Data, Named, Visual } from '@leitbild/scenario'
+import type { Aside } from './scenario/fan.ts'
 import type { LonLat } from './visuals.ts'
 
 /** A component as a drawing is told it: its visual, what the picture follows now, and where it is on the earth. */
@@ -19,7 +20,11 @@ export type Shown = { readonly name: string; readonly visual: Visual; readonly f
   /** Of one with no place and no line of its own: where those lie that it is connected with, two or more. */
   readonly ends?: readonly LonLat[] }
 /** `pointed`: something on the page points at it now, as a guide does. */
-export type Drawing = { show(shown: Shown, pointed: boolean): void; takeAway(): void }
+export type Drawing = {
+  show(shown: Shown, pointed: boolean): void; takeAway(): void
+  /** Sets the mark aside where it lies on another, and says where its name stands. Undefined: as it is alone. Left out: it stays where it is. */
+  aside?(aside: Aside | undefined): void
+}
 /** What a drawing draws on. `styled` calls once the map takes lines and areas; a mark needs not wait for it. */
 export type Ground = { readonly map: MapLibreMap; readonly styled: (does: () => void) => void }
 export type DrawingCode = (ground: Ground, chosen: () => void) => Drawing
