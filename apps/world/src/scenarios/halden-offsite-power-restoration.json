@@ -173,7 +173,7 @@
           "parameters": {
             "number": 3,
             "label": "Ask an AI",
-            "say": "If an AI is in the session, ask it for a short report on the four units and the grid, and check what it says against the numbers you see. If none is there, go on by yourself.",
+            "say": "If an AI is in the session, ask it for a short report on the four units and the grid, and check what it says against the numbers you see. If none is there, go on by yourself. You ask one into a role under “AIs”, where this site has any.",
             "offers": "sitrep unit 1"
           }
         },

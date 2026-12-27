@@ -98,7 +98,7 @@
           "parameters": {
             "number": 3,
             "label": "Look for a remedy",
-            "say": "In the copy, try remedies tells what a remedy would do, and changes nothing. If an AI is in the copy, you may send it the request below; read what it proposes before anything is changed.",
+            "say": "In the copy, try remedies tells what a remedy would do, and changes nothing. If an AI is in the copy, you may send it the request below; read what it proposes before anything is changed. You ask one into a role under “AIs”, where this site has any.",
             "offers": "Find a remedy for the loss of the line from Svartisen to Rana. Say what you tried, what it would do and what you propose, and change nothing yet."
           }
         },

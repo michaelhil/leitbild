@@ -174,7 +174,7 @@
           "parameters": {
             "number": 5,
             "label": "Ask an AI",
-            "say": "If an AI is in the session, send it the question below, changed as you like, and check its answer against the numbers you see. If none is there, compare the two units yourself.",
+            "say": "If an AI is in the session, send it the question below, changed as you like, and check its answer against the numbers you see. If none is there, compare the two units yourself. You ask one into a role under “AIs”, where this site has any.",
             "offers": "Compare Halden Unit 1 and Unit 2 using what is so now. Explain a useful difference and offer to show the relevant display or location."
           }
         },

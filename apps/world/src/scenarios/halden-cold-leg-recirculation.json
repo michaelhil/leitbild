@@ -90,7 +90,7 @@
           "parameters": {
             "number": 3,
             "label": "Change over, alone or with an AI",
-            "say": "In /exercise/halden-2/plant are the valves and pumps of trains a and b. For each train: rhr-sump-suction-valve opens the way from the sump, the component cooling water pump has to run, si-piggyback-valve feeds the injection pump. Only then close rhr-rwst-suction-valve and si-rwst-suction-valve, the ways from the storage tank. If an AI is in the session, you may send it the request below; read what it wants to do before you let it.",
+            "say": "In /exercise/halden-2/plant are the valves and pumps of trains a and b. For each train: rhr-sump-suction-valve opens the way from the sump, the component cooling water pump has to run, si-piggyback-valve feeds the injection pump. Only then close rhr-rwst-suction-valve and si-rwst-suction-valve, the ways from the storage tank. If an AI is in the session, you may send it the request below; read what it wants to do before you let it. You ask one into a role under “AIs”, where this site has any.",
             "offers": "Change the source of cooling water of Halden Unit 2 from the storage tank to the sump, one train after the other. Show for each train that cooled water flows and that it reaches the injection pump before you close a way from the tank. Then say what still has to be watched."
           }
         },
