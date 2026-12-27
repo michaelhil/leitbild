@@ -86,6 +86,7 @@ test('a pump stops', async () => {
 | Lines, and the logs they are written for | `lines.ts` |
 | Session: what it is given, its start, its time, its limits | `given.ts`, `start.ts`, `session.ts`, `limits.ts` |
 | What an AI agent is given | `guide.ts` |
+| The proof of who an agent is: made and read | `proof.ts` |
 
 ## The statements and their tests
 
