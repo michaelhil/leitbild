@@ -5,6 +5,7 @@
 // It reaches the server through a port, so that a test runs it on a session in memory. It makes no time and no names itself.
 
 import { type Answer, type AnswerFault, type Data, type Definition, type Done, type Line, type Listed, type LookMessage, type Message, type Named, type Refused, type RequestMessage, type Seen, type Use, definitionOver, same } from '@leitbild/scenario'
+import { asSentence } from './visuals.ts'
 import { type Changes, type Held, allIn, between, laidOver } from './held.ts'
 
 /** What stays open, until it is closed. */
@@ -258,4 +259,4 @@ export const mineIn = (answer: Answer): Mine => {
 }
 
 /** What an answer says to whoever reads. */
-export const saidBy = (answer: Answer): string => (answer.done ? ((answer as Done).told ?? 'Done.') : `${answer.why} ${answer.instead}`)
+export const saidBy = (answer: Answer): string => (answer.done ? ((answer as Done).told ?? 'Done.') : `${asSentence(answer.why)} ${answer.instead}`)

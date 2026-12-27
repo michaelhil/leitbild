@@ -39,11 +39,13 @@ export const timeInWords = (time: number, date?: string): string => {
   return `${date === undefined && whole >= day ? `${Math.floor(whole / day)} d ` : ''}${two(at / 3600)}:${two((at % 3600) / 60)}:${two(at % 60)}`
 }
 
+/** Words that others follow: with a full stop, where whoever wrote them gave none. */
+export const asSentence = (words: string): string => (/[.!?…][”"')]?$/.test(words.trimEnd()) ? words.trimEnd() : `${words.trimEnd()}.`)
 /** One line as words (62, 67). What an agent sent stands as data. */
 export const lineInWords = (line: Line): string => {
   const { by, from, action, with: sent = {}, answer } = line
   if (action === undefined) return `${line.component}: ${Object.entries(line.variables ?? {}).map(([name, data]) => `${name} ${inWords(data)}`).join(', ')}`
   const what = Object.keys(sent).length > 0 ? ` with ${JSON.stringify(sent)}` : '', who = [by, from === undefined ? undefined : `from ${from}`].filter(word => word !== undefined).join(' ')
-  const how = answer === undefined ? '' : answer.done ? (line.tried ? ' It was tried: it would be done.' : '') : ` ${line.tried ? 'It was tried. ' : ''}Refused: ${answer.why}`
+  const how = answer === undefined ? '' : answer.done ? (line.tried ? ' It was tried: it would be done.' : '') : ` ${line.tried ? 'It was tried. ' : ''}Refused: ${asSentence(answer.why)}`
   return `${line.component}: ${action}${what}${who === '' ? '' : `, requested by ${who}`}.${how}`
 }

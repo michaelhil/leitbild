@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { saidBy } from '../client.ts'
   import { type AIs, type AskedIn, askedAs } from './ais.ts'
 
   /** Asking an AI into a role that is for AIs, those that are there, and sending one out. It stands only where somebody here asks AIs in. */
@@ -9,7 +10,7 @@
   const look = async (): Promise<void> => { const now = await ais.in(session); silent = now === undefined && there !== undefined, there = now ?? there }
   const go = async (does: ReturnType<AIs['askIn']>, then: string): Promise<void> => {
     asked = true, said = ''
-    try { const answer = await does; said = answer.done ? then : `${answer.why} ${answer.instead}`; if (answer.done) name = '', task = ''; await look() } finally { asked = false }
+    try { const answer = await does; said = answer.done ? then : saidBy(answer); if (answer.done) name = '', task = ''; await look() } finally { asked = false }
   }
   $effect(() => { void look(); const again = setInterval(() => { if (there !== undefined && !document.hidden) void look() }, 5000); return () => clearInterval(again) })
 </script>
