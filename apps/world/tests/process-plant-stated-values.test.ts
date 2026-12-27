@@ -4,7 +4,7 @@ import { compileProcessPlant, createProcessPlantRuntime, createPwrReferencePlant
 import { processPlantLibraryRoot } from '../src/plugins/process-plant/runtime/kind-defaults.ts'
 import { processPlantReadRecord } from '../src/plugins/process-plant/read-record.ts'
 import { statedOrderFindings, statedValuesFor, valuesAt } from '../src/plugins/process-plant/stated-values.ts'
-import { builtinScenes } from '../src/scenes/definitions.ts'
+import { shippedScenes } from '../src/scenes/definitions.ts'
 import { builtinFeaturedSceneDefinitionsFor } from '../src/scenes/featured.ts'
 import { referenceCoolantPump } from '../src/plugins/process-plant/specs/reference-coolant-pump.ts'
 import { referenceSetpoints, setpoint } from '../src/plugins/process-plant/specs/reference-setpoints.ts'
@@ -24,7 +24,7 @@ describe('a Plant component described by a shared one', () => {
   test('a shared component that names a demo here names one that is featured', () => {
     const library = read([COMMON]), named = [...library.comps.keys()].flatMap(id => body(library, id).carried.filter(entry => entry.owner === 'leitbild' && 'demo' in entry.data).map(entry => entry.data as { demo: string }))
     expect(named.length).toBeGreaterThan(0)
-    const featured = new Set(builtinFeaturedSceneDefinitionsFor(builtinScenes).definitions.map(({ definition }) => `${definition.moduleId}:${definition.id}`))
+    const featured = new Set(builtinFeaturedSceneDefinitionsFor(shippedScenes).definitions.map(({ definition }) => `${definition.moduleId}:${definition.id}`))
     for (const { demo } of named) expect(featured.has(demo)).toBe(true)
   })
 })
