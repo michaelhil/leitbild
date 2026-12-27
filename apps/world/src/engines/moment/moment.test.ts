@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { type Said, carriesOut, define, start } from '../test-region.ts'
+import { type Said, define, start } from '../test-region.ts'
 
 const part = { of: 'try/part' }
 const at = (time: number, more: Said): Said => ({ of: 'tools/moment', parameters: { time, ...more } })
@@ -31,16 +31,14 @@ test('the four forms of today are moments: tell to one, tell to an engine, alter
   expect((await look('/grid')).written!.map(line => line.action)).toEqual(['trip'])
 })
 
-const takesIn = await carriesOut('take in', { name: 'new', of: 'try/part' })
-test.skipIf(!takesIn)('add, 82 of 113: a moment takes a component in (skipped until a session carries out take in)', async () => {
+test('add, 82 of 113: a moment takes a component in', async () => {
   const { session, at: seen } = await start(moments({ call: at(3, { component: '/', action: 'take in', with: { name: 'call', of: 'try/part', at: { pos: [1, 2, 0] } } }) }))
   await session.pass(5)
   expect(await seen('/call')).toMatchObject({ status: 'waits' })
   expect(await seen('/moments/call')).toMatchObject({ 'came at': 3, done: true })
 })
-const refusesNames = await start({ ...moments({ wrong: at(3, { component: '../nothing', action: 'open' }) }) }).then(() => false, () => true)
-test.skipIf(!refusesNames)('a wrong name is refused where it is written (skipped until a session checks names in parameters)', () => {
-  expect(start(moments({ wrong: at(3, { component: '../nothing', action: 'open' }) }))).rejects.toThrow('nothing')
+test('a wrong name is refused where it is written', async () => {
+  await expect(start(moments({ wrong: at(3, { component: '../nothing', action: 'open' }) }))).rejects.toThrow('nothing')
 })
 
 test('what a moment requests may be refused: the moment says so, and the line says why', async () => {

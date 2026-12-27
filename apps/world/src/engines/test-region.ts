@@ -59,9 +59,3 @@ export const begin = async (definitions: Definitions, scenario: string, led = tr
     act: (component: string, action: string, sent?: Named<Data>) => session.request('person one', { from: '/learner', component, action, ...(sent === undefined ? {} : { with: sent }) }),
   }
 }
-/** Whether a session carries out an action yet that a test needs: the test runs by itself once it does. */
-export const carriesOut = async (action: string, sent: Said): Promise<boolean> => {
-  const { session } = await start({})
-  const answer = await session.request('person one', { from: '/learner', component: '/', action, with: sent as never })
-  return !('why' in answer && answer.why.startsWith('Not carried out yet'))
-}

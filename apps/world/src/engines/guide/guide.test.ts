@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 import { type Data, type Named, checkDefinition, readOf } from '@leitbild/scenario'
-import { type Said, begin, carriesOut, define, onDisk, start } from '../test-region.ts'
+import { type Said, begin, define, onDisk, start } from '../test-region.ts'
 import { engine as guide } from './engine.ts'
 
 const step = (parameters: Said, contains: Said = {}): Said => ({ of: 'tools/guide/step', parameters, contains })
@@ -102,8 +102,8 @@ test('started again on its variables at any time, a guide goes on exactly where 
   for (let stopAt = 0; stopAt < 12; stopAt++) expect(await run(stopAt)).toEqual(whole)
 })
 
-const kept = 'agent/one/in the middle', keeps = await carriesOut('keep', { as: kept, means: 'A lesson in the middle.' })
-test.skipIf(!keeps)('kept in the middle and started from that, a guide and its moments go on as the session that went on (skipped until a session carries out keep)', async () => {
+test('kept in the middle and started from that, a guide and its moments go on as the session that went on', async () => {
+  const kept = 'agent/one/in the middle'
   const lesson = define('try/lesson', 'A lesson of three steps.', { of: 'tools/guide', contains: {
     'fault time': step({ number: 1, time: 6 }), loss: step({ number: 2, until: '../unit-1.powered', 'is true': false, for: 4 }), last: step({ number: 3, time: 15 }) } })
   const went = await start({

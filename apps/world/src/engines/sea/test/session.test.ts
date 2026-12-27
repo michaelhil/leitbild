@@ -70,11 +70,9 @@ test('started from a scenario that says the time and the variables of a run in m
   for (const seconds of [1, 299, 900]) expect(await other.pass(seconds)).toEqual(await never.pass(seconds))
 })
 
-/** Whether the package carries keep out: these two tests run by themselves from then on. */
 const as = { action: 'keep', component: '/', from: '/desk', with: { as: 'agent/one/half way', means: 'The ferry in mid-crossing.' } } as const
-const keeps = await (async () => (await (await start()).session.request('person one', as)).done)()
 
-test.skipIf(!keeps)('kept in mid-crossing and started from what was kept, every variable equals a run never kept (waits for keep in the package)', async () => {
+test('kept in mid-crossing and started from what was kept, every variable equals a run never kept', async () => {
   const [store, never] = [definitions(), await start()], one = await start(store)
   await one.pass(1_000); await never.pass(1_000)
   expect(await one.session.request('person one', as)).toMatchObject({ done: true })
@@ -83,7 +81,7 @@ test.skipIf(!keeps)('kept in mid-crossing and started from what was kept, every 
   for (const seconds of [1, 299, 900]) { const now = await never.pass(seconds); expect(await other.pass(seconds)).toEqual(now); expect(await one.pass(seconds)).toEqual(now) }
 })
 
-test.skipIf(!keeps)('what was kept, with another route written into it, starts with the engine standing and the reason told (waits for keep in the package)', async () => {
+test('what was kept, with another route written into it, starts with the engine standing and the reason told', async () => {
   const store = definitions(), one = await start(store)
   await one.pass(1_000); await one.session.request('person one', as)
   const kept = JSON.parse(JSON.stringify(await store.read('agent/one/half way'))), [first, ...rest] = scenario.contains.ferry.parameters.route.points
@@ -93,28 +91,17 @@ test.skipIf(!keeps)('what was kept, with another route written into it, starts w
   expect(await other.session.look('person one', { from: '/desk', component: '/' })).toMatchObject({ faults: [{ component: '/sea', why: expect.stringContaining('another route') }] })
 })
 
-/** Two who want the bridge, one after the other. */
-const twoOnTheBridge = async () => {
+test('one at a time has the bridge: a second is refused', async () => {
   const { session } = await start(), take = (who: string) => session.request(who, { component: '/ferry/bridge', action: 'take' })
-  return { first: await take('person two'), second: await take('ai ada') }
-}
-const oneAtMost = !(await twoOnTheBridge()).second.done
-
-test.skipIf(!oneAtMost)('one at a time has the bridge: a second is refused (waits for "at most" in the package)', async () => {
-  expect(await twoOnTheBridge()).toMatchObject({ first: { done: true }, second: { done: false, because: 'role' } })
+  expect(await take('person two')).toMatchObject({ done: true })
+  expect(await take('ai ada')).toMatchObject({ done: false, because: 'role' })
 })
 
-/** Whether the package carries a request that stays open. */
-const steering = async () => {
-  const one = await start(); await one.pass(720)
-  await one.session.request('person two', { component: '/ferry/bridge', action: 'take' })
-  const steer = (course: number, more: { readonly open?: true } = {}) => one.session.request('person two', { from: '/ferry/bridge', component: '/ferry', action: 'steer', with: { course }, once: 'helm', ...more })
-  return { ...one, steer, first: await steer(50, { open: true }) }
-}
-const opens = (await steering()).first.done
-
-test.skipIf(!opens)('steering that is held is one request that stays open: the ferry follows the latest course (waits for open requests in the package)', async () => {
-  const { session, steer, variables } = await steering()
+test('steering that is held is one request that stays open: the ferry follows the latest course', async () => {
+  const { session, pass, variables } = await start(); await pass(720)
+  await session.request('person two', { component: '/ferry/bridge', action: 'take' })
+  const steer = (course: number, more: { readonly open?: true } = {}) => session.request('person two', { from: '/ferry/bridge', component: '/ferry', action: 'steer', with: { course }, once: 'helm', ...more })
+  expect(await steer(50, { open: true })).toMatchObject({ done: true })
   for (const course of [55, 60]) { await steer(course, { open: true }); await session.pass(1); expect(await variables()).toMatchObject({ does: 'hand', 'ordered course': course }) }
   await steer(65); await session.pass(1)
   expect(await variables()).toMatchObject({ 'ordered course': 65 })

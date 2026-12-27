@@ -73,8 +73,8 @@ test('in a session, the lines of a log show how the frequency ran', async () => 
   expect(held.map(line => line.time)).toEqual([3, 4, 5, 6])
   expect(await at('/flow log')).toEqual({ 'whole from': held[0]!.n })
 })
-const told = (await (await tripped()).look('/flow log')).written!
-test.skipIf(told.length === 0)('a look at the log tells how the frequency ran (skipped until a look at a log tells its lines)', () => {
+test('a look at the log tells how the frequency ran', async () => {
+  const told = (await (await tripped()).look('/flow log')).written!
   expect(frequencies(told)).toEqual(ran.slice(1))
   expect(told.every(line => line.component === '/grid')).toBe(true)
 })
