@@ -68,27 +68,13 @@
         "half-width": 4000,
         "rotation": 120,
         "falloff": "linear",
-        "atmosphere": {
-          "humidity": 0.95,
-          "windSpeedMps": 9,
-          "windDirectionDeg": 240,
-          "visibilityM": 4000,
-          "cloudCover": 1,
-          "precipitation": { "type": "rain", "intensityMmPerHour": 8 }
-        },
-        "changes": {
-          "list": [
-            { "atSeconds": 2700, "lon": 11.6985, "lat": 59.1487 },
-            {
-              "atSeconds": 3600,
-              "semiMajorAxisM": 3000,
-              "semiMinorAxisM": 1500,
-              "atmosphere": { "humidity": 0.8, "windSpeedMps": 5, "visibilityM": 20000, "cloudCover": 0.5, "precipitation": { "type": "none", "intensityMmPerHour": 0 } },
-              "lon": 11.8076,
-              "lat": 59.181
-            }
-          ]
-        }
+        "humidity": 0.95,
+        "wind": 9,
+        "wind-from": 240,
+        "visibility": 4000,
+        "clouds": 1,
+        "precipitation": "rain",
+        "rain": 8
       }
     },
     "weather-probe-halden-complex": { "of": "weather/probe", "at": { "lon": 11.4805, "lat": 59.084 }, "parameters": { "label": "Halden complex ground probe" } },
@@ -97,19 +83,53 @@
       "of": "weather/weather",
       "parameters": {
         "grid-resolution": 7,
-        "atmosphere": {
-          "airTemperatureC": 15,
-          "humidity": 0.75,
-          "windSpeedMps": 5,
-          "windDirectionDeg": 240,
-          "visibilityM": 25000,
-          "cloudCover": 0.4,
-          "precipitation": { "type": "none", "intensityMmPerHour": 0 }
-        },
-        "surface": { "groundTemperatureC": 14, "wetness": 0, "standingWater": 0, "snow": 0, "ice": 0, "frost": 0 }
+        "air-temperature": 288.15,
+        "humidity": 0.75,
+        "wind": 5,
+        "wind-from": 240,
+        "visibility": 25000,
+        "clouds": 0.4,
+        "ground-temperature": 287.15
       }
     },
     "engine-desk": { "of": "tools/desk" },
+    "moments": {
+      "of": "tools/moments",
+      "parameters": { "role": "engine-desk" },
+      "contains": {
+        "shower-crosses": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 0,
+            "label": "The rain shower crosses the units",
+            "component": "../halden-shower",
+            "action": "change",
+            "with": { "where": { "lon": 11.6985, "lat": 59.1487 }, "within": 2700 }
+          }
+        },
+        "shower-ends": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 2700,
+            "label": "The rain shower grows smaller and eases",
+            "component": "../halden-shower",
+            "action": "change",
+            "with": {
+              "where": { "lon": 11.8076, "lat": 59.181 },
+              "within": 900,
+              "half-length": 3000,
+              "half-width": 1500,
+              "humidity": 0.8,
+              "wind": 5,
+              "visibility": 20000,
+              "clouds": 0.5,
+              "precipitation": "none",
+              "rain": 0
+            }
+          }
+        }
+      }
+    },
     "guide": {
       "of": "tools/guide",
       "parameters": { "role": "engine-desk", "leads": "desk" },

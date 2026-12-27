@@ -1,0 +1,31 @@
+{
+  "form": "definition/1",
+  "name": "weather/probe",
+  "means": "A place where the weather is told. Put on the map it stands there. Contained in what moves, such as a vehicle, it goes along. Another engine reads the weather from it: of a probe that is contained in, or connected with, a component it moves. Where nothing says where it is, nothing is set.",
+  "parameters": {
+    "label": {"means": "what it is called where it is shown", "is": "Weather probe"}
+  },
+  "variables": {
+    "air-temperature": {"means": "temperature of the air here (273.15 is freezing point)", "sort": "number", "unit": "K", "limits": [173.15, 343.15]},
+    "humidity": {"means": "humidity of the air here (0 to 1)", "sort": "number", "unit": "1", "limits": [0, 1]},
+    "wind": {"means": "speed of the wind here", "sort": "number", "unit": "m/s", "limits": [0, 150]},
+    "wind-from": {"means": "where the wind comes from here (from true north, clockwise)", "sort": "number", "unit": "deg", "limits": [0, 360]},
+    "visibility": {"means": "how far one sees here", "sort": "number", "unit": "m", "limits": [0, 100000]},
+    "clouds": {"means": "how much of the sky is covered here (0 to 1)", "sort": "number", "unit": "1", "limits": [0, 1]},
+    "precipitation": {"means": "what falls here (said together with rain)", "sort": "text", "one of": ["none", "rain", "snow", "sleet", "freezing rain", "hail"]},
+    "rain": {"means": "how much falls here (mm of water an hour, 0 where nothing falls)", "sort": "number", "limits": [0, 500]},
+    "ground-temperature": {"means": "temperature of the ground", "sort": "number", "unit": "K", "limits": [173.15, 373.15]},
+    "wetness": {"means": "how wet the ground is (0 to 1)", "sort": "number", "unit": "1", "limits": [0, 1]},
+    "standing-water": {"means": "how much of the ground is under water (0 to 1)", "sort": "number", "unit": "1", "limits": [0, 1]},
+    "snow": {"means": "how much of the ground is under snow (0 to 1)", "sort": "number", "unit": "1", "limits": [0, 1]},
+    "ice": {"means": "how much of the ground is under ice (0 to 1)", "sort": "number", "unit": "1", "limits": [0, 1]},
+    "frost": {"means": "how much of the ground has frost (0 to 1)", "sort": "number", "unit": "1", "limits": [0, 1]},
+    "severity": {"sort": "text", "one of": ["normal", "notice", "adverse", "hazard"], "means": "how bad the weather is here: a hazard with ice, less than 800 m to see or more than 25 m/s of wind; adverse with snow, some ice or less than 2 km to see; a notice when anything falls or the ground is wet"},
+    "advisories": {"sort": ["text"], "is": [], "means": "what is adverse or a hazard here, in words"}
+  },
+  "visuals": {
+    "map": {"symbol": "cloud-rain", "colour": "#4669ff", "shows": {"label": "label"}},
+    "text": {"shows": {"severity": "severity", "visibility": "visibility", "wind": "wind", "precipitation": "precipitation", "rain": "rain", "air-temperature": "air-temperature", "ice": "ice", "snow": "snow", "wetness": "wetness"}},
+    "panel": {"shows": {"label": "label", "severity": "severity", "visibility": "visibility", "wind": "wind", "wind-from": "wind-from", "precipitation": "precipitation", "rain": "rain", "air-temperature": "air-temperature", "ground-temperature": "ground-temperature", "wetness": "wetness", "ice": "ice", "snow": "snow"}}
+  }
+}

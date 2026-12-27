@@ -82,13 +82,11 @@
             "half-width": 1900,
             "rotation": 65,
             "falloff": "linear",
-            "atmosphere": { "humidity": 0.95, "visibilityM": 4500, "cloudCover": 1, "precipitation": { "type": "rain", "intensityMmPerHour": 9 } },
-            "changes": {
-              "list": [
-                { "atSeconds": 600, "lon": 11.475, "lat": 59.142 },
-                { "atSeconds": 1200, "atmosphere": { "precipitation": { "type": "none", "intensityMmPerHour": 0 } }, "lon": 11.522, "lat": 59.163 }
-              ]
-            }
+            "humidity": 0.95,
+            "visibility": 4500,
+            "clouds": 1,
+            "precipitation": "rain",
+            "rain": 9
           }
         },
         "tistedal": { "of": "weather/probe", "at": { "lon": 11.438, "lat": 59.121 }, "parameters": { "label": "Tistedal weather" } },
@@ -146,6 +144,26 @@
       "of": "tools/moments",
       "parameters": { "role": "engine-desk" },
       "contains": {
+        "shower-moves": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 0,
+            "label": "The rain shower moves northeast past Tistedal",
+            "component": "../exercise/halden-dispatch-shower",
+            "action": "change",
+            "with": { "where": { "lon": 11.475, "lat": 59.142 }, "within": 600 }
+          }
+        },
+        "shower-passes": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 600,
+            "label": "The rain shower moves on and eases",
+            "component": "../exercise/halden-dispatch-shower",
+            "action": "change",
+            "with": { "where": { "lon": 11.522, "lat": 59.163 }, "within": 600, "precipitation": "none", "rain": 0 }
+          }
+        },
         "busterud-crash": {
           "of": "tools/moment",
           "parameters": {
