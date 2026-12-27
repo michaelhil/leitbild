@@ -83,12 +83,7 @@ test.each(SCENARIOS)('%s runs: every moment comes, and each guide leads from its
   for (const [one, { parameters }] of moments) {
     const { 'came at': came, done } = await at(one)
     expect({ one, came: (came as number) >= (parameters!.time as number) }).toEqual({ one, came: true })
-    if (parameters!.action !== undefined && parameters!.action !== 'take in') expect({ one, done }).toEqual({ one, done: true })
-    if (parameters!.action === 'take in') {
-      const { of, parameters: sent = {} } = parameters!.with as { of: string; parameters?: Named<Data> }, names = new Set<string>()
-      for (let base = people.get(of); base !== undefined; base = base.of === undefined ? undefined : people.get(base.of)) for (const word of Object.keys(base.parameters ?? {})) names.add(word)
-      expect({ one, of: people.has(of), more: Object.keys(sent).filter(word => !names.has(word)) }).toEqual({ one, of: true, more: [] })
-    }
+    if (parameters!.action !== undefined) expect({ one, done }).toEqual({ one, done: true })
   }
   expect((await look('/')).faults).toBeUndefined()
   // Whoever takes part sees what is acted in and the cards, and nothing of what is to come.

@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path'
 import { type Definition, type Definitions, type Named, type Use, checkDefinition, readDefinitionName } from '@leitbild/scenario'
 
 /** The port, and what whoever holds sessions needs beside it. */
-export type DefinitionsHeld = Definitions & {
+export type DefinitionsHeld = Omit<Definitions, 'find' | 'names'> & {
   /** The name with its number under which an agent finds a definition. Undefined: there is none, or it was taken away. */
   find(name: string): string | undefined
   /** The names, with numbers, of the definition `under` and of all that is filed under it, in order: the newest of each, or `every` number. "" is all. */
