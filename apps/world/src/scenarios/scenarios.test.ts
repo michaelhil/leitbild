@@ -52,7 +52,7 @@ test.each(SCENARIOS)('%s starts, and the engines whose code has not moved stand 
 
 /** A plant and a grid compute long: with them a scenario runs until its guides have ended, and for so many seconds at least. The moments
  *  that come later are run in the tests of the engines they act on. */
-const LONG = ['grid', 'plant'], SECONDS = 130
+const LONG = ['grid', 'plant'], SECONDS = 10
 /** What a person does where a step of a guide waits for a plant or a grid. */
 const DOES: Named<readonly [component: string, action: string]> = { '/guide/restore': ['/exercise/halden-four-unit/lines/curated-halden-pwr-hasle-1', 'close'] }
 

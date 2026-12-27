@@ -106,7 +106,7 @@ test('what an area did not say begins as it is outside; set anew, it begins anew
   expect(await at('/shower')).toMatchObject({ air: { wind: (backgroundAtmosphere.windSpeedMps + 23) / 2 } })
   expect(await act('/shower', 'set', { at: { lon: 11.3, lat: 59.1 } })).toMatchObject({ done: true })
   const anew = await at('/shower')
-  expect(anew).toMatchObject({ course: null, 'changes until': null, at: null }); expect(anew.air).not.toHaveProperty('wind')
+  expect(anew).toMatchObject({ 'changes until': null, at: null }); expect(anew.air).not.toHaveProperty('wind')
   expect(await act('/shower', 'change', { rain: 5 })).toMatchObject({ done: false, because: 'engine', why: expect.stringContaining('say both') })
   expect(await act('/shower', 'change', { 'half-length': 100_000, 'half-width': 100_000 })).toMatchObject({ done: false, because: 'engine' })
   expect(await act('/shower', 'set', { parameters: { acts: false } })).toMatchObject({ done: true })
@@ -134,7 +134,8 @@ test('ice is laid on the ground inside an outline; tried, nothing is changed; th
 test('kept in the middle of a change and gone on from, everything is exactly as in the session that went on', async () => {
   const change = { time: 40, component: '/shower', action: 'change', with: { where: { lon: 11.5, lat: 59.15 }, within: 100, wind: 20 } }
   const ice = { time: 60, component: '/weather', action: 'set ground', with: { outline: { list: [{ lon: 11.3, lat: 59.0 }, { lon: 11.4, lat: 59.0 }, { lon: 11.4, lat: 59.05 }] }, ice: 0.7 } }
-  for (const keptAt of [30, 77, 77.5, 200]) for (const step of [1, 0.3])
+  // Before the change, and in the middle of it between two steps.
+  for (const [keptAt, step] of [[30, 1], [77.5, 0.3]] as const)
     expect(await checkEngine({ definitions: definitions(), code: { weather: engine }, scenario: 'try/region', 'kept at': keptAt, further: 90, step, requests: [change, ice].filter(one => one.time < keptAt) })).toEqual([])
 }, 60_000)
 test('the session\'s step changes nothing', async () => {

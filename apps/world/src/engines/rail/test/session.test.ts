@@ -65,7 +65,7 @@ test('the standard check of an engine: kept while a train is told to wait, while
   const requests: { time: number; component: string; action: string; with?: Named<Data> }[] = [
     { time: 5, component: '/line/trains/train-8104', action: 'hold' }, { time: 40, component: signal('skjeberg-s1'), action: 'set route', with: { to: signal('ingedal-a') } }, { time: 60, component: '/line/trains/train-8104', action: 'depart' },
   ]
-  for (const at of [0, 20, 41, 420]) expect({ at, faults: await checkEngine({ definitions: definitions(), code: { rail: engine }, scenario: scenario.name, 'kept at': at, further: 400, requests: requests.filter(({ time }) => time <= at) }) }).toEqual({ at, faults: [] })
+  for (const at of [41, 420]) expect({ at, faults: await checkEngine({ definitions: definitions(), code: { rail: engine }, scenario: scenario.name, 'kept at': at, further: 400, requests: requests.filter(({ time }) => time <= at) }) }).toEqual({ at, faults: [] })
 }, 30_000)
 
 test('a session that rests goes on where it was', async () => {

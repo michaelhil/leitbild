@@ -1,4 +1,4 @@
-// Stands in for the code of the engines that have not moved yet, in the test of the prepared scenarios: it carries out what is
+// Stands in for the code of the engines that have not moved yet, and of the traffic, in the test of the prepared scenarios: it carries out what is
 // requested of it and says so, and its components are as the test wishes. An engine that moves goes out of AWAITING.
 
 import type { Data, EngineCode, Named } from '@leitbild/scenario'
@@ -18,7 +18,7 @@ import { engine as weather } from '../../engines/weather/engine.ts'
 export const MOVED: Named<EngineCode> = { grid, guide, log, moment, monitor: monitorOver(madeUp()), plant, quarry, rail, sea, traffic, weather }
 const AWAITING = ['dispatch', 'fire', 'planning']
 
-/** The code of every engine, and `wish`: from the next computing on, that variable is so. */
+/** The code of every engine that a guide is run with, and `wish`: from the next computing on, that variable is so. */
 export const pretended = () => {
   const wished = new Map<string, Named<Data>>()
   const code: EngineCode = () => ({
@@ -26,7 +26,8 @@ export const pretended = () => {
     carryOut: () => ({ done: true }),
   })
   return {
-    code: { ...MOVED, ...Object.fromEntries(AWAITING.map(name => [name, code])) },
+    // The traffic stands here too: its own test runs what these scenarios send on the road, and that takes seconds.
+    code: { ...MOVED, ...Object.fromEntries([...AWAITING, 'traffic'].map(name => [name, code])) },
     wish: (variable: string, is: Data): void => { const dot = variable.lastIndexOf('.'), name = variable.slice(0, dot); wished.set(name, { ...wished.get(name), [variable.slice(dot + 1)]: is }) },
   }
 }

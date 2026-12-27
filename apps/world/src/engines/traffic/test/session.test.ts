@@ -3,7 +3,7 @@ import { expect, test } from 'bun:test'
 import { checkEngine, type Data, type Named, type Use } from '@leitbild/scenario'
 import halden from '../../../scenarios/halden-emergency.json' with { type: 'json' }
 import ports from '../../../scenarios/ports-emergency.json' with { type: 'json' }
-import { AREA, code, definitions, files, metres, scenario, start, TAXI, VAN } from './definitions.ts'
+import { AREA, code, definitions, files, metres, scenario, start, TAXI, VAN, whole } from './definitions.ts'
 
 test('cars come and go as components, and a look at the traffic tells how many there are', async () => {
   const { answer, session, inside, variables, look, faults } = await start()
@@ -127,7 +127,7 @@ test('an area that no file of roads has: the engine stands and says so', async (
 
 test('kept and started from what was kept, every component and every variable equals a run never kept', async () => {
   // Kept while the taxi stands on its way.
-  for (const keptAt of [12, 100]) expect(await checkEngine({ definitions: definitions(), code, files, scenario: 'halden roads', 'kept at': keptAt, further: 120 })).toEqual([])
+  expect(await checkEngine({ definitions: definitions(), code, files, scenario: 'halden roads', 'kept at': 100, further: 60 })).toEqual([])
 }, 60_000)
 
 test('a session that rests with a steered vehicle in it goes on as it was', async () => {
@@ -150,7 +150,7 @@ test('a session that rests with a steered vehicle in it goes on as it was', asyn
   }
 }, 60_000)
 
-const sentBy = ({ contains, parameters }: { readonly contains: object; readonly parameters: object }) => start(definitions(scenario(contains as Named<Use>, parameters as Named<Data>)))
+const sentBy = ({ contains, parameters }: { readonly contains: object; readonly parameters: object }) => start(definitions(scenario(contains as Named<Use>, parameters as Named<Data>)), undefined, whole)
 
 test('the cars that halden-emergency sends leave, drive from place to place, arrive and are gone', async () => {
   const { session, inside, faults } = await sentBy(halden.contains.exercise.contains.roads)

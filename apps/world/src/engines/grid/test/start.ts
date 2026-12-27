@@ -17,7 +17,15 @@ export const onDisk = async () => {
   const data = await mkdtemp(join(tmpdir(), 'grid-')), folders = [SCENARIOS, ...['grid', 'guide', 'log', 'moment'].map(name => join(ENGINES, name, 'definitions'))]
   return { data, definitions: await definitionsOnDisk(data, folders), close: () => rm(data, { recursive: true, force: true }) }
 }
-export const start = async (definitions: Awaited<ReturnType<typeof onDisk>>['definitions'], scenario: string, code = CODE) => {
+/** The same definitions, with what a scenario has coming later coming after 10 seconds: what is steady until then is not run through. */
+export const sooner = (definitions: Definitions, scenario: string): Definitions => ({ ...definitions, read: async name => {
+  const one = await definitions.read(name), moments = one?.contains?.moments
+  if (one?.name.split('#')[0] !== scenario || !moments) return one
+  const contains = Object.fromEntries(Object.entries(moments.contains ?? {}).map(([name, moment]) => [name, moment && Number(moment.parameters?.time) > 0 ? { ...moment, parameters: { ...moment.parameters, time: 10 } } : moment]))
+  return { ...one, contains: { ...one.contains, moments: { ...moments, contains } } }
+} })
+type Definitions = Awaited<ReturnType<typeof onDisk>>['definitions']
+export const start = async (definitions: Definitions, scenario: string, code = CODE) => {
   const { answer, session } = await startSession({ definitions, code, name: 'one', by: 'person one', scenario })
   if (session === undefined) throw new Error(JSON.stringify(answer))
   const from = (await definitions.read(scenario))?.contains?.instructor ? '/instructor' : '/desk'
@@ -28,6 +36,6 @@ export const start = async (definitions: Awaited<ReturnType<typeof onDisk>>['def
     session, answer, from, look,
     at: async (component: string): Promise<Named<Data>> => (await look(component)).seen?.variables ?? {},
     act: (component: string, action: string, sent?: Named<Data>, more: object = {}) => session.request('person one', { from, component, action, ...(sent ? { with: sent } : {}), ...more }),
-    pass: async (seconds: number) => { for (let left = seconds; left > 0; left -= 20) { await session.pass(Math.min(20, left)); await look('/') } },
+    pass: async (seconds: number) => { for (let left = seconds; left > 0; left -= 20) { await session.pass(Math.min(20, left)); await look(from) } },
   }
 }

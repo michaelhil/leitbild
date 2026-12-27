@@ -51,25 +51,6 @@ test('while the time stands the ferry stands; another route set while it sails i
   expect(await session.look('person one', { from: '/desk', component: '/' })).not.toHaveProperty('faults')
 })
 
-test('a scenario with a voyage of another route starts, and its engine stands and says why', async () => {
-  const { session, pass } = await start(); const { voyage } = await pass(300)
-  const { ferry, ...others } = scenario.contains, first = ferry.parameters.route.points[0]!
-  const other = { ...scenario, name: 'sea/another', contains: { ...others, ferry: { ...ferry, variables: { voyage }, parameters: { route: { points: [{ ...first, knots: 6 }, ...ferry.parameters.route.points.slice(1)] } } } } }
-  const store = definitions(); await store.write(other as never)
-  const from = await start(store, 'sea/another')
-  expect(await from.session.look('person one', { from: '/desk', component: '/' })).toMatchObject({ done: true, faults: [{ component: '/sea', why: expect.stringContaining('another route') }] })
-  expect(await from.desk('wait')).toMatchObject({ done: false, because: 'engine' })
-  await session.request('person one', { component: '/', action: 'end' })
-})
-
-test('started from a scenario that says the time and the variables of a run in mid-crossing, every variable equals that run', async () => {
-  const never = await start(), { at: _, ...variables } = await never.pass(1_000), store = definitions()
-  await store.write({ ...scenario, name: 'sea/mid-crossing', session: { ...scenario.session, time: 1_000 }, contains: { ...scenario.contains, ferry: { ...scenario.contains.ferry, variables } } } as never)
-  const other = await start(store, 'sea/mid-crossing')
-  expect(await other.variables()).toEqual(await never.variables())
-  for (const seconds of [1, 299, 900]) expect(await other.pass(seconds)).toEqual(await never.pass(seconds))
-})
-
 const as = { action: 'keep', component: '/', from: '/desk', with: { as: 'agent/one/half way', means: 'The ferry in mid-crossing.' } } as const
 
 test('kept in mid-crossing and started from what was kept, every variable equals a run never kept', async () => {

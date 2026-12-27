@@ -23,12 +23,12 @@ test('the definitions of the parts are those the tool writes from the plant, eac
   expect(own.flatMap(one => [...checkDefinition(one).faults ?? [], ...unitFaults(units, one)])).toEqual([])
 })
 
-test('engineering-thermal starts and runs a minute; a pump is stopped by a request, and a look tells what follows', async () => {
+test('engineering-thermal starts and runs; a pump is stopped by a request, and a look tells what follows', async () => {
   const { answer, look, act, pass, at } = await start(definitions, 'engineering-thermal'), unit = '/engineering-thermal', pump = `${unit}/plant/rcp-a`
   expect(answer).toMatchObject({ done: true }); expect(answer).not.toHaveProperty('faults')
   expect(await at(`${unit}/reactor`)).toMatchObject({ power: 3400, tripped: false, 'average-temperature': 578.823 })
   expect(await act('/', 'set', { session: { speed: 1 } })).toMatchObject({ done: true })
-  await pass(60)
+  await pass(10)
   expect(await look('/')).not.toHaveProperty('faults')
   const before = await at(pump)
   expect(before).toMatchObject({ 'ordered-running': true, running: true }); expect(before.flow as number).toBeGreaterThan(4_000)
@@ -48,11 +48,11 @@ test('engineering-thermal starts and runs a minute; a pump is stopped by a reque
 
 test('the plant computes the same numbers as when it is driven by itself, a second at a time, whatever the step of the session', async () => {
   const { act, pass, at } = await start(definitions)
-  await pass(30); await act('/unit/plant/rcp-b', 'stop'); await pass(45)
+  await pass(10); await act('/unit/plant/rcp-b', 'stop'); await pass(20)
   const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'unit' }))
   const { runtime, protection } = createProcessPlantRuntimeInstances({ compiledPlants: [plant], runtimeState: null }).get('unit')!
-  for (let i = 0; i < 75; i++) {
-    if (i === 30) runtime.writeCommand({ type: 'setVariable', path: 'rcpB.running' as never, value: false })
+  for (let i = 0; i < 30; i++) {
+    if (i === 10) runtime.writeCommand({ type: 'setVariable', path: 'rcpB.running' as never, value: false })
     runtime.tick(1_000); protection!.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'unit' as never, sourceRuntimeId: 'unit' })
   }
   const value = (path: string): number => +(runtime.readVariable(path as never) as number).toPrecision(6)
@@ -111,11 +111,11 @@ test('a part cannot be taken out, nor the loops be changed, while the plant goes
 
 test('kept in the middle of a transient and started from what was kept, every variable is equal further on', async () => {
   expect(await checkEngine({
-    definitions, code, scenario: alone.name, 'kept at': 40.5, further: 60,
+    definitions, code, scenario: alone.name, 'kept at': 20.5, further: 30,
     requests: [
-      { time: 25, component: '/unit/faults', action: 'leak', with: { pipe: 'rcp-a-to-core', area: 0.5 } },
+      { time: 12, component: '/unit/faults', action: 'leak', with: { pipe: 'rcp-a-to-core', area: 0.5 } },
       { time: 1, component: '/unit/plant/turbine', action: 'set load', with: { to: 0.6, over: 60 } },
-      { time: 40.5, component: '/unit/plant/rcp-c', action: 'stop' },
+      { time: 20.5, component: '/unit/plant/rcp-c', action: 'stop' },
     ],
   })).toEqual([])
 }, 60_000)

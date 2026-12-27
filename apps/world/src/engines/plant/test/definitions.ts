@@ -41,6 +41,6 @@ export const start = async (definitions: Awaited<ReturnType<typeof store>>['defi
   const look = (component: string) => session.look('person one', { from: desk, component }) as unknown as Promise<{ done: boolean; seen: { variables: Named<Data>; 'may be requested': string[]; contains: Named<unknown> }; faults?: { component: string; why: string }[] }>
   const act = (component: string, action: string, sent?: Named<Data>, tried?: true) => session.request('person one', { from: desk, component, action, ...(sent && { with: sent }), ...(tried && { tried }) })
   /** Time passes with somebody looking, so that the session does not rest. */
-  const pass = async (seconds: number): Promise<void> => { for (let left = seconds; left > 0; left -= 20) { await session.pass(Math.min(20, left)); await look('/') } }
+  const pass = async (seconds: number): Promise<void> => { for (let left = seconds; left > 0; left -= 20) { await session.pass(Math.min(20, left)); await look(desk) } }
   return { session, answer, look, act, pass, at: async (component: string) => (await look(component)).seen.variables }
 }
