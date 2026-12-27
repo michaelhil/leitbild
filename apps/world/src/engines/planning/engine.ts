@@ -140,8 +140,7 @@ export const planningOver = (begin: () => Solver): EngineCode => async started =
         return { done: true, tells: { ...otherwise(tasks, tasksOf(read, to)), ...(typeof here === 'number' && typeof there === 'number' ? { 'costs more by': here - there } : {}) } }
       }
       case 'explain': {
-        // GOES WITH 4p: the default of "ask", which the definition says.
-        const { held, inputs } = wholeOf(read, name), ask = (sent.ask as Question | undefined) ?? 'what sets the finish'
+        const { held, inputs } = wholeOf(read, name), ask = sent.ask as Question
         if ((ask === 'why it cannot be done') === (variables.is === 'fits')) return no(`${name}: ${variables.is as string}`, variables.is === 'fits' ? 'Ask "what sets the finish" or "why it starts then".' : 'Ask "why it cannot be done".')
         if (ask === 'why it starts then' && sent.task === undefined) return no('"task" says which task is asked about', 'Send "task".')
         return { done: true, tells: { list: await solver.explain({ inputs, held, ask, ...(sent.task === undefined ? {} : { task: oneOf(sent.task as string) }) }) } }
