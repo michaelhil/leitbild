@@ -393,6 +393,19 @@ test('a scenario starts with a link that leads nowhere and a place with nothing 
   refused(await session.look(ONE, { from: '/operator', component: '/flow-a' }), 'role', 'may not see /flow-a')
 })
 
+test('started from a scenario that says the time and the variables a look tells, a session goes on as the one they are from', async () => {
+  const one = await atDesk(), all = async (session: Session) => Promise.all([UNIT, PUMP].map(async name => (await seen(session, name)).variables!))
+  // The flow is on its way from 0 to 40, and between two inner steps of its engine.
+  await one.pass(2.5)
+  const [unit, pump] = await all(one)
+  expect(pump!.flow).toBeGreaterThan(20); expect(pump!.flow).toBeLessThan(30); expect(unit!['left over']).toBeGreaterThan(0)
+  const other = await atDesk([scenario('site/later', { plant: { contains: { unit: { variables: unit, contains: { 'rcp-a': { variables: pump } } } } } },
+    { of: 'site/region', session: { time: 2.5 } })], 'site/later')
+  expect((await other.look(ONE, { from, component: PUMP }) as Done).time).toBe(2.5)
+  expect(await all(other)).toEqual([unit!, pump!])
+  for (const seconds of [0.5, 1, 5]) { await one.pass(seconds); await other.pass(seconds); expect(await all(other)).toEqual(await all(one)) }
+})
+
 test('a definition written again gets the next number, and a definition that is of another says only what differs', async () => {
   const again = { form: 'definition/1', name: 'pwr/pump', means: 'A pump of the plant, mended.',
     parameters: { capacity: { is: 50, limits: [0, 120], means: 'what it moves while it runs' } },
