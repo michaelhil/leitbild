@@ -1,0 +1,4 @@
+/** Vite's way to find code by its name in a folder: what the pages use of it. */
+interface ImportMeta {
+  glob<T>(pattern: string, options: { readonly eager: true; readonly import: string }): Record<string, T>
+}

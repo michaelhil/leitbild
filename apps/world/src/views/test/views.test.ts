@@ -1,0 +1,194 @@
+// The one client and the view as text, on a session in memory with a small ferry: a person and a text sail it, take it over and
+// give it back. And what the client does by itself: it holds a look, applies what differs, opens a broken look again.
+import { expect, test } from 'bun:test'
+import { type Answer, type Done, type Message, type Use, definitionsInMemory } from '@leitbild/scenario'
+import { type Told, type Transport, type Watch, createClient, mineIn, namesIn } from '../client.ts'
+import { allIn, between, laidOver } from '../held.ts'
+import { createTextView } from '../text-view.ts'
+import { onMap, opensFrom } from '../ferry/shown.ts'
+import { lineInWords, timeInWords } from '../visuals.ts'
+import { definitions, sea } from './ferry.ts'
+import { sessionsInMemory } from './in-memory.ts'
+
+const SHIP = '/ferry', BRIDGE = '/ferry/bridge', DESK = '/desk', listed = definitions.map(each => (each as { name: string }).name)
+let names = 0
+const clientOver = (transport: Transport) => createClient({ transport, wait: async () => undefined, newName: () => `name-${++names}` })
+const begin = async () => {
+  const sessions = sessionsInMemory({ definitions: definitionsInMemory(definitions), listed, code: { sea } }), client = clientOver(sessions.of('person one'))
+  const started = await client.start('sea/horten-moss') as Done
+  return { sessions, client, session: client.session(started.session!) }
+}
+const watched = async (session: Awaited<ReturnType<typeof begin>>['session'], from: string, told: (told: Told) => void = () => undefined): Promise<Watch> => {
+  const watch = await session.watch(from, told)
+  if ('done' in watch) throw new Error(watch.why)
+  return watch
+}
+const variable = (watch: Watch, name: string): unknown => watch.components.get(SHIP)?.variables?.[name]
+
+test('a person sails the ferry through the client, takes it over and gives it back', async () => {
+  const { sessions, client, session } = await begin()
+  expect(namesIn(await session.roles())).toEqual([DESK, BRIDGE])
+  expect(await session.watch(BRIDGE, () => undefined)).toMatchObject({ done: false, because: 'role' })
+  await session.request(undefined, DESK, 'take')
+  const told: Told[] = [], desk = await watched(session, DESK, each => told.push(each))
+  expect([...desk.components.keys()].sort()).toEqual(['/', DESK, SHIP, BRIDGE, '/sea'])
+  expect(desk.components.get(SHIP)?.contains).toEqual([BRIDGE])
+  await sessions.pass(60)
+  expect(desk.time).toBe(60)
+  expect(variable(desk, 'does')).toBe('sails')
+  expect(told.at(-1)!.changed).toContain(SHIP)
+  expect(told.at(-1)!.changed).not.toContain(DESK)
+
+  expect(await session.request(DESK, SHIP, 'steer', { course: 180 })).toMatchObject({ done: false, because: 'engine' })
+  await session.request(undefined, BRIDGE, 'take')
+  const bridge = await watched(session, BRIDGE)
+  expect([...bridge.components.keys()]).toEqual([SHIP, BRIDGE])
+  expect(await session.request(BRIDGE, SHIP, 'steer', { course: 180, speed: 6 })).toMatchObject({ done: true })
+  await sessions.pass(120)
+  expect([variable(bridge, 'does'), variable(bridge, 'heading'), variable(bridge, 'speed')]).toEqual(['hand', 180, 6])
+
+  expect(await session.request(BRIDGE, BRIDGE, 'leave')).toMatchObject({ done: true })
+  expect(bridge.is).toBe('over')
+  expect(bridge.components.size).toBe(0)
+  await sessions.pass(120)
+  expect([variable(desk, 'does'), variable(desk, 'speed')]).toEqual(['sails', 12])
+  expect(desk.lines.map(line => `${line.component} ${line.action}`)).toEqual([`${DESK} take`, `${SHIP} steer`, `${BRIDGE} take`, `${SHIP} steer`, `${BRIDGE} leave`])
+  expect((await client.definition(desk.components.get(SHIP)!.of!))?.visuals?.map).toMatchObject({ symbol: 'ship' })
+})
+
+test('a text sails the same ferry: what a page can do, a text can do', async () => {
+  const { sessions } = await begin(), view = createTextView(clientOver(sessions.of('ai ada')), { session: 'try-1' })
+  expect(await view.enter('look')).toContain('You have no role')
+  expect(await view.enter('roles')).toContain(BRIDGE)
+  expect(await view.enter(`take ${BRIDGE}`)).toContain('You have taken /ferry/bridge')
+  expect(await view.enter(`${SHIP}: steer {"course": 90, "speed": 4}`)).toContain('ordered course')
+  await sessions.pass(25)
+  const seen = await view.enter(`look ${SHIP}`)
+  for (const words of ['what it does: hand', 'speed: 4 kn', 'heading: 90°', '/ferry: steer {"course": deg, "speed": kn}', 'contains: bridge']) expect(seen).toContain(words)
+  expect(await view.enter(`${SHIP}: steer {"course": 900}`)).toContain('at most 360')
+  expect(await view.enter('lines')).toContain('steer with {"course":900}, requested by ai ada from /ferry/bridge. Refused: ')
+  expect(await view.enter('lines')).toBe('Nothing since.')
+  expect(await view.enter('look /desk')).toContain('may not see')
+  expect(await view.enter('leave')).toContain('You have left')
+  expect(await view.enter('go north')).toContain('You have no role')
+})
+
+test('a person keeps a session, goes on from what was kept, starts a copy and ends it', async () => {
+  const { sessions, client, session } = await begin(), mine = async () => mineIn(await client.mine()), as = 'agent/one/under way'
+  await session.request(undefined, DESK, 'take')
+  expect(await mine()).toEqual({ sessions: [{ name: 'try-1', scenario: 'sea/horten-moss#1', is: 'running', roles: [DESK] }], kept: [], under: 'agent/one' })
+  const desk = await watched(session, DESK)
+  await sessions.pass(100)
+  const at = variable(desk, 'at'), speed = variable(desk, 'speed')
+  expect(await session.request(DESK, '/', 'keep', { as, means: 'On its way.' })).toMatchObject({ done: true, seen: [{ name: `${as}#1` }] })
+  expect((await mine()).kept).toEqual([{ name: `${as}#1`, means: 'On its way.' }])
+  await sessions.pass(100)
+  expect(variable(desk, 'at')).not.toEqual(at)
+  expect(await session.request(DESK, '/', 'set', { of: `${as}#1` })).toMatchObject({ done: true })
+  expect([desk.is, desk.time, variable(desk, 'speed')]).toEqual(['open', 100, speed])
+
+  const copy = await client.start(`${as}#1`) as Done
+  expect((await mine()).sessions.map(each => [each.name, each.roles])).toEqual([['try-1', [DESK]], [copy.session!, []]])
+  expect(await session.request(undefined, '/', 'end')).toMatchObject({ done: true })
+  await sessions.pass(5)
+  expect(desk.is).toBe('over')
+  expect((await mine()).sessions.map(each => each.name)).toEqual([copy.session!])
+})
+
+test('a mark follows a label, and the map opens where a parameter of the role says', async () => {
+  const { client, session } = await begin()
+  await session.request(undefined, DESK, 'take')
+  const all = (await watched(session, DESK)).components, ship = all.get(SHIP)!, desk = all.get(DESK)!, [of, role] = [await client.definition(ship.of!), await client.definition(desk.of!)]
+  expect(onMap(all, new Map([[ship.of!, of!]]))).toMatchObject([{ name: SHIP, follows: { label: 'The Horten ferry', heading: 84 } }])
+  expect(opensFrom(desk, role)).toEqual({ lon: 10.571, lat: 59.415, up: 24000 })
+})
+
+test('what an answer says that differs is laid over what is held', () => {
+  const before: Use = { of: 'a/plant#1', contains: { a: { of: 'a/pump#1', parameters: { load: 1, of: 2 }, variables: { flow: 1, on: true }, connected: ['b'] }, b: { of: 'a/bus#1' } } }
+  const now = laidOver(before, { contains: { a: { variables: { flow: 2 }, parameters: { load: null } }, b: null, c: { of: 'a/bus#1' } } })
+  expect(now).toEqual({ of: 'a/plant#1', contains: { a: { of: 'a/pump#1', parameters: { of: 2 }, variables: { flow: 2, on: true }, connected: ['b'] }, c: { of: 'a/bus#1' } } })
+  expect(between(allIn('/', before), allIn('/', now))).toEqual({ came: ['/c'], went: ['/b'], changed: ['/', '/a'] })
+  expect(laidOver(before, { contains: { a: { of: 'a/bus#1', variables: { powered: true } } } }).contains!.a).toEqual({ of: 'a/bus#1', variables: { powered: true } })
+  expect(laidOver(before, {}).contains).toEqual(before.contains)
+})
+
+/** A way to the server by hand: what is sent is held, and each open look is told or broken by the test. */
+const byHand = (answers: (message: Message) => Answer | Error) => {
+  const sent: Message[] = [], open: { readonly look: Message; readonly again: Message[]; readonly told: (answer: Answer) => void; readonly broken: (why: string) => void; closed: boolean }[] = []
+  const transport: Transport = {
+    send: async message => { sent.push(message); const answer = answers(message); if (answer instanceof Error) throw answer; return answer },
+    open: (look, told, broken) => { const one = { look, again: [] as Message[], told, broken, closed: false }; open.push(one); return { send: message => { one.again.push(message) }, close: () => { one.closed = true } } },
+  }
+  return { sent, open, client: clientOver(transport) }
+}
+const settle = (): Promise<void> => new Promise(done => setTimeout(done, 0))
+
+test('a broken look is opened again from the last line, and the view is told what came meanwhile', async () => {
+  const { open, client } = byHand(() => ({ done: true, seen: [{ name: '/a' }, { name: '/a/b' }], n: 1, time: 0 })), told: Told[] = []
+  const watching = client.session('s').watch('/desk', each => told.push(each))
+  await settle()
+  expect(open.map(({ look }) => look)).toEqual([{ do: 'look', session: 's', from: '/desk', component: '/a', open: true }])
+  open[0]!.told({ done: true, seen: { name: '/a', contains: { b: { of: 'x/y#1' } } }, n: 4, time: 2 })
+  const watch = await watching as Watch
+  open[0]!.broken('lost')
+  expect([watch.is, watch.why, watch.components.size]).toEqual(['broken', 'lost', 2])
+  await settle()
+  expect(open[1]!.look).toMatchObject({ component: '/a', open: true, since: 4 })
+  open[1]!.told({ done: true, seen: { name: '/a', contains: { c: { of: 'x/y#1' } } }, written: [{ n: 5, time: 3, component: '/a', variables: { on: true } }], n: 5, time: 3 })
+  expect([watch.is, watch.why, watch.time]).toEqual(['open', undefined, 3])
+  expect(told.at(-1)).toMatchObject({ came: ['/a/c'], went: ['/a/b'], written: [{ n: 5 }] })
+  open[1]!.told({ done: false, why: 'The role is gone.', instead: 'Take it again.', because: 'role' })
+  expect([watch.is, watch.why, open[1]!.closed, watch.components.size]).toEqual(['over', 'The role is gone.', true, 0])
+})
+
+test('a first answer in several is told once, whole, and nothing is sent for the rest', async () => {
+  const { sent, open, client } = byHand(() => ({ done: true, seen: [{ name: '/a' }], n: 1, time: 0 })), told: Told[] = []
+  const watching = client.session('s').watch('/desk', each => told.push(each))
+  await settle()
+  open[0]!.told({ done: true, seen: { name: '/a', contains: { b: { of: 'x/y#1' } } }, written: [{ n: 2, time: 0, component: '/a', variables: { on: true } }], n: 3, time: 1, cut: { after: 'b' } })
+  expect(told).toEqual([])
+  open[0]!.told({ done: true, seen: { name: '/a', contains: { c: { of: 'x/y#1' } } }, written: [{ n: 3, time: 1, component: '/a', variables: { on: false } }], n: 3, time: 1 })
+  expect(told).toMatchObject([{ came: ['/a', '/a/b', '/a/c'], written: [{ n: 2 }, { n: 3 }] }])
+  expect([...(await watching as Watch).components.keys()]).toEqual(['/a', '/a/b', '/a/c'])
+  expect(sent.length).toBe(1)
+})
+
+test('a request that did not get through is sent again under its name; requests go in the order given', async () => {
+  let fails = 1
+  const { sent, client } = byHand(() => (fails-- > 0 ? new Error('no way') : { done: true, told: 'Done.' })), session = client.session('s')
+  const both = await Promise.all([session.request('/r', '/a', 'stop'), session.request('/r', '/a', 'start')])
+  expect(both.every(answer => answer.done)).toBe(true)
+  expect(sent.map(message => (message as { action: string }).action)).toEqual(['stop', 'stop', 'start'])
+  expect((sent[0] as { once: string }).once).toBe((sent[1] as { once: string }).once)
+  fails = 9
+  expect(await session.request('/r', '/a', 'stop')).toMatchObject({ done: false, because: 'server' })
+})
+
+test('a request that is held follows what is sent under one name, and is not taken up again by itself', async () => {
+  const { open, client } = byHand(() => new Error('not asked')), told: Answer[] = []
+  const held = client.session('s').hold('/r', '/a', 'steer', { course: 10 }, answer => told.push(answer))
+  held.change({ course: 20 })
+  expect(open[0]!.look).toMatchObject({ do: 'request', open: true, with: { course: 10 } })
+  expect(open[0]!.again).toEqual([{ ...open[0]!.look, with: { course: 20 } } as Message])
+  open[0]!.broken('lost')
+  await settle()
+  expect([open.length, told[0]]).toMatchObject([1, { done: false, because: 'server' }])
+  held.close()
+  expect(open[0]!.closed).toBe(true)
+})
+
+test('a list that was cut is asked for to its end, and a definition is told with what it is of', async () => {
+  const { client } = byHand(message => {
+    if (message.do !== 'look at definitions') throw new Error('not asked')
+    if (message.name === undefined) return message.after === undefined ? { done: true, seen: [{ name: 'a' }], cut: { after: 'a' } } : { done: true, seen: [{ name: 'b' }] }
+    if (message.name === 'x/base') return { done: true, seen: { form: 'definition/1', name: 'x/base#2', means: 'Base.', variables: { on: { is: true, means: 'whether it is on' } }, visuals: { map: { symbol: 'ship' } } } }
+    return { done: true, seen: { form: 'definition/1', name: 'x/own#1', means: 'Own.', of: 'x/base', visuals: { text: {} } } }
+  })
+  expect(namesIn(await client.definitions())).toEqual(['a', 'b'])
+  expect(await client.definition('x/own#1')).toMatchObject({ name: 'x/own#1', means: 'Own.', variables: { on: { is: true } }, visuals: { map: { symbol: 'ship' }, text: {} } })
+})
+
+test('words for the time and for a line', () => {
+  expect([timeInWords(3725), timeInWords(60, '2026-06-15T08:00:00Z'), timeInWords(0, '2027-01-12T00:30:00+01:00')]).toEqual(['01:02:05', '08:01:00', '00:30:00'])
+  expect(lineInWords({ n: 1, time: 0, component: '/a', variables: { flow: 12, on: true } })).toBe('/a: flow 12, on yes')
+})

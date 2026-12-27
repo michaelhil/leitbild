@@ -1,0 +1,247 @@
+// The one client for views (108): look at definitions, start, look, request, and the look that stays open. Every view reaches a
+// session through this and through nothing else. It decides nothing: it sends the four messages, holds what the roles may see as
+// the one form, and tells the view what came, went and changed (107).
+//
+// It reaches the server through a port, so that a test runs it on a session in memory. It makes no time and no names itself.
+
+import type { Answer, AnswerFault, Data, Definition, Done, Line, Listed, LookMessage, Message, Named, Refused, RequestMessage, Seen, Use } from '@leitbild/scenario'
+import { type Changes, type Held, allIn, between, laidOver } from './held.ts'
+
+/** What stays open, until it is closed. */
+export type Open = { send(message: RequestMessage): void; close(): void }
+/** How messages reach the server of the sessions. */
+export type Transport = {
+  /** One message, and its answer. It fails where the message or the answer did not get through: a refusal is an answer. */
+  send(message: Message): Promise<Answer>
+  /** What stays open, a look or a request: `told` is given the first answer and each one after it (92). `broken` is called once, where
+   *  the way to the server is lost; after `close` neither is. A request that stays open is sent again with `send`, with other data. */
+  open(message: LookMessage | RequestMessage, told: (answer: Answer) => void, broken: (why: string) => void): Open
+}
+export type Given = {
+  readonly transport: Transport
+  /** Waits so many real seconds: before a message is sent again, and before a broken look is opened again. */
+  readonly wait: (seconds: number) => Promise<void>
+  /** A new name of one part for a request, so that it is carried out once however often it is sent (104). */
+  readonly newName: () => string
+}
+
+/** What a look that stays open has told since the view was last told. */
+export type Told = Changes & { readonly written: readonly Line[] }
+/** What a role sees, held as it is now. */
+export type Watch = {
+  readonly from: string
+  /** `broken`: the way to the server is lost, what is held is what was last told, and the look is opened again by itself.
+   *  `over`: the role is no longer the agent's, or the session has ended; `why` is the refusal that said so. */
+  readonly is: 'open' | 'broken' | 'over'
+  readonly why?: string
+  /** The session's time and the number of its last line, as last told. */
+  readonly time: number
+  readonly n: number
+  readonly components: ReadonlyMap<string, Held>
+  /** What was written down, in the order of the numbers, as far as this role was told: the newest `HOLDS` lines. */
+  readonly lines: readonly Line[]
+  /** What the looks say is wrong: links that lead nowhere, engines that stand. */
+  readonly faults: readonly AnswerFault[]
+  close(): void
+}
+/** `tried`: answered as it would be, and nothing is changed (103). With no `once` the request gets a name of its own. */
+export type RequestMore = { readonly tried?: true; readonly once?: string }
+/** A request that stays open (105): the engine follows what is sent until it is closed, or until the way to the server is lost. */
+export type HeldRequest = { change(sent: Named<Data>): void; close(): void }
+/** One session, as a view reaches it. */
+export type InSession = {
+  readonly name: string
+  /** The roles of the session, and who may take each (86). */
+  roles(): Promise<Answer>
+  /** One look, answered once (90). */
+  look(from: string, more?: Pick<LookMessage, 'component' | 'word' | 'since' | 'as' | 'after'>): Promise<Answer>
+  /** Holds open what the role sees. `told` is called with each change, and with none of them where only the time or `is` is otherwise. */
+  watch(from: string, told: (told: Told) => void): Promise<Watch | Refused>
+  /** Requests an action of a component, from a role or, for take, leave and end, with none. Requests are sent in the order given. */
+  request(from: string | undefined, component: string, action: string, sent?: Named<Data>, more?: RequestMore): Promise<Answer>
+  /** Requests an action that stays open; `told` is given each answer to it. */
+  hold(from: string, component: string, action: string, sent: Named<Data>, told: (answer: Answer) => void): HeldRequest
+}
+export type Client = {
+  /** What is filed under a name, or has a word: every definition or part of a name, also where the answers were cut. */
+  definitions(look?: { readonly name?: string; readonly word?: string }): Promise<Answer>
+  /** One definition with everything of the definitions it is of (7). Undefined: not there, or not for this agent. */
+  definition(name: string): Promise<Definition | undefined>
+  /** Starts a session (89). The answer says its name. */
+  start(scenario: string): Promise<Answer>
+  /** The sessions of this agent, and what it kept (87). */
+  mine(): Promise<Answer>
+  session(name: string): InSession
+}
+
+/** So many lines a watch holds; a look at a log, or with `since`, tells older ones. */
+export const HOLDS = 1000
+/** A message that did not get through is sent so many times in all. */
+const SENDS = 3
+/** The longest wait before a broken look is opened again, in real seconds. */
+const LONGEST = 30
+const NONE: Told = { came: [], went: [], changed: [], written: [] }
+const inside = (name: string, place: string): boolean => place === '/' || name === place || name.startsWith(`${place}/`)
+const words = (failure: unknown): string => (failure instanceof Error ? failure.message : String(failure))
+/** The one component a look told, and undefined where it was refused or told a list. */
+export const seenIn = (answer: Answer): Seen | undefined =>
+  answer.done && typeof answer.seen === 'object' && !Array.isArray(answer.seen) && !('form' in answer.seen) ? answer.seen as Seen : undefined
+/** Of a list of data that each say `name`: the names. */
+export const namesIn = (answer: Answer): string[] =>
+  answer.done && Array.isArray(answer.seen) ? answer.seen.flatMap(each => (typeof each.name === 'string' ? [each.name] : [])) : []
+
+export const createClient = ({ transport, wait, newName }: Given): Client => {
+  /** Sends a message, and again where it did not get through. A look changes nothing, and a request says `once`. */
+  const send = async (message: Message, times = SENDS): Promise<Answer> => {
+    try { return await transport.send(message) }
+    catch (failure) {
+      // It was not answered, so this is the client's own word; `because` says that it may be sent again (forms 11).
+      if (times <= 1) return { done: false, because: 'server', why: `The server was not reached: ${words(failure)}`, instead: 'Send it again when the server can be reached.' }
+      await wait(SENDS - times + 1)
+      return send(message, times - 1)
+    }
+  }
+  /** A look that gives a list, sent on until nothing is cut. */
+  const whole = async <M extends Message & { readonly after?: string }>(message: M): Promise<Answer> => {
+    const answer = await send(message)
+    if (!answer.done || answer.cut === undefined || !Array.isArray(answer.seen)) return answer
+    const rest = await whole({ ...message, after: answer.cut.after })
+    if (!rest.done || !Array.isArray(rest.seen)) return rest
+    const { cut: _, ...all } = answer
+    return { ...all, seen: [...answer.seen, ...rest.seen] }
+  }
+
+  // A definition with its number is never written again (8), so it is asked for once.
+  const known = new Map<string, Promise<Definition | undefined>>()
+  const readDefinition = async (name: string): Promise<Definition | undefined> => {
+    const answer = await send({ do: 'look at definitions', name })
+    if (!answer.done) { if (answer.because === 'server') known.delete(name); return undefined }
+    const said = answer.seen as Definition | readonly unknown[] | undefined
+    if (said === undefined || Array.isArray(said) || !('form' in said)) return undefined
+    const own = said as Definition, base = own.of === undefined ? undefined : await definition(own.of)
+    if (base === undefined) return own
+    const both = (list: 'properties' | 'parameters' | 'variables' | 'actions' | 'visuals'): object => (base[list] || own[list] ? { [list]: { ...base[list], ...own[list] } } : {})
+    return { ...base, ...own, ...both('properties'), ...both('parameters'), ...both('variables'), ...both('actions'), ...both('visuals') }
+  }
+  const definition = (name: string): Promise<Definition | undefined> => {
+    if (!name.includes('#')) return readDefinition(name)
+    const has = known.get(name) ?? readDefinition(name)
+    known.set(name, has)
+    return has
+  }
+
+  const session = (name: string): InSession => {
+    let last: Promise<unknown> = Promise.resolve()
+
+    const watch: InSession['watch'] = async (from, told) => {
+      const first = await whole({ do: 'look', session: name, from })
+      if (!first.done) return first
+      // A look that stays open is of one component (forms 10): here one for each place the role sees, but none inside another.
+      const sees = namesIn(first), places = sees.filter((place, i) => sees.indexOf(place) === i && !sees.some(other => other !== place && inside(place, other)))
+      type Place = { readonly name: string; use?: Use; is: Watch['is']; why?: string; faults: readonly AnswerFault[]; close: () => void }
+      const all: Place[] = places.map(place => ({ name: place, is: 'open', faults: [], close: () => undefined }))
+      const held = { time: first.time ?? 0, n: first.n ?? 0, components: new Map<string, Held>() as ReadonlyMap<string, Held>, lines: [] as readonly Line[], closed: false }
+
+      const tell = (written: readonly Line[]): void => {
+        const now = new Map<string, Held>()
+        for (const place of all) if (place.use !== undefined) allIn(place.name, place.use, now)
+        const changes = between(held.components, now)
+        held.components = now
+        told({ ...NONE, ...changes, written })
+      }
+      /** Holds lines it has not yet, and gives those. */
+      const writes = (lines: readonly Line[] = []): readonly Line[] => {
+        const has = new Set(held.lines.map(line => line.n)), written = lines.filter(line => !has.has(line.n))
+        if (written.length > 0) held.lines = [...held.lines, ...written].sort((a, b) => a.n - b.n).slice(-HOLDS)
+        return written
+      }
+      const open = (place: Place, tries: number, opened: () => void): void => {
+        let first = true, came: readonly Line[] = []
+        place.is = 'open'
+        const broken = (why: string): void => {
+          if (held.closed || place.is !== 'open') return
+          place.is = 'broken', place.why = why
+          tell([])
+          opened()
+          void wait(Math.min(LONGEST, 2 ** tries)).then(() => { if (!held.closed) open(place, tries + 1, opened) })
+        }
+        const { close } = transport.open({ do: 'look', session: name, from, component: place.name, open: true, ...(place.use === undefined ? {} : { since: held.n }) }, answer => {
+          if (held.closed || place.is !== 'open') return
+          if (!answer.done) {
+            place.close()
+            // The server could not now, and may later (forms 11). Any other refusal ends the look.
+            if (answer.because === 'server') return broken(answer.why)
+            place.is = 'over', place.why = answer.why
+            delete place.use
+            tell([])
+            return opened()
+          }
+          // The first answer is whole, also after a break; each one after it says what differs (forms 11).
+          if (answer.seen !== undefined) { const { name: _, ...said } = answer.seen as Seen; place.use = laidOver(first ? undefined : place.use, said) }
+          first = false, tries = 0, delete place.why
+          held.time = answer.time ?? held.time, held.n = Math.max(held.n, answer.n ?? 0), place.faults = answer.faults ?? place.faults
+          came = [...came, ...writes(answer.written)]
+          // An answer too long for one comes in several, each but the last with `cut`: the view is told when all of it is here (forms 11).
+          if (answer.cut !== undefined) return
+          tell(came)
+          came = []
+          opened()
+        }, broken)
+        place.close = close
+        if (held.closed || place.is !== 'open') place.close()
+      }
+      await Promise.all(all.map(place => new Promise<void>(opened => open(place, 0, opened))))
+
+      const oneIs = (is: Watch['is']): Place | undefined => all.find(place => place.is === is)
+      // With several places the watch is over when each of them is: a role whose list lost one place still sees the others.
+      const now = (): Watch['is'] => (all.every(place => place.is === 'over') ? 'over' : oneIs('broken') ? 'broken' : 'open')
+      return {
+        from,
+        get is() { return now() },
+        get why() { return now() === 'open' ? undefined : oneIs(now())?.why },
+        get time() { return held.time }, get n() { return held.n }, get components() { return held.components }, get lines() { return held.lines },
+        get faults() { return all.flatMap(place => place.faults) },
+        close: () => { held.closed = true; for (const place of all) place.close() },
+      } as Watch
+    }
+
+    const hold: InSession['hold'] = (from, component, action, sent, told) => {
+      const message = (data: Named<Data>): RequestMessage => ({ do: 'request', session: name, from, component, action, with: data, once, open: true }), once = newName()
+      // It is not opened again by itself: what was held would come back when nobody holds it any more.
+      const { send, close } = transport.open(message(sent), told, why => told({ done: false, because: 'server', why: `It is not held any more: ${why}`, instead: 'Look at what is so now, and request it again.' }))
+      return { change: data => send(message(data)), close }
+    }
+
+    return {
+      name, watch, hold,
+      roles: () => whole({ do: 'look', session: name }),
+      look: (from, more = {}) => {
+        const message: LookMessage = { do: 'look', session: name, from, ...more }
+        return more.component === undefined ? whole(message) : send(message)
+      },
+      request: (from, component, action, sent, more = {}) => {
+        const next = last.then(() => send({
+          do: 'request', session: name, component, action, once: newName(),
+          ...(from === undefined ? {} : { from }), ...(sent === undefined ? {} : { with: sent }), ...more,
+        }))
+        last = next
+        return next
+      },
+    }
+  }
+
+  return { definition, session, start: scenario => send({ do: 'start', scenario }, 1), mine: () => whole({ do: 'look' }), definitions: (look = {}) => whole({ do: 'look at definitions', ...look }) }
+}
+
+/** The answer to `mine`, taken apart: the sessions with the roles the agent has in each, what it kept, and the name it keeps under. */
+export type Mine = { readonly sessions: readonly Listed[]; readonly kept: readonly { readonly name: string; readonly means: string }[]; readonly under?: string }
+export const mineIn = (answer: Answer): Mine => {
+  const all = answer.done && Array.isArray(answer.seen) ? answer.seen as readonly (Listed | { readonly name: string; readonly means: string })[] : []
+  return {
+    sessions: all.filter(each => 'is' in each), kept: all.filter(each => 'means' in each),
+    ...(answer.done && answer['keeps under'] !== undefined ? { under: answer['keeps under'] } : {}),
+  }
+}
+
+/** What an answer says to whoever reads. */
+export const saidBy = (answer: Answer): string => (answer.done ? ((answer as Done).told ?? 'Done.') : `${answer.why} ${answer.instead}`)

@@ -1,0 +1,23 @@
+:root {
+  color-scheme: light;
+  --ground: #eef1f4; --panel: #ffffff; --text: #17202a; --quiet: #5d6878; --edge: #d7dce3; --accent: #1d66d2; --wrong: #c7352b;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark; --ground: #0e1521; --panel: #111b2a; --text: #e7edf5; --quiet: #9aa8ba; --edge: #2c3a4d; --accent: #6aa8ff; --wrong: #ff6b61; }
+}
+body { margin: 0; background: var(--ground); color: var(--text); font-size: 14px; }
+button, input, select { min-height: 36px; box-sizing: border-box; padding: 4px 12px; border: 1px solid var(--edge); border-radius: 5px; background: var(--panel); color: var(--text); font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .55; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+.quiet { color: var(--quiet); }
+.wrong { color: var(--wrong); }
+/* What the drawings put on the map. */
+.mark { --mark: #475467; position: relative; display: grid; place-items: center; width: 34px; height: 34px; min-height: 0; padding: 0; border: 2px solid #fff; border-radius: 50%; background: var(--mark); color: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / .4); }
+.mark svg { width: 20px; height: 20px; }
+.mark span, .berth { font-size: 12px; font-weight: 600; color: #17202a; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; white-space: nowrap; }
+.mark span { position: absolute; bottom: 36px; }
+.mark i { position: absolute; inset: -14px; pointer-events: none; }
+.mark i::before { content: ''; position: absolute; left: 50%; top: 0; translate: -50% 0; border: 6px solid transparent; border-top: 0; border-bottom: 9px solid var(--mark); }
