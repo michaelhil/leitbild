@@ -154,7 +154,7 @@ test('an area that no file of roads has: the engine stands and says so', async (
 test('what it tells is rounded: a place to the centimetre, a heading to a tenth, a speed to a hundredth; what it computes on is not', async () => {
   const from = definitions(scenario({ van: VAN })), { session, look } = await start(from), digits = (x: number): number => String(x).split('.')[1]?.length ?? 0
   await session.pass(20)
-  const told = Object.entries((await look('/traffic'))!.contains!).flatMap(([name, { variables }]) => (variables?.at ? [{ name, ...variables as { at: { lon: number; lat: number; turn: number }; heading: number; speed: number } }] : []))
+  const told = Object.entries((await look('/traffic'))!.contains!).flatMap(([name, inner]) => (inner?.variables?.at ? [{ name, ...inner.variables as unknown as { at: { lon: number; lat: number; turn: number }; heading: number; speed: number } }] : []))
   await session.write()
   const kept = (await from.read((await from.find(`session/${session.name}`))!))!.contains!.traffic!.variables!.drive as unknown as { readonly law: { readonly cars: readonly { readonly id: string; readonly x: number; readonly y: number; readonly h: number; readonly v: number }[] } }
   expect(told.length).toBeGreaterThan(5); expect(kept.law.cars.length).toBe(told.length)
