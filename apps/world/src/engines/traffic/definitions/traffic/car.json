@@ -8,6 +8,7 @@
   },
   "visuals": {
     "map": { "symbol": "car", "colour": "#5b6472", "shows": { "heading": "heading" } },
+    "3d": { "size": [ 4.5, 1.8, 1.5 ], "colour": "#5b6472", "steps": 0.1 },
     "text": { "shows": { "speed": "speed", "heading": "heading" } }
   }
 }
