@@ -3,7 +3,7 @@
 
 import { type Named, saidOf, tidy } from './data.ts'
 import { type Definitions, namesIn, naming } from './definitions.ts'
-import { type Definition, type Use, checkDefinition } from './form.ts'
+import { type Definition, type Use, checkDefinition, usedTwice } from './form.ts'
 import type { Agent } from './given.ts'
 import { plainName, readAgent } from './names.ts'
 
@@ -81,11 +81,9 @@ export const readerOf = (definitions: Definitions, session: string): Reader => {
     if (baseSaid === undefined) return `there is no definition ${said.of}, and ${own} is of it`
     const base = await make(baseSaid, [...chain, own])
     if (typeof base === 'string') return base
-    const below = base.definition, more = (['variables', 'actions'] as const).flatMap(list =>
-      Object.keys(said[list] ?? {}).filter(name => saidOf(below[list] as Named<unknown> | undefined, name) === undefined))
-    if (more.length > 0)
-      return `the definition ${own} is of ${plainName(below.name)} and has the same variables and actions: it cannot add ${more.join(', ')}`
-    return { ofs: [own, ...base.ofs], all: [said, ...base.all], definition: definitionOver(below, said) }
+    const definition = definitionOver(base.definition, said), twice = usedTwice(definition).map(([, name]) => name)
+    if (twice.length > 0) return `the definition ${own}, with what it has of ${plainName(base.definition.name)}, uses a name twice: ${twice.join(', ')}`
+    return { ofs: [own, ...base.ofs], all: [said, ...base.all], definition }
   }
   return {
     read, numbered,

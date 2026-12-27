@@ -42,7 +42,7 @@ test('start answers with the name of the session and what a look at "/" says', a
 test('with no role an agent sees the roles of the session, and who may take each', async () => {
   const { session } = await start()
   expect(done(await session.look(TWO)).seen).toEqual([
-    { name: '/instructor', of: 'site/instructor#1', role: { for: ['person', 'ai'] } }, { name: '/guest', of: 'site/guest#1', role: { for: ['ai'] } },
+    { name: '/instructor', of: 'site/instructor#1', role: { for: ['person', 'ai'] }, 'may be changed': ['take'] }, { name: '/guest', of: 'site/guest#1', role: { for: ['ai'] } },
     { name: '/owner', of: 'site/owner#1', role: { for: ['whoever started'] } },
   ])
   refused(await session.look(TWO, { from }), 'role', 'You have not taken the role /instructor')
@@ -370,8 +370,8 @@ test('a scenario that cannot start is refused with every fault at once', async (
   const circle = [{ form: 'definition/1', name: 'a/one', means: 'm', of: 'a/two' }, { form: 'definition/1', name: 'a/two', means: 'm', of: 'a/one' }]
   refused((await start(circle, 'a/one')).answer, 'name', 'the definition a/one is of itself')
   const adds = [{ form: 'definition/1', name: 'pwr/big pump', means: 'A larger pump.', of: 'pwr/pump',
-    variables: { heat: { is: 0, means: 'how warm it is' } } }, scenario('site/big', { p: { of: 'pwr/big pump' } })]
-  refused((await start(adds, 'site/big')).answer, 'name', 'has the same variables and actions: it cannot add heat')
+    variables: { capacity: { is: 0, means: 'how warm it is' } } }, scenario('site/big', { p: { of: 'pwr/big pump' } })]
+  refused((await start(adds, 'site/big')).answer, 'name', 'the definition pwr/big pump, with what it has of pwr/pump, uses a name twice: capacity')
   expect((await startSession({ definitions: definitionsInMemory(definitions), name: 'Try 1', by: ONE,
     scenario: 'site/region' })).answer).toMatchObject({ done: false, because: 'name' })
 })

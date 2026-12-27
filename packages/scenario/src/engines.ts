@@ -17,25 +17,34 @@ import { whereOf } from './where.ts'
 
 export const byName = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0)
 
-/** What an engine may read (29): itself, the scenario it is in, what is connected to what it moves, what a role it has taken sees. */
+/** Parameters with full names, once for as long as they are the same: an engine may compare them. */
+const inFull = new WeakMap<Named<Data>, Named<Data>>()
+const parametersOf = ({ name, definition, parameters }: InCopy): Named<Data> => {
+  const found = inFull.get(parameters) ?? fullNames(definition.parameters, parameters, scenarioOf(name) ?? '/')
+  inFull.set(parameters, found)
+  return found
+}
+/** What an engine may read (29): itself, the scenario it is in, what is connected to it and to what it moves, what a role it has taken sees. */
 export const readFor = (on: Inside, engine: string): Read => {
   const { copy } = on, near = nearIn(copy), around = scenarioOf(engine) ?? '/', own = copy.get(engine)!, moves = near.moves.get(engine) ?? []
   const roles = near.roles.filter(name => hasTaken(`engine ${engine}`, copy.get(name))), rights = roles.map(name => rightsOf(copy.get(name)))
   let connected: Set<string> | undefined
   const mayRead = (name: string): boolean => name === engine || isIn(name, around) || rights.some(role => role.sees(name))
-    || (connected ??= new Set(moves.flatMap(moved => near.connected.get(moved) ?? []))).has(name)
+    || (connected ??= new Set([engine, ...moves].flatMap(moved => near.connected.get(moved) ?? []))).has(name)
   const read = new Map<string, ReadComponent>()
   return {
-    engine, moves, roles, computedTo: own.engine!['computed to'],
+    engine, moves, roles, computedTo: own.engine!['computed to'], files: own.engine!.files.map(one => one.file),
+    ...(on.says.date === undefined ? {} : { date: on.says.date }),
     component: name => {
       const found = read.get(name), here = found ?? !mayRead(name) ? undefined : copy.get(name)
       if (here === undefined) return found
       const { definition } = here, where = whereOf(copy, name)
       const one: ReadComponent = {
-        of: here.of, ofs: here.ofs, variables: variablesOf(copy, here), connected: near.connected.get(name) ?? [], contains: directlyIn(here),
+        of: here.of, ofs: here.ofs, variables: variablesOf(copy, here, name === engine || near.movedBy.get(name) === engine),
+        connected: near.connected.get(name) ?? [], contains: directlyIn(here),
         properties: Object.fromEntries(Object.entries(definition.properties ?? {}).flatMap(([property, spec]) =>
           (spec.is === undefined ? [] : [[property, spec.is]]))),
-        parameters: fullNames(definition.parameters, here.parameters, scenarioOf(name) ?? '/'), actions: Object.keys(definition.actions ?? {}),
+        parameters: parametersOf(here), actions: Object.keys(definition.actions ?? {}),
         ...(here.at ? { at: here.at } : {}), ...(where ? { where } : {}), ...(here.role ? { taken: here.role['taken by'].length > 0 } : {}),
       }
       read.set(name, one)
@@ -185,8 +194,9 @@ export const round = async (on: Inside, to: number, which: 'all' | 'once more' |
     if (runs === undefined || (which === 'started' && copy.get(name)!.engine!.left)) return false
     return which !== 'once more' || (runs.reads && runs.told < on.count && readFor(on, name).requested.length > 0)
   })
+  on.isComputing = true, on.looks?.()
   const all = await Promise.all(names.map(name => computeOnce(on, name, to)))
-  on.time = to
+  on.isComputing = false, on.time = to
   for (const [i, name] of names.entries()) {
     if (copy.get(name)?.runs === undefined) continue
     const journal = copy.begin(), waits = on.later.length, gave = all[i]!, why = isRefusal(gave) ? gave.why : await give(on, name, gave)

@@ -54,12 +54,16 @@ export const startSession = async (given: Given): Promise<Started> => {
     last = now.catch(() => undefined)
     return now
   }
+  /** Looks that are not held open wait for the requests their agent sent before them, and for no engine that computes (92). */
+  const looks = new Set<() => void>(), requests = new Set<Who>()
+  const withLooks = (now: Inside): Inside => { now.looks = () => { for (const answers of [...looks]) answers() }; return now }
+  withLooks(first)
   const allEngines = async (now: Inside): Promise<void> => end(now, nearIn(now.copy).engines.flatMap(engine => now.copy.get(engine)!.runs ?? []))
   const goOn = async (): Promise<Inside | Refused> => {
     if (on !== undefined) return on
     const again = await insideOf({ ...given, scenario: `session/${name}` }, by)
     if ('done' in again) return again
-    on = again, is = 'running', written = undefined
+    on = withLooks(again), is = 'running', written = undefined
     await startEngines(again)
     return again
   }
@@ -105,6 +109,7 @@ export const startSession = async (given: Given): Promise<Started> => {
     on = undefined, is = 'ended'
   }
 
+  const inside = async (): Promise<Inside | Refused> => (is === 'ended' ? ENDED(name) : goOn())
   const send = async (agent: Agent, x: unknown, told?: Told, until?: AbortSignal): Promise<Answer> => {
     const not = right(agent), who = whoOf(agent)
     if (not !== undefined) return no('server', not, 'Whoever lets an agent in says its sort and its name.')
@@ -120,14 +125,29 @@ export const startSession = async (given: Given): Promise<Started> => {
         'Send what names no session, or another, to whoever holds the sessions.')
     /** Whoever let the agent in says it is gone: what it holds open ends, and nothing else does. */
     const whenGone = (does: () => void): void => until?.addEventListener('abort', () => void inTurn(async () => does()), { once: true })
-    return inTurn(async () => {
-      if (is === 'ended') return ENDED(name)
-      const now = await goOn()
+    if (sent.do === 'look' && sent.open !== true) {
+      const { do: _do, session: _session, open: _open, ...rest } = sent, before = [...requests].filter(one => one.agent === who.agent)
+      const looked = (now: Inside): Answer => { comes(now, sent.from, who.agent); return look(now, who.agent, rest) }
+      return new Promise((tell, fail) => {
+        const now = (): void => {
+          if (on?.isComputing && !before.some(one => requests.has(one))) looks.delete(now), tell(copyOf(looked(on)))
+        }
+        looks.add(now), now()
+        if (looks.has(now)) inTurn(async () => {
+          if (!looks.delete(now)) return
+          const it = await inside()
+          tell(copyOf('done' in it ? it : looked(it)))
+        }).catch(fail)
+      })
+    }
+    const mine = { ...who }
+    if (sent.do === 'request') requests.add(mine)
+    const gives = inTurn<Answer>(async () => {
+      const now = await inside()
       if ('done' in now) return now
       if (sent.do === 'look') {
-        const { do: _do, session: _session, open, ...rest } = sent
+        const { do: _do, session: _session, open: _open, ...rest } = sent
         comes(now, sent.from, who.agent)
-        if (open !== true) return look(now, who.agent, rest)
         const before = new Set(now.openLooks), answer = openLook(now, who, rest, tells, until)
         for (const one of now.openLooks) if (!before.has(one)) whenGone(() => void on?.openLooks.delete(one))
         // What did not fit in the first answer is sent once that was given.
@@ -148,7 +168,9 @@ export const startSession = async (given: Given): Promise<Started> => {
       const was = now.openRequests.has(key), answer = await carryOpen(now, who, rest, until)
       if (!was && now.openRequests.has(key)) whenGone(() => { if (on !== undefined) endRequest(on, key) })
       return answer
-    })
+    }), gone = (): void => void requests.delete(mine)
+    void gives.then(gone, gone)
+    return gives
   }
 
   /** Lets go every agent that did not come from a role for as long as the role says (53). An open look counts as one that comes. */

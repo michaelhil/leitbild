@@ -27,8 +27,8 @@ open tells its later answers through a function, until its signal says that the 
 ## Write an engine
 
 An engine's code is one function. It is given what the engine may read, and gives the engine: it computes up to a time, and
-it may carry out actions of the components it moves. Everything it holds from one computing to the next is a variable of the
-engine or of a component it moves. The code in `test/plant.ts` is a whole engine in thirty lines.
+it may carry out actions of the components it moves. What it holds from one computing to the next is a variable of the engine
+or of a component it moves, or is carried in its code and given by `carries` when the session requests it. The code in `test/plant.ts` is a whole engine in thirty lines.
 
 ```ts
 export const pwr: EngineCode = read => ({

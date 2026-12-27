@@ -17,8 +17,8 @@ test('83: no message says who sent it', async () => {
 })
 test('85, 86: with no role an agent sees the roles, takes and leaves one, and ends a session it started; it does nothing else', async () => {
   const { session } = await begin()
-  expect((await session.look(TWO) as Done).seen).toEqual([{ name: '/instructor', of: 'site/instructor#1', role: { for: ['person', 'ai'] } },
-    { name: '/room/operator', of: 'room/operator#1', role: { for: ['person', 'ai'] } }])
+  expect((await session.look(TWO) as Done).seen).toEqual([{ name: '/instructor', of: 'site/instructor#1', role: { for: ['person', 'ai'] }, 'may be changed': ['take'] },
+    { name: '/room/operator', of: 'room/operator#1', role: { for: ['person', 'ai'] }, 'may be changed': ['take'] }])
   refused(await session.request(TWO, { component: PUMP, action: 'stop' }), 'message', 'is requested from a role')
   refused(await session.send(TWO, { do: 'look', session: 'try-1', component: PUMP }), 'message', 'said from a role')
 })
