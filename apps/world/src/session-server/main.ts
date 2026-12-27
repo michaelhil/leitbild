@@ -30,10 +30,11 @@ const code = existsSync(engines) ? await engineCodeIn(engines) : {}
 const folders = [...Object.keys(code).map(name => join(engines, name, 'definitions')), join(source, 'scenarios')].filter(folder => existsSync(folder))
 const definitions = await definitionsOnDisk(resolve(said.data), [...folders, ...said.definitions.map(folder => resolve(folder))])
 const sessions = await holdSessions({
-  definitions, code, files: filesIn([engines, ...said.files.map(folder => resolve(folder))]), sessionLimits: SESSION_LIMITS, limits: SERVER_LIMITS, now: () => Math.round(performance.now()) / 1000, tell,
+  definitions, code, files: filesIn([engines, ...said.files.map(folder => resolve(folder))]), sessionLimits: SESSION_LIMITS, limits: SERVER_LIMITS, tell,
+  now: () => Math.round(performance.now()) / 1000, after: (seconds, does) => { const waits = setTimeout(does, seconds * 1000); return () => clearTimeout(waits) },
 })
 await sessions.sweep()
-const server = serve({ sessions, whoIs, key: await checkingKey(key), host: said.host, port, request: SESSION_LIMITS.request!, behind: SERVER_LIMITS.behind, tell })
+const server = serve({ sessions, whoIs, key: await checkingKey(key), host: said.host, port, request: SESSION_LIMITS.request, behind: SERVER_LIMITS.behind, tell })
 const ticks = setInterval(() => void sessions.tick(), 100), sweeps = setInterval(() => void sessions.sweep().catch(failure => tell(`the sweep failed: ${String(failure)}`)), 3_600_000)
 tell(`sessions at http://${said.host}:${server.port}${MESSAGES}; ${definitions.names('').length} definitions; code of engines: ${Object.keys(code).join(', ') || 'none'}`)
 

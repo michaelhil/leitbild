@@ -1,11 +1,11 @@
 // The numbers of this server (68). They are the most: a scenario says less and never more, and no request raises them.
 
-import type { Named } from '@leitbild/scenario'
+import type { Limits } from '@leitbild/scenario'
 
 /** The limits of a session, by the names the forms give them (forms 6). The session holds them; the server says them at start. */
-export const SESSION_LIMITS: Named<number> = {
+export const SESSION_LIMITS = {
   components: 20_000, 'far in': 12, lines: 100_000, speed: 60, text: 10_000, request: 1_000_000, answer: 1_000_000, requests: 100, 'requests in': 10,
-}
+} satisfies Limits
 
 /** What the server holds itself to, outside any session. */
 export type ServerLimits = {
@@ -17,11 +17,13 @@ export type ServerLimits = {
   /** For how many real seconds a session runs on with nobody in it, and for how many a resting session is held. */
   readonly runsOnAlone: number
   readonly restsFor: number
+  /** How many real seconds an engine has to do what it is called for. Then it stands (37). */
+  readonly engineHas: number
   /** How many definitions one answer lists. */
   readonly listed: number
   /** How many signs may wait to be sent to one agent. One that falls further behind is cut off, and is told everything anew when it comes back. */
   readonly behind: number
 }
 export const SERVER_LIMITS: ServerLimits = {
-  sessionsOfOne: 100, sessions: 5_000, running: 300, runsOnAlone: 24 * 3600, restsFor: 7 * 24 * 3600, listed: 200, behind: 16_000_000,
+  sessionsOfOne: 100, sessions: 5_000, running: 300, runsOnAlone: 24 * 3600, restsFor: 7 * 24 * 3600, engineHas: 10, listed: 200, behind: 16_000_000,
 }

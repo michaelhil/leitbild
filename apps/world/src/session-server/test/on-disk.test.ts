@@ -74,6 +74,18 @@ test('a session that rested for seven days is gone, with all under its name', as
   await running.close()
 })
 
+test('a session that rests is told to whoever started it or has a role in it, and is not woken for that (87)', async () => {
+  const folder = join(place.folder, 'server'), before = await start(folder)
+  const role = { role: { 'taken by': ['ai ada'] } }
+  await before.definitions.write(kept('session/abc', { of: 'try/room#1', session: { 'started by': 'person one' }, contains: { chair: role } }))
+  await before.close()
+  const running = await start(folder)
+  expect(await running.send(one, { do: 'look' })).toMatchObject({ seen: [{ name: 'abc', scenario: 'try/room#1', is: 'resting', roles: [] }] })
+  expect(await running.send(ada, { do: 'look' })).toMatchObject({ seen: [{ name: 'abc', is: 'resting', roles: ['/chair'] }] })
+  expect(await running.send({ name: 'two', sort: 'person' }, { do: 'look' })).toMatchObject({ seen: [] })
+  await running.close()
+})
+
 test('a file is given only with the checksum that names it (112)', async () => {
   await place.write('files/sea/ground.csv', 'deep')
   const file = filesIn([join(place.folder, 'files')]), checksum = `sha256:${new Bun.CryptoHasher('sha256').update('deep').digest('hex')}`

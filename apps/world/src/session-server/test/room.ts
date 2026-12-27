@@ -48,6 +48,7 @@ export const start = async (folder: string, limits: Partial<ServerLimits> = {}) 
   await mkdir(join(folder, 'data'), { recursive: true })
   const definitions = await definitionsOnDisk(join(folder, 'data'), [said]), sessions = await holdSessions({
     definitions, code: await engineCodeIn(engines), files: filesIn([engines]), sessionLimits: SESSION_LIMITS, limits: { ...SERVER_LIMITS, ...limits }, now: () => real, tell,
+    after: (seconds, does) => { const waits = setTimeout(does, seconds * 1000); return () => clearTimeout(waits) },
   })
   const server = serve({ sessions, whoIs, key: await checkingKey(CHECKING), host: '127.0.0.1', port: Number(process.env.LEITBILD_TEST_PORT ?? 0), request: 20_000, behind: 1_000_000, tell })
   const at = `127.0.0.1:${server.port}${MESSAGES}`
