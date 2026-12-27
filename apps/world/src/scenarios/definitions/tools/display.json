@@ -1,0 +1,16 @@
+{
+  "form": "definition/1",
+  "name": "tools/display",
+  "means": "A display: a drawing of something with what is so in it now. It computes nothing and holds nothing. What it draws, and which variables it reads, is its property drawing; what they are now, the look that its role holds open tells. A role that is to read it sees what it shows, too.",
+  "properties": {
+    "drawing": { "sort": "data", "means": "the drawing: its layout, and for each part of it the variables it reads, each as component.variable, counted from what it shows" }
+  },
+  "parameters": {
+    "label": { "is": "Display", "means": "what it is called where it is shown" },
+    "shown": { "sort": "name", "means": "the component whose parts it shows" }
+  },
+  "visuals": {
+    "text": { "shows": { "label": "label", "shown": "shown" } },
+    "panel": { "code": "display", "opens": "by itself", "wide": true, "shows": { "label": "label", "shown": "shown" } }
+  }
+}
