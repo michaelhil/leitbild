@@ -22,6 +22,7 @@ These rules apply across the repository. Module-local `AGENTS.md` files may add 
 - Commit each logical phase separately.
 - Before every commit on a branch: `bun run check:short`, with the slow test files of what you touched named after it (`scripts/slow-tests.json` lists them; it leaves them out). It is an ordinary job, about two minutes.
 - `bun run validate` is the whole check: every type check, bundle and test file, of the commit, in a clean copy, with the machine to itself. "Checking and releasing" below says when it is run. It leaves a receipt for exactly those files, on that machine, and a deploy ships only files that have one and tests nothing again. In place of that receipt a release may stand on GitHub's passed run on `main`: of the same code, when nothing has run on it here, and only with a wiki that has already passed a whole check here.
+- Two leave-outs, with the owner's yes of 27 December 2026, and no others: the whole check leaves out the frozen plant's test files while nothing they stand on has changed since a whole check on that machine ran them (`scripts/frozen.ts`; `--all` runs them), and Synergon's leaves out the model checks of components a release does not change (`apps/synergon/tools/walked.ts`; all of them after the release, `bun run check --walks`). Each run says what it left out and why, its receipt names it, and the release says it again.
 - A test that holds the clock to a limit stands in `READS_THE_CLOCK` (`scripts/validate.ts`): everything else runs side by side.
 
 ## The scenario model (while the move runs)

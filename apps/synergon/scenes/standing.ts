@@ -29,13 +29,14 @@ function leadPlantUnit(put: Put, floor: (n: number) => number) {
 }
 /** The control building of LFR-01 with its one control room for six units, in the house's own metres. The room's metres begin in its south-west corner: x across, y
  *  towards the wall of displays. In front three operators with two units each, unit 1 on the left; behind them the operator of the grid and the shared systems, and
- *  the supervisor with a second chair for the shift manager. By the west wall each pair of units has switches that need no computer. */
+ *  the supervisor with a second chair for the shift manager. By the west wall each pair of units has switches that need no computer. A started LFR-01 (one unit, shown as
+ *  unit 3) goes on the middle desk, the supervisor's and the first wall display: the layout in server/live-apps.json, by these ids. */
 function sixUnitControlRoom(put: Put, floor: (n: number) => number) {
-  const DARK = ", dark: only unit 3 runs", batteries = floor(1), control = floor(3), WEST = -7, SOUTH = -6, NORTH = 90, CONSOLE = 0.8;
+  const batteries = floor(1), control = floor(3), WEST = -7, SOUTH = -6, NORTH = 90, CONSOLE = 0.8;
   const SEATS = [["units-1-2", "Units 1 and 2", 3.9, 7], ["units-3-4", "Units 3 and 4", 6.6, 7], ["units-5-6", "Units 5 and 6", 9.3, 7], ["shared", "Grid and shared systems", 4.65, 3.4], ["supervisor", "Supervisor", 8.55, 3.4]] as const;
-  for (const [i, x] of [-1.624, 1.624].entries()) put(`display-${i + 1}`, "plant-wall-display", `Wall display, units ${3 * i + 1} to ${3 * i + 3}${i ? DARK : ""}`, WEST + 6.6 + x, SOUTH + 14.3, control, NORTH);
+  for (const [i, x] of [-1.624, 1.624].entries()) put(`display-${i + 1}`, "plant-wall-display", `Wall display, units ${3 * i + 1} to ${3 * i + 3}`, WEST + 6.6 + x, SOUTH + 14.3, control, NORTH);
   for (const [id, who, x, y] of SEATS) {
-    put(`console-${id}`, "low-control-console", `${who}: console${id === "units-3-4" || id === "supervisor" ? "" : DARK}`, WEST + x, SOUTH + y + CONSOLE, control, NORTH);
+    put(`console-${id}`, "low-control-console", `${who}: console`, WEST + x, SOUTH + y + CONSOLE, control, NORTH);
     put(`chair-${id}`, "task-chair", `${who}: chair`, WEST + x, SOUTH + y, control, NORTH);
   }
   put("chair-manager", "task-chair", "Shift manager: chair beside the supervisor", WEST + 10.1, SOUTH + 3.4, control, NORTH);

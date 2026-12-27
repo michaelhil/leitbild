@@ -2,7 +2,7 @@
 title: Live screen content
 tldr: Screens of a scene show their built-in pictures until a simulation is started (the panel's Simulation section, or simulation.start), then live app pages (sessions of Leitbild scenes, Fieldwork's cameras, curved monitors included) or any web page; the scene stores what each screen shows, every viewer follows, people operate a screen with Use, and agents use the content.* and simulation.* commands.
 status: living
-updated: 2026-12-24
+updated: 2026-12-27
 tags: [implementation, viewer, server, agents, security, live-content]
 ---
 
@@ -14,7 +14,7 @@ tags: [implementation, viewer, server, agents, security, live-content]
 - **The scene stores it** (`content`, beside the lighting): which item, view or page each screen shows. Undo, versions and the live channel apply, and it starts again whenever the scene is opened. The simulation itself runs in its app, as a session of one of its scenes; Synergon stores only a random key from which that session's id is worked out.
 - **People** choose a simulation on the object (*Screens*), change one screen on its card (*Shows*, *View*), and operate a screen with *Use*. **Agents** do the same, live, with `simulation.start`, `simulation.stop`, `content.list`, `content.show`, `content.move`, `content.clear`, `content.restart` and `content.set`, and check what the open viewers really show.
 - **Screens that face the operator are offered**, the rigs' curved monitors included (step 2). A curved screen shows any page. Panels that face up are not offered.
-- **Pictures by default, simulations on demand** (2026-12-05): every scene opens with its built-in pictures; the *Simulation* section starts a session of any app scene (Leitbild's seven, Fieldwork's yard) or joins a running one, placed by a layout, and *Stop* brings the pictures back. No limit on sources, shows or live frames.
+- **Pictures by default, simulations on demand** (2026-12-05): every scene opens with its built-in pictures; the *Simulation* section starts a session of any app scene (Leitbild's eight, Fieldwork's yard) or joins a running one, placed by a layout, and *Stop* brings the pictures back. No limit on sources, shows or live frames.
 - **Safety:** one address check for every frame, a strict frame sandbox, apps only from their configured origins, other sites after one click per site per browser (except a short list of trusted sites), only the listed sites on the public site (YouTube, Vimeo and IFE; Fieldwork is an app), no outbound requests from Synergon's server.
 
 Decision: [D-61](../20-decisions/decision-log.md#d-61). Commands: [remote commands](../80-reference/remote-commands.md#live-screen-content). The contract with a framed page, for app authors: [the screen protocol](screen-protocol.md). Measurements: [what live screens cost](live-screen-cost.md). The design and its reviews are in the working folder of the feature, not published.
@@ -116,7 +116,7 @@ Since 2026-12-05 **every scene opens with its built-in pictures**, a new session
 **The Simulation section.** With no asset in focus, the side panel has a section *Simulation*:
 
 - for each app running in the scene: the app and its scene, the status line, *Restart* and *Stop*;
-- the menus *App* and *Scenario* (Leitbild's seven scenes, Fieldwork's quarry yard), **Start new** and **Join…**. *Join…* takes the id of a session of the app (`scene-` and a uuid, from that site's session link) and shows it on the screens.
+- the menus *App* and *Scenario* (Leitbild's eight scenes, Fieldwork's quarry yard), **Start new** and **Join…**. *Join…* takes the id of a session of the app (`scene-` and a uuid, from that site's session link) and shows it on the screens.
 
 Start new and Join are one undoable edit each (`simulation.start`), with a note that offers *Undo*. **Placement:** the app's earlier source in the scene is replaced; a screen that showed this app keeps its view; the screens the **layout** names for this app get theirs where the item has that view; the item's other views are spread over the remaining free offered screens, asset by asset in scene order (largest first, then left to right), skipping screens the layout keeps for another app. Screens beyond the item's views keep their pictures; web pages, other apps' screens and hand-placed pages are left alone. *Stop* (`simulation.stop`) gives every screen of the app its built-in picture back. Joining stores the app session's id itself (`run: {session}` in the scene), so two rooms, or two installations, watch one session.
 
@@ -129,8 +129,13 @@ Start new and Join are one undoable edit each (`simulation.start`), with a note 
 | Wall display (`wall-display`) | `S_screen` | Leitbild *Map* |
 | Station A, Station B | `S_ts_screen` (the touchscreen) | Leitbild *Procedures 1* (A), *Dashboard* (B) |
 | Station A, Station B | `S_mon_screen` (the curved monitor) | Fieldwork *Camera: excavator EX-04* (A), *Camera: gantry crane GC-02* (B) |
+| LFR-01's control room: the desk of units 3 and 4 (`console-units-3-4`) | `S_screen_1` to `_3` | Leitbild's LFR-01: *Map*, *LFR-01 overview*, *LFR-01 procedures* |
+| LFR-01's control room: the supervisor's desk (`console-supervisor`) | `S_screen_2`, `S_screen_3` | LFR-01: *LFR-01 overview*, *Dashboard* |
+| LFR-01's control room: the first wall display (`display-1`) | `S_screen` | LFR-01: *LFR-01 overview* |
 
 So *Start new* with Leitbild's *Off-site power restoration* fills both desks, the touchscreens, the wall and, with a view the layout does not use, the freestanding display; Fieldwork then fills the two curved monitors. The supervisor desk's display faces up and keeps its built-in picture.
+
+**LFR-01 in its control room** (since 2026-12-27, when the plant became public on Leitbild). Leitbild's LFR-01 is one unit; the control room is built for six, and the unit is shown as unit 3. *Start new* with *LFR-01* in the scene *LFR-01, control room* (or in the station) lights three of the four screens of the middle desk, two of the supervisor's and the wall display of units 1 to 3. The layout names all four of the item's views, so none is spread further: the desks of the other units, the second wall display and the desk for the grid stay dark. Like every scene it opens dark, and nothing runs in Leitbild until someone starts it. A test starts it on the real scene (`server/live-content.test.ts`), so a renamed desk is noticed.
 
 **Fieldwork is an app** since 2026-12-05 (`fieldwork`, origin `https://fieldwork.mightwork.ai`): one item, the quarry and transfer yard, with the views *Camera wall*, *Fleet map*, *Work queue* and one camera per machine (31). Its page is `/?room={session}&role=observer&view={view}&embed=1`, so the room's app session is a Fieldwork room. It left the public sites. (Until step 5 of the component library, a scene that showed Fieldwork pages had them turned into one Fieldwork source per room when it was read; step 5's scenes of parts never hold them, and that conversion is gone.) `SYNERGON_DEMO_CONTENT` is gone: no server starts a run by itself.
 

@@ -477,6 +477,48 @@
       "app": "fieldwork",
       "item": "quarry-yard",
       "view": "camera:GC-02"
+    },
+    {
+      "part": "display-1",
+      "screen": "S_screen",
+      "app": "leitbild",
+      "item": "lfr-01",
+      "view": "unit-lfr-unit"
+    },
+    {
+      "part": "console-units-3-4",
+      "screen": "S_screen_1",
+      "app": "leitbild",
+      "item": "lfr-01",
+      "view": "map"
+    },
+    {
+      "part": "console-units-3-4",
+      "screen": "S_screen_2",
+      "app": "leitbild",
+      "item": "lfr-01",
+      "view": "unit-lfr-unit"
+    },
+    {
+      "part": "console-units-3-4",
+      "screen": "S_screen_3",
+      "app": "leitbild",
+      "item": "lfr-01",
+      "view": "procedures-lfr-unit"
+    },
+    {
+      "part": "console-supervisor",
+      "screen": "S_screen_2",
+      "app": "leitbild",
+      "item": "lfr-01",
+      "view": "unit-lfr-unit"
+    },
+    {
+      "part": "console-supervisor",
+      "screen": "S_screen_3",
+      "app": "leitbild",
+      "item": "lfr-01",
+      "view": "dashboard"
     }
   ]
 }

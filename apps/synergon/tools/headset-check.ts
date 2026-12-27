@@ -249,7 +249,10 @@ try {
   await leave(card);
   // the page as it was: its canvas clear round the model again
   assert(await card.evaluate(CLEAR) as number > .2, "the component page did not get its clear picture back");
-  // and at rest again: it asks for no frames
+  // and at rest again: it asks for no frames. The figure of a person for scale comes some four seconds after the page opened and draws six
+  // frames as it arrives: only once that person stands whole, or none was asked for, has the page come to rest. Counting in a fixed half second
+  // before that, this row failed wherever the two met (27 December 2026).
+  await card.waitFor("(v => !v.asked || !!(v.met && v.someone?.complete))(window.__components.view)", "the person beside the component to stand whole", 60_000);
   assert(await card.evaluate("(async () => { const wait = (ms) => new Promise((r) => setTimeout(r, ms)); await wait(1000); const n = window.__xr.requests; await wait(500); return window.__xr.requests - n; })()") as number < 3, "the page keeps drawing after the headset");
   await enter(card, `${tool("Mixed reality")}.click()`, "the component in mixed reality");
   assert((await seen(card, "component-mr.png")).clear > .3, "the component in mixed reality covers the wearer's room");

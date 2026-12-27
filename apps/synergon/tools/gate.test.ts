@@ -96,6 +96,8 @@ describe("the receipt", () => {
   const ask = (r: CheckReceipt[], forced: string[] = [], dist: string | null = "d1", more: Partial<ReleaseState> = {}) => receiptRefusal(r, { ...here, dist, forced, ...more });
   test("only a whole, passed run on these files and this dist/ allows a release", () => {
     expect(ask([base])).toBeNull();
+    // a run that left out the model checks of unchanged components allows it as well; the release says what was left out
+    expect(ask([{ ...base, leftOut: { rows: ["asset a-pump", "asset a-valve"], why: "this release changes no file of these components" } }])).toBeNull();
     expect(ask([])).toContain("there is no receipt of a whole `bun run check`");
     expect(ask([])).toContain("run `bun run check` on this clean commit");
     expect(ask([{ ...base, treeAtEnd: "t2" }])).toContain("files changed while the check");
@@ -247,6 +249,9 @@ test("the deploy starts no check: it ships against the receipt, and every path t
   const require = body("requireReceipt");
   expect(require).toContain("receiptRefusal(receipts, { clean:");
   expect(require).toContain("checkSite(site)");
+  // a release never looks more checked than it was: what its check left out, and what is owed after it
+  expect(require).toContain("if (r.leftOut) say(`  left out of that check, ${r.leftOut.rows.length} rows (named in its receipt): ${r.leftOut.why}`);");
+  expect(require).toContain("walksSaid(liveRevision())");
   expect(src.match(/checkSite\(/g)).toHaveLength(1);
   expect(src.match(/receiptRefusal\(/g)).toHaveLength(1);
   expect(body("doDeploy")).toMatch(/if \(prepared\) \{[^}]*checked = requireReceipt\(\);/);
