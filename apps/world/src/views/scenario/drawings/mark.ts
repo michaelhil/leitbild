@@ -1,9 +1,8 @@
-// The plain mark: a round disc with the `symbol` and the `colour` the visual names, and the component's name. It follows three
-// names under `shows`, where the visual has them: `label`, in place of the name; `heading`, in degrees from true north, as a pointer;
-// and `line`, as a way on the map.
+// The plain mark: a round disc with a symbol, the component's name or label, a pointer and a way, each as drawing.ts says. A component
+// whose definition has no visual for the map gets a small disc with no symbol.
 import { Marker } from '@shared/map'
 import { glide } from '../glide.ts'
-import type { DrawingCode } from '../map.ts'
+import type { DrawingCode } from '../../drawing.ts'
 import { wayOn } from '../way.ts'
 
 const COLOUR = '#475467'
@@ -17,18 +16,18 @@ export const draw: DrawingCode = (ground, chosen) => {
   mark.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg><span></span><i hidden></i>'
   mark.addEventListener('click', chosen)
   const symbol = mark.querySelector('svg')!, label = mark.querySelector('span')!, pointer = mark.querySelector('i')!
-  let on = false
+  let on = false, drawn: string | undefined
   return {
-    show: ({ name, visual, follows: { label: text, heading, line }, at }) => {
-      const colour = typeof visual.colour === 'string' ? visual.colour : COLOUR
-      glides.to(at)
-      if (!on) {
-        void symbols().then(all => { symbol.innerHTML = all.get(String(visual.symbol)) ?? '' })
-        marker.addTo(ground.map)
-        mark.setAttribute('aria-label', name)
-        on = true
-      }
-      label.textContent = typeof text === 'string' ? text : name.slice(name.lastIndexOf('/') + 1)
+    show: ({ name, visual, follows, at, means }, pointed) => {
+      const { label: text, heading, line, colour: hue = visual.colour, symbol: sign = visual.symbol } = follows, colour = typeof hue === 'string' ? hue : COLOUR
+      if (at !== undefined) glides.to(at)
+      if (at !== undefined && !on) marker.addTo(ground.map), on = true
+      if (at === undefined && on) marker.remove(), on = false
+      if (typeof sign === 'string' && sign !== drawn) drawn = sign, void symbols().then(all => { if (drawn === sign) symbol.innerHTML = all.get(sign) ?? '' })
+      mark.classList.toggle('small', sign === undefined)
+      mark.classList.toggle('pointed', pointed)
+      mark.setAttribute('aria-label', name), mark.title = means
+      label.textContent = typeof text === 'string' && text !== '' ? text : name.slice(name.lastIndexOf('/') + 1)
       mark.style.setProperty('--mark', colour)
       pointer.hidden = typeof heading !== 'number'
       if (typeof heading === 'number') pointer.style.transform = `rotate(${heading}deg)`
