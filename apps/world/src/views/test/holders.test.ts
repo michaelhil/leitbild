@@ -45,3 +45,10 @@ test('a role that is held says by whom and is full, and only a role that may cha
   await until(() => !one.holders('/boat/bridge').full && three.watch.is === 'over')
   expect(one.holders('/boat/bridge')).toEqual({ by: [], full: false, out: [] })
 })
+
+test('of two roles of one agent the one that is connected with a net speaks on it, whichever was taken last', async () => {
+  const net = of('t/net', {}), all = [...definitions, net, of('t/talk', { contains: { leader: { of: 't/leads' }, desk: { of: 't/leads', connected: ['net'] }, net: { of: 't/net' } } })]
+  const { session } = await startSession({ definitions: definitionsInMemory(all), code: {}, name: 'try-2', by: 'person one', scenario: 't/talk' })
+  const desk = await watched(session!, 'person one', '/desk'), leader = await watched(session!, 'person one', '/leader')
+  for (const watches of [[desk.watch, leader.watch], [leader.watch, desk.watch]]) expect([roleFor(watches, '/net', 'set'), roleFor(watches, '/leader', 'set')]).toEqual(['/desk', '/leader'])
+})
