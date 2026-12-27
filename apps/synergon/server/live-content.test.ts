@@ -968,7 +968,7 @@ describe("simulation.start and simulation.stop", () => {
     const committed = loadLiveApps({ public: true });
     const leitbild = committed.apps.find(a => a.id === "leitbild")!, fieldwork = committed.apps.find(a => a.id === "fieldwork")!;
     expect(leitbild.items[0]!.id).toBe("halden-offsite-power-restoration");
-    expect(leitbild.items.length).toBe(7);
+    expect(leitbild.items.length).toBe(8);
     expect(leitbild.items.every(i => i.page === "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/scenes/{session}?scene={scene}&view={view}&theme=dark")).toBe(true);
     expect(committed.apps.every(a => !("list" in a) && a.items.every(i => !("runs" in i)))).toBe(true);
     expect(fieldwork).toMatchObject({ origin: "https://fieldwork.mightwork.ai" });
