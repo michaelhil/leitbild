@@ -1,0 +1,17 @@
+{
+  "form": "definition/1",
+  "name": "grid/halden",
+  "of": "grid/norway",
+  "means": "The Norwegian transmission grid with a station of four units at Halden joined to it, and the code that works out its power flow, its frequency and its automatic controls.",
+  "properties": { "model": { "means": "The network it works out, by its name in the grid's own files.", "is": "halden.four-unit" } },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Norway grid with a connection at Halden" } },
+  "contains": {
+    "network": { "of": "grid/halden-four-unit-grid" },
+    "buses": { "of": "grid/halden/buses" },
+    "lines": { "of": "grid/halden/lines" },
+    "unit-1": { "of": "grid/bay" },
+    "unit-2": { "of": "grid/bay" },
+    "unit-3": { "of": "grid/bay" },
+    "unit-4": { "of": "grid/bay" }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "form": "definition/1",
+  "name": "grid/load",
+  "means": "What homes, businesses or one industrial site take from one bus.",
+  "variables": {
+    "called": { "means": "What it is called.", "sort": "text" },
+    "sort": { "means": "Who takes it.", "sort": "text", "one of": ["residential", "commercial", "industry"] },
+    "demand": { "means": "What is asked for.", "sort": "number", "unit": "MW" },
+    "served": { "means": "What it gets.", "sort": "number", "unit": "MW" },
+    "limit": { "means": "The most it is let have, where somebody shed a part of it.", "sort": "number", "unit": "MW" },
+    "why": { "means": "Where a part is not served: how it came to that.", "sort": "text" }
+  },
+  "actions": {
+    "shed": {
+      "means": "Serve only a part of it.",
+      "with": {
+        "to": { "means": "What it is still to get.", "sort": "number", "unit": "MW" },
+        "emergency": { "means": "Whether more may be shed than what was agreed with whoever uses it.", "sort": "true or false" }
+      }
+    },
+    "restore": { "means": "Serve it in full again." }
+  },
+  "visuals": { "text": { "shows": { "label": "called", "demand": "demand", "served": "served", "why": "why" } } }
+}

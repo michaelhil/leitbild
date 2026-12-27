@@ -1,0 +1,16 @@
+{
+  "form": "definition/1",
+  "name": "grid/neighbour",
+  "means": "The grid of another country, or of several, as far as it acts on this one: over lines, with its own frequency control where both turn together, or at the far end of a link.",
+  "variables": {
+    "called": { "means": "What it is called.", "sort": "text" },
+    "powered": { "means": "Whether it is coupled to a part of the grid that has power.", "sort": "true or false" },
+    "ordered export": { "means": "What is agreed to flow to it over the lines.", "sort": "number", "unit": "MW" },
+    "export": { "means": "What flows to it over the lines.", "sort": "number", "unit": "MW" },
+    "helps": { "means": "What it gives now to hold the frequency, in MW: fcr and afrr.", "sort": "data" }
+  },
+  "actions": {
+    "order export": { "means": "Agree another flow to it over the lines.", "with": { "to": { "means": "Above 0: out of the country.", "sort": "number", "unit": "MW" } } }
+  },
+  "visuals": { "text": { "shows": { "label": "called", "powered": "powered", "ordered export": "ordered export", "export": "export" } } }
+}

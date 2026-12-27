@@ -1,0 +1,73 @@
+{
+  "form": "definition/1",
+  "name": "grid/norway",
+  "means": "The Norwegian transmission grid from 132 kV up, with the code that works out its power flow, its frequency and its automatic controls. Every bus, line, generating unit and load is a component in it, with its own actions.",
+  "engine": {
+    "code": "grid",
+    "moves": ["grid/norway-transmission-grid", "grid/halden-four-unit-grid", "grid/bus", "grid/line", "grid/generator", "grid/load", "grid/link", "grid/neighbour", "grid/islands", "grid/alarms", "grid/balance", "grid/bay"]
+  },
+  "properties": {
+    "model": { "means": "The network it works out, by its name in the grid's own files.", "is": "norway.transmission", "known": { "class": "sourced", "evidence": "open map data and public registries, with electrical values inferred by rules; the action leaves out tells more" } }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Norway transmission grid" },
+    "start": { "means": "The operating point it starts from, by its name in the grid's own files: norway.winter-weekday-peak or norway.summer-night-low.", "sort": "text" },
+    "automation": { "means": "The automatic controls that act on it, by their name in the grid's own files: frequency.nordic-2025, for one.", "sort": "text" },
+    "date": { "means": "The date and hour of the time 0, as the session has it: what is asked for follows the hour of the day. Not set: the hour its start is of.", "sort": "text" }
+  },
+  "variables": {
+    "carried": { "means": "All that its engine needs to go on from where it was kept; only the engine reads it.", "sort": "data" }
+  },
+  "actions": {
+    "screen outages": {
+      "means": "Tell what the loss of each line or unit would do to the grid as it is now: which lines would carry more than they may. The worst come first.",
+      "with": {
+        "outages": { "means": "The lines and units to lose, one at a time. Not sent: every line that is closed.", "sort": ["name"] },
+        "largest units": { "means": "In place of outages: so many of the units that give most.", "sort": "number", "limits": [1, 100] },
+        "all circuits": { "means": "Whether a line of several circuits loses all of them at once, and not one.", "sort": "true or false" },
+        "emergency ratings": { "means": "Whether the loading is counted against what a line may carry for a short time.", "sort": "true or false" },
+        "most": { "means": "How many outages to tell; not sent, 20.", "sort": "number", "limits": [1, 500] }
+      },
+      "tells": { "means": "How many outages were tried and how many overload something, and of the worst of them what is lost, what is overloaded and what is not served.", "sort": "data" }
+    },
+    "try remedies": {
+      "means": "Tell what the same outages would do once these remedies were taken, beside what they would do now. Nothing is changed.",
+      "with": {
+        "remedies": { "means": "Each by a name of your own, in the order they are taken. Each says component, its name in the grid as lines/... or generators/..., and action: open or close of a line; dispatch of a unit, with to in MW; shed of a load, with to in MW and emergency.", "sort": "data" },
+        "outages": { "means": "The lines and units to lose, one at a time. Not sent: every line that is closed.", "sort": ["name"] },
+        "largest units": { "means": "In place of outages: so many of the units that give most.", "sort": "number", "limits": [1, 100] },
+        "all circuits": { "means": "Whether a line of several circuits loses all of them at once, and not one.", "sort": "true or false" },
+        "emergency ratings": { "means": "Whether the loading is counted against what a line may carry for a short time.", "sort": "true or false" },
+        "most": { "means": "How many outages to tell; not sent, 20.", "sort": "number", "limits": [1, 500] }
+      },
+      "tells": { "means": "before: the sums as the grid is now; after: the sums and the worst outages with the remedies taken.", "sort": "data" }
+    },
+    "leaves out": {
+      "means": "Tell what the law that works the grid out leaves out, and what is assumed; read it before anything is judged by it.",
+      "tells": { "means": "flows, frequency, screening and assumed: each a list of sentences.", "sort": "data" }
+    }
+  },
+  "visuals": {
+    "text": { "shows": { "label": "label", "start": "start" } },
+    "panel": { "code": "grid", "action": "screen outages", "shows": { "balance": "balance", "islands": "islands", "alarms": "alarms" } }
+  },
+  "contains": {
+    "network": { "of": "grid/norway-transmission-grid" },
+    "balance": { "of": "grid/balance" },
+    "islands": { "of": "grid/islands" },
+    "alarms": { "of": "grid/alarms" },
+    "buses": { "of": "grid/norway/buses" },
+    "lines": { "of": "grid/norway/lines" },
+    "generators": { "of": "grid/norway/generators" },
+    "loads": { "of": "grid/norway/loads" },
+    "links": { "of": "grid/norway/links" },
+    "neighbours": { "of": "grid/norway/neighbours" },
+    "log": {
+      "of": "tools/log",
+      "parameters": {
+        "of": ["balance.frequency", "balance.lowest-frequency", "balance.generation", "balance.demand", "balance.not-served", "balance.reserve", "balance.highest-loading", "balance.islands", "balance.alarms"],
+        "every": 2
+      }
+    }
+  }
+}
