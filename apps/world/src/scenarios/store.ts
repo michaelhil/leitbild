@@ -155,7 +155,8 @@ export const definitionsOnDisk = async (data: string, folders: readonly string[]
         if (left.length > 0) kept.set(each.name, left); else kept.delete(each.name)
         await rm(fileOf('definitions', full), { force: true })
       }
-      if (isSession(name)) await rm(join(data, 'definitions', asked.name), { recursive: true, force: true })
+      // Only the whole session takes along what it kept for itself (80): one of its rests, by its number, does not.
+      if (isSession(name) && asked.number === undefined) await rm(join(data, 'definitions', asked.name), { recursive: true, force: true })
     }),
     find: name => {
       const asked = readDefinitionName(name), number = asked && (asked.number ?? numberNow(asked.name))
