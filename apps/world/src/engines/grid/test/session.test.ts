@@ -2,6 +2,7 @@
 import { afterAll, expect, spyOn, test } from 'bun:test'
 import { checkEngine, type Data, definitionsInMemory, type EngineCode, type Named } from '@leitbild/scenario'
 import * as solver from '../../../plugins/electric-grid/runtime/solver.ts'
+import { codeInWorker } from '../../../session-server/in-worker.ts'
 import { CODE, onDisk, sooner, start } from './start.ts'
 
 const disk = await onDisk(), { definitions } = disk
@@ -113,13 +114,16 @@ test('kept in the middle of a fall of the frequency it goes on as it was', async
     requests: [{ time: 5, component: `${NORWAY}/lines/osm-ac345cb49df196e1`, action: 'open' }] })).toEqual([])
 }, 120_000)
 
+/** A station that a test pretends, joined to the first of the grid's bays. */
+const joined = async () => {
+  const all = [{ form: 'definition/1', name: 'try/station', means: 'A station that gives a power.', engine: { code: 'station', moves: ['grid/bay'] }, contains: { bay: { of: 'grid/bay', connected: ['../grid/unit-1'] } } },
+    { form: 'definition/1', name: 'try/joined', means: 'A station and the grid.', session: { speed: 0 }, contains: { desk: { of: 'people/desk' }, station: { of: 'try/station' }, grid: { of: 'grid/halden', parameters: { start: 'norway.summer-night-low', automation: 'frequency.nordic-2025' } } } }]
+  return definitionsInMemory([...all, ...await Promise.all(definitions.names('').filter(name => /^(grid|tools|people)\//.test(name)).map(async name => { const { name: numbered, ...one } = (await definitions.read(name))!; return JSON.parse(JSON.stringify({ ...one, name: numbered }).replaceAll(/#\d+"/g, '"')) }))])
+}
 test('a station joined to a bay gives its power to the grid, and finds there whether the grid has power', async () => {
   let gives = 900
   const station: EngineCode = () => ({ compute: (_to, read) => ({ variables: Object.fromEntries(read.moves.map(name => [name, { joined: true, power: gives }])) }) })
-  const all = [{ form: 'definition/1', name: 'try/station', means: 'A station that gives a power.', engine: { code: 'station', moves: ['grid/bay'] }, contains: { bay: { of: 'grid/bay', connected: ['../grid/unit-1'] } } },
-    { form: 'definition/1', name: 'try/joined', means: 'A station and the grid.', session: { speed: 0 }, contains: { desk: { of: 'people/desk' }, station: { of: 'try/station' }, grid: { of: 'grid/halden', parameters: { start: 'norway.summer-night-low', automation: 'frequency.nordic-2025' } } } }]
-  const memory = definitionsInMemory([...all, ...await Promise.all(definitions.names('').filter(name => /^(grid|tools|people)\//.test(name)).map(async name => { const { name: numbered, ...one } = (await definitions.read(name))!; return JSON.parse(JSON.stringify({ ...one, name: numbered }).replaceAll(/#\d+"/g, '"')) }))])
-  const { act, at, pass, look } = await start(memory as never, 'try/joined', { ...CODE, station })
+  const { act, at, pass, look } = await start((await joined()) as never, 'try/joined', { ...CODE, station })
   await act('/', 'set', { session: { speed: 1 } })
   await pass(10)
   expect((await look('/')).faults).toBeUndefined()
@@ -131,3 +135,22 @@ test('a station joined to a bay gives its power to the grid, and finds there whe
   for (const line of ['hasle-1', 'hasle-2', 'hasle-3', 'tegneby-1', 'tegneby-2', 'tegneby-3']) expect(await act(`/grid/lines/curated-halden-pwr-${line}`, 'open')).toMatchObject({ done: true })
   expect(await at('/grid/unit-1')).toMatchObject({ powered: false, power: 0 })
 }, 60_000)
+
+// At 1 the grid still waits for what the stations say; at 8 it is in the middle of losing one. Right after, and before its next step, too.
+test.each([[8, 0], [8, 1], [8, 6], [1, 4]])('with a station, kept at %i and going on, it is equal after %i seconds', async (at, further) => {
+  const station: EngineCode = () => ({ compute: (to, read) => ({ variables: Object.fromEntries(read.moves.map(name => [name, { joined: true, power: to < 6 ? 900 : 300 }])) }) })
+  const faults = await checkEngine({ definitions: await joined() as never, code: { ...CODE, station }, scenario: 'try/joined', 'kept at': at, further })
+  // A log names the lines of its own session.
+  expect(faults.filter(fault => !fault.startsWith('/grid/log.whole from is '))).toEqual([])
+}, 60_000)
+
+test('in a worker of its own, as the session server runs it, it opens a line and finds what an outage does', async () => {
+  const inWorker = { ...CODE, grid: codeInWorker(new URL('../engine.ts', import.meta.url).href, 60) }
+  const { session, at, act, pass } = await start(definitions, 'engineering-grid', inWorker), line = '/engineering/lines/osm-ac345cb49df196e1'
+  await act('/', 'set', { session: { speed: 1 } })
+  expect(await act('/engineering', 'screen outages', { outages: [line.slice(1)] })).toMatchObject({ done: true, tells: { screened: 1 } })
+  expect(await act(line, 'open')).toMatchObject({ done: true })
+  await pass(4)
+  expect(await at(line)).toMatchObject({ is: 'open', flow: 0 })
+  await session.request('person one', { component: '/', action: 'end' })
+}, 30_000)

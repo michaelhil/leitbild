@@ -29,8 +29,11 @@ const baysIn = (read: Read, points: readonly string[]): Named<string> => Object.
 const stationAt = (read: Read, bay: string): string | undefined => read.component(`${read.engine}/${bay}`)!.connected[0]
 
 export const engine: EngineCode = first => {
-  const fullName = (name: string): string => `${first.engine}/${name}`, inside = (name: string): string => name.slice(first.engine.length + 1)
+  const fullName = (name: string): string => `${first.engine}/${name}`, inside = (name: string): string => (name.startsWith(`${first.engine}/`) ? name.slice(first.engine.length + 1) : name)
   let started: Started, parts: Parts, grid: Grid, said: string
+  /** What it went on from, until its first step or order. The flows of the grid taken out of it are worked out once more, and are not
+   *  quite those the session has: until then the session's are the right ones, and what is kept is what was kept. */
+  let wentOnFrom: Named<Data> | undefined
   const byName = new Map<string, Parts['assets'][number]>()
   /** What the session has of each component, as it was last given: only what is otherwise is given again. */
   const has = new Map<string, Named<Data>>()
@@ -58,6 +61,7 @@ export const engine: EngineCode = first => {
     if (wrong !== undefined) return refused(wrong)
     const carried = first.component(first.engine)!.variables.carried
     grid = carried ? unpacked(started, carried) : begin(started, first.computedTo)
+    if (carried) wentOnFrom = carried as Named<Data>
     if (carried) for (const name of first.moves) has.set(inside(name), first.component(name)!.variables)
   } catch (fault) { return refused(words(fault)) }
 
@@ -104,8 +108,9 @@ export const engine: EngineCode = first => {
     } else {
       const last = stepsAt(to)
       if (last > stepsAt(read.computedTo)) readStations(read)
-      for (let at = stepsAt(read.computedTo) + 1; at <= last; at++) step(grid, STEP, hourAt(started, at * STEP))
+      for (let at = stepsAt(read.computedTo) + 1; at <= last; at++) step(grid, STEP, hourAt(started, at * STEP)), wentOnFrom = undefined
     }
+    if (wentOnFrom) return { variables: { [read.engine]: { carried: null } } }
     return { variables: { ...changed(variablesOf(grid, parts)), [read.engine]: { carried: null } } }
   }
 
@@ -127,9 +132,9 @@ export const engine: EngineCode = first => {
       carryOutOn(on, order)
       step(on, 0, hourAt(started, read.computedTo))
       const variables = changed(variablesOf(on, parts), request.tried !== true)
-      if (!request.tried) grid = on
+      if (!request.tried) grid = on, wentOnFrom = undefined
       return { done: true, told: order.told, variables }
     } catch (fault) { return refused(inWords(words(fault))) }
   }
-  return { compute, carryOut, carries: read => ({ [read.engine]: { carried: packed(grid, read.computedTo) } }) }
+  return { compute, carryOut, carries: read => ({ [read.engine]: { carried: wentOnFrom ? { ...wentOnFrom, time: read.computedTo } : packed(grid, read.computedTo) } }) }
 }
