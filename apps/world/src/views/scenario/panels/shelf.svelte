@@ -11,14 +11,15 @@
   const named = (offer: Offer): string => offer.of.slice(offer.of.lastIndexOf('/') + 1)
   const plain = (of: string | undefined): string => String(of).replace(/#\d+$/, '')
   const openIn = (shelf: Held): readonly Held[] => inside(shelf, all)
-  let words = $state<Record<string, string>>({})
+  /** Opened or closed by hand; until then a shelf stands open while something of it is open. */
+  let words = $state<Record<string, string>>({}), byHand = $state<Record<string, boolean>>({})
   const found = (shelf: Held): readonly Offer[] => { const word = (words[shelf.name] ?? '').trim().toLowerCase(); return word === '' ? offers(shelf) : offers(shelf).filter(({ label }) => label.toLowerCase().includes(word)) }
 </script>
 
 <h2>Displays and procedures</h2>
 {#each shelves as shelf (shelf.name)}
   {@const open = openIn(shelf)}
-  <details open={open.length > 0}>
+  <details open={byHand[shelf.name] ?? open.length > 0} ontoggle={event => { byHand[shelf.name] = event.currentTarget.open }}>
     <summary>{partOfIn(shelf, all, definitions)} {shelf.parameters?.label} <span class="quiet">{offers(shelf).length}{open.length > 0 ? `, ${open.length} open` : ''}</span></summary>
     {#if open.length > 0}
       <ul>{#each open as one (one.name)}<li>{one.parameters?.label} {#if may(one.name, 'take out')}<button type="button" onclick={() => request(one.name, 'take out')}>Close</button>{/if}</li>{/each}</ul>
