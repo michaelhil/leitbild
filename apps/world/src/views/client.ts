@@ -141,7 +141,7 @@ export const createClient = ({ transport, wait, newName }: Given): Client => {
       const sees = namesIn(first), places = sees.filter((place, i) => sees.indexOf(place) === i && !sees.some(other => other !== place && inside(place, other)))
       type Place = { readonly name: string; use?: Use; is: Watch['is']; why?: string; faults: readonly AnswerFault[]; close: () => void }
       const all: Place[] = places.map(place => ({ name: place, is: 'open', faults: [], close: () => undefined }))
-      const held = { time: first.time ?? 0, n: first.n ?? 0, components: new Map<string, Held>() as ReadonlyMap<string, Held>, lines: [] as readonly Line[], closed: false }
+      const held = { time: first.time ?? 0, n: first.n ?? 0, components: new Map<string, Held>() as ReadonlyMap<string, Held>, lines: [] as readonly Line[], closed: false, forgot: 0 }
 
       const tell = (written: readonly Line[]): void => {
         const now = new Map<string, Held>()
@@ -156,7 +156,8 @@ export const createClient = ({ transport, wait, newName }: Given): Client => {
         if (written.length > 0) held.lines = [...held.lines, ...written].sort((a, b) => a.n - b.n).slice(-HOLDS)
         return written
       }
-      const open = (place: Place, tries: number, opened: () => void): void => {
+      const open = (place: Place, tries: number, opened: () => void, since = place.use === undefined ? undefined : held.n): void => {
+        const { time, forgot } = held
         let first = true, came: readonly Line[] = []
         place.is = 'open'
         const broken = (why: string): void => {
@@ -166,7 +167,7 @@ export const createClient = ({ transport, wait, newName }: Given): Client => {
           opened()
           void wait(Math.min(LONGEST, 2 ** tries)).then(() => { if (!held.closed) open(place, tries + 1, opened) })
         }
-        const { close } = transport.open({ do: 'look', session: name, from, component: place.name, open: true, ...(place.use === undefined ? {} : { since: held.n }) }, answer => {
+        const { close } = transport.open({ do: 'look', session: name, from, component: place.name, open: true, ...(since === undefined ? {} : { since }) }, answer => {
           if (held.closed || place.is !== 'open') return
           if (!answer.done) {
             place.close()
@@ -176,6 +177,13 @@ export const createClient = ({ transport, wait, newName }: Given): Client => {
             delete place.use
             tell([])
             return opened()
+          }
+          // A server that ended hard goes on from what was last written, and numbers come again (forms 7): lines are forgotten and looked at anew.
+          if (first && since !== undefined && ((answer.n ?? since) < since || (answer.time ?? time) < time)) {
+            const n = answer.n ?? 0
+            place.close()
+            if (held.forgot === forgot) held.forgot += 1, held.lines = [], held.n = n, held.time = answer.time ?? 0
+            return open(place, tries, opened, Math.max(0, n - HOLDS))
           }
           // The first answer is whole, also after a break; each one after it says what differs (forms 11).
           if (answer.seen !== undefined) { const { name: _, ...said } = answer.seen as Seen; place.use = laidOver(first ? undefined : place.use, said) }

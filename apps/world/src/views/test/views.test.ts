@@ -240,6 +240,26 @@ test('a broken look is opened again from the last line, and the view is told wha
   expect([watch.is, watch.why, open[1]!.closed, watch.components.size]).toEqual(['over', 'The role is gone.', true, 0])
 })
 
+test('after a server that ended hard, numbers come again: the lines are forgotten and looked at anew, once for all places', async () => {
+  const line = (n: number, time: number, on: boolean) => ({ n, time, component: '/a', variables: { on } }), part = (name: string) => ({ name, of: 'x/y#1' })
+  const { open, client } = byHand(() => ({ done: true, seen: [{ name: '/a' }, { name: '/b' }], n: 1, time: 0 })), watching = client.session('s').watch('/desk', () => undefined)
+  await settle()
+  open[0]!.told({ done: true, seen: part('/a'), n: 4, time: 40 }); open[1]!.told({ done: true, seen: part('/b'), n: 4, time: 40 })
+  const watch = await watching as Watch
+  open[0]!.told({ done: true, written: [line(5, 50, true), line(6, 60, true)], n: 6, time: 60 })
+  open[0]!.broken('lost'); open[1]!.broken('lost')
+  await settle()
+  expect(open.slice(2).map(({ look }) => (look as { since?: number }).since)).toEqual([6, 6])
+  // The first has fewer lines than are held; the second as many again already, but an earlier time.
+  open[2]!.told({ done: true, seen: part('/a'), n: 5, time: 45 }); open[3]!.told({ done: true, seen: part('/b'), n: 6, time: 46 })
+  expect([watch.lines, open[2]!.closed, open[3]!.closed]).toEqual([[], true, true])
+  expect(open.slice(4).map(({ look }) => (look as { since?: number }).since)).toEqual([0, 0])
+  open[4]!.told({ done: true, seen: part('/a'), written: [line(5, 45, false)], n: 5, time: 45 }); open[5]!.told({ done: true, seen: part('/b'), written: [line(5, 45, false)], n: 6, time: 46 })
+  open[4]!.told({ done: true, written: [line(6, 46, false)], n: 6, time: 46 })
+  expect(watch.lines).toEqual([line(5, 45, false), line(6, 46, false)])
+  expect([watch.is, watch.n, watch.time]).toEqual(['open', 6, 46])
+})
+
 test('a first answer in several is told once, whole, and nothing is sent for the rest', async () => {
   const { sent, open, client } = byHand(() => ({ done: true, seen: [{ name: '/a' }], n: 1, time: 0 })), told: Told[] = []
   const watching = client.session('s').watch('/desk', each => told.push(each))
