@@ -13,6 +13,8 @@ export type ScenarioMap = {
   show(all: readonly Shown[], pointed: ReadonlySet<string>): void
   /** Opens as the visual of a role says (111). */
   opensAt(opens: LonLat & { readonly up?: number }): void
+  /** What lies in the middle of the map now. */
+  middle(): LonLat
   end(): void
 }
 export const createScenarioMap = (given: { readonly element: HTMLElement; readonly style: string; readonly chosen: (name: string) => void; readonly wrong: (why: string) => void }): ScenarioMap => {
@@ -28,7 +30,7 @@ export const createScenarioMap = (given: { readonly element: HTMLElement; readon
     map.jumpTo({ center: [lon, lat], ...(up === undefined ? {} : { zoom: zoomFrom(up, lat, given.element.clientHeight) }) })
   }
   return {
-    opensAt,
+    opensAt, middle: () => { const { lng, lat } = map.getCenter(); return { lon: Math.round(lng * 1e6) / 1e6, lat: Math.round(lat * 1e6) / 1e6 } },
     show: (shows, pointed) => {
       const parts = new Map<DrawingOfAll, Shown[]>([...together.keys()].map(code => [code, []])), all: Shown[] = []
       for (const shown of shows) {

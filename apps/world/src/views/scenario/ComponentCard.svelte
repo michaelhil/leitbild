@@ -4,17 +4,20 @@
   import type { Held } from '../held.ts'
   import type { Reach } from '../panel.ts'
   import { dataOf, inWords, lineInWords, specOf, timeInWords, visualOf } from '../visuals.ts'
+  import type { Snippet } from 'svelte'
   import ActionForm from './ActionForm.svelte'
   import PanelOf from './PanelOf.svelte'
   import { type Panel, calledIn, definitionOf } from './shown.ts'
 
   /** One component: what it means, its data as its visual `text` says, its panel, and what of its own may be requested of it. */
-  const { held, reach, may, panel, standsAlready, linesAt }: {
+  const { held, reach, may, panel, standsAlready, linesAt, changes }: {
     readonly held: Held; readonly reach: Reach; readonly may: readonly string[]
     /** Its panel, if it has one that stands now; `standsAlready`: elsewhere on the page. */
     readonly panel: Panel | undefined; readonly standsAlready: boolean
     /** Its own last lines, which of a log no other look tells (forms 9). */
     readonly linesAt: (component: string) => Promise<Answer>
+    /** How the scenario is changed here, where a role of this agent may. */
+    readonly changes: Snippet
   } = $props()
   type Row = readonly [name: string, of: string]
   const definition = $derived(definitionOf(held, reach.definitions)), visual = $derived(visualOf(definition, 'text'))
@@ -42,6 +45,7 @@
     {#if said.done && said.tells !== undefined}<dl class="rows">{#each Object.entries(said.tells ?? {}) as [name, told] (name)}<div><dt>{name}</dt><dd>{Array.isArray(told) ? told.map(one => inWords(one as Data)).join(' ') : inWords(told as Data)}</dd></div>{/each}</dl>{/if}
   {/if}
   {#if all.length > rows.length}<details><summary>All its data</summary>{@render data(all)}</details>{/if}
+  {@render changes()}
   <details ontoggle={async event => { if (event.currentTarget.open) lines = await linesAt(held.name) }}>
     <summary>Its last lines</summary>
     {#if lines?.done === false}<p class="wrong">{saidBy(lines)}</p>{/if}

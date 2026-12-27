@@ -4,9 +4,12 @@
   import type { Reach } from '../panel.ts'
   import { lineInWords, timeInWords } from '../visuals.ts'
   import { addressOf } from './address.ts'
+  import ChangeIt from './ChangeIt.svelte'
+  import { type ToRequest, takesBack } from './changes.ts'
   import ComponentCard from './ComponentCard.svelte'
   import Contained from './Contained.svelte'
   import { evenly } from './evenly.ts'
+  import type { MapGround } from './ground.ts'
   import { type ScenarioMap, createScenarioMap } from './map.ts'
   import OwnSession from './OwnSession.svelte'
   import PanelOf from './PanelOf.svelte'
@@ -14,8 +17,8 @@
   import { type Panel, type ToChange, calledIn, definitionOf, linesOf, onMap, opensFrom, panelIn, pointedAt, requestable, roleFor, seenBy, standing, unheard } from './shown.ts'
 
   /** One session of any scenario: its map, its roles, the panels that stand by themselves, a card for the component that is chosen, and what was written down. */
-  const { client, session, from: asked, map: style, goes }: {
-    readonly client: Client; readonly session: InSession; readonly map: string
+  const { client, session, from: asked, ground, goes }: {
+    readonly client: Client; readonly session: InSession; readonly ground: MapGround
     /** The roles the address says: they are taken where this agent may, and the view opens from the first. */
     readonly from: readonly string[]; readonly goes: (session?: string) => void
   } = $props()
@@ -48,6 +51,18 @@
     choose: component => { chosen = component },
   })
   const reach = reachFrom(), reachIn = ({ held }: Panel): Reach => (held.role === undefined ? reach : reachFrom(held.name))
+
+  /** The change made last, as long as it can be taken back, and what the session said to it. */
+  let back = $state.raw<ToRequest>()
+  const changeIt = async (change: ToRequest): Promise<Answer> => {
+    const answer = await reach.request(change.component, change.action, change.sent), next = takesBack(change, answer)
+    said = answer
+    if (!answer.done) return answer
+    back = next
+    if (change.action === 'take in' && next !== undefined) chosen = next.component
+    if (change.action === 'take out' && chosen === change.component) chosen = undefined
+    return answer
+  }
 
   const learning = new Set<string>()
   const learn = (of: string | undefined): void => {
@@ -97,7 +112,7 @@
   $effect(() => { void begin(); return () => { for (const each of watches) each.close() } })
   $effect(() => {
     if (place === undefined) return
-    const made = createScenarioMap({ element: place, style, chosen: name => { chosen = name }, wrong: why => { wrong = why } })
+    const made = createScenarioMap({ element: place, style: ground.style, chosen: name => { chosen = name }, wrong: why => { wrong = why } })
     drawn = made
     return () => { drawn = undefined; made.end() }
   })
@@ -138,7 +153,12 @@
     {#if wrong !== undefined}<p class="wrong" role="alert">{wrong}</p>{/if}
 
     {#each own.filter(({ visual }) => visual.wide !== true) as one (one.held.name)}<PanelOf panel={one} reach={reachIn(one)} named={one.held.role !== undefined} />{/each}
-    {#if card !== undefined}{#key card.name}<ComponentCard held={card} {reach} {may} {panel} standsAlready={stands || panel?.visual.wide === true} {linesAt} />{/key}{/if}
+    {#if card !== undefined}{#key card.name}<ComponentCard held={card} {reach} {may} {panel} standsAlready={stands || panel?.visual.wide === true} {linesAt}>
+      {#snippet changes()}<ChangeIt held={card} definition={definitionOf(card, definitions)} may={action => reach.may(card.name, action)} definitions={() => client.definitions()} middle={shown.length > 0 && drawn !== undefined ? () => drawn?.middle() : undefined}
+        request={(action, sent) => changeIt({ component: card.name, action, ...(sent === undefined ? {} : { sent }) })} />{/snippet}
+    </ComponentCard>{/key}{/if}
+    {#if said !== undefined}<p role="status" class:wrong={!said.done}>{saidBy(said)}</p>{/if}
+    {#if back !== undefined}<div><button type="button" onclick={() => { if (back !== undefined) void changeIt(back) }}>Take it back</button> <span class="quiet">{back.component}</span></div>{/if}
     {#each faults as fault (`${fault.component} ${fault.why}`)}<p class="wrong">{fault.component}: {fault.why}</p>{/each}
 
     {#if roles.length > 0}
@@ -148,7 +168,6 @@
         {#if watches.length === 0 && begun}<p>Take a role to see what it sees.</p>{/if}
       </section>
     {/if}
-    {#if said !== undefined}<p role="status" class:wrong={!said.done}>{saidBy(said)}</p>{/if}
     {#if all.size > 0}<section aria-label="What you see"><h2>What you see</h2><Contained names={outermost} {reach} {chosen} outer /></section>{/if}
 
     <OwnSession {client} {session} about={top} {change} {goes} renewed={() => { void begin() }} over={() => { roles = [] }} />
@@ -160,7 +179,7 @@
       </section>
     {/if}
   </aside>
-  <div class="map" bind:this={place}></div>
+  <div class="ground"><div class="map" bind:this={place}></div>{#if ground.plain !== undefined}<p class="plain">{ground.plain}</p>{/if}</div>
   {#if across.length > 0}<div class="across">{#each across as one (one.held.name)}<PanelOf panel={one} reach={reachIn(one)} named />{/each}</div>{/if}
 </div>
 
@@ -169,9 +188,11 @@
   aside { display: grid; grid-row: 1 / -1; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 18px; overflow: auto; padding: 14px 16px; border-right: 1px solid var(--edge); background: var(--panel); }
   header { display: flex; align-items: center; justify-content: space-between; gap: 12px; } strong { font-size: 22px; font-variant-numeric: tabular-nums; }
   section { display: grid; gap: 8px; } h2 { font-size: 16px; } p { overflow-wrap: anywhere; }
-  .map { position: relative; min-height: 0; background: #cfdfe8; } .across { display: grid; align-content: start; gap: 18px; overflow: auto; padding: 14px 16px; border-top: 1px solid var(--edge); background: var(--panel); }
+  .ground { position: relative; display: grid; min-height: 0; } .map { position: relative; min-height: 0; background: #cfdfe8; }
+  .plain { position: absolute; left: 10px; bottom: 10px; max-width: min(420px, calc(100% - 70px)); padding: 4px 8px; border-radius: 4px; background: rgb(255 255 255 / .85); color: #17202a; font-size: 12px; }
+  .across { display: grid; align-content: start; gap: 18px; overflow: auto; padding: 14px 16px; border-top: 1px solid var(--edge); background: var(--panel); }
   @media (max-width: 760px) {
     .page { grid-template: minmax(0, 2fr) minmax(0, 3fr) / minmax(0, 1fr); } .has-across { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); }
-    .map { grid-row: 1; } aside { grid-row: auto; border-right: 0; border-top: 1px solid var(--edge); } .has-across .across { grid-row: 2; }
+    .ground { grid-row: 1; } aside { grid-row: auto; border-right: 0; border-top: 1px solid var(--edge); } .has-across .across { grid-row: 2; }
   }
 </style>

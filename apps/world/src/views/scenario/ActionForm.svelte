@@ -1,29 +1,23 @@
 <script lang="ts">
   import { type ActionSpec, type Data, type Named, type Spec, sortOf } from '@leitbild/scenario'
+  import { sentFrom, written } from './changes.ts'
 
   /** One action as a definition says it: a button, and a field for each data sent with it. `now`: what a field begins with. */
-  const { action, spec, now = {}, request }: {
+  const { action, spec, now = {}, changes = false, request }: {
     readonly action: string; readonly spec: ActionSpec | undefined; readonly now?: Named<Data>; readonly request: (action: string, sent?: Named<Data>) => Promise<unknown>
+    /** Only what is otherwise than now is sent. */
+    readonly changes?: boolean
   } = $props()
   const fields = $derived(Object.entries(spec?.with ?? {}))
   let typed = $state<Record<string, string>>({}), asked = $state(false), wrong = $state<string>()
   const chosen = (says: Spec): readonly string[] | undefined => (says['one of'] !== undefined ? says['one of'].map(String) : sortOf(says) === 'true or false' ? ['yes', 'no'] : undefined)
-  const written = (data: Data | undefined): string => (data === undefined || data === null ? '' : typeof data === 'boolean' ? (data ? 'yes' : 'no') : typeof data === 'object' ? JSON.stringify(data) : String(data))
-  /** What was typed, as data of the sort that is sent. Lists and data with names are typed as JSON; whether it fits, the session says. */
-  const read = (text: string, says: Spec): Data => {
-    const sort = sortOf(says)
-    return sort === 'number' ? Number(text) : sort === 'true or false' ? text === 'yes' : sort === 'text' || sort === 'name' ? text : JSON.parse(text) as Data
-  }
   const go = async (event: SubmitEvent): Promise<void> => {
     event.preventDefault()
-    wrong = undefined
-    const sent: { [name: string]: Data } = {}
-    for (const [name, says] of fields) {
-      const text = typed[name] ?? written(now[name])
-      if (text !== '') try { sent[name] = read(text, says) } catch { wrong = `What stands under ${name} is not JSON.`; return }
-    }
+    const says = sentFrom(spec?.with ?? {}, typed, now, changes)
+    wrong = 'wrong' in says ? says.wrong : undefined
+    if ('wrong' in says) return
     asked = true
-    try { await request(action, fields.length === 0 ? undefined : sent); typed = {} } finally { asked = false }
+    try { await request(action, fields.length === 0 ? undefined : says.sent); typed = {} } finally { asked = false }
   }
 </script>
 
