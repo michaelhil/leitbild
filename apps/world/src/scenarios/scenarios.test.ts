@@ -53,8 +53,8 @@ test.each(SCENARIOS)('%s starts, and the engines whose code has not moved stand 
 /** A plant and a grid compute long: with them a scenario runs until its guides have ended, and for so many seconds at least. The moments
  *  that come later are run in the tests of the engines they act on. */
 const LONG = ['grid', 'plant'], SECONDS = 10
-/** What a person does where a step of a guide waits for a plant or a grid. */
-const DOES: Named<readonly [component: string, action: string]> = { '/guide/restore': ['/exercise/halden-four-unit/lines/curated-halden-pwr-hasle-1', 'close'] }
+/** What a person does where a step of a guide waits for a plant, a grid or a schedule. */
+const DOES: Named<readonly [component: string, action: string]> = { '/guide/restore': ['/exercise/halden-four-unit/lines/curated-halden-pwr-hasle-1', 'close'], '/guide/work-out': ['/schedule', 'work out'] }
 
 test.each(SCENARIOS)('%s runs: every moment comes, and each guide leads from its first step to its end', async name => {
   const { code, wish } = pretended(), { session, act, look, at, uses, from } = await start(name, code)

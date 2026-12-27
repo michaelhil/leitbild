@@ -8,8 +8,7 @@ import { engine as log } from '../../engines/log/engine.ts'
 import { engine as moment } from '../../engines/moment/engine.ts'
 import { monitorOver } from '../../engines/monitor/engine.ts'
 import { madeUp } from '../../engines/monitor/test/outside.ts'
-import { planningOver } from '../../engines/planning/engine.ts'
-import { solverMadeUp } from '../../engines/planning/test/solver.ts'
+import { engine as planning } from '../../engines/planning/engine.ts'
 import { engine as plant } from '../../engines/plant/engine.ts'
 import { engine as quarry } from '../../engines/quarry/engine.ts'
 import { engine as rail } from '../../engines/rail/engine.ts'
@@ -17,7 +16,7 @@ import { engine as sea } from '../../engines/sea/engine.ts'
 import { engine as traffic } from '../../engines/traffic/engine.ts'
 import { engine as weather } from '../../engines/weather/engine.ts'
 
-export const MOVED: Named<EngineCode> = { grid, guide, log, moment, monitor: monitorOver(madeUp()), planning: planningOver(solverMadeUp), plant, quarry, rail, sea, traffic, weather }
+export const MOVED: Named<EngineCode> = { grid, guide, log, moment, monitor: monitorOver(madeUp()), planning, plant, quarry, rail, sea, traffic, weather }
 const AWAITING = ['dispatch', 'fire']
 
 /** The code of every engine that a guide is run with, and `wish`: from the next computing on, that variable is so. */

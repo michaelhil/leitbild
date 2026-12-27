@@ -1,6 +1,7 @@
 // Planning: the engine of a schedule of work. It reads the tasks, crews and rules the schedule contains, says what is missing, and has
 // the options worked out by a solver, which it reaches by one port (solver.ts). Between two computings it holds only what it
 // read last; everything it needs to go on is in variables.
+import { solverForEngine } from '@leitbild/schedule'
 import type { CarriedOut, Computed, Data, EngineCode, Later, Named, Read, Refusal, Requested, Use, Variables } from '@leitbild/scenario'
 import { instantOf } from './hours.ts'
 import { type Said, keyIn, sameAs, saidOf } from './inputs.ts'
@@ -12,7 +13,6 @@ const orRefuse = async <T extends object>(does: () => Later<T>, instead: string)
   try { return await does() } catch (fault) { return no((fault as Error).message, instead) }
 }
 const MEND = 'Send what is missing, or take that component out.'
-const NOTHING_WORKS_IT_OUT: Problem = { about: [], why: 'Nothing here can work a schedule out: this server has no solver.', stops: true }
 
 /** What is now otherwise than it was: only that is given. */
 const changed = (read: Read, all: Variables): Variables => Object.fromEntries(Object.entries(all).flatMap(([name, now]) => {
@@ -57,13 +57,13 @@ const whatIfOf = (read: Read, { inputs }: Said, sent: Named<Data>): WhatIf | und
   }
 }
 
-export const planningOver = (begin?: () => Solver): EngineCode => async started => {
+export const planningOver = (begin: () => Solver): EngineCode => async started => {
   // Read once before a solver is begun: a schedule that cannot be read starts none.
   const unfit = await orRefuse(() => saidOf(started), MEND)
   if ('done' in unfit) return unfit
-  const solver = begin?.()
+  const solver = begin()
   let last: { readonly now: string; readonly holds: string } | undefined
-  const problemsOf = (said: Said): readonly Problem[] => [...said.problems, ...(solver === undefined ? [NOTHING_WORKS_IT_OUT] : solver.check(said.inputs))]
+  const problemsOf = (said: Said): readonly Problem[] => [...said.problems, ...solver.check(said.inputs)]
   const momentOf = ({ inputs, holds }: Said) => ({ now: inputs.settings.dataDate, holds: JSON.stringify([...holds]) })
 
   /** What stands in the way, and every condition as it is now. */
@@ -88,7 +88,6 @@ export const planningOver = (begin?: () => Solver): EngineCode => async started 
   }
 
   const workOut = async (read: Read, sent: Named<Data>, tried: boolean): Promise<CarriedOut | Refusal> => {
-    if (solver === undefined) return no(NOTHING_WORKS_IT_OUT.why, 'Look at the schedule: its tasks, crews, rules and problems are there, and "fixed at" of a task says when it starts.')
     const said = saidOf(read), problems = problemsOf(said), stops = problems.filter(one => one.stops)
     if (said.inputs.jobs.length === 0) return no('there is no task in it', 'Take in a planning/task, in the schedule or in a scenario in it.')
     if (stops.length > 0) return no(stops.map(one => one.why).join(' '), 'Mend that first; "problems" of the schedule lists everything.')
@@ -141,14 +140,12 @@ export const planningOver = (begin?: () => Solver): EngineCode => async started 
         return { done: true, tells: { ...otherwise(tasks, tasksOf(read, to)), ...(typeof here === 'number' && typeof there === 'number' ? { 'costs more by': here - there } : {}) } }
       }
       case 'explain': {
-        if (solver === undefined) return no(NOTHING_WORKS_IT_OUT.why, 'Look at its tasks and what it says.')
         const { held, inputs } = wholeOf(read, name), ask = (sent.ask as Question | undefined) ?? 'what sets the finish'
         if ((ask === 'why it cannot be done') === (variables.is === 'fits')) return no(`${name}: ${variables.is as string}`, variables.is === 'fits' ? 'Ask "what sets the finish" or "why it starts then".' : 'Ask "why it cannot be done".')
         if (ask === 'why it starts then' && sent.task === undefined) return no('"task" says which task is asked about', 'Send "task".')
         return { done: true, tells: { list: await solver.explain({ inputs, held, ask, ...(sent.task === undefined ? {} : { task: oneOf(sent.task as string) }) }) } }
       }
       case 'try': {
-        if (solver === undefined) return no(NOTHING_WORKS_IT_OUT.why, 'Look at how much its tasks can spare.')
         if (variables.is !== 'fits') return no(`${name} has no hours to try it on`, 'Try it on an option that fits.')
         if (typeof sent.task !== 'string' || typeof sent.lasts !== 'number') return no('"task" and "lasts" say what is tried', 'Send both.')
         const key = oneOf(sent.task), lasts = sent.lasts, { held, inputs } = wholeOf(read, name), least = inputs.jobs.find(job => job.key === key)!.minimum?.value ?? 0
@@ -162,10 +159,8 @@ export const planningOver = (begin?: () => Solver): EngineCode => async started 
   return {
     compute: (to, read) => orRefuse(() => compute(to, read), MEND),
     carryOut: (request, read) => orRefuse(() => (request.component === read.engine ? workOut(read, request.with, request.tried === true) : ofOption(request, read)), 'Look at the schedule and ask again.'),
-    ...(solver === undefined ? {} : { end: () => solver.end() }),
+    end: () => solver.end(),
   }
 }
 
-/** The solver of this server is part of another program (apps/planning), which nothing here may import. Until it is a package of
- *  its own, a schedule here is read, checked and changed, and is not worked out. */
-export const engine: EngineCode = planningOver()
+export const engine: EngineCode = planningOver(solverForEngine)
