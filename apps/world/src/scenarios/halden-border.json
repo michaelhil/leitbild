@@ -1,7 +1,7 @@
 {
   "form": "definition/1",
   "name": "halden-border",
-  "means": "Thirty minutes of civil dispatch and border defence around Halden against a scripted Red armoured column. The civil desks answer a steady stream of ambulance, police and fire calls, with a burst at 12 minutes when a farm worker near Objective KNUT is caught in the crossfire, a clinic that stops accepting at 18 and a top-priority call at 22:30. Blue military screens the border with its recces and holds KNUT with tanks as reinforcements arrive, taking a new order every few minutes; it sees Red only through its observation post and recces, as anonymous contacts first and identified tanks once a recce is in place. Red is scripted here and its groups are not for players. A fictional exercise around Halden with no national markings: calls, forces and numbers are authored for play, not claims about real services or armed forces. How to play: pick \"Blue (one person)\", or split \"Civil desks\" and \"Blue military\" across two iPads; the role chip reopens the groups dialog. Tap a call to see its suggested units, then tap Dispatch. Or tap one of your units, then tap a highlighted destination. If it already has a target, choose Replace current target or Add to plan.",
+  "means": "Thirty minutes of civil dispatch and border defence around Halden against a scripted Red armoured column. The civil desks answer a steady stream of ambulance, police and fire calls, with a burst at 12 minutes when a farm worker near Objective KNUT is caught in the crossfire, a clinic that stops accepting at 18 and a top-priority call at 22:30. Blue military screens the border with its recces and holds KNUT with tanks as reinforcements arrive, taking a new order every few minutes; it sees Red only through its observation post and recces, as anonymous contacts first and identified tanks once a recce is in place. Red is scripted here and its groups are not for players. A fictional exercise around Halden with no national markings: calls, forces and numbers are authored for play, not claims about real services or armed forces. One person takes the role “Blue (one person)”, or two share it as “Civil desks” and “Blue military”; “Controller” leads. Click a call on the map to see what it needs, and send a unit from the card of the unit.",
   "at": { "lon": 11.4345, "lat": 59.135, "up": 0 },
   "session": { "time": 0, "speed": 0, "date": "2026-09-03T08:00:00.000Z" },
   "parameters": {
@@ -749,32 +749,32 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 1,
-            "label": "Agree readiness before shared time",
-            "say": "Keep the session paused while players choose their roles and inspect their own picture. Each player tells the instructor when ready. The controller lets time pass when all agree. Guide acknowledgement is local progress and never a shared readiness vote."
+            "label": "Begin together",
+            "say": "Let time stand while everybody takes a role and looks at what it sees. Each tells you when ready. Set the speed when all are."
           }
         },
         "control": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 2,
-            "label": "Instructor check",
-            "say": "Verify Blue and, for a two-human exercise, Red screens independently. Let time pass only when all agree. Do not relay hidden orders or future script to a player."
+            "label": "Before you let time pass",
+            "say": "See that every role you need is taken: the list of the roles says so. Then set the speed. Tell nobody what is still to come or what another role sees."
           }
         },
         "perspective": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 6,
-            "label": "Keep the perspective boundary",
-            "say": "A role or side change invalidates this guide attempt and its pending cues. Start a fresh compatible attempt in the new picture. Debrief only from permitted observations/history unless acting as the instructor. Continue into the exercise without a guide-generated score."
+            "label": "Every role sees its own",
+            "say": "You see everything, and nobody else does. If you take another role as well, you get its guide from the beginning. Talk afterwards with each about what their role saw."
           }
         },
         "explore": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 7,
-            "label": "Continue exploring",
-            "say": "This guide is finished. The same session remains available. Pause or stop guidance whenever you wish; they do not make the time of the session stand. Copy the session before trying a different intervention. Going on says only that you chose to go on; it qualifies nobody."
+            "label": "Go on by yourself",
+            "say": "The guide ends here, and the session goes on. To try something else and not lose this, keep the session under “This session” and start a copy from what you kept."
           }
         }
       }
@@ -787,24 +787,24 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 1,
-            "label": "Agree readiness before shared time",
-            "say": "Keep the session paused while players choose their roles and inspect their own picture. Each player tells the instructor when ready. The controller lets time pass when all agree. Guide acknowledgement is local progress and never a shared readiness vote."
+            "label": "Begin together",
+            "say": "Let time stand while everybody takes a role and looks at what it sees. Tell the controller when you are ready. That you go on here tells nobody that you are."
           }
         },
         "civil": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 3,
-            "label": "Civil dispatch in your picture",
-            "say": "Inspect your own calls and eligible units in the Dispatch panel. Dispatch a response and inspect assignment and arrival history; do not infer hidden opposing positions from a missing map symbol."
+            "label": "Send units to calls",
+            "say": "Click a call on the map: its card says what it needs. Send a unit from the unit's card, then see when it leaves and when it arrives. That nothing stands on the map does not mean that nobody is there."
           }
         },
         "blue-recce": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 4,
-            "label": "Observe before identifying",
-            "say": "Inspect your Blue recce unit. Use its actual permitted tracks and their freshness before issuing an observation or movement order. A track is evidence with uncertainty, not truth-view access.",
+            "label": "See before you name",
+            "say": "Click one of your recce units. Read what it has seen, and how long ago, before you order it on. What is seen from afar may be something else.",
             "show": ["../blue/blue-recce/blue-recce-1"]
           }
         },
@@ -812,8 +812,8 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 5,
-            "label": "Command from your own picture",
-            "say": "Inspect your Blue armour unit and its chain. Choose a supported task or map target, read back the accepted order, then inspect achieved movement. Queueing an order does not prove arrival or identification.",
+            "label": "Order your tanks",
+            "say": "Click one of your tanks and see what it is doing. Order it to a place, read back what was accepted, and then see that it moves. An order that was accepted does not show that the tank has arrived.",
             "show": ["../blue/blue-armour/blue-tank-1"]
           }
         },
@@ -821,16 +821,16 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 6,
-            "label": "Keep the perspective boundary",
-            "say": "A role or side change invalidates this guide attempt and its pending cues. Start a fresh compatible attempt in the new picture. Debrief only from permitted observations/history unless acting as the instructor. Continue into the exercise without a guide-generated score."
+            "label": "Every role sees its own",
+            "say": "What you see is what your role may see. If you take another role, you get its guide from the beginning. Talk afterwards about what your role saw; only the controller has seen everything."
           }
         },
         "explore": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 7,
-            "label": "Continue exploring",
-            "say": "This guide is finished. The same session remains available. Pause or stop guidance whenever you wish; they do not make the time of the session stand. Copy the session before trying a different intervention. Going on says only that you chose to go on; it qualifies nobody."
+            "label": "Go on by yourself",
+            "say": "The guide ends here, and the session goes on. To try something else and not lose this, ask the controller to keep the session: a copy can be started from what was kept."
           }
         }
       }
@@ -843,32 +843,32 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 1,
-            "label": "Agree readiness before shared time",
-            "say": "Keep the session paused while players choose their roles and inspect their own picture. Each player tells the instructor when ready. The controller lets time pass when all agree. Guide acknowledgement is local progress and never a shared readiness vote."
+            "label": "Begin together",
+            "say": "Let time stand while everybody takes a role and looks at what it sees. Tell the controller when you are ready. That you go on here tells nobody that you are."
           }
         },
         "civil": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 3,
-            "label": "Civil dispatch in your picture",
-            "say": "Inspect your own calls and eligible units in the Dispatch panel. Dispatch a response and inspect assignment and arrival history; do not infer hidden opposing positions from a missing map symbol."
+            "label": "Send units to calls",
+            "say": "Click a call on the map: its card says what it needs. Send a unit from the unit's card, then see when it leaves and when it arrives. That nothing stands on the map does not mean that nobody is there."
           }
         },
         "perspective": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 6,
-            "label": "Keep the perspective boundary",
-            "say": "A role or side change invalidates this guide attempt and its pending cues. Start a fresh compatible attempt in the new picture. Debrief only from permitted observations/history unless acting as the instructor. Continue into the exercise without a guide-generated score."
+            "label": "Every role sees its own",
+            "say": "What you see is what your role may see. If you take another role, you get its guide from the beginning. Talk afterwards about what your role saw; only the controller has seen everything."
           }
         },
         "explore": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 7,
-            "label": "Continue exploring",
-            "say": "This guide is finished. The same session remains available. Pause or stop guidance whenever you wish; they do not make the time of the session stand. Copy the session before trying a different intervention. Going on says only that you chose to go on; it qualifies nobody."
+            "label": "Go on by yourself",
+            "say": "The guide ends here, and the session goes on. To try something else and not lose this, ask the controller to keep the session: a copy can be started from what was kept."
           }
         }
       }
@@ -881,16 +881,16 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 1,
-            "label": "Agree readiness before shared time",
-            "say": "Keep the session paused while players choose their roles and inspect their own picture. Each player tells the instructor when ready. The controller lets time pass when all agree. Guide acknowledgement is local progress and never a shared readiness vote."
+            "label": "Begin together",
+            "say": "Let time stand while everybody takes a role and looks at what it sees. Tell the controller when you are ready. That you go on here tells nobody that you are."
           }
         },
         "blue-recce": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 4,
-            "label": "Observe before identifying",
-            "say": "Inspect your Blue recce unit. Use its actual permitted tracks and their freshness before issuing an observation or movement order. A track is evidence with uncertainty, not truth-view access.",
+            "label": "See before you name",
+            "say": "Click one of your recce units. Read what it has seen, and how long ago, before you order it on. What is seen from afar may be something else.",
             "show": ["../blue/blue-recce/blue-recce-1"]
           }
         },
@@ -898,8 +898,8 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 5,
-            "label": "Command from your own picture",
-            "say": "Inspect your Blue armour unit and its chain. Choose a supported task or map target, read back the accepted order, then inspect achieved movement. Queueing an order does not prove arrival or identification.",
+            "label": "Order your tanks",
+            "say": "Click one of your tanks and see what it is doing. Order it to a place, read back what was accepted, and then see that it moves. An order that was accepted does not show that the tank has arrived.",
             "show": ["../blue/blue-armour/blue-tank-1"]
           }
         },
@@ -907,16 +907,16 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 6,
-            "label": "Keep the perspective boundary",
-            "say": "A role or side change invalidates this guide attempt and its pending cues. Start a fresh compatible attempt in the new picture. Debrief only from permitted observations/history unless acting as the instructor. Continue into the exercise without a guide-generated score."
+            "label": "Every role sees its own",
+            "say": "What you see is what your role may see. If you take another role, you get its guide from the beginning. Talk afterwards about what your role saw; only the controller has seen everything."
           }
         },
         "explore": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 7,
-            "label": "Continue exploring",
-            "say": "This guide is finished. The same session remains available. Pause or stop guidance whenever you wish; they do not make the time of the session stand. Copy the session before trying a different intervention. Going on says only that you chose to go on; it qualifies nobody."
+            "label": "Go on by yourself",
+            "say": "The guide ends here, and the session goes on. To try something else and not lose this, ask the controller to keep the session: a copy can be started from what was kept."
           }
         }
       }

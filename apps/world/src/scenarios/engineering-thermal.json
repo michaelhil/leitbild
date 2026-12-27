@@ -1,7 +1,7 @@
 {
   "form": "definition/1",
   "name": "engineering-thermal",
-  "means": "An open, paused fictional four-loop PWR for shared human/AI engineering research. No hidden future cues or injected failures are authored. Compare explicit control schedules from one and the same time. Results describe this reduced model, not a real plant or a qualified cooldown procedure.",
+  "means": "A fictional reactor plant with four loops, open and standing still, for research by people and AIs together. Nothing is about to happen in it. Compare different ways to control it, each from the same time. The plant is computed simply: what comes out holds for this plant, and is no procedure for a real one.",
   "at": { "lon": 11.47, "lat": 59.086, "up": 0 },
   "session": { "time": 0, "speed": 0, "date": "2026-11-08T10:00:00.000Z" },
   "parameters": {
@@ -10,7 +10,7 @@
       "means": "What to reach in it.",
       "is": [
         "Capture dated thermal readings and test a calculation.",
-        "Compare a baseline and an explicitly chosen control alternative without changing the source session."
+        "Compare the plant left alone with one way to control it, on a copy, so that this session stays as it is."
       ]
     }
   },
@@ -26,16 +26,16 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 1,
-            "label": "Capture and compare",
-            "say": "Read the engineering input capture, inspect offered plant controls, and compare a baseline with a declared alternative. The comparison never acts on this session. Reached time, failed controls and assumptions remain part of its evidence."
+            "label": "Keep, copy and compare",
+            "say": "Read the numbers of the unit. Under “This session”, keep it and start a copy from what you kept. In the copy, control the plant as you want to try it, let the same time pass in both, and compare. Note with each number its time, and what was refused."
           }
         },
         "explore": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 2,
-            "label": "Inspect the evidence",
-            "say": "Inspect the retained calculation or case comparison. Check the source time, assumptions and actual model coverage before trying another alternative. This guide is finished. The session remains available for further research."
+            "label": "Look at what it rests on",
+            "say": "Before you try the next way, check from which time both began, what you assumed, and what this plant does not compute. The guide ends here, and the session goes on. To try something else and not lose this, keep the session under “This session” and start a copy from what you kept."
           }
         }
       }

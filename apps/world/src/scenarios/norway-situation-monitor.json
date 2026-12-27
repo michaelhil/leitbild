@@ -1,7 +1,7 @@
 {
   "form": "definition/1",
   "name": "norway-situation-monitor",
-  "means": "Explore Norway's road cameras as they are now, measured road weather, traffic and roadworks, and MET warning areas. Cameras and stations are discovered from current provider catalogues, not a fixed list. Click map symbols and warning polygons to inspect evidence, advice and on-demand images or video.",
+  "means": "Explore Norway's road cameras as they are now, measured road weather, traffic and roadworks, and MET warning areas. Which cameras and stations there are is read from those who run them, and is no fixed list. Click a mark or a warned area on the map to read what was measured, when, what is advised, and to open a camera's picture or video.",
   "at": { "lon": 13, "lat": 64.5, "up": 0 },
   "session": { "time": 0, "speed": 1 },
   "parameters": {

@@ -1,7 +1,7 @@
 {
   "form": "definition/1",
   "name": "fire-desk",
-  "means": "A fictional exercise for one person at a fire dispatch desk in Halden: six calls in under an hour for three fire engines and a water tanker, and fires that grow until enough water reaches them. Ask the caller, choose what kind of incident it is, and send what you think it needs; the desk does not say whether that is right, and the advice it shows is not always good. Two engines are staffed and leave after 90 seconds; the third engine and the tanker are part-time and leave after 5 minutes. A unit stays at a call until you close the call or send it elsewhere, and reports what it sees there. A fire that is held can flare up again if you take the water away too early. Places, calls, crews, timings and advice are invented, have not been checked by a fire service and make no claim about real ones.",
+  "means": "A fictional exercise for one person at a fire dispatch desk in Halden: six calls in under an hour for three fire engines and a water tanker, and fires that grow until enough water reaches them. Ask the caller, choose what sort of incident it is, and send what you think it needs; the desk does not say whether that is right, and the advice it shows is not always good. Two engines are staffed and leave after 90 seconds; the third engine and the tanker are part-time and leave after 5 minutes. A unit stays at a call until you close the call or send it elsewhere, and reports what it sees there. A fire that is held can flare up again if you take the water away too early. Places, calls, crews, timings and advice are invented, have not been checked by a fire service and make no claim about real ones.",
   "at": { "lon": 11.402, "lat": 59.1235, "up": 0 },
   "session": { "time": 0, "speed": 0, "date": "2026-09-03T18:00:00.000Z" },
   "parameters": {
@@ -350,7 +350,7 @@
           "parameters": {
             "time": 3180,
             "label": "The exercise ends",
-            "say": "End of the exercise. No more calls come. Pause the session here; its recording holds how each fire went."
+            "say": "The exercise ends: no more calls come. What was written down holds how each fire went. Whoever leads the exercise can set the speed to stands."
           }
         }
       }
@@ -364,7 +364,7 @@
           "parameters": {
             "number": 1,
             "label": "Six calls in under an hour",
-            "say": "The first call comes in after four minutes. Click a call to ask the caller questions, to choose what kind of incident it is and to send units. Once a crew has seen a fire, a red flame stands on the map: click it to read what the crew reports. A unit stays at its call until you close the call or send the unit elsewhere."
+            "say": "The first call comes in after four minutes. Click a call on the map or under “What you see”: on its card you ask the caller, and choose what sort of incident it is. A unit is sent from its own card. Once a crew has seen a fire, a red flame stands on the map: click it to read what the crew reports. A unit stays at its call until you close the call or send the unit elsewhere. The speed is set from the role /instructor: where you are alone, take that role as well."
           }
         }
       }

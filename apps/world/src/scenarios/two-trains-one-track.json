@@ -77,7 +77,7 @@
           "parameters": {
             "number": 4,
             "label": "Look back",
-            "say": "When both trains have passed each other, look at what was written down, or ask the Assistant: who set which route, when, and what 8104 had said by then."
+            "say": "When both trains have passed each other, read what was written down, or ask an AI in the session: who set which route, when, and what 8104 had said by then."
           }
         }
       }
