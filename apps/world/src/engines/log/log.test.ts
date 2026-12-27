@@ -34,13 +34,10 @@ test('it writes the variables it names and no other, those of one component in o
   const all = (time: number) => ({ '/unit': { variables: { a: time, b: time, c: time }, contains: ['/unit/pump'] }, '/unit/pump': { variables: { flow: 1, speed: 2 } } })
   expect((await run(1, { of: ['/unit.a', '/unit/pump.flow', '/unit.c'] }, all)).written).toEqual([{ n: 1, time: 0, component: '/unit', variables: { a: 0, c: 0 } }, { n: 2, time: 0, component: '/unit/pump', variables: { flow: 1 } }])
 })
-test('a whole component in "of" is refused, at the start and where it is set', async () => {
-  // At the start its engine stands, and the session goes on and says why (37).
-  const stands = await start({ grid: { of: 'try/part' }, 'flow log': { of: 'tools/log', parameters: { of: ['grid'] } } })
-  expect((await stands.look('/')).faults).toMatchObject([{ component: '/flow log', why: expect.stringContaining('names no variable in "/grid"') }])
-  const { session, look } = await start({ grid: { of: 'try/part' }, 'flow log': { of: 'tools/log', parameters: { of: ['grid.frequency'] } } })
-  expect(await session.request('person one', { from: '/learner', component: '/flow log', action: 'set', with: { parameters: { of: ['/grid.frequency', '/grid'] } } })).toMatchObject({ done: false, because: 'engine' })
-  expect(await look('/flow log')).toMatchObject({ seen: { parameters: { of: ['grid.frequency'] } } })
+test('a component in "of" is written with all its variables, and a scenario with every component in it but the log itself', async () => {
+  const all = (time: number) => ({ '/': { contains: ['/unit', '/log'] }, '/unit': { variables: { a: time, b: time }, contains: ['/unit/pump'] }, '/unit/pump': { variables: { flow: 1 } } })
+  expect((await run(1, { of: ['/unit/pump', '/unit.a'] }, all)).written).toMatchObject([{ component: '/unit/pump', variables: { flow: 1 } }, { component: '/unit', variables: { a: 0 } }])
+  expect((await run(1, { of: ['/'] }, all)).written).toMatchObject([{ component: '/unit', variables: { a: 0, b: 0 } }, { component: '/unit/pump', variables: { flow: 1 } }])
 })
 test('older lines are cut, and from "whole from" on every variable is in a line, also one that never changes', async () => {
   const { written, whole } = await run(100, { of: ['/unit.runs', '/unit.name'], back: 20 }, time => unit({ runs: time, name: 'stands' }))
