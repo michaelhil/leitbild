@@ -1,0 +1,30 @@
+{
+  "form": "definition/1",
+  "name": "pwr/service-water-strainer-cover/vent-valve",
+  "means": "Lets the air out while it fills, and shows that no pressure is left before anybody opens it. Its pipe starts at the top of the dome and comes down its side, between two swing bolts, to a valve that can be reached from the platform.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "A steel pipe and a small bronze or stainless valve",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 3.5,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent", "range": 1 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Shut off and drained"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Vent valve" } }
+}

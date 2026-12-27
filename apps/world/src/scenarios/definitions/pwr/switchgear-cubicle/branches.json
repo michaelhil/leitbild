@@ -1,0 +1,32 @@
+{
+  "form": "definition/1",
+  "name": "pwr/switchgear-cubicle/branches",
+  "means": "Take the current from the bus bars down to the breaker, and from the breaker through the current transformers to the cable ends.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Copper, 80 × 10 mm; earth bar 30 × 8", "known": { "class": "document", "evidence": "[1] p. 1/5.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 50,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "As drawn: 6 m of bar at 7.2 kg a metre, 8 kg of lugs, earthing contacts and earth bar. [1] p. 1/5: 52 to 150 kg of copper in a cubicle, bus bars included, from the smallest to three times our section.",
+        "made": "agent",
+        "range": 15
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 7500,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "Mean of copper, steel bolts and the plastic shrunk onto two of the bars.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Branches, cable bars and earth bar" } }
+}

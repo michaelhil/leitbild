@@ -1,0 +1,7 @@
+{
+  "form": "definition/1",
+  "name": "grid/line-end-tower/earth-wires",
+  "means": "Catch lightning and lead it to the ground. Optical fibres inside one of them carry the signals of the protection.",
+  "of": "machine/machine-part",
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Earth wires" } }
+}

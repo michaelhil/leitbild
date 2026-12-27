@@ -1,0 +1,10 @@
+{
+  "form": "definition/1",
+  "name": "room/door",
+  "means": "A door. It stands in a wall, so many metres from the wall's first corner. It has no sill.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Door" },
+    "width": { "means": "Width", "sort": "number", "unit": "m" },
+    "height": { "means": "Height", "sort": "number", "unit": "m" }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "form": "definition/1",
+  "name": "harbour/container-feeder-ship/wheelhouse",
+  "means": "Where the ship is conned from, 22.8 m above the water, above the highest stack. The wings reach to the ship's side: leaning on a wing's bulwark the officer and the pilot see the side down to the water when berthing.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel and glass", "known": { "class": "assumed", "evidence": "Own judgement, where no source is named.", "made": "agent" } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own judgement, where no source is named.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Wheelhouse with its wings" } }
+}

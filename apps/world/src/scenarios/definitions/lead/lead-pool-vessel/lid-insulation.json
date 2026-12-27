@@ -1,0 +1,31 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-pool-vessel/lid-insulation",
+  "means": "Many thin sheets of steel in flat cans, 15 cm in all. The side that looks at the lead is at about 480 °C, the lid behind it at 60 to 80. The same cans lie under the centre plug and inside the machines, where they pass the lid. On top of the lid insulation would do harm: the lid would become as hot as the lead.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel foil in cans: our choice",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 713,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent", "range": 110 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 400,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Own estimate: foil with argon between.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Insulation under the lid" } }
+}

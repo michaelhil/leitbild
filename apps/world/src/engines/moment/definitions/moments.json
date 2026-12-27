@@ -1,0 +1,11 @@
+{
+  "form": "definition/1",
+  "name": "tools/moments",
+  "means": "What happens at stated times. It contains moments, and when the time of one has come it requests what that one names, and tells its text on the card.",
+  "engine": { "code": "moment", "moves": ["tools/moment", "tools/moments/card"] },
+  "takes": ["tools/moment", "tools/moments/card"],
+  "parameters": {
+    "role": { "sort": "name", "means": "the role it takes and requests from, in the scenario it is in" }
+  },
+  "contains": { "card": { "of": "tools/moments/card" } }
+}

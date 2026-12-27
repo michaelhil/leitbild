@@ -1,0 +1,466 @@
+{
+  "form": "definition/1",
+  "name": "lead/spiral-tube-steam-generator",
+  "means": "Hot lead of 550 °C flows round 80 tubes and makes steam of 530 °C in them. Eight such units hang from the lid of a reactor that is cooled with lead. Each carries an eighth of its 140 MW, and has its own lead pump behind it.",
+  "properties": {
+    "how-it-works": {
+      "means": "How it works",
+      "is": "Each tube is a flat spiral. 80 of them lie one above the other, like coils of rope. The lead falls down the hollow middle, creeps outwards between the tubes and gets colder on the way. The water comes the other way: in at the outer end of each spiral, out as steam at the inner end, into one thick pipe in the middle.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "running-warning": {
+      "means": "What lead makes special",
+      "is": "Lead freezes at 327 °C. When the feedwater loses its heating, it comes with 170. Then lead freezes on the outermost tubes, where this water enters. The thermometer in the lead does not see it: at half power it still shows 358. So the plant also calculates the coldest tube, and has an alarm for it.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "leak-direction": {
+      "means": "Which way a leak goes",
+      "is": "The steam stands at 165 bar, the lead at hardly any. So a hole in a tube blows steam into the lead, and never lead into the steam. Only when the tubes have lost their pressure does the lead come in.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "little-water": {
+      "means": "Why it reacts so fast",
+      "is": "Only 25 kg of water and steam are in it. When the feedwater stops, half the heat is gone after about 5 seconds and the last water after 13. The dry unit is safe: its tubes just take the heat of the lead.",
+      "known": { "class": "computed", "evidence": "As the plant simulation.", "made": "agent" }
+    },
+    "heat": {
+      "means": "Heat it takes from the lead at full power",
+      "is": 17.5,
+      "unit": "MW",
+      "known": { "class": "decided", "evidence": "An eighth of the 140 MW of the plant simulation, which itself calculates 17.4.", "made": "agent", "range": 0.2 }
+    },
+    "lead-flow": {
+      "means": "Lead through it at full power",
+      "is": 922,
+      "unit": "kg/s",
+      "known": { "class": "computed", "evidence": "An eighth of the 7,377 kg/s that carry 140 MW from 420 to 550 °C.", "made": "agent", "range": 1 }
+    },
+    "feed-flow": {
+      "means": "Water in, steam out, at full power",
+      "is": 9.69,
+      "unit": "kg/s",
+      "known": { "class": "decided", "evidence": "An eighth of the 77.5 kg/s of the plant simulation.", "made": "agent", "range": 0.05 }
+    },
+    "lead-in-temperature": { "means": "Lead comes in at", "is": 823.15, "unit": "K", "known": { "class": "decided", "evidence": "550 °C, as the plant simulation.", "made": "agent" } },
+    "lead-out-temperature": {
+      "means": "Lead leaves at, at full power",
+      "is": 693.15,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "420 °C, as the plant simulation.", "made": "agent" }
+    },
+    "feedwater-temperature": {
+      "means": "Feedwater comes in at",
+      "is": 613.15,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "340 °C, as the plant simulation: above the freezing point of lead on purpose.", "made": "agent" }
+    },
+    "steam-temperature": {
+      "means": "Steam leaves at",
+      "is": 803.15,
+      "unit": "K",
+      "known": {
+        "class": "decided",
+        "evidence": "530 °C, as the plant simulation. At half power it is as hot as the lead, and tells nothing any more.",
+        "made": "agent"
+      }
+    },
+    "steam-pressure": {
+      "means": "Pressure of the steam",
+      "is": 16.5,
+      "unit": "MPa",
+      "known": { "class": "decided", "evidence": "165 bar, as the plant simulation.", "made": "agent" }
+    },
+    "water-inside": {
+      "means": "Water and steam in its tubes at full power",
+      "is": 25,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "As the plant simulation; 19 kg at half power. A steam generator of a water-cooled plant holds tens of tonnes.",
+        "made": "agent",
+        "range": 3
+      }
+    },
+    "tubes": {
+      "means": "Spiral tubes",
+      "is": 80,
+      "unit": "count",
+      "known": {
+        "class": "decided",
+        "evidence": "Own. 60 would cost the water too much pressure, 100 would make the bundle too high. We found no published number for such a plant.",
+        "made": "agent"
+      }
+    },
+    "tube-length": {
+      "means": "Length of one tube",
+      "is": 23.6,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "95 m² shared out among 80 tubes.", "made": "agent", "range": 0.3 }
+    },
+    "tube-outside": { "means": "A tube, outside", "is": 16, "unit": "mm", "known": { "class": "decided", "evidence": "Own.", "made": "agent" } },
+    "tube-inside": { "means": "A tube, inside", "is": 11, "unit": "mm", "known": { "class": "decided", "evidence": "Own: 2.5 mm of wall against 165 bar.", "made": "agent" } },
+    "tube-spacing": {
+      "means": "From tube to tube, both ways",
+      "is": 24,
+      "unit": "mm",
+      "known": { "class": "decided", "evidence": "Own. The gap of 8 mm is shut when 4 mm have frozen on each tube.", "made": "agent" }
+    },
+    "spiral-turns": {
+      "means": "Turns of each spiral",
+      "is": 11.25,
+      "unit": "count",
+      "known": { "class": "computed", "evidence": "From the length of a tube and the spacing.", "made": "agent" }
+    },
+    "bundle-height": { "means": "Height of the tube bundle", "is": 1.92, "unit": "m", "known": { "class": "computed", "evidence": "80 spirals, 24 mm apart.", "made": "agent" } },
+    "area": {
+      "means": "Tube surface in the lead",
+      "is": 95,
+      "unit": "m2",
+      "known": {
+        "class": "computed",
+        "evidence": "Number, length and thickness of the tubes. The surface needed could be off by about a tenth: see how unsure we are of the heat.",
+        "made": "agent",
+        "range": 0.5
+      }
+    },
+    "clean-area": {
+      "means": "Of it needed while the tubes are clean",
+      "is": 71,
+      "unit": "m2",
+      "known": { "class": "computed", "evidence": "As the plant's own sum. The rest is allowance for oxide and for lead that flows unevenly.", "made": "agent" }
+    },
+    "film-uncertainty": {
+      "means": "How unsure we are of the heat that lead gives to the tubes",
+      "is": 30,
+      "unit": "%",
+      "known": {
+        "class": "decided",
+        "evidence": "Our own estimate. At 7 cm a second we found no measurement across tubes; our law comes from faster mercury ([1]). The lead's side is about a quarter of all that holds the heat back, so the surface needed could be off by about a tenth. The times until lead freezes are uncertain too.",
+        "made": "agent"
+      }
+    },
+    "gap-speed": {
+      "means": "Speed of the lead between the tubes",
+      "is": 0.066,
+      "unit": "m/s",
+      "known": { "class": "computed", "evidence": "0.0874 m³/s through 1.35 m² between the tubes, halfway out.", "made": "agent", "range": 0.01 }
+    },
+    "fouling-loss": {
+      "means": "Allowance for oxide and uneven lead: a layer that costs so much warmth where 100 kW pass a square metre",
+      "is": 7,
+      "unit": "dK",
+      "known": { "class": "decided", "evidence": "As the plant simulation. It brings the steam down to its rated temperature.", "made": "agent" }
+    },
+    "feed-pipes": {
+      "means": "Feed pipes, each for ten tubes",
+      "is": 8,
+      "unit": "count",
+      "known": { "class": "decided", "evidence": "Own. So ten tubes can be shut off from above, without lifting the unit.", "made": "agent" }
+    },
+    "inlet-hole": {
+      "means": "Hole at the inlet of each tube",
+      "is": 3.2,
+      "unit": "mm",
+      "known": { "class": "decided", "evidence": "Own: so that the flow of parallel tubes does not swing. Such holes are the usual cure ([5]).", "made": "agent" }
+    },
+    "hole-loss": {
+      "means": "Pressure lost in that hole at full flow",
+      "is": 0.4,
+      "unit": "MPa",
+      "known": { "class": "decided", "evidence": "As the plant simulation.", "made": "agent" }
+    },
+    "tube-loss": {
+      "means": "Pressure lost in a tube at full flow",
+      "is": 0.5,
+      "unit": "MPa",
+      "known": { "class": "computed", "evidence": "As the plant simulation.", "made": "agent" }
+    },
+    "steady-feed": {
+      "means": "Below this feed the flow of the tubes may begin to swing",
+      "is": 15,
+      "unit": "%",
+      "known": { "class": "computed", "evidence": "Our own sum for small disturbances, as the plant simulation states it.", "made": "agent" }
+    },
+    "freezes-at": {
+      "means": "Lead freezes at",
+      "is": 600.6,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "327.45 °C, as the plant simulation; the melting point of lead, in every table of materials.", "made": "agent" }
+    },
+    "melting-heat": {
+      "means": "Heat that melts a tonne of lead",
+      "is": 23070,
+      "unit": "kJ",
+      "known": { "class": "decided", "evidence": "As the plant simulation, which has it from a handbook on lead. Water needs fourteen times as much.", "made": "agent" }
+    },
+    "crust-conductance": {
+      "means": "Heat that a crust of lead 1 mm thick lets through",
+      "is": 31000,
+      "unit": "W/(m2.K)",
+      "known": {
+        "class": "decided",
+        "evidence": "As the plant simulation: 31 W for each metre and kelvin, a general property of solid lead, written from memory.",
+        "made": "agent"
+      }
+    },
+    "cold-feedwater": {
+      "means": "Feedwater when all heating by steam behind the tank is lost",
+      "is": 443.15,
+      "unit": "K",
+      "known": { "class": "computed", "evidence": "170 °C, as the plant simulation. With only the last heater lost: 230 to 287 °C, by the load.", "made": "agent" }
+    },
+    "cold-lead-out": {
+      "means": "Lead that leaves then, at half power",
+      "is": 631.15,
+      "unit": "K",
+      "known": {
+        "class": "computed",
+        "evidence": "358 °C, as the plant simulation: 31 °C above freezing, while lead is solid on the outermost tubes.",
+        "made": "agent",
+        "range": 5
+      }
+    },
+    "cold-tube": {
+      "means": "Coldest tube surface then",
+      "is": 555,
+      "unit": "K",
+      "known": { "class": "computed", "evidence": "270 to 294 °C, as the plant simulation.", "made": "agent", "range": 12 }
+    },
+    "lead-notice": {
+      "means": "Alarm: lead that leaves below",
+      "is": 653.15,
+      "unit": "K",
+      "known": {
+        "class": "decided",
+        "evidence": "380 °C, own setting of the plant simulation. It rings here, but says only that the lead is cold, not that some of it is solid.",
+        "made": "agent"
+      }
+    },
+    "lead-action": {
+      "means": "Act: lead that leaves below",
+      "is": 623.15,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "350 °C, own setting of the plant simulation. In the case shown here it is never reached.", "made": "agent" }
+    },
+    "tube-alarm": {
+      "means": "Alarm: coldest tube below",
+      "is": 618.15,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "345 °C, own setting of the plant simulation. This temperature is calculated, not measured.", "made": "agent" }
+    },
+    "tube-urgent": { "means": "Act: coldest tube below", "is": 608.15, "unit": "K", "known": { "class": "decided", "evidence": "335 °C, own setting.", "made": "agent" } },
+    "accident-note": {
+      "means": "What others found",
+      "is": "Others have calculated it for a lead-cooled plant of 300 MW: a broken steam line, or feedwater that has lost its heating, freezes lead in its steam generators ([4], abstract only). In a cooled tube a measured crust of lead-bismuth kept back a fifth to nearly two thirds of the heat ([3], abstract only). We found no such measurement for lead across a bundle of tubes.",
+      "known": { "class": "document", "evidence": "[4] and [3], from their abstracts.", "made": "agent" }
+    },
+    "least-feed-temperature": {
+      "means": "Feedwater has to be hotter than this before it comes back to a dry unit",
+      "is": 608.15,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "335 °C, own rule of the plant simulation.", "made": "agent" }
+    },
+    "refill-time": {
+      "means": "Least time to bring the feedwater back",
+      "is": 60,
+      "unit": "s",
+      "known": { "class": "decided", "evidence": "Own. Faster, the hot tube ends cool by more than 100 °C in a second.", "made": "agent" }
+    },
+    "blowdown-flow": {
+      "means": "Steam that leaves by its blowdown pipe in the first moment, at full pressure",
+      "is": 9.5,
+      "unit": "kg/s",
+      "known": { "class": "computed", "evidence": "As the plant simulation: 165 bar through a pipe of 25 mm, into the relief tank.", "made": "agent" }
+    },
+    "safety-pressure": { "means": "Safety valve opens at", "is": 18.5, "unit": "MPa", "known": { "class": "decided", "evidence": "As the plant simulation.", "made": "agent" } },
+    "broken-tube-flow": {
+      "means": "Water and steam into the lead when a tube breaks right through",
+      "is": 2.3,
+      "unit": "kg/s",
+      "known": {
+        "class": "computed",
+        "evidence": "Our own sum: the small hole at the inlet holds the water side back to 0.5 kg/s, and 1.8 come from the steam side.",
+        "made": "agent",
+        "range": 0.3
+      }
+    },
+    "small-leak": {
+      "means": "Steam through a hole of 0.3 mm",
+      "is": 0.001,
+      "unit": "kg/s",
+      "known": { "class": "computed", "evidence": "Our own sum. Moisture in the argon over the lead shows it long before the flow meters do.", "made": "agent" }
+    },
+    "group-tubes": { "means": "Tubes on one feed pipe", "is": 10, "unit": "count", "known": { "class": "decided", "evidence": "80 tubes on eight pipes.", "made": "agent" } },
+    "area-left": {
+      "means": "Tube surface left without one group",
+      "is": 83,
+      "unit": "m2",
+      "known": {
+        "class": "computed",
+        "evidence": "70 of 80 tubes. Clean tubes need 71 m², so the unit still gives its heat; there is less left for oxide.",
+        "made": "agent",
+        "range": 0.5
+      }
+    },
+    "hole-step": {
+      "means": "From one of the ten holes in the collector to the next above it",
+      "is": 192,
+      "unit": "mm",
+      "known": { "class": "computed", "evidence": "Every eighth spiral belongs to the same pipe. All ten holes lie on one upright line.", "made": "agent" }
+    },
+    "lead-pressure": {
+      "means": "Pressure of the lead at the lowest tube while the pumps stand",
+      "is": 0.39,
+      "unit": "MPa",
+      "known": { "class": "computed", "evidence": "2.7 m of lead and 1.05 bar of argon above it.", "made": "agent", "range": 0.02 }
+    },
+    "argon-pressure": {
+      "means": "Argon in the tubes during the work",
+      "is": 0.5,
+      "unit": "MPa",
+      "known": {
+        "class": "decided",
+        "evidence": "Own: 1.1 bar above the lead at the lowest tube, so that a leak goes outwards into the lead.",
+        "made": "agent",
+        "range": 0.02
+      }
+    },
+    "seep-rate": {
+      "means": "Lead that would run in through a hole of 0.3 mm without that argon",
+      "is": 0.005,
+      "unit": "kg/s",
+      "known": { "class": "computed", "evidence": "Our own sum: 2.8 bar of lead, 7 m/s.", "made": "agent", "range": 0.002 }
+    },
+    "argon-used": {
+      "means": "Argon that goes out through a hole of 0.3 mm in an hour",
+      "is": 0.14,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "Our own sum: 5 bar inside, 3.9 outside.", "made": "agent", "range": 0.04 }
+    },
+    "work-temperature": {
+      "means": "Lead during the work, and so the tubes and the collector in it",
+      "is": 668.15,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "390 to 400 °C. The heaters come on at 390 and go off at 395, as the plant simulation.", "made": "agent", "range": 5 }
+    },
+    "plug-pull": {
+      "means": "Pull with which each of the ten plugs in the collector is tried",
+      "is": 2,
+      "unit": "kN",
+      "known": { "class": "decided", "evidence": "Own: 165 bar push on a tube of 11 mm with 1.6 kN.", "made": "agent" }
+    },
+    "feed-plug-pull": {
+      "means": "The same for the plug in the feed pipe",
+      "is": 7,
+      "unit": "kN",
+      "known": { "class": "decided", "evidence": "Own: 174 bar push on a pipe of 20 mm with 5.5 kN, 190 bar with 6.", "made": "agent" }
+    },
+    "chamber-tried": {
+      "means": "Pressure at which the argon chambers are tried",
+      "is": 0.7,
+      "unit": "MPa",
+      "known": {
+        "class": "decided",
+        "evidence": "Own: 6 bar over the air, one and a half times what they hold. On a width of 250 mm those 4 bar press the tall one up with 2 t.",
+        "made": "agent"
+      }
+    },
+    "length": {
+      "means": "Length in one piece",
+      "is": 5.5,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "4.6 m below the top of the lid, 0.9 above.", "made": "agent", "range": 0.1 }
+    },
+    "below-lid": {
+      "means": "Of it below the top of the lid",
+      "is": 4.6,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "From the layout of the plant to scale.", "made": "agent", "range": 0.02 }
+    },
+    "grows": {
+      "means": "Grows down when it gets warm",
+      "is": 30,
+      "unit": "mm",
+      "known": { "class": "computed", "evidence": "4.2 m of stainless steel, 400 °C warmer: 0.0175 mm for each metre and degree.", "made": "agent", "range": 5 }
+    },
+    "shell-diameter": {
+      "means": "Shell, across",
+      "is": 1050,
+      "unit": "mm",
+      "known": { "class": "decided", "evidence": "From the layout of the plant to scale.", "made": "agent" }
+    },
+    "flange-diameter": { "means": "Flange on the lid, across", "is": 1200, "unit": "mm", "known": { "class": "decided", "evidence": "From the layout.", "made": "agent" } },
+    "opening": { "means": "Opening in the lid, across", "is": 1080, "unit": "mm", "known": { "class": "decided", "evidence": "From the layout.", "made": "agent" } },
+    "steam-pipe-diameter": { "means": "Steam pipe, outside", "is": 114, "unit": "mm", "known": { "class": "decided", "evidence": "Own.", "made": "agent" } },
+    "feed-pipe-diameter": { "means": "Feedwater pipe, outside", "is": 89, "unit": "mm", "known": { "class": "decided", "evidence": "Own.", "made": "agent" } },
+    "mass": {
+      "means": "Mass of the whole unit, empty",
+      "is": 5400,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "The parts listed here added up.", "made": "agent", "range": 550 }
+    },
+    "lead-aside": {
+      "means": "Lead it pushes aside while the pumps stand",
+      "is": 6900,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "Our own sum: tubes 4.0 t, shell 2.0, the rest 0.9. So it wants to rise, with 1.5 t, and a hook carries it only after the first metre. While the pumps run, higher lead outside adds about 6 t.",
+        "made": "agent",
+        "range": 400
+      }
+    },
+    "before-running": {
+      "means": "Before it counts as ready again, in this order",
+      "is": [
+        "Ten holes and the feed pipe plugged, both ends tight under argon",
+        "Both caps back on, tight for an hour under argon",
+        "Unit dry, under argon and still locked"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "over-before-running": {
+      "means": "Must be over before it counts as ready again",
+      "is": ["All eight pumps switched off, no unit fed, and the air cooling carries the heat"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Lead-heated steam generator" },
+    "feedwater": { "means": "Feedwater comes with: hot (340 °C), cold (170 °C).", "sort": "text", "one of": ["hot", "cold"] },
+    "valve": { "means": "Feedwater valve: open, shut.", "sort": "text", "one of": ["open", "shut"] },
+    "load": { "means": "Power: full, half.", "sort": "text", "one of": ["full", "half"] }
+  },
+  "variables": {
+    "coldest": { "means": "Coldest tube (calculated)", "sort": "number", "unit": "K" },
+    "out": { "means": "Lead that leaves (measured)", "sort": "number", "unit": "K" },
+    "solid": { "means": "Frozen lead", "sort": "number", "unit": "kg" },
+    "shut": { "means": "Way between outer tubes shut", "sort": "number", "unit": "%" },
+    "crust1": { "means": "Crust: first half metre", "sort": "number", "unit": "mm" },
+    "crust2": { "means": "Crust: to 1.2 m", "sort": "number", "unit": "mm" },
+    "crust3": { "means": "Crust: to 2.4 m", "sort": "number", "unit": "mm" },
+    "large1": { "means": "Crust drawn large: first half metre", "sort": "number", "unit": "mm" },
+    "large2": { "means": "Crust drawn large: to 1.2 m", "sort": "number", "unit": "mm" },
+    "large3": { "means": "Crust drawn large: to 2.4 m", "sort": "number", "unit": "mm" },
+    "bead1": { "means": "Beads downwards", "sort": "number", "unit": "mm" },
+    "bead2": { "means": "Beads outwards", "sort": "number", "unit": "mm" },
+    "bead3": { "means": "Beads outwards on the other side", "sort": "number", "unit": "mm" },
+    "bead4": { "means": "Beads to the pump", "sort": "number", "unit": "mm" }
+  },
+  "contains": {
+    "head": { "of": "lead/spiral-tube-steam-generator/head" },
+    "head-bolts": { "of": "lead/spiral-tube-steam-generator/head-bolts" },
+    "head-gasket": { "of": "lead/spiral-tube-steam-generator/head-gasket" },
+    "shell": { "of": "lead/spiral-tube-steam-generator/shell" },
+    "tube-bundle": { "of": "lead/spiral-tube-steam-generator/tube-bundle" },
+    "feed-pipes": { "of": "lead/spiral-tube-steam-generator/feed-pipes" },
+    "steam-collector": { "of": "lead/spiral-tube-steam-generator/steam-collector" },
+    "feed-ring": { "of": "lead/spiral-tube-steam-generator/feed-ring" },
+    "lead-guide": { "of": "lead/spiral-tube-steam-generator/lead-guide" },
+    "outlet-thermometer": { "of": "lead/spiral-tube-steam-generator/outlet-thermometer" },
+    "collector-cap": { "of": "lead/spiral-tube-steam-generator/collector-cap" },
+    "group-cap": { "of": "lead/spiral-tube-steam-generator/group-cap" },
+    "feed-caps": { "of": "lead/spiral-tube-steam-generator/feed-caps" },
+    "crust": { "of": "lead/spiral-tube-steam-generator/crust" }
+  }
+}

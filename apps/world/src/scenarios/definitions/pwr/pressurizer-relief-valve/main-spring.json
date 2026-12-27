@@ -1,0 +1,30 @@
+{
+  "form": "definition/1",
+  "name": "pwr/pressurizer-relief-valve/main-spring",
+  "means": "Light: 0.2 kN against the 21 kN of the steam. It shuts the disc when there is no steam to do it, as when the block valve is shut.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Nickel alloy",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 0.09,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "Wire of 4 mm, nine turns, all ours.", "made": "agent", "range": 0.04 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["pilot"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Main spring" } }
+}

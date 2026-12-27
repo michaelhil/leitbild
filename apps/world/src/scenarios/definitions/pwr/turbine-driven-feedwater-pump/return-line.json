@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "pwr/turbine-driven-feedwater-pump/return-line",
+  "means": "Lets some water back to the tank at all times. When the feed valves are shut the water would otherwise stay in the pump and boil.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Carbon steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Return pipe to the tank" } }
+}

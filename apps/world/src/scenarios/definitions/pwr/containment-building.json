@@ -1,0 +1,132 @@
+{
+  "form": "definition/1",
+  "name": "pwr/containment-building",
+  "means": "Keeps in what a broken pipe would let out, and gives its heat away by itself: steam condenses on the steel wall, air rises along the outside of it, and water runs down over it from the tank on the roof.",
+  "properties": {
+    "limits": {
+      "means": "Our own, no real plant",
+      "is": "A fictional building. Its main sizes and floor heights follow published figures; every place inside is our own choice. It is no drawing of a real plant, and nothing was calculated for strength, shielding, earthquake or fire.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "height": {
+      "means": "Height above the ground",
+      "is": 69.8,
+      "unit": "m",
+      "known": {
+        "class": "decided",
+        "evidence": "[5] 229 feet above the ground. [1] gives 83.3 m from the base, about 71 m above the ground.",
+        "made": "agent",
+        "range": 1.5
+      }
+    },
+    "diameter": {
+      "means": "Width of the tower",
+      "is": 44.2,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[4] outer radius 72 feet 6 inches.", "made": "agent", "range": 0.3 }
+    },
+    "wall": { "means": "Thickness of its concrete wall", "is": 0.91, "unit": "m", "known": { "class": "document", "evidence": "[4] 3 feet.", "made": "agent" } },
+    "steel-diameter": { "means": "Width of the steel vessel", "is": 39.62, "unit": "m", "known": { "class": "document", "evidence": "[1] 130 feet.", "made": "agent" } },
+    "steel-height": { "means": "Height of the steel vessel", "is": 65.6, "unit": "m", "known": { "class": "document", "evidence": "[2] 215 feet 4 inches.", "made": "agent" } },
+    "steel-wall": {
+      "means": "Thickness of the steel wall",
+      "is": 0.0445,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] 1.75 inches; [2] says the same.", "made": "agent" }
+    },
+    "free-volume": {
+      "means": "Free space inside",
+      "is": 58300,
+      "unit": "m3",
+      "known": { "class": "document", "evidence": "[1] 2.06 million cubic feet.", "made": "agent", "range": 1000 }
+    },
+    "design-pressure": {
+      "means": "Pressure the steel vessel is designed for",
+      "is": 4.07,
+      "unit": "bar(g)",
+      "known": { "class": "document", "evidence": "[1] 59 pounds on a square inch over the outside.", "made": "agent" }
+    },
+    "floor-1": { "means": "Loop floor", "is": -5.2, "unit": "m", "known": { "class": "document", "evidence": "[2] level 83 feet.", "made": "agent" } },
+    "floor-2": { "means": "Maintenance floor", "is": 2.2, "unit": "m", "known": { "class": "document", "evidence": "[2] level 107 feet 2 inches.", "made": "agent" } },
+    "floor-3": { "means": "Operating deck", "is": 10.7, "unit": "m", "known": { "class": "document", "evidence": "[2] level 135 feet 3 inches.", "made": "agent" } },
+    "crane-ring": { "means": "Rail of the polar crane", "is": 39, "unit": "m", "known": { "class": "document", "evidence": "[2] level 228 feet.", "made": "agent" } },
+    "roof-water": {
+      "means": "Water on the roof",
+      "is": 2900,
+      "unit": "m3",
+      "known": {
+        "class": "computed",
+        "evidence": "Out of the drawn tank. [1] asks for at least 2,864 m3 that can be used; [6] speaks of about 3,000 t.",
+        "made": "agent",
+        "range": 150
+      }
+    },
+    "inner-water": {
+      "means": "Water in the tank inside",
+      "is": 2070,
+      "unit": "m3",
+      "known": { "class": "document", "evidence": "[7] 73,100 cubic feet; [1] says 2,093 m3.", "made": "agent", "range": 60 }
+    },
+    "air-inlets": {
+      "means": "Slanting pipes that let the air in",
+      "is": 236,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[3] the later form of the tower.", "made": "agent" }
+    },
+    "crane-load": {
+      "means": "Load of the polar crane's main hook",
+      "is": 300,
+      "unit": "t",
+      "known": { "class": "document", "evidence": "[2] 300 tons; which ton is meant is not said.", "made": "agent", "range": 30 }
+    },
+    "hatches": {
+      "means": "Large round hatches, each with a lock for people beside it",
+      "is": 2,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[2] 16 feet inside. Their direction was not found and is our own.", "made": "agent" }
+    },
+    "roof-slope": { "means": "Slope of the roof", "sort": "number", "unit": "deg" },
+    "simulation-differs": {
+      "means": "Where the simulation of LD-01 differs",
+      "is": [
+        "Steam generators: their tubes begin at the height of the hot leg; here about 3.6 m above it",
+        "Hot leg: 2.5 m above the middle of the core; here 4.4 m",
+        "Pressurizer: its foot 6.5 m above the middle of the core; here 8.5 m",
+        "Passive cooler: a cold column of 12 m; here it reaches 8.0 m above the hot leg. The lower figure was tried on 24 December 2026 and laid aside for now",
+        "Coolant pipes: 1.0 and 0.70 m wide inside; here 0.787 and 0.559 m",
+        "Water tank inside: no height of its own; here its floor is 0.9 m above the ground",
+        "Accumulators: none; here two of 56.6 m3",
+        "Cooling from outside by air and water: not in the simulation; here it is what the building is made for"
+      ],
+      "known": {
+        "class": "decided",
+        "evidence": "Compared with the program of 24 December 2026. The building follows the published plant; the simulation follows later.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Containment and shield building" },
+    "water": { "means": "Water from the roof: runs (Runs by itself), none (Stays shut), more (Topped up).", "sort": "text", "one of": ["runs", "none", "more"] },
+    "inlets": { "means": "Air inlets: open, covered (Nine of ten covered).", "sort": "text", "one of": ["open", "covered"] }
+  },
+  "variables": {
+    "pressure": { "means": "Pressure inside, gauge", "sort": "number", "unit": "bar(g)" },
+    "made": { "means": "Heat made", "sort": "number", "unit": "MW" },
+    "taken": { "means": "Heat taken away outside", "sort": "number", "unit": "MW" },
+    "warm": { "means": "Steam and air inside", "sort": "number", "unit": "K" },
+    "steel": { "means": "Steel wall", "sort": "number", "unit": "K" },
+    "left": { "means": "Water left on the roof", "sort": "number", "unit": "m3" },
+    "steam": { "means": "Water that evaporates", "sort": "number", "unit": "kg/s" },
+    "speed": { "means": "Air that rises along the steel", "sort": "number", "unit": "m/s" }
+  },
+  "contains": {
+    "storey-1": { "of": "pwr/containment-building/floor-1", "parameters": { "label": "Base and loop floor" } },
+    "storey-2": { "of": "pwr/containment-building/floor-2", "parameters": { "label": "Maintenance floor and water tank" } },
+    "storey-3": { "of": "pwr/containment-building/floor-3", "parameters": { "label": "Operating deck" } },
+    "storey-4": { "of": "pwr/containment-building/floor-4", "parameters": { "label": "Upper walls with the ring of the crane" } },
+    "roof": { "of": "pwr/containment-building/roof" },
+    "crane": { "of": "pwr/containment-building/crane" },
+    "trolley": { "of": "pwr/containment-building/trolley" }
+  }
+}

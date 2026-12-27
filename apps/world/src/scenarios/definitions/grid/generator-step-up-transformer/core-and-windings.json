@@ -1,0 +1,35 @@
+{
+  "form": "definition/1",
+  "name": "grid/generator-step-up-transformer/core-and-windings",
+  "means": "Two coils round one iron core. The few turns of the low side carry a large current; the many turns of the high side give the high voltage.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Silicon steel sheet, copper, pressed paper",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 215000,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "What is left of the 338 t after oil, tank, cover, coolers, bushings and conservator.",
+        "made": "agent",
+        "range": 30000
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["cover"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Core and windings" } }
+}

@@ -1,0 +1,48 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-oxygen-station/lead-sensor",
+  "means": "A closed steel tube with the ceramic at its foot and the ends of the wires in its head. Dirt on the ceramic makes it drift. Then the whole sensor is drawn out and changed.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Heat-resistant steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 12,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "In its true length of 3.4 m, where 1.4 m less are drawn; the head counted with half its volume. Good to about 1 kg.",
+        "made": "agent"
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["sensor-plug", "sensor-clamp"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": [
+        "The heater of this doser proved dead",
+        "Sleeve tight on the valve, tried at 2 bar for half an hour",
+        "Air washed out of the sleeve with argon, less than 0.01 % of oxygen left"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-refitting": {
+      "means": "Before it goes back",
+      "is": ["New sensor tried in the workshop: its ceramic is whole and it gives a voltage", "New sensor dried at 200 °C for a night"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Sensor" } }
+}

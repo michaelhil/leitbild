@@ -1,0 +1,37 @@
+{
+  "form": "definition/1",
+  "name": "drone/first-person-view-drone/load-parcel",
+  "means": "A plain box under the belly, tied on with one strap. With it the machine is slow to turn and slow to stop, and flies a third as long.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Grey cardboard",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a plate, a strap or a wire of such a machine weighs: these weights are our estimates, set so that all together fit the stated weights of frame, motors and battery.",
+        "made": "agent"
+      }
+    },
+    "mass": { "means": "Mass", "is": 2.5, "unit": "kg", "known": { "class": "decided", "evidence": "The most it takes. Lighter ones are the rule.", "made": "agent" } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a plate, a strap or a wire of such a machine weighs: these weights are our estimates, set so that all together fit the stated weights of frame, motors and battery.",
+        "made": "agent"
+      }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["On the ground, motors stopped"],
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a plate, a strap or a wire of such a machine weighs: these weights are our estimates, set so that all together fit the stated weights of frame, motors and battery.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Parcel" } }
+}

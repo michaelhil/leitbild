@@ -1,0 +1,26 @@
+{
+  "form": "definition/1",
+  "name": "pwr/emergency-diesel-generator/exhaust-pipes",
+  "means": "One along each row, outside and below the heads, just where a person leans over. Cooled by the engine's water ([2] p. 5: water-cooled, with three walls): hot as the water, not as the gas. The bends up to the turbochargers and the turbines' inlets are not cooled.",
+  "of": "machine/machine-part",
+  "properties": {
+    "count": {
+      "means": "How many there are",
+      "is": 2,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[1] p. 1, picture; one for each row.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 374,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "Half of 748 kg ([3] annex 7), if that weight stands for both.", "made": "agent", "range": 100 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Exhaust pipes along the engine" } }
+}

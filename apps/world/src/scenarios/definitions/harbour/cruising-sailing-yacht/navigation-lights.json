@@ -1,0 +1,56 @@
+{
+  "form": "definition/1",
+  "name": "harbour/cruising-sailing-yacht/navigation-lights",
+  "means": "Tell others at night where the yacht is heading and what drives it: red and green at the bow, white at the stern, white on the front of the mast when the engine runs, white at the masthead at anchor.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Plastic, lamps",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. The builder publishes the weight of the whole, of the keel and of the engine; the other parts' weights are ours, set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 5,
+      "unit": "count",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. The builder publishes the weight of the whole, of the keel and of the engine; the other parts' weights are ours, set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 0.3,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. The builder publishes the weight of the whole, of the keel and of the engine; the other parts' weights are ours, set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. The builder publishes the weight of the whole, of the keel and of the engine; the other parts' weights are ours, set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "All five light before dusk.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. The builder publishes the weight of the whole, of the keel and of the engine; the other parts' weights are ours, set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Navigation lights" } }
+}

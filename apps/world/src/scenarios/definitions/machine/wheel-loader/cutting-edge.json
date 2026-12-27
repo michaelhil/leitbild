@@ -1,0 +1,56 @@
+{
+  "form": "definition/1",
+  "name": "machine/wheel-loader/cutting-edge",
+  "means": "The straight steel edge that meets the ground first, bolted on in three pieces. It wears instead of the bucket, and is changed before the wear reaches the bucket's own lip.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Hardened steel",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 300,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "All three pieces: 3.4 m long, about 280 mm wide and 40 thick. That it comes in three: [1] p. 15.",
+        "made": "agent",
+        "range": 80
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Wear, loose or missing bolts.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Bucket on blocks, not held by its cylinders", "Engine off, key with whoever works on it"],
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Cutting edge" } }
+}

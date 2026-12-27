@@ -1,0 +1,20 @@
+{
+  "form": "definition/1",
+  "name": "pwr/control-rod-drive/magnet-poles",
+  "means": "Iron rings that stay where they are. The upper one pulls the movable latches up by one step, the lower one closes the stationary latches.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Magnetic stainless steel",
+      "known": { "class": "document", "evidence": "[3] In the text on how a step works.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 25, "unit": "kg", "known": { "class": "computed", "evidence": "Twice what is drawn. Their sizes are our own.", "made": "agent" } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Fixed poles" } }
+}

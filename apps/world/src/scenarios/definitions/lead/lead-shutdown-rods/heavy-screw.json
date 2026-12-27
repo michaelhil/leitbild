@@ -1,0 +1,30 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-shutdown-rods/heavy-screw",
+  "means": "Moves the magnet up and down 1.4 m. A smooth rod on the other side keeps the magnet from turning with it. At a shutdown the screw does nothing at all: it would be much too slow.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Hardened steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 17,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own, the rings counted whole.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["heavy-motor"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Ball screw with its frame" } }
+}

@@ -1,0 +1,229 @@
+{
+  "form": "definition/1",
+  "name": "pwr/cooling-water-heat-exchanger",
+  "means": "Passes the heat of the plant's closed cooling circuit, the cooling water, to water from the sea or a river, the service water. The two waters flow past each other in every second gap between the plates and never touch. Many plants have such a machine; this one is sized for a pressurized water reactor with four loops and 3,400 MW of heat.",
+  "properties": {
+    "length": {
+      "means": "Length of the frame",
+      "is": 2430,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] p. 2, frame for up to 185 plates.", "made": "agent", "range": 10 }
+    },
+    "width": { "means": "Width", "is": 1540, "unit": "mm", "known": { "class": "document", "evidence": "[1] p. 1.", "made": "agent" } },
+    "height": {
+      "means": "Height",
+      "is": 4392,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] p. 1, to the top of the wheels on which the movable cover hangs.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass, empty",
+      "is": 14232,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "Frame 11,963 kg and 185 plates of 12.1 kg ([1] p. 2), and the splash guards. A maker's smaller frame with 190 plates: 4,972 ([3] p. 6).",
+        "made": "agent",
+        "range": 450
+      }
+    },
+    "mass-frame": { "means": "Mass of the frame without plates", "is": 11963, "unit": "kg", "known": { "class": "document", "evidence": "[1] p. 2.", "made": "agent" } },
+    "water-content": {
+      "means": "Water in it, both sides together",
+      "is": 3500,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "184 gaps of 4.5 mm over the 3.4 m² of each plate that lie in the water's way: 2.82 m³. The four tunnels through the holes, 463 mm across and 944 mm long: 0.64 m³. Together 3.45 m³.",
+        "made": "agent",
+        "range": 300
+      }
+    },
+    "plate-count": {
+      "means": "Number of plates",
+      "is": 185,
+      "unit": "count",
+      "known": {
+        "class": "decided",
+        "evidence": "The most that this frame takes with long bolts of 1,650 mm ([1] p. 2); with longer ones it takes more.",
+        "made": "agent"
+      }
+    },
+    "plate-thickness": { "means": "Thickness of a plate", "is": 0.6, "unit": "mm", "known": { "class": "document", "evidence": "[1] p. 2, titanium.", "made": "agent" } },
+    "pack-length": {
+      "means": "Length of the pressed pack; the measure to which it is closed",
+      "is": 944,
+      "unit": "mm",
+      "known": {
+        "class": "document",
+        "evidence": "[1] p. 2: 5.1 mm for each plate. Within 1 % of the length on the name plate ([2] p. 16).",
+        "made": "agent",
+        "range": 9
+      }
+    },
+    "cover-thickness": { "means": "Thickness of each cover", "is": 130, "unit": "mm", "known": { "class": "document", "evidence": "[1] p. 2.", "made": "agent" } },
+    "connection-size": { "means": "Nominal size of the four connections", "is": 450, "unit": "mm", "known": { "class": "document", "evidence": "[1] p. 2.", "made": "agent" } },
+    "connection-heights": {
+      "means": "Height of the lower and the upper pair of connections",
+      "is": [450, 3760],
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] p. 1: 450 and 3,310 above it.", "made": "agent" }
+    },
+    "heat-transfer": {
+      "means": "Heat it passes for each degree between the two waters",
+      "is": 1800000,
+      "unit": "W/K",
+      "known": { "class": "decided", "evidence": "The heat exchanger of the reference plant.", "made": "agent", "range": 200000 }
+    },
+    "area": {
+      "means": "Area that passes heat",
+      "is": 622,
+      "unit": "m2",
+      "known": { "class": "computed", "evidence": "183 plates of about 3.4 m², from their size.", "made": "agent", "range": 60 }
+    },
+    "service-water-flow": {
+      "means": "Service water, the water from outside",
+      "is": 1620,
+      "unit": "m3/h",
+      "known": { "class": "decided", "evidence": "450 kg/s, the service water pump of the reference plant.", "made": "agent", "range": 80 }
+    },
+    "cooling-water-flow": {
+      "means": "Cooling water, the water of the closed circuit",
+      "is": 1260,
+      "unit": "m3/h",
+      "known": { "class": "decided", "evidence": "350 kg/s, the cooling water pump of the reference plant.", "made": "agent", "range": 60 }
+    },
+    "pressure-drop": {
+      "means": "Pressure lost in it: cooling water, service water",
+      "is": [50, 80],
+      "unit": "kPa",
+      "known": {
+        "class": "computed",
+        "evidence": "From the speeds between the plates and a pattern of 30 degrees to the upright; the pattern is assumed.",
+        "made": "agent",
+        "range": 25
+      }
+    },
+    "heat-example": {
+      "means": "Heat it passes in one example",
+      "is": 12.9,
+      "unit": "MW",
+      "known": {
+        "class": "computed",
+        "evidence": "Own example, not the reference plant's duty: the two rated flows with the temperatures below, at 4.18 kJ/(kg·K). It is what 1.8 MW/K passes between water of 35 °C and water of 20 °C.",
+        "made": "agent"
+      }
+    },
+    "temperature-cooling-water": {
+      "means": "Cooling water in that example, in and out",
+      "is": [308.15, 299.35],
+      "unit": "K",
+      "known": { "class": "computed", "evidence": "35 and 26.2 °C.", "made": "agent" }
+    },
+    "temperature-service-water": {
+      "means": "Service water in that example, in and out",
+      "is": [293.15, 300.05],
+      "unit": "K",
+      "known": { "class": "computed", "evidence": "20 and 26.9 °C.", "made": "agent" }
+    },
+    "highest-pressure": {
+      "means": "Highest working pressure",
+      "is": 16,
+      "unit": "bar(g)",
+      "known": {
+        "class": "decided",
+        "evidence": "The connections are made for 16 bar ([1] p. 1); the plates' own limit is not in [1]. The cooling water pump gives about 11 bar in ordinary running and 12 with the outlet shut.",
+        "made": "agent"
+      }
+    },
+    "side-difference": { "means": "Highest pressure on one side while the other is empty; it stands on the name plate", "sort": "number", "unit": "bar" },
+    "opening-temperature": {
+      "means": "Warmest it may be when it is opened",
+      "is": 311,
+      "unit": "K",
+      "known": { "class": "document", "evidence": "[2] p. 18: about 100 °F, 38 °C.", "made": "agent" }
+    },
+    "out-of-parallel-sideways": {
+      "means": "How far the cover may stand askew while it is opened or closed, from side to side",
+      "is": 9.5,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[2] p. 19: 3/8 in.", "made": "agent" }
+    },
+    "out-of-parallel-upright": { "means": "The same from top to bottom", "is": 25, "unit": "mm", "known": { "class": "document", "evidence": "[2] p. 19: 1 in.", "made": "agent" } },
+    "pack-evenness": {
+      "means": "How much the pack's length may differ over all bolts",
+      "is": 1,
+      "unit": "%",
+      "known": { "class": "document", "evidence": "[2] p. 22.", "made": "agent" }
+    },
+    "neighbour-evenness": {
+      "means": "How much it may differ between two bolts next to each other",
+      "is": 2,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[2] p. 22: 0.08 in, where the pack is shorter than 39.5 in.", "made": "agent" }
+    },
+    "service-space": { "means": "Free space needed on both sides", "is": 1500, "unit": "mm", "known": { "class": "document", "evidence": "[1] p. 1.", "made": "agent" } },
+    "bolt-heights": {
+      "means": "Heights of the twelve bolts on each side",
+      "is": [225, 605, 930, 1265, 1600, 1930, 2265, 2600, 2935, 3270, 3595, 3975],
+      "unit": "mm",
+      "known": { "class": "computed", "evidence": "Measured on the drawing in [1] p. 1 and fitted to its heights.", "made": "agent", "range": 20 }
+    },
+    "gap-when-open": {
+      "means": "Free space between the plates and the cover when it is rolled back",
+      "is": 0.7,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "2,200 mm of bar less the cover, 80 mm for its hanger and a loosely hanging pack of 1,295 mm: the maker reckons 7 mm a plate ([1] p. 2).",
+        "made": "agent",
+        "range": 0.1
+      }
+    },
+    "bolt-torque": {
+      "means": "Torque at a bolt of the closed pack at the highest working pressure",
+      "is": 2150,
+      "unit": "N.m",
+      "known": {
+        "class": "computed",
+        "evidence": "16 bar on 4.6 m² of plate, shared by 24 bolts of 39 mm, friction assumed. Closed by length, never by torque ([2] p. 22).",
+        "made": "agent",
+        "range": 250
+      }
+    },
+    "before-running": {
+      "means": "Before it is in service again, in this order",
+      "is": [
+        "Pack closed to its measured length",
+        "Tight between the two waters: one side under test pressure, the drain of the other dry",
+        "Both sides filled and vented",
+        "No drops at any plate"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "over-before-running": {
+      "means": "Must be over before it is in service again",
+      "is": ["Both sides shut off and drained, the drains open and dry"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-testing": {
+      "means": "Before one side is put under test pressure",
+      "is": ["Nobody beside the pack, both splash guards on"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "gasket-life": { "means": "How long the rubber gaskets last", "sort": "number", "unit": "y" },
+    "highest-temperature": { "means": "Highest water temperature", "sort": "number" }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Cooling water heat exchanger" } },
+  "contains": {
+    "fixed-cover": { "of": "pwr/cooling-water-heat-exchanger/fixed-cover" },
+    "movable-cover": { "of": "pwr/cooling-water-heat-exchanger/movable-cover" },
+    "plates": { "of": "pwr/cooling-water-heat-exchanger/plates" },
+    "short-bolts": { "of": "pwr/cooling-water-heat-exchanger/short-bolts" },
+    "long-bolts": { "of": "pwr/cooling-water-heat-exchanger/long-bolts" },
+    "carrying-bar": { "of": "pwr/cooling-water-heat-exchanger/carrying-bar" },
+    "guide-bar": { "of": "pwr/cooling-water-heat-exchanger/guide-bar" },
+    "column": { "of": "pwr/cooling-water-heat-exchanger/column" },
+    "splash-guards": { "of": "pwr/cooling-water-heat-exchanger/splash-guards" }
+  }
+}

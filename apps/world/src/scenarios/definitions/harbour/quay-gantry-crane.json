@@ -1,0 +1,271 @@
+{
+  "form": "definition/1",
+  "name": "harbour/quay-gantry-crane",
+  "means": "Lifts containers between a ship at the quay and the ground behind it, one at a time.",
+  "properties": {
+    "make": {
+      "means": "Make",
+      "is": "Grovberg",
+      "known": { "class": "decided", "evidence": "A fictional make and model that stands in for the real ones.", "made": "agent" }
+    },
+    "model": {
+      "means": "Model",
+      "is": "BUKK 40",
+      "known": {
+        "class": "decided",
+        "evidence": "Bukk is Norwegian for a trestle; 40 is the load in tonnes. A fictional make and model that stands in for the real ones.",
+        "made": "agent"
+      }
+    },
+    "drawn": {
+      "means": "What is drawn",
+      "is": "Lengths by the national laser survey, the rest by a photograph and the sheets of the class; colours, houses and fittings are the make's own. The boom goes up and down with its stays. Trolley, cab and spreader are drawn parked; travel, trolley and hoist do not move.",
+      "known": { "class": "decided", "evidence": "What this component is for: to be recognised on its quay, near and from far away.", "made": "agent" }
+    },
+    "not-drawn": {
+      "means": "What is not drawn",
+      "is": "The ropes that raise the boom, which grow shorter as it rises, and those that pull the trolley; the cable loops of the boom's half of the trolley's way; the machines inside the houses, cables and pipes, the rail and the slot for the cable in the quay",
+      "known": {
+        "class": "decided",
+        "evidence": "The boom's ropes are seen near by, as a bundle between the stays, and are left out for simplicity; the trolley does not move here; the rest is thin or out of sight, and the rail belongs to the quay.",
+        "made": "agent"
+      }
+    },
+    "load": {
+      "means": "Load under the spreader, at most",
+      "is": 40,
+      "unit": "t",
+      "known": { "class": "document", "evidence": "[1] The port: 40 tonnes. One loaded 40-foot container weighs up to 30.5.", "made": "agent" }
+    },
+    "lift-height": {
+      "means": "Lifting height above the quay, under the spreader",
+      "is": 27,
+      "unit": "m",
+      "known": {
+        "class": "document",
+        "evidence": "[1] The port writes only a height of 27 metres; that it is the lifting height is our reading. The class lifts 24 to 30 m [3].",
+        "made": "agent",
+        "range": 1
+      }
+    },
+    "reach": {
+      "means": "Reach from the waterside rail over the water",
+      "is": 40,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "[7]: the boom's tip at 41 m, less the trolley's stop. The class reaches 30 to 40 m [3].",
+        "made": "agent",
+        "range": 1.5
+      }
+    },
+    "per-hour": { "means": "Containers in an hour", "is": 35, "unit": "1/h", "known": { "class": "document", "evidence": "[1] About 35.", "made": "agent" } },
+    "length": {
+      "means": "Across the quay, boom down: from the rear platform to the boom's tip",
+      "is": 85,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[7] 29 m behind the landside rail, 15 m between the rails, 41 m over the water.", "made": "agent", "range": 1.5 }
+    },
+    "width": {
+      "means": "Along the quay, over the buffers",
+      "is": 26,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "[7]: 19.6 m between the legs' middles; and 3.2 m of bogie and buffer at each end, scaled from [2]. Larger cranes have 27 m [3] [4].",
+        "made": "agent",
+        "range": 2
+      }
+    },
+    "height": {
+      "means": "Height, boom down, with the light on top",
+      "is": 45.1,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "Scaled from [2]: the apex at 43 m, its light above it. The survey's highest cell there is 42.2 m over the quay [7]. A crane for 14 rows of containers is 45 m high [6].",
+        "made": "agent",
+        "range": 1.5
+      }
+    },
+    "height-raised": {
+      "means": "Height, boom up",
+      "is": 72.4,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "33.35 m to the hinge, 39.1 m of boom at 80 degrees, and the light on an arm at its tip.",
+        "made": "agent",
+        "range": 3
+      }
+    },
+    "mass": {
+      "means": "Weight",
+      "is": 480,
+      "unit": "t",
+      "known": { "class": "assumed", "evidence": "Own estimate. A crane for 14 rows, about as high, weighs 524 t [6].", "made": "agent", "range": 60 }
+    },
+    "in-service": {
+      "means": "The real crane was built",
+      "is": 2011,
+      "unit": "1",
+      "known": { "class": "document", "evidence": "[1] The port's own account of its cranes.", "made": "agent" }
+    },
+    "gauge": {
+      "means": "Between the rails",
+      "is": 15,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[7] The two rows of legs. The class has 15 to 35 m [3].", "made": "agent", "range": 0.7 }
+    },
+    "quay-edge": {
+      "means": "From the waterside rail to the quay's edge",
+      "is": 3.5,
+      "unit": "m",
+      "known": {
+        "class": "document",
+        "evidence": "[7] The ground ends 3.0 to 4.2 m in front of the rail along the berth, 3.5 m in the middle of the readings.",
+        "made": "agent",
+        "range": 0.5
+      }
+    },
+    "clear-legs": {
+      "means": "Clear between the legs, along the quay",
+      "is": 18.7,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "[7]: 19.6 m between the legs' middles, less a leg. A container passes here lengthwise.", "made": "agent", "range": 1 }
+    },
+    "clear-under": {
+      "means": "Clear under the level ties between the rails",
+      "is": 13,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "Scaled from [2]. The class has 12 to 18 m [3]. Reach stackers and lorries drive under it.",
+        "made": "agent",
+        "range": 1
+      }
+    },
+    "girder-height": {
+      "means": "Underside of girder and boom above the rails",
+      "is": 31,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "Scaled from [2]; their top with walkways and rails is at 33.6 to 34.6 m [7]. That is 4 m above the highest place of the spreader; on much larger cranes it is 5.5 to 9.4 m [5].",
+        "made": "agent",
+        "range": 1.5
+      }
+    },
+    "wheels": {
+      "means": "Wheels, six at each corner",
+      "is": 24,
+      "unit": "1",
+      "known": { "class": "assumed", "evidence": "Own estimate; the class has 6 or 12 at a corner [3].", "made": "agent" }
+    },
+    "wheel-load": {
+      "means": "On each wheel, crane standing empty, on average",
+      "is": 20,
+      "unit": "t",
+      "known": { "class": "computed", "evidence": "480 t on 24 wheels.", "made": "agent", "range": 3 }
+    },
+    "rail-load": {
+      "means": "On a metre of rail at work, in this class",
+      "is": ["30 t", "45 t"],
+      "known": { "class": "document", "evidence": "[3] The class, feeder to Panamax.", "made": "agent" }
+    },
+    "boom-raised": {
+      "means": "Boom fully up",
+      "is": 80,
+      "unit": "deg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own estimate; about 80 degrees is usual. With no ship alongside the boom stands up, clear of masts and wheelhouses.",
+        "made": "agent",
+        "range": 5
+      }
+    },
+    "boom-time": { "means": "Time to raise the boom", "sort": "number", "unit": "min" },
+    "hoist-speed": {
+      "means": "Hoisting with a full load",
+      "is": 0.83,
+      "unit": "m/s",
+      "known": { "class": "document", "evidence": "[3] 50 m a minute in the class; the real crane's is not published.", "made": "agent", "range": 0.2 }
+    },
+    "hoist-speed-empty": {
+      "means": "Hoisting the empty spreader",
+      "is": 2.08,
+      "unit": "m/s",
+      "known": { "class": "document", "evidence": "[3] 125 m a minute in the class.", "made": "agent", "range": 0.4 }
+    },
+    "trolley-speed": {
+      "means": "Trolley",
+      "is": 2.5,
+      "unit": "m/s",
+      "known": { "class": "document", "evidence": "[3] 150 to 180 m a minute in the class.", "made": "agent", "range": 0.5 }
+    },
+    "travel-speed": {
+      "means": "Crane along the quay",
+      "is": 0.75,
+      "unit": "m/s",
+      "known": { "class": "document", "evidence": "[3] 45 m a minute in the class.", "made": "agent", "range": 0.2 }
+    },
+    "wind-work": { "means": "Wind at which work stops", "is": 20, "unit": "m/s", "known": { "class": "document", "evidence": "[3] The class.", "made": "agent" } },
+    "wind-stowed": {
+      "means": "Wind it is built to stand, pinned to the quay",
+      "is": 42,
+      "unit": "m/s",
+      "known": { "class": "document", "evidence": "[3] The class.", "made": "agent" }
+    },
+    "power-supply": {
+      "means": "Power",
+      "is": "Mains, through a cable that lies in a slot in the quay and is wound on the reel at the waterside leg",
+      "known": { "class": "document", "evidence": "[2] shows the reel.", "made": "agent" }
+    },
+    "eye-height": {
+      "means": "Driver's eye above the rails",
+      "is": 28.6,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "Scaled from [2]: the cab's floor at 27.2 m, and a seated person.", "made": "agent", "range": 1 }
+    },
+    "lights": {
+      "means": "Obstacle lights",
+      "is": "A red light on the apex and one on the boom's tip, burning in the dark. With the boom up the second is the highest point",
+      "known": {
+        "class": "decided",
+        "evidence": "Own: no photograph shows them and the port does not tell; a structure this high beside a fairway carries them by custom.",
+        "made": "agent"
+      }
+    },
+    "mass-beside-parts": {
+      "means": "Not among the parts: cables, oil, ladders, small fittings",
+      "is": 2.96,
+      "unit": "t",
+      "known": { "class": "computed", "evidence": "What is left of the weight.", "made": "agent", "range": 2.5 }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Quay gantry crane" } },
+  "contains": {
+    "trestle": { "of": "harbour/quay-gantry-crane/trestle" },
+    "girder": { "of": "harbour/quay-gantry-crane/girder" },
+    "boom": { "of": "harbour/quay-gantry-crane/boom" },
+    "upper-stay": { "of": "harbour/quay-gantry-crane/upper-stay" },
+    "lower-stay": { "of": "harbour/quay-gantry-crane/lower-stay" },
+    "bogie-set": { "of": "harbour/quay-gantry-crane/bogie-set" },
+    "machinery-house": { "of": "harbour/quay-gantry-crane/machinery-house" },
+    "electrical-houses": { "of": "harbour/quay-gantry-crane/electrical-houses" },
+    "service-frame": { "of": "harbour/quay-gantry-crane/service-frame" },
+    "trolley": { "of": "harbour/quay-gantry-crane/trolley" },
+    "operator-cab": { "of": "harbour/quay-gantry-crane/operator-cab" },
+    "spreader": { "of": "harbour/quay-gantry-crane/spreader" },
+    "hoist-ropes": { "of": "harbour/quay-gantry-crane/hoist-ropes" },
+    "stairs": { "of": "harbour/quay-gantry-crane/stairs" },
+    "walkways": { "of": "harbour/quay-gantry-crane/walkways" },
+    "boom-walkway": { "of": "harbour/quay-gantry-crane/boom-walkway" },
+    "lift": { "of": "harbour/quay-gantry-crane/lift" },
+    "cable-reel": { "of": "harbour/quay-gantry-crane/cable-reel" },
+    "festoon": { "of": "harbour/quay-gantry-crane/festoon" },
+    "rear-platform": { "of": "harbour/quay-gantry-crane/rear-platform" },
+    "handrails": { "of": "harbour/quay-gantry-crane/handrails" },
+    "boom-handrails": { "of": "harbour/quay-gantry-crane/boom-handrails" }
+  }
+}

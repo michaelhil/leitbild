@@ -1,0 +1,7 @@
+{
+  "form": "definition/1",
+  "name": "grid/switchyard-row/portals",
+  "means": "Carry the wires that come in and those that pass over a busbar. Their tips catch lightning.",
+  "of": "machine/machine-part",
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Portals" } }
+}

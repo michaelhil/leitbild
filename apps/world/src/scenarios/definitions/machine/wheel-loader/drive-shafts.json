@@ -1,0 +1,47 @@
+{
+  "form": "definition/1",
+  "name": "machine/wheel-loader/drive-shafts",
+  "means": "Take the power from the transmission to both axles. The front one passes through the joint in the middle and bends with it.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 100,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "Worked out from the drawn solid. 95 and 119 kg for three shafts of two other loaders [6] [7].",
+        "made": "agent",
+        "range": 30
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Greased, bolts in place.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Frame lock bar across the joint", "Engine off, key with whoever works on it", "Wheels chocked front and rear"],
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Drive shafts" } }
+}

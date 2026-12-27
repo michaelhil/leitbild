@@ -1,0 +1,19 @@
+{
+  "form": "definition/1",
+  "name": "pwr/safety-injection-accumulator/outlet-pipe",
+  "means": "Leads the water from the lowest point of the tank to the loop. In a plant it is about ten times as long, with several bends.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Stainless steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Pipe from the tank" } }
+}

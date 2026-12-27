@@ -1,0 +1,36 @@
+{
+  "form": "definition/1",
+  "name": "emergency/emergency-ambulance/stretcher",
+  "means": "Carries the patient, lying or sitting up, and raises and lowers itself on a battery.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Aluminium and steel, foam mattress",
+      "known": { "class": "assumed", "evidence": "Own judgement, read from no source. A density is the mean of a thing as drawn, with the air in it.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 82,
+      "unit": "kg",
+      "known": {
+        "class": "document",
+        "evidence": "[13] p. 9: with mattress, side rails and belts; 75 kg without. Another maker's weighs 57 kg without its mattress.",
+        "made": "agent",
+        "range": 10
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 720,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "82 kg over the 115 l its closed shape holds.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own judgement, read from no source. A density is the mean of a thing as drawn, with the air in it.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Stretcher" } }
+}

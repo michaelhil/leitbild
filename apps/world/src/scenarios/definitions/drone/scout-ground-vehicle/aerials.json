@@ -1,0 +1,38 @@
+{
+  "form": "definition/1",
+  "name": "drone/scout-ground-vehicle/aerials",
+  "means": "Three rubber rods at the rear corners carry the link, a flat puck finds the place by satellite.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Rubber and plastic",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give 320 kg.",
+        "made": "agent"
+      }
+    },
+    "mass": { "means": "Mass", "is": 5, "unit": "kg", "known": { "class": "assumed", "evidence": "All together, with the radio.", "made": "agent", "range": 1.5 } },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 27810,
+      "unit": "kg/m3",
+      "known": {
+        "class": "computed",
+        "evidence": "5 kg over the 0.18 l that is drawn. No metal weighs that much: the radio, nearly all of the weight, sits in the hull and is not drawn.",
+        "made": "agent"
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give 320 kg.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Radio and aerials" } }
+}

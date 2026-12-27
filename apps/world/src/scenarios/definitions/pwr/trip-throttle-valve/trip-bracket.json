@@ -1,0 +1,10 @@
+{
+  "form": "definition/1",
+  "name": "pwr/trip-throttle-valve/trip-bracket",
+  "means": "Stands like an arch over the shaft and guides tappet, head lever and trip lever.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Cast steel", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Bracket of the overspeed trip" } }
+}

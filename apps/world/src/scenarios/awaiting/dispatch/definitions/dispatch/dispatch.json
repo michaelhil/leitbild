@@ -1,0 +1,24 @@
+{
+  "form": "definition/1",
+  "name": "dispatch/dispatch",
+  "means": "Sends units to calls: it moves the units of its scenario over the roads or through the air, and follows what each call needs and gets.",
+  "engine": { "code": "dispatch", "moves": ["dispatch/unit", "dispatch/call", "dispatch/side"] },
+  "parameters": {
+    "priorities": {
+      "means": "The priorities of calls under \"list\", the most urgent first: each with its \"id\", \"label\", short \"code\" and, if stated, how many seconds a call of it may wait before it is overdue (\"responseTargetS\").",
+      "sort": "data"
+    },
+    "loads": {
+      "means": "The kinds of load that units carry and sites receive, by name: each with its \"label\", its short \"code\", and what \"one\" and \"other\" of it are called (\"noun\").",
+      "sort": "data"
+    },
+    "words": { "means": "The words the desk uses in this scenario, by what they stand for.", "sort": "data" },
+    "needs-hidden": { "means": "Whether the desk hides what calls need. The needs still hold, and the log keeps them.", "sort": "true or false" },
+    "scripted-advice": { "means": "Whether the desk shows the scripted advice of a call in place of a suggestion of its own.", "sort": "true or false" },
+    "incident-types": {
+      "means": "What kinds of incident a call may be given at the desk, under \"list\": each with its \"id\", \"label\" and the units proposed for it (\"package\"). The package is a proposal, never what the call needs.",
+      "sort": "data"
+    },
+    "place-sets": { "means": "What stands at the special places of the 3D view beside what always stands there, each as \"place/set\".", "sort": ["text"] }
+  }
+}

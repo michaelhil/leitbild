@@ -1,0 +1,33 @@
+{
+  "form": "definition/1",
+  "name": "pwr/service-water-pump-column/joint-bolts",
+  "means": "Hold the lower flange to the section below: screwed into its top flange, a nut and a washer on top. Tightened a little at a time, always two opposite ones. They come out upwards.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Stainless steel", "known": { "class": "document", "evidence": "[1] p. 6-37, parts 902 and 920: A2-70.", "made": "agent" } },
+    "count": {
+      "means": "How many there are",
+      "is": 16,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own choice, M24, as usual for a flange of this size.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 0.52,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "Stud M24 x 100 with nut and washer.", "made": "agent", "range": 0.12 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 7900,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Joint studs" } }
+}

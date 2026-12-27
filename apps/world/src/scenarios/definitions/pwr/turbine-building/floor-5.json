@@ -1,0 +1,19 @@
+{
+  "form": "definition/1",
+  "name": "pwr/turbine-building/floor-5",
+  "means": "Turbine and generator stand here on a table of their own, with room beside them to lay down what the cranes lift off.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel frame, concrete floors, insulated steel panels",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Storey" } }
+}

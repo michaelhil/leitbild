@@ -1,0 +1,15 @@
+{
+  "form": "definition/1",
+  "name": "tools/guide/request",
+  "means": "Something a guide requests in the step it is in, once.",
+  "parameters": {
+    "when": { "is": "begins", "one of": ["begins", "alone", "ends"], "means": "when the step begins, when nobody is led, or when the step ends" },
+    "after": { "is": 0, "unit": "s", "limits": [0, 86400], "means": "how long after the step began, for begins and alone" },
+    "component": { "sort": "name", "means": "the component it is requested of" },
+    "action": { "sort": "text", "means": "the action that is requested" },
+    "with": { "sort": "data", "is": {}, "means": "what is sent with the action" }
+  },
+  "variables": {
+    "came at": { "sort": "number", "unit": "s", "means": "when the guide requested it; not set before" }
+  }
+}

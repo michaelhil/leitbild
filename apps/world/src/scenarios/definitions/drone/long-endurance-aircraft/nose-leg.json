@@ -1,0 +1,43 @@
+{
+  "form": "definition/1",
+  "name": "drone/long-endurance-aircraft/nose-leg",
+  "means": "Steers by 30 degrees to each side and folds back. It is the one that breaks when the aircraft is pushed down too fast and bounces.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel, rubber tyre of 0.35 m",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine, and for camera ball and radar in search results; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent"
+      }
+    },
+    "mass": { "means": "Mass", "is": 20, "unit": "kg", "known": { "class": "assumed", "evidence": "With its door and a landing lamp.", "made": "agent", "range": 6 } },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1800,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "20 kg over the 11.1 l its closed shape holds as drawn.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine, and for camera ball and radar in search results; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Tyre, folding links, no oil.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine, and for camera ball and radar in search results; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Nose leg" } }
+}

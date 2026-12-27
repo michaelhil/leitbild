@@ -1,0 +1,11 @@
+{
+  "form": "definition/1",
+  "name": "cable-works/turntable-barge/towing-brackets",
+  "means": "Hold the two legs of the tow, each with a guide before it.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel", "known": { "class": "assumed", "evidence": "Own judgement, read from no source.", "made": "agent" } },
+    "removable": { "means": "Can be taken out on site", "is": false, "known": { "class": "assumed", "evidence": "Own judgement, read from no source.", "made": "agent" } }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Towing brackets" } }
+}

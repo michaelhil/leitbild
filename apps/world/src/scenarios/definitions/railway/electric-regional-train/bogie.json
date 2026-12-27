@@ -1,0 +1,43 @@
+{
+  "form": "definition/1",
+  "name": "railway/electric-regional-train/bogie",
+  "means": "Carries without pulling. Three of the four stand under the joint of two cars and carry an end of each.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "mass": { "means": "Mass", "is": 7000, "unit": "kg", "known": { "class": "assumed", "evidence": "With brakes.", "made": "agent", "range": 1000 } },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 7890,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "7,000 kg over the 0.89 m³ its plain shapes hold: what is not drawn is weighed with them.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Wheels round and whole, nothing loose.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Bogie" } }
+}

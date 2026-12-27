@@ -1,0 +1,26 @@
+{
+  "form": "definition/1",
+  "name": "pwr/emergency-diesel-generator/oil-cooler",
+  "means": "Gives the heat of the oil to the cooler water circuit.",
+  "of": "machine/machine-part",
+  "properties": {
+    "mass": {
+      "means": "Mass",
+      "is": 900,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent", "range": 250 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 3300,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "Mean over its drum, as it is drawn closed: 900 kg in a drum 450 thick and 1,700 long.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Oil cooler" } }
+}

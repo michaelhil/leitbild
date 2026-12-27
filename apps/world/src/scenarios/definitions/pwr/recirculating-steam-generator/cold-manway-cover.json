@@ -1,0 +1,30 @@
+{
+  "form": "definition/1",
+  "name": "pwr/recirculating-steam-generator/cold-manway-cover",
+  "means": "The lid of the opening through which a person or a tool gets to the ends of the tubes. It hangs at a slant under the head and weighs as much as three people: a hinge or an arm carries it, no hand.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Forged steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 270, "unit": "kg", "known": { "class": "document", "evidence": "[8] Up to 600 pounds.", "made": "agent", "range": 40 } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["cold-manway-studs"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Cold-side cover held by the arm, filtered air and masks on"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Cold-side manway: cover" } }
+}

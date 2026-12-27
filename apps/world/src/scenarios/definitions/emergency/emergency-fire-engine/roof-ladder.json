@@ -1,0 +1,34 @@
+{
+  "form": "definition/1",
+  "name": "emergency/emergency-fire-engine/roof-ladder",
+  "means": "Carried on the roof and taken down by hand, for the first floors of a house. For higher ones a ladder vehicle comes.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Aluminium",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "mass": { "means": "Mass", "is": 120, "unit": "kg", "known": { "class": "assumed", "evidence": "Two, one in several pieces.", "made": "agent", "range": 30 } },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 2640,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "120 kg over the 45 l its rails and rungs hold: aluminium.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Ladders" } }
+}

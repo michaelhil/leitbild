@@ -1,0 +1,66 @@
+{
+  "form": "definition/1",
+  "name": "machine/wheel-loader/wheel-rear-left",
+  "means": "Carries the weight of the rear half. It goes up and down with the swinging axle, so that all four stay on the ground. It gets light when the load is too heavy.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Rubber with steel cord, steel rim",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 950,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "As the front ones: all four are alike.", "made": "agent", "range": 110 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1600,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "950 kg over the 595 l that tyre, air and rim fill together.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Pressure by eye, cuts, nuts, oil at the hub. Flat, deeply cut or two nuts missing: do not start.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Engine off, key with whoever works on it", "Axle on stands, the other wheels chocked", "Tyre empty, valve core out"],
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    },
+    "before-refitting": {
+      "means": "Before it goes back",
+      "is": ["Rim, its rings and the studs clean and without a crack"],
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Rear wheel, left" } }
+}

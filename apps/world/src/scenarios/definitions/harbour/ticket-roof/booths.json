@@ -1,0 +1,25 @@
+{
+  "form": "definition/1",
+  "name": "harbour/ticket-roof/booths",
+  "means": "One on each island, with windows all round and a flat roof. A person inside serves a passage on either side.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Sheet panels on a frame",
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named.", "made": "agent" }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 2,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Booths" } }
+}

@@ -1,0 +1,15 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-plant-reactor-building/lid-beams",
+  "means": "They close the opening in the hall floor and keep radiation in the pit. Each weighs 26 t; the crane lifts them away one by one.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Concrete", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Beams over the lid" } }
+}

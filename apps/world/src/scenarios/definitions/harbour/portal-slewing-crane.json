@@ -1,0 +1,181 @@
+{
+  "form": "definition/1",
+  "name": "harbour/portal-slewing-crane",
+  "means": "Lifts steel, timber, boxes and machines between a ship at the quay and lorries or the ground: it turns, and its boom goes up and down.",
+  "properties": {
+    "make": {
+      "means": "Make",
+      "is": "Grovberg",
+      "known": { "class": "decided", "evidence": "A fictional make and model that stands in for the real ones.", "made": "agent" }
+    },
+    "model": {
+      "means": "Model",
+      "is": "SVING 20",
+      "known": {
+        "class": "decided",
+        "evidence": "Sving is Norwegian for a turn; 20 is the load in tonnes. A fictional make and model that stands in for the real ones.",
+        "made": "agent"
+      }
+    },
+    "drawn": {
+      "means": "What is drawn",
+      "is": "Outline and sizes by a photograph, the laser survey and the sheets of the class; colours, house and fittings are the make's own. It turns and its boom goes up and down with its ropes; the hook hangs on a short rope and stays upright. Travel and hoist do not move.",
+      "known": { "class": "decided", "evidence": "What this component is for: to be recognised on its pier, near and from far away.", "made": "agent" }
+    },
+    "not-drawn": {
+      "means": "What is not drawn",
+      "is": "The machines inside the house, cables and pipes, the long rope a load would hang on, the bars by which the boom hangs over its outer quarter, the rail in the quay",
+      "known": { "class": "decided", "evidence": "Out of sight or too thin to be seen; the rail belongs to the quay.", "made": "agent" }
+    },
+    "load": {
+      "means": "Load on the hook, at most",
+      "is": 20,
+      "unit": "t",
+      "known": { "class": "document", "evidence": "[1] The port: a portal crane of 20 tonnes at quay 1.", "made": "agent" }
+    },
+    "reach": {
+      "means": "Reach from the axis it turns about",
+      "is": 26,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "From the boom's length and lowest angle. The class carries 20 t out to 25 m and reaches 32 to 36 m [2] [3].",
+        "made": "agent",
+        "range": 3
+      }
+    },
+    "reach-least": {
+      "means": "Nearest reach, boom luffed in",
+      "is": 7,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "From the boom's length and steepest angle; the class 8 to 10 m [2] [3].", "made": "agent", "range": 1 }
+    },
+    "boom-length": {
+      "means": "Boom, from its foot to the hoist's sheave",
+      "is": 27,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "Scaled from [4]: luffed in, its head stands about 39.7 m over the quay.", "made": "agent", "range": 3 }
+    },
+    "height": {
+      "means": "Height of the frame on the house, with its light",
+      "is": 23,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "Scaled from [4].", "made": "agent", "range": 1.5 }
+    },
+    "height-raised": {
+      "means": "Height, boom luffed in, with the light on its head",
+      "is": 40.7,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "13.3 m to the boom's foot and 27 m of boom at 79 degrees, and its head.", "made": "agent", "range": 2 }
+    },
+    "mass": {
+      "means": "Weight",
+      "is": 158,
+      "unit": "t",
+      "known": { "class": "assumed", "evidence": "Own estimate. A larger one for 64 t weighs 165 t [6].", "made": "agent", "range": 30 }
+    },
+    "gauge": {
+      "means": "Between the rails",
+      "is": 10.5,
+      "unit": "m",
+      "known": {
+        "class": "document",
+        "evidence": "[2] [3], the usual gauge of the class; in the survey the real crane's feet stand 9 to 10.5 m apart [5].",
+        "made": "agent",
+        "range": 1.5
+      }
+    },
+    "length": {
+      "means": "Along the quay, over the buffers",
+      "is": 14.6,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "10.5 m between the corners [2]; bogies and buffers own.", "made": "agent", "range": 1.5 }
+    },
+    "quay-edge": {
+      "means": "From the waterside rail to the quay's edge",
+      "is": 2.5,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Own estimate; in the survey the real crane's feet stand 1 to 3 m behind the edge [5].", "made": "agent", "range": 1 }
+    },
+    "clear-under": {
+      "means": "Clear in the middle of the lane under the portal",
+      "is": 6.8,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "Scaled from [4]: the underside of the level table in which the legs meet. Lorries pass between the rails.",
+        "made": "agent",
+        "range": 0.6
+      }
+    },
+    "tail": {
+      "means": "Tail swing: the farthest its back reaches from the axis",
+      "is": 6.4,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "From the drawing; 7 m in the class [2].", "made": "agent", "range": 0.7 }
+    },
+    "wheels": { "means": "Wheels, four at each corner", "is": 16, "unit": "1", "known": { "class": "assumed", "evidence": "Own estimate.", "made": "agent" } },
+    "wheel-load": {
+      "means": "On each wheel, crane standing empty, on average",
+      "is": 9.88,
+      "unit": "t",
+      "known": { "class": "computed", "evidence": "158 t on 16 wheels.", "made": "agent", "range": 2 }
+    },
+    "slewing": { "means": "Turning, at most", "is": 1.6, "unit": "rpm", "known": { "class": "document", "evidence": "[2] The class.", "made": "agent" } },
+    "luffing": {
+      "means": "Change of reach, at most",
+      "is": 1.05,
+      "unit": "m/s",
+      "known": { "class": "document", "evidence": "[2] 63 m a minute in the class.", "made": "agent" }
+    },
+    "hoist-speed": {
+      "means": "Hoisting, at most",
+      "is": 0.83,
+      "unit": "m/s",
+      "known": { "class": "document", "evidence": "[2] 50 m a minute in the class.", "made": "agent" }
+    },
+    "travel-speed": {
+      "means": "Along the quay, at most",
+      "is": 0.33,
+      "unit": "m/s",
+      "known": { "class": "document", "evidence": "[2] 20 m a minute in the class.", "made": "agent" }
+    },
+    "eye-height": {
+      "means": "Driver's eye above the rails",
+      "is": 14.5,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "From the drawing: the cab's floor at 13.1 m, and a seated person.", "made": "agent", "range": 0.7 }
+    },
+    "lights": {
+      "means": "Obstacle lights",
+      "is": "A red light on the frame and one on the boom's head, burning in the dark",
+      "known": {
+        "class": "decided",
+        "evidence": "Own: the photograph shows none clearly; a structure this high beside a fairway carries them by custom.",
+        "made": "agent"
+      }
+    },
+    "mass-beside-parts": {
+      "means": "Not among the parts: cables, oil, small fittings",
+      "is": 5.19,
+      "unit": "t",
+      "known": { "class": "computed", "evidence": "What is left of the weight.", "made": "agent", "range": 3 }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Portal slewing crane" } },
+  "contains": {
+    "portal": { "of": "harbour/portal-slewing-crane/portal" },
+    "bogie-set": { "of": "harbour/portal-slewing-crane/bogie-set" },
+    "house": { "of": "harbour/portal-slewing-crane/house" },
+    "counterweight": { "of": "harbour/portal-slewing-crane/counterweight" },
+    "frame": { "of": "harbour/portal-slewing-crane/frame" },
+    "operator-cab": { "of": "harbour/portal-slewing-crane/operator-cab" },
+    "boom": { "of": "harbour/portal-slewing-crane/boom" },
+    "rope-falls": { "of": "harbour/portal-slewing-crane/rope-falls" },
+    "rope-pendants": { "of": "harbour/portal-slewing-crane/rope-pendants" },
+    "hook": { "of": "harbour/portal-slewing-crane/hook" },
+    "ladder": { "of": "harbour/portal-slewing-crane/ladder" },
+    "platform-rails": { "of": "harbour/portal-slewing-crane/platform-rails" },
+    "roof-rails": { "of": "harbour/portal-slewing-crane/roof-rails" }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-plant-reactor-building/ducts",
+  "means": "Four, along the west wall. They bring air from the openings in the wall to the bottom of the pit. If one is blocked, the others carry on.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Sheet steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Cold air ducts" } }
+}

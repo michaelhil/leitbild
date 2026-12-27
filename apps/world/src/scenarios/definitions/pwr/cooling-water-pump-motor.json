@@ -1,0 +1,123 @@
+{
+  "form": "definition/1",
+  "name": "pwr/cooling-water-pump-motor",
+  "means": "Turns the pump. Its fan blows the room's air along the ribs of the frame, so its heat ends up in the room.",
+  "properties": {
+    "length": { "means": "Length with shaft end", "is": 2003, "unit": "mm", "known": { "class": "document", "evidence": "[1] p. 34.", "made": "agent", "range": 20 } },
+    "width": {
+      "means": "Width, with the terminal box",
+      "is": 976,
+      "unit": "mm",
+      "known": {
+        "class": "computed",
+        "evidence": "[1] p. 34: half of 860 mm over the feet, and 546 mm from the middle to the outside of the terminal box.",
+        "made": "agent",
+        "range": 25
+      }
+    },
+    "height": {
+      "means": "Height from feet to top of the terminal box",
+      "is": 1275,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] p. 34.", "made": "agent", "range": 26 }
+    },
+    "shaft-height": { "means": "Height of the shaft above the feet", "is": 400, "unit": "mm", "known": { "class": "document", "evidence": "[1] p. 34.", "made": "agent" } },
+    "shaft-end-diameter": {
+      "means": "Shaft diameter at the coupling",
+      "is": 110,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] p. 34, over a length of 210 mm.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 2800,
+      "unit": "kg",
+      "limits": [2660, 3080],
+      "known": { "class": "document", "evidence": "[1] p. 23; tolerance -5 to +10 % on p. 14.", "made": "agent" }
+    },
+    "rated-power": { "means": "Rated power", "is": 500, "unit": "kW", "known": { "class": "document", "evidence": "[1] p. 23.", "made": "agent" } },
+    "voltage": {
+      "means": "Voltage",
+      "is": 6.6,
+      "unit": "kV",
+      "known": {
+        "class": "decided",
+        "evidence": "The bus of the reference plant. The catalogue's values are for 6 kV and the type is made for up to 6.6 ([1] p. 23).",
+        "made": "agent"
+      }
+    },
+    "frequency": { "means": "Frequency", "is": 50, "unit": "Hz", "known": { "class": "document", "evidence": "[1] p. 23.", "made": "agent" } },
+    "pole-pairs": { "means": "Pole pairs", "is": 2, "unit": "count", "known": { "class": "document", "evidence": "[1] p. 23: four poles.", "made": "agent" } },
+    "rated-speed": { "means": "Speed at rated power", "is": 1493, "unit": "rpm", "known": { "class": "document", "evidence": "[1] p. 23.", "made": "agent", "range": 2 } },
+    "rated-torque": { "means": "Torque at rated power", "is": 3198, "unit": "N.m", "known": { "class": "document", "evidence": "[1] p. 23.", "made": "agent" } },
+    "rated-current": {
+      "means": "Current at rated power",
+      "is": 52,
+      "unit": "A",
+      "known": { "class": "computed", "evidence": "57.5 A at 6 kV ([1] p. 23), less at 6.6 kV.", "made": "agent", "range": 2 }
+    },
+    "efficiency": { "means": "Efficiency", "is": 0.966, "unit": "1", "known": { "class": "document", "evidence": "[1] p. 23.", "made": "agent", "range": 0.004 } },
+    "power-factor": { "means": "Power factor", "is": 0.87, "unit": "1", "known": { "class": "document", "evidence": "[1] p. 23.", "made": "agent", "range": 0.02 } },
+    "start-current-ratio": {
+      "means": "Current at the start, as a multiple of the rated current",
+      "is": 6.3,
+      "unit": "1",
+      "known": { "class": "document", "evidence": "[1] p. 23; tolerance +20 % on p. 13.", "made": "agent", "range": 1.2 }
+    },
+    "start-torque-ratio": {
+      "means": "Torque at the start, as a multiple of the rated torque",
+      "is": 1,
+      "unit": "1",
+      "known": { "class": "document", "evidence": "[1] p. 23; tolerance -15 to +25 % on p. 13.", "made": "agent", "range": 0.2 }
+    },
+    "breakdown-torque-ratio": {
+      "means": "Highest torque, as a multiple of the rated torque",
+      "is": 2.5,
+      "unit": "1",
+      "known": { "class": "document", "evidence": "[1] p. 23; tolerance -10 % on p. 13.", "made": "agent", "range": 0.25 }
+    },
+    "inertia": {
+      "means": "Moment of inertia",
+      "is": 13,
+      "unit": "kg.m2",
+      "known": { "class": "document", "evidence": "[1] p. 23: 13.03; tolerance 10 % on p. 13.", "made": "agent", "range": 1.3 }
+    },
+    "heat-to-room": {
+      "means": "Heat it gives to the room at the pump's duty",
+      "is": 14,
+      "unit": "kW",
+      "known": { "class": "computed", "evidence": "402 kW at an efficiency of 0.966.", "made": "agent", "range": 3 }
+    },
+    "room-temperature": {
+      "means": "Warmest air it is rated for",
+      "is": 313,
+      "unit": "K",
+      "known": { "class": "document", "evidence": "[1] p. 10: 40 °C; at 50 °C it gives 0.9 of its power.", "made": "agent" }
+    },
+    "grease-interval": {
+      "means": "Running time between greasings",
+      "is": 4000,
+      "unit": "h",
+      "known": { "class": "document", "evidence": "[1] p. 7: 2,000 or 4,000 hours with a greasing device.", "made": "agent" }
+    },
+    "off-first": { "means": "Must be off first", "sort": ["text"] },
+    "before-lifting": { "means": "Before it is lifted", "sort": ["text"] },
+    "starts-an-hour": { "means": "Starts allowed in an hour", "sort": "number", "unit": "1/h" },
+    "winding-limit": {
+      "means": "Highest winding temperature",
+      "is": 428,
+      "unit": "K",
+      "known": { "class": "document", "evidence": "[1] p. 9: insulation of thermal class 155.", "made": "agent" }
+    },
+    "noise": { "means": "Noise at one metre", "sort": "number" }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Cooling water pump motor" } },
+  "contains": {
+    "stator": { "of": "pwr/cooling-water-pump-motor/stator" },
+    "motor-rotor": { "of": "pwr/cooling-water-pump-motor/motor-rotor" },
+    "end-shields": { "of": "pwr/cooling-water-pump-motor/end-shields" },
+    "bearings": { "of": "pwr/cooling-water-pump-motor/bearings" },
+    "fan-cowl": { "of": "pwr/cooling-water-pump-motor/fan-cowl" },
+    "terminal-box": { "of": "pwr/cooling-water-pump-motor/terminal-box" }
+  }
+}

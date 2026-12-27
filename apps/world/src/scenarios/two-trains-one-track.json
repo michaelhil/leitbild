@@ -1,0 +1,103 @@
+{
+  "form": "definition/1",
+  "name": "two-trains-one-track",
+  "means": "A single railway track in Østfold, with passing tracks at three stations. Train 8101 stands at Skjeberg and goes south, driven by a person. Train 8104 is held at Halden with a door fault, ready in 0 to 6 minutes, and will come north on the same track. The dispatcher chooses where they meet, Ingedal or Berg, before anybody knows when 8104 is ready. A third train follows from Sarpsborg. The tracks are real and from OpenStreetMap; the trains are invented, and signals are placed by our rule, not as in reality.",
+  "at": { "lon": 11.25, "lat": 59.2, "up": 0 },
+  "session": { "time": 0, "speed": 0, "date": "2026-09-03T12:00:00.000Z" },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Two trains, one track · Sarpsborg to Halden" },
+    "objectives": {
+      "means": "What to reach in it.",
+      "is": [
+        "Dispatcher: take the seat, read when 8104 expects to be ready, and choose Ingedal or Berg as the meeting place before 8101 reaches the points at Ingedal.",
+        "Dispatcher: set the routes for the meeting, tell both trains where they meet, and let 8103 follow without closing the way for 8104.",
+        "Driver of 8101: drive by the signals and the speed allowed, stop before every signal at stop, and tell the dispatcher when something is not as expected.",
+        "Afterwards, read the record: who decided what, when, and on which estimate."
+      ]
+    }
+  },
+  "contains": {
+    "desk": { "of": "people/desk", "parameters": { "opens": { "lon": 11.25, "lat": 59.2, "up": 53000 } } },
+    "line": { "of": "rail/line", "parameters": { "label": "Sarpsborg to Halden", "line": "sarpsborg-halden" } },
+    "train-8101": {
+      "of": "rail/train",
+      "parameters": {
+        "label": "8101",
+        "direction": "down",
+        "from": "skjeberg-1",
+        "driver": "hand",
+        "timetable": { "list": [{ "station": "ingedal", "at": 300 }, { "station": "berg", "at": 450 }, { "station": "halden", "at": 690 }] }
+      }
+    },
+    "train-8104": {
+      "of": "rail/train",
+      "parameters": {
+        "label": "8104",
+        "direction": "up",
+        "from": "halden-2",
+        "ready": [0, 360],
+        "timetable": { "list": [{ "station": "berg", "at": 270 }, { "station": "ingedal", "at": 420 }, { "station": "skjeberg", "at": 630 }] }
+      }
+    },
+    "train-8103": {
+      "of": "rail/train",
+      "parameters": { "label": "8103", "direction": "down", "from": "sarpsborg-2", "ready": [240, 240], "timetable": { "list": [{ "station": "skjeberg", "at": 620 }] } }
+    },
+    "engine-desk": { "of": "tools/desk" },
+    "guide": {
+      "of": "tools/guide",
+      "parameters": { "role": "engine-desk", "leads": "desk" },
+      "contains": {
+        "dispatcher": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 1,
+            "label": "Open the dispatcher's diagram",
+            "say": "Type your name and choose Direct the trains. The square signals show stop, the triangles go. To set a route, click the signal it begins at and then the one it ends at."
+          }
+        },
+        "driver": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 2,
+            "label": "Open the driver's desk",
+            "say": "The other person opens Train driver, types a name and chooses Drive this train. Nothing moves until the dispatcher sets a route and the signal clears. Press Awake when the train asks for it."
+          }
+        },
+        "choose": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 3,
+            "label": "Choose the meeting place",
+            "say": "8104 is ready in 0 to 6 minutes and will correct its estimate on the way. Set 8101's route into Ingedal, and from there either let it wait for 8104 or send it on to Berg. A route taken back in front of a train stays locked for 90 seconds."
+          }
+        },
+        "explore": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 4,
+            "label": "Look back",
+            "say": "When both trains have passed each other, ask the Assistant for the railway's record: who set which route, when, and what 8104 had said by then."
+          }
+        }
+      }
+    },
+    "trains-log": {
+      "of": "tools/log",
+      "parameters": {
+        "of": [
+          "train-8101.speed",
+          "train-8101.handle",
+          "train-8101.brake",
+          "train-8104.speed",
+          "train-8104.handle",
+          "train-8104.brake",
+          "train-8103.speed",
+          "train-8103.handle",
+          "train-8103.brake"
+        ],
+        "every": 1
+      }
+    }
+  }
+}

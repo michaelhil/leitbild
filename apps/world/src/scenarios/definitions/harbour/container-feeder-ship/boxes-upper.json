@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "harbour/container-feeder-ship/boxes-upper",
+  "means": "What a full deck adds: with the lower tiers 264 boxes, six tiers high aft and three forward, so that the bridge still sees the water 220 m ahead of the bow.",
+  "of": "machine/machine-part",
+  "properties": {
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own judgement, where no source is named.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Boxes on deck, the upper tiers" } }
+}

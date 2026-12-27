@@ -1,0 +1,26 @@
+{
+  "form": "definition/1",
+  "name": "pwr/safety-injection-pump/base-frame",
+  "means": "Carries pump and motor so that their shafts stay in one line. The barrel rests on it at the height of its shaft: when it gets warm, it grows up and down alike, and the shaft stays where it is.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Welded steel beams",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 330, "unit": "kg", "known": { "class": "computed", "evidence": "From the sizes drawn.", "made": "agent", "range": 60 } },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 2000,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Its hollow beams are drawn as closed ones: this makes them weigh what a wall of 10 to 12 mm does.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Base frame" } }
+}

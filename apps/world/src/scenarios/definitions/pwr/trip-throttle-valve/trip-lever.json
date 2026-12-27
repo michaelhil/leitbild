@@ -1,0 +1,16 @@
+{
+  "form": "definition/1",
+  "name": "pwr/trip-throttle-valve/trip-lever",
+  "means": "Lifted, it pushes the tappet down. Pressed down, it trips the turbine.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } },
+    "mass": { "means": "Mass", "is": 0.85, "unit": "kg", "known": { "class": "computed", "evidence": "From the sizes drawn.", "made": "agent", "range": 0.3 } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Trip lever" } }
+}

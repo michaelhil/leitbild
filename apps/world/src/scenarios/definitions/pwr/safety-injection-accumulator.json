@@ -1,0 +1,307 @@
+{
+  "form": "definition/1",
+  "name": "pwr/safety-injection-accumulator",
+  "means": "A steel tank, two thirds full of water with boron, which stops the chain reaction. Nitrogen gas presses on the water. The tank is as tall as a house of two storeys. If a big pipe of the reactor breaks, the reactor's pressure falls below that of the gas, and the water runs in: no pump, no signal, nobody. This tank is for a pressurized water reactor with four loops and 3,400 MW of heat. It has four, one for each of its four cooling loops.",
+  "properties": {
+    "how-it-holds": {
+      "means": "What holds it back",
+      "is": "Two check valves stand in the pipe, one behind the other. A check valve is a flap that lets water through one way only. In service the reactor's pressure is more than three times that of the gas and presses the flap near it shut; the other stands behind that one, in case it leaks. So nobody can start this tank either: above its pressure nothing comes, however much it is wanted.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "two-ways-to-fail": {
+      "means": "How people go wrong with it",
+      "is": "The isolation valve in the pipe is shut in an outage and has to be opened again. If it is forgotten, level and pressure of the tank still look right, and only the lamp of the valve tells. And when the tank is empty the gas follows the water. In 1989 a plant let 1,800 cubic feet of nitrogen into its shut-down reactor in this way. The level rose, the crew took it for water and drained some, and then the cooling pumps ran in gas: no cooling for about 50 minutes [2].",
+      "known": {
+        "class": "document",
+        "evidence": "[2] The event of 1989; that a shut isolation valve is seen only at its lamp follows from where the instruments are.",
+        "made": "agent"
+      }
+    },
+    "volume": {
+      "means": "Room inside",
+      "is": 38.2,
+      "unit": "m3",
+      "known": { "class": "document", "evidence": "[1] Table 5.2-1: 10,100 US gallons, 1,350 cubic feet. The plant simulation has 60.", "made": "agent", "range": 0.3 }
+    },
+    "inside-diameter": {
+      "means": "Width inside",
+      "is": 2.928,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "The published width of 10 feet [6] less two walls.", "made": "agent", "range": 0.05 }
+    },
+    "straight-length": {
+      "means": "Length of the straight part",
+      "is": 3.722,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "What the room leaves between two half balls. The whole tank is then 6.7 m long, without its necks; published: about 23 feet, 7.0 m [6].",
+        "made": "agent",
+        "range": 0.1
+      }
+    },
+    "wall-thickness": {
+      "means": "Wall of the straight part",
+      "is": 60,
+      "unit": "mm",
+      "known": { "class": "computed", "evidence": "What the design pressure asks of this width, for a steel that may carry 120.7 MPa.", "made": "agent", "range": 8 }
+    },
+    "mass": {
+      "means": "Mass of the tank, empty, with its skirt",
+      "is": 31,
+      "unit": "t",
+      "known": { "class": "computed", "evidence": "From the sizes drawn.", "made": "agent", "range": 4 }
+    },
+    "design-pressure": {
+      "means": "Design pressure, gauge",
+      "is": 4.83,
+      "unit": "MPa(g)",
+      "known": { "class": "document", "evidence": "[1] 700 psi.", "made": "agent", "range": 0.03 }
+    },
+    "water-volume": {
+      "means": "Water",
+      "is": 25.5,
+      "unit": "m3",
+      "limits": [24.6, 26.4],
+      "known": { "class": "document", "evidence": "[1] 870 to 930 cubic feet. The plant simulation has 35 t, about 37 m³ at its density.", "made": "agent" }
+    },
+    "water-level": {
+      "means": "Height of the water above the lowest point",
+      "is": 4.28,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "25.5 m³ in the stated sizes.", "made": "agent", "range": 0.1 }
+    },
+    "water-density": {
+      "means": "Density of the water",
+      "is": 992,
+      "unit": "kg/m3",
+      "known": {
+        "class": "document",
+        "evidence": "[1] For its temperature, from steam tables; the boron adds under 1 %. The plant simulation has 950.",
+        "made": "agent",
+        "range": 6
+      }
+    },
+    "boron": {
+      "means": "Boron in the water, by weight, at least",
+      "is": 0.19,
+      "unit": "%",
+      "limits": [0.19, 0.26],
+      "known": { "class": "document", "evidence": "[1] 1,900 parts in a million. The plant simulation has 1,600.", "made": "agent" }
+    },
+    "gas-pressure": {
+      "means": "Pressure of the nitrogen, absolute",
+      "is": 4.4,
+      "unit": "MPa",
+      "limits": [4.24, 4.59],
+      "known": { "class": "decided", "evidence": "As the plant simulation's accumulators; published: 600 to 650 psi gauge, 4.24 to 4.58 MPa [1].", "made": "agent" }
+    },
+    "gas-mass": {
+      "means": "Nitrogen",
+      "is": 601,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From its room, pressure and temperature.", "made": "agent", "range": 30 }
+    },
+    "temperature": {
+      "means": "Temperature of water and gas",
+      "is": 313,
+      "unit": "K",
+      "limits": [311, 339],
+      "known": { "class": "document", "evidence": "[1] 100 to 150 °F; the plant simulation has 35 °C, 308 K.", "made": "agent" }
+    },
+    "line-bore": {
+      "means": "Opening of the pipe",
+      "is": 222,
+      "unit": "mm",
+      "known": {
+        "class": "assumed",
+        "evidence": "A 10 inch pipe with a wall of 25.4 mm, as the pipe standard has it; not checked against the standard. Which pipe this plant has was read in no source.",
+        "made": "agent",
+        "range": 8
+      }
+    },
+    "line-resistance": {
+      "means": "Resistance of the whole line, in speed heads",
+      "is": 7,
+      "unit": "1",
+      "limits": [5, 10],
+      "known": {
+        "class": "assumed",
+        "evidence": "Our own sum, in speed heads: entry 0.5, six bends 1.2, a gate valve 0.15, two swing check valves 2.0, 40 m of pipe 2.4, exit 1, together about 7. The way from the tank to the loop is about 40 m long in a plant, and drawn far shorter here.",
+        "made": "agent"
+      }
+    },
+    "peak-flow": {
+      "means": "Most water it can push, into an empty reactor",
+      "is": 1370,
+      "unit": "kg/s",
+      "known": { "class": "computed", "evidence": "From pressure, opening and resistance. The plant simulation lets out 147 at most.", "made": "agent", "range": 200 }
+    },
+    "isolation-time": {
+      "means": "Time the isolation valve takes to open or shut",
+      "is": 25,
+      "unit": "s",
+      "limits": [10, 60],
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement for a motor valve of this size; read in no source. In a published test the valve was open for about 15 s [5].",
+        "made": "agent"
+      }
+    },
+    "isolation-stroke": {
+      "means": "Travel of its wedge",
+      "is": 235,
+      "unit": "mm",
+      "known": { "class": "decided", "evidence": "The opening and 13 mm more.", "made": "agent", "range": 5 }
+    },
+    "isolation-open-above": {
+      "means": "Reactor pressure above which it has to stand open, without power on its motor",
+      "is": 7,
+      "unit": "MPa",
+      "known": {
+        "class": "document",
+        "evidence": "[7] 1,000 psi gauge; that it is open is seen every 12 hours, that its power is off every 31 days.",
+        "made": "agent",
+        "range": 0.2
+      }
+    },
+    "check-angle": {
+      "means": "How far a check valve swings open",
+      "is": 60,
+      "unit": "deg",
+      "known": { "class": "assumed", "evidence": "Own choice for this model.", "made": "agent", "range": 10 }
+    },
+    "check-difference": {
+      "means": "Pressure that keeps the check valve at the loop shut",
+      "is": 11.1,
+      "unit": "MPa",
+      "known": {
+        "class": "computed",
+        "evidence": "Pressure of the reactor in service, 15.5 MPa, less that of the gas. Published: about 1,650 psi, 11.4 MPa [1].",
+        "made": "agent",
+        "range": 0.5
+      }
+    },
+    "leak-test-pressure": {
+      "means": "Difference with which the check valves are tested for leaks",
+      "is": 0.7,
+      "unit": "MPa",
+      "limits": [0.69, 1.5],
+      "known": { "class": "document", "evidence": "[1] At least 100 psi, while the plant warms up.", "made": "agent" }
+    },
+    "cover-torque": {
+      "means": "Torque of the nuts on a check valve's cover",
+      "is": 1100,
+      "unit": "N.m",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own sum for studs of 36 mm stretched to about 180 kN each, greased. A plant takes it from the maker's sheet.",
+        "made": "agent",
+        "range": 200
+      }
+    },
+    "oxygen-least": {
+      "means": "Oxygen in the air below which nobody goes near",
+      "is": 19.5,
+      "unit": "%",
+      "known": { "class": "assumed", "evidence": "The usual limit in the United States; not checked against a source. Clean air has 20.9.", "made": "agent" }
+    },
+    "measured-times": {
+      "means": "Measured on a small test tank: time",
+      "is": [0, 150, 300, 450, 600, 750, 900],
+      "unit": "s",
+      "known": { "class": "document", "evidence": "[4] Figure 4.20-5, read off its curves.", "made": "agent" }
+    },
+    "measured-levels": {
+      "means": "The same: level of the water",
+      "is": [1.206, 0.942, 0.673, 0.485, 0.367, 0.231, 0.051],
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[4] Figure 4.20-5, stated as good to 0.02 m.", "made": "agent" }
+    },
+    "measured-pressures": {
+      "means": "The same: pressure of the gas",
+      "is": [4.359, 3.397, 2.838, 2.595, 2.45, 2.28, 2.105],
+      "unit": "MPa",
+      "known": { "class": "document", "evidence": "[4] Figure 4.20-4, stated as good to 0.055 MPa.", "made": "agent" }
+    },
+    "measured-gas": {
+      "means": "The same: room of the gas at the start and at the end",
+      "is": [1.39, 2.84],
+      "unit": "m3",
+      "known": { "class": "document", "evidence": "[4] Figure 4.20-3.", "made": "agent" }
+    },
+    "event-gas": {
+      "means": "Nitrogen that came into the reactor in the event of 1989",
+      "is": 300,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[2] 1,800 cubic feet at 62 psi gauge, weighed for 270 to 300 K: 340 to 300 kg.", "made": "agent", "range": 40 }
+    },
+    "event-time": {
+      "means": "The same: how long the isolation valve stood open",
+      "is": 70,
+      "unit": "s",
+      "known": { "class": "document", "evidence": "[2] As the notice tells it.", "made": "agent", "range": 10 }
+    },
+    "event-pressure": {
+      "means": "The same: pressure of that gas in the reactor, absolute",
+      "is": 0.53,
+      "unit": "MPa",
+      "known": { "class": "document", "evidence": "[2] 62 psi gauge.", "made": "agent" }
+    },
+    "before-running": {
+      "means": "Before the plant may go back to power, in this order",
+      "is": [
+        "Tools and parts counted, none missing",
+        "Water, boron and nitrogen back at their numbers",
+        "Check valve lets nothing back, tested with pressure from the loop",
+        "New joint of the cover dry with pressure on it",
+        "Isolation valve open, seen at its stem by two people",
+        "Its breaker open and locked again"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "nitrogen-loss": { "means": "Nitrogen that a tank loses in a year", "sort": "number", "unit": "kg" },
+    "check-valve-stuck": { "means": "How often such a check valve sticks", "sort": "number", "unit": "1/y" }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Safety injection accumulator" },
+    "reactor as set": { "means": "Reactor: holds (Steady), cools, breaks.", "sort": "text", "one of": ["holds", "cools", "breaks"] },
+    "valve as set": { "means": "Valve: open, shut.", "sort": "text", "one of": ["open", "shut"] },
+    "power": { "means": "Motor: off (No power), on (Power).", "sort": "text", "one of": ["off", "on"] }
+  },
+  "variables": {
+    "reactor": { "means": "Pressure in the reactor", "sort": "number", "unit": "MPa" },
+    "tank": { "means": "Pressure in the tank", "sort": "number", "unit": "MPa" },
+    "flow": { "means": "Water into the reactor", "sort": "number", "unit": "kg/s" },
+    "water": { "means": "Water in the tank", "sort": "number", "unit": "m3" },
+    "gas": { "means": "Nitrogen in the reactor", "sort": "number", "unit": "m3" },
+    "valve": { "means": "Isolation valve, wedge raised", "sort": "number", "unit": "mm" },
+    "surface": { "means": "Level, above the lowest point", "sort": "number", "unit": "mm" },
+    "swing": { "means": "Flap of the first check valve, open", "sort": "number", "unit": "deg" },
+    "second": { "means": "Flap of the second check valve, open", "sort": "number", "unit": "deg" },
+    "beads": { "means": "Beads in the pipe", "sort": "number", "unit": "mm" }
+  },
+  "contains": {
+    "tank": { "of": "pwr/safety-injection-accumulator/tank" },
+    "skirt": { "of": "pwr/safety-injection-accumulator/skirt" },
+    "nitrogen-line": { "of": "pwr/safety-injection-accumulator/nitrogen-line" },
+    "relief-valve": { "of": "pwr/safety-injection-accumulator/relief-valve" },
+    "level-lines": { "of": "pwr/safety-injection-accumulator/level-lines" },
+    "outlet-pipe": { "of": "pwr/safety-injection-accumulator/outlet-pipe" },
+    "isolation-body": { "of": "pwr/safety-injection-accumulator/isolation-body" },
+    "isolation-wedge": { "of": "pwr/safety-injection-accumulator/isolation-wedge" },
+    "isolation-bonnet": { "of": "pwr/safety-injection-accumulator/isolation-bonnet" },
+    "isolation-actuator": { "of": "pwr/safety-injection-accumulator/isolation-actuator" },
+    "test-connections": { "of": "pwr/safety-injection-accumulator/test-connections" },
+    "check-body": { "of": "pwr/safety-injection-accumulator/check-body" },
+    "check-disc": { "of": "pwr/safety-injection-accumulator/check-disc" },
+    "check-gasket": { "of": "pwr/safety-injection-accumulator/check-gasket" },
+    "check-cover": { "of": "pwr/safety-injection-accumulator/check-cover" },
+    "check-studs": { "of": "pwr/safety-injection-accumulator/check-studs" },
+    "loop-check-valve": { "of": "pwr/safety-injection-accumulator/loop-check-valve" },
+    "loop-check-disc": { "of": "pwr/safety-injection-accumulator/loop-check-disc" },
+    "cold-leg": { "of": "pwr/safety-injection-accumulator/cold-leg" },
+    "contents": { "of": "pwr/safety-injection-accumulator/contents" },
+    "floor": { "of": "pwr/safety-injection-accumulator/floor" }
+  }
+}

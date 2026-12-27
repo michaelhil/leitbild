@@ -1,0 +1,94 @@
+{
+  "form": "definition/1",
+  "name": "norway-situation-monitor",
+  "means": "Explore Norway's live road cameras, measured road weather, traffic and roadworks, and MET warning areas. Cameras and stations are discovered from current provider catalogues, not a fixed list. Click map symbols and warning polygons to inspect evidence, advice and on-demand images or video.",
+  "at": { "lon": 13, "lat": 64.5, "up": 0 },
+  "session": { "time": 0, "speed": 1, "date": "2026-09-03T00:00:00.000Z" },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Norway · live situation" },
+    "objectives": {
+      "means": "What to reach in it.",
+      "is": [
+        "Build a sourced picture across Norway; distinguish observations, scheduled roadworks, warnings and camera availability.",
+        "Inspect original evidence, measurement times, warning validity and provider advice. Missing coverage is not proof that nothing happened.",
+        "Open the session Assistant to discover sources and summarize retained evidence. Media references do not give the assistant video understanding."
+      ]
+    }
+  },
+  "contains": {
+    "desk": { "of": "people/desk", "parameters": { "opens": { "lon": 13, "lat": 64.5, "up": 2800000 } } },
+    "cameras": {
+      "of": "monitor/feed",
+      "parameters": { "label": "Road cameras", "adapter": "vegvesen", "dataset": "cameras", "interval": 300, "retention": 1, "attribution": "Statens vegvesen" }
+    },
+    "road-weather": {
+      "of": "monitor/feed",
+      "parameters": { "label": "Measured road weather", "adapter": "vegvesen", "dataset": "road-weather", "interval": 600, "retention": 2, "attribution": "Statens vegvesen" }
+    },
+    "traffic": {
+      "of": "monitor/feed",
+      "parameters": { "label": "Traffic and roadworks", "adapter": "vegvesen", "dataset": "traffic", "interval": 300, "retention": 2, "attribution": "Statens vegvesen" }
+    },
+    "warnings": {
+      "of": "monitor/feed",
+      "parameters": { "label": "Weather warnings", "adapter": "met-alerts", "interval": 600, "retention": 2, "attribution": "MET Norway" }
+    },
+    "monitor": { "of": "monitor/monitor" },
+    "engine-desk": { "of": "tools/desk" },
+    "guide": {
+      "of": "tools/guide",
+      "parameters": { "role": "engine-desk", "leads": "desk" },
+      "contains": {
+        "sources": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 1,
+            "label": "Discover active sources",
+            "say": "Open Situation Monitor. Inspect active sources and current coverage; an empty or failed source is explicit missing evidence."
+          }
+        },
+        "times": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 2,
+            "label": "Read observation and validity times",
+            "say": "Select a current record and compare observation time, fetched time and validity. A scheduled roadwork notice or warning is not necessarily an observed current incident."
+          }
+        },
+        "summary": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 3,
+            "label": "Ask the Assistant",
+            "say": "Edit and send the suggestion. Inspect the actual response and its cited reads. If no provider is available, Skip and inspect source records manually. A camera listing does not prove image understanding.",
+            "offers": "Summarise the currently available Norway situation observations. Cite original evidence and distinguish expired, scheduled, missing and current coverage."
+          }
+        },
+        "gaps": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 4,
+            "label": "Inspect a coverage gap",
+            "say": "Find a missing, unavailable or expired source, or explicitly record that none is currently shown. Explain what cannot be concluded. Do not fabricate a deterministic fault or media interpretation to complete the tour."
+          }
+        },
+        "live-clock": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 5,
+            "label": "Continue in live time",
+            "say": "Follow source refreshes in wall time and keep original evidence links with your conclusions. This session does not support fast-forwarding external events."
+          }
+        },
+        "explore": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 6,
+            "label": "Continue exploring",
+            "say": "This guide is finished. The same session remains available. Pause or stop guidance whenever you wish; those controls do not pause the shared simulation. Copy the session before trying a different intervention. Acknowledgements record your choice to continue, not a qualification."
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-coolant-pump/shaft",
+  "means": "A hollow tube, 250 mm outside and 210 inside, closed at both ends. Hollow, because a thin shaft of this length would begin to swing at 300 rpm. This one would only at about 550.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Heat-resistant steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 636,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent", "range": 50 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["bowl", "lead-bearing-sleeve", "impeller", "bearing-stand", "gas-seal", "flywheel"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Shaft" } }
+}

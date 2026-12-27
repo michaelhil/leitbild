@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "pwr/safety-injection-pump/stage-water-upper",
+  "means": "From the rim of each impeller over the wall behind it and inwards to the next one.",
+  "of": "machine/machine-part",
+  "properties": {
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Water in the upper half of the stages" } }
+}

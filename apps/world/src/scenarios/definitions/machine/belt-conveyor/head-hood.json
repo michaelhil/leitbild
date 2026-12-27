@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "machine/belt-conveyor/head-hood",
+  "means": "Turns the stone down where it flies off the drum, and holds back dust.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Sheet steel, a rubber curtain",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Head hood" } }
+}

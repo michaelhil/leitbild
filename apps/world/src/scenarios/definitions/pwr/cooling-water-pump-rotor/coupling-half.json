@@ -1,0 +1,27 @@
+{
+  "form": "definition/1",
+  "name": "pwr/cooling-water-pump-rotor/coupling-half",
+  "means": "Its ring of claws is unscrewed and pushed back along the hub. The rotor then lifts straight up while the motor stays where it is.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Cast iron", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 20,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes in [4] p. 7/10, with a bore of 75 mm.", "made": "agent", "range": 4 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 7200,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Coupling half on the pump" } }
+}

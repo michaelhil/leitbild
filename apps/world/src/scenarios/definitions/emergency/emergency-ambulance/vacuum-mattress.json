@@ -1,0 +1,36 @@
+{
+  "form": "definition/1",
+  "name": "emergency/emergency-ambulance/vacuum-mattress",
+  "means": "Turns hard round the body when the air is pumped out, and keeps it still. Rolled up in the locker at the rear right.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Coated cloth, filled with plastic beads",
+      "known": { "class": "assumed", "evidence": "Own judgement, read from no source. A density is the mean of a thing as drawn, with the air in it.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 6.5,
+      "unit": "kg",
+      "known": {
+        "class": "decided",
+        "evidence": "One supplier states 6.5 kg, seen in a search extract only. Others weigh 4.1 kg without the pump [24] and 8 kg, in a Norwegian aircraft [20] p. 18.",
+        "made": "agent",
+        "range": 2.5
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 95,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "6.5 kg over the 68 l its closed shape holds.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own judgement, read from no source. A density is the mean of a thing as drawn, with the air in it.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Vacuum mattress" } }
+}

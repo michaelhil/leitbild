@@ -1,0 +1,13 @@
+{
+  "form": "definition/1",
+  "name": "halden-border/blue-ambulance",
+  "of": "dispatch/ambulance",
+  "means": "Ambulance, as this exercise has it.",
+  "parameters": {
+    "mobilize-time": { "means": "Time from alert to moving", "unit": "s", "is": 45 },
+    "provides": { "means": "Services it brings", "is": ["medical"] },
+    "on-scene-time": { "means": "Time spent at a task", "unit": "s", "is": 90 },
+    "carry-classes": { "means": "Load classes it carries", "is": ["P1", "P2", "P3"] },
+    "lexicon": { "means": "Its own words for what it does, by what they stand for.", "sort": "data", "is": { "on-task": "On scene", "at-site": "At hospital" } }
+  }
+}

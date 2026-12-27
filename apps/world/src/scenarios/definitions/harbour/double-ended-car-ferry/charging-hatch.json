@@ -1,0 +1,34 @@
+{
+  "form": "definition/1",
+  "name": "harbour/double-ended-car-ferry/charging-hatch",
+  "means": "A hatch in the side, between the car deck and the sun deck, that slides open at the quay. The quay's tower reaches in with its plug; the socket is behind the hatch. One in each side, so that the ship charges whichever way it lies.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No page gives the weight of the ship or of any part of it; ours are set so that together they give the weight that the drawn form carries.",
+        "made": "agent"
+      }
+    },
+    "mass": { "means": "Mass", "is": 600, "unit": "kg", "known": { "class": "assumed", "evidence": "Own estimate.", "made": "agent", "range": 300 } },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1488,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "0.6 t over the 0.4 m³ its plain shapes hold: what is not drawn is weighed with them.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No page gives the weight of the ship or of any part of it; ours are set so that together they give the weight that the drawn form carries.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Charging hatch" } }
+}

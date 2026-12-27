@@ -1,0 +1,100 @@
+{
+  "form": "definition/1",
+  "name": "pwr/service-water-pump-bowls",
+  "means": "Four impellers on one shaft, each in its own bowl, push the water up. Every stage adds a quarter of the pressure.",
+  "properties": {
+    "length": {
+      "means": "Length with strainer",
+      "is": 3010,
+      "unit": "mm",
+      "known": { "class": "computed", "evidence": "2,280 mm ([1] PDF p. 18: 1,050 and 3 x 410) and the strainer of 730.", "made": "agent", "range": 20 }
+    },
+    "length-bowls": {
+      "means": "Length without strainer",
+      "is": 2280,
+      "unit": "mm",
+      "known": { "class": "computed", "evidence": "[1] PDF p. 18: 1,050 mm for one stage, 410 for each further one.", "made": "agent" }
+    },
+    "diameter": { "means": "Diameter", "is": 600, "unit": "mm", "known": { "class": "document", "evidence": "[1] PDF p. 18, size 24.", "made": "agent" } },
+    "mass": {
+      "means": "Mass as it is lifted, with strainer",
+      "is": 1610,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "1,540 kg ([1] p. 2-11) and a strainer of about 70.", "made": "agent", "range": 90 }
+    },
+    "mass-bowls": {
+      "means": "Mass without strainer",
+      "is": 1540,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[1] p. 2-11, size 24, four stages.", "made": "agent", "range": 80 }
+    },
+    "mass-rotor": {
+      "means": "Mass of the turning part",
+      "is": 283,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[1] p. 2-13: 94 kg for the first stage, 63 for each further one.", "made": "agent", "range": 15 }
+    },
+    "inertia": {
+      "means": "Moment of inertia with the water in it",
+      "is": 4.6,
+      "unit": "kg.m2",
+      "known": { "class": "document", "evidence": "[1] p. 2-9: GD² 18.3 kg·m², a quarter of which is the moment of inertia.", "made": "agent", "range": 0.4 }
+    },
+    "impeller-diameter": {
+      "means": "Diameter of the impellers",
+      "is": 450,
+      "unit": "mm",
+      "known": { "class": "computed", "evidence": "From 26 m a stage at 996 rpm; not published.", "made": "agent", "range": 25 }
+    },
+    "inlet-diameter": { "means": "Diameter of the impeller's neck", "is": 330, "unit": "mm", "known": { "class": "document", "evidence": "[1] p. 2-7.", "made": "agent" } },
+    "inlet-area": {
+      "means": "Free area at the impeller's inlet",
+      "is": 0.0536,
+      "unit": "m2",
+      "known": { "class": "document", "evidence": "[1] p. 3-2: 536 cm².", "made": "agent" }
+    },
+    "wear-ring-gap": {
+      "means": "Gap at the wear rings that the maker's charts assume",
+      "is": 0.3,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] p. 2-7.", "made": "agent" }
+    },
+    "bearing-play": {
+      "means": "Play of the shaft in the rubber bearings, new",
+      "is": [0.336, 0.571],
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] p. 3-6, sizes 22 and 24.", "made": "agent" }
+    },
+    "lowest-cover": {
+      "means": "Water needed above the suction casing's lower edge at the start",
+      "is": 500,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] p. 2-10.", "made": "agent" }
+    },
+    "dirt-limit": {
+      "means": "Sand in the water, as a share of its weight, up to which the standard bearings serve",
+      "is": 0.000025,
+      "unit": "1",
+      "known": { "class": "document", "evidence": "[1] p. 2-6: 25 ppm, slight.", "made": "agent" }
+    },
+    "off-first": { "means": "Must be off first", "sort": ["text"] },
+    "before-lifting": { "means": "Before it is lifted", "sort": ["text"] },
+    "before-refitting": { "means": "Before it goes back", "sort": ["text"] },
+    "shaft-diameter": { "means": "Diameter of the pump shaft", "sort": "number", "unit": "mm" },
+    "overhaul-interval": { "means": "Running time between overhauls", "sort": "number", "unit": "h" }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Service water pump bowl assembly" } },
+  "contains": {
+    "discharge-casing": { "of": "pwr/service-water-pump-bowls/discharge-casing" },
+    "bowls": { "of": "pwr/service-water-pump-bowls/bowls" },
+    "impellers": { "of": "pwr/service-water-pump-bowls/impellers" },
+    "pump-shaft": { "of": "pwr/service-water-pump-bowls/pump-shaft" },
+    "stage-sleeves": { "of": "pwr/service-water-pump-bowls/stage-sleeves" },
+    "bowl-bearings": { "of": "pwr/service-water-pump-bowls/bowl-bearings" },
+    "end-bushes": { "of": "pwr/service-water-pump-bowls/end-bushes" },
+    "wear-rings": { "of": "pwr/service-water-pump-bowls/wear-rings" },
+    "suction-casing": { "of": "pwr/service-water-pump-bowls/suction-casing" },
+    "casing-bolts": { "of": "pwr/service-water-pump-bowls/casing-bolts" },
+    "strainer": { "of": "pwr/service-water-pump-bowls/strainer" }
+  }
+}

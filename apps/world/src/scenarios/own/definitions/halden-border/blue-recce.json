@@ -1,0 +1,16 @@
+{
+  "form": "definition/1",
+  "name": "halden-border/blue-recce",
+  "of": "dispatch/recce",
+  "means": "Recce, as this exercise has it.",
+  "parameters": {
+    "provides": { "means": "Services it brings", "is": ["screen"] },
+    "lexicon": { "means": "Its own words for what it does, by what they stand for.", "sort": "data", "is": { "on-task": "Screening" } },
+    "on-step-lost": {
+      "means": "The call that comes in when it is hit: its definition (\"call\"), and how many of each kind of load wait there (\"loads\").",
+      "sort": "data",
+      "is": { "call": "halden-border/casualty", "loads": { "P1": 1 } }
+    },
+    "crew": { "means": "Crew.", "limits": [0, 6], "is": 3 }
+  }
+}

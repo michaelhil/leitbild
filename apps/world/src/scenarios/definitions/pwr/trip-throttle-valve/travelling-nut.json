@@ -1,0 +1,10 @@
+{
+  "form": "definition/1",
+  "name": "pwr/trip-throttle-valve/travelling-nut",
+  "means": "Rides on the screw and hangs in the latch lever by two pins. Held up, it carries the open valve; let go, it drops with screw, stem and disc.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Bronze", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Travelling nut" } }
+}

@@ -1,0 +1,19 @@
+{
+  "form": "definition/1",
+  "name": "harbour/charging-tower/gate-leaf",
+  "means": "One of three ribbed sheets that close the opening. They slide up behind one another before the arm comes out. The real gate rolls up [4]; that it is in three leaves is ours.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Coated sheet",
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named. No drawing of such a tower is published.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named. No drawing of such a tower is published.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Gate leaf" } }
+}

@@ -1,0 +1,32 @@
+{
+  "form": "definition/1",
+  "name": "pwr/turbine-driven-feedwater-pump/turbine-oil-rings",
+  "means": "Hangs loose on the shaft, is turned by it and brings oil up from the sump. So the bearing has oil without any pump.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Bronze", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 0.2,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "One of the two, from the sizes drawn.", "made": "agent", "range": 0.1 }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 2,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["turbine-casing-upper", "turbine-bearing-caps"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Oil rings of the turbine" } }
+}

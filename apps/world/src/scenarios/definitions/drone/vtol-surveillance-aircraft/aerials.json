@@ -1,0 +1,43 @@
+{
+  "form": "definition/1",
+  "name": "drone/vtol-surveillance-aircraft/aerials",
+  "means": "Two whips under the wing for the link, two flat discs on top for the place. The thin tube on the nose measures air speed: its cover must be off before the start.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Plastic and steel",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine and the camera ball only; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent"
+      }
+    },
+    "mass": { "means": "Mass", "is": 0.4, "unit": "kg", "known": { "class": "assumed", "evidence": "All together.", "made": "agent", "range": 0.15 } },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 6810,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "0.4 kg over the 0.06 l its closed shape holds as drawn.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine and the camera ball only; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Cover of the air speed tube off, its hole open.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine and the camera ball only; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Aerials, lamps and air speed tube" } }
+}

@@ -1,0 +1,47 @@
+{
+  "form": "definition/1",
+  "name": "pwr/service-water-pump/discharge-head",
+  "means": "Turns the water from the pipe below to the outlet at the side. The whole pump hangs on it and the motor stands on it. Two lugs near its top carry the pump. Inside, a stool lifts the thrust bearing 200 mm clear of the gland, so that the gland is reached through a window; the water that wets the rubber bearings is let into the pipe through its wall.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel, welded", "known": { "class": "document", "evidence": "[4] p. 4.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 1245,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "2,745 lb for another maker's head with a 16 in outlet ([4] p. 5). That one is for a pump in a can: it has the inlet in it too, and flanges for 300 lb. Ours would be somewhat lighter.",
+        "made": "agent",
+        "range": 250
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 7850,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["stuffing-box"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Outlet valve locked shut, head empty", "Pump stands on the beams", "Head guided clear of the shaft"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "leaves-open": {
+      "means": "Leaves an opening when it is out",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Discharge head" } }
+}

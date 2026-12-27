@@ -1,0 +1,30 @@
+{
+  "form": "definition/1",
+  "name": "harbour/ferry-quay-barrier/door",
+  "means": "The way in to the plates, the limit switches and the crank, which hangs on its inside. Locked.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel sheet of 4 mm",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Motor's supply off and locked: it starts by radio from the ferry", "Keep hands out until the lever is blocked: the plates swing behind it"],
+      "known": { "class": "assumed", "evidence": "Ours, for looking at how it is built, not an order of work.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 32.5,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, with its lock and its rubber.", "made": "agent", "range": 6 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Door" } }
+}

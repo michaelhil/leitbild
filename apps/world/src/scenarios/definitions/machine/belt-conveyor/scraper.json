@@ -1,0 +1,19 @@
+{
+  "form": "definition/1",
+  "name": "machine/belt-conveyor/scraper",
+  "means": "Peels off what sticks to the belt. Without it the fine stone falls off along the whole way back and builds up on the rollers.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Hard plastic blade on a steel arm",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Scraper" } }
+}

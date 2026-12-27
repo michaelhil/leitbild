@@ -1,0 +1,25 @@
+{
+  "form": "definition/1",
+  "name": "emergency/emergency-ambulance/oxygen-supply",
+  "means": "What stays at the rear left when a cylinder is changed: the second cylinder with its regulator, the straps of both, and the valve that changes over from one to the other.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel cylinder, brass valves, steel straps",
+      "known": { "class": "assumed", "evidence": "Own judgement, read from no source. A density is the mean of a thing as drawn, with the air in it.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 22,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "A full cylinder of 17 kg and a regulator of 1.5; straps and valve 3.5, our estimate.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own judgement, read from no source. A density is the mean of a thing as drawn, with the air in it.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Main oxygen supply" } }
+}

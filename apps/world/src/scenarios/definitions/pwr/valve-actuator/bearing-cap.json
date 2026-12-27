@@ -1,0 +1,21 @@
+{
+  "form": "definition/1",
+  "name": "pwr/valve-actuator/bearing-cap",
+  "means": "Closes the housing beside the hand wheel and holds the spring pack and the shaft of the wheel.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Cast iron", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } },
+    "mass": { "means": "Mass", "is": 6, "unit": "kg", "known": { "class": "computed", "evidence": "From the sizes drawn.", "made": "agent", "range": 2 } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["hand-wheel"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Bearing cap, hand-wheel side" } }
+}

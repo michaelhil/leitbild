@@ -1,0 +1,53 @@
+{
+  "form": "definition/1",
+  "name": "harbour/quay-gantry-crane/boom",
+  "means": "The half of the trolley's way that reaches over the ship. It turns up about its hinge when the ship is gone.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Welded steel plate",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 58000,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent",
+        "range": 12000
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 399,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "58000 kg over the 145475 l its closed shapes hold: the box is drawn full; it is hollow.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Before it goes down: nobody and nothing under it, no mast in its way.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Boom" } }
+}

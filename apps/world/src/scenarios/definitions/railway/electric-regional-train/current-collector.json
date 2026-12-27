@@ -1,0 +1,53 @@
+{
+  "form": "definition/1",
+  "name": "railway/electric-regional-train/current-collector",
+  "means": "An arm that air holds up against the wire. One is up, the other in reserve. Without it the train rolls, brakes and keeps its lights for a while, and pulls no more.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Aluminium, carbon",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 150,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent",
+        "range": 30
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 9000,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "150 kg over the 17 l its plain shapes hold: what is not drawn is weighed with them.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "The carbon whole and thick enough.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Current collector" } }
+}

@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "harbour/container-feeder-ship/lamp-mast-main",
+  "means": "White, the higher of the two masthead lights. A power-driven ship of 50 m or more must show two; a shorter one may.",
+  "of": "machine/machine-part",
+  "properties": {
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own judgement, where no source is named.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Masthead light, after" } }
+}

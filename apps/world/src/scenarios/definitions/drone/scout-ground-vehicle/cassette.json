@@ -1,0 +1,53 @@
+{
+  "form": "definition/1",
+  "name": "drone/scout-ground-vehicle/cassette",
+  "means": "A box that slides in from the right and is held by one lever. The one drawn measures gas. Changed in a minute, without tools.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Plastic, grille in front",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give 320 kg.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 4,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give 320 kg.",
+        "made": "agent",
+        "range": 1.5
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1230,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "4 kg over the 3.3 l its closed shape holds as drawn.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give 320 kg.",
+        "made": "agent"
+      }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Lever of the cassette open"],
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give 320 kg.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Cassette" } }
+}

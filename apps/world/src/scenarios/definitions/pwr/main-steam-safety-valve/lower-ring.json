@@ -1,0 +1,36 @@
+{
+  "form": "definition/1",
+  "name": "pwr/main-steam-safety-valve/lower-ring",
+  "means": "Screwed on the nozzle just under the seat. It makes the valve pop cleanly, and softens its landing.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Stainless steel", "known": { "class": "document", "evidence": "[2] p. 10.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 0.8,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "As drawn: a thin ring, 175 mm outside, so that the steam passes it at full lift. Boiler valve of the same seat and lift; the nuclear valve's parts may weigh up to twice this ([1] p. 21).",
+        "made": "agent",
+        "range": 0.3
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["guide"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Notches up to the seat counted and written down", "Pin of the lower ring out"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Lower ring" } }
+}

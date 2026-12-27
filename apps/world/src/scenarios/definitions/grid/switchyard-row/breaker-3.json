@@ -1,0 +1,7 @@
+{
+  "form": "definition/1",
+  "name": "grid/switchyard-row/breaker-3",
+  "means": "As the first one, to the other busbar.",
+  "of": "machine/machine-part",
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Third breaker, towards the lines" } }
+}

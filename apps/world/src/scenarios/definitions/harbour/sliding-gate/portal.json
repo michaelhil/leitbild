@@ -1,0 +1,19 @@
+{
+  "form": "definition/1",
+  "name": "harbour/sliding-gate/portal",
+  "means": "Two frames beside the opening that carry and guide the leaf.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel, painted",
+      "known": { "class": "assumed", "evidence": "Own words; whatever comes from a source names it.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own words; whatever comes from a source names it.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Portal with the rollers" } }
+}

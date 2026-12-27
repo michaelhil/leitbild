@@ -1,0 +1,15 @@
+{
+  "form": "definition/1",
+  "name": "harbour/container-feeder-ship/funnel",
+  "means": "Leads the exhaust of the main engine and the auxiliaries up behind the house. Its colour is the make's.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel", "known": { "class": "assumed", "evidence": "Own judgement, where no source is named.", "made": "agent" } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own judgement, where no source is named.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Funnel" } }
+}

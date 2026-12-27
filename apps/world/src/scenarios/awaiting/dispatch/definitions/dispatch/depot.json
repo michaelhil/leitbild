@@ -1,0 +1,12 @@
+{
+  "form": "definition/1",
+  "name": "dispatch/depot",
+  "means": "A place where trucks begin and return to.",
+  "of": "dispatch/unit",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Depot" },
+    "icon": { "means": "Map icon", "is": "warehouse", "known": { "class": "unsourced" } },
+    "tags": { "means": "Tags", "is": ["logistics"], "known": { "class": "unsourced" } },
+    "public": { "means": "Seen by every side", "is": true, "known": { "class": "unsourced" } }
+  }
+}

@@ -1,0 +1,201 @@
+{
+  "form": "definition/1",
+  "name": "harbour/mobile-harbour-crane",
+  "means": "Lifts containers, bulk and heavy pieces between a ship at the quay and the ground, anywhere it can drive to: it turns, and its boom goes up and down.",
+  "properties": {
+    "make": {
+      "means": "Make",
+      "is": "Grovberg",
+      "known": { "class": "decided", "evidence": "A fictional make and model that stands in for the real ones.", "made": "agent" }
+    },
+    "model": {
+      "means": "Model",
+      "is": "HAVN 100",
+      "known": {
+        "class": "decided",
+        "evidence": "Havn is Norwegian for a harbour; 100 is the load in tonnes. A fictional make and model that stands in for the real ones.",
+        "made": "agent"
+      }
+    },
+    "drawn": {
+      "means": "What is drawn",
+      "is": "Outline and sizes by the class's data sheet and its pictures; colours, houses and fittings are the make's own. It stands on its pads. It turns and its boom goes up and down with cylinder and ropes; the hook hangs on a short rope and stays upright. Driving, stabilisers and hoist do not move.",
+      "known": { "class": "decided", "evidence": "What this component is for: to be recognised on its quay, near and from far away.", "made": "agent" }
+    },
+    "not-drawn": {
+      "means": "What is not drawn",
+      "is": "The machines inside the houses, steering and drives of the axles, cables and pipes, the long rope a load would hang on, a spreader or a grab",
+      "known": { "class": "decided", "evidence": "Out of sight or too thin to be seen; spreader and grab are changed with the cargo.", "made": "agent" }
+    },
+    "load": {
+      "means": "Load on the hook, at most",
+      "is": 100,
+      "unit": "t",
+      "known": { "class": "document", "evidence": "[1] The port: 100 tonnes; in the class out to 19 m [2].", "made": "agent" }
+    },
+    "load-far": {
+      "means": "Load at the farthest reach",
+      "is": 30,
+      "unit": "t",
+      "known": { "class": "document", "evidence": "[2] The class, at 44 m. A loaded 40-foot container of 30.5 t goes a little nearer in.", "made": "agent" }
+    },
+    "reach": {
+      "means": "Reach from the axis it turns about",
+      "is": 44,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] The port; the same in the class [2].", "made": "agent", "range": 1 }
+    },
+    "reach-least": {
+      "means": "Nearest reach, boom luffed in",
+      "is": 10.5,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "From the boom's length and steepest angle; the class 10 m [2].", "made": "agent", "range": 0.5 }
+    },
+    "lift-height": {
+      "means": "Lifting height above the quay",
+      "is": 40,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] The port: about 40 m. The class 36 m over the quay and 12 m below it [2].", "made": "agent", "range": 4 }
+    },
+    "boom-length": {
+      "means": "Boom, from its foot to the hoist's sheave",
+      "is": 46,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "What the reach needs when the boom stands 23 degrees up.", "made": "agent", "range": 1.5 }
+    },
+    "length": {
+      "means": "Carrier, end to end",
+      "is": 17.2,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] The class, driving.", "made": "agent", "range": 0.5 }
+    },
+    "width": {
+      "means": "Width when it drives",
+      "is": 8.7,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] The class. At work the pads take 13.8 by 17.5 m.", "made": "agent", "range": 0.3 }
+    },
+    "height": {
+      "means": "Height of the tower, with its light",
+      "is": 30.3,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "Scaled from the pictures of the class [2]; a smaller crane's tower is 28.3 m high [3].",
+        "made": "agent",
+        "range": 1.5
+      }
+    },
+    "height-raised": {
+      "means": "Height, boom luffed in",
+      "is": 62.4,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "16 m to the boom's foot, 46 m of boom at 79 degrees, and its head with the light.", "made": "agent", "range": 2 }
+    },
+    "mass": { "means": "Weight", "is": 300, "unit": "t", "known": { "class": "document", "evidence": "[2] The class: about 300 t.", "made": "agent", "range": 30 } },
+    "in-service": {
+      "means": "The real crane came to the port",
+      "is": 2001,
+      "unit": "1",
+      "known": { "class": "document", "evidence": "[1] The port's own account of its cranes.", "made": "agent" }
+    },
+    "base-along": {
+      "means": "Between the pads' middles, along the carrier",
+      "is": 12,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] The class: 12.5 by 12.0 m.", "made": "agent", "range": 0.3 }
+    },
+    "base-across": {
+      "means": "Between the pads' middles, across the carrier",
+      "is": 12.5,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] The class: 12.5 by 12.0 m.", "made": "agent", "range": 0.3 }
+    },
+    "pads": { "means": "Pads", "is": 4, "unit": "1", "known": { "class": "document", "evidence": "[2] The class stands on four.", "made": "agent" } },
+    "pad-load": {
+      "means": "On a square metre under the pads, standing empty",
+      "is": 10.5,
+      "unit": "t",
+      "known": { "class": "computed", "evidence": "300 t on four pads of 5.5 by 1.3 m [3].", "made": "agent", "range": 2 }
+    },
+    "axles": { "means": "Axles, all steered, two driven", "is": 5, "unit": "1", "known": { "class": "document", "evidence": "[2] The class.", "made": "agent" } },
+    "tail": {
+      "means": "Tail swing: the farthest its back reaches from the axis",
+      "is": 7.5,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "Scaled from the pictures of the class [2].", "made": "agent", "range": 0.5 }
+    },
+    "slewing": { "means": "Turning, at most", "is": 1.6, "unit": "rpm", "known": { "class": "document", "evidence": "[2] The class.", "made": "agent" } },
+    "luffing": {
+      "means": "Change of reach, at most",
+      "is": 0.83,
+      "unit": "m/s",
+      "known": { "class": "document", "evidence": "[2] 50 m a minute in the class.", "made": "agent" }
+    },
+    "hoist-speed": {
+      "means": "Hoisting, at most",
+      "is": 1.42,
+      "unit": "m/s",
+      "known": { "class": "document", "evidence": "[2] 85 m a minute in the class.", "made": "agent" }
+    },
+    "travel-speed": {
+      "means": "Driving, at most",
+      "is": 1.33,
+      "unit": "m/s",
+      "known": { "class": "document", "evidence": "[2] 80 m a minute in the class; with the boom up and no load.", "made": "agent" }
+    },
+    "power": {
+      "means": "Diesel engine",
+      "is": 640,
+      "unit": "kW",
+      "known": {
+        "class": "document",
+        "evidence": "[2] The class. It makes its own electricity; the hoist, the slewing drive and the pumps run on that.",
+        "made": "agent"
+      }
+    },
+    "eye-height": {
+      "means": "Driver's eye above the ground",
+      "is": 18.9,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "From the drawing: the cab's floor at 17.5 m, and a seated person; 18.7 m in the class that followed [4].",
+        "made": "agent",
+        "range": 0.8
+      }
+    },
+    "lights": {
+      "means": "Obstacle lights",
+      "is": "A red light on the tower and one on the boom's head, burning in the dark",
+      "known": { "class": "decided", "evidence": "Own: no picture shows them clearly; a structure this high beside a fairway carries them by custom.", "made": "agent" }
+    },
+    "mass-beside-parts": {
+      "means": "Not among the parts: cables, oil, fuel, small fittings",
+      "is": 7.71,
+      "unit": "t",
+      "known": { "class": "computed", "evidence": "What is left of the weight.", "made": "agent", "range": 4 }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Mobile harbour crane" } },
+  "contains": {
+    "carrier": { "of": "harbour/mobile-harbour-crane/carrier" },
+    "axles": { "of": "harbour/mobile-harbour-crane/axles" },
+    "stabilisers": { "of": "harbour/mobile-harbour-crane/stabilisers" },
+    "carrier-ladder": { "of": "harbour/mobile-harbour-crane/carrier-ladder" },
+    "platform": { "of": "harbour/mobile-harbour-crane/platform" },
+    "machinery-house": { "of": "harbour/mobile-harbour-crane/machinery-house" },
+    "counterweight": { "of": "harbour/mobile-harbour-crane/counterweight" },
+    "tower": { "of": "harbour/mobile-harbour-crane/tower" },
+    "platform-rails": { "of": "harbour/mobile-harbour-crane/platform-rails" },
+    "operator-cab": { "of": "harbour/mobile-harbour-crane/operator-cab" },
+    "boom": { "of": "harbour/mobile-harbour-crane/boom" },
+    "cable-drum": { "of": "harbour/mobile-harbour-crane/cable-drum" },
+    "cylinder-bracket": { "of": "harbour/mobile-harbour-crane/cylinder-bracket" },
+    "cylinder-barrel": { "of": "harbour/mobile-harbour-crane/cylinder-barrel" },
+    "cylinder-rod": { "of": "harbour/mobile-harbour-crane/cylinder-rod" },
+    "rope-falls": { "of": "harbour/mobile-harbour-crane/rope-falls" },
+    "rope-pendants": { "of": "harbour/mobile-harbour-crane/rope-pendants" },
+    "hook": { "of": "harbour/mobile-harbour-crane/hook" }
+  }
+}

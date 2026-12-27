@@ -1,0 +1,27 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-pool-vessel/well-bolts",
+  "means": "Eight of them, in the outer circle. They hold the well down, not the heater. Nobody touches them when a heater is changed.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 0.062,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent", "range": 0.016 }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 8,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Bolt of the well" } }
+}

@@ -1,0 +1,44 @@
+{
+  "form": "definition/1",
+  "name": "harbour/mobile-harbour-crane/carrier-ladder",
+  "means": "The way up from the ground.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 60,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent",
+        "range": 30
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 2820,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "60 kg over the 21.2 l its closed shapes hold: the bars are drawn full.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Ladder to the carrier" } }
+}

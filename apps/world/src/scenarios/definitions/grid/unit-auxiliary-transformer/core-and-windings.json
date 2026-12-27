@@ -1,0 +1,36 @@
+{
+  "form": "definition/1",
+  "name": "grid/unit-auxiliary-transformer/core-and-windings",
+  "means": "Three limbs, one for each phase. Round each lie the winding for 24 kV and two separate ones for 6.9 kV, so that a fault behind one leaves the other working.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Silicon steel sheet, copper, pressed paper",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 68000,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "About what is left of the 125 t after oil, tank and the rest.", "made": "agent", "range": 12000 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 4800,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "Iron and copper with paper and oil ducts between them, over the volume drawn.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["cover"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Core and windings" } }
+}

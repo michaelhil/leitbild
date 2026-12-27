@@ -1,0 +1,102 @@
+{
+  "form": "definition/1",
+  "name": "harbour/ticket-roof",
+  "means": "Keeps rain and snow off the place where drivers buy their ticket or show it, before they are sent into the waiting lanes. The wide passage takes lorries and buses, the two narrow ones cars.",
+  "properties": {
+    "make": {
+      "means": "Make",
+      "is": "Grovberg",
+      "known": { "class": "decided", "evidence": "A fictional make and model that stands in for the real ones.", "made": "agent" }
+    },
+    "model": {
+      "means": "Model",
+      "is": "TAK 22",
+      "known": {
+        "class": "decided",
+        "evidence": "TAK is Norwegian for roof; 22 is its width in metres. A fictional make and model that stands in for the real ones.",
+        "made": "agent"
+      }
+    },
+    "drawn": {
+      "means": "What is drawn",
+      "is": "Roof, columns, islands, posts, lamps and two booths with a desk inside. Signs, lane marks, gutters, barriers and the payment machines are not drawn. The booths are drawn empty.",
+      "known": { "class": "decided", "evidence": "The scope of the component.", "made": "agent" }
+    },
+    "size": {
+      "means": "Roof, along the passages and across",
+      "is": [16, 22],
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "The landing of this library. A mapped roof is 16.0 by 22.6 m [1].", "made": "agent", "range": 0.5 }
+    },
+    "clear-height": {
+      "means": "Clear under the roof's edge",
+      "is": 4.7,
+      "unit": "m",
+      "known": {
+        "class": "document",
+        "evidence": "[2] The map gives 4.7 m for each of three passages at one real ticket point; the road register has 4.5 m for one of them. Such a stated height is 0.2 m less than the measured one [3].",
+        "made": "agent",
+        "range": 0.1
+      }
+    },
+    "height": {
+      "means": "Top of the roof's edge over the road",
+      "is": 5.6,
+      "unit": "m",
+      "known": {
+        "class": "assumed",
+        "evidence": "Ours; the landing of this library gives only the clear height. The height survey gives 5.5 m over the road at the middle of each of the two real roofs [5].",
+        "made": "agent",
+        "range": 0.3
+      }
+    },
+    "passage-widths": {
+      "means": "Passages, from the right as one looks to land",
+      "is": [4.7, 2.6, 2.6],
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] The widths of the three passages at one real ticket point.", "made": "agent", "range": 0.1 }
+    },
+    "island-width": {
+      "means": "Islands between the passages",
+      "is": 2.5,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "The landing of this library. An American guide asks for 1.83 m at least [4].", "made": "agent", "range": 0.3 }
+    },
+    "island-length": {
+      "means": "Islands, long",
+      "is": 14,
+      "unit": "m",
+      "known": {
+        "class": "assumed",
+        "evidence": "Ours: 1 m short of the roof at either end. The passages of one real ticket point are 12.9 to 15.1 m long [2].",
+        "made": "agent",
+        "range": 1
+      }
+    },
+    "booth-size": {
+      "means": "A booth, along the passage and across",
+      "is": [2.4, 1.2],
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "The landing of this library. No size of a real one was found.", "made": "agent", "range": 0.2 }
+    },
+    "booth-height": {
+      "means": "A booth, over its island",
+      "is": 2.5,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "The landing of this library.", "made": "agent", "range": 0.2 }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Ticket roof" } },
+  "contains": {
+    "roof": { "of": "harbour/ticket-roof/roof" },
+    "columns": { "of": "harbour/ticket-roof/columns" },
+    "islands": { "of": "harbour/ticket-roof/islands" },
+    "island-posts": { "of": "harbour/ticket-roof/island-posts" },
+    "ceiling-lamps": { "of": "harbour/ticket-roof/ceiling-lamps" },
+    "booths": { "of": "harbour/ticket-roof/booths" },
+    "booth-glass": { "of": "harbour/ticket-roof/booth-glass" },
+    "booth-doors": { "of": "harbour/ticket-roof/booth-doors" },
+    "booth-counters": { "of": "harbour/ticket-roof/booth-counters" },
+    "booth-desks": { "of": "harbour/ticket-roof/booth-desks" }
+  }
+}

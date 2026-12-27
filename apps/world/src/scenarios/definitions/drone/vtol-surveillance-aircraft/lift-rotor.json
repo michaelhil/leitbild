@@ -1,0 +1,67 @@
+{
+  "form": "definition/1",
+  "name": "drone/vtol-surveillance-aircraft/lift-rotor",
+  "means": "Two blades. In cruise it stops in line with the boom, where it costs least. Its tips are yellow. Stand clear by 30 m when it starts.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Carbon fibre",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine and the camera ball only; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 0.08,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine and the camera ball only; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent",
+        "range": 0.02
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 467,
+      "unit": "kg/m3",
+      "known": {
+        "class": "computed",
+        "evidence": "0.08 kg over the 0.17 l its closed shape holds as drawn, with the motor's spoked bell; really it is hollow.",
+        "made": "agent"
+      }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 4,
+      "unit": "count",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine and the camera ball only; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent"
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine and the camera ball only; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Nicks, cracks, loose screws. A damaged blade is changed, never filed.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine and the camera ball only; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Lift rotor" } }
+}

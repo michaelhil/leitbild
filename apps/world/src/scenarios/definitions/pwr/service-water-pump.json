@@ -1,0 +1,309 @@
+{
+  "form": "definition/1",
+  "name": "pwr/service-water-pump",
+  "means": "Lifts cooling water from the basin under the floor and presses it through the heat exchangers. One in each of two trains; both run. Many plants have such a machine; this one is sized for a pressurized water reactor with four loops and 3,400 MW of heat.",
+  "properties": {
+    "height": {
+      "means": "Height, strainer to top of motor",
+      "is": 14055,
+      "unit": "mm",
+      "known": { "class": "computed", "evidence": "10,010 mm below the floor, 2,000 of the head, 2,044 of the motor.", "made": "agent", "range": 200 }
+    },
+    "depth": {
+      "means": "Depth below the floor plate",
+      "is": 10010,
+      "unit": "mm",
+      "known": {
+        "class": "computed",
+        "evidence": "Four column sections of 1,525 ([1] p. 2-12), a top piece of 900, the bowls and the strainer ([1] PDF p. 18). How many sections: own choice.",
+        "made": "agent"
+      }
+    },
+    "height-above-floor": {
+      "means": "Height above the floor plate",
+      "is": 4045,
+      "unit": "mm",
+      "known": { "class": "computed", "evidence": "Head 2,000 mm (own), motor 2,254 less its shaft end of 210 ([2] p. 35).", "made": "agent", "range": 180 }
+    },
+    "head-height": {
+      "means": "Height of the motor's flange",
+      "is": 2000,
+      "unit": "mm",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own layout: outlet, stuffing box, a stool of 200 mm that lifts the thrust bearing clear of the gland, the bearing and the coupling one above the other.",
+        "made": "agent",
+        "range": 150
+      }
+    },
+    "base-width": {
+      "means": "Width of the square foot of the head",
+      "is": 1270,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[4] p. 5: 50 in, for a head with a 16 in outlet.", "made": "agent" }
+    },
+    "bowl-diameter": {
+      "means": "Widest part that passes through the floor",
+      "is": 600,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] PDF p. 18, size 24.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass with motor and floor plate, dry",
+      "is": 10014,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "All parts added up. Motor, bowls, column sections and head, nine tenths of it, are published.",
+        "made": "agent",
+        "range": 700
+      }
+    },
+    "mass-on-hook": {
+      "means": "Mass on the hook when the pump is first raised",
+      "is": 4404,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "Head, pipe, shaft and bowls; motor, coupling, bearing and stuffing box are off by then.",
+        "made": "agent",
+        "range": 350
+      }
+    },
+    "water-content": {
+      "means": "Water in one metre of the pipe while it runs",
+      "is": 126,
+      "unit": "kg",
+      "known": {
+        "class": "document",
+        "evidence": "[1] p. 2-14: 126 dm³. It drains back into the basin when the pump stops; if it cannot, the hook carries it too ([5] p. 10).",
+        "made": "agent"
+      }
+    },
+    "rated-flow": {
+      "means": "Rated flow",
+      "is": 1620,
+      "unit": "m3/h",
+      "known": {
+        "class": "decided",
+        "evidence": "450 kg/s, the service water pump of the reference plant; inside the published field of this size, 760 to 1,900 m³/h ([1] p. 1-8).",
+        "made": "agent",
+        "range": 80
+      }
+    },
+    "rated-head": {
+      "means": "Rated head, above the water in the basin",
+      "is": 102,
+      "unit": "m",
+      "known": {
+        "class": "decided",
+        "evidence": "1.0 MPa, the same pump; what four stages of this size give ([1] p. 1-8), less the loss in pipe and head.",
+        "made": "agent",
+        "range": 4
+      }
+    },
+    "outlet-pressure": {
+      "means": "Pressure at the outlet flange at rated flow, with the lowest water and with water 2 m below the floor",
+      "is": [9.1, 9.8],
+      "unit": "bar(g)",
+      "known": { "class": "computed", "evidence": "102.5 m less the height from the water to the outlet, 9.6 and 2.9 m.", "made": "agent" }
+    },
+    "rated-speed": {
+      "means": "Speed at rated flow",
+      "is": 996,
+      "unit": "rpm",
+      "known": { "class": "document", "evidence": "[2] p. 24, at full power.", "made": "agent", "range": 2 }
+    },
+    "stages": {
+      "means": "Pump stages, one above the other",
+      "is": 4,
+      "unit": "count",
+      "known": { "class": "decided", "evidence": "The chart draws one to five for this size and speed ([1] p. 1-8).", "made": "agent" }
+    },
+    "curve-flow": {
+      "means": "Flow, points of the curve below",
+      "is": [1260, 1440, 1620, 1800],
+      "unit": "m3/h",
+      "known": { "class": "computed", "evidence": "Even steps inside the published field.", "made": "agent" }
+    },
+    "curve-head": {
+      "means": "Head at that flow, above the water in the basin",
+      "is": [113, 108, 102.5, 97],
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "The chart's line for four stages ([1] p. 1-8), read by eye, moved to 996 rpm, less the loss in pipe and head.",
+        "made": "agent",
+        "range": 4
+      }
+    },
+    "efficiency": {
+      "means": "Efficiency of the pump stages at rated flow",
+      "is": 0.82,
+      "unit": "1",
+      "known": { "class": "assumed", "evidence": "Own judgement; the booklet's chart shows no efficiency.", "made": "agent", "range": 0.04 }
+    },
+    "shaft-power": {
+      "means": "Power at the shaft at rated flow",
+      "is": 560,
+      "unit": "kW",
+      "known": { "class": "computed", "evidence": "459 kW in the water, divided by the efficiency.", "made": "agent", "range": 30 }
+    },
+    "thrust": {
+      "means": "Pull down on the shaft while it runs",
+      "is": 70,
+      "unit": "kN",
+      "known": {
+        "class": "computed",
+        "evidence": "About 6,400 kg from the water ([1] PDF p. 37, figure 6, read by eye) and about 760 kg of shaft, impellers and coupling.",
+        "made": "agent",
+        "range": 6
+      }
+    },
+    "required-suction-head": { "means": "Suction head it needs", "sort": "number", "unit": "m" },
+    "lowest-water-running": {
+      "means": "Lowest water level while it runs at rated flow, below the floor plate",
+      "is": 7700,
+      "unit": "mm",
+      "known": {
+        "class": "computed",
+        "evidence": "Own sum with the pump trade's usual formula against air being drawn down from the surface, D (1 + 2.3 F): 1.5 to 1.8 m of water over the inlet at 450 kg/s. The level for a start leaves only 0.5 m.",
+        "made": "agent",
+        "range": 200
+      }
+    },
+    "lowest-water": {
+      "means": "Lowest water level for a start, below the floor plate",
+      "is": 8780,
+      "unit": "mm",
+      "known": { "class": "computed", "evidence": "500 mm above the lower edge of the suction casing ([1] p. 2-10), which lies at 9,280.", "made": "agent" }
+    },
+    "floor-clearance": {
+      "means": "Least space under the strainer",
+      "is": 400,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] PDF p. 18, size 24.", "made": "agent" }
+    },
+    "highest-pressure": { "means": "Highest pressure, outlet shut", "is": 16, "unit": "bar(g)", "known": { "class": "document", "evidence": "[1] p. 2-1.", "made": "agent" } },
+    "highest-temperature": { "means": "Highest water temperature", "is": 378, "unit": "K", "known": { "class": "document", "evidence": "[1] p. 2-1: 105 °C.", "made": "agent" } },
+    "flow-range": {
+      "means": "Flow it may run at, as a share of its best flow",
+      "is": [0.65, 1.35],
+      "unit": "1",
+      "known": { "class": "document", "evidence": "[1] p. 2-1, sizes 18 to 24.", "made": "agent" }
+    },
+    "shaft-power-limit": {
+      "means": "Most the long shaft may carry",
+      "is": 632,
+      "unit": "kW",
+      "known": {
+        "class": "computed",
+        "evidence": "0.291 x 2.18 kW per rpm ([1] PDF p. 21), for fewer than two starts a day and without the maker's reserve of 1.3 (p. 3-13). With 2 to 10 starts a day only 506 kW (p. 3-10), less than the 560 needed.",
+        "made": "agent"
+      }
+    },
+    "thrust-bearing-type": {
+      "means": "Kind of the thrust bearing",
+      "is": "Pair of angular contact ball bearings, greased",
+      "known": {
+        "class": "document",
+        "evidence": "[1] p. 3-4 to 3-7. Its size is not known: the largest pair listed carries 51 kN at 1,450 rpm, about 58 at 996 (own), less than our 70.",
+        "made": "agent"
+      }
+    },
+    "bearing-limit": {
+      "means": "Highest temperature of the thrust bearing's housing",
+      "is": 343,
+      "unit": "K",
+      "known": { "class": "document", "evidence": "[1] p. 3-6: 70 °C, measured outside, in a room of 20 °C.", "made": "agent" }
+    },
+    "packing-leak": {
+      "means": "Least leak at the packing, 6 litres an hour; without it the packing burns",
+      "is": 0.006,
+      "unit": "m3/h",
+      "known": { "class": "document", "evidence": "[1] p. 3-9: at least 6 dm³/h. Own words: a thin steady trickle, about 30 drops a second.", "made": "agent" }
+    },
+    "grease-interval": {
+      "means": "Running time between greasings of the thrust bearing",
+      "is": 800,
+      "unit": "h",
+      "known": { "class": "document", "evidence": "[1] p. 3-7.", "made": "agent" }
+    },
+    "hook-height": {
+      "means": "Height of the hook above the floor",
+      "is": 5.3,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "The motor decides: 4.05 m, 0.35 m up to clear the coupling, spreader beam and sling of 0.9 m. With every joint worked at 0.5 m above the floor the top shaft stands to 3.2 m; raising the top piece 0.6 m over it, and hoisting the shaft out up through it by a lifting eye, need about 4.8 m. The top piece lifted over the standing top shaft would need about 6.3 m, the pump in one piece about 13 m. Own arithmetic, no source.",
+        "made": "agent",
+        "range": 0.3
+      }
+    },
+    "coupling-height": {
+      "means": "Height of the coupling behind its windows",
+      "is": 1.8,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Own layout.", "made": "agent", "range": 0.1 }
+    },
+    "opening": {
+      "means": "Hole in the floor plate, open once the pump is out",
+      "is": 700,
+      "unit": "mm",
+      "known": { "class": "assumed", "evidence": "Own choice: the bowls of 600 mm must pass.", "made": "agent" }
+    },
+    "before-running": {
+      "means": "Before it runs again, in this order",
+      "is": [
+        "Drain and vent of the head shut",
+        "Motor seen to turn the right way, uncoupled",
+        "Impellers raised off their seats",
+        "Coupling joined, guards on",
+        "Rubber bearings wetted"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "over-before-running": {
+      "means": "Must be over before it runs, in this order",
+      "is": ["Motor locked off", "Outlet valve locked shut, head empty"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "impeller-lift": { "means": "How far the impellers are raised off their seats", "sort": "number", "unit": "mm" },
+    "joint-bolt-torque": { "means": "Tightening torque of the joint studs of the column", "sort": "number", "unit": "N.m" },
+    "noise": { "means": "Noise at one metre", "sort": "number" }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Service water pump" },
+    "motor": { "means": "Motor: on, off.", "sort": "text", "one of": ["on", "off"] },
+    "outlet": { "means": "Outlet valve: open, half (Half shut), nearly (Nearly shut), shut.", "sort": "text", "one of": ["open", "half", "nearly", "shut"] },
+    "water as set": { "means": "Water in the basin: full (Normal), low.", "sort": "text", "one of": ["full", "low"] },
+    "supply": { "means": "Power supply: normal, low (80 %), none.", "sort": "text", "one of": ["normal", "low", "none"] }
+  },
+  "variables": {
+    "flow": { "means": "Flow", "sort": "number", "unit": "m3/h" },
+    "head": { "means": "Head", "sort": "number", "unit": "m" },
+    "speed": { "means": "Speed", "sort": "number", "unit": "rpm" },
+    "power": { "means": "Power at the shaft", "sort": "number", "unit": "kW" },
+    "current": { "means": "Motor current", "sort": "number", "unit": "A" },
+    "spare": { "means": "Water over the inlet to spare", "sort": "number", "unit": "m" },
+    "water": { "means": "Water in the pump", "sort": "number", "unit": "K" }
+  },
+  "contains": {
+    "motor": { "of": "pwr/service-water-pump/motor" },
+    "coupling-guard": { "of": "pwr/service-water-pump/coupling-guard" },
+    "coupling-motor-half": { "of": "pwr/service-water-pump/coupling-motor-half" },
+    "coupling-pump-half": { "of": "pwr/service-water-pump/coupling-pump-half" },
+    "thrust-bearing": { "of": "pwr/service-water-pump/thrust-bearing" },
+    "stuffing-box": { "of": "pwr/service-water-pump/stuffing-box" },
+    "discharge-head": { "of": "pwr/service-water-pump/discharge-head" },
+    "top-star": { "of": "pwr/service-water-pump/top-star" },
+    "top-column": { "of": "pwr/service-water-pump/top-column" },
+    "top-shaft": { "of": "pwr/service-water-pump/top-shaft" },
+    "column-1": { "of": "pwr/service-water-pump/column-1" },
+    "column-2": { "of": "pwr/service-water-pump/column-2" },
+    "column-3": { "of": "pwr/service-water-pump/column-3" },
+    "column-4": { "of": "pwr/service-water-pump/column-4" },
+    "bowls": { "of": "pwr/service-water-pump/bowls" },
+    "sole-plate": { "of": "pwr/service-water-pump/sole-plate" }
+  }
+}

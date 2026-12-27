@@ -1,0 +1,29 @@
+{
+  "form": "definition/1",
+  "name": "lead/live-steam-feedwater-heater/tube-plate",
+  "means": "Both ends of every tube are welded into it: 1,008 holes. On one side stands the feedwater, on the other the steam. It is so thick that it stays flat even when one side has no pressure.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Low-alloy steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 1600,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "0.3 m thick, 1.06 m across, less its 1,008 holes. The model shows real holes only where the page cuts; the other tube ends are dark spots.",
+        "made": "agent"
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Tube plate" } }
+}

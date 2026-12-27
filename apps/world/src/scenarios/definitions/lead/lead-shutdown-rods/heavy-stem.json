@@ -1,0 +1,29 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-shutdown-rods/heavy-stem",
+  "means": "A thin closed tube, 4.9 m long. The iron disc at its head sticks to the magnet. When the rod is in, the disc lies just below the gate in the foot of the drive: only then can the gate be shut.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Heat-resistant steel, iron head",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 8,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "4.1 kg of tube, 24 mm outside and 1.5 thick, and 3.9 of iron. Of the tube two pieces are drawn, and solid.",
+        "made": "agent"
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Stem of the heavy rod, with the iron at its head" } }
+}

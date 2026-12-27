@@ -1,0 +1,15 @@
+{
+  "form": "definition/1",
+  "name": "harbour/ticket-roof/booth-glass",
+  "means": "Panes on every side; the middle one on each long side slides open.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Glass", "known": { "class": "assumed", "evidence": "Own judgement, where no document is named.", "made": "agent" } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Booth windows" } }
+}

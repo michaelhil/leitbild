@@ -1,0 +1,27 @@
+{
+  "form": "definition/1",
+  "name": "drone/inspection-quadcopter/lamps",
+  "means": "Show from afar which way it faces: red at the left front motor, green at the right, white at both rear ones, and one white flash on top.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Light-emitting diodes under clear plastic",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weight without batteries.",
+        "made": "agent"
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weight without batteries.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Lamps" } }
+}

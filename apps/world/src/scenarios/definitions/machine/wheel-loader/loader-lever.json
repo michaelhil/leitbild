@@ -1,0 +1,42 @@
+{
+  "form": "definition/1",
+  "name": "machine/wheel-loader/loader-lever",
+  "means": "At the right hand, works boom and bucket. Back raises, forward lowers, left rolls the bucket back, right dumps; both at once is allowed. How far it is pushed sets how fast. Let go, it springs to the middle and everything holds. Floating, when the bucket only lies on the ground with its own weight, is switched on apart: never with a load in the air, or the boom drops.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Plastic and steel",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 0.4,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "Worked out from the drawn solid. The lever alone; its console belongs to the seat.", "made": "agent", "range": 0.2 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Springs back to the middle. Its lock makes it dead.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Loader lever" } }
+}

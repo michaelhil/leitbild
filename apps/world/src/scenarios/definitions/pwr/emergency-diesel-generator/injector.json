@@ -1,0 +1,24 @@
+{
+  "form": "definition/1",
+  "name": "pwr/emergency-diesel-generator/injector",
+  "means": "Holds the fuel back until the pressure lifts a needle, then sprays it as mist into the cylinder. Its values here are those of railway engines of this family, rated lower than the set it sits in; ours may be set otherwise.",
+  "of": "pwr/diesel-injector",
+  "properties": {
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["injection-pipe"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Starting locked out", "Fuel shut off and locked", "Indicator cocks open", "Pipe ends capped"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-refitting": {
+      "means": "Before it goes back",
+      "is": ["Seat in the cylinder head clean, no old ring left in it"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Injector to be changed" } }
+}

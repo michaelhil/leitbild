@@ -1,0 +1,35 @@
+{
+  "form": "definition/1",
+  "name": "pwr/service-water-pump/thrust-bearing",
+  "means": "Carries the whole long shaft and the pull of the water, seven tonnes together. A nut on the shaft sets how high the impellers hang.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Cast iron housing, bearing steel, grease",
+      "known": { "class": "document", "evidence": "[1] p. 6-37, parts 350 and 320.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 200,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "Own estimate; not published ([1] p. 2-13 refers to the design office).", "made": "agent", "range": 80 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["coupling-pump-half"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Shaft let down onto its lower seats"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Thrust bearing in its housing" } }
+}

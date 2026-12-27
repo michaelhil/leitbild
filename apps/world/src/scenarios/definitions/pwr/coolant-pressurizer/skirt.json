@@ -1,0 +1,16 @@
+{
+  "form": "definition/1",
+  "name": "pwr/coolant-pressurizer/skirt",
+  "means": "Carries the vessel on a ring bolted to the building. Holes in it let air past the hot bottom and the plugs of the heaters.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } },
+    "mass": { "means": "Mass", "is": 3300, "unit": "kg", "known": { "class": "computed", "evidence": "From the sizes drawn.", "made": "agent", "range": 700 } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Support skirt" } }
+}

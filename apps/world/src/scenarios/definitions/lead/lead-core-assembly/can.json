@@ -1,0 +1,20 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-core-assembly/can",
+  "means": "Keeps the lead of this assembly to itself. That is good for the others when one is shut, and bad for the one.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Alumina-forming steel: our choice",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 36, "unit": "kg", "known": { "class": "computed", "evidence": "From the sizes drawn: 3.5 mm of wall.", "made": "agent" } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Six-sided can" } }
+}

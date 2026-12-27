@@ -1,0 +1,80 @@
+import { expect, test } from 'bun:test'
+import { type Data, type EngineCode, type Line, type Named, type ReadComponent, readOf } from '@leitbild/scenario'
+import { start } from '../test-region.ts'
+import { engine as log } from './engine.ts'
+
+type Kept = Pick<Line, 'n' | 'time' | 'component'> & { readonly variables: Named<Data> }
+/** Runs a log alone, and does with what it gives what the session does: makes the lines, numbers them and cuts them. */
+const run = async (to: number, parameters: Named<Data>, components: (time: number) => Named<Partial<ReadComponent>>, stopAt?: number) => {
+  let written: Kept[] = [], whole = 0, n = 0
+  const readAt = (time: number) => readOf('/log', { ...components(time), '/log': { parameters: { every: 1, back: 3600, ...parameters }, variables: { 'whole from': whole } } }, { moves: [], computedTo: time, written })
+  let engine = await log(readAt(0))
+  for (let time = 0; time < to; time++) {
+    if (time === stopAt) engine = await log(readAt(time))
+    if (!('compute' in engine)) throw new Error('it refuses to start')
+    const gave = await engine.compute(time + 1, readAt(time))
+    if ('done' in gave) throw new Error(gave.why)
+    if (gave.cuts !== undefined) written = written.filter(line => line.time >= gave.cuts!)
+    written.push(...Object.entries(gave.writes ?? {}).map(([component, variables]) => ({ n: ++n, time, component, variables })))
+    whole = (gave.variables?.['/log']?.['whole from'] as number | undefined) ?? whole
+  }
+  return { written, whole }
+}
+const unit = (variables: Named<Data>): Named<Partial<ReadComponent>> => ({ '/unit': { variables } })
+const times = (written: readonly Kept[], variable: string): number[] => written.filter(line => variable in line.variables).map(line => line.time)
+
+test('a number is written when it differs, at most every so many seconds, and at least every 60; all else when it changes', async () => {
+  const { written } = await run(130, { of: ['/unit.runs', '/unit.still', '/unit.on', '/unit.name'], every: 5 }, time => unit({ runs: time, still: 7, on: time < 50, name: '/a' }))
+  expect(times(written, 'runs')).toEqual(Array.from({ length: 26 }, (_, i) => 5 * i))
+  expect(times(written, 'still')).toEqual([0, 60, 120])
+  expect(times(written, 'on')).toEqual([0, 50])
+  expect(times(written, 'name')).toEqual([0])
+})
+test('it writes the variables it names and no other, those of one component in one line', async () => {
+  const all = (time: number) => ({ '/unit': { variables: { a: time, b: time, c: time }, contains: ['/unit/pump'] }, '/unit/pump': { variables: { flow: 1, speed: 2 } } })
+  expect((await run(1, { of: ['/unit.a', '/unit/pump.flow', '/unit.c'] }, all)).written).toEqual([{ n: 1, time: 0, component: '/unit', variables: { a: 0, c: 0 } }, { n: 2, time: 0, component: '/unit/pump', variables: { flow: 1 } }])
+})
+test('a component in "of" is written with all its variables, and a scenario with every component in it but the log itself', async () => {
+  const all = (time: number) => ({ '/': { contains: ['/unit', '/log'] }, '/unit': { variables: { a: time, b: time }, contains: ['/unit/pump'] }, '/unit/pump': { variables: { flow: 1 } } })
+  expect((await run(1, { of: ['/unit/pump', '/unit.a'] }, all)).written).toMatchObject([{ component: '/unit/pump', variables: { flow: 1 } }, { component: '/unit', variables: { a: 0 } }])
+  expect((await run(1, { of: ['/'] }, all)).written).toMatchObject([{ component: '/unit', variables: { a: 0, b: 0 } }, { component: '/unit/pump', variables: { flow: 1 } }])
+})
+test('older lines are cut, and from "whole from" on every variable is in a line, also one that never changes', async () => {
+  const { written, whole } = await run(100, { of: ['/unit.runs', '/unit.name'], back: 20 }, time => unit({ runs: time, name: 'stands' }))
+  expect(written[0]!.time).toBeGreaterThanOrEqual(79)
+  expect(written.find(line => line.n >= whole)!.n).toBe(whole)
+  expect(times(written, 'name').length).toBeGreaterThan(0)
+})
+test('started again on its lines at any time, a log writes exactly what it would have (40)', async () => {
+  const parameters = { of: ['/unit.runs', '/unit.still', '/unit.name', '/unit.slow'], every: 3, back: 25 }, components = (time: number) => unit({ runs: Math.floor(time / 2), still: 1, name: time % 7 === 0 ? 'x' : 'y', slow: 'z' })
+  const whole = await run(90, parameters, components)
+  for (const stopAt of [1, 2, 24, 25, 26, 60, 61, 89]) expect(await run(90, parameters, components, stopAt)).toEqual(whole)
+})
+
+const ran = [50, 49.5, 49.52, 49.54, 49.56, 49.58]
+const frequencies = (lines: readonly { readonly variables?: unknown }[]): Data[] => lines.map(line => (line.variables as Named<Data>).frequency!)
+/** A session in which the frequency falls at 3 and comes back, and a log of it. */
+const tripped = async (code: EngineCode = log) => {
+  const begun = await start({ grid: { of: 'try/part' }, 'flow log': { of: 'tools/log', parameters: { of: ['grid.frequency'], back: 4 } } }, { code: { log: code } })
+  await begun.session.pass(3)
+  await begun.act('/grid', 'trip')
+  await begun.session.pass(5)
+  return begun
+}
+test('in a session, the lines of a log show how the frequency ran', async () => {
+  let held: readonly Line[] = [], all: readonly Line[] = []
+  const { at } = await tripped(started => {
+    const engine = log(started)
+    return 'then' in engine || 'done' in engine ? engine : { ...engine, compute: (to, read) => { held = read.written; all = [...all, ...held.filter(line => !all.includes(line))]; return engine.compute(to, read) } }
+  })
+  // The engine reads the lines before the last computing: what it wrote then comes after.
+  expect(all.map(line => line.time)).toEqual([0, 3, 4, 5, 6])
+  expect(frequencies(all)).toEqual(ran.slice(0, 5))
+  expect(held.map(line => line.time)).toEqual([3, 4, 5, 6])
+  expect(await at('/flow log')).toEqual({ 'whole from': held[0]!.n })
+})
+const told = (await (await tripped()).look('/flow log')).written!
+test.skipIf(told.length === 0)('a look at the log tells how the frequency ran (skipped until a look at a log tells its lines)', () => {
+  expect(frequencies(told)).toEqual(ran.slice(1))
+  expect(told.every(line => line.component === '/grid')).toBe(true)
+})

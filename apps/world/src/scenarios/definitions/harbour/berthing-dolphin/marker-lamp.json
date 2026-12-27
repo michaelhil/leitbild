@@ -1,0 +1,19 @@
+{
+  "form": "definition/1",
+  "name": "harbour/berthing-dolphin/marker-lamp",
+  "means": "Red, so that a ship sees in the dark where the dolphin ends.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Light-emitting diodes behind a red cover",
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Marker light, the lamp" } }
+}

@@ -1,0 +1,39 @@
+{
+  "form": "definition/1",
+  "name": "drone/long-endurance-aircraft/body",
+  "means": "A slim body, deep in front and narrow behind. In it wiring and the fuel system; underneath the bays into which the wheels fold.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Carbon fibre, painted",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine, and for camera ball and radar in search results; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 180,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "The shell about 120; fuel system, wiring and paint the rest.", "made": "agent", "range": 40 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 86,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "180 kg over the 2085.6 l its closed shape holds as drawn; really it is hollow.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine, and for camera ball and radar in search results; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Body" } }
+}

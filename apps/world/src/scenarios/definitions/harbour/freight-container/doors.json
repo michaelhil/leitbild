@@ -1,0 +1,27 @@
+{
+  "form": "definition/1",
+  "name": "harbour/freight-container/doors",
+  "means": "Two leaves over the whole end, each shut by two upright bars whose ends turn into keepers above and below. The right one opens first. They stay shut here.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel; bars galvanized",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own words; whatever comes from a source names it. What the single parts of a box weigh is not published and not stated.",
+        "made": "agent"
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own words; whatever comes from a source names it. What the single parts of a box weigh is not published and not stated.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Doors" } }
+}

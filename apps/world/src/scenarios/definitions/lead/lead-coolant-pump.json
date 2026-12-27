@@ -1,0 +1,420 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-coolant-pump",
+  "means": "Presses liquid lead of 420 °C round a reactor that is cooled with lead. Eight of them hang from the lid of the vessel, each behind its own steam generator. Together they move 140 MW of heat and need only about 0.15 MW for it.",
+  "properties": {
+    "how-it-works": {
+      "means": "How it works",
+      "is": "The motor and a heavy flywheel stand on the lid in cool air. A hollow shaft goes down more than 4 m, through the gas and into the lead, to a wheel of 30 cm. Lead that the steam generator has cooled comes in through a window in the column. The wheel presses it down, seven fixed vanes straighten it, and it leaves into the cold pool.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "running-warning": {
+      "means": "What makes lead special",
+      "is": "All eight pumps press side by side into the same pool. When one stops, the others press lead back through it, up through its steam generator. It is a hole beside the core. Nothing shuts it: a valve in lead could stick for good. A one-way clutch keeps the shaft from being driven backwards. The standing wheel then lets less through than one that turns: about 40 % of its usual flow instead of nearly 70.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "clutch-warning": {
+      "means": "A slow pump is as bad as a stopped one",
+      "is": "Beside seven pumps at full speed, a pump at half speed moves nothing at all, and below that the lead runs backwards through it. So in the plant all pumps that run have one speed.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "steel-floats": {
+      "means": "Steel floats in lead",
+      "is": "Lead is a third heavier than steel. The hollow shaft would swim. While the pump runs, the lead lifts it and the wheel presses itself upwards: about 7 kN towards the motor. In lead at rest it would just swim. The top bearing has to hold both ways.",
+      "known": {
+        "class": "computed",
+        "evidence": "Own sum from the sizes drawn. The parts that turn weigh 11.5 kN. While the pump runs, the lead carries 8.6 kN of that, and the lead that the wheel presses down pushes it up with up to 9.9: together 7 kN upwards. In lead at rest 0.117 m³ of the closed shaft are under the lead: 12.1 kN, a little more than it weighs.",
+        "made": "agent"
+      }
+    },
+    "seal-difference": {
+      "means": "What its shaft seal has to hold",
+      "is": "Only argon, 0.04 bar above the air outside. While the pumps run, the lead of the pool stands 1.4 m below the top of the lid. A bad seal loses gas and never lead. In a water-cooled reactor the seals of such a pump hold hot water at 150 bar.",
+      "known": { "class": "decided", "evidence": "The gas pressure is that of the plant simulation.", "made": "agent" }
+    },
+    "flow": {
+      "means": "Lead it moves at full power",
+      "is": 922,
+      "unit": "kg/s",
+      "known": { "class": "computed", "evidence": "An eighth of the 7,377 kg/s that carry 140 MW from 420 to 550 °C.", "made": "agent", "range": 1 }
+    },
+    "head-pressure": {
+      "means": "Pressure it adds at that flow",
+      "is": 140,
+      "unit": "kPa",
+      "known": {
+        "class": "computed",
+        "evidence": "0.80 bar for the core and 0.60 for the steam generator and the ducts. 1.35 m of lead: with lead a little height is much pressure.",
+        "made": "agent"
+      }
+    },
+    "speed": {
+      "means": "Full speed",
+      "is": 450,
+      "unit": "rpm",
+      "known": {
+        "class": "decided",
+        "evidence": "Own: the middle of the mixed-flow kind. 600 rpm would bring the edge of the wheel to 8 to 9 m/s. A test pump for lead with a wheel of 213 mm ran at 600 to 1,100 rpm ([3]).",
+        "made": "agent"
+      }
+    },
+    "wheel-diameter": {
+      "means": "Pump wheel across",
+      "is": 300,
+      "unit": "mm",
+      "known": { "class": "computed", "evidence": "Rule of pump handbooks at this speed and head.", "made": "agent", "range": 10 }
+    },
+    "wheel-blades": {
+      "means": "Blades of the wheel",
+      "is": 5,
+      "unit": "count",
+      "known": { "class": "decided", "evidence": "Own; four to seven are usual for this kind.", "made": "agent" }
+    },
+    "fixed-vanes": {
+      "means": "Fixed vanes behind it",
+      "is": 7,
+      "unit": "count",
+      "known": { "class": "decided", "evidence": "Own: another number than that of the blades, so that they do not pass all at once.", "made": "agent" }
+    },
+    "rim-speed": {
+      "means": "Speed of its edge through the lead",
+      "is": 7.1,
+      "unit": "m/s",
+      "known": { "class": "computed", "evidence": "450 rpm at 300 mm. Fast lead wears steel: this, and not bubbles or strength, limits the speed.", "made": "agent" }
+    },
+    "published-rim-speed": {
+      "means": "Published limit inside a lead pump",
+      "is": 10,
+      "unit": "m/s",
+      "known": {
+        "class": "document",
+        "evidence": "[1] For a pump with a screw. For all three kinds it compares it allows 15 m/s, and it gives 2 m/s as the general limit for flowing lead. In other tests a wheel showed no wear at 20 m/s ([2], abstract only).",
+        "made": "agent"
+      }
+    },
+    "specific-speed": {
+      "means": "Specific speed",
+      "is": 106,
+      "unit": "1",
+      "known": {
+        "class": "computed",
+        "evidence": "450 rpm, 0.0874 m³/s, 1.35 m. Mixed-flow wheels stand between radial and axial ones ([5]). That they go from about 80 to 160 is a rule we know, not one we read there.",
+        "made": "agent"
+      }
+    },
+    "efficiency": {
+      "means": "Share of its power that the lead gets",
+      "is": 0.75,
+      "unit": "1",
+      "limits": [0.65, 0.85],
+      "known": { "class": "decided", "evidence": "Own, below the 85 % that [1] calculates: tests of models fell short of what was expected ([2]).", "made": "agent" }
+    },
+    "shaft-power": {
+      "means": "Power at the shaft at full flow",
+      "is": 16.4,
+      "unit": "kW",
+      "known": {
+        "class": "computed",
+        "evidence": "Flow times pressure at 75 % gives 16.3 kW. The plant simulation counts with 16.4, and this states the same.",
+        "made": "agent"
+      }
+    },
+    "motor-power": {
+      "means": "Power of the motor",
+      "is": 30,
+      "unit": "kW",
+      "known": {
+        "class": "decided",
+        "evidence": "Own: carries 149 % of the usual torque, which the pump needs when nothing flows. With variable speed.",
+        "made": "agent"
+      }
+    },
+    "no-flow-torque": {
+      "means": "Torque without flow, share of the usual",
+      "is": 1.49,
+      "unit": "1",
+      "known": { "class": "decided", "evidence": "From the pump curve; see there.", "made": "agent" }
+    },
+    "stopped-core-flow": {
+      "means": "Lead the core still gets when one of the eight has stopped",
+      "is": 88,
+      "unit": "%",
+      "known": { "class": "computed", "evidence": "As the plant simulation calculates it; the run on this page shows it.", "made": "agent", "range": 2 }
+    },
+    "stopped-back-flow": {
+      "means": "Lead that runs back through the stopped pump, share of its full flow",
+      "is": 40,
+      "unit": "%",
+      "known": { "class": "computed", "evidence": "The same. With a broken clutch it is 67.", "made": "agent", "range": 2 }
+    },
+    "least-speed": {
+      "means": "Lowest speed at which the lower bearing carries",
+      "is": 15,
+      "unit": "%",
+      "known": { "class": "decided", "evidence": "Own. Below it the film of lead in the bearing is too thin: stop the pump, or stay above.", "made": "agent" }
+    },
+    "trip-speed": {
+      "means": "Speed after the reactor is shut down",
+      "is": 20,
+      "unit": "%",
+      "known": { "class": "decided", "evidence": "Own: enough for the heat that is left, and slow cooling.", "made": "agent" }
+    },
+    "slow-alarm": {
+      "means": "Alarm when its speed falls below",
+      "is": 80,
+      "unit": "%",
+      "known": { "class": "decided", "evidence": "Own. Two of the eight below it shut the reactor down.", "made": "agent" }
+    },
+    "drag-share": {
+      "means": "Rubbing of bearings and seal, share of the usual torque",
+      "is": 0.02,
+      "unit": "1",
+      "known": { "class": "decided", "evidence": "Own.", "made": "agent" }
+    },
+    "halving-time": {
+      "means": "Time to half speed when all eight lose their power",
+      "is": 3,
+      "unit": "s",
+      "known": {
+        "class": "computed",
+        "evidence": "With 22 kg·m² for all that turns. The lead in the legs is stopped sooner than the lead in the core: for some seconds up to 14 % of it runs back through all steam generators.",
+        "made": "agent"
+      }
+    },
+    "flywheel-inertia": {
+      "means": "Moment of inertia of the flywheel",
+      "is": 11.6,
+      "unit": "kg.m2",
+      "known": { "class": "computed", "evidence": "A steel disc 0.68 m across and 70 mm thick, with its hub.", "made": "agent", "range": 0.5 }
+    },
+    "turning-mass": {
+      "means": "Moment of inertia of all that turns",
+      "is": 22,
+      "unit": "kg.m2",
+      "known": {
+        "class": "computed",
+        "evidence": "As the plant simulation counts. Flywheel 11.6, hollow shaft 6.6, rotor of the motor 3.5, wheel and small parts 0.2, from the sizes drawn.",
+        "made": "agent",
+        "range": 1
+      }
+    },
+    "flywheel-diameter": {
+      "means": "Flywheel across",
+      "is": 680,
+      "unit": "mm",
+      "known": { "class": "computed", "evidence": "Follows from the 22 kg·m² that all that turns shall have.", "made": "agent" }
+    },
+    "standing-back-loss": {
+      "means": "Pressure lost in the standing pump at full flow backwards, against what it adds when it runs",
+      "is": 2.18,
+      "unit": "1",
+      "known": { "class": "decided", "evidence": "From the pump curve.", "made": "agent" }
+    },
+    "standing-forward-loss": { "means": "The same, full flow forwards", "is": 1.5, "unit": "1", "known": { "class": "decided", "evidence": "From the pump curve.", "made": "agent" } },
+    "clutch-rollers": { "means": "Rollers of the one-way clutch", "is": 10, "unit": "count", "known": { "class": "decided", "evidence": "Own.", "made": "agent" } },
+    "curve-note": {
+      "means": "Where the pump curve comes from",
+      "is": "How such a pump behaves with the lead running the wrong way is taken from a classic set of curves for water pumps of nearly this kind (specific speed 147), written down from memory. It fits together and gives the usual point, but nobody has held it against the printed table yet. No measured curve of a lead pump with backflow was found.",
+      "known": { "class": "decided", "evidence": "That a pump without power first slows, then stands, then turns backwards is described in [6].", "made": "agent" }
+    },
+    "pumps": { "means": "Pumps in the plant", "is": 8, "unit": "count", "known": { "class": "decided", "evidence": "One for each steam generator.", "made": "agent" } },
+    "lead-temperature": {
+      "means": "Lead it stands in",
+      "is": 693.15,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "420 °C, the temperature at which the lead enters the core in the plant simulation.", "made": "agent" }
+    },
+    "hot-temperature": {
+      "means": "Lead that leaves the core",
+      "is": 823.15,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "550 °C, as the plant simulation.", "made": "agent" }
+    },
+    "freezes-at": {
+      "means": "Lead freezes at",
+      "is": 600.6,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "327.5 °C, as the plant simulation; the melting point of lead, in every table of materials.", "made": "agent" }
+    },
+    "lead-density": {
+      "means": "Density of this lead",
+      "is": 10554,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "11,441 less 1.2795 for each kelvin.", "made": "agent" }
+    },
+    "core-loss": {
+      "means": "Pressure lost in the core at full flow",
+      "is": 80,
+      "unit": "kPa",
+      "known": { "class": "computed", "evidence": "As the plant simulation.", "made": "agent" }
+    },
+    "gas-pressure": {
+      "means": "Argon above the lead",
+      "is": 0.105,
+      "unit": "MPa",
+      "known": { "class": "decided", "evidence": "A little above the air outside, so that a leak goes outwards.", "made": "agent" }
+    },
+    "length": {
+      "means": "Length in one piece",
+      "is": 6.4,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "4.8 m below the top of the lid, 1.6 above.", "made": "agent", "range": 0.05 }
+    },
+    "below-lid": {
+      "means": "Of it below the top of the lid",
+      "is": 4.8,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "From the layout of the plant to scale.", "made": "agent", "range": 0.02 }
+    },
+    "head-diameter": {
+      "means": "Head on the lid, across",
+      "is": 800,
+      "unit": "mm",
+      "known": {
+        "class": "decided",
+        "evidence": "From the layout of the plant to scale. Between it and the flange of the steam generator 40 mm are left.",
+        "made": "agent"
+      }
+    },
+    "opening": {
+      "means": "Opening in the lid, across",
+      "is": 500,
+      "unit": "mm",
+      "known": { "class": "decided", "evidence": "From the layout. The column is 460 mm across.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass of the whole pump",
+      "is": 3530,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "The parts listed here added up.", "made": "agent", "range": 300 }
+    },
+    "lift-mass": {
+      "means": "What is lifted out in one piece, without motor, hood and flywheel",
+      "is": 2260,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "Column, shaft, wheel, bowl, bearings, seal, stand and clutch.", "made": "agent", "range": 250 }
+    },
+    "float-mass": {
+      "means": "Of that, carried by the lead while it hangs in it",
+      "is": 2100,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "It displaces 0.20 m³ of lead at rest, which stands 1.8 m below the top of the lid: 0.4 m lower than the pool does while the pumps run.",
+        "made": "agent",
+        "range": 200
+      }
+    },
+    "hook-height": {
+      "means": "Height of the crane hook above the lid",
+      "is": 9.5,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "From the layout. It is enough to carry the flask of 6.5 m, with a pump in it, over neighbours that stand 1.6 m above the lid: 1.4 m are left for the sling and for clearance. It is not enough to draw the pump up on a rod through the top of the flask: the rod's end would rise above 11.3 m, the 6.5 m of the flask and the 4.8 m of pump below the lid. So the flask has a hoist of its own.",
+        "made": "agent"
+      }
+    },
+    "drain-time": {
+      "means": "Time to let the lead run off before it leaves the vessel",
+      "is": 1,
+      "unit": "h",
+      "limits": [0.5, 4],
+      "known": {
+        "class": "decided",
+        "evidence": "Own; not found published. The film gets thin within minutes; the room between the vanes and the bearing need longer.",
+        "made": "agent"
+      }
+    },
+    "lead-carried": {
+      "means": "Lead that still clings to it after that",
+      "is": 40,
+      "unit": "kg",
+      "limits": [15, 100],
+      "known": { "class": "decided", "evidence": "Own: a film of 0.3 mm on 10 m², and what stays in corners.", "made": "agent" }
+    },
+    "drain-temperature": {
+      "means": "Lead and gas are kept at least at, while it runs off",
+      "is": 623.15,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "Own: 350 °C, 23 above the point where it freezes.", "made": "agent" }
+    },
+    "lift-speed": {
+      "means": "Speed of the hoist while the pump is in the lead",
+      "is": 0.005,
+      "unit": "m/s",
+      "limits": [0.002, 0.02],
+      "known": { "class": "decided", "evidence": "Own: 30 cm in a minute. The lead has to run in below and off above.", "made": "agent" }
+    },
+    "before-running": {
+      "means": "Before it counts as ready again, in this order",
+      "is": [
+        "Argon tight at the head and at the shaft seal, measured for an hour",
+        "Turned by hand: free forwards, held backwards by the clutch",
+        "People and tools clear of the shaft",
+        "Lead runs forwards through this pump, read at low speed"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "over-before-running": {
+      "means": "Must be over before it counts as ready again",
+      "is": [
+        "Breaker of the motor open, locked and tagged",
+        "All eight pumps switched off, and the air cooling carries the heat",
+        "Pump written out of service in the log"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-power": {
+      "means": "Before its motor gets power again, in this order",
+      "is": [
+        "Argon tight at the head and at the shaft seal, measured for an hour",
+        "Turned by hand: free forwards, held backwards by the clutch",
+        "People and tools clear of the shaft"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Lead pump" },
+    "pump": { "means": "This pump: runs, stopped (No power).", "sort": "text", "one of": ["runs", "stopped"] },
+    "clutch": { "means": "One-way clutch: sound (Whole), broken.", "sort": "text", "one of": ["sound", "broken"] },
+    "others as set": { "means": "The other seven: run, one (One stops), all (All stop).", "sort": "text", "one of": ["run", "one", "all"] }
+  },
+  "variables": {
+    "mine": { "means": "Lead through this pump", "sort": "number", "unit": "%" },
+    "core": { "means": "Lead through the core", "sort": "number", "unit": "%" },
+    "others": { "means": "Lead through each other pump", "sort": "number", "unit": "%" },
+    "speed now": { "means": "Speed of this pump", "sort": "number", "unit": "rpm" },
+    "power": { "means": "Power its motor gives", "sort": "number", "unit": "kW" },
+    "needle": { "means": "Pointer: this pump", "sort": "number", "unit": "mm" },
+    "needle2": { "means": "Pointer: the core", "sort": "number", "unit": "mm" },
+    "needle3": { "means": "Pointer: each other pump", "sort": "number", "unit": "mm" },
+    "rollers": { "means": "Rollers of the clutch", "sort": "number", "unit": "deg" },
+    "bead1": { "means": "Beads in the steam generator", "sort": "number", "unit": "mm" },
+    "bead2": { "means": "Beads on their way to the pump", "sort": "number", "unit": "mm" },
+    "bead3": { "means": "Beads in the pump", "sort": "number", "unit": "mm" },
+    "bead4": { "means": "Beads that leave the pump", "sort": "number", "unit": "mm" }
+  },
+  "contains": {
+    "column": { "of": "lead/lead-coolant-pump/column" },
+    "shaft": { "of": "lead/lead-coolant-pump/shaft" },
+    "impeller": { "of": "lead/lead-coolant-pump/impeller" },
+    "bowl": { "of": "lead/lead-coolant-pump/bowl" },
+    "lead-bearing": { "of": "lead/lead-coolant-pump/lead-bearing" },
+    "lead-bearing-sleeve": { "of": "lead/lead-coolant-pump/lead-bearing-sleeve" },
+    "head-gasket": { "of": "lead/lead-coolant-pump/head-gasket" },
+    "head-bolts": { "of": "lead/lead-coolant-pump/head-bolts" },
+    "gas-seal": { "of": "lead/lead-coolant-pump/gas-seal" },
+    "bearing-stand": { "of": "lead/lead-coolant-pump/bearing-stand" },
+    "top-bearing": { "of": "lead/lead-coolant-pump/top-bearing" },
+    "clutch-ring": { "of": "lead/lead-coolant-pump/clutch-ring" },
+    "clutch-rollers": { "of": "lead/lead-coolant-pump/clutch-rollers" },
+    "flywheel": { "of": "lead/lead-coolant-pump/flywheel" },
+    "flywheel-casing": { "of": "lead/lead-coolant-pump/flywheel-casing" },
+    "motor": { "of": "lead/lead-coolant-pump/motor" },
+    "motor-rotor": { "of": "lead/lead-coolant-pump/motor-rotor" },
+    "column-lead": { "of": "lead/lead-coolant-pump/column-lead" },
+    "outlet-lead": { "of": "lead/lead-coolant-pump/outlet-lead" }
+  }
+}

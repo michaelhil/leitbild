@@ -1,0 +1,26 @@
+{
+  "form": "definition/1",
+  "name": "pwr/main-steam-isolation-valve/gas-gauge",
+  "means": "Shows how much push is stored. When this pointer is low, the valve may not shut, whatever the lamps and the last test say. Drawn twice as large as it is.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Brass and steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 9, "unit": "kg", "known": { "class": "assumed", "evidence": "Own estimate.", "made": "agent", "range": 3 } },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1770,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Drawn twice as large as it is, and solid: this gives the drawn body the weight of the real one.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Pressure gauge and filling valve of the gas" } }
+}

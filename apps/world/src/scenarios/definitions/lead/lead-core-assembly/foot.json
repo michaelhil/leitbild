@@ -1,0 +1,20 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-core-assembly/foot",
+  "means": "Stands in the plate under the core. All the lead of this assembly comes in here: 132 kg every second. The bars at its upper end hold the rods, which would float away. The groove outside takes the claws of the latch.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Alumina-forming steel: our choice",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 21, "unit": "kg", "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent" } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Foot" } }
+}

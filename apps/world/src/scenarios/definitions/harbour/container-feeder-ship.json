@@ -1,0 +1,579 @@
+{
+  "form": "definition/1",
+  "name": "harbour/container-feeder-ship",
+  "means": "Carries containers between a large port and the smaller ones of a coast; it has places for 788 twenty-foot units. In moderate wind it berths without tugs, with its two thrusters. In a fairway it is the ship that cannot give way quickly: at sea speed in deep water a ship like it needs some 900 m to stop and 600 m to turn, and in shallow water it turns wider.",
+  "properties": {
+    "make": {
+      "means": "Make",
+      "is": "Grovberg",
+      "known": { "class": "decided", "evidence": "A fictional make and model that stands in for the real ones.", "made": "agent" }
+    },
+    "model": {
+      "means": "Model",
+      "is": "FRAKT 140",
+      "known": {
+        "class": "decided",
+        "evidence": "Frakt is freight; 140 is its length in metres. A fictional make and model that stands in for the real ones.",
+        "made": "agent"
+      }
+    },
+    "drawn": {
+      "means": "What is drawn",
+      "is": "Outline, decks, house, masts, boats, rudder and propeller by the sources; the look is the make's own. The hull is drawn solid: holds, engine room and tanks are not drawn, and the wheelhouse has one console inside. No name, number or mark of an owner is on it.",
+      "known": { "class": "decided", "evidence": "A ship that is seen from outside, from 200 m to 5 km.", "made": "agent" }
+    },
+    "length": {
+      "means": "Length over all",
+      "is": 140.64,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] The builder's sheet; the pilot card says the same [3].", "made": "agent" }
+    },
+    "length-between-perpendiculars": { "means": "Length between perpendiculars", "is": 130, "unit": "m", "known": { "class": "document", "evidence": "[1] [3]", "made": "agent" } },
+    "width": { "means": "Breadth", "is": 21.8, "unit": "m", "known": { "class": "document", "evidence": "[1] Moulded; [3] the same.", "made": "agent" } },
+    "depth": { "means": "Depth to the main deck", "is": 9.5, "unit": "m", "known": { "class": "document", "evidence": "[1] Depth moulded, page 1.", "made": "agent" } },
+    "draught": {
+      "means": "Draught, as designed",
+      "is": 7.33,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] The design draught; the pilot card gives 7.327 m as summer draught [3].", "made": "agent" }
+    },
+    "draught-ballast": {
+      "means": "Draught without cargo, in ballast, mean",
+      "is": 4.8,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "Own sum: 8,000 t at a block coefficient of 0.575. The stern lies about a metre deeper, to keep the propeller under. A kindred ship ran its trials at 4.6 m forward and 5.7 m aft [7].",
+        "made": "agent",
+        "range": 0.7
+      }
+    },
+    "air-draught": {
+      "means": "Top of the mast above the design waterline",
+      "is": 33.3,
+      "unit": "m",
+      "known": {
+        "class": "photo",
+        "evidence": "[1] Measured on the sheet's side view: 40.6 m above the keel. In ballast it is some 2.5 m more.",
+        "made": "agent",
+        "range": 0.5
+      }
+    },
+    "height-over-keel": {
+      "means": "Top of the mast above the keel",
+      "is": 40.6,
+      "unit": "m",
+      "known": { "class": "photo", "evidence": "[1] Measured on the side view. A kindred ship states 40.45 m [9].", "made": "agent", "range": 0.5 }
+    },
+    "eye-height": {
+      "means": "Eye at the conning place above the design waterline",
+      "is": 22.8,
+      "unit": "m",
+      "known": {
+        "class": "photo",
+        "evidence": "[1] The wheelhouse's floor measured on the side view, and 1.7 m for a standing person. No document states it.",
+        "made": "agent",
+        "range": 1
+      }
+    },
+    "displacement": {
+      "means": "Displacement at the design draught",
+      "is": 13300000,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "The empty ship and what it carries. No document states it.", "made": "agent", "range": 500000 }
+    },
+    "mass": {
+      "means": "Weight of the empty ship (light ship)",
+      "is": 4000,
+      "unit": "t",
+      "known": {
+        "class": "computed",
+        "evidence": "[9] By the kindred ship's 4,597 t and the ratio of length, beam and depth. No document states it for this type.",
+        "made": "agent",
+        "range": 500
+      }
+    },
+    "deadweight": {
+      "means": "All it can carry: cargo, fuel, water, stores",
+      "is": 9300,
+      "unit": "t",
+      "known": { "class": "document", "evidence": "[1] At the design draught; the pilot card says the same [3].", "made": "agent" }
+    },
+    "block-coefficient": {
+      "means": "Block coefficient",
+      "is": 0.62,
+      "unit": "1",
+      "known": {
+        "class": "computed",
+        "evidence": "The displacement over the box of length between perpendiculars, breadth and draught. The kindred ship has 0.63 [9].",
+        "made": "agent",
+        "range": 0.03
+      }
+    },
+    "gross-tonnage": {
+      "means": "Gross tonnage",
+      "is": 7852,
+      "unit": "1",
+      "known": { "class": "document", "evidence": "[3] The pilot card. The builder's sheet gives 7,950 for the type [1].", "made": "agent" }
+    },
+    "capacity": {
+      "means": "Places for twenty-foot units",
+      "is": 788,
+      "unit": "count",
+      "known": {
+        "class": "document",
+        "evidence": "[1] 206 in the holds and 582 on deck; 90 sockets for refrigerated ones. Places, not a load: 788 units of 14 t would weigh more than the ship can carry. The drawn boxes are forty-foot ones, 8 ft 6 in high: with higher boxes the bridge sees less.",
+        "made": "agent"
+      }
+    },
+    "boxes-on-deck": {
+      "means": "Forty-foot boxes drawn on a full deck",
+      "is": 264,
+      "unit": "count",
+      "known": {
+        "class": "document",
+        "evidence": "[1] As many forty-foot places as the sheet names on deck: seven bays, six tiers aft down to three forward.",
+        "made": "agent"
+      }
+    },
+    "deck-bays-ahead": {
+      "means": "Bays on deck: the middle of each, ahead of amidships",
+      "is": [-47.6, -32.85, -19.16, 0.99, 14.68, 34.54, 48.23],
+      "unit": "m",
+      "known": {
+        "class": "photo",
+        "evidence": "Measured on the sheet's side view [1], from aft forward: seven bays of forty-foot boxes.",
+        "made": "agent",
+        "range": 0.5
+      }
+    },
+    "deck-bays-up": {
+      "means": "Bays on deck: what the lowest boxes stand on, above the keel",
+      "is": [11.73, 11.73, 11.73, 11.73, 11.73, 14.63, 14.63],
+      "unit": "m",
+      "known": { "class": "photo", "evidence": "Measured on the side view [1].", "made": "agent", "range": 0.3 }
+    },
+    "deck-bays-rows": {
+      "means": "Bays on deck: boxes side by side",
+      "is": [8, 8, 8, 8, 8, 8, 6],
+      "unit": "count",
+      "known": { "class": "photo", "evidence": "[1] The deck plan.", "made": "agent" }
+    },
+    "deck-bays-tiers": {
+      "means": "Bays on deck: boxes one on another when the deck is full",
+      "is": [6, 6, 6, 5, 5, 3, 3],
+      "unit": "count",
+      "known": { "class": "photo", "evidence": "[1] The side view: stepped down forward so that the bridge sees over them.", "made": "agent" }
+    },
+    "deck-bays-half": {
+      "means": "Bays on deck: boxes one on another when the deck is half full",
+      "is": [3, 3, 3, 3, 2, 2, 1],
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own: 132 boxes, the lower tiers of the full deck.", "made": "agent" }
+    },
+    "deck-bays-fewer": {
+      "means": "Bays on deck: how many tiers fewer the outer rows have",
+      "is": [0, 0, 0, 0, 0, 0, 1],
+      "unit": "count",
+      "known": { "class": "photo", "evidence": "[1] The foremost bay narrows upward.", "made": "agent" }
+    },
+    "hold-bays-ahead": {
+      "means": "Bays in the holds: the middle of each, ahead of amidships",
+      "is": [-32.85, -19.16, 0.99, 14.68, 34.54, 48.23],
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Own: under the bays on deck, two to a hold; the sheet shows three holds [1].", "made": "agent", "range": 1 }
+    },
+    "hold-bays-up": {
+      "means": "Bays in the holds: the floor, above the keel",
+      "is": [1.4, 1.4, 1.4, 1.4, 2, 3.5],
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Own: a double bottom of 1.4 m, higher where the hull narrows forward.", "made": "agent", "range": 0.3 }
+    },
+    "hold-bays-rows": {
+      "means": "Bays in the holds: boxes side by side",
+      "is": [7, 7, 7, 7, 5, 3],
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own split of the 97 forty-foot places the sheet gives for the holds [1].", "made": "agent" }
+    },
+    "hold-bays-tiers": {
+      "means": "Bays in the holds: boxes one on another",
+      "is": [3, 3, 3, 3, 2, 1],
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own split of the same 97 places; between the floor and the covers there is room for three.", "made": "agent" }
+    },
+    "row-gap": {
+      "means": "Between two rows of boxes",
+      "is": 0.08,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Own: as the twist locks' fittings leave it.", "made": "agent", "range": 0.04 }
+    },
+    "stack-limit": {
+      "means": "What a stack on deck may weigh, at most",
+      "is": 100,
+      "unit": "t",
+      "known": { "class": "assumed", "evidence": "The covers of ships like it carry 80 to 100 t a stack of forty-foot boxes.", "made": "agent", "range": 20 }
+    },
+    "empty-ship-ahead": {
+      "means": "Middle of the empty ship's weight, ahead of amidships",
+      "is": -11,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Own: house, engine and funnel stand right aft. No document states it.", "made": "agent", "range": 2 }
+    },
+    "empty-ship-up": {
+      "means": "Middle of the empty ship's weight, above the keel",
+      "is": 8.2,
+      "unit": "m",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own: some nine tenths of the depth to the main deck, as for ships with a high house. No document states it.",
+        "made": "agent",
+        "range": 0.7
+      }
+    },
+    "stores": {
+      "means": "Fuel, water, stores and crew on an ordinary voyage",
+      "is": 700,
+      "unit": "t",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own: about two thirds of the 974 m3 of fuel and the 74 m3 of water its tanks hold [1].",
+        "made": "agent",
+        "range": 300
+      }
+    },
+    "stores-ahead": {
+      "means": "Middle of the stores, ahead of amidships",
+      "is": -20,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Own: the tanks lie before the engine room.", "made": "agent", "range": 10 }
+    },
+    "stores-up": {
+      "means": "Middle of the stores, above the keel",
+      "is": 4,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Own.", "made": "agent", "range": 1.5 }
+    },
+    "ballast-tanks": {
+      "means": "Ballast tanks: what each holds, from the fore peak aft, then the side tanks",
+      "is": [600, 900, 900, 700, 900, 713],
+      "unit": "t",
+      "known": { "class": "assumed", "evidence": "Together the 4,598 m3 of the sheet [1] in sea water; the split is our own.", "made": "agent" }
+    },
+    "ballast-tanks-ahead": {
+      "means": "Ballast tanks: the middle of each, ahead of amidships",
+      "is": [60, 38, 10, -25, 30, -15],
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Own split.", "made": "agent", "range": 5 }
+    },
+    "ballast-tanks-up": {
+      "means": "Ballast tanks: the middle of each, above the keel",
+      "is": [4.5, 0.9, 0.8, 0.8, 5, 5],
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Own split: fore peak, three in the double bottom, two along the sides.", "made": "agent", "range": 1 }
+    },
+    "stiffness-least": {
+      "means": "Metacentric height the officers keep at least",
+      "is": 0.8,
+      "unit": "m",
+      "known": {
+        "class": "assumed",
+        "evidence": "[12] The lashings of a feeder of 134 m were laid out for 0.8 m; it sailed with 0.94 to 1.88 m.",
+        "made": "agent",
+        "range": 0.2
+      }
+    },
+    "table-draught": {
+      "means": "Table of the hull: draughts",
+      "is": [2.5, 3.5, 4.5, 5.5, 6.5, 7.33, 8.2],
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "Summed over the lines of the drawn hull, in sea water of 1,025 kg/m3; so are the five lists that follow.",
+        "made": "agent"
+      }
+    },
+    "table-displacement": {
+      "means": "Table of the hull: what it displaces at each draught",
+      "is": [3266, 5005, 6909, 8985, 11240, 13249, 15437],
+      "unit": "t",
+      "known": { "class": "computed", "evidence": "The drawn hull. At the design draught 0.4 % less than the displacement stated above.", "made": "agent" }
+    },
+    "table-metacentre": {
+      "means": "Table of the hull: metacentre above the keel",
+      "is": [16.6, 13.27, 11.7, 11.04, 10.78, 10.55, 10.32],
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "The drawn hull.", "made": "agent" }
+    },
+    "table-metacentre-along": {
+      "means": "Table of the hull: metacentre above the keel, lengthwise",
+      "is": [295.54, 248.45, 227.22, 219.84, 219.44, 217.7, 198.36],
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "The drawn hull.", "made": "agent" }
+    },
+    "table-buoyancy": {
+      "means": "Table of the hull: middle of the water it displaces, ahead of amidships",
+      "is": [6.55, 5.36, 4.02, 2.48, 0.7, -0.91, -2.43],
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "The drawn hull.", "made": "agent" }
+    },
+    "table-flotation": {
+      "means": "Table of the hull: middle of the waterline, ahead of amidships",
+      "is": [4.27, 1.92, -0.96, -4.42, -8.3, -11.25, -11.5],
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "The drawn hull.", "made": "agent" }
+    },
+    "crew": { "means": "Crew", "is": 15, "unit": "count", "known": { "class": "document", "evidence": "[1] Fifteen persons, page 1.", "made": "agent" } },
+    "power": {
+      "means": "Engine power",
+      "is": 8400,
+      "unit": "kW",
+      "known": {
+        "class": "document",
+        "evidence": "[3] The pilot card: one diesel engine of 8,400 kW through a gearbox. The builder's sheet offers the type with 6,000 kW at 750 rpm for 17 knots, too [1].",
+        "made": "agent"
+      }
+    },
+    "engine-speed": {
+      "means": "The engine turns at one speed, at every order",
+      "is": 500,
+      "unit": "rpm",
+      "known": {
+        "class": "document",
+        "evidence": "[3] The pilot card gives 500 rpm for every order from dead slow to full sea speed, ahead and astern: the pitch sets the thrust. A recorder on board showed a constant 496.",
+        "made": "agent"
+      }
+    },
+    "propeller": {
+      "means": "Propeller",
+      "is": "One, of controllable pitch, left-handed, 4.9 m across. The shaft turns one way at one speed whether the ship goes ahead, stops or goes astern; a shaft generator on it feeds the thrusters.",
+      "known": { "class": "document", "evidence": "[1] Controllable pitch, 4,900 mm, shaft generator of 1,600 kW. [3] Left-handed.", "made": "agent" }
+    },
+    "propeller-diameter": {
+      "means": "Propeller, across",
+      "is": 4.9,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] 4,900 mm, of controllable pitch, page 1.", "made": "agent" }
+    },
+    "top-speed": {
+      "means": "Top speed, loaded: 18 knots",
+      "is": 33.3,
+      "unit": "km/h",
+      "known": { "class": "document", "evidence": "[3] The pilot card: full sea speed, 100 % pitch, 18 knots loaded and 19 in ballast.", "made": "agent" }
+    },
+    "service-speed": {
+      "means": "Speed in service: 17 knots",
+      "is": 31.5,
+      "unit": "km/h",
+      "known": {
+        "class": "decided",
+        "evidence": "[1] The builder's sheet gives the type 17.0 knots at the design draught. The report on a ship with the larger engine calls 18 its service speed [3]; 17 leaves the margin a timetable keeps.",
+        "made": "agent"
+      }
+    },
+    "speeds-loaded": {
+      "means": "Speed loaded: 3, 6, 10, 15 and 18 knots at dead slow, slow, half, full ahead and full sea speed",
+      "is": [5.6, 11.1, 18.5, 27.8, 33.3],
+      "unit": "km/h",
+      "known": {
+        "class": "document",
+        "evidence": "[3] The pilot card, at 10, 20, 50, 80 and 100 % pitch. In a river with the tide a ship of the type, 5.3 and 5.6 m deep, made 9 knots at 25 % and 12.7 at 50 %: lightly loaded it is faster than the card.",
+        "made": "agent"
+      }
+    },
+    "speeds-ballast": {
+      "means": "Speed in ballast: 4, 7, 11, 16 and 19 knots at the same orders",
+      "is": [7.4, 13, 20.4, 29.6, 35.2],
+      "unit": "km/h",
+      "known": { "class": "document", "evidence": "[3] The pilot card.", "made": "agent" }
+    },
+    "reversal-time": {
+      "means": "Pitch from full ahead to full astern, in an emergency",
+      "is": 47,
+      "unit": "s",
+      "known": {
+        "class": "document",
+        "evidence": "[3] The pilot card; from stop to full astern 23 s. Astern it has the full power. Going astern, a left-handed propeller throws the stern to starboard and the bow to port; the kindred ship's stopping trial turned the other way [7], so which way this one swings is not known.",
+        "made": "agent"
+      }
+    },
+    "rudder": {
+      "means": "Rudder",
+      "is": "One rudder behind the propeller. It steers only while water flows past it: with the pitch taken off quickly the ship stops answering.",
+      "known": {
+        "class": "document",
+        "evidence": "[1] The sheet of the type says spade type, electro-hydraulic gear; a rudder that goes over to 60 degrees [3] is usually a high-lift one, which no document says. Its kind is not known for certain. [3] The master's warning about taking the pitch off; [6] a pilot on a kindred ship: below 40 % pitch, about 8 knots, 20 degrees of rudder were needed each way.",
+        "made": "agent"
+      }
+    },
+    "rudder-angle": {
+      "means": "Rudder hard over, at sea speed",
+      "is": 35,
+      "unit": "deg",
+      "known": { "class": "assumed", "evidence": "Usual, and what turning circles are measured with [8]. Not stated for the type.", "made": "agent" }
+    },
+    "rudder-angle-slow": {
+      "means": "Rudder hard over, manoeuvring at slow speed",
+      "is": 60,
+      "unit": "deg",
+      "known": { "class": "document", "evidence": "[3] The report: the steering gear lets the rudder go over to 60 degrees at slow speed.", "made": "agent" }
+    },
+    "bow-thruster-power": { "means": "Bow thruster", "is": 700, "unit": "kW", "known": { "class": "document", "evidence": "[1] [3] Electric, controllable pitch.", "made": "agent" } },
+    "stern-thruster-power": { "means": "Stern thruster", "is": 500, "unit": "kW", "known": { "class": "document", "evidence": "[1] [3]", "made": "agent" } },
+    "thruster-speed-limit": {
+      "means": "Above 3 knots the thrusters do little",
+      "is": 5.6,
+      "unit": "km/h",
+      "known": { "class": "document", "evidence": "[3] The pilot card.", "made": "agent" }
+    },
+    "thruster-turn": {
+      "means": "Heading turned in a minute, at rest: by the bow thruster alone, by both",
+      "is": [23, 31],
+      "unit": "deg",
+      "known": { "class": "document", "evidence": "[3] The pilot card; full thrust comes 14 s after the order for the bow thruster, 20 s for both.", "made": "agent" }
+    },
+    "tactical-diameter": {
+      "means": "Tactical diameter: how far to the side it is after turning half round, rudder hard over at sea speed, in deep water",
+      "is": 600,
+      "unit": "m",
+      "known": {
+        "class": "assumed",
+        "evidence": "[6] No trial of this type is published. Another yard's design, lengthened to 149 m, 13,700 t deadweight, the same power, its rudder not changed when it was lengthened, turned to starboard on 640 m at 18.3 knots: 4.6 of its lengths between perpendiculars, and so 4.6 x 130 m here. To port it turned tighter; no figure is given. Trials in that family scatter from 2.9 to 5.3 lengths, here 380 to 690 m; 5 lengths are allowed [8]. Draught and depth of water of the trial are not stated; in shallow water a ship turns wider.",
+        "made": "agent",
+        "range": 220
+      }
+    },
+    "advance": {
+      "means": "Advance: how far ahead it runs until it has turned a quarter round",
+      "is": 520,
+      "unit": "m",
+      "known": {
+        "class": "assumed",
+        "evidence": "[6] The same trial of the other design: 558 m, 4.0 of its lengths. 4.5 are allowed [8].",
+        "made": "agent",
+        "range": 150
+      }
+    },
+    "stopping-distance": {
+      "means": "Track reach in a crash stop: full astern from 15.7 knots, loaded, in deep water",
+      "is": 870,
+      "unit": "m",
+      "known": {
+        "class": "assumed",
+        "evidence": "[7] No trial of this type is published. The other design of 149 m, far heavier than this ship, stopped in 938 m and 234 s from 15.7 knots at 8.5 m draught, turning 92 degrees to starboard on the way: 6.7 of its lengths, and so 6.7 x 130 m here. How far a ship runs goes with its weight and the square of its speed, not with its length: this lighter ship from its own 18 knots would need about as much, which is why the figure is kept. 15 lengths are allowed [8].",
+        "made": "agent",
+        "range": 250
+      }
+    },
+    "stopping-speed": {
+      "means": "Speed that stop is measured from: 15.7 knots",
+      "is": 29.1,
+      "unit": "km/h",
+      "known": { "class": "assumed", "evidence": "[7] The speed the other design's trial was run from.", "made": "agent" }
+    },
+    "stopping-time": {
+      "means": "Time for that stop",
+      "is": 220,
+      "unit": "s",
+      "known": { "class": "assumed", "evidence": "[7] The same trial: 234 s, shortened as the distance is.", "made": "agent", "range": 60 }
+    },
+    "stopping-distance-coasting": {
+      "means": "Run from 18 knots with the pitch at zero until 2 knots are left, in ballast",
+      "is": 1090,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "[7] The other design: 1,171 m in 357 s at 4.6 and 5.7 m draught, 8.4 of its lengths.", "made": "agent", "range": 300 }
+    },
+    "zigzag-overshoot": {
+      "means": "Overshoot in the zig-zag trial: first and second at 10 degrees, first at 20",
+      "is": [6, 8, 16],
+      "unit": "deg",
+      "known": {
+        "class": "assumed",
+        "evidence": "[6] The other design's trial, 6.4, 7.8 and 15.5 degrees, rounded: another hull. It reached 10 degrees of new heading 30 s and 2.0 lengths after 10 degrees of rudder.",
+        "made": "agent",
+        "range": 3
+      }
+    },
+    "blind-ahead": {
+      "means": "Water hidden ahead of the bow from the conning place, deck full",
+      "is": 220,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "[11] Own sight line over the drawn stack of boxes 8 ft 6 in high, on an even keel, the eye 22.8 m up. At most two lengths, 281 m, are allowed. The eye's height is known to a metre only: a metre less gives 390 m and a metre more 145 m. A ship is loaded so that the rule is kept; a stack of high boxes six tiers up would break it.",
+        "made": "agent",
+        "range": 150
+      }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Container feeder ship" },
+    "steers": {
+      "means": "Who steers: hand (By hand), orders (By orders), steady (Steady as she goes), stop.",
+      "sort": "text",
+      "one of": ["hand", "orders", "steady", "stop"]
+    },
+    "load": {
+      "means": "On board: full (Full deck), half (Half a deck), aside (Full, heavy to port), empty (No boxes, in ballast).",
+      "sort": "text",
+      "one of": ["full", "half", "aside", "empty"]
+    }
+  },
+  "variables": {
+    "knots": { "means": "Speed through the water", "sort": "number", "unit": "kn" },
+    "heading": { "means": "Heading", "sort": "number", "unit": "deg" },
+    "course": { "means": "Ordered course", "sort": "number", "unit": "deg" },
+    "ordered": { "means": "Ordered speed", "sort": "number", "unit": "kn" },
+    "swing": { "means": "Rate of turn, to starboard, in °/min", "sort": "number" },
+    "helm": { "means": "Helm, to starboard", "sort": "number", "unit": "%" },
+    "thrust": { "means": "Thrust of the engine, ahead", "sort": "number", "unit": "%" },
+    "mark": { "means": "To the next mark", "sort": "number", "unit": "m" },
+    "mark-bearing": { "means": "Bearing of the next mark", "sort": "number", "unit": "deg" },
+    "quay": { "means": "Off the quay", "sort": "number", "unit": "m" },
+    "cargo": { "means": "Boxes and what is in them", "sort": "number", "unit": "t" },
+    "weight": { "means": "The ship with all it carries", "sort": "number", "unit": "t" },
+    "fore": { "means": "Draught at the bow", "sort": "number", "unit": "m" },
+    "aft": { "means": "Draught at the stern", "sort": "number", "unit": "m" },
+    "heel": { "means": "Leaning, to starboard", "sort": "number", "unit": "deg" },
+    "stiff": { "means": "Metacentric height", "sort": "number", "unit": "m" },
+    "roll": { "means": "One roll over and back", "sort": "number", "unit": "s" },
+    "touches": { "means": "Touched the quay", "sort": "number", "unit": "count" },
+    "screw": { "means": "Screw", "sort": "number", "unit": "rpm" },
+    "steer": { "means": "Helm", "sort": "number", "unit": "1" },
+    "ahead": { "means": "Thrust handle (it stays)", "sort": "number", "unit": "1" },
+    "go": { "means": "Ordered speed", "sort": "number", "unit": "1" },
+    "turn": { "means": "Ordered course", "sort": "number", "unit": "1" }
+  },
+  "actions": {
+    "move the levers": {
+      "means": "Holds each lever that is named where it is said, until it is said again.",
+      "with": {
+        "steer": { "means": "Helm: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] },
+        "ahead": { "means": "Thrust handle (it stays): -1 is Astern, 1 is Ahead.", "sort": "number", "limits": [-1, 1] },
+        "go": { "means": "Ordered speed: -1 is Slower, 1 is Faster.", "sort": "number", "limits": [-1, 1] },
+        "turn": { "means": "Ordered course: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] }
+      }
+    }
+  },
+  "contains": {
+    "hull": { "of": "harbour/container-feeder-ship/hull" },
+    "hull-under": { "of": "harbour/container-feeder-ship/hull-under" },
+    "forecastle": { "of": "harbour/container-feeder-ship/forecastle" },
+    "hatch-covers": { "of": "harbour/container-feeder-ship/hatch-covers" },
+    "wheelhouse": { "of": "harbour/container-feeder-ship/wheelhouse" },
+    "funnel": { "of": "harbour/container-feeder-ship/funnel" },
+    "rudder": { "of": "harbour/container-feeder-ship/rudder" },
+    "propeller": { "of": "harbour/container-feeder-ship/propeller" },
+    "anchors": { "of": "harbour/container-feeder-ship/anchors" },
+    "thruster-mouths": { "of": "harbour/container-feeder-ship/thruster-mouths" },
+    "lifeboat": { "of": "harbour/container-feeder-ship/lifeboat" },
+    "lamp-mast-fore": { "of": "harbour/container-feeder-ship/lamp-mast-fore" },
+    "lamp-mast-main": { "of": "harbour/container-feeder-ship/lamp-mast-main" },
+    "lamp-side-port": { "of": "harbour/container-feeder-ship/lamp-side-port" },
+    "lamp-side-starboard": { "of": "harbour/container-feeder-ship/lamp-side-starboard" },
+    "lamp-stern": { "of": "harbour/container-feeder-ship/lamp-stern" },
+    "lamp-anchor": { "of": "harbour/container-feeder-ship/lamp-anchor" },
+    "lamp-not-under-command": { "of": "harbour/container-feeder-ship/lamp-not-under-command" },
+    "boxes-lower": { "of": "harbour/container-feeder-ship/boxes-lower" },
+    "boxes-upper": { "of": "harbour/container-feeder-ship/boxes-upper" }
+  }
+}

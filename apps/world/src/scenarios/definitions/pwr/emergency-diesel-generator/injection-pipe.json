@@ -1,0 +1,35 @@
+{
+  "form": "definition/1",
+  "name": "pwr/emergency-diesel-generator/injection-pipe",
+  "means": "Carries a shot of fuel of more than 30 MPa from the pump to the injector, eight times a second. A crack throws a jet that goes through skin.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel, thick-walled",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 0.4,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "570 mm long, 8 mm outside, 2.6 mm inside ([4] p. 1), with two nuts.", "made": "agent", "range": 0.1 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Starting locked out", "Fuel shut off and locked"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-refitting": {
+      "means": "Before it goes back",
+      "is": ["Cones and pipe without marks"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Injection pipe to be taken off" } }
+}

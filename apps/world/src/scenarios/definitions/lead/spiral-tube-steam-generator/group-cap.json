@@ -1,0 +1,41 @@
+{
+  "form": "definition/1",
+  "name": "lead/spiral-tube-steam-generator/group-cap",
+  "means": "One of eight. Under it the way into the feed pipe is straight, down to the tenth tube. It stands under the feedwater pressure, 174 bar.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 1.3,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent", "range": 0.4 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "holds-pressure": {
+      "means": "Holds back pressure until that is let off",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": [
+        "Two feedwater valves and two steam valves shut, locked and proved",
+        "Argon in the tubes, above the pressure of the lead",
+        "Leaking group named twice, by two people",
+        "Argon chamber tight over the cap of that feed pipe"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-refitting": {
+      "means": "Before it goes back",
+      "is": ["Ten holes and the feed pipe plugged, both ends tight under argon"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Cap of the feed pipe that is worked on" } }
+}

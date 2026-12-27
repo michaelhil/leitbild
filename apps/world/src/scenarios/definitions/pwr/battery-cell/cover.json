@@ -1,0 +1,27 @@
+{
+  "form": "definition/1",
+  "name": "pwr/battery-cell/cover",
+  "means": "Closes the jar for good and holds the posts. Black, so that it shows acid and dirt.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "ABS plastic", "known": { "class": "document", "evidence": "[2] p. 2.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 1.2,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "Outside size, 12 mm thick, which is assumed.", "made": "agent", "range": 0.5 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1050,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Cover" } }
+}

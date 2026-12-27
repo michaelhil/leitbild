@@ -1,0 +1,21 @@
+{
+  "form": "definition/1",
+  "name": "pwr/safety-injection-accumulator/relief-valve",
+  "means": "Lets gas out if the pressure rises too high, for instance because hot water leaks in from the loop past both check valves.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 5500,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "What such a valve weighs over the room it takes; drawn as a closed body.", "made": "agent", "range": 1500 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Relief valve" } }
+}

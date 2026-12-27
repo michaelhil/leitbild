@@ -1,0 +1,58 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-pool-vessel/heater-cartridge",
+  "means": "Wires in pressed white powder, magnesia, inside a steel sheath. The powder keeps the current in and lets the heat out, as long as it is dry. The lower 1.15 m heat the bottom of the vessel, the 3.45 m above them the ring of cold lead. Between it and the well there is 1 mm of helium.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel sheath, magnesia, heating wire",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 460,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent", "range": 55 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 4580,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Steel, magnesia of about 3,000 and wire.", "made": "agent" }
+    },
+    "leaves-open": {
+      "means": "Leaves an opening when it is out",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["cartridge-bolts"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": [
+        "The other five heaters hold the lead warm without this one",
+        "Breaker of the heater open, locked and tagged",
+        "Cables at the heater measured dead",
+        "Heater no hotter than the lead, read on its own thermometers",
+        "Well tight: the pressure of the helium stands still for an hour",
+        "The outer circle of bolts still holds the well down"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-refitting": {
+      "means": "Before it goes back",
+      "is": ["Well dry and empty, looked at with a camera", "Insulation of the new heater measured, cold", "Camera and all tools out of the well, counted"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Heater" } }
+}

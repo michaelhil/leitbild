@@ -1,0 +1,25 @@
+{
+  "form": "definition/1",
+  "name": "pwr/safety-injection-pump/bearing-outer-end",
+  "means": "As the other one, and more: a steel collar on the shaft, held by a locknut, runs in it and keeps the shaft from moving lengthwise. At one plant this nut had not been locked. It turned back by 6 mm, the impellers rubbed on the casing, and the pump failed in the test after the repair ([8]).",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Cast iron housing, bronze shell, steel collar",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 44, "unit": "kg", "known": { "class": "computed", "evidence": "From the sizes drawn.", "made": "agent", "range": 8 } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["cover-bolts"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Bearing and shaft seal at the outer end" } }
+}

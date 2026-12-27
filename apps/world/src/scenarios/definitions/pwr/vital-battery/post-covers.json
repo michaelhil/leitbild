@@ -1,0 +1,28 @@
+{
+  "form": "definition/1",
+  "name": "pwr/vital-battery/post-covers",
+  "means": "The same over the other three rows. They stay on while the cell is replaced: the posts under them are live.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Clear plastic that does not burn on", "known": { "class": "document", "evidence": "[6] p. 13.", "made": "agent" } },
+    "count": {
+      "means": "How many there are",
+      "is": 3,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 6,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "As the cover over the row of the cell.", "made": "agent", "range": 2 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1200,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Covers over the other rows" } }
+}

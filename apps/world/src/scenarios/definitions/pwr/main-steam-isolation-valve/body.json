@@ -1,0 +1,25 @@
+{
+  "form": "definition/1",
+  "name": "pwr/main-steam-isolation-valve/body",
+  "means": "Welded into the steam pipe. Its long neck takes the gate when the valve is open. Two hard rings in it are the seats: the steam presses the gate against the one behind it, and that seals.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Cast carbon steel, seats faced with a hard cobalt alloy",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 5300,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent", "range": 1000 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Valve body with its seats" } }
+}

@@ -1,0 +1,13 @@
+{
+  "form": "definition/1",
+  "name": "halden-emergency/halden-patrol-car",
+  "of": "dispatch/patrol-car",
+  "means": "Patrol car, as this exercise has it.",
+  "parameters": {
+    "speed-factor": { "means": "Speed on roads, as a share of the road's own speed", "unit": "1", "is": 1 },
+    "mobilize-time": { "means": "Time from alert to moving", "unit": "s", "is": 3 },
+    "provides": { "means": "Services it brings", "is": ["policing"] },
+    "on-scene-time": { "means": "Time spent at a task", "unit": "s", "is": 300 },
+    "return-after-idle": { "means": "Idle time before it returns to base", "unit": "s", "is": 60 }
+  }
+}

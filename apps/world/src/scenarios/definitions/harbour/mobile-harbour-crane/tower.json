@@ -1,0 +1,44 @@
+{
+  "form": "definition/1",
+  "name": "harbour/mobile-harbour-crane/tower",
+  "means": "A plate box with round holes in its sides. It holds the boom's foot half way up, the cab beside it and the sheaves of the hoist ropes on its head.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Welded steel plate",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 26000,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent",
+        "range": 7000
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 2370,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "26000 kg over the 10959 l its closed shapes hold: its walls are drawn thicker than they are.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Tower" } }
+}

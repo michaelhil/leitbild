@@ -1,0 +1,31 @@
+{
+  "form": "definition/1",
+  "name": "pwr/motor-operated-gate-valve/bonnet",
+  "means": "The lid of the body, with the throat for the packing. It comes up with yoke, stem and wedge in one lift of about 200 kg.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Cast carbon steel, ASTM A216 WCB", "known": { "class": "document", "evidence": "[1] p. 9.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 115,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "Own build-up; the sizes drawn give 102.", "made": "agent", "range": 20 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["bonnet-studs"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Pipe section shut off, drained, vented and tagged", "Nobody under the load"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Bonnet" } }
+}

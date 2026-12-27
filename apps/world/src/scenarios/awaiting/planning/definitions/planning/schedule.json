@@ -1,0 +1,7 @@
+{
+  "form": "definition/1",
+  "name": "planning/schedule",
+  "means": "A schedule of work: its tasks, crews, gates and costs, and other ways to do it that can be compared.",
+  "engine": { "code": "planning", "moves": [] },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Schedule" }, "plan": { "means": "The plan it opens, by its name.", "sort": "text" } }
+}

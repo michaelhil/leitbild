@@ -1,0 +1,149 @@
+{
+  "form": "definition/1",
+  "name": "pwr/battery-cell",
+  "means": "Stores electricity as a change in its plates and acid, and gives it back at about 2 volts.",
+  "properties": {
+    "length": {
+      "means": "Length, along the row",
+      "is": 235,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[2] p. 2, the type with 21 plates: 9.25 in.", "made": "agent" }
+    },
+    "width": { "means": "Width, across the row", "is": 368, "unit": "mm", "known": { "class": "document", "evidence": "[2] p. 2: 14.55 in.", "made": "agent" } },
+    "height": { "means": "Height with the posts", "is": 572, "unit": "mm", "known": { "class": "document", "evidence": "[2] p. 2: 22.5 in.", "made": "agent" } },
+    "mass": {
+      "means": "Mass, filled",
+      "is": 137,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[2] p. 2: 301 lb, called approximate; 142 kg packed.", "made": "agent", "range": 3 }
+    },
+    "acid-volume": {
+      "means": "Acid inside",
+      "is": 22.7,
+      "unit": "l",
+      "known": { "class": "document", "evidence": "[2] p. 2: 6.0 US gallons.", "made": "agent", "range": 0.5 }
+    },
+    "acid-density": {
+      "means": "Density of the acid when charged, at 25 °C",
+      "is": 1215,
+      "unit": "kg/m3",
+      "known": { "class": "document", "evidence": "[2] p. 2; the same mid-point reading in [1] p. 5.", "made": "agent", "range": 10 }
+    },
+    "rated-charge": {
+      "means": "Charge it gives in 8 hours",
+      "is": 1496,
+      "unit": "A.h",
+      "known": { "class": "document", "evidence": "[2] p. 2 and [1] p. 1: to 1.75 V at 25 °C.", "made": "agent" }
+    },
+    "rated-current": { "means": "Current for 8 hours", "is": 187, "unit": "A", "known": { "class": "document", "evidence": "[2] p. 3 and [1] p. 5.", "made": "agent" } },
+    "float-voltage": {
+      "means": "Voltage while kept charged",
+      "is": 2.25,
+      "unit": "V",
+      "known": { "class": "document", "evidence": "[1] p. 21.", "made": "agent", "range": 0.03 }
+    },
+    "end-voltage": {
+      "means": "Voltage at which it counts as empty",
+      "is": 1.75,
+      "unit": "V",
+      "known": { "class": "document", "evidence": "[1] p. 16 and [2] p. 2, a common end point. A plant may need more.", "made": "agent" }
+    },
+    "rating-time": {
+      "means": "How long it lasts, points of the curve below",
+      "is": [8, 5, 4, 3, 2, 1.5, 1, 0.5, 0.25, 0.0167],
+      "unit": "h",
+      "known": { "class": "document", "evidence": "[2] p. 3.", "made": "agent" }
+    },
+    "rating-current": {
+      "means": "Current it gives for that long, down to 1.75 V",
+      "is": [187, 270, 317, 390, 515, 590, 750, 1033, 1263, 1400],
+      "unit": "A",
+      "known": { "class": "document", "evidence": "[2] p. 3, at 25 °C, with the voltage lost in the connectors.", "made": "agent" }
+    },
+    "test-current": {
+      "means": "Current in six measured runs",
+      "is": [187, 135, 73, 52, 41, 28],
+      "unit": "A",
+      "known": { "class": "document", "evidence": "[1] p. 14, table 2-1, runs 15 to 20; 12 cells in a row, 24 to 27 °C at the start.", "made": "agent" }
+    },
+    "test-time": {
+      "means": "How long each run lasted, down to 1.75 V",
+      "is": [7.97, 11.65, 25.96, 37.17, 48.4, 68.39],
+      "unit": "h",
+      "known": { "class": "document", "evidence": "[1] p. 14, table 2-1.", "made": "agent" }
+    },
+    "test-charge": {
+      "means": "Charge given in each run",
+      "is": [1490, 1573, 1895, 1933, 1984, 1915],
+      "unit": "A.h",
+      "known": { "class": "document", "evidence": "[1] p. 14, tables 2-1 and 2-2.", "made": "agent" }
+    },
+    "test-acid-density": {
+      "means": "Density of the acid after each run",
+      "is": [1093, 1071, 1047, 1030, 1032, 1021],
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "Own means of the twelve mid-point readings in [1] p. 23, table 2-7, which are given to 0.01.", "made": "agent" }
+    },
+    "curve-time": {
+      "means": "Time in the 48-hour run, points of the voltage below",
+      "is": [0, 4.38, 8.78, 13.18, 17.58, 21.98, 26.38, 30.78, 35.18, 39.58, 43.98, 48.38],
+      "unit": "h",
+      "known": { "class": "document", "evidence": "[1] p. 16, figure 2-4, the grid lines of the figure.", "made": "agent" }
+    },
+    "curve-voltage": {
+      "means": "Voltage of one cell at 41 A",
+      "is": [2.05, 2.035, 2.01, 1.99, 1.975, 1.96, 1.945, 1.93, 1.91, 1.885, 1.85, 1.75],
+      "unit": "V",
+      "known": {
+        "class": "document",
+        "evidence": "[1] p. 16, figure 2-4, read off the curve by eye. It falls almost straight to 1.85 V, then fast.",
+        "made": "agent",
+        "range": 0.005
+      }
+    },
+    "voltage-loss": {
+      "means": "Voltage it loses for each 100 A",
+      "is": 0.018,
+      "unit": "V",
+      "known": {
+        "class": "computed",
+        "evidence": "From the one-minute currents in [2] p. 3 and 4: 1,400 A to 1.75 V, 1,060 A to 1.81 V.",
+        "made": "agent",
+        "range": 0.004
+      }
+    },
+    "short-circuit-current": {
+      "means": "Current if a tool joins its posts",
+      "is": 11.7,
+      "unit": "kA",
+      "known": { "class": "computed", "evidence": "2.06 V over the loss above; the same for one cell and for the whole row.", "made": "agent", "range": 2.5 }
+    },
+    "temperature": {
+      "means": "Temperature of the room",
+      "is": 298,
+      "unit": "K",
+      "known": {
+        "class": "decided",
+        "evidence": "25 °C: the ratings of [2] are for it. Warmer shortens its life, colder takes charge away.",
+        "made": "agent",
+        "range": 2
+      }
+    },
+    "life": { "means": "Expected life", "is": 20, "unit": "y", "known": { "class": "document", "evidence": "[2] p. 2.", "made": "agent" } },
+    "bolt-torque": { "means": "Tightening torque of its connector bolts", "sort": "number", "unit": "N.m" },
+    "off-first": { "means": "Must be off first", "sort": ["text"] },
+    "before-lifting": { "means": "Before it is lifted", "sort": ["text"] },
+    "before-refitting": { "means": "Before it goes back", "sort": ["text"] }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Battery cell" } },
+  "contains": {
+    "jar": { "of": "pwr/battery-cell/jar" },
+    "cover": { "of": "pwr/battery-cell/cover" },
+    "positive-plates": { "of": "pwr/battery-cell/positive-plates" },
+    "negative-plates": { "of": "pwr/battery-cell/negative-plates" },
+    "separators": { "of": "pwr/battery-cell/separators" },
+    "posts": { "of": "pwr/battery-cell/posts" },
+    "flame-arrester": { "of": "pwr/battery-cell/flame-arrester" },
+    "acid": { "of": "pwr/battery-cell/acid" }
+  }
+}

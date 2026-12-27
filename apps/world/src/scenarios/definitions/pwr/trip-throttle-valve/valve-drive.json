@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "pwr/trip-throttle-valve/valve-drive",
+  "means": "Gear with a small motor. It latches and opens the valve from the control room; it never trips it. A lever changes it over to the hand wheel. Its position switches sit inside it.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Cast iron and steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Drive with its motor" } }
+}

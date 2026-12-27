@@ -1,0 +1,53 @@
+{
+  "form": "definition/1",
+  "name": "harbour/open-motor-boat/propeller",
+  "means": "Three blades, 0.33 m across, turning to the right seen from astern. A rope round it stops the boat: the rescue service's commonest job after a stopped engine.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Aluminium",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 3,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent",
+        "range": 1
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 2700,
+      "unit": "kg/m3",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Engine stopped, the stop cord pulled out, the lever in neutral"],
+      "known": { "class": "assumed", "evidence": "The makers' manuals: nobody puts a hand to a propeller that can turn.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Propeller" } }
+}

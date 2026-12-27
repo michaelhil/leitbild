@@ -1,0 +1,57 @@
+{
+  "form": "definition/1",
+  "name": "harbour/guard-booth",
+  "means": "Where somebody checks who drives in. The arm stops cars until the guard or a card opens it; it stops nobody on foot and nobody who means to break through.",
+  "properties": {
+    "make": { "means": "Make", "is": "Grovberg", "known": { "class": "decided", "evidence": "A fictional make that stands in for the real ones.", "made": "agent" } },
+    "model": {
+      "means": "Model",
+      "is": "VAKT",
+      "known": { "class": "decided", "evidence": "Norwegian for guard. A fictional model that stands in for the real ones.", "made": "agent" }
+    },
+    "not-drawn": {
+      "means": "Left out",
+      "is": ["Desk and chair", "Card reader and intercom", "Rest for the arm's tip", "Lamps on the arm"],
+      "known": { "class": "decided", "evidence": "Too small to be seen from fifty metres; the windows are drawn dark.", "made": "agent" }
+    },
+    "lane-width": {
+      "means": "Width of the lane",
+      "is": 4,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Own: a lorry of 2.55 m with room on both sides.", "made": "agent" }
+    },
+    "booth-length": {
+      "means": "Booth, along the lane",
+      "is": 2.44,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] p. 3: 8 ft; the catalogue has booths of 3 by 5 to 8 by 16 ft.", "made": "agent" }
+    },
+    "booth-width": { "means": "Booth, across the lane", "is": 1.83, "unit": "m", "known": { "class": "document", "evidence": "[1] p. 3: 6 ft", "made": "agent" } },
+    "booth-height": { "means": "Booth, high to under the roof", "is": 2.31, "unit": "m", "known": { "class": "document", "evidence": "[1] p. 4: 91 in", "made": "agent" } },
+    "arm-length": {
+      "means": "Length of the arm",
+      "is": 4.5,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Own: over the whole lane. The barrier is made for lanes of up to 5 m [2].", "made": "agent", "range": 0.2 }
+    },
+    "arm-height": {
+      "means": "Middle of the arm over the road",
+      "is": 0.96,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "Own drawing: the island's kerb and the pivot's 0.81 m over it.", "made": "agent", "range": 0.05 }
+    },
+    "housing-length": { "means": "Barrier housing, along the lane", "is": 315, "unit": "mm", "known": { "class": "document", "evidence": "[2] p. 3", "made": "agent" } },
+    "housing-width": { "means": "Barrier housing, across the lane", "is": 360, "unit": "mm", "known": { "class": "document", "evidence": "[2] p. 3", "made": "agent" } },
+    "housing-height": { "means": "Barrier housing, high", "is": 915, "unit": "mm", "known": { "class": "document", "evidence": "[2] p. 3", "made": "agent" } },
+    "opening-time": { "means": "The arm rises in", "is": 4, "unit": "s", "known": { "class": "document", "evidence": "[2] p. 2", "made": "agent" } }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Guard booth with barrier" } },
+  "contains": {
+    "island": { "of": "harbour/guard-booth/island" },
+    "booth": { "of": "harbour/guard-booth/booth" },
+    "windows": { "of": "harbour/guard-booth/windows" },
+    "roof": { "of": "harbour/guard-booth/roof" },
+    "barrier": { "of": "harbour/guard-booth/barrier" },
+    "arm": { "of": "harbour/guard-booth/arm" }
+  }
+}

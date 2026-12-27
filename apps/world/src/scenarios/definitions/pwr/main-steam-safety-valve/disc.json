@@ -1,0 +1,36 @@
+{
+  "form": "definition/1",
+  "name": "pwr/main-steam-safety-valve/disc",
+  "means": "The lid on the seat. A thin rim warms as fast as the steam and bends tight.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Nickel alloy", "known": { "class": "document", "evidence": "[2] p. 10.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 3.3,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "As drawn, with the nose that stands into the bore. Boiler valve of the same seat and lift; the nuclear valve's parts may weigh up to twice this ([1] p. 21).",
+        "made": "agent",
+        "range": 1
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["spindle"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-refitting": {
+      "means": "Before it goes back",
+      "is": ["Nothing in the nozzle: seen with a lamp by a second person"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Disc" } }
+}

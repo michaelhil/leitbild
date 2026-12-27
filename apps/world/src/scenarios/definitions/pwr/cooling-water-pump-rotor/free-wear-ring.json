@@ -1,0 +1,37 @@
+{
+  "form": "definition/1",
+  "name": "pwr/cooling-water-pump-rotor/free-wear-ring",
+  "means": "Narrows the gap between the impeller's inlet at the free end and the casing. It wears instead of the casing, sits in it with a pin, and slides off over its own end.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Bronze", "known": { "class": "document", "evidence": "[1] p. 8: GZ-CuSn7ZnPb.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 3,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "Bore 240, outside 265, 35 mm wide, scaled from the drawing in [1] p. 13; one at each inlet.",
+        "made": "agent",
+        "range": 1.5
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 8800,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["free-seal-housing"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Free-end wear ring" } }
+}

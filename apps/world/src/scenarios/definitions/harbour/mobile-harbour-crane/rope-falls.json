@@ -1,0 +1,53 @@
+{
+  "form": "definition/1",
+  "name": "harbour/mobile-harbour-crane/rope-falls",
+  "means": "The half of the hoist ropes that leaves the tower's sheaves. They are one set of ropes with those at the boom's head; drawn in two halves that pass each other as the boom moves.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel wire",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 240,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent",
+        "range": 110
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 6220,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "240 kg over the 38.6 l its closed shapes hold: a rope is drawn as a full bar.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "No broken strands, no kinks.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Hoist ropes at the tower" } }
+}

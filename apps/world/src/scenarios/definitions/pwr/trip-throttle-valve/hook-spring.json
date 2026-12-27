@@ -1,0 +1,30 @@
+{
+  "form": "definition/1",
+  "name": "pwr/trip-throttle-valve/hook-spring",
+  "means": "Brings the hook back, so that the lever can catch again.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Spring steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 0.1,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, with its housing, lock nut and plunger.", "made": "agent", "range": 0.05 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["trip-hook"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Spring of the hook" } }
+}

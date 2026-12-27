@@ -1,0 +1,392 @@
+{
+  "form": "definition/1",
+  "name": "railway/electric-regional-train",
+  "means": "Carries people between a city and the towns around it. It takes its current from a wire over the track, and gives some back when it brakes.",
+  "properties": {
+    "make": {
+      "means": "Make",
+      "is": "Grovberg",
+      "known": { "class": "decided", "evidence": "A fictional make and model that stands in for the real ones.", "made": "agent" }
+    },
+    "model": {
+      "means": "Model",
+      "is": "FREM 200",
+      "known": {
+        "class": "decided",
+        "evidence": "Frem is Norwegian for forward. 200 is its top speed in km/h. A fictional make and model that stands in for the real ones.",
+        "made": "agent"
+      }
+    },
+    "drawn": {
+      "means": "What is drawn",
+      "is": "Cars, bogies, doors and windows by the sizes of real ones. Nose, colours and the order of the seats are our own. The driver's desk has its handles, dial, screens and buttons where such trains have them, at sizes of our own. The passengers' rooms have seats, shelves, poles and light in plain shapes. The step under each door is drawn, but it stays in when the doors open. Cables, pipes and what is in the machine rooms are not drawn.",
+      "known": { "class": "decided", "evidence": "What is looked at from outside, from a seat and from the driver's place.", "made": "agent" }
+    },
+    "top-speed": {
+      "means": "Top speed",
+      "is": 200,
+      "unit": "km/h",
+      "known": { "class": "document", "evidence": "[2] Where the line allows it: most lines in Norway do not.", "made": "agent" }
+    },
+    "seats": { "means": "Seats", "is": 240, "unit": "count", "known": { "class": "document", "evidence": "[1] Two and two across.", "made": "agent" } },
+    "folding-seats": {
+      "means": "Of these, seats that fold up at the wall",
+      "is": 28,
+      "unit": "count",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own assumption: they are counted among the 240, and stand where bicycles, prams and wheelchairs go. Whether the real one's 240 count its folding seats, no page says clearly.",
+        "made": "agent"
+      }
+    },
+    "seats-by-car": {
+      "means": "Seats in each car, from the front",
+      "is": ["46 count", "60 count", "42 count", "50 count", "42 count"],
+      "known": { "class": "decided", "evidence": "Own arrangement. Those in the last car are wider apart.", "made": "agent" }
+    },
+    "standing": {
+      "means": "People standing, two on each square metre",
+      "is": 128,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[1] With the seats, 368 people.", "made": "agent" }
+    },
+    "length": { "means": "Length over the couplers", "is": 105.5, "unit": "m", "known": { "class": "document", "evidence": "[1] [2] [3]", "made": "agent" } },
+    "width": { "means": "Width", "is": 3.2, "unit": "m", "known": { "class": "document", "evidence": "[2] As its drawing has it.", "made": "agent" } },
+    "height": {
+      "means": "Height, with what lies on the roof",
+      "is": 4.38,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] The current collector lies within it when it is down.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Weight without people",
+      "is": 218000,
+      "unit": "kg",
+      "known": {
+        "class": "document",
+        "evidence": "[3] An enquiry into an accident states it for the empty train. An enthusiasts' page has 170 t and does not say for which version.",
+        "made": "agent"
+      }
+    },
+    "full-mass": {
+      "means": "Weight with every seat taken and 128 standing",
+      "is": 247000,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "Own sum: 368 people of 80 kg.", "made": "agent" }
+    },
+    "power": {
+      "means": "Power at the wheels, at most",
+      "is": 4500,
+      "unit": "kW",
+      "known": { "class": "document", "evidence": "[1] [2] As much as sixty small cars.", "made": "agent" }
+    },
+    "lasting-power": {
+      "means": "Power it can keep up",
+      "is": 3000,
+      "unit": "kW",
+      "known": { "class": "document", "evidence": "[4] One enthusiasts' page only.", "made": "agent", "range": 500 }
+    },
+    "pull": {
+      "means": "Pull from standing",
+      "is": 240,
+      "unit": "kN",
+      "known": { "class": "document", "evidence": "[1] [2] It holds up to 67 km/h; from there the power sets the limit.", "made": "agent" }
+    },
+    "service-brake": {
+      "means": "Full service brake",
+      "is": 0.9,
+      "unit": "m/s2",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own estimate between a sister's usual stop of 0.75 and its emergency brake of 1.26 [5]; the page leaves this one blank.",
+        "made": "agent",
+        "range": 0.1
+      }
+    },
+    "usual-brake": {
+      "means": "Brake at a usual stop",
+      "is": 0.75,
+      "unit": "m/s2",
+      "known": { "class": "document", "evidence": "[5] A sister of five cars.", "made": "agent" }
+    },
+    "emergency-brake": {
+      "means": "Emergency brake, dry rail",
+      "is": 1.25,
+      "unit": "m/s2",
+      "known": {
+        "class": "document",
+        "evidence": "[5] A sister of five cars: 1.26 at speed. With magnets that grip the rail; that ours has them is our own estimate.",
+        "made": "agent",
+        "range": 0.1
+      }
+    },
+    "brake-build-up": {
+      "means": "Until the service brake holds in full",
+      "is": 4.8,
+      "unit": "s",
+      "known": { "class": "computed", "evidence": "From the 2.4 s that count as lost [5].", "made": "agent" }
+    },
+    "emergency-build-up": {
+      "means": "Until the emergency brake holds in full",
+      "is": 2.8,
+      "unit": "s",
+      "known": { "class": "computed", "evidence": "From the 1.4 s that count as lost [5].", "made": "agent" }
+    },
+    "parking-brake": {
+      "means": "Parking brake holds",
+      "is": 115,
+      "unit": "kN",
+      "known": { "class": "assumed", "evidence": "Own estimate: on the steepest Norwegian lines, with something to spare.", "made": "agent", "range": 20 }
+    },
+    "standing-drag": {
+      "means": "Resistance at any speed",
+      "is": 1.5,
+      "unit": "kN",
+      "known": { "class": "computed", "evidence": "6.5 N for each tonne, as in the published formulas of three trains [6] [7].", "made": "agent", "range": 0.4 }
+    },
+    "rolling-drag": {
+      "means": "Resistance that grows with speed",
+      "is": 0.013,
+      "unit": "kN/(km/h)",
+      "known": { "class": "computed", "evidence": "From the same formulas, by length.", "made": "agent" }
+    },
+    "air-drag": {
+      "means": "Resistance that grows with the square of speed",
+      "is": 0.00039,
+      "unit": "kN/(km/h)2",
+      "known": {
+        "class": "computed",
+        "evidence": "From the same formulas, by length and with a share for nose and tail. 19.7 kN in all at 200 km/h; right to about a quarter.",
+        "made": "agent",
+        "range": 0.0001
+      }
+    },
+    "turning-parts": {
+      "means": "How much heavier it feels when it speeds up, for its turning parts",
+      "is": 1.05,
+      "unit": "1",
+      "known": { "class": "document", "evidence": "[5] A sister of five cars.", "made": "agent", "range": 0.02 }
+    },
+    "driven-weight": {
+      "means": "Of the weight, on the six driven axles",
+      "is": 98000,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "Own estimate: 16.3 t on a driven axle and 15.0 on another.", "made": "agent", "range": 6000 }
+    },
+    "jerk": {
+      "means": "How quickly the pull comes",
+      "is": 0.6,
+      "unit": "m/s3",
+      "known": { "class": "assumed", "evidence": "Own estimate: people who stand keep their footing.", "made": "agent", "range": 0.2 }
+    },
+    "gear-ratio": {
+      "means": "Turns of a motor for one of its wheels",
+      "is": 4.5,
+      "unit": "1",
+      "known": {
+        "class": "computed",
+        "evidence": "Own sum: motors of this kind turn 5,200 times a minute at most, the wheel 1,153 times at top speed.",
+        "made": "agent",
+        "range": 0.2
+      }
+    },
+    "gear-teeth": {
+      "means": "Teeth on the motor's wheel of the gear",
+      "is": 20,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own estimate. No page gives them.", "made": "agent", "range": 5 }
+    },
+    "motor-poles": {
+      "means": "Poles of a motor",
+      "is": 4,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own estimate: it fits the speed at which motors of this kind give their power.", "made": "agent" }
+    },
+    "switching": {
+      "means": "How often the current of the motors is switched",
+      "is": 2000,
+      "unit": "Hz",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own estimate: sisters abroad switch so often and start nearly without a sound. No page says it of the Norwegian ones.",
+        "made": "agent",
+        "range": 500
+      }
+    },
+    "line-voltage": {
+      "means": "Voltage of the wire",
+      "is": 15,
+      "unit": "kV",
+      "known": { "class": "document", "evidence": "[1] At 16.7 Hz, as in Norway, Sweden and Germany.", "made": "agent" }
+    },
+    "other-power": {
+      "means": "Heating, air and light",
+      "is": 150,
+      "unit": "kW",
+      "known": { "class": "computed", "evidence": "From a longer train's 230 kW [7], by length.", "made": "agent", "range": 50 }
+    },
+    "cars": { "means": "Cars", "is": 5, "unit": "count", "known": { "class": "document", "evidence": "[1] The type has five.", "made": "agent" } },
+    "end-car": {
+      "means": "An end car, from the coupler's face",
+      "is": 22.05,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "Measured on a sister's published side view [2], set to the whole length.", "made": "agent", "range": 0.05 }
+    },
+    "middle-car": {
+      "means": "Cars 2 and 3, each",
+      "is": 20.825,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "From the same side view [2].", "made": "agent", "range": 0.05 }
+    },
+    "short-car": { "means": "Car 4", "is": 17.5, "unit": "m", "known": { "class": "document", "evidence": "[8] A middle car of the family.", "made": "agent" } },
+    "gap": {
+      "means": "Between two cars over a shared bogie",
+      "is": 0.5,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "From the same side view [2].", "made": "agent", "range": 0.02 }
+    },
+    "wide-gap": {
+      "means": "Between cars 2 and 3",
+      "is": 0.75,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "From the same side view [2].", "made": "agent", "range": 0.02 }
+    },
+    "bogie-places": {
+      "means": "Middles of the bogies, from the front coupler",
+      "is": ["5.5 m", "22.3 m", "40.6 m", "46.9 m", "65.2 m", "83.2 m", "100 m"],
+      "known": { "class": "computed", "evidence": "From the same side view [2], made alike from both ends.", "made": "agent", "range": 0.1 }
+    },
+    "driven-bogies": {
+      "means": "Bogies with motors: the first, the fourth and the last",
+      "is": 3,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[3] The enquiry's drawing of the train.", "made": "agent" }
+    },
+    "driven-wheelbase": {
+      "means": "Between the axles of a driven bogie",
+      "is": 2.5,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] As its sheet has it.", "made": "agent" }
+    },
+    "other-wheelbase": {
+      "means": "Between the axles of the others",
+      "is": 2.75,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] As its sheet has it.", "made": "agent" }
+    },
+    "wheel": { "means": "Wheel across, new", "is": 0.92, "unit": "m", "known": { "class": "document", "evidence": "[1] [2] Worn, about 0.85.", "made": "agent" } },
+    "gauge": { "means": "Between the rails", "is": 1.435, "unit": "m", "known": { "class": "assumed", "evidence": "The usual gauge in Norway.", "made": "agent" } },
+    "tightest-curve": {
+      "means": "Tightest curve, radius",
+      "is": 125,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Own estimate. A newer Norwegian train of the kind takes 100 m [9].", "made": "agent", "range": 25 }
+    },
+    "s-curve": {
+      "means": "Tightest S-curve, radius: left and at once right, as over the points of a station",
+      "is": 190,
+      "unit": "m",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own estimate: the curve of small points in stations. A newer Norwegian train of the kind takes 150 m [9].",
+        "made": "agent",
+        "range": 40
+      }
+    },
+    "machine-rooms": {
+      "means": "Machine rooms",
+      "is": "Cars 1, 3 and 5, on both sides of a passage. They make the current of the wire fit for the motors; the low floor leaves no room for it underneath.",
+      "known": { "class": "document", "evidence": "[2] Closed rooms inside, by its plan.", "made": "agent" }
+    },
+    "gangways": {
+      "means": "Between the cars",
+      "is": "Two sleeves between two cars that reach into each other: people walk through, and the cars turn against each other in a curve.",
+      "known": { "class": "decided", "evidence": "Own drawing. Real ones have bellows.", "made": "agent" }
+    },
+    "coupler": {
+      "means": "Couplers",
+      "is": "One at each end, joins two trains by itself when they touch: steel, air and wires in one.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "doors": {
+      "means": "Doors on each side",
+      "is": 10,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[3] Its drawing numbers them 1 to 20. Another page has nine for one version [1].", "made": "agent" }
+    },
+    "door-places": {
+      "means": "Middles of the doors, from the front coupler",
+      "is": ["10.2 m", "18.45 m", "26.35 m", "36.25 m", "51.25 m", "61.15 m", "69.25 m", "79.15 m", "87.05 m", "95.3 m"],
+      "known": { "class": "computed", "evidence": "From the same side view [2].", "made": "agent", "range": 0.2 }
+    },
+    "door-width": { "means": "A door, clear", "is": 1.3, "unit": "m", "known": { "class": "document", "evidence": "[2] As its sheet has it.", "made": "agent" } },
+    "door-time": {
+      "means": "A door opens in",
+      "is": 3,
+      "unit": "s",
+      "known": { "class": "assumed", "evidence": "Own estimate. The step comes out first.", "made": "agent", "range": 1 }
+    },
+    "low-floor": { "means": "Floor at the doors, above the rail", "is": 0.8, "unit": "m", "known": { "class": "document", "evidence": "[1] [2]", "made": "agent" } },
+    "high-floor": { "means": "Floor over the bogies, above the rail", "is": 1.18, "unit": "m", "known": { "class": "document", "evidence": "[1] [2]", "made": "agent" } },
+    "door-step": {
+      "means": "Step that comes out, above the rail",
+      "is": 0.55,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[10] Norwegian platforms are 0.76 m when new, and many are lower.", "made": "agent" }
+    },
+    "drivers-place": {
+      "means": "Driver's place",
+      "is": "One main handle for the right hand: forward to pull, back to brake. The air brake is on the left, the speed straight ahead, and under the foot a pedal that stops the train if nobody presses it. The same at both ends.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "eye-height": {
+      "means": "Driver's eye above the rail",
+      "is": 2.45,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "Own sum: the cab's floor at 1.18 m and 1.27 m to the eye of one who sits.", "made": "agent", "range": 0.1 }
+    },
+    "first-sight": {
+      "means": "The nearest place on the track the driver sees, ahead of the nose",
+      "is": 8,
+      "unit": "m",
+      "limits": [0, 15],
+      "known": { "class": "decided", "evidence": "The European rule asks for 15 m at most [11].", "made": "agent", "range": 1 }
+    },
+    "mass-beside-parts": {
+      "means": "Not among the parts: toilets, a lift for wheelchairs, water, sand",
+      "is": 1000,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "What is left of the weight.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Electric regional train" } },
+  "contains": {
+    "car-1": { "of": "railway/electric-regional-train/end-car", "parameters": { "label": "Car 1" } },
+    "car-2": { "of": "railway/electric-regional-train/toilet-car", "parameters": { "label": "Car 2" } },
+    "car-3": { "of": "railway/electric-regional-train/wheelchair-car", "parameters": { "label": "Car 3" } },
+    "car-4": { "of": "railway/electric-regional-train/short-car", "parameters": { "label": "Car 4" } },
+    "car-5": { "of": "railway/electric-regional-train/end-car", "parameters": { "label": "Car 5" } },
+    "car-1-doors": { "of": "railway/electric-regional-train/doors", "parameters": { "label": "Doors of car 1" } },
+    "car-2-doors": { "of": "railway/electric-regional-train/doors", "parameters": { "label": "Doors of car 2" } },
+    "car-3-doors": { "of": "railway/electric-regional-train/doors", "parameters": { "label": "Doors of car 3" } },
+    "car-4-doors": { "of": "railway/electric-regional-train/doors", "parameters": { "label": "Doors of car 4" } },
+    "car-5-doors": { "of": "railway/electric-regional-train/doors", "parameters": { "label": "Doors of car 5" } },
+    "bogie-1": { "of": "railway/electric-regional-train/driven-bogie", "parameters": { "label": "Bogie 1" } },
+    "bogie-2": { "of": "railway/electric-regional-train/bogie", "parameters": { "label": "Bogie 2" } },
+    "bogie-3": { "of": "railway/electric-regional-train/bogie", "parameters": { "label": "Bogie 3" } },
+    "bogie-4": { "of": "railway/electric-regional-train/driven-bogie", "parameters": { "label": "Bogie 4" } },
+    "bogie-5": { "of": "railway/electric-regional-train/bogie", "parameters": { "label": "Bogie 5" } },
+    "bogie-6": { "of": "railway/electric-regional-train/bogie", "parameters": { "label": "Bogie 6" } },
+    "bogie-7": { "of": "railway/electric-regional-train/driven-bogie", "parameters": { "label": "Bogie 7" } },
+    "car-2-current-collector": { "of": "railway/electric-regional-train/current-collector", "parameters": { "label": "Current collector of car 2" } },
+    "car-4-current-collector": { "of": "railway/electric-regional-train/current-collector", "parameters": { "label": "Current collector of car 4" } }
+  }
+}

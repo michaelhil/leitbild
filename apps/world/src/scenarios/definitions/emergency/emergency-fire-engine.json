@@ -1,0 +1,291 @@
+{
+  "form": "definition/1",
+  "name": "emergency/emergency-fire-engine",
+  "means": "Brings a crew and the first water to a fire or an accident. At the scene its engine drives a pump: water from its own tank for the first minutes, then from a hydrant.",
+  "properties": {
+    "make": {
+      "means": "Make",
+      "is": "Grovberg",
+      "known": { "class": "decided", "evidence": "A fictional make and model that stands in for the real ones.", "made": "agent" }
+    },
+    "model": {
+      "means": "Model",
+      "is": "LIV-180",
+      "known": {
+        "class": "decided",
+        "evidence": "Liv is a Norwegian name and means life. 180 is the weight it may have on the road, 18.0 t. A fictional make and model that stands in for the real ones.",
+        "made": "agent"
+      }
+    },
+    "drawn": {
+      "means": "What is drawn",
+      "is": "Outline, axles, doors, shutters and lights by pictures of a real one. The marking is general: it is no real fire service's. The equipment behind the shutters, pipes and cables are not drawn.",
+      "known": { "class": "decided", "evidence": "What is looked at from outside and from the driver's seat.", "made": "agent" }
+    },
+    "water": {
+      "means": "Water in the tank",
+      "is": 3000,
+      "unit": "l",
+      "known": { "class": "document", "evidence": "[1] As on most Norwegian crew fire engines of the last years [2] [3].", "made": "agent" }
+    },
+    "pump-flow": {
+      "means": "Pump, at most, at 10 bar",
+      "is": 3500,
+      "unit": "l/min",
+      "known": { "class": "document", "evidence": "[1] It also gives 400 l/min at 40 bar for the hose reel.", "made": "agent" }
+    },
+    "crew": {
+      "means": "Crew",
+      "is": 4,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[4] The Norwegian rule for a first crew: one leader and three more, one of them the driver.", "made": "agent" }
+    },
+    "seats": { "means": "Seats", "is": 5, "unit": "count", "known": { "class": "document", "evidence": "[1] Two in front, three behind.", "made": "agent" } },
+    "gross-limit": {
+      "means": "Highest weight on the road",
+      "is": 18000,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[5] A sister vehicle on the same chassis.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Weight ready to go, without water and crew",
+      "is": 13200,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "Own sum: chassis with crew cab 8.2 t, body and tank 2.6, pump and reel 0.5, equipment 1.9. An older one of the kind was sold with 12,660 kg [6].",
+        "made": "agent",
+        "range": 800
+      }
+    },
+    "length": {
+      "means": "Length",
+      "is": 8.3,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "Measured on the maker's square picture from the side [1], set to the wheelbase. A sister vehicle has 8.30 m [5].",
+        "made": "agent",
+        "range": 0.1
+      }
+    },
+    "width": {
+      "means": "Width without mirrors",
+      "is": 2.55,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[5] And the most the road allows.", "made": "agent" }
+    },
+    "height": {
+      "means": "Height, with what lies on the roof",
+      "is": 3.15,
+      "unit": "m",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own estimate from the picture [1]: the cab's roof at 2.92 m, blue lights and ladders above it.",
+        "made": "agent",
+        "range": 0.1
+      }
+    },
+    "turning-circle": {
+      "means": "Turning circle between kerbs",
+      "is": 16,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "Own sum from the wheelbase and an outer front wheel that turns by 35 degrees.", "made": "agent", "range": 0.8 }
+    },
+    "top-speed": {
+      "means": "Top speed",
+      "is": 110,
+      "unit": "km/h",
+      "known": { "class": "assumed", "evidence": "Own estimate. No page states it.", "made": "agent", "range": 10 }
+    },
+    "power": { "means": "Engine power", "is": 309, "unit": "kW", "known": { "class": "document", "evidence": "[1] 420 hp.", "made": "agent" } },
+    "retarder": {
+      "means": "Retarder and engine brake together, at most",
+      "is": 300,
+      "unit": "kW",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own estimate for a retarder in the gearbox. That it has one is known of another vehicle of the kind [7].",
+        "made": "agent",
+        "range": 80
+      }
+    },
+    "wheelbase": {
+      "means": "Between the axles",
+      "is": 4.5,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "From the same picture [1]: 4.46 to 4.50. The sister vehicle has 4.50 [5].", "made": "agent", "range": 0.05 }
+    },
+    "front-overhang": {
+      "means": "From the front axle to the bumper",
+      "is": 1.48,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "From the same picture [1]. The box for a winch, which many have before the bumper, is not drawn.",
+        "made": "agent",
+        "range": 0.1
+      }
+    },
+    "rear-overhang": {
+      "means": "From the rear axle to the end",
+      "is": 2.32,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "From the same picture [1].", "made": "agent", "range": 0.05 }
+    },
+    "front-axle-load": {
+      "means": "Of the weight without water and crew, on the front axle",
+      "is": 5900,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "Own sum of the parts and where they stand.", "made": "agent", "range": 500 }
+    },
+    "front-axle-limit": {
+      "means": "Front axle, at most",
+      "is": 8000,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "Own estimate: usual for this chassis.", "made": "agent" }
+    },
+    "rear-axle-limit": {
+      "means": "Rear axle, at most on the road",
+      "is": 11500,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[8] The rule for a driven axle.", "made": "agent" }
+    },
+    "tank-middle": {
+      "means": "Middle of the water, ahead of the rear axle",
+      "is": 1.1,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Own estimate: the tank stands ahead of the rear axle, between the lockers.", "made": "agent", "range": 0.2 }
+    },
+    "track": {
+      "means": "Between the front wheels, middle to middle",
+      "is": 2.1,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Own estimate: wide single tyres within 2.50 m.", "made": "agent", "range": 0.03 }
+    },
+    "rear-track": {
+      "means": "Between the twin wheels, middle to middle",
+      "is": 1.84,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Own estimate: usual for twin wheels within 2.50 m.", "made": "agent", "range": 0.03 }
+    },
+    "tyre-width": {
+      "means": "Width of a front tyre",
+      "is": 0.385,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] 385/55 R22.5 in front and 315/70 R22.5 at the back, read on the tyres in the pictures.", "made": "agent" }
+    },
+    "tyre-radius": {
+      "means": "Middle of a wheel to the tread, not loaded",
+      "is": 0.5,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "0.498 m in front and 0.506 at the back by their sizes; drawn alike.", "made": "agent", "range": 0.01 }
+    },
+    "axle-height": {
+      "means": "Middle of the wheels above the ground",
+      "is": 0.475,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Own estimate: the loaded tyre gives some 25 mm.", "made": "agent", "range": 0.01 }
+    },
+    "eye-height": {
+      "means": "Driver's eye above the ground",
+      "is": 2.4,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Own estimate: the cab's floor at 1.24 m and 1.16 m to the eye.", "made": "agent", "range": 0.1 }
+    },
+    "reel-flow": {
+      "means": "Hose reel, high pressure",
+      "is": 150,
+      "unit": "l/min",
+      "limits": [100, 200],
+      "known": { "class": "decided", "evidence": "[9] Reels of this kind give 100 to 200.", "made": "agent" }
+    },
+    "nozzle-flow": {
+      "means": "One nozzle on a 38 mm hose",
+      "is": 230,
+      "unit": "l/min",
+      "limits": [75, 300],
+      "known": { "class": "decided", "evidence": "[9] A step of the usual nozzles. A crew should be able to reach 200 to 300.", "made": "agent" }
+    },
+    "hydrant-flow": {
+      "means": "What a hydrant gives",
+      "is": 1200,
+      "unit": "l/min",
+      "limits": [1200, 3000],
+      "known": { "class": "document", "evidence": "[10] The least the Norwegian guidance asks for among small houses; 3,000 in towns.", "made": "agent" }
+    },
+    "mass-beside-parts": {
+      "means": "Not among the parts: equipment, fuel, oil",
+      "is": 2240,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "What is left of the weight: 1,900 kg of equipment (hoses, breathing sets and tools) and 340 of fuel and oil.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Fire engine" },
+    "direction": { "means": "Direction: forward, neutral, reverse.", "sort": "text", "one of": ["forward", "neutral", "reverse"] },
+    "parking-brake": { "means": "Parking brake: on, off.", "sort": "text", "one of": ["on", "off"] },
+    "blue": { "means": "Blue lights: off, on, siren (With siren).", "sort": "text", "one of": ["off", "on", "siren"] },
+    "pump": { "means": "Pump: off, on (Runs), one (One nozzle), two (Two nozzles).", "sort": "text", "one of": ["off", "on", "one", "two"] },
+    "crew as set": { "means": "Crew: out (At work), aboard (On board).", "sort": "text", "one of": ["out", "aboard"] },
+    "supply": { "means": "Water from: hydrant (A hydrant), tank (The tank).", "sort": "text", "one of": ["hydrant", "tank"] }
+  },
+  "variables": {
+    "speed": { "means": "Speed", "sort": "number", "unit": "km/h" },
+    "stops": { "means": "Stops in, at best", "sort": "number", "unit": "m" },
+    "water now": { "means": "Water in the tank", "sort": "number", "unit": "l" },
+    "minutes": { "means": "Water lasts, nozzles open", "sort": "number", "unit": "min" },
+    "gives": { "means": "To the hoses", "sort": "number", "unit": "l/min" },
+    "fills": { "means": "From the hydrant", "sort": "number", "unit": "l/min" },
+    "gross": { "means": "Whole vehicle", "sort": "number", "unit": "t" },
+    "lean": { "means": "Lean to the side", "sort": "number", "unit": "deg" },
+    "danger": { "means": "Of what makes it fall over", "sort": "number", "unit": "1" },
+    "touches": { "means": "Touched something", "sort": "number", "unit": "count" },
+    "gear": { "means": "Direction, below nought in reverse", "sort": "number", "unit": "1" },
+    "leaned": { "means": "Lean on the springs", "sort": "number", "unit": "deg" },
+    "hatch": { "means": "Rear hatch", "sort": "number", "unit": "deg" },
+    "wheel-left": { "means": "Left wheels, in turn", "sort": "number" },
+    "wheel-right": { "means": "Right wheels, in turn", "sort": "number" },
+    "beat": { "means": "Cylinders that fire in a second", "sort": "number", "unit": "Hz" },
+    "effort": { "means": "How hard the engine works, of what it can", "sort": "number", "unit": "1" },
+    "slip": { "means": "Tyres run on the ground", "sort": "number", "unit": "m/s" },
+    "steer": { "means": "Steering wheel", "sort": "number", "unit": "1" },
+    "throttle": { "means": "Accelerator", "sort": "number", "unit": "1" },
+    "brake": { "means": "Brake", "sort": "number", "unit": "1" },
+    "horn": { "means": "Horn", "sort": "number", "unit": "1" },
+    "go": { "means": "Go", "sort": "number", "unit": "1" },
+    "turn": { "means": "Turn", "sort": "number", "unit": "1" }
+  },
+  "actions": {
+    "move the levers": {
+      "means": "Holds each lever that is named where it is said, until it is said again.",
+      "with": {
+        "steer": { "means": "Steering wheel: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] },
+        "throttle": { "means": "Accelerator: 0 is let go, 1 is Down.", "sort": "number", "limits": [0, 1] },
+        "brake": { "means": "Brake: 0 is let go, 1 is Down.", "sort": "number", "limits": [0, 1] },
+        "horn": { "means": "Horn: 0 is let go, 1 is On.", "sort": "number", "limits": [0, 1] },
+        "go": { "means": "Go: -1 is Back, 1 is Forward.", "sort": "number", "limits": [-1, 1] },
+        "turn": { "means": "Turn: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] }
+      }
+    }
+  },
+  "contains": {
+    "cab": { "of": "emergency/emergency-fire-engine/cab" },
+    "body": { "of": "emergency/emergency-fire-engine/body" },
+    "water-tank": { "of": "emergency/emergency-fire-engine/water-tank" },
+    "pump": { "of": "emergency/emergency-fire-engine/pump" },
+    "hose-reel": { "of": "emergency/emergency-fire-engine/hose-reel" },
+    "rear-hatch": { "of": "emergency/emergency-fire-engine/rear-hatch" },
+    "roof-ladder": { "of": "emergency/emergency-fire-engine/roof-ladder" },
+    "blue-light-bar": { "of": "emergency/emergency-fire-engine/blue-light-bar" },
+    "frame": { "of": "emergency/emergency-fire-engine/frame" },
+    "engine": { "of": "emergency/emergency-fire-engine/engine" },
+    "front-axle": { "of": "emergency/emergency-fire-engine/front-axle" },
+    "rear-axle": { "of": "emergency/emergency-fire-engine/rear-axle" },
+    "wheel": { "of": "emergency/emergency-fire-engine/wheel" }
+  }
+}

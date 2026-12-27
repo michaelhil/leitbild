@@ -1,0 +1,33 @@
+{
+  "form": "definition/1",
+  "name": "harbour/open-motor-boat/outboard",
+  "means": "Engine, gear and propeller in one unit that hangs on the transom. It pushes, steers by turning as a whole, and tilts up out of the water. It comes off the transom as one piece.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Aluminium, steel, plastic",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "mass": { "means": "Mass", "is": 180, "unit": "kg", "known": { "class": "assumed", "evidence": "Its five parts together; the fact engine-mass.", "made": "agent" } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Battery cables, fuel line, steering line and control cables off the engine", "A sling on the lifting eye under the cowl: it weighs 180 kg"],
+      "known": { "class": "assumed", "evidence": "The makers' manuals name the lifting eye; the order is the trade's.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Outboard engine" } }
+}

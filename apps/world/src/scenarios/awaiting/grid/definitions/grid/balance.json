@@ -1,0 +1,16 @@
+{
+  "form": "definition/1",
+  "name": "grid/balance",
+  "means": "The balance of a grid as a whole.",
+  "variables": {
+    "frequency": { "means": "Frequency of its largest island by load.", "sort": "number", "unit": "Hz" },
+    "lowest-frequency": { "means": "Frequency of the island where it is lowest.", "sort": "number", "unit": "Hz" },
+    "generation": { "means": "What is generated.", "sort": "number", "unit": "MW" },
+    "demand": { "means": "What is asked for.", "sort": "number", "unit": "MW" },
+    "not-served": { "means": "What is asked for and not served.", "sort": "number", "unit": "MW" },
+    "reserve": { "means": "What could still be generated.", "sort": "number", "unit": "MW" },
+    "highest-loading": { "means": "How far the branch that is loaded most is loaded.", "sort": "number", "unit": "%" },
+    "islands": { "means": "Islands that have power.", "sort": "number", "unit": "count" },
+    "alarms": { "means": "Alarms that hold.", "sort": "number", "unit": "count" }
+  }
+}

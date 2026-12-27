@@ -1,0 +1,21 @@
+{
+  "form": "definition/1",
+  "name": "lead/live-steam-feedwater-heater/partition",
+  "means": "Makes the water go through the tubes and not straight from one pipe to the other. It only has to stand the pressure that the tubes cost, less than half a bar.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 115,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent", "range": 25 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Wall between cold and hot water" } }
+}

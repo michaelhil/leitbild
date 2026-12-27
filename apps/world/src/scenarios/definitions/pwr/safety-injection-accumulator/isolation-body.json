@@ -1,0 +1,20 @@
+{
+  "form": "definition/1",
+  "name": "pwr/safety-injection-accumulator/isolation-body",
+  "means": "The one valve in this line that people move. It stands open all year, and is shut when the plant is taken down on purpose: otherwise the tank would empty itself into it.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Cast stainless steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 1130, "unit": "kg", "known": { "class": "computed", "evidence": "From the sizes drawn.", "made": "agent", "range": 200 } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Isolation valve, body" } }
+}

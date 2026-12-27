@@ -1,0 +1,25 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-shutdown-rods/heavy-motor",
+  "means": "Turns the screw slowly, in cool air. The sensor on top counts its turns: that tells where the magnet is, and nothing about the rod. The box beside it takes the cables of magnet and motor.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel housing, copper winding",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 35,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own, the cable box counted as hollow.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Motor with position sensor" } }
+}

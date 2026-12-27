@@ -1,0 +1,81 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-plant-control-building",
+  "means": "Holds the one control room from which all six units of LFR-01 are run, and the people who belong to it: shift manager, technical support, offices.",
+  "properties": {
+    "how-it-works": {
+      "means": "How six units are run from one room",
+      "is": "Six units look alike, so everything keeps one order: unit 1 on the left, unit 6 on the right, on the wall as at the desks. Three operators have two units each. A fourth keeps the grid and the shared systems, and takes over the healthy unit when the other unit of a pair is in trouble. A supervisor sits behind them.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "two-units": {
+      "means": "Why two units each",
+      "is": "Two units for each operator is our choice. Published cases run from two to twelve.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "gallery": {
+      "means": "Visitors",
+      "is": "Visitors look into the control room from a gallery one floor up, behind glass, and disturb nobody.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "backup": {
+      "means": "If the room must be left",
+      "is": "If the control room must be left, the units are watched from a second, smaller room in another building. It is not drawn yet.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "screens": {
+      "means": "What the screens show",
+      "is": "The screens are dark until a simulation is started on them. One unit of LFR-01 is simulated, so the screens of the other five stay dark.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "limits": {
+      "means": "What was not worked out",
+      "is": "All sizes are our own choice, for a drawing that fits together. No wall was calculated for strength, earthquake or fire.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "length": {
+      "means": "Length, west to east",
+      "is": 40,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Own: the control room in the middle, with technical support and offices beside it.", "made": "agent", "range": 1 }
+    },
+    "width": {
+      "means": "Width, south to north",
+      "is": 30,
+      "unit": "m",
+      "known": {
+        "class": "decided",
+        "evidence": "Own: a corridor and rooms, the control room, the display computers, one behind the other.",
+        "made": "agent",
+        "range": 1
+      }
+    },
+    "height": {
+      "means": "Height over the ground",
+      "is": 15.4,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "Floors and roof added up.", "made": "agent", "range": 0.5 }
+    },
+    "floors": { "means": "Floors, one of them under the ground", "is": 4, "unit": "count", "known": { "class": "decided", "evidence": "Own.", "made": "agent" } },
+    "room-width": {
+      "means": "Control room, wide",
+      "is": 14,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Own: three desks side by side and a way past them.", "made": "agent", "range": 0.2 }
+    },
+    "room-depth": {
+      "means": "Control room, deep",
+      "is": 14.3,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Own: 7 m from the front desks to the displays, and a second row behind.", "made": "agent", "range": 0.2 }
+    },
+    "room-up": {
+      "means": "Floor of the control room over the ground",
+      "is": 5,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Own: above water, and above the entrance.", "made": "agent" }
+    },
+    "units": { "means": "Units run from the room", "is": 6, "unit": "count", "known": { "class": "decided", "evidence": "Own: LFR-01 has six.", "made": "agent" } }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Control building of a station with six units" } }
+}

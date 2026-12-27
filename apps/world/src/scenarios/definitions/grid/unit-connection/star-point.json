@@ -1,0 +1,7 @@
+{
+  "form": "definition/1",
+  "name": "grid/unit-connection/star-point",
+  "means": "Joins the far ends of the three high-voltage windings and leads them to earth at one place.",
+  "of": "machine/machine-part",
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Star point" } }
+}

@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "harbour/container-feeder-ship/lamp-side-port",
+  "means": "Red, seen from ahead to a little abaft the port beam. Who sees red sees her port side and, crossing, gives way. On this type it stands on the bridge wing, 20.1 m above the main deck: that is above the rule's limit of three quarters of the forward masthead light's height, 11.6 m, as on many ships with the house aft. From ahead, red and green show above the forward white light, not below it.",
+  "of": "machine/machine-part",
+  "properties": {
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own judgement, where no source is named.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Sidelight, port" } }
+}

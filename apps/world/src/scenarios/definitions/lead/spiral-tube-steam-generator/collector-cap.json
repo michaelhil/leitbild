@@ -1,0 +1,44 @@
+{
+  "form": "definition/1",
+  "name": "lead/spiral-tube-steam-generator/collector-cap",
+  "means": "Closes the collector above the steam pipe. In service it stands under 165 bar and 530 °C, under insulation that is not drawn. It comes off only inside a chamber full of argon.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Heat-resistant steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 17,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent", "range": 3 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "holds-pressure": {
+      "means": "Holds back pressure until that is let off",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": [
+        "Two feedwater valves and two steam valves shut, locked and proved",
+        "Argon in the tubes, above the pressure of the lead",
+        "Argon chamber tight over the cap of the collector"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-refitting": {
+      "means": "Before it goes back",
+      "is": ["Ten holes and the feed pipe plugged, both ends tight under argon", "Tools and plugs counted, none missing"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Cap of the steam collector" } }
+}

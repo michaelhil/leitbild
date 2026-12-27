@@ -1,0 +1,67 @@
+{
+  "form": "definition/1",
+  "name": "pwr/auxiliary-building",
+  "means": "Holds what has to work after an accident and does not have to be inside the containment: the control room, the batteries, the valves that shut the steam pipes. The used fuel cools down in its pool.",
+  "properties": {
+    "limits": {
+      "means": "Our own, no real plant",
+      "is": "A fictional building. Its levels and the list of its rooms follow published figures; the plan is our own choice. It is no drawing of a real plant, and nothing was calculated for strength, shielding, earthquake or fire.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "length": {
+      "means": "Length from south to north",
+      "is": 76,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[4] the base slab under this building and the containment is 76 by 49 m.", "made": "agent", "range": 2 }
+    },
+    "width-south": {
+      "means": "Width of the south part",
+      "is": 28,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[3] 91 feet from outside to outside.", "made": "agent", "range": 1 }
+    },
+    "roof-south": { "means": "Roof of the south part", "is": 24.4, "unit": "m", "known": { "class": "document", "evidence": "[2] level 180 feet.", "made": "agent" } },
+    "roof-east": { "means": "Roof of the east part", "is": 18.4, "unit": "m", "known": { "class": "document", "evidence": "[2] level 160 feet 6 inches.", "made": "agent" } },
+    "roof-north": { "means": "Roof of the north part", "is": 16.2, "unit": "m", "known": { "class": "document", "evidence": "[2] level 153 feet.", "made": "agent" } },
+    "floor-1": { "means": "Battery floor", "is": -10.2, "unit": "m", "known": { "class": "document", "evidence": "[2] level 66 feet 6 inches.", "made": "agent" } },
+    "floor-2": { "means": "Switchgear floor", "is": -5.3, "unit": "m", "known": { "class": "document", "evidence": "[2] level 82 feet 6 inches.", "made": "agent" } },
+    "floor-3": { "means": "Ground floor", "is": 0, "unit": "m", "known": { "class": "document", "evidence": "[2] level 100 feet.", "made": "agent" } },
+    "floor-4": {
+      "means": "Floor of the control room",
+      "is": 5.33,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] level 117 feet 6 inches.", "made": "agent" }
+    },
+    "floor-5": { "means": "Fuel floor", "is": 10.7, "unit": "m", "known": { "class": "document", "evidence": "[2] level 135 feet 3 inches.", "made": "agent" } },
+    "control-volume": { "means": "Air of the control rooms", "is": 1011, "unit": "m3", "known": { "class": "document", "evidence": "[1] 35,700 cubic feet.", "made": "agent" } },
+    "control-area": {
+      "means": "Floor of the control rooms",
+      "is": 228,
+      "unit": "m2",
+      "known": { "class": "computed", "evidence": "Out of the drawn plan, which is our own; the published volume makes about 211 m2.", "made": "agent", "range": 15 }
+    },
+    "control-people": {
+      "means": "People who can stay three days on bottled air",
+      "is": 11,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[1] air for at most 11 people over 72 hours.", "made": "agent" }
+    },
+    "battery-rooms": {
+      "means": "Battery rooms, one for each division",
+      "is": 4,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[2] one for each division.", "made": "agent" }
+    },
+    "pool-depth": { "means": "Depth of the fuel pool", "is": 12.95, "unit": "m", "known": { "class": "document", "evidence": "[5] 42 feet 6 inches.", "made": "agent" } },
+    "control-plan": { "means": "Length and width of the main control room", "sort": "number", "unit": "m" }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Auxiliary building with the control room" } },
+  "contains": {
+    "storey-1": { "of": "pwr/auxiliary-building/floor-1", "parameters": { "label": "Batteries" } },
+    "storey-2": { "of": "pwr/auxiliary-building/floor-2", "parameters": { "label": "Switchgear of the batteries" } },
+    "storey-3": { "of": "pwr/auxiliary-building/floor-3", "parameters": { "label": "Ground floor with the remote shutdown room" } },
+    "storey-4": { "of": "pwr/auxiliary-building/floor-4", "parameters": { "label": "Control room and steam valve rooms" } },
+    "storey-5": { "of": "pwr/auxiliary-building/floor-5", "parameters": { "label": "Fuel floor" } },
+    "roof": { "of": "pwr/auxiliary-building/roof" }
+  }
+}

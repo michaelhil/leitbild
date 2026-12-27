@@ -1,0 +1,48 @@
+{
+  "form": "definition/1",
+  "name": "emergency/emergency-fire-engine/body",
+  "means": "Lockers with three shutters on each side for hoses, breathing sets and tools; the tank and the pump stand inside it. Shut before it drives off.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Aluminium",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 2500,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "With shutters, shelves and the steps.", "made": "agent", "range": 400 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 837,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "2,500 kg over the 2.99 m³ its shapes hold: the box on the roof is drawn solid.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Shutters shut and locked, equipment fast.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Body" } }
+}

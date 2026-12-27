@@ -1,0 +1,37 @@
+{
+  "form": "definition/1",
+  "name": "pwr/vital-battery/cover-at-cell",
+  "means": "Keeps tools and hands off the live posts and bars of the back row. Clear, so that the joints can be looked at.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Clear plastic that does not burn on", "known": { "class": "document", "evidence": "[6] p. 13.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 6,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "A sheet of 3 mm, 3.7 m long, with its two rims bent down; its sizes are assumed.", "made": "agent", "range": 2 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1200,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "leaves-open": {
+      "means": "Leaves an opening when it is out",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Gear against shock, arc flash and acid on; insulated tools laid out"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Cover over the row of the cell" } }
+}

@@ -1,0 +1,19 @@
+{
+  "form": "definition/1",
+  "name": "emergency/emergency-ambulance/side-door",
+  "means": "The way in for the crew, on the side away from the traffic. It slides back; the bags stand just inside.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Painted sheet steel and glass",
+      "known": { "class": "assumed", "evidence": "Own judgement, read from no source. A density is the mean of a thing as drawn, with the air in it.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own judgement, read from no source. A density is the mean of a thing as drawn, with the air in it.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Side door" } }
+}

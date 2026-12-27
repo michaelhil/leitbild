@@ -1,0 +1,26 @@
+{
+  "form": "definition/1",
+  "name": "pwr/service-water-strainer/body",
+  "means": "Stays on the pipes. A slanting wall inside sends the dirty water up into the screen and gathers the clean water round it. In the middle a cup takes the lower end of the arm's hollow shaft, closed round it by a bearing housing, and leads the rinsing water out to its flange.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Carbon steel, welded, painted", "known": { "class": "document", "evidence": "[1] p. 1.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 966,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "1,678 less 671 kg ([1] p. 2) and less bolts and rubber ring; our own sum from the plates, with the forks and their pins, gives 911.",
+        "made": "agent",
+        "range": 90
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Body" } }
+}

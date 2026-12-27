@@ -1,0 +1,36 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-coolant-pump/motor",
+  "means": "30 kW with variable speed. It is as big as a motor of 100 kW, because it turns three times as slowly and so needs three times the torque.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel housing, iron core, copper winding",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 684,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent", "range": 80 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 7070,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Steel, iron and copper, and a terminal box that is mostly air.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Breaker of the motor open, locked and tagged", "Shaft stands still"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Motor, housing and winding" } }
+}

@@ -1,0 +1,40 @@
+{
+  "form": "definition/1",
+  "name": "drone/heavy-lift-multirotor/load-tank",
+  "means": "A broad, low tank that fills the space between the skids. Two pumps under it press the liquid to a spinning disc at the end of each rod, under the rear rotors. Filled through the neck on its left side while it hangs on the machine.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Milky polyethylene",
+      "known": { "class": "document", "evidence": "[2] The sprayer's: HDPE. That it looks milky is from pictures.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 8,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "Empty, with plate 1.0, tank 3.5, two pumps 2.0 and two rods 1.5.", "made": "agent", "range": 2 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 207,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "8 kg over the 38.7 l its closed shape holds as drawn; really it is hollow.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the stated 42.5 kg without batteries.",
+        "made": "agent"
+      }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Tank empty and rinsed, gloves on", "Both rods folded, plug out", "Both load levers open"],
+      "known": { "class": "assumed", "evidence": "Hose and plug come off first on the sprayer too [3] p. 69.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Spray tank" } }
+}

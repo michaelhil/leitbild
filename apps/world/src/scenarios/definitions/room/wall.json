@@ -1,0 +1,6 @@
+{
+  "form": "definition/1",
+  "name": "room/wall",
+  "means": "A wall. Where it runs is said by the room that lists it first; its doors and windows stand in it.",
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Wall" }, "thickness": { "means": "Thickness", "sort": "number", "unit": "m" } }
+}

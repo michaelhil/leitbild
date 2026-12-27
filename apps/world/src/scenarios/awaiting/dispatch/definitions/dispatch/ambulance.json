@@ -1,0 +1,18 @@
+{
+  "form": "definition/1",
+  "name": "dispatch/ambulance",
+  "means": "A road ambulance.",
+  "of": "dispatch/unit",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Ambulance" },
+    "icon": { "means": "Map icon", "is": "ambulance", "known": { "class": "unsourced" } },
+    "tags": { "means": "Tags", "is": ["medical"], "known": { "class": "unsourced" } },
+    "public": { "means": "Seen by every side", "is": false, "known": { "class": "unsourced" } },
+    "mobility-mode": { "means": "How it moves: road or direct", "is": "road", "known": { "class": "unsourced" } },
+    "speed-factor": { "means": "Speed on roads, as a share of the road's own speed", "is": 1, "unit": "1", "known": { "class": "unsourced" } },
+    "carry-capacity": { "means": "Loads it carries at once", "is": 1, "unit": "count", "known": { "class": "unsourced" } },
+    "deliver-rule": { "means": "Where it takes its loads", "is": "nearest-accepting", "known": { "class": "unsourced" } },
+    "return-after-idle": { "means": "Idle time before it returns to base", "is": 60, "unit": "s", "known": { "class": "unsourced" } },
+    "described-by": { "means": "Shared component that describes the real thing", "is": "emergency/emergency-ambulance", "known": { "class": "decided" } }
+  }
+}

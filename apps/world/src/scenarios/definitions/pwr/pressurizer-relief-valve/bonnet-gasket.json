@@ -1,0 +1,31 @@
+{
+  "form": "definition/1",
+  "name": "pwr/pressurizer-relief-valve/bonnet-gasket",
+  "means": "Seals the joint. A new one each time.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Stainless steel and graphite, wound",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 0.14, "unit": "kg", "known": { "class": "computed", "evidence": "From the sizes drawn.", "made": "agent", "range": 0.05 } },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 4500,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Wound steel and graphite.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["relief-bonnet"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Bonnet gasket" } }
+}

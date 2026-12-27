@@ -1,0 +1,10 @@
+{
+  "form": "definition/1",
+  "name": "machine/belt-conveyor/drive",
+  "means": "The gear sits on the drum's shaft and slows the motor down to about one turn a second. The arm keeps it from turning round with the drum.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Cast iron", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Motor with gear" } }
+}

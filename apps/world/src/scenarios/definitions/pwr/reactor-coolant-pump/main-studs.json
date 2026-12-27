@@ -1,0 +1,41 @@
+{
+  "form": "definition/1",
+  "name": "pwr/reactor-coolant-pump/main-studs",
+  "means": "Close the casing. The same studs pass through the foot of the motor stand.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Alloy steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 20,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Our choice for this model; no source says how many.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 85,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "Own build-up from the sizes in a published sectional drawing; its sum comes within 6 % of the one total published with them, a single part within about 35 %.",
+        "made": "agent",
+        "range": 30
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["motor", "seal-package"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Main studs" } }
+}

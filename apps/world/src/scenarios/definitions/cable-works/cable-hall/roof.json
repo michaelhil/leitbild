@@ -1,0 +1,27 @@
+{
+  "form": "definition/1",
+  "name": "cable-works/cable-hall/roof",
+  "means": "Flat, with nothing big on it.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Roofing felt",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. Its bays, its bracing and its openings are read by eye off two small photographs.",
+        "made": "agent"
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. Its bays, its bracing and its openings are read by eye off two small photographs.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Roof" } }
+}

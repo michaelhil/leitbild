@@ -1,0 +1,37 @@
+{
+  "form": "definition/1",
+  "name": "pwr/battery-cell/posts",
+  "means": "Each strap joins all plates of one kind and carries their current up through the cover to two posts. Small + and - marks on the cover say which posts are which. A cell is never lifted by its posts: the seal round them breaks.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Lead", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } },
+    "count": {
+      "means": "How many there are",
+      "is": 4,
+      "unit": "count",
+      "known": {
+        "class": "document",
+        "evidence": "[2] p. 2: four posts of 25.4 mm square, two to each strap. That the straps run along the cell, the + posts on one side of the cover and the - posts on the other, is our reading of the sizes there; no drawing of the maker's was found.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 2.1,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "One post with half of the strap of its kind, from assumed sizes; 8.4 kg together.", "made": "agent", "range": 0.6 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 11300,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Posts and straps" } }
+}

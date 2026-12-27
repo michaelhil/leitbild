@@ -1,0 +1,25 @@
+{
+  "form": "definition/1",
+  "name": "pwr/valve-actuator/worm-shaft",
+  "means": "Takes the turn from the motor or from the hand wheel, never from both. The worm slides against the springs when the load rises, and that movement is the measure of torque.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Worm of alloy steel, disc springs of spring steel",
+      "known": { "class": "document", "evidence": "[3] p. 6 for the worm.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 8, "unit": "kg", "known": { "class": "computed", "evidence": "From the sizes drawn.", "made": "agent", "range": 3 } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["clutch-housing", "bearing-cap"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Worm shaft with worm, clutch and spring pack" } }
+}

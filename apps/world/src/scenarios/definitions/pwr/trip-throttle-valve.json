@@ -1,0 +1,294 @@
+{
+  "form": "definition/1",
+  "name": "pwr/trip-throttle-valve",
+  "means": "Shuts off the steam of a small turbine when it runs too fast or is told to stop, and stays shut until it has been latched again. This one belongs to the turbine of a feedwater pump in a pressurized water reactor with four loops and 3,400 MW of heat.",
+  "properties": {
+    "real-and-ours": {
+      "means": "What is real here and what is ours",
+      "is": "Size from one maker, inside from a training drawing of another, forces from a third: no real valve has all these values. Stroke, screw, seat, pilot, spring, linkage, rod travel, heights, number of turns, the weights of the parts, the platform, and torque and force at the wheel are ours. Turbine and pump are not shown.",
+      "known": {
+        "class": "decided",
+        "evidence": "Our own account of this description; each fact below says which source it comes from, or that it is ours.",
+        "made": "agent"
+      }
+    },
+    "two-resets": {
+      "means": "What has to be reset after it ran too fast",
+      "is": "Two things: the linkage at the turbine, and the latch on the valve. An electric trip undoes only the latch. On some sets either can be put back without the other, and then the valve stays shut.",
+      "known": { "class": "document", "evidence": "[7] p. 19 and 32; [6] p. 4 and 7; [2] p. 7 and 8.", "made": "agent" }
+    },
+    "nominal-size": {
+      "means": "Nominal size",
+      "is": 102,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] p. 4: 4 inch. [3] p. 28 names 4 inch valves of this kind.", "made": "agent" }
+    },
+    "length-over-flanges": {
+      "means": "Length over the flanges",
+      "is": 432,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] p. 4: 17 inches, approximate, for up to 6.2 MPa.", "made": "agent" }
+    },
+    "depth-below-pipe": {
+      "means": "Underside below the middle of the pipe",
+      "is": 138,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] p. 4: 5 7/16 inches, approximate.", "made": "agent" }
+    },
+    "height-without-motor": {
+      "means": "Middle of the pipe to the top of the wheel, same valve without a motor",
+      "is": 808,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] p. 4: 31 13/16 inches, valve open, approximate.", "made": "agent" }
+    },
+    "height-above-pipe": {
+      "means": "Middle of the pipe to the top of the wheel, with the motor drive",
+      "is": 1071,
+      "unit": "mm",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own: proportions of the drawing in [2] p. 16, and room for a hand between wheel and motor.",
+        "made": "agent",
+        "range": 150
+      }
+    },
+    "hand-wheel-diameter": { "means": "Hand wheel", "is": 305, "unit": "mm", "known": { "class": "document", "evidence": "[1] p. 4: 12 inches.", "made": "agent" } },
+    "wheel-height": {
+      "means": "Hand wheel above the floor",
+      "is": 2160,
+      "unit": "mm",
+      "known": {
+        "class": "decided",
+        "evidence": "Ours: pipe at 1,100. At a real plant the valve was reached by crawling or overhead, standing on insulation ([3] p. 51, 58).",
+        "made": "agent",
+        "range": 200
+      }
+    },
+    "latch-height": {
+      "means": "Latch above the floor",
+      "is": 1760,
+      "unit": "mm",
+      "known": { "class": "decided", "evidence": "Ours, from the pipe at 1,100.", "made": "agent", "range": 200 }
+    },
+    "knob-height": {
+      "means": "Trip knob above the floor",
+      "is": 1620,
+      "unit": "mm",
+      "known": { "class": "decided", "evidence": "Ours, from the pipe at 1,100.", "made": "agent", "range": 200 }
+    },
+    "linkage-height": {
+      "means": "Overspeed trip above the floor, at the nut of the tappet",
+      "is": 1210,
+      "unit": "mm",
+      "known": { "class": "decided", "evidence": "Ours: shaft at 900, proportions of the drawing in [2] p. 16.", "made": "agent", "range": 150 }
+    },
+    "steam-pressure": {
+      "means": "Steam pressure before it, gauge",
+      "is": 7.83,
+      "unit": "MPa",
+      "limits": [1.03, 7.83],
+      "known": { "class": "document", "evidence": "[2] p. 8: 150 to 1,135 psig, for a turbine of this kind.", "made": "agent" }
+    },
+    "turbine-speed": {
+      "means": "Speed of the turbine it guards",
+      "is": 4350,
+      "unit": "rpm",
+      "known": { "class": "document", "evidence": "[10] table 10.5-1. Others run at 3,600 ([9]) and 4,000 ([4] p. 16).", "made": "agent" }
+    },
+    "electric-trip-speed": {
+      "means": "Speed at which the electric trip acts",
+      "is": 5003,
+      "unit": "rpm",
+      "limits": [4785, 5003],
+      "known": { "class": "computed", "evidence": "115 % of the speed, [8] p. 10; [2] p. 13 has 110 % for another type of plant.", "made": "agent" }
+    },
+    "mechanical-trip-speed": {
+      "means": "Speed at which the mechanical trip acts",
+      "is": 5438,
+      "unit": "rpm",
+      "known": { "class": "computed", "evidence": "125 % of the speed, [8] p. 10 and [2] p. 13; [9] has 4,500 on a set of 3,600.", "made": "agent" }
+    },
+    "valve-opening-time": {
+      "means": "Time its motor takes to open it",
+      "is": 8,
+      "unit": "s",
+      "known": { "class": "document", "evidence": "[4] p. 13 and 16. Too fast for the governor when steam already stands before it.", "made": "agent" }
+    },
+    "latch-time": {
+      "means": "Time the control room holds the switch to latch it",
+      "is": 10,
+      "unit": "s",
+      "known": { "class": "document", "evidence": "[6] p. 2 and 6, one plant. Let go sooner, it looks reset and is not.", "made": "agent" }
+    },
+    "valve-stroke": {
+      "means": "How far the valve opens",
+      "is": 45,
+      "unit": "mm",
+      "known": { "class": "assumed", "evidence": "Own, after the proportions of the drawing in [2] p. 16.", "made": "agent", "range": 15 }
+    },
+    "rod-travel": {
+      "means": "How far the trip rod goes towards the turbine when it trips",
+      "is": 25,
+      "unit": "mm",
+      "known": { "class": "assumed", "evidence": "Own: enough to pull the hook clear of the latch.", "made": "agent", "range": 5 }
+    },
+    "opening-force": {
+      "means": "Pull on the stem to open it against full steam pressure",
+      "is": 19.3,
+      "unit": "kN",
+      "limits": [14.1, 31.6],
+      "known": {
+        "class": "document",
+        "evidence": "[3] p. 29: 4,350 lbf, for the pressure difference alone; with the steam shut off before it, next to nothing. 5,316 were found in a test (23.6 kN), 7,106 are the most allowed.",
+        "made": "agent"
+      }
+    },
+    "wheel-torque": {
+      "means": "Torque on the wheel to open it, against full steam pressure",
+      "is": 113,
+      "unit": "N.m",
+      "known": {
+        "class": "computed",
+        "evidence": "Thread 72, washer at the coupling 41; friction 0.15, own screw. With the pull found in a test and dry grease 177.",
+        "made": "agent",
+        "range": 35
+      }
+    },
+    "wheel-force": {
+      "means": "Force at the rim to open it, against full steam pressure",
+      "is": 741,
+      "unit": "N",
+      "known": {
+        "class": "computed",
+        "evidence": "113 N.m on a wheel of 305 mm, for both hands together. With the pull found in a test and dry grease 1,160.",
+        "made": "agent",
+        "range": 210
+      }
+    },
+    "wheel-turns": {
+      "means": "Turns to latch it after a trip from fully open, and again to open it",
+      "is": 7,
+      "unit": "1",
+      "known": { "class": "computed", "evidence": "45 mm on a pitch of 6.35 mm, both ours.", "made": "agent", "range": 3 }
+    },
+    "valve-temperature": {
+      "means": "Coupling in the column, the hottest place a hand holds, after a run",
+      "is": 422,
+      "unit": "K",
+      "limits": [386, 422],
+      "known": {
+        "class": "document",
+        "evidence": "[3] p. 22: coupling near 300 °F after a run. At rest 272 °F there and 235 °F at the nut, on a valve that always has steam before it; ours waits with the steam shut off and is cooler.",
+        "made": "agent"
+      }
+    },
+    "casing-temperature": {
+      "means": "Body, flanges and cover nuts, with steam before it",
+      "is": 568,
+      "unit": "K",
+      "known": {
+        "class": "computed",
+        "evidence": "The saturation temperature at 7.83 MPa gauge, 7.93 MPa absolute (steam tables, IAPWS-IF97): 567.6 K. They carry the steam itself, bare: that hot after a run, and all the time while steam stands before the valve.",
+        "made": "agent",
+        "range": 2
+      }
+    },
+    "grease-interval": {
+      "means": "Time between greasings",
+      "is": 1.5,
+      "unit": "y",
+      "limits": [1.5, 2],
+      "known": { "class": "document", "evidence": "[3] p. 17: 18 to 24 months. One was left for about 20 and stuck (p. 29).", "made": "agent" }
+    },
+    "valve-life": {
+      "means": "Time after which it is changed",
+      "is": 6,
+      "unit": "y",
+      "known": { "class": "document", "evidence": "[3] p. 18: at least every 6 years; leaks at the seat grow with age.", "made": "agent" }
+    },
+    "reset-time": {
+      "means": "Time for the whole task in an examination, walked through and not really done",
+      "is": 15,
+      "unit": "min",
+      "known": { "class": "document", "evidence": "[5] p. 130. In 1983 a pump ran again about 11 minutes after it had failed to start ([6] p. 8).", "made": "agent" }
+    },
+    "before-touching": {
+      "means": "Before a hand goes into the linkage, in this order",
+      "is": [
+        "Control room asked whether a start signal is still there",
+        "Steam valves before it shut and seen shut, or the control room has decided who goes in with steam at the valve",
+        "Breaker of the valve's motor opened, locked and tagged",
+        "Control room: nobody presses trip while hands are in the linkage",
+        "Trip valve seen shut, shaft seen standing still",
+        "Gloves and long sleeves on; no knee or arm against body, flanges or cover nuts"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-opening": {
+      "means": "Before the wheel is turned open, in this order",
+      "is": [
+        "Why it tripped is known",
+        "Governor ready, no fault on it",
+        "Linkage in the reset position, tappet down",
+        "Latch lever up and lying on the hook, seen",
+        "Steam line drained, water at the pump, guards on",
+        "One person at the trip knob, nobody at the shaft or the exhaust"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-running": {
+      "means": "Before it is left ready to start, in this order",
+      "is": [
+        "Latch lever lies on the hook, stem is up: seen at the valve",
+        "Trip rod free, nothing lies in the linkage",
+        "Drive changed back to its motor, lock and tag off its breaker",
+        "Control room sees the trip lamp out"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "over-before-running": {
+      "means": "Must be over before it is left ready to start, in this order",
+      "is": ["Control room: nobody presses trip while hands are in the linkage", "Breaker of the valve's motor opened, locked and tagged"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "trip-lever-bumped": {
+      "means": "What went wrong once at the trip lever",
+      "is": "Somebody working above bumped the trip lever at the linkage, and nobody noticed for half a day.",
+      "known": { "class": "document", "evidence": "[6] p. 5, 9, 10.", "made": "agent" }
+    },
+    "mass": { "means": "Mass of the valve with its drive", "sort": "number", "unit": "kg" },
+    "spring-force": { "means": "Force of the closing spring", "sort": "number", "unit": "kN" },
+    "rod-force": { "means": "Force to push the trip rod back", "sort": "number", "unit": "N" },
+    "closing-time": { "means": "Time in which it trips shut", "sort": "number", "unit": "s" }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Trip-and-throttle valve" } },
+  "contains": {
+    "valve-body": { "of": "pwr/trip-throttle-valve/valve-body" },
+    "main-disc": { "of": "pwr/trip-throttle-valve/main-disc" },
+    "valve-stem": { "of": "pwr/trip-throttle-valve/valve-stem" },
+    "yoke": { "of": "pwr/trip-throttle-valve/yoke" },
+    "stem-coupling": { "of": "pwr/trip-throttle-valve/stem-coupling" },
+    "screw": { "of": "pwr/trip-throttle-valve/screw" },
+    "travelling-nut": { "of": "pwr/trip-throttle-valve/travelling-nut" },
+    "closing-spring": { "of": "pwr/trip-throttle-valve/closing-spring" },
+    "trip-latch": { "of": "pwr/trip-throttle-valve/trip-latch" },
+    "trip-hook": { "of": "pwr/trip-throttle-valve/trip-hook" },
+    "hook-spring": { "of": "pwr/trip-throttle-valve/hook-spring" },
+    "valve-drive": { "of": "pwr/trip-throttle-valve/valve-drive" },
+    "hand-wheel": { "of": "pwr/trip-throttle-valve/hand-wheel" },
+    "trip-solenoid": { "of": "pwr/trip-throttle-valve/trip-solenoid" },
+    "hand-trip": { "of": "pwr/trip-throttle-valve/hand-trip" },
+    "position-switches": { "of": "pwr/trip-throttle-valve/position-switches" },
+    "connecting-rod": { "of": "pwr/trip-throttle-valve/connecting-rod" },
+    "rod-spring": { "of": "pwr/trip-throttle-valve/rod-spring" },
+    "head-lever": { "of": "pwr/trip-throttle-valve/head-lever" },
+    "tappet": { "of": "pwr/trip-throttle-valve/tappet" },
+    "trip-lever": { "of": "pwr/trip-throttle-valve/trip-lever" },
+    "trip-bracket": { "of": "pwr/trip-throttle-valve/trip-bracket" },
+    "overspeed-weight": { "of": "pwr/trip-throttle-valve/overspeed-weight" },
+    "overspeed-switch": { "of": "pwr/trip-throttle-valve/overspeed-switch" },
+    "shaft-stub": { "of": "pwr/trip-throttle-valve/shaft-stub" },
+    "pipe-end": { "of": "pwr/trip-throttle-valve/pipe-end" },
+    "platform": { "of": "pwr/trip-throttle-valve/platform" }
+  }
+}

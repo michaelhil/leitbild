@@ -1,0 +1,56 @@
+{
+  "form": "definition/1",
+  "name": "harbour/freight-container-40",
+  "means": "Carries goods by ship, train and truck without being unpacked. The commonest size at sea.",
+  "of": "harbour/freight-container",
+  "properties": {
+    "model": {
+      "means": "Model",
+      "is": "KASSE 40",
+      "known": {
+        "class": "decided",
+        "evidence": "Kasse is Norwegian for box; the number is its length in feet. A fictional model that stands in for the real ones.",
+        "made": "agent"
+      }
+    },
+    "length": {
+      "means": "Length",
+      "is": 12.192,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] It may be up to 10 mm shorter, never longer.", "made": "agent" }
+    },
+    "inside-length": { "means": "Length inside", "is": 12.032, "unit": "m", "known": { "class": "document", "evidence": "[2]", "made": "agent" } },
+    "tare-mass": {
+      "means": "Weight empty",
+      "is": 3620,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[2] Another specification, for a box with doors at both ends, states 4,000 kg [3].", "made": "agent", "range": 400 }
+    },
+    "gross-mass": {
+      "means": "Weight fully loaded, at most",
+      "is": 32500,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[2] The standard now allows 36,000 kg [1].", "made": "agent" }
+    },
+    "load-limit": {
+      "means": "Greatest load",
+      "is": 28880,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[2] The difference of the two weights.", "made": "agent" }
+    },
+    "volume": { "means": "Room inside", "is": 67.8, "unit": "m3", "known": { "class": "document", "evidence": "[2]", "made": "agent" } },
+    "teu": {
+      "means": "Counts as so many twenty-foot boxes (TEU)",
+      "is": 2,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[1] Two twenty-foot boxes and the gap between them take the length of one forty-foot box.", "made": "agent" }
+    },
+    "fork-pockets": {
+      "means": "Fork pockets",
+      "is": "None: it is lifted by its corners",
+      "known": { "class": "document", "evidence": "[4] p. 13: not to be provided on this size.", "made": "agent" }
+    },
+    "size-type-code": { "means": "Size and type code painted on it", "is": "42G1", "known": { "class": "document", "evidence": "[5]", "made": "agent" } }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Forty-foot freight container" } }
+}

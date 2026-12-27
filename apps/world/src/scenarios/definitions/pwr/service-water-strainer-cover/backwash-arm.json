@@ -1,0 +1,31 @@
+{
+  "form": "definition/1",
+  "name": "pwr/service-water-strainer-cover/backwash-arm",
+  "means": "A hollow suction arm as high as the screen, a few millimetres off the wires, with a slot along its edge. Its shaft is hollow below the arm, about as wide inside as the rinsing pipe, and its lower end turns in a housing that closes the cup the rinsing pipe starts from. Opened to the drain, it sucks the dirt off a strip of the screen at a time.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Stainless steel", "known": { "class": "document", "evidence": "[3] p. 8, for another maker's.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 40,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "Shaft of 60 mm above the arm and 100 mm outside, 78 inside below it, a slotted channel of 4 mm plate 670 mm high and two ducts into the shaft: 35 kg as drawn.",
+        "made": "agent",
+        "range": 10
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["dome"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Rinsing arm with its shaft" } }
+}

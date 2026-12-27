@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "pwr/turbine-driven-feedwater-pump/pump-bearing-housings",
+  "means": "As on the turbine: shells, sump and oil glass; its oil rings are left out here. That this pump has such bearings is our own choice, makers offer them ([16]).",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Cast iron, bearing shells lined with white metal",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Bearing housings of the pump" } }
+}

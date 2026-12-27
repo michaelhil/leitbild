@@ -1,0 +1,37 @@
+{
+  "form": "definition/1",
+  "name": "pwr/service-water-pump-bowls/wear-rings",
+  "means": "Narrow the gap round each impeller's neck so that little water slips back. Made softer than the impeller, so they wear first.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Grey cast iron",
+      "known": { "class": "document", "evidence": "[1] PDF p. 16, table 2, part 502; softer: p. 3-1.", "made": "agent" }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 4,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 5,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "Ring of 330 mm inside, 15 thick, 40 high.", "made": "agent", "range": 1.5 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 7200,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Wear rings" } }
+}

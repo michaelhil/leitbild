@@ -1,0 +1,31 @@
+{
+  "form": "definition/1",
+  "name": "pwr/motor-operated-gate-valve/packing",
+  "means": "Soft rings that seal the moving stem; five of them here, our choice. Tightened too hard, it can stop the valve.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Graphite, braided at the ends, pressed rings between",
+      "known": { "class": "document", "evidence": "[1] p. 9.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 0.3, "unit": "kg", "known": { "class": "computed", "evidence": "From the sizes drawn.", "made": "agent", "range": 0.2 } },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1600,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Pressed graphite; braided it is a little lighter.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["gland"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Packing" } }
+}

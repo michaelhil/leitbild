@@ -1,0 +1,102 @@
+{
+  "form": "definition/1",
+  "name": "cable-works/cable-turntable",
+  "means": "Stores a length of sea cable that no reel can hold: the cable is laid in flat turns as the table turns, and led out the same way to the ship. A thick cable must not be bent too tight, and must not be twisted: so the table turns, not the cable.",
+  "properties": {
+    "make": {
+      "means": "Make",
+      "is": "Grovberg",
+      "known": { "class": "decided", "evidence": "A fictional make and model that stands in for the real ones.", "made": "agent" }
+    },
+    "model": {
+      "means": "Model",
+      "is": "KARUSELL 38",
+      "known": {
+        "class": "decided",
+        "evidence": "Karusell is Norwegian for carousel; 38 is its width in metres. A fictional make and model that stands in for the real ones.",
+        "made": "agent"
+      }
+    },
+    "not-drawn": {
+      "means": "Left out",
+      "is": ["The way of rollers that brings the cable", "Cables and pipes to the drives", "Signs"],
+      "known": { "class": "decided", "evidence": "Its place brings them.", "made": "agent" }
+    },
+    "diameter": {
+      "means": "Table, across",
+      "is": 38,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] Two round outlines of 38.5 m, measured on the open map.", "made": "agent", "range": 0.6 }
+    },
+    "deck-height": {
+      "means": "Deck, over the ground",
+      "is": 1.6,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] Two decks of the works in the laser map.", "made": "agent", "range": 0.3 }
+    },
+    "wall-height": {
+      "means": "Top of the basket wall, over the ground",
+      "is": 5,
+      "unit": "m",
+      "known": {
+        "class": "document",
+        "evidence": "[2] A loaded table of the works stands about 5 m high in the laser map; its rim was read as 5.3 m.",
+        "made": "agent",
+        "range": 0.6
+      }
+    },
+    "column-height": {
+      "means": "Top of the column in the middle, over the ground",
+      "is": 10,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] 7.5 to 11.5 m on the tables of the works.", "made": "agent", "range": 1 }
+    },
+    "arm-height": {
+      "means": "Highest fixed thing, over the ground",
+      "is": 14,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] 10 to 15 m on the tables of the works.", "made": "agent", "range": 1.5 }
+    },
+    "crane-height": {
+      "means": "Height with the crane",
+      "is": 16,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[3] The town's plan: about 16 m.", "made": "agent", "range": 0.5 }
+    },
+    "core-radius": {
+      "means": "Radius of the core (our own)",
+      "is": 2,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Published cores are 3.6 to 6 m across [4] [5].", "made": "agent", "range": 0.5 }
+    },
+    "load-class": {
+      "means": "What it can carry (our own estimate)",
+      "is": 10000,
+      "unit": "t",
+      "known": { "class": "assumed", "evidence": "By its size: 28 m is published for 7,000 t [4], and makers offer up to 12,000 t [6].", "made": "agent", "range": 1500 }
+    },
+    "cable-aboard": {
+      "means": "The coil as drawn",
+      "is": 7200,
+      "unit": "t",
+      "known": { "class": "computed", "evidence": "Its volume, 2,670 m3, at 2.7 t a cubic metre; a lighter cable gives 5,600 t.", "made": "agent", "range": 1600 }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Cable turntable, 38 m" } },
+  "contains": {
+    "foundation": { "of": "cable-works/cable-turntable/foundation" },
+    "wheels": { "of": "cable-works/cable-turntable/wheels" },
+    "drives": { "of": "cable-works/cable-turntable/drives" },
+    "deck": { "of": "cable-works/cable-turntable/deck" },
+    "basket": { "of": "cable-works/cable-turntable/basket" },
+    "core": { "of": "cable-works/cable-turntable/core" },
+    "cable": { "of": "cable-works/cable-turntable/cable" },
+    "loading-tower": { "of": "cable-works/cable-turntable/loading-tower" },
+    "ladder": { "of": "cable-works/cable-turntable/ladder" },
+    "cabin": { "of": "cable-works/cable-turntable/cabin" },
+    "puller": { "of": "cable-works/cable-turntable/puller" },
+    "loading-arm": { "of": "cable-works/cable-turntable/loading-arm" },
+    "cable-run": { "of": "cable-works/cable-turntable/cable-run" },
+    "crane": { "of": "cable-works/cable-turntable/crane" }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "form": "definition/1",
+  "name": "cable-works/cable-tower-122/raised-part",
+  "means": "About 20 m more, for thicker cables. Its concrete is darker.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Reinforced concrete",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. The works publishes little of its towers; places on the faces are read off photographs.",
+        "made": "agent"
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. The works publishes little of its towers; places on the faces are read off photographs.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Raised part of 2010" } }
+}

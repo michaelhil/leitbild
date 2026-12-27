@@ -1,0 +1,28 @@
+{
+  "form": "definition/1",
+  "name": "pwr/diesel-injector/copper-washers",
+  "means": "One seals in the bore of the body, one under the adjusting screw.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Copper", "known": { "class": "document", "evidence": "[2] section 8.2.12.2 (no page numbers).", "made": "agent" } },
+    "count": {
+      "means": "How many there are",
+      "is": 2,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 0.015,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent", "range": 0.005 }
+    },
+    "density": { "means": "Density of what it is made of", "is": 8900, "unit": "kg/m3", "known": { "class": "assumed", "evidence": "Copper.", "made": "agent" } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Copper washers" } }
+}

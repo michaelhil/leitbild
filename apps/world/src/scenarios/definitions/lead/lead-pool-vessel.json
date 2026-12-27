@@ -1,0 +1,511 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-pool-vessel",
+  "means": "Holds 1,330 tonnes of liquid lead, and in it everything the lead runs through: the core, eight steam generators, eight pumps. No pipe with lead leaves it. An outer vessel stands round it, in case it leaks.",
+  "properties": {
+    "how-it-works": {
+      "means": "How it works",
+      "is": "Cold lead goes down along the wall, turns at the bottom and rises through the core in the middle. Hot, it goes through eight openings into the steam generators, gives its heat to water, and the pumps press it back into the cold side. All of it stands under argon of hardly more pressure than the air outside.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "running-warning": {
+      "means": "What lead makes special",
+      "is": "Lead is so heavy that a little height is much pressure. The pumps hold the cold lead 0.7 m higher than the hot one, and that is what presses it through the core. If all pumps stop, those 0.7 m still run down through the core. For some seconds it needs no pump at all.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "steel-floats": {
+      "means": "Steel floats in lead",
+      "is": "Lead is a third heavier than steel. The fuel, the steam generators, the wells of the heaters and the shield would all rise if nothing held them.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "leak-warning": {
+      "means": "Why the outer vessel stands so close",
+      "is": "There is no lead in reserve to pour in. So the outer vessel stands so close, 15 cm away, that a leak fills the gap before the lead inside has sunk below the tubes of the steam generators.",
+      "known": {
+        "class": "decided",
+        "evidence": "Own sum with the sizes drawn. A published lead reactor of the same kind sizes its outer vessel for the same reason ([1]).",
+        "made": "agent"
+      }
+    },
+    "lid-note": {
+      "means": "Does the lid carry it all?",
+      "is": "By our own hand calculation the lid carries everything: about 22 MPa where it is loaded most, 70 when the gas is at its limit of 2.0 bar, and about 165 would be allowed. This is not a design by any code. The lid must be equally warm above and below, or it bends and swings the pumps.",
+      "known": {
+        "class": "computed",
+        "evidence": "Own hand calculation; the allowable stress is from memory. With 80 °C between its two sides the foot of a pump would swing outwards by about 30 mm.",
+        "made": "agent"
+      }
+    },
+    "barrel-note": {
+      "means": "What holds the barrel",
+      "is": "The barrel hangs from the lid, and so do the pumps and the steam generators. When all of it gets hot, all of it grows downwards together, the barrel by about 36 mm. Blocks on the bottom of the vessel guide its foot sideways and leave it free to grow.",
+      "known": { "class": "decided", "evidence": "Own choice.", "made": "agent" }
+    },
+    "vapour-note": {
+      "means": "Why argon flows down the gaps",
+      "is": "Lead gives off a little vapour. In the narrow gaps where the machines pass the lid it is cool enough to freeze there, and to hold a pump fast. So a little fresh argon always flows down through these gaps and keeps the vapour out. It is not drawn.",
+      "known": { "class": "decided", "evidence": "Own.", "made": "agent" }
+    },
+    "lead-mass": {
+      "means": "Lead in it",
+      "is": 1330000,
+      "unit": "kg",
+      "known": { "class": "decided", "evidence": "As the plant simulation; the layout to scale gives 1,332 t.", "made": "agent", "range": 70000 }
+    },
+    "hot-mass": {
+      "means": "Of it in the hot pool, inside the barrel and above the steam generators",
+      "is": 215000,
+      "unit": "kg",
+      "known": { "class": "decided", "evidence": "As the plant simulation.", "made": "agent", "range": 15000 }
+    },
+    "cold-mass": {
+      "means": "Of it in the cold pool",
+      "is": 940000,
+      "unit": "kg",
+      "known": { "class": "decided", "evidence": "As the plant simulation.", "made": "agent", "range": 50000 }
+    },
+    "standing-mass": {
+      "means": "Of that, stands still above the outlets of the pumps",
+      "is": 471000,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "As the plant simulation. The pumps press the lead out 1.2 m above the middle of the fuel; nothing pushes what stands above.",
+        "made": "agent",
+        "range": 40000
+      }
+    },
+    "cold-temperature": {
+      "means": "Lead that goes into the core",
+      "is": 693.15,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "420 °C, as the plant simulation.", "made": "agent" }
+    },
+    "hot-temperature": {
+      "means": "Lead that leaves the core",
+      "is": 823.15,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "550 °C, as the plant simulation.", "made": "agent" }
+    },
+    "standing-temperature": {
+      "means": "Lead that stands still above the pump outlets",
+      "is": 741.15,
+      "unit": "K",
+      "known": { "class": "computed", "evidence": "468 °C, as the plant simulation: the hot steel beside it warms it.", "made": "agent" }
+    },
+    "freezes-at": { "means": "Lead freezes at", "is": 600.6, "unit": "K", "known": { "class": "document", "evidence": "[1] 327.4 °C.", "made": "agent", "range": 0.2 } },
+    "flow": {
+      "means": "Lead through the core at full power",
+      "is": 7377,
+      "unit": "kg/s",
+      "known": { "class": "computed", "evidence": "140 MW, 130 K, 0.146 kJ/kgK.", "made": "agent" }
+    },
+    "heat": { "means": "Heat of the core", "is": 140, "unit": "MW", "known": { "class": "decided", "evidence": "As the plant simulation.", "made": "agent" } },
+    "core-loss": {
+      "means": "Pressure lost in the core at full flow",
+      "is": 80,
+      "unit": "kPa",
+      "known": { "class": "computed", "evidence": "As the plant simulation.", "made": "agent" }
+    },
+    "leg-loss": {
+      "means": "The same in a steam generator and its ducts",
+      "is": 60,
+      "unit": "kPa",
+      "known": { "class": "computed", "evidence": "As the plant simulation.", "made": "agent" }
+    },
+    "level-difference": {
+      "means": "Cold lead stands higher than the hot by",
+      "is": 0.7,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "From the pressure lost in the core.", "made": "agent", "range": 0.03 }
+    },
+    "cold-level": {
+      "means": "Cold lead stands above the lowest point inside, pumps at full speed",
+      "is": 6,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "LFR-01, layout to scale.", "made": "agent", "range": 0.03 }
+    },
+    "hot-level": {
+      "means": "Hot lead stands above the lowest point inside, pumps at full speed",
+      "is": 5.3,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "LFR-01, layout to scale.", "made": "agent", "range": 0.03 }
+    },
+    "tube-top": {
+      "means": "Upper end of the tubes in the steam generators, above the lowest point inside",
+      "is": 4.86,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "LFR-01, layout to scale. The middle of the fuel is at 1.40 m.", "made": "agent" }
+    },
+    "level-area": {
+      "means": "Both surfaces of the lead together",
+      "is": 26.1,
+      "unit": "m2",
+      "known": { "class": "computed", "evidence": "LFR-01, layout to scale: 13.0 hot and 13.1 cold.", "made": "agent", "range": 1 }
+    },
+    "halving-time": {
+      "means": "Time until the pumps have half their speed when all lose their power",
+      "is": 3,
+      "unit": "s",
+      "known": { "class": "computed", "evidence": "As the lead pump.", "made": "agent" }
+    },
+    "drain-flow": {
+      "means": "Lead the core still gets 5 s after they lose it",
+      "is": 75,
+      "unit": "%",
+      "known": {
+        "class": "computed",
+        "evidence": "As the plant simulation calculates it; the run on this page shows it. The pumps are then at about a third of their speed.",
+        "made": "agent",
+        "range": 2
+      }
+    },
+    "late-flow": {
+      "means": "Lead that heat alone moves ten minutes later",
+      "is": 4.5,
+      "unit": "%",
+      "known": { "class": "computed", "evidence": "As the plant simulation.", "made": "agent", "range": 2 }
+    },
+    "gap": {
+      "means": "Room between the two vessels",
+      "is": 150,
+      "unit": "mm",
+      "known": {
+        "class": "decided",
+        "evidence": "LFR-01, layout to scale. In a published design it is sized so that tools for inspection get through ([1]).",
+        "made": "agent"
+      }
+    },
+    "gap-bottom": {
+      "means": "Lead that fills the round bottom of the gap",
+      "is": 5.9,
+      "unit": "m3",
+      "known": { "class": "computed", "evidence": "From the sizes drawn.", "made": "agent", "range": 0.1 }
+    },
+    "gap-area": {
+      "means": "Cross-section of the gap above it",
+      "is": 2.94,
+      "unit": "m2",
+      "known": { "class": "computed", "evidence": "From the sizes drawn.", "made": "agent", "range": 0.05 }
+    },
+    "leak-level": {
+      "means": "Lead stands so high above the lowest point inside when the gap has filled",
+      "is": 4.99,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "Own: both pools, 26.1 m2 of surface, sink until the gap is as full as they are. The simulation of the plant does not calculate a leak.",
+        "made": "agent",
+        "range": 0.06
+      }
+    },
+    "leak-cover": {
+      "means": "Of it above the tubes of the steam generators",
+      "is": 0.13,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "The same, with lead as hot as at full power. Cooled to 400 °C it shrinks by 1.0 m3: then 0.09 m. The fuel ends almost 3 m deeper.",
+        "made": "agent",
+        "range": 0.06
+      }
+    },
+    "leak-stop": {
+      "means": "Reactor off and pumps slow when the lead in the gap stands so high",
+      "is": 0.2,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Own; the plant simulation has no such signal. Counted from the lowest point of the gap.", "made": "agent" }
+    },
+    "gas-pressure": {
+      "means": "Argon over the lead",
+      "is": 0.105,
+      "unit": "MPa",
+      "known": { "class": "decided", "evidence": "As the plant simulation: a little more than the air outside, so that a leak goes outwards.", "made": "agent" }
+    },
+    "gas-volume": {
+      "means": "Room for it",
+      "is": 31,
+      "unit": "m3",
+      "known": {
+        "class": "computed",
+        "evidence": "A metre of height over the lead, less the insulation under the lid and the machines. The plant simulation has the same.",
+        "made": "agent",
+        "range": 1.5
+      }
+    },
+    "insulation-face": {
+      "means": "Side of the insulation that looks at the lead",
+      "is": 753.15,
+      "unit": "K",
+      "known": {
+        "class": "computed",
+        "evidence": "About 480 °C at full power: own estimate; how well surfaces radiate is from memory. The plant simulation has the same.",
+        "made": "agent",
+        "range": 30
+      }
+    },
+    "gas-low": { "means": "Alarm when it falls to", "is": 0.102, "unit": "MPa", "known": { "class": "decided", "evidence": "As the plant simulation.", "made": "agent" } },
+    "gas-high": { "means": "Alarm when it rises to", "is": 0.115, "unit": "MPa", "known": { "class": "decided", "evidence": "As the plant simulation.", "made": "agent" } },
+    "gas-trip": {
+      "means": "Reactor off when it rises to",
+      "is": 0.13,
+      "unit": "MPa",
+      "known": { "class": "decided", "evidence": "As the plant simulation.", "made": "agent" }
+    },
+    "gas-supply": {
+      "means": "Argon that can be let in, and out, at most",
+      "is": 0.01,
+      "unit": "kg/s",
+      "known": { "class": "decided", "evidence": "As the plant simulation.", "made": "agent" }
+    },
+    "relief-bore": {
+      "means": "Relief pipe inside",
+      "is": 260,
+      "unit": "mm",
+      "known": { "class": "decided", "evidence": "As the plant simulation: wide enough for two broken tubes.", "made": "agent" }
+    },
+    "inside-diameter": { "means": "Vessel inside, across", "is": 6000, "unit": "mm", "known": { "class": "decided", "evidence": "As the plant simulation.", "made": "agent" } },
+    "inside-height": {
+      "means": "Vessel inside, high",
+      "is": 7,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "As the plant simulation: 6 m of lead and 1 m of argon.", "made": "agent" }
+    },
+    "wall": {
+      "means": "Its wall",
+      "is": 40,
+      "unit": "mm",
+      "known": {
+        "class": "decided",
+        "evidence": "LFR-01, layout to scale. Lead presses with 6.2 bar at the lowest point; the wall then has about 39 MPa.",
+        "made": "agent"
+      }
+    },
+    "height": {
+      "means": "From the lowest point to the top of the drives",
+      "is": 10.1,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "From the sizes drawn.", "made": "agent", "range": 0.05 }
+    },
+    "guard-diameter": { "means": "Outer vessel, across", "is": 6440, "unit": "mm", "known": { "class": "computed", "evidence": "LFR-01, layout to scale.", "made": "agent" } },
+    "lid-temperature": {
+      "means": "Upper side of the lid, about",
+      "is": 345,
+      "unit": "K",
+      "known": { "class": "computed", "evidence": "72 °C: 57 to 77 by our estimate, with 0.15 m of insulation under it.", "made": "agent", "range": 15 }
+    },
+    "generators": { "means": "Steam generators", "is": 8, "unit": "count", "known": { "class": "decided", "evidence": "As the plant simulation.", "made": "agent" } },
+    "pumps": { "means": "Lead pumps", "is": 8, "unit": "count", "known": { "class": "decided", "evidence": "As the plant simulation.", "made": "agent" } },
+    "rod-places": {
+      "means": "Places with a rod: 12 for shutdown, 4 for control",
+      "is": 16,
+      "unit": "count",
+      "known": { "class": "decided", "evidence": "LFR-01, layout to scale. A rod in lead needs a whole place of the core.", "made": "agent" }
+    },
+    "rod-stroke": {
+      "means": "Way of a rod into the core",
+      "is": 1400,
+      "unit": "mm",
+      "known": { "class": "decided", "evidence": "As the plant simulation.", "made": "agent" }
+    },
+    "small-places": {
+      "means": "Small openings in the lid",
+      "is": 16,
+      "unit": "count",
+      "known": {
+        "class": "decided",
+        "evidence": "LFR-01, plan of the lid: six heaters, two oxygen dosers, two relief pipes, two for argon, three level gauges, one that is free.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass of all the steel, fuel and machines in it, without lead",
+      "is": 337000,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "The parts listed here added up; the machines in outline by their own pages or by estimate.",
+        "made": "agent",
+        "range": 30000
+      }
+    },
+    "heaters": { "means": "Lead heaters", "is": 6, "unit": "count", "known": { "class": "decided", "evidence": "As the plant simulation.", "made": "agent" } },
+    "heater-power": { "means": "Power of one", "is": 160, "unit": "kW", "known": { "class": "computed", "evidence": "A sixth of 0.96 MW.", "made": "agent" } },
+    "heater-on": {
+      "means": "They switch on when the lead is colder than",
+      "is": 663.15,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "390 °C, as the plant simulation.", "made": "agent" }
+    },
+    "heater-off": {
+      "means": "and off when it is warmer than",
+      "is": 668.15,
+      "unit": "K",
+      "known": {
+        "class": "decided",
+        "evidence": "395 °C, as the plant simulation: under the 400 °C at which the feedwater holds the lead when the reactor is off.",
+        "made": "agent"
+      }
+    },
+    "heater-block": {
+      "means": "They cannot be switched on above",
+      "is": 693.15,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "420 °C, as the plant simulation.", "made": "agent" }
+    },
+    "heater-current": { "means": "Current of one, at 690 V", "is": 134, "unit": "A", "known": { "class": "computed", "evidence": "160 kW in three phases.", "made": "agent" } },
+    "cartridge-temperature": {
+      "means": "Outside of the heater at full power, lead at 400 °C",
+      "is": 879.15,
+      "unit": "K",
+      "known": { "class": "computed", "evidence": "606 °C, with 1 mm of helium between it and the well.", "made": "agent" }
+    },
+    "helium-pressure": {
+      "means": "Helium between it and the well",
+      "is": 0.15,
+      "unit": "MPa",
+      "known": {
+        "class": "decided",
+        "evidence": "Own: more than the argon in the vessel, far less than the lead at the foot of the well. A crack in the gas lets helium out, a crack in the lead lets lead in and the pressure climbs.",
+        "made": "agent"
+      }
+    },
+    "lead-at-foot": {
+      "means": "Lead presses on the foot of the well with",
+      "is": 0.68,
+      "unit": "MPa",
+      "known": { "class": "computed", "evidence": "5.55 m of lead of 420 °C and the argon above it.", "made": "agent", "range": 0.02 }
+    },
+    "cartridge-trip": { "means": "It switches itself off at", "is": 923.15, "unit": "K", "known": { "class": "decided", "evidence": "650 °C, own.", "made": "agent" } },
+    "no-helium-temperature": {
+      "means": "Its outside if argon took the place of the helium",
+      "is": 1117.15,
+      "unit": "K",
+      "known": { "class": "computed", "evidence": "844 °C: argon carries heat six to eight times worse.", "made": "agent" }
+    },
+    "heater-length": {
+      "means": "Length of the heater in one piece",
+      "is": 6.9,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "From the sizes drawn.", "made": "agent", "range": 0.05 }
+    },
+    "foot-gap": {
+      "means": "Free under it in the well while it is cold",
+      "is": 80,
+      "unit": "mm",
+      "known": {
+        "class": "decided",
+        "evidence": "Own. At full power it grows by 53 mm: 47 where it heats, 4.6 m by 586 °C, and 6 above; 65 at most, for its inner tube is hotter still. The floor of the well alone keeps the lead out.",
+        "made": "agent",
+        "range": 5
+      }
+    },
+    "hook-height": {
+      "means": "The hook of the crane gets so high above the lid",
+      "is": 13.5,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "LFR-01's reactor building.", "made": "agent" }
+    },
+    "hook-needed": {
+      "means": "and for the heater it needs, over the heads of the pumps",
+      "is": 9.4,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "6.9 of heater, 1.6 of pump heads, 0.2 of air, 0.7 of sling.", "made": "agent" }
+    },
+    "insulation-voltage": {
+      "means": "Insulation of a heater is measured with",
+      "is": 500,
+      "unit": "V",
+      "known": { "class": "document", "evidence": "[3] Direct voltage.", "made": "agent" }
+    },
+    "insulation-least": {
+      "means": "and has to hold at least",
+      "is": "500 megohms with 500 V. A damp heater has less, and is dried first: at least six hours at 120 °C.",
+      "known": { "class": "document", "evidence": "[3] For heaters of this kind in general.", "made": "agent" }
+    },
+    "cold-alarm": {
+      "means": "Alarm when the coldest lead falls below",
+      "is": 653.15,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "380 °C, as the plant simulation.", "made": "agent" }
+    },
+    "standby-temperature": {
+      "means": "Lead is kept at, once the reactor is off",
+      "is": 673.15,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "400 °C, as the plant simulation.", "made": "agent" }
+    },
+    "before-power": {
+      "means": "Before the heater gets power again, in this order",
+      "is": [
+        "New heater bolted down on a new seal",
+        "Gap filled with helium, and the gas measured",
+        "Insulation of the new heater measured, warm",
+        "People and tools clear of the heater"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-running": {
+      "means": "Before it counts as ready again, in this order",
+      "is": ["Gap filled with helium, and the gas measured", "Heater draws its full current and settles below its limit", "Helium in the gap unchanged after a day"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "over-before-running": {
+      "means": "Must be over before it counts as ready again",
+      "is": ["Breaker of the heater open, locked and tagged", "Heater written out of service in the log"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Reactor vessel full of lead" },
+    "pumps as set": { "means": "The eight pumps: full (Full speed), slow, none (No power).", "sort": "text", "one of": ["full", "slow", "none"] },
+    "vessel": { "means": "Vessel: sound (Tight), leaks.", "sort": "text", "one of": ["sound", "leaks"] }
+  },
+  "variables": {
+    "core": { "means": "Lead through the core", "sort": "number", "unit": "%" },
+    "speed": { "means": "Speed of the pumps", "sort": "number", "unit": "%" },
+    "cold": { "means": "Cold lead stands", "sort": "number", "unit": "m" },
+    "hot": { "means": "Hot lead stands", "sort": "number", "unit": "m" },
+    "gap now": { "means": "Lead in the gap", "sort": "number", "unit": "m" },
+    "cold-at": { "means": "Surface of the cold lead", "sort": "number", "unit": "mm" },
+    "hot-at": { "means": "Surface of the hot lead", "sort": "number", "unit": "mm" },
+    "floats": { "means": "Floats in the gap", "sort": "number", "unit": "mm" },
+    "rods": { "means": "Rods", "sort": "number", "unit": "mm" },
+    "beads": { "means": "Beads in the cold lead", "sort": "number", "unit": "mm" },
+    "up": { "means": "Beads in the hot lead", "sort": "number", "unit": "mm" }
+  },
+  "contains": {
+    "vessel": { "of": "lead/lead-pool-vessel/vessel" },
+    "guard-vessel": { "of": "lead/lead-pool-vessel/guard-vessel" },
+    "lid": { "of": "lead/lead-pool-vessel/lid" },
+    "lid-insulation": { "of": "lead/lead-pool-vessel/lid-insulation" },
+    "lid-bolts": { "of": "lead/lead-pool-vessel/lid-bolts" },
+    "centre-plug": { "of": "lead/lead-pool-vessel/centre-plug" },
+    "rod-drives": { "of": "lead/lead-pool-vessel/rod-drives" },
+    "guide-tubes": { "of": "lead/lead-pool-vessel/guide-tubes" },
+    "core-barrel": { "of": "lead/lead-pool-vessel/core-barrel" },
+    "support-plate": { "of": "lead/lead-pool-vessel/support-plate" },
+    "fuel": { "of": "lead/lead-pool-vessel/fuel" },
+    "rod-places": { "of": "lead/lead-pool-vessel/rod-places" },
+    "reflector": { "of": "lead/lead-pool-vessel/reflector" },
+    "shield": { "of": "lead/lead-pool-vessel/shield" },
+    "level-gauges": { "of": "lead/lead-pool-vessel/level-gauges" },
+    "steam-generator": { "of": "lead/lead-pool-vessel/steam-generator" },
+    "steam-generators": { "of": "lead/lead-pool-vessel/steam-generators" },
+    "pump": { "of": "lead/lead-pool-vessel/pump" },
+    "pumps": { "of": "lead/lead-pool-vessel/pumps" },
+    "small-places": { "of": "lead/lead-pool-vessel/small-places" },
+    "heater-well": { "of": "lead/lead-pool-vessel/heater-well" },
+    "well-bolts": { "of": "lead/lead-pool-vessel/well-bolts" },
+    "heater-seal": { "of": "lead/lead-pool-vessel/heater-seal" },
+    "heater-cartridge": { "of": "lead/lead-pool-vessel/heater-cartridge" },
+    "cartridge-bolts": { "of": "lead/lead-pool-vessel/cartridge-bolts" },
+    "heater-head": { "of": "lead/lead-pool-vessel/heater-head" },
+    "heater-plug": { "of": "lead/lead-pool-vessel/heater-plug" },
+    "helium-valve": { "of": "lead/lead-pool-vessel/helium-valve" },
+    "heaters": { "of": "lead/lead-pool-vessel/heaters" },
+    "lead": { "of": "lead/lead-pool-vessel/lead" },
+    "leak-gauges": { "of": "lead/lead-pool-vessel/leak-gauges" },
+    "leaked-lead": { "of": "lead/lead-pool-vessel/leaked-lead" }
+  }
+}

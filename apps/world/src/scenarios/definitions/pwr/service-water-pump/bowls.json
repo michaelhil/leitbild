@@ -1,0 +1,24 @@
+{
+  "form": "definition/1",
+  "name": "pwr/service-water-pump/bowls",
+  "means": "Four impellers on one shaft, each in its own bowl, push the water up. Every stage adds a quarter of the pressure.",
+  "of": "pwr/service-water-pump-bowls",
+  "properties": {
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["column-4"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Two eye bolts in the top flange"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-refitting": {
+      "means": "Before it goes back",
+      "is": ["Pump shaft turns freely by hand", "Floor opening fenced"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Bowl assembly" } }
+}

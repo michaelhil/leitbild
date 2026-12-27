@@ -1,0 +1,44 @@
+{
+  "form": "definition/1",
+  "name": "harbour/open-motor-boat/windscreen",
+  "means": "Keeps wind and spray off the two at the console. A seated helmsman looks through it, a standing one over it.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Tinted acrylic glass",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 7,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent",
+        "range": 2
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1660,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "7 kg over the 4.21 l its closed shapes hold.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Windscreen" } }
+}

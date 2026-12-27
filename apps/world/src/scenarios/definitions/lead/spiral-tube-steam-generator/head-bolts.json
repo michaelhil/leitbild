@@ -1,0 +1,36 @@
+{
+  "form": "definition/1",
+  "name": "lead/spiral-tube-steam-generator/head-bolts",
+  "means": "24 of them press the head on its seal and hold the unit down: it is lighter than the lead it pushes aside.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 0.4,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent", "range": 0.1 }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 24,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": [
+        "All eight pumps switched off, no unit fed, and the air cooling carries the heat",
+        "Two feedwater valves and two steam valves shut, locked and proved",
+        "Held down until it hangs on the hook, for the lead pushes it up"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Bolt of the head" } }
+}

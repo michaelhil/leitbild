@@ -1,0 +1,7 @@
+{
+  "form": "definition/1",
+  "name": "grid/unit-connection/taps",
+  "means": "Join the windings of the three transformers in a ring, each between two phases, and feed the three transformers of the house.",
+  "of": "machine/machine-part",
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Taps to the transformers" } }
+}

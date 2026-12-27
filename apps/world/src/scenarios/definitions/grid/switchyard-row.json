@@ -1,0 +1,103 @@
+{
+  "form": "definition/1",
+  "name": "grid/switchyard-row",
+  "means": "Joins two circuits, such as a power station and a line, to two busbars through three breakers. Any one breaker can be taken out for work, and either busbar can fail, and both circuits stay joined to the grid when a second row stands beside this one.",
+  "properties": {
+    "limits": {
+      "means": "Our own, no real plant",
+      "is": "A fictional switchyard. Its spacings follow published figures; how the row is arranged is our own choice. It is no drawing of a real station.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "length": {
+      "means": "Length, from arrester to arrester",
+      "is": 164,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Sum of the steps along the row, all our own.", "made": "agent" }
+    },
+    "width": {
+      "means": "Width of a row",
+      "is": 21,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[3] the older edition. 17.5 to 27 m in other countries.", "made": "agent" }
+    },
+    "voltage": {
+      "means": "Highest voltage between two phases",
+      "is": 420,
+      "unit": "kV",
+      "known": { "class": "decided", "evidence": "The voltage of the grid the plant feeds.", "made": "agent" }
+    },
+    "current": {
+      "means": "Current it can carry all the time",
+      "is": 4000,
+      "unit": "A",
+      "known": { "class": "decided", "evidence": "The usual size above the 1,720 A of the unit and the 3,560 A of a full line.", "made": "agent" }
+    },
+    "breakers": { "means": "Breakers", "is": 3, "unit": "count", "known": { "class": "decided", "evidence": "One and a half for each circuit.", "made": "agent" } },
+    "disconnectors": {
+      "means": "Disconnectors",
+      "is": 8,
+      "unit": "count",
+      "known": { "class": "decided", "evidence": "One on each side of a breaker and one for each circuit; each has three poles.", "made": "agent" }
+    },
+    "clearance-earth": {
+      "means": "Least distance in air from a live part to anything earthed",
+      "is": 3.4,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] for an impulse of 1,425 kV.", "made": "agent" }
+    },
+    "clearance-phases": {
+      "means": "Least distance in air between two phases",
+      "is": 4.2,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] for an impulse of 1,425 kV.", "made": "agent" }
+    },
+    "clearance-people": {
+      "means": "Least height of a live part where people walk",
+      "is": 5.9,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "3.4 m and 2.5 m for a person with a raised arm.", "made": "agent" }
+    },
+    "phase-step": {
+      "means": "From one phase to the next along the row",
+      "is": 5.5,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[3] the older edition.", "made": "agent" }
+    },
+    "bar-step": {
+      "means": "From one phase to the next in a busbar",
+      "is": 5,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[3] the older edition.", "made": "agent" }
+    },
+    "bar-height": {
+      "means": "Height of the busbars",
+      "is": 12.5,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "The most that [2] recommends; at the usual 11.8 m the wires below would come too near.", "made": "agent" }
+    },
+    "live-height": {
+      "means": "Height of the wires between the apparatus",
+      "is": 7.5,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Between the 7.0 m drawn in Britain ([2]) and the 8.0 m in India.", "made": "agent" }
+    },
+    "portal-height": {
+      "means": "Height of the wires at the portals",
+      "is": 20,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[3] at least 20 m.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Switchyard row, 420 kV" } },
+  "contains": {
+    "breaker-1": { "of": "grid/switchyard-row/breaker-1" },
+    "breaker-2": { "of": "grid/switchyard-row/breaker-2" },
+    "breaker-3": { "of": "grid/switchyard-row/breaker-3" },
+    "disconnectors": { "of": "grid/switchyard-row/disconnectors" },
+    "instruments": { "of": "grid/switchyard-row/instruments" },
+    "bar-1": { "of": "grid/switchyard-row/bar-1" },
+    "bar-2": { "of": "grid/switchyard-row/bar-2" },
+    "portals": { "of": "grid/switchyard-row/portals" },
+    "wires": { "of": "grid/switchyard-row/wires" }
+  }
+}

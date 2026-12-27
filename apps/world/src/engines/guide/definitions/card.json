@@ -1,0 +1,20 @@
+{
+  "form": "definition/1",
+  "name": "tools/guide/card",
+  "means": "What a guide says now, and what whoever is led may answer. A role that sees the card and not the guide does not see the steps to come.",
+  "variables": {
+    "step": { "is": "", "means": "the name of the step it is in" },
+    "label": { "is": "", "means": "what to do, or the question" },
+    "say": { "is": "", "means": "a few sentences with it" },
+    "show": { "sort": ["name"], "is": [], "means": "the components that are meant: a view points at them" },
+    "offers": { "is": "", "means": "words that a view offers to send to an AI" },
+    "left by go on": { "is": false, "means": "whether the step is left by the action go on" },
+    "choices": { "sort": ["text"], "is": [], "means": "what can be answered" },
+    "not right": { "sort": ["text"], "is": [], "means": "the answers that were given and were not right" },
+    "ended": { "is": false, "means": "whether every step is over" }
+  },
+  "actions": {
+    "go on": { "means": "leave a step that waits for nothing else" },
+    "answer": { "means": "answer the question", "with": { "choice": { "sort": "text", "means": "one of the choices" } } }
+  }
+}

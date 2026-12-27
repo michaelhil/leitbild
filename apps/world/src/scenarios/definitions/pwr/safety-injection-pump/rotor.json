@@ -1,0 +1,25 @@
+{
+  "form": "definition/1",
+  "name": "pwr/safety-injection-pump/rotor",
+  "means": "Each impeller takes the water in at its middle and throws it out at its rim. The thick piece behind the last one, the balance drum, takes most of the push that the pressure puts on the shaft. The little water that gets past the drum is led back to the inlet through a small pipe, the balance line, which is not drawn. Between impeller and casing there are only some tenths of a millimetre: when the water boils away, nothing cools or carries the shaft any more, and it rubs.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Stainless steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 100, "unit": "kg", "known": { "class": "computed", "evidence": "From the sizes drawn.", "made": "agent", "range": 15 } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["inner-casing-upper", "outlet-cover", "bearing-outer-end"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Rotor: shaft with eleven impellers" } }
+}

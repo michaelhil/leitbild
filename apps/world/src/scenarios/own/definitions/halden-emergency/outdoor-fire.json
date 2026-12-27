@@ -1,0 +1,25 @@
+{
+  "form": "definition/1",
+  "name": "halden-emergency/outdoor-fire",
+  "of": "dispatch/call",
+  "means": "Outdoor fire, as this exercise has it.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Outdoor fire" },
+    "icon": { "means": "The symbol it is drawn with on the map and the desk, by name.", "is": "flame-kindling" },
+    "priority": { "means": "How urgent it is: one of the priorities the dispatch names. Not set: the least urgent.", "is": "p2" },
+    "requires": {
+      "means": "What it needs, under \"list\": how many units (\"count\") of those that provide a service (\"provides\"), each meeting every comparison of its parameters (\"where\"), and what one and more of them are called (\"label\").",
+      "sort": "data",
+      "is": {
+        "list": [
+          {
+            "provides": "fire-suppression",
+            "count": 1,
+            "label": { "one": "fire engine", "other": "fire engines" },
+            "where": [{ "parameter": "water", "at least": 1000 }]
+          }
+        ]
+      }
+    }
+  }
+}

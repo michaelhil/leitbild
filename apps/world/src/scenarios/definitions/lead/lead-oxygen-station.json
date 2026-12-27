@@ -1,0 +1,394 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-oxygen-station",
+  "means": "Keeps a trace of oxygen in the lead of a reactor: enough to give the steel a thin skin of oxide that protects it, too little to make slag. Fictional, for understanding, not for work.",
+  "properties": {
+    "two-walls": {
+      "means": "Not too little, not too much",
+      "is": "A water plant keeps oxygen out. This plant keeps 13 grams of it in 1,330 tonnes of lead, about what three lumps of sugar weigh. With too little, the thin skin on the steel does not heal, and the hot lead dissolves the bare steel. With too much, the lead itself turns to orange slag. It falls out at the coolest place and is carried into the narrow ways of the fuel.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "how-it-works": {
+      "means": "How it works",
+      "is": "The left tube is the doser. Its heater warms the lead a little. Warm lead is lighter, so it rises through a basket of orange grains, lead oxide, and takes a little oxygen along. No pump and no valve: current on, oxygen; current off, none. The right tube holds the sensor.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "what-it-measures": {
+      "means": "What the sensor really measures",
+      "is": "The sensor gives a voltage, and nothing else. Its foot is a small ceramic tube that lets only oxygen through. Inside, the oxygen is known. Outside is the lead. The less oxygen the lead has, the higher the voltage. All else is calculated from that and from the temperature.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "drifts": {
+      "means": "Why four sensors",
+      "is": "A sensor grows old, and its voltage creeps. 35 mV sound like little, but they are a factor of three in the oxygen. One sensor alone cannot tell you that it is wrong. So the plant has four, and takes the mean of the two in the middle.",
+      "known": { "class": "computed", "evidence": "From the voltage for a factor of ten below.", "made": "agent" }
+    },
+    "still-third": {
+      "means": "A third of the lead stands still",
+      "is": "A third of the lead, 471 tonnes, stands almost still: all that lies above the outlets of the pumps. Two of the four sensors and both dosers hang in it. What they give reaches the rest after hours, perhaps half a day: an estimate, not calculated. While they dose, the two sensors here read more than the two in the hot lead. That is a weakness of this plant, not a recommendation.",
+      "known": { "class": "computed", "evidence": "From the plant's layout: the lead above the pump outlets, 471 of 1,330 t.", "made": "agent" }
+    },
+    "what-is-drawn": {
+      "means": "What you see here",
+      "is": "The station is 4.4 m long and as wide as a hand. Where the breaks are drawn, plain tube is left out. On the right the foot of the sensor stands 6 times as large, and the whole pool 9 times smaller. On the left a ball shows the oxygen: bare steel below, slag above, the green window between. It is a picture of a number, not a thing in the plant.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "goal": {
+      "means": "Oxygen the plant wants in all its lead",
+      "is": 13.3,
+      "unit": "g",
+      "known": {
+        "class": "computed",
+        "evidence": "One part in a hundred million of 1,330 t, a millionth of a percent. [2] gives about that as the best for lead, from tests of about 15,000 h. The spread is that of one good sensor: about a factor of 1.5.",
+        "made": "agent",
+        "range": 9
+      }
+    },
+    "goal-share": {
+      "means": "The same, as a share of the lead",
+      "is": 0.000001,
+      "unit": "%",
+      "known": { "class": "document", "evidence": "[2] Found in long tests; ten times more or less for hundreds of hours did no harm there.", "made": "agent" }
+    },
+    "low-share": {
+      "means": "Low alarm, share of the goal",
+      "is": 10,
+      "unit": "%",
+      "known": {
+        "class": "document",
+        "evidence": "[2] A tenth for a few hundred hours is still allowed. Below it the skin of steel at 550 °C is no longer sure to hold.",
+        "made": "agent"
+      }
+    },
+    "high-share": {
+      "means": "High alarm, share of the goal",
+      "is": 500,
+      "unit": "%",
+      "known": {
+        "class": "decided",
+        "evidence": "Own: below it no slag can form as long as the lead is liquid. Lead that is about to freeze holds 6.8 times the goal.",
+        "made": "agent"
+      }
+    },
+    "slag-from": {
+      "means": "Oxygen from which slag falls out at the coolest place",
+      "is": 466,
+      "unit": "g",
+      "known": {
+        "class": "computed",
+        "evidence": "By the law of [1] for lead of 383 °C, the coolest surface at full power: 35 times the goal. 15 % for 5 °C more or less.",
+        "made": "agent",
+        "range": 70
+      }
+    },
+    "holds-warm": {
+      "means": "Oxygen that lead of 420 °C can hold",
+      "is": 1200,
+      "unit": "g",
+      "known": { "class": "computed", "evidence": "By the same law.", "made": "agent", "range": 180 }
+    },
+    "coldest-surface": {
+      "means": "Coolest surface in the lead at full power",
+      "is": 656.15,
+      "unit": "K",
+      "known": { "class": "computed", "evidence": "383 °C, in the steam generators, as the plant simulation calculates it: 382 to 383.", "made": "agent" }
+    },
+    "steel-takes": {
+      "means": "Oxygen the skin of the steel takes",
+      "is": 0.05,
+      "unit": "g/h",
+      "known": {
+        "class": "decided",
+        "evidence": "Own guess, for steel with aluminium whose skin grows by 100 nm in a year on 2,500 m². A new plant may take ten times as much. Above 0.8 g/h the two dosers cannot keep up.",
+        "made": "agent",
+        "range": 0.045
+      }
+    },
+    "turn-time": {
+      "means": "Time in which all the lead goes round once",
+      "is": 3,
+      "unit": "min",
+      "known": { "class": "computed", "evidence": "1,330 t at 7,377 kg/s, as if none stood still.", "made": "agent" }
+    },
+    "lead-flow": {
+      "means": "Lead that the pumps move",
+      "is": 7377,
+      "unit": "kg/s",
+      "known": { "class": "decided", "evidence": "As the plant simulation.", "made": "agent" }
+    },
+    "lead-mass": { "means": "Lead in the pool", "is": 1330, "unit": "t", "known": { "class": "decided", "evidence": "As the plant simulation.", "made": "agent" } },
+    "still-mass": {
+      "means": "Of it standing almost still",
+      "is": 471,
+      "unit": "t",
+      "known": { "class": "computed", "evidence": "As the plant simulation.", "made": "agent" }
+    },
+    "voltage": {
+      "means": "Voltage at the goal, in lead of 420 °C",
+      "is": 255,
+      "unit": "mV",
+      "known": {
+        "class": "computed",
+        "evidence": "From the published heats of formation of both oxides ([1]). 5 % is what [1] allows a good sensor; that alone is a factor of 1.5 in the oxygen.",
+        "made": "agent",
+        "range": 13
+      }
+    },
+    "voltage-tenth": {
+      "means": "Added to it when there is ten times less oxygen",
+      "is": 69,
+      "unit": "mV",
+      "known": { "class": "computed", "evidence": "Four electrons for each molecule of oxygen, at 420 °C: 68.8 mV.", "made": "agent" }
+    },
+    "voltage-slag": {
+      "means": "Voltage when the lead can hold no more",
+      "is": 120,
+      "unit": "mV",
+      "known": {
+        "class": "computed",
+        "evidence": "The same sum, at 420 °C. A sensor at the coolest place would tell of slag at once; at 420 °C it still reads 149 when slag begins there.",
+        "made": "agent",
+        "range": 8
+      }
+    },
+    "drift": {
+      "means": "Drift that the run gives to one sensor",
+      "is": 35,
+      "unit": "mV",
+      "known": {
+        "class": "decided",
+        "evidence": "Own. [1]: errors of several tens of millivolts are found, and grow after some hundred hours when dirt settles on the ceramic.",
+        "made": "agent"
+      }
+    },
+    "sensor-warm": {
+      "means": "Below this a sensor cannot be believed",
+      "is": 623.15,
+      "unit": "K",
+      "known": { "class": "document", "evidence": "[1] 350 °C. The ceramic then hardly lets oxygen through. Good from 370 °C on.", "made": "agent" }
+    },
+    "sensors": {
+      "means": "Sensors in the plant",
+      "is": 4,
+      "unit": "count",
+      "known": {
+        "class": "decided",
+        "evidence": "Own: two here in the still lead, two in the hot lead through the plug in the middle of the lid. The latter stand at 550 °C, and [1] knows long use only up to about 450 °C.",
+        "made": "agent"
+      }
+    },
+    "doser-flow": {
+      "means": "Lead through one doser",
+      "is": 0.4,
+      "unit": "kg/s",
+      "known": { "class": "computed", "evidence": "Lifted by its warmth alone: 250 Pa against about 175 Pa in the bed.", "made": "agent", "range": 0.1 }
+    },
+    "warming": { "means": "How much the heater warms it", "is": 20, "unit": "dK", "known": { "class": "decided", "evidence": "Own.", "made": "agent" } },
+    "heater-power": {
+      "means": "Power of the heater then",
+      "is": 1.2,
+      "unit": "kW",
+      "known": { "class": "computed", "evidence": "0.4 kg/s, 20 °C warmer. It can give 3 kW.", "made": "agent" }
+    },
+    "doses": {
+      "means": "Oxygen that one doser gives while it is on",
+      "is": 0.4,
+      "unit": "g/h",
+      "known": {
+        "class": "computed",
+        "evidence": "Calculated from how fast grains of 10 mm dissolve; good to about half. As the plant simulation.",
+        "made": "agent",
+        "range": 0.2
+      }
+    },
+    "bed-oxide": {
+      "means": "Lead oxide in one basket",
+      "is": 27,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "4.8 litres, six tenths of it grains.", "made": "agent" }
+    },
+    "bed-oxygen": { "means": "Oxygen in it", "is": 1.95, "unit": "kg", "known": { "class": "computed", "evidence": "7.17 % of its mass.", "made": "agent" } },
+    "oxygen-stock": { "means": "Oxygen in both dosers", "is": 3.9, "unit": "kg", "known": { "class": "computed", "evidence": "As the plant simulation.", "made": "agent" } },
+    "lasts": {
+      "means": "Both last for",
+      "is": 9,
+      "unit": "y",
+      "known": { "class": "computed", "evidence": "At 0.05 g/h. If the steel takes ten times as much, less than one year.", "made": "agent" }
+    },
+    "oxide-density": {
+      "means": "Density of lead oxide",
+      "is": 9530,
+      "unit": "kg/m3",
+      "known": { "class": "decided", "evidence": "A usual value from tables. Lighter than lead: the grains float, and a grid holds them down.", "made": "agent" }
+    },
+    "dosers": { "means": "Dosers in the plant", "is": 2, "unit": "count", "known": { "class": "decided", "evidence": "One in each station.", "made": "agent" } },
+    "air-gives": {
+      "means": "Oxygen from one litre of air a minute",
+      "is": 18,
+      "unit": "g/h",
+      "known": {
+        "class": "computed",
+        "evidence": "Air has about 0.3 g of oxygen in a litre. As much as 45 dosers. It comes with impure argon for the seals of the pumps.",
+        "made": "agent"
+      }
+    },
+    "hydrogen-takes": {
+      "means": "Oxygen the hydrogen lance takes out at most",
+      "is": 6,
+      "unit": "g/h",
+      "known": {
+        "class": "decided",
+        "evidence": "Own guess: it may be 1 or 30. Argon with 3 % of hydrogen, through a tube in the middle of the lid. It is not drawn.",
+        "made": "agent"
+      }
+    },
+    "cold-temperature": {
+      "means": "Lead that the pumps send into the core",
+      "is": 693.15,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "420 °C, as the plant simulation.", "made": "agent" }
+    },
+    "still-temperature": {
+      "means": "Lead that stands still round the station, at full power",
+      "is": 741.15,
+      "unit": "K",
+      "known": {
+        "class": "computed",
+        "evidence": "468 °C, as the plant simulation. The same oxygen gives a higher voltage in hotter lead: 298 mV here, 372 in the hot lead. So each sensor has its own thermometer, and only the oxygen calculated from both is compared.",
+        "made": "agent"
+      }
+    },
+    "cold-alarm": {
+      "means": "Below this the dosers are blocked",
+      "is": 653.15,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "380 °C, the plant's alarm for cold lead: cold lead holds little oxygen.", "made": "agent" }
+    },
+    "gas-pressure": {
+      "means": "Argon over the lead",
+      "is": 0.105,
+      "unit": "MPa",
+      "known": { "class": "decided", "evidence": "As the plant simulation: a little above the air outside, so that a leak goes outwards.", "made": "agent" }
+    },
+    "length": {
+      "means": "From the foot of the doser to the end of the cable",
+      "is": 4.4,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "3.8 m below the top of the lid, 0.6 above.", "made": "agent", "range": 0.2 }
+    },
+    "left-out": {
+      "means": "Of it left out in the picture",
+      "is": 1.4,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "0.6 m in the gas, 0.8 m in the lead: plain tube and nothing else.", "made": "agent" }
+    },
+    "height-above": {
+      "means": "Station above the lid",
+      "is": 0.6,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "From the layout of the plant to scale.", "made": "agent", "range": 0.2 }
+    },
+    "flange-width": {
+      "means": "Flange, across",
+      "is": 350,
+      "unit": "mm",
+      "known": { "class": "decided", "evidence": "The same; its opening in the lid has 250.", "made": "agent" }
+    },
+    "doser-width": { "means": "Tube of the doser, across", "is": 160, "unit": "mm", "known": { "class": "decided", "evidence": "The same.", "made": "agent" } },
+    "bed-width": { "means": "Basket, across", "is": 110, "unit": "mm", "known": { "class": "decided", "evidence": "Own; 0.5 m of it is filled.", "made": "agent" } },
+    "guard-width": {
+      "means": "Guard tube of the sensor, across",
+      "is": 60,
+      "unit": "mm",
+      "known": { "class": "decided", "evidence": "The same as the layout.", "made": "agent" }
+    },
+    "sensor-width": { "means": "Sensor, across", "is": 40, "unit": "mm", "known": { "class": "decided", "evidence": "The same.", "made": "agent" } },
+    "ceramic-width": {
+      "means": "Its ceramic foot, across",
+      "is": 10,
+      "unit": "mm",
+      "known": { "class": "decided", "evidence": "Own; 30 mm of it stand in the lead.", "made": "agent" }
+    },
+    "sensor-length": {
+      "means": "Sensor, from foot to head",
+      "is": 3.4,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "2.9 m below the top of the lid, 0.5 above.", "made": "agent", "range": 0.1 }
+    },
+    "sensor-depth": {
+      "means": "Its foot below the surface of the lead",
+      "is": 1.5,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Own: half a metre lower than the holes of the doser.", "made": "agent", "range": 0.05 }
+    },
+    "sensor-lift": {
+      "means": "Force with which the lead pushes it up",
+      "is": 77,
+      "unit": "N",
+      "known": { "class": "computed", "evidence": "It pushes 19.8 kg of lead aside and weighs 12. A closed tube of steel floats in lead.", "made": "agent", "range": 20 }
+    },
+    "mass": {
+      "means": "The whole station",
+      "is": 0.16,
+      "unit": "t",
+      "known": { "class": "computed", "evidence": "Sum of its parts, in their true length.", "made": "agent", "range": 0.02 }
+    },
+    "before-sleeve-off": {
+      "means": "Before the sleeve is lifted off with the old sensor in it",
+      "is": ["Slide shut behind the sensor, and tight for ten minutes"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-opening": {
+      "means": "Before the slide is opened under the new sensor, in this order",
+      "is": ["Sleeve with the new sensor tight on the valve", "Air washed out of the sleeve again, less than 0.01 % of oxygen left"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-running": {
+      "means": "Before the plant believes the new sensor, in this order",
+      "is": ["New sensor warm for a day, its voltage no longer creeps", "It agrees with the other three within a factor of 1.5, at two levels of oxygen"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "over-before-running": {
+      "means": "Must be over before the dosers run by themselves again",
+      "is": ["Fuse of this heater out and tagged", "Sensor 1 taken out of the mean, written in the log", "Dosers on hand, not automatic"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mixing-time": { "means": "Time until the still lead has mixed with the rest", "sort": "number", "unit": "h" }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Oxygen station for lead" },
+    "dosers as set": { "means": "Dosers: auto (Automatic), off, stuck (One stuck on).", "sort": "text", "one of": ["auto", "off", "stuck"] },
+    "enters": { "means": "Gets into the lead: nothing, air.", "sort": "text", "one of": ["nothing", "air"] },
+    "sensors as set": { "means": "Sensors: good, one (One is wrong), alone (Only the wrong one is asked).", "sort": "text", "one of": ["good", "one", "alone"] }
+  },
+  "variables": {
+    "oxygen": { "means": "Oxygen in all the lead", "sort": "number", "unit": "g" },
+    "shown": { "means": "What the plant believes", "sort": "number", "unit": "g" },
+    "skin": { "means": "Skin of the steel heals", "sort": "number", "unit": "%" },
+    "shut": { "means": "Worst fuel inlet shut", "sort": "number", "unit": "%" },
+    "ball": { "means": "Ball", "sort": "number", "unit": "mm" },
+    "pointer": { "means": "Yellow pointer", "sort": "number", "unit": "mm" },
+    "needle": { "means": "Needle", "sort": "number", "unit": "deg" },
+    "slag": { "means": "Slag in the narrow way", "sort": "number", "unit": "mm" },
+    "beads": { "means": "Beads", "sort": "number", "unit": "mm" },
+    "skin1": { "means": "Skin, piece 1", "sort": "number", "unit": "mm" },
+    "skin2": { "means": "Skin, piece 2", "sort": "number", "unit": "mm" },
+    "skin3": { "means": "Skin, piece 3", "sort": "number", "unit": "mm" },
+    "skin4": { "means": "Skin, piece 4", "sort": "number", "unit": "mm" },
+    "skin5": { "means": "Skin, piece 5", "sort": "number", "unit": "mm" }
+  },
+  "contains": {
+    "station-flange": { "of": "lead/lead-oxygen-station/station-flange" },
+    "doser-head": { "of": "lead/lead-oxygen-station/doser-head" },
+    "sensor-valve": { "of": "lead/lead-oxygen-station/sensor-valve" },
+    "valve-slide": { "of": "lead/lead-oxygen-station/valve-slide" },
+    "sensor-clamp": { "of": "lead/lead-oxygen-station/sensor-clamp" },
+    "sensor-plug": { "of": "lead/lead-oxygen-station/sensor-plug" },
+    "lead-sensor": { "of": "lead/lead-oxygen-station/lead-sensor" },
+    "sensor-tip": { "of": "lead/lead-oxygen-station/sensor-tip" },
+    "guard-tube": { "of": "lead/lead-oxygen-station/guard-tube" },
+    "doser-tube": { "of": "lead/lead-oxygen-station/doser-tube" },
+    "oxide-bed": { "of": "lead/lead-oxygen-station/oxide-bed" },
+    "doser-heater": { "of": "lead/lead-oxygen-station/doser-heater" }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "form": "definition/1",
+  "name": "pwr/main-steam-safety-valve/body",
+  "means": "Carries everything, turns the steam from up to sideways, and takes the push of the blow.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Cast alloy steel, chromium and molybdenum",
+      "known": { "class": "document", "evidence": "[2] p. 10, up to 399 °C.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 242.4,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "What is left of the published whole. Boiler valve of the same seat and lift; the nuclear valve's parts may weigh up to twice this ([1] p. 21).",
+        "made": "agent",
+        "range": 60
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["yoke", "cover-plate", "guide"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Body" } }
+}

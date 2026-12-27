@@ -1,0 +1,20 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-shutdown-rods/latch",
+  "means": "Snaps over the head of the stem when the light rod is in, and holds it down. Without it a weak spring would let the rod float out again, hours later, when nobody looks. One of three is drawn.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Hardened steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 0.1, "unit": "kg", "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent" } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Latch" } }
+}

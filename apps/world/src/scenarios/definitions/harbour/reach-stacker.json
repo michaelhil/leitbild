@@ -1,0 +1,172 @@
+{
+  "form": "definition/1",
+  "name": "harbour/reach-stacker",
+  "means": "Lifts loaded containers by their top corners, carries them across the yard and stacks them up to five high, three rows deep. It loads lorries and railway wagons as well.",
+  "properties": {
+    "make": { "means": "Make", "is": "Grovberg", "known": { "class": "decided", "evidence": "A fictional make that stands in for the real ones.", "made": "agent" } },
+    "model": {
+      "means": "Model",
+      "is": "STABLER 45",
+      "known": {
+        "class": "decided",
+        "evidence": "Norwegian for one that stacks; 45 for its greatest load in tonnes. A fictional model that stands in for the real ones.",
+        "made": "agent"
+      }
+    },
+    "not-drawn": {
+      "means": "Left out",
+      "is": [
+        "Driving, steering and the sliding cab",
+        "Turning, shifting and shortening the spreader",
+        "Dashboard and levers",
+        "Ladders, railings, mirrors, lamps",
+        "Hoses"
+      ],
+      "known": { "class": "decided", "evidence": "It is seen from fifty metres and more, and posed, not driven.", "made": "agent" }
+    },
+    "length": {
+      "means": "Length with the boom level",
+      "is": 11.7,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] p. 14. The other maker states 11.875 m [2].", "made": "agent" }
+    },
+    "width": { "means": "Width over the front wheels", "is": 4.15, "unit": "m", "known": { "class": "document", "evidence": "[1] p. 14", "made": "agent" } },
+    "spreader-width": {
+      "means": "Width over the spreader, set to forty feet",
+      "is": 12.19,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] It goes from 6.1 to 12.2 m; drawn as wide as the container.", "made": "agent" }
+    },
+    "height": { "means": "Height with the boom level", "is": 4.6, "unit": "m", "known": { "class": "document", "evidence": "[1] p. 14", "made": "agent" } },
+    "height-boom-up": { "means": "Height with the boom right up and out", "is": 18.2, "unit": "m", "known": { "class": "document", "evidence": "[1] p. 14", "made": "agent" } },
+    "mass": {
+      "means": "Weight, ready for work",
+      "is": 69.5,
+      "unit": "t",
+      "known": { "class": "document", "evidence": "[1] p. 14. Others of this class weigh 62 to 87 t [1] [2].", "made": "agent" }
+    },
+    "load-limit": {
+      "means": "Greatest load, first row",
+      "is": 45,
+      "unit": "t",
+      "known": { "class": "document", "evidence": "[1] p. 14: the spreader is not part of it.", "made": "agent" }
+    },
+    "load-second-row": { "means": "Greatest load, second row", "is": 32, "unit": "t", "known": { "class": "document", "evidence": "[1] p. 14", "made": "agent" } },
+    "load-third-row": { "means": "Greatest load, third row", "is": 16, "unit": "t", "known": { "class": "document", "evidence": "[1] p. 14", "made": "agent" } },
+    "stack-first-row": {
+      "means": "Containers one on another, first row",
+      "is": 5,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[1] p. 14: boxes of 8 ft 6 in. The second row five, the third four.", "made": "agent" }
+    },
+    "lift-height": {
+      "means": "Lift height under the spreader",
+      "is": 15.1,
+      "unit": "m",
+      "known": {
+        "class": "document",
+        "evidence": "[1] p. 14. The drawn spreader comes to 15.7 m: its hang is scaled from another machine. Do not set a sixth container with it.",
+        "made": "agent",
+        "range": 0.7
+      }
+    },
+    "seat-height": { "means": "Driver's seat over the ground", "is": 2.575, "unit": "m", "known": { "class": "document", "evidence": "[1] p. 14", "made": "agent" } },
+    "eye-height": {
+      "means": "Driver's eye over the ground (our own sum)",
+      "is": 3.36,
+      "unit": "m",
+      "known": {
+        "class": "assumed",
+        "evidence": "No maker states it. Seat height and the 0.79 m from the seat to the eye of a person of middle size.",
+        "made": "agent",
+        "range": 0.06
+      }
+    },
+    "wheelbase": { "means": "Wheelbase", "is": 6.5, "unit": "m", "known": { "class": "document", "evidence": "[1] p. 14, and the same in [2]", "made": "agent" } },
+    "track-front": {
+      "means": "Track, front: between the middles of the wheel pairs",
+      "is": 3.03,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] p. 14", "made": "agent" }
+    },
+    "track-rear": { "means": "Track, rear", "is": 2.6, "unit": "m", "known": { "class": "document", "evidence": "[1] p. 14", "made": "agent" } },
+    "ground-clearance": { "means": "Ground clearance", "is": 0.25, "unit": "m", "known": { "class": "document", "evidence": "[1] p. 14", "made": "agent" } },
+    "axle-to-tyre-face": {
+      "means": "From the front axle to the front tyres' face, from where reach is told",
+      "is": 0.835,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] p. 14, and the same in [2]", "made": "agent" }
+    },
+    "reach-first-row": {
+      "means": "Middle of the load from the front tyres' face, first row",
+      "is": 1.965,
+      "unit": "m",
+      "known": {
+        "class": "document",
+        "evidence": "[1] p. 14: with the axle 0.835 m behind that face. Its sisters with 0.935 m state 1.865 m, the same place.",
+        "made": "agent"
+      }
+    },
+    "reach-second-row": { "means": "The same, second row", "is": 3.815, "unit": "m", "known": { "class": "document", "evidence": "[1] p. 14", "made": "agent" } },
+    "reach-third-row": { "means": "The same, third row", "is": 6.315, "unit": "m", "known": { "class": "document", "evidence": "[1] p. 14", "made": "agent" } },
+    "boom-angle": {
+      "means": "Boom, from level to its steepest",
+      "is": 60,
+      "unit": "deg",
+      "known": { "class": "document", "evidence": "[1] p. 14. The other maker: 59 degrees [2].", "made": "agent" }
+    },
+    "telescope": { "means": "Boom comes out by", "is": 7, "unit": "m", "known": { "class": "document", "evidence": "[1] p. 14", "made": "agent" } },
+    "spreader-turn": { "means": "Spreader turns", "is": ["-105 deg", "195 deg"], "known": { "class": "document", "evidence": "[1] p. 14. Not shown.", "made": "agent" } },
+    "turning-circle": {
+      "means": "Outer turning radius with a forty-foot container",
+      "is": 9.4,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] p. 14; 8.5 m with a twenty-foot one.", "made": "agent" }
+    },
+    "aisle": {
+      "means": "Aisle it needs to set down a forty-foot container",
+      "is": 13.6,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] p. 14; 11.6 m for a twenty-foot one.", "made": "agent" }
+    },
+    "axle-front-empty": { "means": "On the front axle, empty", "is": 35, "unit": "t", "known": { "class": "document", "evidence": "[1] p. 14", "made": "agent" } },
+    "axle-rear-empty": { "means": "On the rear axle, empty", "is": 34.5, "unit": "t", "known": { "class": "document", "evidence": "[1] p. 14", "made": "agent" } },
+    "axle-front-loaded": {
+      "means": "On the front axle with 45 t in the first row",
+      "is": 99.4,
+      "unit": "t",
+      "known": { "class": "document", "evidence": "[1] p. 14", "made": "agent" }
+    },
+    "axle-rear-loaded": {
+      "means": "On the rear axle with 45 t in the first row",
+      "is": 15.1,
+      "unit": "t",
+      "known": { "class": "document", "evidence": "[1] p. 14", "made": "agent" }
+    },
+    "top-speed": {
+      "means": "Top speed, without a load",
+      "is": 28,
+      "unit": "km/h",
+      "known": { "class": "document", "evidence": "[1] With a load 18 km/h.", "made": "agent" }
+    },
+    "lifting-speed": {
+      "means": "Lifting speed with seven tenths of the load",
+      "is": 0.25,
+      "unit": "m/s",
+      "known": { "class": "document", "evidence": "[1] Without a load 0.42 m/s.", "made": "agent" }
+    },
+    "tyres": { "means": "Tyres", "is": "18.00-25, four in front, two behind", "known": { "class": "document", "evidence": "[1] p. 14", "made": "agent" } }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Reach stacker" } },
+  "contains": {
+    "frame": { "of": "harbour/reach-stacker/frame" },
+    "wheels": { "of": "harbour/reach-stacker/wheels" },
+    "cab": { "of": "harbour/reach-stacker/cab" },
+    "boom": { "of": "harbour/reach-stacker/boom" },
+    "inner-boom": { "of": "harbour/reach-stacker/inner-boom" },
+    "lift-cylinders": { "of": "harbour/reach-stacker/lift-cylinders" },
+    "lift-rods": { "of": "harbour/reach-stacker/lift-rods" },
+    "lift-pins": { "of": "harbour/reach-stacker/lift-pins" },
+    "spreader": { "of": "harbour/reach-stacker/spreader" }
+  }
+}

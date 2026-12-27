@@ -1,0 +1,7 @@
+{
+  "form": "definition/1",
+  "name": "grid/unit-connection/arresters",
+  "means": "Lead lightning to earth before it reaches the transformers.",
+  "of": "machine/machine-part",
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Surge arresters" } }
+}

@@ -1,0 +1,42 @@
+{
+  "form": "definition/1",
+  "name": "pwr/vital-battery/back-row-rails",
+  "means": "Two rails, one above the other, that keep the back row from sliding forward. The clamps between the jars hang on them and come off with them. Until they are back, the row is not safe in an earthquake.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Painted steel channel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 2,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 12,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "3.75 m of a channel of 41 x 41 x 2.5 mm, its plastic and two of the four clamps.", "made": "agent", "range": 3 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 5700,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "A mean of steel and the plastic clipped on it.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Front posts under boards", "Crew stays until the rails are back"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Side rails before the back row" } }
+}

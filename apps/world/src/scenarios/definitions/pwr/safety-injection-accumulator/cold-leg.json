@@ -1,0 +1,19 @@
+{
+  "form": "definition/1",
+  "name": "pwr/safety-injection-accumulator/cold-leg",
+  "means": "The cold leg: the pipe that brings the water back from the steam generator to the reactor. From here the water of the tank runs down to the fuel. If the break is in this very pipe, the water of this tank runs out of it and is lost; the other three have to do.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Stainless steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Piece of the loop" } }
+}

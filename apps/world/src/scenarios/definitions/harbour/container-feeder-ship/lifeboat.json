@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "harbour/container-feeder-ship/lifeboat",
+  "means": "A closed boat for the whole crew on a ramp over the stern. Released, it slides off and falls into the water astern: nothing may lie close under the stern then.",
+  "of": "machine/machine-part",
+  "properties": {
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own judgement, where no source is named.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Free-fall lifeboat" } }
+}

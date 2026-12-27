@@ -1,0 +1,63 @@
+{
+  "form": "definition/1",
+  "name": "harbour/sliding-gate",
+  "means": "Shuts the road through the fence. It touches no rail in the road, so that snow, gravel and railway tracks do not stop it.",
+  "properties": {
+    "make": { "means": "Make", "is": "Grovberg", "known": { "class": "decided", "evidence": "A fictional make that stands in for the real ones.", "made": "agent" } },
+    "model": {
+      "means": "Model",
+      "is": "PORT 6",
+      "known": {
+        "class": "decided",
+        "evidence": "Norwegian for gate; 6 for its opening in metres. A fictional model that stands in for the real ones.",
+        "made": "agent"
+      }
+    },
+    "not-drawn": {
+      "means": "Left out",
+      "is": ["Motor and control box", "Rollers", "Safety edges and light beams", "Barbed wire on top"],
+      "known": { "class": "decided", "evidence": "Too small to be seen from fifty metres.", "made": "agent" }
+    },
+    "opening": {
+      "means": "Clear opening",
+      "is": 6,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] p. 7: a size of the series; two lorries do not pass each other in it.", "made": "agent" }
+    },
+    "height": {
+      "means": "Top of the leaf over the ground",
+      "is": 2.45,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "As high as the fence's mesh: a gate is to be as high as the fence without its topping [2] p. 8.", "made": "agent" }
+    },
+    "tail": {
+      "means": "Tail beyond the opening",
+      "is": 2.4,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] p. 7: the leaf is 8.40 m long.", "made": "agent" }
+    },
+    "length": { "means": "Length of the leaf with its tail", "is": 8.4, "unit": "m", "known": { "class": "document", "evidence": "[1] p. 7", "made": "agent" } },
+    "space": {
+      "means": "Length it needs along the fence, open or shut",
+      "is": 15.21,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] p. 7", "made": "agent" }
+    },
+    "beam-width": { "means": "Bottom beam, across", "is": 165, "unit": "mm", "known": { "class": "document", "evidence": "[1] p. 7", "made": "agent" } },
+    "beam-height": { "means": "Bottom beam, high", "is": 200, "unit": "mm", "known": { "class": "document", "evidence": "[1] p. 7", "made": "agent" } },
+    "ground-gap": { "means": "Gap under the leaf", "is": 100, "unit": "mm", "known": { "class": "document", "evidence": "[1] p. 7", "made": "agent" } },
+    "mass": { "means": "Weight of the leaf, at a height of 2 m", "is": 600, "unit": "kg", "known": { "class": "document", "evidence": "[1] p. 7", "made": "agent" } },
+    "opening-speed": {
+      "means": "Speed of the leaf",
+      "is": 0.25,
+      "unit": "m/s",
+      "known": { "class": "document", "evidence": "[3] p. 2: another maker's; 24 s for 6 m.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Sliding gate" } },
+  "contains": {
+    "leaf": { "of": "harbour/sliding-gate/leaf" },
+    "portal": { "of": "harbour/sliding-gate/portal" },
+    "closing-post": { "of": "harbour/sliding-gate/closing-post" }
+  }
+}

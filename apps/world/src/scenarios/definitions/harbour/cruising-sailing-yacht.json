@@ -1,0 +1,525 @@
+{
+  "form": "definition/1",
+  "name": "harbour/cruising-sailing-yacht",
+  "means": "Carries two to six people under sail or under its engine, for days or weeks. Under sail, in open water, a power-driven vessel keeps clear of it; with its engine driving it, it is a power-driven vessel itself, sails up or not.",
+  "properties": {
+    "make": {
+      "means": "Make",
+      "is": "Grovberg",
+      "known": { "class": "decided", "evidence": "A fictional make and model that stands in for the real ones.", "made": "agent" }
+    },
+    "model": {
+      "means": "Model",
+      "is": "BRIS 34",
+      "known": {
+        "class": "decided",
+        "evidence": "Bris is Norwegian for breeze; 34 is the hull's length in feet. A fictional make and model that stands in for the real ones.",
+        "made": "agent"
+      }
+    },
+    "not-drawn": {
+      "means": "Left out",
+      "is": [
+        "Motion through water, wind and waves: heel is the model's roll",
+        "The headsail's sheets, halyards and reefing lines",
+        "The spray hood, folded away",
+        "Reefed sails and a downwind sail",
+        "The anchor ball",
+        "The three-colour lantern at the masthead",
+        "The inside beyond floor and bulkheads",
+        "People"
+      ],
+      "known": { "class": "decided", "evidence": "Not needed to tell from afar what the yacht is doing.", "made": "agent" }
+    },
+    "length": {
+      "means": "Length over all, with the bowsprit",
+      "is": 10.95,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] Stated in the data table.", "made": "agent" }
+    },
+    "hull-length": {
+      "means": "Length of the hull",
+      "is": 10.36,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] Stated in the data table. 34 feet.", "made": "agent" }
+    },
+    "waterline-length": {
+      "means": "Length in the water",
+      "is": 10.1,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] Stated in the data table, at rest.", "made": "agent" }
+    },
+    "width": { "means": "Beam", "is": 3.47, "unit": "m", "known": { "class": "document", "evidence": "[1] Stated in the data table.", "made": "agent" } },
+    "draught": {
+      "means": "Draught, empty boat",
+      "is": 1.9,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] Stated in the data table. A shallower keel is sold too.", "made": "agent" }
+    },
+    "air-draught": {
+      "means": "Mast top above the water, without the wind vane",
+      "is": 16.42,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] Stated in the data table. A magazine measured 16.46 m [6].", "made": "agent" }
+    },
+    "displacement": {
+      "means": "Weight of the empty boat as delivered",
+      "is": 5980,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[1] Stated in the data table as the empty standard boat.", "made": "agent" }
+    },
+    "displacement-half-load": {
+      "means": "Weight with half its load",
+      "is": 7060,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[3] The weight the speed table is worked out for; it says \"half load\" and no more.", "made": "agent" }
+    },
+    "mass-not-drawn": {
+      "means": "Weight of what is not drawn: joinery, tanks, batteries, wiring, pipes, anchor gear",
+      "is": 1277,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "What the drawn parts leave of the empty boat.", "made": "agent" }
+    },
+    "design-category": {
+      "means": "Design category for sea and wind",
+      "is": "A",
+      "known": { "class": "document", "evidence": "[1] Category A: unlimited ocean voyages.", "made": "agent" }
+    },
+    "crew": {
+      "means": "People in the cockpit: two places",
+      "is": 2,
+      "unit": "count",
+      "known": { "class": "decided", "evidence": "The usual crew of a summer cruise. It has a double berth forward and one aft [2].", "made": "agent" }
+    },
+    "eye-height": {
+      "means": "Helm's eye above the water, seated at the wheel",
+      "is": 1.98,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "The cockpit seat is 1.23 m above the water in the builder's drawing [2]; a seated person's eye is 0.75 m above the seat.",
+        "made": "agent",
+        "range": 0.05
+      }
+    },
+    "windscreen-height": {
+      "means": "Top of the fixed windscreen above the water",
+      "is": 2.25,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "The transport height with windscreen, 4.15 m [1], less the draught.", "made": "agent" }
+    },
+    "freeboard-bow": {
+      "means": "Deck edge above the water at the bow",
+      "is": 1.47,
+      "unit": "m",
+      "known": {
+        "class": "photo",
+        "evidence": "[2] Scaled from the builder's side view, which the builder says is not to be measured from. A magazine gives 1.34 m at the bow [6].",
+        "made": "agent",
+        "range": 0.1
+      }
+    },
+    "freeboard-stern": {
+      "means": "Deck edge above the water at the stern",
+      "is": 1.22,
+      "unit": "m",
+      "known": {
+        "class": "photo",
+        "evidence": "[2] Scaled from the builder's side view, as at the bow. A magazine gives 1.15 m at the stern [6].",
+        "made": "agent",
+        "range": 0.1
+      }
+    },
+    "power": {
+      "means": "Engine power at the crankshaft",
+      "is": 21,
+      "unit": "kW",
+      "known": {
+        "class": "document",
+        "evidence": "[2] The builder's figure, 29 hp. The engine's maker states 20 kW at the crankshaft and 19 kW at the propeller shaft [8].",
+        "made": "agent"
+      }
+    },
+    "top-speed": {
+      "means": "Top speed under engine, ideal conditions (7.0 knots)",
+      "is": 12.96,
+      "unit": "km/h",
+      "known": {
+        "class": "document",
+        "evidence": "[4] 7.0 knots at 3,000 revolutions a minute, measured by the builder on a new, clean, empty boat in ideal conditions, with a three-bladed propeller of one pitch. The standard propeller has two blades; we found nothing published for it.",
+        "made": "agent"
+      }
+    },
+    "service-speed": {
+      "means": "Cruising speed under engine (5.85 knots)",
+      "is": 10.83,
+      "unit": "km/h",
+      "known": {
+        "class": "document",
+        "evidence": "[4] 5.85 knots at 2,400 revolutions a minute, same boat and propeller. That 2,400 is the cruising speed of the engine is our choice. A magazine measured 6.6 knots at 2,500 [7].",
+        "made": "agent"
+      }
+    },
+    "hull-speed": {
+      "means": "Speed at which its own wave holds it back (7.7 knots)",
+      "is": 14.26,
+      "unit": "km/h",
+      "known": {
+        "class": "document",
+        "evidence": "[6] 7.72 knots, given there as the theoretical hull speed. It is what the usual rule gives for the length in the water (the test file holds the two together).",
+        "made": "agent"
+      }
+    },
+    "engine-speed": {
+      "means": "Engine speed, points of the table",
+      "is": [750, 1000, 1200, 1400, 1600, 1800, 2000, 2200, 2400, 2600, 2800, 3000, 3100],
+      "unit": "rpm",
+      "known": { "class": "document", "evidence": "[4] The builder's table.", "made": "agent" }
+    },
+    "speed-under-engine": {
+      "means": "Speed through the water at that engine speed",
+      "is": [3.15, 4.35, 5.65, 6.57, 7.32, 8.15, 8.98, 9.91, 10.83, 11.3, 12.13, 12.96, 12.96],
+      "unit": "km/h",
+      "known": { "class": "document", "evidence": "[4] 1.70, 2.35, 3.05, 3.55, 3.95, 4.40, 4.85, 5.35, 5.85, 6.10, 6.55, 7.00 and 7.00 knots.", "made": "agent" }
+    },
+    "fuel-use": {
+      "means": "Diesel burnt at that engine speed",
+      "is": [0.75, 0.8, 0.9, 1, 1.3, 1.5, 1.9, 2.4, 3, 3.6, 4.3, 5.7, 5.9],
+      "unit": "l/h",
+      "known": { "class": "document", "evidence": "[4] The builder's table.", "made": "agent" }
+    },
+    "fuel-tank": { "means": "Diesel tank", "is": 188, "unit": "l", "known": { "class": "document", "evidence": "[1] Stated in the data table.", "made": "agent" } },
+    "water-tank": { "means": "Fresh water tank", "is": 277, "unit": "l", "known": { "class": "document", "evidence": "[1] Stated in the data table.", "made": "agent" } },
+    "turning-circle": { "means": "Turning circle under engine, rudders hard over", "sort": "number", "unit": "m" },
+    "turning-circle-estimate": {
+      "means": "Turning circle under engine, our estimate",
+      "is": 21,
+      "unit": "m",
+      "known": {
+        "class": "assumed",
+        "evidence": "Nobody publishes it. One and a half to two and a half boat lengths for a fin keel with rudders that the propeller's stream does not reach: own estimate. Such a boat does not turn on the spot [14].",
+        "made": "agent",
+        "range": 5
+      }
+    },
+    "stopping-distance": { "means": "Way it runs on from cruising speed with the engine full astern", "sort": "number", "unit": "m" },
+    "stopping-distance-estimate": {
+      "means": "Way it runs on with the engine full astern, our estimate",
+      "is": 30,
+      "unit": "m",
+      "known": {
+        "class": "assumed",
+        "evidence": "Nobody publishes it. Two to four boat lengths in 10 to 20 s from 6 knots: own estimate. With the engine out of gear it runs on for ten to twenty lengths.",
+        "made": "agent",
+        "range": 10
+      }
+    },
+    "rudder-angle": {
+      "means": "Rudders turn each way",
+      "is": 35,
+      "unit": "deg",
+      "known": {
+        "class": "document",
+        "evidence": "[13] A guide for wheel steering in general, not this boat's: most boats are set up for 70 to 80° in all. Another page of it says 80 to 90°.",
+        "made": "agent"
+      }
+    },
+    "wheel-turns": {
+      "means": "Turns of the wheel from one side to the other",
+      "is": 2,
+      "unit": "1",
+      "known": {
+        "class": "document",
+        "evidence": "[13] The same general guide: 2.03 turns for 80° in its first example; its other examples have 1.8 and 2.7.",
+        "made": "agent"
+      }
+    },
+    "sail-area": {
+      "means": "Sail area, mainsail and headsail",
+      "is": 63.7,
+      "unit": "m2",
+      "known": { "class": "document", "evidence": "[2] Stated in the specification, with the working headsail. The builder's page gives 64.2 m² [1].", "made": "agent" }
+    },
+    "mainsail-area": {
+      "means": "Mainsail",
+      "is": 33.3,
+      "unit": "m2",
+      "known": { "class": "computed", "evidence": "The whole [2] less the headsail [3]. A magazine measured 33.9 m² [6].", "made": "agent", "range": 1 }
+    },
+    "headsail-area": {
+      "means": "Headsail",
+      "is": 30.4,
+      "unit": "m2",
+      "known": { "class": "document", "evidence": "[3] The headsail of the speed table. It rolls up round its own front edge.", "made": "agent" }
+    },
+    "fore-triangle-height": {
+      "means": "Height of the triangle in front of the mast",
+      "is": 13.7,
+      "unit": "m",
+      "known": { "class": "photo", "evidence": "[15] Scaled from the builder's sail plan.", "made": "agent", "range": 0.2 }
+    },
+    "fore-triangle-base": {
+      "means": "Base of the triangle in front of the mast",
+      "is": 4.1,
+      "unit": "m",
+      "known": { "class": "photo", "evidence": "[15] Scaled from the builder's sail plan.", "made": "agent", "range": 0.2 }
+    },
+    "mainsail-luff": {
+      "means": "Mainsail's edge along the mast",
+      "is": 13.2,
+      "unit": "m",
+      "known": { "class": "photo", "evidence": "[15] Scaled from the builder's sail plan.", "made": "agent", "range": 0.2 }
+    },
+    "mainsail-foot": {
+      "means": "Mainsail's edge along the boom",
+      "is": 4.3,
+      "unit": "m",
+      "known": { "class": "photo", "evidence": "[15] Scaled from the builder's sail plan.", "made": "agent", "range": 0.2 }
+    },
+    "boom-height": {
+      "means": "Top of the boom above the water",
+      "is": 2.95,
+      "unit": "m",
+      "known": { "class": "photo", "evidence": "[15] Scaled from the builder's sail plan.", "made": "agent", "range": 0.1 }
+    },
+    "mast-rake": {
+      "means": "Mast leans aft by",
+      "is": 2.7,
+      "unit": "deg",
+      "known": { "class": "photo", "evidence": "[15] Scaled from the builder's sail plan.", "made": "agent", "range": 0.3 }
+    },
+    "wind-speed": {
+      "means": "True wind, points of the speed table",
+      "is": [3.09, 4.12, 5.14, 6.17, 7.2, 8.23, 10.29],
+      "unit": "m/s",
+      "known": { "class": "document", "evidence": "[3] 6, 8, 10, 12, 14, 16 and 20 knots at the masthead.", "made": "agent" }
+    },
+    "speed-close-hauled": {
+      "means": "Speed sailing as close to the wind as pays, in that wind",
+      "is": [8.39, 9.98, 11.11, 11.52, 11.8, 11.95, 12.17],
+      "unit": "km/h",
+      "known": {
+        "class": "computed",
+        "evidence": "The designer's prediction [3]: 4.53, 5.39, 6.00, 6.22, 6.37, 6.45 and 6.57 knots. Worked out for half load and a mainsail of 37.4 m², larger than the one drawn; a magazine logged 6.4 knots just off close-hauled, with 15 knots of wind as felt on board [7].",
+        "made": "agent"
+      }
+    },
+    "angle-close-hauled": {
+      "means": "Angle to the true wind when sailing so",
+      "is": [43.9, 41.9, 41.1, 39.4, 38.3, 37.5, 37.1],
+      "unit": "deg",
+      "known": { "class": "computed", "evidence": "The designer's prediction [3]. A magazine measured 80° between the two tacks [6].", "made": "agent" }
+    },
+    "speed-wind-abeam": {
+      "means": "Speed with the wind from the side, in that wind",
+      "is": [11.45, 12.95, 13.54, 13.89, 14.33, 14.78, 15.48],
+      "unit": "km/h",
+      "known": {
+        "class": "computed",
+        "evidence": "The designer's prediction [3] for 90° to the true wind: 6.18, 6.99, 7.31, 7.50, 7.74, 7.98 and 8.36 knots.",
+        "made": "agent"
+      }
+    },
+    "speed-wind-astern": {
+      "means": "Speed with the wind from behind the beam, in that wind",
+      "is": [9.39, 11.56, 12.78, 13.61, 14.28, 14.91, 16.15],
+      "unit": "km/h",
+      "known": {
+        "class": "computed",
+        "evidence": "The designer's prediction [3] for 135° to the true wind: 5.07, 6.24, 6.90, 7.35, 7.71, 8.05 and 8.72 knots. The table names a downwind sail of 105 m² too and does not say whether these figures use it; that sail is not drawn.",
+        "made": "agent"
+      }
+    },
+    "heel-points": {
+      "means": "Heel, points of the stability curve",
+      "is": [20, 30, 65, 129],
+      "unit": "deg",
+      "known": { "class": "photo", "evidence": "[5] Read off the curve the builder publishes for the empty boat, to about 2°.", "made": "agent" }
+    },
+    "righting-moment": {
+      "means": "Moment that rights the boat at that heel",
+      "is": [27, 36.3, 47.6, 0],
+      "unit": "kN.m",
+      "known": {
+        "class": "photo",
+        "evidence": "[5] 2,750, 3,700 and 4,850 kilogram-force metres, read off the curve to about 100; it is greatest at 60 to 70° and gone at about 130°.",
+        "made": "agent"
+      }
+    },
+    "heel-under-sail": {
+      "means": "Usual heel when sailing close to the wind",
+      "is": 15,
+      "unit": "deg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own estimate. Few boats sail well at more than 25°. Wind from starboard heels it to port.",
+        "made": "agent",
+        "range": 5
+      }
+    },
+    "lamps-under-sail": {
+      "means": "Lamps at night under sail",
+      "is": ["side", "stern"],
+      "known": { "class": "document", "evidence": "[9] Rule 25 (a): sidelights and a stern light.", "made": "agent" }
+    },
+    "lamps-under-engine": {
+      "means": "Lamps at night under engine, sails up or not",
+      "is": ["side", "stern", "mast"],
+      "known": { "class": "document", "evidence": "[9] Rule 23 (a): the same and a white light ahead, at least 1 m above the sidelights (annex I, 2).", "made": "agent" }
+    },
+    "lamps-at-anchor": {
+      "means": "Lamps at night at anchor",
+      "is": ["anchor"],
+      "known": { "class": "document", "evidence": "[9] Rule 30 (b): one white light all round, where it can best be seen.", "made": "agent" }
+    },
+    "side-light-range": {
+      "means": "Sidelights must be seen at (1 mile)",
+      "is": 1850,
+      "unit": "m",
+      "known": {
+        "class": "document",
+        "evidence": "[9] Rule 22, vessels shorter than 12 m. Red to port, green to starboard, each from right ahead to 22.5° behind the beam.",
+        "made": "agent"
+      }
+    },
+    "white-light-range": {
+      "means": "Stern, mast and anchor light must be seen at (2 miles)",
+      "is": 3700,
+      "unit": "m",
+      "known": {
+        "class": "document",
+        "evidence": "[9] Rule 22, vessels shorter than 12 m. The stern light shines over 135°, the mast light over 225°.",
+        "made": "agent"
+      }
+    },
+    "day-shape": {
+      "means": "Shape by day",
+      "is": "A black cone, point down, forward: under sail with the engine also driving it",
+      "known": {
+        "class": "document",
+        "evidence": "[9] Rule 25 (e). Rule 3 (b) and (c) make it a power-driven vessel then: a sailing vessel is one under sail whose engine, if fitted, is not being used. That many yachts never hoist the cone is our own remark.",
+        "made": "agent"
+      }
+    },
+    "keeps-clear-inland": {
+      "means": "In narrow waters, busy lanes and harbours",
+      "is": "In Norwegian waters inside the skerries, a pleasure craft under oars, sail or engine keeps clear, as far as possible, of larger vessels, scheduled ferries and other commercial traffic",
+      "known": {
+        "class": "document",
+        "evidence": "[16] Rule 44, and rule 39 on where it holds. In open water rule 18 stands: a vessel under engine keeps clear of one under sail, except where rules 9, 10 and 13 say otherwise.",
+        "made": "agent"
+      }
+    },
+    "cone-width": {
+      "means": "Cone, across",
+      "is": 0.33,
+      "unit": "m",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own: the size of a cone sold for yachts, by two shop pages read on 24 December 2026 that can no longer be opened. The rule asks for 0.6 m and allows less on a vessel shorter than 20 m ([9], annex I, 6).",
+        "made": "agent",
+        "range": 0.05
+      }
+    },
+    "cone-height": {
+      "means": "Cone, high",
+      "is": 0.47,
+      "unit": "m",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own: from the same two pages. The rule asks for a cone as high as it is wide; what was sold is higher.",
+        "made": "agent",
+        "range": 0.05
+      }
+    },
+    "radar-echo": { "means": "Radar echo of the yacht itself, without a reflector", "sort": "number", "unit": "m2" },
+    "radar-echo-estimate": {
+      "means": "Radar echo without a reflector, our estimate",
+      "is": 1,
+      "unit": "m2",
+      "limits": [0.3, 3],
+      "known": {
+        "class": "assumed",
+        "evidence": "Nobody publishes it. An accident report calls it very small from the side astern, and the yacht did not show on a ship's radar at a mile in a moderate sea [12].",
+        "made": "agent"
+      }
+    },
+    "radar-reflector-asked": {
+      "means": "Echo the standard asks of a radar reflector, 4 m above the water",
+      "is": 7.5,
+      "unit": "m2",
+      "known": { "class": "document", "evidence": "[11] At 9 GHz, held over 280° round and up to 20° of heel on a sailing vessel.", "made": "agent" }
+    },
+    "radar-reflector-measured": {
+      "means": "Echo a common folding reflector holds, upright",
+      "is": 1.29,
+      "unit": "m2",
+      "known": {
+        "class": "document",
+        "evidence": "[10] The level it keeps over most directions; 0.47 m² when heeled 20°. None of the passive reflectors tested met the standard.",
+        "made": "agent"
+      }
+    },
+    "radar-seen": {
+      "means": "What a ship's radar makes of it",
+      "is": "A ship's radar at 30 m sees an echo of 1 m² half the time only between 4.8 and 5.7 km and again between 8.5 and 16.9 km, in 8 m/s of wind and swell; from 2 m² on it is tracked far more surely inside 3.7 km.",
+      "known": { "class": "document", "evidence": "[10] Worked out there for a radar of 25 kW at 9 GHz and an echo 4 m above the water.", "made": "agent" }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Cruising sailing yacht" },
+    "steers": {
+      "means": "Who steers: hand (By hand), orders (By orders), steady (Steady as she goes), stop.",
+      "sort": "text",
+      "one of": ["hand", "orders", "steady", "stop"]
+    },
+    "sails": { "means": "Sails: down, set.", "sort": "text", "one of": ["down", "set"] }
+  },
+  "variables": {
+    "knots": { "means": "Speed through the water", "sort": "number", "unit": "kn" },
+    "heading": { "means": "Heading", "sort": "number", "unit": "deg" },
+    "course": { "means": "Ordered course", "sort": "number", "unit": "deg" },
+    "ordered": { "means": "Ordered speed", "sort": "number", "unit": "kn" },
+    "swing": { "means": "Rate of turn, to starboard, in °/min", "sort": "number" },
+    "helm": { "means": "Helm, to starboard", "sort": "number", "unit": "%" },
+    "thrust": { "means": "Thrust of the engine, ahead", "sort": "number", "unit": "%" },
+    "mark": { "means": "To the next mark", "sort": "number", "unit": "m" },
+    "mark-bearing": { "means": "Bearing of the next mark", "sort": "number", "unit": "deg" },
+    "quay": { "means": "Off the quay", "sort": "number", "unit": "m" },
+    "touches": { "means": "Touched the quay", "sort": "number", "unit": "count" },
+    "screw": { "means": "Screw", "sort": "number", "unit": "rpm" },
+    "steer": { "means": "Helm", "sort": "number", "unit": "1" },
+    "ahead": { "means": "Thrust handle (it stays)", "sort": "number", "unit": "1" },
+    "go": { "means": "Ordered speed", "sort": "number", "unit": "1" },
+    "turn": { "means": "Ordered course", "sort": "number", "unit": "1" }
+  },
+  "actions": {
+    "move the levers": {
+      "means": "Holds each lever that is named where it is said, until it is said again.",
+      "with": {
+        "steer": { "means": "Helm: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] },
+        "ahead": { "means": "Thrust handle (it stays): -1 is Astern, 1 is Ahead.", "sort": "number", "limits": [-1, 1] },
+        "go": { "means": "Ordered speed: -1 is Slower, 1 is Faster.", "sort": "number", "limits": [-1, 1] },
+        "turn": { "means": "Ordered course: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] }
+      }
+    }
+  },
+  "contains": {
+    "hull": { "of": "harbour/cruising-sailing-yacht/hull" },
+    "keel": { "of": "harbour/cruising-sailing-yacht/keel" },
+    "rudder": { "of": "harbour/cruising-sailing-yacht/rudder" },
+    "wheel": { "of": "harbour/cruising-sailing-yacht/wheel" },
+    "engine": { "of": "harbour/cruising-sailing-yacht/engine" },
+    "propeller": { "of": "harbour/cruising-sailing-yacht/propeller" },
+    "mast": { "of": "harbour/cruising-sailing-yacht/mast" },
+    "rigging": { "of": "harbour/cruising-sailing-yacht/rigging" },
+    "boom": { "of": "harbour/cruising-sailing-yacht/boom" },
+    "mainsail": { "of": "harbour/cruising-sailing-yacht/mainsail" },
+    "headsail": { "of": "harbour/cruising-sailing-yacht/headsail" },
+    "rails": { "of": "harbour/cruising-sailing-yacht/rails" },
+    "windscreen": { "of": "harbour/cruising-sailing-yacht/windscreen" },
+    "winch": { "of": "harbour/cruising-sailing-yacht/winch" },
+    "navigation-lights": { "of": "harbour/cruising-sailing-yacht/navigation-lights" },
+    "cone": { "of": "harbour/cruising-sailing-yacht/cone" }
+  }
+}

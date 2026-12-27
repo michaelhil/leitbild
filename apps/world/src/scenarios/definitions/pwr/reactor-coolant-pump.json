@@ -1,0 +1,362 @@
+{
+  "form": "definition/1",
+  "name": "pwr/reactor-coolant-pump",
+  "means": "Drives the hot water of one loop round: out of the reactor, through the steam generator and back. This one is for a pressurized water reactor with four loops and 3,400 MW of heat, which has four.",
+  "properties": {
+    "height": {
+      "means": "Height without the supports",
+      "is": 8.4,
+      "unit": "m",
+      "known": {
+        "class": "decided",
+        "evidence": "Published pumps of this size stand 8.2 to 8.7 m; 8.40 m when the drawing in the safety report of a 1,650 MWe PWR is scaled to this flow.",
+        "made": "agent",
+        "range": 0.4
+      }
+    },
+    "mass": {
+      "means": "Mass, dry, with motor",
+      "is": 87,
+      "unit": "t",
+      "known": { "class": "decided", "evidence": "Published pumps of this size weigh 86 to 100 t; the parts listed here add up to 87.", "made": "agent", "range": 10 }
+    },
+    "rated-flow": {
+      "means": "Flow",
+      "is": 4250,
+      "unit": "kg/s",
+      "limits": [3900, 4900],
+      "known": { "class": "decided", "evidence": "20,400 m³/h. Published pumps of 50 and 60 Hz move 19,200 to 23,300 m³/h.", "made": "agent" }
+    },
+    "rated-pressure-rise": {
+      "means": "Pressure rise",
+      "is": 650,
+      "unit": "kPa",
+      "limits": [580, 770],
+      "known": { "class": "decided", "evidence": "88 m of water. Published pumps of this plant size give 80 to 104 m.", "made": "agent" }
+    },
+    "rated-speed": {
+      "means": "Speed",
+      "is": 1485,
+      "unit": "rpm",
+      "limits": [1480, 1490],
+      "known": { "class": "document", "evidence": "[1] Safety report of a 1,650 MWe PWR; a second 50 Hz pump turns at 1,484 rpm.", "made": "agent" }
+    },
+    "rated-temperature": {
+      "means": "Temperature of the water",
+      "is": 561,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "The cold leg of the reference plant, 288 °C; published plants run at 288 to 296 °C.", "made": "agent", "range": 5 }
+    },
+    "efficiency": {
+      "means": "Efficiency of the pump",
+      "is": 0.84,
+      "unit": "1",
+      "limits": [0.81, 0.85],
+      "known": { "class": "decided", "evidence": "A maker states 0.83 to 0.85; model pumps reach 0.81 and 0.83.", "made": "agent" }
+    },
+    "characteristic-angle": {
+      "means": "Angle between flow and speed, points of the two curves below",
+      "is": [-90, -82.5, -75, -67.5, -60, -52.5, -45, -37.5, -30, -22.5, -15, -7.5, 0, 7.5, 15, 22.5, 30, 37.5, 45, 52.5, 60, 67.5, 75, 82.5, 90],
+      "unit": "deg",
+      "known": { "class": "document", "evidence": "[4] 57 measured points of a pump at one fifth scale, smoothed; the last 10 degrees are assumed.", "made": "agent" }
+    },
+    "characteristic-head": {
+      "means": "Pressure rise over the rated one, divided by speed squared plus flow squared",
+      "is": [
+        1.5161,
+        1.609,
+        1.7019,
+        1.7548,
+        1.7908,
+        1.8347,
+        1.9231,
+        2.0453,
+        1.9327,
+        1.8306,
+        1.8074,
+        1.7922,
+        1.7466,
+        1.6239,
+        1.4273,
+        1.2141,
+        0.9907,
+        0.7722,
+        0.5,
+        0.1779,
+        -0.1786,
+        -0.4444,
+        -0.7419,
+        -0.9401,
+        -1.0078
+      ],
+      "unit": "1",
+      "known": { "class": "document", "evidence": "[4] As the angle.", "made": "agent" }
+    },
+    "characteristic-torque": {
+      "means": "Torque over the rated one, divided the same way",
+      "is": [
+        1.3176,
+        1.4115,
+        1.5055,
+        1.4806,
+        1.4077,
+        1.3406,
+        1.4635,
+        1.7031,
+        1.2533,
+        1.106,
+        0.9864,
+        0.855,
+        0.7943,
+        0.8087,
+        0.8081,
+        0.7726,
+        0.725,
+        0.6302,
+        0.5,
+        0.3286,
+        0.0845,
+        -0.2297,
+        -0.682,
+        -0.8672,
+        -0.9225
+      ],
+      "unit": "1",
+      "known": { "class": "document", "evidence": "[4] As the angle.", "made": "agent" }
+    },
+    "rotor-inertia": {
+      "means": "Inertia of everything that turns",
+      "is": 2300,
+      "unit": "kg.m2",
+      "limits": [2200, 3500],
+      "known": {
+        "class": "decided",
+        "evidence": "Chosen so that the flow after a trip of all four pumps follows the one measured trip [3], on average within 1.5 % of full flow. Two published pumps store the energy that 2,200 and 3,000 would at this speed.",
+        "made": "agent"
+      }
+    },
+    "coastdown-time": {
+      "means": "Time to half speed after a trip",
+      "is": 12.1,
+      "unit": "s",
+      "known": {
+        "class": "decided",
+        "evidence": "Follows the same measured trip. The rotor inertia over the rated shaft power gives 12.5 s: 2,300 × 155.5² / 4.45 MW.",
+        "made": "agent",
+        "range": 1.5
+      }
+    },
+    "start-time": {
+      "means": "Time to full speed on a weak supply",
+      "is": 20,
+      "unit": "s",
+      "known": {
+        "class": "assumed",
+        "evidence": "Chosen near the 21 s our own model gives at 80 % voltage; at full voltage it gives 11 s. Leitbild's plant starts its pumps in this time at any voltage.",
+        "made": "agent",
+        "range": 8
+      }
+    },
+    "start-times": {
+      "means": "Time to full speed at full voltage, and at 80 %",
+      "is": [11, 21],
+      "unit": "s",
+      "known": {
+        "class": "computed",
+        "evidence": "Our own model of this pump, started from rest with the oil lift on: the time to 95 % of its rated speed. It rests on the motor's curves, which are estimates.",
+        "made": "agent"
+      }
+    },
+    "friction-power": {
+      "means": "Loss in bearings and seals at speed",
+      "is": 60,
+      "unit": "kW",
+      "known": { "class": "assumed", "evidence": "About 1 % of the shaft power.", "made": "agent", "range": 40 }
+    },
+    "breakaway-torque-lifted": {
+      "means": "Torque to start turning, oil lift on",
+      "is": 300,
+      "unit": "N.m",
+      "known": { "class": "assumed", "evidence": "About 1 % of rated torque.", "made": "agent", "range": 200 }
+    },
+    "breakaway-torque-dry": {
+      "means": "Torque to start turning, oil lift off",
+      "is": 6000,
+      "unit": "N.m",
+      "known": { "class": "assumed", "evidence": "Contact friction of a loaded thrust bearing, about 20 % of rated torque.", "made": "agent", "range": 3000 }
+    },
+    "overspeed-design": {
+      "means": "Highest speed it is designed for, over rated",
+      "is": 1.25,
+      "unit": "1",
+      "known": { "class": "document", "evidence": "[1] Safety report of a 1,650 MWe PWR.", "made": "agent" }
+    },
+    "rated-density": {
+      "means": "Density of the water",
+      "is": 750,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "Water at 15.5 MPa and 288 °C.", "made": "agent", "range": 10 }
+    },
+    "shutoff-pressure-rise": {
+      "means": "Pressure rise with no flow",
+      "is": 1125,
+      "unit": "kPa",
+      "known": {
+        "class": "computed",
+        "evidence": "1.73 times the rated one, as in a published benchmark of a four-loop plant [5]; the measured curve [4] gives 1.75.",
+        "made": "agent"
+      }
+    },
+    "design-pressure": {
+      "means": "Design pressure",
+      "is": 17.2,
+      "unit": "MPa",
+      "known": {
+        "class": "document",
+        "evidence": "[2] 2,485 psi, gauge; the same in two safety reports of four-loop plants, and 17.6 MPa in [1].",
+        "made": "agent",
+        "range": 0.4
+      }
+    },
+    "design-temperature": {
+      "means": "Design temperature",
+      "is": 616,
+      "unit": "K",
+      "known": { "class": "document", "evidence": "[2] 650 °F, 343 °C; other pumps state 343 to 351 °C.", "made": "agent", "range": 8 }
+    },
+    "suction-bore": {
+      "means": "Opening on the suction side",
+      "is": 0.787,
+      "unit": "m",
+      "known": {
+        "class": "document",
+        "evidence": "[2] 31 inches; the same in two safety reports of four-loop plants, and 0.78 m in [1].",
+        "made": "agent",
+        "range": 0.01
+      }
+    },
+    "discharge-bore": {
+      "means": "Opening on the discharge side",
+      "is": 0.699,
+      "unit": "m",
+      "known": {
+        "class": "document",
+        "evidence": "[2] 27.5 inches; the same in two safety reports of four-loop plants, and 0.78 m in [1].",
+        "made": "agent",
+        "range": 0.01
+      }
+    },
+    "impeller-diameter": {
+      "means": "Impeller, outer diameter",
+      "is": 0.75,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "Scaled from a model pump by flow, head and speed.", "made": "agent", "range": 0.05 }
+    },
+    "water-volume": {
+      "means": "Water inside",
+      "is": 2,
+      "unit": "m3",
+      "known": {
+        "class": "assumed",
+        "evidence": "1.6 to 2.2 m³ for such pumps. Not read in the documents themselves; known only from lines of them in search results.",
+        "made": "agent",
+        "range": 0.4
+      }
+    },
+    "cooling-water-flow": {
+      "means": "Cooling water, whole pump",
+      "is": 40,
+      "unit": "m3/h",
+      "limits": [35, 110],
+      "known": { "class": "assumed", "evidence": "At least 40 m³/h for one published pump, 99 for another.", "made": "agent" }
+    },
+    "cooling-water-highest": {
+      "means": "Warmest cooling water allowed",
+      "is": 311,
+      "unit": "K",
+      "known": { "class": "document", "evidence": "[1] 38 °C; 33 °C for another pump.", "made": "agent", "range": 5 }
+    },
+    "shaft-vibration-stop": {
+      "means": "Shaft vibration, stop the pump",
+      "is": 0.51,
+      "unit": "mm",
+      "known": {
+        "class": "assumed",
+        "evidence": "Peak to peak. Not read in the document itself; known only from a line of it in a search result.",
+        "made": "agent",
+        "range": 0.05
+      }
+    },
+    "shaft-vibration-normal": {
+      "means": "Shaft vibration, normal",
+      "is": 0.2,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[6] Peak to peak at the coupling, measured on a pump of 1,183 rpm.", "made": "agent", "range": 0.1 }
+    },
+    "backseat-lift-pressure": {
+      "means": "Water pressure that lifts the shaft off its backseat",
+      "is": 0.1,
+      "unit": "MPa",
+      "known": {
+        "class": "assumed",
+        "evidence": "Gauge. 15 psi in one plant's calculation, quoted in a regulator's notice; the notice itself was not read, only a line of it in a search result. That is another pump: the masses and the seat given here would need 0.17 to 0.22, so 0.1 is on the safe side.",
+        "made": "agent",
+        "range": 0.02
+      }
+    },
+    "required-suction-head": {
+      "means": "Suction head it needs",
+      "is": 52,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] 170 feet; 59 m in two safety reports.", "made": "agent", "range": 8 }
+    },
+    "before-running": {
+      "means": "Before it runs again, in this order",
+      "is": ["Seals bolted, caps off, pipes connected", "Shafts run true", "Seals filled and tight", "Tools and parts counted, none missing"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "over-before-running": {
+      "means": "Must be over before it runs again, in this order",
+      "is": ["Shaft on its backseat", "Injected and cooling water shut off and drained", "Water under the shaft kept low by the control room", "Motor locked off"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "nozzle-loads": { "means": "Forces the pipes may put on it", "sort": "text" },
+    "stud-elongation": { "means": "Elongation of the main studs when tensioned", "sort": "number", "unit": "mm" },
+    "laydown-area": { "means": "Floor space its parts need when out", "sort": "text" }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Reactor coolant pump" },
+    "motor": { "means": "Motor: on, off.", "sort": "text", "one of": ["on", "off"] },
+    "lift": { "means": "Oil lift: on, off.", "sort": "text", "one of": ["on", "off"] },
+    "injected": { "means": "Injected water: on, off.", "sort": "text", "one of": ["on", "off"] },
+    "cooling": { "means": "Cooling water: on, off.", "sort": "text", "one of": ["on", "off"] },
+    "supply": { "means": "Power supply: normal, low (80 %), none.", "sort": "text", "one of": ["normal", "low", "none"] }
+  },
+  "variables": {
+    "speed": { "means": "Speed", "sort": "number", "unit": "rpm" },
+    "flow": { "means": "Flow", "sort": "number", "unit": "kg/s" },
+    "current": { "means": "Motor current", "sort": "number", "unit": "A" },
+    "oil": { "means": "Thrust bearing oil", "sort": "number", "unit": "K" },
+    "winding": { "means": "Motor windings", "sort": "number", "unit": "K" },
+    "seal": { "means": "Water at first seal", "sort": "number", "unit": "K" },
+    "leak": { "means": "Leak past first seal", "sort": "number", "unit": "kg/s" }
+  },
+  "contains": {
+    "seal-package": { "of": "pwr/reactor-coolant-pump/seal-package" },
+    "motor": { "of": "pwr/reactor-coolant-pump/motor" },
+    "casing": { "of": "pwr/reactor-coolant-pump/casing" },
+    "main-studs": { "of": "pwr/reactor-coolant-pump/main-studs" },
+    "main-flange": { "of": "pwr/reactor-coolant-pump/main-flange" },
+    "thermal-barrier": { "of": "pwr/reactor-coolant-pump/thermal-barrier" },
+    "diffuser": { "of": "pwr/reactor-coolant-pump/diffuser" },
+    "impeller": { "of": "pwr/reactor-coolant-pump/impeller" },
+    "pump-shaft": { "of": "pwr/reactor-coolant-pump/pump-shaft" },
+    "pump-bearing": { "of": "pwr/reactor-coolant-pump/pump-bearing" },
+    "pump-coupling-half": { "of": "pwr/reactor-coolant-pump/pump-coupling-half" },
+    "spool-piece": { "of": "pwr/reactor-coolant-pump/spool-piece" },
+    "coupling-guard": { "of": "pwr/reactor-coolant-pump/coupling-guard" },
+    "small-pipes": { "of": "pwr/reactor-coolant-pump/small-pipes" },
+    "motor-stand": { "of": "pwr/reactor-coolant-pump/motor-stand" },
+    "supports": { "of": "pwr/reactor-coolant-pump/supports" }
+  }
+}

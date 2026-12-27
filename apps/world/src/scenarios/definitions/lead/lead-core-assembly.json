@@ -1,0 +1,409 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-core-assembly",
+  "means": "One of the 84 fuel assemblies of LFR-01, a simulated lead-cooled plant, with the latch below it and the fingers of the lid's plug above it. The plant is fictional and our own, and so is this assembly. For understanding and planning, not for carrying out work.",
+  "properties": {
+    "how-it-works": {
+      "means": "How it works",
+      "is": "The heat of the reactor is made here. 169 thin steel rods, full of mixed oxide of uranium and plutonium, stand in a six-sided steel can. Lead comes in through the foot, rises between the rods and leaves through the head 130 °C hotter. No lead passes from one can to the next: each assembly lives on what comes through its own foot.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "what-is-drawn": {
+      "means": "What you see here",
+      "is": "One assembly between two of its neighbours, to scale. Cut it open, and you see seven rods with their pellets. The lead is drawn as thin coloured sheets, or it would hide everything. On the left stands the foot, two and a half times as large. The scale on the right is for the job: it shows how hard the mast pulls or pushes.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "one-starves": {
+      "means": "One starves, and the mean says fine",
+      "is": "Lead that takes up too much oxygen makes slag: orange-brown crumbs of lead oxide, lighter than lead. They drift under the core, rise into a foot and stay under its strainer. This one assembly gets less lead and grows hotter, but the mean of all 84 does not move. The power falls a little, from 140 to 130 MW at the end. That is the first sign, and it does not say where. In clean lead slag dissolves again within days.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "what-is-seen": {
+      "means": "What the thermometer sees, and what not",
+      "is": "Over every head hangs a thermometer. It feels the mixed lead that leaves this one assembly. It does not see a single shut channel between two rods. It does not see the steel of the rods, which is up to 25 °C hotter still. It does not measure the flow: less lead and more heat give the same reading. And when the pumps run slowly, it feels its neighbours too.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "floats": {
+      "means": "It floats",
+      "is": "Lead is so heavy that an assembly of 425 kg floats in it: it pushes 555 kg of lead aside. The lead lifts it with 1.3 kN, and the pumps with up to 3.3 more. In service the fingers of the lid's plug hold it down. When the plug is away, only the latch in the plate below does. The rods float too, inside the can, with 1.1 kN in all. So each is held at its lower end.",
+      "known": { "class": "computed", "evidence": "Own sum from the parts drawn, in lead of 400 °C.", "made": "agent" }
+    },
+    "half-the-load": {
+      "means": "Why less power alone does not help",
+      "is": "Less power helps only if the pumps keep running fast. Usually they slow down with the reactor. Then the starving assembly stays as far above the others as it was. With half the power and full pumps the difference is halved.",
+      "known": { "class": "computed", "evidence": "By the plant's laws; the run on this page shows it.", "made": "agent" }
+    },
+    "assemblies": {
+      "means": "Assemblies with fuel in the core",
+      "is": 84,
+      "unit": "count",
+      "known": { "class": "decided", "evidence": "As the plant simulation. Sixteen more places hold absorbers.", "made": "agent" }
+    },
+    "rods-in-one": {
+      "means": "Rods in one",
+      "is": 169,
+      "unit": "count",
+      "known": { "class": "decided", "evidence": "As the plant simulation: one in the middle and seven rings round it.", "made": "agent" }
+    },
+    "rod-diameter": {
+      "means": "A rod, outside",
+      "is": 14,
+      "unit": "mm",
+      "known": { "class": "decided", "evidence": "As the plant simulation. The pellet in it has 12.6 mm, the wall 0.6.", "made": "agent" }
+    },
+    "rod-pitch": {
+      "means": "From the middle of one rod to the next",
+      "is": 16,
+      "unit": "mm",
+      "known": { "class": "decided", "evidence": "As the plant simulation. So 2 mm are left for the lead between two rods.", "made": "agent" }
+    },
+    "fuel-length": { "means": "Length of the fuel in a rod", "is": 1.3, "unit": "m", "known": { "class": "decided", "evidence": "As the plant simulation.", "made": "agent" } },
+    "fuel-mass": {
+      "means": "Mixed oxide in one",
+      "is": 286,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "24 tonnes in 84 assemblies, as the plant simulation.", "made": "agent", "range": 5 }
+    },
+    "across-flats": {
+      "means": "The can, from flat to flat",
+      "is": 219,
+      "unit": "mm",
+      "known": { "class": "computed", "evidence": "Fourteen rows of rods, 2 mm of room on each side, and a wall of 3.5 mm, our choice.", "made": "agent" }
+    },
+    "place-pitch": {
+      "means": "From one assembly to the next",
+      "is": 223,
+      "unit": "mm",
+      "known": { "class": "decided", "evidence": "Own: 4 mm stay free between two cans.", "made": "agent" }
+    },
+    "length": { "means": "Length", "is": 2.09, "unit": "m", "known": { "class": "decided", "evidence": "Own layout of the plant.", "made": "agent" } },
+    "mass": {
+      "means": "Weight of one",
+      "is": 425,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "286 of fuel and 139 of steel, added up from the parts drawn.", "made": "agent", "range": 20 }
+    },
+    "volume": {
+      "means": "Lead it pushes aside",
+      "is": 52.5,
+      "unit": "l",
+      "known": { "class": "computed", "evidence": "Rods with the gas in them 43.9 litres, can 4.6, the rest 4.", "made": "agent", "range": 2 }
+    },
+    "float-force": {
+      "means": "It wants up with",
+      "is": 1.3,
+      "unit": "kN",
+      "known": { "class": "computed", "evidence": "555 kg of lead of 400 °C less its own weight.", "made": "agent", "range": 0.3 }
+    },
+    "pump-force": {
+      "means": "The pumps at full speed press up with, at most",
+      "is": 3.3,
+      "unit": "kN",
+      "known": {
+        "class": "computed",
+        "evidence": "0.80 bar on all of 415 cm². How much depends on the pressure between the cans; if the foot sealed in its hole, 1.3 kN. At a fifth of the speed at most 0.15.",
+        "made": "agent"
+      }
+    },
+    "latch-force": {
+      "means": "The latch lets go at",
+      "is": 4,
+      "unit": "kN",
+      "known": {
+        "class": "decided",
+        "evidence": "Own choice, three times what the lead lifts with; not calculated for heat and years in lead. Lead and pumps together can be more: with the plug away no pump may run fast.",
+        "made": "agent",
+        "range": 1
+      }
+    },
+    "lead-inside": {
+      "means": "Lead between its rods",
+      "is": 230,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "129 cm² over 1.7 m: 22 litres. It has to run out through the foot.", "made": "agent", "range": 15 }
+    },
+    "hangs-from": {
+      "means": "It stops floating when so much of it stands out of the lead",
+      "is": 0.5,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "From there on the lead it still pushes aside weighs less than it does.", "made": "agent", "range": 0.1 }
+    },
+    "reactor-power": { "means": "Heat of the whole core", "is": 140, "unit": "MW", "known": { "class": "decided", "evidence": "As the plant simulation.", "made": "agent" } },
+    "inlet-temperature": {
+      "means": "Lead that comes in",
+      "is": 693.15,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "420 °C, as the plant simulation.", "made": "agent" }
+    },
+    "outlet-temperature": {
+      "means": "Lead that leaves, the mean of all",
+      "is": 823.15,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "550 °C, as the plant simulation.", "made": "agent" }
+    },
+    "lead-flow": {
+      "means": "Lead through the whole core",
+      "is": 7377,
+      "unit": "kg/s",
+      "known": { "class": "computed", "evidence": "As the plant simulation: 140 MW and 130 °C.", "made": "agent" }
+    },
+    "hottest-share": {
+      "means": "This assembly makes so many times the heat of an average one",
+      "is": 1.5,
+      "unit": "1",
+      "known": {
+        "class": "decided",
+        "evidence": "As the plant simulation. It also gets 1.5 times the lead, so that lead leaves as hot as that of the others.",
+        "made": "agent"
+      }
+    },
+    "core-loss": {
+      "means": "Pressure the pumps need to press lead through the core",
+      "is": 80,
+      "unit": "kPa",
+      "known": { "class": "decided", "evidence": "0.80 bar, as the plant simulation.", "made": "agent" }
+    },
+    "clad-temperature": {
+      "means": "Hottest steel of a rod, inlet clear",
+      "is": 848,
+      "unit": "K",
+      "known": { "class": "computed", "evidence": "575 °C, by the plant's laws; the run on this page shows it.", "made": "agent", "range": 10 }
+    },
+    "published-half": {
+      "means": "Published: share of an inlet that is shut when half the lead is left",
+      "is": 0.6,
+      "unit": "1",
+      "known": {
+        "class": "document",
+        "evidence": "[1] Another lead reactor, without pumps and with other losses. Here half the lead is left at about 0.72: our foot takes a smaller part of the loss.",
+        "made": "agent"
+      }
+    },
+    "strainer-speed": {
+      "means": "Lead in the holes of the strainer",
+      "is": 1.9,
+      "unit": "m/s",
+      "known": {
+        "class": "computed",
+        "evidence": "12.5 litres a second through 511 holes of 4 mm. We allow about 2 m/s: faster lead wears the thin skin of oxide off the steel.",
+        "made": "agent",
+        "range": 0.2
+      }
+    },
+    "strainer-loss": {
+      "means": "Pressure lost in the clear strainer",
+      "is": 10,
+      "unit": "kPa",
+      "known": { "class": "computed", "evidence": "Usual rule for a plate that is 57 % open. The foot has 24 of the 80 kPa.", "made": "agent", "range": 4 }
+    },
+    "slag-closes": {
+      "means": "Slag in the whole core that shuts its worst inlet",
+      "is": 8,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own guess, as the plant simulation: we found no measurement. About 0.3 kg of it lie under this foot, a layer of 5 mm. If half as much did it, all would go twice as fast.",
+        "made": "agent",
+        "range": 4
+      }
+    },
+    "slag-rate": {
+      "means": "Slag that comes when it breaks loose",
+      "is": 6,
+      "unit": "kg/h",
+      "known": { "class": "decided", "evidence": "Own choice of a mishap, as the plant simulation.", "made": "agent" }
+    },
+    "slag-there": {
+      "means": "Slag on the walls at the start",
+      "is": 10,
+      "unit": "kg",
+      "known": { "class": "decided", "evidence": "Own, as the plant simulation.", "made": "agent" }
+    },
+    "slag-alarm": {
+      "means": "Alarm: hottest assembly above the mean",
+      "is": 20,
+      "unit": "dK",
+      "known": { "class": "decided", "evidence": "Own, as the plant simulation: reached when 35 % of the inlet are shut.", "made": "agent" }
+    },
+    "slag-trip": {
+      "means": "The reactor shuts down: hottest assembly above the mean",
+      "is": 50,
+      "unit": "dK",
+      "known": { "class": "decided", "evidence": "Own, as the plant simulation: reached when 54 % are shut.", "made": "agent" }
+    },
+    "clad-alarm": {
+      "means": "Alarm: hottest steel of a rod",
+      "is": 873.15,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "600 °C, as the plant simulation. Nobody measures it.", "made": "agent" }
+    },
+    "pumps-after": {
+      "means": "Pumps after a shutdown",
+      "is": 20,
+      "unit": "%",
+      "known": { "class": "decided", "evidence": "As the plant simulation: slower, so that the lead does not cool too fast.", "made": "agent" }
+    },
+    "standby-low": {
+      "means": "While shut down, lead is kept at least this hot",
+      "is": 663.15,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "390 °C: there the heaters come on. The air cooling keeps it below 400.", "made": "agent" }
+    },
+    "lead-freezes": {
+      "means": "Lead freezes at",
+      "is": 600.6,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "327.45 °C, as the plant simulation.", "made": "agent" }
+    },
+    "gas-pressure": {
+      "means": "Argon over the lead",
+      "is": 0.105,
+      "unit": "MPa",
+      "known": { "class": "decided", "evidence": "As the plant simulation: a little above the air outside, so that a leak goes outwards.", "made": "agent" }
+    },
+    "wait": {
+      "means": "Wait after the shutdown before it is lifted",
+      "is": "Ninety days",
+      "known": {
+        "class": "decided",
+        "evidence": "Own. After 30 days it still makes 3.7 kW, and in still argon its middle rods would reach about 700 °C.",
+        "made": "agent"
+      }
+    },
+    "heat-then": {
+      "means": "Heat it still makes then",
+      "is": 2,
+      "unit": "kW",
+      "known": {
+        "class": "computed",
+        "evidence": "By the plant's law of decay: 0.112 MW in the whole core after 90 days, and 1.5 times the average for this one.",
+        "made": "agent",
+        "range": 0.2
+      }
+    },
+    "hot-in-flask": {
+      "means": "Its hottest rod in the flask when no blower runs",
+      "is": 840,
+      "unit": "K",
+      "known": {
+        "class": "computed",
+        "evidence": "About 570 °C, rough own sum: heat only shines, from rod to rod and from the can to walls of 380 °C. That can pass the limit of 600, so the flask has two blowers. We found no measurement.",
+        "made": "agent",
+        "range": 80
+      }
+    },
+    "blown": {
+      "means": "The same with the blower on",
+      "is": 715,
+      "unit": "K",
+      "known": {
+        "class": "computed",
+        "evidence": "About 440 °C, own sum: 80 g of argon a second warm by 50 °C on their way up; the rods are 10 hotter.",
+        "made": "agent",
+        "range": 30
+      }
+    },
+    "flask-wall": {
+      "means": "Inner wall of the flask while the lead runs off",
+      "is": 653.15,
+      "unit": "K",
+      "known": {
+        "class": "decided",
+        "evidence": "380 °C, own: a thin heated wall, so that no lead freezes on the can. Insulation parts it from the thick wall, which one can touch.",
+        "made": "agent"
+      }
+    },
+    "flask-mass": {
+      "means": "Flask, empty",
+      "is": 30,
+      "unit": "t",
+      "known": {
+        "class": "decided",
+        "evidence": "Own: 3.6 m high, 0.4 m of steel, and outside plastic with boron against neutrons. How much radiation gets through has not been calculated; it is measured at every step.",
+        "made": "agent",
+        "range": 3
+      }
+    },
+    "lift-height": {
+      "means": "Lift until its foot is free of the others",
+      "is": 2.2,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "Own layout of the plant. There is still a metre of lead over its head then.", "made": "agent" }
+    },
+    "dust": {
+      "means": "Dust of lead",
+      "is": "Lead dust is a poison. Lead from a reactor also holds a trace of polonium, which must not be breathed in. For pure lead we have no number.",
+      "known": {
+        "class": "document",
+        "evidence": "[2] It names 1 to 10 curies in a kilogram of lead-bismuth. That pure lead makes far less is our own knowledge.",
+        "made": "agent"
+      }
+    },
+    "dose-limit": {
+      "means": "Work stops at more than this",
+      "is": "0.1 millisievert an hour, 2 m from the flask",
+      "known": { "class": "decided", "evidence": "Own choice for this job. A plant sets its own.", "made": "agent" }
+    },
+    "before-running": {
+      "means": "Before the pumps get current again, in this order",
+      "is": [
+        "New assembly latched: pulled at with 2 kN, and it stayed",
+        "Flask away and the gate shut, argon tight for an hour",
+        "Plug back on, its fingers press on all assemblies, every thermometer gives a reading",
+        "All shutdown rods let go and in within 3 s, by the clock"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "over-before-running": {
+      "means": "Must be over before a pump turns",
+      "is": ["All eight pumps switched off, locked and tagged"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "measured-blocked": { "means": "Measured temperature of an assembly in lead whose inlet slag has shut in part", "sort": "number", "unit": "K" }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Fuel assembly in lead" },
+    "slag": { "means": "Slag that comes: none, half (3 kg/h), usual (6 kg/h), double (12 kg/h).", "sort": "text", "one of": ["none", "half", "usual", "double"] },
+    "pumps": { "means": "Pumps: follow (Follow the power), fast (Full speed).", "sort": "text", "one of": ["follow", "fast"] },
+    "heat as set": { "means": "Power: full (100 %), three (75 %), half (50 %).", "sort": "text", "one of": ["full", "three", "half"] }
+  },
+  "variables": {
+    "mean": { "means": "Mean of all assemblies", "sort": "number", "unit": "K" },
+    "this": { "means": "This assembly", "sort": "number", "unit": "K" },
+    "over": { "means": "This one above the mean", "sort": "number", "unit": "dK" },
+    "closed": { "means": "Its foot is shut", "sort": "number", "unit": "%" },
+    "flow": { "means": "Its lead", "sort": "number", "unit": "kg/s" },
+    "steel": { "means": "Its hottest steel, calculated", "sort": "number", "unit": "K" },
+    "heat": { "means": "Power of the reactor", "sort": "number", "unit": "MW" },
+    "inlet": { "means": "Lead that comes in", "sort": "number", "unit": "K" },
+    "this1": { "means": "This one, lowest fifth", "sort": "number", "unit": "K" },
+    "this2": { "means": "This one, second fifth", "sort": "number", "unit": "K" },
+    "this3": { "means": "This one, middle fifth", "sort": "number", "unit": "K" },
+    "this4": { "means": "This one, fourth fifth", "sort": "number", "unit": "K" },
+    "this5": { "means": "This one, highest fifth", "sort": "number", "unit": "K" },
+    "next1": { "means": "Neighbours, lowest fifth", "sort": "number", "unit": "K" },
+    "next2": { "means": "Neighbours, second fifth", "sort": "number", "unit": "K" },
+    "next3": { "means": "Neighbours, middle fifth", "sort": "number", "unit": "K" },
+    "next4": { "means": "Neighbours, fourth fifth", "sort": "number", "unit": "K" },
+    "next5": { "means": "Neighbours, highest fifth", "sort": "number", "unit": "K" },
+    "piece1": { "means": "Slag, piece 1", "sort": "number", "unit": "mm" },
+    "piece2": { "means": "Slag, piece 2", "sort": "number", "unit": "mm" },
+    "piece3": { "means": "Slag, piece 3", "sort": "number", "unit": "mm" },
+    "piece4": { "means": "Slag, piece 4", "sort": "number", "unit": "mm" },
+    "piece5": { "means": "Slag, piece 5", "sort": "number", "unit": "mm" },
+    "piece6": { "means": "Slag, piece 6", "sort": "number", "unit": "mm" },
+    "piece7": { "means": "Slag, piece 7", "sort": "number", "unit": "mm" },
+    "piece8": { "means": "Slag, piece 8", "sort": "number", "unit": "mm" }
+  },
+  "contains": {
+    "fuel-assembly": { "of": "lead/lead-core-assembly/fuel-assembly" },
+    "head": { "of": "lead/lead-core-assembly/head" },
+    "can": { "of": "lead/lead-core-assembly/can" },
+    "rods": { "of": "lead/lead-core-assembly/rods" },
+    "grids": { "of": "lead/lead-core-assembly/grids" },
+    "foot": { "of": "lead/lead-core-assembly/foot" },
+    "strainer": { "of": "lead/lead-core-assembly/strainer" },
+    "latch": { "of": "lead/lead-core-assembly/latch" },
+    "plug-fingers": { "of": "lead/lead-core-assembly/plug-fingers" }
+  }
+}

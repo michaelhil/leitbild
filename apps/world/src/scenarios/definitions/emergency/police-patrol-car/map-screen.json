@@ -1,0 +1,24 @@
+{
+  "form": "definition/1",
+  "name": "emergency/police-patrol-car/map-screen",
+  "means": "The task, the way there, and where other units are. The radio speaks with the operations centre and the other services.",
+  "of": "machine/machine-part",
+  "properties": {
+    "mass": {
+      "means": "Mass",
+      "is": 15,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "With the computer and the radio sets.", "made": "agent", "range": 5 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Map screen and radio" } }
+}

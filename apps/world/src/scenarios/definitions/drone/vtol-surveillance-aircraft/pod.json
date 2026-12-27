@@ -1,0 +1,39 @@
+{
+  "form": "definition/1",
+  "name": "drone/vtol-surveillance-aircraft/pod",
+  "means": "A short egg-shaped body under the middle of the wing. It holds tank, computer, radio and power box. A cap in front and a hatch on top come off with latches; the orange filler cap sits behind the hatch.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Glass and carbon fibre, painted",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine and the camera ball only; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 7.3,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "Shell 3.5, cap and hatch 0.6, tank 0.6, computer and radio 1.6, wiring 1.", "made": "agent", "range": 1.5 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 117,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "7.3 kg over the 62.3 l its closed shape holds as drawn; really it is hollow.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine and the camera ball only; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Body" } }
+}

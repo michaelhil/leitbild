@@ -1,0 +1,30 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-coolant-pump/impeller",
+  "means": "Five thick blades on a hub that grows wider downwards. It gives the lead 1.40 bar. Lead wears the steel here first, for nowhere else does it go so fast. How many years a wheel lasts at 7 m/s and 420 °C we found published nowhere.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Alumina-forming steel, or steel with a hard coat: our choice",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 14.6,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent", "range": 2 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["bowl", "lead-bearing-sleeve"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Pump wheel" } }
+}

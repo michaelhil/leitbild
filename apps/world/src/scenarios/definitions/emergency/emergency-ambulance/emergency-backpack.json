@@ -1,0 +1,26 @@
+{
+  "form": "definition/1",
+  "name": "emergency/emergency-ambulance/emergency-backpack",
+  "means": "The first bag to the patient: things for airway, breathing, bleeding and infusion. In the rack by the side door.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Coated cloth, packed",
+      "known": { "class": "assumed", "evidence": "Own judgement, read from no source. A density is the mean of a thing as drawn, with the air in it.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 11, "unit": "kg", "known": { "class": "document", "evidence": "[19] p. 4: packed.", "made": "agent", "range": 2 } },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 270,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "11 kg over the 40 l its closed shape holds.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own judgement, read from no source. A density is the mean of a thing as drawn, with the air in it.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Emergency backpack" } }
+}

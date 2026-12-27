@@ -1,0 +1,19 @@
+{
+  "form": "definition/1",
+  "name": "pwr/coolant-pressurizer/relief-line",
+  "means": "Leads steam from the top of the vessel to the relief valve and the block valve before it, which are not drawn: the pipe ends at a flange. When steam is let off in the run, a pale plume shows it. In 1979 the relief valve stayed open, and shutting the block valve ended the leak, once somebody thought of it [6].",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Stainless steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Relief line" } }
+}

@@ -1,0 +1,19 @@
+{
+  "form": "definition/1",
+  "name": "machine/machine-part",
+  "means": "One thing of a machine that a person names, handles or looks at. It has no facts of its own: each use states them. Where there are several alike, count says how many and mass is the mass of one; what they weigh together is worked out, never stated.",
+  "properties": {
+    "material": { "means": "Material", "sort": "text" },
+    "mass": { "means": "Mass", "sort": "number", "unit": "kg" },
+    "count": { "means": "How many there are", "sort": "number", "unit": "count" },
+    "density": { "means": "Density of what it is made of", "sort": "number", "unit": "kg/m3" },
+    "removable": { "means": "Can be taken out on site", "sort": "true or false" },
+    "daily-check": { "means": "Looked at every day", "sort": "true or false" },
+    "off-first": { "means": "Must be off first", "sort": ["text"] },
+    "before-lifting": { "means": "Before it is lifted", "sort": ["text"] },
+    "before-refitting": { "means": "Before it goes back", "sort": ["text"] },
+    "leaves-open": { "means": "Leaves an opening when it is out", "sort": "true or false" },
+    "holds-pressure": { "means": "Holds back pressure until that is let off", "sort": "true or false" }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Machine part" } }
+}

@@ -1,0 +1,38 @@
+{
+  "form": "definition/1",
+  "name": "pwr/switchgear-cubicle/breaker",
+  "means": "Switches the power of one big motor on and off, and breaks a short circuit within three or four beats of the grid.",
+  "of": "pwr/medium-voltage-breaker",
+  "properties": {
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["breaker-door"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": [
+        "Breaker open, seen on its sign",
+        "Breaker in the test position",
+        "Supply of the winding motor off",
+        "Closed once, opened once",
+        "Signs say: open, not wound",
+        "Control plug out and stowed",
+        "Service truck hooked to the cubicle, at the right height"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "racked-in": {
+      "means": "How far it is screwed away from its front bar",
+      "is": 0,
+      "unit": "mm",
+      "limits": [0, 200],
+      "known": {
+        "class": "decided",
+        "evidence": "0 on its own and in test, 200 in service. [2] p. 8: one part stays hooked to the cubicle, the part with the breaker moves.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Breaker on its truck" } }
+}

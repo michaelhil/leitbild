@@ -1,0 +1,41 @@
+{
+  "form": "definition/1",
+  "name": "pwr/reactor-pressure-vessel/fuel-assembly",
+  "means": "One of the 193, drawn with all its 264 rods, so that it comes out. It is lifted by its upper end, always upright and always deep under water: without water nobody could stand near it.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Uranium dioxide, zirconium alloy, stainless steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 668, "unit": "kg", "known": { "class": "computed", "evidence": "As the others.", "made": "agent", "range": 30 } },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 10200,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Rods of uranium dioxide in tubes of a lighter metal.", "made": "agent", "range": 700 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["upper-internals"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Shut down for at least 100 hours", "Cooling runs and is watched all the time", "Neutrons counted, heard on the spot"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-refitting": {
+      "means": "Before it goes back",
+      "is": ["Its place found, and read out twice"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "One fuel assembly" } }
+}

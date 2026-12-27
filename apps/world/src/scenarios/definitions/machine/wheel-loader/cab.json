@@ -1,0 +1,52 @@
+{
+  "form": "definition/1",
+  "name": "machine/wheel-loader/cab",
+  "means": "A frame that holds when the machine rolls over, with glass on all sides. It stands on rubber mounts on the rear frame, just behind the joint, and looks along the rear half: in a bend the bucket swings out of its middle. The way out when the door is blocked is a window and a hammer.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel frame, glass",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    },
+    "mass": { "means": "Mass", "is": 1000, "unit": "kg", "known": { "class": "assumed", "evidence": "Without what is listed apart.", "made": "agent", "range": 300 } },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1270,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "1,000 kg over the 790 l its closed shapes hold, linings and air in the posts with them.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Windows clean, wipers whole, bolts of the roll-over frame in place. Belt and horn work.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Cab in slings before its mounts are open"],
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Cab" } }
+}

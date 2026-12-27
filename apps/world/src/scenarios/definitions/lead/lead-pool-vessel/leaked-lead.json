@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-pool-vessel/leaked-lead",
+  "means": "Not there as long as the vessel is tight. In the second start of the run it fills the gap from below.",
+  "of": "machine/machine-part",
+  "properties": {
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Leaked lead" } }
+}

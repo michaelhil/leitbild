@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "halden-emergency/halden-fire-engine",
+  "of": "dispatch/fire-engine",
+  "means": "Fire engine, as this exercise has it.",
+  "parameters": {
+    "speed-factor": { "means": "Speed on roads, as a share of the road's own speed", "unit": "1", "is": 0.8 },
+    "mobilize-time": { "means": "Time from alert to moving", "unit": "s", "is": 3 },
+    "provides": { "means": "Services it brings", "is": ["fire-suppression"] },
+    "on-scene-time": { "means": "Time spent at a task", "unit": "s", "is": 480 },
+    "return-after-idle": { "means": "Idle time before it returns to base", "unit": "s", "is": 60 },
+    "water": { "means": "Water.", "unit": "l", "limits": [0, 10000], "is": 3000 }
+  }
+}

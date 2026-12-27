@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "pwr/safety-injection-pump/water",
+  "means": "In the run its colour shows how warm it is, from blue to red. Only 65 kg: this is why it is hot so soon.",
+  "of": "machine/machine-part",
+  "properties": {
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Water in the pump" } }
+}

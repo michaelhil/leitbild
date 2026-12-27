@@ -1,0 +1,7 @@
+{
+  "form": "definition/1",
+  "name": "grid/unit-connection/wires",
+  "means": "Three phases with their insulators, and an earthed wire beside them that catches lightning. On the other side the earthed wires of the next line do that.",
+  "of": "machine/machine-part",
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Wires to the switchyard" } }
+}

@@ -1,0 +1,23 @@
+{
+  "form": "definition/1",
+  "name": "pwr/switchgear-cubicle/bus-bars",
+  "means": "Carry the current of the whole row, from cubicle to cubicle. They stay live when one breaker is out. Bars of 1,250 A, as drawn, would feed two motors of 6 MW; a row may have heavier ones.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Copper, 80 × 10 mm", "known": { "class": "document", "evidence": "[1] p. 1/5: 1,250 A, 40 kA.", "made": "agent" } },
+    "mass": { "means": "Mass", "is": 5.7, "unit": "kg", "known": { "class": "computed", "evidence": "One bar, 0.8 m long.", "made": "agent", "range": 0.5 } },
+    "count": {
+      "means": "How many there are",
+      "is": 3,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "density": { "means": "Density of what it is made of", "is": 8900, "unit": "kg/m3", "known": { "class": "computed", "evidence": "Copper.", "made": "agent" } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Bus bars" } }
+}

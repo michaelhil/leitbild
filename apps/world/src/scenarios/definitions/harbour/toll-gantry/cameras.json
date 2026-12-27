@@ -1,0 +1,30 @@
+{
+  "form": "definition/1",
+  "name": "harbour/toll-gantry/cameras",
+  "means": "Four, one to either side of each lane, looking down at the cars that come. They take the number plate. Each stands on the end of a thin tube that lies across the beam; what the small unit at its other end does was not found.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Metal housing with a hood against rain",
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named. No drawing of such a gantry was found.", "made": "agent" }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 4,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named. No drawing of such a gantry was found.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named. No drawing of such a gantry was found.", "made": "agent" }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Glass clean; no snow under the hoods.",
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named. No drawing of such a gantry was found.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Cameras" } }
+}

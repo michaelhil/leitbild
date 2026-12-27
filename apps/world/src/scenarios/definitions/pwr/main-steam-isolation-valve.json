@@ -1,0 +1,313 @@
+{
+  "form": "definition/1",
+  "name": "pwr/main-steam-isolation-valve",
+  "means": "Shuts the big steam pipe between a steam generator and the turbine within seconds, without a pump or mains power: only a little current from a battery has to open a dump valve. That matters when a steam pipe breaks: the steam rushes out, takes heat with it, and cools the reactor far too fast. Shutting the valve ends that. There is one in the steam line of each steam generator. With its actuator it is as tall as a giraffe. This one is for a pressurized water reactor with four loops and 3,400 MW of heat.",
+  "properties": {
+    "how-it-shuts": {
+      "means": "How it shuts",
+      "is": "Above the piston on top stands compressed nitrogen: that is the stored energy. Oil under the piston holds it up, and with it the gate. To shut, the oil only has to be let out: two dump valves do that, each with its own power supply and its own wires from the protection system (train A and train B). One of them is enough. To open again, a pump presses the oil back in, which takes minutes.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "lamp-warning": {
+      "means": "What the lamps do not say",
+      "is": "Two switches report where the gate is, one near each end of its way. Each puts out a lamp: \"open\" goes out when the gate is fully shut, \"shut\" goes out when it is fully open. In between both are lit, and nobody can see from them whether the gate is one tenth or nine tenths down. In 2012 two such valves of another kind did not shut in a test. Their lamps said \"in between\"; a person at the valves saw that they stood almost fully open. They shut by themselves one and four and a half hours later ([1]).",
+      "known": {
+        "class": "document",
+        "evidence": "[1] for the two valves of 2012: what their lamps said, what a person at the valves saw, and when they shut. How two switches put out the two lamps is our own choice for this valve.",
+        "made": "agent"
+      }
+    },
+    "test-warning": {
+      "means": "What the test does not say",
+      "is": "While the plant runs, the valve is only tested part of the way, about a tenth: shut all the way, it would stop the plant. That test shows that the gate moves. It does not show that the valve can shut: with the gate nearly open no steam presses on it, so even weak gas passes the test. The full way is tested in an outage, about every 18 months, and then without the full stream of steam.",
+      "known": {
+        "class": "document",
+        "evidence": "[1] and [3] for the tenth of the way. That weak gas passes this test follows from the forces of this valve, our own sum. The 18 months are from no source of this list.",
+        "made": "agent"
+      }
+    },
+    "height": {
+      "means": "Height of all that is shown",
+      "is": 5.5,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "From the sizes drawn, which are mostly our own. A published valve for a larger plant is over 6.1 m tall ([7]).",
+        "made": "agent",
+        "range": 0.1
+      }
+    },
+    "mass": {
+      "means": "Mass of all that is shown",
+      "is": 15.7,
+      "unit": "t",
+      "known": {
+        "class": "computed",
+        "evidence": "The parts listed here added up. A published valve for a larger plant weighs over 25.9 t ([7]).",
+        "made": "agent",
+        "range": 3
+      }
+    },
+    "bore": {
+      "means": "Opening, as wide as the pipe inside",
+      "is": 720,
+      "unit": "mm",
+      "known": {
+        "class": "decided",
+        "evidence": "As the plant simulation's steam pipe, 0.72 m; a 32 inch pipe with a wall of 46 mm. A four-loop plant has 28 inch pipes ([4]), a plant with three loops 32 inch valves ([1]).",
+        "made": "agent",
+        "range": 5
+      }
+    },
+    "stroke": {
+      "means": "Travel of the gate",
+      "is": 770,
+      "unit": "mm",
+      "known": {
+        "class": "decided",
+        "evidence": "The opening and 50 mm more, so that the gate is clear of the steam. A patent for a smaller valve has about 24 inches, 610 mm ([8]).",
+        "made": "agent",
+        "range": 5
+      }
+    },
+    "steam-flow": {
+      "means": "Steam through it at full power",
+      "is": 475.5,
+      "unit": "kg/s",
+      "known": {
+        "class": "decided",
+        "evidence": "As the plant simulation's steam generators. Published for a four-loop plant: 15.07 million pounds an hour in four pipes, 475 kg/s each ([4]).",
+        "made": "agent"
+      }
+    },
+    "steam-pressure": {
+      "means": "Steam pressure at full power, absolute",
+      "is": 6.9,
+      "unit": "MPa",
+      "limits": [6, 7.6],
+      "known": { "class": "decided", "evidence": "As the plant simulation. Published for a four-loop plant: 895 psi gauge, 6.27 MPa ([4]).", "made": "agent" }
+    },
+    "no-load-pressure": {
+      "means": "Steam pressure without load, absolute",
+      "is": 7.6,
+      "unit": "MPa",
+      "known": { "class": "decided", "evidence": "As this library's steam generator: boiling at 291 °C.", "made": "agent", "range": 0.1 }
+    },
+    "design-pressure": {
+      "means": "Design pressure, gauge",
+      "is": 8.17,
+      "unit": "MPa(g)",
+      "known": { "class": "decided", "evidence": "As this library's steam generator: 1,185 psi.", "made": "agent" }
+    },
+    "closing-time": {
+      "means": "Time to shut with both dump valves, full gas and the full stream of steam",
+      "is": 2.1,
+      "unit": "s",
+      "limits": [2, 5],
+      "known": {
+        "class": "computed",
+        "evidence": "From the run of this page. The patent of a smaller valve gives 2 to 3 s after a dump valve has opened ([2]).",
+        "made": "agent"
+      }
+    },
+    "closing-time-one": {
+      "means": "The same with one dump valve",
+      "is": 4.1,
+      "unit": "s",
+      "limits": [3, 5],
+      "known": { "class": "computed", "evidence": "From the run of this page. With the higher friction, that of a gate that stands still, 4.7 s.", "made": "agent" }
+    },
+    "closing-limit": {
+      "means": "It has to be shut after, at the latest",
+      "is": 5,
+      "unit": "s",
+      "known": { "class": "document", "evidence": "[1] and [4], and the patents: 5 s from the signal.", "made": "agent" }
+    },
+    "dump-delay": {
+      "means": "From the order until the dump valves are open",
+      "is": 0.2,
+      "unit": "s",
+      "limits": [0.1, 0.5],
+      "known": { "class": "assumed", "evidence": "Own: a small valve with a coil opens a larger one.", "made": "agent" }
+    },
+    "test-stroke": {
+      "means": "Way down in the usual test",
+      "is": 77,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] and [3]: about 10 % of the way.", "made": "agent", "range": 10 }
+    },
+    "switch-distance": {
+      "means": "How far from its end the gate is when a position switch changes over",
+      "is": 38,
+      "unit": "mm",
+      "known": { "class": "assumed", "evidence": "Own: 5 % of the way.", "made": "agent", "range": 15 }
+    },
+    "slow-end": {
+      "means": "Last part of the way, which it goes more slowly",
+      "is": 50,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[2] 2 inches for a 30 inch valve, so that it does not slam.", "made": "agent", "range": 10 }
+    },
+    "gas-pressure": {
+      "means": "Gas above the piston, valve open, absolute",
+      "is": 17.2,
+      "unit": "MPa",
+      "known": { "class": "document", "evidence": "[2] About 2,500 psi, for a smaller valve.", "made": "agent", "range": 1 }
+    },
+    "gas-pressure-shut": {
+      "means": "The same charge, valve shut, at rest",
+      "is": 9.05,
+      "unit": "MPa",
+      "known": { "class": "computed", "evidence": "The gas then has 475 l instead of 250. At this pressure it is filled in.", "made": "agent", "range": 0.6 }
+    },
+    "gas-room": {
+      "means": "Room for the gas, valve open",
+      "is": 250,
+      "unit": "l",
+      "known": {
+        "class": "decided",
+        "evidence": "Own: so that the push still shuts the gate against the full pressure at the end of its way.",
+        "made": "agent",
+        "range": 10
+      }
+    },
+    "oil-pressure": {
+      "means": "Oil under the piston that holds the valve open",
+      "is": 17.8,
+      "unit": "MPa",
+      "known": { "class": "computed", "evidence": "The push of the gas over the ring round the stem. 2,750 psi, 19 MPa, in [2].", "made": "agent", "range": 1 }
+    },
+    "oil-volume": {
+      "means": "Oil that has to leave to shut the valve",
+      "is": 213,
+      "unit": "l",
+      "known": { "class": "computed", "evidence": "The ring under the piston times its way.", "made": "agent", "range": 10 }
+    },
+    "oil-density": {
+      "means": "Density of the oil",
+      "is": 860,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "A usual hydraulic oil.", "made": "agent", "range": 40 }
+    },
+    "dump-bore": {
+      "means": "Opening of each dump valve",
+      "is": 30,
+      "unit": "mm",
+      "known": {
+        "class": "computed",
+        "evidence": "Chosen so that one dump valve alone, with the higher friction as well, shuts the gate within the limit.",
+        "made": "agent",
+        "range": 2
+      }
+    },
+    "piston-diameter": {
+      "means": "Piston",
+      "is": 610,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[5] Up to 24 inches, the largest size of the brochure.", "made": "agent", "range": 2 }
+    },
+    "stem-diameter": {
+      "means": "Stem",
+      "is": 140,
+      "unit": "mm",
+      "known": { "class": "assumed", "evidence": "Own: pushed with 5 MN it is under 325 MPa, which strong stem steel carries.", "made": "agent", "range": 10 }
+    },
+    "seat-diameter": {
+      "means": "Ring on which the gate seals, middle",
+      "is": 760,
+      "unit": "mm",
+      "known": { "class": "assumed", "evidence": "Own: 20 mm outside the opening.", "made": "agent", "range": 10 }
+    },
+    "friction-sliding": {
+      "means": "Friction of the gate on its seat, sliding",
+      "is": 0.4,
+      "unit": "1",
+      "limits": [0.35, 0.5],
+      "known": { "class": "document", "evidence": "[6] Measured with full-size valves in water near boiling; steam is said to lubricate as well.", "made": "agent" }
+    },
+    "friction-standing": {
+      "means": "Friction of the gate on its seat, once it stands",
+      "is": 0.5,
+      "unit": "1",
+      "limits": [0.4, 0.6],
+      "known": { "class": "document", "evidence": "[6] The higher of its two measured values, taken here for a gate that stands still.", "made": "agent" }
+    },
+    "packing-friction": {
+      "means": "Friction of the packing round the stem",
+      "is": 50,
+      "unit": "kN",
+      "known": { "class": "assumed", "evidence": "Own estimate.", "made": "agent", "range": 25 }
+    },
+    "raise-pressure": {
+      "means": "Gauge at which the gas counts as let off",
+      "is": 0.05,
+      "unit": "MPa",
+      "known": { "class": "assumed", "evidence": "Own: what the gauge can no longer show. The open vent is the proof, not the gauge.", "made": "agent" }
+    },
+    "gas-tolerance": {
+      "means": "Most that the filled gas may be off",
+      "is": 0.45,
+      "unit": "MPa",
+      "known": { "class": "assumed", "evidence": "Own: 5 %. The pressure is read against a table for the temperature of the room.", "made": "agent" }
+    },
+    "before-running": {
+      "means": "Before steam may come again, in this order",
+      "is": [
+        "Gas filled and its pressure the same after a day",
+        "Everybody clear of stem and yoke, asked before the gate moves",
+        "Oil side filled and without air, no leak under pressure",
+        "Valve shut by each train alone, all the way, within its time",
+        "Lamps compared with the gate itself, at both ends",
+        "Tools, tags and people gone from the valve"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "over-before-running": {
+      "means": "Must be over before steam may come again",
+      "is": ["Steam pipe without pressure, shown at an open drain"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "seat-leakage": { "means": "Steam it may leak when shut", "sort": "text" },
+    "gas-leak-rate": { "means": "Gas a sound actuator loses in a year", "sort": "text" },
+    "close-force": { "means": "Push on the pipe when it shuts against a full stream", "sort": "number", "unit": "kN" },
+    "dump-bolt-torque": { "means": "Torque of the four bolts that hold a dump valve", "sort": "number", "unit": "N.m" }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Main steam isolation valve" },
+    "order": { "means": "Valve: auto (Automatic), shut.", "sort": "text", "one of": ["auto", "shut"] },
+    "gas": { "means": "Gas: full, leaked.", "sort": "text", "one of": ["full", "leaked"] }
+  },
+  "variables": {
+    "gate": { "means": "Gate above its seat", "sort": "number", "unit": "mm" },
+    "steam": { "means": "Steam and water let out", "sort": "number", "unit": "kg/s" },
+    "push": { "means": "Push of the gas, in MN", "sort": "number" },
+    "need": { "means": "Push needed, in MN", "sort": "number" },
+    "pressure": { "means": "Steam generator", "sort": "number", "unit": "MPa" },
+    "reactor": { "means": "Reactor water", "sort": "number", "unit": "K" },
+    "pointer": { "means": "Pointer of the gas gauge", "sort": "number", "unit": "deg" },
+    "open": { "means": "Lamp: open, forward", "sort": "number", "unit": "mm" },
+    "shut": { "means": "Lamp: shut, forward", "sort": "number", "unit": "mm" },
+    "beads": { "means": "Beads of steam", "sort": "number", "unit": "mm" }
+  },
+  "contains": {
+    "body": { "of": "pwr/main-steam-isolation-valve/body" },
+    "gate": { "of": "pwr/main-steam-isolation-valve/gate" },
+    "stem": { "of": "pwr/main-steam-isolation-valve/stem" },
+    "bonnet": { "of": "pwr/main-steam-isolation-valve/bonnet" },
+    "bonnet-studs": { "of": "pwr/main-steam-isolation-valve/bonnet-studs" },
+    "bonnet-gasket": { "of": "pwr/main-steam-isolation-valve/bonnet-gasket" },
+    "packing": { "of": "pwr/main-steam-isolation-valve/packing" },
+    "yoke": { "of": "pwr/main-steam-isolation-valve/yoke" },
+    "coupling": { "of": "pwr/main-steam-isolation-valve/coupling" },
+    "cylinder": { "of": "pwr/main-steam-isolation-valve/cylinder" },
+    "cylinder-cover": { "of": "pwr/main-steam-isolation-valve/cylinder-cover" },
+    "piston": { "of": "pwr/main-steam-isolation-valve/piston" },
+    "gas-gauge": { "of": "pwr/main-steam-isolation-valve/gas-gauge" },
+    "dump-valve-a": { "of": "pwr/main-steam-isolation-valve/dump-valve", "parameters": { "label": "Dump valve of train A" } },
+    "dump-valve-b": { "of": "pwr/main-steam-isolation-valve/dump-valve", "parameters": { "label": "Dump valve of train B" } },
+    "oil-unit": { "of": "pwr/main-steam-isolation-valve/oil-unit" },
+    "position-switches": { "of": "pwr/main-steam-isolation-valve/position-switches" },
+    "terminal-box": { "of": "pwr/main-steam-isolation-valve/terminal-box" },
+    "steam-pipe": { "of": "pwr/main-steam-isolation-valve/steam-pipe" }
+  }
+}

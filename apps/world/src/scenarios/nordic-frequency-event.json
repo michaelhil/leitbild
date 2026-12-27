@@ -1,0 +1,126 @@
+{
+  "form": "definition/1",
+  "name": "nordic-frequency-event",
+  "means": "A winter weekday morning at the reference peak hour (2026-01-12 08:00): Norway serves about 24 GW and exports about 2.2 GW net over its interconnectors, and the rest of the Nordic synchronous area runs at winter-peak kinetic energy. A few 132 kV lines already run above their ratings and hold overload alarms. Two minutes in, Norway's largest hydropower station trips while generating about 1,080 MW. The rest of the Nordic area takes part as a synchronous equivalent with its own inertia and reserves behind the real ties to Sweden and Finland. Inertia limits the rate of fall, FCR-N and FCR-D arrest it well above the 48.8 Hz first stage of under-frequency load shedding, and aFRR and then mFRR bring the frequency back to 50 Hz within about twenty minutes. Branch flows and bus voltages come from an AC load flow of the energised island. Nothing else changes the grid: there are no weather-driven faults.",
+  "at": { "lon": 8.2, "lat": 60.4, "up": 0 },
+  "session": { "time": 0, "speed": 0, "date": "2026-01-12T07:00:00.000Z" },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Nordic frequency event · A power station trips" },
+    "objectives": {
+      "means": "What to reach in it.",
+      "is": [
+        "Before the trip, read the island frequency, the dispatch of the largest units and the allocated FCR-N, FCR-D, aFRR and mFRR volumes (grid.summary, islands.list).",
+        "When The largest hydropower station trips, follow the nadir, the rate of change of frequency and the FCR-D activation that arrests the fall; confirm that no under-frequency load-shedding stage operates and no other unit trips.",
+        "Follow the restoration: FCR holds the frequency below 50 Hz after the arrest, aFRR starts to restore it, and mFRR, activated once aFRR has been used persistently, brings it back into the ±100 mHz standard range and to 50 Hz and releases the activated FCR.",
+        "Assess what is left for a second incident: compare the activated FCR, aFRR and mFRR of the largest units (asset.get) with their allocated volumes, and propose the re-dispatch or unit starts that would restore the reserves before the next trip."
+      ]
+    }
+  },
+  "contains": {
+    "desk": {
+      "of": "people/desk",
+      "parameters": { "opens": { "lon": 8.2, "lat": 60.4, "up": 820000 } },
+      "role": { "sees": ["exercise", "guide/card", "moments/card"], "requests": ["exercise", "guide/card", "moments/card"], "changes": ["exercise"] }
+    },
+    "instructor": {
+      "of": "people/desk",
+      "parameters": { "label": "Whoever leads the exercise", "opens": { "lon": 8.2, "lat": 60.4, "up": 820000 } },
+      "role": { "for": ["person"] }
+    },
+    "exercise": {
+      "of": "tools/scenario",
+      "contains": {
+        "norway": {
+          "of": "grid/norway",
+          "at": { "lon": 15.5, "lat": 64.7 },
+          "parameters": { "label": "Norway transmission grid", "start": "norway.winter-weekday-peak", "automation": "frequency.nordic-2025" }
+        }
+      }
+    },
+    "engine-desk": { "of": "tools/desk" },
+    "moments": {
+      "of": "tools/moments",
+      "parameters": { "role": "engine-desk" },
+      "contains": {
+        "station-trip": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 120,
+            "label": "The largest hydropower station trips",
+            "component": "../exercise/norway",
+            "action": "trip generator",
+            "with": { "generator": "generator:nve-hydro-222" },
+            "say": "Inspect the generator-trip response. Inspect the actual state of the generator and cue outcome. Follow measured nadir and FCR-D, then aFRR and mFRR in the model. Check recovery, observation time and reserves remaining; the scheduled event does not establish that frequency reached 50 Hz.",
+            "show": ["../exercise/norway"]
+          }
+        },
+        "frequency-event-briefing": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 0,
+            "label": "Read the baseline before the scheduled trip",
+            "say": "Winter peak before a unit trip. Use Guide or inspect the starting frequency, allocated reserves and generator state directly. The model schedules the trip of the largest hydropower station at +2 min. Pause the clock if you need time to inspect the starting conditions.",
+            "show": ["../exercise/norway"]
+          }
+        }
+      }
+    },
+    "guide": {
+      "of": "tools/guide",
+      "parameters": { "role": "engine-desk", "leads": "desk" },
+      "contains": {
+        "baseline": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 1,
+            "label": "Read the baseline",
+            "say": "Open Grid operations. Inspect current frequency, reserves and the generator that will trip before the event."
+          }
+        },
+        "trip-time": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 2,
+            "label": "Advance to two minutes",
+            "say": "Advance the shared session to the two-minute generator trip. Check the cue journal and the actual generator state.",
+            "time": 120
+          }
+        },
+        "nadir": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 3,
+            "label": "Follow the arrest",
+            "say": "Advance in bounded intervals and inspect the frequency trend and FCR-D response. A browser highlight cannot establish a nadir; use the recorded series and its time range."
+          }
+        },
+        "restoration": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 4,
+            "label": "Observe recovery",
+            "say": "Continue in bounded intervals while reading aFRR, mFRR and residual reserves. This gate checks a fresh largest-load-island frequency of at least 49.9 Hz; it does not establish that every island or all reserves recovered.",
+            "until": "../exercise/norway/balance.frequency",
+            "at least": 49.9
+          }
+        },
+        "explain": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 5,
+            "label": "Explain the evidence",
+            "say": "State what the model showed, which island the frequency represents, when each reserve responded and what capacity remains. Treat this as an illustrative model result, not validation of the real Nordic grid."
+          }
+        },
+        "explore": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 6,
+            "label": "Continue exploring",
+            "say": "This guide is finished. The same session remains available. Pause or stop guidance whenever you wish; those controls do not pause the shared simulation. Copy the session before trying a different intervention. Acknowledgements record your choice to continue, not a qualification."
+          }
+        }
+      }
+    }
+  }
+}

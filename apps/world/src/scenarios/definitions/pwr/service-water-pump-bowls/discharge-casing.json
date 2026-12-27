@@ -1,0 +1,27 @@
+{
+  "form": "definition/1",
+  "name": "pwr/service-water-pump-bowls/discharge-casing",
+  "means": "Joins the bowls to the pipe above. The eye bolts for the lift go into its flange.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Grey cast iron", "known": { "class": "document", "evidence": "[1] PDF p. 16, table 2, part 107.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 150,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "Half of what the first stage weighs more than a further one.", "made": "agent", "range": 30 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 7200,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Discharge casing" } }
+}

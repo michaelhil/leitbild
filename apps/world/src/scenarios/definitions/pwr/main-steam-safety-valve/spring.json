@@ -1,0 +1,36 @@
+{
+  "form": "definition/1",
+  "name": "pwr/main-steam-safety-valve/spring",
+  "means": "Holds the valve shut with twelve tonnes. It stands in the open, so that it stays cool.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Alloy steel", "known": { "class": "document", "evidence": "[2] p. 10.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 83,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "Wire 54 mm, 249 mm across, 7.5 turns, all ours; 457 long when shut. Boiler valve of the same seat and lift; the nuclear valve's parts may weigh up to twice this ([1] p. 21).",
+        "made": "agent",
+        "range": 20
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["yoke"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Lower plate not stuck to it", "Nobody under the spring"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Spring" } }
+}

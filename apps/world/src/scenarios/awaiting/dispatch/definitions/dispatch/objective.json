@@ -1,0 +1,12 @@
+{
+  "form": "definition/1",
+  "name": "dispatch/objective",
+  "means": "A place that matters in an exercise.",
+  "of": "dispatch/unit",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Objective" },
+    "icon": { "means": "Map icon", "is": "flag", "known": { "class": "unsourced" } },
+    "tags": { "means": "Tags", "is": ["objective"], "known": { "class": "unsourced" } },
+    "public": { "means": "Seen by every side", "is": true, "known": { "class": "unsourced" } }
+  }
+}

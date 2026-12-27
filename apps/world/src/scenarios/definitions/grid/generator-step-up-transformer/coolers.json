@@ -1,0 +1,32 @@
+{
+  "form": "definition/1",
+  "name": "grid/generator-step-up-transformer/coolers",
+  "means": "Pumps push the hot oil through finned tubes, fans blow air past them. One can fail or be cleaned while the others carry on.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel frames, tubes with aluminium fins",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 1900,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent", "range": 500 }
+    },
+    "count": { "means": "How many there are", "is": 4, "unit": "count", "known": { "class": "decided", "evidence": "Four on each of the two sides.", "made": "agent" } },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1200,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "1,900 kg over the 1.5 m3 of the finned block, which is mostly air.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Coolers with their fans" } }
+}

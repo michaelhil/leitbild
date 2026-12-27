@@ -1,0 +1,19 @@
+{
+  "form": "definition/1",
+  "name": "lead/vessel-air-cooling/stack",
+  "means": "The engine of the whole. In it stands warm, light air, 36 m high counted from the vessel; outside stands cold, heavy air. The heavy side sinks and pushes the light one up. For another reactor ten metres more of stack made the vessel only 5 °C colder ([4]). 24.4 m are left out in the picture.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel tube, mineral wool, sheet",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Stack" } }
+}

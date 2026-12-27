@@ -1,0 +1,33 @@
+{
+  "form": "definition/1",
+  "name": "pwr/battery-cell/separators",
+  "means": "Keep the plates apart and let the acid through; a glass mat holds the paste on the positive plates.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Microporous rubber and glass-fibre mat", "known": { "class": "document", "evidence": "[2] p. 2.", "made": "agent" } },
+    "count": {
+      "means": "How many there are",
+      "is": 20,
+      "unit": "count",
+      "known": { "class": "computed", "evidence": "One between each two of 21 plates.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 0.18,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent", "range": 0.08 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 700,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Separators" } }
+}

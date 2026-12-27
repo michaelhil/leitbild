@@ -1,0 +1,54 @@
+{
+  "form": "definition/1",
+  "name": "drone/vtol-surveillance-aircraft/outer-wing",
+  "means": "Gives most of the lift. Its aileron rolls the aircraft. It slides onto a tube and is held by one bolt with an orange knob; at the end a tip that is raked back, with a lamp.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Carbon fibre over foam, painted",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine and the camera ball only; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 1.4,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine and the camera ball only; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent",
+        "range": 0.3
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 149,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "1.4 kg over the 9.4 l its closed shape holds as drawn; really it is hollow.", "made": "agent" }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 2,
+      "unit": "count",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine and the camera ball only; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent"
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine and the camera ball only; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Outer wing" } }
+}

@@ -1,0 +1,49 @@
+{
+  "form": "definition/1",
+  "name": "drone/heavy-lift-multirotor/motor-pod",
+  "means": "Two motors back to back at the end of an arm, with what drives them. The upper and the lower rotor turn opposite ways, so that the arm is not twisted.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Aluminium, copper and steel",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the stated 42.5 kg without batteries.",
+        "made": "agent"
+      }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 4,
+      "unit": "count",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the stated 42.5 kg without batteries.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 4.6,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "What the other parts leave of 42.5 kg, shared by four.", "made": "agent", "range": 1 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1150,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "4.6 kg over the 4.0 l its closed shape holds as drawn.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the stated 42.5 kg without batteries.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Motor pod" } }
+}

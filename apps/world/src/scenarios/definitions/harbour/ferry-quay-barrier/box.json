@@ -1,0 +1,24 @@
+{
+  "form": "definition/1",
+  "name": "harbour/ferry-quay-barrier/box",
+  "means": "Keeps weather and hands away from the drive and the counterweight. It stands on a concrete foundation; the cables come up through it.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel sheet, hot-dip galvanized and painted",
+      "known": {
+        "class": "document",
+        "evidence": "[1] p. 26: the box is made of steel. [2] 6.1: barrier boxes are hot-dip galvanized; paint is a choice. It is drawn 4 mm thick, which is ours; makers use 3 to 10 mm ([6]).",
+        "made": "agent"
+      }
+    },
+    "mass": { "means": "Mass", "is": 133, "unit": "kg", "known": { "class": "computed", "evidence": "From the sizes drawn.", "made": "agent", "range": 30 } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Box" } }
+}
