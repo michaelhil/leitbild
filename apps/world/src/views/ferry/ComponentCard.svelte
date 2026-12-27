@@ -1,28 +1,19 @@
 <script lang="ts">
   import { type Answer, type Data, type Definition, type Named, isIn } from '@leitbild/scenario'
   import type { Component } from 'svelte'
-  import { type InSession, type Watch, saidBy, seenIn } from '../client.ts'
+  import { type InSession, saidBy } from '../client.ts'
   import type { Held } from '../held.ts'
   import { dataOf, followed, inWords, specOf, visualOf } from '../visuals.ts'
   import ActionForm from './ActionForm.svelte'
-  import { type Requestable, requestable } from './shown.ts'
+  import type { Requestable } from './shown.ts'
 
-  /** One component: what it means, its data as its visual `text` says, the panel its visual `panel` names, and what may be requested of it. */
-  const { held, definition, session, watches }: { readonly held: Held; readonly definition: Definition | undefined; readonly session: InSession; readonly watches: readonly Watch[] } = $props()
+  /** One component: what it means, its data as its visual `text` says, the panel its visual `panel` names, and what `may` be requested of it. */
+  const { held, definition, session, may }: { readonly held: Held; readonly definition: Definition | undefined; readonly session: InSession; readonly may: readonly Requestable[] } = $props()
   const panels = import.meta.glob<Component<{ visual: Named<Data>; follows: Named<Data>; definition: Definition; request: typeof request }>>('./panels/*.svelte', { eager: true, import: 'default' })
 
   const rows = $derived(Object.entries((visualOf(definition, 'text')?.shows ?? {}) as Named<string>))
   const visual = $derived(visualOf(definition, 'panel')), Panel = $derived(visual === undefined ? undefined : panels[`./panels/${String(visual.code)}.svelte`])
-  let may = $state.raw<readonly Requestable[]>([]), said = $state.raw<Answer>()
-  // What may be requested depends on the roles that are taken, so it is looked at anew when they change.
-  $effect(() => {
-    const name = held.name, looks = watches.filter(watch => watch.components.has(name)).map(watch => watch.from)
-    let old = false
-    void Promise.all(looks.map(async from => ({ from, answer: await session.look(from, { component: name }) }))).then(all => {
-      if (!old) may = requestable(all.flatMap(({ from, answer }) => { const seen = seenIn(answer); return seen === undefined ? [] : [{ from, seen }] }))
-    })
-    return () => { old = true }
-  })
+  let said = $state.raw<Answer>()
   const request = async (action: string, sent?: Named<Data>): Promise<void> => {
     const from = may.find(each => each.action === action)?.from
     if (from !== undefined) said = await session.request(from, held.name, action, sent)

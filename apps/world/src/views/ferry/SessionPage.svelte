@@ -5,7 +5,7 @@
   import ComponentCard from './ComponentCard.svelte'
   import { type FerryMap, createFerryMap } from './map.ts'
   import OwnSession from './OwnSession.svelte'
-  import { type ToChange, linesOf, onMap, opensFrom, seenBy } from './shown.ts'
+  import { type ToChange, linesOf, onMap, opensFrom, requestable, seenBy } from './shown.ts'
 
   /** One session: its map, its roles to take and to leave, a card for each component with a visual, and what was written down. */
   const { client, session, map: style, goes }: { readonly client: Client; readonly session: InSession; readonly map: string; readonly goes: (session?: string) => void } = $props()
@@ -15,7 +15,7 @@
   const all = $derived((void told, seenBy(watches))), lines = $derived((void told, linesOf(watches))), shown = $derived(onMap(all, definitions))
   const time = $derived((void told, Math.max(0, ...watches.map(watch => watch.time)))), top = $derived(all.get('/')?.session ?? about)
   const broken = $derived((void told, watches.find(watch => watch.is === 'broken'))), faults = $derived((void told, watches.flatMap(watch => watch.faults)))
-  const card = $derived(all.get(chosen ?? '') ?? all.get(shown[0]?.name ?? ''))
+  const card = $derived(all.get(chosen ?? '') ?? all.get(shown[0]?.name ?? '')), may = $derived((void told, card === undefined ? [] : requestable(watches, card.name)))
 
   const asked = new Set<string>()
   /** The definitions of what came: what it means and how it is shown stand there and not in a look. */
@@ -99,7 +99,7 @@
       {#if said !== undefined}<p role="status" class:wrong={!said.done}>{saidBy(said)}</p>{/if}
     </section>
 
-    {#if card !== undefined}{#key card.name}<ComponentCard held={card} definition={definitions.get(card.of ?? '')} {session} {watches} />{/key}{/if}
+    {#if card !== undefined}{#key card.name}<ComponentCard held={card} definition={definitions.get(card.of ?? '')} {session} {may} />{/key}{/if}
     {#each faults as fault (`${fault.component} ${fault.why}`)}<p class="wrong">{fault.component}: {fault.why}</p>{/each}
 
     <OwnSession {client} {session} about={top} {change} {goes} renewed={() => { void begin() }} over={() => { roles = [] }} />

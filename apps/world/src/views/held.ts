@@ -4,24 +4,19 @@
 import type { Named, Seen, Use } from '@leitbild/scenario'
 
 const inside = (name: string, inner: string): string => (name === '/' ? `/${inner}` : `${name}/${inner}`)
-/** Names laid over names: null takes one away. */
-const over = <T>(before: Named<T> | undefined, said: Named<T | null>): Named<T> =>
-  Object.fromEntries(Object.entries({ ...before, ...said }).filter((pair): pair is [string, T] => pair[1] !== null))
-
-/** What an answer says that differs, laid over what was held (92). Lists are given whole. A component that says another `of` is a new
- *  copy: nothing of the one before stays (75). */
+/** What an answer says that differs, laid over what was held (92). It is not how a use is laid over another: a component that says
+ *  another `of` is told only as far as it differs too. Parameters and variables are told by name, all else whole, and null is what is
+ *  not there any more; of a parameter or a variable it is "not set". */
 export const laidOver = (before: Use | undefined, said: Use): Use => {
-  const { contains, ...own } = said
-  if (before === undefined || (said.of !== undefined && said.of !== before.of)) before = {}
   const now: { [name: string]: unknown } = { ...before }
-  for (const [name, x] of Object.entries(own)) {
-    const names = name === 'parameters' || name === 'variables' || name === 'role' || name === 'engine' || name === 'session'
+  for (const [name, x] of Object.entries(said)) {
+    if (name === 'contains') continue
     if (x === null) delete now[name]
-    else now[name] = names ? over(before[name] as Named<unknown> | undefined, x as Named<unknown>) : x
+    else now[name] = name === 'parameters' || name === 'variables' ? { ...before?.[name], ...x as object } : x
   }
-  if (contains !== undefined) {
-    const all: { [name: string]: Use } = { ...(before.contains as Named<Use> | undefined) }
-    for (const [name, use] of Object.entries(contains)) if (use === null) delete all[name]; else all[name] = laidOver(all[name], use)
+  if (said.contains !== undefined) {
+    const all: { [name: string]: Use | null } = { ...before?.contains }
+    for (const [name, use] of Object.entries(said.contains)) if (use === null) delete all[name]; else all[name] = laidOver(all[name] ?? undefined, use)
     now.contains = all
   }
   return now as Use

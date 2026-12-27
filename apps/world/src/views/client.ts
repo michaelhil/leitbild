@@ -4,7 +4,7 @@
 //
 // It reaches the server through a port, so that a test runs it on a session in memory. It makes no time and no names itself.
 
-import type { Answer, AnswerFault, Data, Definition, Done, Line, Listed, LookMessage, Message, Named, Refused, RequestMessage, Seen, Use } from '@leitbild/scenario'
+import { type Answer, type AnswerFault, type Data, type Definition, type Done, type Line, type Listed, type LookMessage, type Message, type Named, type Refused, type RequestMessage, type Seen, type Use, definitionOver } from '@leitbild/scenario'
 import { type Changes, type Held, allIn, between, laidOver } from './held.ts'
 
 /** What stays open, until it is closed. */
@@ -119,9 +119,7 @@ export const createClient = ({ transport, wait, newName }: Given): Client => {
     const said = answer.seen as Definition | readonly unknown[] | undefined
     if (said === undefined || Array.isArray(said) || !('form' in said)) return undefined
     const own = said as Definition, base = own.of === undefined ? undefined : await definition(own.of)
-    if (base === undefined) return own
-    const both = (list: 'properties' | 'parameters' | 'variables' | 'actions' | 'visuals'): object => (base[list] || own[list] ? { [list]: { ...base[list], ...own[list] } } : {})
-    return { ...base, ...own, ...both('properties'), ...both('parameters'), ...both('variables'), ...both('actions'), ...both('visuals') }
+    return base === undefined ? own : definitionOver(base, own)
   }
   const definition = (name: string): Promise<Definition | undefined> => {
     if (!name.includes('#')) return readDefinition(name)

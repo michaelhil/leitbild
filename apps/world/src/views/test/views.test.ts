@@ -1,114 +1,150 @@
-// The one client and the view as text, on a session in memory with a small ferry: a person and a text sail it, take it over and
-// give it back. And what the client does by itself: it holds a look, applies what differs, opens a broken look again.
-import { expect, test } from 'bun:test'
-import { type Answer, type Done, type Message, type Use, definitionsInMemory } from '@leitbild/scenario'
+// The one client and the view as text, on the server of the sessions with the real ferry: a person and a text sail it, take it over
+// and give it back. And what the client does by itself: it holds a look, applies what differs, opens a broken look again.
+import { afterAll, beforeAll, expect, test } from 'bun:test'
+import type { Answer, Definition, Done, Message, Proven, Use } from '@leitbild/scenario'
+import { REAL, type Running, ada, one, proofOf, start, temporary } from '../../session-server/test/room.ts'
 import { type Told, type Transport, type Watch, createClient, mineIn, namesIn } from '../client.ts'
-import { allIn, between, laidOver } from '../held.ts'
+import { type Held, allIn, between, laidOver } from '../held.ts'
+import { overTheNet } from '../over-the-net.ts'
 import { createTextView } from '../text-view.ts'
-import { onMap, opensFrom } from '../ferry/shown.ts'
+import { onMap, opensFrom, requestable } from '../ferry/shown.ts'
 import { lineInWords, timeInWords } from '../visuals.ts'
-import { definitions, sea } from './ferry.ts'
-import { sessionsInMemory } from './in-memory.ts'
 
-const SHIP = '/ferry', BRIDGE = '/ferry/bridge', DESK = '/desk', listed = definitions.map(each => (each as { name: string }).name)
-let names = 0
+const FERRY = '/ferry', BRIDGE = '/ferry/bridge', DESK = '/desk'
+let names = 0, running: Running, place: Awaited<ReturnType<typeof temporary>>
+beforeAll(async () => { place = await temporary(), running = await start(place.folder, {}, REAL) }, 60_000)
+afterAll(async () => { await running.close(); await place.clean() })
 const clientOver = (transport: Transport) => createClient({ transport, wait: async () => undefined, newName: () => `name-${++names}` })
+/** An agent on the net, as a program is: with the proof of who it is. */
+const clientOf = async (agent: Proven) => clientOver(overTheNet(`http://${running.at}`, (await proofOf(agent)).replace('Bearer ', '')))
 const begin = async () => {
-  const sessions = sessionsInMemory({ definitions: definitionsInMemory(definitions), listed, code: { sea } }), client = clientOver(sessions.of('person one'))
-  const started = await client.start('sea/horten-moss') as Done
-  return { sessions, client, session: client.session(started.session!) }
+  const client = await clientOf(one), started = await client.start('horten-moss-ferry') as Done
+  return { client, session: client.session(started.session!) }
 }
-const watched = async (session: Awaited<ReturnType<typeof begin>>['session'], from: string, told: (told: Told) => void = () => undefined): Promise<Watch> => {
+type InSession = Awaited<ReturnType<typeof begin>>['session']
+const watched = async (session: InSession, from: string, told: (told: Told) => void = () => undefined): Promise<Watch> => {
   const watch = await session.watch(from, told)
   if ('done' in watch) throw new Error(watch.why)
   return watch
 }
-const variable = (watch: Watch, name: string): unknown => watch.components.get(SHIP)?.variables?.[name]
+const variable = (watch: Watch, name: string): unknown => watch.components.get(FERRY)?.variables?.[name]
+/** What was sent to an open look comes over a socket, a moment later. */
+const comes = async (so: () => boolean): Promise<void> => { for (let i = 0; i < 1000 && !so(); i += 1) await Bun.sleep(2); expect(so()).toBe(true) }
+/** Real seconds pass on the server, and the watch is told of them. */
+const pass = async (watch: Watch, seconds: number, speed: number): Promise<void> => { const to = watch.time + seconds * speed; await running.pass(seconds); await comes(() => watch.time >= to - 0.01) }
+const setSpeed = async (session: InSession, speed: number): Promise<void> => { expect(await session.request(DESK, '/', 'set', { session: { speed } })).toMatchObject({ done: true }) }
 
 test('a person sails the ferry through the client, takes it over and gives it back', async () => {
-  const { sessions, client, session } = await begin()
-  expect(namesIn(await session.roles())).toEqual([DESK, BRIDGE])
+  const { client, session } = await begin()
+  expect(namesIn(await session.roles())).toEqual([DESK, BRIDGE, '/engine-desk'])
   expect(await session.watch(BRIDGE, () => undefined)).toMatchObject({ done: false, because: 'role' })
   await session.request(undefined, DESK, 'take')
   const told: Told[] = [], desk = await watched(session, DESK, each => told.push(each))
-  expect([...desk.components.keys()].sort()).toEqual(['/', DESK, SHIP, BRIDGE, '/sea'])
-  expect(desk.components.get(SHIP)?.contains).toEqual([BRIDGE])
-  await sessions.pass(60)
-  expect(desk.time).toBe(60)
+  for (const name of ['/', DESK, FERRY, BRIDGE, '/sea', '/log']) expect([...desk.components.keys()]).toContain(name)
+  expect(desk.components.get(FERRY)?.contains).toEqual([BRIDGE])
+  await setSpeed(session, 60)
+  await pass(desk, 12, 60)
   expect(variable(desk, 'does')).toBe('sails')
-  expect(told.at(-1)!.changed).toContain(SHIP)
+  expect(told.at(-1)!.changed).toContain(FERRY)
   expect(told.at(-1)!.changed).not.toContain(DESK)
+  await setSpeed(session, 1)
 
-  expect(await session.request(DESK, SHIP, 'steer', { course: 180 })).toMatchObject({ done: false, because: 'engine' })
+  expect(await session.request(DESK, FERRY, 'steer', { course: 80 })).toMatchObject({ done: false, because: 'engine' })
   await session.request(undefined, BRIDGE, 'take')
   const bridge = await watched(session, BRIDGE)
-  expect([...bridge.components.keys()]).toEqual([SHIP, BRIDGE])
-  expect(await session.request(BRIDGE, SHIP, 'steer', { course: 180, speed: 6 })).toMatchObject({ done: true })
-  await sessions.pass(120)
-  expect([variable(bridge, 'does'), variable(bridge, 'heading'), variable(bridge, 'speed')]).toEqual(['hand', 180, 6])
+  expect([...bridge.components.keys()]).toEqual([FERRY, BRIDGE])
+  // What may be requested stands in what the look holds open, and is offered from the role taken last.
+  expect(requestable([desk, bridge], FERRY)).toContainEqual({ action: 'steer', from: BRIDGE })
+  expect(await session.request(BRIDGE, FERRY, 'steer', { course: 80, speed: 6 })).toMatchObject({ done: true })
+  await pass(bridge, 20, 1)
+  expect([variable(bridge, 'does'), variable(bridge, 'ordered course'), variable(bridge, 'ordered speed')]).toEqual(['hand', 80, 6])
 
   expect(await session.request(BRIDGE, BRIDGE, 'leave')).toMatchObject({ done: true })
-  expect(bridge.is).toBe('over')
+  await comes(() => bridge.is === 'over')
   expect(bridge.components.size).toBe(0)
-  await sessions.pass(120)
-  expect([variable(desk, 'does'), variable(desk, 'speed')]).toEqual(['sails', 12])
-  expect(desk.lines.map(line => `${line.component} ${line.action}`)).toEqual([`${DESK} take`, `${SHIP} steer`, `${BRIDGE} take`, `${SHIP} steer`, `${BRIDGE} leave`])
-  expect((await client.definition(desk.components.get(SHIP)!.of!))?.visuals?.map).toMatchObject({ symbol: 'ship' })
-})
+  await pass(desk, 5, 1)
+  expect([variable(desk, 'does'), variable(desk, 'ordered course')]).toEqual(['sails', null])
+  expect(desk.lines.filter(line => line.component.startsWith(FERRY) && line.action !== undefined).map(line => `${line.component} ${line.action}`))
+    .toEqual([`${FERRY} steer`, `${BRIDGE} take`, `${FERRY} steer`, `${BRIDGE} leave`])
+  expect((await client.definition(desk.components.get(FERRY)!.of!))?.visuals?.map).toMatchObject({ symbol: 'ship' })
+  desk.close()
+  await session.request(undefined, '/', 'end')
+}, 30_000)
 
 test('a text sails the same ferry: what a page can do, a text can do', async () => {
-  const { sessions } = await begin(), view = createTextView(clientOver(sessions.of('ai ada')), { session: 'try-1' })
+  const { session } = await begin(), view = createTextView(await clientOf(ada), { session: session.name })
+  await session.request(undefined, DESK, 'take')
+  await setSpeed(session, 60)
+  const desk = await watched(session, DESK)
+  await pass(desk, 12, 60)
+  await setSpeed(session, 1)
   expect(await view.enter('look')).toContain('You have no role')
   expect(await view.enter('roles')).toContain(BRIDGE)
   expect(await view.enter(`take ${BRIDGE}`)).toContain('You have taken /ferry/bridge')
-  expect(await view.enter(`${SHIP}: steer {"course": 90, "speed": 4}`)).toContain('ordered course')
-  await sessions.pass(25)
-  const seen = await view.enter(`look ${SHIP}`)
-  for (const words of ['what it does: hand', 'speed: 4 kn', 'heading: 90°', '/ferry: steer {"course": deg, "speed": kn}', 'contains: bridge']) expect(seen).toContain(words)
-  expect(await view.enter(`${SHIP}: steer {"course": 900}`)).toContain('at most 360')
+  expect(await view.enter(`${FERRY}: steer {"course": 90, "speed": 4}`)).toContain('90 degrees at 4 knots')
+  await pass(desk, 5, 1)
+  const seen = await view.enter(`look ${FERRY}`)
+  for (const words of ['does: hand', 'berth: Moss', '/ferry: steer {"course": deg, "speed": kn}', 'contains: bridge']) expect(seen).toContain(words)
+  expect(await view.enter(`${FERRY}: steer {"course": 900}`)).toContain('at most 360')
   expect(await view.enter('lines')).toContain('steer with {"course":900}, requested by ai ada from /ferry/bridge. Refused: ')
   expect(await view.enter('lines')).toBe('Nothing since.')
   expect(await view.enter('look /desk')).toContain('may not see')
   expect(await view.enter('leave')).toContain('You have left')
   expect(await view.enter('go north')).toContain('You have no role')
-})
+  desk.close()
+  await session.request(undefined, '/', 'end')
+}, 30_000)
 
 test('a person keeps a session, goes on from what was kept, starts a copy and ends it', async () => {
-  const { sessions, client, session } = await begin(), mine = async () => mineIn(await client.mine()), as = 'agent/one/under way'
+  const { client, session } = await begin(), mine = async () => mineIn(await client.mine()), as = 'agent/one/under way'
   await session.request(undefined, DESK, 'take')
-  expect(await mine()).toEqual({ sessions: [{ name: 'try-1', scenario: 'sea/horten-moss#1', is: 'running', roles: [DESK] }], kept: [], under: 'agent/one' })
+  expect(await mine()).toEqual({ sessions: [{ name: session.name, scenario: 'horten-moss-ferry#1', is: 'running', roles: [DESK] }], kept: [], under: 'agent/one' })
   const desk = await watched(session, DESK)
-  await sessions.pass(100)
-  const at = variable(desk, 'at'), speed = variable(desk, 'speed')
+  await setSpeed(session, 60)
+  await pass(desk, 10, 60)
+  const [time, at, speed] = [desk.time, variable(desk, 'at'), variable(desk, 'speed')]
   expect(await session.request(DESK, '/', 'keep', { as, means: 'On its way.' })).toMatchObject({ done: true, seen: [{ name: `${as}#1` }] })
   expect((await mine()).kept).toEqual([{ name: `${as}#1`, means: 'On its way.' }])
-  await sessions.pass(100)
+  await pass(desk, 2, 60)
   expect(variable(desk, 'at')).not.toEqual(at)
   expect(await session.request(DESK, '/', 'set', { of: `${as}#1` })).toMatchObject({ done: true })
-  expect([desk.is, desk.time, variable(desk, 'speed')]).toEqual(['open', 100, speed])
+  await comes(() => desk.time === time)
+  // The look stays open, and what is held is all of the session as it is now.
+  expect([desk.is, variable(desk, 'at'), variable(desk, 'speed')]).toEqual(['open', at, speed])
+  const { seen } = await session.look(DESK, { component: FERRY }) as unknown as { seen: { parameters: object; variables: object } }
+  expect(desk.components.get(FERRY)).toMatchObject({ parameters: seen.parameters, variables: seen.variables })
 
   const copy = await client.start(`${as}#1`) as Done
-  expect((await mine()).sessions.map(each => [each.name, each.roles])).toEqual([['try-1', [DESK]], [copy.session!, []]])
+  expect((await mine()).sessions.map(each => [each.name, each.roles])).toEqual([[session.name, [DESK]], [copy.session!, []]])
   expect(await session.request(undefined, '/', 'end')).toMatchObject({ done: true })
-  await sessions.pass(5)
-  expect(desk.is).toBe('over')
+  await comes(() => desk.is === 'over')
   expect((await mine()).sessions.map(each => each.name)).toEqual([copy.session!])
-})
+  await client.session(copy.session!).request(undefined, '/', 'end')
+}, 30_000)
 
-test('a mark follows a label, and the map opens where a parameter of the role says', async () => {
+test('a mark follows what its visual names, and the map opens where a parameter of the role says', async () => {
   const { client, session } = await begin()
   await session.request(undefined, DESK, 'take')
-  const all = (await watched(session, DESK)).components, ship = all.get(SHIP)!, desk = all.get(DESK)!, [of, role] = [await client.definition(ship.of!), await client.definition(desk.of!)]
-  expect(onMap(all, new Map([[ship.of!, of!]]))).toMatchObject([{ name: SHIP, follows: { label: 'The Horten ferry', heading: 84 } }])
-  expect(opensFrom(desk, role)).toEqual({ lon: 10.571, lat: 59.415, up: 24000 })
-})
+  const watch = await watched(session, DESK), all = watch.components, vessel = all.get(FERRY)!, desk = all.get(DESK)!, [of, role] = [await client.definition(vessel.of!), await client.definition(desk.of!)]
+  expect(onMap(all, new Map([[vessel.of!, of!]]))).toMatchObject([{ name: FERRY, follows: { heading: expect.any(Number) }, at: { lon: expect.any(Number) } }])
+  expect(opensFrom(desk, role)).toEqual({ lon: 10.571, lat: 59.415, up: 26000 })
+  watch.close()
+  await session.request(undefined, '/', 'end')
+  // A parameter is followed as a variable is: a label.
+  const buoy: Held = { name: '/buoy', of: 'a/buoy#1', at: { lon: 10, lat: 59 }, parameters: { label: 'The outer buoy' }, contains: [] }
+  const its: Definition = { form: 'definition/1', name: 'a/buoy', means: 'A buoy.', visuals: { map: { symbol: 'circle', shows: { label: 'label' } } } }
+  expect(onMap(new Map([['/buoy', buoy]]), new Map([['a/buoy#1', its]]))).toMatchObject([{ follows: { label: 'The outer buoy' } }])
+}, 30_000)
 
 test('what an answer says that differs is laid over what is held', () => {
   const before: Use = { of: 'a/plant#1', contains: { a: { of: 'a/pump#1', parameters: { load: 1, of: 2 }, variables: { flow: 1, on: true }, connected: ['b'] }, b: { of: 'a/bus#1' } } }
   const now = laidOver(before, { contains: { a: { variables: { flow: 2 }, parameters: { load: null } }, b: null, c: { of: 'a/bus#1' } } })
-  expect(now).toEqual({ of: 'a/plant#1', contains: { a: { of: 'a/pump#1', parameters: { of: 2 }, variables: { flow: 2, on: true }, connected: ['b'] }, c: { of: 'a/bus#1' } } })
+  // Of data null is "not set"; of a component it is "not there".
+  expect(now).toEqual({ of: 'a/plant#1', contains: { a: { of: 'a/pump#1', parameters: { load: null, of: 2 }, variables: { flow: 2, on: true }, connected: ['b'] }, c: { of: 'a/bus#1' } } })
   expect(between(allIn('/', before), allIn('/', now))).toEqual({ came: ['/c'], went: ['/b'], changed: ['/', '/a'] })
-  expect(laidOver(before, { contains: { a: { of: 'a/bus#1', variables: { powered: true } } } }).contains!.a).toEqual({ of: 'a/bus#1', variables: { powered: true } })
+  // Another definition is told as far as it differs too, and what stands under "engine" is told whole.
+  expect(laidOver(before, { contains: { a: { of: 'a/pump#2', variables: { flow: 3 } } } }).contains!.a).toEqual({ ...before.contains!.a, of: 'a/pump#2', variables: { flow: 3, on: true } })
+  expect(laidOver({ engine: { 'computed to': 3, stands: { time: 3, why: 'it failed' } } }, { engine: { 'computed to': 4 } })).toEqual({ engine: { 'computed to': 4 } })
   expect(laidOver(before, {}).contains).toEqual(before.contains)
 })
 

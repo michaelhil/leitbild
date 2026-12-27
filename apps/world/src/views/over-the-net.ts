@@ -13,11 +13,15 @@ const answerIn = (text: string): Answer => {
   return read.data
 }
 
-/** `address`: where messages are posted; a look that stays open is held on a socket at the same address. */
-export const overTheNet = (address: string): Transport => ({
-  send: async (message: Message) => answerIn(await (await fetch(address, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(message) })).text()),
+/** `address`: where messages are posted; a look that stays open is held on a socket at the same address. `proof`: who the agent is,
+ *  for a program (83). A page has none to say: its browser holds it, and adds it by itself. */
+export const overTheNet = (address: string, proof?: string): Transport => ({
+  send: async (message: Message) => answerIn(await (await fetch(address, {
+    method: 'POST', headers: { 'content-type': 'application/json', ...(proof === undefined ? {} : { authorization: `Bearer ${proof}` }) }, body: JSON.stringify(message),
+  })).text()),
   open: (message, told, broken) => {
-    const socket = new WebSocket(address.replace(/^http/, 'ws'))
+    // Bun opens a socket with headers; the types of a browser's sockets do not say so.
+    const at = address.replace(/^http/, 'ws'), socket = proof === undefined ? new WebSocket(at) : new WebSocket(at, { headers: { authorization: `Bearer ${proof}` } } as unknown as string[])
     let over = false
     const ends = (why?: string): void => {
       if (over) return

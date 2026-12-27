@@ -36,6 +36,7 @@
       }
     },
     "sea": { "of": "sea/water" },
+    "log": { "of": "tools/log", "parameters": { "of": ["ferry.speed", "ferry.heading", "ferry.does", "ferry.berth"], "every": 5 } },
     "engine-desk": { "of": "tools/desk" },
     "guide": {
       "of": "tools/guide",
