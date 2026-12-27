@@ -116,7 +116,7 @@ group = "Lead-cooled power plant"
 title = "LFR-01"
 plant = ["SG1", "SG2", "SG3", "SG4", "SG5", "SG6", "SG7", "SG8", "SGA", "SGB", "SGC", "SGD"]
 name = "Steam generators 1 to 8 of LFR-01, each with its own lead pump"
-note = "LFR-01 is not open to visitors yet. It has no plugged tubes: how ten are taken out of service is shown only here."
+note = "It has no plugged tubes: how ten are taken out of service is shown only here."
 [carried.leitbild.lfr-1.values]
 heat = { plant = 17.5, key = "thermalPowerMw", times = 0.125 }
 lead-flow = { plant = 922.1, key = "leadFlowKgPerS", times = 0.125 }

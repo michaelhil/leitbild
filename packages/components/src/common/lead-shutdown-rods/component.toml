@@ -89,7 +89,7 @@ group = "Lead-cooled power plant"
 title = "LFR-01"
 plant = ["RODS"]
 name = "Two of the twelve shutdown rods of LFR-01, one of each kind"
-note = "LFR-01 is not open to visitors yet. All six of one kind move as one rod there. It has no stuck rod and no broken spring yet."
+note = "All six of one kind move as one rod there. It has no stuck rod and no broken spring yet."
 [carried.leitbild.lfr-1.values]
 stroke = { plant = 1.4, key = "rodStrokeM" }
 delay = { plant = 0.5, key = "shutdownRodDelayS" }

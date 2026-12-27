@@ -97,7 +97,7 @@ group = "Lead-cooled power plant"
 title = "LFR-01"
 plant = ["LP1", "LP2", "LP3", "LP4", "LP5", "LP6", "LP7", "LP8"]
 name = "Lead pumps 1 to 8 of LFR-01, one behind each steam generator"
-note = "LFR-01 is not open to visitors yet. It has no broken clutch, no worn bearing and no leaking seal."
+note = "It has no broken clutch, no worn bearing and no leaking seal."
 [carried.leitbild.lfr-1.values]
 flow = { plant = 922.1, key = "leadFlowKgPerS", times = 0.125 }
 head-pressure = { plant = 140, key = "leadPumpHeadPa", times = 0.001 }

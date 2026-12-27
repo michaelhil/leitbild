@@ -107,7 +107,7 @@ group = "Lead-cooled power plant"
 title = "LFR-01"
 plant = ["TOP"]
 name = "Top heater of LFR-01"
-note = "LFR-01 is not open to visitors yet. In it this heater has no plugged tubes: how one is taken out of service is shown only here."
+note = "In it this heater has no plugged tubes: how one is taken out of service is shown only here."
 [carried.leitbild.lfr-1.values]
 feed-flow = { plant = 77.5, key = "steamFlowKgPerS" }
 water-in-temperature = { plant = 560.15, key = "topHeaterInletC", less = -273.15 }

@@ -100,7 +100,6 @@ group = "Lead-cooled power plant"
 title = "LFR-01"
 plant = ["RT"]
 name = "Relief tank of LFR-01, with both foils and their pipes"
-note = "LFR-01 is not open to visitors yet."
 [carried.leitbild.lfr-1.values]
 gas-pressure = { plant = 0.105, key = "coverGasMpa" }
 gas-room = { plant = 31, key = "coverGasM3" }

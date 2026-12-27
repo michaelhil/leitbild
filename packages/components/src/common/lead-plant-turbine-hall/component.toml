@@ -39,4 +39,3 @@ scene = "1f0c5a52-7c1e-4b7a-9d53-0a6e2b9c4d08"
 title = "LFR-01"
 plant = ["TG", "COND", "DEA", "FP", "HPH"]
 name = "The turbine hall of LFR-01, with the machines of three units"
-note = "LFR-01 is not open to visitors yet."

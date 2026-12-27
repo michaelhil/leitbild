@@ -94,7 +94,7 @@ group = "Lead-cooled power plant"
 title = "LFR-01"
 plant = ["CORE"]
 name = "The hottest of the 84 fuel assemblies of LFR-01"
-note = "LFR-01 is not open to visitors yet. It calculates one average assembly and the hottest one. Latch, grids, strainer and flask are only here."
+note = "It calculates one average assembly and the hottest one. Latch, grids, strainer and flask are only here."
 [carried.leitbild.lfr-1.values]
 reactor-power = { plant = 140, key = "thermalPowerMw" }
 inlet-temperature = { plant = 693.15, key = "coreInletC", less = -273.15 }

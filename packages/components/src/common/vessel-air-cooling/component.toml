@@ -92,7 +92,7 @@ group = "Lead-cooled power plant"
 title = "LFR-01"
 plant = ["RVAC", "DMP", "STACK", "AIR"]
 name = "Air cooling of the vessel of LFR-01, with its dampers and its stack"
-note = "LFR-01 is not open to visitors yet. It has no blocked duct and no wind."
+note = "It has no blocked duct and no wind."
 [carried.leitbild.lfr-1.values]
 heat = { plant = 0.65, key = "airCoolingMwAt420C" }
 heat-hot = { plant = 1.04, key = "airCoolingMwAt550C" }

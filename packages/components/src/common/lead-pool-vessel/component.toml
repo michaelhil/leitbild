@@ -120,7 +120,7 @@ group = "Lead-cooled power plant"
 title = "LFR-01"
 plant = ["VESSEL"]
 name = "Vessel of LFR-01"
-note = "LFR-01 is not open to visitors yet. It does not calculate a leak from the vessel, and has no signal for one."
+note = "It does not calculate a leak from the vessel, and has no signal for one."
 [carried.leitbild.lfr-1.values]
 inside-diameter = { plant = 6000, key = "vesselInsideM", times = 1000 }
 inside-height = { plant = 7, key = "vesselHeightM" }

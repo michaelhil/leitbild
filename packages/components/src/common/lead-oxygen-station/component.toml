@@ -98,7 +98,7 @@ group = "Lead-cooled power plant"
 title = "LFR-01"
 name = "One of the two oxygen stations of LFR-01"
 plant = ["OX"]
-note = "LFR-01 is not open to visitors yet. Its part OX stands for both dosers, all four sensors and the hydrogen lance together."
+note = "Its part OX stands for both dosers, all four sensors and the hydrogen lance together."
 [carried.leitbild.lfr-1.values]
 goal-share = { plant = 0.000001, key = "oxygenGoalPercent" }
 low-share = { plant = 10, key = "oxygenLowPercent" }
