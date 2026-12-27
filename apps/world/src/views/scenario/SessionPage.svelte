@@ -11,7 +11,7 @@
   import OwnSession from './OwnSession.svelte'
   import PanelOf from './PanelOf.svelte'
   import Roles from './Roles.svelte'
-  import { type ToChange, calledIn, definitionOf, linesOf, mayTake, onMap, opensFrom, panelIn, pointedAt, requestable, roleFor, seenBy, standing } from './shown.ts'
+  import { type ToChange, calledIn, definitionOf, linesOf, mayTake, onMap, opensFrom, panelIn, pointedAt, requestable, roleFor, seenBy, standing, unheard } from './shown.ts'
 
   /** One session of any scenario: its map, its roles, the panels that stand by themselves, a card for the component that is chosen, and what was written down. */
   const { client, session, from: asked, map: style, goes }: {
@@ -21,13 +21,16 @@
   } = $props()
   type Role = { readonly name: string; readonly of: string; readonly for: string; readonly most: number | undefined; readonly may: boolean }
   let roles = $state.raw<readonly Role[]>([]), watches = $state.raw<readonly Watch[]>([]), definitions = $state.raw<ReadonlyMap<string, Definition>>(new Map()), begun = $state(false)
+  let near = $state.raw<readonly Watch[]>([])
   let said = $state.raw<Answer>(), wrong = $state<string>(), chosen = $state<string>(), told = $state(0), place = $state<HTMLElement>(), drawn = $state.raw<ScenarioMap>(), change = $state.raw<ToChange>(), about = $state.raw<SessionForm>()
 
-  const all = $derived((void told, seenBy(watches))), lines = $derived((void told, linesOf(watches))), shown = $derived(onMap(all, definitions))
+  const all = $derived((void told, seenBy(watches))), lines = $derived((void told, linesOf([...watches, ...near]))), shown = $derived(onMap(all, definitions))
   const time = $derived((void told, Math.max(0, ...watches.map(watch => watch.time)))), top = $derived(all.get('/')?.session ?? about)
   const broken = $derived((void told, watches.find(watch => watch.is === 'broken'))), faults = $derived((void told, watches.flatMap(watch => watch.faults)))
   const card = $derived(all.get(chosen ?? '')), panel = $derived((void told, panelIn(card, all, definitions, watches))), may = $derived((void told, card === undefined ? [] : requestable(watches, card.name)))
   const own = $derived((void told, standing(all, definitions, watches))), pointed = $derived(pointedAt(own)), stands = $derived(own.some(({ held }) => held.name === card?.name))
+  /** A look more for each panel whose lines the roles' own looks do not tell. As text, so that it is begun anew only when it is another. */
+  const wanted = $derived((void told, JSON.stringify(unheard(own, watches))))
   const across = $derived([...own, ...(panel === undefined || stands ? [] : [panel])].filter(({ visual }) => visual.wide === true))
   /** What the roles see that nothing else they see contains: where the list of components begins. */
   const outermost = $derived.by(() => { const inner = new Set([...all.values()].flatMap(held => held.contains)); return [...all.keys()].filter(name => !inner.has(name)) })
@@ -96,6 +99,16 @@
     drawn = made
     return () => { drawn = undefined; made.end() }
   })
+  $effect(() => {
+    let over = false
+    const open: Watch[] = []
+    for (const { name, from } of JSON.parse(wanted) as ReturnType<typeof unheard>) void session.watch(from, () => { told += 1 }, name).then(answer => {
+      if ('done' in answer) return
+      if (over) return answer.close()
+      open.push(answer), near = [...open]
+    })
+    return () => { over = true, near = []; for (const each of open) each.close() }
+  })
   $effect(() => { drawn?.show(shown, pointed) })
   $effect(() => { const whole = all.get('/'); document.title = whole === undefined ? 'Scenario' : calledIn(whole, definitionOf(whole, definitions)) })
   // What may be done with the whole session is told in a look at "/", which is answered from every role (58).
@@ -114,7 +127,7 @@
 <div class="page" class:has-across={across.length > 0}>
   <aside>
     <header>
-      <strong>{timeInWords(time, top?.date)}</strong>
+      {#if watches.length > 0}<strong>{timeInWords(time, top?.date)}</strong>{/if}
       {#if change?.may.includes('set')}<label>Speed <select value={String(top?.speed ?? 1)} onchange={event => setSpeed(Number(event.currentTarget.value))}>{#each speeds as speed (speed)}<option value={String(speed)}>{speed === 0 ? 'stands' : `× ${speed}`}</option>{/each}</select></label>
       {:else if top !== undefined}<span class="quiet">{top.speed === 0 ? 'stands' : `× ${top.speed}`}</span>{/if}
     </header>
@@ -134,7 +147,7 @@
       </section>
     {/if}
     {#if said !== undefined}<p role="status" class:wrong={!said.done}>{saidBy(said)}</p>{/if}
-    {#if all.size > 0}<section aria-label="What you see"><h2>What you see</h2><Contained names={outermost} {reach} {chosen} opened={outermost.length === 1} /></section>{/if}
+    {#if all.size > 0}<section aria-label="What you see"><h2>What you see</h2><Contained names={outermost} {reach} {chosen} outer /></section>{/if}
 
     <OwnSession {client} {session} about={top} {change} {goes} renewed={() => { void begin() }} over={() => { roles = [] }} />
 

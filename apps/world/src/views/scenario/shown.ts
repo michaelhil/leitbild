@@ -37,6 +37,21 @@ export const onMap = (all: ReadonlyMap<string, Held>, definitions: Definitions):
   worked.set(held, now)
   return now.shown ?? []
 })
+type Point = { readonly at: LonLat; readonly name?: string }
+type Has = { readonly [name: string]: unknown }
+const isHas = (x: unknown): x is Has => typeof x === 'object' && x !== null && !Array.isArray(x)
+const nameIn = (x: Has): string | undefined => (typeof x.name === 'string' ? x.name : undefined)
+/** The lines in what a component says, each a list of points with where they are and what they are called. */
+export const linesIn = (said: Data | undefined): readonly (readonly Point[])[] => {
+  if (!isHas(said)) return []
+  if (Array.isArray(said.lines)) return said.lines.flatMap(line => linesIn(line as Data))
+  if (!Array.isArray(said.points)) return []
+  return [said.points.flatMap((point: unknown): Point[] => {
+    if (!isHas(point) || !isLonLat(point.at)) return []
+    const name = nameIn(point) ?? Object.values(point).flatMap(x => (isHas(x) ? nameIn(x) ?? [] : []))[0]
+    return [{ at: point.at, ...(name === undefined ? {} : { name }) }]
+  })]
+}
 /** How the view opens from a role (111): its visual for the map says `opens`, or names under `shows` the parameter that does. */
 export const opensFrom = (role: Held, definition: Definition | undefined): (LonLat & { readonly up?: number }) | undefined => {
   const visual = visualOf(definition, 'map'), opens: unknown = visual === undefined ? undefined : followed(visual, role).opens ?? visual.opens
@@ -58,11 +73,11 @@ export const namesFrom = (held: Held, data: Data | undefined): readonly string[]
   (Array.isArray(data) ? data : [data]).flatMap(name => (typeof name === 'string' ? fullName(scenarioOf(held.name) ?? '/', name)?.replace(/\.[^./]*$/, '') ?? [] : []))
 export type Panel = { readonly held: Held; readonly definition: Definition; readonly visual: Visual }
 /** The panel of a component, while it stands: one that requests an action stands where that may be requested; and of a component with a
- *  role inside it, as a vessel with its bridge, only from there. */
+ *  role inside it, as a vessel with its bridge, only from there. One that opens by itself stands also for who only looks. */
 export const panelIn = (held: Held | undefined, all: ReadonlyMap<string, Held>, definitions: Definitions, watches: readonly Watch[]): Panel | undefined => {
   const definition = definitionOf(held, definitions), visual = visualOf(definition, 'panel')
   if (held === undefined || definition === undefined || visual === undefined) return undefined
-  if (typeof visual.action === 'string') {
+  if (typeof visual.action === 'string' && visual.opens !== 'by itself') {
     const from = roleFor(watches, held.name, visual.action)
     if (from === undefined || (!isIn(from, held.name) && held.contains.some(name => all.get(name)?.role !== undefined))) return undefined
   }
@@ -73,6 +88,13 @@ export const standing = (all: ReadonlyMap<string, Held>, definitions: Definition
   [...all.values()].flatMap(held => {
     const visual = visualOf(definitionOf(held, definitions), 'panel')
     return visual !== undefined && (visual.opens === 'by itself' || watches.some(({ from }) => from === held.name)) ? panelIn(held, all, definitions, watches) ?? [] : []
+  })
+/** The components of those panels whose own lines no look tells that is open: what an engine writes of itself, as what was said on a
+ *  net, is told only by a look at it. Each with the role to look from. */
+export const unheard = (panels: readonly Panel[], watches: readonly Watch[]): readonly { readonly name: string; readonly from: string }[] =>
+  panels.flatMap(({ held: { name, engine } }) => {
+    const seen = watches.filter(({ components }) => components.has(name))
+    return engine === undefined || seen[0] === undefined || seen.some(({ places }) => places.includes(name)) ? [] : [{ name, from: seen[0].from }]
   })
 /** What those panels point at now. */
 export const pointedAt = (panels: readonly Panel[]): ReadonlySet<string> => new Set(panels.flatMap(({ held, visual }) => namesFrom(held, followed(visual, held).points)))

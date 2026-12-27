@@ -4,7 +4,7 @@
 //
 //   code    the panel's file: engines/<any>/panels/<code>.svelte, found by its name (110). Left out: the page draws a plain one,
 //           what `shows` follows, and a form for `action` that begins with what is so now.
-//   action  its own action that the panel requests. The panel stands only while that may be requested. Left out: it always stands.
+//   action  its own action that the panel requests. The panel stands only while that may be requested, but for one that opens by itself.
 //   opens   "by itself": it stands beside the map without its component being chosen. The panel of a role stands so while the role is taken.
 //   wide    true: it stands under the map, across.
 //

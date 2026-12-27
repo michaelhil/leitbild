@@ -7,7 +7,9 @@ import { type Told, type Transport, type Watch, createClient, mineIn, namesIn } 
 import { type Held, allIn, between, laidOver } from '../held.ts'
 import { overTheNet } from '../over-the-net.ts'
 import { createTextView } from '../text-view.ts'
-import { onMap, opensFrom, panelIn, pointedAt, requestable, roleFor, standing } from '../scenario/shown.ts'
+import { addressOf, readAddress } from '../scenario/address.ts'
+import { evenly } from '../scenario/evenly.ts'
+import { calledIn, linesIn, mayTake, onMap, opensFrom, panelIn, pointedAt, requestable, roleFor, standing, unheard } from '../scenario/shown.ts'
 import { lineInWords, timeInWords } from '../visuals.ts'
 
 const FERRY = '/ferry', BRIDGE = '/ferry/bridge', DESK = '/desk'
@@ -135,6 +137,69 @@ test('a mark follows what its visual names, and the map opens where a parameter 
   const its: Definition = { form: 'definition/1', name: 'a/buoy', means: 'A buoy.', visuals: { map: { symbol: 'circle', shows: { label: 'label' } } } }
   expect(onMap(new Map([['/buoy', buoy]]), new Map([['a/buoy#1', its]]))).toMatchObject([{ follows: { label: 'The outer buoy' } }])
 }, 30_000)
+
+test('a request that is held is steered by a hand: the last it did is carried out, and one line is written', async () => {
+  const { session } = await begin()
+  await session.request(undefined, DESK, 'take')
+  await setSpeed(session, 60)
+  const desk = await watched(session, DESK)
+  await pass(desk, 12, 60)
+  await setSpeed(session, 1)
+  await session.request(undefined, BRIDGE, 'take')
+  const answers: Answer[] = [], held = evenly(session.hold(BRIDGE, FERRY, 'steer', { course: 90 }, answer => answers.push(answer)), 5)
+  await comes(() => answers.length === 1)
+  for (let course = 91; course <= 120; course += 1) held.change({ course }), await Bun.sleep(1)
+  await comes(() => variable(desk, 'ordered course') !== 90)
+  // The hand lets go at once after it moved: that is what holds.
+  held.change({ course: 133 }), held.close()
+  await comes(() => variable(desk, 'ordered course') === 133)
+  await comes(() => desk.lines.some(line => line.action === 'steer'))
+  expect(desk.lines.filter(line => line.action === 'steer')).toMatchObject([{ component: FERRY, from: BRIDGE, with: { course: 133 }, answer: { done: true } }])
+  desk.close()
+  await session.request(undefined, '/', 'end')
+}, 30_000)
+
+test('panels: a role that is taken, one that opens by itself, one that is chosen and may be requested', async () => {
+  const { client, session } = await begin()
+  await session.request(undefined, DESK, 'take')
+  const desk = await watched(session, DESK), definitions = new Map<string, Definition>()
+  for (const { of } of desk.components.values()) if (of !== undefined) definitions.set(of, (await client.definition(of))!)
+  const all = desk.components, vessel = all.get(FERRY)!
+  expect(standing(all, definitions, [desk]).map(({ held }) => held.name)).toEqual(['/guide/card'])
+  // From the desk the server would pass "steer" on, and the vessel refuses it: its helm stands for its bridge.
+  expect(panelIn(vessel, all, definitions, [desk])).toBeUndefined()
+  await session.request(undefined, BRIDGE, 'take')
+  const bridge = await watched(session, BRIDGE)
+  expect(panelIn(vessel, all, definitions, [desk, bridge])).toMatchObject({ visual: { code: 'helm' } })
+  expect([calledIn(all.get('/')!, undefined), calledIn(vessel, definitions.get(vessel.of!))]).toEqual(['horten-moss-ferry', 'ferry'])
+
+  // What the panels point at, and whose lines need a look of their own.
+  const card: Held = { ...all.get('/guide/card')!, variables: { show: ['../ferry', '../ferry.speed'] } }, [one] = standing(new Map([['/guide/card', card]]), definitions, [desk])
+  expect([...pointedAt([one!])]).toEqual([FERRY])
+  const log = { ...one!, held: all.get('/log')! }
+  expect(unheard([one!, log], [desk])).toEqual([{ name: '/log', from: DESK }])
+  const near = await session.watch(DESK, () => undefined, '/log') as Watch
+  expect([near.places, unheard([log], [desk, near])]).toEqual([['/log'], []])
+  for (const watch of [desk, bridge, near]) watch.close()
+  await session.request(undefined, '/', 'end')
+}, 30_000)
+
+test('the address says a session and its roles; ways are read from data; a role is offered where the server says so', () => {
+  const address = addressOf('7kq2', ['/desk', '/ferry/bridge'])
+  expect(address).toBe('?session=7kq2&role=/desk&role=/ferry/bridge')
+  expect(readAddress(address)).toEqual({ session: '7kq2', scenario: '', roles: ['/desk', '/ferry/bridge'] })
+  const at = { lon: 10, lat: 59 }
+  expect(linesIn({ lines: [{ points: [{ at, name: 'A' }, { at, stop: { name: 'B' } }, { at }] }, { points: 3 }] })).toEqual([[{ at, name: 'A' }, { at, name: 'B' }, { at }]])
+  const open = { role: { for: ['person'] }, 'may be changed': ['take'] }, shut = { role: { for: ['person two'] } }
+  expect([mayTake(open, [open, shut]), mayTake(shut, [open, shut])]).toEqual([true, false])
+})
+
+test('no two panels, and no two drawings, have one name', () => {
+  for (const what of ['panels/*.svelte', 'drawings/*.ts']) {
+    const names = [`engines/*/${what}`, `views/scenario/${what}`].flatMap(files => [...new Bun.Glob(files).scanSync(REAL)].map(file => file.replace(/^.*[\\/]/, '')))
+    expect(names).toEqual([...new Set(names)])
+  }
+})
 
 test('what an answer says that differs is laid over what is held', () => {
   const before: Use = { of: 'a/plant#1', contains: { a: { of: 'a/pump#1', parameters: { load: 1, of: 2 }, variables: { flow: 1, on: true }, connected: ['b'] }, b: { of: 'a/bus#1' } } }
