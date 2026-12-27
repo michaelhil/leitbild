@@ -56,7 +56,7 @@ test("a square's roads in parts give the engine the network the whole square giv
   // the same from where a drive starts outwards, both squares' parts among each other: the start's own road first, whole, and a car begins on the first parts alone
   const s = startOf(squares, 980, 405, whole.complete)!, near = nearFirst(squares, s), some = network(), all = network(); for (const { part } of near) addRoads(all, part); expect(of(all)).toEqual(of(whole)); expect(near.map((p) => p.off)).toEqual(near.map((p) => p.off).sort((a, b) => a - b));
   for (const { off, part } of near) if (off <= 100) addRoads(some, part); expect(some.complete.has(s.on.a) && some.complete.has(s.on.b)).toBe(true); expect(some.complete.size).toBeLessThan(whole.complete.size / 2);
-  const E = street.begin({ roads: some, seed: "test", cars: 0, things: [{ id: "me", at: { east: s.east, north: s.north, yaw: 0 }, length: 5 }] }), at = E.step([], []).rows[0]![1]; for (const { off, part } of near) if (off > 100) E.fill(part); for (let k = 0; k < 300; k++) E.step(k ? [] : [{ thing: "me", word: "faster", with: {} }], []); const then = E.step([], []).rows[0]![1]; expect(Math.hypot(at.east - s.east, at.north - s.north)).toBeLessThan(10); expect(Math.hypot(then.east - at.east, then.north - at.north)).toBeGreaterThan(0);
+  const E = street.begin({ roads: some, seed: "test", cars: 0, things: [{ id: "me", at: { east: s.east, north: s.north, yaw: 0 }, length: 5 }] }), at = E.step([], []).rows[0]![1]; for (const { off, part } of near) if (off > 100) E.fill(part); for (let k = 0; k < 300; k++) E.step(k ? [] : [{ thing: "me", word: "speed", with: { kmh: "road" } }], []); const then = E.step([], []).rows[0]![1]; expect(Math.hypot(at.east - s.east, at.north - s.north)).toBeLessThan(10); expect(Math.hypot(then.east - at.east, then.north - at.north)).toBeGreaterThan(50);
 });
 test("a vehicle stands on its four wheels: level, nose up, leaning, and with one wheel out it misses each by the same", () => {
   expect(seated({ rl: 5, rr: 5, fl: 5, fr: 5 }, 4, 1)).toEqual({ low: 5, pitch: 0, roll: 0 });
@@ -87,5 +87,21 @@ test("a drive begins on a road of the squares that stand now, not on a street of
     // the next place, 3 km on: a yard with a service road and no street
     country.state = { squares: ["6/7"] }; country.onSquare!(6, 7, [way(2, 0, [650000, 750000, 690000, 750000], { kind: "service" })]);
     await d.begin(world, { east: 6600, north: 7510, turn: 0 }); expect(d.at.east).toBeGreaterThan(6500); expect(d.at.north).toBeCloseTo(7500, -1);
+  } finally { globalThis.fetch = was; }
+});
+test("nobody touching it, a car stays where its first picture showed it, to the millimetre; with W alone it leaves the road's edge only as it drives, and let go it never moves sideways on the spot", async () => {
+  const was = globalThis.fetch; globalThis.fetch = (async () => new Response(null, { status: 404 })) as unknown as typeof fetch;
+  try {
+    const car = { length: 5, mid: 1.5, wheelbase: 3, half: 1, eye: [1, 0, 1.2], at: (p: number[]) => p, put() {}, move() {} }, d = new Drive(undefined, { car: async () => car as never, near: 5000 });
+    const country: { onSquare?: (i: number, j: number, ways: readonly Way[]) => void; [k: string]: unknown } = { state: { squares: ["3/7"] }, ways: new Map(), into: (e: number, n: number) => [e, -n], height: () => 0, stand: () => 0, inTube: () => false }, world = { files: { facts: "facts" }, country, scene: { add() {} }, pieces: { unseen: false }, camera: { position: { x: 0, y: 0, z: 0 } } } as never;
+    d.going(); d.see(world); country.onSquare!(3, 7, [way(1, 0, [350000, 750000, 390000, 750000])]); await d.begin(world, { east: 3600, north: 7500, turn: Math.PI / 2 });
+    const none = { at: {}, look: [0, 0] as [number, number] }, first = { ...d.at }; d.step(world, 0, none);
+    for (let k = 0; k < 300; k++) { d.step(world, 1 / 60, none); expect(d.at).toEqual(first); }   // five seconds of pictures
+    // W alone, no steering: east along the road; never more than 0.3 m sideways for a metre ahead, and no more than the edge is from the lane
+    let { east, north } = d.at, most = 0; for (let k = 0; k < 360; k++) { d.step(world, 1 / 60, { ...none, at: { go: 1 } }); const on = d.at.east - east, aside = Math.abs(d.at.north - north); if (aside > 1e-9) most = Math.max(most, aside / Math.max(on, 1e-12)); east = d.at.east; north = d.at.north; }
+    expect(d.at.east - first.east).toBeGreaterThan(10); expect(d.at.north - first.north).toBeGreaterThan(1); expect(d.at.north - first.north).toBeLessThan(1.7); expect(most).toBeLessThanOrEqual(0.3 + 1e-9);
+    // let go: it rolls to a stand, pulling over as it rolls; then W again, Space, and let go again: whatever moves it sideways moves it ahead
+    let spot = 0; for (const [at, secs] of [[{}, 6], [{ go: 1 }, 3], [{ stop: 1 }, 4], [{}, 3]] as const) for (let k = 0; k < secs * 60; k++) { d.step(world, 1 / 60, { ...none, at }); const on = d.at.east - east, aside = Math.abs(d.at.north - north); if (aside > 1e-9) { most = Math.max(most, aside / Math.max(on, 1e-12)); if (on < 1e-9) spot += aside; } east = d.at.east; north = d.at.north; }
+    expect(spot).toBe(0); expect(most).toBeLessThanOrEqual(0.3 + 1e-9);
   } finally { globalThis.fetch = was; }
 });

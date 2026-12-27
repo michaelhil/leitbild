@@ -8,6 +8,7 @@ const road = (kind: string, ...pts: XY[]): RoadLine => ({ kind, line: pts.map(([
 const arc = (r: number, a0: number, a1: number): XY[] => Array.from({ length: 7 }, (_, i) => { const a = a0 + (a1 - a0) * i / 6, mm = (v: number) => Math.round(v * 1000) / 1000 + 0; return [mm(r * Math.cos(a)), mm(r * Math.sin(a))]; });
 const run = (T: Traffic, secs: number, each?: (i: number) => void) => { for (let i = 0; i < secs * 10; i++) { T.step(); each?.(i); } };
 /** The vehicle a person drives, on the lane going north at `at`, told to keep what the road allows. */
+/** m: so far on, one that began at the road's edge (1.6 m aside) is on its lane (0.3 m sideways for each metre). */ const OUT = 6;
 const drive = (T: Traffic, at: XY = [1.7, -150], h = Math.PI / 2) => { const c = T.unit("me", at, { len: 4.5 }, h); if (typeof c === "string") throw new Error(c); expect(T.speed("me", "road")).toBeUndefined(); return c; };
 /** Which way it went from the junction at (0, 0). */
 const went = (c: Car) => Math.abs(c.x) > Math.abs(c.y) ? (c.x > 0 ? "east" : "west") : (c.y > 0 ? "north" : "south");
@@ -74,9 +75,9 @@ test("its set speed: what the road allows, a number, and none: then it stands on
 test("the way drawn ahead is the way it then drives, through junctions, with a side chosen", () => {
   for (const side of [undefined, "left", "right"] as const) {
     const T = traffic({ roads: roadsOf(arms()), seed: "d", cars: 0 }), c = drive(T, [1.7, -60]); if (side) T.turn("me", side); T.step();
-    // measured until it reaches the end of what was drawn
-    const shown = T.ahead("me", 120)!.points; let worst = 0, through = false;
-    run(T, 25, () => { if (through) return; if (Math.hypot(c.x - shown.at(-1)![0], c.y - shown.at(-1)![1]) < 3) { through = true; return; } worst = Math.max(worst, Math.min(...shown.map(([x, y]) => Math.hypot(x - c.x, y - c.y)))); });
+    // measured from where it has pulled out of the road's edge (OUT m on) until it reaches the end of what was drawn
+    const shown = T.ahead("me", 120)!.points, x0 = c.x, y0 = c.y; let worst = 0, through = false;
+    run(T, 25, () => { if (through || Math.hypot(c.x - x0, c.y - y0) < OUT) return; if (Math.hypot(c.x - shown.at(-1)![0], c.y - shown.at(-1)![1]) < 3) { through = true; return; } worst = Math.max(worst, Math.min(...shown.map(([x, y]) => Math.hypot(x - c.x, y - c.y)))); });
     expect(through).toBe(true);
     expect(worst).toBeLessThan(1.2);
   }
@@ -141,8 +142,8 @@ test("the way drawn ahead is the way it then drives, at 150 places at Halden and
     const T = traffic({ roads: await place(name), seed: "d", cars: 0 }); let worst = 0, where = "";
     for (let k = 0; k < 150; k++) {
       const q = somewhere(T, k), c = T.unit("me", [q.x, q.y], { len: 4.5 }, q.h) as Car, side = (["left", "right", undefined] as const)[k % 3];
-      T.speed("me", "road"); if (side) T.turn("me", side); T.step(); const shown = T.ahead("me", 120)!.points, end = shown.at(-1)!;
-      for (let i = 0; i < 300; i++) { T.step(); if (Math.hypot(c.x - end[0], c.y - end[1]) < 3) break; const d = Math.min(...shown.map(([x, y]) => Math.hypot(x - c.x, y - c.y))); if (d > worst) { worst = d; where = `${name} ${k} (${q.x.toFixed(0)}, ${q.y.toFixed(0)}) ${side ?? "nothing"}`; } }
+      T.speed("me", "road"); if (side) T.turn("me", side); T.step(); const shown = T.ahead("me", 120)!.points, end = shown.at(-1)!, x0 = c.x, y0 = c.y;
+      for (let i = 0; i < 300; i++) { T.step(); if (Math.hypot(c.x - end[0], c.y - end[1]) < 3) break; if (Math.hypot(c.x - x0, c.y - y0) < OUT) continue; const d = Math.min(...shown.map(([x, y]) => Math.hypot(x - c.x, y - c.y))); if (d > worst) { worst = d; where = `${name} ${k} (${q.x.toFixed(0)}, ${q.y.toFixed(0)}) ${side ?? "nothing"}`; } }
       T.remove("me");
     }
     if (worst >= 1.2) console.log(`the furthest from the way drawn: ${worst.toFixed(2)} m, at ${where}`); expect(worst).toBeLessThan(1.2);
