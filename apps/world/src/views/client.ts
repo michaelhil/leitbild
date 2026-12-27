@@ -30,6 +30,8 @@ export type Told = Changes & { readonly written: readonly Line[] }
 /** What a role sees, held as it is now. */
 export type Watch = {
   readonly from: string
+  /** The components it holds a look open at: only of these are the lines told that an engine writes of itself, as a log does (forms 9). */
+  readonly places: readonly string[]
   /** `broken`: the way to the server is lost, what is held is what was last told, and the look is opened again by itself.
    *  `over`: the role is no longer the agent's, or the session has ended; `why` is the refusal that said so. */
   readonly is: 'open' | 'broken' | 'over'
@@ -55,8 +57,9 @@ export type InSession = {
   roles(): Promise<Answer>
   /** One look, answered once (90). */
   look(from: string, more?: Pick<LookMessage, 'component' | 'word' | 'since' | 'as' | 'after'>): Promise<Answer>
-  /** Holds open what the role sees. `told` is called with each change, and with none of them where only the time or `is` is otherwise. */
-  watch(from: string, told: (told: Told) => void): Promise<Watch | Refused>
+  /** Holds open what the role sees. `told` is called with each change, and with none of them where only the time or `is` is otherwise.
+   *  With `component`, only that one is watched. */
+  watch(from: string, told: (told: Told) => void, component?: string): Promise<Watch | Refused>
   /** Requests an action of a component, from a role or, for take, leave and end, with none. Requests are sent in the order given. */
   request(from: string | undefined, component: string, action: string, sent?: Named<Data>, more?: RequestMore): Promise<Answer>
   /** Requests an action that stays open; `told` is given each answer to it. */
@@ -131,8 +134,8 @@ export const createClient = ({ transport, wait, newName }: Given): Client => {
   const session = (name: string): InSession => {
     let last: Promise<unknown> = Promise.resolve()
 
-    const watch: InSession['watch'] = async (from, told) => {
-      const first = await whole({ do: 'look', session: name, from })
+    const watch: InSession['watch'] = async (from, told, component) => {
+      const first: Answer = component === undefined ? await whole({ do: 'look', session: name, from }) : { done: true, seen: [{ name: component }] }
       if (!first.done) return first
       // A look that stays open is of one component (forms 10): here one for each place the role sees, but none inside another.
       const sees = namesIn(first), places = sees.filter((place, i) => sees.indexOf(place) === i && !sees.some(other => other !== place && inside(place, other)))
@@ -194,7 +197,7 @@ export const createClient = ({ transport, wait, newName }: Given): Client => {
       // With several places the watch is over when each of them is: a role whose list lost one place still sees the others.
       const now = (): Watch['is'] => (all.every(place => place.is === 'over') ? 'over' : oneIs('broken') ? 'broken' : 'open')
       return {
-        from,
+        from, places,
         get is() { return now() },
         get why() { return now() === 'open' ? undefined : oneIs(now())?.why },
         get time() { return held.time }, get n() { return held.n }, get components() { return held.components }, get lines() { return held.lines },

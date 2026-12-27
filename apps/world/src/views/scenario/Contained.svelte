@@ -4,9 +4,9 @@
   import { calledIn, definitionOf } from './shown.ts'
 
   /** Components by name, each with what it contains, which is drawn when it is opened: a scenario may hold thousands. */
-  const { names, reach, chosen, opened = false }: { readonly names: readonly string[]; readonly reach: Reach; readonly chosen: string | undefined; readonly opened?: boolean } = $props()
+  const { names, reach, chosen, outer = false }: { readonly names: readonly string[]; readonly reach: Reach; readonly chosen: string | undefined; /** Where the list begins: what lies far in is called by its whole name. */ readonly outer?: boolean } = $props()
   let turned = $state<Record<string, boolean>>({})
-  const isOpen = (name: string): boolean => turned[name] ?? opened
+  const isOpen = (name: string): boolean => turned[name] ?? (outer && names.length === 1)
 </script>
 
 <ul>
@@ -15,7 +15,7 @@
     {#if held !== undefined}
       <li>
         {#if held.contains.length > 0}<button type="button" class="opens" aria-expanded={isOpen(name)} aria-label="What {name} contains" onclick={() => { turned[name] = !isOpen(name) }}>{isOpen(name) ? '−' : '+'}</button>{:else}<span></span>{/if}
-        <button type="button" class="name" aria-pressed={chosen === name} title={name} onclick={() => reach.choose(name)}>{calledIn(held, definitionOf(held, reach.definitions))}</button>
+        <button type="button" class="name" aria-pressed={chosen === name} title={name} onclick={() => reach.choose(name)}>{outer && name.lastIndexOf('/') > 0 ? name : calledIn(held, definitionOf(held, reach.definitions))}</button>
         {#if isOpen(name)}<div><Contained names={held.contains} {reach} {chosen} /></div>{/if}
       </li>
     {/if}

@@ -1,24 +1,9 @@
 // Ways on the map: a dashed line through the points of each, and the names of those that have one.
 import { Marker } from '@shared/map'
 import type { Data } from '@leitbild/scenario'
-import { type LonLat, isLonLat } from '../visuals.ts'
 import type { Ground } from '../drawing.ts'
+import { linesIn } from './shown.ts'
 
-type Point = { readonly at: LonLat; readonly name?: string }
-type Has = { readonly [name: string]: unknown }
-const isHas = (x: unknown): x is Has => typeof x === 'object' && x !== null && !Array.isArray(x)
-const nameIn = (x: Has): string | undefined => (typeof x.name === 'string' ? x.name : undefined)
-/** The lines in what a component says, each a list of points with where they are and what they are called. */
-export const linesIn = (said: Data | undefined): readonly (readonly Point[])[] => {
-  if (!isHas(said)) return []
-  if (Array.isArray(said.lines)) return said.lines.flatMap(line => linesIn(line as Data))
-  if (!Array.isArray(said.points)) return []
-  return [said.points.flatMap((point: unknown): Point[] => {
-    if (!isHas(point) || !isLonLat(point.at)) return []
-    const name = nameIn(point) ?? Object.values(point).flatMap(x => (isHas(x) ? nameIn(x) ?? [] : []))[0]
-    return [{ at: point.at, ...(name === undefined ? {} : { name }) }]
-  })]
-}
 export const wayOn = ({ map, styled }: Ground): { show(line: Data | undefined, colour: string): void; takeAway(): void } => {
   const id = `way-${crypto.getRandomValues(new Uint32Array(1))[0]}`
   let told: readonly unknown[] = [], names: readonly Marker[] = [], ended = false
