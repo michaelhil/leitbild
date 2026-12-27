@@ -1,7 +1,0 @@
-{
-  "form": "definition/1",
-  "name": "quarry/work",
-  "means": "The ground of a quarry with the machines that work on it and the loose stone they move.",
-  "engine": { "code": "quarry", "moves": ["machine/wheel-loader", "machine/tipper-truck", "quarry/task"] },
-  "parameters": { "place": { "means": "Which of the places that are ready it is.", "sort": "text" } }
-}

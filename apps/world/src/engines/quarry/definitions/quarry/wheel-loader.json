@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "quarry/wheel-loader",
+  "of": "machine/wheel-loader",
+  "means": "A wheel loader at work in a quarry. It digs a bucketful from a heap it stands at and empties it into a truck it stands beside. It is moved by its driver, and stands while it has none.",
+  "parameters": {
+    "pace": { "is": 12, "unit": "km/h", "limits": [1, 36], "means": "how fast it goes with the lever \"go\" at its end; slower in a bend" }
+  },
+  "visuals": {
+    "map": { "symbol": "tractor", "colour": "#c58a00", "shows": { "label": "label" } },
+    "text": { "shows": { "load": "load", "speed": "speed" } }
+  },
+  "contains": { "stone-work": { "of": "quarry/stone-work" }, "driver": { "of": "quarry/driver" } }
+}

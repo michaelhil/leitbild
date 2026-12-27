@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "quarry/stone-work",
+  "means": "What the machine that contains this does with stone. Each action is requested by the driver of the machine, while the machine stands, and takes some seconds.",
+  "variables": {
+    "does": { "is": "stands", "one of": ["stands", "drives", "digs", "empties"], "means": "what is done with the machine now" },
+    "does for": { "is": 0, "unit": "s", "means": "for how long it has been digging or emptying" }
+  },
+  "actions": {
+    "dig": { "means": "fill the bucket of a wheel loader from the heap it stands at" },
+    "empty": { "means": "empty the machine. A wheel loader empties its bucket into a truck that stands beside it, as much as fits; else onto the heap it stands at, else onto the ground. A truck lets all of its stone out onto the ground where it stands" }
+  },
+  "visuals": { "text": { "shows": { "does": "does", "for": "does for" } } }
+}
