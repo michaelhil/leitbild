@@ -4,10 +4,10 @@ import { railwayOf } from '../country/source.ts'
 import { drawn, type Drawing } from '../country/test-drawing.ts'
 import { createRailwayRuntimeAdapter } from '../runtime.ts'
 import { createRailwaySceneSupport } from '../scene.ts'
-import { BEGIN, driverOf, openSession, type Session } from '../test-session.ts'
+import { BEGIN, driveASecond, driverOf, openSession, type Session } from '../test-session.ts'
 import { norway } from '../engine/country.ts'
 import { markOfLine } from '../run/run.ts'
-import { trackView } from '../run/sight.ts'
+import { trackView, type SightView } from '../run/sight.ts'
 import { createLines, type LineInUse, type Lines } from './lines.ts'
 import { stationWordOf, wordOf } from './word.ts'
 
@@ -60,6 +60,12 @@ test('its shape is a railway\'s: even in the tunnel, whatever hill is over it, a
     if (k > 0) expect(at.slice(0, 3)).toEqual(shape.tracks[line.tracks[k - 1]!.id]!.slice(-3))
   }
 })
+test('the page is told where other rails of the map meet those of the trip, and not where the map only draws on', async () => {
+  const files = { 'rails.json': JSON.stringify(drawn({ points: { a: [0, 0], m: [2_000, 0], p: [5_000, 0], z: [9_000, 0], s: [5_400, 60] }, rails: [{ through: 'a m', speed: 130 }, { through: 'm p', speed: 130 }, { through: 'p z', speed: 130 }, { through: 'p s', speed: 40 }], stations: { Vest: [200, 10], Øst: [8_800, 10] } })) }
+  const { net, shape } = await trip('Vest', 'Øst', linesOf('one', { ...files, 'rail-heights.json': heights({ of: { date: '2026-10-08', sha256: new Bun.CryptoHasher('sha256').update(files['rails.json']).digest('hex') } }) })), { gaps, tracks } = trackView(net, shape, norway)
+  expect(gaps).toHaveLength(1); const [track, m] = gaps[0]!, on = net.line.tracks.findIndex(t => t.id === track), run = net.line.tracks.slice(0, on).reduce((sum, t) => sum + t.lengthM, m), all = net.line.tracks.reduce((sum, t) => sum + t.lengthM, 0)
+  expect(m).toBeLessThan(tracks[track]!.long); expect(run / all).toBeWithin(0.4, 0.7)
+})
 test('the platforms near the way are told as areas: as they are drawn, a line made as wide as one, and an edge away from its track', async () => {
   const at = (rail: number, more: object) => ({ rail, side: 'right' as const, from: 100, to: 300, ...more })
   const files = { 'rails.json': JSON.stringify(drawn({ ...country, platforms: [
@@ -105,6 +111,17 @@ test('a train stops where its timetable says: its middle at the platform\'s midd
   // The record names every stop once, over the server's pause too.
   const { entries } = await again.read<{ entries: Array<{ what: string; text: string }> }>('record'); expect(entries.filter(({ what }) => what === 'stopped' || what === 'left').map(({ text }) => text.replace(/^.* has /, ''))).toEqual(['left Vest', 'stopped at Ås', 'left Ås', 'stopped at Øst'])
 })
+test('a train\'s doors are open while it stands along a platform to call, are shut some seconds before it goes, and stay open where its run ends', async () => {
+  const lines = linesOf(), { net } = await trip('Vest', 'Øst', lines), r = await openSession({ net, lines, things: await scene(lines, { trip: { from: 'Vest', to: 'Øst' } }, { from: 'vest-3a', timetable: [{ station: 'as', stands: 40 }, { station: 'haug', stands: 60 }] }) })
+  const seen = async () => (await r.read<SightView>('sight', { train: 'train-1' })).bodies[0]!; let opened = 0, open = 0, shut = Infinity, ends = 0
+  for (let second = 0; ends < 90; second++) {
+    if (second > 1_500) throw new Error('it never ends'); await r.advance(1); const b = await seen()
+    if (b.open) { if (open === 0) opened++; open++; shut = 0 } else { if (opened === 1 && open > 0) expect(open).toBeWithin(30, 36); open = 0; shut++ }
+    if (b.speed > 0) { expect(b.open).toBeUndefined(); expect(shut).toBeGreaterThanOrEqual(4) }
+    ends = opened === 2 ? open : 0
+  }
+  expect(opened).toBe(2)
+})
 test('where there is no room for signals of its own a stop is a halt, and trains stop at its platform too', async () => {
   const lines = linesOf(), { net } = await trip('Vest', 'Øst', lines), [halt] = net.halts, [from, to] = halt!.platform
   expect(net.halts.length).toBe(1); expect(halt).toMatchObject({ id: 'haug', label: 'Haug', track: 'as-ost' }); expect(to - from).toBeCloseTo(100, 0)
@@ -127,9 +144,29 @@ test('a long stop leaves the way out to others until shortly before it ends', as
   await r.advance(400); expect((await driverOf(r, 'train-1')).speedKmh).toBe(0); expect(await out()).toBe(false)
   await r.advance(350); expect((await driverOf(r, 'train-1')).speedKmh).toBeGreaterThan(20); expect(stateOf(r).incidents).toEqual([])
 })
+/** Two stops so far apart, on a line for so many km/h. */
+const twoStops = (metres: number, speed: number): Lines => {
+  const files = { 'rails.json': JSON.stringify(drawn({ points: { a: [0, 0], z: [metres + 400, 0] }, rails: [{ through: 'a z', speed }], stations: { Vest: [200, 10], Øst: [metres + 200, 10] }, platforms: [{ rail: 0, side: 'right', from: 150, to: 250 }, { rail: 0, side: 'right', from: metres + 150, to: metres + 250 }] })) }
+  return linesOf('one', { ...files, 'rail-heights.json': heights({ of: { date: '2026-10-08', sha256: new Bun.CryptoHasher('sha256').update(files['rails.json']).digest('hex') } }) })
+}
+test('between two stops close to each other the mast at the first one tells of the signal at the second, and a train and a person come there without the train stop', async () => {
+  for (const [metres, speed] of [[1_100, 130], [1_500, 130], [2_000, 200], [1_000, 40]] as const) for (const holder of [undefined, 'somebody-1']) {
+    const lines = twoStops(metres, speed), { net } = await trip('Vest', 'Øst', lines), entry = net.line.signals.find(s => s.id === 'ost-a')!
+    expect(net.line.tracks.map(t => t.id)).toEqual(['vest-1', 'vest-ost', 'ost-1']); expect(entry.distant).toEqual({ mast: 'vest-s1' }); expect(net.warnsAt('ost-a')).toBeUndefined()
+    const r = await openSession({ net, lines, things: await scene(lines, { trip: { from: 'Vest', to: 'Øst' } }, { from: 'vest-1', timetable: [{ station: 'ost', stands: 60 }] }) })
+    if (holder !== undefined) expect(await r.tell('seat.take', { seat: 'train-1', name: 'Kari', holder })).toBeUndefined()
+    let told = false
+    for (let second = 0; second < 60 || (await driverOf(r, 'train-1')).speedKmh > 0; second++) { if (second > 400) throw new Error('it never stops'); if (holder === undefined) await r.advance(1); else await driveASecond(r, 'train-1', holder); told ||= (await driverOf(r, 'train-1')).lamps.distant?.label === entry.label }
+    expect(told).toBe(true); expect(await trainOf(r)).toMatchObject({ motion: { head: { track: 'ost-1' } } }); expect(stateOf(r).incidents).toEqual([])
+  }
+  // So it is where a train changes ends shortly before it arrives, too.
+  const { line } = (await trip('Vest', 'Nord')).net; expect(line.turns).toEqual([{ from: 'ost-1', to: 'ost-2-1' }]); expect(line.signals.find(s => s.id === 'nord-a')!.distant).toEqual({ mast: 'ost-2-s1' })
+  // With room for a distant signal of its own, it has one.
+  expect((await trip('Vest', 'Øst', twoStops(3_500, 130))).net.line.signals.find(s => s.id === 'ost-a')!.distant).toMatchObject({ track: 'vest-ost' })
+  await expect(trip('Vest', 'Øst', twoStops(600, 130))).rejects.toThrow('Vest and Øst are too close together for signals between them, 600 m apart')
+})
 test('what cannot be cut is refused in words', async () => {
   await expect(trip('Vest', 'Østby')).rejects.toThrow('the railway has no station Østby; perhaps Øst'); await expect(trip('Vest', 'Vest')).rejects.toThrow('begins and ends at Vest')
-  await expect(trip('Vest', 'Nord')).rejects.toThrow('Øst and Nord are too close together'); await expect(trip('Ås', 'Haug')).rejects.toThrow('too close together')
   await expect(scene(linesOf(), { trip: { from: 'Vest', to: 'Øst' } }, { direction: 'up', from: 'ost-1' })).rejects.toThrow('turn the trip round')
   await expect(scene(linesOf(), { trip: { from: 'Vest', to: 'Øst' }, line: 'sarpsborg-halden' }, {})).rejects.toThrow('either line')
   const other = { 'rails.json': rails, 'rail-heights.json': heights({ of: { date: '2026-10-08', sha256: '0'.repeat(64) } }) }, few = { ...other, 'rail-heights.json': heights({ pieces: [[0, 1, 1]] }) }

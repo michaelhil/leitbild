@@ -250,7 +250,7 @@ export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap
       if (s.direction !== x.direction || s.distant === undefined) continue
       const d = 'mast' in s.distant ? net.signal(s.distant.mast) : s.distant
       if (d.track !== track || !within(d.at)) continue
-      // An exit signal's distant on the entry mast speaks of the track the train is let into.
+      // A distant signal on the mast of the main one before it speaks of where the train is let to.
       if ('mast' in s.distant) { const set = Object.values(state.interlocking.routes).find(r => r.train === x.id && r.state === 'passed' && net.route(r.id).from.id === (s.distant as { mast: string }).mast); if (set === undefined || net.route(set.id).to.id !== s.id) continue }
       const shows = 'mast' in s.distant ? ({ stop: 'expect-stop', reduced: 'expect-reduced', proceed: 'expect-proceed' } as const)[locks.aspect(s.id, occupied)] : locks.distant(s.id, occupied)
       hear(x, s.id, shows)

@@ -18,6 +18,10 @@ export const RULES = {
   distant: 1_300, distantKmh: 130,
   /** m a train may stand behind a signal at stop, its own length and its stopping place together. */
   queue: 150,
+  /** Between two stops too close for all that, with no points to guard: m an entry signal stands before the station's track at least, and m between the two of them, so that a train may wait between. */
+  closeEntry: 100, closeBetween: 150,
+  /** What a train gathers speed by from a stand at most, m/s² and W for each kg; what an ordinary brake slows it by, m/s², and s until it holds. */
+  gathers: 1.1, pulls: 20, brakes: 0.9, holdsAfter: 3,
   /** m on each side of a level crossing nobody may be made to stand on. */
   crossingClear: 15,
   /** m from the end of the line as we have it to its last stopping place. */
@@ -50,6 +54,26 @@ export const entrySignals = (t: Track, crossings: ReadonlyArray<number>, nearTra
   if (down - up < RULES.distant + 500) return { down, up, downM: RULES.distant, upM: RULES.distant, fits: false }
   const downM = distant(down, 'down'), upM = distant(up, 'up')
   return { down, up, downM, upM, fits: down - up >= Math.max(downM, upM) + 500 }
+}
+
+/** m/s a train has gathered at most after so many metres from a stand, on a line for up to so many km/h; and m it takes to stop from that. */
+const gathered = (metres: number, kmh: number): number => Math.min(kmh / 3.6, Math.sqrt(2 * RULES.gathers * metres), Math.cbrt(3 * RULES.pulls * metres))
+const stopsWithin = (speed: number): number => speed * RULES.holdsAfter + speed ** 2 / (2 * RULES.brakes)
+/**
+ * Where two stops lie too close for distant signals of their own, the lamps that tell of an entry signal stand on the mast of
+ * the exit signal before it, as they do on real lines. Only for a trip, whose trains all begin at the first of the two and run
+ * down to the other: each passes a mast at the speed it has gathered from a stand, not at the highest allowed, and can stop
+ * from that before the next one. Nobody reads the signals for the other way, which stand as near as they may. Undefined where
+ * there is no room for that, or where a train that waits would stand on a level crossing.
+ */
+export const closeSignals = (t: Track, crossings: ReadonlyArray<number>, nearTrackM: number, farTrackM: number): { readonly down: number; readonly up: number } | undefined => {
+  const kmh = fastest(t, 0, t.lengthM), up = RULES.closeEntry, runUp = Math.max(0, nearTrackM - RULES.exitBefore - RULES.queue)
+  for (const least of [RULES.lead + RULES.entryBefore, RULES.closeEntry]) for (let before = least; before <= t.lengthM - RULES.closeBetween - up; before += 5) {
+    const way = RULES.exitBefore + t.lengthM - before, inside = before + farTrackM - RULES.exitBefore
+    if (way < stopsWithin(gathered(runUp, kmh)) || inside < stopsWithin(gathered(runUp + way, kmh))) continue
+    if (!crossings.some(at => t.lengthM - at > before - RULES.crossingClear && t.lengthM - at < before + RULES.queue + RULES.crossingClear)) return { down: t.lengthM - before, up }
+  }
+  return undefined
 }
 
 export interface LineDraft extends Pick<Line, 'id' | 'label' | 'about' | 'attribution' | 'stations' | 'halts' | 'points' | 'joints' | 'turns' | 'same' | 'crossings'> {
@@ -109,8 +133,11 @@ export const buildLine = (draft: LineDraft): Line => {
     const nearStation = near?.station ?? straightTo(t.id, 'up'), farStation = far?.station ?? straightTo(t.id, 'down')
     if (nearStation === undefined || farStation === undefined || near !== undefined && far !== undefined && !stem(t.id, 'up') && !stem(t.id, 'down')) throw new Error(`open line ${t.id} does not lie between two stations`)
     const inside = (id: string): number => Math.min(...draft.tracks.filter(o => o.station === id && o.number !== undefined).map(o => o.lengthM))
-    const { down, up, downM, upM, fits } = entrySignals(t, draft.crossings.filter(c => c.track === t.id).map(c => c.at), inside(nearStation), inside(farStation))
-    if (!fits) throw new Error(`open line ${t.id} is too short for its signals`)
+    const roads = draft.crossings.filter(c => c.track === t.id).map(c => c.at), wide = entrySignals(t, roads, inside(nearStation), inside(farStation)), close = wide.fits || near !== undefined || far !== undefined ? undefined : closeSignals(t, roads, inside(nearStation), inside(farStation))
+    if (!wide.fits && close === undefined) throw new Error(`open line ${t.id} is too short for its signals`)
+    const { down, up } = close ?? wide
+    /** The mast of the exit signal by which trains leave the station at one end of this track. */
+    const exitOf = (end: Direction): { mast: string } => { const joint = draft.joints!.find(j => (end === 'up' ? j.to : j.from) === t.id)!, from = track(end === 'up' ? joint.from : joint.to); return { mast: `${from.station}-${end === 'up' ? 's' : 'n'}${wordOf(from.number!)}` } }
     const lead = near === undefined ? 0 : RULES.lead, tail = far === undefined ? 0 : RULES.lead
     if (near !== undefined) { const s = throat(near); put(s.id, s.label, 'points', near.station, { track: t.id, from: 0, to: RULES.lead }) }
     put(`${nearStation}-approach-s`, `the south approach to ${station(nearStation).label}`, 'approach', nearStation, { track: t.id, from: lead, to: up })
@@ -119,8 +146,8 @@ export const buildLine = (draft: LineDraft): Line => {
     if (far !== undefined) { const s = throat(far); put(s.id, s.label, 'points', far.station, { track: t.id, from: t.lengthM - RULES.lead, to: t.lengthM }) }
     const A = station(farStation), B = station(nearStation)
     signals.push(
-      { id: `${A.id}-a`, label: `${A.label} A`, station: A.id, kind: 'entry', direction: 'down', track: t.id, at: down, distant: { track: t.id, at: down - downM } },
-      { id: `${B.id}-b`, label: `${B.label} B`, station: B.id, kind: 'entry', direction: 'up', track: t.id, at: up, distant: { track: t.id, at: up + upM } },
+      { id: `${A.id}-a`, label: `${A.label} A`, station: A.id, kind: 'entry', direction: 'down', track: t.id, at: down, distant: close === undefined ? { track: t.id, at: down - wide.downM } : exitOf('up') },
+      { id: `${B.id}-b`, label: `${B.label} B`, station: B.id, kind: 'entry', direction: 'up', track: t.id, at: up, distant: close === undefined ? { track: t.id, at: up + wide.upM } : exitOf('down') },
     )
   }
   return { ...draft, tracks: [...draft.tracks], points: [...draft.points], crossings: [...draft.crossings], sections: [...sections.values()], signals }

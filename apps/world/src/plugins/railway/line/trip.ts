@@ -1,7 +1,7 @@
 import type { CountryNetwork } from '../country/network.ts'
 import { RULE } from '../country/search.ts'
 import { partsOf, type Part, type StationOnWay, type TrainWay } from '../country/way.ts'
-import { buildLine, entrySignals, RULES } from './build.ts'
+import { buildLine, closeSignals, entrySignals, RULES } from './build.ts'
 import { COURSE, courseOf, heightsOf } from './course.ts'
 import type { Line, Same, Track } from './schema.ts'
 import type { Shape } from './shape.ts'
@@ -20,6 +20,8 @@ export const TRIP = {
   before: 60, past: RULES.exitBefore + 10,
   /** m a station's track has at least. */
   track: 400,
+  /** The same at the two ends of a trip that lie too close to each other for that. */
+  shortTrack: 250,
   /** m of platform a halt has at least. */
   halt: 20,
   /** m within which places where a road crosses the rails are one level crossing. */
@@ -112,7 +114,16 @@ const chainOf = (title: string, part: Part, start: number, begins: StationOnWay,
     if (!fits(kept.at(-1)!, stop) && kept.some(gives)) while (!fits(kept.at(-1)!, stop) && gives(kept.at(-1)!)) kept.pop()
     if (fits(kept.at(-1)!, stop)) kept.push(stop)
   }
-  if (kept.at(-1) !== last) throw new Error(`${title}: ${first.label} and ${last.label} are too close together for signals between them`)
+  // Where even the two ends have no room between them, their signals stand close; and if need be their tracks are as short as their platforms let them be.
+  if (kept.at(-1) !== last && kept.length === 1) {
+    const short: readonly [Stop, Stop] = [
+      { ...first, to: Math.min(first.to, Math.max(first.from + TRIP.shortTrack, (first.platform?.[1] ?? first.at) + TRIP.past, start + (came?.to ?? 0))) },
+      { ...last, from: Math.max(last.from, Math.min(last.to - TRIP.shortTrack, (last.platform?.[0] ?? last.at) - TRIP.before)) },
+    ]
+    const room = ([a, b]: readonly [Stop, Stop]): boolean => b.from - a.to > 1 && closeSignals(openLine(a, b), roads.filter(at => at > a.to && at < b.from).map(at => at - a.to), long(a), long(b)) !== undefined
+    const ends = [[first, last] as const, short].find(room); if (ends !== undefined) kept.splice(0, 1, ...ends)
+  }
+  if (kept.at(-1)!.id !== last.id) throw new Error(`${title}: ${first.label} and ${last.label} are too close together for signals between them, ${Math.round((last.at - first.at) / 10) * 10} m apart`)
 
   const tracks: Track[] = [], from: number[] = []
   const lay = (track: Track, at: number): void => { tracks.push(track); from.push(at) }
@@ -210,7 +221,7 @@ const shapeOf = (net: CountryNetwork, way: TrainWay, chains: ReadonlyArray<Chain
     moved.forEach(([e, n, up], k) => { east[k]! += e; north[k]! += n; h[k]! += up })
   }
   return {
-    step: COURSE.step, spans: (['bridge', 'tunnel'] as const).flatMap(kind => laid.flatMap(({ spans }) => spans.filter(span => span[3] === kind))), platforms: platformsOf(net, way),
+    step: COURSE.step, spans: (['bridge', 'tunnel'] as const).flatMap(kind => laid.flatMap(({ spans }) => spans.filter(span => span[3] === kind))), platforms: platformsOf(net, way), meets: laid.flatMap(({ meets }) => meets),
     tracks: Object.fromEntries(laid.flatMap(({ runs, east, north, h }) => runs.map(({ id, from, n }) => [id, Array.from({ length: n + 1 }, (_, i) => [round(east[from + i]! / flat, 1e7), round(north[from + i]! / 111_200, 1e7), round(h[from + i]!, 1e3)]).flat()]))),
   }
 }
@@ -243,5 +254,11 @@ const layOut = (net: CountryNetwork, { part: { way }, tracks }: Chain, flat: num
     const a = Math.max(0, from - at[begins]!), b = Math.min(n * step, to - at[begins]!)
     if (b - a > 0.5) spans.push([id, Math.round(a * 10) / 10, Math.round(b * 10) / 10, kind])
   }
-  return { at, runs, east, north, h, spans, starts: runs.map(({ from }) => at[from]!) }
+  const meets: [string, number][] = []; let passed = 0
+  for (const leg of way.legs.slice(0, -1)) {
+    passed += Math.abs(leg.to - leg.from)
+    const piece = net.pieces[leg.piece]!, joint = leg.to === 0 ? piece.a : leg.to === piece.lengthM ? piece.b : undefined, run = runs.find(({ from, n }) => passed < at[from + n]!)
+    if (joint !== undefined && run !== undefined && net.joints[joint]!.ends.length > 2) meets.push([run.id, Math.round((passed - at[run.from]!) * 10) / 10])
+  }
+  return { at, runs, east, north, h, spans, meets, starts: runs.map(({ from }) => at[from]!) }
 }

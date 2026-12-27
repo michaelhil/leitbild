@@ -14,6 +14,8 @@ export const shapeSchema = z.object({
   spans: z.array(z.tuple([z.string(), z.number().min(0), z.number(), z.enum(['bridge', 'tunnel'])])),
   /** The platforms near the tracks, where the map has them: the border of each, longitude and latitude in turn. */
   platforms: z.array(z.object({ id: z.string(), at: z.array(z.number().finite()).min(6) }).strict()).optional(),
+  /** Where other rails of the map meet these, at points or crossing them: track and metres. */
+  meets: z.array(z.tuple([z.string(), z.number().min(0)])).optional(),
 }).strict()
 export type Shape = z.infer<typeof shapeSchema>
 

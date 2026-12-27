@@ -135,7 +135,7 @@ export const driverView = (known: Known, id: string, holder?: string): DriverVie
       const at = 'mast' in signal.distant ? r.net.signal(signal.distant.mast) : signal.distant
       if (at.track !== s.track || !ahead(at.at)) continue
       const aspect = r.distant(signal.id)
-      // The mast of an entry signal carries lamps for the track its route leads to.
+      // The mast of a main signal carries lamps for where its route leads to.
       if ('mast' in signal.distant) { const set = r.interlocking.routeFrom(signal.distant.mast); if (set === undefined || r.net.route(set.id).to.id !== signal.id) continue }
       distant = { label: signal.label, aspect }
     }
