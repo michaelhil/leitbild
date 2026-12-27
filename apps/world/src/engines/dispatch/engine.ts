@@ -67,7 +67,9 @@ export const dispatchOver = (routing: RoutingAdapter): EngineCode => started => 
     if (request.tried !== true) run = told = next
     return { done: true, variables, ...(notes.length === 0 ? {} : { told: `${notes.join('. ')}.` }) }
   }
-  return { compute, carryOut, carries: read => ({ [read.engine]: { kept: leftOf(run) } }) }
+  /** What was changed just before the rest is taken along: it is reconciled, and not lost. */
+  const carries = (read: Read) => { const now = inStep(run, read); return { [read.engine]: { kept: leftOf(typeof now === 'string' ? run : now) } } }
+  return { compute, carryOut, carries }
 }
 
 export const engine: EngineCode = dispatchOver(createRoutingAdapterFromEnv())

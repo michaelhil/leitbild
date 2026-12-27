@@ -10,6 +10,7 @@ test('kept with units on their way, at a call and with orders behind, it goes on
   })
   const requests = [
     { time: 5, component: '/calls/kitchen', action: 'send', with: { units: ['/truck'] } }, { time: 8, component: '/truck', action: 'order', with: { to: ['/calls/school'], when: 'after' } },
+    { time: 55, component: '/calls/school', action: 'set', with: { parameters: { priority: 'P1' } } },
   ]
   for (const at of [12, 55, 170]) expect({ at, faults: await checkEngine({ definitions: definitions(small), code, scenario: 'tried', 'kept at': at, further: 200, requests }) }).toEqual({ at, faults: [] })
 })

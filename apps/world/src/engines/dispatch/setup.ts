@@ -5,7 +5,7 @@ import { geoPointFromLonLat, type GeoJsonPoint } from '../../core/model/index.ts
 import type { FieldworkConfig, TaskTemplate, UnitProperty, UnitType } from '../../plugins/fieldwork/config-schema.ts'
 import type { PropertyValue } from '../../plugins/fieldwork/engine/model.ts'
 
-export const UNIT = 'dispatch/unit', CALL = 'dispatch/call', SIDE = 'dispatch/side', CALLS = 'dispatch/calls', CREW = 'dispatch/crew'
+export const UNIT = 'dispatch/unit', CALL = 'dispatch/call', SIDE = 'dispatch/side', CALLS = 'dispatch/calls'
 
 /** The words of a unit that the law judges it by. Whatever else a definition adds is a property of its own, such as its water. */
 const WORDS = ['icon', 'tags', 'public', 'mobility-mode', 'speed-factor', 'speed', 'mobilize-time', 'provides', 'on-scene-time', 'carry-capacity', 'carry-classes', 'accepts', 'slots',
