@@ -1,5 +1,5 @@
 // The four messages over HTTP and a socket: the transport of a page and of a terminal. A message is posted, and its answer is what
-// comes back. A look that stays open has a socket of its own: the look is the first thing sent on it, every thing received on it
+// comes back. A look that stays open has a socket of its own: the look is the first thing sent on it, all that is received on it
 // is one answer of that look, and closing it ends the look. So nothing is sent beside the messages and the answers of the form.
 
 import { type Answer, type Message, checkAnswer } from '@leitbild/scenario'
