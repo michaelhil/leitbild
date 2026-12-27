@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { type Answer, type Done, type EngineCode, type Named, type Session, startSession } from '@leitbild/scenario'
+import { type Answer, type Done, type EngineCode, type Engine, type Named, type Session, readOf, startSession } from '@leitbild/scenario'
 import { definitionsOnDisk } from '../../scenarios/store.ts'
 import { definitionsBeside, engineCodeIn } from '../engine-code.ts'
 import { codeInWorker } from '../in-worker.ts'
@@ -68,3 +68,34 @@ test('one that is not done in time stands, is stopped, and the fast one beside i
   const { user } = process.cpuUsage(before)
   expect(user).toBeLessThan(200_000)
 }, 15_000)
+
+test('a look at its session is answered at once with the last finished time, and after its own request waits', async () => {
+  const session = await begun('try/apart room', 0.5), look = (): Promise<Done> => running.send(one, { do: 'look', session, from: '/desk', component: '/count' }) as Promise<Done>
+  const before = (await look()).time!, passed = running.pass(0.1)
+  await Bun.sleep(30)
+  const began = performance.now(), during = await look(), took = performance.now() - began
+  expect(during.time).toBe(before)
+  expect(took).toBeLessThan(50)
+  const set = running.send(one, { do: 'request', session, component: '/', action: 'set', from: '/desk', with: { session: { speed: 2 } } }), after = await look()
+  expect(await set).toMatchObject({ done: true })
+  expect(after.time!).toBeGreaterThan(before)
+  await passed
+})
+
+test('it reads all that it reads here, and what is the same data stays the same', async () => {
+  await place.write('reads.ts', `let last
+export const engine = () => ({ compute: async (to, read) => {
+  const one = read.component('/x'), was = last
+  last = one
+  return { variables: { '/x': { all: [read.date, [...read.files], new TextDecoder().decode(await read.file('a')), read.written.length, read.requested.length, read.component('/none') === undefined],
+    same: [was?.parameters === one.parameters, was?.variables === one.variables], twice: read.component('/x') === one, bright: one.parameters.bright } } }
+} })`)
+  const parameters = { bright: 1 }, more = { date: '2026-01-01T00:00:00Z', files: { a: new TextEncoder().encode('of a') } }
+  const read = (n: number, said = parameters): ReturnType<typeof readOf> => readOf('/e', { '/x': { parameters: said, variables: { n } } }, more)
+  const engine = await codeInWorker(pathToFileURL(join(place.folder, 'reads.ts')).href, 5)(read(0)) as Engine
+  const all = [more.date, ['a'], 'of a', 0, 0, true]
+  expect(await engine.compute(1, read(1))).toEqual({ variables: { '/x': { all, same: [false, false], twice: true, bright: 1 } } })
+  expect(await engine.compute(2, read(2))).toEqual({ variables: { '/x': { all, same: [true, false], twice: true, bright: 1 } } })
+  expect(await engine.compute(3, read(3, { bright: 2 }))).toEqual({ variables: { '/x': { all, same: [false, false], twice: true, bright: 2 } } })
+  await engine.end!()
+})

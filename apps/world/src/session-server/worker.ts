@@ -5,6 +5,15 @@ import { type Engine, type EngineCode, type Line, type Read, type ReadComponent,
 import type { Asked, Call, Gave, Plain, Way } from './in-worker.ts'
 
 let way: Way | undefined, engine: Engine | undefined
+/** Of each component what was read last: where its variables or parameters are not sent, they are the same data. */
+const last = new Map<string, ReadComponent>()
+const componentOf = (name: string): ReadComponent | undefined => {
+  const sent = ask('component', name) as Partial<ReadComponent> | undefined
+  if (sent === undefined) { last.delete(name); return undefined }
+  const was = last.get(name), one = { ...(was && { variables: was.variables, parameters: was.parameters }), ...sent } as ReadComponent
+  last.set(name, one)
+  return one
+}
 
 const ask = (what: Asked['what'], name = ''): unknown => {
   const { port, shared } = way!, flag = new Int32Array(shared)
@@ -19,7 +28,7 @@ const readOf = (plain: Plain): Read => {
   const read = new Map<string, ReadComponent | undefined>()
   return {
     ...plain,
-    component: name => { if (!read.has(name)) read.set(name, ask('component', name) as ReadComponent | undefined); return read.get(name) },
+    component: name => { if (!read.has(name)) read.set(name, componentOf(name)); return read.get(name) },
     file: async name => ask('file', name) as Uint8Array,
     get written() { return ask('written') as readonly Line[] },
     get requested() { return ask('requested') as Read['requested'] },

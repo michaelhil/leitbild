@@ -65,7 +65,7 @@ test('where nothing passed in a session it is not written again', async () => {
   await socket.close()
 })
 
-test('a request that is held open is not ended by the writing: the session is written once it has ended', async () => {
+test('a session is written while a request is held open, which goes on', async () => {
   await running.close()
   running = await start(place.folder, {}, REAL)
   const session = await begun('horten-moss-ferry'), bridge = '/ferry/bridge', helm = await running.socket(one)
@@ -79,11 +79,11 @@ test('a request that is held open is not ended by the writing: the session is wr
   }
   expect(await steer(80)).toMatchObject({ done: true })
   await running.pass(every + 5)
-  expect(running.definitions.names('session')).toEqual([])
-  expect(await steer(85)).toMatchObject({ done: true, now: { variables: { 'ordered course': 85 } } })
-  await helm.close()
-  await running.pass(1)
   expect(running.definitions.names('session')).toEqual([`session/${session}#1`])
+  expect(await steer(85)).toMatchObject({ done: true, now: { variables: { 'ordered course': 85 } } })
+  const after = await afterHardEnd(REAL)
+  expect(await after.send(one, { do: 'look', session, from: '/desk', component: '/ferry' })).toMatchObject({ done: true, seen: { variables: { 'ordered course': 80 } } })
+  await after.close(); await helm.close()
 }, 30_000)
 
 test('the ferry sails on where it was written, with the lines of its log', async () => {
