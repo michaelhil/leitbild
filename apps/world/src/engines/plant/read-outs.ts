@@ -7,7 +7,6 @@ import type { CompiledProcessPlant } from '../../plugins/process-plant/plant-com
 import type { ProcessPlantRuntimeInstance } from '../../plugins/process-plant/runtime-instance.ts'
 import { processPlantOperatingMode } from '../../plugins/process-plant/runtime/index.ts'
 import { evaluateSafetyFunctions } from '../../plugins/process-plant/safety-functions.ts'
-import { isInjectedFault } from '../../plugins/process-plant/signals.ts'
 import { processPlantStatusReading } from '../../plugins/process-plant/status-signals.ts'
 import { kebab, localOf, type Word, wordOf } from './words.ts'
 
@@ -42,7 +41,7 @@ const lineOf = (graph: CompiledPlantGraph, link: CompiledProcessLink): Line => {
   return {
     id: String(link.id), of: link.kind === 'electricalPower' ? CABLE : PIPE, label: ends.map(end => end.label).join(' to '), joins: [kebab(String(ends[0]!.id)), kebab(String(ends[1]!.id))],
     // A leak that was put in is none of them: nobody at the plant reads it, only what follows from it.
-    words: link.variables.filter(said => !isInjectedFault(said)).map(said => {
+    words: link.variables.filter(said => said.actuation !== 'faultInjection' && said.faultTruth !== true).map(said => {
       const word = LINE_WORDS[localOf(said.path)]
       if (word === undefined) throw new Error(`no word is given to what ${link.id} tells as ${localOf(said.path)}`)
       return [String(said.path), wordOf(said, word.name)] as const
