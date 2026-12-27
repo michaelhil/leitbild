@@ -54,6 +54,8 @@ type Known = {
   /** When an agent last came, and up to when real time has passed in it. */
   came: number; passedTo: number
   passing: boolean
+  /** Of one that rested when the server started: whoever had a role in it then and has not come back, and until when they may. */
+  away?: Set<string>; awayUntil?: number
 }
 /** The name an agent keeps under: its own, and for an AI that of the person it comes for (84). */
 const keeperOf = (who: Proven): string => who.for ?? who.name
@@ -74,6 +76,9 @@ const rolesOf = <T extends Definition | Use>(use: T): Pick<T, 'role' | 'contains
   })
   return { ...(use.role?.['taken by']?.length ? { role: { 'taken by': use.role['taken by'] } } : {}), ...(contains.length > 0 ? { contains: Object.fromEntries(contains) } : {}) }
 }
+/** Every agent that has taken a role in it, engines left out: those are there whenever it runs. */
+const agentsIn = (use: Pick<Use, 'role' | 'contains'>): string[] => [
+  ...(use.role?.['taken by'] ?? []).filter(agent => !agent.startsWith('engine ')), ...Object.values(use.contains ?? {}).flatMap(inner => (inner === null ? [] : agentsIn(inner)))]
 const restedAs = ({ form, name, means, of, session, ...more }: Definition): Definition =>
   ({ form, name, means, ...(of === undefined ? {} : { of }), session: { 'started by': session?.['started by'] ?? '' }, ...rolesOf(more as Definition) })
 
@@ -91,7 +96,8 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     // One that cannot be read holds up no other, and no server: it stays where it is for as long as any that rests.
     try {
       const rested = restedAs((await definitions.read(full))!)
-      know(name[1]!, rested.session!['started by']!).rested = rested
+      const one = know(name[1]!, rested.session!['started by']!)
+      one.rested = rested, one.away = new Set(agentsIn(rested))
     } catch (failure) { tell(`the session ${name[1]} cannot be read, and does not go on: ${String(failure)}`) }
   }
 
@@ -163,6 +169,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   const heldOf = (one: Known, who: Proven): Promise<Session> => one.held ??= (async () => {
     const { answer, session } = await begin(one, who, `session/${one.name}`)
     if (session === undefined) { one.held = undefined; throw new CannotGoOn(answer) }
+    one.awayUntil = now() + limits.backWithin
     return session
   })().catch(failure => { one.held = undefined; throw failure })
 
@@ -176,7 +183,9 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
         one.open.add(until)
         until.addEventListener('abort', () => { one.open.delete(until), one.came = now() }, { once: true })
       }
-      return await (await heldOf(one, who)).send(toPackage(who), sent, told, until)
+      const held = await heldOf(one, who)
+      one.away?.delete(written(who))
+      return await held.send(toPackage(who), sent, told, until)
     } catch (failure) {
       if (failure instanceof CannotGoOn) return failure.answer
       throw failure
@@ -233,6 +242,13 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     catch (failure) { tell(`the session ${one.name} runs, and could not be written: ${String(failure)}`) }
     finally { one.isWriting = false }
   }
+  /** Whoever had a role before the server started anew and did not come back in time leaves it, as if by itself. */
+  const lettingGo = async (one: Known, session: Session): Promise<void> => {
+    if (!one.away?.size || now() < one.awayUntil!) return
+    for (const agent of one.away)
+      for (const role of session.listed(agent)?.roles ?? []) await session.request(agent, { component: role, action: 'leave' })
+    delete one.away
+  }
   /** Real time passes in one session. Engines slower than the time make it run slower, and hold up no other session. */
   const passIn = async (one: Known, isWritten: boolean): Promise<void> => {
     const session = await one.held!, to = now(), alone = one.busy === 0 && one.open.size === 0 && to - one.came > limits.runsOnAlone
@@ -242,6 +258,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     one.passedTo = to
     if (!(seconds > 0)) return
     await session.pass(seconds)
+    if (session.is === 'running') await lettingGo(one, session)
     if (isWritten && session.is === 'running') await write(one, session)
     await settle(one, session)
   }

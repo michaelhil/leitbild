@@ -17,6 +17,9 @@ export type ServerLimits = {
   /** For how many real seconds a session runs on with nobody in it, and for how many a resting session is held. */
   readonly runsOnAlone: number
   readonly restsFor: number
+  /** After how many real seconds of a session that goes on after the server started anew an agent counts as having left the roles it had,
+   *  where nothing came from it. A role that says `when left` lets it go by its own seconds, if those are fewer (53). */
+  readonly backWithin: number
   /** After how many real seconds a session that runs is written: what ran since is lost when the server ends hard. */
   readonly writtenEvery: number
   /** How many real seconds an engine has to do what it is called for. Then it stands (37). */
@@ -32,5 +35,5 @@ export type ServerLimits = {
   readonly behind: number
 }
 export const SERVER_LIMITS: ServerLimits = {
-  sessionsOfOne: 100, sessions: 5_000, running: 300, runsOnAlone: 24 * 3600, restsFor: 7 * 24 * 3600, writtenEvery: 60, engineHas: 10, listed: 200, looksOfOne: 300, looksIn: 10, socketsOfOne: 50, behind: 16_000_000,
+  sessionsOfOne: 100, sessions: 5_000, running: 300, runsOnAlone: 24 * 3600, backWithin: 600, restsFor: 7 * 24 * 3600, writtenEvery: 60, engineHas: 10, listed: 200, looksOfOne: 300, looksIn: 10, socketsOfOne: 50, behind: 16_000_000,
 }

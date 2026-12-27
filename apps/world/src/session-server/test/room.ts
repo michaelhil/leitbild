@@ -68,7 +68,7 @@ export const start = async (folder: string, limits: Partial<ServerLimits> = {}, 
     definitions, code, files: filesIn([engines]), logs: name => logLinesOnDisk(join(folder, 'lines', name), tell), sessionLimits: SESSION_LIMITS, limits: { ...SERVER_LIMITS, ...limits }, now: () => (clock ? performance.now() / 1000 : real), tell,
     after: (seconds, does) => { const waits = setTimeout(does, seconds * 1000); return () => clearTimeout(waits) },
   })
-  const server = serve({ sessions, whoIs: request => whoIs(request, pair.publicKey, Date.now()), host: '127.0.0.1', port: Number(process.env.LEITBILD_TEST_PORT ?? 0), request: 20_000, behind: 1_000_000, sockets: { ...SERVER_LIMITS, ...limits }.socketsOfOne, tell })
+  const server = serve({ sessions, whoIs: request => whoIs(request, pair.publicKey, Date.now()), host: '127.0.0.1', port: Number(process.env.LEITBILD_TEST_PORT ?? 0), request: 20_000, answer: 100_000, behind: 1_000_000, sockets: { ...SERVER_LIMITS, ...limits }.socketsOfOne, tell })
   const ticks = clock ? setInterval(() => void sessions.tick(), 100) : undefined
   const at = `127.0.0.1:${server.port}${MESSAGES}`
   return {
@@ -77,13 +77,15 @@ export const start = async (folder: string, limits: Partial<ServerLimits> = {}, 
       const back = await fetch(`http://${at}`, { method: 'POST', headers: { authorization: await proofOf(agent), 'content-type': 'application/json' }, body: JSON.stringify(message) })
       return await back.json() as Answer
     },
-    /** A socket for one look or request that stays open: `next` gives the answers one after the other. */
-    socket: async (agent: Proven) => {
-      const socket = new WebSocket(`ws://${at}`, { headers: { authorization: await proofOf(agent) } } as never), come: Answer[] = [], waits: ((answer: Answer) => void)[] = []
+    /** A socket for one look or request that stays open: `next` gives the answers one after the other. `more`: headers. */
+    socket: async (agent: Proven, more: Readonly<Record<string, string>> = {}) => {
+      const socket = new WebSocket(`ws://${at}`, { headers: { authorization: await proofOf(agent), ...more } } as never), come: Answer[] = [], waits: ((answer: Answer) => void)[] = []
       socket.onmessage = ({ data }) => { const answer = JSON.parse(String(data)) as Answer, wait = waits.shift(); if (wait === undefined) come.push(answer); else wait(answer) }
       await new Promise((opened, failed) => { socket.onopen = opened, socket.onerror = failed })
       return {
         send: (message: Named<Data>): void => socket.send(JSON.stringify(message)),
+        /** Of a socket that passes on: the last answer went on. */
+        wentOn: (): void => socket.send(''),
         next: (): Promise<Answer> => { const answer = come.shift(); return answer === undefined ? new Promise(wait => waits.push(wait)) : Promise.resolve(answer) },
         /** Closed, and the server has seen it. */
         close: async (): Promise<void> => {

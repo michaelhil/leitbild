@@ -3,6 +3,10 @@
 //
 //   POST /messages          the message is the body, its answer is the body that comes back
 //   a socket at /messages   for one look or request that stays open; the first text sent on it is the message
+//
+// What a page is told on a socket is packed on its way there. From the server of the sessions, on the same machine, it comes plain: it
+// would only be unpacked and packed again. After each answer that went on to the page the Host sends that server an empty text, and only
+// then is it sent the next: so a look of a page on a slow way is sent less often, and nothing piles up here.
 
 import { type Proven, type ProofKeys, type Refused, makeProof } from '@leitbild/scenario'
 import { refused, whoComes } from './visitor.ts'
@@ -16,10 +20,10 @@ const ANSWER_TAKES = 60
 const MAY_WAIT = 16 * 1024 * 1024
 
 /** What a socket of a page holds: the proof for the way on, or the refusal it is told. */
-export type OfSocket = { readonly proof?: string; readonly refusal?: Refused; to?: WebSocket; waiting: string[]; signs: number }
+export type OfSocket = { readonly proof?: string; readonly refusal?: Refused; to?: WebSocket; isBehind?: boolean; waiting: string[]; signs: number }
 
 /** Bun opens a socket with headers; the types of a browser's sockets, which this app also has, do not say so. */
-export const socketWith = (address: string, headers: Record<string, string>): WebSocket => new WebSocket(address.replace(/^http/, 'ws'), { headers } satisfies Bun.WebSocketOptions as unknown as string[])
+export const socketWith = (address: string, headers: Record<string, string>, perMessageDeflate = true): WebSocket => new WebSocket(address.replace(/^http/, 'ws'), { headers, perMessageDeflate } satisfies Bun.WebSocketOptions as unknown as string[])
 
 /** `to`: where the server of the sessions takes messages, as `http://127.0.0.1:4583/messages`. */
 export const createPassOn = (given: { readonly to: string; readonly keys: ProofKeys; readonly now?: () => number }) => {
@@ -46,18 +50,30 @@ export const createPassOn = (given: { readonly to: string; readonly keys: ProofK
     } catch { return Response.json(lost(), { status: 502 }) }
   }
 
+  /** The page has all that was sent to it, or its way there took it: the next may come. */
+  const wentOn = (data: OfSocket): void => { if (data.to?.readyState === WebSocket.OPEN) data.to.send('') }
   const websocket: Bun.WebSocketHandler<OfSocket> = {
     data: {} as OfSocket, backpressureLimit: MAY_WAIT, closeOnBackpressureLimit: true,
+    // Each socket packs with what it sent before in mind: one answer of a look is much like the last.
+    perMessageDeflate: { compress: '16KB', decompress: 'shared' },
     open: socket => {
       const { data } = socket
       if (data.proof === undefined) return socket.send(JSON.stringify(data.refusal)), socket.close()
-      const way = data.to = socketWith(to, { authorization: `Bearer ${data.proof}` })
+      const way = data.to = socketWith(to, { authorization: `Bearer ${data.proof}`, 'passes-on': 'yes' }, false)
       way.onopen = () => { data.waiting.forEach(sent => way.send(sent)); data.waiting = [] }
-      way.onmessage = ({ data: answer }) => void socket.send(String(answer))
+      way.onmessage = ({ data: answer }) => {
+        socket.send(String(answer), true)
+        if (socket.getBufferedAmount() === 0) wentOn(data); else data.isBehind = true
+      }
       way.onclose = () => socket.close()
     },
+    drain: socket => {
+      const { data } = socket
+      if (data.isBehind && socket.getBufferedAmount() === 0) data.isBehind = false, wentOn(data)
+    },
     message: (socket, raw) => {
-      const { data } = socket, sent = String(raw)
+      // An empty text on the way on is the Host's own word. A page's goes on as a blank, which is no message either.
+      const { data } = socket, sent = String(raw) || ' '
       if (data.to === undefined) return
       if (data.to.readyState === WebSocket.OPEN) return data.to.bufferedAmount > MAY_WAIT ? socket.close() : data.to.send(sent)
       if ((data.signs += sent.length) > MAY_WAIT) return socket.close()
