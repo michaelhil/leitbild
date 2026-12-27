@@ -28,7 +28,7 @@
     "time zone": { "means": "The time zone of whoever does the work.", "is": "Europe/Oslo" },
     "step": { "means": "The step in which it is planned: every duration is rounded up to it.", "is": "30 min", "one of": ["30 min", "30 s"] },
     "currency": { "means": "What costs are counted in.", "is": "NOK" },
-    "seconds": { "means": "How long it may look for the best options.", "is": 5, "unit": "s", "limits": [1, 7] }
+    "seconds": { "means": "How long it may look for the best options.", "is": 5, "unit": "s", "limits": [1, 5] }
   },
   "variables": {
     "problems": { "means": "What stands in the way, and what whoever plans should know before the schedule is trusted.", "is": [], "sort": ["text"] },

@@ -4,7 +4,7 @@ import { afterAll, expect, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { solverForEngine } from '@leitbild/schedule'
+import { MARGIN, solverForEngine } from '@leitbild/schedule'
 import { type Answer, type Data, type EngineCode, type Named, checkEngine, startSession } from '@leitbild/scenario'
 import { definitionsOnDisk } from '../../../scenarios/store.ts'
 import { engine as guide } from '../../guide/engine.ts'
@@ -96,6 +96,11 @@ test('a change of the schedule lets its options hold no longer; one that is held
   expect(await seen('/schedule')).toMatchObject({ best: null, shown: null })
   expect(await seen('/schedule/tasks/isolate')).toMatchObject({ starts: null, by: [] })
 }, 30_000)
+
+test('the seconds it may look and the margin of the solver leave room in the 10 seconds an engine has for one action', async () => {
+  const { seconds } = (await definitions.read('planning/schedule'))!.parameters!, most = seconds!.limits![1]
+  expect(most + MARGIN).toBeLessThanOrEqual(8)
+})
 
 test('what is refused leaves everything as it was', async () => {
   const { act, seen, asked, pumps, session } = await begin()
