@@ -12,6 +12,8 @@ export {
 } from './form.ts'
 export { FORM, type Keep, type Leave, type LookAtDefinitionsMessage, type LookMessage, type Message, type RequestMessage, type StartMessage, type TakeIn, checkMessage, checkSent } from './messages.ts'
 export { type CarriedOut, type Computed, type Engine, type EngineCode, type EngineRequest, type Later, type Read, type ReadComponent, type Refusal, type Requested, type Variables, isRefusal, readOf } from './engine.ts'
+export { type Definitions, definitionsInMemory } from './definitions.ts'
+export { type Given, type Session, type Started, startSession } from './session.ts'
 
 import { checked } from './data.ts'
 import { agent, componentName, definitionName, nameOrVariable } from './names.ts'
