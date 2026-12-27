@@ -1,0 +1,55 @@
+<script lang="ts">
+  import { type Answer, type Data, type Line, type Named, isIn } from '@leitbild/scenario'
+  import { saidBy } from '../client.ts'
+  import type { Held } from '../held.ts'
+  import type { Reach } from '../panel.ts'
+  import { dataOf, inWords, lineInWords, specOf, timeInWords, visualOf } from '../visuals.ts'
+  import ActionForm from './ActionForm.svelte'
+  import PanelOf from './PanelOf.svelte'
+  import { type Panel, calledIn, definitionOf } from './shown.ts'
+
+  /** One component: what it means, its data as its visual `text` says, its panel, and what of its own may be requested of it. */
+  const { held, reach, may, panel, standsAlready, linesAt }: {
+    readonly held: Held; readonly reach: Reach; readonly may: readonly string[]
+    /** Its panel, if it has one that stands now; `standsAlready`: elsewhere on the page. */
+    readonly panel: Panel | undefined; readonly standsAlready: boolean
+    /** Its own last lines, which of a log no other look tells (forms 9). */
+    readonly linesAt: (component: string) => Promise<Answer>
+  } = $props()
+  type Row = readonly [name: string, of: string]
+  const definition = $derived(definitionOf(held, reach.definitions)), visual = $derived(visualOf(definition, 'text'))
+  const rows = $derived(Object.entries((visual?.shows ?? {}) as Named<string>).filter(([name]) => name !== 'label') as readonly Row[])
+  const all = $derived([...Object.keys(held.variables ?? {}), ...Object.keys(held.parameters ?? {})].map(name => [name, name] as const))
+  const requests = $derived(panel?.visual.action)
+  let said = $state.raw<Answer>(), lines = $state.raw<Answer>()
+  const request = async (action: string, sent?: Named<Data>): Promise<void> => { said = await reach.request(held.name, action, sent) }
+  const own = $derived((lines?.done === true ? lines.written ?? [] : []) as readonly Line[])
+</script>
+
+{#snippet data(shown: readonly Row[])}
+  <dl class="rows">{#each shown as [name, of] (name)}<div><dt title={specOf(definition, of)?.means}>{name}</dt><dd>{inWords(dataOf(held, of), specOf(definition, of)?.unit)}</dd></div>{/each}</dl>
+{/snippet}
+
+<section aria-label={held.name}>
+  <h2>{definition === undefined ? held.name : calledIn(held, definition)} <span class="quiet">{held.name}</span></h2>
+  {#if definition !== undefined}<p class="quiet">{definition.means}</p>{/if}
+  {#if held.engine?.stands}<p class="wrong">It stands since {timeInWords(held.engine.stands.time, reach.date)}: {held.engine.stands.why}</p>{/if}
+  {#if rows.length > 0}{@render data(rows)}{/if}
+  {#if panel !== undefined && !standsAlready}<PanelOf {panel} {reach} />{/if}
+  <div class="actions">{#each may.filter(action => action !== requests) as action (action)}<ActionForm {action} spec={definition?.actions?.[action]} {request} />{/each}</div>
+  {#if said !== undefined}
+    <p role="status" class:wrong={!said.done}>{saidBy(said)}</p>
+    {#if said.done && said.tells !== undefined}<dl class="rows">{#each Object.entries(said.tells ?? {}) as [name, told] (name)}<div><dt>{name}</dt><dd>{Array.isArray(told) ? told.map(one => inWords(one as Data)).join(' ') : inWords(told as Data)}</dd></div>{/each}</dl>{/if}
+  {/if}
+  {#if all.length > rows.length}<details><summary>All its data</summary>{@render data(all)}</details>{/if}
+  <details ontoggle={async event => { if (event.currentTarget.open) lines = await linesAt(held.name) }}>
+    <summary>Its last lines</summary>
+    {#if lines?.done === false}<p class="wrong">{saidBy(lines)}</p>{/if}
+    <ol class="lines">{#each [...own].reverse().filter(line => isIn(line.component, held.name) || line.action === undefined) as line (line.n)}<li><span class="quiet">{timeInWords(line.time, reach.date)}</span> {lineInWords(line)}</li>{:else}<li class="quiet">{lines === undefined ? 'Looking …' : 'None.'}</li>{/each}</ol>
+  </details>
+</section>
+
+<style>
+  section { display: grid; gap: 8px; } h2 { font-size: 16px; } h2 span { font-size: 12px; font-weight: 400; }
+  .actions { display: flex; flex-wrap: wrap; gap: 6px; } p { overflow-wrap: anywhere; }
+</style>

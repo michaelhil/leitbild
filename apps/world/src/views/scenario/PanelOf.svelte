@@ -1,0 +1,28 @@
+<script lang="ts">
+  import type { Answer } from '@leitbild/scenario'
+  import { saidBy } from '../client.ts'
+  import type { Reach } from '../panel.ts'
+  import { followed } from '../visuals.ts'
+  import { panelOf } from './found.ts'
+  import { type Panel, calledIn } from './shown.ts'
+
+  /** The panel of one component, by the code its visual names, and what was refused there last. Without the code: what it means (110). */
+  const { panel, reach, named = false }: { readonly panel: Panel; readonly reach: Reach; readonly named?: boolean } = $props()
+  const held = $derived(panel.held), definition = $derived(panel.definition), visual = $derived(panel.visual)
+  const loads = $derived(panelOf(visual)?.())
+  let said = $state.raw<Answer>()
+  const request: Reach['request'] = async (component, action, sent) => said = await reach.request(component, action, sent)
+  const hold: Reach['hold'] = (component, action, sent, told) => reach.hold(component, action, sent, answer => { said = answer; told?.(answer) })
+</script>
+
+<section aria-label="Panel of {held.name}">
+  {#if named}<h2 title={held.name}>{calledIn(held, definition)}</h2>{/if}
+  {#if loads === undefined}<p>{definition.means}</p><p class="quiet">This page has no panel “{visual.code}”.</p>
+  {:else}
+    {#await loads then Panel}<Panel all={reach.all} definitions={reach.definitions} lines={reach.lines} time={reach.time} date={reach.date} may={reach.may} choose={reach.choose} {request} {hold} {held} {definition} {visual} follows={followed(visual, held)} />
+    {:catch}<p class="wrong">The panel “{visual.code}” was not loaded. Load the page again.</p>{/await}
+  {/if}
+  {#if said?.done === false}<p class="wrong" role="alert">{saidBy(said)}</p>{/if}
+</section>
+
+<style>section { display: grid; gap: 8px; min-width: 0; } h2 { font-size: 16px; } p { overflow-wrap: anywhere; }</style>

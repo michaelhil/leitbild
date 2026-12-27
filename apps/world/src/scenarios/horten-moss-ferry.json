@@ -47,7 +47,7 @@
           "parameters": {
             "number": 1,
             "label": "Start the clock",
-            "say": "Press play. The ferry lies at Horten and leaves after two minutes. Select it on the map to see its speed and heading, and once it sails, how long it has to the next berth."
+            "say": "Set Speed to × 1. The ferry lies at Horten and leaves after two minutes. Click it on the map to see its speed and heading, and once it sails, how long it has to the next berth."
           }
         },
         "open-water": {
@@ -63,7 +63,7 @@
           "parameters": {
             "number": 3,
             "label": "Give it orders",
-            "say": "Press Give orders. Hold stops it where it is, and Sail on lets it go again. Type your name and press Take over to order its course and speed yourself; Give back lets it sail on to Moss by itself. While you have it, nothing but you keeps it off the shore."
+            "say": "On its card, wait stops it where it is, and sail lets it go again. Take the role /ferry/bridge to order its course and speed yourself; leave it, and the ferry sails on to Moss by itself. While you have it, nothing but you keeps it off the shore."
           }
         },
         "berth": {
@@ -79,7 +79,7 @@
           "parameters": {
             "number": 5,
             "label": "And back",
-            "say": "It leaves Moss stern first: this ferry is the same at both ends and never turns round. Press Ride along to be on it in the 3D country, or to stand ashore as it comes in."
+            "say": "It leaves Moss stern first: this ferry is the same at both ends and never turns round."
           }
         }
       }

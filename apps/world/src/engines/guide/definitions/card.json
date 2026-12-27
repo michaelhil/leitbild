@@ -16,5 +16,12 @@
   "actions": {
     "go on": { "means": "leave a step that waits for nothing else" },
     "answer": { "means": "answer the question", "with": { "choice": { "sort": "text", "means": "one of the choices" } } }
+  },
+  "visuals": {
+    "panel": {
+      "code": "guide",
+      "opens": "by itself",
+      "shows": { "label": "label", "say": "say", "points": "show", "offers": "offers", "go on": "left by go on", "choices": "choices", "not right": "not right", "ended": "ended" }
+    }
   }
 }
