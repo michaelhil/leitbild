@@ -28,7 +28,7 @@ Every answer has `done`. Done: `told`, a text; after a change `now` and `was`, a
 
 1. Look at the definitions: with nothing, the first parts of their names; with `name`, one part or one definition; with `word`, a word.
 2. Start a scenario. The answer says the session's name, and every fault of the scenario.
-3. Look at the session with no `from`. You see its roles, and who may take each. The definition of a role says what it allows.
+3. Look at the session with no `from`. You see its roles, who may take each, and `take` under `may be changed` where you may. The definition of a role says what it allows.
 4. Request `take`, with the role as `component` and no `from`. The answer says what is written down of your requests, and who may read it.
 5. Look from your role: with nothing, at what the role sees; with `component`, at one, and at what is directly in it: so go down, one by one; with `word`, for a word. Send `"as": "text"` to be told in text. You are told the time, a component's data, what it contains, what moves it or what it is linked to, its last lines, and what you may request of it.
 6. Request an action of a component. Then look: say that something is so only when a look has told you.

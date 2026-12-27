@@ -1,11 +1,9 @@
 // Every fault the forms name is refused, with words that say what is wrong and where: one test for each.
 import { expect, test } from 'bun:test'
 import {
-  type Checked, checkAgent, checkAnswer, checkComponentName, checkData, checkDefinition, checkDefinitionName, checkLine, checkMessage,
-    checkSeen, checkSent,
-  checkSpec, checkUse, fullName,
+  type Checked, checkAnswer, checkData, checkDefinition, checkLine, checkMessage, checkSeen, checkSent, checkUse, fullName,
 } from '../src/index.ts'
-import { checkAt, checkRole, checkSession, checkVisuals, checkWritten } from './parts.ts'
+import { checkAgent, checkAt, checkComponentName, checkDefinitionName, checkRole, checkSession, checkSpec, checkVisuals, checkWritten } from './parts.ts'
 
 const pump = { form: 'definition/1', name: 'pwr/pump', means: 'A pump.' }
 const line = { n: 1, time: 0, component: '/plant/unit/rcp-a' }
