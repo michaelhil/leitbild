@@ -1,0 +1,13 @@
+{
+  "form": "definition/1",
+  "name": "plant/reactor",
+  "means": "The reactor of a unit and the water around it, as a whole.",
+  "variables": {
+    "power": { "means": "Thermal power, as a share of the rated power.", "sort": "number", "unit": "1", "limits": [0, 1] },
+    "tripped": { "means": "Whether the control rods were let fall.", "sort": "true or false" },
+    "pressure": { "means": "Pressure in the pressurizer.", "sort": "number", "unit": "MPa" },
+    "level": { "means": "Level in the pressurizer.", "sort": "number", "unit": "%" },
+    "average-temperature": { "means": "Average temperature of the water in the loops.", "sort": "number", "unit": "K" },
+    "subcooling": { "means": "How far the water is from boiling.", "sort": "number", "unit": "dK" }
+  }
+}

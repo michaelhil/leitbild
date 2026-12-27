@@ -11,26 +11,46 @@
       "is": ["Get a heavy truck to every urgent bulk request within 4 minutes of the request.", "Let no request wait more than 10 minutes for a truck."]
     }
   },
-  "visuals": { "map": { "opens": { "lon": 11.3775, "lat": 59.1315, "zoom": 12.7 } } },
   "contains": {
-    "desk": { "of": "people/desk" },
-    "brekke-depot": { "of": "dispatch/depot", "at": { "lon": 11.3944, "lat": 59.1229 }, "parameters": { "label": "Brekke depot" } },
-    "tosterod-depot": { "of": "dispatch/depot", "at": { "lon": 11.3531, "lat": 59.1439 }, "parameters": { "label": "Tosterød depot" } },
-    "truck-1": { "of": "supply-run/payload-truck", "at": { "lon": 11.3944, "lat": 59.1229 }, "parameters": { "label": "Truck 1", "payload": 300 } },
-    "truck-3": { "of": "supply-run/payload-truck", "at": { "lon": 11.3531, "lat": 59.1439 }, "parameters": { "label": "Truck 3", "payload": 800 } },
-    "truck-4": { "of": "supply-run/payload-truck", "at": { "lon": 11.3531, "lat": 59.1439 }, "parameters": { "label": "Truck 4", "payload": 1500 } },
-    "calls": {
-      "of": "dispatch/calls",
-      "contains": {
-        "field-kitchen": { "of": "supply-run/supply", "at": { "lon": 11.3381, "lat": 59.1491 }, "parameters": { "label": "R-1 Field kitchen" } },
-        "sports-hall-tank": { "of": "supply-run/bulk", "at": { "lon": 11.36, "lat": 59.142 }, "parameters": { "label": "U-1 Sports hall water tank" } }
-      }
+    "desk": {
+      "of": "people/desk",
+      "parameters": { "opens": { "lon": 11.3775, "lat": 59.1315, "up": 8100 } },
+      "role": { "sees": ["exercise", "guide/card", "moments/card"], "requests": ["exercise", "guide/card", "moments/card"], "changes": ["exercise"] }
     },
-    "dispatch": {
-      "of": "dispatch/dispatch",
-      "parameters": {
-        "priorities": { "list": [{ "id": "P1", "label": "Urgent", "code": "P1" }, { "id": "P2", "label": "Routine", "code": "P2" }] },
-        "words": { "calls": "Supply requests", "units": "Vehicles", "noCalls": "No requests waiting", "close": "Close request", "send": "Send", "on-task": "Unloading" }
+    "instructor": {
+      "of": "people/desk",
+      "parameters": { "label": "Whoever leads the exercise", "opens": { "lon": 11.3775, "lat": 59.1315, "up": 8100 } },
+      "role": { "for": ["person"] }
+    },
+    "exercise": {
+      "of": "tools/scenario",
+      "contains": {
+        "brekke-depot": { "of": "dispatch/depot", "at": { "lon": 11.3944, "lat": 59.1229 }, "parameters": { "label": "Brekke depot" } },
+        "tosterod-depot": { "of": "dispatch/depot", "at": { "lon": 11.3531, "lat": 59.1439 }, "parameters": { "label": "Tosterød depot" } },
+        "truck-1": { "of": "supply-run/payload-truck", "at": { "lon": 11.3944, "lat": 59.1229 }, "parameters": { "label": "Truck 1", "payload": 300 } },
+        "truck-3": { "of": "supply-run/payload-truck", "at": { "lon": 11.3531, "lat": 59.1439 }, "parameters": { "label": "Truck 3", "payload": 800 } },
+        "truck-4": { "of": "supply-run/payload-truck", "at": { "lon": 11.3531, "lat": 59.1439 }, "parameters": { "label": "Truck 4", "payload": 1500 } },
+        "calls": {
+          "of": "dispatch/calls",
+          "contains": {
+            "field-kitchen": { "of": "supply-run/supply", "at": { "lon": 11.3381, "lat": 59.1491 }, "parameters": { "label": "R-1 Field kitchen" } },
+            "sports-hall-tank": { "of": "supply-run/bulk", "at": { "lon": 11.36, "lat": 59.142 }, "parameters": { "label": "U-1 Sports hall water tank" } }
+          }
+        },
+        "dispatch": {
+          "of": "dispatch/dispatch",
+          "parameters": {
+            "priorities": { "list": [{ "id": "P1", "label": "Urgent", "code": "P1" }, { "id": "P2", "label": "Routine", "code": "P2" }] },
+            "words": {
+              "calls": "Supply requests",
+              "units": "Vehicles",
+              "noCalls": "No requests waiting",
+              "close": "Close request",
+              "send": "Send",
+              "on-task": "Unloading"
+            }
+          }
+        }
       }
     },
     "engine-desk": { "of": "tools/desk" },
@@ -43,7 +63,7 @@
           "parameters": {
             "time": 120,
             "label": "A 1,000 kg truck joins at the depot",
-            "component": "..",
+            "component": "../exercise",
             "action": "take in",
             "with": {
               "name": "second-truck",
@@ -58,7 +78,7 @@
           "parameters": {
             "time": 150,
             "label": "The shelter asks for supplies",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": { "name": "shelter-request", "of": "supply-run/supply", "at": { "lon": 11.4169, "lat": 59.1341 }, "parameters": { "label": "R-2 Shelter" } }
           }
@@ -68,7 +88,7 @@
           "parameters": {
             "time": 180,
             "label": "The pumping station needs a fuel tank at once",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": {
               "name": "pumping-station-bulk",
@@ -83,7 +103,7 @@
           "parameters": {
             "time": 180,
             "label": "The lighter truck is upgraded to 600 kg",
-            "component": "../truck-1",
+            "component": "../exercise/truck-1",
             "action": "set",
             "with": { "parameters": { "payload": 600 } }
           }
@@ -93,7 +113,7 @@
           "parameters": {
             "time": 330,
             "label": "A hired 700 kg truck joins at Brekke depot",
-            "component": "..",
+            "component": "../exercise",
             "action": "take in",
             "with": {
               "name": "hired-truck",
@@ -108,7 +128,7 @@
           "parameters": {
             "time": 360,
             "label": "The ferry quay asks for supplies",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": { "name": "ferry-request", "of": "supply-run/supply", "at": { "lon": 11.3794, "lat": 59.1214 }, "parameters": { "label": "R-3 Ferry quay" } }
           }
@@ -118,7 +138,7 @@
           "parameters": {
             "time": 540,
             "label": "The church hall asks for supplies",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": { "name": "church-request", "of": "supply-run/supply", "at": { "lon": 11.4094, "lat": 59.1244 }, "parameters": { "label": "R-4 Church hall" } }
           }
@@ -128,7 +148,7 @@
           "parameters": {
             "time": 660,
             "label": "The scout camp asks for supplies",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": { "name": "scout-camp-request", "of": "supply-run/supply", "at": { "lon": 11.3456, "lat": 59.1476 }, "parameters": { "label": "R-5 Scout camp" } }
           }
@@ -138,7 +158,7 @@
           "parameters": {
             "time": 660,
             "label": "The farm shop beside the camp asks too",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": { "name": "farm-shop-request", "of": "supply-run/supply", "at": { "lon": 11.3419, "lat": 59.1431 }, "parameters": { "label": "R-6 Farm shop" } }
           }
@@ -148,7 +168,7 @@
           "parameters": {
             "time": 720,
             "label": "The clinic needs a generator tank at once",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": { "name": "clinic-bulk", "of": "supply-run/bulk", "at": { "lon": 11.342, "lat": 59.1445 }, "parameters": { "label": "U-3 Clinic generator" } }
           }
@@ -158,7 +178,7 @@
           "parameters": {
             "time": 810,
             "label": "The care home asks for supplies",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": { "name": "care-home-request", "of": "supply-run/supply", "at": { "lon": 11.3756, "lat": 59.1139 }, "parameters": { "label": "R-7 Care home" } }
           }
@@ -168,7 +188,7 @@
           "parameters": {
             "time": 900,
             "label": "The library asks for supplies",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": { "name": "library-request", "of": "supply-run/supply", "at": { "lon": 11.3906, "lat": 59.1289 }, "parameters": { "label": "R-8 Library" } }
           }
@@ -178,7 +198,7 @@
           "parameters": {
             "time": 960,
             "label": "The school asks for supplies",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": { "name": "school-request", "of": "supply-run/supply", "at": { "lon": 11.374, "lat": 59.1285 }, "parameters": { "label": "R-9 School" } }
           }
@@ -188,7 +208,7 @@
           "parameters": {
             "time": 1050,
             "label": "The guest harbour asks for supplies",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": { "name": "harbour-request", "of": "supply-run/supply", "at": { "lon": 11.3854, "lat": 59.1236 }, "parameters": { "label": "R-10 Guest harbour" } }
           }
@@ -198,7 +218,7 @@
           "parameters": {
             "time": 1170,
             "label": "The marina asks for supplies",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": { "name": "marina-request", "of": "supply-run/supply", "at": { "lon": 11.3869, "lat": 59.1176 }, "parameters": { "label": "R-11 Marina" } }
           }
@@ -208,7 +228,7 @@
           "parameters": {
             "time": 1260,
             "label": "The community centre needs a water tank at once",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": {
               "name": "community-centre-bulk",
@@ -223,7 +243,7 @@
           "parameters": {
             "time": 1350,
             "label": "The youth club asks for supplies",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": { "name": "youth-club-request", "of": "supply-run/supply", "at": { "lon": 11.3659, "lat": 59.1416 }, "parameters": { "label": "R-12 Youth club" } }
           }
@@ -233,7 +253,7 @@
           "parameters": {
             "time": 1470,
             "label": "The allotments ask for supplies",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": { "name": "allotments-request", "of": "supply-run/supply", "at": { "lon": 11.3681, "lat": 59.1266 }, "parameters": { "label": "R-13 Allotments" } }
           }
@@ -243,7 +263,7 @@
           "parameters": {
             "time": 1620,
             "label": "The bus depot asks for supplies",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": { "name": "bus-depot-request", "of": "supply-run/supply", "at": { "lon": 11.4094, "lat": 59.1191 }, "parameters": { "label": "R-14 Bus depot" } }
           }
@@ -276,7 +296,7 @@
             "number": 2,
             "label": "Send the first truck",
             "say": "Inspect Field kitchen and the suggested eligible units. Send Truck 3 from the request's card in the Dispatch panel. Acceptance is an assignment; delivery requires travel and work.",
-            "show": ["../calls/field-kitchen"]
+            "show": ["../exercise/calls/field-kitchen"]
           }
         },
         "arrival": {
@@ -285,8 +305,8 @@
             "number": 3,
             "label": "Observe arrival",
             "say": "Play or advance in small intervals, then pause when Truck 3 reaches its task. This gate reads the actual on-task phase. If you chose another truck or advanced past that phase, inspect the history and Skip this checkpoint explicitly.",
-            "show": ["../truck-3"],
-            "until": "../truck-3.does",
+            "show": ["../exercise/truck-3"],
+            "until": "../exercise/truck-3.does",
             "is text": "on-task"
           }
         },

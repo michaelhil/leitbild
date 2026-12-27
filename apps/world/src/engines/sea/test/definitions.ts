@@ -1,14 +1,16 @@
 // What the tests of this engine share: its definitions, the ferry's scenario, a session of it, and the engine called with no session.
 import { definitionsInMemory, type Data, type Engine, isRefusal, type Named, type ReadComponent, readOf, type Requested, startSession } from '@leitbild/scenario'
 import { engine } from '../engine.ts'
-import scenario from './horten-moss.json' with { type: 'json' }
+import ferryScenario from '../../../scenarios/horten-moss-ferry.json' with { type: 'json' }
 
 const folder = Bun.fileURLToPath(new URL('../definitions/sea/', import.meta.url))
 const read = async (name: string): Promise<{ name: string; parameters?: Named<{ is?: Data }> }> => await Bun.file(`${folder}${name}.json`).json()
 /** In the order in which one names another. */
 export const written = await Promise.all(['bridge', 'desk', 'water', 'vessel', 'car-ferry'].map(read))
 export const files = (await Array.fromAsync(new Bun.Glob('*.json').scan({ cwd: folder }))).sort()
-export { scenario }
+const { desk, sea, ferry: sails } = ferryScenario.contains
+/** The prepared scenario without its guide, with the time running. */
+export const scenario = { ...ferryScenario, session: { ...ferryScenario.session, speed: 1 }, contains: { desk, sea, ferry: sails } }
 export const definitions = () => definitionsInMemory([...written, scenario])
 
 /** The ferry's scenario as a session with somebody at the desk. */

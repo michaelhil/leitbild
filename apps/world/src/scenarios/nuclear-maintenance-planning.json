@@ -16,9 +16,8 @@
       ]
     }
   },
-  "visuals": { "map": { "opens": { "lon": 11.47, "lat": 59.086, "zoom": 14 } } },
   "contains": {
-    "desk": { "of": "people/desk" },
+    "desk": { "of": "people/desk", "parameters": { "opens": { "lon": 11.47, "lat": 59.086, "up": 3300 } } },
     "maintenance": { "of": "plant/unit", "at": { "lon": 11.47, "lat": 59.086 }, "parameters": { "label": "Fictional reference PWR", "start": "pwr.full-power" } },
     "engine-desk": { "of": "tools/desk" },
     "schedule": { "of": "planning/schedule", "parameters": { "label": "Compare maintenance schedules", "plan": "nuclear-maintenance-planning" } },

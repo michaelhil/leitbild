@@ -15,115 +15,132 @@
       ]
     }
   },
-  "visuals": { "map": { "opens": { "lon": 11.3985, "lat": 59.1275, "zoom": 12.4 } } },
   "contains": {
-    "desk": { "of": "people/desk" },
-    "ambulance": {
-      "of": "dispatch/group",
-      "parameters": { "label": "Ambulances", "category": "Medical" },
+    "desk": {
+      "of": "people/desk",
+      "parameters": { "opens": { "lon": 11.3985, "lat": 59.1275, "up": 10000 } },
+      "role": { "sees": ["exercise", "guide/card", "moments/card"], "requests": ["exercise", "guide/card", "moments/card"], "changes": ["exercise"] }
+    },
+    "instructor": {
+      "of": "people/desk",
+      "parameters": { "label": "Whoever leads the exercise", "opens": { "lon": 11.3985, "lat": 59.1275, "up": 10000 } },
+      "role": { "for": ["person"] }
+    },
+    "exercise": {
+      "of": "tools/scenario",
       "contains": {
-        "amb-1": { "of": "halden-emergency/halden-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "A1" } },
-        "amb-2": { "of": "halden-emergency/halden-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "A2" } },
-        "amb-3": { "of": "halden-emergency/halden-ambulance", "at": { "lon": 11.41, "lat": 59.14 }, "parameters": { "label": "A3" } },
-        "amb-4": { "of": "halden-emergency/halden-ambulance", "at": { "lon": 11.437, "lat": 59.128 }, "parameters": { "label": "A4" } }
-      }
-    },
-    "air-ambulance": {
-      "of": "dispatch/group",
-      "parameters": { "label": "Air ambulance", "category": "Medical" },
-      "contains": { "air-1": { "of": "dispatch/air-ambulance", "at": { "lon": 11.43, "lat": 59.108 }, "parameters": { "label": "H1" } } }
-    },
-    "police": {
-      "of": "dispatch/group",
-      "parameters": { "label": "Patrol cars", "category": "Police" },
-      "contains": {
-        "patrol-1": { "of": "halden-emergency/halden-patrol-car", "at": { "lon": 11.388, "lat": 59.124 }, "parameters": { "label": "Patrol 1" } },
-        "patrol-2": { "of": "halden-emergency/halden-patrol-car", "at": { "lon": 11.388, "lat": 59.124 }, "parameters": { "label": "Patrol 2" } },
-        "patrol-3": { "of": "halden-emergency/halden-patrol-car", "at": { "lon": 11.43, "lat": 59.131 }, "parameters": { "label": "Patrol 3" } }
-      }
-    },
-    "fire": {
-      "of": "dispatch/group",
-      "parameters": { "label": "Fire engines", "category": "Fire and rescue" },
-      "contains": {
-        "engine-1": { "of": "halden-emergency/halden-fire-engine", "at": { "lon": 11.395, "lat": 59.122 }, "parameters": { "label": "Engine 1" } },
-        "engine-2": { "of": "halden-emergency/halden-fire-engine", "at": { "lon": 11.365, "lat": 59.143 }, "parameters": { "label": "Engine 2", "water": 1500 } }
-      }
-    },
-    "halden-clinic": { "of": "dispatch/clinic", "at": { "lon": 11.384, "lat": 59.121 }, "parameters": { "label": "Halden emergency clinic — exercise" } },
-    "remmen-triage": { "of": "dispatch/triage-post", "at": { "lon": 11.41, "lat": 59.138 }, "parameters": { "label": "Remmen triage post — exercise" } },
-    "calls": {
-      "of": "dispatch/calls",
-      "contains": {
-        "tistedal-fall": { "of": "halden-emergency/medical", "at": { "lon": 11.442, "lat": 59.124 }, "parameters": { "label": "C-1 Tistedal fall", "loads": { "urgent": 1 } } }
-      }
-    },
-    "halden-dispatch-shower": {
-      "of": "weather/area",
-      "at": { "lon": 11.423, "lat": 59.119 },
-      "parameters": {
-        "label": "Rain shower over Halden",
-        "half-length": 3500,
-        "half-width": 1900,
-        "rotation": 65,
-        "falloff": "linear",
-        "atmosphere": { "humidity": 0.95, "visibilityM": 4500, "cloudCover": 1, "precipitation": { "type": "rain", "intensityMmPerHour": 9 } },
-        "changes": {
-          "list": [
-            { "atSeconds": 600, "lon": 11.475, "lat": 59.142 },
-            { "atSeconds": 1200, "atmosphere": { "precipitation": { "type": "none", "intensityMmPerHour": 0 } }, "lon": 11.522, "lat": 59.163 }
-          ]
-        }
-      }
-    },
-    "tistedal": { "of": "weather/probe", "at": { "lon": 11.438, "lat": 59.121 }, "parameters": { "label": "Tistedal weather" } },
-    "dispatch": {
-      "of": "dispatch/dispatch",
-      "parameters": {
-        "priorities": {
-          "list": [
-            { "id": "p1", "label": "Emergency", "code": "P1", "responseTargetS": 480 },
-            { "id": "p2", "label": "Urgent", "code": "P2", "responseTargetS": 720 },
-            { "id": "p3", "label": "Non-urgent", "code": "P3" }
-          ]
-        },
-        "loads": {
-          "acute": { "label": "Acute", "code": "A", "noun": { "one": "patient", "other": "patients" } },
-          "urgent": { "label": "Urgent", "code": "U", "noun": { "one": "patient", "other": "patients" } },
-          "routine": { "label": "Non-urgent", "code": "N", "noun": { "one": "patient", "other": "patients" } }
-        },
-        "words": {
-          "calls": "Calls",
-          "units": "Units",
-          "noCalls": "No calls waiting",
-          "close": "Close call",
-          "send": "Dispatch",
-          "on-task": "On scene",
-          "at-site": "Handing over"
-        }
-      }
-    },
-    "roads": {
-      "of": "traffic/roads",
-      "parameters": { "level": "normal", "area": { "lon": 11.39, "lat": 59.125, "radius": 2000 } },
-      "contains": {
-        "taxi": {
-          "of": "traffic/trip",
-          "parameters": {
-            "label": "Taxi",
-            "leave": 20,
-            "from": { "lon": 11.41, "lat": 59.138 },
-            "to": { "lon": 11.384, "lat": 59.121 },
-            "via": { "list": [{ "lon": 11.392, "lat": 59.126, "waits": 40 }] }
+        "ambulance": {
+          "of": "dispatch/group",
+          "parameters": { "label": "Ambulances", "category": "Medical" },
+          "contains": {
+            "amb-1": { "of": "halden-emergency/halden-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "A1" } },
+            "amb-2": { "of": "halden-emergency/halden-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "A2" } },
+            "amb-3": { "of": "halden-emergency/halden-ambulance", "at": { "lon": 11.41, "lat": 59.14 }, "parameters": { "label": "A3" } },
+            "amb-4": { "of": "halden-emergency/halden-ambulance", "at": { "lon": 11.437, "lat": 59.128 }, "parameters": { "label": "A4" } }
           }
         },
-        "visitor": {
-          "of": "traffic/trip",
-          "parameters": { "label": "Visitor's car", "leave": 60, "from": { "lon": 11.384, "lat": 59.121 }, "to": { "lon": 11.41, "lat": 59.138 } }
-        }
+        "air-ambulance": {
+          "of": "dispatch/group",
+          "parameters": { "label": "Air ambulance", "category": "Medical" },
+          "contains": { "air-1": { "of": "dispatch/air-ambulance", "at": { "lon": 11.43, "lat": 59.108 }, "parameters": { "label": "H1" } } }
+        },
+        "police": {
+          "of": "dispatch/group",
+          "parameters": { "label": "Patrol cars", "category": "Police" },
+          "contains": {
+            "patrol-1": { "of": "halden-emergency/halden-patrol-car", "at": { "lon": 11.388, "lat": 59.124 }, "parameters": { "label": "Patrol 1" } },
+            "patrol-2": { "of": "halden-emergency/halden-patrol-car", "at": { "lon": 11.388, "lat": 59.124 }, "parameters": { "label": "Patrol 2" } },
+            "patrol-3": { "of": "halden-emergency/halden-patrol-car", "at": { "lon": 11.43, "lat": 59.131 }, "parameters": { "label": "Patrol 3" } }
+          }
+        },
+        "fire": {
+          "of": "dispatch/group",
+          "parameters": { "label": "Fire engines", "category": "Fire and rescue" },
+          "contains": {
+            "engine-1": { "of": "halden-emergency/halden-fire-engine", "at": { "lon": 11.395, "lat": 59.122 }, "parameters": { "label": "Engine 1" } },
+            "engine-2": { "of": "halden-emergency/halden-fire-engine", "at": { "lon": 11.365, "lat": 59.143 }, "parameters": { "label": "Engine 2", "water": 1500 } }
+          }
+        },
+        "halden-clinic": { "of": "dispatch/clinic", "at": { "lon": 11.384, "lat": 59.121 }, "parameters": { "label": "Halden emergency clinic — exercise" } },
+        "remmen-triage": { "of": "dispatch/triage-post", "at": { "lon": 11.41, "lat": 59.138 }, "parameters": { "label": "Remmen triage post — exercise" } },
+        "calls": {
+          "of": "dispatch/calls",
+          "contains": {
+            "tistedal-fall": {
+              "of": "halden-emergency/medical",
+              "at": { "lon": 11.442, "lat": 59.124 },
+              "parameters": { "label": "C-1 Tistedal fall", "loads": { "urgent": 1 } }
+            }
+          }
+        },
+        "halden-dispatch-shower": {
+          "of": "weather/area",
+          "at": { "lon": 11.423, "lat": 59.119 },
+          "parameters": {
+            "label": "Rain shower over Halden",
+            "half-length": 3500,
+            "half-width": 1900,
+            "rotation": 65,
+            "falloff": "linear",
+            "atmosphere": { "humidity": 0.95, "visibilityM": 4500, "cloudCover": 1, "precipitation": { "type": "rain", "intensityMmPerHour": 9 } },
+            "changes": {
+              "list": [
+                { "atSeconds": 600, "lon": 11.475, "lat": 59.142 },
+                { "atSeconds": 1200, "atmosphere": { "precipitation": { "type": "none", "intensityMmPerHour": 0 } }, "lon": 11.522, "lat": 59.163 }
+              ]
+            }
+          }
+        },
+        "tistedal": { "of": "weather/probe", "at": { "lon": 11.438, "lat": 59.121 }, "parameters": { "label": "Tistedal weather" } },
+        "dispatch": {
+          "of": "dispatch/dispatch",
+          "parameters": {
+            "priorities": {
+              "list": [
+                { "id": "p1", "label": "Emergency", "code": "P1", "responseTargetS": 480 },
+                { "id": "p2", "label": "Urgent", "code": "P2", "responseTargetS": 720 },
+                { "id": "p3", "label": "Non-urgent", "code": "P3" }
+              ]
+            },
+            "loads": {
+              "acute": { "label": "Acute", "code": "A", "noun": { "one": "patient", "other": "patients" } },
+              "urgent": { "label": "Urgent", "code": "U", "noun": { "one": "patient", "other": "patients" } },
+              "routine": { "label": "Non-urgent", "code": "N", "noun": { "one": "patient", "other": "patients" } }
+            },
+            "words": {
+              "calls": "Calls",
+              "units": "Units",
+              "noCalls": "No calls waiting",
+              "close": "Close call",
+              "send": "Dispatch",
+              "on-task": "On scene",
+              "at-site": "Handing over"
+            }
+          }
+        },
+        "roads": {
+          "of": "traffic/roads",
+          "parameters": { "level": "normal", "area": { "lon": 11.39, "lat": 59.125, "radius": 2000 } },
+          "contains": {
+            "taxi": {
+              "of": "traffic/trip",
+              "parameters": {
+                "label": "Taxi",
+                "leave": 20,
+                "from": { "lon": 11.41, "lat": 59.138 },
+                "to": { "lon": 11.384, "lat": 59.121 },
+                "via": { "list": [{ "lon": 11.392, "lat": 59.126, "waits": 40 }] }
+              }
+            },
+            "visitor": {
+              "of": "traffic/trip",
+              "parameters": { "label": "Visitor's car", "leave": 60, "from": { "lon": 11.384, "lat": 59.121 }, "to": { "lon": 11.41, "lat": 59.138 } }
+            }
+          }
+        },
+        "weather": { "of": "weather/weather", "parameters": { "grid-resolution": 7 } }
       }
     },
-    "weather": { "of": "weather/weather", "parameters": { "grid-resolution": 7 } },
     "engine-desk": { "of": "tools/desk" },
     "moments": {
       "of": "tools/moments",
@@ -134,7 +151,7 @@
           "parameters": {
             "time": 40,
             "label": "A car hits a cyclist at Busterud",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": {
               "name": "busterud-crash",
@@ -149,7 +166,7 @@
           "parameters": {
             "time": 150,
             "label": "Kitchen fire at the guest harbour",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": {
               "name": "guest-harbour-fire",
@@ -164,7 +181,7 @@
           "parameters": {
             "time": 300,
             "label": "A hiker twists an ankle at Rødsberg",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": {
               "name": "rodsberg-ankle",
@@ -179,7 +196,7 @@
           "parameters": {
             "time": 300,
             "label": "A visitor with chest pain at the fortress",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": {
               "name": "fortress-chest-pain",
@@ -194,7 +211,7 @@
           "parameters": {
             "time": 390,
             "label": "A tree falls across the road near Busterud",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": {
               "name": "tree-on-road",
@@ -209,7 +226,7 @@
           "parameters": {
             "time": 450,
             "label": "A fight breaks out at Torget",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": {
               "name": "torget-fight",
@@ -224,7 +241,7 @@
           "parameters": {
             "time": 540,
             "label": "An elderly man falls at Os",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": {
               "name": "os-fall",
@@ -239,7 +256,7 @@
           "parameters": {
             "time": 600,
             "label": "A car catches fire beside the harbour kitchen fire",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": {
               "name": "harbour-car-fire",
@@ -254,7 +271,7 @@
           "parameters": {
             "time": 750,
             "label": "A shoplifter held at the mall",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": {
               "name": "mall-shoplifter",
@@ -269,7 +286,7 @@
           "parameters": {
             "time": 810,
             "label": "A grass fire at Tosterød",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": {
               "name": "tosterod-grass-fire",
@@ -284,7 +301,7 @@
           "parameters": {
             "time": 840,
             "label": "A cut hand at Sauøy",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": {
               "name": "sauoy-cut",
@@ -299,7 +316,7 @@
           "parameters": {
             "time": 900,
             "label": "Cardiac arrest in Tistedal",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": {
               "name": "tistedal-arrest",
@@ -314,7 +331,7 @@
           "parameters": {
             "time": 1020,
             "label": "Two cars collide on the Tistedal road",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": {
               "name": "tistedal-road-crash",
@@ -329,7 +346,7 @@
           "parameters": {
             "time": 1140,
             "label": "A child with a high fever at Gimle",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": {
               "name": "gimle-fever",
@@ -344,7 +361,7 @@
           "parameters": {
             "time": 1230,
             "label": "Cows loose on the road at Torpum",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": {
               "name": "loose-cows",
@@ -359,7 +376,7 @@
           "parameters": {
             "time": 1320,
             "label": "A break-in at a kiosk",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": {
               "name": "kiosk-break-in",
@@ -374,7 +391,7 @@
           "parameters": {
             "time": 1410,
             "label": "An allergic reaction at the railway station",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": {
               "name": "station-allergy",
@@ -389,7 +406,7 @@
           "parameters": {
             "time": 1530,
             "label": "A fall on the harbour steps",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": {
               "name": "harbour-steps-fall",
@@ -404,7 +421,7 @@
           "parameters": {
             "time": 1650,
             "label": "A shed burns at the allotments",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": {
               "name": "allotment-shed-fire",

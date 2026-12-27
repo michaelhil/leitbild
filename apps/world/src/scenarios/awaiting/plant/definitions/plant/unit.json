@@ -2,13 +2,12 @@
   "form": "definition/1",
   "name": "plant/unit",
   "means": "One unit of a pressurised water reactor plant with the code that works out its reactor, its loops, its turbine and its safety systems. Fictional: for understanding and planning, not for operating a plant.",
-  "engine": { "code": "plant", "moves": ["pwr/pwr"] },
+  "engine": { "code": "plant", "moves": ["pwr/pwr", "plant/reactor", "plant/steam", "plant/power", "plant/safety"] },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Unit" },
     "start": { "means": "The operating point it starts from, by its name in the plant's own files.", "sort": "text" },
     "cooling-water": { "means": "Where its cooling water comes from.", "sort": "text" }
   },
-  "variables": { "offsite-power": { "means": "Whether the grid gives it power.", "sort": "true or false" } },
   "actions": {
     "leak": {
       "means": "Open a leak in a pipe.",
@@ -18,5 +17,41 @@
       }
     }
   },
-  "contains": { "plant": { "of": "pwr/pwr" }, "bay": { "of": "grid/bay" } }
+  "contains": {
+    "plant": { "of": "pwr/pwr" },
+    "bay": { "of": "grid/bay" },
+    "reactor": { "of": "plant/reactor" },
+    "steam": { "of": "plant/steam" },
+    "power": { "of": "plant/power" },
+    "safety": { "of": "plant/safety" },
+    "log": {
+      "of": "tools/log",
+      "parameters": {
+        "of": [
+          "reactor.power",
+          "reactor.tripped",
+          "reactor.pressure",
+          "reactor.level",
+          "reactor.average-temperature",
+          "reactor.subcooling",
+          "steam.pressure",
+          "steam.lowest-level",
+          "steam.feedwater",
+          "steam.turbine-tripped",
+          "steam.electrical-power",
+          "power.from-the-grid",
+          "power.safety-bus-a",
+          "power.safety-bus-b",
+          "power.diesel-a",
+          "power.diesel-b",
+          "safety.safety-injection",
+          "safety.injected",
+          "safety.containment-pressure",
+          "safety.sump-level",
+          "safety.storage-tank-level"
+        ],
+        "every": 5
+      }
+    }
+  }
 }

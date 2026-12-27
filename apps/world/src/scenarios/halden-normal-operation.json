@@ -16,9 +16,8 @@
       ]
     }
   },
-  "visuals": { "map": { "opens": { "lon": 11.53, "lat": 59.18, "zoom": 9.5 } } },
   "contains": {
-    "desk": { "of": "people/desk" },
+    "desk": { "of": "people/desk", "parameters": { "opens": { "lon": 11.53, "lat": 59.18, "up": 75000 } } },
     "halden-1": {
       "of": "plant/unit",
       "at": { "lon": 11.47, "lat": 59.087 },
@@ -177,8 +176,25 @@
         }
       }
     },
-    "plants-log": { "of": "tools/log", "parameters": { "of": ["halden-1", "halden-2", "halden-3", "halden-4"], "every": 1 } },
-    "grid-log": { "of": "tools/log", "parameters": { "of": ["halden-four-unit"], "every": 2 } },
-    "weather-log": { "of": "tools/log", "parameters": { "of": ["weather-probe-halden-complex"], "every": 5 } }
+    "weather-log": {
+      "of": "tools/log",
+      "parameters": {
+        "of": [
+          "weather-probe-halden-complex.air-temperature",
+          "weather-probe-halden-complex.humidity",
+          "weather-probe-halden-complex.wind",
+          "weather-probe-halden-complex.wind-from",
+          "weather-probe-halden-complex.visibility",
+          "weather-probe-halden-complex.clouds",
+          "weather-probe-halden-complex.rain",
+          "weather-probe-halden-complex.ground-temperature",
+          "weather-probe-halden-complex.wetness",
+          "weather-probe-halden-complex.standing-water",
+          "weather-probe-halden-complex.snow",
+          "weather-probe-halden-complex.ice"
+        ],
+        "every": 5
+      }
+    }
   }
 }

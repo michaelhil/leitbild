@@ -16,13 +16,26 @@
       ]
     }
   },
-  "visuals": { "map": { "opens": { "lon": 13.9, "lat": 66.45, "zoom": 8 } } },
   "contains": {
-    "desk": { "of": "people/desk" },
-    "norway": {
-      "of": "grid/norway",
-      "at": { "lon": 15.5, "lat": 64.7 },
-      "parameters": { "label": "Norway transmission grid", "start": "norway.winter-weekday-peak", "automation": "frequency.nordic-2025" }
+    "desk": {
+      "of": "people/desk",
+      "parameters": { "opens": { "lon": 13.9, "lat": 66.45, "up": 160000 } },
+      "role": { "sees": ["exercise", "guide/card", "moments/card"], "requests": ["exercise", "guide/card", "moments/card"], "changes": ["exercise"] }
+    },
+    "instructor": {
+      "of": "people/desk",
+      "parameters": { "label": "Whoever leads the exercise", "opens": { "lon": 13.9, "lat": 66.45, "up": 160000 } },
+      "role": { "for": ["person"] }
+    },
+    "exercise": {
+      "of": "tools/scenario",
+      "contains": {
+        "norway": {
+          "of": "grid/norway",
+          "at": { "lon": 15.5, "lat": 64.7 },
+          "parameters": { "label": "Norway transmission grid", "start": "norway.winter-weekday-peak", "automation": "frequency.nordic-2025" }
+        }
+      }
     },
     "engine-desk": { "of": "tools/desk" },
     "moments": {
@@ -34,7 +47,7 @@
           "parameters": {
             "time": 0,
             "label": "Sjona tie left closed after switching",
-            "component": "../norway",
+            "component": "../exercise/norway",
             "action": "close branch",
             "with": { "branch": "branch:osm-0fb54dfbafcab6d8" }
           }
@@ -44,11 +57,11 @@
           "parameters": {
             "time": 600,
             "label": "Svartisen – Rana 420 kV trips",
-            "component": "../norway",
+            "component": "../exercise/norway",
             "action": "open branch",
             "with": { "branch": "branch:osm-ac345cb49df196e1" },
             "say": "Inspect the contingency outcome. The scheduled Svartisen – Rana trip has been attempted. Compare actual topology, affected load, branch trips and observation times in the original and remedied sessions. The default model predicts a different cascade when Smibelg – Sjona is open; verify the result and any partial cue failure rather than assuming that prediction occurred.",
-            "show": ["../norway"]
+            "show": ["../exercise/norway"]
           }
         },
         "corridor-security-briefing": {
@@ -57,7 +70,7 @@
             "time": 0,
             "label": "Compare a contingency at +10 minutes",
             "say": "A corridor contingency is scheduled at ten minutes. Use Guide to compare two futures. Copy this session and verify the distinct identity before changing it. In the copy, use the Grid operations panel to inspect a remedy such as opening Smibelg – Sjona. If you closed the panel, reopen it under Tools in the left sidebar (in a narrow window, press Menu first). Review and confirm the actual operation. Advance both sessions to the same exact simulation time for comparison.",
-            "show": ["../norway"]
+            "show": ["../exercise/norway"]
           }
         }
       }
@@ -125,7 +138,6 @@
           }
         }
       }
-    },
-    "grid-log": { "of": "tools/log", "parameters": { "of": ["norway"], "every": 2 } }
+    }
   }
 }

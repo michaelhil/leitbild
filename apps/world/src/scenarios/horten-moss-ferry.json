@@ -16,9 +16,8 @@
       ]
     }
   },
-  "visuals": { "map": { "opens": { "lon": 10.571, "lat": 59.415, "zoom": 11 } } },
   "contains": {
-    "desk": { "of": "sea/desk" },
+    "desk": { "of": "sea/desk", "parameters": { "opens": { "lon": 10.571, "lat": 59.415, "up": 26000 } } },
     "ferry": {
       "of": "sea/car-ferry",
       "parameters": {

@@ -1,53 +1,16 @@
 import { expect, test } from 'bun:test'
 import { type Data, type Named, checkDefinition, readOf } from '@leitbild/scenario'
-import { begin, carriesOut, onDisk, start } from '../test-region.ts'
+import { type Said, begin, carriesOut, define, onDisk, start } from '../test-region.ts'
 import { engine as guide } from './engine.ts'
-import { type Said, lessons } from './test/lessons.ts'
 
 const step = (parameters: Said, contains: Said = {}): Said => ({ of: 'tools/guide/step', parameters, contains })
 const requests = (parameters: Said): Said => ({ of: 'tools/guide/request', parameters })
 const guideOf = (contains: Said): Said => ({ guide: { of: 'tools/guide', parameters: { role: 'desk', leads: 'learner' }, contains } })
 const part = { of: 'try/part' }
 
-test('every definition of the three folders, and every lesson, is as the form says', () => {
-  for (const one of [...onDisk, ...lessons]) expect(checkDefinition(one).faults ?? []).toEqual([])
-  expect(lessons.flatMap(one => Object.keys(one.contains as object)).length).toBe(77)
-})
-
-// What happens beside the guide, as today's scenarios say it, and what whoever is led requests.
-const happens: { readonly [lesson: string]: Said } = {
-  'lesson/offsite power': { fault: { of: 'tools/moment', parameters: { time: 120, component: '../unit-1', action: 'open' } } },
-  'lesson/frequency': { trip: { of: 'tools/moment', parameters: { time: 120, component: '../grid', action: 'trip' } } },
-}
-const does: { readonly [step: string]: readonly [string, string] } = { restore: ['/unit-1', 'close'], arrival: ['/truck-3', 'arrive'] }
-
-test.each(lessons.filter(one => one.name !== 'lesson/border').map(one => [one.name as string]))('%s runs from its first step to its end', async name => {
-  const own = lessons.find(one => one.name === name)!, base = lessons.find(one => one.name === own.of)
-  const steps = Object.entries({ ...(base?.contains as object), ...(own.contains as object) } as { [name: string]: { parameters: Named<Data> } })
-    .sort((a, b) => (a[1].parameters.number as number) - (b[1].parameters.number as number))
-  const named = [...new Set([...JSON.stringify([own, base]).matchAll(/"\.\.\/([a-z0-9 -]+)/g)].map(found => found[1]!).filter(one => one !== 'assistant'))]
-  const { session, at, look, act } = await start({
-    ...Object.fromEntries(named.map(one => [one, part])), guide: { of: name, parameters: { role: 'desk', leads: 'learner' } },
-    moments: { of: 'tools/moments', parameters: { role: 'desk' }, contains: happens[name] ?? {} },
-  }, { more: lessons })
-  expect((await look('/')).faults).toBeUndefined()
-  const went: string[] = []
-  for (let i = 0; i < 700; i++) {
-    const card = await at('/guide/card')
-    if (card.ended === true) break
-    if (card.step !== went.at(-1)) {
-      went.push(card.step as string)
-      const said = steps.find(([one]) => one === card.step)![1].parameters, by = does[card.step as string]
-      expect(card).toMatchObject({ label: said.label!, show: ((said.show ?? []) as string[]).map(one => one.replace('..', '')) })
-      if (said.request !== undefined) expect(await session.request('ai ada', { from: '/assistant', component: '/talk', action: 'say', with: { words: 'Here it is.' } })).toMatchObject({ done: true })
-      if (by !== undefined) expect(await act(...by)).toMatchObject({ done: true })
-    }
-    if (card['left by go on'] === true) expect(await act('/guide/card', 'go on')).toMatchObject({ done: true })
-    else await session.pass(1)
-  }
-  expect(went).toEqual(steps.map(([one]) => one))
-  expect(await at('/guide/card')).toMatchObject({ ended: true, step: '' })
-  for (const [one, { parameters }] of steps) if (parameters.time !== undefined) expect((await at(`/guide/${one}`))['over at']).toBe(parameters.time)
+// That every guide of the prepared scenarios runs from its first step to its end is tested beside them (scenarios/scenarios.test.ts).
+test('every definition of the three folders is as the form says', () => {
+  for (const one of onDisk) expect(checkDefinition(one).faults ?? []).toEqual([])
 })
 
 test('shown, the guide requests by itself what the step names; tried, whoever is led does', async () => {
@@ -141,12 +104,12 @@ test('started again on its variables at any time, a guide goes on exactly where 
 
 const kept = 'agent/one/in the middle', keeps = await carriesOut('keep', { as: kept, means: 'A lesson in the middle.' })
 test.skipIf(!keeps)('kept in the middle and started from that, a guide and its moments go on as the session that went on (skipped until a session carries out keep)', async () => {
-  const lesson = lessons.find(one => one.name === 'lesson/offsite power')!, first = lessons.map(one => one.name === lesson.name ? {
-    ...lesson, contains: { 'fault time': step({ number: 1, time: 6 }), loss: step({ number: 2, until: '../unit-1.powered', 'is true': false, for: 4 }), last: step({ number: 3, time: 15 }) } } : one)
+  const lesson = define('try/lesson', 'A lesson of three steps.', { of: 'tools/guide', contains: {
+    'fault time': step({ number: 1, time: 6 }), loss: step({ number: 2, until: '../unit-1.powered', 'is true': false, for: 4 }), last: step({ number: 3, time: 15 }) } })
   const went = await start({
     'unit-1': part, guide: { of: lesson.name, parameters: { role: 'desk', leads: 'learner' } },
     moments: { of: 'tools/moments', parameters: { role: 'desk' }, contains: { fault: { of: 'tools/moment', parameters: { time: 7, component: '../unit-1', action: 'open' } }, say: { of: 'tools/moment', parameters: { time: 12, say: 'It is late.' } } } },
-  }, { more: first })
+  }, { more: [lesson] })
   await went.session.pass(9)
   expect(await went.act('/', 'keep', { as: kept, means: 'A lesson in the middle.' })).toMatchObject({ done: true })
   const again = await begin(went.definitions, kept), names = ['/unit-1', '/guide', '/guide/card', '/guide/loss', '/guide/last', '/moments/fault', '/moments/say']

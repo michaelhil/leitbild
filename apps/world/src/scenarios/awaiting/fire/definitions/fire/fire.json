@@ -11,5 +11,13 @@
     },
     "burning-for": { "means": "How long it has burnt already, unseen and unfought, when it is lit.", "unit": "s", "is": 0 },
     "hydrant": { "means": "What a hydrant at the place gives. Not set: there is none.", "sort": "number", "unit": "l/min" }
+  },
+  "variables": {
+    "heat": { "means": "Heat it gives off now.", "sort": "number", "unit": "kW" },
+    "burnt": { "means": "Energy that has burnt.", "sort": "number", "unit": "kJ" },
+    "area": { "means": "Surface it has taken, wetted or not.", "sort": "number", "unit": "m2" },
+    "water-flowing": { "means": "Water that reaches it.", "sort": "number", "unit": "l/min" },
+    "water-left": { "means": "Water left in the units that fight it.", "sort": "number", "unit": "l" },
+    "stage": { "means": "How far it has come.", "sort": "text", "one of": ["growing", "falling", "held", "flared", "out", "burnt out"] }
   }
 }

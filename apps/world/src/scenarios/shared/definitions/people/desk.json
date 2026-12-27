@@ -2,6 +2,13 @@
   "form": "definition/1",
   "name": "people/desk",
   "means": "A desk of an agent that takes part. From it everything around it is seen, requested of and changed, unless the scenario says less.",
-  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Desk" } },
-  "role": { "for": ["person", "ai"], "sees": ["."], "requests": ["."], "changes": ["."] }
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Desk" },
+    "opens": {
+      "means": "How a map or a 3D view opens from here: \"lon\", \"lat\" and \"up\", the height in metres it is seen from. Not set: the view decides.",
+      "sort": "data"
+    }
+  },
+  "role": { "for": ["person", "ai"], "sees": ["."], "requests": ["."], "changes": ["."] },
+  "visuals": { "map": { "shows": { "opens": "opens" } }, "3d": { "shows": { "opens": "opens" } } }
 }

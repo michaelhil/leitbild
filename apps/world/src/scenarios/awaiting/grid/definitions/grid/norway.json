@@ -2,8 +2,7 @@
   "form": "definition/1",
   "name": "grid/norway",
   "means": "The Norwegian transmission grid with the code that works out its power flow, its frequency and its automatic controls.",
-  "engine": { "code": "grid", "moves": ["grid/norway-transmission-grid"] },
-  "variables": { "frequency": { "means": "Frequency of its largest island by load.", "sort": "number", "unit": "Hz" } },
+  "engine": { "code": "grid", "moves": ["grid/norway-transmission-grid", "grid/balance"] },
   "actions": {
     "trip generator": {
       "means": "Take a generating unit off the grid at once.",
@@ -17,5 +16,25 @@
     "start": { "means": "The operating point it starts from, by its name in the grid's own files.", "sort": "text" },
     "automation": { "means": "The automatic controls that act on it, by their name in the grid's own files.", "sort": "text" }
   },
-  "contains": { "network": { "of": "grid/norway-transmission-grid" } }
+  "contains": {
+    "network": { "of": "grid/norway-transmission-grid" },
+    "balance": { "of": "grid/balance" },
+    "log": {
+      "of": "tools/log",
+      "parameters": {
+        "of": [
+          "balance.frequency",
+          "balance.lowest-frequency",
+          "balance.generation",
+          "balance.demand",
+          "balance.not-served",
+          "balance.reserve",
+          "balance.highest-loading",
+          "balance.islands",
+          "balance.alarms"
+        ],
+        "every": 2
+      }
+    }
+  }
 }

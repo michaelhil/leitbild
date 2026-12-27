@@ -16,51 +16,64 @@
       ]
     }
   },
-  "visuals": { "map": { "opens": { "lon": 11.53, "lat": 59.18, "zoom": 9.5 } } },
   "contains": {
-    "desk": { "of": "people/desk" },
-    "halden-1": {
-      "of": "plant/unit",
-      "at": { "lon": 11.47, "lat": 59.087 },
-      "parameters": { "label": "Halden Unit 1", "start": "pwr.full-power", "cooling-water": "Iddefjorden" },
+    "desk": {
+      "of": "people/desk",
+      "parameters": { "opens": { "lon": 11.53, "lat": 59.18, "up": 75000 } },
+      "role": { "sees": ["exercise", "guide/card", "moments/card"], "requests": ["exercise", "guide/card", "moments/card"], "changes": ["exercise"] }
+    },
+    "instructor": {
+      "of": "people/desk",
+      "parameters": { "label": "Whoever leads the exercise", "opens": { "lon": 11.53, "lat": 59.18, "up": 75000 } },
+      "role": { "for": ["person"] }
+    },
+    "exercise": {
+      "of": "tools/scenario",
       "contains": {
-        "bay": { "connected": ["../halden-four-unit/unit-1"] },
-        "buildings": { "of": "pwr/pwr-full-unit", "parameters": { "label": "Halden Unit 1 full plant" } }
+        "halden-1": {
+          "of": "plant/unit",
+          "at": { "lon": 11.47, "lat": 59.087 },
+          "parameters": { "label": "Halden Unit 1", "start": "pwr.full-power", "cooling-water": "Iddefjorden" },
+          "contains": {
+            "bay": { "connected": ["../halden-four-unit/unit-1"] },
+            "buildings": { "of": "pwr/pwr-full-unit", "parameters": { "label": "Halden Unit 1 full plant" } }
+          }
+        },
+        "halden-2": {
+          "of": "plant/unit",
+          "at": { "lon": 11.477, "lat": 59.085 },
+          "parameters": { "label": "Halden Unit 2", "start": "pwr.full-power", "cooling-water": "Iddefjorden" },
+          "contains": {
+            "bay": { "connected": ["../halden-four-unit/unit-2"] },
+            "buildings": { "of": "pwr/pwr-full-unit", "parameters": { "label": "Halden Unit 2 full plant" } }
+          }
+        },
+        "halden-3": {
+          "of": "plant/unit",
+          "at": { "lon": 11.484, "lat": 59.083 },
+          "parameters": { "label": "Halden Unit 3", "start": "pwr.full-power", "cooling-water": "Iddefjorden" },
+          "contains": {
+            "bay": { "connected": ["../halden-four-unit/unit-3"] },
+            "buildings": { "of": "pwr/pwr-full-unit", "parameters": { "label": "Halden Unit 3 full plant" } }
+          }
+        },
+        "halden-4": {
+          "of": "plant/unit",
+          "at": { "lon": 11.491, "lat": 59.081 },
+          "parameters": { "label": "Halden Unit 4", "start": "pwr.full-power", "cooling-water": "Iddefjorden" },
+          "contains": {
+            "bay": { "connected": ["../halden-four-unit/unit-4"] },
+            "buildings": { "of": "pwr/pwr-full-unit", "parameters": { "label": "Halden Unit 4 full plant" } }
+          }
+        },
+        "halden-four-unit": {
+          "of": "grid/halden",
+          "at": { "lon": 11.48, "lat": 59.08 },
+          "parameters": { "label": "Norway grid · Halden connection", "start": "norway.summer-night-low", "automation": "frequency.nordic-2025" }
+        },
+        "halden-campus": { "of": "pwr/pwr-campus", "parameters": { "label": "Halden shared campus and switchyard" } }
       }
     },
-    "halden-2": {
-      "of": "plant/unit",
-      "at": { "lon": 11.477, "lat": 59.085 },
-      "parameters": { "label": "Halden Unit 2", "start": "pwr.full-power", "cooling-water": "Iddefjorden" },
-      "contains": {
-        "bay": { "connected": ["../halden-four-unit/unit-2"] },
-        "buildings": { "of": "pwr/pwr-full-unit", "parameters": { "label": "Halden Unit 2 full plant" } }
-      }
-    },
-    "halden-3": {
-      "of": "plant/unit",
-      "at": { "lon": 11.484, "lat": 59.083 },
-      "parameters": { "label": "Halden Unit 3", "start": "pwr.full-power", "cooling-water": "Iddefjorden" },
-      "contains": {
-        "bay": { "connected": ["../halden-four-unit/unit-3"] },
-        "buildings": { "of": "pwr/pwr-full-unit", "parameters": { "label": "Halden Unit 3 full plant" } }
-      }
-    },
-    "halden-4": {
-      "of": "plant/unit",
-      "at": { "lon": 11.491, "lat": 59.081 },
-      "parameters": { "label": "Halden Unit 4", "start": "pwr.full-power", "cooling-water": "Iddefjorden" },
-      "contains": {
-        "bay": { "connected": ["../halden-four-unit/unit-4"] },
-        "buildings": { "of": "pwr/pwr-full-unit", "parameters": { "label": "Halden Unit 4 full plant" } }
-      }
-    },
-    "halden-four-unit": {
-      "of": "grid/halden",
-      "at": { "lon": 11.48, "lat": 59.08 },
-      "parameters": { "label": "Norway grid · Halden connection", "start": "norway.summer-night-low", "automation": "frequency.nordic-2025" }
-    },
-    "halden-campus": { "of": "pwr/pwr-campus", "parameters": { "label": "Halden shared campus and switchyard" } },
     "engine-desk": { "of": "tools/desk" },
     "moments": {
       "of": "tools/moments",
@@ -71,11 +84,11 @@
           "parameters": {
             "time": 120,
             "label": "Busbar fault isolates the Halden switchyard",
-            "component": "../halden-four-unit",
+            "component": "../exercise/halden-four-unit",
             "action": "open branch",
             "with": { "branch": "branch:curated-halden-pwr-hasle-1" },
             "say": "Inspect the switchyard fault outcome. The scheduled switchyard fault cue was attempted. Inspect circuit positions, each unit’s indications and the grid frequency before drawing conclusions. Check the cue notice for incomplete or uncertain actions. In the Grid operations panel, open Assets to inspect Hasle circuit 1 and its switching controls. If you closed the panel, reopen it under Tools in the left sidebar (in a narrow window, press Menu first). The Assistant can help explain observed changes.",
-            "show": ["../halden-four-unit", "../halden-1", "../halden-2", "../halden-3", "../halden-4"]
+            "show": ["../exercise/halden-four-unit", "../exercise/halden-1", "../exercise/halden-2", "../exercise/halden-3", "../exercise/halden-4"]
           }
         },
         "switchyard-busbar-fault 2": {
@@ -83,7 +96,7 @@
           "parameters": {
             "time": 120,
             "label": "Busbar fault isolates the Halden switchyard",
-            "component": "../halden-four-unit",
+            "component": "../exercise/halden-four-unit",
             "action": "open branch",
             "with": { "branch": "branch:curated-halden-pwr-hasle-2" }
           }
@@ -93,7 +106,7 @@
           "parameters": {
             "time": 120,
             "label": "Busbar fault isolates the Halden switchyard",
-            "component": "../halden-four-unit",
+            "component": "../exercise/halden-four-unit",
             "action": "open branch",
             "with": { "branch": "branch:curated-halden-pwr-hasle-3" }
           }
@@ -103,7 +116,7 @@
           "parameters": {
             "time": 120,
             "label": "Busbar fault isolates the Halden switchyard",
-            "component": "../halden-four-unit",
+            "component": "../exercise/halden-four-unit",
             "action": "open branch",
             "with": { "branch": "branch:curated-halden-pwr-tegneby-1" }
           }
@@ -113,7 +126,7 @@
           "parameters": {
             "time": 120,
             "label": "Busbar fault isolates the Halden switchyard",
-            "component": "../halden-four-unit",
+            "component": "../exercise/halden-four-unit",
             "action": "open branch",
             "with": { "branch": "branch:curated-halden-pwr-tegneby-2" }
           }
@@ -123,7 +136,7 @@
           "parameters": {
             "time": 120,
             "label": "Busbar fault isolates the Halden switchyard",
-            "component": "../halden-four-unit",
+            "component": "../exercise/halden-four-unit",
             "action": "open branch",
             "with": { "branch": "branch:curated-halden-pwr-tegneby-3" }
           }
@@ -134,7 +147,7 @@
             "time": 0,
             "label": "A fault is scheduled at +2 minutes",
             "say": "A switchyard fault is scheduled in two minutes. Follow the grid frequency in the Grid operations panel. If you closed the panel, reopen it under Tools in the left sidebar (in a narrow window, press Menu first). To jump ahead, press Advance… next to the clock and choose +2 min. You can close this briefing with × and read it again from Guide.",
-            "show": ["../halden-four-unit", "../halden-1", "../halden-2", "../halden-3", "../halden-4"]
+            "show": ["../exercise/halden-four-unit", "../exercise/halden-1", "../exercise/halden-2", "../exercise/halden-3", "../exercise/halden-4"]
           }
         }
       }
@@ -149,7 +162,7 @@
             "number": 1,
             "label": "Find Unit 1",
             "say": "Find Halden Unit 1. Use the Home and Fit buttons at the lower right of the map to frame it. Layers and panels are switched in the left sidebar (in a narrow window, press Menu first). The clock is controlled separately from this guide.",
-            "show": ["../halden-1"]
+            "show": ["../exercise/halden-1"]
           }
         },
         "display": {
@@ -158,7 +171,7 @@
             "number": 2,
             "label": "Open the unit display",
             "say": "Open the model-backed Unit 1 display. Read the current simulation time and one lead indication. An opened display is a presentation result; it does not prove you have read the values.",
-            "show": ["../halden-1"]
+            "show": ["../exercise/halden-1"]
           }
         },
         "sitrep": {
@@ -193,8 +206,8 @@
             "number": 6,
             "label": "Check the actual loss",
             "say": "Read Unit 1 offsite-grid energisation and the grid alarms. This gate checks the current model indication is false; it does not infer that every circuit action or every turbine trip completed. If a cue is partial or evidence is unavailable, inspect it and Skip explicitly.",
-            "show": ["../halden-1"],
-            "until": "../halden-1.offsite-power",
+            "show": ["../exercise/halden-1"],
+            "until": "../exercise/halden-1/power.from-the-grid",
             "is true": false
           }
         },
@@ -204,7 +217,7 @@
             "number": 7,
             "label": "Restore one path and verify",
             "say": "In Grid operations inspect a Hasle circuit, close one circuit onto the dead switchyard using its supported control, and advance a small interval if needed. Check current energisation and station-service import; a closed breaker alone is not proof. This gate observes Unit 1 offsite energisation true. Finish the remaining circuits only after inspecting each synchro-check result.",
-            "until": "../halden-1.offsite-power",
+            "until": "../exercise/halden-1/power.from-the-grid",
             "is true": true
           }
         },
@@ -225,8 +238,6 @@
           }
         }
       }
-    },
-    "plants-log": { "of": "tools/log", "parameters": { "of": ["halden-1", "halden-2", "halden-3", "halden-4"], "every": 1 } },
-    "grid-log": { "of": "tools/log", "parameters": { "of": ["halden-four-unit"], "every": 2 } }
+    }
   }
 }

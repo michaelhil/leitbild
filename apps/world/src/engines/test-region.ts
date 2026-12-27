@@ -2,10 +2,10 @@
 // that moves them, and the definitions as they lie on disk.
 import { type Data, type Definitions, type EngineCode, type Named, definitionsInMemory, startSession } from '@leitbild/scenario'
 import { engine as guide } from './guide/engine.ts'
-import type { Said } from './guide/test/lessons.ts'
 import { engine as log } from './log/engine.ts'
 import { engine as moment } from './moment/engine.ts'
 
+export type Said = { readonly [name: string]: unknown }
 export const define = (name: string, means: string, more: Said): Said => ({ form: 'definition/1', name, means, ...more })
 const folder = Bun.fileURLToPath(new URL('.', import.meta.url))
 export const onDisk: readonly unknown[] = await Promise.all([...new Bun.Glob('{log,moment,guide}/definitions/*.json').scanSync({ cwd: folder })].sort().map(file => Bun.file(`${folder}${file}`).json()))

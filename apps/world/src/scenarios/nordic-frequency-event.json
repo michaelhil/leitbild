@@ -16,13 +16,26 @@
       ]
     }
   },
-  "visuals": { "map": { "opens": { "lon": 8.2, "lat": 60.4, "zoom": 6 } } },
   "contains": {
-    "desk": { "of": "people/desk" },
-    "norway": {
-      "of": "grid/norway",
-      "at": { "lon": 15.5, "lat": 64.7 },
-      "parameters": { "label": "Norway transmission grid", "start": "norway.winter-weekday-peak", "automation": "frequency.nordic-2025" }
+    "desk": {
+      "of": "people/desk",
+      "parameters": { "opens": { "lon": 8.2, "lat": 60.4, "up": 820000 } },
+      "role": { "sees": ["exercise", "guide/card", "moments/card"], "requests": ["exercise", "guide/card", "moments/card"], "changes": ["exercise"] }
+    },
+    "instructor": {
+      "of": "people/desk",
+      "parameters": { "label": "Whoever leads the exercise", "opens": { "lon": 8.2, "lat": 60.4, "up": 820000 } },
+      "role": { "for": ["person"] }
+    },
+    "exercise": {
+      "of": "tools/scenario",
+      "contains": {
+        "norway": {
+          "of": "grid/norway",
+          "at": { "lon": 15.5, "lat": 64.7 },
+          "parameters": { "label": "Norway transmission grid", "start": "norway.winter-weekday-peak", "automation": "frequency.nordic-2025" }
+        }
+      }
     },
     "engine-desk": { "of": "tools/desk" },
     "moments": {
@@ -34,11 +47,11 @@
           "parameters": {
             "time": 120,
             "label": "The largest hydropower station trips",
-            "component": "../norway",
+            "component": "../exercise/norway",
             "action": "trip generator",
             "with": { "generator": "generator:nve-hydro-222" },
             "say": "Inspect the generator-trip response. Inspect the actual state of the generator and cue outcome. Follow measured nadir and FCR-D, then aFRR and mFRR in the model. Check recovery, observation time and reserves remaining; the scheduled event does not establish that frequency reached 50 Hz.",
-            "show": ["../norway"]
+            "show": ["../exercise/norway"]
           }
         },
         "frequency-event-briefing": {
@@ -47,7 +60,7 @@
             "time": 0,
             "label": "Read the baseline before the scheduled trip",
             "say": "Winter peak before a unit trip. Use Guide or inspect the starting frequency, allocated reserves and generator state directly. The model schedules the trip of the largest hydropower station at +2 min. Pause the clock if you need time to inspect the starting conditions.",
-            "show": ["../norway"]
+            "show": ["../exercise/norway"]
           }
         }
       }
@@ -87,7 +100,7 @@
             "number": 4,
             "label": "Observe recovery",
             "say": "Continue in bounded intervals while reading aFRR, mFRR and residual reserves. This gate checks a fresh largest-load-island frequency of at least 49.9 Hz; it does not establish that every island or all reserves recovered.",
-            "until": "../norway.frequency",
+            "until": "../exercise/norway/balance.frequency",
             "at least": 49.9
           }
         },
@@ -108,7 +121,6 @@
           }
         }
       }
-    },
-    "grid-log": { "of": "tools/log", "parameters": { "of": ["norway"], "every": 2 } }
+    }
   }
 }

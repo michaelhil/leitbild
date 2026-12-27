@@ -5,7 +5,7 @@ import { definitions, scenario, start } from './definitions.ts'
 
 test('the scenario starts with no fault, nothing in it stands, and the ferry sails', async () => {
   const { session, answer, pass, variables } = await start()
-  expect(answer).toMatchObject({ done: true, seen: { name: '/', of: 'sea/horten-moss#1' } }); expect(answer).not.toHaveProperty('faults')
+  expect(answer).toMatchObject({ done: true, seen: { name: '/', of: 'horten-moss-ferry#1' } }); expect(answer).not.toHaveProperty('faults')
   expect(await session.look('person one', { from: '/desk', component: '/' })).not.toHaveProperty('faults')
   expect(await session.look('person one', { from: '/desk', component: '/ferry' })).toMatchObject({ seen: { 'moved by': '/sea', 'may be requested': ['sail', 'wait', 'steer', 'way back', 'leaves out'] } })
   expect(await variables()).toMatchObject({ does: 'lies', berth: 'Horten', 'leaves at': 120 })

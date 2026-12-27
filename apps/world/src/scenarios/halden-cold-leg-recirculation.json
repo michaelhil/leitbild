@@ -15,14 +15,27 @@
       ]
     }
   },
-  "visuals": { "map": { "opens": { "lon": 11.477, "lat": 59.085, "zoom": 16 } } },
   "contains": {
-    "desk": { "of": "people/desk" },
-    "halden-2": {
-      "of": "plant/unit",
-      "at": { "lon": 11.477, "lat": 59.085 },
-      "parameters": { "label": "Halden Unit 2", "start": "pwr.full-power", "cooling-water": "Iddefjorden" },
-      "contains": { "buildings": { "of": "pwr/pwr-full-unit", "parameters": { "label": "Halden Unit 2 full plant" } } }
+    "desk": {
+      "of": "people/desk",
+      "parameters": { "opens": { "lon": 11.477, "lat": 59.085, "up": 830 } },
+      "role": { "sees": ["exercise", "guide/card", "moments/card"], "requests": ["exercise", "guide/card", "moments/card"], "changes": ["exercise"] }
+    },
+    "instructor": {
+      "of": "people/desk",
+      "parameters": { "label": "Whoever leads the exercise", "opens": { "lon": 11.477, "lat": 59.085, "up": 830 } },
+      "role": { "for": ["person"] }
+    },
+    "exercise": {
+      "of": "tools/scenario",
+      "contains": {
+        "halden-2": {
+          "of": "plant/unit",
+          "at": { "lon": 11.477, "lat": 59.085 },
+          "parameters": { "label": "Halden Unit 2", "start": "pwr.full-power", "cooling-water": "Iddefjorden" },
+          "contains": { "buildings": { "of": "pwr/pwr-full-unit", "parameters": { "label": "Halden Unit 2 full plant" } } }
+        }
+      }
     },
     "engine-desk": { "of": "tools/desk" },
     "moments": {
@@ -31,7 +44,13 @@
       "contains": {
         "cold-leg-recirculation-primary-release": {
           "of": "tools/moment",
-          "parameters": { "time": 10, "label": "Primary boundary release", "component": "../halden-2", "action": "leak", "with": { "pipe": "rcp-a-to-core", "area": 0.5 } }
+          "parameters": {
+            "time": 10,
+            "label": "Primary boundary release",
+            "component": "../exercise/halden-2",
+            "action": "leak",
+            "with": { "pipe": "rcp-a-to-core", "area": 0.5 }
+          }
         },
         "cold-leg-recirculation-briefing": {
           "of": "tools/moment",
@@ -39,7 +58,7 @@
             "time": 0,
             "label": "Finite cold-leg recirculation exercise",
             "say": "Cold-leg recirculation. A primary release is scheduled at +10 s. Use Guide, inspect actual shutdown and sump inventory, then request ES-1.3 for Unit 2 if an Assistant provider is available. The procedure criteria must establish cooled RHR, same-train SI delivery and correct source transfer; an issued procedure or guide acknowledgement is not that evidence.",
-            "show": ["../halden-2"]
+            "show": ["../exercise/halden-2"]
           }
         }
       }
@@ -54,7 +73,7 @@
             "number": 1,
             "label": "Identify Unit 2",
             "say": "Locate the exact Unit 2 object and open its model-backed display. Read the starting state and current time before the scripted event.",
-            "show": ["../halden-2"]
+            "show": ["../exercise/halden-2"]
           }
         },
         "release-time": {
@@ -81,7 +100,7 @@
             "number": 4,
             "label": "Inspect achieved response",
             "say": "Verify the source transfer, cooled RHR path and same-train SI piggyback delivery using the procedure criteria. Do not replace those criteria with this guide.",
-            "show": ["../halden-2"]
+            "show": ["../exercise/halden-2"]
           }
         },
         "comparison": {
@@ -109,7 +128,6 @@
           }
         }
       }
-    },
-    "plants-log": { "of": "tools/log", "parameters": { "of": ["halden-2"], "every": 1 } }
+    }
   }
 }

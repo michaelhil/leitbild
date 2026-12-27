@@ -17,215 +17,228 @@
       ]
     }
   },
-  "visuals": { "map": { "opens": { "lon": 11.35, "lat": 59.121, "zoom": 12.6 } } },
   "contains": {
-    "desk": { "of": "people/desk" },
-    "horten-harbour": { "of": "dispatch/objective", "at": { "lon": 10.4893, "lat": 59.4102 }, "parameters": { "label": "Horten harbour" } },
-    "moss-harbour": { "of": "dispatch/objective", "at": { "lon": 10.6578, "lat": 59.429 }, "parameters": { "label": "Moss harbour" } },
-    "halden-harbour": { "of": "dispatch/objective", "at": { "lon": 11.3765, "lat": 59.1182 }, "parameters": { "label": "Halden harbour: staging area" } },
-    "halden-cable-works": { "of": "dispatch/objective", "at": { "lon": 11.3268, "lat": 59.1186 }, "parameters": { "label": "Halden cable works" } },
-    "halden-clinic": { "of": "dispatch/clinic", "at": { "lon": 11.384, "lat": 59.121 }, "parameters": { "label": "Halden emergency clinic (exercise)" } },
-    "moss-clinic": { "of": "dispatch/clinic", "at": { "lon": 10.668, "lat": 59.436 }, "parameters": { "label": "Moss emergency clinic (exercise)" } },
-    "halden-units": {
-      "of": "dispatch/group",
-      "parameters": { "label": "Halden", "category": "Emergency units" },
+    "desk": {
+      "of": "people/desk",
+      "parameters": { "opens": { "lon": 11.35, "lat": 59.121, "up": 8700 } },
+      "role": { "sees": ["exercise", "guide/card", "moments/card"], "requests": ["exercise", "guide/card", "moments/card"], "changes": ["exercise"] }
+    },
+    "instructor": {
+      "of": "people/desk",
+      "parameters": { "label": "Whoever leads the exercise", "opens": { "lon": 11.35, "lat": 59.121, "up": 8700 } },
+      "role": { "for": ["person"] }
+    },
+    "exercise": {
+      "of": "tools/scenario",
       "contains": {
-        "halden-engine-1": { "of": "ports-emergency/exercise-fire-engine", "at": { "lon": 11.395, "lat": 59.122 }, "parameters": { "label": "Halden engine 1" } },
-        "halden-engine-2": { "of": "ports-emergency/exercise-fire-engine", "at": { "lon": 11.395, "lat": 59.122 }, "parameters": { "label": "Halden engine 2" } },
-        "halden-engine-3": { "of": "ports-emergency/exercise-fire-engine", "at": { "lon": 11.395, "lat": 59.122 }, "parameters": { "label": "Halden engine 3" } },
-        "halden-ambulance-1": { "of": "ports-emergency/exercise-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "Halden ambulance 1" } },
-        "halden-ambulance-2": { "of": "ports-emergency/exercise-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "Halden ambulance 2" } },
-        "halden-ambulance-3": { "of": "ports-emergency/exercise-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "Halden ambulance 3" } },
-        "halden-patrol-1": { "of": "ports-emergency/exercise-patrol-car", "at": { "lon": 11.388, "lat": 59.124 }, "parameters": { "label": "Halden patrol 1" } }
+        "horten-harbour": { "of": "dispatch/objective", "at": { "lon": 10.4893, "lat": 59.4102 }, "parameters": { "label": "Horten harbour" } },
+        "moss-harbour": { "of": "dispatch/objective", "at": { "lon": 10.6578, "lat": 59.429 }, "parameters": { "label": "Moss harbour" } },
+        "halden-harbour": { "of": "dispatch/objective", "at": { "lon": 11.3765, "lat": 59.1182 }, "parameters": { "label": "Halden harbour: staging area" } },
+        "halden-cable-works": { "of": "dispatch/objective", "at": { "lon": 11.3268, "lat": 59.1186 }, "parameters": { "label": "Halden cable works" } },
+        "halden-clinic": { "of": "dispatch/clinic", "at": { "lon": 11.384, "lat": 59.121 }, "parameters": { "label": "Halden emergency clinic (exercise)" } },
+        "moss-clinic": { "of": "dispatch/clinic", "at": { "lon": 10.668, "lat": 59.436 }, "parameters": { "label": "Moss emergency clinic (exercise)" } },
+        "halden-units": {
+          "of": "dispatch/group",
+          "parameters": { "label": "Halden", "category": "Emergency units" },
+          "contains": {
+            "halden-engine-1": { "of": "ports-emergency/exercise-fire-engine", "at": { "lon": 11.395, "lat": 59.122 }, "parameters": { "label": "Halden engine 1" } },
+            "halden-engine-2": { "of": "ports-emergency/exercise-fire-engine", "at": { "lon": 11.395, "lat": 59.122 }, "parameters": { "label": "Halden engine 2" } },
+            "halden-engine-3": { "of": "ports-emergency/exercise-fire-engine", "at": { "lon": 11.395, "lat": 59.122 }, "parameters": { "label": "Halden engine 3" } },
+            "halden-ambulance-1": { "of": "ports-emergency/exercise-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "Halden ambulance 1" } },
+            "halden-ambulance-2": { "of": "ports-emergency/exercise-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "Halden ambulance 2" } },
+            "halden-ambulance-3": { "of": "ports-emergency/exercise-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "Halden ambulance 3" } },
+            "halden-patrol-1": { "of": "ports-emergency/exercise-patrol-car", "at": { "lon": 11.388, "lat": 59.124 }, "parameters": { "label": "Halden patrol 1" } }
+          }
+        },
+        "moss-units": {
+          "of": "dispatch/group",
+          "parameters": { "label": "Moss", "category": "Emergency units" },
+          "contains": {
+            "moss-engine-1": { "of": "ports-emergency/exercise-fire-engine", "at": { "lon": 10.675, "lat": 59.437 }, "parameters": { "label": "Moss engine 1" } },
+            "moss-ambulance-1": { "of": "ports-emergency/exercise-ambulance", "at": { "lon": 10.675, "lat": 59.437 }, "parameters": { "label": "Moss ambulance 1" } },
+            "moss-patrol-1": { "of": "ports-emergency/exercise-patrol-car", "at": { "lon": 10.675, "lat": 59.437 }, "parameters": { "label": "Moss patrol 1" } }
+          }
+        },
+        "horten-units": { "of": "dispatch/group", "parameters": { "label": "Horten, sent across", "category": "Emergency units" } },
+        "line": { "of": "rail/line", "parameters": { "label": "Sarpsborg to Halden", "line": "sarpsborg-halden" } },
+        "train-1107": {
+          "of": "rail/train",
+          "parameters": {
+            "label": "1107",
+            "direction": "down",
+            "on-the-way": { "past": "skjeberg" },
+            "timetable": { "list": [{ "station": "ingedal", "at": 300 }, { "station": "berg", "at": 450 }, { "station": "halden", "at": 690 }] }
+          }
+        },
+        "dispatch": {
+          "of": "dispatch/dispatch",
+          "parameters": {
+            "priorities": { "list": [{ "id": "p1", "label": "Emergency", "code": "P1" }, { "id": "p2", "label": "Urgent", "code": "P2" }] },
+            "loads": {
+              "acute": { "label": "Acute", "code": "A", "noun": { "one": "patient", "other": "patients" } },
+              "urgent": { "label": "Urgent", "code": "U", "noun": { "one": "patient", "other": "patients" } },
+              "routine": { "label": "Non-urgent", "code": "N", "noun": { "one": "patient", "other": "patients" } }
+            },
+            "place-sets": [
+              "horten-harbour/afloat",
+              "moss-harbour/afloat",
+              "moss-harbour/incident",
+              "halden-harbour/afloat",
+              "halden-cable-works/afloat",
+              "halden-cable-works/incident"
+            ]
+          }
+        },
+        "calls": { "of": "dispatch/calls" },
+        "roads": {
+          "of": "traffic/roads",
+          "parameters": { "level": "light", "area": { "lon": 10.6585, "lat": 59.4315, "radius": 900 } },
+          "contains": {
+            "ferry-car-1": {
+              "of": "traffic/trip",
+              "parameters": {
+                "label": "Car for the ferry",
+                "leave": 780,
+                "from": { "lon": 10.6655, "lat": 59.4345 },
+                "to": { "lon": 10.6536, "lat": 59.4319 },
+                "via": { "list": [{ "lon": 10.6535, "lat": 59.4323, "waits": 1500 }] }
+              }
+            },
+            "ferry-car-2": {
+              "of": "traffic/trip",
+              "parameters": {
+                "label": "Car for the ferry",
+                "leave": 792,
+                "from": { "lon": 10.6655, "lat": 59.4345 },
+                "to": { "lon": 10.6536, "lat": 59.4319 },
+                "via": { "list": [{ "lon": 10.6535, "lat": 59.4323, "waits": 1500 }] }
+              }
+            },
+            "ferry-car-3": {
+              "of": "traffic/trip",
+              "parameters": {
+                "label": "Car for the ferry",
+                "leave": 804,
+                "from": { "lon": 10.6655, "lat": 59.4345 },
+                "to": { "lon": 10.6536, "lat": 59.4319 },
+                "via": { "list": [{ "lon": 10.6535, "lat": 59.4323, "waits": 1500 }] }
+              }
+            },
+            "ferry-car-4": {
+              "of": "traffic/trip",
+              "parameters": {
+                "label": "Car for the ferry",
+                "leave": 816,
+                "from": { "lon": 10.6655, "lat": 59.4345 },
+                "to": { "lon": 10.6536, "lat": 59.4319 },
+                "via": { "list": [{ "lon": 10.6535, "lat": 59.4323, "waits": 1500 }] }
+              }
+            },
+            "ferry-car-5": {
+              "of": "traffic/trip",
+              "parameters": {
+                "label": "Car for the ferry",
+                "leave": 828,
+                "from": { "lon": 10.6655, "lat": 59.4345 },
+                "to": { "lon": 10.6536, "lat": 59.4319 },
+                "via": { "list": [{ "lon": 10.6535, "lat": 59.4323, "waits": 1500 }] }
+              }
+            },
+            "ferry-car-6": {
+              "of": "traffic/trip",
+              "parameters": {
+                "label": "Car for the ferry",
+                "leave": 840,
+                "from": { "lon": 10.6655, "lat": 59.4345 },
+                "to": { "lon": 10.6536, "lat": 59.4319 },
+                "via": { "list": [{ "lon": 10.6535, "lat": 59.4323, "waits": 1500 }] }
+              }
+            },
+            "ferry-car-7": {
+              "of": "traffic/trip",
+              "parameters": {
+                "label": "Car for the ferry",
+                "leave": 852,
+                "from": { "lon": 10.6655, "lat": 59.4345 },
+                "to": { "lon": 10.6536, "lat": 59.4319 },
+                "via": { "list": [{ "lon": 10.6535, "lat": 59.4323, "waits": 1500 }] }
+              }
+            },
+            "ferry-car-8": {
+              "of": "traffic/trip",
+              "parameters": {
+                "label": "Car for the ferry",
+                "leave": 864,
+                "from": { "lon": 10.6655, "lat": 59.4345 },
+                "to": { "lon": 10.6536, "lat": 59.4319 },
+                "via": { "list": [{ "lon": 10.6535, "lat": 59.4323, "waits": 1500 }] }
+              }
+            },
+            "ferry-car-9": {
+              "of": "traffic/trip",
+              "parameters": {
+                "label": "Car for the ferry",
+                "leave": 876,
+                "from": { "lon": 10.6655, "lat": 59.4345 },
+                "to": { "lon": 10.6536, "lat": 59.4319 },
+                "via": { "list": [{ "lon": 10.6535, "lat": 59.4323, "waits": 1500 }] }
+              }
+            },
+            "ferry-car-10": {
+              "of": "traffic/trip",
+              "parameters": {
+                "label": "Car for the ferry",
+                "leave": 888,
+                "from": { "lon": 10.6655, "lat": 59.4345 },
+                "to": { "lon": 10.6536, "lat": 59.4319 },
+                "via": { "list": [{ "lon": 10.6535, "lat": 59.4323, "waits": 1500 }] }
+              }
+            },
+            "ferry-car-11": {
+              "of": "traffic/trip",
+              "parameters": {
+                "label": "Car for the ferry",
+                "leave": 900,
+                "from": { "lon": 10.6655, "lat": 59.4345 },
+                "to": { "lon": 10.6536, "lat": 59.4319 },
+                "via": { "list": [{ "lon": 10.6535, "lat": 59.4323, "waits": 1500 }] }
+              }
+            },
+            "ferry-car-12": {
+              "of": "traffic/trip",
+              "parameters": {
+                "label": "Car for the ferry",
+                "leave": 912,
+                "from": { "lon": 10.6655, "lat": 59.4345 },
+                "to": { "lon": 10.6536, "lat": 59.4319 },
+                "via": { "list": [{ "lon": 10.6535, "lat": 59.4323, "waits": 1500 }] }
+              }
+            },
+            "ferry-car-13": {
+              "of": "traffic/trip",
+              "parameters": {
+                "label": "Car for the ferry",
+                "leave": 924,
+                "from": { "lon": 10.6655, "lat": 59.4345 },
+                "to": { "lon": 10.6536, "lat": 59.4319 },
+                "via": { "list": [{ "lon": 10.6535, "lat": 59.4323, "waits": 1500 }] }
+              }
+            },
+            "ferry-car-14": {
+              "of": "traffic/trip",
+              "parameters": {
+                "label": "Car for the ferry",
+                "leave": 936,
+                "from": { "lon": 10.6655, "lat": 59.4345 },
+                "to": { "lon": 10.6536, "lat": 59.4319 },
+                "via": { "list": [{ "lon": 10.6535, "lat": 59.4323, "waits": 1500 }] }
+              }
+            }
+          }
+        },
+        "fires": { "of": "fire/fires" }
       }
     },
-    "moss-units": {
-      "of": "dispatch/group",
-      "parameters": { "label": "Moss", "category": "Emergency units" },
-      "contains": {
-        "moss-engine-1": { "of": "ports-emergency/exercise-fire-engine", "at": { "lon": 10.675, "lat": 59.437 }, "parameters": { "label": "Moss engine 1" } },
-        "moss-ambulance-1": { "of": "ports-emergency/exercise-ambulance", "at": { "lon": 10.675, "lat": 59.437 }, "parameters": { "label": "Moss ambulance 1" } },
-        "moss-patrol-1": { "of": "ports-emergency/exercise-patrol-car", "at": { "lon": 10.675, "lat": 59.437 }, "parameters": { "label": "Moss patrol 1" } }
-      }
-    },
-    "horten-units": { "of": "dispatch/group", "parameters": { "label": "Horten, sent across", "category": "Emergency units" } },
-    "line": { "of": "rail/line", "parameters": { "label": "Sarpsborg to Halden", "line": "sarpsborg-halden" } },
-    "train-1107": {
-      "of": "rail/train",
-      "parameters": {
-        "label": "1107",
-        "direction": "down",
-        "on-the-way": { "past": "skjeberg" },
-        "timetable": { "list": [{ "station": "ingedal", "at": 300 }, { "station": "berg", "at": 450 }, { "station": "halden", "at": 690 }] }
-      }
-    },
-    "dispatch": {
-      "of": "dispatch/dispatch",
-      "parameters": {
-        "priorities": { "list": [{ "id": "p1", "label": "Emergency", "code": "P1" }, { "id": "p2", "label": "Urgent", "code": "P2" }] },
-        "loads": {
-          "acute": { "label": "Acute", "code": "A", "noun": { "one": "patient", "other": "patients" } },
-          "urgent": { "label": "Urgent", "code": "U", "noun": { "one": "patient", "other": "patients" } },
-          "routine": { "label": "Non-urgent", "code": "N", "noun": { "one": "patient", "other": "patients" } }
-        },
-        "place-sets": [
-          "horten-harbour/afloat",
-          "moss-harbour/afloat",
-          "moss-harbour/incident",
-          "halden-harbour/afloat",
-          "halden-cable-works/afloat",
-          "halden-cable-works/incident"
-        ]
-      }
-    },
-    "calls": { "of": "dispatch/calls" },
-    "roads": {
-      "of": "traffic/roads",
-      "parameters": { "level": "light", "area": { "lon": 10.6585, "lat": 59.4315, "radius": 900 } },
-      "contains": {
-        "ferry-car-1": {
-          "of": "traffic/trip",
-          "parameters": {
-            "label": "Car for the ferry",
-            "leave": 780,
-            "from": { "lon": 10.6655, "lat": 59.4345 },
-            "to": { "lon": 10.6536, "lat": 59.4319 },
-            "via": { "list": [{ "lon": 10.6535, "lat": 59.4323, "waits": 1500 }] }
-          }
-        },
-        "ferry-car-2": {
-          "of": "traffic/trip",
-          "parameters": {
-            "label": "Car for the ferry",
-            "leave": 792,
-            "from": { "lon": 10.6655, "lat": 59.4345 },
-            "to": { "lon": 10.6536, "lat": 59.4319 },
-            "via": { "list": [{ "lon": 10.6535, "lat": 59.4323, "waits": 1500 }] }
-          }
-        },
-        "ferry-car-3": {
-          "of": "traffic/trip",
-          "parameters": {
-            "label": "Car for the ferry",
-            "leave": 804,
-            "from": { "lon": 10.6655, "lat": 59.4345 },
-            "to": { "lon": 10.6536, "lat": 59.4319 },
-            "via": { "list": [{ "lon": 10.6535, "lat": 59.4323, "waits": 1500 }] }
-          }
-        },
-        "ferry-car-4": {
-          "of": "traffic/trip",
-          "parameters": {
-            "label": "Car for the ferry",
-            "leave": 816,
-            "from": { "lon": 10.6655, "lat": 59.4345 },
-            "to": { "lon": 10.6536, "lat": 59.4319 },
-            "via": { "list": [{ "lon": 10.6535, "lat": 59.4323, "waits": 1500 }] }
-          }
-        },
-        "ferry-car-5": {
-          "of": "traffic/trip",
-          "parameters": {
-            "label": "Car for the ferry",
-            "leave": 828,
-            "from": { "lon": 10.6655, "lat": 59.4345 },
-            "to": { "lon": 10.6536, "lat": 59.4319 },
-            "via": { "list": [{ "lon": 10.6535, "lat": 59.4323, "waits": 1500 }] }
-          }
-        },
-        "ferry-car-6": {
-          "of": "traffic/trip",
-          "parameters": {
-            "label": "Car for the ferry",
-            "leave": 840,
-            "from": { "lon": 10.6655, "lat": 59.4345 },
-            "to": { "lon": 10.6536, "lat": 59.4319 },
-            "via": { "list": [{ "lon": 10.6535, "lat": 59.4323, "waits": 1500 }] }
-          }
-        },
-        "ferry-car-7": {
-          "of": "traffic/trip",
-          "parameters": {
-            "label": "Car for the ferry",
-            "leave": 852,
-            "from": { "lon": 10.6655, "lat": 59.4345 },
-            "to": { "lon": 10.6536, "lat": 59.4319 },
-            "via": { "list": [{ "lon": 10.6535, "lat": 59.4323, "waits": 1500 }] }
-          }
-        },
-        "ferry-car-8": {
-          "of": "traffic/trip",
-          "parameters": {
-            "label": "Car for the ferry",
-            "leave": 864,
-            "from": { "lon": 10.6655, "lat": 59.4345 },
-            "to": { "lon": 10.6536, "lat": 59.4319 },
-            "via": { "list": [{ "lon": 10.6535, "lat": 59.4323, "waits": 1500 }] }
-          }
-        },
-        "ferry-car-9": {
-          "of": "traffic/trip",
-          "parameters": {
-            "label": "Car for the ferry",
-            "leave": 876,
-            "from": { "lon": 10.6655, "lat": 59.4345 },
-            "to": { "lon": 10.6536, "lat": 59.4319 },
-            "via": { "list": [{ "lon": 10.6535, "lat": 59.4323, "waits": 1500 }] }
-          }
-        },
-        "ferry-car-10": {
-          "of": "traffic/trip",
-          "parameters": {
-            "label": "Car for the ferry",
-            "leave": 888,
-            "from": { "lon": 10.6655, "lat": 59.4345 },
-            "to": { "lon": 10.6536, "lat": 59.4319 },
-            "via": { "list": [{ "lon": 10.6535, "lat": 59.4323, "waits": 1500 }] }
-          }
-        },
-        "ferry-car-11": {
-          "of": "traffic/trip",
-          "parameters": {
-            "label": "Car for the ferry",
-            "leave": 900,
-            "from": { "lon": 10.6655, "lat": 59.4345 },
-            "to": { "lon": 10.6536, "lat": 59.4319 },
-            "via": { "list": [{ "lon": 10.6535, "lat": 59.4323, "waits": 1500 }] }
-          }
-        },
-        "ferry-car-12": {
-          "of": "traffic/trip",
-          "parameters": {
-            "label": "Car for the ferry",
-            "leave": 912,
-            "from": { "lon": 10.6655, "lat": 59.4345 },
-            "to": { "lon": 10.6536, "lat": 59.4319 },
-            "via": { "list": [{ "lon": 10.6535, "lat": 59.4323, "waits": 1500 }] }
-          }
-        },
-        "ferry-car-13": {
-          "of": "traffic/trip",
-          "parameters": {
-            "label": "Car for the ferry",
-            "leave": 924,
-            "from": { "lon": 10.6655, "lat": 59.4345 },
-            "to": { "lon": 10.6536, "lat": 59.4319 },
-            "via": { "list": [{ "lon": 10.6535, "lat": 59.4323, "waits": 1500 }] }
-          }
-        },
-        "ferry-car-14": {
-          "of": "traffic/trip",
-          "parameters": {
-            "label": "Car for the ferry",
-            "leave": 936,
-            "from": { "lon": 10.6655, "lat": 59.4345 },
-            "to": { "lon": 10.6536, "lat": 59.4319 },
-            "via": { "list": [{ "lon": 10.6535, "lat": 59.4323, "waits": 1500 }] }
-          }
-        }
-      }
-    },
-    "fires": { "of": "fire/fires" },
     "engine-desk": { "of": "tools/desk" },
     "moments": {
       "of": "tools/moments",
@@ -236,7 +249,7 @@
           "parameters": {
             "time": 20,
             "label": "W-1 Halden cable works: fire in the main hall",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": {
               "name": "hall-fire",
@@ -251,7 +264,7 @@
           "parameters": {
             "time": 20,
             "label": "What burns there",
-            "component": "../fires",
+            "component": "../exercise/fires",
             "action": "take in",
             "with": {
               "name": "hall-fire",
@@ -266,7 +279,7 @@
           "parameters": {
             "time": 60,
             "label": "W-2 Smoke drifts over the railway",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": {
               "name": "smoke-to-railway",
@@ -281,7 +294,7 @@
           "parameters": {
             "time": 300,
             "label": "W-3 Halden cable works: casualties at the gate",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": {
               "name": "casualties",
@@ -296,7 +309,7 @@
           "parameters": {
             "time": 900,
             "label": "M-1 Moss harbour: a container falls on a lorry",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": {
               "name": "fallen-container",
@@ -311,7 +324,7 @@
           "parameters": {
             "time": 1020,
             "label": "M-2 Moss harbour: the ferry queue fills the junction",
-            "component": "../calls",
+            "component": "../exercise/calls",
             "action": "take in",
             "with": {
               "name": "ferry-queue",
@@ -326,7 +339,7 @@
           "parameters": {
             "time": 1800,
             "label": "Help from Horten lands at Moss",
-            "component": "../horten-units",
+            "component": "../exercise/horten-units",
             "action": "take in",
             "with": {
               "name": "horten-engine-1",
@@ -341,7 +354,7 @@
           "parameters": {
             "time": 1800,
             "label": "Help from Horten lands at Moss",
-            "component": "../horten-units",
+            "component": "../exercise/horten-units",
             "action": "take in",
             "with": {
               "name": "horten-ambulance-1",

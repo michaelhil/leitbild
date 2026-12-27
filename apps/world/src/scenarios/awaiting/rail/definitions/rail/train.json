@@ -53,5 +53,10 @@
       "sort": "data"
     }
   },
+  "variables": {
+    "speed": { "means": "How fast it goes.", "sort": "number", "unit": "km/h" },
+    "handle": { "means": "Where the handle stands: above 0 it pulls, below 0 it brakes.", "sort": "number" },
+    "brake": { "means": "How far the brakes hold.", "sort": "number", "unit": "1", "limits": [0, 1] }
+  },
   "contains": { "cab": { "of": "rail/cab" } }
 }

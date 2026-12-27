@@ -1,6 +1,5 @@
 import { expect, test } from 'bun:test'
-import { carriesOut, define, start } from '../test-region.ts'
-import type { Said } from '../guide/test/lessons.ts'
+import { type Said, carriesOut, define, start } from '../test-region.ts'
 
 const part = { of: 'try/part' }
 const at = (time: number, more: Said): Said => ({ of: 'tools/moment', parameters: { time, ...more } })

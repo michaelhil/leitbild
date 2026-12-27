@@ -519,10 +519,10 @@
     }
   },
   "variables": {
-    "knots": { "means": "Speed through the water, in kn", "sort": "number" },
+    "knots": { "means": "Speed through the water", "sort": "number", "unit": "kn" },
     "heading": { "means": "Heading", "sort": "number", "unit": "deg" },
     "course": { "means": "Ordered course", "sort": "number", "unit": "deg" },
-    "ordered": { "means": "Ordered speed, in kn", "sort": "number" },
+    "ordered": { "means": "Ordered speed", "sort": "number", "unit": "kn" },
     "swing": { "means": "Rate of turn, to starboard, in °/min", "sort": "number" },
     "helm": { "means": "Helm, to starboard", "sort": "number", "unit": "%" },
     "thrust": { "means": "Thrust of the engine, ahead", "sort": "number", "unit": "%" },

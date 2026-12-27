@@ -15,9 +15,8 @@
       ]
     }
   },
-  "visuals": { "map": { "opens": { "lon": 13, "lat": 64.5, "zoom": 4 } } },
   "contains": {
-    "desk": { "of": "people/desk" },
+    "desk": { "of": "people/desk", "parameters": { "opens": { "lon": 13, "lat": 64.5, "up": 2800000 } } },
     "cameras": {
       "of": "monitor/feed",
       "parameters": { "label": "Road cameras", "adapter": "vegvesen", "dataset": "cameras", "interval": 300, "retention": 1, "attribution": "Statens vegvesen" }

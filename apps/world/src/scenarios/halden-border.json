@@ -16,35 +16,34 @@
       ]
     }
   },
-  "visuals": { "map": { "opens": { "lon": 11.4345, "lat": 59.135, "zoom": 11.4 } } },
   "contains": {
-    "controller": { "of": "people/desk", "parameters": { "label": "Controller" }, "role": { "for": ["person"] } },
+    "controller": { "of": "people/desk", "parameters": { "label": "Controller", "opens": { "lon": 11.4345, "lat": 59.135, "up": 20000 } }, "role": { "for": ["person"] } },
     "blue-one-person": {
       "of": "people/desk",
-      "parameters": { "label": "Blue (one person)" },
+      "parameters": { "label": "Blue (one person)", "opens": { "lon": 11.4345, "lat": 59.135, "up": 20000 } },
       "role": {
         "for": ["person"],
-        "sees": ["blue", "dispatch", "halden-clinic", "ystehede", "knut", "guide-blue-one-person/card"],
+        "sees": ["blue", "dispatch", "halden-clinic", "ystehede", "knut", "guide-blue-one-person/card", "moments/card"],
         "requests": ["blue/calls", "blue/ems", "blue/police", "blue/fire", "blue/blue-recce", "blue/blue-armour", "guide-blue-one-person/card"],
         "changes": []
       }
     },
     "civil-desks": {
       "of": "people/desk",
-      "parameters": { "label": "Civil desks" },
+      "parameters": { "label": "Civil desks", "opens": { "lon": 11.4345, "lat": 59.135, "up": 20000 } },
       "role": {
         "for": ["person"],
-        "sees": ["blue", "dispatch", "halden-clinic", "ystehede", "knut", "guide-civil-desks/card"],
+        "sees": ["blue", "dispatch", "halden-clinic", "ystehede", "knut", "guide-civil-desks/card", "moments/card"],
         "requests": ["blue/calls", "blue/ems", "blue/police", "blue/fire", "guide-civil-desks/card"],
         "changes": []
       }
     },
     "blue-military": {
       "of": "people/desk",
-      "parameters": { "label": "Blue military" },
+      "parameters": { "label": "Blue military", "opens": { "lon": 11.4345, "lat": 59.135, "up": 20000 } },
       "role": {
         "for": ["person"],
-        "sees": ["blue", "dispatch", "halden-clinic", "ystehede", "knut", "guide-blue-military/card"],
+        "sees": ["blue", "dispatch", "halden-clinic", "ystehede", "knut", "guide-blue-military/card", "moments/card"],
         "requests": ["blue/calls", "blue/blue-recce", "blue/blue-armour", "guide-blue-military/card"],
         "changes": []
       }

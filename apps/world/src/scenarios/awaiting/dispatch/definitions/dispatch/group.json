@@ -5,5 +5,7 @@
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Group" },
     "category": { "means": "Heading it is listed under, with related groups", "sort": "text" }
-  }
+  },
+  "takes": ["dispatch/unit"],
+  "contains": {}
 }
