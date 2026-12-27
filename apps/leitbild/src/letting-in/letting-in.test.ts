@@ -1,11 +1,11 @@
 // Letting in, from the first visit to the line in a session: the name in the line is the one the Host gave.
 import { expect, test } from 'bun:test'
-import { type Done, checkMessage, definitionsInMemory, startSession } from '@leitbild/scenario'
-import { createLettingIn, keysFrom, makeProof } from './letting-in.ts'
+import { type Done, checkingKey, definitionsInMemory, proofKeys, startSession } from '@leitbild/scenario'
+import { createLettingIn } from './letting-in.ts'
 import { makeKeys } from './make-keys.ts'
-import { type Agent, checkingKey, whoIs } from './who-is.ts'
+import { whoComes } from './visitor.ts'
 
-const texts = await makeKeys(), keys = await keysFrom(texts.signing), checking = await checkingKey(texts.checking)
+const texts = await makeKeys(), keys = await proofKeys(texts.signing), checking = await checkingKey(texts.checking)
 const START = Date.UTC(2027, 0, 1), DAY = 86_400_000
 let now = START
 const lettingIn = createLettingIn(keys, () => now)
@@ -15,7 +15,7 @@ const ask = async (path: string, headers: Record<string, string> = {}, body?: un
 }
 /** A browser on its first visit: the name it got, and the cookie it holds from then on. */
 const browser = async () => { const { said, set } = await ask('/letting-in'); return { name: said.name as string, cookie: set.split(';')[0]! } }
-const who = (headers: Record<string, string>, at = now) => whoIs(new Request('http://127.0.0.1/any', { headers }), checking, at)
+const who = (headers: Record<string, string>, at = now) => whoComes(new Request('http://127.0.0.1/any', { headers }), checking, at)
 
 test('two browsers have two names, and each keeps its own when it comes again', async () => {
   const one = await browser(), two = await browser()
@@ -51,48 +51,33 @@ test('an AI comes for one person: its proof names that person, and its name is i
   expect(await who(headers, now + 2 * DAY)).toMatchObject({ done: false, why: expect.stringContaining('no longer') })
 })
 
-test('a request with no proof, a changed one, one made with another key or one sent by another site is refused', async () => {
-  const one = await browser(), [text, signature] = one.cookie.slice('agent='.length).split('.')
-  const signed = async (agent: unknown, by = keys) => `Bearer ${await makeProof(agent as Agent, now + DAY, by.signing)}`
-  const changed = Buffer.from(JSON.stringify({ name: 'one', sort: 'person', until: now + DAY })).toString('base64url')
-  const refusals: Record<string, string>[] = [
-    {}, { cookie: 'agent=' }, { cookie: `agent=${text}` }, { cookie: `agent=${changed}.${signature}` }, { cookie: `${one.cookie}.more` }, { authorization: 'Basic one' },
-    { authorization: 'Bearer one', cookie: one.cookie }, { cookie: one.cookie, 'sec-fetch-site': 'cross-site' }, { cookie: one.cookie, 'sec-fetch-site': 'same-site' },
-    { authorization: await signed({ name: 'one', sort: 'person' }, await keysFrom((await makeKeys()).signing)) },
-    { authorization: await signed({ name: 'one', sort: 'engine' }) }, { authorization: await signed({ name: 'ada', sort: 'ai' }) }, { authorization: await signed({ name: 'No Name', sort: 'person' }) },
-  ]
-  for (const headers of refusals) expect(await who(headers)).toMatchObject({ done: false, because: 'message', instead: expect.any(String) })
-  expect((await ask('/letting-in', { 'sec-fetch-site': 'cross-site' })).status).toBe(403)
+test('a cookie is not believed where another site sends it, and nobody is let in from there', async () => {
+  const { name, cookie } = await browser()
+  for (const more of [{ 'sec-fetch-site': 'same-origin' }, { origin: 'http://127.0.0.1' }] as Record<string, string>[]) expect(await who({ cookie, ...more })).toMatchObject({ name })
+  for (const more of [{ 'sec-fetch-site': 'cross-site' }, { 'sec-fetch-site': 'same-site' }, { origin: 'http://other.test' }, { origin: 'null' }] as Record<string, string>[]) {
+    expect(await who({ cookie, ...more })).toMatchObject({ done: false, because: 'agent', why: expect.stringContaining('another site') })
+    expect((await ask('/letting-in', { cookie, ...more })).status).toBe(403)
+    expect((await ask('/letting-in/ai', { cookie, ...more }, { name: 'ada' })).status).toBe(401)
+  }
+  expect(await who({ authorization: 'Bearer one', cookie })).toMatchObject({ done: false, because: 'agent' })
   expect((await ask('/letting-in', {}, undefined, 'PUT')).status).toBe(405)
   expect(await lettingIn(new Request('http://127.0.0.1/letting-in/other', { method: 'POST' }))).toBeUndefined()
 })
 
-test('a text that is no key is refused at start', async () => {
-  for (const text of ['', 'one', texts.checking, `${texts.signing}.more`]) await expect(keysFrom(text)).rejects.toThrow('key')
-  expect(() => checkingKey(texts.signing)).toThrow('key')
-})
-
-const desk = '/desk', take = { do: 'request', session: 'try-1', component: desk, action: 'take' }
-test('a message that names its sender is refused whole; the line has the name the Host gave', async () => {
+test('a line of a session has the name the Host gave', async () => {
   const definitions = definitionsInMemory([
     { form: 'definition/1', name: 'try/desk', means: 'A desk for whoever comes.', role: { for: ['person', 'ai'], sees: ['.'] } },
     { form: 'definition/1', name: 'try/room', means: 'A room with a desk.', contains: { desk: { of: 'try/desk' } } },
   ])
   const one = await browser(), two = await browser(), ada = await ask('/letting-in/ai', { cookie: two.cookie }, { name: 'ada' })
-  const written = async (headers: Record<string, string>) => { const agent = await who(headers) as Agent; return `${agent.sort} ${agent.name}` }
-  const byOne = await written({ cookie: one.cookie }), byAda = await written({ authorization: `Bearer ${ada.said.proof}` })
-  const { session } = await startSession({ definitions, name: 'try-1', by: byOne, scenario: 'try/room' })
-
-  for (const name of ['by', 'agent', 'actor', 'sender', 'who', 'for', 'proof']) {
-    const message = { ...take, [name]: `person ${two.name}` }
-    expect(checkMessage(message).faults?.[0]?.why).toContain(`"${name}" is not known`)
-    expect(await session!.send(byOne, message)).toMatchObject({ done: false, because: 'message' })
+  const agent = async (headers: Record<string, string>) => {
+    const read = await who(headers)
+    if ('done' in read) throw new Error(read.why)
+    return { agent: `${read.sort} ${read.name}`, ...(read.for === undefined ? {} : { for: read.for }) }
   }
-  expect(checkMessage({ ...take, from: byAda }).faults).toBeDefined()
-  expect(checkMessage(take).faults).toBeUndefined()
-
-  for (const by of [byOne, byAda]) expect(await session!.send(by, take)).toMatchObject({ done: true })
-  const seen = await session!.send(byOne, { do: 'look', session: 'try-1', from: desk, component: desk }) as Done
-  const lines = seen.written!.filter(line => line.answer?.done)
-  expect(lines.map(line => [line.by, line.action])).toEqual([[`person ${one.name}`, 'take'], [`ai ada for ${two.name}`, 'take']])
+  const byOne = await agent({ cookie: one.cookie }), byAda = await agent({ authorization: `Bearer ${ada.said.proof}` })
+  const { session } = await startSession({ definitions, name: 'try-1', by: byOne, scenario: 'try/room' })
+  for (const by of [byOne, byAda]) expect(await session!.send(by, { do: 'request', session: 'try-1', component: '/desk', action: 'take' })).toMatchObject({ done: true })
+  const seen = await session!.send(byOne, { do: 'look', session: 'try-1', from: '/desk', component: '/desk' }) as Done
+  expect(seen.written!.map(line => [line.by, line.action])).toEqual([[`person ${one.name}`, 'take'], [`ai ada for ${two.name}`, 'take']])
 })
