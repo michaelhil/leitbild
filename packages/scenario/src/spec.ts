@@ -16,9 +16,9 @@ export type Spec = {
   /** Left out: the sort of `is`. */
   readonly sort?: SortOf
   readonly unit?: string
-  /** `[least, most]`, for a number. */
   /** Of a variable: only the engine that moves the component reads it, and no look tells it (39). */
   readonly for?: readonly ['engine']
+  /** `[least, most]`, for a number. */
   readonly limits?: readonly [number, number]
   readonly 'one of'?: readonly Data[]
   /** How the data is known. It is carried and never read. */
