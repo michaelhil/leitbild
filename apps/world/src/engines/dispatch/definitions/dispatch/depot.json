@@ -8,5 +8,6 @@
     "icon": { "means": "Map icon", "is": "warehouse", "known": { "class": "unsourced" } },
     "tags": { "means": "Tags", "is": ["logistics"], "known": { "class": "unsourced" } },
     "public": { "means": "Seen by every side", "is": true, "known": { "class": "unsourced" } }
-  }
+  },
+  "contains": { "crew": null }
 }

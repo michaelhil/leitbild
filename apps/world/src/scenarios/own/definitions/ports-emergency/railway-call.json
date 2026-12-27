@@ -10,10 +10,13 @@
     "extra-units": {
       "means": "Whether units it does not need may be sent to it too: such a unit drives there and stays until the call is closed or the unit is ordered elsewhere, and never counts towards what the call needs.",
       "is": true
-    },
+    }
+  },
+  "variables": {
     "questions": {
       "means": "Questions that may be asked on it, each once, under \"list\": its \"id\", its \"text\", the \"answer\", and the seconds from the asking until the answer shows (\"delay\").",
       "sort": "data",
+      "for": ["engine"],
       "is": { "list": [{ "id": "when-is-the-train-here", "text": "When is the train here?", "answer": "About seven minutes after noon.", "delay": 6 }] }
     }
   }

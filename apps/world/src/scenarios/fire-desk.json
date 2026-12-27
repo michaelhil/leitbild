@@ -10,9 +10,21 @@
   },
   "contains": {
     "desk": {
-      "of": "people/desk",
+      "of": "dispatch/desk",
       "parameters": { "opens": { "lon": 11.402, "lat": 59.1235, "up": 10000 } },
-      "role": { "sees": ["exercise", "guide/card", "moments/card"], "requests": ["exercise", "guide/card", "moments/card"], "changes": ["exercise"] }
+      "role": {
+        "sees": ["exercise/town", "exercise/village", "exercise/calls", "exercise/channel", "exercise/dispatch", "exercise/fires/reports", "guide/card", "moments/card"],
+        "requests": ["exercise/town", "exercise/village", "exercise/calls", "exercise/channel", "guide/card", "moments/card"]
+      },
+      "connected": ["exercise/channel"]
+    },
+    "leader": {
+      "of": "dispatch/leader",
+      "connected": ["exercise/channel"],
+      "role": {
+        "sees": ["exercise/town", "exercise/village", "exercise/calls", "exercise/channel", "exercise/dispatch", "exercise/fires/reports", "moments/card"],
+        "requests": ["exercise/calls", "exercise/channel"]
+      }
     },
     "instructor": {
       "of": "people/desk",
@@ -26,16 +38,36 @@
           "of": "dispatch/group",
           "parameters": { "label": "Town station, staffed", "category": "Fire and rescue" },
           "contains": {
-            "engine-1": { "of": "fire-desk/staffed-fire-engine", "at": { "lon": 11.395, "lat": 59.122 }, "parameters": { "label": "Engine 1" } },
-            "engine-2": { "of": "fire-desk/staffed-fire-engine", "at": { "lon": 11.395, "lat": 59.122 }, "parameters": { "label": "Engine 2" } }
+            "engine-1": {
+              "of": "fire-desk/staffed-fire-engine",
+              "at": { "lon": 11.395, "lat": 59.122 },
+              "parameters": { "label": "Engine 1" },
+              "connected": ["../channel"]
+            },
+            "engine-2": {
+              "of": "fire-desk/staffed-fire-engine",
+              "at": { "lon": 11.395, "lat": 59.122 },
+              "parameters": { "label": "Engine 2" },
+              "connected": ["../channel"]
+            }
           }
         },
         "village": {
           "of": "dispatch/group",
           "parameters": { "label": "Village station, part-time", "category": "Fire and rescue" },
           "contains": {
-            "engine-3": { "of": "fire-desk/part-time-fire-engine", "at": { "lon": 11.437, "lat": 59.128 }, "parameters": { "label": "Engine 3" } },
-            "tanker-1": { "of": "fire-desk/part-time-water-tanker", "at": { "lon": 11.437, "lat": 59.128 }, "parameters": { "label": "Tanker 1" } }
+            "engine-3": {
+              "of": "fire-desk/part-time-fire-engine",
+              "at": { "lon": 11.437, "lat": 59.128 },
+              "parameters": { "label": "Engine 3" },
+              "connected": ["../channel"]
+            },
+            "tanker-1": {
+              "of": "fire-desk/part-time-water-tanker",
+              "at": { "lon": 11.437, "lat": 59.128 },
+              "parameters": { "label": "Tanker 1" },
+              "connected": ["../channel"]
+            }
           }
         },
         "dispatch": {
@@ -67,7 +99,8 @@
           }
         },
         "calls": { "of": "dispatch/calls" },
-        "fires": { "of": "fire/fires" }
+        "fires": { "of": "fire/fires", "parameters": { "seed": "fire-desk" } },
+        "channel": { "of": "talk/radio", "parameters": { "label": "Fire radio" } }
       }
     },
     "engine-desk": { "of": "tools/desk" },

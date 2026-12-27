@@ -13,9 +13,10 @@
   },
   "contains": {
     "desk": {
-      "of": "people/desk",
+      "of": "dispatch/desk",
       "parameters": { "opens": { "lon": 11.3775, "lat": 59.1315, "up": 8100 } },
-      "role": { "sees": ["exercise", "guide/card", "moments/card"], "requests": ["exercise", "guide/card", "moments/card"], "changes": ["exercise"] }
+      "role": { "sees": ["exercise", "guide/card", "moments/card"], "requests": ["exercise", "guide/card", "moments/card"], "changes": ["exercise"] },
+      "connected": ["exercise/channel"]
     },
     "instructor": {
       "of": "people/desk",
@@ -27,9 +28,24 @@
       "contains": {
         "brekke-depot": { "of": "dispatch/depot", "at": { "lon": 11.3944, "lat": 59.1229 }, "parameters": { "label": "Brekke depot" } },
         "tosterod-depot": { "of": "dispatch/depot", "at": { "lon": 11.3531, "lat": 59.1439 }, "parameters": { "label": "Tosterød depot" } },
-        "truck-1": { "of": "supply-run/payload-truck", "at": { "lon": 11.3944, "lat": 59.1229 }, "parameters": { "label": "Truck 1", "payload": 300 } },
-        "truck-3": { "of": "supply-run/payload-truck", "at": { "lon": 11.3531, "lat": 59.1439 }, "parameters": { "label": "Truck 3", "payload": 800 } },
-        "truck-4": { "of": "supply-run/payload-truck", "at": { "lon": 11.3531, "lat": 59.1439 }, "parameters": { "label": "Truck 4", "payload": 1500 } },
+        "truck-1": {
+          "of": "supply-run/payload-truck",
+          "at": { "lon": 11.3944, "lat": 59.1229 },
+          "parameters": { "label": "Truck 1", "payload": 300 },
+          "connected": ["channel"]
+        },
+        "truck-3": {
+          "of": "supply-run/payload-truck",
+          "at": { "lon": 11.3531, "lat": 59.1439 },
+          "parameters": { "label": "Truck 3", "payload": 800 },
+          "connected": ["channel"]
+        },
+        "truck-4": {
+          "of": "supply-run/payload-truck",
+          "at": { "lon": 11.3531, "lat": 59.1439 },
+          "parameters": { "label": "Truck 4", "payload": 1500 },
+          "connected": ["channel"]
+        },
         "calls": {
           "of": "dispatch/calls",
           "contains": {
@@ -50,7 +66,8 @@
               "on-task": "Unloading"
             }
           }
-        }
+        },
+        "channel": { "of": "talk/radio", "parameters": { "label": "Drivers" } }
       }
     },
     "engine-desk": { "of": "tools/desk" },
@@ -69,7 +86,8 @@
               "name": "second-truck",
               "of": "supply-run/payload-truck",
               "at": { "lon": 11.3944, "lat": 59.1229 },
-              "parameters": { "label": "Truck 2", "payload": 1000 }
+              "parameters": { "label": "Truck 2", "payload": 1000 },
+              "connected": ["channel"]
             }
           }
         },
@@ -119,7 +137,8 @@
               "name": "hired-truck",
               "of": "supply-run/payload-truck",
               "at": { "lon": 11.3944, "lat": 59.1229 },
-              "parameters": { "label": "Truck 5", "payload": 700 }
+              "parameters": { "label": "Truck 5", "payload": 700 },
+              "connected": ["channel"]
             }
           }
         },
@@ -282,7 +301,7 @@
       "of": "tools/guide",
       "parameters": { "role": "engine-desk", "leads": "desk" },
       "contains": {
-        "board": {
+        "find": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 1,

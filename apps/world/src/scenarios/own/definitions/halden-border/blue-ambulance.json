@@ -9,5 +9,6 @@
     "on-scene-time": { "means": "Time spent at a task", "unit": "s", "is": 90 },
     "carry-classes": { "means": "Load classes it carries", "is": ["P1", "P2", "P3"] },
     "lexicon": { "means": "Its own words for what it does, by what they stand for.", "sort": "data", "is": { "on-task": "On scene", "at-site": "At hospital" } }
-  }
+  },
+  "contains": { "crew": { "role": { "sees": [".", "../../channel"], "requests": [".", "../../channel"] } } }
 }

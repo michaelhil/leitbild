@@ -9,5 +9,6 @@
     "provides": { "means": "Services it brings", "is": ["policing"] },
     "on-scene-time": { "means": "Time spent at a task", "unit": "s", "is": 300 },
     "return-after-idle": { "means": "Idle time before it returns to base", "unit": "s", "is": 60 }
-  }
+  },
+  "contains": { "crew": { "role": { "sees": [".", "../../channel"], "requests": [".", "../../channel"] } }, "weather": { "of": "halden-emergency/road-weather" } }
 }

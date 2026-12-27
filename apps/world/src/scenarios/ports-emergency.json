@@ -19,9 +19,67 @@
   },
   "contains": {
     "desk": {
-      "of": "people/desk",
+      "of": "dispatch/desk",
       "parameters": { "opens": { "lon": 11.35, "lat": 59.121, "up": 8700 } },
-      "role": { "sees": ["exercise", "guide/card", "moments/card"], "requests": ["exercise", "guide/card", "moments/card"], "changes": ["exercise"] }
+      "role": {
+        "sees": [
+          "exercise/horten-harbour",
+          "exercise/moss-harbour",
+          "exercise/halden-harbour",
+          "exercise/halden-cable-works",
+          "exercise/halden-clinic",
+          "exercise/moss-clinic",
+          "exercise/halden-units",
+          "exercise/moss-units",
+          "exercise/horten-units",
+          "exercise/line",
+          "exercise/train-1107",
+          "exercise/dispatch",
+          "exercise/calls",
+          "exercise/roads",
+          "exercise/channel",
+          "exercise/fires/reports",
+          "guide/card",
+          "moments/card"
+        ],
+        "requests": [
+          "exercise/horten-harbour",
+          "exercise/moss-harbour",
+          "exercise/halden-harbour",
+          "exercise/halden-cable-works",
+          "exercise/halden-clinic",
+          "exercise/moss-clinic",
+          "exercise/halden-units",
+          "exercise/moss-units",
+          "exercise/horten-units",
+          "exercise/line",
+          "exercise/train-1107",
+          "exercise/dispatch",
+          "exercise/calls",
+          "exercise/roads",
+          "exercise/channel",
+          "guide/card",
+          "moments/card"
+        ]
+      },
+      "connected": ["exercise/channel"]
+    },
+    "leader": {
+      "of": "dispatch/leader",
+      "connected": ["exercise/channel"],
+      "role": {
+        "sees": [
+          "exercise/halden-units",
+          "exercise/moss-units",
+          "exercise/horten-units",
+          "exercise/calls",
+          "exercise/channel",
+          "exercise/dispatch",
+          "exercise/fires/reports",
+          "moments/card"
+        ],
+        "requests": ["exercise/calls", "exercise/channel"]
+      }
     },
     "instructor": {
       "of": "people/desk",
@@ -41,22 +99,72 @@
           "of": "dispatch/group",
           "parameters": { "label": "Halden", "category": "Emergency units" },
           "contains": {
-            "halden-engine-1": { "of": "ports-emergency/exercise-fire-engine", "at": { "lon": 11.395, "lat": 59.122 }, "parameters": { "label": "Halden engine 1" } },
-            "halden-engine-2": { "of": "ports-emergency/exercise-fire-engine", "at": { "lon": 11.395, "lat": 59.122 }, "parameters": { "label": "Halden engine 2" } },
-            "halden-engine-3": { "of": "ports-emergency/exercise-fire-engine", "at": { "lon": 11.395, "lat": 59.122 }, "parameters": { "label": "Halden engine 3" } },
-            "halden-ambulance-1": { "of": "ports-emergency/exercise-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "Halden ambulance 1" } },
-            "halden-ambulance-2": { "of": "ports-emergency/exercise-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "Halden ambulance 2" } },
-            "halden-ambulance-3": { "of": "ports-emergency/exercise-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "Halden ambulance 3" } },
-            "halden-patrol-1": { "of": "ports-emergency/exercise-patrol-car", "at": { "lon": 11.388, "lat": 59.124 }, "parameters": { "label": "Halden patrol 1" } }
+            "halden-engine-1": {
+              "of": "ports-emergency/exercise-fire-engine",
+              "at": { "lon": 11.395, "lat": 59.122 },
+              "parameters": { "label": "Halden engine 1" },
+              "connected": ["../channel"]
+            },
+            "halden-engine-2": {
+              "of": "ports-emergency/exercise-fire-engine",
+              "at": { "lon": 11.395, "lat": 59.122 },
+              "parameters": { "label": "Halden engine 2" },
+              "connected": ["../channel"]
+            },
+            "halden-engine-3": {
+              "of": "ports-emergency/exercise-fire-engine",
+              "at": { "lon": 11.395, "lat": 59.122 },
+              "parameters": { "label": "Halden engine 3" },
+              "connected": ["../channel"]
+            },
+            "halden-ambulance-1": {
+              "of": "ports-emergency/exercise-ambulance",
+              "at": { "lon": 11.392, "lat": 59.126 },
+              "parameters": { "label": "Halden ambulance 1" },
+              "connected": ["../channel"]
+            },
+            "halden-ambulance-2": {
+              "of": "ports-emergency/exercise-ambulance",
+              "at": { "lon": 11.392, "lat": 59.126 },
+              "parameters": { "label": "Halden ambulance 2" },
+              "connected": ["../channel"]
+            },
+            "halden-ambulance-3": {
+              "of": "ports-emergency/exercise-ambulance",
+              "at": { "lon": 11.392, "lat": 59.126 },
+              "parameters": { "label": "Halden ambulance 3" },
+              "connected": ["../channel"]
+            },
+            "halden-patrol-1": {
+              "of": "ports-emergency/exercise-patrol-car",
+              "at": { "lon": 11.388, "lat": 59.124 },
+              "parameters": { "label": "Halden patrol 1" },
+              "connected": ["../channel"]
+            }
           }
         },
         "moss-units": {
           "of": "dispatch/group",
           "parameters": { "label": "Moss", "category": "Emergency units" },
           "contains": {
-            "moss-engine-1": { "of": "ports-emergency/exercise-fire-engine", "at": { "lon": 10.675, "lat": 59.437 }, "parameters": { "label": "Moss engine 1" } },
-            "moss-ambulance-1": { "of": "ports-emergency/exercise-ambulance", "at": { "lon": 10.675, "lat": 59.437 }, "parameters": { "label": "Moss ambulance 1" } },
-            "moss-patrol-1": { "of": "ports-emergency/exercise-patrol-car", "at": { "lon": 10.675, "lat": 59.437 }, "parameters": { "label": "Moss patrol 1" } }
+            "moss-engine-1": {
+              "of": "ports-emergency/exercise-fire-engine",
+              "at": { "lon": 10.675, "lat": 59.437 },
+              "parameters": { "label": "Moss engine 1" },
+              "connected": ["../channel"]
+            },
+            "moss-ambulance-1": {
+              "of": "ports-emergency/exercise-ambulance",
+              "at": { "lon": 10.675, "lat": 59.437 },
+              "parameters": { "label": "Moss ambulance 1" },
+              "connected": ["../channel"]
+            },
+            "moss-patrol-1": {
+              "of": "ports-emergency/exercise-patrol-car",
+              "at": { "lon": 10.675, "lat": 59.437 },
+              "parameters": { "label": "Moss patrol 1" },
+              "connected": ["../channel"]
+            }
           }
         },
         "horten-units": { "of": "dispatch/group", "parameters": { "label": "Horten, sent across", "category": "Emergency units" } },
@@ -236,7 +344,8 @@
             }
           }
         },
-        "fires": { "of": "fire/fires" }
+        "fires": { "of": "fire/fires", "parameters": { "seed": "ports-emergency" } },
+        "channel": { "of": "talk/radio", "parameters": { "label": "Emergency radio" } }
       }
     },
     "engine-desk": { "of": "tools/desk" },
@@ -345,7 +454,8 @@
               "name": "horten-engine-1",
               "of": "ports-emergency/exercise-fire-engine",
               "at": { "lon": 10.6536, "lat": 59.4319 },
-              "parameters": { "label": "Horten engine 1" }
+              "parameters": { "label": "Horten engine 1" },
+              "connected": ["../channel"]
             }
           }
         },
@@ -360,7 +470,8 @@
               "name": "horten-ambulance-1",
               "of": "ports-emergency/exercise-ambulance",
               "at": { "lon": 10.6536, "lat": 59.4319 },
-              "parameters": { "label": "Horten ambulance 1" }
+              "parameters": { "label": "Horten ambulance 1" },
+              "connected": ["../channel"]
             }
           }
         },

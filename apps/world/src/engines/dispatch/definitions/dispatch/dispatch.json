@@ -1,7 +1,7 @@
 {
   "form": "definition/1",
   "name": "dispatch/dispatch",
-  "means": "Sends units to calls: it moves the units of its scenario over the roads or through the air, and follows what each call needs and gets.",
+  "means": "Sends units to calls: it moves the units of its scenario over the roads or through the air, and follows what each call needs and gets. The ways on the roads come from a program outside it, or are straight lines.",
   "engine": { "code": "dispatch", "moves": ["dispatch/unit", "dispatch/call", "dispatch/side"] },
   "parameters": {
     "priorities": {
@@ -19,6 +19,11 @@
       "means": "What kinds of incident a call may be given at the desk, under \"list\": each with its \"id\", \"label\" and the units proposed for it (\"package\"). The package is a proposal, never what the call needs.",
       "sort": "data"
     },
-    "place-sets": { "means": "What stands at the special places of the 3D view beside what always stands there, each as \"place/set\".", "sort": ["text"] }
-  }
+    "place-sets": { "means": "What stands at the special places of the 3D view beside what always stands there, each as \"place/set\".", "sort": ["text"] },
+    "role": {
+      "sort": "name",
+      "means": "The role from which it takes in the calls it makes itself: those that come in when a unit is hit. Needed only where units can be hit."
+    }
+  },
+  "variables": { "kept": { "sort": "data", "for": ["engine"], "means": "What it holds beside the variables of its units and calls, while the session rests." } }
 }

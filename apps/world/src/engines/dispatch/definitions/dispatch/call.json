@@ -1,0 +1,85 @@
+{
+  "form": "definition/1",
+  "name": "dispatch/call",
+  "means": "A call for help or a task at a place on the map, that units are sent to.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Call" },
+    "icon": { "means": "The symbol it is drawn with on the map and the desk, by name.", "sort": "text" },
+    "priority": { "means": "How urgent it is: one of the priorities the dispatch names. Not set: the least urgent.", "sort": "text" },
+    "loads": { "means": "Who or what waits there to be carried away: by each kind of load, how many.", "sort": "data" },
+    "extra-units": {
+      "means": "Whether units it does not need may be sent to it too: such a unit drives there and stays until the call is closed or the unit is ordered elsewhere, and never counts towards what the call needs.",
+      "sort": "true or false"
+    }
+  },
+  "variables": {
+    "requires": {
+      "sort": "data",
+      "for": ["engine"],
+      "means": "What it needs, under \"list\": how many units (\"count\") of those that provide a service (\"provides\"), each meeting every comparison of its parameters (\"where\"), and what one and more of them are called (\"label\")."
+    },
+    "advice": {
+      "sort": "data",
+      "for": ["engine"],
+      "means": "Scripted advice: its \"text\", the seconds after the call came in from which it shows (\"after\"), and what it proposes to send (\"units\"). A desk shows it where the dispatch says scripted-advice."
+    },
+    "questions": {
+      "sort": "data",
+      "for": ["engine"],
+      "means": "Questions that may be asked on it, each once, under \"list\": its \"id\", its \"text\", the \"answer\", and the seconds from the asking until the answer shows (\"delay\")."
+    },
+    "does": { "sort": "text", "is": "waits", "one of": ["waits", "units on the way", "units there", "closed"], "means": "How far it has come." },
+    "came in": { "sort": "number", "unit": "s", "means": "The time at which it came in." },
+    "reached at": { "sort": "number", "unit": "s", "means": "The time at which the first unit was there." },
+    "closed at": { "sort": "number", "unit": "s", "means": "The time at which it was closed." },
+    "there": { "sort": ["name"], "means": "The units that are there." },
+    "on the way": { "sort": ["name"], "means": "The units on their way to it." },
+    "waiting": { "sort": "data", "means": "Who or what still waits there, by kind." },
+    "alerts": { "sort": ["text"], "means": "What is wrong with it." },
+    "needs": {
+      "sort": "data",
+      "means": "What it needs, under \"list\": \"what\", how many (\"count\"), and how many of them are \"sent\", \"there\" and \"done\". Not set where the dispatch hides it."
+    },
+    "told advice": { "sort": "text", "means": "The advice written for it, once it has come." },
+    "advice followed": { "sort": "true or false", "means": "Whether what was sent is what that advice said." },
+    "may be asked": { "sort": "data", "means": "The questions that can still be asked on it, under \"list\": the \"id\" and the \"text\" of each." },
+    "asked": { "sort": "data", "means": "What was asked on it, under \"list\": the \"text\", \"by\" whom, the \"time\", and the \"answer\" once it has come." },
+    "asked from": { "sort": "name", "means": "The role that asked last." },
+    "kind": { "sort": "text", "means": "What kind of incident it was said to be." }
+  },
+  "actions": {
+    "send": {
+      "means": "Send units to it.",
+      "with": {
+        "units": { "sort": ["name"], "means": "The units, at most ten. A busy one is sent alone, and \"when\" says when." },
+        "when": { "sort": "text", "one of": ["now", "after"], "means": "Needed where it is busy: \"after\" puts this behind what it does now, \"now\" drops that." },
+        "drops": { "sort": "name", "means": "With \"now\": the call it drops, which is the one it is at or on its way to." }
+      }
+    },
+    "suggest": {
+      "means": "Ask what to send: the smallest set of free units that serves it, those nearest first. Nothing is sent.",
+      "tells": {
+        "sort": "data",
+        "means": "The \"units\" with the seconds each needs, how many of the \"needed\" are \"covered\", what is \"still needed\", which could go \"instead\", and which do \"not\" come into question and why."
+      }
+    },
+    "propose": {
+      "means": "Ask which units are proposed for the kind it was given. Nothing is sent.",
+      "tells": { "sort": "data", "means": "The \"units\" with the seconds each needs, or \"why\" there are none." }
+    },
+    "ask": {
+      "means": "Ask one of its questions. The answer comes after a while.",
+      "with": { "question": { "sort": "text", "means": "The \"id\" under \"may be asked\"." } }
+    },
+    "set kind": {
+      "means": "Say what kind of incident it is.",
+      "with": { "kind": { "sort": "text", "means": "The \"id\" of one of the \"incident-types\" of the dispatch." } }
+    },
+    "close": { "means": "Close it. Its units are free again.", "with": { "why": { "sort": "text", "means": "Why, in a few words." } } }
+  },
+  "visuals": {
+    "map": { "shows": { "symbol": "icon", "label": "label" }, "colour": "#b3421f" },
+    "text": { "shows": { "label": "label", "does": "does", "priority": "priority", "needs": "needs" } },
+    "panel": { "code": "call", "shows": { "label": "label", "does": "does" } }
+  }
+}

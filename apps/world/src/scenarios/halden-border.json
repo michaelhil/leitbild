@@ -19,32 +19,35 @@
   "contains": {
     "controller": { "of": "people/desk", "parameters": { "label": "Controller", "opens": { "lon": 11.4345, "lat": 59.135, "up": 20000 } }, "role": { "for": ["person"] } },
     "blue-one-person": {
-      "of": "people/desk",
+      "of": "dispatch/desk",
+      "connected": ["blue/channel"],
       "parameters": { "label": "Blue (one person)", "opens": { "lon": 11.4345, "lat": 59.135, "up": 20000 } },
       "role": {
         "for": ["person"],
         "sees": ["blue", "dispatch", "halden-clinic", "ystehede", "knut", "guide-blue-one-person/card", "moments/card"],
-        "requests": ["blue/calls", "blue/ems", "blue/police", "blue/fire", "blue/blue-recce", "blue/blue-armour", "guide-blue-one-person/card"],
+        "requests": ["blue/calls", "blue/ems", "blue/police", "blue/fire", "blue/blue-recce", "blue/blue-armour", "blue/channel", "guide-blue-one-person/card"],
         "changes": []
       }
     },
     "civil-desks": {
-      "of": "people/desk",
+      "of": "dispatch/desk",
+      "connected": ["blue/channel"],
       "parameters": { "label": "Civil desks", "opens": { "lon": 11.4345, "lat": 59.135, "up": 20000 } },
       "role": {
         "for": ["person"],
         "sees": ["blue", "dispatch", "halden-clinic", "ystehede", "knut", "guide-civil-desks/card", "moments/card"],
-        "requests": ["blue/calls", "blue/ems", "blue/police", "blue/fire", "guide-civil-desks/card"],
+        "requests": ["blue/calls", "blue/ems", "blue/police", "blue/fire", "blue/channel", "guide-civil-desks/card"],
         "changes": []
       }
     },
     "blue-military": {
-      "of": "people/desk",
+      "of": "dispatch/desk",
+      "connected": ["blue/channel"],
       "parameters": { "label": "Blue military", "opens": { "lon": 11.4345, "lat": 59.135, "up": 20000 } },
       "role": {
         "for": ["person"],
         "sees": ["blue", "dispatch", "halden-clinic", "ystehede", "knut", "guide-blue-military/card", "moments/card"],
-        "requests": ["blue/calls", "blue/blue-recce", "blue/blue-armour", "guide-blue-military/card"],
+        "requests": ["blue/calls", "blue/blue-recce", "blue/blue-armour", "blue/channel", "guide-blue-military/card"],
         "changes": []
       }
     },
@@ -56,51 +59,60 @@
           "of": "dispatch/group",
           "parameters": { "label": "EMS", "category": "Civil" },
           "contains": {
-            "amb-1": { "of": "halden-border/blue-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "A1" } },
-            "amb-2": { "of": "halden-border/blue-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "A2" } },
+            "amb-1": { "of": "halden-border/blue-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "A1" }, "connected": ["../channel"] },
+            "amb-2": { "of": "halden-border/blue-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "A2" }, "connected": ["../channel"] },
             "amb-3": {
               "of": "halden-border/blue-ambulance",
               "at": { "lon": 11.387, "lat": 59.124 },
-              "parameters": { "label": "A3", "base": { "lon": 11.392, "lat": 59.126 } }
+              "parameters": { "label": "A3", "base": { "lon": 11.392, "lat": 59.126 } },
+              "connected": ["../channel"]
             },
             "amb-4": {
               "of": "halden-border/blue-ambulance",
               "at": { "lon": 11.387, "lat": 59.124 },
-              "parameters": { "label": "A4", "base": { "lon": 11.392, "lat": 59.126 } }
+              "parameters": { "label": "A4", "base": { "lon": 11.392, "lat": 59.126 } },
+              "connected": ["../channel"]
             },
-            "amb-5": { "of": "halden-border/blue-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "A5" } },
-            "helo-1": { "of": "halden-border/blue-helicopter", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "H1" } }
+            "amb-5": { "of": "halden-border/blue-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "A5" }, "connected": ["../channel"] },
+            "helo-1": { "of": "halden-border/blue-helicopter", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "H1" }, "connected": ["../channel"] }
           }
         },
         "police": {
           "of": "dispatch/group",
           "parameters": { "label": "Police", "category": "Civil" },
           "contains": {
-            "pol-1": { "of": "halden-border/blue-patrol-car", "at": { "lon": 11.388, "lat": 59.124 }, "parameters": { "label": "P1" } },
-            "pol-2": { "of": "halden-border/blue-patrol-car", "at": { "lon": 11.42, "lat": 59.13 }, "parameters": { "label": "P2" } }
+            "pol-1": { "of": "halden-border/blue-patrol-car", "at": { "lon": 11.388, "lat": 59.124 }, "parameters": { "label": "P1" }, "connected": ["../channel"] },
+            "pol-2": { "of": "halden-border/blue-patrol-car", "at": { "lon": 11.42, "lat": 59.13 }, "parameters": { "label": "P2" }, "connected": ["../channel"] }
           }
         },
         "fire": {
           "of": "dispatch/group",
           "parameters": { "label": "Fire", "category": "Civil" },
-          "contains": { "fire-1": { "of": "halden-border/blue-fire-engine", "at": { "lon": 11.395, "lat": 59.122 }, "parameters": { "label": "F1" } } }
+          "contains": {
+            "fire-1": { "of": "halden-border/blue-fire-engine", "at": { "lon": 11.395, "lat": 59.122 }, "parameters": { "label": "F1" }, "connected": ["../channel"] }
+          }
         },
         "blue-recce": {
           "of": "dispatch/group",
           "parameters": { "label": "Blue recce", "category": "Military" },
           "contains": {
             "blue-op-1": { "of": "halden-border/blue-observation-post", "at": { "lon": 11.51, "lat": 59.175 }, "parameters": { "label": "OP East" } },
-            "blue-recce-1": { "of": "halden-border/blue-recce", "at": { "lon": 11.45649, "lat": 59.12924 }, "parameters": { "label": "B-Recce 1" } },
-            "blue-recce-2": { "of": "halden-border/blue-recce", "at": { "lon": 11.43, "lat": 59.129 }, "parameters": { "label": "B-Recce 2" } }
+            "blue-recce-1": {
+              "of": "halden-border/blue-recce",
+              "at": { "lon": 11.45649, "lat": 59.12924 },
+              "parameters": { "label": "B-Recce 1" },
+              "connected": ["../channel"]
+            },
+            "blue-recce-2": { "of": "halden-border/blue-recce", "at": { "lon": 11.43, "lat": 59.129 }, "parameters": { "label": "B-Recce 2" }, "connected": ["../channel"] }
           }
         },
         "blue-armour": {
           "of": "dispatch/group",
           "parameters": { "label": "Blue armour", "category": "Military" },
           "contains": {
-            "blue-tank-1": { "of": "halden-border/blue-tank", "at": { "lon": 11.46198, "lat": 59.13148 }, "parameters": { "label": "B-Tank 1" } },
-            "blue-tank-2": { "of": "halden-border/blue-tank", "at": { "lon": 11.46635, "lat": 59.13154 }, "parameters": { "label": "B-Tank 2" } },
-            "blue-tank-3": { "of": "halden-border/blue-tank", "at": { "lon": 11.46209, "lat": 59.12922 }, "parameters": { "label": "B-Tank 3" } }
+            "blue-tank-1": { "of": "halden-border/blue-tank", "at": { "lon": 11.46198, "lat": 59.13148 }, "parameters": { "label": "B-Tank 1" }, "connected": ["../channel"] },
+            "blue-tank-2": { "of": "halden-border/blue-tank", "at": { "lon": 11.46635, "lat": 59.13154 }, "parameters": { "label": "B-Tank 2" }, "connected": ["../channel"] },
+            "blue-tank-3": { "of": "halden-border/blue-tank", "at": { "lon": 11.46209, "lat": 59.12922 }, "parameters": { "label": "B-Tank 3" }, "connected": ["../channel"] }
           }
         },
         "calls": {
@@ -109,7 +121,8 @@
             "blue-screen": { "of": "halden-border/screen", "at": { "lon": 11.47641, "lat": 59.15121 }, "parameters": { "label": "Screen east of Tistedal" } },
             "blue-overwatch": { "of": "halden-border/overwatch", "at": { "lon": 11.4745, "lat": 59.1385 }, "parameters": { "label": "Overwatch Rv21 east of KNUT" } }
           }
-        }
+        },
+        "channel": { "of": "talk/radio", "parameters": { "label": "Blue radio" } }
       }
     },
     "red": {
@@ -139,6 +152,7 @@
     "dispatch": {
       "of": "dispatch/dispatch",
       "parameters": {
+        "role": "engine-desk",
         "priorities": {
           "list": [{ "id": "P1", "label": "Acute", "code": "P1" }, { "id": "P2", "label": "Urgent", "code": "P2" }, { "id": "P3", "label": "Minor", "code": "P3" }]
         },
@@ -271,7 +285,13 @@
             "label": "A Blue tank arrives behind KNUT",
             "component": "../blue/blue-armour",
             "action": "take in",
-            "with": { "name": "reinforcement-1", "of": "halden-border/blue-tank", "at": { "lon": 11.45, "lat": 59.132 }, "parameters": { "label": "B-Tank 4" } }
+            "with": {
+              "name": "reinforcement-1",
+              "of": "halden-border/blue-tank",
+              "at": { "lon": 11.45, "lat": 59.132 },
+              "parameters": { "label": "B-Tank 4" },
+              "connected": ["../channel"]
+            }
           }
         },
         "hold-knut": {
@@ -306,7 +326,13 @@
             "label": "A Blue tank arrives at Halden",
             "component": "../blue/blue-armour",
             "action": "take in",
-            "with": { "name": "reinforcement-2", "of": "halden-border/blue-tank", "at": { "lon": 11.415, "lat": 59.135 }, "parameters": { "label": "B-Tank 5" } }
+            "with": {
+              "name": "reinforcement-2",
+              "of": "halden-border/blue-tank",
+              "at": { "lon": 11.415, "lat": 59.135 },
+              "parameters": { "label": "B-Tank 5" },
+              "connected": ["../channel"]
+            }
           }
         },
         "guard-north": {
@@ -666,7 +692,13 @@
             "label": "A Blue tank arrives at Halden",
             "component": "../blue/blue-armour",
             "action": "take in",
-            "with": { "name": "reinforcement-3", "of": "halden-border/blue-tank", "at": { "lon": 11.415, "lat": 59.135 }, "parameters": { "label": "B-Tank 6" } }
+            "with": {
+              "name": "reinforcement-3",
+              "of": "halden-border/blue-tank",
+              "at": { "lon": 11.415, "lat": 59.135 },
+              "parameters": { "label": "B-Tank 6" },
+              "connected": ["../channel"]
+            }
           }
         },
         "reinforcement-4": {
@@ -676,7 +708,13 @@
             "label": "A Blue recce arrives at Halden",
             "component": "../blue/blue-recce",
             "action": "take in",
-            "with": { "name": "reinforcement-4", "of": "halden-border/blue-recce", "at": { "lon": 11.413, "lat": 59.133 }, "parameters": { "label": "B-Recce 3" } }
+            "with": {
+              "name": "reinforcement-4",
+              "of": "halden-border/blue-recce",
+              "at": { "lon": 11.413, "lat": 59.133 },
+              "parameters": { "label": "B-Recce 3" },
+              "connected": ["../channel"]
+            }
           }
         },
         "call-18": {

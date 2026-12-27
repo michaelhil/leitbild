@@ -10,5 +10,6 @@
     "on-scene-time": { "means": "Time spent at a task", "unit": "s", "is": 300 },
     "return-after-idle": { "means": "Idle time before it returns to base", "unit": "s", "is": 120 },
     "lexicon": { "means": "Its own words for what it does, by what they stand for.", "sort": "data", "is": { "on-task": "Firefighting" } }
-  }
+  },
+  "contains": { "crew": { "role": { "sees": [".", "../../channel"], "requests": [".", "../../channel"] } } }
 }

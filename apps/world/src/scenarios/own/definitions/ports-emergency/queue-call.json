@@ -10,10 +10,13 @@
     "extra-units": {
       "means": "Whether units it does not need may be sent to it too: such a unit drives there and stays until the call is closed or the unit is ordered elsewhere, and never counts towards what the call needs.",
       "is": true
-    },
+    }
+  },
+  "variables": {
     "requires": {
       "means": "What it needs, under \"list\": how many units (\"count\") of those that provide a service (\"provides\"), each meeting every comparison of its parameters (\"where\"), and what one and more of them are called (\"label\").",
       "sort": "data",
+      "for": ["engine"],
       "is": { "list": [{ "provides": "policing", "count": 1, "label": { "one": "patrol car", "other": "patrol cars" } }] }
     }
   }

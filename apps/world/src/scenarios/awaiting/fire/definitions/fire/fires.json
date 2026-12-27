@@ -1,7 +1,0 @@
-{
-  "form": "definition/1",
-  "name": "fire/fires",
-  "means": "Fires that grow until enough water reaches them. Each burns as its kind does, and is fought by the units that stand at its call.",
-  "engine": { "code": "fire", "moves": ["fire/fire"] },
-  "takes": ["fire/fire"]
-}

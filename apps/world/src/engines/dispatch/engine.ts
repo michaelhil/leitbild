@@ -1,0 +1,75 @@
+// The dispatch: the engine that sends units to calls. The law is today's (plugins/fieldwork/engine); this file tells it which components
+// there are, lets it run up to a time, gives it what is requested, and gives what it holds as variables. Who may see and request
+// what is said nowhere here: it is the lists of the roles in the scenario.
+import type { CarriedOut, Computed, Data, EngineCode, Named, Read, Refusal, Requested, Variables } from '@leitbild/scenario'
+import { advanceEngine, executeIntent } from '../../plugins/fieldwork/engine/engine.ts'
+import { commandsEveryUnit } from '../../plugins/fieldwork/engine/intents.ts'
+import { sameValue } from '../../plugins/fieldwork/engine/values.ts'
+import { handLostBy } from '../../plugins/fieldwork/ids.ts'
+import { createRoutingAdapterFromEnv } from '../../routing/config.ts'
+import type { RoutingAdapter } from '../../routing/protocol.ts'
+import { suggested } from './advice.ts'
+import { askedOf, letGo, no, refusedBy } from './orders.ts'
+import { goesOn, inStep, inTheWeather, leftOf, type Run, shown, takenIn } from './run.ts'
+import { variablesOf } from './told.ts'
+
+/** What is now otherwise than the components have it. */
+const changedIn = (all: Variables, read: Read): Variables => {
+  const changed: { [name: string]: Named<Data> } = {}
+  for (const [name, variables] of Object.entries(all)) {
+    const has = read.component(name)?.variables ?? {}, now = Object.entries(variables).filter(([variable, is]) => (is !== null || has[variable] !== undefined) && !sameValue(has[variable], is))
+    if (now.length > 0) changed[name] = Object.fromEntries(now)
+  }
+  return changed
+}
+
+/** The dispatch over what tells the ways on the roads. The ways come from outside the engine: a program on the server, or straight lines. */
+export const dispatchOver = (routing: RoutingAdapter): EngineCode => started => {
+  const kept = started.component(started.engine)!.variables.kept as Data | null | undefined
+  const first = kept ? goesOn(kept, started) : inStep(undefined, started)
+  if (typeof first === 'string') return no(first)
+  const ports = { routing }
+  let run: Run = first, told: Run | undefined
+
+  const compute = async (to: number, read: Read): Promise<Computed | Refusal> => {
+    const now = inStep(run, read)
+    if (typeof now === 'string') return no(now)
+    // The components were changed, or the session is about to rest. It may still take the change back, so nothing is held yet.
+    if (to === read.computedTo) return { variables: changedIn(variablesOf(now, read, told), read) }
+    let law = inTheWeather(now.law, read)
+    for (const unitId of letGo(law, read)) {
+      const went = await executeIntent(law, { kind: 'unit.halt', unitId, halted: false } as Parameters<typeof executeIntent>[1], { by: handLostBy, commandable: commandsEveryUnit }, ports)
+      // Where no road leads on it stands, by hand as it was, and tries again with the next computing.
+      if (went.ok) law = went.state
+    }
+    law = shown((await advanceEngine(law, Math.round(to * 1_000), ports)).state)
+    const { run: next, requests } = takenIn({ ...now, law }, read), variables = variablesOf(next, read, told)
+    run = told = next
+    return { variables: { ...changedIn(variables, read), ...(read.component(read.engine)!.variables.kept ? { [read.engine]: { kept: null } } : {}) }, requests }
+  }
+
+  const carryOut = async (request: Requested, read: Read): Promise<CarriedOut | Refusal> => {
+    const now = inStep(run, read)
+    if (typeof now === 'string') return no(now)
+    const { component, action } = request
+    if (action === 'suggest' || action === 'propose') { const is = await suggested(now, component, action, routing); return 'done' in is ? is : { done: true, ...is } }
+    const asked = askedOf(request, read, now)
+    if ('done' in asked) return asked
+    let { law } = now
+    const notes: string[] = []
+    for (const intent of asked.intents) {
+      const gave = await executeIntent(law, intent, asked.by, ports)
+      if (!gave.ok) return refusedBy(gave.reason)
+      law = gave.state
+      notes.push(...gave.notes)
+    }
+    const next: Run = { ...now, law, orders: asked.orders }, variables = changedIn(variablesOf(next, read, told), read)
+    if (request.tried !== true) run = told = next
+    return { done: true, variables, ...(notes.length === 0 ? {} : { told: `${notes.join('. ')}.` }) }
+  }
+  /** What was changed just before the rest is taken along: it is reconciled, and not lost. */
+  const carries = (read: Read) => { const now = inStep(run, read); return { [read.engine]: { kept: leftOf(typeof now === 'string' ? run : now) } } }
+  return { compute, carryOut, carries }
+}
+
+export const engine: EngineCode = dispatchOver(createRoutingAdapterFromEnv())

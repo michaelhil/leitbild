@@ -1,0 +1,8 @@
+{
+  "form": "definition/1",
+  "name": "dispatch/crew",
+  "means": "Those in a unit, for one at a time. They see their unit and where it is sent, and may drive it by hand and change its plan. When they leave, it goes on by itself.",
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Crew" } },
+  "role": { "for": ["person", "ai"], "sees": ["."], "requests": ["."], "at most": 1, "when left": { "it": "let go", "after": 10 } },
+  "visuals": { "text": { "shows": { "label": "label" } }, "panel": { "code": "unit", "opens": "by itself" } }
+}

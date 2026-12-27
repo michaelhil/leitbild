@@ -1,0 +1,17 @@
+{
+  "form": "definition/1",
+  "name": "fire/reports",
+  "means": "What the units at the fires said of them: the last report of each fire, by the unit that came first.",
+  "variables": {
+    "reports": {
+      "sort": "data",
+      "is": { "list": [] },
+      "means": "The last report of each fire under \"list\": its \"call\", the \"smoke\", the \"flames\", how far it has come (\"stage\"), \"by\" which unit, and the \"time\"."
+    }
+  },
+  "visuals": {
+    "map": { "code": "marks", "symbol": "flame", "colour": "#c0261c", "shows": { "marks": "reports" } },
+    "text": { "shows": { "reports": "reports" } },
+    "panel": { "code": "reports", "shows": { "reports": "reports" } }
+  }
+}

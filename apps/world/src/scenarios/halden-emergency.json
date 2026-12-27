@@ -17,9 +17,10 @@
   },
   "contains": {
     "desk": {
-      "of": "people/desk",
+      "of": "dispatch/desk",
       "parameters": { "opens": { "lon": 11.3985, "lat": 59.1275, "up": 10000 } },
-      "role": { "sees": ["exercise", "guide/card", "moments/card"], "requests": ["exercise", "guide/card", "moments/card"], "changes": ["exercise"] }
+      "role": { "sees": ["exercise", "guide/card", "moments/card"], "requests": ["exercise", "guide/card", "moments/card"], "changes": ["exercise"] },
+      "connected": ["exercise/channel"]
     },
     "instructor": {
       "of": "people/desk",
@@ -33,32 +34,65 @@
           "of": "dispatch/group",
           "parameters": { "label": "Ambulances", "category": "Medical" },
           "contains": {
-            "amb-1": { "of": "halden-emergency/halden-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "A1" } },
-            "amb-2": { "of": "halden-emergency/halden-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "A2" } },
-            "amb-3": { "of": "halden-emergency/halden-ambulance", "at": { "lon": 11.41, "lat": 59.14 }, "parameters": { "label": "A3" } },
-            "amb-4": { "of": "halden-emergency/halden-ambulance", "at": { "lon": 11.437, "lat": 59.128 }, "parameters": { "label": "A4" } }
+            "amb-1": { "of": "halden-emergency/halden-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "A1" }, "connected": ["../channel"] },
+            "amb-2": { "of": "halden-emergency/halden-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "A2" }, "connected": ["../channel"] },
+            "amb-3": { "of": "halden-emergency/halden-ambulance", "at": { "lon": 11.41, "lat": 59.14 }, "parameters": { "label": "A3" }, "connected": ["../channel"] },
+            "amb-4": { "of": "halden-emergency/halden-ambulance", "at": { "lon": 11.437, "lat": 59.128 }, "parameters": { "label": "A4" }, "connected": ["../channel"] }
           }
         },
         "air-ambulance": {
           "of": "dispatch/group",
           "parameters": { "label": "Air ambulance", "category": "Medical" },
-          "contains": { "air-1": { "of": "dispatch/air-ambulance", "at": { "lon": 11.43, "lat": 59.108 }, "parameters": { "label": "H1" } } }
+          "contains": {
+            "air-1": {
+              "of": "dispatch/air-ambulance",
+              "at": { "lon": 11.43, "lat": 59.108 },
+              "parameters": { "label": "H1" },
+              "contains": { "crew": { "role": { "sees": [".", "../../channel"], "requests": [".", "../../channel"] } } },
+              "connected": ["../channel"]
+            }
+          }
         },
         "police": {
           "of": "dispatch/group",
           "parameters": { "label": "Patrol cars", "category": "Police" },
           "contains": {
-            "patrol-1": { "of": "halden-emergency/halden-patrol-car", "at": { "lon": 11.388, "lat": 59.124 }, "parameters": { "label": "Patrol 1" } },
-            "patrol-2": { "of": "halden-emergency/halden-patrol-car", "at": { "lon": 11.388, "lat": 59.124 }, "parameters": { "label": "Patrol 2" } },
-            "patrol-3": { "of": "halden-emergency/halden-patrol-car", "at": { "lon": 11.43, "lat": 59.131 }, "parameters": { "label": "Patrol 3" } }
+            "patrol-1": {
+              "of": "halden-emergency/halden-patrol-car",
+              "at": { "lon": 11.388, "lat": 59.124 },
+              "parameters": { "label": "Patrol 1" },
+              "connected": ["../channel"]
+            },
+            "patrol-2": {
+              "of": "halden-emergency/halden-patrol-car",
+              "at": { "lon": 11.388, "lat": 59.124 },
+              "parameters": { "label": "Patrol 2" },
+              "connected": ["../channel"]
+            },
+            "patrol-3": {
+              "of": "halden-emergency/halden-patrol-car",
+              "at": { "lon": 11.43, "lat": 59.131 },
+              "parameters": { "label": "Patrol 3" },
+              "connected": ["../channel"]
+            }
           }
         },
         "fire": {
           "of": "dispatch/group",
           "parameters": { "label": "Fire engines", "category": "Fire and rescue" },
           "contains": {
-            "engine-1": { "of": "halden-emergency/halden-fire-engine", "at": { "lon": 11.395, "lat": 59.122 }, "parameters": { "label": "Engine 1" } },
-            "engine-2": { "of": "halden-emergency/halden-fire-engine", "at": { "lon": 11.365, "lat": 59.143 }, "parameters": { "label": "Engine 2", "water": 1500 } }
+            "engine-1": {
+              "of": "halden-emergency/halden-fire-engine",
+              "at": { "lon": 11.395, "lat": 59.122 },
+              "parameters": { "label": "Engine 1" },
+              "connected": ["../channel"]
+            },
+            "engine-2": {
+              "of": "halden-emergency/halden-fire-engine",
+              "at": { "lon": 11.365, "lat": 59.143 },
+              "parameters": { "label": "Engine 2", "water": 1500 },
+              "connected": ["../channel"]
+            }
           }
         },
         "halden-clinic": { "of": "dispatch/clinic", "at": { "lon": 11.384, "lat": 59.121 }, "parameters": { "label": "Halden emergency clinic — exercise" } },
@@ -136,7 +170,8 @@
             }
           }
         },
-        "weather": { "of": "weather/weather", "parameters": { "grid-resolution": 7 } }
+        "weather": { "of": "weather/weather", "parameters": { "grid-resolution": 7 } },
+        "channel": { "of": "talk/radio", "parameters": { "label": "Dispatch radio" } }
       }
     },
     "engine-desk": { "of": "tools/desk" },

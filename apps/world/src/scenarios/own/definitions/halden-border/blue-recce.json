@@ -7,10 +7,11 @@
     "provides": { "means": "Services it brings", "is": ["screen"] },
     "lexicon": { "means": "Its own words for what it does, by what they stand for.", "sort": "data", "is": { "on-task": "Screening" } },
     "on-step-lost": {
-      "means": "The call that comes in when it is hit: its definition (\"call\"), and how many of each kind of load wait there (\"loads\").",
+      "means": "The call that comes in when it is hit: its definition (\"call\"), its \"label\", \"icon\" and \"priority\", and how many of each kind of load wait there (\"loads\").",
       "sort": "data",
-      "is": { "call": "halden-border/casualty", "loads": { "P1": 1 } }
+      "is": { "call": "halden-border/casualty", "label": "Casualty", "icon": "heart-crack", "priority": "P1", "loads": { "P1": 1 } }
     },
     "crew": { "means": "Crew.", "limits": [0, 6], "is": 3 }
-  }
+  },
+  "contains": { "crew": { "role": { "sees": [".", "../../channel"], "requests": [".", "../../channel"] } } }
 }

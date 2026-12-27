@@ -8,5 +8,6 @@
     "icon": { "means": "Map icon", "is": "flag", "known": { "class": "unsourced" } },
     "tags": { "means": "Tags", "is": ["objective"], "known": { "class": "unsourced" } },
     "public": { "means": "Seen by every side", "is": true, "known": { "class": "unsourced" } }
-  }
+  },
+  "contains": { "crew": null }
 }

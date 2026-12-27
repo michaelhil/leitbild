@@ -9,5 +9,6 @@
     "provides": { "means": "Services it brings", "is": ["patient-care"] },
     "on-scene-time": { "means": "Time spent at a task", "unit": "s", "is": 180 },
     "carry-classes": { "means": "Load classes it carries", "is": ["acute", "urgent", "routine"] }
-  }
+  },
+  "contains": { "crew": { "role": { "sees": [".", "../../channel"], "requests": [".", "../../channel"] } } }
 }
