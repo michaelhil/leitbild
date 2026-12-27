@@ -168,6 +168,8 @@ export class Browser {
     await page.call("Runtime.enable"); await page.call("Log.enable"); await page.call("Page.enable");
     // on Windows only the page opened last is drawn, every other one is hidden and waits for its next frame for ever: each is told it is in front
     if (process.platform === "win32") await page.call("Emulation.setFocusEmulationEnabled", { enabled: true });
+    // a page is opened empty and then goes to its address: until then it is "complete" with nothing in it, and all that is asked of it ends when it goes
+    if (url !== "about:blank") await page.waitFor("location.href !== 'about:blank'", "the page to go to " + url);
     return page;
   }
   close() { return this.chrome.close(); }
