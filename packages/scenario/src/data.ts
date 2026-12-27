@@ -22,9 +22,29 @@ export const wrong = (faults: Fault[], here: string, why: string): void => void 
 export const under = (here: string, name: string): string => (here === '' ? name : `${here}.${name}`)
 
 export const isNamed = (x: unknown): x is Named<unknown> => typeof x === 'object' && x !== null && !Array.isArray(x)
-export const isData = (x: unknown): x is Data =>
-  x === null || typeof x === 'boolean' || typeof x === 'string' || (typeof x === 'number' ? Number.isFinite(x) : Array.isArray(x) ? x.every(isData) : isNamed(x) && Object.values(x).every(isData))
-export const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b)
+/** Data lies at most this deep in data: deeper, a check would fail and not refuse. */
+const DEEP = 64
+const isDataAt = (x: unknown, deep: number): boolean => {
+  if (x === null || typeof x === 'boolean' || typeof x === 'string') return true
+  if (typeof x === 'number') return Number.isFinite(x)
+  if (deep >= DEEP) return false
+  return Array.isArray(x) ? x.every(item => isDataAt(item, deep + 1)) : isNamed(x) && Object.values(x).every(item => isDataAt(item, deep + 1))
+}
+export const isData = (x: unknown): x is Data => isDataAt(x, 0)
+const sameNamed = (a: Named<unknown>, b: Named<unknown>): boolean => {
+  const names = Object.keys(a)
+  return names.length === Object.keys(b).length && names.every(name => Object.hasOwn(b, name) && same(a[name], b[name]))
+}
+/** Whether two data say the same; the order of names carries no meaning. */
+export const same = (a: unknown, b: unknown): boolean => a === b
+  || (Array.isArray(a) ? Array.isArray(b) && a.length === b.length && a.every((item, i) => same(item, b[i]))
+    : isNamed(a) && isNamed(b) && sameNamed(a, b))
+/** What stands under a name an author gave, and nothing the language put there: `constructor` is a name like any other. */
+export const saidOf = <T>(named: Named<T> | undefined, name: string): T | undefined =>
+  named !== undefined && Object.hasOwn(named, name) ? named[name] : undefined
+/** Data with names, without the names under which nothing stands. */
+export const tidy = <T>(x: { [K in keyof T]: T[K] | undefined }): T =>
+  Object.fromEntries(Object.entries(x).filter(([, said]) => said !== undefined)) as T
 
 export const text: Check<string> = (x, here, faults) => (typeof x === 'string' && x !== '' ? x : (wrong(faults, here, 'is not a text'), ''))
 export const number: Check<number> = (x, here, faults) => (typeof x === 'number' && Number.isFinite(x) ? x : (wrong(faults, here, 'is not a number'), 0))
