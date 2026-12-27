@@ -3,6 +3,7 @@ import { compileProcessPlant, compileResolvedProcessPlant, processPlantComponent
 import { initialComponentValueFor } from '../src/plugins/process-plant/runtime/component-behaviors.ts'
 import { createProcessPlantVariableTable } from '../src/plugins/process-plant/runtime/variable-table.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
+import { assertProcessPlantValueWithinPhysicalBounds } from '../src/plugins/process-plant/runtime/variable-validation.ts'
 
 guardPlantTests()
 const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'initial-values', loopCount: 4 }))
@@ -91,4 +92,16 @@ describe('declared physical domains also apply to initialized runtime values', (
     values[slot] = -1
     expect(() => createProcessPlantRuntime({ system: plant, restoredCheckpoint: { ...checkpoint, values } })).toThrow(`${target} pressure value must be non-negative`)
   })
+})
+
+test('a flow or a power is refused below zero unless its declared range starts below zero', () => {
+  for (const [quantity, unit] of [['flowRate', 'kg/s'], ['power', 'MW']] as const) {
+    const check = (value: number, hardRange?: { readonly min: number; readonly max: number }) => () => assertProcessPlantValueWithinPhysicalBounds({
+      path: 'PART.reading' as never, descriptor: { quantity, unit, ...(hardRange === undefined ? {} : { limits: { hardRange } }) },
+    }, value)
+    expect(check(-1)).toThrow(`PART.reading ${quantity} value must be non-negative`)
+    expect(check(-1, { min: 0, max: 100 })).toThrow(`PART.reading ${quantity} value must be non-negative`)
+    expect(check(-1, { min: -100, max: 100 })).not.toThrow()
+    expect(check(-101, { min: -100, max: 100 })).toThrow('outside hard range')
+  }
 })

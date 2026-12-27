@@ -13,8 +13,8 @@ export interface ComponentWindowContent {
   /** What is shown beside the model: this one's own numbers, drawn by whoever knows them. */
   // Any component that draws them: what its props are is between it and the card that names both.
   readonly beside?: { readonly component: Component<any>; readonly props: Record<string, unknown> }
-  /** A display in a window of its own: it says what part of its page is seen, and when it is put away. */
-  readonly host?: Pick<ViewHost, 'subscribe'>
+  /** A display in a window of its own: it says what part of its page is seen, and when it is put away; it hears that its picture is covered. */
+  readonly host?: Pick<ViewHost, 'subscribe' | 'reportCovered'>
 }
 
 /**

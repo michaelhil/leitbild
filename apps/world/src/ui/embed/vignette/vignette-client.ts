@@ -76,6 +76,12 @@ export const sampleStale = (snapshot: VignetteSnapshot, wallNowMs: number): bool
   && (snapshot.sampleError !== null || (snapshot.lastSampleWallMs !== undefined && wallNowMs - snapshot.lastSampleWallMs > STALE_AFTER_MS))
 /** Samples further apart than this missed some: the next one reads the history again. */
 export const GAP_MS = 5_000
+/**
+ * Scene time gone by between two samples (a fast-forward) after which the records are read anew, at most once in
+ * GAP_MS: a record drawn on across it holds the value from before, so a rate over the last 30 s would count all that
+ * changed in between.
+ */
+export const JUMP_MS = 30_000
 export const PRESENCE_EVERY_SAMPLES = 5
 export const INACTIVE_RETRY_MS = 5_000
 
@@ -152,6 +158,9 @@ export const createVignetteSession = (config: {
    */
   let due: 'values' | 'records' | null = 'values'
   let lastSampleWall: number | null = null
+  /** When every record was last read, and whether the scene's time has jumped since. */
+  let recordsWall: number | null = null
+  let jumped = false
   /** The last answers' times, the newest last. */
   let latencies: ReadonlyArray<number> = []
 
@@ -213,13 +222,16 @@ export const createVignetteSession = (config: {
     if (closed) return
     // The scene's time going back is a reset: what was drawn is no longer its history. This sample is drawn at once, so the
     // next is compared with it, not with the time before the reset; the records are read anew after it.
-    const reset = snapshot.latest !== undefined && Date.parse(sample.at.at) < Date.parse(snapshot.latest.at.at)
+    const gone = snapshot.latest === undefined ? 0 : Date.parse(sample.at.at) - Date.parse(snapshot.latest.at.at)
+    const reset = gone < 0
+    jumped = !first && !whole && !reset && (jumped || gone > JUMP_MS)
     samples += 1
     lastSampleWall = wallNow()
     if (reset) asked = new Set()
-    if (first || (reset && horizon > 0)) { due = 'records'; absorbValues(view, sample, reset); return }
+    const again = reset || (jumped && (recordsWall === null || wallNow() - recordsWall >= GAP_MS))
+    if (first || (again && horizon > 0)) { due = 'records'; absorbValues(view, sample, reset); return }
     due = null
-    if (whole) asked = new Set()
+    if (whole) { asked = new Set(); recordsWall = wallNow() }
     for (const ref of history?.refs ?? []) asked.add(ref)
     absorb(view, sample, whole)
   }

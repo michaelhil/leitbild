@@ -5,7 +5,10 @@
   import { runOnMount } from './svelte-lifecycle.svelte.ts'
 
   interface Props {
+    /** The unacknowledged alarms. */
     alarms: number
+    /** The alarms somebody acknowledged that are still there. */
+    acknowledged: number
     alarmsVisible: boolean
     showAlarms: (visible: boolean) => void
     guidance: { readonly available: boolean; readonly visible: boolean; readonly unread: boolean; readonly instruction: { readonly id: string; readonly title: string; readonly message: string } | null }
@@ -24,7 +27,7 @@
     hasGuide?: boolean
     guideBadge: 'Start' | 'Resume' | 'Suggestion' | undefined
   }
-  let { alarms, alarmsVisible, showAlarms, guidance, setGuidance, onReadUpdate, clear, ready, raised, displayBottom = null, onRow = () => {}, foregroundProcedure = false, guideContent, hasGuide = false, guideBadge }: Props = $props()
+  let { alarms, acknowledged, alarmsVisible, showAlarms, guidance, setGuidance, onReadUpdate, clear, ready, raised, displayBottom = null, onRow = () => {}, foregroundProcedure = false, guideContent, hasGuide = false, guideBadge }: Props = $props()
   let root = $state<HTMLDivElement | null>(null)
   let alarmsTrigger = $state<HTMLButtonElement | null>(null)
   let guideTrigger = $state<HTMLButtonElement | null>(null)
@@ -36,6 +39,11 @@
   let remeasure: (() => void) | null = null
   /** Between the launchers' own row and the pane's edge. */
   const ROW_INSET = 6
+  /** Said beside the unacknowledged ones, so that "0" is not read as a scene where all is well. */
+  const stand = $derived(acknowledged === 0 ? null : {
+    words: `${acknowledged} ${acknowledged === 1 ? 'stands' : 'stand'}`,
+    full: `${acknowledged} acknowledged and still ${acknowledged === 1 ? 'stands' : 'stand'}`,
+  })
   const guideStatus = $derived(guideBadge ?? (guidance.unread ? 'Update' : undefined))
   $effect(() => {
     void geometry
@@ -198,7 +206,7 @@
     </section>
   {/if}
   <nav class="dock-launchers" aria-label="World controls">
-    <button id="scene-alarms-trigger" bind:this={alarmsTrigger} type="button" aria-label={`Alarms · ${alarms} unacknowledged`} aria-expanded={alarmsVisible} aria-controls={alarmsVisible ? 'scene-alert-strip' : undefined} onclick={() => void toggleAlarms()}>Alarms <strong>{alarms}</strong></button>
+    <button id="scene-alarms-trigger" bind:this={alarmsTrigger} type="button" aria-label={`Alarms · ${alarms} unacknowledged${stand === null ? '' : ` · ${stand.full}`}`} title={stand === null ? undefined : `${alarms} unacknowledged · ${stand.full}`} aria-expanded={alarmsVisible} aria-controls={alarmsVisible ? 'scene-alert-strip' : undefined} onclick={() => void toggleAlarms()}>Alarms <strong>{alarms}</strong>{#if stand !== null}<span class="stand">· {stand.words}</span>{/if}</button>
     <button id="scene-guide-trigger" bind:this={guideTrigger} type="button" aria-label={guideStatus ? `Guide · ${guideStatus}` : 'Guide'} aria-expanded={open} aria-controls={open ? 'scene-guide-options' : undefined} onclick={toggleGuide}>Guide{#if guideStatus}<span class="guide-badge">{guideStatus}</span>{/if}</button>
   </nav>
 </div>
@@ -223,6 +231,7 @@
   summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .current-instruction { padding: 10px; margin-bottom: 8px; border: 1px solid var(--border); border-radius: 7px; background: var(--panel-strong); }
   .current-instruction p { margin-bottom: 0; }
+  .stand { white-space: nowrap; }
   .guide-badge { border-radius: 8px; padding: 1px 5px; background: color-mix(in srgb, var(--accent) 12%, var(--panel)); color: var(--text); font-size: 10px; }
   @media (pointer: coarse) { button, summary { min-height: 44px; } }
   /* A short World split needs a single reachable launcher row. Status stays in

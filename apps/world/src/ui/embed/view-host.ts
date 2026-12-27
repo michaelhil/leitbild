@@ -71,6 +71,14 @@ export const createViewHost = (ports: ViewHostPorts) => {
     filled = fills.size > 0
     post({ type: 'world:display-fill', fill: filled })
   }
+  // Whether something the display opened covers its picture, and what the window was told.
+  let covered = false
+  let coveredTold = false
+  const sendCovered = (): void => {
+    if (!presentedByWindow || covered === coveredTold) return
+    coveredTold = covered
+    post({ type: 'world:display-covered', covered })
+  }
   const subscribers = new Set<(presentation: DisplayPresentation) => void>()
   const onWindow = new Set<() => void>()
   const openingSubscribers = new Set<(opening: DisplayOpening | null) => void>()
@@ -113,8 +121,9 @@ export const createViewHost = (ports: ViewHostPorts) => {
       for (const started of [...onWindow]) started()
       onWindow.clear()
       openingChanged()
-      // What asked for the body's whole height before a window presented the display is told now.
+      // What asked for the body's whole height, or covered the picture, before a window presented the display is told now.
       sendFill()
+      sendCovered()
     }
     if (next.shown === presentation.shown && next.zoom === presentation.zoom && next.back === presentation.back && sameRoom(next.visible, presentation.visible)) return
     presentation = { shown: next.shown, zoom: next.zoom, ...(next.back === undefined ? {} : { back: next.back }), ...(next.visible === undefined ? {} : { visible: next.visible }) }
@@ -201,6 +210,11 @@ export const createViewHost = (ports: ViewHostPorts) => {
       if (fill) fills.add(reason)
       else fills.delete(reason)
       sendFill()
+    },
+    /** Tells the window that something the display opened covers its picture, or no longer does; told once presented and on each change. */
+    reportCovered: (now: boolean): void => {
+      covered = now
+      sendCovered()
     },
     /** Back to the display the window opened this one from (DisplayPresentation.back); false where there is none. */
     back: (): boolean => {

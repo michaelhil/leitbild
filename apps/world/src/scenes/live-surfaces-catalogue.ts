@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { sceneCast } from '../core/scenes/compile.ts'
 import type { FormGiven } from '../core/scenes/form.ts'
 import type { StoredScene } from '../core/scenes/stored.ts'
-import { builtinScenes, worldForm } from './definitions.ts'
+import { shippedScenes, worldForm } from './definitions.ts'
 import featured from './featured.json'
 import listed from './listed.json'
 import { liveSurfaceListSchema, type LiveSurfaceItem, type LiveSurfaceView } from './live-surfaces.ts'
@@ -74,7 +74,7 @@ export const liveSurfaceItemsFor = (catalogue: ReadonlyArray<unknown>, scenes: R
   }))
 
 /** The list the catalogue makes now, from the bundled scenes. */
-export const catalogueLiveSurfaceItems = (): ReadonlyArray<LiveSurfaceItem> => liveSurfaceItemsFor([...featured, ...listed], builtinScenes, worldForm)
+export const catalogueLiveSurfaceItems = (): ReadonlyArray<LiveSurfaceItem> => liveSurfaceItemsFor([...featured, ...listed], shippedScenes, worldForm)
 
 /**
  * Every item names a bundled scene, and every view a surface that

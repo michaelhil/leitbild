@@ -551,7 +551,7 @@
             {#if device.glyph?.tag === 'obc-valve-analog-two-way-icon'}
               <obc-valve-analog-two-way-icon slot="icon" value={device.glyph.value} closed={device.glyph.value === 0} vertical={device.vertical}></obc-valve-analog-two-way-icon>
             {:else if device.glyph !== null}
-              <svelte:element this={device.glyph.tag} slot="icon" usecsscolor></svelte:element>
+              <svelte:element this={device.glyph.tag} slot="icon" usecsscolor style:display={device.mirrored ? 'block' : undefined} style:transform={device.mirrored ? 'scaleX(-1)' : undefined}></svelte:element>
             {/if}
             {#if pendingOf(device.id) !== undefined}<obc-automation-badge slot="badge-top-right" mode="enhanced" title="A proposal waits on it">{@render waiting(pendingOf(device.id)!)}</obc-automation-badge>{/if}
           </obc-automation-button></div>

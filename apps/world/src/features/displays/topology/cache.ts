@@ -6,7 +6,7 @@ import type { ScopedTopology } from './scope.ts'
 
 /** What a drawing of this scope under this sizing depends on. */
 export const drawingKey = (scoped: ScopedTopology, sizingKey: string): string => JSON.stringify([
-  scoped.graph.objectId, scoped.graph.revision, scoped.graph.family, scoped.nodes, scoped.edges, scoped.stubs, scoped.media, sizingKey, DIAGRAM_ENGINE_VERSION,
+  scoped.graph.objectId, scoped.graph.revision, scoped.graph.family, scoped.nodes, scoped.edges, scoped.stubs, scoped.media, sizingKey, DIAGRAM_ENGINE_VERSION, ...(scoped.places === undefined ? [] : [scoped.places]),
 ])
 
 export const drawingCache = <T>(limit: number) => {

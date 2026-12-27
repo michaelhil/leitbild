@@ -3,28 +3,29 @@
   import { X } from 'lucide-svelte'
   import type { SceneId } from '../../../../../core/model/index.ts'
   import { runOnMount } from '../../../../../ui/svelte-lifecycle.svelte.ts'
-  import type { OperationsLogRow } from '../operation/operation-presenter.ts'
-  import { readOperationsLog, type WindowPlant } from './window-operations.ts'
+  import { readOperationsLog, type LogRow, type WindowPlant } from './window-operations.ts'
 
   // The operations log of one Plant (plan §4.3): what people and AI agents
   // did to it and proposed, newest first: time, who, equipment, action, the
   // approval chain, and what came of it. Kept apart from the alarm list,
-  // which says what the I&C did. It names the Plant it reads, fixed when it
-  // opens, and reads again every two seconds while open.
+  // which says what the plant did by itself. It names the Plant it reads,
+  // fixed when it opens, and reads again every two seconds while open.
 
   interface Props {
     readonly sceneId: SceneId
     readonly plant: WindowPlant
+    /** Another plugin's plant gives its own rows; without it they are this plugin's. */
+    readonly read?: () => Promise<ReadonlyArray<LogRow>>
     readonly close: () => void
   }
 
-  let { sceneId, plant, close }: Props = $props()
+  let { sceneId, plant, read: readRows, close }: Props = $props()
 
   const target = untrack(() => plant)
   const openSceneId = untrack(() => sceneId)
   const READ_EVERY_MS = 2_000
 
-  let rows = $state.raw<ReadonlyArray<OperationsLogRow> | null>(null)
+  let rows = $state.raw<ReadonlyArray<LogRow> | null>(null)
   let failure = $state<string | null>(null)
   let dialog = $state<HTMLElement | null>(null)
 
@@ -43,7 +44,7 @@
       if (reading) return
       reading = true
       try {
-        const next = await readOperationsLog(openSceneId, target.plantId)
+        const next = await (readRows === undefined ? readOperationsLog(openSceneId, target.plantId) : readRows())
         if (!stopped) { rows = next; failure = null }
       } catch (error) {
         if (!stopped) failure = error instanceof Error ? error.message : String(error)
@@ -74,7 +75,7 @@
     <header class="process-transient-header">
       <div>
         <strong>Operations log · {target.label}</strong>
-        <span>What people and AI agents did and proposed, newest first; the last 64 commands. What the I&amp;C did is in the alarm list.</span>
+        <span>What people and AI agents did and proposed, newest first; the last 64 commands. What the plant did by itself is in the alarm list.</span>
       </div>
       <button type="button" aria-label="Close the operations log" title="Close" onclick={close}>
         <X size={18} aria-hidden="true" />

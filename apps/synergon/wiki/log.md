@@ -4826,6 +4826,10 @@ All 49 assets were audited against one list of questions, each family by its own
 
 - One and the same picture, drawn 350 times inside one step of the page (nothing of the page can change between two), came out twice with 5 and 8 dots off by one step of 255, close together; the other 348 were equal dot for dot (RTX 4090, Chrome on Windows). The lost graphics context has nothing to do with it, nor has the kept scenery.
 - The test (`worlds/norway/check-page.ts`) now takes as "before" what two pictures in a row show, and gives "after" five looks to be the same, dot for dot. No tolerance: a single dot that stays still fails, tried with one.
+
+## 2026-12-25 · Eight machines of a fictional lead-cooled reactor
+
+Each has its page, a cut-open view, a take-apart, one job and one small run. A test holds the numbers that a page shares with the simulated plant LFR-01 equal to the plant's (`apps/world/tests/lfr-1-shared-components.test.ts`), and each run is held against that plant's own results.
 - The hall's front has a framed lorry door with a person beside it, air inlets, a window at the stairs, rain pipes and a bridge for pipes. A scene of the release may hold people. The hall, the containment and the auxiliary building each have a tour as a job on their page. → [buildings](50-implementation/buildings.md)
 
 ## 2026-12-25 · Eight machines of a fictional lead-cooled reactor

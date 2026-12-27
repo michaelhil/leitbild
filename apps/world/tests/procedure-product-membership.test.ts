@@ -12,7 +12,8 @@ describe('product procedure content ownership', () => {
   test('model tasks are selected explicitly while prior references remain byte-exact', async () => {
     const directory = await mkdtemp(join(tmpdir(), 'leitbild-product-procedures-'))
     try {
-      const source = procedureSources[0]!
+      // World has the procedures of several plants: each request here names this one's.
+      const source = procedureSources[0]!, { sourceId } = source
       const selected = source.documentPaths!
       expect(selected).toHaveLength(39)
       expect(selected.filter(path => path.startsWith('world/'))).toEqual([
@@ -43,18 +44,18 @@ describe('product procedure content ownership', () => {
       })
       const current = createProcedureSourceService({ sources: procedureSources, retentionDirectory: directory,
         loadKnowledge: async () => createKnowledge({ revision: 'b'.repeat(40), documents: [...documents, ...archivedDocuments] }) })
-      expect((await current.readCatalog()).procedures).toHaveLength(39)
-      expect((await current.readDocument({ procedureId: 'ES-0.1' })).title).toBe('Finite model task ES-0.1')
-      expect((await current.readDocument({ procedureId: 'RHR-1' })).title).toBe('Finite model task RHR-1')
-      expect((await current.readDocument({ procedureId: 'ES-1.3' })).sourcePath).toBe('world/plugins/process-plant/procedures/ES-1.3.md')
-      expect((await current.readDocument({ procedureId: 'FR-H.5' })).sourcePath).toBe('archive/pwr-reference-model/procedures/FR-H.5.md')
-      await expect(current.readDocument({ procedureId: 'FR-H.4' })).rejects.toThrow()
-      await expect(current.readDocument({ procedureId: 'RHR-2' })).rejects.toThrow()
-      expect((await current.readDocument({ procedureId: 'ECA-0.0' })).sourcePath).toBe('world/plugins/process-plant/procedures/ECA-0.0.md')
-      const retained = await current.readDocument({ procedureId: 'ES-0.1', sourceRevision: pinned.source.revision, sourcePath: archivedPath })
+      expect((await current.readCatalog({ sourceId })).procedures).toHaveLength(39)
+      expect((await current.readDocument({ sourceId, procedureId: 'ES-0.1' })).title).toBe('Finite model task ES-0.1')
+      expect((await current.readDocument({ sourceId, procedureId: 'RHR-1' })).title).toBe('Finite model task RHR-1')
+      expect((await current.readDocument({ sourceId, procedureId: 'ES-1.3' })).sourcePath).toBe('world/plugins/process-plant/procedures/ES-1.3.md')
+      expect((await current.readDocument({ sourceId, procedureId: 'FR-H.5' })).sourcePath).toBe('archive/pwr-reference-model/procedures/FR-H.5.md')
+      await expect(current.readDocument({ sourceId, procedureId: 'FR-H.4' })).rejects.toThrow()
+      await expect(current.readDocument({ sourceId, procedureId: 'RHR-2' })).rejects.toThrow()
+      expect((await current.readDocument({ sourceId, procedureId: 'ECA-0.0' })).sourcePath).toBe('world/plugins/process-plant/procedures/ECA-0.0.md')
+      const retained = await current.readDocument({ sourceId, procedureId: 'ES-0.1', sourceRevision: pinned.source.revision, sourcePath: archivedPath })
       expect(retained.rawMarkdown).toBe(original)
       expect(retained.sourcePath).toBe(archivedPath)
-      const retainedTransfer = await current.readDocument({ procedureId: 'ES-1.3', sourceRevision: pinnedTransfer.source.revision, sourcePath: archivedTransferPath })
+      const retainedTransfer = await current.readDocument({ sourceId, procedureId: 'ES-1.3', sourceRevision: pinnedTransfer.source.revision, sourcePath: archivedTransferPath })
       expect(retainedTransfer.rawMarkdown).toBe(originalTransfer)
       expect(retainedTransfer.sourcePath).toBe(archivedTransferPath)
     } finally { await rm(directory, { recursive: true, force: true }) }

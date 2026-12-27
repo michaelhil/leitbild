@@ -1,0 +1,121 @@
+{
+  "arranged": {
+    "format": "scene/1",
+    "id": "lfr-01",
+    "label": "LFR-01",
+    "about": "One LFR-01 unit on the coast, a small reactor cooled by liquid lead, at full power. This is a plant of our own, not a copy of any real or planned one. Open its display, stop two lead pumps and see what trips the reactor. It is for understanding, not for operating a plant.",
+    "conditions": {"date": "2026-06-01T08:00:00.000Z"},
+    "parts": {
+      "lfr-unit": {"is": "lfr-01", "label": "LFR-01", "at": {"lon": 11.05, "lat": 59.02}}
+    },
+    "opens": {"lon": 11.05, "lat": 59.02, "zoom": 12}
+  },
+  "told": {
+    "objectives": [
+      "Open the unit's display and follow the lead, the water and the steam through the plant.",
+      "Press a lead pump on the display and stop both of its pair. Read what tripped the reactor first.",
+      "When the shutdown rods are in and no cause stands, reset the trip."
+    ],
+    "guide": {
+      "id": "guide:lfr-01",
+      "title": "Work LFR-01 for the first time",
+      "description": "Six steps, about ten minutes: stop a lead pump, ask for less load, trip the reactor and see how the lead is kept from freezing.",
+      "entry": {
+        "kind": "clock",
+        "beforeSeconds": 120
+      },
+      "steps": [
+        {
+          "id": "display",
+          "title": "Open the unit's display",
+          "instruction": "Follow the lead on the left from the reactor through the steam generators and pumps and back, then the steam to the turbine and the water back through the heaters.",
+          "effects": [
+            {
+              "id": "unit-display",
+              "target": {
+                "kind": "object",
+                "objectId": "lfr-unit"
+              },
+              "action": {
+                "kind": "reveal"
+              }
+            }
+          ],
+          "completion": {
+            "kind": "presentation",
+            "effectId": "unit-display"
+          }
+        },
+        {
+          "id": "pump",
+          "title": "Stop one lead pump",
+          "instruction": "Press Lead pump 1/2 on the display, choose lead pump 1, open its Controls, press Stop and confirm. If this box covers the card, drag the card aside. The reactor stays on. Lead now runs backwards through the stopped pump.",
+          "completion": {
+            "kind": "condition",
+            "condition": {
+              "kind": "observation",
+              "ref": "lfr-unit#LP1.driven",
+              "operator": "eq",
+              "value": false,
+              "quantity": "state",
+              "unit": "",
+              "maxAgeSeconds": 5
+            }
+          }
+        },
+        {
+          "id": "load",
+          "title": "Ask for less load",
+          "instruction": "After half a minute the unit says why its output is lower than the load asked for. Press the turbine, open its Controls and ask for 40 MW: the seven pumps that run can carry that.",
+          "completion": {
+            "kind": "condition",
+            "condition": {
+              "kind": "observation",
+              "ref": "lfr-unit#TG.loadDemand",
+              "operator": "lte",
+              "value": 41,
+              "quantity": "electric-power",
+              "unit": "MW",
+              "maxAgeSeconds": 5
+            }
+          }
+        },
+        {
+          "id": "trip",
+          "title": "Trip the reactor",
+          "instruction": "Press the reactor, open its Controls and slide Reactor trip to the right. The row of safety functions and the leading values change: now the coldest lead comes first.",
+          "completion": {
+            "kind": "condition",
+            "condition": {
+              "kind": "observation",
+              "ref": "lfr-unit#CORE.tripOrder",
+              "operator": "eq",
+              "value": true,
+              "quantity": "state",
+              "unit": "",
+              "maxAgeSeconds": 5
+            }
+          }
+        },
+        {
+          "id": "after",
+          "title": "See how the lead is kept liquid",
+          "instruction": "Lead freezes at 327 °C. The feedwater now takes only the heat that still comes, and cools the lead by about 30 °C an hour down to 400 °C. Press the reactor: its card says which lead is coldest and how the unit stands now. The button Procedure says what to do. It takes about two hours; let the clock run fast if you like.",
+          "completion": {
+            "kind": "acknowledge"
+          }
+        },
+        {
+          "id": "reset",
+          "title": "Reset the trip",
+          "instruction": "The trip can be reset once its cause is gone. The shutdown rods stay in until a person draws them out: the scene Start up again does that. This is a plant of our own, for understanding only.",
+          "completion": {
+            "kind": "acknowledge"
+          }
+        }
+      ]
+    },
+    "records": {"lfr-1": {"profileId": "operations"}},
+    "version": 0
+  }
+}

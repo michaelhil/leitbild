@@ -32,44 +32,46 @@ const compareValues = (
   return left >= right
 }
 
-export const evaluateProcessPlantIcCondition = (config: {
+type ProcessPlantIcComparison = Extract<ProcessPlantIcCondition, { readonly type: 'comparison' }>
+
+/** Whether the condition holds, by what each of its comparisons gives. Every one is read, also once the answer stands: a signal that cannot be read fails the condition. */
+const holds = (condition: ProcessPlantIcCondition, compare: (comparison: ProcessPlantIcComparison) => boolean): boolean => {
+  if (condition.type === 'comparison') return compare(condition)
+  if (condition.type === 'not') return !holds(condition.condition, compare)
+  let matching = 0
+  for (const child of condition.conditions) if (holds(child, compare)) matching += 1
+  if (condition.type === 'all') return matching === condition.conditions.length
+  if (condition.type === 'any') return matching > 0
+  return matching >= condition.required
+}
+
+interface ProcessPlantIcConditionInput {
   readonly system: CompiledProcessPlant
   readonly runtime: ProcessPlantRuntime
   readonly condition: ProcessPlantIcCondition
-}): ProcessPlantIcConditionEvaluation => {
+}
+
+/** Whether the condition holds, and no more: every rule asks this in every step. */
+export const processPlantIcConditionHolds = ({ system, runtime, condition }: ProcessPlantIcConditionInput): boolean => holds(condition, comparison =>
+  compareValues(runtime.readVariable(resolveProcessPlantSignalBinding(system.graph, comparison.signal).path), comparison.operator, comparison.value))
+
+/** Whether the condition holds, with each signal it read, for those who show them. */
+export const evaluateProcessPlantIcCondition = (config: ProcessPlantIcConditionInput): ProcessPlantIcConditionEvaluation => {
   const signalsRead: ProcessPlantIcSignalRead[] = []
-
-  const evaluate = (condition: ProcessPlantIcCondition): boolean => {
-    if (condition.type === 'comparison') {
-      const binding = resolveProcessPlantSignalBinding(config.system.graph, condition.signal)
-      const variable = config.runtime.readVariableSnapshot(binding.path)
-      const matches = compareValues(variable.value, condition.operator, condition.value)
-      signalsRead.push({
-        signal: processPlantSignalView(binding),
-        variable,
-        comparison: {
-          operator: condition.operator,
-          value: condition.value,
-          matches,
-        },
-      })
-      return matches
-    }
-    if (condition.type === 'all') {
-      const childResults = condition.conditions.map(evaluate)
-      return childResults.every(Boolean)
-    }
-    if (condition.type === 'any') {
-      const childResults = condition.conditions.map(evaluate)
-      return childResults.some(Boolean)
-    }
-    if (condition.type === 'not') return !evaluate(condition.condition)
-    const matchingCount = condition.conditions.filter(evaluate).length
-    return matchingCount >= condition.required
-  }
-
-  return {
-    matches: evaluate(config.condition),
-    signalsRead,
-  }
+  const matches = holds(config.condition, condition => {
+    const binding = resolveProcessPlantSignalBinding(config.system.graph, condition.signal)
+    const variable = config.runtime.readVariableSnapshot(binding.path)
+    const matches = compareValues(variable.value, condition.operator, condition.value)
+    signalsRead.push({
+      signal: processPlantSignalView(binding),
+      variable,
+      comparison: {
+        operator: condition.operator,
+        value: condition.value,
+        matches,
+      },
+    })
+    return matches
+  })
+  return { matches, signalsRead }
 }

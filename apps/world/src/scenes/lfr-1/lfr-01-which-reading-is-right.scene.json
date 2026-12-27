@@ -1,0 +1,198 @@
+{
+  "arranged": {
+    "format": "scene/1",
+    "id": "lfr-01-which-reading-is-right",
+    "label": "LFR-01: which reading is right?",
+    "about": "One LFR-01 unit, a small reactor cooled by liquid lead, at full power. Two thermometers measure the lead that leaves the core, and the control rods follow one of them. Within two hours the two come to differ twice. Each time, find out which one is right. This is a plant of our own, not a copy of any real or planned one. It is for understanding, not for operating a plant.",
+    "conditions": {
+      "date": "2026-06-05T08:00:00.000Z"
+    },
+    "parts": {
+      "lfr-unit": {
+        "is": "lfr-01",
+        "label": "LFR-01",
+        "at": {
+          "lon": 11.05,
+          "lat": 59.02
+        }
+      }
+    },
+    "events": {
+      "outlet-changes": {
+        "at": 180,
+        "label": "Something changes at the core outlet",
+        "do": [
+          {
+            "tell": "outlet-b-high",
+            "to": "lfr-unit"
+          }
+        ]
+      },
+      "message": {
+        "at": 2700,
+        "label": "A message from the plant",
+        "do": [
+          {
+            "tell": "outlet-thermometer-changed",
+            "to": "lfr-unit"
+          }
+        ]
+      },
+      "outlet-changes-again": {
+        "at": 3600,
+        "label": "Something changes at the core outlet again",
+        "do": [
+          {
+            "tell": "outlet-a-low",
+            "to": "lfr-unit"
+          }
+        ]
+      }
+    },
+    "opens": {
+      "lon": 11.05,
+      "lat": 59.02,
+      "zoom": 12
+    }
+  },
+  "told": {
+    "objectives": [
+      "The alarm \"Core outlet: A and B differ\" comes twice within two hours. Each time, say which of the two is wrong, and by which reading you know.",
+      "Let the regulating rods follow the one that is right. Change nothing else.",
+      "Keep the lead leaving the core at 550 °C."
+    ],
+    "says": [
+      {
+        "event": "message",
+        "at": 2700,
+        "label": "A message from the plant",
+        "guidance": {
+          "id": "message",
+          "title": "Message from the plant",
+          "message": "Thermometer B at the core outlet read too high and has been changed. Both are right again, and the regulating rods may follow either."
+        }
+      }
+    ],
+    "guide": {
+      "id": "guide:lfr-01-which-reading-is-right",
+      "title": "Find the reading that is right",
+      "description": "Eight steps, about half an hour: two thermometers come to differ twice within two hours of the plant. Find out each time which one is wrong, and act.",
+      "entry": {
+        "kind": "clock",
+        "beforeSeconds": 120
+      },
+      "steps": [
+        {
+          "id": "display",
+          "title": "Open the unit's display",
+          "instruction": "Your task: find out each time which of two thermometers is right, and let the regulating rods follow that one. They try to bring the thermometer they follow to 550 °C. If it is wrong, they make the lead too hot or too cold, and no alarm says that.",
+          "effects": [
+            {
+              "id": "unit-display",
+              "target": {
+                "kind": "object",
+                "objectId": "lfr-unit"
+              },
+              "action": {
+                "kind": "reveal"
+              }
+            }
+          ],
+          "completion": {
+            "kind": "presentation",
+            "effectId": "unit-display"
+          }
+        },
+        {
+          "id": "first-alarm",
+          "title": "Wait for the alarm",
+          "instruction": "The unit is at full power. Press the card Reactor and read what it says of the core outlet. Then let time go by until the alarm Core outlet: A and B differ comes, within ten minutes. The clock at the top can run faster.",
+          "completion": {
+            "kind": "condition",
+            "condition": {
+              "kind": "observation",
+              "ref": "lfr-unit#CORE.outletsDiffer",
+              "operator": "gt",
+              "value": 5.6,
+              "quantity": "temperature",
+              "unit": "degC",
+              "maxAgeSeconds": 5
+            }
+          }
+        },
+        {
+          "id": "procedure",
+          "title": "Open the procedure",
+          "instruction": "Press Procedure at the top of the display. It opens \"Core outlet: A and B differ\". Press Run and work it step by step.",
+          "completion": {
+            "kind": "acknowledge"
+          }
+        },
+        {
+          "id": "decide",
+          "title": "Decide which one is right",
+          "instruction": "Which thermometer is wrong, and do the rods follow that one? Act as the procedure says. Write down your answer and the time. Then press Continue. 45 minutes after the start a message says what was found on the spot.",
+          "completion": {
+            "kind": "acknowledge"
+          }
+        },
+        {
+          "id": "message",
+          "title": "Hear what was found",
+          "instruction": "Let time go by until the message comes, 45 minutes after the start. It stands at the foot of this box: press Scene update. Were you right?",
+          "completion": {
+            "kind": "condition",
+            "condition": {
+              "kind": "observation",
+              "ref": "lfr-unit#CORE.outletsDiffer",
+              "operator": "lt",
+              "value": 1,
+              "quantity": "temperature",
+              "unit": "degC",
+              "maxAgeSeconds": 5
+            }
+          }
+        },
+        {
+          "id": "second-alarm",
+          "title": "Wait for the next alarm",
+          "instruction": "Let time go by. The alarm comes again within half an hour.",
+          "completion": {
+            "kind": "condition",
+            "condition": {
+              "kind": "observation",
+              "ref": "lfr-unit#CORE.outletsDiffer",
+              "operator": "gt",
+              "value": 5.6,
+              "quantity": "temperature",
+              "unit": "degC",
+              "maxAgeSeconds": 5
+            }
+          }
+        },
+        {
+          "id": "act",
+          "title": "Decide again, and act",
+          "instruction": "Open the procedure again and press Run, so that it begins at its first step. The two drift apart by one degree more with every minute. Go on until the lead leaves the core at 550 °C and stays there, some minutes after you acted. Then press Continue.",
+          "completion": {
+            "kind": "acknowledge"
+          }
+        },
+        {
+          "id": "look-back",
+          "title": "Look back",
+          "instruction": "The first time thermometer B read too high. As long as the rods followed A, nothing in the plant had changed. The second time A read too low. Rods that follow it make the lead too hot, by half of the error, and no alarm says so. The two alone never told which was wrong: the thermometers of the fuel assemblies did. This is a plant of our own, for understanding only.",
+          "completion": {
+            "kind": "acknowledge"
+          }
+        }
+      ]
+    },
+    "records": {
+      "lfr-1": {
+        "profileId": "operations"
+      }
+    },
+    "version": 0
+  }
+}

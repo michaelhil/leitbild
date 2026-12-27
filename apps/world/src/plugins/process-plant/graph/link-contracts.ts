@@ -58,6 +58,14 @@ const fluidLinkContracts: Readonly<Record<FluidSolverModel, FluidLinkContract>> 
     requiredVariables: setOf([]),
     optionalVariables: setOf([]),
   },
+  // The Plant's own plugin solves the flow, of any medium and phase.
+  ownCalculation: {
+    solverModel: 'ownCalculation',
+    allowedFluids: setOf(['water', 'steam', 'air', 'lead', 'generic']),
+    requiredDesignPhase: null,
+    requiredVariables: setOf(['flowKgPerS']),
+    optionalVariables: setOf(['temperatureC', 'pressureMPa']),
+  },
   twoPhaseApprox: {
     solverModel: 'twoPhaseApprox',
     allowedFluids: setOf(['water', 'steam', 'generic']),

@@ -42,7 +42,7 @@ const capitalized = (text: string): string => `${text.charAt(0).toUpperCase()}${
 
 type Bindings = TopologyGraph['nodes'][number]['bindings']
 /** The word a drawing writes before a share (a percent or a fraction), by what it measures; the rest say it in their unit. */
-const SHARE_WORDS: Readonly<Record<string, string>> = { level: 'LVL', power: 'PWR' }
+const SHARE_WORDS: Readonly<Record<string, string>> = { level: 'LVL', power: 'PWR', position: 'POS', insertion: 'IN' }
 const READINGS: ReadonlySet<string> = new Set(['level', 'value', 'flow', 'loading'])
 const wordOf = (signal: ProcessSignalBinding): string | undefined => {
   if (signal.unit !== 'percent' && signal.unit !== 'fraction') return undefined

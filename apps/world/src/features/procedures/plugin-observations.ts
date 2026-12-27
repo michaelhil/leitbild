@@ -161,8 +161,10 @@ export const parseProcedureTagValue = (tag: ProcedureTag, raw: unknown): Procedu
     value = view.value
     conversionStatus = status
   }
-  if (typeof value !== 'boolean' && (typeof value !== 'number' || !Number.isFinite(value))) throw new Error('procedure signal requires a finite number or boolean value')
   const quality = optionalRecord(first.quality)
+  // A reading that is not there at all: the plant's own reason is what a person reads in its place.
+  if (value === null && quality?.status === 'unavailable' && typeof quality.reason === 'string') throw new Error(quality.reason)
+  if (typeof value !== 'boolean' && (typeof value !== 'number' || !Number.isFinite(value))) throw new Error('procedure signal requires a finite number or boolean value')
   if (first.evidence !== undefined) throw new Error('procedure signal evidence must describe the complete batch, not an individual signal row')
   const rawEvidence = result.evidence === undefined ? null : assertRecord(result.evidence, 'procedure signal batch evidence is malformed')
   let evidence: ProcedureTagValue['evidence']

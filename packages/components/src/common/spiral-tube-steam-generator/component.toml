@@ -1,5 +1,5 @@
-# One of the eight steam generators of LFR-01, a simulated lead-cooled plant. That plant is fictional and our own; so is this steam generator.
-# For understanding and planning, not for carrying out work.
+# One of the eight steam generators of LFR-01, the lead-cooled plant simulated in Leitbild. That plant is fictional and our own; so is this steam generator.
+# For understanding and planning, not for carrying out work. What the plant's calculation states too stands in [carried.leitbild.lfr-1.values]; a test in Leitbild holds the two equal.
 #
 # Does the value set fit together? (own arithmetic; lead of 420 °C weighs 10,554 kg/m3, steel 7,850)
 #   heat        922 kg/s of lead x 0.146 kJ/kgK x 130 K = 17.5 MW, an eighth of 140.
@@ -111,6 +111,41 @@ over-before-running = { value = ["All eight pumps switched off, no unit fed, and
 
 [carried.synergon]   # the heading it stands under
 group = "Lead-cooled power plant"
+
+[carried.leitbild.lfr-1]
+title = "LFR-01"
+plant = ["SG1", "SG2", "SG3", "SG4", "SG5", "SG6", "SG7", "SG8", "SGA", "SGB", "SGC", "SGD"]
+name = "Steam generators 1 to 8 of LFR-01, each with its own lead pump"
+note = "It has no plugged tubes: how ten are taken out of service is shown only here."
+[carried.leitbild.lfr-1.values]
+heat = { plant = 17.5, key = "thermalPowerMw", times = 0.125 }
+lead-flow = { plant = 922.1, key = "leadFlowKgPerS", times = 0.125 }
+feed-flow = { plant = 9.6875, key = "steamFlowKgPerS", times = 0.125 }
+lead-in-temperature = { plant = 823.15, key = "coreOutletC", less = -273.15 }
+lead-out-temperature = { plant = 693.15, key = "coreInletC", less = -273.15 }
+feedwater-temperature = { plant = 613.15, key = "feedwaterC", less = -273.15 }
+steam-temperature = { plant = 803.15, key = "steamTemperatureC", less = -273.15 }
+steam-pressure = { plant = 16.5, key = "steamPressureMpa" }
+tubes = { plant = 80, key = "steamGeneratorTubes" }
+tube-length = { plant = 23.6, key = "steamGeneratorTubeM" }
+tube-spacing = { plant = 24, key = "tubeSpacingMm" }
+area = { plant = 95, key = "steamGeneratorAreaM2" }
+fouling-loss = { plant = 7, key = "steamGeneratorAllowance", times = 100000 }
+hole-loss = { plant = 0.4, key = "tubeOrificeBar", times = 0.1 }
+tube-loss = { plant = 0.5, key = "steamGeneratorTubeLossBar", times = 0.1 }
+steady-feed = { plant = 15, key = "steadyFeedPercent" }
+freezes-at = { plant = 600.6, key = "leadFreezingC", less = -273.15 }
+melting-heat = { plant = 23070, key = "leadMeltingKjPerKg", times = 1000 }
+crust-conductance = { plant = 31000, key = "frozenLeadConductivity", times = 1000 }
+cold-feedwater = { plant = 443.15, key = "highPressureHeaterInletC", less = -273.15 }
+lead-notice = { plant = 653.15, key = "coldLeadAlarmC", less = -273.15 }
+lead-action = { plant = 623.15, key = "coldLeadActionC", less = -273.15 }
+tube-alarm = { plant = 618.15, key = "coldTubeAlarmC", less = -273.15 }
+tube-urgent = { plant = 608.15, key = "coldTubeUrgentC", less = -273.15 }
+least-feed-temperature = { plant = 608.15, key = "coldFeedwaterAlarmC", less = -273.15 }
+refill-time = { plant = 60, key = "refillS" }
+blowdown-flow = { plant = 9.5, key = "unitBlowdownKgPerS" }
+safety-pressure = { plant = 18.5, key = "safetyValveMpa" }
 
 [ports.lead-in]
 kind = "hydraulicThermal"

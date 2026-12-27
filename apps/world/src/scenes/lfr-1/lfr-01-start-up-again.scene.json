@@ -1,0 +1,202 @@
+{
+  "arranged": {
+    "format": "scene/1",
+    "id": "lfr-01-start-up-again",
+    "label": "LFR-01: start up again",
+    "about": "One LFR-01 unit, a small reactor cooled by liquid lead, three days after it was tripped by hand for an exercise. The lead is held at about 400 °C and nothing is broken. Bring the reactor back to power by hand: draw the rods out, find where it becomes critical, warm the lead slowly and put 30 MW on the grid. It takes about six and a half hours of plant time. With Advance… that is about 40 minutes of your own. This is a plant of our own, not a copy of any real or planned one. It is for understanding, not for operating a plant.",
+    "conditions": {
+      "date": "2026-06-04T08:00:00.000Z"
+    },
+    "parts": {
+      "lfr-unit": {
+        "is": "lfr-01",
+        "label": "LFR-01",
+        "at": {
+          "lon": 11.05,
+          "lat": 59.02
+        },
+        "set": {
+          "start": "third-day"
+        }
+      }
+    },
+    "opens": {
+      "lon": 11.05,
+      "lat": 59.02,
+      "zoom": 12
+    }
+  },
+  "told": {
+    "objectives": [
+      "Bring the unit from a reset trip to 30 MW on the grid, without a second trip.",
+      "Before each step of the regulating rods, say what count you expect. Then compare.",
+      "Say how you know that the reactor is critical, before anything gets warm.",
+      "Keep the lead that leaves the core from warming by more than 60 °C in an hour."
+    ],
+    "guide": {
+      "id": "guide:lfr-01-start-up-again",
+      "title": "Start up again",
+      "description": "Nine steps, about 40 minutes of your own time and six and a half hours of the plant's: reset the trip, draw the rods out, make the reactor critical, warm the lead and go back on the grid.",
+      "entry": {
+        "kind": "clock",
+        "beforeSeconds": 120
+      },
+      "steps": [
+        {
+          "id": "display",
+          "title": "Open the unit's display",
+          "instruction": "The reactor was tripped by hand three days ago, for an exercise, and nothing is broken. Decay heat keeps the lead at about 400 °C. Your task is to bring the unit back to power. If anything looks wrong on the way, the way back is always the same: Reactor trip.",
+          "effects": [
+            {
+              "id": "unit-display",
+              "target": {
+                "kind": "object",
+                "objectId": "lfr-unit"
+              },
+              "action": {
+                "kind": "reveal"
+              }
+            }
+          ],
+          "completion": {
+            "kind": "presentation",
+            "effectId": "unit-display"
+          }
+        },
+        {
+          "id": "reset",
+          "title": "Reset the trip",
+          "instruction": "Press Reactor on the display, open its Controls and reset the trip. Until then the box The unit now offers the procedure after a trip. After the reset it offers the procedure LFR01-START. It has every step with its numbers; this guide only says what to look for.",
+          "completion": {
+            "kind": "condition",
+            "condition": {
+              "kind": "observation",
+              "ref": "lfr-unit#CORE.tripStands",
+              "operator": "eq",
+              "value": false,
+              "quantity": "state",
+              "unit": "",
+              "maxAgeSeconds": 5
+            }
+          }
+        },
+        {
+          "id": "banks",
+          "title": "Draw the shutdown rods out",
+          "instruction": "Put Regulating rods on By hand, then Shutdown rods on Draw out. Two banks come out one after the other, and it takes about 24 minutes: press Advance… at the top and write 25 minutes. The regulating rods hold the reactor down meanwhile. The low-range count goes from about 7 to 50 a second.",
+          "completion": {
+            "kind": "condition",
+            "condition": {
+              "kind": "observation",
+              "ref": "lfr-unit#RODS.bankBInsertion",
+              "operator": "lte",
+              "value": 0,
+              "quantity": "fraction",
+              "unit": "%",
+              "maxAgeSeconds": 5
+            }
+          }
+        },
+        {
+          "id": "approach",
+          "title": "Come near critical",
+          "instruction": "Ask for 30, 40, 45 and 48 % of the regulating rods, one after the other. The first takes six and a half minutes, the others less. After each, wait until the rods have stood still for 2 minutes, then read Low-range count among the leading values. Expect about 71, 127, 240 and 480 a second. The nearer the reactor is to critical, the more each neutron of the source brings, and the longer the count takes to settle.",
+          "completion": {
+            "kind": "condition",
+            "condition": {
+              "kind": "observation",
+              "ref": "lfr-unit#CORE.rodPosition",
+              "operator": "gte",
+              "value": 47,
+              "quantity": "fraction",
+              "unit": "%",
+              "maxAgeSeconds": 5
+            }
+          }
+        },
+        {
+          "id": "critical",
+          "title": "Make the reactor critical",
+          "instruction": "Ask for 51 % and wait until the rods have stood still for 3 minutes. If the neutrons go on rising by themselves then, the reactor is critical. Then ask for 53 %. Nothing gets warm yet: only the counters and the start-up rate show it. Wait until Neutrons, wide is at 0.3 %, about 20 minutes, and look every minute near the end.",
+          "completion": {
+            "kind": "condition",
+            "condition": {
+              "kind": "observation",
+              "ref": "lfr-unit#CORE.wideRange",
+              "operator": "gte",
+              "value": 0.3,
+              "quantity": "thermal-fraction",
+              "unit": "%",
+              "maxAgeSeconds": 5
+            }
+          }
+        },
+        {
+          "id": "automatic",
+          "title": "Hand over to the automatic",
+          "instruction": "Put the rods back to 51 %, where the reactor was just critical: the rise slows down. At 1 % power put Regulating rods on Automatic. From now on they let the lead that leaves the core warm by about 30 °C an hour. Ask yourself why not faster: thick steel does not like to be warm on one side only.",
+          "completion": {
+            "kind": "condition",
+            "condition": {
+              "kind": "observation",
+              "ref": "lfr-unit#CORE.rodsOnA",
+              "operator": "eq",
+              "value": true,
+              "quantity": "state",
+              "unit": "",
+              "maxAgeSeconds": 5
+            }
+          }
+        },
+        {
+          "id": "warm",
+          "title": "Warm the lead",
+          "instruction": "Advance by half an hour at a time, about four and a half hours in all. After each, look at Core outlet, Coldest lead and Hottest cladding. The feedwater follows by itself, and the steam goes past the turbine to the condenser.",
+          "completion": {
+            "kind": "condition",
+            "condition": {
+              "kind": "observation",
+              "ref": "lfr-unit#CORE.outletTemperature",
+              "operator": "gte",
+              "value": 540,
+              "quantity": "temperature",
+              "unit": "degC",
+              "maxAgeSeconds": 5
+            }
+          }
+        },
+        {
+          "id": "grid",
+          "title": "Go back on the grid",
+          "instruction": "Within 10 to 20 minutes the turbine runs up and gives 15 MW. This is by itself here; in a real plant people would warm the turbine for hours. Look at Hot or frozen now: it has a line for each hour since the trip, and goes away when you ask for a load. When was the lead coldest? Then set Load asked for to 30 MW and wait a quarter of an hour.",
+          "completion": {
+            "kind": "condition",
+            "condition": {
+              "kind": "observation",
+              "ref": "lfr-unit#TG.electricPower",
+              "operator": "gte",
+              "value": 28,
+              "quantity": "electric-power",
+              "unit": "MW",
+              "maxAgeSeconds": 5
+            }
+          }
+        },
+        {
+          "id": "look-back",
+          "title": "Look back",
+          "instruction": "What would you have seen first if you had drawn the rods too far? The page Starting up again in the wiki says what is simpler here than in a real plant. This is a plant of our own, for understanding only.",
+          "completion": {
+            "kind": "acknowledge"
+          }
+        }
+      ]
+    },
+    "records": {
+      "lfr-1": {
+        "profileId": "operations"
+      }
+    },
+    "version": 0
+  }
+}

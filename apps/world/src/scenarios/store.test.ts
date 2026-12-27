@@ -90,11 +90,13 @@ test('what is kept gets its numbers, and a number is never given twice', async (
 test('a session that ends leaves nothing, and what people wrote is not written or taken away', async () => {
   const { open } = await folders({ 'pwr/pump': pump() })
   const store = await open()
+  const before = Date.now()
   await store.write(keptBy('session/s1', 'pwr/pump#1'))
   expect(await store.write(keptBy('session/s1', 'pwr/pump#1'))).toBe('session/s1#2')
   await store.write(keptBy('session/s1/before', 'pwr/pump#1'))
   expect(store.names('session', true)).toEqual(['session/s1#2', 'session/s1/before#1'])
-  expect(Date.now() - await store.writtenAt('session/s1#2')).toBeLessThan(60_000)
+  // When it was written is told: not before this test began (a second's room for the disk's own clock).
+  expect(await store.writtenAt('session/s1#2')).toBeGreaterThan(before - 1_000)
   await store.takeAway('session/s1')
   expect((await open()).names('session')).toEqual([])
   expect(await store.read('session/s1/before#1')).toBeUndefined()

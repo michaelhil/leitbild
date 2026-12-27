@@ -50,25 +50,29 @@ describe('the OpenBridge licence notice', () => {
   // World serves assets/world immutable (server.ts staticCacheControl), so a file's name must
   // say its final bytes: two embed builds whose notices differ share no name with different bytes.
   test('names every file the notice changes anew when the notice changes', async () => {
-    const embedBuild = async (notice: ReadonlyArray<{ readonly name: string; readonly version: string }>): Promise<ReadonlyMap<string, string>> => {
+    const embedBuild = async (notice: ReadonlyArray<{ readonly name: string; readonly version: string }>): Promise<{ readonly files: ReadonlyMap<string, string>; readonly owed: ReadonlySet<string> }> => {
       const config = mergeConfig(worldUiConfig(notice), { configFile: false, logLevel: 'silent', build: { write: false, emptyOutDir: false } })
       config.build!.rollupOptions!.input = { embed: fileURLToPath(new URL('../src/ui/embed.html', import.meta.url)) }
       const output = await build(config) as Rollup.RollupOutput | ReadonlyArray<Rollup.RollupOutput>
-      return new Map((Array.isArray(output) ? output : [output]).flatMap(result => result.output)
-        .map(file => [file.fileName, file.type === 'chunk' ? file.code : String(file.source)] as const))
+      const built = (Array.isArray(output) ? output : [output]).flatMap(result => result.output)
+      return {
+        files: new Map(built.map(file => [file.fileName, file.type === 'chunk' ? file.code : String(file.source)] as const)),
+        owed: new Set(built.flatMap(file => file.type === 'chunk' && file.moduleIds.some(fromOpenBridge)
+          ? [...(file as Rollup.OutputChunk & { viteMetadata?: { importedCss: Set<string> } }).viteMetadata?.importedCss ?? []] : [])),
+      }
     }
-    const before = await embedBuild(packages)
-    const after = await embedBuild([{ ...packages[0]!, version: '2.1.1' }, packages[1]!])
+    const { files: before, owed: owedBefore } = await embedBuild(packages)
+    const { files: after, owed: owedAfter } = await embedBuild([{ ...packages[0]!, version: '2.1.1' }, packages[1]!])
     const noticed = [...before].filter(([, text]) => text.includes('@oicl/openbridge-webcomponents 2.1.0')).map(([name]) => name)
     expect(noticed.some(name => name.endsWith('.js'))).toBe(true)
     expect(noticed.some(name => name.endsWith('.css'))).toBe(true)
     expect(noticed.filter(name => after.has(name))).toEqual([])
     expect([...before].filter(([name, text]) => name !== 'embed.html' && after.has(name) && after.get(name) !== text).map(([name]) => name)).toEqual([])
-    // The page, which revalidates, links each stylesheet under its headed name; every file it links is built.
-    for (const [files, version] of [[before, '2.1.0'], [after, '2.1.1']] as const) {
+    // The page, which revalidates, links each stylesheet with OpenBridge code under its headed name; every file it links is built.
+    for (const [files, owed, version] of [[before, owedBefore, '2.1.0'], [after, owedAfter, '2.1.1']] as const) {
       const linked = [...files.get('embed.html')!.matchAll(/(?:href|src)="\/(assets\/world\/[^"]+)"/g)].map(match => match[1]!)
       expect(linked.filter(name => !files.has(name))).toEqual([])
-      const stylesheets = linked.filter(name => name.endsWith('.css'))
+      const stylesheets = linked.filter(name => owed.has(name))
       expect(stylesheets.length).toBeGreaterThan(0)
       expect(stylesheets.filter(name => !files.get(name)!.startsWith(`/*! This file contains OpenBridge web components (@oicl/openbridge-webcomponents ${version}`))).toEqual([])
     }

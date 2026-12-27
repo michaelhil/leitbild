@@ -82,6 +82,8 @@
   const several = $derived(new Set(own.map(row => row.objectId)).size > 1)
   /** About whole objects: it counts and tiles them; an element's or a value's own alerts are a few rows. */
   const whole = $derived(section.elements === undefined && section.refs === undefined)
+  /** The page of one reading counts that reading's own alerts: beside an alarm that stands on its equipment, "none" alone would deny it. */
+  const noneHere = $derived(section.refs === undefined ? 'none' : 'none on this reading')
   const objects = $derived(section.objectIds === 'scene' ? [...new Set(own.map(row => row.objectId))] : section.objectIds)
   const census = $derived(alertCensus(own))
   const tiles = $derived(whole ? alertTiles(own, objects.length === 1 ? categories?.[objects[0]!] : undefined) : [])
@@ -156,7 +158,7 @@
         <h2>{section.objectIds === 'scene' ? 'Alerts in the scene' : 'Alerts'} · {own.length === 0 ? 'none' : own.length}</h2>
         <AlertCounts {census} {filter} onfilter={narrow} />
       {:else}
-        <h2>Alerts · {own.length === 0 ? 'none' : own.length}{#if census.unacknowledged > 0}{' · '}<span class="unack">{census.unacknowledged} {UNACK_WORD}</span>{/if}</h2>
+        <h2>Alerts · {own.length === 0 ? noneHere : own.length}{#if census.unacknowledged > 0}{' · '}<span class="unack">{census.unacknowledged} {UNACK_WORD}</span>{/if}</h2>
       {/if}
     </div>
     {#if tiled && layout !== null}<div class="tiles"><AlertTiles {tiles} {layout} {filter} onfilter={narrow} /></div>

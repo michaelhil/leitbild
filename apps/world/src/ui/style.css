@@ -4362,7 +4362,8 @@ body.rail-resizing {
 .procedure-current-check summary.supported .procedure-check-glyph { color: var(--success); }
 .procedure-current-check summary.contradicted .procedure-check-glyph { color: var(--critical); }
 .procedure-instruction-list.lit { padding-inline-start: 0; list-style: none; }
-.procedure-inline-readings.named { grid-template-columns: minmax(0, 1fr) auto 64px; align-items: center; gap: 1px 10px; }
+/* A value's room is kept before it comes, or its label breaks a line later and the buttons under it move. */
+.procedure-inline-readings.named { grid-template-columns: minmax(0, 1fr) minmax(10ch, auto) 64px; align-items: center; gap: 1px 10px; }
 .procedure-inline-readings.named .procedure-inline-label { grid-column: auto; margin-block-start: 0; }
 .procedure-inline-readings { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 1px 10px; margin: 6px 0 2px; }
 .procedure-inline-head { border-block-end: 1px solid #17212b; font-size: 12.5px; font-weight: 700; }

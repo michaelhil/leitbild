@@ -70,14 +70,17 @@ export const connectionKindSchema = z.enum([
 ])
 export type ConnectionKind = z.infer<typeof connectionKindSchema>
 
-export const fluidKindSchema = z.enum(['water', 'steam', 'air', 'oil', 'generic'])
+export const fluidKindSchema = z.enum(['water', 'steam', 'air', 'oil', 'lead', 'generic'])
 export type FluidKind = z.infer<typeof fluidKindSchema>
 
 export const designPhaseSchema = z.enum(['liquid', 'steam', 'gas', 'twoPhase'])
 export type DesignPhase = z.infer<typeof designPhaseSchema>
 
-/** `nativeUnit`: the flow a native unit's own network solves (the LD-01 child); the link carries no TS solver variables. */
-export const fluidSolverModelSchema = z.enum(['incompressibleLiquid', 'compressibleSteam', 'twoPhaseApprox', 'sourceSink', 'nativeUnit'])
+/**
+ * `nativeUnit`: the flow a native unit's own network solves (the LD-01 child); the link carries no TS solver variables.
+ * `ownCalculation`: the flow the Plant's own plugin calculates; the link carries what that plugin says of it.
+ */
+export const fluidSolverModelSchema = z.enum(['incompressibleLiquid', 'compressibleSteam', 'twoPhaseApprox', 'sourceSink', 'nativeUnit', 'ownCalculation'])
 export type FluidSolverModel = z.infer<typeof fluidSolverModelSchema>
 
 export const connectionServiceSchema = z.string()

@@ -1,5 +1,5 @@
-# How the reactor vessel of LFR-01, a simulated lead-cooled plant, is cooled from outside by air that no fan moves. That plant is fictional and our own; so is this.
-# For understanding and planning, not for carrying out work.
+# How the reactor vessel of LFR-01, the lead-cooled plant simulated in Leitbild, is cooled from outside by air that no fan moves. That plant is fictional and our own; so is this.
+# For understanding and planning, not for carrying out work. What the plant's calculation states too stands in [carried.leitbild.lfr-1.values]; a test in Leitbild holds the two equal.
 #
 # Does the value set fit together? (own arithmetic; air of 15 °C weighs 1.225 kg/m3, of 145 °C 0.844)
 #   heat        4.97 kg/s warmed by 130 K at 1.007 kJ/kgK = 0.65 MW, 0.46 % of 140 MW.
@@ -87,6 +87,27 @@ before-power = { value = ["Bolts of the drive tight, plug locked", "People, tool
 
 [carried.synergon]   # the heading it stands under
 group = "Lead-cooled power plant"
+
+[carried.leitbild.lfr-1]
+title = "LFR-01"
+plant = ["RVAC", "DMP", "STACK", "AIR"]
+name = "Air cooling of the vessel of LFR-01, with its dampers and its stack"
+note = "It has no blocked duct and no wind."
+[carried.leitbild.lfr-1.values]
+heat = { plant = 0.65, key = "airCoolingMwAt420C" }
+heat-hot = { plant = 1.04, key = "airCoolingMwAt550C" }
+reactor-power = { plant = 140, key = "thermalPowerMw" }
+air-flow = { plant = 4.97, key = "airFlowKgPerS" }
+leak = { plant = 3, key = "damperLeakShare", times = 100 }
+wall-drop = { plant = 23, key = "wallDropKPerMw" }
+outside-air = { plant = 288.15, key = "outsideAirC", less = -273.15 }
+cold-alarm = { plant = 653.15, key = "coldLeadAlarmC", less = -273.15 }
+cold-action = { plant = 623.15, key = "coldLeadActionC", less = -273.15 }
+freezes-at = { plant = 600.15, key = "modelEndColdC", less = -273.15 }
+hot-link = { plant = 753.15, key = "hotStandbyAlarmC", less = -273.15 }
+standby = { plant = 673.15, key = "standbyLeadC", less = -273.15 }
+wall-temperature = { plant = 693.15, key = "coreInletC", less = -273.15 }
+hot-wall = { plant = 823.15, key = "coreOutletC", less = -273.15 }
 
 [ports.air-in]
 kind = "hydraulicThermal"

@@ -62,5 +62,13 @@
       "Nuclear plant",
       "Source transfer"
     ]
+  },
+  {
+    "preparedId": "lfr-01",
+    "summary": "Run a small reactor cooled by liquid lead: it must never cool below 327 °C, where lead freezes. Follow its heat, trip it and see what still cools it.",
+    "tags": [
+      "Nuclear plant",
+      "Lead-cooled"
+    ]
   }
 ]
