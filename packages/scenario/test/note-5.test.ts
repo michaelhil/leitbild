@@ -89,6 +89,11 @@ test('86: the list of roles says of each whether it is for the agent that looks'
     ((await session.look(agent) as Done).seen as Named<Data>[]).filter(one => (one['may be changed'] as string[] | undefined)?.includes('take')).map(one => one.name)
   expect([await mine(ONE), await mine(TWO), await mine(ADA)]).toEqual([['/instructor', '/owner'], ['/instructor'], ['/instructor', '/guest']])
 })
+test('53, 86: the list of roles says when each lets go, where it does', async () => {
+  const letsGo = { it: 'let go', after: 30 }, { session } = await begin('a/one', [definition('a/wheel', means, { role: { for: ['person'], sees: ['.'], 'when left': letsGo } }),
+    scenario('a/one', { wheel: { of: 'a/wheel' } })])
+  expect(((await session.look(TWO) as Done).seen as Named<Data>[]).map(one => (one.role as Named<Data>)['when left'])).toEqual([undefined, letsGo])
+})
 
 test('92: a look waits for no engine that computes, but for what its agent requested before; what stays open goes in turn', async () => {
   let goes: () => void = () => undefined, waits = false
@@ -140,4 +145,47 @@ test('105: an engine reads that a request held open has ended, with its last dat
   const { length } = heard
   await session.pass(1)
   expect(heard).toHaveLength(length)
+})
+
+test('5: what is not sent with an action is as its definition says, for the engine; the line has what was sent', async () => {
+  const told: Data[] = [], heard: Data[] = [], refuses: { component: string; action: string; with: Named<Data>; from: string; done: false; why: string }[] = []
+  const works: EngineCode = () => ({ compute: () => ({ refuses: refuses.splice(0) }),
+    carryOut: request => { told.push(request.with); if (request.action === 'later') refuses.push({ ...request, from: request.from!, done: false, why: 'it broke' }); return { done: true, time: 9 } } })
+  const hears: EngineCode = () => ({ compute: (_to, read) => { heard.push(...read.requested.filter(one => one.component !== from).map(one => one.with)); return {} } })
+  const data = { hard: { is: 3, limits: [0, 5], means }, home: { is: '../far', sort: 'name', means }, note: { sort: 'text', means } }
+  const { session, to, look, tryTo } = await atDesk('a/one', [definition('a/works', means, { engine: { code: 'works', moves: [] }, actions: { push: { means, with: data }, later: { means, with: data } } }),
+    definition('a/hears', means, { engine: { code: 'hears', moves: [] } }), definition('a/lever', means, { actions: { pull: { means, with: { note: { is: 'pulled', means } } } } }),
+    scenario('a/one', { far: { of: 'pwr/bus' }, ear: { of: 'a/hears' }, yard: { of: 'road/town', contains: { it: { of: 'a/works' } } }, lever: { of: 'a/lever', link: { to: 'yard/it', as: { pull: 'push' } } } })],
+  { code: { ...code, works, hears } })
+  await to('push', '/yard/it')
+  await to('push', '/yard/it', { hard: 4, note: 'mine' })
+  await to('push', '/yard/it', { hard: null })
+  await to('pull', '/lever')
+  expect(told).toEqual([{ hard: 3, home: '/far' }, { hard: 4, home: '/far', note: 'mine' }, { hard: null, home: '/far' }, { hard: 3, home: '/far', note: 'pulled' }])
+  await session.pass(1)
+  // Of a request that a link passed on another engine reads both: as it was requested of the one, and of the other.
+  expect(heard).toEqual([...told.slice(0, 3), { note: 'pulled' }, told[3]!])
+  expect([...(await look('/yard/it')).written!, ...(await look('/lever')).written!].map(line => line.with)).toEqual([{}, { hard: 4, note: 'mine' }, { hard: null }, {}])
+  expect((await tryTo('push', '/yard/it', { hard: 9 })).done).toBe(false)
+  const { n } = await to('later', '/yard/it')
+  await session.pass(1)
+  expect((await look('/yard/it')).written!.at(-1)).toMatchObject({ refuses: n, answer: { done: false, why: 'it broke' } })
+})
+
+test('92: a look waits for no engine that carries out an action, but for one that its own agent requested', async () => {
+  let goes: () => void = () => undefined
+  const slow: EngineCode = () => ({ compute: () => ({}), carryOut: async (_request, read) => {
+    await new Promise<void>(tell => { goes = tell })
+    return { done: true, variables: { [read.engine]: { tens: 5 } } } } })
+  const { session, to, look } = await atDesk('a/one', [definition('a/slow', means, { engine: { code: 'slow', moves: [] }, actions: { work: { means } }, variables: { tens: { is: 0, means } } }),
+    scenario('a/one', { it: { of: 'a/slow' } })], { code: { ...code, slow } })
+  done(await session.request(TWO, { component: from, action: 'take' }))
+  const working = to('work', '/it'), mine = look('/it'), order: string[] = []
+  void mine.then(() => order.push('mine'))
+  const tens = (answer: Answer): unknown => (answer as { seen?: { variables?: Named<Data> } }).seen?.variables?.tens
+  expect(tens(await session.look(TWO, { from, component: '/it' }))).toBe(0)
+  // One that comes in the middle of it, too.
+  expect([tens(await session.look(TWO, { from, component: '/it' })), order]).toEqual([0, []])
+  goes()
+  expect([done(await working).now, tens(await mine)]).toEqual([{ variables: { tens: 5 } }, 5])
 })

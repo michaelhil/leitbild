@@ -81,7 +81,8 @@ export const look = (on: Inside, agent: string, sent: LookSent): Answer => {
   if (sent.from === undefined) return list(nearIn(on.copy).roles.map(name => {
     const here = on.copy.get(name)!, forWhom = here.role!.for
     return { name, of: here.of, role: tidy<Named<Data>>({ for: forWhom.length > 0 ? forWhom : ['whoever started'],
-      'at most': here.role!['at most'] }), ...(notFor(on, here, agent) === undefined ? { 'may be changed': ['take'] } : {}) }
+      'at most': here.role!['at most'], 'when left': here.role!['when left'] }),
+      ...(notFor(on, here, agent) === undefined ? { 'may be changed': ['take'] } : {}) }
   }))
   const found = roleFor(on, agent, sent.from)
   if ('done' in found) return found

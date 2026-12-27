@@ -7,6 +7,7 @@ import type { Line } from './form.ts'
 import type { Inside } from './inside.ts'
 import { isIn, scenarioOf } from './names.ts'
 import { type Sees, fullNames, lineTold } from './rights.ts'
+import { withIs } from './spec.ts'
 
 /** Where the lines of the logs of one session lie: a port, so that a server can hold them outside memory. Lines are only added at
  *  the end and cut from the front. */
@@ -101,11 +102,12 @@ export const addLine = (on: Inside, line: Omit<Line, 'n' | 'time'>, time = on.ti
 /** What engines read of a line, with full names in what was sent. A request that a link passed on they read of both components. */
 export const heardOf = (on: Inside, line: Line, more: { readonly carriedBy?: string; readonly request?: Requested }): void => {
   if (line.tried || line.action === undefined || line.answer === undefined) return
-  const here = on.copy.get(line.component), answer = line.answer, tells = answer.done ? answer.tells : undefined
+  const here = on.copy.get(line.component), answer = line.answer, tells = answer.done ? answer.tells : undefined,
+    specs = saidOf(here?.definition.actions, line.action)?.with
   const one = {
     n: line.n, action: line.action, done: answer.done, component: line.component,
-    with: more.request?.component === line.component ? more.request.with : fullNames(saidOf(here?.definition.actions, line.action)?.with,
-      line.with ?? {}, scenarioOf(line.component) ?? '/'),
+    with: more.request?.component === line.component ? more.request.with : fullNames(specs, withIs(specs, line.with),
+      scenarioOf(line.component) ?? '/'),
     ...(line.from === undefined ? {} : { from: line.from }), ...(tells === undefined ? {} : { tells }),
       ...(more.carriedBy === undefined ? {} : { carriedBy: more.carriedBy }),
   }

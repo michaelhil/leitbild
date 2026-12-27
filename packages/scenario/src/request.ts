@@ -21,6 +21,7 @@ import { fitting, namesWrong, setOne } from './set.ts'
 import { inWords } from './told.ts'
 import { goneTo, leave, take, takeIn, takeOut } from './take.ts'
 import { pointFrom } from './where.ts'
+import { sortOf, withIs } from './spec.ts'
 import type { Who } from './whole.ts'
 
 /** What is needed of a request to carry it out. An engine's comes from no message. */
@@ -145,7 +146,7 @@ const isWhere = (x: Data | undefined): x is Data & At => checkAtSent(x).faults =
 /** A component's own action: carried out by the engine that moves it, an engine's by itself, or through its link (95). */
 const ownAction = async (on: Inside, here: InCopy, sent: Request, rights: Rights | undefined): Promise<Carried> => {
   const { copy } = on, sees = rights?.sees ?? (() => true), name = here.name, action = sent.action,
-    spec = saidOf(here.definition.actions, action), sentWith = sent.with ?? {}
+    spec = saidOf(here.definition.actions, action)
   const refuse = (because: Refused['because'], why: string, instead: string): Carried => ({ answer: no(because, why, instead) })
   if (spec === undefined) return refuse('name', `${name} offers no action "${action}".`,
     `It offers: ${Object.keys(here.definition.actions ?? {}).join(', ') || 'none of its own'}.`)
@@ -162,24 +163,30 @@ const ownAction = async (on: Inside, here: InCopy, sent: Request, rights: Rights
     stands === undefined ? `${engineName(sees, engine)} carries out no action.`
       : `${engineName(sees, engine)} stands since ${stands.time}: ${stands.why}`,
     'Take the engine out, set its "of" to begin that part anew, or tell whoever gave you the task.'), ...passed }
-  const not = fitting(spec.with, sentWith, `sent with ${action}:`) ?? (rights && namesWrong({ on, rights }, spec.with, sentWith, scenario))
-    ?? (at === here ? undefined : fitting(saidOf(at.definition.actions, last.name)?.with, sentWith, `sent with ${action}:`))
+  // What is not sent is as this component says, and then as the one that a link leads to says (5).
+  const own = withIs(spec.with, sent.with), ends = at === here ? {} : saidOf(at.definition.actions, last.name)?.with ?? {}
+  const not = fitting(spec.with, own, `sent with ${action}:`) ?? (rights && namesWrong({ on, rights }, spec.with, own, scenario))
+    ?? (at === here ? undefined : fitting(ends, withIs(ends, own), `sent with ${action}:`))
   if (not !== undefined) return { answer: not, ...passed }
   // What is sent to say where is counted from the component it names, or from this one, and told counted from "/" (102).
   const where: { [name: string]: At } = {}
-  for (const [under, x] of Object.entries(sentWith)) if (saidOf(spec.with, under)?.sort === 'data' && isWhere(x)) {
+  for (const [under, x] of Object.entries(own)) if (sortOf(saidOf(spec.with, under)!) === 'data' && isWhere(x)) {
     const from = x.from === undefined ? name : fullNames({ from: { means: '', sort: 'name' } }, { from: x.from }, scenario).from as string
     if (!sees(from)) return refuse('role', `The role ${rights!.role} may not see ${from}.`, TELL)
     if (!copy.has(from)) return refuse('name', `There is no component ${from} to count from.`, 'Name one that is there, or leave "from" out.')
     where[under] = pointFrom(copy, from, x)
   }
   const request: Requested = {
-    component: at.name, action: last.name, with: fullNames(spec.with, sentWith, scenario),
+    component: at.name, action: last.name, with: {
+      ...fullNames(ends, withIs(ends), scenarioOf(at.name) ?? '/'), ...fullNames(spec.with, own, scenario) },
       ...(sent.from === undefined ? {} : { from: sent.from }), ...(sent.tried ? { tried: true } : {}),
     ...(Object.keys(where).length > 0 ? { where } : {}),
   }
-  const journal = copy.begin(), waits = on.later.length, gave = await call(on, () => runs.engine.carryOut!(request, readFor(on, engine))),
-    before = at.variables
+  const journal = copy.begin(), waits = on.later.length, before = at.variables
+  // Nothing is written yet, so whoever looks now is answered (92).
+  on.isComputing = true, on.looks?.()
+  const gave = await call(on, () => runs.engine.carryOut!(request, readFor(on, engine)))
+  on.isComputing = false
   const why = isRefusal(gave) ? gave.why : await give(on, engine, gave)
   const isSo = copy.get(at.name)?.variables ?? {}, hidden = forEngine(at.definition),
     now = Object.keys(isSo).filter(variable => !hidden.includes(variable) && !same(isSo[variable], saidOf(before, variable))), fresh = started(on, journal.before)
@@ -188,11 +195,11 @@ const ownAction = async (on: Inside, here: InCopy, sent: Request, rights: Rights
   if (isRefusal(gave) || why !== undefined)
     return { ...refuse('engine', `${engineName(sees, engine)} refuses: ${why}`, (isRefusal(gave) ? gave.instead : undefined)
       ?? 'Look at the component: it says what may be requested of it.'), ...passed }
-  const own = (variable: string): string => (at === here ? variable
-    : Object.entries(here.link!.as ?? {}).find(([mine]) => through(copy, here, 'variables', mine)?.name === variable)?.[0] ?? variable)
+  const mine = (variable: string): string => (at === here ? variable
+    : Object.entries(here.link!.as ?? {}).find(([name]) => through(copy, here, 'variables', name)?.name === variable)?.[0] ?? variable)
   // As in a look, a name that the role may not see is left out.
   const seen = (all: Named<Data>): Named<Data> => Object.fromEntries(Object.entries(
-    seenNames(at.definition.variables, all, scenarioOf(at.name) ?? '/', sees)).map(([variable, x]) => [own(variable), x]))
+    seenNames(at.definition.variables, all, scenarioOf(at.name) ?? '/', sees)).map(([variable, x]) => [mine(variable), x]))
   const isNow = seen(Object.fromEntries(now.map(variable => [variable, isSo[variable]!]))),
     was = seen(Object.fromEntries(now.map(variable => [variable, saidOf(before, variable) ?? null]))), tells = Object.keys(isNow).length > 0
   const says = gave.told ?? (tells ? inWords(sent.tried ? 'It would be' : 'Now', { variables: isNow }, { variables: was })

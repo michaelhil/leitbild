@@ -39,6 +39,7 @@ export type ReadComponent = {
 /** A request as an engine is told it: of which component, the action, what was sent, with full names in it, and the role it came
  *  from, never the agent (29). `tried` is said only to the engine that carries it out: it answers as it would, and changes nothing. */
 export type Requested = {
+  /** `with`: what was sent, and for what was not, the `is` that the definition says of it. */
   readonly component: string; readonly action: string; readonly with: Named<Data>; readonly from?: string; readonly tried?: true
   /** What was sent to say where, by its name in `with`: the same place, counted from "/" (102). */
   readonly where?: Named<At>

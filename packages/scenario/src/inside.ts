@@ -49,7 +49,7 @@ export type Inside = {
   waiting: (readonly [engine: string, request: EngineRequest])[]
   readonly openLooks: Set<OpenLook>
   readonly openRequests: Map<string, OpenRequest>
-  /** While engines compute, the copy is whole, as it was last computed. `looks`: called when that begins (92). */
+  /** While engines compute, or one carries out an action, the copy is as it was before. `looks`: called when that begins (92). */
   isComputing: boolean
   looks?: () => void
   /** Real seconds that passed, the seconds since an agent came, and when each agent last came from each role. */

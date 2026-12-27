@@ -5,7 +5,7 @@ import { type InCopy, type Wrong, takesNot } from './copy.ts'
 import { type Data, type Fault, type Named, saidOf, tidy } from './data.ts'
 import { type Definition, type Limits, type Line, type Use, checkVariableAt } from './form.ts'
 import { inScenario } from './names.ts'
-import { type Spec, fits } from './spec.ts'
+import { type Spec, fits, withIs } from './spec.ts'
 import { type Reader, type Who, type Whole, containsOver, laid } from './whole.ts'
 
 export type Growing = {
@@ -61,8 +61,7 @@ export const grow = async (by: Growing, name: string, use: Use, root?: Whole): P
   }
   /** Parameters or variables as a component starts with them: what the definition says each is, and over it what the use says. */
   const startWith = (component: string, what: 'parameters' | 'variables', specs: Named<Spec> = {}, said: Named<Data> = {}): Named<Data> => {
-    const out: { [name: string]: Data } = {}
-    for (const [name, spec] of Object.entries(specs)) if (spec.is !== undefined) out[name] = spec.is
+    const out = withIs(specs)
     for (const [name, x] of Object.entries(said)) {
       const spec = saidOf(specs, name), faults: Fault[] = []
       if (spec === undefined && !(what === 'variables' && name === 'at')) {
