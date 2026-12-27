@@ -48,7 +48,9 @@ export const onMap = (all: ReadonlyMap<string, Held>, definitions: Definitions):
   worked.set(held, now)
   const { shown } = now
   if (shown === undefined) return []
-  return shown.at === undefined && shown.follows.line === undefined ? withEnds(shown, held, all) ?? [] : [shown]
+  // One that says no place of its own lies between those it is connected with, and where it is in only if that is not two places.
+  const between = isLonLat(dataOf(held, 'at')) || shown.follows.line !== undefined ? undefined : withEnds(shown, held, all)
+  return between !== undefined ? [between] : shown.at === undefined && shown.follows.line === undefined ? [] : [shown]
 })
 type Point = { readonly at: LonLat; readonly name?: string }
 type Has = { readonly [name: string]: unknown }

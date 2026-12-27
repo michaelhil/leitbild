@@ -8,6 +8,9 @@ import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 /** How near the map is to be seen, for an eye so many metres `up`: the picture is as wide as that eye would see. */
 const zoomFrom = (up: number, lat: number, height: number): number => Math.log2((1.5 * height * 40_075_016 * Math.cos(lat * Math.PI / 180)) / (512 * up))
 
+/** More marks than these, and their names are hidden. */
+const MANY = 60
+
 export type ScenarioMap = {
   /** Draws these components, and takes away those that are not among them. */
   show(all: readonly Shown[], pointed: ReadonlySet<string>): void
@@ -58,6 +61,8 @@ export const createScenarioMap = (given: { readonly element: HTMLElement; readon
         drawn.set(shown.name, { drawing, code, shown, pointed: is })
         drawing.show(shown, is)
       }
+      // So many names would cover each other: each is then read at its mark.
+      given.element.classList.toggle('many', drawn.size > MANY)
       // No role says how the view opens: it opens where the first component is.
       const at = opened ? undefined : shows.find(shown => shown.at !== undefined)?.at
       if (at !== undefined) opensAt({ ...at, up: 24_000 })
