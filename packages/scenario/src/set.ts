@@ -1,7 +1,7 @@
 // The action `set` (75, 76, 98): what is named changes, together or not at all. Everything here works on the copy inside one change.
 
 import { tooMuch } from './check.ts'
-import { type Did, type Doing, growing, refusedFor } from './change.ts'
+import { type Did, type Doing, growing, refusedFor, wasTold } from './change.ts'
 import { type InCopy, type RoleInCopy, dropFrom, putIn } from './copy.ts'
 import { type Data, type Fault, type Named, same, saidOf, tidy } from './data.ts'
 import type { Refused, RoleForm, SessionForm, Use } from './form.ts'
@@ -141,7 +141,8 @@ export const setOne = async (doing: Doing, here: InCopy, use: Use): Promise<Refu
   if (use.session !== undefined) { const set = setSession(doing, use.session, false); if ('done' in set) return set; was.session = set.was }
   const over = tooMuch(copy, rights, now, here)
   if (over !== undefined) return refusedFor(() => true, [over], 'Send what the role has itself, or tell whoever gave you the task.')
-  if (use.contains === undefined) return { now: use, was }
+  const told = wasTold(doing, here, was)
+  if (use.contains === undefined) return { now: use, was: told }
   const inside: { [name: string]: Use | null } = {}
   for (const [inner, one] of Object.entries(use.contains)) {
     const there = copy.get(inScenario(name, inner))
@@ -152,13 +153,13 @@ export const setOne = async (doing: Doing, here: InCopy, use: Use): Promise<Refu
     const { name: _name, ...before } = did.was ?? {}
     inside[inner] = did.was === null ? null : before
   }
-  return { now: use, was: { ...was, contains: inside } }
+  return { now: use, was: { ...told, contains: inside } }
 }
 
 /** A new copy of a definition stands where the component was (75). Of "/", the session starts again (76). */
 const setOf = async (doing: Doing, here: InCopy, use: Use): Promise<Refused | Did> => {
   const { on, rights } = doing, { copy } = on, name = here.name, top = name === '/', { session, ...sent } = use
-  const before = await useNow(on, name), around = copy.get(scenarioOf(name) ?? '')
+  const before = await useNow(on, name, (one, use) => wasTold(doing, one, use)), around = copy.get(scenarioOf(name) ?? '')
   const beforeSession: SessionForm = { ...on.says, time: on.time, speed: on.speed }
   if (top) {
     const said = await on.reader.whole(use.of!, doing.who)

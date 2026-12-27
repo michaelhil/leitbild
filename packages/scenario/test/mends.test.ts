@@ -47,3 +47,40 @@ test('69, 105: a keep of "/" ends no open request, whoever requests it', async (
   done(await helm(session, 300, false))
   expect((await look(PUMP)).written).toMatchObject([{ with: { turns: 300 } }])
 })
+
+/** Someone who may change the yard and the ambulances, and sees nothing else: no plant, no other desk. */
+const besideHidden = async (): Promise<{ readonly one: ReturnType<typeof handOf>; readonly two: ReturnType<typeof handOf> }> => {
+  const { session, ...one } = await atDesk('a/one', [deskOf({ sees: ['yard', 'amb', 'car', 'mine'], requests: ['amb'], changes: ['yard', 'amb', 'car', 'mine'] }),
+    definition('a/watch', means, { role: { for: ['person'], sees: ['yard', 'plant'] } }), scenario('a/one', {
+      plant: { of: 'site/plant' }, street: { of: 'road/street' }, desk: { of: 'a/desk' }, mine: { of: 'a/watch' }, amb: { of: 'road/ambulance' },
+      car: { of: 'road/ambulance', parameters: { home: 'plant/unit' }, connected: ['plant', 'amb'] },
+      yard: { of: 'road/town', contains: { in: { of: 'road/town', contains: { gauge: { of: 'room/indicator', link: { to: '/plant/unit/rcp-a', as: { shows: 'flow' } } },
+        car: { of: 'road/ambulance', parameters: { home: '/plant/unit', speed: 5 }, connected: ['/plant'] } } } } },
+    })])
+  done(await session.request(TWO, { component: '/desk', action: 'take' }))
+  return { one: { ...one, ...handOf(session) }, two: handOf(session, TWO, '/desk') }
+}
+const LEFT_OUT = 'What this role may not see is left out of what was.'
+test('48, 98: what was, after set, leaves out every name the role may not see, says so, and keeps the rest', async () => {
+  const { one, two } = await besideHidden()
+  const answers = [
+    await two.to('set', '/car', { parameters: { home: null, speed: 9 }, connected: [] }),
+    await two.to('set', '/yard/in/gauge', { link: null }),
+    await two.to('set', '/mine', { role: { sees: ['yard'] } }),
+    await two.to('set', '/yard', { contains: { in: { contains: { car: { parameters: { home: null } }, gauge: null } } } }),
+  ]
+  for (const answer of answers) { expect(JSON.stringify(answer.was)).not.toContain('plant'); expect(answer.told).toContain(LEFT_OUT); expect(answer.told).not.toContain('plant') }
+  expect(answers[0]!.was).toEqual({ parameters: { speed: 2 }, connected: ['amb'] })
+  expect(answers[2]!.was).toEqual({ role: { sees: ['yard'] } })
+  // The line says no more, to nobody.
+  for (const name of ['/car', '/yard', '/mine']) expect(JSON.stringify((await one.look(name, { since: 0 })).written)).not.toContain('plant')
+  expect((await two.to('set', '/amb', { parameters: { speed: 3 } })).told).not.toContain(LEFT_OUT)
+})
+test('48, 98: what was, after take out or a new "of", leaves them out however far in, and can be sent back', async () => {
+  const { two } = await besideHidden()
+  const answers: Done[] = [await two.to('set', '/car', { of: 'road/ambulance' }), await two.to('take out', '/yard')]
+  for (const answer of answers) { expect(JSON.stringify(answer.was)).not.toContain('plant'); expect(answer.told).toContain(LEFT_OUT) }
+  expect(answers[1]!.was).toMatchObject({ name: 'yard', contains: { in: { contains: { car: { parameters: { speed: 5 } } } } } })
+  expect((await two.to('set', '/car', answers[0]!.was as object)).told).not.toContain(LEFT_OUT)
+  expect(await two.seen('/car')).toMatchObject({ parameters: { speed: 2 }, connected: ['amb'] })
+})

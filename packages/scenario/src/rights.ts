@@ -3,7 +3,7 @@
 
 import type { Copy, InCopy, Wrong } from './copy.ts'
 import { type Data, type Named, isNamed, saidOf, tidy } from './data.ts'
-import type { Answer, AnswerFault, Line, RoleForm } from './form.ts'
+import type { Answer, AnswerFault, Line, RoleForm, Use } from './form.ts'
 import { from } from './near.ts'
 import { fullName, isIn, readComponentName, scenarioOf, withNoVariable } from './names.ts'
 import { type Spec, sortOf } from './spec.ts'
@@ -51,6 +51,17 @@ export const seenRole = (role: RoleForm, scenario: string, sees: Sees): RoleForm
   const list = (all: readonly string[] | null | undefined): readonly string[] | undefined =>
     all?.filter(place => { const to = fullName(scenario, place); return to !== undefined && sees(to) })
   return tidy<RoleForm>({ ...role, sees: list(role.sees), requests: list(role.requests), changes: list(role.changes) })
+}
+/** A use that tells what a component was, without the names a role may not see: as a look at it leaves them out. What it contains is
+ *  told so by itself. */
+export const seenUse = ({ name, definition }: Pick<InCopy, 'name' | 'definition'>, use: Use, sees: Sees): Use => {
+  const scenario = scenarioOf(name) ?? '/', isSeen = (written: string): boolean => sees(fullName(scenario, written) ?? '/')
+  return tidy<Use>({
+    ...use, parameters: use.parameters && seenNames(definition.parameters, use.parameters, scenario, sees),
+    variables: use.variables && seenNames(definition.variables, use.variables, scenario, sees),
+    connected: use.connected?.filter(isSeen), link: use.link && !isSeen(use.link.to) ? undefined : use.link,
+    role: use.role && seenRole(use.role, scenario, sees),
+  })
 }
 export const toldTo = (sees: Sees, faults: readonly Wrong[]): AnswerFault[] =>
   faults.filter(fault => sees(fault.component)).map(({ component, why, to, less }) =>

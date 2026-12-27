@@ -1,6 +1,6 @@
 // The actions `take in` and `take out` (77), `take` and `leave` (41 to 53).
 
-import { type Did, type Doing, growing, refusedFor } from './change.ts'
+import { type Did, type Doing, growing, refusedFor, wasTold } from './change.ts'
 import { tooMuch } from './check.ts'
 import { type InCopy, dropFrom, putIn, within } from './copy.ts'
 import { tidy } from './data.ts'
@@ -93,12 +93,13 @@ export const goneTo = (on: Inside, component: string, full: string): void => {
   }
 }
 
-export const takeOut = async ({ on }: Doing, here: InCopy): Promise<Refused | Did> => {
+export const takeOut = async (doing: Doing, here: InCopy): Promise<Refused | Did> => {
+  const { on } = doing
   if (here.name === '/') return no('data', '"/" is not taken out.', 'To have nothing left of the session, request "end".')
   const taken = within(on.copy, here.name).find(one => one.role?.['taken by'].length)
   if (taken !== undefined) return no('role', `The role ${taken.name} is taken: a role that is taken is not taken out.`,
     'Let whoever has it leave first.')
-  const was = { name: lastPart(here.name), ...await useNow(on, here.name) }
+  const was = { name: lastPart(here.name), ...await useNow(on, here.name, (one, use) => wasTold(doing, one, use)) }
   dropFrom(on.copy, here.name)
   return { now: null, was }
 }

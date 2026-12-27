@@ -26,6 +26,8 @@ type Writing = {
   readonly growing: Growing
   /** The lines of a log that go along. */
   readonly lines?: (log: string) => readonly Line[]
+  /** What is told of one component to a role that may not see all of it. */
+  readonly told?: (here: InCopy, use: Use) => Use
 }
 type Base = ReadonlyMap<string, InCopy>
 type Mutable<T> = { -readonly [name in keyof T]: T[name] }
@@ -95,11 +97,11 @@ const useOf = async (w: Writing, name: string, above: Base): Promise<Use> => {
   for (const inner of here.contains) { const one = await useOf(w, inScenario(name, inner), base);
   if (Object.keys(one).length > 0) contains[inner] = one }
   if (Object.keys(contains).length > 0) use.contains = contains
-  return use
+  return w.told === undefined ? use : w.told(here, use)
 }
 /** A component as it is now, as a use that `set` and `take in` take. */
-export const useNow = async (on: Inside, name: string): Promise<Use> => {
-  const w = await writing(on, 'sent', name)
+export const useNow = async (on: Inside, name: string, told: NonNullable<Writing['told']>): Promise<Use> => {
+  const w = { ...await writing(on, 'sent', name), told }
   return { of: w.of.get(name)!, ...await useOf(w, name, await grown(w, name, w.of.get(name)!)) }
 }
 

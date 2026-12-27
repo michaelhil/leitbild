@@ -16,7 +16,7 @@ import type { Keep, Leave, TakeIn } from './messages.ts'
 import { isIn, scenarioOf } from './names.ts'
 import { nearIn, through } from './near.ts'
 import { endRequest, keyOf } from './open.ts'
-import { type Rights, fullNames } from './rights.ts'
+import { type Rights, fullNames, seenNames } from './rights.ts'
 import { fitting, namesWrong, setOne } from './set.ts'
 import { inWords } from './told.ts'
 import { goneTo, leave, take, takeIn, takeOut } from './take.ts'
@@ -94,16 +94,18 @@ const carried = async (on: Inside, who: Who, sent: Request): Promise<Carried> =>
       : only(no('role', `The role ${rights.role} may not request ${action} of ${name}.`, TELL))
   if (!rights.changes(name)) return only(no('role', `The role ${rights.role} may not change ${name}.`, TELL))
   if (action === 'keep') return only(await keep(on, who, { rights, role }, name, sent.with as unknown as Keep, tried))
-  if (action === 'set') return only(await changed(on, name, tried, rights, () => setOne(doing, on.copy.get(name)!, sent.with as Use)))
-  if (action === 'take out') return only(await changed(on, name, tried, rights, () => takeOut(doing, on.copy.get(name)!)))
+  if (action === 'set') return only(await changed(doing, name, tried, () => setOne(doing, on.copy.get(name)!, sent.with as Use)))
+  if (action === 'take out') return only(await changed(doing, name, tried, () => takeOut(doing, on.copy.get(name)!)))
   const what = sent.with as unknown as TakeIn, full = name === '/' ? `/${what.name}` : `${name}/${what.name}`
-  return only(await changed(on, full, tried, rights, () => takeIn(doing, on.copy.get(name)!, what), what.component === undefined ? undefined
+  return only(await changed(doing, full, tried, () => takeIn(doing, on.copy.get(name)!, what), what.component === undefined ? undefined
     : () => goneTo(on, what.component!, full)))
 }
 
+const LEFT_OUT = ' What this role may not see is left out of what was.'
 /** Makes a change and says what is now so and what was (97), and what else it changed (99). */
-const changed = async (on: Inside, name: string, tried: boolean, rights: Rights, does: () => Promise<Refused | Did>,
+const changed = async (doing: Doing, name: string, tried: boolean, does: () => Promise<Refused | Did>,
   settled?: () => void): Promise<Answer> => {
+  const { on, rights } = doing
   let did: Did | undefined
   const logs = nearIn(on.copy).engines
   const made: Refused | Changed = await change(on, async () => { const x = await does(); if (isRefused(x)) return x; did = x; return undefined }, {
@@ -119,7 +121,7 @@ const changed = async (on: Inside, name: string, tried: boolean, rights: Rights,
     ` Moved now by ${engine === '' ? 'no engine this role sees' : engine}: ${all.slice(0, 20).join(', ')}${all.length > 20 ? ` and ${all.length - 20} more` : ''}.`).join('')
   const is = tried ? 'It would be' : 'Now', it = tried ? 'can be' : 'is'
   const what = now === null ? `${name} ${it} taken out.` : was === null ? `${name} ${it} taken in.` : inWords(is, now, was)
-  const text = `${what}${told === undefined ? '' : ` ${told}`}${by}`
+  const text = `${what}${told === undefined ? '' : ` ${told}`}${doing.leftOut ? LEFT_OUT : ''}${by}`
   return { done: true, told: text, now, was, ...(made.faults.length > 0 ? { faults: made.faults } : {}) }
 }
 const keep = async (on: Inside, who: Who, from: { readonly rights: Rights; readonly role: InCopy }, name: string, sent: Keep,
@@ -188,14 +190,17 @@ export const ownAction = async (on: Inside, here: InCopy, sent: Request, rights:
       ?? 'Look at the component: it says what may be requested of it.'), ...passed }
   const own = (variable: string): string => (at === here ? variable
     : Object.entries(here.link!.as ?? {}).find(([mine]) => through(copy, here, 'variables', mine)?.name === variable)?.[0] ?? variable)
-  const isNow = Object.fromEntries(now.map(variable => [own(variable), isSo[variable]!])),
-    was = Object.fromEntries(now.map(variable => [own(variable), saidOf(before, variable) ?? null]))
-  const says = gave.told ?? (now.length > 0 ? inWords(sent.tried ? 'It would be' : 'Now', { variables: isNow }, { variables: was })
+  // As in a look, a name that the role may not see is left out.
+  const seen = (all: Named<Data>): Named<Data> => Object.fromEntries(Object.entries(
+    seenNames(at.definition.variables, all, scenarioOf(at.name) ?? '/', sees)).map(([variable, x]) => [own(variable), x]))
+  const isNow = seen(Object.fromEntries(now.map(variable => [variable, isSo[variable]!]))),
+    was = seen(Object.fromEntries(now.map(variable => [variable, saidOf(before, variable) ?? null]))), tells = Object.keys(isNow).length > 0
+  const says = gave.told ?? (tells ? inWords(sent.tried ? 'It would be' : 'Now', { variables: isNow }, { variables: was })
     : `${sent.tried ? 'It would be done' : 'Done'}: ${action}.`)
   const points = Object.entries(where).map(([under, point]) => ` "${under}" is ${JSON.stringify(point)}, counted from "/".`).join('')
   const answer = tidy<Answer>({
-    done: true, told: `${at === here ? '' : `Passed on as ${last.name}. `}${says}${points}`, now: now.length > 0 ? { variables: isNow } : undefined,
-    was: now.length > 0 ? { variables: was } : undefined, tells: gave.tells, time: gave.time,
+    done: true, told: `${at === here ? '' : `Passed on as ${last.name}. `}${says}${points}`, now: tells ? { variables: isNow } : undefined,
+    was: tells ? { variables: was } : undefined, tells: gave.tells, time: gave.time,
   } as Done)
   return { answer, ...passed, carriedBy: engine, request }
 }

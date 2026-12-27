@@ -3,6 +3,7 @@
 
 import { leadsNowhere, wrongIn } from './check.ts'
 import type { InCopy, Wrong } from './copy.ts'
+import { same } from './data.ts'
 import type { AnswerFault, Refused, Use } from './form.ts'
 import { type Refusal, isRefusal } from './engine.ts'
 import { byName, carryLater, computeOnce, end, give, gone, running, started, startEngine } from './engines.ts'
@@ -10,7 +11,7 @@ import type { Growing } from './grow.ts'
 import type { Inside } from './inside.ts'
 import { no } from './limits.ts'
 import { nearIn } from './near.ts'
-import { type Rights, type Sees, toldTo } from './rights.ts'
+import { type Rights, type Sees, seenUse, toldTo } from './rights.ts'
 import type { Who } from './whole.ts'
 
 /** What the change brought about beside what was requested (99). */
@@ -91,7 +92,14 @@ const unchanged = (a: InCopy | undefined, b: InCopy | undefined): boolean => a !
 
 
 /** Who requests a change, from a role with these rights. */
-export type Doing = { readonly on: Inside; readonly who: Who; readonly rights: Rights }
+/** `leftOut`: something of what was is not told, since the role may not see it. */
+export type Doing = { readonly on: Inside; readonly who: Who; readonly rights: Rights; leftOut?: true }
+/** What a component was, as the role that changes it is told (48). */
+export const wasTold = (doing: Doing, here: InCopy, was: Use): Use => {
+  const told = seenUse(here, was, doing.rights.sees)
+  if (!same(told, was)) doing.leftOut = true
+  return told
+}
 export type Did = { readonly now: Use | null; readonly was: (Use & { readonly name?: string }) | null; readonly told?: string }
 /** How what the change brings grows into the copy. */
 export const growing = ({ on, who }: Pick<Doing, 'on' | 'who'>): Growing =>
