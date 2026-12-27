@@ -14,7 +14,7 @@ import { isPart, plainName, readAgent, readDefinitionName } from './names.ts'
 import { nearIn } from './near.ts'
 import { endLooks, endRequest, endRequests, keyOf, openLook, tellOpen } from './open.ts'
 import { carry, carryOpen, requestsOfEngines, staysOf } from './request.ts'
-import { goesOn, insideOf, startEngines } from './start.ts'
+import { insideOf, startEngines } from './start.ts'
 import { type Who, whoOf } from './whole.ts'
 
 const words = (faults: readonly Fault[]): string => faults.map(fault => `${fault.in}: ${fault.why}`).join('; ')
