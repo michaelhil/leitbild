@@ -19,7 +19,7 @@
     "desk": {
       "of": "people/desk",
       "parameters": { "opens": { "lon": 11.477, "lat": 59.085, "up": 830 } },
-      "role": { "sees": ["exercise", "guide/card", "moments/card"], "requests": ["exercise/halden-2/plant", "guide/card", "moments/card"], "changes": [] }
+      "role": { "sees": ["exercise", "guide/card", "moments/card"], "requests": ["exercise/halden-2/plant", "exercise/halden-2/protection", "exercise/halden-2/alarms", "guide/card", "moments/card"], "changes": [] }
     },
     "instructor": {
       "of": "people/desk",

@@ -1,0 +1,31 @@
+{
+  "form": "definition/1",
+  "name": "plant/alarm",
+  "means": "An alarm of a unit: it comes when what it watches is so, and somebody at a desk acknowledges it.",
+  "parameters": {
+    "alarm": { "means": "Which alarm it is, by its name in the plant's own model.", "sort": "text" },
+    "label": { "means": "What it is called where it is shown.", "sort": "text" },
+    "part-of": { "means": "The system of the plant it tells of.", "sort": "text" },
+    "priority": { "means": "How pressing it is.", "sort": "text", "one of": ["critical", "warning", "notice", "info"] }
+  },
+  "variables": {
+    "standing": { "means": "Whether it stands: what raised it holds, or it stays until it is reset.", "sort": "true or false" },
+    "acknowledged": { "means": "Whether somebody has acknowledged it since it last came.", "sort": "true or false" },
+    "why": { "means": "Why it stands. Not set while it does not.", "sort": "text" },
+    "raised-at": { "means": "When it last came, in seconds of the session.", "sort": "number", "unit": "s" },
+    "ended-at": { "means": "When it last ended. Not set while it stands.", "sort": "number", "unit": "s" },
+    "times": { "means": "How often it came.", "sort": "number", "unit": "count" },
+    "first": { "means": "Whether it stands and came first of those that do the same, so that the others may follow from it.", "sort": "true or false" },
+    "shelved-until": { "means": "Until when it is put away. Not set: it is not.", "sort": "number", "unit": "s" },
+    "can-be-reset": { "means": "Whether it can be reset now: it stays until somebody does, and what raised it is gone.", "sort": "true or false" }
+  },
+  "actions": {
+    "acknowledge": { "means": "Say that it was seen." },
+    "reset": { "means": "Let it go, where it stays although what raised it is gone." },
+    "shelve": { "means": "Put it away for a time. That acknowledges it too.", "with": { "seconds": { "means": "For how long.", "sort": "number", "unit": "s", "limits": [1, 86400] } } },
+    "unshelve": { "means": "Bring it back before its time." }
+  },
+  "visuals": {
+    "text": { "shows": { "label": "label", "part of": "part-of", "priority": "priority", "standing": "standing", "acknowledged": "acknowledged", "why": "why", "raised at": "raised-at", "ended at": "ended-at", "shelved until": "shelved-until", "can be reset": "can-be-reset" } }
+  }
+}

@@ -1,0 +1,408 @@
+{
+  "form": "definition/1",
+  "name": "plant/alarms",
+  "means": "The alarms of a unit, each a component. A trip stands in the protection, not here.",
+  "variables": {
+    "standing": { "means": "How many stand.", "sort": "number", "unit": "count" },
+    "not-acknowledged": { "means": "How many came and were not acknowledged.", "sort": "number", "unit": "count" }
+  },
+  "actions": { "acknowledge": { "means": "Say of all of them that they were seen." } },
+  "visuals": {
+    "text": { "shows": { "standing": "standing", "not acknowledged": "not-acknowledged" } },
+    "panel": { "action": "acknowledge", "shows": { "standing": "standing", "not acknowledged": "not-acknowledged" } }
+  },
+  "contains": {
+    "delta-t-channel-a-supply-lost": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "delta-t-channel-a-supply-lost", "label": "Delta-T channel A instrument supply lost", "part-of": "Reactor protection", "priority": "warning" }
+    },
+    "delta-t-channel-b-supply-lost": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "delta-t-channel-b-supply-lost", "label": "Delta-T channel B instrument supply lost", "part-of": "Reactor protection", "priority": "warning" }
+    },
+    "delta-t-channel-c-supply-lost": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "delta-t-channel-c-supply-lost", "label": "Delta-T channel C instrument supply lost", "part-of": "Reactor protection", "priority": "warning" }
+    },
+    "delta-t-channel-d-supply-lost": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "delta-t-channel-d-supply-lost", "label": "Delta-T channel D instrument supply lost", "part-of": "Reactor protection", "priority": "warning" }
+    },
+    "reactor-power-high": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "reactor-power-high", "label": "Reactor power high", "part-of": "Reactor protection", "priority": "critical" }
+    },
+    "tavg-tref-deviation-high": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "tavg-tref-deviation-high", "label": "Tavg above Tref", "part-of": "Reactor coolant system", "priority": "warning" }
+    },
+    "tavg-tref-deviation-low": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "tavg-tref-deviation-low", "label": "Tavg below Tref", "part-of": "Reactor coolant system", "priority": "warning" }
+    },
+    "pzr-pressure-low": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "pzr-pressure-low", "label": "Pressurizer pressure low", "part-of": "Reactor coolant system", "priority": "warning" }
+    },
+    "pzr-pressure-high": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "pzr-pressure-high", "label": "Pressurizer pressure high", "part-of": "Reactor coolant system", "priority": "warning" }
+    },
+    "pzr-porv-flow": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "pzr-porv-flow", "label": "Pressurizer PORV flow", "part-of": "Reactor coolant system", "priority": "warning" }
+    },
+    "pzr-porv-tailpipe-temperature-high": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "pzr-porv-tailpipe-temperature-high", "label": "PORV tailpipe temperature high", "part-of": "Reactor coolant system", "priority": "warning" }
+    },
+    "prt-pressure-high": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "prt-pressure-high", "label": "Relief tank pressure high", "part-of": "Reactor coolant system", "priority": "warning" }
+    },
+    "prt-temperature-high": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "prt-temperature-high", "label": "Relief tank temperature high", "part-of": "Reactor coolant system", "priority": "warning" }
+    },
+    "prt-level-high": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "prt-level-high", "label": "Relief tank level high", "part-of": "Reactor coolant system", "priority": "warning" }
+    },
+    "pzr-safety-valve-open": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "pzr-safety-valve-open", "label": "Pressurizer safety valve open", "part-of": "Reactor coolant system", "priority": "critical" }
+    },
+    "pzr-level-deviation-low": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "pzr-level-deviation-low", "label": "Pressurizer level low deviation", "part-of": "Reactor coolant system", "priority": "warning" }
+    },
+    "pzr-level-low-heaters-off": {
+      "of": "plant/alarm",
+      "parameters": {
+        "alarm": "pzr-level-low-heaters-off",
+        "label": "Pressurizer level low: heaters off, letdown isolated",
+        "part-of": "Reactor coolant system",
+        "priority": "critical"
+      }
+    },
+    "pzr-level-high": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "pzr-level-high", "label": "Pressurizer level high", "part-of": "Reactor coolant system", "priority": "warning" }
+    },
+    "rcs-subcooling-margin-low": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "rcs-subcooling-margin-low", "label": "RCS subcooling margin low", "part-of": "Reactor coolant system", "priority": "warning" }
+    },
+    "rcs-subcooling-lost": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "rcs-subcooling-lost", "label": "RCS subcooling lost", "part-of": "Reactor coolant system", "priority": "critical" }
+    },
+    "rcs-leak-rate-high": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "rcs-leak-rate-high", "label": "RCS leak rate high", "part-of": "Reactor coolant system", "priority": "warning" }
+    },
+    "sg-a-tube-leak-indication": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "sg-a-tube-leak-indication", "label": "Steam generator A tube leak indicated", "part-of": "Steam generators", "priority": "warning" }
+    },
+    "sg-a-secondary-radiation-high": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "sg-a-secondary-radiation-high", "label": "Steam generator A secondary radiation high", "part-of": "Steam generators", "priority": "critical" }
+    },
+    "sg-a-level-low": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "sg-a-level-low", "label": "Steam generator A level low", "part-of": "Steam generators", "priority": "warning" }
+    },
+    "sg-a-level-high": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "sg-a-level-high", "label": "Steam generator A level high", "part-of": "Steam generators", "priority": "warning" }
+    },
+    "sg-a-pressure-high": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "sg-a-pressure-high", "label": "Steam generator A pressure high", "part-of": "Steam generators", "priority": "warning" }
+    },
+    "sg-a-atmospheric-relief-valve-open": {
+      "of": "plant/alarm",
+      "parameters": {
+        "alarm": "sg-a-atmospheric-relief-valve-open",
+        "label": "Steam generator A atmospheric relief valve open",
+        "part-of": "Main steam",
+        "priority": "warning"
+      }
+    },
+    "sg-a-main-steam-safety-valves-open": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "sg-a-main-steam-safety-valves-open", "label": "Steam line A main steam safety valves open", "part-of": "Main steam", "priority": "warning" }
+    },
+    "sg-a-feedwater-low": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "sg-a-feedwater-low", "label": "Steam generator A feedwater low", "part-of": "Steam generators", "priority": "warning" }
+    },
+    "sg-a-feedwater-flow-low": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "sg-a-feedwater-flow-low", "label": "Steam generator A feedwater flow low", "part-of": "Steam generators", "priority": "warning" }
+    },
+    "sg-b-tube-leak-indication": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "sg-b-tube-leak-indication", "label": "Steam generator B tube leak indicated", "part-of": "Steam generators", "priority": "warning" }
+    },
+    "sg-b-secondary-radiation-high": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "sg-b-secondary-radiation-high", "label": "Steam generator B secondary radiation high", "part-of": "Steam generators", "priority": "critical" }
+    },
+    "sg-b-level-low": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "sg-b-level-low", "label": "Steam generator B level low", "part-of": "Steam generators", "priority": "warning" }
+    },
+    "sg-b-level-high": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "sg-b-level-high", "label": "Steam generator B level high", "part-of": "Steam generators", "priority": "warning" }
+    },
+    "sg-b-pressure-high": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "sg-b-pressure-high", "label": "Steam generator B pressure high", "part-of": "Steam generators", "priority": "warning" }
+    },
+    "sg-b-atmospheric-relief-valve-open": {
+      "of": "plant/alarm",
+      "parameters": {
+        "alarm": "sg-b-atmospheric-relief-valve-open",
+        "label": "Steam generator B atmospheric relief valve open",
+        "part-of": "Main steam",
+        "priority": "warning"
+      }
+    },
+    "sg-b-main-steam-safety-valves-open": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "sg-b-main-steam-safety-valves-open", "label": "Steam line B main steam safety valves open", "part-of": "Main steam", "priority": "warning" }
+    },
+    "sg-b-feedwater-low": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "sg-b-feedwater-low", "label": "Steam generator B feedwater low", "part-of": "Steam generators", "priority": "warning" }
+    },
+    "sg-b-feedwater-flow-low": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "sg-b-feedwater-flow-low", "label": "Steam generator B feedwater flow low", "part-of": "Steam generators", "priority": "warning" }
+    },
+    "sg-c-tube-leak-indication": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "sg-c-tube-leak-indication", "label": "Steam generator C tube leak indicated", "part-of": "Steam generators", "priority": "warning" }
+    },
+    "sg-c-secondary-radiation-high": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "sg-c-secondary-radiation-high", "label": "Steam generator C secondary radiation high", "part-of": "Steam generators", "priority": "critical" }
+    },
+    "sg-c-level-low": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "sg-c-level-low", "label": "Steam generator C level low", "part-of": "Steam generators", "priority": "warning" }
+    },
+    "sg-c-level-high": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "sg-c-level-high", "label": "Steam generator C level high", "part-of": "Steam generators", "priority": "warning" }
+    },
+    "sg-c-pressure-high": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "sg-c-pressure-high", "label": "Steam generator C pressure high", "part-of": "Steam generators", "priority": "warning" }
+    },
+    "sg-c-atmospheric-relief-valve-open": {
+      "of": "plant/alarm",
+      "parameters": {
+        "alarm": "sg-c-atmospheric-relief-valve-open",
+        "label": "Steam generator C atmospheric relief valve open",
+        "part-of": "Main steam",
+        "priority": "warning"
+      }
+    },
+    "sg-c-main-steam-safety-valves-open": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "sg-c-main-steam-safety-valves-open", "label": "Steam line C main steam safety valves open", "part-of": "Main steam", "priority": "warning" }
+    },
+    "sg-c-feedwater-low": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "sg-c-feedwater-low", "label": "Steam generator C feedwater low", "part-of": "Steam generators", "priority": "warning" }
+    },
+    "sg-c-feedwater-flow-low": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "sg-c-feedwater-flow-low", "label": "Steam generator C feedwater flow low", "part-of": "Steam generators", "priority": "warning" }
+    },
+    "sg-d-tube-leak-indication": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "sg-d-tube-leak-indication", "label": "Steam generator D tube leak indicated", "part-of": "Steam generators", "priority": "warning" }
+    },
+    "sg-d-secondary-radiation-high": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "sg-d-secondary-radiation-high", "label": "Steam generator D secondary radiation high", "part-of": "Steam generators", "priority": "critical" }
+    },
+    "sg-d-level-low": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "sg-d-level-low", "label": "Steam generator D level low", "part-of": "Steam generators", "priority": "warning" }
+    },
+    "sg-d-level-high": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "sg-d-level-high", "label": "Steam generator D level high", "part-of": "Steam generators", "priority": "warning" }
+    },
+    "sg-d-pressure-high": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "sg-d-pressure-high", "label": "Steam generator D pressure high", "part-of": "Steam generators", "priority": "warning" }
+    },
+    "sg-d-atmospheric-relief-valve-open": {
+      "of": "plant/alarm",
+      "parameters": {
+        "alarm": "sg-d-atmospheric-relief-valve-open",
+        "label": "Steam generator D atmospheric relief valve open",
+        "part-of": "Main steam",
+        "priority": "warning"
+      }
+    },
+    "sg-d-main-steam-safety-valves-open": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "sg-d-main-steam-safety-valves-open", "label": "Steam line D main steam safety valves open", "part-of": "Main steam", "priority": "warning" }
+    },
+    "sg-d-feedwater-low": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "sg-d-feedwater-low", "label": "Steam generator D feedwater low", "part-of": "Steam generators", "priority": "warning" }
+    },
+    "sg-d-feedwater-flow-low": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "sg-d-feedwater-flow-low", "label": "Steam generator D feedwater flow low", "part-of": "Steam generators", "priority": "warning" }
+    },
+    "rcp-a-trip": { "of": "plant/alarm", "parameters": { "alarm": "rcp-a-trip", "label": "RCP A not running", "part-of": "Reactor coolant system", "priority": "warning" } },
+    "rcp-a-loop-flow-low": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "rcp-a-loop-flow-low", "label": "RCP A loop flow low", "part-of": "Reactor coolant system", "priority": "warning" }
+    },
+    "rcp-b-trip": { "of": "plant/alarm", "parameters": { "alarm": "rcp-b-trip", "label": "RCP B not running", "part-of": "Reactor coolant system", "priority": "warning" } },
+    "rcp-b-loop-flow-low": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "rcp-b-loop-flow-low", "label": "RCP B loop flow low", "part-of": "Reactor coolant system", "priority": "warning" }
+    },
+    "rcp-c-trip": { "of": "plant/alarm", "parameters": { "alarm": "rcp-c-trip", "label": "RCP C not running", "part-of": "Reactor coolant system", "priority": "warning" } },
+    "rcp-c-loop-flow-low": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "rcp-c-loop-flow-low", "label": "RCP C loop flow low", "part-of": "Reactor coolant system", "priority": "warning" }
+    },
+    "rcp-d-trip": { "of": "plant/alarm", "parameters": { "alarm": "rcp-d-trip", "label": "RCP D not running", "part-of": "Reactor coolant system", "priority": "warning" } },
+    "rcp-d-loop-flow-low": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "rcp-d-loop-flow-low", "label": "RCP D loop flow low", "part-of": "Reactor coolant system", "priority": "warning" }
+    },
+    "accumulator-a-injecting": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "accumulator-a-injecting", "label": "Accumulator A injecting", "part-of": "Safety injection", "priority": "notice" }
+    },
+    "accumulator-a-depleted": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "accumulator-a-depleted", "label": "Accumulator A depleted", "part-of": "Safety injection", "priority": "warning" }
+    },
+    "accumulator-b-injecting": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "accumulator-b-injecting", "label": "Accumulator B injecting", "part-of": "Safety injection", "priority": "notice" }
+    },
+    "accumulator-b-depleted": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "accumulator-b-depleted", "label": "Accumulator B depleted", "part-of": "Safety injection", "priority": "warning" }
+    },
+    "accumulator-c-injecting": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "accumulator-c-injecting", "label": "Accumulator C injecting", "part-of": "Safety injection", "priority": "notice" }
+    },
+    "accumulator-c-depleted": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "accumulator-c-depleted", "label": "Accumulator C depleted", "part-of": "Safety injection", "priority": "warning" }
+    },
+    "accumulator-d-injecting": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "accumulator-d-injecting", "label": "Accumulator D injecting", "part-of": "Safety injection", "priority": "notice" }
+    },
+    "accumulator-d-depleted": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "accumulator-d-depleted", "label": "Accumulator D depleted", "part-of": "Safety injection", "priority": "warning" }
+    },
+    "safety-injection-blocked": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "safety-injection-blocked", "label": "Low-pressure SI blocked", "part-of": "Safety injection", "priority": "notice" }
+    },
+    "si-pump-a-running": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "si-pump-a-running", "label": "High-head SI pump A running", "part-of": "Safety injection", "priority": "notice" }
+    },
+    "si-pump-b-running": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "si-pump-b-running", "label": "High-head SI pump B running", "part-of": "Safety injection", "priority": "notice" }
+    },
+    "containment-pressure-high": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "containment-pressure-high", "label": "Containment pressure high", "part-of": "Containment", "priority": "warning" }
+    },
+    "containment-radiation-high": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "containment-radiation-high", "label": "Containment radiation high", "part-of": "Containment", "priority": "critical" }
+    },
+    "containment-sump-inventory-high": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "containment-sump-inventory-high", "label": "Containment sump inventory high", "part-of": "Containment", "priority": "warning" }
+    },
+    "dc-a-storage-isolated": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "dc-a-storage-isolated", "label": "Vital battery A storage isolated", "part-of": "Electrical", "priority": "warning" }
+    },
+    "dc-b-storage-isolated": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "dc-b-storage-isolated", "label": "Vital battery B storage isolated", "part-of": "Electrical", "priority": "warning" }
+    },
+    "safety-bus-a-loss-alarm": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "safety-bus-a-loss-alarm", "label": "Safety bus A de-energized", "part-of": "Electrical", "priority": "critical" }
+    },
+    "diesel-generator-a-overload": { "of": "plant/alarm", "parameters": { "alarm": "diesel-generator-a-overload", "label": "EDG A overload", "part-of": "Electrical", "priority": "warning" } },
+    "safety-bus-a-degraded-voltage": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "safety-bus-a-degraded-voltage", "label": "Safety bus A degraded voltage", "part-of": "Electrical", "priority": "warning" }
+    },
+    "safety-bus-b-loss-alarm": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "safety-bus-b-loss-alarm", "label": "Safety bus B de-energized", "part-of": "Electrical", "priority": "critical" }
+    },
+    "diesel-generator-b-overload": { "of": "plant/alarm", "parameters": { "alarm": "diesel-generator-b-overload", "label": "EDG B overload", "part-of": "Electrical", "priority": "warning" } },
+    "safety-bus-b-degraded-voltage": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "safety-bus-b-degraded-voltage", "label": "Safety bus B degraded voltage", "part-of": "Electrical", "priority": "warning" }
+    },
+    "loss-of-offsite-power": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "loss-of-offsite-power", "label": "Loss of offsite power", "part-of": "Electrical", "priority": "critical" }
+    },
+    "offsite-grid-degraded-voltage": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "offsite-grid-degraded-voltage", "label": "Offsite grid degraded voltage", "part-of": "Electrical", "priority": "warning" }
+    },
+    "condensate-storage-tank-level-low": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "condensate-storage-tank-level-low", "label": "Condensate storage tank level low", "part-of": "Feedwater", "priority": "warning" }
+    },
+    "motor-driven-afw-pump-a-fails-to-start": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "motor-driven-afw-pump-a-fails-to-start", "label": "MD AFW A fails to start", "part-of": "Feedwater", "priority": "warning" }
+    },
+    "motor-driven-afw-pump-b-fails-to-start": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "motor-driven-afw-pump-b-fails-to-start", "label": "MD AFW B fails to start", "part-of": "Feedwater", "priority": "warning" }
+    },
+    "main-feedwater-pump-trip": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "main-feedwater-pump-trip", "label": "Main feedwater pump unavailable", "part-of": "Feedwater", "priority": "warning" }
+    },
+    "turbine-load-low": { "of": "plant/alarm", "parameters": { "alarm": "turbine-load-low", "label": "Turbine load low", "part-of": "Balance of plant", "priority": "notice" } },
+    "generator-output-low": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "generator-output-low", "label": "Generator output low", "part-of": "Balance of plant", "priority": "notice" }
+    },
+    "condenser-backpressure-high": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "condenser-backpressure-high", "label": "Condenser backpressure high", "part-of": "Balance of plant", "priority": "warning" }
+    },
+    "condenser-hotwell-level-low": {
+      "of": "plant/alarm",
+      "parameters": { "alarm": "condenser-hotwell-level-low", "label": "Condenser hotwell level low", "part-of": "Balance of plant", "priority": "warning" }
+    }
+  }
+}
