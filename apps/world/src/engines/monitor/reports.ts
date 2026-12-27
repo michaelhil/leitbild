@@ -30,8 +30,8 @@ export const feedOf = (here: ReadComponent): Feed | string => {
   return { source, on: on !== false, most: most as number, address: sourceRequestUrl(source), reads: `${source.adapter} ${sourceRequestUrl(source)}${mapping === undefined ? '' : ` ${JSON.stringify(mapping)}`}`, least, every: Math.max(least, source.intervalSeconds) }
 }
 export const boundsOf = ({ parameters: { west, south, east, north } }: ReadComponent): Bounds | string =>
-  [west, south, east, north].some(side => typeof side !== 'number') ? 'it does not say all four of its sides: set "west", "south", "east" and "north"'
-    : (south as number) >= (north as number) ? 'its south side is not south of its north side' : [west, south, east, north] as unknown as Bounds
+  [west, south, east, north].some(edge => typeof edge !== 'number') ? 'it does not say all four of its edges: set "west", "south", "east" and "north"'
+    : (south as number) >= (north as number) ? 'its southern edge is not south of its northern one' : [west, south, east, north] as unknown as Bounds
 
 const timeOf = (one: Decoded): number => Date.parse(one.validAt ?? one.observedAt ?? one.publishedAt ?? one.validFrom ?? one.retrievedAt)
 const measuresOf = (one: Decoded): Data => Object.fromEntries(one.measurements.map(({ id, value, unit }) => [id, { is: value, unit }]))
