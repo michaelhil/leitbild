@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { sweepProfiles } from "./chrome.ts";
+import { Browser } from "./render.ts";
 
 const TOOL = `
   import { Browser } from ${JSON.stringify(join(import.meta.dir, "render.ts"))};
@@ -13,7 +14,7 @@ const TOOL = `
   // it ends with the test that started it, however that ends: a case that failed or was called off left it waiting for ever
   process.stdin.on("end", () => process.exit(4)).resume();
   const how = process.env.HOW, b = await Browser.launch(), p = await b.page("data:text/html,<p>hello"), chrome = b.chrome;
-  // Browser.page() returns once the tab answers, which on a busy Mac is still its empty about:blank: wait for the page's own text
+  // Browser.page() returns once the tab is at its address, whose text may still be on its way
   const said = await p.waitFor("document.body.textContent", "the page's text");
   let helper = 0; if (how === "helper") { const h = spawn("sleep", ["30"], { stdio: "ignore", detached: true }); h.unref(); helper = h.pid; }
   console.log(JSON.stringify({ pid: chrome.child.pid, profile: chrome.profile, said, helper }));
@@ -83,6 +84,11 @@ test("a page that hangs, and a browser that dies, end the wait with a message", 
   expect(errors[2]).toContain("timeout waiting for the body of a page that hangs (the page has not answered for");
   expect(errors[3]).toContain("the browser or its page is gone");
   expect(ms).toBeLessThan(15_000);
+}, 60_000);
+
+test("a page is handed over at its address, not while the tab is still empty, however late the answer comes", async () => {
+  const site = Bun.serve({ port: 0, hostname: "127.0.0.1", fetch: async () => { await Bun.sleep(400); return new Response("<!doctype html><p>late", { headers: { "content-type": "text/html" } }); } }), browser = await Browser.launch();
+  try { const page = await browser.page(site.url.href); expect(await page.evaluate("location.href")).toBe(site.url.href); } finally { await browser.close(); site.stop(true); }
 }, 60_000);
 
 test("the sweep removes only folders whose note names two ended processes", () => {

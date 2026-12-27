@@ -9,11 +9,11 @@ const line = () => roadsOf([road("residential", [-300, 0], [-100, 0]), road("res
 const run = (T: Traffic, secs: number, each?: () => void) => { for (let i = 0; i < secs * 10; i++) { T.step(); each?.(); } };
 const lit = (T: Traffic, c: Car) => SIGNALS.filter((_, k) => T.signals(c) & (1 << k));
 const unit = (T: Traffic, id: string, at: XY, h?: number) => { const c = T.unit(id, at, { len: 6.1 }, h); if (typeof c === "string") throw new Error(c); return c; };
-/** Driven north from 150 m south of a crossroads, with this said first: where it indicated, and how far south of the junction its nose was then. */
+/** Driven north from 150 m south of a crossroads, with this said first: where it indicated once it had pulled out of the road's edge (10 m on), and how far south of the junction its nose was then. */
 const through = (say?: (T: Traffic) => unknown) => {
   const T = traffic({ roads: roadsOf(arms()), seed: "d", cars: 0 }), c = unit(T, "me", [1.7, -150], Math.PI / 2); T.speed("me", "road"); say?.(T);
   const from: Record<string, number> = {}, after: string[] = [];
-  run(T, 40, () => { for (const s of lit(T, c)) if (s === "left" || s === "right") { if (c.y < -5) from[s] ??= -(c.y + c.half); else if (Math.abs(c.x) > 30) after.push(s); } });
+  run(T, 40, () => { for (const s of lit(T, c)) if (s === "left" || s === "right") { if (c.y < -140) continue; else if (c.y < -5) from[s] ??= -(c.y + c.half); else if (Math.abs(c.x) > 30) after.push(s); } });
   return { from, after, c };
 };
 
@@ -27,8 +27,9 @@ test("put somewhere and not sent, a vehicle is parked: no lamps; sent, head lamp
 
 test("blue lights are a lamp of their own; the car that makes way for them indicates right as it pulls over", () => {
   const T = traffic({ roads: line(), seed: "x", cars: 0 }), u = unit(T, "u", [-250, -1.7]), c = unit(T, "c", [-200, -1.7]);
-  T.send("c", [250, 0]); T.send("u", [250, 0], { blue: true }); let right = false, left = false;
-  run(T, 6, () => { if (c.making) { right ||= lit(T, c).includes("right"); left ||= lit(T, c).includes("left"); } });
+  // the car is on its way, out of the road's edge, when the blue lights come up behind it
+  T.send("c", [250, 0]); run(T, 5); expect(c.lat).toBeLessThan(0.01); T.send("u", [250, 0], { blue: true }); let right = false, left = false;
+  run(T, 8, () => { if (c.making) { right ||= lit(T, c).includes("right"); left ||= lit(T, c).includes("left"); } });
   expect(lit(T, u)).toContain("blue"); expect(lit(T, c)).not.toContain("blue"); expect(right).toBe(true); expect(left).toBe(false);
 });
 

@@ -17,6 +17,7 @@ m3 = { of = "volume", factor = 1 }
 mm3 = { of = "volume", factor = 1e-9 }
 l = { of = "volume", factor = 0.001 }
 "m/s" = { of = "speed", factor = 1 }
+kn = { of = "speed", factor = 0.5144444444444445 }
 kg = { of = "mass", factor = 1 }
 t = { of = "mass", factor = 1000 }
 "kg/s" = { of = "mass flow", factor = 1 }
