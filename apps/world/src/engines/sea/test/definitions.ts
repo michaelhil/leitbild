@@ -34,7 +34,9 @@ export const route = scenario.contains.ferry.parameters.route
 export const ferry: Named<Data> = {
   ...Object.fromEntries(Object.entries(written.at(-1)!.parameters!).map(([name, { is }]) => [name, is!])), route,
 }
-/** The engine alone: what it gives is laid over what it read, as a session does it. */
+/** What an engine gave, laid over what was there, as a file holds it. The session does this for every engine. */
+const laid = (before: Named<Data>, gave: Named<Data> = {}): Named<Data> => ({ ...before, ...JSON.parse(JSON.stringify(gave)) as Named<Data> })
+/** The engine alone. */
 export const alone = (parameters: Named<Data> = ferry, variables: Named<Data> = {}, from = 0) => {
   let time = from, taken = false, own = variables, runs: Engine | undefined
   const now = () => {
@@ -48,7 +50,7 @@ export const alone = (parameters: Named<Data> = ferry, variables: Named<Data> = 
   const compute = async (until: number): Promise<Named<Data>> => {
     const gave = await (await engineNow()).compute(until, now())
     if (isRefusal(gave)) throw new Error(gave.why)
-    own = { ...own, ...gave.variables?.['/ferry'] }; time = until
+    own = laid(own, gave.variables?.['/ferry']); time = until
     return own
   }
   return {
@@ -57,7 +59,7 @@ export const alone = (parameters: Named<Data> = ferry, variables: Named<Data> = 
     pass: async (seconds: number, step = 1) => { for (const until = time + seconds; time < until - 1e-9;) await compute(Math.min(until, Math.round((time + step) * 1e6) / 1e6)); return own },
     request: async (action: string, sent: Named<Data> = {}, by = '/ferry/bridge') => {
       const request: Requested = { component: '/ferry', action, with: sent, from: by }, gave = await (await engineNow()).carryOut!(request, now())
-      if (gave.done) own = { ...own, ...gave.variables?.['/ferry'] }
+      if (gave.done) own = laid(own, gave.variables?.['/ferry'])
       return gave
     },
   }

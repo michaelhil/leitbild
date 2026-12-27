@@ -4,9 +4,8 @@
   "means": "A car ferry crosses the Oslofjord between Horten and Moss by itself, 34 minutes each way, and never turns round. The berths lie where real ones lie; the ferry and its timetable are invented. There are no cars, no other ships and no wind.",
   "at": {"lon": 10.571, "lat": 59.415, "up": 0},
   "session": {"time": 0, "speed": 1, "date": "2026-06-15T08:00:00Z"},
-  "visuals": {"map": {"opens": {"lon": 10.571, "lat": 59.415, "zoom": 11}}},
   "contains": {
-    "desk": {"of": "sea/desk"},
+    "desk": {"of": "sea/desk", "parameters": {"opens": {"lon": 10.571, "lat": 59.415, "up": 26000}}},
     "sea": {"of": "sea/water"},
     "ferry": {
       "of": "sea/car-ferry",

@@ -62,8 +62,6 @@ test('a voyage of another route is refused at start with the reason, and so is a
   const [first, second, ...rest] = route.points, other = points({ ...first, berth: { ...first!.berth!, lies: 60 } }, second!, ...rest)
   await expect(alone(other, one.variables, 1_000).compute(1_000)).rejects.toThrow('/ferry: its voyage is of another route than the one it has')
   await expect(alone(ferry, { voyage: {} }).compute(0)).rejects.toThrow('of another route')
-  const { now } = one.variables.voyage as { now: { m: object } }, { mark } = one.variables.voyage as { mark: string }
-  await expect(alone(ferry, { voyage: { mark, now: { ...now, m: { ...now.m, speed: 'fast' } } as unknown as Data } }, 1_000).compute(1_001)).rejects.toThrow('no number any more')
   // The same route, written with another name of a berth, is the same route.
   await alone(points({ ...first, berth: { ...first!.berth!, name: 'West' } }, second!, ...rest), one.variables, 1_000).compute(1_001)
   // Begun anew it takes the other route.

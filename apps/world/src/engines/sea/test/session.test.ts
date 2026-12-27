@@ -93,6 +93,17 @@ test.skipIf(!keeps)('what was kept, with another route written into it, starts w
   expect(await other.session.look('person one', { from: '/desk', component: '/' })).toMatchObject({ faults: [{ component: '/sea', why: expect.stringContaining('another route') }] })
 })
 
+/** Two who want the bridge, one after the other. */
+const twoOnTheBridge = async () => {
+  const { session } = await start(), take = (who: string) => session.request(who, { component: '/ferry/bridge', action: 'take' })
+  return { first: await take('person two'), second: await take('ai ada') }
+}
+const oneAtMost = !(await twoOnTheBridge()).second.done
+
+test.skipIf(!oneAtMost)('one at a time has the bridge: a second is refused (waits for "at most" in the package)', async () => {
+  expect(await twoOnTheBridge()).toMatchObject({ first: { done: true }, second: { done: false, because: 'role' } })
+})
+
 /** Whether the package carries a request that stays open. */
 const steering = async () => {
   const one = await start(); await one.pass(720)

@@ -2,5 +2,9 @@
   "form": "definition/1",
   "name": "sea/desk",
   "means": "The desk ashore. From it the vessels are told to sail and to wait, and the scenario is changed. No vessel is steered from it.",
-  "role": {"for": ["person", "ai"], "sees": ["."], "requests": ["."], "changes": ["."]}
+  "role": {"for": ["person", "ai"], "sees": ["."], "requests": ["."], "changes": ["."]},
+  "parameters": {
+    "opens": {"sort": "data", "means": "how a map or a 3D view opens from here: lon, lat, and up, the height in metres it is seen from; not set, the view decides"}
+  },
+  "visuals": {"map": {"shows": {"opens": "opens"}}, "3d": {"shows": {"opens": "opens"}}}
 }
