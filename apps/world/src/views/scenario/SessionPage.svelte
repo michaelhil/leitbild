@@ -12,6 +12,7 @@
   import Contained from './Contained.svelte'
   import { evenly } from './evenly.ts'
   import type { MapGround } from './ground.ts'
+  import { holdersOf } from './holders.ts'
   import { type ScenarioMap, createScenarioMap } from './map.ts'
   import OwnSession from './OwnSession.svelte'
   import PanelOf from './PanelOf.svelte'
@@ -28,7 +29,7 @@
   type Role = { readonly name: string; readonly of: string; readonly for: string; readonly most: number | undefined; readonly may: boolean }
   let roles = $state.raw<readonly Role[]>([]), watches = $state.raw<readonly Watch[]>([]), definitions = $state.raw<ReadonlyMap<string, Definition>>(new Map()), begun = $state(false)
   let near = $state.raw<readonly Watch[]>([])
-  let said = $state.raw<Answer>(), wrong = $state<string>(), chosen = $state<string>(), told = $state(0), place = $state<HTMLElement>(), drawn = $state.raw<ScenarioMap>(), change = $state.raw<ToChange>(), about = $state.raw<SessionForm>(), scenario = $state<string>()
+  let said = $state.raw<Answer>(), wrong = $state<string>(), chosen = $state<string>(), told = $state(0), place = $state<HTMLElement>(), drawn = $state.raw<ScenarioMap>(), change = $state.raw<ToChange>(), about = $state.raw<SessionForm>(), scenario = $state<string>(), me = $state<string>()
 
   const all = $derived((void told, seenBy(watches))), lines = $derived((void told, linesOf([...watches, ...near]))), shown = $derived(onMap(all, definitions))
   const time = $derived((void told, Math.max(0, ...watches.map(watch => watch.time)))), top = $derived(all.get('/')?.session ?? about)
@@ -100,7 +101,9 @@
     const list = answer.seen as unknown as readonly { readonly name: string; readonly of: string; readonly role: RoleForm; readonly 'may be changed'?: readonly string[] }[]
     roles = list.map(role => ({ name: role.name, of: role.of, for: (role.role.for ?? []).join(', '), most: role.role['at most'] ?? undefined, may: role['may be changed']?.includes('take') === true }))
     for (const { of } of roles) learn(of)
-    const has = mineIn(await client.mine()).sessions.find(each => each.name === session.name)?.roles ?? [], first = asked[0] ?? has.at(-1)
+    // Who opens this page is a person (83), and keeps under their own name.
+    const { sessions, under } = mineIn(await client.mine()), has = sessions.find(each => each.name === session.name)?.roles ?? [], first = asked[0] ?? has.at(-1)
+    me = under?.replace(/^agent\//, 'person ')
     for (const role of has) if (!watches.some(each => each.from === role)) await watch(role, role === first)
     for (const role of asked) if (!has.includes(role)) await take(role, role === first)
     begun = true
@@ -111,6 +114,7 @@
     if (answer.done) { watches.find(each => each.from === role)?.close(); watches = watches.filter(each => each.from !== role); readdress() }
     said = answer
   }
+  const sendOut = async (role: string, who: string): Promise<void> => { said = await reach.request(role, 'leave', { who }) }
   const setSpeed = async (speed: number): Promise<void> => { if (change !== undefined) said = await session.request(change.from, '/', 'set', { session: { speed } }) }
   const linesAt = (component: string): Promise<Answer> => session.look([...watches].reverse().find(each => each.components.has(component))?.from ?? '', { component })
 
@@ -174,7 +178,7 @@
     {#if roles.length > 0}
       <section aria-label="Roles">
         <h2>Roles</h2>
-        <Roles {roles} {definitions} has={role => watches.some(each => each.from === role)} {take} {leave} />
+        <Roles {roles} {definitions} has={role => watches.some(each => each.from === role)} {take} {leave} holders={role => (void told, holdersOf(role, all, watches, me))} {sendOut} />
         {#if watches.length === 0 && begun}<p>Take a role to see what it sees.</p>{/if}
       </section>
     {/if}
