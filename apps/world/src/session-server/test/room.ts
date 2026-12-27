@@ -65,16 +65,17 @@ export const start = async (folder: string, limits: Partial<ServerLimits> = {}, 
   await mkdir(join(folder, 'data'), { recursive: true })
   const code = await engineCodeIn(engines, 3, tell), definitions = await definitionsOnDisk(join(folder, 'data'), source === undefined ? [said] : definitionsBeside(source, code))
   const sessions = await holdSessions({
-    definitions, code, files: filesIn([engines]), logs: name => logLinesOnDisk(join(folder, 'lines', name), tell), sessionLimits: SESSION_LIMITS, limits: { ...SERVER_LIMITS, ...limits }, now: () => (clock ? performance.now() / 1000 : real), tell,
+    definitions, code, files: filesIn([engines]), logs: name => logLinesOnDisk(join(folder, 'lines', name), tell), sessionLimits: SESSION_LIMITS, limits: { ...SERVER_LIMITS, ...limits }, now: () => (clock ? performance.now() / 1000 : real), today: () => Date.now() + real * 1000, tell,
     after: (seconds, does) => { const waits = setTimeout(does, seconds * 1000); return () => clearTimeout(waits) },
   })
-  const server = serve({ sessions, whoIs: request => whoIs(request, pair.publicKey, Date.now()), host: '127.0.0.1', port: Number(process.env.LEITBILD_TEST_PORT ?? 0), request: 20_000, answer: 100_000, behind: 1_000_000, sockets: { ...SERVER_LIMITS, ...limits }.socketsOfOne, tell, map: async ({ url }) => new Response(new URL(url).pathname) })
+  const server = serve({ sessions, whoIs: request => whoIs(request, pair.publicKey, Date.now()), host: '127.0.0.1', port: Number(process.env.LEITBILD_TEST_PORT ?? 0), request: 20_000, answer: 100_000, behind: 1_000_000, sockets: { ...SERVER_LIMITS, ...limits }.socketsOfOne, socketsOfAddress: { ...SERVER_LIMITS, ...limits }.socketsOfAddress, tell, map: async ({ url }) => new Response(new URL(url).pathname) })
   const ticks = clock ? setInterval(() => void sessions.tick(), 100) : undefined
   const at = `127.0.0.1:${server.port}${MESSAGES}`
   return {
     definitions, sessions, told, at,
-    send: async (agent: Proven, message: Named<Data>): Promise<Answer> => {
-      const back = await fetch(`http://${at}`, { method: 'POST', headers: { authorization: await proofOf(agent), 'content-type': 'application/json' }, body: JSON.stringify(message) })
+    /** `from`: the address the Host says it came from. */
+    send: async (agent: Proven, message: Named<Data>, from?: string): Promise<Answer> => {
+      const back = await fetch(`http://${at}`, { method: 'POST', headers: { authorization: await proofOf(agent), 'content-type': 'application/json', ...(from === undefined ? {} : { 'came-from': from }) }, body: JSON.stringify(message) })
       return await back.json() as Answer
     },
     /** A socket for one look or request that stays open: `next` gives the answers one after the other. `more`: headers. */
