@@ -1,8 +1,4 @@
 // The AIs this program runs in sessions: a person asks one into a role, and sends it out again.
-//
-// MODEL: how a person asks an AI into a role is in no statement: an AI takes a role as a person does (46), from no role and with no
-// yes of anybody. It is read so: whoever lets AIs in (83, 84) is asked, outside of any session, and the AI requests `take` by itself.
-// To send it out needs nothing new: `leave` with `who`, from a role that may change the role (53), or whoever it comes for asks here.
 
 import { type Answer, type Listed, type Proven, type Refused, type Seen, no } from '@leitbild/scenario'
 import type { Limits } from './limits.ts'
