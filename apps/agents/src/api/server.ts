@@ -21,6 +21,9 @@ import { handleAgentsModuleApi } from './workspace-module-api.ts'
 import { CAPABILITY_INVOKE_IDLE_SECONDS, isCapabilityInvokeRequest } from './capability-invoke-timeout.ts'
 import type { PluginManager } from '../plugins/manager.ts'
 import { serveAgentsUiAsset } from './ui-assets.ts'
+import { AIS } from '../in-a-role/asking.ts'
+
+const AIS_IDLE_SECONDS = 65
 
 interface ServerConfig {
   readonly registry: WorkspaceRuntimeRegistry
@@ -32,6 +35,8 @@ interface ServerConfig {
   readonly workspaceHostUrl?: string
   readonly diagnostics: import('./routes/types.ts').DiagnosticsCapability
   readonly pluginManager: PluginManager
+  /** The AIs in roles, at /ais (in-a-role/here.ts); absent, that address is not found. */
+  readonly ais?: (request: Request) => Promise<Response | undefined>
 }
 
 const workspaceIdFromPagePath = (pathname: string): WorkspaceId | null => {
@@ -91,6 +96,12 @@ export const createServer = (config: ServerConfig) => {
         registry,
       })
       if (moduleResponse) return secure(moduleResponse)
+      if (config.ais !== undefined) {
+        // Letting an AI in and taking its role may take as long as the Host waits for this answer.
+        if (pathname === AIS) bunServer.timeout(request, AIS_IDLE_SECONDS)
+        const asked = await config.ais(request)
+        if (asked) return secure(asked)
+      }
 
       if (authEnabled()) {
         const token = url.searchParams.get('token')

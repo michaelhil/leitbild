@@ -1,0 +1,27 @@
+// Whether this program runs AIs in roles, as its environment says: beside the Rooms and their tools, which know nothing of it.
+//
+//   LETTING_IN_CHECKING_KEY   the key that proofs are checked with, as the server of the sessions has it; it signs none
+//   SESSION_SERVER            where that server answers, as http://127.0.0.1:4583
+//
+// Left out, one or both: there are none, and /ais is not found.
+
+import { join } from 'node:path'
+import type { DeploymentRuntime } from '../core/deployment-runtime.ts'
+import { createLLMService } from '../llm/llm-service.ts'
+import { DEFAULT_MODEL_ID } from '../llm/models/catalog.ts'
+import { runAIs } from './here.ts'
+import { assistantMind } from './mind.ts'
+
+/** `host`: where the Host answers; `home`: the folder in which this program keeps what it writes. */
+type Given = { readonly host: string; readonly home: string; readonly deployment: Pick<DeploymentRuntime, 'providerSetup' | 'providerPolicy'> }
+
+export const aisBy = async (env: Readonly<Record<string, string | undefined>>, { host, home, deployment }: Given): Promise<Awaited<ReturnType<typeof runAIs>> | undefined> => {
+  const { LETTING_IN_CHECKING_KEY: checking, SESSION_SERVER: sessions } = env
+  if (checking === undefined || sessions === undefined) return undefined
+  // The model that a Room falls back to, and where it is not to be had, the same row of others.
+  const llm = createLLMService({ router: deployment.providerSetup.router, getSystemChain: () => deployment.providerPolicy.getModelFallback() }).bound({ source: 'agent' })
+  return runAIs({
+    host: new URL('/letting-in/ai', host).href, messages: new URL('/messages', sessions).href, checking, file: join(home, 'ais-in-roles.json'),
+    makeMind: assistantMind(llm, DEFAULT_MODEL_ID), tell: words => console.log(`[ais] ${words}`),
+  })
+}

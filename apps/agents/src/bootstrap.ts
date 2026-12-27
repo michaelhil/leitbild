@@ -43,7 +43,7 @@ import { loadSkills } from './skills/loader.ts'
 import { loadAllPlugins } from './plugins/loader.ts'
 import { warmProviderModels } from './llm/providers-setup.ts'
 import { parseLogConfigFromEnv } from './logging/config.ts'
-import { sharedPaths } from './core/paths.ts'
+import { leitbildHome, sharedPaths } from './core/paths.ts'
 import { createToolRegistry } from './core/tool-registry.ts'
 import { wireWorkspaceRuntimeEvents } from './api/wire-workspace-runtime-events.ts'
 import { wireAgentTracking } from './api/agent-tracking.ts'
@@ -61,6 +61,7 @@ import {
 } from './tools/built-in/index.ts'
 import { createAgentsModuleState } from './core/workspaces/module-state.ts'
 import type { WorkspaceId } from '@leitbild/contracts'
+import { aisBy } from './in-a-role/switched-on.ts'
 import { createPluginManager, type PluginManager } from './plugins/manager.ts'
 import { createWorkspacePluginScrubber } from './plugins/workspace-plugin-scrubber.ts'
 
@@ -537,6 +538,8 @@ export const bootstrap = async (): Promise<void> => {
     await ensureCssBuilt({ uiPath, checkStaleness: process.env.NODE_ENV !== 'production' })
   }
   const { createServer } = await import('./api/server.ts')
+  // The AIs in roles, beside the Rooms and their tools; without their key in the environment there are none.
+  const ais = await aisBy(process.env, { host: workspaceHostUrl, home: leitbildHome(), deployment })
   createServer({
     registry,
     moduleState,
@@ -545,10 +548,13 @@ export const bootstrap = async (): Promise<void> => {
     diagnostics,
     pluginManager,
     workspaceHostUrl,
+    ...(ais === undefined ? {} : { ais: ais.answers }),
   })
 
   // === Graceful shutdown ===
   const shutdown = async (): Promise<void> => {
+    // First of all, so that no role stays taken by an AI that nobody runs.
+    try { await ais?.stop() } catch (err) { console.error('The AIs in roles were not all let go:', err) }
     console.log('Shutting down, saving snapshots...')
     clearInterval(evictTimer)
     clearInterval(sessionSweepTimer)
