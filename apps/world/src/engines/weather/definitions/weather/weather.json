@@ -13,7 +13,7 @@
     "visibility": {"means": "how far one sees wherever no weather area is", "is": 12000, "unit": "m", "limits": [0, 100000]},
     "clouds": {"means": "how much of the sky is covered wherever no weather area is (0 to 1)", "is": 0.45, "unit": "1", "limits": [0, 1]},
     "precipitation": {"means": "what falls wherever no weather area is (said together with rain)", "is": "none", "one of": ["none", "rain", "snow", "sleet", "freezing rain", "hail"]},
-    "rain": {"means": "how much falls wherever no weather area is (mm of water an hour, 0 where nothing falls)", "is": 0, "limits": [0, 500]},
+    "rain": {"means": "how much falls wherever no weather area is, as a depth of water in a time, 0 where nothing falls", "is": 0, "unit": "mm/h", "limits": [0, 500]},
     "ground-temperature": {"means": "temperature of the ground, when the weather begins; another one takes effect when it begins anew, with set and of", "is": 281.15, "unit": "K", "limits": [173.15, 373.15]},
     "wetness": {"means": "how wet the ground is (0 to 1), when the weather begins; another one takes effect when it begins anew, with set and of", "is": 0, "unit": "1", "limits": [0, 1]},
     "standing-water": {"means": "how much of the ground is under water (0 to 1), when the weather begins; another one takes effect when it begins anew, with set and of", "is": 0, "unit": "1", "limits": [0, 1]},
@@ -22,7 +22,7 @@
     "frost": {"means": "how much of the ground has frost (0 to 1), when the weather begins; another one takes effect when it begins anew, with set and of", "is": 0, "unit": "1", "limits": [0, 1]}
   },
   "variables": {
-    "ground": {"sort": "data", "means": "the ground wherever no part of it is contained here, as its engine needs it to go on: \"is\" has the temperature in degrees Celsius, wetness, standing water, snow, ice and frost, each from 0 to 1"}
+    "ground": {"sort": "data", "means": "the ground wherever no part of it is contained here, as its engine needs it to go on: \"is\" has the temperature in degrees Celsius, wetness, standing water, snow, ice and frost, each from 0 to 1", "for": ["engine"]}
   },
   "actions": {
     "weather at": {

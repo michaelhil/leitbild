@@ -17,7 +17,7 @@
     "visibility": {"means": "how far one sees inside it; not set, as it is outside", "sort": "number", "unit": "m", "limits": [0, 100000]},
     "clouds": {"means": "how much of the sky is covered inside it; not set, as it is outside (0 to 1)", "sort": "number", "unit": "1", "limits": [0, 1]},
     "precipitation": {"means": "what falls inside it; not set, as it is outside (said together with rain)", "sort": "text", "one of": ["none", "rain", "snow", "sleet", "freezing rain", "hail"]},
-    "rain": {"means": "how much falls inside it; not set, as it is outside (mm of water an hour, 0 where nothing falls)", "sort": "number", "limits": [0, 500]}
+    "rain": {"means": "how much falls inside it; as a depth of water in a time, 0 where nothing falls; not set, as it is outside", "sort": "number", "unit": "mm/h", "limits": [0, 500]}
   },
   "variables": {
     "half-length now": {"sort": "number", "unit": "m", "means": "half its length now"},
@@ -27,7 +27,7 @@
     "severity": {"means": "how bad the weather is in its middle", "is": "normal", "one of": ["normal", "notice", "adverse", "hazard"]},
     "outline": {"sort": "data", "means": "its edge now, as points on the earth; not set while it does not act"},
     "changes until": {"sort": "number", "unit": "s", "means": "while it changes, when it has changed, in the time of the session"},
-    "course": {"sort": "data", "means": "what it was last told to change from and to, and when; only the engine reads it"}
+    "course": {"sort": "data", "means": "what it was last told to change from and to, and when; only the engine reads it", "for": ["engine"]}
   },
   "actions": {
     "change": {
@@ -45,7 +45,7 @@
         "visibility": {"means": "how far one sees inside it then", "sort": "number", "unit": "m", "limits": [0, 100000]},
         "clouds": {"means": "how much of the sky is covered inside it then (0 to 1)", "sort": "number", "unit": "1", "limits": [0, 1]},
         "precipitation": {"means": "what falls inside it then (said together with rain)", "sort": "text", "one of": ["none", "rain", "snow", "sleet", "freezing rain", "hail"]},
-        "rain": {"means": "how much falls inside it then (mm of water an hour, 0 where nothing falls)", "sort": "number", "limits": [0, 500]}
+        "rain": {"means": "how much falls inside it then, as a depth of water in a time, 0 where nothing falls", "sort": "number", "unit": "mm/h", "limits": [0, 500]}
       }
     }
   },

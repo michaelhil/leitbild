@@ -13,7 +13,7 @@
     "visibility": {"means": "how far one sees here", "sort": "number", "unit": "m", "limits": [0, 100000]},
     "clouds": {"means": "how much of the sky is covered here (0 to 1)", "sort": "number", "unit": "1", "limits": [0, 1]},
     "precipitation": {"means": "what falls here (said together with rain)", "sort": "text", "one of": ["none", "rain", "snow", "sleet", "freezing rain", "hail"]},
-    "rain": {"means": "how much falls here (mm of water an hour, 0 where nothing falls)", "sort": "number", "limits": [0, 500]},
+    "rain": {"means": "how much falls here, as a depth of water in a time, 0 where nothing falls", "sort": "number", "unit": "mm/h", "limits": [0, 500]},
     "ground-temperature": {"means": "temperature of the ground", "sort": "number", "unit": "K", "limits": [173.15, 373.15]},
     "wetness": {"means": "how wet the ground is (0 to 1)", "sort": "number", "unit": "1", "limits": [0, 1]},
     "standing-water": {"means": "how much of the ground is under water (0 to 1)", "sort": "number", "unit": "1", "limits": [0, 1]},
