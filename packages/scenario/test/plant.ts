@@ -43,7 +43,7 @@ export const pwr: EngineCode = started => {
     compute: (to, read) => {
       const own = read.component(read.engine)!, left = (own.variables['left over'] as number) + (to - read.computedTo), steps = Math.floor(left / STEP + 1e-9)
       if ((own.parameters.loops as number) > 3) return { done: false, why: 'it has pipes for three loops', instead: 'Send 1, 2 or 3.' }
-      const variables: { [name: string]: Named<Data> } = { [read.engine]: { 'left over': left - steps * STEP } }
+      const variables: { [name: string]: Named<Data> } = { [read.engine]: { 'left over': Math.max(0, left - steps * STEP) } }
       for (const name of read.moves) {
         const pump = read.component(name)!, before = pump.variables.flow
         if (typeof before !== 'number') continue

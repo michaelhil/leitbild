@@ -1,119 +1,113 @@
-// The copy a session runs on (54): every component of the scenario that was requested, under its full name.
-// A first, plain body: it reads a definition that is of another (7), what a use says differs (16, 17), checks data where it
-// enters (6), and finds for each component the nearest engine that moves it (24 to 26).
+// The copy a session runs on (54): every component by its full name. A component here is never changed but put anew, so that what
+// was can be given back: a change that is refused, or only tried, leaves nothing (36, 103).
 
-import type { Data, Fault, Named } from './data.ts'
-import type { Definitions } from './definitions.ts'
-import type { AnswerFault, At, Definition, FileForm, LetGo, Line, Link, Stands, Use } from './form.ts'
-import { fullName, isIn, scenarioOf } from './names.ts'
-import { type Spec, fits } from './spec.ts'
+import type { Data, Named } from './data.ts'
+import type { Engine } from './engine.ts'
+import type { AnswerFault, At, Because, Definition, FileForm, LetGo, Link, Stands } from './form.ts'
+import { inScenario, lastPart, scenarioOf } from './names.ts'
 
-/** A component in the copy. Its definition is whole: with everything of the definitions it is of. */
-export type InCopy = {
-  readonly name: string; readonly of: string; readonly definition: Definition
-  /** The names, with no numbers, of its definition and of every definition that one is of: an engine that moves one moves it (7). */
-  readonly ofs: readonly string[]
-  readonly at?: At; readonly link?: Link; readonly connected: readonly string[]; readonly contains: string[]
-  parameters: { [name: string]: Data }; variables: { [name: string]: Data }
-  engine?: { readonly code?: string; readonly moves: readonly string[]; readonly files: readonly FileForm[]; 'computed to'?: number; stands?: Stands }
-  role?: {
-    readonly for: readonly string[]; readonly sees: readonly string[]; readonly requests: readonly string[]; readonly changes: readonly string[]
-    readonly 'when left'?: LetGo; 'taken by': string[]
-  }
-  movedBy?: string
-  /** Of a log: what it wrote. */
-  written?: readonly Line[]
+/** What is wrong in a copy. `to`: the full name it leads to; to a role that may not see that, `less` is told and not `why` (48). */
+export type Wrong = AnswerFault & { readonly because?: Because; readonly to?: string; readonly less?: string }
+export type RoleInCopy = {
+  readonly for: readonly string[]; readonly sees: readonly string[]; readonly requests: readonly string[]; readonly changes: readonly string[]
+  readonly 'when left'?: LetGo; readonly 'at most'?: number; readonly 'taken by': readonly string[]
 }
-export type Copy = Map<string, InCopy>
+export type EngineInCopy = {
+  readonly code?: string; readonly moves: readonly string[]; readonly files: readonly FileForm[]; readonly 'computed to': number
+  readonly stands?: Stands
+  /** It starts on variables it left: then it waits until time passes (35). */
+  readonly left?: true
+}
+/** The code that runs for an engine. `told`: the number of the last line it was told of. `reads`: it reads what was requested. */
+export type Runs = { readonly engine: Engine; told: number; reads: boolean }
+/** A component in the copy. Its definition is whole. Names stand here as they were written. */
+export type InCopy = {
+  readonly name: string; readonly of: string; readonly definition: Definition; readonly ofs: readonly string[]
+  /** The name of its definition as the scenario wrote it: with no number, where the newest was meant. */
+  readonly said: string
+  readonly at?: At; readonly link?: Link; readonly connected: readonly string[]
+  /** The names of one part of what is directly in it. */
+  readonly contains: readonly string[]
+  readonly parameters: Named<Data>; readonly variables: Named<Data>
+  readonly engine?: EngineInCopy; readonly role?: RoleInCopy; readonly runs?: Runs
+}
+/** What has changed since a moment, by full name: what was there. */
+export type Journal = {
+  readonly before: ReadonlyMap<string, InCopy | undefined>
+  /** Everything is again as it was. */
+  back(): void
+  /** What changed stays. */
+  stay(): void
+}
+export type Copy = {
+  /** Counts up when a component comes, goes, or leads elsewhere: what is worked out from the copy holds until then. */
+  readonly shape: number
+  readonly size: number
+  get(name: string): InCopy | undefined
+  has(name: string): boolean
+  all(): Iterable<InCopy>
+  put(here: InCopy): void
+  drop(name: string): void
+  begin(): Journal
+}
 
-/** Data with names, without the names under which nothing stands. */
-export const tidy = <T>(x: { [K in keyof T]: T[K] | undefined }): T => Object.fromEntries(Object.entries(x).filter(([, said]) => said !== undefined)) as T
-const laid = <T extends object>(below: T | undefined, above: T | undefined): T | undefined => (below === undefined ? above : above === undefined ? below : { ...below, ...above })
-/** What a use says, laid over what was said before: what it names again differs, null is "not there", another `of` is a new copy (16, 17). */
-const over = (before: Use | null | undefined, use: Use | null): Use | null =>
-  use === null || before === null || before === undefined || (use.of !== undefined && use.of !== before.of) ? use
-  : tidy<Use>({ ...before, ...use, parameters: laid(before.parameters, use.parameters), variables: laid(before.variables, use.variables), role: laid(before.role, use.role), contains: containsOver(before.contains, use.contains) })
-const containsOver = (before: Named<Use | null> = {}, said: Named<Use | null> = {}): Named<Use | null> =>
-  Object.fromEntries([...new Set([...Object.keys(before), ...Object.keys(said)])].map(name => [name, name in said ? over(before[name], said[name]!) : before[name]!]))
-
-const plainName = (name: string): string => name.split('#')[0]!
-export const inScenario = (scenario: string, name: string): string => (scenario === '/' ? `/${name}` : `${scenario}/${name}`)
-
-/** Makes the copy of a scenario. `refused`: faults with which it does not start. `told`: faults it starts with, and tells (89). */
-export const copyOf = async (definitions: Definitions, scenario: string): Promise<{ readonly copy: Copy; readonly refused: AnswerFault[]; readonly told: AnswerFault[] }> => {
-  const copy: Copy = new Map(), refused: AnswerFault[] = [], told: AnswerFault[] = []
-  const refuse = (component: string, why: string): void => void refused.push({ component, why })
-
-  /** A definition with everything of the definitions it is of (7), or why there is none. */
-  const whole = async (name: string, chain: readonly string[] = []): Promise<{ readonly definition: Definition; readonly ofs: readonly string[] } | string> => {
-    const said = await definitions.read(name)
-    if (said === undefined) return `there is no definition ${name}`
-    const own = plainName(said.name)
-    if (chain.includes(own)) return `the definition ${own} is of itself`
-    if (said.of === undefined) return { definition: said, ofs: [own] }
-    const base = await whole(said.of, [...chain, own])
-    if (typeof base === 'string') return base
-    const below = base.definition, more = (['variables', 'actions'] as const).flatMap(list => Object.keys(said[list] ?? {}).filter(n => below[list]?.[n] === undefined))
-    if (more.length > 0) return `the definition ${own} is of ${plainName(below.name)} and has the same variables and actions: it cannot add ${more.join(', ')}`
-    return { ofs: [own, ...base.ofs], definition: tidy<Definition>({
-      ...below, ...said, properties: laid(below.properties, said.properties), parameters: laid(below.parameters, said.parameters), variables: laid(below.variables, said.variables),
-      actions: laid(below.actions, said.actions), visuals: laid(below.visuals, said.visuals), engine: laid(below.engine, said.engine), role: laid(below.role, said.role), session: laid(below.session, said.session),
-      contains: below.contains === undefined && said.contains === undefined ? undefined : containsOver(below.contains, said.contains) }) }
-  }
-  /** Parameters or variables as a component starts with them: what the definition says each is, and over it what the use says. */
-  const startWith = (component: string, what: string, specs: Named<Spec> = {}, said: Named<Data> = {}): { [name: string]: Data } => {
-    const out: { [name: string]: Data } = {}
-    for (const [name, spec] of Object.entries(specs)) if (spec.is !== undefined) out[name] = spec.is
-    for (const [name, x] of Object.entries(said)) {
-      const spec = specs[name], faults: Fault[] = []
-      if (spec === undefined) refuse(component, `it says "${name}" under ${what}, and its definition has no such name`)
-      else if (x === null) delete out[name]
-      else { fits(spec, x, name, faults); out[name] = x }
-      for (const fault of faults) refuse(component, `${fault.in}: ${fault.why}`)
-    }
-    return out
-  }
-  const place = async (name: string, use: Use, around: readonly string[]): Promise<InCopy | undefined> => {
-    const found = await whole(use.of!)
-    if (typeof found === 'string') return void refuse(name, found)
-    const { definition, ofs } = found, role = laid(definition.role, use.role), at = use.at ?? (name === '/' ? definition.at : undefined)
-    if (around.includes(ofs[0]!)) return void refuse(name, `the scenario ${ofs[0]} contains itself`)
-    if (definition.kept === true) return void refuse(name, `not carried out yet: to start from what was kept, or from a session that rests (${definition.name})`)
-    const here: InCopy = {
-      name, of: definition.name, definition, ofs, connected: use.connected ?? [], contains: [], ...(at === undefined ? {} : { at }), ...(use.link ? { link: use.link } : {}),
-      parameters: startWith(name, 'parameters', definition.parameters, use.parameters), variables: startWith(name, 'variables', definition.variables, use.variables),
-      ...(definition.engine === undefined ? {} : { engine: { moves: definition.engine.moves ?? [], files: definition.engine.files ?? [], ...(definition.engine.code === undefined ? {} : { code: definition.engine.code }) } }),
-      ...(role === undefined ? {} : { role: { for: role.for ?? [], sees: role.sees ?? [], requests: role.requests ?? [], changes: role.changes ?? [], 'taken by': [], ...(role['when left'] == null ? {} : { 'when left': role['when left'] }) } }),
-    }
-    copy.set(name, here)
-    for (const [inner, innerUse] of Object.entries(containsOver(definition.contains, use.contains))) {
-      const full = inScenario(name, inner)
-      if (innerUse === null) continue
-      if (innerUse.of === undefined) { refuse(full, 'it is a component more than its definition contains, and says no "of"'); continue }
-      const put = await place(full, innerUse, [...around, ofs[0]!])
-      if (put === undefined) continue
-      here.contains.push(full)
-      if (definition.takes !== undefined && !definition.takes.some(taken => put.ofs.includes(plainName(taken)))) refuse(full, `${name} takes only ${definition.takes.join(', ')}`)
-    }
-    return here
-  }
-  await place('/', { of: scenario }, [])
-
-  for (const here of copy.values()) {
-    const scenarioIn = scenarioOf(here.name) ?? '/', there = (name: string): string | undefined => fullName(scenarioIn, name)
-    // An engine, a role and a linked component are moved by no engine (26). Of the others, the nearest engine that moves its definition (24).
-    const moves = (engine: InCopy): boolean => engine.engine !== undefined && engine.name !== here.name && engine.engine.moves.some(moved => here.ofs.includes(plainName(moved)))
-    for (let near = scenarioOf(here.name); near !== undefined && here.movedBy === undefined && !here.engine && !here.role && !here.link; near = scenarioOf(near)) {
-      const around = copy.get(near)!, engines = moves(around) ? [around] : around.contains.map(name => copy.get(name)!).filter(moves)
-      if (engines.length > 1) refuse(here.name, `two engines are equally near to it, and both move it: ${engines.map(engine => engine.name).join(' and ')}`)
-      if (engines[0] !== undefined) here.movedBy = engines[0].name
-    }
-    if (here.link !== undefined && !copy.has(there(here.link.to) ?? '')) told.push({ component: here.name, why: `its link leads to ${here.link.to}, and no component is there` })
-    for (const list of ['sees', 'requests', 'changes'] as const) for (const written of here.role?.[list] ?? []) {
-      const place = there(written)
-      if (place === undefined || !copy.has(place)) told.push({ component: here.name, why: `"${written}" in its list "${list}" names a place with nothing there` })
-      else if (list !== "sees" && !here.role!.sees.some(seen => { const sees = there(seen); return sees !== undefined && isIn(place, sees) })) refuse(here.name, `"${written}" is in its list "${list}" and is not seen from it`)
+const leads = ['of', 'link', 'connected', 'contains', 'parameters', 'definition', 'at'] as const
+export const copyWith = (components: Iterable<InCopy> = []): Copy => {
+  let held = new Map<string, InCopy>(), shape = 0
+  const journals: { readonly before: Map<string, InCopy | undefined>; order?: readonly string[] }[] = []
+  const note = (name: string, goes: boolean): void => {
+    for (const journal of journals) {
+      if (!journal.before.has(name)) journal.before.set(name, held.get(name))
+      if (goes) journal.order ??= [...held.keys()]
     }
   }
-  return { copy, refused, told }
+  const copy: Copy = {
+    get shape() { return shape }, get size() { return held.size },
+    get: name => held.get(name), has: name => held.has(name), all: () => held.values(),
+    put: here => {
+      const was = held.get(here.name)
+      note(here.name, false)
+      if (was === undefined || leads.some(name => was[name] !== here[name]) || was.role?.sees !== here.role?.sees) shape += 1
+      held.set(here.name, here)
+    },
+    drop: name => { note(name, true); held.delete(name); shape += 1 },
+    begin: () => {
+      const journal: (typeof journals)[number] = { before: new Map() }
+      journals.push(journal)
+      const over = (): void => void journals.splice(journals.indexOf(journal), 1)
+      return {
+        before: journal.before, stay: over,
+        back: () => {
+          over()
+          for (const [name, was] of journal.before) if (was === undefined) held.delete(name); else held.set(name, was)
+          if (journal.order !== undefined) held = new Map(journal.order.flatMap(name => { const here = held.get(name); return here ? [[name, here]] : [] }))
+          if (journal.before.size > 0) shape += 1
+        },
+      }
+    },
+  }
+  for (const here of components) copy.put(here)
+  return copy
+}
+/** A component and everything in it, however far in: each before what it contains. */
+export const within = (copy: Copy, name: string): InCopy[] => {
+  const here = copy.get(name), out: InCopy[] = here ? [here] : []
+  for (let i = 0; i < out.length; i += 1) for (const inner of out[i]!.contains) {
+    const one = copy.get(inScenario(out[i]!.name, inner))
+    if (one !== undefined) out.push(one)
+  }
+  return out
+}
+/** Puts components in the copy, the first of them into the scenario its name says. */
+export const putIn = (copy: Copy, here: readonly InCopy[]): void => {
+  for (const one of here) copy.put(one)
+  const around = copy.get((here[0] && scenarioOf(here[0].name)) ?? ''), name = here[0] && lastPart(here[0].name)
+  if (around !== undefined && name !== undefined && !around.contains.includes(name)) copy.put({ ...around, contains: [...around.contains, name] })
+}
+/** Takes a component out of the copy, with everything in it. */
+export const dropFrom = (copy: Copy, name: string): readonly InCopy[] => {
+  const gone = within(copy, name), around = copy.get(scenarioOf(name) ?? '')
+  for (const one of gone) copy.drop(one.name)
+  if (around !== undefined) copy.put({ ...around, contains: around.contains.filter(inner => inner !== lastPart(name)) })
+  return gone
 }

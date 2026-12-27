@@ -1,0 +1,58 @@
+// What a session holds while it runs: its copy, its lines, its time, and what waits (56). Every file that carries something out is
+// given this. When the session rests, all of it goes, and is made again from what was written (78).
+
+import type { Copy } from './copy.ts'
+import type { EngineRequest, Requested } from './engine.ts'
+import type { Data, Named } from './data.ts'
+import { type Answer, type Limits, type Line, type SessionForm, type Use } from './form.ts'
+import type { Given, Told } from './given.ts'
+import type { LogLines } from './lines.ts'
+import type { Reader, Who } from './whole.ts'
+
+/** A request as engines read it, with the number of its line and the engine that carried it out, which has read it (35). */
+export type Heard = Requested & { readonly n: number; readonly done: boolean; readonly tells?: Data; readonly carriedBy?: string }
+/** What an engine gave that is carried out only once the change is settled: lines, later refusals, requests. */
+export type Later = {
+  readonly engine: string; readonly time: number; readonly writes: Named<Named<Data>>; readonly cuts?: number
+  readonly refuses: readonly (Requested & { readonly why: string; readonly instead?: string })[]; readonly requests: readonly EngineRequest[]
+}
+/** `before`: what was last told, by full name. */
+export type OpenLook = {
+  readonly who: Who; readonly role: string; readonly component: string; readonly told: Told; before: ReadonlyMap<string, ToldOnce>; n: number; time: number; readonly text: boolean
+  /** Opened in this turn: its first answer is not given yet. */
+  isNew: boolean
+}
+/** One component as it was told: from which copy of it, and what. */
+export type ToldOnce = { readonly here: unknown; readonly shape: number; readonly use: Use }
+export type OpenRequest = {
+  readonly who: Who; readonly from: string; readonly component: string; readonly action: string; readonly once: string
+  with: Named<Data>; answer: Answer; through?: string; carriedBy?: string
+}
+export type Inside = {
+  readonly given: Given; readonly name: string; readonly reader: Reader; readonly copy: Copy; readonly logs: LogLines
+  readonly startedBy: string
+  /** What stands under `session` of "/", as set since; without the time and the speed. */
+  says: SessionForm
+  limits: Limits
+  time: number; speed: number
+  /** How fast the time runs in fact (33). */
+  runsAt: number
+  /** The number of the last line, and of the first this session wrote. */
+  count: number; firstLine: number
+  lines: Line[]
+  heard: Heard[]
+  /** The requests an engine said it carries out later, as it was told them: it may still refuse them (100). */
+  carriedOut: { readonly n: number; readonly action: string; readonly with: Named<Data> }[]
+  later: Later[]
+  waiting: (readonly [engine: string, request: EngineRequest])[]
+  readonly openLooks: Set<OpenLook>
+  readonly openRequests: Map<string, OpenRequest>
+  /** Real seconds that passed, the seconds since an agent came, and when each agent last came from each role. */
+  real: number; left: number
+  readonly lastFrom: Map<string, number>
+  readonly sent: Map<string, readonly number[]>
+}
+export const comes = (on: Inside, role: string | undefined, agent: string): void => { on.left = 0; if (role !== undefined) on.lastFrom.set(`${role}\n${agent}`, on.real) }
+export const WHEN_LEFT = { it: 'rests', after: 30 } as const
+export const whenLeft = (on: Inside): { readonly it: 'rests' | 'runs on' | 'ends'; readonly after: number } =>
+  ({ it: on.says['when left']?.it ?? WHEN_LEFT.it, after: on.says['when left']?.after ?? WHEN_LEFT.after })

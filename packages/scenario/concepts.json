@@ -407,7 +407,7 @@
   {
    "id": 8,
    "word": "component",
-   "text": "A definition written again under its name gets the next number, and the earlier ones stay. Whoever names a definition without a number means the newest; a session's copy and what a session keeps say the number."
+   "text": "A definition written again under its name gets the next number, and the earlier ones stay. So does a definition for all that names it with no number, so that a number always means the same. Whoever names a definition without a number means the newest; a session's copy and what a session keeps say the number."
   },
   {
    "id": 9,
@@ -427,7 +427,7 @@
   {
    "id": 12,
    "word": "component",
-   "text": "Where a component is put, and how it is turned, is counted from where the scenario around it is, or said on the earth. Where an engine has moved it to is a variable of the same name."
+   "text": "Where a component is put, and how it is turned, is counted from where the scenario around it is, or said on the earth. Where an engine has moved it to is a variable of the same name, which a scenario may say as it may say any other."
   },
   {
    "id": 13,
@@ -597,7 +597,7 @@
   {
    "id": 46,
    "word": "role",
-   "text": "An AI takes a role as a person does. Several may take one role, and an agent may take several."
+   "text": "An AI takes a role as a person does. Several may take one role, and an agent may take several. A role may say how many agents have it at once, at most."
   },
   {
    "id": 47,
@@ -702,12 +702,12 @@
   {
    "id": 67,
    "word": "session",
-   "text": "A log writes a number when it differs from the last one written, at most as often as its parameters say and at least every 60 seconds; true or false, a text and a name when they change. It says from which line on it is whole."
+   "text": "A log writes a number when it differs from the last one written, at most as often as its parameters say and at least every 60 seconds; true or false, a text and a name when they change, and again before the line that says them is cut. It says from which line on it is whole."
   },
   {
    "id": 68,
    "word": "session",
-   "text": "A session has limits, as a parameter has: how many components it holds and how far one is in another, how much is written down, how fast its time may run, how large a text, a request and an answer may be, and how many requests an agent sends in a stated number of real seconds. Whoever runs the server says them, a scenario says less and never more, a look at \"/\" tells them, and a request that would pass one is refused and says the limit."
+   "text": "A session has limits, as a parameter has: how many components it holds and how far one is in another, how much is written down, by its logs too, how fast its time may run, how large a text, a request and an answer may be, and how many requests an agent sends in a stated number of real seconds. Whoever runs the server says them, a scenario says less and never more, a look at \"/\" tells them, and a request that would pass one is refused and says the limit. Where its logs would pass it, their oldest lines are cut."
   },
   {
    "id": 69,
@@ -1012,6 +1012,7 @@
     "sees",
     "requests",
     "changes",
+    "at most",
     "when left"
    ]
   },
@@ -1205,6 +1206,12 @@
     "#",
     "session",
     "agent"
+   ]
+  },
+  {
+   "where": "among the variables",
+   "names": [
+    "at"
    ]
   },
   {

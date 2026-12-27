@@ -3,6 +3,7 @@
 import type { Definitions } from './definitions.ts'
 import type { Named } from './data.ts'
 import type { EngineCode, Later } from './engine.ts'
+import type { LogLines } from './lines.ts'
 import type { Answer, FileForm, Limits, Listed } from './form.ts'
 import type { LookMessage, RequestMessage } from './messages.ts'
 
@@ -39,6 +40,8 @@ export type Given = {
   readonly step?: number
   /** The limits of whoever runs the server (68). A scenario says less and never more. Left out: only what the scenario says holds. */
   readonly limits?: Limits
+  /** Where the lines of the logs of this session lie. Left out: in memory. */
+  readonly logs?: LogLines
   /** Left out: an engine is waited for without limit, and the time is taken to run as fast as its speed says. */
   readonly 'real time'?: RealTime
 }
@@ -62,6 +65,9 @@ export type Session = {
    *  An agent is let go from a role that says so, after so many real seconds with no look and no request from that role (53).
    *  With `real time` given, the time runs for at most these seconds of it: pass the seconds that went by since the last call. */
   pass(seconds: number): Promise<void>
+  /** The session rests now, whether or not it was left (78): it is written whole through the definitions, and goes on when an agent
+   *  comes again, or when it is started under its own name after the server was stopped. What stays open ends. */
+  rest(): Promise<void>
   /** How a look with no session tells this one to an agent (87): undefined where the agent neither started it nor has a role in
    *  it, and when it has ended. It lets nothing go on. */
   listed(agent: Agent): Listed | undefined
