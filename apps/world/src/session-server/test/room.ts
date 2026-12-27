@@ -26,6 +26,8 @@ export const room: readonly Definition[] = [
     engine: { code: 'slow', moves: [] }, variables: { counted: { is: 0, means: 'the time it has computed to' } },
     parameters: { seconds: { is: 0, means: 'how long it takes' }, holds: { is: false, means: 'whether it works all that time and lets nothing else run, or waits' } },
   }),
+  definition('try/apart', 'The slow engine, in a worker of its own.', { of: 'try/slow', engine: { code: 'apart', moves: [] } }),
+  definition('try/apart room', 'A room with a slow engine in a worker, and a fast one.', { contains: { slow: { of: 'try/apart' }, count: { of: 'try/count' }, desk: { of: 'try/desk' } } }),
   definition('try/slow room', 'A room with a slow engine and a fast one.', { contains: { slow: { of: 'try/slow' }, count: { of: 'try/count' }, desk: { of: 'try/desk' } } }),
 ]
 export const one: Proven = { name: 'one', sort: 'person' }, two: Proven = { name: 'two', sort: 'person' }, ada: Proven = { name: 'ada', sort: 'ai', for: 'one' }
@@ -57,14 +59,16 @@ export const start = async (folder: string, limits: Partial<ServerLimits> = {}, 
     await Promise.all(room.map(each => Bun.write(join(said, `${each.name}.json`), JSON.stringify(each))))
     await Bun.write(join(engines, 'count', 'engine.ts'), count)
     await Bun.write(join(engines, 'slow', 'engine.ts'), slow)
+    await Bun.write(join(engines, 'apart', 'engine.ts'), slow)
+    await Bun.write(join(engines, 'apart', 'in-a-worker.md'), 'It works long.')
   }
   await mkdir(join(folder, 'data'), { recursive: true })
-  const code = await engineCodeIn(engines, tell), definitions = await definitionsOnDisk(join(folder, 'data'), source === undefined ? [said] : definitionsBeside(source, code))
+  const code = await engineCodeIn(engines, 3, tell), definitions = await definitionsOnDisk(join(folder, 'data'), source === undefined ? [said] : definitionsBeside(source, code))
   const sessions = await holdSessions({
     definitions, code, files: filesIn([engines]), logs: name => logLinesOnDisk(join(folder, 'lines', name), tell), sessionLimits: SESSION_LIMITS, limits: { ...SERVER_LIMITS, ...limits }, now: () => (clock ? performance.now() / 1000 : real), tell,
     after: (seconds, does) => { const waits = setTimeout(does, seconds * 1000); return () => clearTimeout(waits) },
   })
-  const server = serve({ sessions, whoIs: request => whoIs(request, pair.publicKey, Date.now()), host: '127.0.0.1', port: Number(process.env.LEITBILD_TEST_PORT ?? 0), request: 20_000, behind: 1_000_000, tell })
+  const server = serve({ sessions, whoIs: request => whoIs(request, pair.publicKey, Date.now()), host: '127.0.0.1', port: Number(process.env.LEITBILD_TEST_PORT ?? 0), request: 20_000, behind: 1_000_000, sockets: { ...SERVER_LIMITS, ...limits }.socketsOfOne, tell })
   const ticks = clock ? setInterval(() => void sessions.tick(), 100) : undefined
   const at = `127.0.0.1:${server.port}${MESSAGES}`
   return {

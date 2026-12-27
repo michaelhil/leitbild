@@ -27,7 +27,7 @@ if (said.data === undefined || !Number.isInteger(port)) throw new Error('say --d
 if (key === undefined) throw new Error('LETTING_IN_CHECKING_KEY is not set: with no key no proof can be checked')
 
 const source = resolve(import.meta.dir, '..'), engines = join(source, 'engines'), tell = (words: string): void => console.log(`${new Date().toISOString()} ${words}`)
-const code = await engineCodeIn(engines, tell), lines = join(resolve(said.data), 'lines')
+const code = await engineCodeIn(engines, SERVER_LIMITS.engineHas, tell), lines = join(resolve(said.data), 'lines')
 // Lines of a server that ended hard: every session was written with its own.
 await rm(lines, { recursive: true, force: true })
 const definitions = await definitionsOnDisk(resolve(said.data), [...definitionsBeside(source, code), ...said.definitions.map(folder => resolve(folder))])
@@ -37,7 +37,7 @@ const sessions = await holdSessions({
 })
 await sessions.sweep()
 const proofs = await checkingKey(key)
-const server = serve({ sessions, whoIs: request => whoIs(request, proofs, Date.now()), host: said.host, port, request: SESSION_LIMITS.request, behind: SERVER_LIMITS.behind, tell })
+const server = serve({ sessions, whoIs: request => whoIs(request, proofs, Date.now()), host: said.host, port, request: SESSION_LIMITS.request, behind: SERVER_LIMITS.behind, sockets: SERVER_LIMITS.socketsOfOne, tell })
 const ticks = setInterval(() => void sessions.tick(), 100), sweeps = setInterval(() => void sessions.sweep().catch(failure => tell(`the sweep failed: ${String(failure)}`)), 3_600_000)
 tell(`sessions at http://${said.host}:${server.port}${MESSAGES}; ${definitions.names('').length} definitions; code of engines: ${Object.keys(code).join(', ') || 'none'}`)
 // Code of an engine that fails beside what it was called for, such as in a timer of its own, is told and ends no session.

@@ -19,7 +19,7 @@ const uses = async (id: number): Promise<{ readonly words: string; readonly cpu:
 }
 const looksFor = async (seconds: number, look: () => Promise<Answer>): Promise<number[]> => {
   const all: number[] = []
-  for (const until = performance.now() + seconds * 1000; performance.now() < until; await Bun.sleep(20)) all.push(await timed(async () => { const answer = await look(); if (!answer.done) throw new Error(answer.why) }))
+  for (const until = performance.now() + seconds * 1000; performance.now() < until; await Bun.sleep(40)) all.push(await timed(async () => { const answer = await look(); if (!answer.done) throw new Error(answer.why) }))
   return all
 }
 
@@ -66,10 +66,11 @@ try {
   console.log(`  a look at the log, 75 seconds: ${spread(await looksFor(75, look))}; ${(await uses(runs.id)).words}`)
   console.log(`  it rests and the program ends: ${ms(await timed(() => runs.stop()))}`)
 
-  for (const holds of [false, true]) {
-    console.log(`An engine that ${holds ? 'works' : 'waits'} for 2 seconds each time it computes; 20 real seconds`)
-    const running: Running = await start(join(place.folder, `slow ${holds}`), {}, undefined, true), ask = (session: string, component: string, action: string, more = {}): Promise<Answer> => running.send(one, { do: 'request', session, component, action, ...more })
-    const session = (await running.send(one, { do: 'start', scenario: 'try/slow room' }) as Done).session!, other = (await running.send(two, { do: 'start', scenario: 'try/engine room' }) as Done).session!
+  for (const [scenario, holds] of [['try/slow room', false], ['try/slow room', true], ['try/apart room', true]] as const) {
+    const how = holds ? scenario === 'try/slow room' ? 'works here' : 'works in a worker of its own' : 'waits'
+    console.log(`An engine that ${how} for 2 seconds each time it computes; 20 real seconds`)
+    const running: Running = await start(join(place.folder, how), {}, undefined, true), ask = (session: string, component: string, action: string, more = {}): Promise<Answer> => running.send(one, { do: 'request', session, component, action, ...more })
+    const session = (await running.send(one, { do: 'start', scenario }) as Done).session!, other = (await running.send(two, { do: 'start', scenario: 'try/engine room' }) as Done).session!
     await ask(session, '/desk', 'take'); await ask(session, '/slow', 'set', { from: '/desk', with: { parameters: { seconds: 2, holds } } }); await running.send(two, { do: 'request', session: other, component: '/desk', action: 'take' })
     const at = async (): Promise<number[]> => (await Promise.all([running.send(one, { do: 'look', session, from: '/desk', component: '/count' }), running.send(two, { do: 'look', session: other, from: '/desk', component: '/count' })])).map(answer => (answer as Done).time!)
     const from = await at(), began = performance.now()
