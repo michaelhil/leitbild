@@ -4,7 +4,7 @@
   "means": "A log. It writes down how variables ran.",
   "engine": { "code": "log", "moves": [] },
   "parameters": {
-    "of": { "sort": ["name"], "is": [], "means": "the variables it writes, each as name.variable" },
+    "of": { "sort": ["name"], "is": [], "means": "what it writes: a component or a scenario with every variable inside it, or one variable as name.variable" },
     "every": { "is": 1, "unit": "s", "limits": [0.1, 60], "means": "a number is written at most this often" },
     "back": { "is": 3600, "unit": "s", "limits": [0, 604800], "means": "how far back it holds what it wrote; older lines are cut" }
   },
