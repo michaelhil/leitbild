@@ -19,7 +19,7 @@ for (const row of lines.slice(1)) {
   const state = row[0] as typeof STATES[number];
   test(`a unit ${state}: every input as the table says`, () => {
     INPUTS.forEach((input, k) => {
-      const cell = row[k + 1]!, end = cell.split(" ")[0]!, changed = /\([a-e]\)$/.test(cell), o = play(E, state, input), where = `${state} | ${input}`;
+      const cell = row[k + 1]!, end = cell.split(" ")[0]!, changed = /\([a-f]\)$/.test(cell), o = play(E, state, input), where = `${state} | ${input}`;
       expect(o.end, where).toBe(end);
       if (!changed) expect(o, `${where}: as it was`).toEqual(recorded.cells[where]!);
       else if (end.endsWith("edge")) expect(o.waited, `${where}: held up behind it, s`).toBeLessThanOrEqual(3);
