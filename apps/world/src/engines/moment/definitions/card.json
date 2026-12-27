@@ -1,0 +1,11 @@
+{
+  "form": "definition/1",
+  "name": "tools/moments/card",
+  "means": "What the moments tell now. A role that sees the card and not the moments sees nothing of what is to come.",
+  "variables": {
+    "label": { "is": "", "means": "what happens, in a few words" },
+    "say": { "is": "", "means": "a few sentences with it" },
+    "show": { "sort": ["name"], "is": [], "means": "the components that are meant: a view points at them" },
+    "told at": { "sort": "number", "unit": "s", "means": "the time from which on it tells this; not set before the first" }
+  }
+}

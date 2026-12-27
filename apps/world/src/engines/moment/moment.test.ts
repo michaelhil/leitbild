@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { carriesOut, start } from '../test-region.ts'
+import { carriesOut, define, start } from '../test-region.ts'
 import type { Said } from '../guide/test/lessons.ts'
 
 const part = { of: 'try/part' }
@@ -70,4 +70,35 @@ test('a moment that could never come is refused where it is set, and one that ca
   expect(await set({ time: 7 })).toMatchObject({ done: true })
   await session.pass(5)
   expect(await seen('/moments/late')).toMatchObject({ 'came at': 7 })
+})
+
+test('the card tells the text of a moment from its time on, and nothing of one without a text', async () => {
+  const { session, at: seen } = await start({ unit: part, ...moments({
+    first: at(2, { label: 'A call comes', say: 'Somebody calls.', show: ['../unit'] }), hidden: at(4, { label: 'The power goes', component: '../unit', action: 'open' }),
+    a: at(6, { label: 'One', say: 'This.', show: ['../unit'] }), b: at(6, { label: 'Two', say: 'And that.', show: ['../unit', '../desk'] }),
+  }) })
+  await session.pass(1)
+  expect(await seen('/moments/card')).toEqual({ label: '', say: '', show: [] })
+  await session.pass(4)
+  expect(await seen('/unit')).toMatchObject({ powered: false })
+  expect(await seen('/moments/card')).toEqual({ label: 'A call comes', say: 'Somebody calls.', show: ['/unit'], 'told at': 2 })
+  await session.pass(3)
+  expect(await seen('/moments/card')).toEqual({ label: 'One, Two', say: 'This. And that.', show: ['/unit', '/desk'], 'told at': 6 })
+})
+
+test('whoever takes part sees the exercise and the card, and nothing of what is to come', async () => {
+  const { session } = await start({
+    exercise: { of: 'try/exercise', contains: { region: { of: 'try/region' }, unit: part } }, caller: { of: 'try/caller' },
+    ...moments({ loss: at(3, { label: 'The power goes', component: '../exercise/unit', action: 'open' }), call: at(3, { label: 'A call comes', say: 'Somebody calls.', show: ['../exercise/unit'] }), later: at(9, { say: 'It is over.' }) }),
+  }, { more: [
+    define('try/exercise', 'What agents act in.', { contains: {} }),
+    define('try/caller', 'The role of whoever takes part.', { role: { for: ['person'], sees: ['exercise', 'moments/card'], requests: ['exercise'], changes: [] } }),
+  ] })
+  expect(await session.request('person two', { component: '/caller', action: 'take' })).toMatchObject({ done: true })
+  const look = (component: string) => session.look('person two', { from: '/caller', component })
+  await session.pass(5)
+  expect(await look('/exercise/unit')).toMatchObject({ seen: { variables: { powered: false } } })
+  expect(await look('/moments/card')).toMatchObject({ seen: { variables: { say: 'Somebody calls.', show: ['/exercise/unit'] } } })
+  for (const hidden of ['/moments', '/moments/loss', '/moments/later']) expect(await look(hidden)).toMatchObject({ done: false })
+  for (const seen of ['/exercise', '/exercise/unit', '/moments/card']) expect(JSON.stringify(await look(seen))).not.toMatch(/The power goes|It is over/)
 })

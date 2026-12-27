@@ -4,11 +4,11 @@
   "means": "Something that happens at a stated time, once. Of two at one time, the one whose name comes first happens first.",
   "parameters": {
     "time": { "sort": "number", "unit": "s", "limits": [0, 31536000], "means": "the time of the session at which it happens" },
-    "label": { "sort": "text", "means": "what happens, in a few words" },
+    "label": { "sort": "text", "means": "what happens, in a few words; the card tells it with the text" },
     "component": { "sort": "name", "means": "the component something is requested of; not set, and the moment only tells" },
     "action": { "sort": "text", "means": "the action that is requested" },
     "with": { "sort": "data", "is": {}, "means": "what is sent with the action" },
-    "say": { "sort": "text", "means": "what a view tells from this time on" },
+    "say": { "sort": "text", "means": "what the card tells from this time on; not set, and the card tells nothing of this moment" },
     "show": { "sort": ["name"], "is": [], "means": "the components that are meant: a view points at them" }
   },
   "variables": {
