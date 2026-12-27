@@ -4,6 +4,7 @@
 //   --files <folder>        one more folder of files that engines read; may be said again
 // Told to stop (SIGTERM, or Ctrl+C on its console), it lets every session rest and ends with 0; a second time, it ends at once.
 // LETTING_IN_CHECKING_KEY is the key that proofs of who an agent is are checked with. It signs none, and is never in the repository.
+// LEITBILD_MAP_ROOT is the folder of the map. Where it has no map, there is none, and a page draws a plain ground.
 
 import { rm } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
@@ -15,6 +16,8 @@ import { SERVER_LIMITS, SESSION_LIMITS } from './limits.ts'
 import { logLinesOnDisk } from './log-lines.ts'
 import { MESSAGES, serve } from './server.ts'
 import { holdSessions } from './sessions.ts'
+import { mapFilesIn } from '../views/map-files.ts'
+import { mapRootFromEnv } from '../map/capabilities.ts'
 
 const { values: said } = parseArgs({
   options: {
@@ -37,7 +40,7 @@ const sessions = await holdSessions({
 })
 await sessions.sweep()
 const proofs = await checkingKey(key)
-const server = serve({ sessions, whoIs: request => whoIs(request, proofs, Date.now()), host: said.host, port, request: SESSION_LIMITS.request, answer: SESSION_LIMITS.answer, behind: SERVER_LIMITS.behind, sockets: SERVER_LIMITS.socketsOfOne, tell })
+const server = serve({ sessions, whoIs: request => whoIs(request, proofs, Date.now()), host: said.host, port, request: SESSION_LIMITS.request, answer: SESSION_LIMITS.answer, behind: SERVER_LIMITS.behind, sockets: SERVER_LIMITS.socketsOfOne, tell, map: mapFilesIn(mapRootFromEnv()) })
 const ticks = setInterval(() => void sessions.tick(), 100), sweeps = setInterval(() => void sessions.sweep().catch(failure => tell(`the sweep failed: ${String(failure)}`)), 3_600_000)
 tell(`sessions at http://${said.host}:${server.port}${MESSAGES}; ${definitions.names('').length} definitions; code of engines: ${Object.keys(code).join(', ') || 'none'}`)
 // Code of an engine that fails beside what it was called for, such as in a timer of its own, is told and ends no session.

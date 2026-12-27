@@ -1,4 +1,4 @@
-// The four messages at one path: /messages.
+// The four messages at one path: /messages. Beside them /health says that the server runs, and the files of the map lie under /views/map/.
 // What is answered once is the body of a POST, and its answer is the body that comes back. What stays open goes over a socket, at the
 // same path, and every text that comes back is one answer. A look with `"open": true` has a socket of its own. Another socket carries
 // requests, as many as are sent, open or not: each is answered in the order they came. An open one is sent again with the same `once`
@@ -11,6 +11,7 @@
 import { type Answer, type Proven, type Refused, no } from '@leitbild/scenario'
 import { type Sends, sendsOn } from './less-often.ts'
 import type { Sessions } from './sessions.ts'
+import { MAP } from '../views/map-files.ts'
 
 export type ServerGiven = {
   readonly sessions: Sessions
@@ -25,6 +26,8 @@ export type ServerGiven = {
   /** How many sockets one agent may have open. */
   readonly sockets: number
   readonly tell: (words: string) => void
+  /** The files of the map, for whoever asks: with no proof, as they are the same for everybody. */
+  readonly map: (request: Request) => Promise<Response>
 }
 /** `refused`: it was one too many, and is told so and closed. `isFor`: what the first message on it was. `last`: the request that is carried out.
  *  `isPassedOn`: whoever opened it passes answers on, and `isOnItsWay`: it has not said yet that the last one went on. */
@@ -67,7 +70,10 @@ export const serve = (given: ServerGiven): Bun.Server<OfSocket> => {
   return Bun.serve<OfSocket>({
     hostname: given.host, port: given.port, maxRequestBodySize: 4 * most, idleTimeout: ANSWERS_WITHIN,
     fetch: async (request, server) => {
-      if (new URL(request.url).pathname !== MESSAGES) return new Response('There is nothing here.', { status: 404 })
+      const { pathname } = new URL(request.url)
+      if (pathname === '/health') return Response.json({ status: 'ok' })
+      if (pathname.startsWith(MAP)) return given.map(request)
+      if (pathname !== MESSAGES) return new Response('There is nothing here.', { status: 404 })
       const opens = request.headers.get('upgrade')?.toLowerCase() === 'websocket'
       if (!opens && (request.method !== 'POST' || !request.headers.get('content-type')?.startsWith('application/json')))
         return Response.json(no('message', 'A message is sent as JSON with POST, or over a socket.', 'Send POST with the content type application/json.'), { status: 405, headers: { allow: 'POST' } })
