@@ -401,16 +401,66 @@
       }
       ],
       "edges": [
-      { "id": "inverter-b-to-delta-t-channel-b", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-      { "id": "inverter-b-to-delta-t-channel-d", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-      { "id": "inverter-b-to-steamGeneratorReliefValveB-motor", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-      { "id": "inverter-b-to-steamGeneratorReliefValveD-motor", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-      { "id": "inverter-b-to-auxFeedwaterValveB-motor", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-      { "id": "inverter-b-to-auxFeedwaterValveD-motor", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-      { "id": "inverter-b-to-auxFeedwaterTurbineSteamValveB-motor", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-      { "id": "inverter-b-to-discretionary-load-b", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-      { "id": "battery-b-to-inverter-b", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-      { "id": "inverter-b-to-controls-load-b", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      {
+      "id": "inverter-b-to-delta-t-channel-b",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "inverter-b-to-delta-t-channel-b.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "inverter-b-to-delta-t-channel-d",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "inverter-b-to-delta-t-channel-d.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "inverter-b-to-steamGeneratorReliefValveB-motor",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "inverter-b-to-steam-generator-relief-valve-b-motor.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "inverter-b-to-steamGeneratorReliefValveD-motor",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "inverter-b-to-steam-generator-relief-valve-d-motor.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "inverter-b-to-auxFeedwaterValveB-motor",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "inverter-b-to-aux-feedwater-valve-b-motor.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "inverter-b-to-auxFeedwaterValveD-motor",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "inverter-b-to-aux-feedwater-valve-d-motor.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "inverter-b-to-auxFeedwaterTurbineSteamValveB-motor",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "inverter-b-to-aux-feedwater-turbine-steam-valve-b-motor.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "inverter-b-to-discretionary-load-b",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "inverter-b-to-discretionary-load-b.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "battery-b-to-inverter-b",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "battery-b-to-inverter-b.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "inverter-b-to-controls-load-b",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "inverter-b-to-controls-load-b.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
       { "id": "s0.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true }
       ]
       }

@@ -632,10 +632,14 @@
       }
       ],
       "edges": [
-      { "id": "pressurizer-surge-line", "mediumKind": "fluid", "bindings": [] },
-      { "id": "rcs-hot-leg-b", "mediumKind": "fluid", "bindings": [] },
-      { "id": "rcs-cold-leg-b", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcp-b.flow", "quantity": "flow", "unit": "kg/s" }] },
-      { "id": "rcp-b-to-core", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcp-b.flow", "quantity": "flow", "unit": "kg/s" }] },
+      {
+      "id": "pressurizer-surge-line",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "pressurizer-surge-line.flow", "quantity": "flow", "unit": "kg/s" }]
+      },
+      { "id": "rcs-hot-leg-b", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcs-hot-leg-b.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "rcs-cold-leg-b", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcs-cold-leg-b.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "rcp-b-to-core", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcp-b-to-core.flow", "quantity": "flow", "unit": "kg/s" }] },
       {
       "id": "turbine-generator-to-unit-aux-transformer",
       "mediumKind": "electric-ac",
@@ -666,7 +670,15 @@
       "bindings": [{ "role": "conducting", "ref": "unit-bus-b.energized", "quantity": "state", "unit": "" }],
       "auxiliary": true
       },
-      { "id": "s0.edge", "mediumKind": "fluid", "bindings": [] },
+      {
+      "id": "s0.edge",
+      "mediumKind": "fluid",
+      "bindings": [
+      { "role": "flow", "ref": "rcs-hot-leg-a.flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "rcs-hot-leg-c.flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "rcs-hot-leg-d.flow", "quantity": "flow", "unit": "kg/s" }
+      ]
+      },
       { "id": "s1.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
       { "id": "s2.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
       { "id": "s3.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },

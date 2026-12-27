@@ -466,10 +466,30 @@
       "bindings": [{ "role": "flow", "ref": "safety-injection-pump-b.flow", "quantity": "flow", "unit": "kg/s" }],
       "auxiliary": true
       },
-      { "id": "safety-injection-header-to-cold-leg-a", "mediumKind": "fluid", "bindings": [], "auxiliary": true },
-      { "id": "safety-injection-header-to-cold-leg-b", "mediumKind": "fluid", "bindings": [], "auxiliary": true },
-      { "id": "safety-injection-header-to-cold-leg-c", "mediumKind": "fluid", "bindings": [], "auxiliary": true },
-      { "id": "safety-injection-header-to-cold-leg-d", "mediumKind": "fluid", "bindings": [], "auxiliary": true },
+      {
+      "id": "safety-injection-header-to-cold-leg-a",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "safety-injection-header-to-cold-leg-a.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "safety-injection-header-to-cold-leg-b",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "safety-injection-header-to-cold-leg-b.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "safety-injection-header-to-cold-leg-c",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "safety-injection-header-to-cold-leg-c.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "safety-injection-header-to-cold-leg-d",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "safety-injection-header-to-cold-leg-d.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
       {
       "id": "rhr-discharge-header-a-to-si-piggyback-valve",
       "mediumKind": "fluid",

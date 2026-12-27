@@ -30,14 +30,14 @@
         ],
         "reads": {
           "list": [
-            { "label": "TE-411-HOT: RCS loop 1 hot-leg temperature", "unit": "degC" },
-            { "label": "TE-421-HOT: RCS loop 2 hot-leg temperature", "unit": "degC" },
-            { "label": "TE-431-HOT: RCS loop 3 hot-leg temperature", "unit": "degC" },
-            { "label": "TE-441-HOT: RCS loop 4 hot-leg temperature", "unit": "degC" },
-            { "label": "TE-411-COLD: RCS loop 1 cold-leg temperature", "unit": "degC" },
-            { "label": "TE-421-COLD: RCS loop 2 cold-leg temperature", "unit": "degC" },
-            { "label": "TE-431-COLD: RCS loop 3 cold-leg temperature", "unit": "degC" },
-            { "label": "TE-441-COLD: RCS loop 4 cold-leg temperature", "unit": "degC" },
+            { "label": "TE-411-HOT: RCS loop 1 hot-leg temperature", "variable": "rcs-hot-leg-a.temperature", "unit": "K" },
+            { "label": "TE-421-HOT: RCS loop 2 hot-leg temperature", "variable": "rcs-hot-leg-b.temperature", "unit": "K" },
+            { "label": "TE-431-HOT: RCS loop 3 hot-leg temperature", "variable": "rcs-hot-leg-c.temperature", "unit": "K" },
+            { "label": "TE-441-HOT: RCS loop 4 hot-leg temperature", "variable": "rcs-hot-leg-d.temperature", "unit": "K" },
+            { "label": "TE-411-COLD: RCS loop 1 cold-leg temperature", "variable": "rcs-cold-leg-a.temperature", "unit": "K" },
+            { "label": "TE-421-COLD: RCS loop 2 cold-leg temperature", "variable": "rcs-cold-leg-b.temperature", "unit": "K" },
+            { "label": "TE-431-COLD: RCS loop 3 cold-leg temperature", "variable": "rcs-cold-leg-c.temperature", "unit": "K" },
+            { "label": "TE-441-COLD: RCS loop 4 cold-leg temperature", "variable": "rcs-cold-leg-d.temperature", "unit": "K" },
             { "label": "SUB-MARGIN: RCS subcooling margin (T_sat at PT-455 minus hot-leg temperature)", "variable": "vessel.subcooling-margin", "unit": "dK" }
           ]
         }
@@ -87,10 +87,10 @@
         ],
         "reads": {
           "list": [
-            { "label": "ARV-A: SG-A atmospheric relief valve position" },
-            { "label": "ARV-B: SG-B atmospheric relief valve position" },
-            { "label": "ARV-C: SG-C atmospheric relief valve position" },
-            { "label": "ARV-D: SG-D atmospheric relief valve position" }
+            { "label": "ARV-A: SG-A atmospheric relief valve position", "variable": "steam-generator-relief-valve-a.effective-position", "unit": "1" },
+            { "label": "ARV-B: SG-B atmospheric relief valve position", "variable": "steam-generator-relief-valve-b.effective-position", "unit": "1" },
+            { "label": "ARV-C: SG-C atmospheric relief valve position", "variable": "steam-generator-relief-valve-c.effective-position", "unit": "1" },
+            { "label": "ARV-D: SG-D atmospheric relief valve position", "variable": "steam-generator-relief-valve-d.effective-position", "unit": "1" }
           ]
         }
       },
@@ -144,10 +144,36 @@
             "label": "Depressurization progressing toward cold-shutdown band (Tcold ≤ 350 °F, P_RCS ≤ 390 psig)",
             "because": "Cooldown trajectory on track",
             "to": "../monitor-cooldown",
-            "to judge": ["Temperature of the coldest cold leg: at most 176.7 °C (≤ 350 °F)", "The rest of what the step and this way say."]
+            "to judge": ["The rest of what the step and this way say."]
           },
           "contains": {
-            "check-01": {
+            "checks-01": {
+              "of": "tools/procedure/checks",
+              "parameters": { "label": "One of these", "one is enough": true },
+              "contains": {
+                "check-01": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "RCS loop 1 cold-leg temperature: at most 176.7 °C (≤ 350 °F)", "variable": "temperature", "unit": "K", "at most": 449.85 },
+                  "connected": ["../../../../../plant/rcs-cold-leg-a"]
+                },
+                "check-02": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "RCS loop 2 cold-leg temperature: at most 176.7 °C (≤ 350 °F)", "variable": "temperature", "unit": "K", "at most": 449.85 },
+                  "connected": ["../../../../../plant/rcs-cold-leg-b"]
+                },
+                "check-03": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "RCS loop 3 cold-leg temperature: at most 176.7 °C (≤ 350 °F)", "variable": "temperature", "unit": "K", "at most": 449.85 },
+                  "connected": ["../../../../../plant/rcs-cold-leg-c"]
+                },
+                "check-04": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "RCS loop 4 cold-leg temperature: at most 176.7 °C (≤ 350 °F)", "variable": "temperature", "unit": "K", "at most": 449.85 },
+                  "connected": ["../../../../../plant/rcs-cold-leg-d"]
+                }
+              }
+            },
+            "check-02": {
               "of": "tools/procedure/check",
               "parameters": { "label": "Pressurizer pressure: at most 2.79 MPa (≤ 390 psig)", "variable": "pressure", "unit": "MPa", "at most": 2.79 },
               "connected": ["../../../../plant/pressurizer"]
@@ -181,10 +207,36 @@
             "label": "Cold-shutdown conditions reached (Mode 5: T_cold ≤ 200 °F, P_RCS < 50 psig)",
             "because": "Natural-circulation cooldown complete; transfer to Operations shutdown procedures",
             "ends": true,
-            "to judge": ["Temperature of the coldest cold leg: at most 93.33 °C (≤ 200 °F)", "The rest of what the step and this way say."]
+            "to judge": ["The rest of what the step and this way say."]
           },
           "contains": {
-            "check-01": {
+            "checks-01": {
+              "of": "tools/procedure/checks",
+              "parameters": { "label": "One of these", "one is enough": true },
+              "contains": {
+                "check-01": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "RCS loop 1 cold-leg temperature: at most 93.33 °C (≤ 200 °F)", "variable": "temperature", "unit": "K", "at most": 366.48 },
+                  "connected": ["../../../../../plant/rcs-cold-leg-a"]
+                },
+                "check-02": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "RCS loop 2 cold-leg temperature: at most 93.33 °C (≤ 200 °F)", "variable": "temperature", "unit": "K", "at most": 366.48 },
+                  "connected": ["../../../../../plant/rcs-cold-leg-b"]
+                },
+                "check-03": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "RCS loop 3 cold-leg temperature: at most 93.33 °C (≤ 200 °F)", "variable": "temperature", "unit": "K", "at most": 366.48 },
+                  "connected": ["../../../../../plant/rcs-cold-leg-c"]
+                },
+                "check-04": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "RCS loop 4 cold-leg temperature: at most 93.33 °C (≤ 200 °F)", "variable": "temperature", "unit": "K", "at most": 366.48 },
+                  "connected": ["../../../../../plant/rcs-cold-leg-d"]
+                }
+              }
+            },
+            "check-02": {
               "of": "tools/procedure/check",
               "parameters": { "label": "Pressurizer pressure: below 0.4461 MPa (< 50 psig)", "variable": "pressure", "unit": "MPa", "below": 0.4461 },
               "connected": ["../../../../plant/pressurizer"]

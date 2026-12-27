@@ -545,7 +545,11 @@
       "mediumKind": "steam",
       "bindings": [{ "role": "flow", "ref": "turbine-stop-valve.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }]
       },
-      { "id": "turbine-exhaust-to-condenser", "mediumKind": "steam", "bindings": [] },
+      {
+      "id": "turbine-exhaust-to-condenser",
+      "mediumKind": "steam",
+      "bindings": [{ "role": "flow", "ref": "turbine-exhaust-to-condenser.flow", "quantity": "flow", "unit": "kg/s" }]
+      },
       {
       "id": "turbine-generator-to-unit-aux-transformer",
       "mediumKind": "electric-ac",

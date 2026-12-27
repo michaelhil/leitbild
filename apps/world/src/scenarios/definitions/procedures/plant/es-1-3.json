@@ -379,15 +379,7 @@
       "contains": {
         "both-sump-fed-rhr-supplies-established": {
           "of": "tools/procedure/way",
-          "parameters": {
-            "number": 1,
-            "label": "Both sump-fed RHR supplies established before RWST isolation",
-            "to": "../isolate-low-head-rwst",
-            "to judge": [
-              "RHR A injection iso to Cold leg A actual flow: above 0 kg/s; or High-Head SI A RHR Suction Isolation Valve achieved position: 1; SI A RHR iso to SI A suction actual flow: above 0 kg/s; High-head safety injection pump A run feedback: yes; Flow: above 0 kg/s; Safety injection pump A discharge flow: above 0 kg/s; High-Head SI A RWST Suction Isolation Valve achieved position: 1; Safety injection to cold leg A flow: above 0 kg/s; or Safety injection to cold leg B flow: above 0 kg/s; or Safety injection to cold leg C flow: above 0 kg/s; or Safety injection to cold leg D flow: above 0 kg/s",
-              "RHR B injection iso to Cold leg B actual flow: above 0 kg/s; or High-Head SI B RHR Suction Isolation Valve achieved position: 1; SI B RHR iso to SI B suction actual flow: above 0 kg/s; High-head safety injection pump B run feedback: yes; Flow: above 0 kg/s; Safety injection pump B discharge flow: above 0 kg/s; High-Head SI B RWST Suction Isolation Valve achieved position: 1; Safety injection to cold leg A flow: above 0 kg/s; or Safety injection to cold leg B flow: above 0 kg/s; or Safety injection to cold leg C flow: above 0 kg/s; or Safety injection to cold leg D flow: above 0 kg/s"
-            ]
-          },
+          "parameters": { "number": 1, "label": "Both sump-fed RHR supplies established before RWST isolation", "to": "../isolate-low-head-rwst" },
           "contains": {
             "check-01": {
               "of": "tools/procedure/check",
@@ -509,42 +501,127 @@
               "parameters": { "label": "RHR A RWST Suction Isolation Valve achieved position: 1", "variable": "effective-position", "unit": "1", "at least": 1, "at most": 1 },
               "connected": ["../../../../plant/rhr-rwst-suction-valve-a"]
             },
-            "check-21": {
+            "checks-21": {
+              "of": "tools/procedure/checks",
+              "parameters": { "label": "One of these", "one is enough": true },
+              "contains": {
+                "check-01": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "RHR A injection iso to Cold leg A actual flow: above 0 kg/s", "variable": "capacity-limited-flow", "unit": "kg/s", "above": 0 },
+                  "connected": ["../../../../../plant/rhr-injection-valve-a"]
+                },
+                "checks-02": {
+                  "of": "tools/procedure/checks",
+                  "parameters": { "label": "All of these" },
+                  "contains": {
+                    "check-01": {
+                      "of": "tools/procedure/check",
+                      "parameters": {
+                        "label": "High-Head SI A RHR Suction Isolation Valve achieved position: 1",
+                        "variable": "effective-position",
+                        "unit": "1",
+                        "at least": 1,
+                        "at most": 1
+                      },
+                      "connected": ["../../../../../../plant/si-piggyback-valve-a"]
+                    },
+                    "check-02": {
+                      "of": "tools/procedure/check",
+                      "parameters": { "label": "SI A RHR iso to SI A suction actual flow: above 0 kg/s", "variable": "capacity-limited-flow", "unit": "kg/s", "above": 0 },
+                      "connected": ["../../../../../../plant/si-piggyback-valve-a"]
+                    },
+                    "check-03": {
+                      "of": "tools/procedure/check",
+                      "parameters": { "label": "High-head safety injection pump A run feedback: yes", "variable": "running", "is true": true },
+                      "connected": ["../../../../../../plant/safety-injection-pump-a"]
+                    },
+                    "check-04": {
+                      "of": "tools/procedure/check",
+                      "parameters": { "label": "Flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+                      "connected": ["../../../../../../plant/safety-injection-pump-a"]
+                    },
+                    "check-05": {
+                      "of": "tools/procedure/check",
+                      "parameters": { "label": "Safety injection pump A discharge flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+                      "connected": ["../../../../../../plant/safety-injection-pump-a"]
+                    },
+                    "check-06": {
+                      "of": "tools/procedure/check",
+                      "parameters": {
+                        "label": "High-Head SI A RWST Suction Isolation Valve achieved position: 1",
+                        "variable": "effective-position",
+                        "unit": "1",
+                        "at least": 1,
+                        "at most": 1
+                      },
+                      "connected": ["../../../../../../plant/si-rwst-suction-valve-a"]
+                    },
+                    "checks-07": {
+                      "of": "tools/procedure/checks",
+                      "parameters": { "label": "One of these", "one is enough": true },
+                      "contains": {
+                        "check-01": {
+                          "of": "tools/procedure/check",
+                          "parameters": { "label": "Safety injection to cold leg A flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+                          "connected": ["../../../../../../../plant/safety-injection-header-to-cold-leg-a"]
+                        },
+                        "check-02": {
+                          "of": "tools/procedure/check",
+                          "parameters": { "label": "Safety injection to cold leg B flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+                          "connected": ["../../../../../../../plant/safety-injection-header-to-cold-leg-b"]
+                        },
+                        "check-03": {
+                          "of": "tools/procedure/check",
+                          "parameters": { "label": "Safety injection to cold leg C flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+                          "connected": ["../../../../../../../plant/safety-injection-header-to-cold-leg-c"]
+                        },
+                        "check-04": {
+                          "of": "tools/procedure/check",
+                          "parameters": { "label": "Safety injection to cold leg D flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+                          "connected": ["../../../../../../../plant/safety-injection-header-to-cold-leg-d"]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "check-22": {
               "of": "tools/procedure/check",
               "parameters": { "label": "Tank inventory: above 0 kg", "variable": "inventory", "unit": "kg", "above": 0 },
               "connected": ["../../../../plant/component-cooling-tank-b"]
             },
-            "check-22": {
+            "check-23": {
               "of": "tools/procedure/check",
               "parameters": { "label": "CCW pump B actual running feedback: yes", "variable": "running", "is true": true },
               "connected": ["../../../../plant/component-cooling-water-pump-b"]
             },
-            "check-23": {
+            "check-24": {
               "of": "tools/procedure/check",
               "parameters": { "label": "SW pump B actual running feedback: yes", "variable": "running", "is true": true },
               "connected": ["../../../../plant/service-water-pump-b"]
             },
-            "check-24": {
+            "check-25": {
               "of": "tools/procedure/check",
               "parameters": { "label": "RHR heat exchanger B actual cold-side flow: above 0 kg/s", "variable": "cold-side-flow", "unit": "kg/s", "above": 0 },
               "connected": ["../../../../plant/rhr-heat-exchanger-b"]
             },
-            "check-25": {
+            "check-26": {
               "of": "tools/procedure/check",
               "parameters": { "label": "Component Cooling heat exchanger B actual hot-side flow: above 0 kg/s", "variable": "hot-side-flow", "unit": "kg/s", "above": 0 },
               "connected": ["../../../../plant/component-cooling-heat-exchanger-b"]
             },
-            "check-26": {
+            "check-27": {
               "of": "tools/procedure/check",
               "parameters": { "label": "Component Cooling heat exchanger B actual cold-side flow: above 0 kg/s", "variable": "cold-side-flow", "unit": "kg/s", "above": 0 },
               "connected": ["../../../../plant/component-cooling-heat-exchanger-b"]
             },
-            "check-27": {
+            "check-28": {
               "of": "tools/procedure/check",
               "parameters": { "label": "RHR B Sump Suction Isolation Valve achieved position: 1", "variable": "effective-position", "unit": "1", "at least": 1, "at most": 1 },
               "connected": ["../../../../plant/rhr-sump-suction-valve-b"]
             },
-            "check-28": {
+            "check-29": {
               "of": "tools/procedure/check",
               "parameters": {
                 "label": "RHR B Cold-Leg Injection Isolation Valve achieved position: 1",
@@ -555,27 +632,27 @@
               },
               "connected": ["../../../../plant/rhr-injection-valve-b"]
             },
-            "check-29": {
+            "check-30": {
               "of": "tools/procedure/check",
               "parameters": { "label": "RHR B sump iso to RHR B suction actual flow: above 0 kg/s", "variable": "capacity-limited-flow", "unit": "kg/s", "above": 0 },
               "connected": ["../../../../plant/rhr-sump-suction-valve-b"]
             },
-            "check-30": {
+            "check-31": {
               "of": "tools/procedure/check",
               "parameters": { "label": "Residual heat removal pump B run feedback: yes", "variable": "running", "is true": true },
               "connected": ["../../../../plant/rhr-pump-b"]
             },
-            "check-31": {
+            "check-32": {
               "of": "tools/procedure/check",
               "parameters": { "label": "RHR heat exchanger B actual hot-side flow: above 0 kg/s", "variable": "hot-side-flow", "unit": "kg/s", "above": 0 },
               "connected": ["../../../../plant/rhr-heat-exchanger-b"]
             },
-            "check-32": {
+            "check-33": {
               "of": "tools/procedure/check",
               "parameters": { "label": "RHR heat exchanger B actual hot-to-cold heat transfer: above 0 MW", "variable": "heat-transfer", "unit": "MW", "above": 0 },
               "connected": ["../../../../plant/rhr-heat-exchanger-b"]
             },
-            "check-33": {
+            "check-34": {
               "of": "tools/procedure/check",
               "parameters": {
                 "label": "Component Cooling heat exchanger B actual hot-to-cold heat transfer: above 0 MW",
@@ -585,10 +662,95 @@
               },
               "connected": ["../../../../plant/component-cooling-heat-exchanger-b"]
             },
-            "check-34": {
+            "check-35": {
               "of": "tools/procedure/check",
               "parameters": { "label": "RHR B RWST Suction Isolation Valve achieved position: 1", "variable": "effective-position", "unit": "1", "at least": 1, "at most": 1 },
               "connected": ["../../../../plant/rhr-rwst-suction-valve-b"]
+            },
+            "checks-36": {
+              "of": "tools/procedure/checks",
+              "parameters": { "label": "One of these", "one is enough": true },
+              "contains": {
+                "check-01": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "RHR B injection iso to Cold leg B actual flow: above 0 kg/s", "variable": "capacity-limited-flow", "unit": "kg/s", "above": 0 },
+                  "connected": ["../../../../../plant/rhr-injection-valve-b"]
+                },
+                "checks-02": {
+                  "of": "tools/procedure/checks",
+                  "parameters": { "label": "All of these" },
+                  "contains": {
+                    "check-01": {
+                      "of": "tools/procedure/check",
+                      "parameters": {
+                        "label": "High-Head SI B RHR Suction Isolation Valve achieved position: 1",
+                        "variable": "effective-position",
+                        "unit": "1",
+                        "at least": 1,
+                        "at most": 1
+                      },
+                      "connected": ["../../../../../../plant/si-piggyback-valve-b"]
+                    },
+                    "check-02": {
+                      "of": "tools/procedure/check",
+                      "parameters": { "label": "SI B RHR iso to SI B suction actual flow: above 0 kg/s", "variable": "capacity-limited-flow", "unit": "kg/s", "above": 0 },
+                      "connected": ["../../../../../../plant/si-piggyback-valve-b"]
+                    },
+                    "check-03": {
+                      "of": "tools/procedure/check",
+                      "parameters": { "label": "High-head safety injection pump B run feedback: yes", "variable": "running", "is true": true },
+                      "connected": ["../../../../../../plant/safety-injection-pump-b"]
+                    },
+                    "check-04": {
+                      "of": "tools/procedure/check",
+                      "parameters": { "label": "Flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+                      "connected": ["../../../../../../plant/safety-injection-pump-b"]
+                    },
+                    "check-05": {
+                      "of": "tools/procedure/check",
+                      "parameters": { "label": "Safety injection pump B discharge flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+                      "connected": ["../../../../../../plant/safety-injection-pump-b"]
+                    },
+                    "check-06": {
+                      "of": "tools/procedure/check",
+                      "parameters": {
+                        "label": "High-Head SI B RWST Suction Isolation Valve achieved position: 1",
+                        "variable": "effective-position",
+                        "unit": "1",
+                        "at least": 1,
+                        "at most": 1
+                      },
+                      "connected": ["../../../../../../plant/si-rwst-suction-valve-b"]
+                    },
+                    "checks-07": {
+                      "of": "tools/procedure/checks",
+                      "parameters": { "label": "One of these", "one is enough": true },
+                      "contains": {
+                        "check-01": {
+                          "of": "tools/procedure/check",
+                          "parameters": { "label": "Safety injection to cold leg A flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+                          "connected": ["../../../../../../../plant/safety-injection-header-to-cold-leg-a"]
+                        },
+                        "check-02": {
+                          "of": "tools/procedure/check",
+                          "parameters": { "label": "Safety injection to cold leg B flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+                          "connected": ["../../../../../../../plant/safety-injection-header-to-cold-leg-b"]
+                        },
+                        "check-03": {
+                          "of": "tools/procedure/check",
+                          "parameters": { "label": "Safety injection to cold leg C flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+                          "connected": ["../../../../../../../plant/safety-injection-header-to-cold-leg-c"]
+                        },
+                        "check-04": {
+                          "of": "tools/procedure/check",
+                          "parameters": { "label": "Safety injection to cold leg D flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+                          "connected": ["../../../../../../../plant/safety-injection-header-to-cold-leg-d"]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
             }
           }
         },
@@ -664,15 +826,7 @@
       "contains": {
         "both-low-head-rwst-branches-isolated": {
           "of": "tools/procedure/way",
-          "parameters": {
-            "number": 1,
-            "label": "Both low-head RWST branches isolated with cooled delivery",
-            "to": "../establish-piggyback-supply",
-            "to judge": [
-              "RHR A injection iso to Cold leg A actual flow: above 0 kg/s; or High-Head SI A RHR Suction Isolation Valve achieved position: 1; SI A RHR iso to SI A suction actual flow: above 0 kg/s; High-head safety injection pump A run feedback: yes; Flow: above 0 kg/s; Safety injection pump A discharge flow: above 0 kg/s; High-Head SI A RWST Suction Isolation Valve achieved position: 1; Safety injection to cold leg A flow: above 0 kg/s; or Safety injection to cold leg B flow: above 0 kg/s; or Safety injection to cold leg C flow: above 0 kg/s; or Safety injection to cold leg D flow: above 0 kg/s",
-              "RHR B injection iso to Cold leg B actual flow: above 0 kg/s; or High-Head SI B RHR Suction Isolation Valve achieved position: 1; SI B RHR iso to SI B suction actual flow: above 0 kg/s; High-head safety injection pump B run feedback: yes; Flow: above 0 kg/s; Safety injection pump B discharge flow: above 0 kg/s; High-Head SI B RWST Suction Isolation Valve achieved position: 1; Safety injection to cold leg A flow: above 0 kg/s; or Safety injection to cold leg B flow: above 0 kg/s; or Safety injection to cold leg C flow: above 0 kg/s; or Safety injection to cold leg D flow: above 0 kg/s"
-            ]
-          },
+          "parameters": { "number": 1, "label": "Both low-head RWST branches isolated with cooled delivery", "to": "../establish-piggyback-supply" },
           "contains": {
             "check-01": {
               "of": "tools/procedure/check",
@@ -805,42 +959,127 @@
               },
               "connected": ["../../../../plant/rhr-rwst-suction-valve-a"]
             },
-            "check-22": {
+            "checks-22": {
+              "of": "tools/procedure/checks",
+              "parameters": { "label": "One of these", "one is enough": true },
+              "contains": {
+                "check-01": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "RHR A injection iso to Cold leg A actual flow: above 0 kg/s", "variable": "capacity-limited-flow", "unit": "kg/s", "above": 0 },
+                  "connected": ["../../../../../plant/rhr-injection-valve-a"]
+                },
+                "checks-02": {
+                  "of": "tools/procedure/checks",
+                  "parameters": { "label": "All of these" },
+                  "contains": {
+                    "check-01": {
+                      "of": "tools/procedure/check",
+                      "parameters": {
+                        "label": "High-Head SI A RHR Suction Isolation Valve achieved position: 1",
+                        "variable": "effective-position",
+                        "unit": "1",
+                        "at least": 1,
+                        "at most": 1
+                      },
+                      "connected": ["../../../../../../plant/si-piggyback-valve-a"]
+                    },
+                    "check-02": {
+                      "of": "tools/procedure/check",
+                      "parameters": { "label": "SI A RHR iso to SI A suction actual flow: above 0 kg/s", "variable": "capacity-limited-flow", "unit": "kg/s", "above": 0 },
+                      "connected": ["../../../../../../plant/si-piggyback-valve-a"]
+                    },
+                    "check-03": {
+                      "of": "tools/procedure/check",
+                      "parameters": { "label": "High-head safety injection pump A run feedback: yes", "variable": "running", "is true": true },
+                      "connected": ["../../../../../../plant/safety-injection-pump-a"]
+                    },
+                    "check-04": {
+                      "of": "tools/procedure/check",
+                      "parameters": { "label": "Flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+                      "connected": ["../../../../../../plant/safety-injection-pump-a"]
+                    },
+                    "check-05": {
+                      "of": "tools/procedure/check",
+                      "parameters": { "label": "Safety injection pump A discharge flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+                      "connected": ["../../../../../../plant/safety-injection-pump-a"]
+                    },
+                    "check-06": {
+                      "of": "tools/procedure/check",
+                      "parameters": {
+                        "label": "High-Head SI A RWST Suction Isolation Valve achieved position: 1",
+                        "variable": "effective-position",
+                        "unit": "1",
+                        "at least": 1,
+                        "at most": 1
+                      },
+                      "connected": ["../../../../../../plant/si-rwst-suction-valve-a"]
+                    },
+                    "checks-07": {
+                      "of": "tools/procedure/checks",
+                      "parameters": { "label": "One of these", "one is enough": true },
+                      "contains": {
+                        "check-01": {
+                          "of": "tools/procedure/check",
+                          "parameters": { "label": "Safety injection to cold leg A flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+                          "connected": ["../../../../../../../plant/safety-injection-header-to-cold-leg-a"]
+                        },
+                        "check-02": {
+                          "of": "tools/procedure/check",
+                          "parameters": { "label": "Safety injection to cold leg B flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+                          "connected": ["../../../../../../../plant/safety-injection-header-to-cold-leg-b"]
+                        },
+                        "check-03": {
+                          "of": "tools/procedure/check",
+                          "parameters": { "label": "Safety injection to cold leg C flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+                          "connected": ["../../../../../../../plant/safety-injection-header-to-cold-leg-c"]
+                        },
+                        "check-04": {
+                          "of": "tools/procedure/check",
+                          "parameters": { "label": "Safety injection to cold leg D flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+                          "connected": ["../../../../../../../plant/safety-injection-header-to-cold-leg-d"]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "check-23": {
               "of": "tools/procedure/check",
               "parameters": { "label": "Tank inventory: above 0 kg", "variable": "inventory", "unit": "kg", "above": 0 },
               "connected": ["../../../../plant/component-cooling-tank-b"]
             },
-            "check-23": {
+            "check-24": {
               "of": "tools/procedure/check",
               "parameters": { "label": "CCW pump B actual running feedback: yes", "variable": "running", "is true": true },
               "connected": ["../../../../plant/component-cooling-water-pump-b"]
             },
-            "check-24": {
+            "check-25": {
               "of": "tools/procedure/check",
               "parameters": { "label": "SW pump B actual running feedback: yes", "variable": "running", "is true": true },
               "connected": ["../../../../plant/service-water-pump-b"]
             },
-            "check-25": {
+            "check-26": {
               "of": "tools/procedure/check",
               "parameters": { "label": "RHR heat exchanger B actual cold-side flow: above 0 kg/s", "variable": "cold-side-flow", "unit": "kg/s", "above": 0 },
               "connected": ["../../../../plant/rhr-heat-exchanger-b"]
             },
-            "check-26": {
+            "check-27": {
               "of": "tools/procedure/check",
               "parameters": { "label": "Component Cooling heat exchanger B actual hot-side flow: above 0 kg/s", "variable": "hot-side-flow", "unit": "kg/s", "above": 0 },
               "connected": ["../../../../plant/component-cooling-heat-exchanger-b"]
             },
-            "check-27": {
+            "check-28": {
               "of": "tools/procedure/check",
               "parameters": { "label": "Component Cooling heat exchanger B actual cold-side flow: above 0 kg/s", "variable": "cold-side-flow", "unit": "kg/s", "above": 0 },
               "connected": ["../../../../plant/component-cooling-heat-exchanger-b"]
             },
-            "check-28": {
+            "check-29": {
               "of": "tools/procedure/check",
               "parameters": { "label": "RHR B Sump Suction Isolation Valve achieved position: 1", "variable": "effective-position", "unit": "1", "at least": 1, "at most": 1 },
               "connected": ["../../../../plant/rhr-sump-suction-valve-b"]
             },
-            "check-29": {
+            "check-30": {
               "of": "tools/procedure/check",
               "parameters": {
                 "label": "RHR B Cold-Leg Injection Isolation Valve achieved position: 1",
@@ -851,27 +1090,27 @@
               },
               "connected": ["../../../../plant/rhr-injection-valve-b"]
             },
-            "check-30": {
+            "check-31": {
               "of": "tools/procedure/check",
               "parameters": { "label": "RHR B sump iso to RHR B suction actual flow: above 0 kg/s", "variable": "capacity-limited-flow", "unit": "kg/s", "above": 0 },
               "connected": ["../../../../plant/rhr-sump-suction-valve-b"]
             },
-            "check-31": {
+            "check-32": {
               "of": "tools/procedure/check",
               "parameters": { "label": "Residual heat removal pump B run feedback: yes", "variable": "running", "is true": true },
               "connected": ["../../../../plant/rhr-pump-b"]
             },
-            "check-32": {
+            "check-33": {
               "of": "tools/procedure/check",
               "parameters": { "label": "RHR heat exchanger B actual hot-side flow: above 0 kg/s", "variable": "hot-side-flow", "unit": "kg/s", "above": 0 },
               "connected": ["../../../../plant/rhr-heat-exchanger-b"]
             },
-            "check-33": {
+            "check-34": {
               "of": "tools/procedure/check",
               "parameters": { "label": "RHR heat exchanger B actual hot-to-cold heat transfer: above 0 MW", "variable": "heat-transfer", "unit": "MW", "above": 0 },
               "connected": ["../../../../plant/rhr-heat-exchanger-b"]
             },
-            "check-34": {
+            "check-35": {
               "of": "tools/procedure/check",
               "parameters": {
                 "label": "Component Cooling heat exchanger B actual hot-to-cold heat transfer: above 0 MW",
@@ -881,12 +1120,12 @@
               },
               "connected": ["../../../../plant/component-cooling-heat-exchanger-b"]
             },
-            "check-35": {
+            "check-36": {
               "of": "tools/procedure/check",
               "parameters": { "label": "RHR B RWST Suction Isolation Valve achieved position: 0", "variable": "effective-position", "unit": "1", "at least": 0, "at most": 0 },
               "connected": ["../../../../plant/rhr-rwst-suction-valve-b"]
             },
-            "check-36": {
+            "check-37": {
               "of": "tools/procedure/check",
               "parameters": {
                 "label": "RHR B RWST iso to RHR B suction actual flow: 0 kg/s",
@@ -896,6 +1135,91 @@
                 "at most": 0
               },
               "connected": ["../../../../plant/rhr-rwst-suction-valve-b"]
+            },
+            "checks-38": {
+              "of": "tools/procedure/checks",
+              "parameters": { "label": "One of these", "one is enough": true },
+              "contains": {
+                "check-01": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "RHR B injection iso to Cold leg B actual flow: above 0 kg/s", "variable": "capacity-limited-flow", "unit": "kg/s", "above": 0 },
+                  "connected": ["../../../../../plant/rhr-injection-valve-b"]
+                },
+                "checks-02": {
+                  "of": "tools/procedure/checks",
+                  "parameters": { "label": "All of these" },
+                  "contains": {
+                    "check-01": {
+                      "of": "tools/procedure/check",
+                      "parameters": {
+                        "label": "High-Head SI B RHR Suction Isolation Valve achieved position: 1",
+                        "variable": "effective-position",
+                        "unit": "1",
+                        "at least": 1,
+                        "at most": 1
+                      },
+                      "connected": ["../../../../../../plant/si-piggyback-valve-b"]
+                    },
+                    "check-02": {
+                      "of": "tools/procedure/check",
+                      "parameters": { "label": "SI B RHR iso to SI B suction actual flow: above 0 kg/s", "variable": "capacity-limited-flow", "unit": "kg/s", "above": 0 },
+                      "connected": ["../../../../../../plant/si-piggyback-valve-b"]
+                    },
+                    "check-03": {
+                      "of": "tools/procedure/check",
+                      "parameters": { "label": "High-head safety injection pump B run feedback: yes", "variable": "running", "is true": true },
+                      "connected": ["../../../../../../plant/safety-injection-pump-b"]
+                    },
+                    "check-04": {
+                      "of": "tools/procedure/check",
+                      "parameters": { "label": "Flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+                      "connected": ["../../../../../../plant/safety-injection-pump-b"]
+                    },
+                    "check-05": {
+                      "of": "tools/procedure/check",
+                      "parameters": { "label": "Safety injection pump B discharge flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+                      "connected": ["../../../../../../plant/safety-injection-pump-b"]
+                    },
+                    "check-06": {
+                      "of": "tools/procedure/check",
+                      "parameters": {
+                        "label": "High-Head SI B RWST Suction Isolation Valve achieved position: 1",
+                        "variable": "effective-position",
+                        "unit": "1",
+                        "at least": 1,
+                        "at most": 1
+                      },
+                      "connected": ["../../../../../../plant/si-rwst-suction-valve-b"]
+                    },
+                    "checks-07": {
+                      "of": "tools/procedure/checks",
+                      "parameters": { "label": "One of these", "one is enough": true },
+                      "contains": {
+                        "check-01": {
+                          "of": "tools/procedure/check",
+                          "parameters": { "label": "Safety injection to cold leg A flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+                          "connected": ["../../../../../../../plant/safety-injection-header-to-cold-leg-a"]
+                        },
+                        "check-02": {
+                          "of": "tools/procedure/check",
+                          "parameters": { "label": "Safety injection to cold leg B flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+                          "connected": ["../../../../../../../plant/safety-injection-header-to-cold-leg-b"]
+                        },
+                        "check-03": {
+                          "of": "tools/procedure/check",
+                          "parameters": { "label": "Safety injection to cold leg C flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+                          "connected": ["../../../../../../../plant/safety-injection-header-to-cold-leg-c"]
+                        },
+                        "check-04": {
+                          "of": "tools/procedure/check",
+                          "parameters": { "label": "Safety injection to cold leg D flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+                          "connected": ["../../../../../../../plant/safety-injection-header-to-cold-leg-d"]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
             }
           }
         },
@@ -989,14 +1313,7 @@
       "contains": {
         "both-same-train-piggyback-paths-established": {
           "of": "tools/procedure/way",
-          "parameters": {
-            "number": 1,
-            "label": "Both same-train piggyback paths established before RWST isolation",
-            "to": "../isolate-high-head-rwst",
-            "to judge": [
-              "Safety injection to cold leg A flow: above 0 kg/s; or Safety injection to cold leg B flow: above 0 kg/s; or Safety injection to cold leg C flow: above 0 kg/s; or Safety injection to cold leg D flow: above 0 kg/s"
-            ]
-          },
+          "parameters": { "number": 1, "label": "Both same-train piggyback paths established before RWST isolation", "to": "../isolate-high-head-rwst" },
           "contains": {
             "check-01": {
               "of": "tools/procedure/check",
@@ -1304,6 +1621,32 @@
                 "at most": 1
               },
               "connected": ["../../../../plant/si-rwst-suction-valve-b"]
+            },
+            "checks-49": {
+              "of": "tools/procedure/checks",
+              "parameters": { "label": "One of these", "one is enough": true },
+              "contains": {
+                "check-01": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "Safety injection to cold leg A flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+                  "connected": ["../../../../../plant/safety-injection-header-to-cold-leg-a"]
+                },
+                "check-02": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "Safety injection to cold leg B flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+                  "connected": ["../../../../../plant/safety-injection-header-to-cold-leg-b"]
+                },
+                "check-03": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "Safety injection to cold leg C flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+                  "connected": ["../../../../../plant/safety-injection-header-to-cold-leg-c"]
+                },
+                "check-04": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "Safety injection to cold leg D flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+                  "connected": ["../../../../../plant/safety-injection-header-to-cold-leg-d"]
+                }
+              }
             }
           }
         },
@@ -1388,14 +1731,7 @@
       "contains": {
         "both-trains-transferred-to-sump-supply": {
           "of": "tools/procedure/way",
-          "parameters": {
-            "number": 1,
-            "label": "Both trains transferred to sump supply",
-            "to": "../handover",
-            "to judge": [
-              "Safety injection to cold leg A flow: above 0 kg/s; or Safety injection to cold leg B flow: above 0 kg/s; or Safety injection to cold leg C flow: above 0 kg/s; or Safety injection to cold leg D flow: above 0 kg/s"
-            ]
-          },
+          "parameters": { "number": 1, "label": "Both trains transferred to sump supply", "to": "../handover" },
           "contains": {
             "check-01": {
               "of": "tools/procedure/check",
@@ -1713,6 +2049,32 @@
               "of": "tools/procedure/check",
               "parameters": { "label": "SI B RWST iso to SI B suction actual flow: 0 kg/s", "variable": "capacity-limited-flow", "unit": "kg/s", "at least": 0, "at most": 0 },
               "connected": ["../../../../plant/si-rwst-suction-valve-b"]
+            },
+            "checks-51": {
+              "of": "tools/procedure/checks",
+              "parameters": { "label": "One of these", "one is enough": true },
+              "contains": {
+                "check-01": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "Safety injection to cold leg A flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+                  "connected": ["../../../../../plant/safety-injection-header-to-cold-leg-a"]
+                },
+                "check-02": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "Safety injection to cold leg B flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+                  "connected": ["../../../../../plant/safety-injection-header-to-cold-leg-b"]
+                },
+                "check-03": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "Safety injection to cold leg C flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+                  "connected": ["../../../../../plant/safety-injection-header-to-cold-leg-c"]
+                },
+                "check-04": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "Safety injection to cold leg D flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+                  "connected": ["../../../../../plant/safety-injection-header-to-cold-leg-d"]
+                }
+              }
             }
           }
         },

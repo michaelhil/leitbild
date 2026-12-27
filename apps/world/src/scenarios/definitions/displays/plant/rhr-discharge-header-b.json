@@ -477,7 +477,13 @@
       {
       "id": "s0.edge",
       "mediumKind": "fluid",
-      "bindings": [{ "role": "flow", "ref": "rhr-injection-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
+      "bindings": [
+      { "role": "flow", "ref": "safety-injection-header-to-cold-leg-a.flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "safety-injection-header-to-cold-leg-b.flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "safety-injection-header-to-cold-leg-c.flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "safety-injection-header-to-cold-leg-d.flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "rhr-injection-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }
+      ],
       "auxiliary": true
       },
       {

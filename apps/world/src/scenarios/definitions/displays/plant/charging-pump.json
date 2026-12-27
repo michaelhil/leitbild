@@ -416,8 +416,18 @@
       "bindings": [{ "role": "flow", "ref": "charging-pump.flow", "quantity": "flow", "unit": "kg/s" }],
       "auxiliary": true
       },
-      { "id": "boric-acid-tank-to-injection-valve", "mediumKind": "fluid", "bindings": [], "auxiliary": true },
-      { "id": "boric-acid-injection-to-charging-pump", "mediumKind": "fluid", "bindings": [], "auxiliary": true },
+      {
+      "id": "boric-acid-tank-to-injection-valve",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "boric-acid-tank-to-injection-valve.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "boric-acid-injection-to-charging-pump",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "boric-acid-injection-to-charging-pump.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
       {
       "id": "charging-pump-to-cold-leg-a",
       "mediumKind": "fluid",

@@ -120,7 +120,7 @@
           "list": [
             { "label": "PORV-456A: Pressurizer PORV 456A position", "variable": "pressurizer.relief-valve-position", "unit": "1" },
             { "label": "PORV-456B: Pressurizer PORV 456B position" },
-            { "label": "TE-411-COLD: RCS loop 1 cold-leg temperature", "unit": "degC" },
+            { "label": "TE-411-COLD: RCS loop 1 cold-leg temperature", "variable": "rcs-cold-leg-a.temperature", "unit": "K" },
             { "label": "PT-455: Pressurizer pressure (wide range)", "variable": "pressurizer.pressure", "unit": "MPa" }
           ]
         }
@@ -133,13 +133,39 @@
             "label": "RHR cut-in conditions reached (RCS pressure ≤ 390 psig, Tcold ≤ 350 °F)",
             "because": "Ready to align RHR for long-term cooling",
             "to": "../transfer-to-recirc",
-            "to judge": ["Temperature of the coldest cold leg: at most 176.7 °C (≤ 350 °F)", "The rest of what the step and this way say."]
+            "to judge": ["The rest of what the step and this way say."]
           },
           "contains": {
             "check-01": {
               "of": "tools/procedure/check",
               "parameters": { "label": "Pressurizer pressure: at most 2.79 MPa (≤ 390 psig)", "variable": "pressure", "unit": "MPa", "at most": 2.79 },
               "connected": ["../../../../plant/pressurizer"]
+            },
+            "checks-02": {
+              "of": "tools/procedure/checks",
+              "parameters": { "label": "One of these", "one is enough": true },
+              "contains": {
+                "check-01": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "RCS loop 1 cold-leg temperature: at most 176.7 °C (≤ 350 °F)", "variable": "temperature", "unit": "K", "at most": 449.85 },
+                  "connected": ["../../../../../plant/rcs-cold-leg-a"]
+                },
+                "check-02": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "RCS cold leg B temperature: at most 176.7 °C (≤ 350 °F)", "variable": "temperature", "unit": "K", "at most": 449.85 },
+                  "connected": ["../../../../../plant/rcs-cold-leg-b"]
+                },
+                "check-03": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "RCS cold leg C temperature: at most 176.7 °C (≤ 350 °F)", "variable": "temperature", "unit": "K", "at most": 449.85 },
+                  "connected": ["../../../../../plant/rcs-cold-leg-c"]
+                },
+                "check-04": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "RCS cold leg D temperature: at most 176.7 °C (≤ 350 °F)", "variable": "temperature", "unit": "K", "at most": 449.85 },
+                  "connected": ["../../../../../plant/rcs-cold-leg-d"]
+                }
+              }
             }
           }
         },

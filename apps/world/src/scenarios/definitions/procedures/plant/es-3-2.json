@@ -25,7 +25,12 @@
           "Blowdown path availability — condensate-receiver-tank line BLOWDOWN-A path (or B/C/D as identified) AND atmospheric ARV ARV-A (or B/C/D) availability; radiation-release projections via plant emergency-dose-projection software"
         ],
         "cautions": ["Atmospheric blowdown is a controlled radiological release — must be authorized by SS / Emergency Coordinator before initiation"],
-        "reads": { "list": [{ "label": "BLOWDOWN-A: SG-A blowdown isolation valve position" }, { "label": "ARV-A: SG-A atmospheric relief valve position" }] }
+        "reads": {
+          "list": [
+            { "label": "BLOWDOWN-A: SG-A blowdown isolation valve position" },
+            { "label": "ARV-A: SG-A atmospheric relief valve position", "variable": "steam-generator-relief-valve-a.effective-position", "unit": "1" }
+          ]
+        }
       },
       "contains": {
         "blowdown-path-available-and-radiological-release": {

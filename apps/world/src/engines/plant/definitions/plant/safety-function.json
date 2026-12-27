@@ -1,0 +1,17 @@
+{
+  "form": "definition/1",
+  "name": "plant/safety-function",
+  "of": "plant/read-out",
+  "means": "One of the safety functions of a unit, as the plant judges it from its own numbers.",
+  "variables": {
+    "status": {
+      "means": "How it stands: green is met, red is the worst; unknown is not to be judged from what is read, and not-monitored is not judged now.",
+      "sort": "text",
+      "one of": ["green", "yellow", "orange", "red", "unknown", "not-monitored"]
+    },
+    "procedure": { "means": "The procedure its status sends to. Not set: none.", "sort": "text" },
+    "why": { "means": "What was asked and read on the way to its status.", "sort": "text" },
+    "checks-met": { "means": "How many of its further checks are met, of those that apply now. Not set: none applies.", "sort": "number", "unit": "count" },
+    "checks-not-met": { "means": "The further checks that apply now and are not met.", "sort": ["text"] }
+  }
+}

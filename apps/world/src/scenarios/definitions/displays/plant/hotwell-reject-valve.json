@@ -139,7 +139,14 @@
       "bindings": [{ "role": "flow", "ref": "hotwell-reject-valve.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
       "auxiliary": true
       },
-      { "id": "s0.edge", "mediumKind": "fluid", "bindings": [] }
+      {
+      "id": "s0.edge",
+      "mediumKind": "fluid",
+      "bindings": [
+      { "role": "flow", "ref": "condenser-to-condensate-pump-a.flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "condenser-to-condensate-pump-b.flow", "quantity": "flow", "unit": "kg/s" }
+      ]
+      }
       ]
       }
     },

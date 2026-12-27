@@ -139,7 +139,7 @@
           "list": [
             { "label": "PORV-456A: Pressurizer PORV 456A position", "variable": "pressurizer.relief-valve-position", "unit": "1" },
             { "label": "PORV-456B: Pressurizer PORV 456B position" },
-            { "label": "BLOCK-456A: Pressurizer PORV 456A block valve position" },
+            { "label": "BLOCK-456A: Pressurizer PORV 456A block valve position", "variable": "pressurizer.block-valve-effective-position", "unit": "1" },
             { "label": "BLOCK-456B: Pressurizer PORV 456B block valve position" },
             { "label": "CTMT-SUMP-LVL: Containment recirculation sump level", "variable": "containment.sump-level", "unit": "%" }
           ]
