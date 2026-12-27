@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "machine/belt-conveyor/belt",
+  "means": "Carries the stone in a trough. One endless band: what goes up on the rollers comes back empty below.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Rubber on layers of cloth",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Belt" } }
+}

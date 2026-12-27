@@ -1,0 +1,374 @@
+{
+  "form": "definition/1",
+  "name": "harbour/ferry-quay-barrier",
+  "means": "Closes the land end of a ferry quay bridge while no ferry lies at it, so that nobody drives or walks on to a bridge that hangs over open water. One arm lifts from level to upright; two units close a wide bridge between them. It stops cars. To somebody on foot it is a sign and no fence: one can pass under the arm and through the gap between the tips.",
+  "properties": {
+    "pair-above": {
+      "means": "Bridge width above which two arms close it as a pair",
+      "is": 6,
+      "unit": "m",
+      "known": {
+        "class": "document",
+        "evidence": "[1] p. 26 and p. 32: on bridges wider than 6 m two arms as a pair are advised, two alike, each with its own control. A long arm's tip is fast enough to hurt people on foot, and the longest arms work badly in strong wind.",
+        "made": "agent"
+      }
+    },
+    "bridge-width": {
+      "means": "Bridge that a pair of these closes, between its railings",
+      "is": 12,
+      "unit": "m",
+      "known": {
+        "class": "decided",
+        "evidence": "The widest standard bridge. The roadway on it is 10.6 m and a walkway of 1.4 m lies inside one railing: the pair closes both.",
+        "made": "agent"
+      }
+    },
+    "arm-reach": {
+      "means": "From the shaft to the tip of the arm",
+      "is": 6,
+      "unit": "m",
+      "known": {
+        "class": "decided",
+        "evidence": "Ours. No length is published for a pair. The two arms of a real pair on a 12 m bridge are recorded as 5.61 and 5.65 m ([10]); [3] p. 7 gives single arms of 5.3, 7.8 and 9.8 m for bridges of 4.5, 7 and 9 m.",
+        "made": "agent",
+        "range": 0.05
+      }
+    },
+    "arm-length": {
+      "means": "Length of the arm itself, from the fork to its tip",
+      "is": 5.5,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "6.0 m less the 0.5 m from the shaft to where the fork grips it.", "made": "agent", "range": 0.05 }
+    },
+    "tip-gap": {
+      "means": "Left open between the tips of a pair",
+      "is": 0.4,
+      "unit": "m",
+      "known": {
+        "class": "decided",
+        "evidence": "Ours: shafts 12.4 m apart, the boxes just outside the railings. The real pair leaves about 0.7 m of 12 uncovered in all ([10]).",
+        "made": "agent",
+        "range": 0.1
+      }
+    },
+    "arm-height": {
+      "means": "Middle of the lowered arm above the road",
+      "is": 0.95,
+      "unit": "m",
+      "known": {
+        "class": "decided",
+        "evidence": "Ours, inside what is built: [5] 6.3-4 asks for about 0.9 m on fast roads; makers' barriers stand at 0.93 to 1.0 m ([6], [7], [8]).",
+        "made": "agent",
+        "range": 0.05
+      }
+    },
+    "field-length": {
+      "means": "Length of a red reflecting field on the arm",
+      "is": 500,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[2] section 6.6: red reflecting fields of 500 mm.", "made": "agent" }
+    },
+    "swing": {
+      "means": "From level, shut, to upright, open",
+      "is": 90,
+      "unit": "deg",
+      "known": { "class": "document", "evidence": "[1] p. 37: the arm is raised to its vertical position; p. 41: down, it is level.", "made": "agent" }
+    },
+    "travel-time": {
+      "means": "Time up or down (our figure)",
+      "is": 10,
+      "unit": "s",
+      "limits": [8, 12],
+      "known": {
+        "class": "decided",
+        "evidence": "Ours. No ferry handbook gives a time. [5] 6.1 advises 8 to 12 s, the same both ways, on fast roads; makers' barriers of this size take 6 to 12 s ([6], [7], [8]).",
+        "made": "agent"
+      }
+    },
+    "tip-speed": {
+      "means": "Speed of the tip, on average",
+      "is": 0.94,
+      "unit": "m/s",
+      "known": {
+        "class": "computed",
+        "evidence": "A quarter circle of 6.0 m in 10 s. No limit is published; [1] names the tip's speed as the reason for a pair.",
+        "made": "agent",
+        "range": 0.2
+      }
+    },
+    "drive": {
+      "means": "How it is driven",
+      "is": "Held to run, by the crew, from the ferry's radio or at the control cabinet. Arriving: they hold 'bridge down'; the bridge settles on the ferry and floats, and while they keep holding, the arm rises until its upper switch. Let go, the arm stops where it is. Leaving: they hold 'bridge up'; first the arm comes down, and only when its lower switch is made does the bridge lift. Let go before the arm is down, the system goes back to floating. 'Barrier down' is for a long stay: it lowers the arm as far as they hold it; 'bridge down' raises it again. Nothing shuts it on a timer.",
+      "known": { "class": "document", "evidence": "[1] p. 34: three radio commands. [1] 6.1 to 6.3, p. 37 and 38: arrival, a long stay, departure.", "made": "agent" }
+    },
+    "interlock": {
+      "means": "What it is locked against",
+      "is": "The arm rises only while the bridge lies in its floating position on the ferry. The bridge is lifted or lowered only when the arm's lower switch is made, and that switch ends the floating position. Each arm of a pair has its own control. The exception is the emergency system: there the bridge works without the barrier, and the arm may stand open while the bridge is run up or down.",
+      "known": { "class": "document", "evidence": "[1] p. 32; 6.1, p. 37; 6.3, p. 38; 7.3, p. 39; p. 41.", "made": "agent" }
+    },
+    "limit-switches": {
+      "means": "Limit switches: arm up and arm down, each once for the main and once for the emergency control",
+      "is": 4,
+      "unit": "count",
+      "known": {
+        "class": "document",
+        "evidence": "[1] p. 32: two sets, one for the main and one for the emergency control, tell when the arm is open and when shut. [3] p. 6: each set has two separate switches.",
+        "made": "agent"
+      }
+    },
+    "motor-power": {
+      "means": "Motor",
+      "is": 0.25,
+      "unit": "kW",
+      "known": { "class": "document", "evidence": "[1] p. 32: an electric motor of 0.25 kW behind a motor protection switch; [3] p. 9 the same.", "made": "agent" }
+    },
+    "supply": {
+      "means": "Supply, three phases",
+      "is": 230,
+      "unit": "V",
+      "known": {
+        "class": "document",
+        "evidence": "[1] p. 32: the motor runs from a phase reverser; p. 43: 230 V is today's standard at ferry quays, 400 V is wished for in many places. [3] p. 9: barrier motor 0.25 kW, 230 V, 50 Hz.",
+        "made": "agent"
+      }
+    },
+    "gear-ratio": {
+      "means": "Turns of the motor for one of the shaft",
+      "is": 933,
+      "unit": "1",
+      "known": {
+        "class": "computed",
+        "evidence": "1,400 turns a minute at the motor, 1.5 at the shaft. Ours: about 155 to 1 in the gear unit, a pair of gears before a worm; the worm holds the arm where it stops in normal use, and 6 to 1 at the gear segment.",
+        "made": "agent",
+        "range": 60
+      }
+    },
+    "shaft-torque": {
+      "means": "Torque the drive can give at the shaft",
+      "is": 560,
+      "unit": "N.m",
+      "known": {
+        "class": "computed",
+        "evidence": "0.25 kW at 1.5 turns a minute and an efficiency of 0.35: a worm that does not run backwards stays under one half. One maker's barrier for 12 m gives 600 N.m with 0.3 kW ([8] p. 4).",
+        "made": "agent",
+        "range": 150
+      }
+    },
+    "arm-moment": {
+      "means": "Turning force of the arm, its leg and the fork about the shaft",
+      "is": 720,
+      "unit": "N.m",
+      "known": {
+        "class": "computed",
+        "evidence": "58.5 + 7.1 + 7.6 = 73.2 kg at one metre, see the top of this file. The range is the arm's own, a third of its weight.",
+        "made": "agent",
+        "range": 190
+      }
+    },
+    "counter-moment": {
+      "means": "Turning force of the plates and their lever about the shaft, the other way",
+      "is": 650,
+      "unit": "N.m",
+      "known": {
+        "class": "computed",
+        "evidence": "Six plates of 21 kg at 0.50 m and the lever, 2.9: 65.9 kg at one metre. The arm is meant to stay the heavier, so that it rests on its leg when left alone. That is set on a real unit by weighing its arm: the plates here come in steps of 21 kg, 103 N.m each, and a thin one would trim them.",
+        "made": "agent",
+        "range": 40
+      }
+    },
+    "lever-radius": {
+      "means": "From the shaft to the middle of the plates",
+      "is": 0.5,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Ours: what fits in the box.", "made": "agent" }
+    },
+    "box-length": {
+      "means": "Box, along the arm",
+      "is": 1000,
+      "unit": "mm",
+      "known": {
+        "class": "decided",
+        "evidence": "Ours. Scaled from the handbook's photograph ([1] p. 26), about 1.0 m, good to a fifth; makers' boxes are 0.5 to 0.87 m ([6], [8]).",
+        "made": "agent",
+        "range": 20
+      }
+    },
+    "box-width": {
+      "means": "Box, across",
+      "is": 660,
+      "unit": "mm",
+      "known": { "class": "decided", "evidence": "Ours; makers' boxes are 0.5 to 0.65 m ([6], [8]).", "made": "agent", "range": 20 }
+    },
+    "box-height": {
+      "means": "Box, above the road",
+      "is": 1200,
+      "unit": "mm",
+      "known": {
+        "class": "decided",
+        "evidence": "Ours. About 1.2 m in the handbook's photograph ([1] p. 26); makers' boxes are 1.12 to 1.23 m ([6], [8]).",
+        "made": "agent",
+        "range": 20
+      }
+    },
+    "mass": {
+      "means": "Mass, the whole unit",
+      "is": 544,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "The parts below. Makers' boxes without arm weigh 250 to 340 kg, and 750 kg where the balance is all plates ([6], [8]).",
+        "made": "agent",
+        "range": 90
+      }
+    },
+    "signal": {
+      "means": "Signal (our addition)",
+      "is": "Two red lamps side by side that flash in turn: from a few seconds before the arm starts down until it is up again. Dark while the road is open, and switched off for the night once the arm is down. No ferry handbook asks for a signal at this barrier, and the handbook's sequence starts the arm at once: the lamps and their lead are our addition.",
+      "known": {
+        "class": "decided",
+        "evidence": "Ours, by [4] chapter 9: the red stop-flash signal, used among others at bridges that open and at barriers that close a road. Ferry quays are not in its list.",
+        "made": "agent"
+      }
+    },
+    "lens": { "means": "Lamp, across", "is": 200, "unit": "mm", "known": { "class": "document", "evidence": "[4] 9.2.1-3, p. 89.", "made": "agent" } },
+    "lamp-spacing": {
+      "means": "From lamp to lamp, middle to middle",
+      "is": 300,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[4] figure 9.2.1-2, p. 89, read off the figure. [11] p. 65 says 350 mm.", "made": "agent" }
+    },
+    "board-height": {
+      "means": "Black board behind the lamps, with a white edge of 35 mm",
+      "is": 600,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[4] figure 9.2.1-2, p. 89. Its width is not given; ours is 900 mm.", "made": "agent" }
+    },
+    "head-height": {
+      "means": "Underside of the signal head above the road",
+      "is": 2,
+      "unit": "m",
+      "known": {
+        "class": "document",
+        "evidence": "[4] 4.5.1-7, p. 53: 2 m beside the road. Over a footway it would be 2.25 m: the post stands outside it.",
+        "made": "agent"
+      }
+    },
+    "post": {
+      "means": "Post, across",
+      "is": 114,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[11] p. 113: the standard round signal post.", "made": "agent" }
+    },
+    "flash-rate": {
+      "means": "Flashes of the two lamps, in turn: 110 a minute in all",
+      "is": 1.83,
+      "unit": "Hz",
+      "known": {
+        "class": "document",
+        "evidence": "[4] 2.5-3, p. 34: two used together flash in turn, 110 a minute in all, give or take 5, each flash 250 to 500 ms.",
+        "made": "agent",
+        "range": 0.08
+      }
+    },
+    "flash-lead": {
+      "means": "Flashing begins this long before the arm starts down (our figure)",
+      "is": 8,
+      "unit": "s",
+      "limits": [5, 10],
+      "known": {
+        "class": "decided",
+        "evidence": "Ours, inside [4] 9.6-1, p. 93: about 5 to 10 s. The ferry handbook has no lead: there the arm starts when the crew press.",
+        "made": "agent"
+      }
+    },
+    "crank-switch": {
+      "means": "Crank in use",
+      "is": "A switch tells that the crank is in use, and a warning sign hangs where the crank goes in.",
+      "known": {
+        "class": "document",
+        "evidence": "[5] 6.5.1-2 and 6.5.1-2_1, written for barriers on roads of 60 km/h and more: a barrier can be moved to every position by a crank on the box; a warning sign at the crank's hatch and an inductive switch that shows that the crank is in use. The crank sits on the inside of the door.",
+        "made": "agent"
+      }
+    },
+    "crank-blocks": {
+      "means": "What the control does with that switch (our addition)",
+      "is": "While the crank is in, the crew's radio must not start the motor: somebody is cranking.",
+      "known": { "class": "decided", "evidence": "Ours. What the control does with the signal is not published.", "made": "agent" }
+    },
+    "crank-turns": {
+      "means": "Turns of the crank for the whole way up",
+      "is": 233,
+      "unit": "1",
+      "known": {
+        "class": "computed",
+        "evidence": "A quarter of 933: the crank sits on the motor's own shaft. Four minutes at a turn a second.",
+        "made": "agent",
+        "range": 15
+      }
+    },
+    "arm-gone": {
+      "means": "When the arm is gone or damaged",
+      "is": "If a vehicle breaks or bends the arm off, the plates are a raised load of 126 kg that nothing weighs up: they pull the fork upwards with about 650 N.m, and only the worm and the gear's teeth hold them. Fence it off and keep away from fork and box; do not open the door, run it or crank it. First of all the fork has to be held from outside, so that it cannot rise, by people who know the machine.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Ours, from the balance. Two makers warn of the same with their own mechanisms ([7] p. 136, [9] p. 35).",
+        "made": "agent"
+      }
+    },
+    "pinch-points": {
+      "means": "Where it can crush",
+      "is": "The fork's bars sweep 15 mm outside the box's side walls, and its cross tube passes the upper front corner of the box at 130 mm, at the height of a hand. A fence or a wall beside the box must end short of the fork. Behind the door the plates swing; behind the cover the pinion runs on the gear segment. No sensor stops the arm on somebody: only the crew letting go does. Opening the door does not stop the motor, which starts by radio from the ferry.",
+      "known": { "class": "assumed", "evidence": "Ours, from the sizes drawn.", "made": "agent" }
+    },
+    "not-drawn": {
+      "means": "What the model leaves out and a real one needs",
+      "is": "A switch that can be locked off, for the motor's supply; a pin that blocks the lever; a handle by which one person lifts a plate. A real unit needs the first two before anybody opens it, and the pin has to go in from outside. Nor are drawn: the keys that carry the turning force between the shaft and the hubs of fork, lever and gear segment; the spacers inside the arm that keep its four bolts from crushing the tube; a mesh behind the vent.",
+      "known": { "class": "assumed", "evidence": "Ours.", "made": "agent" }
+    },
+    "tip-push": {
+      "means": "Push of the arm's tip on somebody under it (our rough sum, no limit)",
+      "is": 100,
+      "unit": "N",
+      "known": {
+        "class": "computed",
+        "evidence": "The drive's 560 N.m and the arm's 70 over 6.0 m. One metre from the shaft it is about 600 N, beside the box several thousand, and a motor that stalls gives more for a moment.",
+        "made": "agent",
+        "range": 50
+      }
+    },
+    "wind-stalls": {
+      "means": "Wind across the bridge, in the plane the arm swings in, at which the drive can no longer move the upright arm (our rough sum, no working limit)",
+      "is": 18,
+      "unit": "m/s",
+      "known": {
+        "class": "computed",
+        "evidence": "A flat face of 80 mm by 5.5 m, drag 2, its middle 3.25 m from the shaft, against 560 N.m.",
+        "made": "agent",
+        "range": 4
+      }
+    },
+    "wind-limit": { "means": "Wind in which it may still be worked", "sort": "number", "unit": "m/s" },
+    "obstacle-force": { "means": "Force with which the arm may press on somebody under it", "sort": "number", "unit": "N" }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Ferry quay barrier" } },
+  "contains": {
+    "box": { "of": "harbour/ferry-quay-barrier/box" },
+    "door": { "of": "harbour/ferry-quay-barrier/door" },
+    "cover": { "of": "harbour/ferry-quay-barrier/cover" },
+    "stand": { "of": "harbour/ferry-quay-barrier/stand" },
+    "main-shaft": { "of": "harbour/ferry-quay-barrier/main-shaft" },
+    "gear-segment": { "of": "harbour/ferry-quay-barrier/gear-segment" },
+    "fork": { "of": "harbour/ferry-quay-barrier/fork" },
+    "arm": { "of": "harbour/ferry-quay-barrier/arm" },
+    "support-leg": { "of": "harbour/ferry-quay-barrier/support-leg" },
+    "counterweight-lever": { "of": "harbour/ferry-quay-barrier/counterweight-lever" },
+    "counterweight-plates": { "of": "harbour/ferry-quay-barrier/counterweight-plates" },
+    "gear-motor": { "of": "harbour/ferry-quay-barrier/gear-motor" },
+    "limit-switches": { "of": "harbour/ferry-quay-barrier/limit-switches" },
+    "hand-crank": { "of": "harbour/ferry-quay-barrier/hand-crank" },
+    "signal-post": { "of": "harbour/ferry-quay-barrier/signal-post" },
+    "signal-head": { "of": "harbour/ferry-quay-barrier/signal-head" },
+    "stop-lamp-left": { "of": "harbour/ferry-quay-barrier/stop-lamp", "parameters": { "label": "Stop lamp, left" } },
+    "stop-lamp-right": { "of": "harbour/ferry-quay-barrier/stop-lamp", "parameters": { "label": "Stop lamp, right" } }
+  }
+}

@@ -30,6 +30,9 @@ const isDataAt = (x: unknown, deep: number): boolean => {
   if (deep >= DEEP) return false
   return Array.isArray(x) ? x.every(item => isDataAt(item, deep + 1)) : isNamed(x) && Object.values(x).every(item => isDataAt(item, deep + 1))
 }
+/** Data as a file holds it: with no name under which nothing stands, and with one 0. */
+export const asHeld = (x: unknown): unknown => (x === 0 ? 0 : Array.isArray(x) ? x.map(asHeld)
+  : isNamed(x) ? Object.fromEntries(Object.entries(x).flatMap(([name, said]) => (said === undefined ? [] : [[name, asHeld(said)]]))) : x)
 export const isData = (x: unknown): x is Data => isDataAt(x, 0)
 const sameNamed = (a: Named<unknown>, b: Named<unknown>): boolean => {
   const names = Object.keys(a)

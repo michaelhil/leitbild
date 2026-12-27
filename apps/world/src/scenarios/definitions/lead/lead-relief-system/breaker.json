@@ -1,0 +1,31 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-relief-system/breaker",
+  "means": "A flap in a small housing on each pipe, in the gas of the tank. It is shut while gas comes down the pipe. When the pressure in the pipe falls below that of the tank, it swings inwards and lets gas in, so that the water stays where it is.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Stainless steel, flap with a hard rim",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 6,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent", "range": 1.5 }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 2,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Flap that lets gas back in" } }
+}

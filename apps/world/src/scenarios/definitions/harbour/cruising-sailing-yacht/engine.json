@@ -1,0 +1,42 @@
+{
+  "form": "definition/1",
+  "name": "harbour/cruising-sailing-yacht/engine",
+  "means": "A diesel of three cylinders under the cockpit steps. Its drive leg goes straight down through the hull to the propeller.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Cast iron, aluminium",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. The builder publishes the weight of the whole, of the keel and of the engine; the other parts' weights are ours, set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 158,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[8] Engine with drive leg, without oil and water.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. The builder publishes the weight of the whole, of the keel and of the engine; the other parts' weights are ours, set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Oil, cooling water comes out at the stern, belt.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. The builder publishes the weight of the whole, of the keel and of the engine; the other parts' weights are ours, set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Engine and drive leg" } }
+}

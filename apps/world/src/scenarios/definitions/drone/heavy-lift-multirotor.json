@@ -1,0 +1,593 @@
+{
+  "form": "definition/1",
+  "name": "drone/heavy-lift-multirotor",
+  "means": "Lifts up to 30 kg and sets it down where no road goes, or sprays a field from three metres above it. The same machine does both: what hangs on the rail under its belly is changed, by hand, on the ground.",
+  "properties": {
+    "layout": {
+      "means": "How it is laid out",
+      "is": "Our own layout. Both batteries stand side by side in the top of the body, under a lid, so that the whole space below the rail is free for the load. Tank, box, sack and canister all have the same plate on top, hang on the same four studs and are held by the same two levers. The skids stand wider apart than the body, and the tank is broader than it.",
+      "known": {
+        "class": "decided",
+        "evidence": "Real ones put the batteries behind the tank, or one behind the other on top, or outside the legs [1] [2] [6]. That one machine takes several loads is usual [7]; how those are fastened is published nowhere that we found.",
+        "made": "agent"
+      }
+    },
+    "not-drawn": {
+      "means": "Real ones have it, and it is not drawn",
+      "is": [
+        "The parachute that real cargo machines carry",
+        "A winch with cable and hook: a load that swings is not in our flight",
+        "A hopper for seed and fertiliser",
+        "The mist under the nozzles, and the dust on the ground",
+        "Boards, cables and motor windings inside",
+        "Controller, charger and spare batteries"
+      ],
+      "known": { "class": "decided", "evidence": "Parachute and winch [1], hopper [2].", "made": "agent" }
+    },
+    "length": {
+      "means": "Length over the turning rotors",
+      "is": 2.88,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "1.50 m between the motors and one rotor of 1.375. Real ones of this class 2.80 [1] to 3.25 m [8].",
+        "made": "agent",
+        "range": 0.02
+      }
+    },
+    "width": {
+      "means": "Width over the turning rotors",
+      "is": 3.03,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "1.65 m between the motors and one rotor of 1.375. Real ones 3.09 [1] to 3.26 m [8].", "made": "agent", "range": 0.02 }
+    },
+    "height": {
+      "means": "Height, standing",
+      "is": 0.95,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "The cargo multirotor has 0.947 m [1], the sprayer 0.82 [2].", "made": "agent", "range": 0.03 }
+    },
+    "mass": {
+      "means": "Weight ready to fly, no load",
+      "is": 65,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[1] A web page without page numbers: with both batteries.", "made": "agent" }
+    },
+    "gross-mass": {
+      "means": "Highest weight at take-off",
+      "is": 95,
+      "unit": "kg",
+      "known": {
+        "class": "document",
+        "evidence": "[1] With its load, at sea level. The sprayer may weigh 92 kg with liquid and 103 with granules [2].",
+        "made": "agent"
+      }
+    },
+    "payload": {
+      "means": "Load, at most, with both batteries",
+      "is": 30,
+      "unit": "kg",
+      "known": {
+        "class": "document",
+        "evidence": "[1] With one battery 40 kg. Ours always flies on two. The box, the tank or the sack itself counts as load.",
+        "made": "agent"
+      }
+    },
+    "battery-energy": {
+      "means": "Energy in both batteries, full",
+      "is": 3.97,
+      "unit": "kWh",
+      "known": { "class": "computed", "evidence": "Two of 1,984.4 Wh [1].", "made": "agent", "range": 0.02 }
+    },
+    "link-range": {
+      "means": "Reach of the radio link, in sight",
+      "is": 8,
+      "unit": "km",
+      "known": { "class": "document", "evidence": "[1] By European rules, nothing in the way. By those of the United States 20 km.", "made": "agent" }
+    },
+    "height-limit": {
+      "means": "Highest above the sea, without load",
+      "is": 6000,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] With a load less. The sprayer's guide says 4,500 m, and weaker from 2,000 [4].", "made": "agent" }
+    },
+    "wind-limit": {
+      "means": "Strongest wind to fly in",
+      "is": 12,
+      "unit": "m/s",
+      "known": { "class": "document", "evidence": "[1] For spraying 6 m/s [2], and 3 for what drifts easily [4].", "made": "agent" }
+    },
+    "temperature": {
+      "means": "Air it works in, −20 to +45 °C",
+      "is": [253, 318],
+      "unit": "K",
+      "known": { "class": "document", "evidence": "[1] That ours does not spray below freezing is our own rule.", "made": "agent" }
+    },
+    "crew": {
+      "means": "People at the landing place",
+      "is": 2,
+      "unit": "count",
+      "known": {
+        "class": "decided",
+        "evidence": "One flies, one loads and changes batteries. Two pilots at two places can hand it over to each other [9].",
+        "made": "agent"
+      }
+    },
+    "rotors": {
+      "means": "Rotors",
+      "is": 8,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[1] Two on each of four arms, one above the other.", "made": "agent" }
+    },
+    "rotors-per-arm": {
+      "means": "Rotors on each arm, one above and one below",
+      "is": 2,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[5] Four axes, eight propellers.", "made": "agent" }
+    },
+    "rotor-diameter": {
+      "means": "Diameter of a rotor",
+      "is": 1.375,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] Two folding blades, 54 inches.", "made": "agent" }
+    },
+    "time-empty": {
+      "means": "Time in the air, no load",
+      "is": 29,
+      "unit": "min",
+      "known": { "class": "document", "evidence": "[1] Hovering, both batteries, until they are empty, in still air at sea level. Count on less.", "made": "agent" }
+    },
+    "time-empty-speed": { "means": "Flown at, no load", "is": 0, "unit": "m/s", "known": { "class": "document", "evidence": "[1] The page calls it hover time.", "made": "agent" } },
+    "time-loaded": {
+      "means": "Time in the air, full load",
+      "is": 18,
+      "unit": "min",
+      "known": { "class": "document", "evidence": "[1] Hovering with 30 kg, both batteries.", "made": "agent" }
+    },
+    "time-loaded-mass": {
+      "means": "Weight at which that holds",
+      "is": 95,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[1] 65 kg and 30 of load.", "made": "agent" }
+    },
+    "time-loaded-speed": {
+      "means": "Flown at, full load",
+      "is": 0,
+      "unit": "m/s",
+      "known": { "class": "document", "evidence": "[1] The page calls it hover time.", "made": "agent" }
+    },
+    "top-speed": {
+      "means": "Top speed, no load",
+      "is": 20,
+      "unit": "m/s",
+      "known": {
+        "class": "decided",
+        "evidence": "The page states 20 m/s with a load of 30 kg and no other figure [1]; the maker sets the limit, not the air. Its bigger sister has 20 as well [6].",
+        "made": "agent"
+      }
+    },
+    "top-speed-loaded": {
+      "means": "Top speed, full load",
+      "is": 20,
+      "unit": "m/s",
+      "known": { "class": "document", "evidence": "[1] With 30 kg, no wind, at sea level. On a planned route 15 m/s at most [5].", "made": "agent" }
+    },
+    "cruise-speed": {
+      "means": "Usual speed on the way",
+      "is": 15,
+      "unit": "m/s",
+      "known": { "class": "document", "evidence": "[1] The speed at which its distances were measured.", "made": "agent" }
+    },
+    "climb-speed": { "means": "Climbs at, at most", "is": 5, "unit": "m/s", "known": { "class": "document", "evidence": "[1] With 30 kg.", "made": "agent" } },
+    "sink-speed": {
+      "means": "Comes straight down at, at most",
+      "is": 3,
+      "unit": "m/s",
+      "known": { "class": "document", "evidence": "[1] With 30 kg; 5 m/s while it also flies forward.", "made": "agent" }
+    },
+    "touch-speed": {
+      "means": "Hardest touch-down it stands",
+      "is": 1.5,
+      "unit": "m/s",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own estimate for tube skids without springs. Not published. It comes down the last three metres at 0.5 m/s.",
+        "made": "agent",
+        "range": 0.5
+      }
+    },
+    "greatest-lean": { "means": "Leans at most", "is": 30, "unit": "deg", "known": { "class": "document", "evidence": "[1] As stated there.", "made": "agent" } },
+    "turn-rate": {
+      "means": "Turns on the spot at, at most (10 rpm is 60 degrees a second)",
+      "is": 10,
+      "unit": "rpm",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own estimate: slower than the 100 degrees a second of small ones, for its weight sits far out. Not published.",
+        "made": "agent",
+        "range": 3
+      }
+    },
+    "greatest-thrust": {
+      "means": "Greatest lift of all rotors together",
+      "is": 1600,
+      "unit": "N",
+      "known": {
+        "class": "computed",
+        "evidence": "Not published for it. A bigger sprayer's motors pull 56 kg each, 1.65 times its highest weight [8]; for 95 kg that is 1,540 N. From 32 kW of motor power against 13.2 in hover, by the power 1.5, 1,680 N. The sprayer with the same motors lifts 103 kg.",
+        "made": "agent",
+        "range": 150
+      }
+    },
+    "view-widest": {
+      "means": "The pilot's camera sees across",
+      "is": 110,
+      "unit": "deg",
+      "known": {
+        "class": "decided",
+        "evidence": "The real one sees 149 degrees from corner to corner through a lens that bends straight lines [1]. Ours shows them straight, and so sees less.",
+        "made": "agent",
+        "range": 10
+      }
+    },
+    "zoom": {
+      "means": "Zoom of the pilot's camera, times",
+      "is": 1,
+      "unit": "1",
+      "known": { "class": "decided", "evidence": "No zoom and no heat camera stands on any sheet of a farm or cargo machine that we read.", "made": "agent" }
+    },
+    "camera-tilt": {
+      "means": "The pilot's camera tilts, lowest and highest",
+      "is": [-90, 20],
+      "unit": "deg",
+      "known": {
+        "class": "decided",
+        "evidence": "That it only tilts is stated [1], how far is not. It looks straight down to set a load on its mark. To look aside the machine turns.",
+        "made": "agent"
+      }
+    },
+    "when-link-lost": {
+      "means": "By itself when the link is lost",
+      "is": "home",
+      "known": {
+        "class": "decided",
+        "evidence": "The sprayer's manual, [3] p. 65: it flies home or hovers, as set beforehand; home is our choice. It goes on home when the link comes back, until the pilot stops it, and only with good satellites. At home it hovers for 5 seconds and lands.",
+        "made": "agent"
+      }
+    },
+    "link-wait": {
+      "means": "Waits that long first, holding its place",
+      "is": 3,
+      "unit": "s",
+      "known": {
+        "class": "decided",
+        "evidence": "The sprayer acts when the link has been gone for more than three seconds [3] p. 65. What it does until then is not written there: that ours holds its place is our own rule.",
+        "made": "agent"
+      }
+    },
+    "when-battery-low": {
+      "means": "By itself when the battery is low",
+      "is": "home",
+      "known": {
+        "class": "decided",
+        "evidence": "Our choice. The sprayer flies home only on planned routes and in orchards, and only if that was set; flown by hand it only warns [3] p. 86. The pilot can stop it.",
+        "made": "agent"
+      }
+    },
+    "battery-low": {
+      "means": "Battery is low at",
+      "is": 30,
+      "unit": "%",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own choice. The real pilot sets it in the app [3] p. 87; no figure is printed. With a full load and 8 km out, the way home alone takes half the battery: the minutes until it must turn back count, not the per cent.",
+        "made": "agent"
+      }
+    },
+    "when-battery-critical": {
+      "means": "By itself when the battery is nearly empty",
+      "is": "land",
+      "known": {
+        "class": "document",
+        "evidence": "[3] p. 87, the sprayer: it comes down where it is, and that cannot be stopped. That the pilot can still shift it aside is our own.",
+        "made": "agent"
+      }
+    },
+    "battery-critical": {
+      "means": "Battery is nearly empty at",
+      "is": 15,
+      "unit": "%",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own choice: two and a half minutes of hovering with a full load. The real one goes by the battery's voltage, below 47.6 V [3] p. 87.",
+        "made": "agent"
+      }
+    },
+    "when-position-lost": {
+      "means": "By itself without satellites",
+      "is": "warn",
+      "known": {
+        "class": "document",
+        "evidence": "[4] The sprayer cannot hold its place any more and drifts; the pilot steers by hand and lands soon. Flying home does not work either. That it still holds its height is our reading.",
+        "made": "agent"
+      }
+    },
+    "when-fence": {
+      "means": "By itself at the fence",
+      "is": "stop",
+      "known": {
+        "class": "decided",
+        "evidence": "Height and distance can be limited to an upright cylinder round the start [3] p. 39. What it does at the edge is not written there; ours stops before it.",
+        "made": "agent"
+      }
+    },
+    "range-empty": {
+      "means": "Farthest it flies, no load",
+      "is": 28,
+      "unit": "km",
+      "known": { "class": "document", "evidence": "[1] One way, at 15 m/s, until the batteries are empty.", "made": "agent" }
+    },
+    "range-loaded": {
+      "means": "Farthest it flies, full load",
+      "is": 16,
+      "unit": "km",
+      "known": { "class": "document", "evidence": "[1] One way, at 15 m/s, with 30 kg.", "made": "agent" }
+    },
+    "motor-spacing": {
+      "means": "Between the motors, lengthwise and across",
+      "is": [1.5, 1.65],
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "A little squarer than the real one, whose outer sizes [1] leave 1.43 and 1.71 m.", "made": "agent" }
+    },
+    "size-folded": {
+      "means": "Folded: length, width, height, without a load",
+      "is": [1, 2.17, 0.95],
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "Taken from the model as drawn: the four arms of 0.74 m folded 54 degrees, the blades laid along them. The pods of a side then stand next to each other out beside the body, and the width is over them; the arms as drawn cannot pass each other to lie along the body. The real one folds to 1.12 x 0.76 x 1.03 m [1].",
+        "made": "agent"
+      }
+    },
+    "mass-without-batteries": { "means": "Weight without batteries", "is": 42.5, "unit": "kg", "known": { "class": "document", "evidence": "[1] As stated there.", "made": "agent" } },
+    "rotor-power": {
+      "means": "Power of each of the eight motors, at most",
+      "is": 4,
+      "unit": "kW",
+      "known": { "class": "document", "evidence": "[1] As stated for one motor.", "made": "agent" }
+    },
+    "battery-size": {
+      "means": "A battery: length, width, height",
+      "is": [316, 152, 279],
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] As stated.", "made": "agent" }
+    },
+    "voltage": { "means": "Voltage", "is": 52.2, "unit": "V", "known": { "class": "document", "evidence": "[1] 52.22 V, 38 Ah, each battery.", "made": "agent" } },
+    "charge-time": {
+      "means": "Charging from empty: one battery, both at once",
+      "is": [27, 37],
+      "unit": "min",
+      "known": {
+        "class": "document",
+        "evidence": "[9] 26.5 and 36.6 min on the maker's own charger. A battery takes 5.7 kW at most [1], so less than 21 min is not possible.",
+        "made": "agent"
+      }
+    },
+    "change-time": {
+      "means": "New batteries and the next load",
+      "is": 2,
+      "unit": "min",
+      "known": { "class": "assumed", "evidence": "Own estimate. How long it takes to change a load is not published.", "made": "agent", "range": 1 }
+    },
+    "return-height": {
+      "means": "Climbs at least to this height to fly home",
+      "is": 15,
+      "unit": "m",
+      "known": {
+        "class": "document",
+        "evidence": "[3] p. 65, the sprayer: above the start; higher up it stays where it is. It can be set. That it has to be is our advice: wires and trees are higher.",
+        "made": "agent"
+      }
+    },
+    "safe-gap": {
+      "means": "Stops this far from what it sees, from the blade tips",
+      "is": 3.5,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] Once it has braked and hovers. The sprayer 2.5 m [2]. Wires and thin branches it may not see.", "made": "agent" }
+    },
+    "hover-accuracy": {
+      "means": "Holds its place to within, with and without a correction station",
+      "is": [0.1, 0.6],
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] Sideways, with good satellites.", "made": "agent" }
+    },
+    "one-motor-out": {
+      "means": "When one motor fails",
+      "is": "Flies on for a short time and can land safely",
+      "known": { "class": "document", "evidence": "[5] On the other seven. With how much load is not said.", "made": "agent" }
+    },
+    "load-lost-by-height": {
+      "means": "Load less for each 1,000 m above the sea",
+      "is": 10,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[2] The sprayer, with 40 kg at sea level.", "made": "agent" }
+    },
+    "tank-volume": {
+      "means": "Spray tank holds",
+      "is": 30,
+      "unit": "l",
+      "known": { "class": "decided", "evidence": "The sprayer has 40 l [2] and flies on one battery.", "made": "agent" }
+    },
+    "tank-fill": {
+      "means": "Of that, filled at most",
+      "is": 22,
+      "unit": "l",
+      "known": { "class": "computed", "evidence": "30 kg less the 8 kg of the empty tank with pumps and rods; water.", "made": "agent" }
+    },
+    "nozzles-apart": {
+      "means": "Between the two nozzles",
+      "is": 1.57,
+      "unit": "m",
+      "known": {
+        "class": "document",
+        "evidence": "[2] The rear pair. They hang under the rear rotors, whose wind, as we understand it, presses the mist down.",
+        "made": "agent"
+      }
+    },
+    "spray-flow": {
+      "means": "Sprays, at most",
+      "is": 16,
+      "unit": "l/min",
+      "known": { "class": "document", "evidence": "[2] With two nozzles. So 22 l last 1.4 min at full flow.", "made": "agent" }
+    },
+    "spray-height": {
+      "means": "Flies above the crop when spraying",
+      "is": 3,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] The height for which the strip below is stated.", "made": "agent" }
+    },
+    "spray-width": {
+      "means": "Strip sprayed in one pass",
+      "is": [4, 11],
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] At that height. How wide depends, as we see it, on wind, crop and how even it must be.", "made": "agent" }
+    },
+    "spray-speed": {
+      "means": "Fastest when spraying",
+      "is": 10,
+      "unit": "m/s",
+      "known": { "class": "document", "evidence": "[3] p. 33: the sprayer's top speed.", "made": "agent" }
+    },
+    "box-size": {
+      "means": "Cargo box, outside: length, width, height",
+      "is": [0.7, 0.5, 0.34],
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "The real one 0.754 x 0.472 x 0.385 m for 70 l [1]. Inside ours 76 l, 0.64 x 0.44 x 0.27.", "made": "agent" }
+    },
+    "tank-size": {
+      "means": "Spray tank, outside: length, width, height",
+      "is": [0.44, 0.66, 0.18],
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Own shape, a saddle broader than the body; drawn from pictures of real ones.", "made": "agent", "range": 0.03 }
+    },
+    "sack-size": {
+      "means": "Sack, filled: length, width, height",
+      "is": [0.55, 0.42, 0.3],
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Own shape.", "made": "agent", "range": 0.05 }
+    },
+    "canister-size": {
+      "means": "Supply canister: length, diameter",
+      "is": [1.1, 0.24],
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Own shape, 42 l inside. No picture of one was looked at.", "made": "agent" }
+    },
+    "lamps": {
+      "means": "Lamps",
+      "is": "Red on the left arms, green on the right, white behind, one white flash on top; two small work lamps beside the camera",
+      "known": {
+        "class": "decided",
+        "evidence": "The same rule for all our flyers. The sprayer has red in front and green behind [3] p. 89; the bigger cargo one a work lamp of 46 W [6].",
+        "made": "agent"
+      }
+    },
+    "night-dress": {
+      "means": "Second dress",
+      "is": "Dark grey-green shell and canister, a flat satellite aerial on the lid, all lamps off. For supply at night; nothing else changes",
+      "known": { "class": "decided", "evidence": "Own design. With the aerial the link no longer ends where sight ends; its weight counts as load.", "made": "agent" }
+    },
+    "before-running": {
+      "means": "Before it takes off, in this order",
+      "is": [
+        "Four arms out, four levers closed",
+        "Blades spread, none chipped",
+        "Two batteries in, lid latched",
+        "Load on its four studs, both levers across",
+        "Weight read, and not over 30 kg",
+        "Home point and return height set",
+        "Nobody within 10 metres, no wire above"
+      ],
+      "known": {
+        "class": "assumed",
+        "evidence": "Arms, blades and battery in the order of [3] p. 42; it refuses to start with an arm not out [5]. The rest and the 10 metres are our own.",
+        "made": "agent"
+      }
+    },
+    "noise": { "means": "Noise", "sort": "number", "unit": "dB(A)" }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Heavy lift multirotor" },
+    "flying": {
+      "means": "Who flies: hand (By hand), hold (Holds its place), home (Flies home), rise (Takes off), land (Lands), point (On its way to a point), fall (Falls), ground (On the ground), down.",
+      "sort": "text",
+      "one of": ["hand", "hold", "home", "rise", "land", "point", "fall", "ground", "down"]
+    },
+    "load as set": {
+      "means": "Load: none, box (Box with tools), sack (Sack with rope and blankets), canister (Supply canister), tank (Spray tank, full), heavy (Too much).",
+      "sort": "text",
+      "one of": ["none", "box", "sack", "canister", "tank", "heavy"]
+    },
+    "lock": { "means": "Keep looking there: off, on.", "sort": "text", "one of": ["off", "on"] },
+    "picture": { "means": "Take a picture: off, on (Now).", "sort": "text", "one of": ["off", "on"] },
+    "link": { "means": "Radio link: on (There), lost.", "sort": "text", "one of": ["on", "lost"] },
+    "position": { "means": "Its position: known, lost.", "sort": "text", "one of": ["known", "lost"] },
+    "slow": { "means": "Slow gear, a tenth: off, on.", "sort": "text", "one of": ["off", "on"] },
+    "wind as set": { "means": "Wind from the west, with gusts: 0 (None), 5 (5 m/s), 10 (10 m/s), 15 (15 m/s).", "sort": "text", "one of": ["0", "5", "10", "15"] }
+  },
+  "variables": {
+    "height now": { "means": "Height above the ground", "sort": "number", "unit": "m" },
+    "speed": { "means": "Speed over the ground", "sort": "number", "unit": "m/s" },
+    "battery": { "means": "Battery", "sort": "number", "unit": "%" },
+    "turn-back": { "means": "Latest moment to turn back, from now", "sort": "number", "unit": "min" },
+    "distance-home": { "means": "Distance home", "sort": "number", "unit": "m" },
+    "load": { "means": "Load", "sort": "number", "unit": "kg" },
+    "acts-in": { "means": "Acts by itself in", "sort": "number", "unit": "s" },
+    "distance": { "means": "To what the camera looks at", "sort": "number", "unit": "m" },
+    "zoom now": { "means": "Zoom, times", "sort": "number", "unit": "1" },
+    "camera-tilt now": { "means": "Camera up", "sort": "number", "unit": "deg" },
+    "camera-pan": { "means": "Camera to the left", "sort": "number", "unit": "deg" },
+    "turn-back-without": { "means": "Latest moment to turn back, without its load", "sort": "number", "unit": "min" },
+    "above-home": { "means": "Height above home", "sort": "number", "unit": "m" },
+    "climb": { "means": "Climbs", "sort": "number", "unit": "m/s" },
+    "lean": { "means": "Leans", "sort": "number", "unit": "deg" },
+    "wind": { "means": "Wind now", "sort": "number", "unit": "m/s" },
+    "power": { "means": "Power", "sort": "number", "unit": "kW" },
+    "over-ground": { "means": "Speed over the ground", "sort": "number", "unit": "m/s" },
+    "mass now": { "means": "Weight now", "sort": "number", "unit": "kg" },
+    "rotor": { "means": "Rotors turn", "sort": "number", "unit": "rpm" },
+    "touches": { "means": "Touched something", "sort": "number", "unit": "count" },
+    "ahead": { "means": "Back and ahead", "sort": "number", "unit": "1" },
+    "aside": { "means": "Aside, right and left", "sort": "number", "unit": "1" },
+    "turn": { "means": "Turn, right and left", "sort": "number", "unit": "1" },
+    "up": { "means": "Down and up", "sort": "number", "unit": "1" },
+    "look-up": { "means": "Camera, down and up", "sort": "number", "unit": "1" }
+  },
+  "actions": {
+    "move the levers": {
+      "means": "Holds each lever that is named where it is said, until it is said again.",
+      "with": {
+        "ahead": { "means": "Back and ahead: -1 is Back, 1 is Ahead.", "sort": "number", "limits": [-1, 1] },
+        "aside": { "means": "Aside, right and left: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] },
+        "turn": { "means": "Turn, right and left: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] },
+        "up": { "means": "Down and up: -1 is Down, 1 is Up.", "sort": "number", "limits": [-1, 1] },
+        "look-up": { "means": "Camera, down and up: -1 is Down, 1 is Up.", "sort": "number", "limits": [-1, 1] }
+      }
+    }
+  },
+  "contains": {
+    "nose-shell": { "of": "drone/heavy-lift-multirotor/nose-shell" },
+    "lid": { "of": "drone/heavy-lift-multirotor/lid" },
+    "centre-frame": { "of": "drone/heavy-lift-multirotor/centre-frame" },
+    "arm": { "of": "drone/heavy-lift-multirotor/arm" },
+    "motor-pod": { "of": "drone/heavy-lift-multirotor/motor-pod" },
+    "blade": { "of": "drone/heavy-lift-multirotor/blade" },
+    "battery": { "of": "drone/heavy-lift-multirotor/battery" },
+    "skids": { "of": "drone/heavy-lift-multirotor/skids" },
+    "pilot-camera": { "of": "drone/heavy-lift-multirotor/pilot-camera" },
+    "satellite-aerial": { "of": "drone/heavy-lift-multirotor/satellite-aerial" },
+    "load-tank": { "of": "drone/heavy-lift-multirotor/load-tank" },
+    "load-box": { "of": "drone/heavy-lift-multirotor/load-box" },
+    "load-sack": { "of": "drone/heavy-lift-multirotor/load-sack" },
+    "load-canister": { "of": "drone/heavy-lift-multirotor/load-canister" }
+  }
+}

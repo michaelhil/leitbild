@@ -1,0 +1,97 @@
+{
+  "form": "definition/1",
+  "name": "harbour/toll-gantry",
+  "means": "Reads who drives under it, so that nobody has to stop to pay. A reader calls the tag behind the windscreen by radio; cameras take the number plate of a car without a tag. It stands over all the lanes at the head of a ferry's waiting place.",
+  "properties": {
+    "make": {
+      "means": "Make",
+      "is": "Grovberg",
+      "known": { "class": "decided", "evidence": "A fictional make and model that stands in for the real ones.", "made": "agent" }
+    },
+    "model": {
+      "means": "Model",
+      "is": "PORTAL 18",
+      "known": {
+        "class": "decided",
+        "evidence": "PORTAL is Norwegian for a gantry over a road; 18 is the distance between its legs in metres. A fictional make and model that stands in for the real ones.",
+        "made": "agent"
+      }
+    },
+    "drawn": {
+      "means": "What is drawn",
+      "is": "The beam, its legs and feet, the readers, the cameras, a cabinet and a pole. The cables, the loops in the road and the foundations are not drawn.",
+      "known": { "class": "decided", "evidence": "The scope of the component.", "made": "agent" }
+    },
+    "lanes": {
+      "means": "Lanes under it",
+      "is": 3,
+      "unit": "count",
+      "known": {
+        "class": "document",
+        "evidence": "[1] The map draws one gantry over each of three lanes. In street pictures they are one, over all three.",
+        "made": "agent"
+      }
+    },
+    "lane-pitch": {
+      "means": "From the middle of one lane to the next",
+      "is": 5.4,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Ours: the map has 5.4 and 6.2 m [1].", "made": "agent", "range": 0.8 }
+    },
+    "clear-width": {
+      "means": "Clear between the feet",
+      "is": 17.5,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "The lines of legs stand about 18 m apart in the height survey [3], less a foot plate of 0.5 m.",
+        "made": "agent",
+        "range": 1.4
+      }
+    },
+    "over-width": {
+      "means": "Over all, across the lanes",
+      "is": 18.6,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Ours: the beam reaches 0.1 m past the legs.", "made": "agent", "range": 1 }
+    },
+    "clear-height": {
+      "means": "Clear under the beam",
+      "is": 5.9,
+      "unit": "m",
+      "known": {
+        "class": "assumed",
+        "evidence": "Ours: the height survey's points along the beam lie 5.5 to 6.6 m over the road [3]. For a public road the rules ask for 4.9 m under a bridge, and 6.2 m under a structure that cannot take a blow from a vehicle [2].",
+        "made": "agent",
+        "range": 0.4
+      }
+    },
+    "height": {
+      "means": "Top of the beam over the road",
+      "is": 6.3,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Ours: the clear height and a beam 0.4 m thick. The cameras stand 0.3 m higher.", "made": "agent", "range": 0.4 }
+    },
+    "beam-size": {
+      "means": "Beam, across",
+      "is": 0.4,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "By eye, from street pictures.", "made": "agent", "range": 0.1 }
+    },
+    "greatest-vehicle": {
+      "means": "Highest vehicle the roads are made for",
+      "is": 4.5,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] Section 5.4, page 143.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Toll gantry" } },
+  "contains": {
+    "beam": { "of": "harbour/toll-gantry/beam" },
+    "supports": { "of": "harbour/toll-gantry/supports" },
+    "feet": { "of": "harbour/toll-gantry/feet" },
+    "tag-readers": { "of": "harbour/toll-gantry/tag-readers" },
+    "cameras": { "of": "harbour/toll-gantry/cameras" },
+    "cabinet": { "of": "harbour/toll-gantry/cabinet" }
+  }
+}

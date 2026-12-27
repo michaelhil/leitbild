@@ -1,0 +1,44 @@
+{
+  "form": "definition/1",
+  "name": "harbour/ferry-berth/roll-gate",
+  "means": "A railing of 3.3 m on a hinge post, with a wheel under its free end. Two belong to a bridge. Where they stand is not drawn in the standard: here they are drawn parked along the edge railings, one at each side's seaward end, from where each swings across to the ferry's side.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel, hot-dip galvanised",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, where no document is named. The standard draws the bridge and leaves towers, quay and fenders to each place.",
+        "made": "agent"
+      }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 2,
+      "unit": "count",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, where no document is named. The standard draws the bridge and leaves towers, quay and fenders to each place.",
+        "made": "agent"
+      }
+    },
+    "mass": { "means": "Mass", "is": 59.7, "unit": "kg", "known": { "class": "document", "evidence": "[1] 119.4 kg for the two.", "made": "agent", "range": 6 } },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 2450,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "Mean of what is drawn: tubes, drawn solid.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, where no document is named. The standard draws the bridge and leaves towers, quay and fenders to each place.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Roll gate" } }
+}

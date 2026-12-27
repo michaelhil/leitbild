@@ -1,0 +1,10 @@
+{
+  "form": "definition/1",
+  "name": "rail/line",
+  "means": "A railway line with its tracks, points, signals and level crossings, and the trains that run on it by its signals.",
+  "engine": { "code": "rail", "moves": ["rail/train"] },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Railway line" },
+    "line": { "means": "Which of the lines that are ready it is.", "sort": "text" }
+  }
+}

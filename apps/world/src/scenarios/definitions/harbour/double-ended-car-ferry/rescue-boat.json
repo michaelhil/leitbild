@@ -1,0 +1,58 @@
+{
+  "form": "definition/1",
+  "name": "harbour/double-ended-car-ferry/rescue-boat",
+  "means": "A fast open boat of 6.15 m for fetching somebody out of the water. One, on the saloon's deck.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Aluminium, rubber",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No page gives the weight of the ship or of any part of it; ours are set so that together they give the weight that the drawn form carries.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 1400,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "Own estimate with engine and gear, without people.", "made": "agent", "range": 400 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 211,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "1.4 t over the 6.65 m³ its plain shapes hold: what is not drawn is weighed with them.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No page gives the weight of the ship or of any part of it; ours are set so that together they give the weight that the drawn form carries.",
+        "made": "agent"
+      }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": [],
+      "sort": ["text"],
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No page gives the weight of the ship or of any part of it; ours are set so that together they give the weight that the drawn form carries.",
+        "made": "agent"
+      }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["The boat's hook is on the davit's wire", "Nobody stands under the boat or between it and the rail"],
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No page gives the weight of the ship or of any part of it; ours are set so that together they give the weight that the drawn form carries.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Rescue boat" } }
+}

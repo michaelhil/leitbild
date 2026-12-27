@@ -1,0 +1,26 @@
+{
+  "form": "definition/1",
+  "name": "pwr/reactor-pressure-vessel/control-rods",
+  "means": "Take up neutrons, so that fewer atoms split. All fall together at a shutdown. A cluster has 24 thin rods on one spider; at the cut four of them are drawn, elsewhere one stands for all.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Silver, indium and cadmium in steel tubes",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "count": { "means": "How many there are", "is": 53, "unit": "count", "known": { "class": "document", "evidence": "[1] The number it states.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 71,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[1] 157 pounds. What is drawn is less, because most of the rods are left out.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Control rod clusters" } }
+}

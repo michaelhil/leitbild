@@ -1,0 +1,152 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-plant-reactor-building",
+  "means": "Holds one small reactor that is cooled with liquid lead, and what belongs to it. LFR-01 has six such buildings in a row, each for one unit of 140 MW of heat.",
+  "properties": {
+    "how-it-works": {
+      "means": "How it works",
+      "is": "The reactor vessel hangs from its rim in a round pit, with its lid 4.2 m under the ground. A crane in the hall above lifts pumps and steam generators out through the lid. Beside the hall stand six floors for steam pipes, electrics, gas and ventilation.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "air-cooling": {
+      "means": "How the pit is cooled",
+      "is": "Air alone can carry away the heat that a stopped reactor still gives. It comes in through a band of openings in the wall, falls through ducts to the bottom of the pit, warms up along the outer vessel and rises through the stack. Nothing has to be switched on.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "no-pressure": {
+      "means": "Why it is so small",
+      "is": "The lead stands under hardly more pressure than the air outside, so nothing in the pit can burst out as steam does from a water-cooled reactor. The building needs no thick round shell for pressure. Its steam pipes do hold pressure: from the lid they cross the gallery into a room of their own, whose roof panels open.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "flood": {
+      "means": "Where the electrics stand, and why",
+      "is": "Electrics stand 4.7 m above the ground, because water collects low.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "limits": {
+      "means": "What was not worked out",
+      "is": "All sizes are our own choice, for a drawing that fits together. No wall was calculated for strength, shielding, earthquake or fire.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "width": {
+      "means": "Width, west to east",
+      "is": 24,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Own: hall 14, side bay 7.4, walls.", "made": "agent", "range": 1 }
+    },
+    "length": {
+      "means": "Length, south to north",
+      "is": 28,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Own: room for the pit, for wells south of it and a lorry north of it.", "made": "agent", "range": 1 }
+    },
+    "height": {
+      "means": "Height over the ground",
+      "is": 15.6,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "Hook, crane, beams and roof added up.", "made": "agent", "range": 0.5 }
+    },
+    "depth": {
+      "means": "Depth under the ground",
+      "is": 15,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "Vessel, 1 m of air under it and the foundation added up.", "made": "agent", "range": 0.5 }
+    },
+    "stack-top": {
+      "means": "Top of the air stack over the ground",
+      "is": 28,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Own: above the roofs beside it.", "made": "agent", "range": 2 }
+    },
+    "floors": { "means": "Floors, three of them under the ground", "is": 6, "unit": "count", "known": { "class": "decided", "evidence": "Own.", "made": "agent" } },
+    "wall": {
+      "means": "Thickness of the outer wall",
+      "is": 1,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Own judgement; no strength calculated.", "made": "agent", "range": 0.2 }
+    },
+    "foundation": {
+      "means": "Thickness of the foundation",
+      "is": 2.2,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Own judgement; it stands on rock.", "made": "agent", "range": 0.2 }
+    },
+    "lid-depth": {
+      "means": "Top of the vessel's lid under the ground",
+      "is": 4.2,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Own: the whole vessel lies under the ground, and concrete beams level with the floor cover it.", "made": "agent" }
+    },
+    "pit": {
+      "means": "Pit across",
+      "is": 7.4,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "Outer vessel 6.44 across, then a sheet that parts rising warm air from falling cold air, then the gap for the cold air.",
+        "made": "agent",
+        "range": 0.2
+      }
+    },
+    "opening": {
+      "means": "Opening in the hall's floor over the lid, each way",
+      "is": 9.2,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Own: room to walk round the lid. Concrete beams of 26 t close it.", "made": "agent", "range": 0.2 }
+    },
+    "crane-load": {
+      "means": "Load of the crane",
+      "is": 80,
+      "unit": "t",
+      "known": { "class": "decided", "evidence": "Own; a small hook of 20 t beside it. The heaviest usual load is one of the concrete beams, 26 t.", "made": "agent" }
+    },
+    "crane-span": { "means": "Span of the crane", "is": 13, "unit": "m", "known": { "class": "decided", "evidence": "Own: from rail to rail.", "made": "agent" } },
+    "hook-height": {
+      "means": "Highest place of its hook over the hall's floor",
+      "is": 9.3,
+      "unit": "m",
+      "known": {
+        "class": "decided",
+        "evidence": "Own: a pump of 6.4 m must hang free over the floor. That is 13.5 m above the lid, where the pump needs 9.5.",
+        "made": "agent"
+      }
+    },
+    "heat-by-air": {
+      "means": "Heat the air carries away with the lead at 420 °C",
+      "is": 0.65,
+      "unit": "MW",
+      "known": { "class": "decided", "evidence": "As the plant simulation, with air of 15 °C and the dampers open.", "made": "agent" }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Reactor building of a lead-cooled plant" },
+    "dampers": { "means": "Air dampers: open, half (Half open), shut.", "sort": "text", "one of": ["open", "half", "shut"] },
+    "outside": { "means": "Air outside: mild (15 °C), frost (−20 °C), heat (35 °C).", "sort": "text", "one of": ["mild", "frost", "heat"] }
+  },
+  "variables": {
+    "lead": { "means": "Lead in the vessel", "sort": "number", "unit": "K" },
+    "made": { "means": "Heat the core still makes", "sort": "number", "unit": "MW" },
+    "taken": { "means": "Heat the air takes", "sort": "number", "unit": "MW" },
+    "leaves": { "means": "Air that leaves the stack", "sort": "number", "unit": "K" },
+    "flow": { "means": "Air past the vessel", "sort": "number", "unit": "kg/s" },
+    "speed": { "means": "Air in the stack", "sort": "number", "unit": "m/s" },
+    "frozen": { "means": "Lead that is frozen", "sort": "number", "unit": "%" }
+  },
+  "contains": {
+    "roof": { "of": "lead/lead-plant-reactor-building/roof" },
+    "storey-6": { "of": "lead/lead-plant-reactor-building/floor-6" },
+    "storey-5": { "of": "lead/lead-plant-reactor-building/floor-5" },
+    "storey-4": { "of": "lead/lead-plant-reactor-building/floor-4" },
+    "storey-3": { "of": "lead/lead-plant-reactor-building/floor-3" },
+    "storey-2": { "of": "lead/lead-plant-reactor-building/floor-2" },
+    "storey-1": { "of": "lead/lead-plant-reactor-building/floor-1" },
+    "foundation": { "of": "lead/lead-plant-reactor-building/foundation" },
+    "crane": { "of": "lead/lead-plant-reactor-building/crane" },
+    "crane-trolley": { "of": "lead/lead-plant-reactor-building/crane-trolley" },
+    "stack": { "of": "lead/lead-plant-reactor-building/stack" },
+    "ducts": { "of": "lead/lead-plant-reactor-building/ducts" },
+    "wells": { "of": "lead/lead-plant-reactor-building/wells" },
+    "lid-beams-front": { "of": "lead/lead-plant-reactor-building/lid-beams" },
+    "stair-glass-front": { "of": "lead/lead-plant-reactor-building/stair-glass" }
+  }
+}

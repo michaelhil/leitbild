@@ -1,0 +1,40 @@
+{
+  "form": "definition/1",
+  "name": "pwr/reactor-pressure-vessel/head-studs",
+  "means": "Press the head on its two sealing rings. They are stretched by oil pressure, three at a time and in two steps, and the nuts are then only run down by hand.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Alloy steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "count": { "means": "How many there are", "is": 54, "unit": "count", "known": { "class": "document", "evidence": "[1] Of 178 mm, 7 inches.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 325,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, with its nut.", "made": "agent", "range": 40 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["head-cables"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": [
+        "Water cooler than 60 °C and no pressure, proved at an open vent",
+        "Enough boron in the water, proved by two samples",
+        "Radiation measured, area closed off"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Head studs with their nuts" } }
+}

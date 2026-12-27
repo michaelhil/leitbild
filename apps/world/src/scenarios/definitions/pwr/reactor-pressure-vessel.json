@@ -1,0 +1,285 @@
+{
+  "form": "definition/1",
+  "name": "pwr/reactor-pressure-vessel",
+  "means": "Holds the fuel, in which atoms split and make heat, and the water that carries this heat away. The water comes in at the side, runs down outside the core barrel, turns at the bottom, rises through the fuel and leaves at the side, about 35 °C hotter. It is as tall as a house of four storeys. This one is for a pressurized water reactor of 3,400 MW of heat with four loops: four rings of pipe, each with a pump, that lead the hot water to a steam generator and back.",
+  "properties": {
+    "heat-warning": {
+      "means": "What the rods do not stop",
+      "is": "The control rods end the chain reaction within seconds. They do not end the heat: the pieces of the split atoms go on decaying. An hour later that is still more than one per cent of full power, some 45 MW here, and the rods cannot change it. So the fuel needs water, and something that carries the heat away, for as long as it lies there [2].",
+      "known": {
+        "class": "document",
+        "evidence": "[2] Fuel under water is cooled all the time, also during refuelling; the size of the heat is what the plant simulation's core makes, and the run here shows it.",
+        "made": "agent"
+      }
+    },
+    "height": {
+      "means": "Height, from the bottom to the top of its head, without nozzles",
+      "is": 12.9,
+      "unit": "m",
+      "known": {
+        "class": "document",
+        "evidence": "[3] The 13.4 m in [1] take in more than bottom and head; what more was not noted. As drawn: 13.0 m.",
+        "made": "agent",
+        "range": 0.5
+      }
+    },
+    "inside-diameter": { "means": "Width inside", "is": 4.394, "unit": "m", "known": { "class": "document", "evidence": "[1] 173 inches.", "made": "agent", "range": 0.01 } },
+    "wall-thickness": {
+      "means": "Wall beside the fuel",
+      "is": 216,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] 8.5 inches; the same in [3].", "made": "agent", "range": 3 }
+    },
+    "head-thickness": { "means": "Wall of its head", "is": 165, "unit": "mm", "known": { "class": "document", "evidence": "[1] 6.5 inches.", "made": "agent", "range": 5 } },
+    "bottom-thickness": { "means": "Wall of its bottom", "is": 140, "unit": "mm", "known": { "class": "document", "evidence": "[1] 5.5 inches.", "made": "agent", "range": 5 } },
+    "inlet-bore": {
+      "means": "Opening of an inlet nozzle",
+      "is": 691,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] 27.2 inches at the end of the nozzle.", "made": "agent", "range": 5 }
+    },
+    "outlet-bore": {
+      "means": "Opening of an outlet nozzle",
+      "is": 732,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] 28.8 inches.", "made": "agent", "range": 5 }
+    },
+    "mass": {
+      "means": "Mass of vessel, head and studs, empty",
+      "is": 410,
+      "unit": "t",
+      "known": {
+        "class": "document",
+        "evidence": "[3] About 410 t. What is drawn here comes to about 370 t: lugs, supports and the thicker places of a real one are left out.",
+        "made": "agent",
+        "range": 45
+      }
+    },
+    "thermal-power": {
+      "means": "Heat at full power",
+      "is": 3400,
+      "unit": "MW",
+      "known": {
+        "class": "decided",
+        "evidence": "As the plant simulation's core; published four-loop plants have 3,250 [4] to 3,411 MW (the source of the larger figure was not noted).",
+        "made": "agent",
+        "range": 15
+      }
+    },
+    "operating-pressure": {
+      "means": "Pressure in service, absolute",
+      "is": 15.5,
+      "unit": "MPa",
+      "known": { "class": "decided", "evidence": "As the plant simulation; published: 15.51 MPa [4].", "made": "agent", "range": 0.1 }
+    },
+    "design-pressure": {
+      "means": "Design pressure, gauge",
+      "is": 17.13,
+      "unit": "MPa(g)",
+      "known": { "class": "document", "evidence": "[1] 2,485 psi, gauge.", "made": "agent", "range": 0.1 }
+    },
+    "inlet-temperature": {
+      "means": "Water that comes in, at full power",
+      "is": 561,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "288 °C, as the plant simulation's cold legs.", "made": "agent", "range": 6 }
+    },
+    "shutdown-temperature": {
+      "means": "Water after a shutdown, while the plant is kept hot",
+      "is": 565,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "291.7 °C, as the plant simulation holds it without load.", "made": "agent", "range": 2 }
+    },
+    "coolant-flow": {
+      "means": "Water through the vessel, all four pumps running",
+      "is": 17000,
+      "unit": "kg/s",
+      "known": { "class": "decided", "evidence": "As the plant simulation; published: 17,010 kg/s [4].", "made": "agent", "range": 600 }
+    },
+    "core-bypass": {
+      "means": "Share of the water that goes past the fuel",
+      "is": 6.5,
+      "unit": "%",
+      "known": {
+        "class": "document",
+        "evidence": "[1] Round the nozzles, through the guide tubes in the fuel, behind the wall round it, and into the head. The plant simulation has 5 %.",
+        "made": "agent",
+        "range": 1.5
+      }
+    },
+    "core-flow-area": {
+      "means": "Room for water between the rods of the fuel, seen from above",
+      "is": 4.8,
+      "unit": "m2",
+      "known": {
+        "class": "computed",
+        "evidence": "From 193 squares of 0.215 m, less the rods and the guide tubes in them. A test facility that copied a plant like this is published with 4.9 m² (its source was not noted).",
+        "made": "agent",
+        "range": 0.2
+      }
+    },
+    "fuel-assemblies": { "means": "Fuel assemblies", "is": 193, "unit": "count", "known": { "class": "document", "evidence": "[1] The number it states.", "made": "agent" } },
+    "rods-per-assembly": {
+      "means": "Fuel rods in an assembly",
+      "is": 264,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[1] In a square of 17 by 17 places; 24 more take the control rods and one an instrument.", "made": "agent" }
+    },
+    "heated-length": {
+      "means": "Length of a rod that holds fuel",
+      "is": 3.658,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] 144 inches.", "made": "agent", "range": 0.01 }
+    },
+    "assembly-pitch": {
+      "means": "From one assembly to the next",
+      "is": 215,
+      "unit": "mm",
+      "known": { "class": "assumed", "evidence": "Usual for this kind of fuel; not looked up.", "made": "agent", "range": 1 }
+    },
+    "fuel-rod-diameter": {
+      "means": "Fuel rod, thickness",
+      "is": 9.5,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] 0.374 inches.", "made": "agent", "range": 0.05 }
+    },
+    "fuel-mass": {
+      "means": "Uranium dioxide in the core",
+      "is": 101,
+      "unit": "t",
+      "known": { "class": "document", "evidence": "[1] 222,739 pounds.", "made": "agent", "range": 1 }
+    },
+    "cladding-mass": {
+      "means": "Metal round it",
+      "is": 23.1,
+      "unit": "t",
+      "known": { "class": "document", "evidence": "[1] 50,913 pounds of a zirconium alloy.", "made": "agent", "range": 0.5 }
+    },
+    "cladding-limit": {
+      "means": "Hottest the rods may get in any accident a plant is built for",
+      "is": 1477,
+      "unit": "K",
+      "known": { "class": "document", "evidence": "[5] 2,200 °F, 1,204 °C. Near it the metal burns in steam and makes heat of its own.", "made": "agent" }
+    },
+    "rod-clusters": {
+      "means": "Control rod clusters",
+      "is": 53,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[1] Each has 24 rods and its own drive.", "made": "agent" }
+    },
+    "rod-travel": {
+      "means": "Way of a control rod from quite out to quite in",
+      "is": 3.62,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] Steps of 5/8 inch, 15.9 mm; 228 of them, as the plant simulation counts.", "made": "agent", "range": 0.01 }
+    },
+    "rod-fall-time": {
+      "means": "Time they take to fall to the narrow part of their tubes, which brakes them",
+      "is": 2.7,
+      "unit": "s",
+      "limits": [1.5, 3],
+      "known": { "class": "decided", "evidence": "As the plant simulation's shutdown.", "made": "agent" }
+    },
+    "nozzle-height": {
+      "means": "Middle of the nozzles, above the top of the fuel's heated length",
+      "is": 1.85,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "Own layout, from the published height and core. With the loops empty, water stands about this high.",
+        "made": "agent",
+        "range": 0.15
+      }
+    },
+    "full-height": {
+      "means": "Highest level drawn, above the top of the fuel's heated length",
+      "is": 3.6,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "Own layout: just below the plate under the head. In service the vessel is full to the top; the rest is not drawn.",
+        "made": "agent",
+        "range": 0.15
+      }
+    },
+    "stud-tension": {
+      "means": "Pull each stud is stretched to",
+      "is": 6300,
+      "unit": "kN",
+      "limits": [5500, 7000],
+      "known": {
+        "class": "computed",
+        "evidence": "The design pressure on a circle 4.4 m wide lifts the head with 260 MN, 4.8 MN for each of 54 studs; about 30 % more, so that the rings stay pressed.",
+        "made": "agent"
+      }
+    },
+    "water-over-fuel": {
+      "means": "Least water over an assembly while it is moved",
+      "is": 2.9,
+      "unit": "m",
+      "known": {
+        "class": "document",
+        "evidence": "[2] 9.5 feet. Water stops the radiation: at its surface less than 25 µSv an hour is allowed.",
+        "made": "agent",
+        "range": 0.1
+      }
+    },
+    "waiting-time": {
+      "means": "Time after the shutdown before fuel is moved",
+      "is": 100,
+      "unit": "h",
+      "known": { "class": "document", "evidence": "[2] 100 hours.", "made": "agent" }
+    },
+    "before-running": {
+      "means": "Before it runs again, in this order",
+      "is": [
+        "Every drive joined to its rods again, proved by weighing",
+        "Studs stretched to the right pull, in two steps",
+        "Vessel tight under pressure, proved between its two rings",
+        "Tools and parts counted, none missing"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "over-before-running": {
+      "means": "Must be over before it runs again, in this order",
+      "is": ["Water raised over the open vessel", "Rod drives locked off"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "head-lift-mass": { "means": "What the crane of a real plant lifts with the head", "sort": "number", "unit": "t" }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Reactor vessel" },
+    "rods as set": { "means": "Control rods: out, in (Fall in).", "sort": "text", "one of": ["out", "in"] },
+    "water": { "means": "Water sent in: 0 (None), 5 (5 kg/s), 10 (10 kg/s), 20 (20 kg/s), 40 (40 kg/s).", "sort": "text", "one of": ["0", "5", "10", "20", "40"] }
+  },
+  "variables": {
+    "heat": { "means": "Heat made in the fuel", "sort": "number", "unit": "MW" },
+    "decay": { "means": "Heat no rod can stop", "sort": "number", "unit": "MW" },
+    "fuel": { "means": "Hottest fuel rod, outside", "sort": "number", "unit": "K" },
+    "outlet": { "means": "Water leaving the core", "sort": "number", "unit": "K" },
+    "level": { "means": "Water above the top of the fuel", "sort": "number", "unit": "m" },
+    "boil": { "means": "Water boiled away", "sort": "number", "unit": "kg/s" },
+    "rods": { "means": "Rods in the core", "sort": "number", "unit": "m" },
+    "beads": { "means": "Drawn beads", "sort": "number", "unit": "m" },
+    "inlet": { "means": "Water going down", "sort": "number", "unit": "K" },
+    "low": { "means": "Lower third of the fuel", "sort": "number", "unit": "K" },
+    "middle": { "means": "Middle third of the fuel", "sort": "number", "unit": "K" },
+    "top": { "means": "Upper third of the fuel", "sort": "number", "unit": "K" }
+  },
+  "contains": {
+    "vessel": { "of": "pwr/reactor-pressure-vessel/vessel" },
+    "closure-head": { "of": "pwr/reactor-pressure-vessel/closure-head" },
+    "head-gaskets": { "of": "pwr/reactor-pressure-vessel/head-gaskets" },
+    "head-studs": { "of": "pwr/reactor-pressure-vessel/head-studs" },
+    "head-cables": { "of": "pwr/reactor-pressure-vessel/head-cables" },
+    "drives": { "of": "pwr/reactor-pressure-vessel/drives" },
+    "upper-internals": { "of": "pwr/reactor-pressure-vessel/upper-internals" },
+    "core-barrel": { "of": "pwr/reactor-pressure-vessel/core-barrel" },
+    "fuel": { "of": "pwr/reactor-pressure-vessel/fuel" },
+    "fuel-assembly": { "of": "pwr/reactor-pressure-vessel/fuel-assembly" },
+    "control-rods": { "of": "pwr/reactor-pressure-vessel/control-rods" },
+    "drive-shafts": { "of": "pwr/reactor-pressure-vessel/drive-shafts" },
+    "water": { "of": "pwr/reactor-pressure-vessel/water" },
+    "pit": { "of": "pwr/reactor-pressure-vessel/pit" }
+  }
+}

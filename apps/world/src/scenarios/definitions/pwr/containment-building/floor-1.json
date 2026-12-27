@@ -1,0 +1,19 @@
+{
+  "form": "definition/1",
+  "name": "pwr/containment-building/floor-1",
+  "means": "The lowest floor, where the pumps hang under the steam generators and the vessel stands in its pit.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Concrete; steel plate",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Storey" } }
+}

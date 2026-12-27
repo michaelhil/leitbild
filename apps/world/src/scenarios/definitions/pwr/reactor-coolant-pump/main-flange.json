@@ -1,0 +1,35 @@
+{
+  "form": "definition/1",
+  "name": "pwr/reactor-coolant-pump/main-flange",
+  "means": "The lid of the casing. It comes out together with everything that hangs below it; the bolts that hold the thermal barrier and the diffuser to it are not drawn.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Forged low-alloy steel, clad with stainless",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 6000,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "Own build-up from the sizes in a published sectional drawing [1], where it is two flanges on one another: the lower 0.18 m thick inside the circle of the studs, the upper 1.75 m wide and 0.28 m thick. The skirt below them, 1.7 t, is our own. Within about 35 %.",
+        "made": "agent",
+        "range": 2000
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["main-studs", "motor-stand"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Main flange" } }
+}

@@ -1,0 +1,48 @@
+{
+  "form": "definition/1",
+  "name": "emergency/emergency-fire-engine/cab",
+  "means": "Seats for five, four doors. The driver sits on the left. The crew put on their breathing sets on the way: belts stay on while it drives.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel, glass",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 1900,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "With seats and what the driver works.", "made": "agent", "range": 300 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 474,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "1,900 kg over the 4.01 m³ its shapes hold: the roof and the seats are drawn solid.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Windows and mirrors clean, belts, horn, radio.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Cab" } }
+}

@@ -1,0 +1,37 @@
+{
+  "form": "definition/1",
+  "name": "harbour/cruising-sailing-yacht/headsail",
+  "means": "The sail in front of the mast. It is put away by rolling it round the stay it hangs on.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Polyester cloth",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. The builder publishes the weight of the whole, of the keel and of the engine; the other parts' weights are ours, set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 12,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. The builder publishes the weight of the whole, of the keel and of the engine; the other parts' weights are ours, set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. The builder publishes the weight of the whole, of the keel and of the engine; the other parts' weights are ours, set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Headsail" } }
+}

@@ -1,0 +1,53 @@
+{
+  "form": "definition/1",
+  "name": "drone/long-endurance-aircraft/camera-ball",
+  "means": "Day, low light and thermal cameras and a distance meter under the chin. It stays still while the aircraft moves, and follows a point or a thing by itself.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Aluminium, dark glass",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine, and for camera ball and radar in search results; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 45,
+      "unit": "kg",
+      "known": {
+        "class": "decided",
+        "evidence": "0.40 m across. At most 45 kg on one data sheet [18], 54 on another [16], both seen in search results only. It is load, not part of the empty weight.",
+        "made": "agent",
+        "range": 8
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1330,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "45 kg over the 33.9 l its closed shape holds as drawn.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine, and for camera ball and radar in search results; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Glass clean and whole, turns freely.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine, and for camera ball and radar in search results; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Camera ball" } }
+}

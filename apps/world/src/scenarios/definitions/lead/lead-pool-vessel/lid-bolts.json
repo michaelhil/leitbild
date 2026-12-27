@@ -1,0 +1,27 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-pool-vessel/lid-bolts",
+  "means": "Forty-eight of them. They stand beside the pumps, not behind them, where there is no room for a nut.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 1.5,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent", "range": 0.23 }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 48,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Bolt of the lid" } }
+}

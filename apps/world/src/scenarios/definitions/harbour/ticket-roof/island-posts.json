@@ -1,0 +1,25 @@
+{
+  "form": "definition/1",
+  "name": "harbour/ticket-roof/island-posts",
+  "means": "Two at each end of an island, before the columns and booths.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel tube, signal yellow",
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named.", "made": "agent" }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 8,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Island posts" } }
+}

@@ -1,0 +1,31 @@
+{
+  "form": "definition/1",
+  "name": "pwr/main-steam-safety-valve/disc-holder",
+  "means": "Wider than the seat: once steam leaks past, it pushes on this larger face too, and the valve jumps open.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Nickel silver with lead", "known": { "class": "document", "evidence": "[2] p. 10, up to 399 °C.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 8,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Boiler valve of the same seat and lift; the nuclear valve's parts may weigh up to twice this ([1] p. 21).",
+        "made": "agent",
+        "range": 2
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["spindle"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Disc holder" } }
+}

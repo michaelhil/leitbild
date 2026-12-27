@@ -1,0 +1,20 @@
+{
+  "form": "definition/1",
+  "name": "pwr/coolant-pressurizer/surge-screen",
+  "means": "The sleeve keeps sudden cold or hot water off the nozzle. The screen above it spreads the water that comes in, so that it does not shoot up through the steam, and keeps loose things out of the loop.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Stainless steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 70, "unit": "kg", "known": { "class": "computed", "evidence": "From the sizes drawn.", "made": "agent", "range": 30 } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Surge nozzle sleeve and screen" } }
+}

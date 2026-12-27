@@ -1,0 +1,27 @@
+{
+  "form": "definition/1",
+  "name": "pwr/cooling-water-pump/casing-lower",
+  "means": "Carries both pipe nozzles, the feet and the bearing brackets. It stays bolted to the pipes, so the pump opens without moving a pipe or the motor.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Grey cast iron", "known": { "class": "document", "evidence": "[1] p. 8.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 661,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "What is left of the published 1,215 kg after the other pieces.", "made": "agent", "range": 130 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 7200,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Lower casing" } }
+}

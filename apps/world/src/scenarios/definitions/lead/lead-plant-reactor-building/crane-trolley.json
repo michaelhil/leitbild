@@ -1,0 +1,15 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-plant-reactor-building/crane-trolley",
+  "means": "Goes across the hall on the two girders.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Trolley with the hook" } }
+}

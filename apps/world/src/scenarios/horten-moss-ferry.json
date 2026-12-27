@@ -1,0 +1,87 @@
+{
+  "form": "definition/1",
+  "name": "horten-moss-ferry",
+  "means": "A car ferry crosses the Oslofjord between Horten and Moss by itself, 34 minutes each way, and never turns round. It follows the route real ferries take on the chart and crosses the two lanes of the big ships. On open water it moves as a ship of its size and power does. At the berths its two thrusters bring it in and out. The berths lie where the real ones lie; the ferry and its timetable are invented, and it stands two minutes at each berth. There are no cars, no other ships, and no wind, which is what makes a real docking hard.",
+  "at": { "lon": 10.571, "lat": 59.415, "up": 0 },
+  "session": { "time": 0, "speed": 0, "date": "2026-06-15T08:00:00.000Z" },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Horten to Moss · A ferry that sails itself" },
+    "objectives": {
+      "means": "What to reach in it.",
+      "is": [
+        "Follow the ferry from Horten to Moss and back.",
+        "Watch it dock in Moss with its own thrusters.",
+        "Tell it to wait, take it over on open water, and give it back.",
+        "Ask the Assistant what the model of its motion leaves out."
+      ]
+    }
+  },
+  "contains": {
+    "desk": { "of": "sea/desk", "parameters": { "opens": { "lon": 10.571, "lat": 59.415, "up": 26000 } } },
+    "ferry": {
+      "of": "sea/car-ferry",
+      "parameters": {
+        "route": {
+          "points": [
+            { "at": { "lon": 10.4896616, "lat": 59.4112035 }, "knots": 8, "berth": { "name": "Horten", "out": 149.3, "lies": 120 } },
+            { "at": { "lon": 10.49597, "lat": 59.4058 } },
+            { "at": { "lon": 10.54727, "lat": 59.40253 } },
+            { "at": { "lon": 10.59034, "lat": 59.40327 } },
+            { "at": { "lon": 10.61944, "lat": 59.40936 } },
+            { "at": { "lon": 10.63853, "lat": 59.41682 } },
+            { "at": { "lon": 10.64855, "lat": 59.4199 } },
+            { "at": { "lon": 10.6535767, "lat": 59.4294458 }, "knots": 8, "berth": { "name": "Moss", "out": 195, "lies": 120 } }
+          ]
+        }
+      }
+    },
+    "sea": { "of": "sea/water" },
+    "engine-desk": { "of": "tools/desk" },
+    "guide": {
+      "of": "tools/guide",
+      "parameters": { "role": "engine-desk", "leads": "desk" },
+      "contains": {
+        "start": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 1,
+            "label": "Start the clock",
+            "say": "Press play. The ferry lies at Horten and leaves after two minutes. Select it on the map to see its speed and heading, and once it sails, how long it has to the next berth."
+          }
+        },
+        "open-water": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 2,
+            "label": "On open water",
+            "say": "The line on the map is the way it has left. It slows down before the last leg and begins each turn early, because so long a ship needs about two minutes to come round."
+          }
+        },
+        "orders": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 3,
+            "label": "Give it orders",
+            "say": "Press Give orders. Hold stops it where it is, and Sail on lets it go again. Type your name and press Take over to order its course and speed yourself; Give back lets it sail on to Moss by itself. While you have it, nothing but you keeps it off the shore."
+          }
+        },
+        "berth": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 4,
+            "label": "Into the berth",
+            "say": "About 570 metres before Moss its status turns to docking. Its thrusters, one under each end, line it up, slow it down and stop it just clear of the fenders. The water is calm and there is no wind, so a real docking is harder than this one."
+          }
+        },
+        "explore": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 5,
+            "label": "And back",
+            "say": "It leaves Moss stern first: this ferry is the same at both ends and never turns round. Press Ride along to be on it in the 3D country, or to stand ashore as it comes in."
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,177 @@
+{
+  "form": "definition/1",
+  "name": "pwr/medium-voltage-breaker",
+  "means": "Switches the power of one big motor on and off, and breaks a short circuit within three or four beats of the grid.",
+  "properties": {
+    "height": {
+      "means": "Height, from the underside of the truck",
+      "is": 691,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[4] p. 24, table, and p. 65, drawing. The wheels stand 4 mm lower.", "made": "agent" }
+    },
+    "width": { "means": "Width", "is": 653, "unit": "mm", "known": { "class": "document", "evidence": "[4] p. 24 and p. 65.", "made": "agent" } },
+    "depth": { "means": "Depth, handles to contacts", "is": 641, "unit": "mm", "known": { "class": "document", "evidence": "[4] p. 24 and p. 65.", "made": "agent" } },
+    "mass": {
+      "means": "Mass, with its truck",
+      "is": 174,
+      "unit": "kg",
+      "limits": [160, 195],
+      "known": {
+        "class": "document",
+        "evidence": "[4] p. 24: 1,250 A, 40 kA, poles 210 mm apart; p. 23 the same at 12 kV, 1,600 A. The sister breaker with a magnetic drive weighs 192 kg ([3] p. 26).",
+        "made": "agent"
+      }
+    },
+    "pole-distance": { "means": "Distance between the poles", "is": 210, "unit": "mm", "known": { "class": "document", "evidence": "[4] p. 24 and p. 65.", "made": "agent" } },
+    "system-voltage": {
+      "means": "Voltage it works at",
+      "is": 6.6,
+      "unit": "kV",
+      "known": { "class": "decided", "evidence": "The voltage of the plant's big motors.", "made": "agent" }
+    },
+    "rated-voltage": { "means": "Highest voltage it is made for", "is": 12, "unit": "kV", "known": { "class": "document", "evidence": "[4] p. 65.", "made": "agent" } },
+    "rated-current": {
+      "means": "Current it may carry all the time",
+      "is": 1250,
+      "unit": "A",
+      "known": { "class": "document", "evidence": "[4] p. 65; in air of up to 40 °C, p. 24.", "made": "agent" }
+    },
+    "breaking-current": {
+      "means": "Largest short circuit it can break",
+      "is": 40000,
+      "unit": "A",
+      "known": { "class": "document", "evidence": "[4] p. 24 and p. 65: 40 kA, carried for 3 s.", "made": "agent" }
+    },
+    "making-current": {
+      "means": "Largest short circuit it can be closed on, peak",
+      "is": 100000,
+      "unit": "A",
+      "known": { "class": "document", "evidence": "[4] p. 24: 100 kA.", "made": "agent" }
+    },
+    "opening-time": {
+      "means": "Time to open its contacts",
+      "is": 0.045,
+      "unit": "s",
+      "limits": [0.033, 0.06],
+      "known": { "class": "document", "evidence": "[4] p. 24: 33 to 60 ms.", "made": "agent" }
+    },
+    "breaking-time": {
+      "means": "Time until the current is gone",
+      "is": 0.06,
+      "unit": "s",
+      "limits": [0.043, 0.075],
+      "known": { "class": "document", "evidence": "[4] p. 24: 43 to 75 ms, arc included.", "made": "agent" }
+    },
+    "closing-time": {
+      "means": "Time to close",
+      "is": 0.07,
+      "unit": "s",
+      "limits": [0.06, 0.08],
+      "known": { "class": "document", "evidence": "[4] p. 24: 60 to 80 ms.", "made": "agent" }
+    },
+    "spring-winding-time": {
+      "means": "Time to wind the spring by its motor",
+      "is": 6.5,
+      "unit": "s",
+      "limits": [6, 7],
+      "known": { "class": "document", "evidence": "[4] p. 49: 6 to 7 s. By hand about 25 strokes of the built-in lever ([2] p. 32).", "made": "agent" }
+    },
+    "operations": {
+      "means": "Times it can be switched",
+      "is": 30000,
+      "unit": "count",
+      "known": {
+        "class": "document",
+        "evidence": "[1] p. 6/6: up to 30,000 for the drive and the bottles, at most 100 of them on a full short circuit.",
+        "made": "agent"
+      }
+    },
+    "truck-travel": {
+      "means": "Travel between service and test",
+      "is": 200,
+      "unit": "mm",
+      "known": {
+        "class": "assumed",
+        "evidence": "Ours: 20 turns of a screw that gains 10 mm a turn; the contacts then stand clear and the room behind the door is just deep enough.",
+        "made": "agent",
+        "range": 20
+      }
+    },
+    "crank-turns": {
+      "means": "Turns of the crank for that",
+      "is": 20,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[3] p. 40 and [2] p. 31: about 20.", "made": "agent" }
+    },
+    "crank-torque-limit": {
+      "means": "Highest torque on the crank",
+      "is": 25,
+      "unit": "N.m",
+      "known": { "class": "document", "evidence": "[3] p. 40 and 41: must not be exceeded. More means something is locked.", "made": "agent" }
+    },
+    "crank-force": {
+      "means": "Force on a crank of 100 mm at the torque limit: stop there",
+      "is": 250,
+      "unit": "N",
+      "limits": [0, 250],
+      "known": {
+        "class": "computed",
+        "evidence": "25 N·m on a crank of 100 mm. [2] p. 31 allows 260 N, at most 400, on its own lever. Not a force to ask of a person: one arm gives steadily some 50 to 75 N (EN 1005-3). What it normally takes is not published.",
+        "made": "agent"
+      }
+    },
+    "check-interval": {
+      "means": "Time between checks",
+      "is": 4,
+      "unit": "y",
+      "known": { "class": "document", "evidence": "[2] p. 40, for a cubicle with its breaker in normal use; [5] p. 25 says the same.", "made": "agent" }
+    },
+    "coldest-room": { "means": "Coldest air", "is": 268, "unit": "K", "known": { "class": "document", "evidence": "[4] p. 24: −5 °C.", "made": "agent" } },
+    "warmest-room": { "means": "Warmest air", "is": 313, "unit": "K", "known": { "class": "document", "evidence": "[4] p. 24: 40 °C.", "made": "agent" } },
+    "spring-rest-tension": {
+      "means": "Still dangerous",
+      "is": "Even when it has been let go, the spiral spring of the drive keeps some tension: the drive itself is never opened here.",
+      "known": { "class": "document", "evidence": "[5] p. 25.", "made": "agent" }
+    },
+    "off-first": { "means": "Must be off first", "sort": ["text"] },
+    "before-lifting": { "means": "Before it is lifted", "sort": ["text"] },
+    "before-running": {
+      "means": "Before it goes back into service after it was out on its service truck, in this order; no job of this library does that yet",
+      "is": [
+        "Contact fingers clean, greased and all in place",
+        "Nothing left on the truck or in the cubicle",
+        "In the test position: closed and opened once, left open",
+        "Spring wound"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "pull-out-force": { "means": "Force to pull it onto its service truck", "sort": "number", "unit": "N" },
+    "spring-winding-force": { "means": "Force to wind the spring by hand", "sort": "number", "unit": "N" },
+    "contact-resistance": { "means": "Resistance across its closed contacts", "sort": "text" },
+    "contact-wear-limit": { "means": "Wear of the contacts allowed", "sort": "number", "unit": "mm" }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Medium-voltage breaker" },
+    "racked-in": {
+      "means": "How far it is screwed away from its front bar",
+      "is": 0,
+      "unit": "mm",
+      "limits": [0, 200],
+      "known": {
+        "class": "decided",
+        "evidence": "0 on its own and in test, 200 in service. [2] p. 8: one part stays hooked to the cubicle, the part with the breaker moves.",
+        "made": "agent"
+      }
+    }
+  },
+  "contains": {
+    "truck": { "of": "pwr/medium-voltage-breaker/truck" },
+    "front-bar": { "of": "pwr/medium-voltage-breaker/front-bar" },
+    "left-handle": { "of": "pwr/medium-voltage-breaker/handle", "parameters": { "label": "Left handle with its catch" } },
+    "right-handle": { "of": "pwr/medium-voltage-breaker/handle", "parameters": { "label": "Right handle with its catch" } },
+    "spring-drive": { "of": "pwr/medium-voltage-breaker/spring-drive" },
+    "pole": { "of": "pwr/medium-voltage-breaker/pole" },
+    "contact-arm": { "of": "pwr/medium-voltage-breaker/contact-arm" },
+    "control-plug": { "of": "pwr/medium-voltage-breaker/control-plug" }
+  }
+}

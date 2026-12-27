@@ -1,0 +1,418 @@
+{
+  "form": "definition/1",
+  "name": "pwr/pressurizer-relief-valve",
+  "means": "Lets steam out of the pressurizer when the pressure in the reactor's water rises too high, and shuts again, so that the larger safety valves need not open. In front of it stands the block valve: if the relief valve leaks or does not shut, the block valve shuts the line. The two together are about as tall as a ten-year-old child. This pair is for a pressurized water reactor with four loops and 3,400 MW of heat.",
+  "properties": {
+    "how-it-opens": {
+      "means": "How it opens and shuts",
+      "is": "Steam from the pressurizer fills the chamber above the main disc through a small hole and holds the disc shut. The coil lifts a small pilot valve, the pilot, in the middle of the disc. The chamber empties faster than the small hole can fill it, and the pressurizer's own steam pushes the disc up. When the coil lets go, the pilot drops, the chamber fills again and the disc shuts.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "lamp-warning": {
+      "means": "What the lamp does not say",
+      "is": "The lamp in the control room is wired to the order: it shows whether the coil has power. It does not show where the disc is. If the pilot sticks or the disc jams, the lamp says shut and the valve is open. So it was in the accident of 1979, where such a valve stood open for over two hours. What shows the disc is what the steam does behind it: noise at once, heat after a few seconds. Plants have been built with a real position signal since.",
+      "known": {
+        "class": "document",
+        "evidence": "[9] and, known only from lines of them in search results, [8], [13] and [14] are this list's sources on the accident of 1979. That the lamp shows the order and not the disc is how this valve is wired. The last sentence is from no source of this list.",
+        "made": "agent"
+      }
+    },
+    "length": {
+      "means": "Length of the line shown",
+      "is": 1600,
+      "unit": "mm",
+      "known": { "class": "decided", "evidence": "Own: both pipes are cut off where the next pipe would begin.", "made": "agent", "range": 5 }
+    },
+    "pipe-above-platform": {
+      "means": "Middle of the pipe above the platform",
+      "is": 1100,
+      "unit": "mm",
+      "limits": [900, 1300],
+      "known": { "class": "decided", "evidence": "Own: brings the nuts of the bonnet to 1.24 m, a good height to work at.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass of all that is shown",
+      "is": 420,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "The parts listed here added up; about 250 kg of it is the block valve with its actuator.",
+        "made": "agent",
+        "range": 80
+      }
+    },
+    "opening-pressure": {
+      "means": "Opens at, absolute",
+      "is": 16.2,
+      "unit": "MPa",
+      "known": {
+        "class": "document",
+        "evidence": "[3] 2,335 psi gauge; the same as 2,350 psi absolute in [2]. The plant simulation's relief path has 16.2 too.",
+        "made": "agent",
+        "range": 0.03
+      }
+    },
+    "reseat-pressure": {
+      "means": "Shuts again at, absolute",
+      "is": 15.85,
+      "unit": "MPa",
+      "limits": [15.85, 16.07],
+      "known": {
+        "class": "decided",
+        "evidence": "As the plant simulation's control of the relief valve. A four-loop plant is said to have 2,315 psi gauge, 16.06 MPa, a much smaller step. Not read in the document itself; known only from a line of it in a search result.",
+        "made": "agent"
+      }
+    },
+    "normal-pressure": {
+      "means": "Pressure in the pressurizer in service, absolute",
+      "is": 15.5,
+      "unit": "MPa",
+      "known": { "class": "document", "evidence": "[3] 2,235 psi gauge; the plant simulation holds the same.", "made": "agent" }
+    },
+    "design-pressure": {
+      "means": "Design pressure, gauge",
+      "is": 17.13,
+      "unit": "MPa(g)",
+      "known": { "class": "document", "evidence": "[4] Table 3.2-5: 2,485 psi.", "made": "agent" }
+    },
+    "trip-pressure": {
+      "means": "The reactor is shut down below, absolute",
+      "is": 13.8,
+      "unit": "MPa",
+      "known": { "class": "decided", "evidence": "As the plant simulation's protection.", "made": "agent" }
+    },
+    "injection-pressure": {
+      "means": "Emergency injection starts below, absolute",
+      "is": 12.7,
+      "unit": "MPa",
+      "known": { "class": "decided", "evidence": "As the plant simulation's protection.", "made": "agent" }
+    },
+    "rated-flow": {
+      "means": "Steam it lets out when fully open",
+      "is": 26.5,
+      "unit": "kg/s",
+      "known": {
+        "class": "document",
+        "evidence": "[2] and [4] 210,000 pounds an hour, at 2,350 psi absolute in [2]; the plant simulation's relief path has the same. Two real valves of the air-operated kind let out 236,000 and 232,000 on test, at a lower pressure ([2]).",
+        "made": "agent",
+        "range": 0.2
+      }
+    },
+    "flow-coefficient": {
+      "means": "Share of the greatest possible flow that gets through",
+      "is": 0.787,
+      "unit": "1",
+      "limits": [0.75, 0.92],
+      "known": {
+        "class": "document",
+        "evidence": "[8] From tests of a valve with coil and pilot in one laboratory, counted on its nominal bore. A second laboratory measured about 16 % more with the same valve.",
+        "made": "agent"
+      }
+    },
+    "bore": {
+      "means": "Bore of the seat",
+      "is": 41.4,
+      "unit": "mm",
+      "known": {
+        "class": "computed",
+        "evidence": "What lets 26.5 kg/s through at 16.2 MPa with the coefficient above. Published valves of this kind have 29.4 to 34.9 mm ([6]) and smaller flows, and one large one 101.6 mm ([1]).",
+        "made": "agent",
+        "range": 1.5
+      }
+    },
+    "measured-flow": {
+      "means": "Measured: steam through a valve with a bore of 33.3 mm at 16.24 MPa",
+      "is": 17.3,
+      "unit": "kg/s",
+      "known": {
+        "class": "document",
+        "evidence": "[9] Section 5.1.1: 38.1 pounds a second at 2,355 psi absolute. The bore of 1 5/16 inch is from [6], for the same type.",
+        "made": "agent"
+      }
+    },
+    "smaller-flow": {
+      "means": "Stated: steam through a valve with a bore of 29.4 mm at 15.65 MPa",
+      "is": 14.1,
+      "unit": "kg/s",
+      "known": {
+        "class": "document",
+        "evidence": "[8] 112,000 pounds an hour. The bore of 1 5/32 inch and the pressure of 2,270 psi absolute are from [9]; reports do not agree on this bore.",
+        "made": "agent"
+      }
+    },
+    "piston-diameter": {
+      "means": "Piston on top of the disc",
+      "is": 56.9,
+      "unit": "mm",
+      "known": { "class": "computed", "evidence": "From the bore and the balance below.", "made": "agent", "range": 1.5 }
+    },
+    "balance": {
+      "means": "Chamber pressure over the pressure in front at which the disc lifts",
+      "is": 0.47,
+      "unit": "1",
+      "known": { "class": "document", "evidence": "[1] Table 12: 1,186 of 2,521 psi, absolute, for the tested valve.", "made": "agent", "range": 0.005 }
+    },
+    "lift": {
+      "means": "How far the disc lifts",
+      "is": 14,
+      "unit": "mm",
+      "known": { "class": "computed", "evidence": "The chamber of the tested valve shrinks by 35.6 cm³ ([1] page 55), over this piston.", "made": "agent", "range": 1 }
+    },
+    "pilot-stroke": {
+      "means": "How far the coil pulls the pilot",
+      "is": 18,
+      "unit": "mm",
+      "known": {
+        "class": "computed",
+        "evidence": "The lift of the disc and 4 mm more: the pilot has to stay clear of the disc that follows it. [1] gives 4 mm (0.158 inch) for a larger valve.",
+        "made": "agent",
+        "range": 1
+      }
+    },
+    "chamber-shut": {
+      "means": "Chamber above the disc, valve shut",
+      "is": 0.2128,
+      "unit": "l",
+      "known": { "class": "document", "evidence": "[1] page 55: 12.987 cubic inches.", "made": "agent" }
+    },
+    "chamber-open": {
+      "means": "Chamber above the disc, valve open",
+      "is": 0.1772,
+      "unit": "l",
+      "known": { "class": "document", "evidence": "[1] page 55: 10.812 cubic inches.", "made": "agent" }
+    },
+    "pilot-hole": {
+      "means": "Hole that empties the chamber, diameter",
+      "is": 3.18,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] page 55: 0.125 inch.", "made": "agent" }
+    },
+    "feed-hole": {
+      "means": "Hole that fills the chamber, diameter",
+      "is": 1.19,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] page 55: 0.047 inch.", "made": "agent" }
+    },
+    "feed-hole-open": {
+      "means": "The same hole while the valve is open, partly covered",
+      "is": 0.6,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] page 55: like a hole of 0.0237 inch.", "made": "agent" }
+    },
+    "ring-leak": {
+      "means": "What leaks past the piston rings, as a hole",
+      "is": 0.79,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] page 56: like a hole of 0.031 inch.", "made": "agent" }
+    },
+    "coil-on-time": {
+      "means": "From the order to open until the pilot lifts",
+      "is": 0.12,
+      "unit": "s",
+      "known": { "class": "document", "evidence": "[1] page 58, for the tested valve; 0.48 s for a larger one.", "made": "agent" }
+    },
+    "coil-off-time": {
+      "means": "From the order to shut until the pilot drops",
+      "is": 0.22,
+      "unit": "s",
+      "known": { "class": "document", "evidence": "[1] page 58.", "made": "agent" }
+    },
+    "measured-opening": {
+      "means": "Measured: order to fully open, two tests on steam",
+      "is": [0.33, 0.396],
+      "unit": "s",
+      "known": {
+        "class": "document",
+        "evidence": "[1] Table 11, at 2,521 and 2,510 psi absolute, 1981. Another valve of this kind took 0.11 to 0.23 s ([6]); air-operated ones 1.4 to 1.5 s ([2]).",
+        "made": "agent"
+      }
+    },
+    "measured-shutting": {
+      "means": "Measured: order to fully shut, the same two tests",
+      "is": [0.305, 0.232],
+      "unit": "s",
+      "known": { "class": "document", "evidence": "[1] Table 11. The maker's own calculation gave 0.57 s for both. 0.2 to 0.6 s in [6].", "made": "agent" }
+    },
+    "acoustic-threshold": {
+      "means": "Flow at which the acoustic monitor says open",
+      "is": 0.5,
+      "unit": "kg/s",
+      "known": {
+        "class": "decided",
+        "evidence": "As the plant simulation's monitor. Published monitors give an alarm at a set level of noise, not of flow ([5]).",
+        "made": "agent"
+      }
+    },
+    "tailpipe-alarm": {
+      "means": "Temperature alarm of the tailpipe",
+      "is": 343,
+      "unit": "K",
+      "known": {
+        "class": "decided",
+        "evidence": "70 °C, as the plant simulation's. The plant of the accident of 1979 was to shut its block valve at 130 °F, 54 °C ([13]).",
+        "made": "agent",
+        "range": 1
+      }
+    },
+    "tailpipe-recorded": {
+      "means": "Recorded: hottest reading of the tailpipe in the accident of 1979",
+      "is": 414,
+      "unit": "K",
+      "known": { "class": "document", "evidence": "[14] 285 °F, 141 °C, with a smaller valve.", "made": "agent" }
+    },
+    "tailpipe-heats": {
+      "means": "Time in which the tailpipe takes on most of the heat",
+      "is": 10,
+      "unit": "s",
+      "known": { "class": "decided", "evidence": "As the plant simulation's. It counts to 63 %.", "made": "agent", "range": 5 }
+    },
+    "tailpipe-cools": {
+      "means": "Time in which it loses most of it again",
+      "is": 300,
+      "unit": "s",
+      "limits": [300, 2000],
+      "known": {
+        "class": "decided",
+        "evidence": "As the plant simulation's. It counts to 63 %. Our own sum for a bare steel pipe with a wall of 6 mm in still air gives about 1,600 s: a real one may stay hot much longer.",
+        "made": "agent"
+      }
+    },
+    "block-bore": {
+      "means": "Block valve, opening",
+      "is": 66.6,
+      "unit": "mm",
+      "known": {
+        "class": "computed",
+        "evidence": "Inside of a 3 inch pipe, 88.9 − 2 × 11.13. 3 inches is the size of a tested block valve ([2]).",
+        "made": "agent",
+        "range": 1
+      }
+    },
+    "block-length": {
+      "means": "Block valve, end to end",
+      "is": 305,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[10] Table of the bolted gate valve, 3 inch, class 1500, welded ends: 12.00 inches.", "made": "agent" }
+    },
+    "block-stroke": {
+      "means": "Travel of its wedge",
+      "is": 74,
+      "unit": "mm",
+      "known": { "class": "decided", "evidence": "The opening and 7 mm more, so that the wedge clears the bore.", "made": "agent", "range": 3 }
+    },
+    "block-time": {
+      "means": "Time the block valve takes to open or shut",
+      "is": 10,
+      "unit": "s",
+      "limits": [5.5, 10],
+      "known": {
+        "class": "decided",
+        "evidence": "As the plant simulation's block valve, and the limit one plant is said to have set for its own, which took 5.5 to 6.8 s. Not read in the document itself; known only from a line of it in a search result.",
+        "made": "agent"
+      }
+    },
+    "block-thrust": {
+      "means": "Push it needs against the full pressure",
+      "is": 58,
+      "unit": "kN",
+      "known": {
+        "class": "computed",
+        "evidence": "17.1 MPa over seats of 75 mm are 76 kN on the wedge; half of that, about 38 kN, to slide it (friction of the wedge 0.5, as in the motor-operated gate valve); 14 kN for the stem and 6 kN for the packing.",
+        "made": "agent",
+        "range": 15
+      }
+    },
+    "block-thrust-limit": {
+      "means": "Most its actuator may push",
+      "is": 107,
+      "unit": "kN",
+      "known": { "class": "document", "evidence": "[11] page 12: 24,000 pounds.", "made": "agent" }
+    },
+    "coil-voltage": {
+      "means": "Voltage of the coil, direct current",
+      "is": 125,
+      "unit": "V",
+      "limits": [90, 140],
+      "known": { "class": "document", "evidence": "[1] page 3 gives the time to the pilot's lift at 125 volts.", "made": "agent" }
+    },
+    "coil-contacts": {
+      "means": "Contacts of the coil's relay, measured",
+      "is": "Under 1 ohm when closed, over 1 megohm when open",
+      "known": { "class": "document", "evidence": "[12] page 6.", "made": "agent" }
+    },
+    "stud-torque": {
+      "means": "Torque of the bonnet nuts",
+      "is": 280,
+      "unit": "N.m",
+      "known": {
+        "class": "computed",
+        "evidence": "Own sum: eight studs of 22 mm, greased, each stretched with 85 kN; the steam pushes the bonnet up with 140 kN. No maker's number was found.",
+        "made": "agent",
+        "range": 60
+      }
+    },
+    "before-running": {
+      "means": "Before the line is hot again, in this order",
+      "is": [
+        "Seat and body clean, seen with a lamp by a second person",
+        "Bonnet nuts tightened crosswise in three rounds",
+        "Coil and cable measured",
+        "Lamp, noise and temperature each tested from the control room",
+        "Block valve opened by its motor and timed",
+        "Tools, tags and people gone from the valve"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "over-before-running": {
+      "means": "Must be over before the line is hot again, in this order",
+      "is": [
+        "Breaker of the block valve open, locked and tagged",
+        "Power of the coil off, locked and tagged",
+        "Nitrogen of the relief tank shut off from the tailpipe",
+        "Pressurizer open to air, seen at its vent"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "outside-sizes": { "means": "Outside sizes and weight of a relief valve of this kind", "sort": "text" },
+    "seat-leakage": { "means": "Steam it may leak when shut", "sort": "text" },
+    "blow-force": { "means": "Push on the pipes when it opens", "sort": "number", "unit": "kN" }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Pressurizer relief valve with block valve" },
+    "order": { "means": "Relief valve: shut, auto (Automatic), open.", "sort": "text", "one of": ["shut", "auto", "open"] },
+    "valve": { "means": "Pilot: shuts (Moves freely), sticks (Sticks open).", "sort": "text", "one of": ["shuts", "sticks"] },
+    "block as set": { "means": "Block valve: open, shut.", "sort": "text", "one of": ["open", "shut"] }
+  },
+  "variables": {
+    "pressure": { "means": "Pressure", "sort": "number", "unit": "MPa" },
+    "lamp": { "means": "Lamp: power on the coil", "sort": "number", "unit": "V" },
+    "pipe": { "means": "Tailpipe", "sort": "number", "unit": "K" },
+    "steam": { "means": "Steam let out", "sort": "number", "unit": "kg/s" },
+    "lift now": { "means": "Main disc above its seat", "sort": "number", "unit": "mm" },
+    "block": { "means": "Block valve, wedge raised", "sort": "number", "unit": "mm" },
+    "pilot": { "means": "Pilot", "sort": "number", "unit": "mm" },
+    "arrows": { "means": "Arrows of steam", "sort": "number", "unit": "mm" },
+    "flows": { "means": "Arrows of steam, out of the wall", "sort": "number", "unit": "mm" },
+    "shown": { "means": "Lamp, before the box", "sort": "number", "unit": "mm" },
+    "light": { "means": "Light of the lamp, forward", "sort": "number", "unit": "mm" }
+  },
+  "contains": {
+    "relief-body": { "of": "pwr/pressurizer-relief-valve/relief-body" },
+    "main-disc": { "of": "pwr/pressurizer-relief-valve/main-disc" },
+    "main-spring": { "of": "pwr/pressurizer-relief-valve/main-spring" },
+    "pilot": { "of": "pwr/pressurizer-relief-valve/pilot" },
+    "relief-bonnet": { "of": "pwr/pressurizer-relief-valve/relief-bonnet" },
+    "bonnet-studs": { "of": "pwr/pressurizer-relief-valve/bonnet-studs" },
+    "bonnet-gasket": { "of": "pwr/pressurizer-relief-valve/bonnet-gasket" },
+    "coil": { "of": "pwr/pressurizer-relief-valve/coil" },
+    "inlet-pipe": { "of": "pwr/pressurizer-relief-valve/inlet-pipe" },
+    "flange-bolts": { "of": "pwr/pressurizer-relief-valve/flange-bolts" },
+    "tailpipe": { "of": "pwr/pressurizer-relief-valve/tailpipe" },
+    "acoustic-sensor": { "of": "pwr/pressurizer-relief-valve/acoustic-sensor" },
+    "thermocouple": { "of": "pwr/pressurizer-relief-valve/thermocouple" },
+    "block-body": { "of": "pwr/pressurizer-relief-valve/block-body" },
+    "block-wedge": { "of": "pwr/pressurizer-relief-valve/block-wedge" },
+    "block-bonnet": { "of": "pwr/pressurizer-relief-valve/block-bonnet" },
+    "block-actuator": { "of": "pwr/pressurizer-relief-valve/block-actuator" }
+  }
+}

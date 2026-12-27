@@ -1,0 +1,21 @@
+{
+  "form": "definition/1",
+  "name": "pwr/cooling-water-pump-rotor/drive-sleeve",
+  "means": "The same for the other seal.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Chromium steel", "known": { "class": "document", "evidence": "[1] p. 8: 1.4138.", "made": "agent" } },
+    "mass": { "means": "Mass", "is": 3.5, "unit": "kg", "known": { "class": "computed", "evidence": "As the other sleeve.", "made": "agent", "range": 0.8 } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["drive-seal"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Shaft sleeve, drive end" } }
+}

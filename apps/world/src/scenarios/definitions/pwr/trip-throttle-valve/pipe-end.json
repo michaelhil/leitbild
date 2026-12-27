@@ -1,0 +1,16 @@
+{
+  "form": "definition/1",
+  "name": "pwr/trip-throttle-valve/pipe-end",
+  "means": "Stands for the steam line, which is not shown.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } },
+    "count": {
+      "means": "How many there are",
+      "is": 2,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "End of the steam pipe" } }
+}

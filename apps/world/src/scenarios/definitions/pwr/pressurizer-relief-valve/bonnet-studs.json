@@ -1,0 +1,54 @@
+{
+  "form": "definition/1",
+  "name": "pwr/pressurizer-relief-valve/bonnet-studs",
+  "means": "Eight of them hold the bonnet down against 140 kN of steam.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Alloy steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 0.5,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "One stud of 22 mm with its nut.", "made": "agent", "range": 0.15 }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 8,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["coil"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "holds-pressure": {
+      "means": "Holds back pressure until that is let off",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": [
+        "Pressurizer open to air, seen at its vent",
+        "Block valve shut by its motor",
+        "Breaker of the block valve open, locked and tagged",
+        "Power of the coil off, locked and tagged",
+        "Nitrogen of the relief tank shut off from the tailpipe",
+        "Relief tank without pressure, its vent open; air at the valve measured",
+        "Line between the two valves empty, shown at its drain"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Bonnet stud with its nut" } }
+}

@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-pool-vessel/lead",
+  "means": "Drawn as a colour: blue-grey is cold, 420 °C, red is hot, 550. On the left it fills the picture as it fills the vessel; on the right it is left out, so that the machines are seen. The beads run with it and are far too large.",
+  "of": "machine/machine-part",
+  "properties": {
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Lead" } }
+}

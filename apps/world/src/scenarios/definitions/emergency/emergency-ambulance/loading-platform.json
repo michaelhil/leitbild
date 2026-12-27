@@ -1,0 +1,25 @@
+{
+  "form": "definition/1",
+  "name": "emergency/emergency-ambulance/loading-platform",
+  "means": "Takes the weight of the stretcher while it goes in and out, and holds it while driving. The Norwegian list does not ask for one.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Aluminium and steel",
+      "known": { "class": "assumed", "evidence": "Own judgement, read from no source. A density is the mean of a thing as drawn, with the air in it.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 68.8,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[14] p. 9. Another maker's system weighs 96.5 kg.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own judgement, read from no source. A density is the mean of a thing as drawn, with the air in it.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Loading platform" } }
+}

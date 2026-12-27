@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "pwr/coolant-pressurizer/water",
+  "means": "Water below, steam above. When nothing changes both are at the boiling point. The colour on the wall and the round surface show how high the water stands, at first 55 %; in the run they move with the level. Drops, beads and bubbles are drawn far too large: they show how much spray falls, which way the surge line runs, and how much the heaters boil. Beads that stand still mean that nothing flows, and next to no spray is not drawn at all. The round bottom is always full and is left without colour, so that the heaters are seen. Below 20 % the drawn water no longer sinks: read the level then.",
+  "of": "machine/machine-part",
+  "properties": {
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Water and steam" } }
+}

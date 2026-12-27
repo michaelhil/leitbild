@@ -1,0 +1,50 @@
+{
+  "form": "definition/1",
+  "name": "pwr/coolant-pressurizer/manway-cover",
+  "means": "Closes the one opening through which a person gets in. Its gasket is new each time.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel, with a stainless face",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 440,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn; 175 mm thick on a vessel half as large again [2].", "made": "agent", "range": 100 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["manway-studs"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "holds-pressure": {
+      "means": "Holds back pressure until that is let off",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "leaves-open": {
+      "means": "Leaves an opening when it is out",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Heater breakers locked off", "No pressure in the vessel, proved at an open vent", "Nothing loose above the opening"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-refitting": {
+      "means": "Before it goes back",
+      "is": ["Surge nozzle open again", "Nothing left inside, and nobody"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Manway cover" } }
+}

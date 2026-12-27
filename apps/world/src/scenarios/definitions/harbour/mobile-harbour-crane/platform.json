@@ -1,0 +1,44 @@
+{
+  "form": "definition/1",
+  "name": "harbour/mobile-harbour-crane/platform",
+  "means": "Turns on the ring and carries tower, houses, counterweight and the cylinder's foot.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Welded steel plate",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 28000,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent",
+        "range": 7000
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1170,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "28000 kg over the 23995 l its closed shapes hold: the box is drawn full; it is hollow.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Turning platform" } }
+}

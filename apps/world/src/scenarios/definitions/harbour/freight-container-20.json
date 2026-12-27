@@ -1,0 +1,51 @@
+{
+  "form": "definition/1",
+  "name": "harbour/freight-container-20",
+  "means": "Carries goods by ship, train and truck without being unpacked: heavy goods above all, for it may weigh nearly as much as the forty-foot box.",
+  "of": "harbour/freight-container",
+  "properties": {
+    "model": {
+      "means": "Model",
+      "is": "KASSE 20",
+      "known": {
+        "class": "decided",
+        "evidence": "Kasse is Norwegian for box; the number is its length in feet. A fictional model that stands in for the real ones.",
+        "made": "agent"
+      }
+    },
+    "length": {
+      "means": "Length",
+      "is": 6.058,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] It may be up to 6 mm shorter, never longer.", "made": "agent" }
+    },
+    "inside-length": { "means": "Length inside", "is": 5.898, "unit": "m", "known": { "class": "document", "evidence": "[6]", "made": "agent" } },
+    "tare-mass": { "means": "Weight empty", "is": 2150, "unit": "kg", "known": { "class": "document", "evidence": "[6]", "made": "agent", "range": 150 } },
+    "gross-mass": {
+      "means": "Weight fully loaded, at most",
+      "is": 30480,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[6] The standard now allows 36,000 kg [1].", "made": "agent" }
+    },
+    "load-limit": {
+      "means": "Greatest load",
+      "is": 28330,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[6] The difference of the two weights.", "made": "agent" }
+    },
+    "volume": { "means": "Room inside", "is": 33.2, "unit": "m3", "known": { "class": "document", "evidence": "[6]", "made": "agent" } },
+    "teu": {
+      "means": "Counts as so many twenty-foot boxes (TEU)",
+      "is": 1,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[1] Two twenty-foot boxes and the gap between them take the length of one forty-foot box.", "made": "agent" }
+    },
+    "fork-pockets": {
+      "means": "Fork pockets",
+      "is": "Two, right through, for the forks of a truck",
+      "known": { "class": "document", "evidence": "[4] p. 29: 2,050 mm from middle to middle, each at least 355 mm wide and 115 mm high.", "made": "agent" }
+    },
+    "size-type-code": { "means": "Size and type code painted on it", "is": "22G1", "known": { "class": "document", "evidence": "[5]", "made": "agent" } }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Twenty-foot freight container" } }
+}

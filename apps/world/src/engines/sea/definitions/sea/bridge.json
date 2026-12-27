@@ -1,0 +1,6 @@
+{
+  "form": "definition/1",
+  "name": "sea/bridge",
+  "means": "The bridge of a vessel, for one at a time. While it is taken, the vessel is steered from here on open water, and keeps the course and speed it had until another is ordered; at its berths it goes on by itself. When it is left, the vessel sails on to its berth by itself, or stops where it finds no way in.",
+  "role": {"for": ["person", "ai"], "sees": ["."], "requests": ["."], "at most": 1, "when left": {"it": "let go", "after": 30}}
+}

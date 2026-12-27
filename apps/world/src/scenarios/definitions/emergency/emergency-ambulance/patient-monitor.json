@@ -1,0 +1,36 @@
+{
+  "form": "definition/1",
+  "name": "emergency/emergency-ambulance/patient-monitor",
+  "means": "Shows heart rhythm, pulse, oxygen in the blood and blood pressure, and can give the heart a shock. It comes along to the patient.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Plastic case, electronics, battery",
+      "known": { "class": "assumed", "evidence": "Own judgement, read from no source. A density is the mean of a thing as drawn, with the air in it.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 6.5,
+      "unit": "kg",
+      "known": {
+        "class": "document",
+        "evidence": "[15] p. 2: the basic set. One in a Norwegian aircraft weighs 8.5 kg with three batteries [20] p. 5.",
+        "made": "agent",
+        "range": 2
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 490,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "6.5 kg over the 13.3 l its closed shape holds.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own judgement, read from no source. A density is the mean of a thing as drawn, with the air in it.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Monitor and defibrillator" } }
+}

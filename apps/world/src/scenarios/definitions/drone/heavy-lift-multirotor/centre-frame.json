@@ -1,0 +1,44 @@
+{
+  "form": "definition/1",
+  "name": "drone/heavy-lift-multirotor/centre-frame",
+  "means": "Carries everything. Under it run two short rails with four keyholes: every load has four studs that go up into them and forward, then a lever on each side is turned across behind the studs. Sensors in the rails weigh the load. Flight computer and cables lie inside.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Aluminium and carbon plate",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the stated 42.5 kg without batteries.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 8.5,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the stated 42.5 kg without batteries.",
+        "made": "agent",
+        "range": 2
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1230,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "8.5 kg over the 6.9 l its closed shape holds as drawn.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the stated 42.5 kg without batteries.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Centre frame with the load rail" } }
+}

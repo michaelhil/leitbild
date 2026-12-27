@@ -31,6 +31,8 @@ export type ReadComponent = {
   readonly connected: readonly string[]
   /** The full names of the components it contains. */
   readonly contains: readonly string[]
+  /** The names of the actions it offers of its own. */
+  readonly actions: readonly string[]
   /** Of a role: whether it is taken. An engine is not told by whom. */
   readonly taken?: boolean
 }
@@ -59,7 +61,7 @@ export type Read = {
   readonly requested: readonly (Requested & { readonly done: boolean; readonly tells?: Data })[]
   /** The full names of the roles this engine has taken now (31). */
   readonly roles: readonly string[]
-  /** Of a log: its own lines, as the session holds them (65). */
+  /** Of a log: its own lines, as the session holds them (65). The list holds until the engine computes next. */
   readonly written: readonly Line[]
   /** One of the files its definition names under `engine`, by the name it has there. It reads those and no others: for any
    *  other name this fails, and code that fails has refused. */
@@ -133,6 +135,6 @@ export const readOf = (engine: string, components: Named<Partial<ReadComponent>>
     const given = saidOf(components, name)
     if (given === undefined) return undefined
     const ofs = given.of === undefined ? [] : [given.of.split('#')[0]!]
-    return { of: '', ofs, properties: {}, parameters: {}, variables: {}, connected: [], contains: [], ...given }
+    return { of: '', ofs, properties: {}, parameters: {}, variables: {}, connected: [], contains: [], actions: [], ...given }
   },
 })

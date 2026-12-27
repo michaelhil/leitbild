@@ -1,0 +1,29 @@
+{
+  "form": "definition/1",
+  "name": "pwr/cooling-water-pump/rotor",
+  "means": "Throws the water outwards and raises its pressure. The water enters from both sides, so the push along the shaft nearly cancels.",
+  "of": "pwr/cooling-water-pump-rotor",
+  "properties": {
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["coupling-guard", "casing-upper"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Motor locked off", "Pump shut off and drained", "Coupling claws pulled back", "Bearing housings unbolted", "Rotor hangs level on two slings"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-refitting": {
+      "means": "Before it goes back",
+      "is": ["Rotor put together and turning freely", "Nothing left in the casing"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "leaves-open": {
+      "means": "Leaves an opening when it is out",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Rotor" } }
+}

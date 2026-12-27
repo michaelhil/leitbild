@@ -1,0 +1,435 @@
+{
+  "form": "definition/1",
+  "name": "drone/caged-inspection-drone",
+  "means": "Goes where nobody should have to: into tanks, boilers, stacks, mills and sewers. A cage of thin rods takes the bumps, strong lamps bring the light, and a turning laser holds it in its place and draws the map as it goes. It brings home a film of every wall and the place of every find.",
+  "properties": {
+    "layout": {
+      "means": "How it is built",
+      "is": "Our own shape from published sizes: the ball of triangles that all the world knows, with two round lamps left and right of the camera, the scanner upright on a short neck, and four shallow rings. One knot of the cage is left out in front for the camera, the one opposite for the battery. It has no legs: it stands on its cage.",
+      "known": {
+        "class": "decided",
+        "evidence": "Sizes and weights follow [1] and [2]; lamps beside the camera as two other makers have them. The rest is ours, so that it is nobody's product.",
+        "made": "agent"
+      }
+    },
+    "not-drawn": {
+      "means": "Belongs to it, and not drawn",
+      "is": [
+        "Hand controller with its screen, second screen, case, charger",
+        "Cable for flying without end, and its box",
+        "Boom that measures how thick a wall is, meters for gas and radiation",
+        "The warmth camera's picture, dust in the beam, sound"
+      ],
+      "known": { "class": "decided", "evidence": "What is seen and touched at the manhole is drawn.", "made": "agent" }
+    },
+    "length": {
+      "means": "Length over the cage",
+      "is": 0.46,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "0.48 m on the commonest one [12], 0.43 on another [3].", "made": "agent", "range": 0.02 }
+    },
+    "width": {
+      "means": "Width over the cage",
+      "is": 0.46,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "As its length: the cage is round seen from above.", "made": "agent", "range": 0.02 }
+    },
+    "height": {
+      "means": "Height, standing on its cage",
+      "is": 0.38,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[12] 38 cm. The same page also says 13.8 inches, which is 35; pictures show 40.", "made": "agent", "range": 0.02 }
+    },
+    "smallest-opening": {
+      "means": "Goes easily through an opening of",
+      "is": 0.6,
+      "unit": "m",
+      "known": {
+        "class": "decided",
+        "evidence": "A manhole. An older type 0.40 m wide went through a hole of 0.45 [10]. That this one takes a careful hand at 0.5 m is our view.",
+        "made": "agent",
+        "range": 0.1
+      }
+    },
+    "mass": {
+      "means": "Weight ready to fly, without its scanner",
+      "is": 1.9,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[2] 1.96 kg on the sheet of 2026 [1].", "made": "agent" }
+    },
+    "mass-with-scanner": {
+      "means": "Weight with its scanner",
+      "is": 2.35,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[2] 2.45 kg on the sheet of 2026 [1]. This is how it usually flies, and how it is drawn.", "made": "agent" }
+    },
+    "gross-mass": {
+      "means": "Highest weight at take-off",
+      "is": 2.5,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[2] Newer ones may weigh 3.3 kg, with a battery twice as big [1].", "made": "agent" }
+    },
+    "payload": {
+      "means": "Load at most, the scanner counted in",
+      "is": 0.6,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[2] 0.15 kg with the scanner on it.", "made": "agent" }
+    },
+    "battery-energy": {
+      "means": "Energy in the battery",
+      "is": 0.099,
+      "unit": "kWh",
+      "known": { "class": "document", "evidence": "[11] 99.2 Wh, 4.35 Ah at 22.8 V.", "made": "agent" }
+    },
+    "time-empty": {
+      "means": "Time in the air without its scanner",
+      "is": 12.5,
+      "unit": "min",
+      "known": { "class": "document", "evidence": "[11] Over 12 min 30 s. Until the battery is empty, as we read it.", "made": "agent" }
+    },
+    "time-empty-speed": {
+      "means": "Speed for that time",
+      "is": 0,
+      "unit": "m/s",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own reading: the sheet names no speed. At the pace it flies inside it uses nearly the same as standing still.",
+        "made": "agent"
+      }
+    },
+    "time-loaded": {
+      "means": "Time in the air with its scanner",
+      "is": 9,
+      "unit": "min",
+      "known": { "class": "document", "evidence": "[11] Over 9 min. Of these 6 or 7 are work, by our estimate: it must be down before the last tenth.", "made": "agent" }
+    },
+    "time-loaded-mass": { "means": "Weight for that time", "is": 2.35, "unit": "kg", "known": { "class": "document", "evidence": "[2] With the scanner.", "made": "agent" } },
+    "time-loaded-speed": {
+      "means": "Speed for that time",
+      "is": 0,
+      "unit": "m/s",
+      "known": { "class": "assumed", "evidence": "Own reading, as without the scanner.", "made": "agent" }
+    },
+    "top-speed": {
+      "means": "Top speed, without help",
+      "is": 7,
+      "unit": "m/s",
+      "known": { "class": "document", "evidence": "[1] In its sport mode; 5 m/s when it only keeps itself level.", "made": "agent" }
+    },
+    "top-speed-loaded": {
+      "means": "Top speed with its scanner",
+      "is": 7,
+      "unit": "m/s",
+      "known": { "class": "assumed", "evidence": "Own reading: the sheet gives one figure and does not say whether the scanner is on.", "made": "agent", "range": 1 }
+    },
+    "cruise-speed": {
+      "means": "Speed with help, holding its place",
+      "is": 1.5,
+      "unit": "m/s",
+      "known": {
+        "class": "document",
+        "evidence": "[1] The usual way to fly it inside; 2 m/s on the sheet of 2022 [2]. This is what a full lever should ask for.",
+        "made": "agent"
+      }
+    },
+    "climb-speed": { "means": "Climbs at most", "is": 2, "unit": "m/s", "known": { "class": "document", "evidence": "[2] Straight up.", "made": "agent" } },
+    "sink-speed": { "means": "Sinks at most", "is": 2, "unit": "m/s", "known": { "class": "document", "evidence": "[2] Straight down.", "made": "agent" } },
+    "touch-speed": {
+      "means": "Hardest bump it takes",
+      "is": 2,
+      "unit": "m/s",
+      "known": {
+        "class": "document",
+        "evidence": "[2] Straight into a wall, at least a hundred times. Above 3 m/s it breaks. After a bump it levels itself and flies on.",
+        "made": "agent"
+      }
+    },
+    "greatest-lean": {
+      "means": "Leans at most",
+      "is": 15,
+      "unit": "deg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own estimate. Looked for and not found. At 7 m/s and 1.9 kg it gives the air drag of a body of 0.17 m²; the outline of the cage is 0.14, and an open cage has less drag than that. So 10 degrees would do for 7 m/s, and the rest is for braking.",
+        "made": "agent",
+        "range": 5
+      }
+    },
+    "turn-rate": {
+      "means": "Turns on the spot at most",
+      "is": 15,
+      "unit": "rpm",
+      "known": { "class": "assumed", "evidence": "Own estimate, 90 degrees a second. Looked for and not found.", "made": "agent", "range": 5 }
+    },
+    "greatest-thrust": {
+      "means": "Push of all four rotors together, at most",
+      "is": 45,
+      "unit": "N",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own estimate, published by nobody: 1.8 times the highest weight. Newer ones lift 3.3 kg [1], so at least 32 N.",
+        "made": "agent",
+        "range": 8
+      }
+    },
+    "rotors": {
+      "means": "Rotors",
+      "is": 4,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[11] With motors that can turn backwards quickly.", "made": "agent" }
+    },
+    "rotors-per-arm": {
+      "means": "Rotors in each ring",
+      "is": 1,
+      "unit": "count",
+      "known": {
+        "class": "document",
+        "evidence": "[11] Four propellers, four motors, in rings. Another maker has two big ones above each other instead [3].",
+        "made": "agent"
+      }
+    },
+    "rotor-diameter": { "means": "Diameter of a rotor", "is": 0.127, "unit": "m", "known": { "class": "document", "evidence": "[11] 5 inches.", "made": "agent" } },
+    "link-range": {
+      "means": "Reach of the radio link, in sight",
+      "is": 0.5,
+      "unit": "km",
+      "known": {
+        "class": "document",
+        "evidence": "[1] In steel and concrete much less: that it is often gone round two bends is our view. Another maker says 250 m in a concrete sewer [3].",
+        "made": "agent"
+      }
+    },
+    "height-limit": { "means": "Highest place above the sea", "sort": "number", "unit": "m" },
+    "wind-limit": {
+      "means": "Draught it stands with help",
+      "is": 5,
+      "unit": "m/s",
+      "known": {
+        "class": "document",
+        "evidence": "[2] 7 m/s in its sport mode. A strong draught stops the way home, for the machine takes it for an obstacle [6]. That stacks and filters often draw that much is our view.",
+        "made": "agent"
+      }
+    },
+    "temperature": {
+      "means": "Air temperature, lowest and highest",
+      "is": [273, 323],
+      "unit": "K",
+      "known": { "class": "document", "evidence": "[11] 0 to 50 °C; its battery 10 to 40. So a boiler has to cool first.", "made": "agent" }
+    },
+    "crew": {
+      "means": "Crew",
+      "is": 2,
+      "unit": "count",
+      "known": {
+        "class": "decided",
+        "evidence": "A pilot, and an inspector who looks at a second screen, in two reports of real jobs [9] [10]. A third stands at the manhole.",
+        "made": "agent"
+      }
+    },
+    "charge-time": {
+      "means": "Time to charge a battery",
+      "is": 60,
+      "unit": "min",
+      "known": { "class": "document", "evidence": "[11] Changing it takes less than 10 s. A tank takes four to ten of them, by our estimate.", "made": "agent" }
+    },
+    "noise": {
+      "means": "Noise",
+      "is": 83,
+      "unit": "dB(A)",
+      "known": {
+        "class": "document",
+        "evidence": "[11] With its scanner; at which distance is not said. That nobody hears a shout beside it in a steel tank is our view.",
+        "made": "agent"
+      }
+    },
+    "view-widest": {
+      "means": "Widest view, from side to side",
+      "is": 114,
+      "unit": "deg",
+      "known": { "class": "document", "evidence": "[12] 131 degrees from corner to corner, 4K.", "made": "agent" }
+    },
+    "zoom": {
+      "means": "Zoom, times the widest view",
+      "is": 1,
+      "unit": "1",
+      "known": { "class": "document", "evidence": "[12] None: a fixed lens. To see more, it flies nearer.", "made": "agent" }
+    },
+    "camera-tilt": {
+      "means": "Camera tilts, lowest and highest",
+      "is": [-90, 90],
+      "unit": "deg",
+      "known": { "class": "document", "evidence": "[13] Straight down to straight up. To the side it looks only by turning the whole machine.", "made": "agent" }
+    },
+    "camera-speed": { "means": "How fast the camera tilts", "sort": "number", "unit": "rpm" },
+    "finest-detail": {
+      "means": "One point of the picture covers, from 30 cm away",
+      "is": 0.18,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[11] 0.6 mm from 1 m, by our sum: cracks are looked for from near.", "made": "agent" }
+    },
+    "lamp-power": {
+      "means": "Lamps: usual, strong, and for a short time",
+      "is": [20, 40, 100],
+      "unit": "W",
+      "known": {
+        "class": "document",
+        "evidence": "[12] 20 and 40 W; the 100 W stand only in [2]. 16,000 lumens at the most [11]. Both lamps; or one alone, so that slanting light shows pits and cracks.",
+        "made": "agent"
+      }
+    },
+    "scanner-range": {
+      "means": "The scanner sees walls up to",
+      "is": 45,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] Within about 2 cm. It does not see glass, clear water and thin wires [6].", "made": "agent" }
+    },
+    "when-link-lost": {
+      "means": "When the link is lost",
+      "is": "own-track",
+      "known": {
+        "class": "document",
+        "evidence": "[5] Flies back the way it came until the picture is there again, then stops. It also stops when it bumps into something, when the battery is below 10 %, or when it knows less than 5 m of its way.",
+        "made": "agent"
+      }
+    },
+    "link-wait": {
+      "means": "Holds its place so long first",
+      "is": 5,
+      "unit": "s",
+      "known": {
+        "class": "document",
+        "evidence": "[5] Counted down on the screen; the pilot can stop it. That it holds its place meanwhile is our rule: the page does not say.",
+        "made": "agent"
+      }
+    },
+    "way-back-longest": {
+      "means": "Flies back by itself at most",
+      "is": 300,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[5] Along its own track, so it is always longer than the straight line.", "made": "agent" }
+    },
+    "when-battery-low": {
+      "means": "When the battery is low",
+      "is": "warn",
+      "known": {
+        "class": "document",
+        "evidence": "[7] A reminder, no more. The pilot starts the way home [6]; a gauge shows green, then yellow for go now, then red for too late.",
+        "made": "agent"
+      }
+    },
+    "battery-low": { "means": "Battery low at", "is": 20, "unit": "%", "known": { "class": "document", "evidence": "[7] The maker's own figure.", "made": "agent" } },
+    "home-reserve": {
+      "means": "The gauge keeps back, by choice",
+      "is": [20, 60],
+      "unit": "s",
+      "known": {
+        "class": "document",
+        "evidence": "[6] It takes the shortest way through the map it has drawn, and ends 1 m above the place it started from.",
+        "made": "agent"
+      }
+    },
+    "when-battery-critical": {
+      "means": "When the battery is almost empty",
+      "is": "warn",
+      "known": {
+        "class": "document",
+        "evidence": "[7] It says land now; the pilot has to do it. That it would land by itself is written nowhere on these pages.",
+        "made": "agent"
+      }
+    },
+    "battery-critical": { "means": "Battery almost empty at", "is": 10, "unit": "%", "known": { "class": "document", "evidence": "[7] The maker's own figure.", "made": "agent" } },
+    "when-position-lost": {
+      "means": "When it does not know where it is",
+      "is": "warn",
+      "known": {
+        "class": "document",
+        "evidence": "[7] A warning that the help has switched itself off; the page names darkness. The rest is our view: thick dust or a smooth pipe can blind its scanner and small cameras too, and it then only stays level, and drifts. It never has satellites.",
+        "made": "agent"
+      }
+    },
+    "when-fence": {
+      "means": "At the fence",
+      "is": "none",
+      "known": { "class": "document", "evidence": "[6] Places to stay out of can be marked on the map, but the way home may cross them.", "made": "agent" }
+    },
+    "before-running": {
+      "means": "Before it takes off",
+      "is": [
+        "Space locked off, cooled, aired, gas measured",
+        "Nobody inside",
+        "Rods, knots and blades whole, no loose tie in a ring",
+        "Battery warm, its lever shut",
+        "Scanner and glass clean",
+        "Lamp at the tail lit, picture on both screens",
+        "Agreed who says stop"
+      ],
+      "known": { "class": "assumed", "evidence": "Our own short list, after the maker's help pages and two reports of jobs [9] [10].", "made": "agent" }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Caged inspection drone" },
+    "flying": {
+      "means": "Who flies: hand (By hand), hold (Holds its place), own-track (Back along its own track), rise (Takes off), land (Lands), point (On its way to a point), fall (Falls), ground (On the ground), down.",
+      "sort": "text",
+      "one of": ["hand", "hold", "own-track", "rise", "land", "point", "fall", "ground", "down"]
+    },
+    "lock": { "means": "Keep looking there: off, on.", "sort": "text", "one of": ["off", "on"] },
+    "picture": { "means": "Take a picture: off, on (Now).", "sort": "text", "one of": ["off", "on"] },
+    "link": { "means": "Radio link: on (There), lost.", "sort": "text", "one of": ["on", "lost"] },
+    "position": { "means": "Its position: known, lost.", "sort": "text", "one of": ["known", "lost"] },
+    "slow": { "means": "Slow gear, a tenth: off, on.", "sort": "text", "one of": ["off", "on"] },
+    "wind as set": { "means": "Wind from the west, with gusts: 0 (None), 5 (5 m/s), 10 (10 m/s), 15 (15 m/s).", "sort": "text", "one of": ["0", "5", "10", "15"] }
+  },
+  "variables": {
+    "height now": { "means": "Height above the ground", "sort": "number", "unit": "m" },
+    "speed": { "means": "Speed over the ground", "sort": "number", "unit": "m/s" },
+    "battery": { "means": "Battery", "sort": "number", "unit": "%" },
+    "turn-back": { "means": "Latest moment to turn back, from now", "sort": "number", "unit": "min" },
+    "distance-home": { "means": "Home, the way it came", "sort": "number", "unit": "m" },
+    "acts-in": { "means": "Acts by itself in", "sort": "number", "unit": "s" },
+    "distance": { "means": "To what the camera looks at", "sort": "number", "unit": "m" },
+    "zoom now": { "means": "Zoom, times", "sort": "number", "unit": "1" },
+    "camera-tilt now": { "means": "Camera up", "sort": "number", "unit": "deg" },
+    "camera-pan": { "means": "Camera to the left", "sort": "number", "unit": "deg" },
+    "turn-back-without": { "means": "Latest moment to turn back, without its load", "sort": "number", "unit": "min" },
+    "above-home": { "means": "Height above home", "sort": "number", "unit": "m" },
+    "climb": { "means": "Climbs", "sort": "number", "unit": "m/s" },
+    "lean": { "means": "Leans", "sort": "number", "unit": "deg" },
+    "wind": { "means": "Wind now", "sort": "number", "unit": "m/s" },
+    "power": { "means": "Power", "sort": "number", "unit": "kW" },
+    "over-ground": { "means": "Speed over the ground", "sort": "number", "unit": "m/s" },
+    "mass now": { "means": "Weight now", "sort": "number", "unit": "kg" },
+    "rotor": { "means": "Rotors turn", "sort": "number", "unit": "rpm" },
+    "touches": { "means": "Touched something", "sort": "number", "unit": "count" },
+    "ahead": { "means": "Back and ahead", "sort": "number", "unit": "1" },
+    "aside": { "means": "Aside, right and left", "sort": "number", "unit": "1" },
+    "turn": { "means": "Turn, right and left", "sort": "number", "unit": "1" },
+    "up": { "means": "Down and up", "sort": "number", "unit": "1" },
+    "look-up": { "means": "Camera, down and up", "sort": "number", "unit": "1" }
+  },
+  "actions": {
+    "move the levers": {
+      "means": "Holds each lever that is named where it is said, until it is said again.",
+      "with": {
+        "ahead": { "means": "Back and ahead: -1 is Back, 1 is Ahead.", "sort": "number", "limits": [-1, 1] },
+        "aside": { "means": "Aside, right and left: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] },
+        "turn": { "means": "Turn, right and left: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] },
+        "up": { "means": "Down and up: -1 is Down, 1 is Up.", "sort": "number", "limits": [-1, 1] },
+        "look-up": { "means": "Camera, down and up: -1 is Down, 1 is Up.", "sort": "number", "limits": [-1, 1] }
+      }
+    }
+  },
+  "contains": {
+    "cage": { "of": "drone/caged-inspection-drone/cage" },
+    "frame": { "of": "drone/caged-inspection-drone/frame" },
+    "electronics": { "of": "drone/caged-inspection-drone/electronics" },
+    "tail-lamp": { "of": "drone/caged-inspection-drone/tail-lamp" },
+    "link-aerial": { "of": "drone/caged-inspection-drone/link-aerial" },
+    "motor": { "of": "drone/caged-inspection-drone/motor" },
+    "propeller": { "of": "drone/caged-inspection-drone/propeller" },
+    "battery": { "of": "drone/caged-inspection-drone/battery" },
+    "camera-drum": { "of": "drone/caged-inspection-drone/camera-drum" },
+    "lamp": { "of": "drone/caged-inspection-drone/lamp" },
+    "scanner": { "of": "drone/caged-inspection-drone/scanner" }
+  }
+}

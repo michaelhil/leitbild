@@ -1,0 +1,26 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-shutdown-rods/end-switches",
+  "means": "Coils round the tube. The iron in the rod changes their field when it is there. The upper pair says out, the lower pair says in. They feel the rod itself, not the drive. A coil below the core that does this is known from a sodium-cooled plant ([6]).",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Copper in a steel can",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 4, "unit": "kg", "known": { "class": "computed", "evidence": "One coil, twice what is drawn.", "made": "agent" } },
+    "count": {
+      "means": "How many there are",
+      "is": 4,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "End switches of the rods" } }
+}

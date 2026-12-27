@@ -1,0 +1,295 @@
+{
+  "form": "definition/1",
+  "name": "pwr/valve-actuator",
+  "means": "Opens and shuts a valve by motor, and by hand when there is no power. It stops by itself when the valve has arrived or pushes too hard.",
+  "properties": {
+    "length": {
+      "means": "Length, motor to grip of the hand wheel",
+      "is": 1154,
+      "unit": "mm",
+      "known": { "class": "computed", "evidence": "719 + 333 + 102 mm, [2] p. 18.", "made": "agent", "range": 10 }
+    },
+    "width": {
+      "means": "Width, back of the housing to the switch cover",
+      "is": 576,
+      "unit": "mm",
+      "known": {
+        "class": "computed",
+        "evidence": "427 mm from the stem to the cover ([2] p. 18) and half the mounting base, 145 mm, and 4 mm for the round housing behind.",
+        "made": "agent",
+        "range": 10
+      }
+    },
+    "height": {
+      "means": "Height of the housing above its base",
+      "is": 282,
+      "unit": "mm",
+      "known": {
+        "class": "document",
+        "evidence": "[2] p. 18, table, letter V. The hand wheel reaches from 16 to 320 mm, the motor from 2 mm below the base to 303 mm.",
+        "made": "agent",
+        "range": 5
+      }
+    },
+    "mass": {
+      "means": "Mass, complete",
+      "is": 261,
+      "unit": "kg",
+      "limits": [209, 270],
+      "known": {
+        "class": "document",
+        "evidence": "[3] p. 9: 575 lb with the largest motor, standard hand wheel, four-train switch and iron cover. The older brochure [2] p. 12 says 460 lb, 209 kg.",
+        "made": "agent"
+      }
+    },
+    "highest-torque": {
+      "means": "Highest torque it may give",
+      "is": 1152,
+      "unit": "N.m",
+      "known": {
+        "class": "document",
+        "evidence": "[7] p. 4-7, table 4-1: 850 ft-lb for this size with this motor and ratio. [3] p. 9 gives 1,100 ft-lb (1,491 N.m) as the size's commercial maximum, depending on speed.",
+        "made": "agent"
+      }
+    },
+    "highest-thrust": {
+      "means": "Highest push or pull on the stem",
+      "is": 200,
+      "unit": "kN",
+      "known": { "class": "document", "evidence": "[3] p. 9: 45,000 lb.", "made": "agent" }
+    },
+    "output-speed": {
+      "means": "Speed of the stem nut",
+      "is": 25.4,
+      "unit": "rpm",
+      "limits": [10, 250],
+      "known": { "class": "computed", "evidence": "1,440 rpm over the gear ratio; [3] p. 9 allows 10 to 250.", "made": "agent" }
+    },
+    "gear-ratio": {
+      "means": "Motor turns for one turn of the stem nut",
+      "is": 56.64,
+      "unit": "1",
+      "known": {
+        "class": "document",
+        "evidence": "[7] p. 4-7, PDF p. 76: this size with this motor on a stem of 2.125 inches. The unit measured in [1] had 42.50.",
+        "made": "agent"
+      }
+    },
+    "gear-efficiency-running": {
+      "means": "Efficiency of the gears, running",
+      "is": 0.5,
+      "unit": "1",
+      "known": { "class": "document", "evidence": "[1] p. 5, PDF p. 19, maker's value; measured on this size 0.41 at low load and up to 0.51, p. 31.", "made": "agent" }
+    },
+    "gear-efficiency-pullout": {
+      "means": "Efficiency of the gears, starting and near stall",
+      "is": 0.4,
+      "unit": "1",
+      "known": { "class": "document", "evidence": "[1] p. 5, PDF p. 19, maker's value; the measured value fell below it close to stall, p. 31.", "made": "agent" }
+    },
+    "torque-switch-setting": {
+      "means": "Torque at which it stops",
+      "is": 1100,
+      "unit": "N.m",
+      "limits": [970, 1150],
+      "known": {
+        "class": "decided",
+        "evidence": "Above the 968 N.m this valve needs, below what the gears may carry; with a stem greased as assumed it pushes with 182 kN. Right for a thread friction of 0.13 to 0.18; below, it pushes harder than 200 kN; above, it stops before the valve is shut. The valve's facts give 0.10 to 0.20, and the thread's friction rises under load: it shuts against the full difference only while the thread stays between 0.13 and 0.18. 4.5 % below what the gears may carry.",
+        "made": "agent"
+      }
+    },
+    "motor-start-torque": {
+      "means": "Motor, rated starting torque",
+      "is": 81.3,
+      "unit": "N.m",
+      "known": { "class": "document", "evidence": "[1] p. 5, PDF p. 19: 60 ft-lb at 460 V, 60 Hz.", "made": "agent" }
+    },
+    "motor-run-torque": {
+      "means": "Motor, rated running torque",
+      "is": 16.3,
+      "unit": "N.m",
+      "known": { "class": "computed", "evidence": "20 % of the starting torque, [3] p. 6.", "made": "agent" }
+    },
+    "motor-speed": {
+      "means": "Motor, speed at light load",
+      "is": 1440,
+      "unit": "rpm",
+      "limits": [1400, 1480],
+      "known": {
+        "class": "decided",
+        "evidence": "Four poles on a 50 Hz grid. The measured motor ran at about 1,750 rpm on 60 Hz, 97 % of the field's speed, with almost no load.",
+        "made": "agent"
+      }
+    },
+    "motor-voltage": {
+      "means": "Motor, voltage",
+      "is": 400,
+      "unit": "V",
+      "limits": [380, 415],
+      "known": { "class": "decided", "evidence": "[3] p. 6 offers 380 and 415 V at 50 Hz; the measured motor was wound for 460 V at 60 Hz.", "made": "agent" }
+    },
+    "motor-duty": {
+      "means": "Motor, longest run before it must cool",
+      "is": 15,
+      "unit": "min",
+      "known": { "class": "document", "evidence": "[3] p. 6 and 8.", "made": "agent" }
+    },
+    "motor-curve-speed": {
+      "means": "Motor speed, points of the curves below",
+      "is": [0, 200, 400, 600, 800, 1000, 1200, 1400, 1600, 1800],
+      "unit": "rpm",
+      "known": { "class": "document", "evidence": "[1] p. 15, figure 11, PDF p. 29. The motor's field turns at 1,800 rpm there (60 Hz).", "made": "agent" }
+    },
+    "motor-curve-100": {
+      "means": "Measured torque at full voltage",
+      "is": [88.3, 88.1, 87.6, 86, 86.2, 81.3, 76.6, 63.7, 41.4, 0],
+      "unit": "N.m",
+      "known": {
+        "class": "document",
+        "evidence": "[1] p. 15, figure 11, measured, read off the scanned picture to about 1 N.m; the text gives 60 ft-lb at 1,000 rpm, p. 13. The first value was read at 50 rpm; the last is nothing by nature: at the field's own speed a motor gives no torque.",
+        "made": "agent"
+      }
+    },
+    "motor-curve-90": {
+      "means": "Measured torque at 90 % voltage",
+      "is": [70.9, 69.6, 68.2, 67.8, 66, 63.7, 59, 50.8, 31.7, 0],
+      "unit": "N.m",
+      "known": { "class": "document", "evidence": "[1] p. 15, figure 11, read off the same way; the text gives 47 ft-lb at 1,000 rpm, p. 13.", "made": "agent" }
+    },
+    "motor-curve-80": {
+      "means": "Measured torque at 80 % voltage",
+      "is": [54.2, 53, 51.5, 49.9, 49.5, 48, 45.4, 39, 24.4, 0],
+      "unit": "N.m",
+      "known": { "class": "document", "evidence": "[1] p. 15, figure 11, read off the same way; the text gives 35.4 ft-lb at 1,000 rpm, p. 13.", "made": "agent" }
+    },
+    "motor-curve-70": {
+      "means": "Measured torque at 70 % voltage",
+      "is": [39.7, 39.5, 39, 38.2, 36.7, 35.7, 34.2, 29.6, 19.5, 0],
+      "unit": "N.m",
+      "known": { "class": "document", "evidence": "[1] p. 15, figure 11, read off the same way.", "made": "agent" }
+    },
+    "motor-curve-60": {
+      "means": "Measured torque at 60 % voltage",
+      "is": [29.7, 28.7, 27.1, 27.3, 26.2, 25.9, 24.5, 21.4, 13.4, 0],
+      "unit": "N.m",
+      "known": { "class": "document", "evidence": "[1] p. 15, figure 11, read off the same way.", "made": "agent" }
+    },
+    "motor-curve-current": {
+      "means": "Measured current at full voltage",
+      "is": [50, 49, 46, 43.5, 39.5, 34.5, 30.5, 22, 13.5, 4.3],
+      "unit": "A",
+      "known": {
+        "class": "document",
+        "evidence": "[1] p. 12, figure 7, PDF p. 26, at 460 V, read off to about 1 A where speed and current belong to the same torque; the last value, without load, from figure 17 on p. 20. A second test of the same motor, p. 24, gives 33.3 A where this one gives 34.5.",
+        "made": "agent"
+      }
+    },
+    "motor-current-80": {
+      "means": "Measured current at 80 % voltage and 1,000 rpm",
+      "is": 25.7,
+      "unit": "A",
+      "known": { "class": "document", "evidence": "[1] p. 24, figure 23, PDF p. 38, at 27 °C. The same test gives 33.3 A at full voltage.", "made": "agent" }
+    },
+    "output-torque-voltage": {
+      "means": "Voltage, points of the torque below",
+      "is": [60, 70, 80, 90, 100],
+      "unit": "%",
+      "known": { "class": "document", "evidence": "[1] p. 33, figure 34, PDF p. 47.", "made": "agent" }
+    },
+    "output-torque-measured": {
+      "means": "Measured: highest torque at the stem nut before the motor stood still",
+      "is": [556, 747, 961, 1242, 1527],
+      "unit": "N.m",
+      "known": {
+        "class": "document",
+        "evidence": "[1] p. 33, figure 34, read off the scanned picture to about 15 N.m (410, 551, 709, 916 and 1,126 ft-lb). This size with this motor, but a gear ratio of 42.50: with 56.64 the same motor gives a third more.",
+        "made": "agent"
+      }
+    },
+    "motor-voltage-exponent": {
+      "means": "Torque falls with voltage to this power",
+      "is": 2.3,
+      "unit": "1",
+      "known": {
+        "class": "computed",
+        "evidence": "From the five curves, 2.2 to 2.4; [1] p. 17 offers 2.5 as a safe bound. The run uses the curves, not this number.",
+        "made": "agent",
+        "range": 0.1
+      }
+    },
+    "handwheel-diameter": { "means": "Hand wheel, diameter", "is": 305, "unit": "mm", "known": { "class": "document", "evidence": "[2] p. 18, note 1: 12 inches.", "made": "agent" } },
+    "handwheel-ratio": {
+      "means": "Turns of the hand wheel for one turn of the stem nut",
+      "is": 25.3,
+      "unit": "1",
+      "known": { "class": "document", "evidence": "[4] PDF p. 49: this size with a gear ratio of 27.2 to 88.4.", "made": "agent" }
+    },
+    "handwheel-efficiency": {
+      "means": "Efficiency of the gears, by hand",
+      "is": 0.3,
+      "unit": "1",
+      "known": { "class": "document", "evidence": "[4] PDF p. 49, the same line.", "made": "agent" }
+    },
+    "handwheel-torque-at-limit": {
+      "means": "Torque at the wheel that reaches the limit of the gears",
+      "is": 152,
+      "unit": "N.m",
+      "known": {
+        "class": "computed",
+        "evidence": "1,152 / (25.3 × 0.30); 995 N at the rim. Nothing inside stops a person from pushing harder ([5] p. 2-36).",
+        "made": "agent"
+      }
+    },
+    "warmest-room": {
+      "means": "Warmest surroundings, standard make",
+      "is": 339,
+      "unit": "K",
+      "known": { "class": "document", "evidence": "[3] p. 6: −29 to 66 °C. The make for use inside the containment is tested for far more.", "made": "agent" }
+    },
+    "grease": {
+      "means": "Grease inside",
+      "is": 6.6,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[6] p. II-64: 14.5 lb for this size.", "made": "agent", "range": 0.5 }
+    },
+    "room-for-motor": {
+      "means": "Free space behind the motor to take it off",
+      "is": 102,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[2] p. 18, letter C.", "made": "agent" }
+    },
+    "before-running": {
+      "means": "Before it runs again, in this order",
+      "is": [
+        "Grease checked, worm in grease",
+        "Limit and torque switches set",
+        "Switch cover on, with its gasket",
+        "Moved off its end by hand, then started by motor and stopped half way"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": { "means": "Before it is lifted", "sort": ["text"] },
+    "motor-power": { "means": "Motor, rated power", "sort": "number", "unit": "kW" },
+    "spring-pack-stiffness": { "means": "Stiffness of the spring pack", "sort": "text" },
+    "earthquake-loads": { "means": "Shaking it is tested for", "sort": "text" }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Valve actuator" } },
+  "contains": {
+    "housing": { "of": "pwr/valve-actuator/housing" },
+    "housing-cover": { "of": "pwr/valve-actuator/housing-cover" },
+    "stem-cover": { "of": "pwr/valve-actuator/stem-cover" },
+    "drive-sleeve": { "of": "pwr/valve-actuator/drive-sleeve" },
+    "worm-gear": { "of": "pwr/valve-actuator/worm-gear" },
+    "stem-nut": { "of": "pwr/valve-actuator/stem-nut" },
+    "worm-shaft": { "of": "pwr/valve-actuator/worm-shaft" },
+    "clutch-housing": { "of": "pwr/valve-actuator/clutch-housing" },
+    "motor": { "of": "pwr/valve-actuator/motor" },
+    "bearing-cap": { "of": "pwr/valve-actuator/bearing-cap" },
+    "hand-wheel": { "of": "pwr/valve-actuator/hand-wheel" },
+    "hand-wheel-shaft": { "of": "pwr/valve-actuator/hand-wheel-shaft" },
+    "declutch-lever": { "of": "pwr/valve-actuator/declutch-lever" },
+    "switch-cover": { "of": "pwr/valve-actuator/switch-cover" },
+    "limit-switch": { "of": "pwr/valve-actuator/limit-switch" },
+    "torque-switch": { "of": "pwr/valve-actuator/torque-switch" }
+  }
+}

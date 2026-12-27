@@ -1,0 +1,54 @@
+{
+  "form": "definition/1",
+  "name": "drone/first-person-view-drone/arm",
+  "means": "A flat bar that carries one motor. It is the part that breaks: two to four screws let it go on the bench. It does not fold.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Woven carbon fibre plate, 7 mm thick",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a plate, a strap or a wire of such a machine weighs: these weights are our estimates, set so that all together fit the stated weights of frame, motors and battery.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 0.045,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a plate, a strap or a wire of such a machine weighs: these weights are our estimates, set so that all together fit the stated weights of frame, motors and battery.",
+        "made": "agent",
+        "range": 0.01
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1680,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "0.045 kg over the 0.03 l its closed shape holds as drawn.", "made": "agent" }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 4,
+      "unit": "count",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a plate, a strap or a wire of such a machine weighs: these weights are our estimates, set so that all together fit the stated weights of frame, motors and battery.",
+        "made": "agent"
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a plate, a strap or a wire of such a machine weighs: these weights are our estimates, set so that all together fit the stated weights of frame, motors and battery.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Arm" } }
+}

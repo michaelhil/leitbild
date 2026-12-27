@@ -1,0 +1,40 @@
+{
+  "form": "definition/1",
+  "name": "pwr/valve-actuator/motor",
+  "means": "Starts against full load, then runs almost idle. Shown here as one piece, not taken apart.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Squirrel-cage motor in a steel shell, cast end shields",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 90,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Not published; judged from its envelope, 305 mm across and 440 long. The published weight of the whole is with the largest motor.",
+        "made": "agent",
+        "range": 25
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["switch-cover"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Actuator locked off and checked dead", "Motor leads marked and off", "Tray under the joint, grease can run out"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Motor" } }
+}

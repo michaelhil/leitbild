@@ -1,0 +1,12 @@
+{
+  "form": "definition/1",
+  "name": "room/cable-way",
+  "means": "Carries cables from point to point.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Cable way" },
+    "way": { "means": "Tray, trunking, duct or another", "sort": "text" },
+    "points": { "means": "Points it runs through", "sort": "data" },
+    "section": { "means": "Width and height inside", "sort": ["number"] },
+    "carries": { "means": "Kinds of cable it carries", "sort": ["text"] }
+  }
+}

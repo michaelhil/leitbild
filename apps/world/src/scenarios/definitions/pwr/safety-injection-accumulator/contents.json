@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "pwr/safety-injection-accumulator/contents",
+  "means": "Blue: the cool water of the tank, in slices. In the run a slice goes when the level has passed it, and the arrow beside the tank shows the level exactly. What is left uncoloured is nitrogen. White beads show how fast it flows; once the blue is gone they are gas. Red: the reactor's water, 288 °C.",
+  "of": "machine/machine-part",
+  "properties": {
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Water" } }
+}

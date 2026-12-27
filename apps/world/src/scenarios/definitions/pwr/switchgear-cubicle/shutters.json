@@ -1,0 +1,34 @@
+{
+  "form": "definition/1",
+  "name": "pwr/switchgear-cubicle/shutters",
+  "means": "Two plates that slide over the fixed contacts as the breaker leaves them. Behind the upper one the bus bars stay live.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel sheet",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 4, "unit": "kg", "known": { "class": "assumed", "evidence": "Both together, 2 mm sheet.", "made": "agent", "range": 2 } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["breaker"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Whole row switched off, earthed and locked"],
+      "known": {
+        "class": "assumed",
+        "evidence": "Behind the upper one are the bus bars. Our own judgement; none of the sources says how they come out.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Shutters" } }
+}

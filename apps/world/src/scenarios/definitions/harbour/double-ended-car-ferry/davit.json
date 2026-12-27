@@ -1,0 +1,39 @@
+{
+  "form": "definition/1",
+  "name": "harbour/double-ended-car-ferry/davit",
+  "means": "A post with one arm that lifts the rescue boat off its cradle, swings it out over the side and lowers it to the water.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No page gives the weight of the ship or of any part of it; ours are set so that together they give the weight that the drawn form carries.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 2500,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "Own estimate, after makers' sheets for davits of boats of this size.", "made": "agent", "range": 1000 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 2262,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "2.5 t over the 1.11 m³ its plain shapes hold: what is not drawn is weighed with them.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No page gives the weight of the ship or of any part of it; ours are set so that together they give the weight that the drawn form carries.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Davit of the rescue boat" } }
+}

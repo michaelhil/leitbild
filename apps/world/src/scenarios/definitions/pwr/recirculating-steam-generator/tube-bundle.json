@@ -1,0 +1,41 @@
+{
+  "form": "definition/1",
+  "name": "pwr/recirculating-steam-generator/tube-bundle",
+  "means": "5,626 thin tubes, each bent like a U upside down. The reactor's water goes up one leg and down the other; the water outside boils. The tubes are also the wall between the reactor's water and the steam that leaves the building. Only the rows nearest to the cut are drawn tube by tube, the others as one body.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Nickel-chromium-iron alloy",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 42600,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "The stated tubes, 17.7 m long on average with their ends in the tube sheet, at 8.19 t in a cubic metre.",
+        "made": "agent",
+        "range": 3000
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 780,
+      "unit": "kg/m3",
+      "known": {
+        "class": "assumed",
+        "evidence": "Of the drawn bodies. They stand for thin tubes with water between them, so about a tenth is metal.",
+        "made": "agent",
+        "range": 50
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Tube bundle" } }
+}

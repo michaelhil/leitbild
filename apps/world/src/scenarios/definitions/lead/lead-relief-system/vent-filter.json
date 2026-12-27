@@ -1,0 +1,31 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-relief-system/vent-filter",
+  "means": "Holds back dust and droplets of lead. What comes out goes to the filtered air of the building.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel housing, cartridges of metal fibre",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 280,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, with cartridges of 200 kg in a cubic metre.", "made": "agent", "range": 40 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 2450,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "280 kg over the volume drawn: steel and fibre together.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Filter of the vent" } }
+}

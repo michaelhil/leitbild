@@ -1,0 +1,36 @@
+{
+  "form": "definition/1",
+  "name": "pwr/emergency-diesel-generator/turbochargers",
+  "means": "Driven by the exhaust, they press more air into the cylinders. They and the short pipes to them stay hot longest after a run.",
+  "of": "machine/machine-part",
+  "properties": {
+    "count": { "means": "How many there are", "is": 2, "unit": "count", "known": { "class": "document", "evidence": "[1] p. 1, picture.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 532,
+      "unit": "kg",
+      "known": {
+        "class": "document",
+        "evidence": "[3] annex 7 (no page numbers), the railway engine's single one with its air flap; ours may differ.",
+        "made": "agent",
+        "range": 100
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 780,
+      "unit": "kg/m3",
+      "known": {
+        "class": "computed",
+        "evidence": "Mean over the room one fills, as it is drawn closed: 532 kg in 0.69 m3, 900 thick over 900 and 600 thick over 400.",
+        "made": "agent"
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Turbochargers" } }
+}

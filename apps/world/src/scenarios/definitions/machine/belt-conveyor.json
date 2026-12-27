@@ -1,0 +1,174 @@
+{
+  "form": "definition/1",
+  "name": "machine/belt-conveyor",
+  "means": "Carries broken stone up from a crusher or a screen to the next machine or onto a heap, without stopping. The motor turns the drum at the upper end; the belt grips it by friction alone.",
+  "properties": {
+    "length": {
+      "means": "Length, from drum to drum",
+      "is": 30,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "A common size beside a crushing plant.", "made": "agent" }
+    },
+    "slope": { "means": "Slope", "is": 15, "unit": "deg", "known": { "class": "decided", "evidence": "Under the usual limit for crushed stone.", "made": "agent" } },
+    "steepest": {
+      "means": "Steepest slope for crushed stone",
+      "is": 18,
+      "unit": "deg",
+      "known": { "class": "document", "evidence": "[1] and [3]; washed round gravel begins to roll back at about 12 degrees [3].", "made": "agent" }
+    },
+    "belt-width": { "means": "Width of the belt", "is": 800, "unit": "mm", "known": { "class": "document", "evidence": "[1] the worked example.", "made": "agent" } },
+    "foot-height": {
+      "means": "Height of the belt at its foot",
+      "is": 1,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Low enough for a loader or another belt to fill the hopper.", "made": "agent" }
+    },
+    "belt-speed": {
+      "means": "Speed of the belt",
+      "is": 1.6,
+      "unit": "m/s",
+      "known": { "class": "document", "evidence": "[1] and [2]: allows up to 1.5 to 2.5 m/s for stone, faster on a wider belt.", "made": "agent", "range": 0.2 }
+    },
+    "flow": {
+      "means": "Stone it carries in an hour",
+      "is": 400,
+      "unit": "t/h",
+      "known": { "class": "document", "evidence": "[1] the worked example.", "made": "agent" }
+    },
+    "stone-on-a-metre": {
+      "means": "Stone on each metre of belt",
+      "is": 69.4,
+      "unit": "kg/m",
+      "known": { "class": "computed", "evidence": "400 t an hour at 1.6 m/s; [1] has the same.", "made": "agent" }
+    },
+    "stone-density": {
+      "means": "Density of loose broken stone",
+      "is": 1500,
+      "unit": "kg/m3",
+      "known": { "class": "document", "evidence": "[1] limestone.", "made": "agent", "range": 100 }
+    },
+    "surcharge-angle": {
+      "means": "How steep the heap lies on the moving belt",
+      "is": 20,
+      "unit": "deg",
+      "known": { "class": "document", "evidence": "[3] crushed rock. Standing still, it would lie at almost twice that.", "made": "agent", "range": 5 }
+    },
+    "trough-angle": {
+      "means": "Tilt of the outer rollers",
+      "is": 35,
+      "unit": "deg",
+      "known": { "class": "assumed", "evidence": "The usual one; [1] does not say.", "made": "agent" }
+    },
+    "roller-spacing": {
+      "means": "Between two rows of rollers under the stone",
+      "is": 1,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] and [2]: at most 1.07 to 1.2 m for these widths and stone.", "made": "agent" }
+    },
+    "return-roller-spacing": {
+      "means": "Between two rollers under the empty belt",
+      "is": 3,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] 10 feet; [1] has 2.2 m.", "made": "agent" }
+    },
+    "belt-mass": { "means": "Belt, each metre", "is": 14.3, "unit": "kg/m", "known": { "class": "document", "evidence": "[1] at 800 mm.", "made": "agent" } },
+    "carrying-rollers-mass": {
+      "means": "What turns under the stone, each metre",
+      "is": 18.3,
+      "unit": "kg/m",
+      "known": { "class": "document", "evidence": "[1] a row every metre.", "made": "agent" }
+    },
+    "return-rollers-mass": {
+      "means": "What turns under the empty belt, each metre",
+      "is": 4.8,
+      "unit": "kg/m",
+      "known": { "class": "computed", "evidence": "[1] has 6.5 kg/m with a roller every 2.2 m; here every 3 m.", "made": "agent" }
+    },
+    "drum-diameter": {
+      "means": "Both drums, across with the belt on",
+      "is": 500,
+      "unit": "mm",
+      "known": { "class": "decided", "evidence": "From the usual row of drum sizes.", "made": "agent" }
+    },
+    "motor-power": {
+      "means": "Power of the motor",
+      "is": 15,
+      "unit": "kW",
+      "known": {
+        "class": "computed",
+        "evidence": "Own arithmetic: about 12 kW at the drum when it runs full; the next usual size that also starts it full.",
+        "made": "agent"
+      }
+    },
+    "rolling-friction": {
+      "means": "Friction of a belt on its rollers",
+      "is": 0.02,
+      "unit": "1",
+      "known": { "class": "document", "evidence": "[1] after the standard method; 0.03 where it is dusty or badly kept is own.", "made": "agent", "range": 0.005 }
+    },
+    "tail-guard-reach": {
+      "means": "The guard reaches past the place where the belt runs onto the tail drum by at least",
+      "is": 600,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[4] tail guard.", "made": "agent" }
+    },
+    "cord-from-length": {
+      "means": "Length from which it must have a pull cord",
+      "is": 5,
+      "unit": "m",
+      "known": {
+        "class": "document",
+        "evidence": "[4] along every side a person can reach; pulled in either direction it stops the belt, and the switch stays off until someone resets it by hand.",
+        "made": "agent"
+      }
+    },
+    "unknown": {
+      "means": "Not found",
+      "is": "How large across a drum must be for each belt: no open source found. Ours is 500 mm, own choice.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Belt conveyor" },
+    "cord": { "means": "Pull cord: ready, pulled.", "sort": "text", "one of": ["ready", "pulled"] },
+    "motor": { "means": "Motor: runs, stopped (Off).", "sort": "text", "one of": ["runs", "stopped"] },
+    "feed": { "means": "Stone from the crusher: on (Comes), off (None).", "sort": "text", "one of": ["on", "off"] }
+  },
+  "variables": {
+    "speed": { "means": "Speed of the belt", "sort": "number", "unit": "m/s" },
+    "ran": { "means": "Run on since the cord was pulled", "sort": "number", "unit": "m" },
+    "power": { "means": "Power taken by the motor", "sort": "number", "unit": "kW" },
+    "stone": { "means": "Stone on the belt", "sort": "number", "unit": "t" },
+    "off": { "means": "Stone delivered", "sort": "number", "unit": "t/h" },
+    "tail": { "means": "Tail drum: turned", "sort": "number", "unit": "deg" },
+    "head": { "means": "Head drum: turned", "sort": "number", "unit": "deg" },
+    "slides": { "means": "Stone: way of one piece", "sort": "number", "unit": "mm" },
+    "load": { "means": "Stone: there or not", "sort": "number", "unit": "mm" },
+    "first": { "means": "Stone: from here", "sort": "number", "unit": "mm" },
+    "past": { "means": "Stone: to here", "sort": "number", "unit": "mm" }
+  },
+  "contains": {
+    "belt": { "of": "machine/belt-conveyor/belt" },
+    "carrying-rollers": { "of": "machine/belt-conveyor/carrying-rollers" },
+    "return-rollers": { "of": "machine/belt-conveyor/return-rollers" },
+    "stone": { "of": "machine/belt-conveyor/stone" },
+    "feed-hopper": { "of": "machine/belt-conveyor/feed-hopper" },
+    "tail-drum": { "of": "machine/belt-conveyor/tail-drum" },
+    "tail-frame": { "of": "machine/belt-conveyor/tail-frame" },
+    "tail-guard": { "of": "machine/belt-conveyor/tail-guard" },
+    "head-drum": { "of": "machine/belt-conveyor/head-drum" },
+    "head-frame": { "of": "machine/belt-conveyor/head-frame" },
+    "head-hood": { "of": "machine/belt-conveyor/head-hood" },
+    "scraper": { "of": "machine/belt-conveyor/scraper" },
+    "drive": { "of": "machine/belt-conveyor/drive" },
+    "girder": { "of": "machine/belt-conveyor/girder" },
+    "cross-members": { "of": "machine/belt-conveyor/cross-members" },
+    "rails": { "of": "machine/belt-conveyor/rails" },
+    "legs": { "of": "machine/belt-conveyor/legs" },
+    "trestles": { "of": "machine/belt-conveyor/trestles" },
+    "cover": { "of": "machine/belt-conveyor/cover" },
+    "roller-guards": { "of": "machine/belt-conveyor/roller-guards" },
+    "pull-cord": { "of": "machine/belt-conveyor/pull-cord" },
+    "cord-switches": { "of": "machine/belt-conveyor/cord-switches" }
+  }
+}

@@ -1,0 +1,392 @@
+{
+  "form": "definition/1",
+  "name": "lead/vessel-air-cooling",
+  "means": "Takes the heat that a reactor full of lead still makes after it is shut down, when nothing else is left: no water, no pumps, no power. Outside air falls round the vessel, rises along it, gets warm and leaves by a stack. No fan moves it.",
+  "properties": {
+    "how-it-works": {
+      "means": "How it works",
+      "is": "Cold air comes in through four ducts and sinks to the bottom of the pit. There it turns, rises along the outer vessel, gets warm and leaves by the stack. Warm air is lighter than cold: that alone moves it. The lead is in an inner vessel. Its heat has to cross a gap of 15 cm first, mostly as radiation, so the outer vessel is much colder than the lead.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "half-warning": {
+      "means": "Half shut is not half the cooling",
+      "is": "Dampers half shut still take 87 % of the heat. Less air comes, but it stays longer beside the vessel and leaves hotter. Whoever wants to hold back much heat has to shut them nearly all the way.",
+      "known": { "class": "computed", "evidence": "By the law with which the plant simulation calculates.", "made": "agent" }
+    },
+    "both-warning": {
+      "means": "First too weak, then too strong",
+      "is": "For about twelve hours the air takes less than the core still makes, and the lead gets hotter. Then it takes more, and the lead cools, day after day. If the dampers stay open, its coldest part comes to the alarm at 380 °C after four and a half days and begins to freeze after about eight. Freezing lead blocks its own way, so the dampers have to be shut in time.",
+      "known": {
+        "class": "computed",
+        "evidence": "The run on this page, with air of 15 °C. Up to the alarm it was held against the plant simulation; from there to the freezing it goes on alone.",
+        "made": "agent"
+      }
+    },
+    "one-damper-warning": {
+      "means": "One open damper is almost enough",
+      "is": "One open damper does nearly the work of four: about 94 %. So shutting three of them does not save the lead from cooling.",
+      "known": {
+        "class": "computed",
+        "evidence": "Own sum: the ducts take only a small part of the pull; most of it goes into the rings, the opening and the stack.",
+        "made": "agent"
+      }
+    },
+    "heat": {
+      "means": "Heat it takes when the wall of the inner vessel has 420 °C",
+      "is": 0.65,
+      "unit": "MW",
+      "known": {
+        "class": "decided",
+        "evidence": "Own, as the plant simulation: air of 15 °C, dampers open. With the lead itself at 420 °C it is 0.61 MW. Our own estimates run from 0.42 to 1.3; we know of none on a lead-cooled reactor that was built and measured.",
+        "made": "agent",
+        "range": 0.2
+      }
+    },
+    "heat-hot": {
+      "means": "The same at 550 °C",
+      "is": 1.04,
+      "unit": "MW",
+      "known": { "class": "decided", "evidence": "Own, as the plant simulation. With the lead itself at 550 °C it is 0.97 MW.", "made": "agent" }
+    },
+    "heat-half": {
+      "means": "Heat with the dampers half open, against open ones",
+      "is": 87,
+      "unit": "%",
+      "known": { "class": "computed", "evidence": "By the law of the plant simulation, inner vessel at 420 °C.", "made": "agent", "range": 2 }
+    },
+    "heat-shut": {
+      "means": "Heat with the dampers shut",
+      "is": 16,
+      "unit": "%",
+      "known": {
+        "class": "computed",
+        "evidence": "The same: 3 % of the way stays open at their edges. That is why shut dampers do not stop the cooling.",
+        "made": "agent",
+        "range": 3
+      }
+    },
+    "reactor-power": {
+      "means": "Heat of the reactor at full power",
+      "is": 140,
+      "unit": "MW",
+      "known": { "class": "decided", "evidence": "As the plant simulation.", "made": "agent" }
+    },
+    "decay-hour": {
+      "means": "Heat the core still makes an hour after it is shut down",
+      "is": 1.96,
+      "unit": "MW",
+      "known": { "class": "computed", "evidence": "By the law of the plant simulation, after four years at full power.", "made": "agent", "range": 0.2 }
+    },
+    "air-flow": {
+      "means": "Air it moves",
+      "is": 4.97,
+      "unit": "kg/s",
+      "known": { "class": "computed", "evidence": "0.65 MW warms so much air by 130 °C. That is 4 m³ in a second.", "made": "agent" }
+    },
+    "air-rise": {
+      "means": "How much the air is warmed",
+      "is": 130,
+      "unit": "dK",
+      "known": { "class": "decided", "evidence": "Own, as the plant simulation. For another reactor 164 °C are published ([3]).", "made": "agent" }
+    },
+    "pull": {
+      "means": "Pull of the warm air",
+      "is": 136,
+      "unit": "Pa",
+      "known": {
+        "class": "computed",
+        "evidence": "36.4 m between the middle of the heated wall and the top of the stack, air of 145 against 15 °C. Own calculation, not measured.",
+        "made": "agent",
+        "range": 15
+      }
+    },
+    "need": {
+      "means": "What its way takes of that",
+      "is": 110,
+      "unit": "Pa",
+      "known": {
+        "class": "computed",
+        "evidence": "Own sum of nine pieces with usual loss numbers; not measured. So the pull is 1.2 times the need.",
+        "made": "agent",
+        "range": 35
+      }
+    },
+    "need-hot": {
+      "means": "The same with the inner vessel at 550 °C",
+      "is": 164,
+      "unit": "Pa",
+      "known": {
+        "class": "computed",
+        "evidence": "Own sum. The pull is then 167: no reserve. If the losses are higher, a little less heat goes, with hotter air.",
+        "made": "agent",
+        "range": 50
+      }
+    },
+    "blocked-heat": {
+      "means": "Heat with one of the four cold ducts blocked",
+      "is": 99,
+      "unit": "%",
+      "known": {
+        "class": "computed",
+        "evidence": "Own sum: the way for the air is then 0.95 of the full one. With the inner vessel at 550 °C and one duct blocked together it still takes about 1.03 MW.",
+        "made": "agent",
+        "range": 1
+      }
+    },
+    "blocked-way": {
+      "means": "Way that is left for the air with one duct blocked",
+      "is": 0.95,
+      "unit": "1",
+      "known": { "class": "computed", "evidence": "Own sum of the losses.", "made": "agent" }
+    },
+    "three-blocked-way": {
+      "means": "The same with three ducts blocked",
+      "is": 0.72,
+      "unit": "1",
+      "known": { "class": "computed", "evidence": "Own sum of the losses, mean of a short and a long duct left.", "made": "agent" }
+    },
+    "wind-loss": {
+      "means": "Heat that a wind of 27 m/s takes from such a cooling with two inlets",
+      "is": 15,
+      "unit": "%",
+      "known": {
+        "class": "document",
+        "evidence": "[3] With four inlets on four sides hardly any. Read in the abstract only. Here all four look the same way: our weak point.",
+        "made": "agent"
+      }
+    },
+    "leak": {
+      "means": "Way that shut dampers leave open",
+      "is": 3,
+      "unit": "%",
+      "known": { "class": "decided", "evidence": "Own, as the plant simulation.", "made": "agent" }
+    },
+    "outside-air": {
+      "means": "Outside air",
+      "is": 288.15,
+      "unit": "K",
+      "limits": [253.15, 308.15],
+      "known": { "class": "decided", "evidence": "15 °C, as the plant simulation; -20 to 35 °C is the range to allow for.", "made": "agent" }
+    },
+    "wall-drop": {
+      "means": "How much colder than the lead the wall of the inner vessel is, for each megawatt",
+      "is": 23,
+      "unit": "dK",
+      "known": { "class": "computed", "evidence": "Film of lead and 40 mm of steel.", "made": "agent" }
+    },
+    "outer-vessel": {
+      "means": "Wall of the outer vessel, with lead at 420 °C",
+      "is": 530.15,
+      "unit": "K",
+      "known": {
+        "class": "computed",
+        "evidence": "257 °C; with lead at 550 it is 384. Own cautious sum. Both sides of the gap are dark, 0.8 of a black body: bright steel would let less than half the heat across. In all it gives 4 to 7 % less heat than the plant calculates with; the plant stays as it is.",
+        "made": "agent",
+        "range": 30
+      }
+    },
+    "cold-alarm": {
+      "means": "Alarm: coldest lead",
+      "is": 653.15,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "380 °C, as the plant simulation. About 50 above freezing.", "made": "agent" }
+    },
+    "cold-action": { "means": "Act: coldest lead", "is": 623.15, "unit": "K", "known": { "class": "decided", "evidence": "350 °C.", "made": "agent" } },
+    "freezes-at": {
+      "means": "Lead freezes at",
+      "is": 600.15,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "327 °C, where the plant simulation stops; exactly it is 327.5.", "made": "agent" }
+    },
+    "hot-link": {
+      "means": "Lead beside the wall so hot that nobody can hold the dampers shut",
+      "is": 753.15,
+      "unit": "K",
+      "known": {
+        "class": "decided",
+        "evidence": "480 °C for a minute after a shutdown, as the plant simulation: an automatic switch then lets the clutches go, and the springs open the dampers.",
+        "made": "agent"
+      }
+    },
+    "standby": {
+      "means": "Lead is held at, after a shutdown",
+      "is": 673.15,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "400 °C, as the plant simulation.", "made": "agent" }
+    },
+    "wall-temperature": {
+      "means": "Inner vessel at full power",
+      "is": 693.15,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "420 °C, as cold as the lead beside it.", "made": "agent" }
+    },
+    "hot-wall": {
+      "means": "Hottest inner vessel the plant allows for",
+      "is": 823.15,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "550 °C, as hot as the lead that leaves the core.", "made": "agent" }
+    },
+    "concrete-limit": {
+      "means": "Concrete should stay below, for long times",
+      "is": 338.15,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "65 °C: a rule we know, not one we read for this page.", "made": "agent" }
+    },
+    "stack-top": {
+      "means": "Top of the stack above ground",
+      "is": 28,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "LFR-01's reactor building.", "made": "agent", "range": 0.2 }
+    },
+    "stack-inside": {
+      "means": "Stack inside",
+      "is": 1.4,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "Own sum: with 1.2 m the hot case would need more pull than there is.", "made": "agent", "range": 0.02 }
+    },
+    "ring-up": {
+      "means": "Ring in which the air rises",
+      "is": 100,
+      "unit": "mm",
+      "known": { "class": "decided", "evidence": "Our choice. The ribs reach to 20 mm before the baffle.", "made": "agent", "range": 5 }
+    },
+    "ring-down": {
+      "means": "Ring in which it falls",
+      "is": 250,
+      "unit": "mm",
+      "known": { "class": "decided", "evidence": "What is left between the baffle and the pit's wall.", "made": "agent", "range": 10 }
+    },
+    "rib-count": {
+      "means": "Ribs on the vessel",
+      "is": 288,
+      "unit": "count",
+      "known": { "class": "computed", "evidence": "Own sum. We found none published for such a ring.", "made": "agent" }
+    },
+    "ducts": {
+      "means": "Cold ducts, each with inlet and damper",
+      "is": 4,
+      "unit": "count",
+      "known": { "class": "decided", "evidence": "Own. For another reactor four inlets kept the wind harmless ([3]).", "made": "agent" }
+    },
+    "duct-size": {
+      "means": "Cold duct inside, square",
+      "is": 900,
+      "unit": "mm",
+      "known": { "class": "decided", "evidence": "LFR-01's reactor building.", "made": "agent", "range": 10 }
+    },
+    "warm-opening": {
+      "means": "Opening for the warm air in the pit's wall",
+      "is": 0.96,
+      "unit": "m2",
+      "known": {
+        "class": "decided",
+        "evidence": "1.6 m wide, 0.6 m high: low, so that enough concrete is left under the seat of the vessel.",
+        "made": "agent",
+        "range": 0.03
+      }
+    },
+    "damper-time": {
+      "means": "Damper from shut to open, by spring or motor",
+      "is": 60,
+      "unit": "s",
+      "known": { "class": "decided", "evidence": "As the plant simulation.", "made": "agent" }
+    },
+    "hand-time": {
+      "means": "Shut by hand crank, against the spring",
+      "is": 10,
+      "unit": "min",
+      "known": { "class": "decided", "evidence": "As the plant simulation.", "made": "agent" }
+    },
+    "drive-power": { "means": "Motor of one drive", "is": 0.25, "unit": "kW", "known": { "class": "decided", "evidence": "Own.", "made": "agent" } },
+    "half-angle": {
+      "means": "How far the leaf is shut when the control room reads half",
+      "is": 66,
+      "unit": "deg",
+      "known": {
+        "class": "computed",
+        "evidence": "Own sum: a leaf holds back little until it is nearly shut. The reading is the share of the way for the air, not the angle.",
+        "made": "agent",
+        "range": 6
+      }
+    },
+    "drive-mass": {
+      "means": "Drive with its motor",
+      "is": 45,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent", "range": 6 }
+    },
+    "hoist-carries": { "means": "Small chain hoist over the dampers", "is": 100, "unit": "kg", "known": { "class": "decided", "evidence": "Own.", "made": "agent" } },
+    "before-running": {
+      "means": "Before the damper counts as ready again, in this order",
+      "is": [
+        "People, tools and pin away from the leaf",
+        "Drive opens and shuts the leaf in a minute, and the control room reads the same",
+        "Leaf falls open by its spring when the clutch has no power"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "over-before-running": {
+      "means": "Must be over before it counts as ready again, in this order",
+      "is": [
+        "Hoist holds the drive",
+        "Leaf open, held by its spring, and the pin is in",
+        "Breaker of the drive open, locked and tagged",
+        "Damper written out of service in the log"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-power": {
+      "means": "Before the drive gets power again, in this order",
+      "is": ["Bolts of the drive tight, plug locked", "People, tools and pin away from the leaf"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Air cooling of the reactor vessel" },
+    "dampers": { "means": "Dampers: open, half, shut.", "sort": "text", "one of": ["open", "half", "shut"] },
+    "outside": { "means": "Outside air: winter (-20 °C), mild (15 °C), summer (35 °C).", "sort": "text", "one of": ["winter", "mild", "summer"] }
+  },
+  "variables": {
+    "mean": { "means": "Lead, on average", "sort": "number", "unit": "K" },
+    "coldest": { "means": "Coldest lead", "sort": "number", "unit": "K" },
+    "makes": { "means": "Heat the core still makes", "sort": "number", "unit": "kW" },
+    "takes": { "means": "Heat the air takes", "sort": "number", "unit": "kW" },
+    "flow": { "means": "Air", "sort": "number", "unit": "kg/s" },
+    "leaf": { "means": "Leaf of the damper", "sort": "number", "unit": "deg" },
+    "hangs": { "means": "The outer vessel grows", "sort": "number", "unit": "mm" },
+    "hot": { "means": "Hot side of the lead", "sort": "number", "unit": "K" },
+    "comes": { "means": "Air that comes in", "sort": "number", "unit": "K" },
+    "third1": { "means": "Air, a third warmed", "sort": "number", "unit": "K" },
+    "third2": { "means": "Air, two thirds warmed", "sort": "number", "unit": "K" },
+    "leaves": { "means": "Air that leaves", "sort": "number", "unit": "K" },
+    "arrow-in": { "means": "Arrows: in", "sort": "number", "unit": "mm" },
+    "arrow-duct": { "means": "Arrows: duct", "sort": "number", "unit": "mm" },
+    "arrow-down": { "means": "Arrows: down", "sort": "number", "unit": "mm" },
+    "arrow-right": { "means": "Arrows: under, right", "sort": "number", "unit": "mm" },
+    "arrow-left": { "means": "Arrows: under, left", "sort": "number", "unit": "mm" },
+    "arrow-low": { "means": "Arrows: up, low", "sort": "number", "unit": "mm" },
+    "arrow-middle": { "means": "Arrows: up, middle", "sort": "number", "unit": "mm" },
+    "arrow-high": { "means": "Arrows: up, high", "sort": "number", "unit": "mm" },
+    "arrow-out": { "means": "Arrows: to the stack", "sort": "number", "unit": "mm" },
+    "arrow-stack": { "means": "Arrows: stack", "sort": "number", "unit": "mm" }
+  },
+  "contains": {
+    "ribs": { "of": "lead/vessel-air-cooling/ribs" },
+    "baffle": { "of": "lead/vessel-air-cooling/baffle" },
+    "hole-ring": { "of": "lead/vessel-air-cooling/hole-ring" },
+    "concrete-shield": { "of": "lead/vessel-air-cooling/concrete-shield" },
+    "cold-duct": { "of": "lead/vessel-air-cooling/cold-duct" },
+    "inlet": { "of": "lead/vessel-air-cooling/inlet" },
+    "warm-duct": { "of": "lead/vessel-air-cooling/warm-duct" },
+    "stack": { "of": "lead/vessel-air-cooling/stack" },
+    "stack-top": { "of": "lead/vessel-air-cooling/stack-top" },
+    "damper": { "of": "lead/vessel-air-cooling/damper" },
+    "damper-leaf": { "of": "lead/vessel-air-cooling/damper-leaf" },
+    "damper-spring": { "of": "lead/vessel-air-cooling/damper-spring" },
+    "end-switch": { "of": "lead/vessel-air-cooling/end-switch" },
+    "drive-clutch": { "of": "lead/vessel-air-cooling/drive-clutch" },
+    "damper-drive": { "of": "lead/vessel-air-cooling/damper-drive" },
+    "drive-bolts": { "of": "lead/vessel-air-cooling/drive-bolts" },
+    "drive-plug": { "of": "lead/vessel-air-cooling/drive-plug" }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "form": "definition/1",
+  "name": "pwr/emergency-diesel-generator/rest-of-engine",
+  "means": "The tray between the two rows holds the camshaft, which moves the valves and the injection pumps. Its hollow foot in the V is the receiver of the charge air ([2] p. 5: the receiver for the charge air is in the V of the block); each head takes its air from it through a short branch. Gears drive it at the generator end, and the oil and water pumps at the free end. Nine caps hold the crankshaft up in the block.",
+  "of": "machine/machine-part",
+  "properties": {
+    "mass": {
+      "means": "Mass",
+      "is": 1906,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "Tray with camshaft 424, its drive 680, drive of the pumps 460, nine caps of 38: all from [3] annex 7, the railway engine of 16 cylinders.",
+        "made": "agent",
+        "range": 200
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Rest of the engine: tray with camshaft and charge air receiver, gear drives, bearing caps" }
+  }
+}

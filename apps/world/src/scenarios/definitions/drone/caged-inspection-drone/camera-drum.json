@@ -1,0 +1,53 @@
+{
+  "form": "definition/1",
+  "name": "drone/caged-inspection-drone/camera-drum",
+  "means": "Tilts from straight down to straight up and holds three eyes: the film camera, a coarse warmth camera that shows hot spots but no cracks, and a small laser for the distance.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Light grey plastic, coated glass",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weights with and without the scanner.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 0.11,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weights with and without the scanner.",
+        "made": "agent",
+        "range": 0.04
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 840,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "0.11 kg over the 0.13 l its closed shape holds as drawn.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weights with and without the scanner.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Glass clean: one thumb print spoils the whole job.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weights with and without the scanner.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Camera drum" } }
+}

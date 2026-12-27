@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "pwr/turbine-driven-feedwater-pump/oil-cooler",
+  "means": "Cools the oil with a little of the pump's own water. So the machine needs no other pump, and no mains power, for its cooling. Other plants use service water.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel shell, copper alloy tubes",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Oil cooler" } }
+}

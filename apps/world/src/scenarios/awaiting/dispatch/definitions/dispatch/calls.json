@@ -1,0 +1,6 @@
+{
+  "form": "definition/1",
+  "name": "dispatch/calls",
+  "means": "Where calls come in.",
+  "takes": ["dispatch/call"]
+}

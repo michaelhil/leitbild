@@ -1,0 +1,36 @@
+{
+  "form": "definition/1",
+  "name": "harbour/ferry-quay-barrier/limit-switches",
+  "means": "Four switches at two cams on the shaft: arm up and arm down, each once for the main and once for the emergency control. The lower one ends the bridge's floating position; the upper one starts the pump that relieves the bridge.",
+  "of": "machine/machine-part",
+  "properties": {
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Motor's supply off and locked", "Lever blocked", "The bridge's control told: without the lower switch it no longer knows that the arm is down"],
+      "known": { "class": "assumed", "evidence": "Ours, for looking at how it is built, not an order of work.", "made": "agent" }
+    },
+    "material": {
+      "means": "Material",
+      "is": "Switches in a plastic case",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 2, "unit": "kg", "known": { "class": "assumed", "evidence": "Ours: four switches in one case.", "made": "agent", "range": 0.6 } },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 2940,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "2 kg over the 0.68 l its case holds as drawn.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["door"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Limit switches" } }
+}

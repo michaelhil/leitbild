@@ -1,0 +1,30 @@
+{
+  "form": "definition/1",
+  "name": "pwr/service-water-strainer-cover/shaft-seal",
+  "means": "Four-lipped rubber rings round the shaft where it leaves the dome. Can be changed with the cover in place, once the gear is off.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Rubber rings and a bush in a metal housing",
+      "known": { "class": "document", "evidence": "[2] p. 11 and 14.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 3,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent", "range": 1.5 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["drive"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Shaft seal" } }
+}

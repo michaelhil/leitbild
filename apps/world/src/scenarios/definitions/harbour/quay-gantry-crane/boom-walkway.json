@@ -1,0 +1,44 @@
+{
+  "form": "definition/1",
+  "name": "harbour/quay-gantry-crane/boom-walkway",
+  "means": "Along the boom to its tip, for upkeep with the boom down.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel, open grating",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 2400,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent",
+        "range": 800
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1330,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "2400 kg over the 1809 l its closed shapes hold: the grating is drawn full.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Boom walkway" } }
+}

@@ -1,0 +1,15 @@
+{
+  "form": "definition/1",
+  "name": "harbour/container-feeder-ship/hull-under",
+  "means": "What floats the ship: it pushes 13,300 t of water aside. The bulb at the bow makes a wave that cancels part of the bow wave; the skeg under the stern carries the shaft and the stern thruster's tunnel. It lies 7.33 m deep, so the ship keeps to the dredged channel.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel", "known": { "class": "assumed", "evidence": "Own judgement, where no source is named.", "made": "agent" } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own judgement, where no source is named.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Hull under water" } }
+}

@@ -1,0 +1,54 @@
+{
+  "form": "definition/1",
+  "name": "drone/caged-inspection-drone/motor",
+  "means": "Turns one propeller, in the middle of its ring. It can turn backwards in an instant, which rights the machine after a bump. Changed after 50 hours.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Black aluminium, copper windings",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weights with and without the scanner.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 0.04,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weights with and without the scanner.",
+        "made": "agent",
+        "range": 0.01
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 8400,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "0.04 kg over the 4.7 ml of foot, windings and spoked bell as drawn: between steel and copper.", "made": "agent" }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 4,
+      "unit": "count",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weights with and without the scanner.",
+        "made": "agent"
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weights with and without the scanner.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Motor" } }
+}

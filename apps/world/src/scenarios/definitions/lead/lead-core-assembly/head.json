@@ -1,0 +1,20 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-core-assembly/head",
+  "means": "The hot lead leaves through its middle. The lip inside is what the gripper takes hold of. The fingers of the plug press on its rim.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Alumina-forming steel: our choice",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 10, "unit": "kg", "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent" } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Head" } }
+}

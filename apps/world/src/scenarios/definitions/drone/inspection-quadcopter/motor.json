@@ -1,0 +1,54 @@
+{
+  "form": "definition/1",
+  "name": "drone/inspection-quadcopter/motor",
+  "means": "Turns one propeller. The outer bell turns with it, the windings stand still inside. The front ones stand on their arms, the rear ones hang below.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Black aluminium bell, copper windings, steel shaft",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weight without batteries.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 0.16,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weight without batteries.",
+        "made": "agent",
+        "range": 0.05
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 3340,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "0.16 kg over the 0.048 l of foot, windings and spoked bell as drawn.", "made": "agent" }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 4,
+      "unit": "count",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weight without batteries.",
+        "made": "agent"
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weight without batteries.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Motor" } }
+}

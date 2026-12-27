@@ -1,0 +1,44 @@
+{
+  "form": "definition/1",
+  "name": "harbour/open-motor-boat/light-mast",
+  "means": "Carries the white lamp over people's heads, at the port quarter. It is pulled out of its socket by day and under a bridge.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Aluminium tube",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 1.5,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent",
+        "range": 0.5
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 2270,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "1.5 kg over the 0.66 l its closed shapes hold: the tube is drawn solid.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Light mast" } }
+}

@@ -1,0 +1,43 @@
+{
+  "form": "definition/1",
+  "name": "emergency/emergency-fire-engine/blue-light-bar",
+  "means": "Flashes to all sides: asks others to give way on an emergency run and warns others at the scene. Smaller blue lights sit in front, on the sides and at the back.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Plastic",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "mass": { "means": "Mass", "is": 20, "unit": "kg", "known": { "class": "assumed", "evidence": "With its feet.", "made": "agent", "range": 5 } },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 299,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "20 kg over the 67 l its lamps hold: hollow, drawn solid.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "All lights tried.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Blue light bar" } }
+}

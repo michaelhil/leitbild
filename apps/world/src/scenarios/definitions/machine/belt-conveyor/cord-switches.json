@@ -1,0 +1,15 @@
+{
+  "form": "definition/1",
+  "name": "machine/belt-conveyor/cord-switches",
+  "means": "Cut the motor's current when the cord is pulled or goes slack, and stay off until someone resets them there.",
+  "of": "machine/machine-part",
+  "properties": {
+    "count": {
+      "means": "How many there are",
+      "is": 4,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Cord switches" } }
+}

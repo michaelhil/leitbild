@@ -1,0 +1,30 @@
+{
+  "form": "definition/1",
+  "name": "pwr/main-steam-isolation-valve/cylinder",
+  "means": "Holds the gas above the piston and the oil below it. The gas needs no pump, no wire and no air to do its work: that is why it is there.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Carbon steel, bore plated with chrome",
+      "known": { "class": "document", "evidence": "[5] As the brochure says of such actuators.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 2900,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent", "range": 600 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["dump-valve-a", "dump-valve-b", "piston", "oil-unit"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Cylinder" } }
+}

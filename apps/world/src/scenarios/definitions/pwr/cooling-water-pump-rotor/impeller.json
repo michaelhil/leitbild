@@ -1,0 +1,42 @@
+{
+  "form": "definition/1",
+  "name": "pwr/cooling-water-pump-rotor/impeller",
+  "means": "One wheel with an inlet on each side and one outlet round its rim. It slides on a key; sleeves hold it in the middle.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Tin bronze", "known": { "class": "document", "evidence": "[1] p. 8: G-CuSn10.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 75,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "From the published inertia of the full wheel ([1] p. 10), summed up over hub, walls and blades, cut down to 570 mm.",
+        "made": "agent",
+        "range": 15
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 8700,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["free-sleeve", "free-wear-ring", "drive-wear-ring"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-refitting": {
+      "means": "Before it goes back",
+      "is": ["Blades point the right way round"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Impeller" } }
+}

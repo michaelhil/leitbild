@@ -1,0 +1,54 @@
+{
+  "form": "definition/1",
+  "name": "drone/scout-ground-vehicle/track-belt",
+  "means": "A rubber belt with lugs outside and teeth inside. When one runs off its wheels the scout stays where it is.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Rubber with steel cord",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give 320 kg.",
+        "made": "agent"
+      }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 2,
+      "unit": "count",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give 320 kg.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 14,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give 320 kg.",
+        "made": "agent",
+        "range": 3
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1950,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "14 kg over the 7.2 l its closed shape holds as drawn.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give 320 kg.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Track" } }
+}

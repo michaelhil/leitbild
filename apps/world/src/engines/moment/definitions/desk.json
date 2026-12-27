@@ -1,0 +1,6 @@
+{
+  "form": "definition/1",
+  "name": "tools/desk",
+  "means": "The role an engine requests from. From it the scenario it is in is seen, requested of and changed.",
+  "role": { "for": ["engine"], "sees": ["."], "requests": ["."], "changes": ["."] }
+}

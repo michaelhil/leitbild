@@ -1,0 +1,41 @@
+{
+  "form": "definition/1",
+  "name": "pwr/reactor-coolant-pump/small-pipes",
+  "means": "Bring the injected and the cooling water, and lead the leak-off away.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Stainless steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 4,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Two for the cooling water, one for the injected water, one for the leak-off, as drawn here.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 30,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "Own judgement, with the valve or the flanges on it.", "made": "agent", "range": 15 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["spool-piece"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Injected and cooling water shut off and drained", "Shaft on its backseat"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Small pipes to the seals" } }
+}

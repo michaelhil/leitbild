@@ -1,0 +1,46 @@
+{
+  "form": "definition/1",
+  "name": "drone/inspection-quadcopter/camera-head",
+  "means": "Looks: wide, near and by warmth, with a laser that measures distance. Three motors hold it still while the machine leans and shakes, and turn it where the pilot wants.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Dark painted metal and plastic, coated glass",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weight without batteries.",
+        "made": "agent"
+      }
+    },
+    "mass": { "means": "Mass", "is": 0.92, "unit": "kg", "known": { "class": "document", "evidence": "[3] 920 g, 170 by 145 by 165 mm.", "made": "agent" } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weight without batteries.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Glass clean, ring locked, turns freely when switched off.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weight without batteries.",
+        "made": "agent"
+      }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["On the ground, motors stopped, blades still", "Switched off", "Head held in one hand before the button is pressed"],
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weight without batteries.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Camera head" } }
+}

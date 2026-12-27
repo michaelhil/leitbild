@@ -1,0 +1,21 @@
+{
+  "form": "definition/1",
+  "name": "pwr/safety-injection-accumulator/floor",
+  "means": "Part of the building.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Concrete", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 2400,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent", "range": 100 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Floor" } }
+}

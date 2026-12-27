@@ -1,0 +1,50 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-coolant-pump/column",
+  "means": "Everything hangs on it. Its head closes the opening in the lid and rests there by its weight. Below, it is a wide tube round the shaft: lead comes in through a window on the side of the steam generator and goes down to the wheel. Four holes above the lead let the argon in, so that the gas is the same inside and outside.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Stainless steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 1070,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent", "range": 90 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["head-bolts"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "leaves-open": {
+      "means": "Leaves an opening when it is out",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": [
+        "All eight pumps switched off, and the air cooling carries the heat",
+        "Breaker of the motor open, locked and tagged",
+        "Flask tight on the lid, filled with argon",
+        "Pump hangs free, and its weight in the lead is as calculated"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-refitting": {
+      "means": "Before it goes back",
+      "is": ["Seat in the lid clean, no frozen lead on it", "New pump as warm as the lead, read at three heights"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Column with the head of the pump" } }
+}

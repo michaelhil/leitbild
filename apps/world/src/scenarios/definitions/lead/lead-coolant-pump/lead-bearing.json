@@ -1,0 +1,26 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-coolant-pump/lead-bearing",
+  "means": "Holds the lower end of the shaft in the middle. There is no oil down here: the shaft swims on a film of the lead itself, which the pump presses into it. Below 15 % of full speed the film is too thin.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Silicon carbide: our choice. In lead of 550 to 600 °C one such ceramic stayed whole while most steels were attacked ([4])",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 2.8,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent", "range": 0.6 }
+    },
+    "density": { "means": "Density of what it is made of", "is": 3100, "unit": "kg/m3", "known": { "class": "assumed", "evidence": "Silicon carbide.", "made": "agent" } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Bearing in the lead, fixed ring" } }
+}

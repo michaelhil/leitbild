@@ -1,0 +1,44 @@
+{
+  "form": "definition/1",
+  "name": "harbour/open-motor-boat/bathing-ladder",
+  "means": "Telescopic. It lies pushed together on the port platform, is swung over its edge and drawn out under the water. It is also how somebody who fell in comes back on board: it must be reachable from the water. Drawn stowed, as long as it is pushed together.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Stainless steel tube",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 5,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent",
+        "range": 2
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 7120,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "5 kg over the 0.70 l its closed shapes hold: the tubes are drawn solid.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Bathing ladder" } }
+}

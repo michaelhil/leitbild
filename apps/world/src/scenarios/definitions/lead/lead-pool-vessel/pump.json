@@ -1,0 +1,22 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-pool-vessel/pump",
+  "means": "Draws the cooled lead from the steam generator beside it and presses it down into the cold pool. The motor and the flywheel stand on the lid. Coarse here; it has a page of its own.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } },
+    "mass": { "means": "Mass", "is": 3530, "unit": "kg", "known": { "class": "computed", "evidence": "From its own page.", "made": "agent", "range": 710 } },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 5280,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Drawn coarse: 3.5 t on its own page.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Lead pump" } }
+}

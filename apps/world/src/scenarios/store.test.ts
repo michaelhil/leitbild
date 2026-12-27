@@ -1,0 +1,109 @@
+import { afterAll, expect, test } from 'bun:test'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { type Definition, startSession } from '@leitbild/scenario'
+import { definitionsOnDisk } from './store.ts'
+
+const root = await mkdtemp(join(tmpdir(), 'definitions-'))
+afterAll(() => rm(root, { recursive: true, force: true }))
+let count = 0
+/** A folder of people's with these files, and an empty data folder. */
+const folders = async (files: Record<string, unknown>) => {
+  const people = join(root, `${++count}`, 'people'), data = join(root, `${count}`, 'data')
+  const writeAll = async (said: Record<string, unknown>) => {
+    for (const [name, x] of Object.entries(said)) {
+      const file = join(people, name.includes('.') ? name : `${name}.json`)
+      await mkdir(dirname(file), { recursive: true })
+      await writeFile(file, typeof x === 'string' ? x : JSON.stringify(x))
+    }
+  }
+  await writeAll(files)
+  return { writeAll, open: () => definitionsOnDisk(data, [people]) }
+}
+const pump = (means = 'A pump.'): Definition => ({ form: 'definition/1', name: 'pwr/pump', means })
+const unit: Definition = { form: 'definition/1', name: 'pwr/unit', means: 'A unit with a pump.', contains: { a: { of: 'pwr/pump' } } }
+const keptBy = (name: string, of: string): Definition => ({ form: 'definition/1', name, means: 'What was kept.', kept: true, of })
+
+test('a definition is read by its name, from the place that is its name or the end of it', async () => {
+  const { open } = await folders({ 'definitions/pwr/pump': pump(), 'waiting/definitions/unit': unit, 'one.toml': 'form = "definition/1"\nname = "one"\nmeans = "One, written as TOML."' })
+  const store = await open()
+  expect(await store.read('pwr/pump')).toEqual({ ...pump(), name: 'pwr/pump#1' })
+  expect((await store.read('pwr/pump#1'))?.means).toBe('A pump.')
+  expect(await store.read('pwr/pump#2')).toBeUndefined()
+  expect(await store.read('pwr/valve')).toBeUndefined()
+  expect(store.names('')).toEqual(['one#1', 'pwr/pump#1', 'pwr/unit#1'])
+  expect(store.names('pwr')).toEqual(['pwr/pump#1', 'pwr/unit#1'])
+  expect(store.find('pwr/pump')).toBe('pwr/pump#1')
+})
+
+test('every fault of the files is told at once, each with its file', async () => {
+  const { open } = await folders({ 'pwr/pump': { form: 'definition/1', name: 'pwr/pump' }, 'pwr/valve': pump(), 'agent/one/x': keptBy('agent/one/x', 'pwr/pump'), broken: '{' })
+  const why = await open().then(() => '', (failure: Error) => failure.message)
+  expect(why).toContain('"means" is needed')
+  expect(why).toContain('it says it is pwr/pump, and lies at pwr/valve')
+  expect(why).toContain('lies under no "session" and no "agent"')
+  expect(why.split('\n')).toHaveLength(5)
+})
+
+test('a file that is written again gets the next number, and so does what contains it', async () => {
+  const { open, writeAll } = await folders({ 'pwr/pump': pump(), 'pwr/unit': unit })
+  await open()
+  expect((await open()).names('')).toEqual(['pwr/pump#1', 'pwr/unit#1'])
+  await writeAll({ 'pwr/pump': pump('A pump, said better.') })
+  expect((await open()).names('')).toEqual(['pwr/pump#2', 'pwr/unit#2'])
+})
+
+test('what was kept starts as it was kept, though people have changed their files since', async () => {
+  const { open, writeAll } = await folders({ 'pwr/pump': pump(), 'pwr/unit': unit })
+  expect(await (await open()).write(keptBy('agent/one/monday', 'pwr/unit#1'))).toBe('agent/one/monday#1')
+  await writeAll({ 'pwr/pump': pump('Another pump.') })
+  const store = await open(), held = await store.read((await store.read('agent/one/monday'))!.of!)
+  expect(held?.contains).toEqual({ a: { of: 'pwr/pump#1' } })
+  expect((await store.read('pwr/pump#1'))?.means).toBe('A pump.')
+  expect((await store.read('pwr/pump'))?.means).toBe('Another pump.')
+  expect(store.find('pwr/pump#1')).toBeUndefined()
+  await store.clear(0)
+  expect(await store.read('pwr/pump#1')).toBeDefined()
+  await store.takeAway('agent/one/monday')
+  await store.clear(3600)
+  expect(await store.read('pwr/pump#1')).toBeDefined()
+  await store.clear(0)
+  expect(await store.read('pwr/pump#1')).toBeUndefined()
+})
+
+test('what is kept gets its numbers, and a number is never given twice', async () => {
+  const { open } = await folders({ 'pwr/pump': pump() })
+  let store = await open()
+  expect(await Promise.all([1, 2, 3].map(() => store.write(keptBy('agent/one/monday', 'pwr/pump#1'))))).toEqual(['agent/one/monday#1', 'agent/one/monday#2', 'agent/one/monday#3'])
+  await store.takeAway('agent/one/monday#3')
+  expect(store.find('agent/one/monday')).toBe('agent/one/monday#2')
+  expect(store.names('agent', true)).toEqual(['agent/one/monday#1', 'agent/one/monday#2'])
+  expect((await store.read('agent/one/monday#3'))?.kept).toBe(true)
+  store = await open()
+  expect(await store.write(keptBy('agent/one/monday', 'pwr/pump#1'))).toBe('agent/one/monday#4')
+  await store.takeAway('agent/one')
+  expect(store.names('agent')).toEqual([])
+  expect(await (await open()).write(keptBy('agent/one/monday', 'pwr/pump#1'))).toBe('agent/one/monday#5')
+})
+
+test('a session that ends leaves nothing, and what people wrote is not written or taken away', async () => {
+  const { open } = await folders({ 'pwr/pump': pump() })
+  const store = await open()
+  await store.write(keptBy('session/s1', 'pwr/pump#1'))
+  expect(await store.write(keptBy('session/s1', 'pwr/pump#1'))).toBe('session/s1#2')
+  await store.write(keptBy('session/s1/before', 'pwr/pump#1'))
+  expect(store.names('session', true)).toEqual(['session/s1#2', 'session/s1/before#1'])
+  expect(Date.now() - await store.writtenAt('session/s1#2')).toBeLessThan(60_000)
+  await store.takeAway('session/s1')
+  expect((await open()).names('session')).toEqual([])
+  expect(await store.read('session/s1/before#1')).toBeUndefined()
+  expect(async () => await store.write(pump())).toThrow('people write it')
+  expect(async () => await store.takeAway('pwr/pump')).toThrow('no definition that a session or an agent kept')
+})
+
+test('a session starts on the store', async () => {
+  const { open } = await folders({ 'pwr/pump': pump(), 'pwr/unit': unit })
+  const { answer } = await startSession({ definitions: await open(), name: 's1', by: 'person one', scenario: 'pwr/unit' })
+  expect(answer).toMatchObject({ done: true, seen: { of: 'pwr/unit#1' } })
+})

@@ -1,0 +1,32 @@
+{
+  "form": "definition/1",
+  "name": "pwr/battery-cell/negative-plates",
+  "means": "Spongy lead that turns into lead sulphate. One stands at each end of the stack.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Lead-calcium grid with spongy lead",
+      "known": { "class": "document", "evidence": "[2] p. 2 gives lead calcium.", "made": "agent" }
+    },
+    "count": { "means": "How many there are", "is": 11, "unit": "count", "known": { "class": "computed", "evidence": "As the positive plates.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 3.57,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "381 x 317.5 x 5.59 mm ([2] p. 2) at 5,280 kg/m3, as the positive plates.", "made": "agent", "range": 0.6 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 5280,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Negative plates" } }
+}

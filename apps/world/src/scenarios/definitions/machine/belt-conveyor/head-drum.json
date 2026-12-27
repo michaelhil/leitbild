@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "machine/belt-conveyor/head-drum",
+  "means": "Drives the belt. Rubber on it gives grip; water or too loose a belt makes it slip.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel, rubber",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Head drum" } }
+}

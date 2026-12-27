@@ -1,0 +1,189 @@
+{
+  "form": "definition/1",
+  "name": "harbour/charging-tower",
+  "means": "Charges a battery ferry at its berth, in the minutes while cars drive off and on. When the ferry lies still the gate opens, the arm slides out and puts the plug into a socket behind a hatch in the ship's side, by itself; before the ferry leaves, it draws back.",
+  "properties": {
+    "make": {
+      "means": "Make",
+      "is": "Grovberg",
+      "known": { "class": "decided", "evidence": "A fictional make and model that stands in for the real ones.", "made": "agent" }
+    },
+    "model": {
+      "means": "Model",
+      "is": "LADE 7",
+      "known": {
+        "class": "decided",
+        "evidence": "LADE is Norwegian for charging; 7 is the power it gives this ferry, in megawatts. A fictional make and model that stands in for the real ones.",
+        "made": "agent"
+      }
+    },
+    "drawn": {
+      "means": "What is drawn",
+      "is": "The house with its roof, doors, platform and gate, the mast, the carriage, the arm and the plug. The arm slides out and in at one height. That it also rides up and down with the tide, and gives a little to either side, is stated and not drawn. The transformers and switches stand in a building of their own on land and are not part of it.",
+      "known": { "class": "decided", "evidence": "The scope of the component.", "made": "agent" }
+    },
+    "power": {
+      "means": "Power it gives this ferry",
+      "is": 7.2,
+      "unit": "MW",
+      "known": { "class": "decided", "evidence": "What the ferry of this library takes at the quay. The type can give more, see its greatest power.", "made": "agent" }
+    },
+    "connect-time": {
+      "means": "Time to connect",
+      "is": 10,
+      "unit": "s",
+      "limits": [7, 15],
+      "known": { "class": "document", "evidence": "[2] Under 10 s. Older slides give 7 s for one tower and 15 s as the most [1].", "made": "agent" }
+    },
+    "height": {
+      "means": "House, highest edge of the roof's underside over the quay",
+      "is": 11,
+      "unit": "m",
+      "known": {
+        "class": "assumed",
+        "evidence": "Between a tower scaled from a photograph, 9.5 to 10 m [5], and an arm stated as about 12 m over its pier [3]. It leaves room over the plug's highest place.",
+        "made": "agent",
+        "range": 1
+      }
+    },
+    "depth": {
+      "means": "House, from the ship's side to the back",
+      "is": 3.4,
+      "unit": "m",
+      "known": {
+        "class": "assumed",
+        "evidence": "Scaled from a photograph against a railing taken as 1.1 m high [5]. A small house that a map shows on the quay's edge where one real berth would have its tower is 3.2 m deep [7].",
+        "made": "agent",
+        "range": 0.35
+      }
+    },
+    "width": {
+      "means": "House, along the quay",
+      "is": 3,
+      "unit": "m",
+      "known": {
+        "class": "assumed",
+        "evidence": "By eye from a photograph taken from the ship [6], where the opening takes about half the front. The mapped house is 3.0 m along the quay [7]; that it is the tower is our guess.",
+        "made": "agent",
+        "range": 0.6
+      }
+    },
+    "rated-voltage": {
+      "means": "Highest voltage, three phases",
+      "is": 15,
+      "unit": "kV",
+      "known": { "class": "document", "evidence": "[2] The type is also made for 1,000 V. Older slides say up to 12 kV [1].", "made": "agent" }
+    },
+    "rated-current": {
+      "means": "Highest current at that voltage, all the time",
+      "is": 900,
+      "unit": "A",
+      "known": { "class": "document", "evidence": "[2] 3,000 A at 1,000 V.", "made": "agent" }
+    },
+    "greatest-power": { "means": "Greatest power of the type", "is": 23, "unit": "MW", "known": { "class": "document", "evidence": "[2] At 15 kV.", "made": "agent" } },
+    "current": {
+      "means": "Current while this ferry charges, at 15 kV",
+      "is": 277,
+      "unit": "A",
+      "known": { "class": "computed", "evidence": "7.2 MW in three phases.", "made": "agent", "range": 1 }
+    },
+    "energy": {
+      "means": "Energy given in a call of 10 minutes",
+      "is": 1200,
+      "unit": "kWh",
+      "known": { "class": "computed", "evidence": "7.2 MW for 10 minutes; the ferry is connected for 10 to 13.", "made": "agent" }
+    },
+    "cycles": { "means": "Connections in a year", "is": 20000, "unit": "count", "known": { "class": "document", "evidence": "[1] That is 55 a day.", "made": "agent" } },
+    "arm-reach": {
+      "means": "Plug beyond the tower's front, at most",
+      "is": 1.8,
+      "unit": "m",
+      "known": {
+        "class": "assumed",
+        "evidence": "Ours. The older slides give 1.8 m as the most between tower and vessel [1], the newer sheet 1.6 m of travel towards the ship [2].",
+        "made": "agent",
+        "range": 0.2
+      }
+    },
+    "arm-stroke": {
+      "means": "Way of the arm, from in to out",
+      "is": 2.45,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Ours: the reach and the 0.65 m that the plug waits behind the front.", "made": "agent", "range": 0.1 }
+    },
+    "plug-rest": {
+      "means": "Plug's tip behind the front, the arm in",
+      "is": 0.65,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Ours: room for the gate.", "made": "agent", "range": 0.05 }
+    },
+    "travel-up": {
+      "means": "Way of the plug up and down, for tide and loading",
+      "is": 5,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] 5,000 mm; about 5 m [1]. Not drawn: the arm stands at one height.", "made": "agent" }
+    },
+    "travel-aside": {
+      "means": "Way of the plug to either side along the quay",
+      "is": 0.3,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] 300 mm to either side; 0.4 m in all in older slides [1]. Not drawn.", "made": "agent" }
+    },
+    "arm-height": {
+      "means": "Middle of the arm over the quay",
+      "is": 5.8,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "The middle of the ferry's hatch, 8.0 m over the water, less the quay's 2.2 m over mean sea level. It fits a ferry at mean sea level; the hatch is 2.4 m high and the plug 0.6 m, so the plug still meets it 0.9 m up or down.",
+        "made": "agent",
+        "range": 0.5
+      }
+    },
+    "fender-gap": {
+      "means": "From the fenders' face to the tower's front",
+      "is": 1.2,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "The berth of this library.", "made": "agent", "range": 0.1 }
+    },
+    "opening-height": {
+      "means": "Opening of the gate, high",
+      "is": 5.6,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Ours: the plug's way up and down, and its own height.", "made": "agent", "range": 0.5 }
+    },
+    "lamp": {
+      "means": "Lamps",
+      "is": "Steady green while current flows; dark otherwise.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Ours. The maker's picture of a newer tower shows an upright strip of light on its side [2]; what it tells is not stated.",
+        "made": "agent"
+      }
+    },
+    "mass": { "means": "Mass", "sort": "number", "unit": "kg" },
+    "wind-limit": { "means": "Wind in which it may still connect", "sort": "number", "unit": "m/s" }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Charging tower" } },
+  "contains": {
+    "base-frame": { "of": "harbour/charging-tower/base-frame" },
+    "housing": { "of": "harbour/charging-tower/housing" },
+    "roof": { "of": "harbour/charging-tower/roof" },
+    "service-doors": { "of": "harbour/charging-tower/service-doors" },
+    "service-platform": { "of": "harbour/charging-tower/service-platform" },
+    "sensor-pole": { "of": "harbour/charging-tower/sensor-pole" },
+    "mast": { "of": "harbour/charging-tower/mast" },
+    "carriage": { "of": "harbour/charging-tower/carriage" },
+    "supply-cables": { "of": "harbour/charging-tower/supply-cables" },
+    "arm-middle": { "of": "harbour/charging-tower/arm-middle" },
+    "arm": { "of": "harbour/charging-tower/arm" },
+    "plug": { "of": "harbour/charging-tower/plug" },
+    "gate-guides": { "of": "harbour/charging-tower/gate-guides" },
+    "gate-upper": { "of": "harbour/charging-tower/gate-leaf", "parameters": { "label": "Gate, upper leaf" } },
+    "gate-middle": { "of": "harbour/charging-tower/gate-leaf", "parameters": { "label": "Gate, middle leaf" } },
+    "gate-lower": { "of": "harbour/charging-tower/gate-leaf", "parameters": { "label": "Gate, lower leaf" } },
+    "position-sensors": { "of": "harbour/charging-tower/position-sensors" },
+    "lamp-channels": { "of": "harbour/charging-tower/lamp-channels" },
+    "charging-lamps": { "of": "harbour/charging-tower/charging-lamps" }
+  }
+}

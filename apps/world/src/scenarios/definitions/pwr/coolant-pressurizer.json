@@ -1,0 +1,367 @@
+{
+  "form": "definition/1",
+  "name": "pwr/coolant-pressurizer",
+  "means": "Holds the pressure of the reactor's water. It is as tall as a house of five storeys. The water goes round through the reactor and the steam generators in pipes called loops, and does not boil there. In this vessel it does: heaters make steam and the pressure rises, a spray of cooler water makes steam into water again and it falls. This one is for a pressurized water reactor with four loops and 3,400 MW of heat, which has one.",
+  "properties": {
+    "level-warning": {
+      "means": "What its level does not say",
+      "is": "The level shows how much water stands in this vessel, and nothing sure about the water in the reactor. When steam escapes from the top, water is pushed up into the vessel from below: the level can rise while the reactor loses its water. So it was in the accident of 1979, where a relief valve stayed open for over two hours and the crew, seeing a full vessel, cut back the water that was cooling the reactor [6].",
+      "known": {
+        "class": "document",
+        "evidence": "[6] The accident; that steam leaving at the top lets the level rise is plain physics, and the run here shows it.",
+        "made": "agent"
+      }
+    },
+    "volume": {
+      "means": "Room inside",
+      "is": 51,
+      "unit": "m3",
+      "known": { "class": "document", "evidence": "[1] 1,800 cubic feet; the plant simulation's pressurizer has the same.", "made": "agent", "range": 0.5 }
+    },
+    "inside-diameter": { "means": "Width inside", "is": 2.134, "unit": "m", "known": { "class": "document", "evidence": "[1] 84 inches.", "made": "agent", "range": 0.01 } },
+    "height": {
+      "means": "Height, from the foot of its skirt to the top nozzle",
+      "is": 16.1,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[3] 52 feet 9 inches overall, for a vessel of this volume.", "made": "agent", "range": 0.3 }
+    },
+    "cylinder-length": {
+      "means": "Length of the straight part, inside",
+      "is": 12.83,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "What the room inside leaves between two half balls of the stated width.", "made": "agent", "range": 0.15 }
+    },
+    "wall-thickness": {
+      "means": "Wall of the straight part",
+      "is": 102,
+      "unit": "mm",
+      "known": { "class": "computed", "evidence": "Half the difference of two published widths, 92 inches outside [3] and 84 inside [1].", "made": "agent", "range": 6 }
+    },
+    "mass": {
+      "means": "Mass, empty, with heaters, without valves and pipes",
+      "is": 88.7,
+      "unit": "t",
+      "known": { "class": "document", "evidence": "[3] 195,500 pounds. The parts listed here add up to about that.", "made": "agent", "range": 5 }
+    },
+    "operating-pressure": {
+      "means": "Pressure in service, absolute",
+      "is": 15.5,
+      "unit": "MPa",
+      "known": { "class": "document", "evidence": "[3] 2,250 psi, absolute; the plant simulation holds the same.", "made": "agent", "range": 0.1 }
+    },
+    "operating-temperature": {
+      "means": "Temperature of water and steam in service",
+      "is": 618,
+      "unit": "K",
+      "known": {
+        "class": "computed",
+        "evidence": "345 °C: water boils there at 15.5 MPa. The water in the loops is some 20 to 55 K cooler and does not boil.",
+        "made": "agent",
+        "range": 1
+      }
+    },
+    "design-pressure": {
+      "means": "Design pressure, gauge",
+      "is": 17.13,
+      "unit": "MPa(g)",
+      "known": { "class": "document", "evidence": "[1] 2,485 psi, gauge.", "made": "agent", "range": 0.1 }
+    },
+    "heat-loss": {
+      "means": "Heat it loses to the room",
+      "is": 150,
+      "unit": "kW",
+      "limits": [80, 215],
+      "known": {
+        "class": "assumed",
+        "evidence": "One plant measured 183 kW where its papers had said 83, and another reckons with 213 at most. Neither was read in the document itself: both are known only from a line of it in a search result. Some heaters stay on all the time to make up for it. The plant simulation loses none.",
+        "made": "agent"
+      }
+    },
+    "level": {
+      "means": "Level at full power",
+      "is": 55,
+      "unit": "%",
+      "limits": [25, 60],
+      "known": {
+        "class": "decided",
+        "evidence": "As the plant simulation's pressurizer, which counts the share of the room inside; published: 60 % of the room is water at full power [1].",
+        "made": "agent"
+      }
+    },
+    "level-zero-power": {
+      "means": "Level with the reactor shut down and hot",
+      "is": 25,
+      "unit": "%",
+      "known": {
+        "class": "document",
+        "evidence": "[1] The set point then; the plant simulation has the same. In between it rises with the temperature of the loops, whose water takes more room as it warms.",
+        "made": "agent",
+        "range": 1
+      }
+    },
+    "level-heaters-off": {
+      "means": "Level at which the heaters are cut off",
+      "is": 17,
+      "unit": "%",
+      "known": {
+        "class": "decided",
+        "evidence": "As the plant simulation's pressurizer. The tops of the heaters drawn here lie at 14 %: a heater that is on and dry soon burns out.",
+        "made": "agent",
+        "range": 1
+      }
+    },
+    "level-height": {
+      "means": "Height of the water at full power, above the lower end of the straight part",
+      "is": 7.13,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "55 % of the room inside. Read as a share of the straight part it is 56 %, so the two ways of counting differ little here.",
+        "made": "agent",
+        "range": 0.1
+      }
+    },
+    "heater-count": {
+      "means": "Heaters",
+      "is": 78,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[1] 18 for fine control and 60 in reserve; [3] states 78 too.", "made": "agent" }
+    },
+    "heater-power": {
+      "means": "Power of one heater",
+      "is": 23,
+      "unit": "kW",
+      "limits": [22, 24],
+      "known": { "class": "computed", "evidence": "1,794 kW over 78 [1]; 24 kW at another plant [2].", "made": "agent" }
+    },
+    "heaters-proportional": {
+      "means": "Heaters for fine control, together",
+      "is": 0.4,
+      "unit": "MW",
+      "known": { "class": "decided", "evidence": "As the plant simulation's pressurizer; published 414 kW, 18 heaters [1].", "made": "agent", "range": 0.02 }
+    },
+    "heaters-backup": {
+      "means": "Backup heaters, together",
+      "is": 1.4,
+      "unit": "MW",
+      "known": { "class": "decided", "evidence": "As the plant simulation's pressurizer; published 1,380 kW, 60 heaters [1].", "made": "agent", "range": 0.02 }
+    },
+    "heater-rod-diameter": {
+      "means": "Heater rod, thickness",
+      "is": 22,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[2] And the same in a patent [5].", "made": "agent", "range": 1 }
+    },
+    "heater-heated-length": {
+      "means": "Part of the rod that heats",
+      "is": 1.1,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[5] For a rod that reaches 2.15 m into the vessel.", "made": "agent", "range": 0.1 }
+    },
+    "spray-flow": {
+      "means": "Spray, both valves open",
+      "is": 39,
+      "unit": "kg/s",
+      "known": {
+        "class": "document",
+        "evidence": "[1] 840 gallons a minute, at the temperature of the cold side of the loops; [3] states 900. The plant simulation can ask for 120, which is more than was found for any plant.",
+        "made": "agent",
+        "range": 3
+      }
+    },
+    "spray-bypass": {
+      "means": "Spray that always runs",
+      "is": 0.09,
+      "unit": "kg/s",
+      "limits": [0.05, 0.2],
+      "known": { "class": "document", "evidence": "[1] One gallon a minute past each of the two valves. It keeps the pipe and the nozzle warm.", "made": "agent" }
+    },
+    "relief-opens": {
+      "means": "Relief valve opens, absolute",
+      "is": 16.2,
+      "unit": "MPa",
+      "known": { "class": "document", "evidence": "[9] 2,335 psi, gauge; the plant simulation's relief path has the same.", "made": "agent", "range": 0.1 }
+    },
+    "relief-closes": {
+      "means": "Relief valve closes again, absolute",
+      "is": 15.85,
+      "unit": "MPa",
+      "limits": [15.8, 16.07],
+      "known": {
+        "class": "decided",
+        "evidence": "As the plant simulation's relief path. One published four-loop plant has 2,315 psi, gauge, 16.06 MPa (its source was not noted): a much smaller step.",
+        "made": "agent"
+      }
+    },
+    "relief-flow": {
+      "means": "Steam through one open relief valve",
+      "is": 26.5,
+      "unit": "kg/s",
+      "known": {
+        "class": "document",
+        "evidence": "[1] 210,000 pounds an hour. Published plants have two such valves; the plant simulation has one path, and one line to it is drawn here, without the valve.",
+        "made": "agent",
+        "range": 0.5
+      }
+    },
+    "block-valve-time": {
+      "means": "Time the block valve takes to shut",
+      "is": 10,
+      "unit": "s",
+      "limits": [8, 25],
+      "known": { "class": "decided", "evidence": "As the plant simulation's block valve.", "made": "agent" }
+    },
+    "safety-opens": {
+      "means": "Safety valves open, absolute",
+      "is": 17.24,
+      "unit": "MPa",
+      "known": { "class": "document", "evidence": "[1] 2,485 psi, gauge; the plant simulation has the same.", "made": "agent", "range": 0.17 }
+    },
+    "safety-flow": {
+      "means": "Steam through the three safety valves together",
+      "is": 158.8,
+      "unit": "kg/s",
+      "known": { "class": "document", "evidence": "[1] 420,000 pounds an hour each; the plant simulation has the same.", "made": "agent", "range": 1 }
+    },
+    "safety-accumulation": {
+      "means": "Rise above the opening pressure until they are fully open",
+      "is": 3,
+      "unit": "%",
+      "known": { "class": "document", "evidence": "[1] Table 3.2-4.", "made": "agent" }
+    },
+    "safety-blowdown": {
+      "means": "Fall below the opening pressure until they are shut",
+      "is": 5,
+      "unit": "%",
+      "known": { "class": "document", "evidence": "[1] Table 3.2-4.", "made": "agent" }
+    },
+    "heaters-on-below": {
+      "means": "All heaters come on below, absolute",
+      "is": 15.35,
+      "unit": "MPa",
+      "known": { "class": "decided", "evidence": "As the plant simulation's pressure control.", "made": "agent" }
+    },
+    "spray-on-above": {
+      "means": "Spray starts above, absolute",
+      "is": 15.65,
+      "unit": "MPa",
+      "known": { "class": "decided", "evidence": "As the plant simulation's pressure control; published: 2,260 psi, gauge, 15.68 MPa [9].", "made": "agent" }
+    },
+    "low-pressure-stop": {
+      "means": "The reactor is shut down below, absolute",
+      "is": 13.8,
+      "unit": "MPa",
+      "known": { "class": "decided", "evidence": "As the plant simulation's protection.", "made": "agent" }
+    },
+    "high-pressure-stop": {
+      "means": "The reactor is shut down above, absolute",
+      "is": 16.55,
+      "unit": "MPa",
+      "known": { "class": "decided", "evidence": "As the plant simulation's protection.", "made": "agent" }
+    },
+    "injection-starts": {
+      "means": "Emergency injection starts below, absolute",
+      "is": 12.7,
+      "unit": "MPa",
+      "known": { "class": "decided", "evidence": "As the plant simulation's protection.", "made": "agent" }
+    },
+    "surge-bore": {
+      "means": "Opening of the surge nozzle at the bottom",
+      "is": 284,
+      "unit": "mm",
+      "known": {
+        "class": "decided",
+        "evidence": "As the plant simulation's surge line: a 14 inch pipe with a wall of 1.4 inches. The training manual [1] calls the 14 inches the inside; 325 mm on a vessel half as large again [2].",
+        "made": "agent",
+        "range": 5
+      }
+    },
+    "manway-bore": {
+      "means": "Opening of the manway",
+      "is": 410,
+      "unit": "mm",
+      "limits": [400, 540],
+      "known": { "class": "assumed", "evidence": "Own choice for a head of this size; 533 mm on a vessel half as large again [2].", "made": "agent" }
+    },
+    "manway-stud-tension": {
+      "means": "Pull each stud of the manway is stretched to",
+      "is": 250,
+      "unit": "kN",
+      "limits": [200, 320],
+      "known": {
+        "class": "computed",
+        "evidence": "The design pressure on a gasket 0.47 m wide presses the cover up with 2.97 MN, 186 kN on each of 16 studs; a third more, so that the gasket stays pressed.",
+        "made": "agent"
+      }
+    },
+    "heater-clearance": {
+      "means": "Free height a heater needs below the vessel",
+      "is": 2.9,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "Its own length, as drawn, and a hand's breadth: it comes out downwards in one piece.", "made": "agent", "range": 0.1 }
+    },
+    "before-running": {
+      "means": "Before it runs again, in this order",
+      "is": [
+        "Every new weld tested and accepted",
+        "Surge nozzle open again",
+        "Manway closed, its studs stretched to the right pull",
+        "Vessel tight under test pressure",
+        "Pressure let down again, proved at an open vent",
+        "Tools and parts counted, none missing",
+        "Water above the heaters"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "over-before-running": {
+      "means": "Must be over before it runs again, in this order",
+      "is": ["Vessel drained and dry", "Heater breakers locked off"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "relief-tailpipe-usual": { "means": "Usual temperature of the pipe behind a tight relief valve", "sort": "number", "unit": "K" },
+    "heater-dry-time": { "means": "How long a dry heater lasts", "sort": "number", "unit": "s" },
+    "surge-line-cycles": { "means": "How often the surge line may be shocked by cold water", "sort": "number", "unit": "count" }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Pressurizer" },
+    "loops as set": { "means": "Water in the loops: cool (Cools), steady, warm (Warms up).", "sort": "text", "one of": ["cool", "steady", "warm"] },
+    "control": { "means": "Heaters and spray: auto (Automatic), heat (Heaters), spray, both, off.", "sort": "text", "one of": ["auto", "heat", "spray", "both", "off"] },
+    "relief": { "means": "Relief valve: works, stuck (Sticks open), shut (Block valve shut).", "sort": "text", "one of": ["works", "stuck", "shut"] }
+  },
+  "variables": {
+    "pressure": { "means": "Pressure", "sort": "number", "unit": "MPa" },
+    "level now": { "means": "Level on the gauge", "sort": "number", "unit": "%" },
+    "loops": { "means": "Water left in reactor and loops", "sort": "number", "unit": "%" },
+    "surge": { "means": "Water coming in", "sort": "number", "unit": "kg/s" },
+    "vent": { "means": "Let out at the top", "sort": "number", "unit": "kg/s" },
+    "heaters": { "means": "Heaters", "sort": "number", "unit": "MW" },
+    "spray": { "means": "Spray", "sort": "number", "unit": "kg/s" },
+    "plume": { "means": "Steam leaving", "sort": "number", "unit": "m" },
+    "beads": { "means": "Drawn beads", "sort": "number", "unit": "m" },
+    "drops": { "means": "Drawn drops", "sort": "number", "unit": "m" },
+    "surface": { "means": "Drawn water", "sort": "number", "unit": "m" },
+    "bubbles": { "means": "Drawn bubbles", "sort": "number", "unit": "m" }
+  },
+  "contains": {
+    "vessel": { "of": "pwr/coolant-pressurizer/vessel" },
+    "skirt": { "of": "pwr/coolant-pressurizer/skirt" },
+    "surge-screen": { "of": "pwr/coolant-pressurizer/surge-screen" },
+    "support-plates": { "of": "pwr/coolant-pressurizer/support-plates" },
+    "heaters": { "of": "pwr/coolant-pressurizer/heaters" },
+    "heater": { "of": "pwr/coolant-pressurizer/heater" },
+    "heater-plug": { "of": "pwr/coolant-pressurizer/heater-plug" },
+    "heater-sleeve": { "of": "pwr/coolant-pressurizer/heater-sleeve" },
+    "manway-cover": { "of": "pwr/coolant-pressurizer/manway-cover" },
+    "manway-studs": { "of": "pwr/coolant-pressurizer/manway-studs" },
+    "spray-head": { "of": "pwr/coolant-pressurizer/spray-head" },
+    "spray-line": { "of": "pwr/coolant-pressurizer/spray-line" },
+    "surge-line": { "of": "pwr/coolant-pressurizer/surge-line" },
+    "relief-line": { "of": "pwr/coolant-pressurizer/relief-line" },
+    "safety-valves": { "of": "pwr/coolant-pressurizer/safety-valves" },
+    "safety-lines": { "of": "pwr/coolant-pressurizer/safety-lines" },
+    "level-lines": { "of": "pwr/coolant-pressurizer/level-lines" },
+    "insulation": { "of": "pwr/coolant-pressurizer/insulation" },
+    "water": { "of": "pwr/coolant-pressurizer/water" },
+    "support-ring": { "of": "pwr/coolant-pressurizer/support-ring" }
+  }
+}

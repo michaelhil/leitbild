@@ -1,0 +1,19 @@
+{
+  "form": "definition/1",
+  "name": "pwr/turbine-building/floor-2",
+  "means": "On the level of the ground, with the feed pumps and the door for lorries. An open shaft above the door reaches the machine floor.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel frame, concrete floors, insulated steel panels",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Storey" } }
+}

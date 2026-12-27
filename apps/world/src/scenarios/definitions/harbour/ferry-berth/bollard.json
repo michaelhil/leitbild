@@ -1,0 +1,54 @@
+{
+  "form": "definition/1",
+  "name": "harbour/ferry-berth/bollard",
+  "means": "For the ferry's ropes when it lies over or the weather is hard: one at the outer end, one in the middle and one at the bridge's front. The usual has been 50 t at the outer end and 30 t for the others [3]; the rules reckon with a pull of 800 kN [5].",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Cast steel, yellow",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, where no document is named. The standard draws the bridge and leaves towers, quay and fenders to each place.",
+        "made": "agent"
+      }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 3,
+      "unit": "count",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, where no document is named. The standard draws the bridge and leaves towers, quay and fenders to each place.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 350,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, where no document is named. The standard draws the bridge and leaves towers, quay and fenders to each place.",
+        "made": "agent",
+        "range": 115
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 5480,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "Mean of what is drawn: cast hollow, drawn solid.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, where no document is named. The standard draws the bridge and leaves towers, quay and fenders to each place.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Bollard" } }
+}

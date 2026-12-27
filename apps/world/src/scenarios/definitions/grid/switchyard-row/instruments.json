@@ -1,0 +1,7 @@
+{
+  "form": "definition/1",
+  "name": "grid/switchyard-row/instruments",
+  "means": "Arresters lead lightning to earth. The measuring transformers tell the protection the voltage and the current.",
+  "of": "machine/machine-part",
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Arresters and measuring transformers" } }
+}

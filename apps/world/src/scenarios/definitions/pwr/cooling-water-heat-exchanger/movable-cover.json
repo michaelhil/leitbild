@@ -1,0 +1,46 @@
+{
+  "form": "definition/1",
+  "name": "pwr/cooling-water-heat-exchanger/movable-cover",
+  "means": "Presses the plates together. Hangs from the bar by two hangers with two wheels each: it is rolled back, not lifted off.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Carbon steel, painted",
+      "known": { "class": "document", "evidence": "[2] p. 7, typically; paint: [3] p. 4.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 5853,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "130 mm thick, without holes, with its hangers and wheels; what is left of the published 11,963 kg.",
+        "made": "agent",
+        "range": 300
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 7850,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Rolled back on the carrying bar to the column, as far as 1,045 mm; never lifted off in this job.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["long-bolts"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-refitting": {
+      "means": "Before it goes back",
+      "is": ["Everybody counted out of the gap, by name"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Movable cover" } }
+}

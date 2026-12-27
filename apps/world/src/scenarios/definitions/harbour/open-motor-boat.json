@@ -1,0 +1,478 @@
+{
+  "form": "definition/1",
+  "name": "harbour/open-motor-boat",
+  "means": "Carries up to seven people on day trips in sheltered and coastal water, to the cabin, to fish, to bathe. Fast, low and quick to turn; most are steered by people without training.",
+  "properties": {
+    "make": {
+      "means": "Make",
+      "is": "Grovberg",
+      "known": { "class": "decided", "evidence": "A fictional make and model that stands in for the real ones.", "made": "agent" }
+    },
+    "model": {
+      "means": "Model",
+      "is": "HOLM 6",
+      "known": {
+        "class": "decided",
+        "evidence": "A holm is a small island, where such a boat goes; 6 is its length in metres. A fictional make and model that stands in for the real ones.",
+        "made": "agent"
+      }
+    },
+    "not-drawn": {
+      "means": "Left out",
+      "is": [
+        "People",
+        "Canopy",
+        "Anchor, ropes and fenders",
+        "Life jackets and what else is carried",
+        "Bilge pump",
+        "Trailer",
+        "Spray rails under the hull",
+        "Gauges and switches but the emergency stop",
+        "The stop's cord"
+      ],
+      "known": { "class": "decided", "evidence": "Not needed to see it, to steer it or to set it in front of a ferry.", "made": "agent" }
+    },
+    "length": {
+      "means": "Length over all",
+      "is": 6.1,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[5] Boat C. The others: 6.02 m [1] and 6.25 m [4].", "made": "agent", "range": 0.15 }
+    },
+    "width": {
+      "means": "Beam",
+      "is": 2.25,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[5] Boat C. The others: 2.20 m [1] and 2.26 m [4].", "made": "agent", "range": 0.05 }
+    },
+    "draught": {
+      "means": "Draught as it goes, with the engine down (our own sum)",
+      "is": 0.73,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "The hull's draught and the 0.39 m by which the skeg reaches below the plate over the propeller [8]. Not published. One boat's declaration gives 0.87 m, with a longer engine and without saying how loaded [2].",
+        "made": "agent",
+        "range": 0.06
+      }
+    },
+    "draught-engine-up": {
+      "means": "Draught of the hull alone, engine tilted up, two on board and a full tank",
+      "is": 0.34,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "The drawn hull floats so deep at its displacement. Published: about 0.30 m on one boat's declaration, load not stated [4]; 0.40 to 0.42 m fully loaded [1] [4].",
+        "made": "agent",
+        "range": 0.05
+      }
+    },
+    "air-draught": {
+      "means": "Height over the water, to the white lamp on its mast",
+      "is": 2,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "Own drawing. Without the mast the top of the windscreen is highest, 1.70 m; boats A and B state 1.55 and 1.65 m over the water, light, without naming the point [1] [4].",
+        "made": "agent",
+        "range": 0.1
+      }
+    },
+    "displacement": {
+      "means": "Displacement at the waterline drawn: two on board, full tank",
+      "is": 1262,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "Boat, engine, 110 l of petrol and two people of 75 kg.", "made": "agent", "range": 60 }
+    },
+    "mass": {
+      "means": "Weight without engine, fuel and people",
+      "is": 850,
+      "unit": "kg",
+      "known": {
+        "class": "decided",
+        "evidence": "Between the two glass-fibre boats: 825 kg [4] and about 950 kg [5]. The aluminium one weighs 740 kg [1].",
+        "made": "agent",
+        "range": 100
+      }
+    },
+    "full-mass": {
+      "means": "Weight fully loaded",
+      "is": 1762,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "Boat, engine, a full tank and the greatest load. Boat B states 1,780 kg [4].", "made": "agent", "range": 100 }
+    },
+    "load-limit": {
+      "means": "Greatest load: people and what they bring",
+      "is": 650,
+      "unit": "kg",
+      "known": {
+        "class": "decided",
+        "evidence": "Between 615 kg for 8 people [4] and 754 kg for 6 [1]. The fuel in the fixed tank is not in it.",
+        "made": "agent",
+        "range": 70
+      }
+    },
+    "persons": {
+      "means": "People at most",
+      "is": 7,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[5] Boat C. The others: 6 [1] and 8 [4].", "made": "agent" }
+    },
+    "design-category": {
+      "means": "Design category",
+      "is": "C: wind up to force 6, waves up to 2 m of significant height",
+      "known": { "class": "document", "evidence": "[1] [4] [5] All three are of category C; what C means: [12] Annex I A.", "made": "agent" }
+    },
+    "top-speed": {
+      "means": "Top speed (36 knots), lightly loaded",
+      "is": 66.7,
+      "unit": "km/h",
+      "known": {
+        "class": "document",
+        "evidence": "[1] p. 18: 36 knots with 115 hp. A like boat of 1,228 kg with the same engine did 36.3 knots [9].",
+        "made": "agent",
+        "range": 4
+      }
+    },
+    "service-speed": {
+      "means": "Cruising speed (22 knots)",
+      "is": 40.7,
+      "unit": "km/h",
+      "known": { "class": "document", "evidence": "[9] 22.4 knots at 4,000 rpm. One maker gives its fuel use for 22 to 28 knots [5].", "made": "agent", "range": 6 }
+    },
+    "power": {
+      "means": "Engine power at the propeller shaft (115 hp)",
+      "is": 84.6,
+      "unit": "kW",
+      "known": {
+        "class": "document",
+        "evidence": "[6] p. 4: at 5,800 rpm. It is the greatest boat A may carry and the smallest that the makers of B and C recommend.",
+        "made": "agent"
+      }
+    },
+    "eye-height": {
+      "means": "Helmsman's eye over the water, seated (our own sum)",
+      "is": 1.6,
+      "unit": "m",
+      "known": {
+        "class": "assumed",
+        "evidence": "Not published. The sole 0.15 m over the water, the seat 0.67 m over the sole, the eye of a person of middle size 0.78 m over the seat. He looks through the windscreen.",
+        "made": "agent",
+        "range": 0.08
+      }
+    },
+    "eye-height-standing": {
+      "means": "Helmsman's eye over the water, standing (our own sum)",
+      "is": 1.78,
+      "unit": "m",
+      "known": {
+        "class": "assumed",
+        "evidence": "Not published. The sole 0.15 m over the water and the eye of a standing person of middle size, 1.63 m. He looks over the windscreen.",
+        "made": "agent",
+        "range": 0.08
+      }
+    },
+    "sole-height": {
+      "means": "Sole over the water; it drains itself. Fully loaded about 0.09 m (our own sum)",
+      "is": 0.15,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Own drawing. Half a tonne more sinks a waterplane of 7.6 m2 by 0.06 m.", "made": "agent", "range": 0.03 }
+    },
+    "deadrise": {
+      "means": "Deadrise of the bottom at the transom (our own estimate)",
+      "is": 19,
+      "unit": "deg",
+      "known": {
+        "class": "assumed",
+        "evidence": "No maker of the three publishes it. Read off one side drawing: the chine about 0.32 m over the keel at a half width of about 0.95 m [1] p. 19.",
+        "made": "agent",
+        "range": 3
+      }
+    },
+    "slowest-speed": {
+      "means": "Slowest steady speed, in gear at idle (2 knots)",
+      "is": 3.7,
+      "unit": "km/h",
+      "known": { "class": "document", "evidence": "[10] A like boat: 2.0 knots at 700 rpm.", "made": "agent", "range": 1 }
+    },
+    "hump-speed": {
+      "means": "Above this it leaves displacement going: the bow rises and it uses more fuel for the mile than at any speed up to about 30 knots (7 knots)",
+      "is": 13,
+      "unit": "km/h",
+      "known": {
+        "class": "decided",
+        "evidence": "A like boat uses 1.0 l a nautical mile at 7.8 knots and 0.7 again at 13.9; only above 33 knots is it more [10]. A test of it names 7.5 knots as where it starts to plane [11]. Computed for this waterline: a length Froude number of 0.5 is 6.9 knots.",
+        "made": "agent",
+        "range": 2
+      }
+    },
+    "planing-speed": {
+      "means": "From about this speed it planes (14 knots; one test says 9)",
+      "is": 25.9,
+      "unit": "km/h",
+      "known": {
+        "class": "decided",
+        "evidence": "Two tests of a like boat disagree: 13.9 knots at 3,000 rpm, where its fuel use by the mile falls again [10]; \"lowest planing speed 9 knots\" at the same engine speed, load not stated [11]. A length Froude number of 1.0 is 13.9 knots here [13]. We take the higher.",
+        "made": "agent",
+        "range": 9
+      }
+    },
+    "time-to-plane": {
+      "means": "From standing to planing, full throttle",
+      "is": 3.5,
+      "unit": "s",
+      "known": { "class": "document", "evidence": "[9] 3.45 s with the same engine on a like boat of 1,228 kg.", "made": "agent", "range": 1 }
+    },
+    "speeds-up": {
+      "means": "From standing to 26 knots (30 mph), full throttle",
+      "is": 6.4,
+      "unit": "s",
+      "known": { "class": "document", "evidence": "[9] The same test.", "made": "agent", "range": 1.5 }
+    },
+    "turning-circle": {
+      "means": "Turning circle at slow speed, in gear, ahead or astern (one test: about two boat lengths)",
+      "is": 12,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "[11] Said of a like boat with 130 hp, of manoeuvring in harbour; two of our lengths. Not a figure for planing speed.",
+        "made": "agent",
+        "range": 4
+      }
+    },
+    "turning-circle-planing": { "means": "Turning circle at planing speed", "sort": "number", "unit": "m" },
+    "avoidance-distance": {
+      "means": "Distance within which it must be able to turn away at full throttle, by the standard's test",
+      "is": 48.6,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "[14] pp. 2 to 5: six hull lengths, and 2 m for each knot of top speed above 30. A requirement on the boat, not a measurement of it.",
+        "made": "agent"
+      }
+    },
+    "stopping-distance": { "means": "Crash stop: distance from cruising speed with the lever full astern", "sort": "number", "unit": "m" },
+    "fuel-tank": {
+      "means": "Fuel tank, fixed under the sole",
+      "is": 110,
+      "unit": "l",
+      "known": { "class": "decided", "evidence": "Between 107 l [4] and 160 l [1]; boat C has 140 l [5].", "made": "agent", "range": 30 }
+    },
+    "fuel-use": {
+      "means": "Fuel used at cruising speed",
+      "is": 15,
+      "unit": "l/h",
+      "known": {
+        "class": "document",
+        "evidence": "[9] 14.8 l/h at 22.4 knots; a like boat 0.7 l a nautical mile [10]. One boat's own sheet says more: 1.1 l a nautical mile with 115 hp at 22 to 28 knots, 24 to 31 l/h [5].",
+        "made": "agent",
+        "range": 3
+      }
+    },
+    "engine-mass": {
+      "means": "Weight of the engine, dry, with propeller",
+      "is": 180,
+      "unit": "kg",
+      "known": {
+        "class": "document",
+        "evidence": "[7] 175 to 185 kg with propeller. Another maker's weighs 188 kg [8]. The boats allow 235 and 259 kg [4] [1].",
+        "made": "agent",
+        "range": 10
+      }
+    },
+    "engine-speed": {
+      "means": "Engine speed at full throttle",
+      "is": 5800,
+      "unit": "rpm",
+      "known": { "class": "document", "evidence": "[6] p. 4: the range is 5,300 to 6,300 rpm.", "made": "agent", "range": 500 }
+    },
+    "gear-ratio": {
+      "means": "Engine turns for one turn of the propeller",
+      "is": 2.15,
+      "unit": "1",
+      "known": { "class": "document", "evidence": "[6] p. 4: 28 to 13. Other makers: 2.14 and 2.59.", "made": "agent" }
+    },
+    "propeller-speed": {
+      "means": "Propeller speed at full throttle",
+      "is": 2698,
+      "unit": "rpm",
+      "known": { "class": "computed", "evidence": "5,800 rpm of the engine through a gear of 2.15.", "made": "agent", "range": 230 }
+    },
+    "propeller-diameter": {
+      "means": "Propeller, across (13 in), three blades",
+      "is": 0.33,
+      "unit": "m",
+      "known": {
+        "class": "document",
+        "evidence": "[9] 13 in by 19 in on a like boat; 13 1/8 by 16 on another [10]. Three blades is our own: the usual.",
+        "made": "agent",
+        "range": 0.01
+      }
+    },
+    "propeller-pitch": {
+      "means": "Propeller pitch (17 in)",
+      "is": 0.432,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Between the 16 in and 19 in of the tests [9] [10].", "made": "agent", "range": 0.05 }
+    },
+    "transom-height": {
+      "means": "Transom height for the engine's long shaft",
+      "is": 0.516,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[6] p. 4. Others state 508 mm (20 in).", "made": "agent", "range": 0.01 }
+    },
+    "steering-angle": {
+      "means": "Engine turns to each side",
+      "is": 35,
+      "unit": "deg",
+      "known": { "class": "document", "evidence": "[7] 35 degrees. Another maker states 30 degrees [15].", "made": "agent", "range": 5 }
+    },
+    "steering-turns": {
+      "means": "Turns of the wheel from side to side",
+      "is": 5,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[16] pp. 2 and 4: a hydraulic steering for boats of up to 150 hp.", "made": "agent" }
+    },
+    "trim-range": {
+      "means": "Engine trimmed in and out, from the propeller shaft level",
+      "is": ["-4 deg", "16 deg"],
+      "known": { "class": "document", "evidence": "[7] [15]", "made": "agent" }
+    },
+    "tilt-up": {
+      "means": "Engine tilted right up",
+      "is": 70,
+      "unit": "deg",
+      "known": { "class": "document", "evidence": "[7] 70 degrees. Others: 69 [8] and 68 [15].", "made": "agent", "range": 2 }
+    },
+    "gear-engages": {
+      "means": "Lever from upright until the gear is in; further on it opens the throttle",
+      "is": 35,
+      "unit": "deg",
+      "known": { "class": "document", "evidence": "[17] p. 35: about 35 degrees, where a notch is felt.", "made": "agent", "range": 3 }
+    },
+    "lever-ends": {
+      "means": "Lever at full astern and at full ahead (our own ends)",
+      "is": ["-60 deg", "80 deg"],
+      "known": { "class": "assumed", "evidence": "No manual read gives the lever's angle at full throttle.", "made": "agent" }
+    },
+    "stop-cord": {
+      "means": "Emergency stop",
+      "is": "A cord from a switch by the lever to the helmsman. Pulled out, the engine stops. Worn by few: a boat whose helmsman has fallen out goes on in circles.",
+      "known": {
+        "class": "document",
+        "evidence": "[17] p. 38; [19] pp. 3 and 8: in 2019, 25 died after falling overboard, 17 of them from motor boats; in three of those accidents the boat went on circling. It also says that probably many do not attach the cord.",
+        "made": "agent"
+      }
+    },
+    "lights": {
+      "means": "Lights it shows",
+      "is": "Under way at night: a two-colour lantern on the centreline at the stem, red to port and green to starboard, seen 1 nautical mile, and one white light seen from all round, 2 nautical miles, at least 1 m higher, on a mast at the port quarter. At anchor the white one alone. A person standing in its line hides the white one.",
+      "known": {
+        "class": "document",
+        "evidence": "[20] rules 21 to 23 and 30: a power-driven vessel of less than 12 m may show these in place of masthead light and sternlight; the white one may stand off the centreline only where it cannot be fitted on it, and if the sidelights are one lantern on the centreline or in line with the white one. [21] p. 27: the height. The place is our own choice within the rule: of the boats read, one has a single fitting at the stem, two have a sidelight on each gunwale [1] [2] [4]. That a person hides the white one is our own remark.",
+        "made": "agent"
+      }
+    },
+    "transponder": {
+      "means": "Transponder (AIS)",
+      "is": "None. Of open motor boats in Norway, 4 in 100 are said by their owners to have one",
+      "known": { "class": "document", "evidence": "[18] The owners' own answers, which do not tell a transmitter from a receiver.", "made": "agent" }
+    },
+    "radio": {
+      "means": "Radio (VHF)",
+      "is": "None fixed. 9 in 100 open motor boats have one",
+      "known": { "class": "document", "evidence": "[18] The share of open motor boats whose owners say they have one.", "made": "agent" }
+    },
+    "radar-reflector": {
+      "means": "Radar reflector",
+      "is": "None",
+      "known": { "class": "decided", "evidence": "An open boat has no place 4 m over the water, where guidance wants it.", "made": "agent" }
+    },
+    "radar-echo": { "means": "Radar echo (area that reflects)", "sort": "number", "unit": "m2" },
+    "goes-wrong": {
+      "means": "What goes wrong with such boats",
+      "is": [
+        "Falling into the water, most often between boat and quay",
+        "Capsizing, often while fishing",
+        "Engine stop",
+        "Rope in the propeller",
+        "Grounding in the dark at speed",
+        "Collision"
+      ],
+      "known": {
+        "class": "document",
+        "evidence": "[19] [22] [23] Of 40 dead in leisure craft in 2024, 15 died with an open motor boat; 30 of the 40 wore no life jacket.",
+        "made": "agent"
+      }
+    },
+    "mass-beside-parts": {
+      "means": "Not drawn: wiring, pumps, hatches' fittings, fuel lines, foam",
+      "is": 51,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "What is left of the weight without engine.", "made": "agent", "range": 30 }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Open motor boat" },
+    "steers": {
+      "means": "Who steers: hand (By hand), orders (By orders), steady (Steady as she goes), stop.",
+      "sort": "text",
+      "one of": ["hand", "orders", "steady", "stop"]
+    }
+  },
+  "variables": {
+    "knots": { "means": "Speed through the water", "sort": "number", "unit": "kn" },
+    "heading": { "means": "Heading", "sort": "number", "unit": "deg" },
+    "course": { "means": "Ordered course", "sort": "number", "unit": "deg" },
+    "ordered": { "means": "Ordered speed", "sort": "number", "unit": "kn" },
+    "swing": { "means": "Rate of turn, to starboard, in °/min", "sort": "number" },
+    "helm": { "means": "Helm, to starboard", "sort": "number", "unit": "%" },
+    "thrust": { "means": "Thrust of the engine, ahead", "sort": "number", "unit": "%" },
+    "mark": { "means": "To the next mark", "sort": "number", "unit": "m" },
+    "mark-bearing": { "means": "Bearing of the next mark", "sort": "number", "unit": "deg" },
+    "quay": { "means": "Off the quay", "sort": "number", "unit": "m" },
+    "touches": { "means": "Touched the quay", "sort": "number", "unit": "count" },
+    "screw": { "means": "Screw", "sort": "number", "unit": "rpm" },
+    "steer": { "means": "Helm", "sort": "number", "unit": "1" },
+    "ahead": { "means": "Thrust handle (it stays)", "sort": "number", "unit": "1" },
+    "go": { "means": "Ordered speed", "sort": "number", "unit": "1" },
+    "turn": { "means": "Ordered course", "sort": "number", "unit": "1" }
+  },
+  "actions": {
+    "move the levers": {
+      "means": "Holds each lever that is named where it is said, until it is said again.",
+      "with": {
+        "steer": { "means": "Helm: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] },
+        "ahead": { "means": "Thrust handle (it stays): -1 is Astern, 1 is Ahead.", "sort": "number", "limits": [-1, 1] },
+        "go": { "means": "Ordered speed: -1 is Slower, 1 is Faster.", "sort": "number", "limits": [-1, 1] },
+        "turn": { "means": "Ordered course: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] }
+      }
+    }
+  },
+  "contains": {
+    "hull": { "of": "harbour/open-motor-boat/hull" },
+    "deck": { "of": "harbour/open-motor-boat/deck" },
+    "rubbing-strake": { "of": "harbour/open-motor-boat/rubbing-strake" },
+    "rails": { "of": "harbour/open-motor-boat/rails" },
+    "cleat": { "of": "harbour/open-motor-boat/cleat" },
+    "console": { "of": "harbour/open-motor-boat/console" },
+    "windscreen": { "of": "harbour/open-motor-boat/windscreen" },
+    "steering-wheel": { "of": "harbour/open-motor-boat/steering-wheel" },
+    "control-lever": { "of": "harbour/open-motor-boat/control-lever" },
+    "helm-seat": { "of": "harbour/open-motor-boat/helm-seat" },
+    "bench-lid": { "of": "harbour/open-motor-boat/bench-lid" },
+    "bow-cushion": { "of": "harbour/open-motor-boat/bow-cushion" },
+    "fuel-tank": { "of": "harbour/open-motor-boat/fuel-tank" },
+    "battery": { "of": "harbour/open-motor-boat/battery" },
+    "bathing-ladder": { "of": "harbour/open-motor-boat/bathing-ladder" },
+    "light-mast": { "of": "harbour/open-motor-boat/light-mast" },
+    "sidelight-port": { "of": "harbour/open-motor-boat/sidelight", "parameters": { "label": "Sidelight, port (red)" } },
+    "sidelight-starboard": { "of": "harbour/open-motor-boat/sidelight", "parameters": { "label": "Sidelight, starboard (green)" } },
+    "all-round-light": { "of": "harbour/open-motor-boat/all-round-light" },
+    "outboard": { "of": "harbour/open-motor-boat/outboard" },
+    "clamp-bracket": { "of": "harbour/open-motor-boat/clamp-bracket" },
+    "swivel-bracket": { "of": "harbour/open-motor-boat/swivel-bracket" },
+    "drive-unit": { "of": "harbour/open-motor-boat/drive-unit" },
+    "cowl": { "of": "harbour/open-motor-boat/cowl" },
+    "propeller": { "of": "harbour/open-motor-boat/propeller" }
+  }
+}

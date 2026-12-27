@@ -1,0 +1,44 @@
+{
+  "form": "definition/1",
+  "name": "drone/heavy-lift-multirotor/pilot-camera",
+  "means": "What the pilot sees. It only tilts: ahead on the way, straight down for setting a load on its mark.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Aluminium, glass",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the stated 42.5 kg without batteries.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 0.3,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the stated 42.5 kg without batteries.",
+        "made": "agent",
+        "range": 0.1
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1290,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "0.3 kg over the 0.23 l its closed shape holds as drawn.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the stated 42.5 kg without batteries.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Pilot's camera" } }
+}

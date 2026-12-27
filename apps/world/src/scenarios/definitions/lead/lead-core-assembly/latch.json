@@ -1,0 +1,20 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-core-assembly/latch",
+  "means": "Six claws that spring into the groove of the foot. A pull of 4 kN opens them. It holds while the plug is away. Our own idea: nobody has shown that it still springs after years in hot lead.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Heat-resistant steel: our choice",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 0.2, "unit": "kg", "known": { "class": "computed", "evidence": "Six claws, as drawn.", "made": "agent" } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Latch in the plate under the core" } }
+}

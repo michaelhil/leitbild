@@ -1,0 +1,44 @@
+{
+  "form": "definition/1",
+  "name": "harbour/double-ended-car-ferry/machinery",
+  "means": "Two battery rooms, four diesel generator sets in reserve, and over each thruster its steering gear and its standing motor of 2,250 kW. Drawn as plain bodies; cables, boards and coolers are not drawn.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel, copper, battery cells",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No page gives the weight of the ship or of any part of it; ours are set so that together they give the weight that the drawn form carries.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 160000,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own sum: battery 48 t [15] with racks 60, four generator sets of 15, two motors of 8, steering gear, boards and transformers 24.",
+        "made": "agent",
+        "range": 50000
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 659,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "160 t over the 243 m³ its plain shapes hold: what is not drawn is weighed with them.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No page gives the weight of the ship or of any part of it; ours are set so that together they give the weight that the drawn form carries.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Machinery inside the hull" } }
+}

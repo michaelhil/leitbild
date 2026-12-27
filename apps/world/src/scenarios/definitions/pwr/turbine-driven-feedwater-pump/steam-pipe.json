@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "pwr/turbine-driven-feedwater-pump/steam-pipe",
+  "means": "Brings the steam through the trip valve and the governor valve to the turbine. The pot below it is where water should gather and leave. The insulation is left out.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Carbon steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Steam pipe with its pot for water" } }
+}

@@ -1,0 +1,12 @@
+{
+  "form": "definition/1",
+  "name": "halden-emergency/halden-ambulance",
+  "of": "dispatch/ambulance",
+  "means": "Ambulance, as this exercise has it.",
+  "parameters": {
+    "mobilize-time": { "means": "Time from alert to moving", "unit": "s", "is": 3 },
+    "provides": { "means": "Services it brings", "is": ["patient-care"] },
+    "on-scene-time": { "means": "Time spent at a task", "unit": "s", "is": 180 },
+    "carry-classes": { "means": "Load classes it carries", "is": ["acute", "urgent", "routine"] }
+  }
+}

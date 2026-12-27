@@ -1,0 +1,19 @@
+{
+  "form": "definition/1",
+  "name": "lead/vessel-air-cooling/warm-duct",
+  "means": "Leads the warm air straight from the pit to the stack. In the concrete it is wide and low, behind it twice as high. Insulated: what cools on the way pulls less.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel sheet, mineral wool",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Warm duct" } }
+}

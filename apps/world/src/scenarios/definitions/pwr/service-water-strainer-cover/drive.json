@@ -1,0 +1,36 @@
+{
+  "form": "definition/1",
+  "name": "pwr/service-water-strainer-cover/drive",
+  "means": "Turns the arm, slowly. A pin joins gear and shaft: pull it, and the arm can be turned by hand with a wrench.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Cast iron housing, steel gears, oil",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 70,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "Our own: the drawn gear motor at the density above.", "made": "agent", "range": 15 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 5000,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Drive isolated, locked and proved dead"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Motor and gear" } }
+}

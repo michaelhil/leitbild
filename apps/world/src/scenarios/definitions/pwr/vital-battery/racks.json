@@ -1,0 +1,42 @@
+{
+  "form": "definition/1",
+  "name": "pwr/vital-battery/racks",
+  "means": "Carry the cells in two steps, bolted to the floor, and hold them in an earthquake: rails all round, braces along, clamps and foam between the jars.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Painted steel; plastic channel on every rail",
+      "known": { "class": "document", "evidence": "[6] p. 11 and [5] p. 3.", "made": "agent" }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 2,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 390,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "Own build-up for one rack: five frames, six support rails, six side rails, braces, end rails. The two rails before the back row are a part of their own.",
+        "made": "agent",
+        "range": 120
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 6700,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "A mean of steel and the plastic clipped on the rails.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Racks" } }
+}

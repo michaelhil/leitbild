@@ -1,0 +1,16 @@
+{
+  "form": "definition/1",
+  "name": "pwr/safety-injection-accumulator/isolation-bonnet",
+  "means": "Closes the body and carries the actuator. How such a valve looks inside is shown at the motor-operated gate valve of this library.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Cast steel", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } },
+    "mass": { "means": "Mass", "is": 600, "unit": "kg", "known": { "class": "computed", "evidence": "From the sizes drawn.", "made": "agent", "range": 100 } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Isolation valve, bonnet and yoke" } }
+}

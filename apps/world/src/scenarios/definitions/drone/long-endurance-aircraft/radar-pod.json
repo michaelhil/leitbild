@@ -1,0 +1,44 @@
+{
+  "form": "definition/1",
+  "name": "drone/long-endurance-aircraft/radar-pod",
+  "means": "Turns all round under a smooth cover on the belly and shows every ship, by night and through cloud. The ball then looks at the one that matters.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Glass fibre cover, aluminium",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine, and for camera ball and radar in search results; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 75,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Two radars for such work weigh under 32 and 37 kg, another under 80, seen in search results only [19]; mount and cover are our view. It is load, not part of the empty weight.",
+        "made": "agent",
+        "range": 25
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 470,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "75 kg over the 158.9 l its closed shape holds as drawn; really it is hollow.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for the engine, and for camera ball and radar in search results; the others are set so that all together give the empty weight, which is itself judged.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Sea radar" } }
+}

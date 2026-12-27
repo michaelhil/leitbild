@@ -1,0 +1,25 @@
+{
+  "form": "definition/1",
+  "name": "pwr/control-rod-drive/stationary-gripper",
+  "means": "Three latches that hold the drive rod between the steps, all the time the reactor runs. Without current they fall open, and the rod drops. When they take the load they lift the rod by 1.6 mm; that is not shown.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Stainless steel, tips of the latches faced with a hard cobalt alloy",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 3,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "Twice what is drawn, without their pole. Their sizes are our own.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Stationary latches" } }
+}

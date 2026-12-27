@@ -1,0 +1,279 @@
+{
+  "form": "definition/1",
+  "name": "pwr/main-steam-safety-valve",
+  "means": "Opens by itself when the steam line reaches its set pressure, blows the steam out through its outlet pipe, and shuts again. Nothing but its own spring and the steam moves it. Steam that leaks past the seat is caught in a small chamber under the disc holder and pushes on its larger face: the force jumps, and the disc pops to about 70 % of its lift in 0.05 s ([1] p. 14). The upper ring then turns the jet down; its push keeps the valve open until the pressure has fallen about 5 %. This one is for a pressurized water reactor with four loops and 3,400 MW of heat.",
+  "properties": {
+    "sizes-from": {
+      "means": "Whose sizes these are",
+      "is": "Sizes and weight are those of the maker's boiler valve with the same seat and the same lift. The nuclear valve's own are not published; it may weigh about twice as much ([1] p. 21).",
+      "known": {
+        "class": "document",
+        "evidence": "[2] p. 20 gives the sizes and the weight of the boiler valve, [1] p. 21 the weights of the nuclear valves. That both are the same valve inside is our reading: seat and lift agree ([1] p. 41 and 45, [3] p. 39).",
+        "made": "agent"
+      }
+    },
+    "height": {
+      "means": "Height above the inlet face",
+      "is": 1737,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[2] p. 20: 68 3/8 inch at most.", "made": "agent" }
+    },
+    "width": { "means": "Width over the two rods", "is": 546, "unit": "mm", "known": { "class": "document", "evidence": "[2] p. 20: 21 1/2 inch.", "made": "agent" } },
+    "outlet-height": {
+      "means": "Middle of the outlet above the inlet face",
+      "is": 419,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[2] p. 20: 16 1/2 inch.", "made": "agent" }
+    },
+    "outlet-reach": {
+      "means": "Outlet face from the middle",
+      "is": 267,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[2] p. 20: 10 1/2 inch.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass, boiler valve of this size",
+      "is": 595,
+      "unit": "kg",
+      "limits": [595, 1360],
+      "known": {
+        "class": "document",
+        "evidence": "[2] p. 20: 1,312 lb. [1] p. 21: the largest nuclear one 1,360 kg, 1,250 kg for the one with a bonnet, smaller ones slightly less.",
+        "made": "agent"
+      }
+    },
+    "dismantling-height": {
+      "means": "Height needed to take it apart",
+      "is": 1978,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[2] p. 20: 77 7/8 inch above the inlet face.", "made": "agent" }
+    },
+    "set-pressure": {
+      "means": "Pressure at which it opens, above the air around",
+      "is": 8.17,
+      "unit": "MPa",
+      "limits": [0.69, 10.3],
+      "known": {
+        "class": "decided",
+        "evidence": "1,185 psig, the plant's lowest; 8.27 MPa absolute, as the control room reads it. [1] p. 50 has it in its table; the tables for this opening start at 100 psig ([2] p. 42), the flange is of class 1500.",
+        "made": "agent"
+      }
+    },
+    "steam-flow": {
+      "means": "Steam the boiler valve is certified to let out",
+      "is": 112.6,
+      "unit": "kg/s",
+      "known": {
+        "class": "document",
+        "evidence": "[2] p. 46: 893,668 lb/h at 1,185 psig, saturated steam, 3 % above set pressure. Really about 125 kg/s: the table counts 90 % (p. 42).",
+        "made": "agent"
+      }
+    },
+    "bore": {
+      "means": "Bore of the nozzle",
+      "is": 114.7,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[3] p. 40: 4.515 inch; 16.0 square inches.", "made": "agent" }
+    },
+    "lift": {
+      "means": "How far it opens",
+      "is": 28.7,
+      "unit": "mm",
+      "limits": [0, 30],
+      "known": {
+        "class": "document",
+        "evidence": "[1] p. 45: 1.129 inch, the least rated lift; with the allowance of 1.3 mm it is built to open at least 30.0 mm, at most 0.5 mm more. The same in [3] p. 39.",
+        "made": "agent"
+      }
+    },
+    "opening-time": {
+      "means": "Time to pop open to 70 %",
+      "is": 0.05,
+      "unit": "s",
+      "limits": [0.04, 0.06],
+      "known": { "class": "document", "evidence": "[1] p. 14: 0.04 to 0.06 s.", "made": "agent" }
+    },
+    "shutting-pressure": {
+      "means": "Pressure at which it shuts again",
+      "is": 7.76,
+      "unit": "MPa",
+      "limits": [7.43, 7.92],
+      "known": { "class": "computed", "evidence": "5 % under set pressure; [1] p. 8 and 47: 5 % when proven, else 3 to 9 %.", "made": "agent" }
+    },
+    "tight-pressure": {
+      "means": "Highest pressure at which it stays tight",
+      "is": 7.68,
+      "unit": "MPa",
+      "known": { "class": "computed", "evidence": "94 % of set pressure, [1] p. 13.", "made": "agent" }
+    },
+    "spring-force": {
+      "means": "Force of its spring when shut",
+      "is": 120,
+      "unit": "kN",
+      "known": {
+        "class": "computed",
+        "evidence": "From the table in [1] p. 50 for the next larger valve, another design with a bonnet, by the area of the seat. Twelve tonnes.",
+        "made": "agent"
+      }
+    },
+    "spring-free-length": {
+      "means": "Length of its spring when free",
+      "is": 521,
+      "unit": "mm",
+      "limits": [516, 526],
+      "known": { "class": "document", "evidence": "[1] p. 36: 20.50 inch, 520.7 mm, give or take 4.8, for the nuclear valve with this seat.", "made": "agent" }
+    },
+    "seat-diameter": { "means": "Seat, inside", "is": 135.2, "unit": "mm", "known": { "class": "document", "evidence": "[1] p. 41: 5.321 inch.", "made": "agent" } },
+    "lever-length": { "means": "Lifting lever, pin to eye", "is": 813, "unit": "mm", "known": { "class": "document", "evidence": "[2] p. 31: 32 inch.", "made": "agent" } },
+    "lever-height": {
+      "means": "Eye of the lever above the inlet face",
+      "is": 774,
+      "unit": "mm",
+      "known": { "class": "computed", "evidence": "From the published height and the three lever sizes in [2] p. 31.", "made": "agent" }
+    },
+    "lever-lowest-pressure": {
+      "means": "Lowest pressure at which the lever may be pulled",
+      "is": 6.13,
+      "unit": "MPa",
+      "known": { "class": "document", "evidence": "[1] p. 19 and 24: 75 % of set pressure. Below that it is not made to lift the disc.", "made": "agent" }
+    },
+    "lever-force": {
+      "means": "Pull on the lever at 6.8 MPa",
+      "is": 450,
+      "unit": "N",
+      "known": {
+        "class": "computed",
+        "evidence": "Steam carries 83 % of the spring; the two levers gain 45 times with friction. Lever ratio judged from the drawing in [2] p. 31. Lifting the disc the first 2 mm before the steam takes over adds about 100 N; at 75 % of set pressure it takes 700 to 800 N, a two-handed pull.",
+        "made": "agent",
+        "range": 150
+      }
+    },
+    "lever-warning": {
+      "means": "What pulling the lever does",
+      "is": "Pulled at pressure, the lever opens the valve fully: about 125 kg/s of steam leave through the outlet and the cover vent, which faces the person at the lever. It is pulled only by a rope from a safe place, with nobody near the valve, hearing and eye protection on, and the cover vent piped to a safe place. The maker advises against fitting the lever during plant operation.",
+      "known": {
+        "class": "document",
+        "evidence": "[3] p. 7 and 22 for the rope, the safe place and the vent; [1] p. 8 for the maker's advice. The 125 kg/s are this valve's flow, as worked out under the certified steam flow above.",
+        "made": "agent"
+      }
+    },
+    "yoke-nut-torque": {
+      "means": "Torque of the two nuts that hold the spring",
+      "is": 1320,
+      "unit": "N.m",
+      "limits": [1152, 1491],
+      "known": { "class": "document", "evidence": "[3] p. 35: 850 to 1,100 ft-lb.", "made": "agent" }
+    },
+    "yoke-nut-force": {
+      "means": "Force on a bar of 1.2 m at that torque",
+      "is": 1100,
+      "unit": "N",
+      "known": { "class": "computed", "evidence": "960 to 1,240 N: too much for one person, so a torque multiplier.", "made": "agent", "range": 150 }
+    },
+    "spring-energy": {
+      "means": "Energy in the pressed spring",
+      "is": 3.8,
+      "unit": "kJ",
+      "known": {
+        "class": "computed",
+        "evidence": "Half of 120 kN times 64 mm: 3.8 kJ, like 390 kg falling one metre. Length published, wire and turns ours.",
+        "made": "agent"
+      }
+    },
+    "yoke-nut-size": { "means": "Spanner size of those nuts", "is": 60.3, "unit": "mm", "known": { "class": "document", "evidence": "[3] p. 51: 2.375 inch.", "made": "agent" } },
+    "overhaul-interval": {
+      "means": "Time between overhauls",
+      "is": 5,
+      "unit": "y",
+      "known": { "class": "document", "evidence": "[1] p. 29: about every 60 months, at an outage.", "made": "agent" }
+    },
+    "platform-to-inlet": {
+      "means": "Inlet face above the platform",
+      "is": 700,
+      "unit": "mm",
+      "limits": [300, 1200],
+      "known": { "class": "decided", "evidence": "Puts the eye of the lever at 1.47 m and the cap at 2.44 m.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted, in this order",
+      "is": [
+        "Plant shut down: the steam generator of this line cooled, depressurized and open to air, not under a nitrogen blanket and not filled up to the steam line; locked and tagged",
+        "No pressure under the disc: shown on the line's own gauge and at a drain or vent of the steam line below this valve (the valve's own drain is after the seat and shows nothing)",
+        "Cold enough to touch",
+        "Outlet pipe, drain and vent pipes off",
+        "Sling round the outlet neck and the yoke, never the lever or the spring",
+        "Inlet nuts off",
+        "Nobody under it",
+        "It hangs upright"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-opening": {
+      "means": "Before the nuts of the yoke are touched, in this order",
+      "is": [
+        "Plant shut down: the steam generator of this line cooled, depressurized and open to air, not under a nitrogen blanket and not filled up to the steam line; locked and tagged",
+        "No pressure under the disc: shown on the line's own gauge and at a drain or vent of the steam line below this valve (the valve's own drain is after the seat and shows nothing)",
+        "Seals broken by the person who may",
+        "How far the spindle stands above the screw measured and written down",
+        "Lock nut loose, the screw turned back on its thrust bearing until it only just shows under the yoke",
+        "The upper spring plate turns and lifts by hand: the spring is slack"
+      ],
+      "known": {
+        "class": "assumed",
+        "evidence": "Slackening first is ours: [3] p. 40, steps 29 to 32, taken backwards; the thrust bearing is there so that the screw can be turned under the spring's load. [3] p. 23 says only: both nuts off, evenly. A safety valve has no valve under it: only its steam generator can make the line safe.",
+        "made": "agent"
+      }
+    },
+    "before-heating": {
+      "means": "Before the line is heated, in this order",
+      "is": [
+        "Gags off every valve of this line, each one shown",
+        "Vent of the cover open and piped to a safe place, nothing in it",
+        "Nobody near the valve or its outlet while the line heats: until its set pressure is proven it may open early"
+      ],
+      "known": {
+        "class": "assumed",
+        "evidence": "[1] p. 22 and 26: the written number brings back the set pressure only roughly, so the valve may open early until it is proven. That gags and a plugged vent are looked for before the heat comes is ours.",
+        "made": "agent"
+      }
+    },
+    "before-running": {
+      "means": "Before it is left in service, in this order",
+      "is": ["Every gag off again after the test: each one shown, and as many as were put on", "Lever free, a little play at its nut", "Cap and ring pins sealed"],
+      "known": {
+        "class": "assumed",
+        "evidence": "[1] p. 24: on the line the set pressure is checked with the lift-assist device. [1] p. 48 and 49: the gags come off as soon as the valve is set, and cap and ring pins are sealed after the test. Counting the gags against the number put on is ours; so is putting the cap and the levers on after the test, because the device takes hold of the top of the spindle, where the cap sits.",
+        "made": "agent"
+      }
+    },
+    "over-before-running": {
+      "means": "Must be over before it is left in service",
+      "is": ["Other valves of the line gagged for the test"],
+      "known": {
+        "class": "assumed",
+        "evidence": "[1] p. 48 and 49: while one valve is set, the others on the line are gagged, finger tight, and only above 80 % of the lowest set pressure.",
+        "made": "agent"
+      }
+    },
+    "spring-size": { "means": "Wire and coils of the spring", "sort": "text" },
+    "leak-rate": { "means": "Steam it may leak when shut", "sort": "text" },
+    "blow-force": { "means": "Push back when it blows", "sort": "number", "unit": "kN" }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Main steam safety valve" } },
+  "contains": {
+    "body": { "of": "pwr/main-steam-safety-valve/body" },
+    "nozzle": { "of": "pwr/main-steam-safety-valve/nozzle" },
+    "disc": { "of": "pwr/main-steam-safety-valve/disc" },
+    "disc-holder": { "of": "pwr/main-steam-safety-valve/disc-holder" },
+    "guide": { "of": "pwr/main-steam-safety-valve/guide" },
+    "lower-ring": { "of": "pwr/main-steam-safety-valve/lower-ring" },
+    "spindle": { "of": "pwr/main-steam-safety-valve/spindle" },
+    "cover-plate": { "of": "pwr/main-steam-safety-valve/cover-plate" },
+    "spring": { "of": "pwr/main-steam-safety-valve/spring" },
+    "spring-washer": { "of": "pwr/main-steam-safety-valve/spring-washer" },
+    "yoke": { "of": "pwr/main-steam-safety-valve/yoke" },
+    "yoke-rod": { "of": "pwr/main-steam-safety-valve/yoke-rod" },
+    "yoke-nut": { "of": "pwr/main-steam-safety-valve/yoke-nut" },
+    "cap": { "of": "pwr/main-steam-safety-valve/cap" }
+  }
+}

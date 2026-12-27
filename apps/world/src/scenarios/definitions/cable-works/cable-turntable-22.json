@@ -1,0 +1,79 @@
+{
+  "form": "definition/1",
+  "name": "cable-works/cable-turntable-22",
+  "means": "Stores a length of sea cable that no reel can hold: the cable is laid in flat turns as the table turns, and led out the same way to the ship. A thick cable must not be bent too tight, and must not be twisted: so the table turns, not the cable.",
+  "properties": {
+    "make": {
+      "means": "Make",
+      "is": "Grovberg",
+      "known": { "class": "decided", "evidence": "A fictional make and model that stands in for the real ones.", "made": "agent" }
+    },
+    "model": {
+      "means": "Model",
+      "is": "KARUSELL 22",
+      "known": {
+        "class": "decided",
+        "evidence": "Karusell is Norwegian for carousel; 22 is its width in metres. A fictional make and model that stands in for the real ones.",
+        "made": "agent"
+      }
+    },
+    "not-drawn": {
+      "means": "Left out",
+      "is": ["The way of rollers that brings the cable", "Cables and pipes to the drives", "Signs"],
+      "known": { "class": "decided", "evidence": "Its place brings them.", "made": "agent" }
+    },
+    "diameter": {
+      "means": "Table, across",
+      "is": 22,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] Three round decks at the west shore of the works, about 22 to 23 m.", "made": "agent", "range": 0.6 }
+    },
+    "deck-height": {
+      "means": "Deck, over the ground (our own)",
+      "is": 1.2,
+      "unit": "m",
+      "known": { "class": "assumed", "evidence": "Hidden by the basket in the laser map; a little lower than the large table's.", "made": "agent", "range": 0.4 }
+    },
+    "wall-height": {
+      "means": "Top of the basket wall, over the ground",
+      "is": 3.5,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] Two of the three; the third ends at 1.4 m.", "made": "agent", "range": 0.5 }
+    },
+    "crane-height": {
+      "means": "Height with arm and crane",
+      "is": 12,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] From the surface model.", "made": "agent", "range": 0.6 }
+    },
+    "core-radius": {
+      "means": "Radius of the core",
+      "is": 1.8,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] A published basket for 4,000 t has a core 3.6 m across.", "made": "agent", "range": 0.4 }
+    },
+    "cable-aboard": {
+      "means": "The coil as drawn",
+      "is": 1500,
+      "unit": "t",
+      "known": { "class": "computed", "evidence": "Its volume, 580 m3, at 2.1 to 2.7 t a cubic metre.", "made": "agent", "range": 300 }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Cable turntable, 22 m" } },
+  "contains": {
+    "foundation": { "of": "cable-works/cable-turntable-22/foundation" },
+    "wheels": { "of": "cable-works/cable-turntable-22/wheels" },
+    "drives": { "of": "cable-works/cable-turntable-22/drives" },
+    "deck": { "of": "cable-works/cable-turntable-22/deck" },
+    "basket": { "of": "cable-works/cable-turntable-22/basket" },
+    "core": { "of": "cable-works/cable-turntable-22/core" },
+    "cable": { "of": "cable-works/cable-turntable-22/cable" },
+    "loading-tower": { "of": "cable-works/cable-turntable-22/loading-tower" },
+    "ladder": { "of": "cable-works/cable-turntable-22/ladder" },
+    "cabin": { "of": "cable-works/cable-turntable-22/cabin" },
+    "puller": { "of": "cable-works/cable-turntable-22/puller" },
+    "loading-arm": { "of": "cable-works/cable-turntable-22/loading-arm" },
+    "cable-run": { "of": "cable-works/cable-turntable-22/cable-run" },
+    "crane": { "of": "cable-works/cable-turntable-22/crane" }
+  }
+}

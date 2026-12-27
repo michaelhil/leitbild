@@ -1,0 +1,47 @@
+{
+  "form": "definition/1",
+  "name": "machine/wheel-loader/ladders-and-decks",
+  "means": "The way up to the cab, on both sides, with rails to hold on to. The decks lie on the rear mudguards. Climb facing the machine, always with three points of contact.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel gratings, plastic mudguards",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 600,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "The drawn solid comes to 690 kg if all of it were steel, to about 510 with the mudguards as plastic.",
+        "made": "agent",
+        "range": 200
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Steps free of mud and ice, rails firm.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Ladders, decks and rear mudguards" } }
+}

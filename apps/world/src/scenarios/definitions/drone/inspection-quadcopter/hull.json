@@ -1,0 +1,39 @@
+{
+  "form": "definition/1",
+  "name": "drone/inspection-quadcopter/hull",
+  "means": "Carries everything: the roots of the arms at its corners, the electronics inside, the batteries in its tail. Wide at the shoulders, narrow behind.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Moulded plastic with glass fibre, the lower tray near-black",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weight without batteries.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 1.31,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "What the other parts leave of 3.8 kg, with its electronics.", "made": "agent", "range": 0.4 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 690,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "1.31 kg over the 1.9 l its closed shape holds as drawn.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weight without batteries.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Hull" } }
+}

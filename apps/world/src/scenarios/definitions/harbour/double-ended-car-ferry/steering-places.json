@@ -1,0 +1,39 @@
+{
+  "form": "definition/1",
+  "name": "harbour/double-ended-car-ferry/steering-places",
+  "means": "Two places back to back, one looking to each end, two chairs each. The officer steers from the one that looks ahead: a lever for each thruster under each hand, turned to point the thrust and tilted to set it. All four levers show where the thrust goes in the ship's own directions.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel, plastics",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No page gives the weight of the ship or of any part of it; ours are set so that together they give the weight that the drawn form carries.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 5000,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "Own estimate: desks, chairs, screens.", "made": "agent", "range": 2000 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 401,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "5 t over the 12.5 m³ its plain shapes hold: what is not drawn is weighed with them.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No page gives the weight of the ship or of any part of it; ours are set so that together they give the weight that the drawn form carries.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Steering places" } }
+}

@@ -1,0 +1,39 @@
+{
+  "form": "definition/1",
+  "name": "emergency/emergency-fire-engine/frame",
+  "means": "Two long steel beams that carry cab, engine and body. On its springs it leans outward in a bend; the higher and the fuller, the more.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 1300,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "With brackets, air and fuel tanks.", "made": "agent", "range": 300 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1400,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "1,300 kg over the 0.93 m³ its shapes hold: open beams and tanks, drawn solid.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Frame" } }
+}

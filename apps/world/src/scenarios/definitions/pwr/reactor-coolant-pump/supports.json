@@ -1,0 +1,15 @@
+{
+  "form": "definition/1",
+  "name": "pwr/reactor-coolant-pump/supports",
+  "means": "Three hinged columns carry the pump and let it move as the loop warms up.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Supports" } }
+}

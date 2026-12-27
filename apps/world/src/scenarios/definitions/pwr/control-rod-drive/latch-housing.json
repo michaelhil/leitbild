@@ -1,0 +1,21 @@
+{
+  "form": "definition/1",
+  "name": "pwr/control-rod-drive/latch-housing",
+  "means": "A closed steel tube on the reactor's head, full of the reactor's water and under its pressure. Its steel is not magnetic, so the coils reach through it. No shaft and no seal goes through it. It is screwed on and welded tight, and stays when the coils are changed.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Stainless steel, not magnetic", "known": { "class": "document", "evidence": "[1] The same in [3].", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 74,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "Twice what is drawn, because the front half is left out.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Latch housing" } }
+}

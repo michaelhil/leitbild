@@ -1,0 +1,52 @@
+{
+  "form": "definition/1",
+  "name": "emergency/emergency-fire-engine/engine",
+  "means": "Diesel under the cab, and a gearbox that changes by itself. It drives the wheels, or the pump, never both. A retarder in the gearbox slows the engine down without the brakes.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Cast iron",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 1900,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "With cooler, exhaust cleaning and retarder.", "made": "agent", "range": 250 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 3820,
+      "unit": "kg/m3",
+      "known": {
+        "class": "computed",
+        "evidence": "1,900 kg over the 0.50 m³ its shapes hold. Cooler, exhaust cleaning and retarder are weighed with it and not drawn.",
+        "made": "agent"
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Oil, water, leaks, battery on charge.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Engine and gearbox" } }
+}

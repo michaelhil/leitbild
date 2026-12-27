@@ -1,0 +1,117 @@
+{
+  "form": "definition/1",
+  "name": "pwr/cooling-water-pump-rotor",
+  "means": "Throws the water outwards and raises its pressure. The water enters from both sides, so the push along the shaft nearly cancels.",
+  "properties": {
+    "length": {
+      "means": "Length",
+      "is": 1245,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] p. 18, from the cap of the free bearing to the end of the shaft.", "made": "agent", "range": 10 }
+    },
+    "impeller-diameter": {
+      "means": "Diameter of the impeller, cut down for this duty",
+      "is": 570,
+      "unit": "mm",
+      "known": { "class": "computed", "evidence": "Full diameter 622 mm ([1] p. 10), reduced for 1,260 m³/h at 100 m.", "made": "agent", "range": 15 }
+    },
+    "mass": {
+      "means": "Mass as it is lifted, with its half of the coupling",
+      "is": 304,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "No open source gives it for this pump; added up piece by piece from inertia and sizes. Another maker's whole rotors: 227 kg with an impeller of 380 mm, 454 with 610 ([2] p. 104).",
+        "made": "agent",
+        "range": 45
+      }
+    },
+    "inertia": {
+      "means": "Moment of inertia, dry",
+      "is": 1.7,
+      "unit": "kg.m2",
+      "known": { "class": "computed", "evidence": "2.2 for the full impeller, without the coupling ([1] p. 10), cut down to 570 mm.", "made": "agent", "range": 0.3 }
+    },
+    "inertia-wet": {
+      "means": "Moment of inertia with the water in the impeller",
+      "is": 2.8,
+      "unit": "kg.m2",
+      "known": { "class": "computed", "evidence": "3.75 for the full impeller ([1] p. 10), cut down to 570 mm.", "made": "agent", "range": 0.5 }
+    },
+    "shaft-diameter": {
+      "means": "Shaft diameter at the bearings",
+      "is": 80,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] p. 10: shaft unit 80.", "made": "agent" }
+    },
+    "shaft-end-diameter": {
+      "means": "Shaft diameter at the coupling",
+      "is": 75,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] p. 18, over a length of 160 mm.", "made": "agent" }
+    },
+    "seal-diameter": { "means": "Diameter of the sleeve under the seals", "is": 90, "unit": "mm", "known": { "class": "document", "evidence": "[1] p. 10.", "made": "agent" } },
+    "seal-chamber-diameter": { "means": "Bore of the seal housing", "is": 122, "unit": "mm", "known": { "class": "document", "evidence": "[1] p. 10, 93 mm deep.", "made": "agent" } },
+    "free-passage": {
+      "means": "Largest ball that passes through the impeller",
+      "is": 23,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[1] p. 10, wide impeller.", "made": "agent", "range": 2.3 }
+    },
+    "seal-pressure-limit": {
+      "means": "Highest pressure for this kind of seal",
+      "is": 16,
+      "unit": "bar(g)",
+      "known": { "class": "document", "evidence": "[1] p. 1 and 15; above it a balanced seal is fitted.", "made": "agent" }
+    },
+    "bearing-fit-temperature": {
+      "means": "Temperature to which a bearing is heated to slide it on",
+      "is": 373,
+      "unit": "K",
+      "limits": [353, 393],
+      "known": { "class": "document", "evidence": "[3] p. 25: 100 °C, never above 120 °C.", "made": "agent" }
+    },
+    "wear-ring-gap": {
+      "means": "Gap between impeller and wear rings, new",
+      "is": [0.165, 0.216],
+      "unit": "mm",
+      "known": {
+        "class": "assumed",
+        "evidence": "[5] p. 45 gives it, on the radius, for another maker's pump with the same nozzles; this pump's own is not known.",
+        "made": "agent"
+      }
+    },
+    "before-running": {
+      "means": "Before it goes back into the pump, in this order",
+      "is": ["Bearing nut locked, snap ring in", "Rotor put together and turning freely"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": { "means": "Must be off first", "sort": ["text"] },
+    "before-lifting": { "means": "Before it is lifted", "sort": ["text"] },
+    "before-refitting": { "means": "Before it goes back", "sort": ["text"] },
+    "leaves-open": { "means": "Leaves an opening when it is out", "sort": "true or false" },
+    "seal-screw-torque": { "means": "Tightening torque of the small screws that hold the seal on its sleeve", "sort": "number", "unit": "N.m" },
+    "bearing-change-time": { "means": "Time to change the bearings", "sort": "number", "unit": "h" },
+    "seal-life": { "means": "How long a seal lasts", "sort": "number", "unit": "h" }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Rotor of the cooling water pump" } },
+  "contains": {
+    "shaft": { "of": "pwr/cooling-water-pump-rotor/shaft" },
+    "coupling-half": { "of": "pwr/cooling-water-pump-rotor/coupling-half" },
+    "impeller": { "of": "pwr/cooling-water-pump-rotor/impeller" },
+    "free-wear-ring": { "of": "pwr/cooling-water-pump-rotor/free-wear-ring" },
+    "drive-wear-ring": { "of": "pwr/cooling-water-pump-rotor/drive-wear-ring" },
+    "free-bearing-housing": { "of": "pwr/cooling-water-pump-rotor/free-bearing-housing" },
+    "drive-bearing-housing": { "of": "pwr/cooling-water-pump-rotor/drive-bearing-housing" },
+    "free-bearing": { "of": "pwr/cooling-water-pump-rotor/free-bearing" },
+    "drive-bearing": { "of": "pwr/cooling-water-pump-rotor/drive-bearing" },
+    "free-seal-cover": { "of": "pwr/cooling-water-pump-rotor/free-seal-cover" },
+    "drive-seal-cover": { "of": "pwr/cooling-water-pump-rotor/drive-seal-cover" },
+    "free-seal": { "of": "pwr/cooling-water-pump-rotor/free-seal" },
+    "drive-seal": { "of": "pwr/cooling-water-pump-rotor/drive-seal" },
+    "free-sleeve": { "of": "pwr/cooling-water-pump-rotor/free-sleeve" },
+    "drive-sleeve": { "of": "pwr/cooling-water-pump-rotor/drive-sleeve" },
+    "free-seal-housing": { "of": "pwr/cooling-water-pump-rotor/free-seal-housing" },
+    "drive-seal-housing": { "of": "pwr/cooling-water-pump-rotor/drive-seal-housing" }
+  }
+}

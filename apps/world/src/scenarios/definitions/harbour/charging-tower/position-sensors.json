@@ -1,0 +1,25 @@
+{
+  "form": "definition/1",
+  "name": "harbour/charging-tower/position-sensors",
+  "means": "Find the socket in the ship's side, so that the arm goes to it by itself [1]. Where they sit is ours.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Housing with a lens",
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named. No drawing of such a tower is published.", "made": "agent" }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 2,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named. No drawing of such a tower is published.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named. No drawing of such a tower is published.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Position sensors" } }
+}

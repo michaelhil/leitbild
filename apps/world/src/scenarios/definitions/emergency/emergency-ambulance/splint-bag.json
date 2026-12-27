@@ -1,0 +1,26 @@
+{
+  "form": "definition/1",
+  "name": "emergency/emergency-ambulance/splint-bag",
+  "means": "Splints for arms and legs, and stiff collars for the neck, in one long bag in the locker at the rear right.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Coated cloth, foam and plastic",
+      "known": { "class": "assumed", "evidence": "Own judgement, read from no source. A density is the mean of a thing as drawn, with the air in it.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 3, "unit": "kg", "known": { "class": "document", "evidence": "[19] p. 4.", "made": "agent", "range": 1 } },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 140,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "3 kg over the 21 l its closed shape holds.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own judgement, read from no source. A density is the mean of a thing as drawn, with the air in it.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Splints and collars" } }
+}

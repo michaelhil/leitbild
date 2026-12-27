@@ -1,0 +1,25 @@
+{
+  "form": "definition/1",
+  "name": "pwr/pressurizer-relief-valve/flange-bolts",
+  "means": "Eight at the inlet and eight at the outlet. Undone, the whole relief valve comes out of the line.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Alloy steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 16,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "All sixteen with their nuts, from the sizes drawn.", "made": "agent", "range": 4 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Bolts of the two pipe flanges" } }
+}

@@ -1,0 +1,20 @@
+{
+  "form": "definition/1",
+  "name": "harbour/ferry-quay-barrier/main-shaft",
+  "means": "Turns a quarter turn with the arm. It carries the fork outside the box and, inside, the lever with the plates, the gear segment and the cams of the limit switches.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel, 60 mm",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 21.7, "unit": "kg", "known": { "class": "computed", "evidence": "From the sizes drawn.", "made": "agent", "range": 4 } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Main shaft" } }
+}

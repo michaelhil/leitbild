@@ -1,0 +1,26 @@
+{
+  "form": "definition/1",
+  "name": "pwr/pwr-full-unit",
+  "means": "The buildings of one four-loop pressurised water reactor unit, as a conceptual drawing: its machinery, service, turbine and control, and refuelling floors. It stands in its plant. Fictional: a design, not a real unit.",
+  "properties": {
+    "loops": {
+      "means": "Primary loops its drawing holds",
+      "is": 4,
+      "unit": "count",
+      "known": { "class": "decided", "evidence": "A conceptual drawing of a four-loop unit, its floors at levels chosen by judgement.", "made": "agent" }
+    },
+    "floors": {
+      "means": "Floors of the drawing",
+      "is": 4,
+      "unit": "count",
+      "known": { "class": "decided", "evidence": "A conceptual drawing of a four-loop unit, its floors at levels chosen by judgement.", "made": "agent" }
+    },
+    "operating-floor": {
+      "means": "Height of the turbine and main control floor",
+      "is": 15,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "A conceptual drawing of a four-loop unit, its floors at levels chosen by judgement.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Buildings of a four-loop pressurised water reactor unit" } }
+}

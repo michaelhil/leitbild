@@ -1,0 +1,44 @@
+{
+  "form": "definition/1",
+  "name": "drone/supply-ground-vehicle/winch",
+  "means": "Pulls the carrier out when it is stuck, on a tree or another vehicle: 20 m of rope, 1,500 kg. Nobody stands in line with a tight rope.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel drum, plastic rope",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give 1,300 kg.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 25,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give 1,300 kg.",
+        "made": "agent",
+        "range": 6
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 7850,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Steel. The 2.9 l that are drawn weigh 22 kg so, within what is stated.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give 1,300 kg.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Winch" } }
+}

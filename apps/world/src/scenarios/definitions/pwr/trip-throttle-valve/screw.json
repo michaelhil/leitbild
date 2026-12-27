@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "pwr/trip-throttle-valve/screw",
+  "means": "Turned shut with the disc on its seat, it draws the nut up. Turned open with the nut held, it climbs and lifts the disc. It rises and drops with the stem.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Stainless steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Screw spindle" } }
+}

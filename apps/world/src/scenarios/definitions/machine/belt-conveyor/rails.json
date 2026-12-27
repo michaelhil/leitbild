@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "machine/belt-conveyor/rails",
+  "means": "Take the girder's place near the ground, where there is no room for it.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel, galvanised",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Low rails" } }
+}

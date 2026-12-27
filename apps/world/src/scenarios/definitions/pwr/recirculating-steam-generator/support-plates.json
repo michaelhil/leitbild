@@ -1,0 +1,47 @@
+{
+  "form": "definition/1",
+  "name": "pwr/recirculating-steam-generator/support-plates",
+  "means": "Hold the long tubes apart so that the rising flow does not shake them. Water and steam pass through the holes.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Stainless steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 8,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[3] Seven plates, and a thicker one near the bottom that spreads the flow.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 640,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "Own build-up from the sizes stated here and from published elevations; a single part within about 30 %.",
+        "made": "agent",
+        "range": 200
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 3200,
+      "unit": "kg/m3",
+      "known": {
+        "class": "assumed",
+        "evidence": "Of the drawn plates. The holes for tubes and water, more than half of a plate, are not drawn.",
+        "made": "agent",
+        "range": 1000
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Tube support plates" } }
+}

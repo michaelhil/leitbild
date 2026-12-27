@@ -1,0 +1,56 @@
+{
+  "form": "definition/1",
+  "name": "lead/vessel-air-cooling/damper-drive",
+  "means": "A small motor with a gear box. It winds the spring up as it shuts the damper, and then only holds it. A person can do the same with a crank in ten minutes.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Cast iron, steel, copper winding",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 45,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "From the sizes drawn, which are our own: 29 litres outside, mostly hollow, with a case of light metal.",
+        "made": "agent",
+        "range": 6
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1550,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "A gear box and a motor are mostly hollow.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["drive-plug", "drive-bolts"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": [
+        "Breaker of the drive open, locked and tagged",
+        "Leaf open, held by its spring, and the pin is in",
+        "Cables of the drive measured dead",
+        "Hoist holds the drive"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-refitting": {
+      "means": "Before it goes back",
+      "is": ["Drive stands at open, the same as the leaf"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Drive" } }
+}

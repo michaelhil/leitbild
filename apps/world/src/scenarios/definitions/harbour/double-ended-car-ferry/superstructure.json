@@ -1,0 +1,44 @@
+{
+  "form": "definition/1",
+  "name": "harbour/double-ended-car-ferry/superstructure",
+  "means": "A roof over the middle of the car deck, 5 m clear over the cars, that carries the saloon for 600 people, the sun deck round it, the crew's house over it, two small funnels and the two masts for the lamps.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel, glass",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No page gives the weight of the ship or of any part of it; ours are set so that together they give the weight that the drawn form carries.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 700000,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own estimate: about 2,300 m² of deck and 1,400 m² of walls of steel, with beams, at 0.15 t for each square metre are 555 t; the rest, 145 t, is insulation, linings, glass, stairs, masts and what stands on the decks.",
+        "made": "agent",
+        "range": 200000
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 524,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "700 t over the 1,335 m³ its plain shapes hold: what is not drawn is weighed with them.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No page gives the weight of the ship or of any part of it; ours are set so that together they give the weight that the drawn form carries.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Sun deck, saloon and crew house" } }
+}

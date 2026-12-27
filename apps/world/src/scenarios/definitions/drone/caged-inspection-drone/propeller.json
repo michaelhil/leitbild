@@ -1,0 +1,63 @@
+{
+  "form": "definition/1",
+  "name": "drone/caged-inspection-drone/propeller",
+  "means": "Small and very fast, some 18,000 turns a minute by our sum. Three blades in ours; how many the real ones have was looked for and not found. Changed after 10 hours of flying, with one nut [4].",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Plastic",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weights with and without the scanner.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 0.007,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weights with and without the scanner.",
+        "made": "agent",
+        "range": 0.002
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1790,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "0.007 kg over the 0.00 l its closed shape holds as drawn.", "made": "agent" }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 4,
+      "unit": "count",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weights with and without the scanner.",
+        "made": "agent"
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weights with and without the scanner.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Scratches, dented edges: change it. Sharp: wear gloves.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weights with and without the scanner.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Propeller" } }
+}

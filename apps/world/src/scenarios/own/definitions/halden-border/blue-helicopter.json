@@ -1,0 +1,9 @@
+{
+  "form": "definition/1",
+  "name": "halden-border/blue-helicopter",
+  "of": "dispatch/helicopter",
+  "means": "Air ambulance, as this exercise has it.",
+  "parameters": {
+    "lexicon": { "means": "Its own words for what it does, by what they stand for.", "sort": "data", "is": { "on-task": "On scene", "at-site": "At hospital" } }
+  }
+}

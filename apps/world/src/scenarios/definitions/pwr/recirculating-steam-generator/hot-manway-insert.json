@@ -1,0 +1,56 @@
+{
+  "form": "definition/1",
+  "name": "pwr/recirculating-steam-generator/hot-manway-insert",
+  "means": "A thin stainless plate with the gasket. It keeps the reactor's water off the steel of the cover. The gasket is new each time.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Stainless steel, graphite gasket",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 15,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "Own build-up from the sizes stated here and from published elevations; a single part within about 30 %.",
+        "made": "agent",
+        "range": 7
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["hot-manway-cover"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Air drawn out of the hot side, the minutes of each person counted"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "leaves-open": {
+      "means": "Leaves an opening when it is out",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-refitting": {
+      "means": "Before it goes back",
+      "is": [
+        "Leaking tube named twice, the same on both sides",
+        "Plugs in both ends of the tube, each checked",
+        "Covers of the pipe openings out, the hot side first",
+        "Tools and parts counted, none missing",
+        "Cold side shut, nothing left in the head"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Hot-side manway: insert plate and gasket" } }
+}

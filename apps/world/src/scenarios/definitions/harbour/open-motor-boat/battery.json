@@ -1,0 +1,58 @@
+{
+  "form": "definition/1",
+  "name": "harbour/open-motor-boat/battery",
+  "means": "Starts the engine and feeds lamps and plotter; the engine charges it. Under the bench, starboard, with the main switch.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Lead-acid, 12 V",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 20,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent",
+        "range": 4
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1780,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "20 kg over the 11.2 l its closed shapes hold.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["bench-lid"],
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Main switch off, the black cable off first"],
+      "known": { "class": "assumed", "evidence": "The trade's rule for any battery: the earthed pole first, so that a tool cannot short it.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Battery" } }
+}

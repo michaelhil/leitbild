@@ -1,0 +1,21 @@
+{
+  "form": "definition/1",
+  "name": "lead/vessel-air-cooling/damper",
+  "means": "Holds the leaf, the spring and, on a shelf at its side, the drive. While the plant runs, all four dampers are shut and only a little air leaks through, for what the air takes is lost for the turbine.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 800,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent", "range": 80 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Frame of the damper" } }
+}

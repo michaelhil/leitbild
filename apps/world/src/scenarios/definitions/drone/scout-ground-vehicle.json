@@ -1,0 +1,576 @@
+{
+  "form": "definition/1",
+  "name": "drone/scout-ground-vehicle",
+  "means": "Goes first where people should not: into a hall with leaking gas, under a damaged roof, along a fence at night. It stops, raises its cameras to three metres, looks over hedge and car, reads the air and talks to whoever it finds. It is not armed.",
+  "properties": {
+    "layout": {
+      "means": "How it is laid out",
+      "is": "Our own layout. The mast rises out of a closed hull in its rear third, its foot inside, so it stands short when it is down. Two batteries slide out at the rear. A pair of flippers sits outside the tracks in front. The laser scanner has the front deck to itself. The things it measures with sit in a cassette that slides in from the right.",
+      "known": {
+        "class": "decided",
+        "evidence": "On real ones a mast is clamped to the back or stands on the lid, and most carry an arm [1] [3]; ours has none.",
+        "made": "agent"
+      }
+    },
+    "not-drawn": {
+      "means": "Belongs to it, and is not drawn",
+      "is": [
+        "The operator's desk or case, with screens and two levers",
+        "A cable reel in place of the radio",
+        "What is inside the hull",
+        "The other cassettes; one is drawn"
+      ],
+      "known": { "class": "decided", "evidence": "Own choice.", "made": "agent" }
+    },
+    "length": {
+      "means": "Length, flippers back",
+      "is": 1.15,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Real ones 1.06 [2] to 1.20 m [1].", "made": "agent", "range": 0.03 }
+    },
+    "length-flippers-out": {
+      "means": "Length, flippers forward",
+      "is": 1.51,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "The flipper reaches 0.36 m past the track: 0.42 from axis to axis and the radius of its tip, less that of the front wheel.",
+        "made": "agent",
+        "range": 0.04
+      }
+    },
+    "width": {
+      "means": "Width",
+      "is": 0.78,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Real ones 0.60 [3] to 0.85 m [2]. It passes a door of 0.90.", "made": "agent", "range": 0.02 }
+    },
+    "width-without-flippers": {
+      "means": "Width, flippers taken off",
+      "is": 0.62,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "0.78 less twice 0.08.", "made": "agent", "range": 0.02 }
+    },
+    "height": {
+      "means": "Height, mast down",
+      "is": 1.5,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Real ones 0.73 [3] to 1.27 m [7], without a mast of this reach.", "made": "agent", "range": 0.04 }
+    },
+    "height-mast-up": {
+      "means": "Height, mast up",
+      "is": 3.15,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "1.50 and 1.65 m of travel.", "made": "agent", "range": 0.05 }
+    },
+    "mass": {
+      "means": "Weight ready to drive",
+      "is": 320,
+      "unit": "kg",
+      "known": {
+        "class": "decided",
+        "evidence": "A real one 322 kg with its arm [1]; others 92 [3] to over 540 kg [7]. Nobody lifts it: it drives up a ramp.",
+        "made": "agent",
+        "range": 20
+      }
+    },
+    "gross-mass": { "means": "Highest weight, with load", "is": 360, "unit": "kg", "known": { "class": "computed", "evidence": "320 and 40 kg.", "made": "agent" } },
+    "payload": {
+      "means": "Load on its rails, at most",
+      "is": 40,
+      "unit": "kg",
+      "known": { "class": "decided", "evidence": "Others 70 [4] and 120 kg [2]. Not with the mast up.", "made": "agent" }
+    },
+    "battery-energy": {
+      "means": "Energy in both batteries, full",
+      "is": 5.8,
+      "unit": "kWh",
+      "known": { "class": "computed", "evidence": "Two of 48 V and 60 Ah, the battery of a real platform [2].", "made": "agent" }
+    },
+    "link-range": {
+      "means": "Reach of the radio link, in sight",
+      "is": 1.5,
+      "unit": "km",
+      "known": { "class": "decided", "evidence": "Others over 1.0 km [1].", "made": "agent" }
+    },
+    "link-range-inside": {
+      "means": "Reach of the radio link without line of sight",
+      "is": 0.3,
+      "unit": "km",
+      "known": { "class": "document", "evidence": "[1] Over 300 m. What stands in the way is not said; behind thick walls we expect much less.", "made": "agent" }
+    },
+    "temperature": {
+      "means": "Air it works in, −20 to +50 °C",
+      "is": [253, 323],
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "Others −20 to +60 °C [1] [2] [3].", "made": "agent" }
+    },
+    "crew": {
+      "means": "People who work it",
+      "is": 2,
+      "unit": "count",
+      "known": {
+        "class": "decided",
+        "evidence": "One drives, one looks. A review of the research says that one robot often needs several trained operators [8].",
+        "made": "agent"
+      }
+    },
+    "top-speed": {
+      "means": "Top speed",
+      "is": 10,
+      "unit": "km/h",
+      "known": {
+        "class": "decided",
+        "evidence": "Real ones 1.6 [3], 5.4 [2] and 7 km/h [1]; a smaller one 10, seen in a search extract only. Ours is faster than every one whose page we opened; 7 would be usual.",
+        "made": "agent"
+      }
+    },
+    "camera-speed": {
+      "means": "Usual speed when driven by its cameras",
+      "is": 5,
+      "unit": "km/h",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own choice. From a camera 0.42 m up, the ground streams past about three times as fast as from a car seat.",
+        "made": "agent"
+      }
+    },
+    "mast-speed": { "means": "Fastest with the mast up", "is": 2, "unit": "km/h", "known": { "class": "assumed", "evidence": "Own choice.", "made": "agent" } },
+    "range-empty": {
+      "means": "Farthest, on firm gravel",
+      "is": 21,
+      "unit": "km",
+      "known": {
+        "class": "computed",
+        "evidence": "5.2 kWh at 0.25 for a kilometre, at 5 km/h without a stop: 4 hours. On a road 24 km, in mud 13. The way there and back counts.",
+        "made": "agent"
+      }
+    },
+    "range-rough": {
+      "means": "Farthest over a field",
+      "is": 17,
+      "unit": "km",
+      "known": { "class": "computed", "evidence": "5.2 kWh at 0.31 for a kilometre, at 5 km/h.", "made": "agent" }
+    },
+    "standing-time": {
+      "means": "Standing watch with all sensors on",
+      "is": 35,
+      "unit": "h",
+      "known": { "class": "computed", "evidence": "5.2 kWh over 0.15 kW.", "made": "agent" }
+    },
+    "patrol-time": {
+      "means": "On patrol, a quarter of the time driving",
+      "is": 12,
+      "unit": "h",
+      "known": {
+        "class": "computed",
+        "evidence": "1.25 km of gravel in every hour: 0.43 kWh an hour; 15 km in all. A smaller one works up to 12 h [4].",
+        "made": "agent"
+      }
+    },
+    "charge-time": {
+      "means": "Charging from empty",
+      "is": 4.5,
+      "unit": "h",
+      "known": {
+        "class": "decided",
+        "evidence": "As long as one such battery takes on a real platform [2]. That ours charges both side by side, at about 1.3 kW, is our choice.",
+        "made": "agent"
+      }
+    },
+    "track": {
+      "means": "Between the two tracks, middle to middle",
+      "is": 0.48,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "0.62 m over the tracks less one belt of 0.14.", "made": "agent" }
+    },
+    "wheelbase": {
+      "means": "Length of track on the ground",
+      "is": 0.8,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "No maker publishes it.", "made": "agent", "range": 0.03 }
+    },
+    "wheel-radius": {
+      "means": "Middle of the drive wheel to the belt",
+      "is": 0.12,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Half of 0.24 m.", "made": "agent", "range": 0.01 }
+    },
+    "ground-clearance": {
+      "means": "Free height under the hull",
+      "is": 0.13,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "A real one 0.12 m [2].", "made": "agent", "range": 0.01 }
+    },
+    "mass-height": {
+      "means": "Middle of the weight above the ground, mast down and up",
+      "is": [0.36, 0.51],
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "From the weights of the parts and where they sit. No maker publishes it.", "made": "agent", "range": 0.05 }
+    },
+    "motor-power": {
+      "means": "Power of both motors together, for hours",
+      "is": 3,
+      "unit": "kW",
+      "known": { "class": "decided", "evidence": "Two of 1.5 kW, as on a lighter platform [2]; twice that for a short time.", "made": "agent" }
+    },
+    "running-gear": {
+      "means": "Resistance of the running gear, added to the ground's, as a share of the weight",
+      "is": 0.12,
+      "unit": "1",
+      "known": {
+        "class": "decided",
+        "evidence": "Rubber tracks bend and rub, on any ground. Held against a real platform of 225 kg that goes 20 km empty and 15 km with 120 kg [14]: 0.11 to 0.15 fits both. Its run times were measured on concrete. The ground's own share: road 0.04 of the weight, firm gravel 0.07, field 0.12, mud or sand 0.20, all our judgement.",
+        "made": "agent",
+        "range": 0.03
+      }
+    },
+    "standby-power": {
+      "means": "Used by computers, radio and sensors all the time",
+      "is": 0.15,
+      "unit": "kW",
+      "known": { "class": "assumed", "evidence": "Own estimate.", "made": "agent", "range": 0.04 }
+    },
+    "drive-efficiency": {
+      "means": "Of the battery's energy, what reaches the ground",
+      "is": 75,
+      "unit": "%",
+      "known": { "class": "assumed", "evidence": "Own estimate, the same for both ground vehicles.", "made": "agent", "range": 7 }
+    },
+    "usable-energy": {
+      "means": "Of the battery's energy, what it may use",
+      "is": 5.2,
+      "unit": "kWh",
+      "known": { "class": "computed", "evidence": "Nine tenths of 5.8: at a tenth it stops by itself.", "made": "agent" }
+    },
+    "slope": {
+      "means": "Steepest climb, mast down",
+      "is": 35,
+      "unit": "deg",
+      "known": { "class": "decided", "evidence": "Others 30 [2] and over 45 degrees, also on stairs [1]. Dry ground.", "made": "agent" }
+    },
+    "slope-mast-up": {
+      "means": "Steepest slope, any way, mast up",
+      "is": 10,
+      "unit": "deg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own choice, far below the 25 degrees at which it would tip standing still with the mast up. It refuses to raise the mast on more.",
+        "made": "agent"
+      }
+    },
+    "side-slope": {
+      "means": "Steepest slope to drive along, mast down",
+      "is": 20,
+      "unit": "deg",
+      "known": {
+        "class": "decided",
+        "evidence": "Standing still it would tip at 34 degrees; the rest is for bumps and soft ground. A real one goes over 30 degrees [1].",
+        "made": "agent"
+      }
+    },
+    "step": {
+      "means": "Highest step it climbs, with flippers",
+      "is": 0.3,
+      "unit": "m",
+      "known": {
+        "class": "decided",
+        "evidence": "Others 0.40 m with two pairs of flippers [4], 0.30 for a longer one without [6], 0.18 for a small one without [2].",
+        "made": "agent",
+        "range": 0.05
+      }
+    },
+    "ditch": {
+      "means": "Widest ditch it crosses",
+      "is": 0.45,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Another 0.50 m [4].", "made": "agent", "range": 0.05 }
+    },
+    "wading": { "means": "Deepest water", "is": 0.25, "unit": "m", "known": { "class": "document", "evidence": "[1] 25.4 cm.", "made": "agent" } },
+    "stopping-distance": {
+      "means": "Stops from 10 km/h within",
+      "is": 1.3,
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "At 3 m/s², our choice. Each 0.3 s by which the picture is late adds 0.8 m at 10 km/h and 0.4 at 5.",
+        "made": "agent",
+        "range": 0.4
+      }
+    },
+    "turning-circle": {
+      "means": "Circle it needs to turn on the spot",
+      "is": 1.4,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "Corner to corner of 1.15 by 0.78 m; 1.7 m with the flippers forward.", "made": "agent" }
+    },
+    "view-widest": {
+      "means": "The day camera on the mast sees across, at its widest",
+      "is": 62,
+      "unit": "deg",
+      "known": { "class": "decided", "evidence": "Own choice; no maker states it.", "made": "agent" }
+    },
+    "zoom": {
+      "means": "Zoom of the day camera, times",
+      "is": 30,
+      "unit": "1",
+      "known": { "class": "document", "evidence": "[1] The mast camera. Ours then sees 2.3 degrees across.", "made": "agent" }
+    },
+    "camera-tilt": {
+      "means": "The head tilts, lowest and highest",
+      "is": [-60, 90],
+      "unit": "deg",
+      "known": {
+        "class": "decided",
+        "evidence": "A head of this size on the market tilts 90 degrees both ways [12], seen in a search extract only; ours stops before it sees its own mast.",
+        "made": "agent"
+      }
+    },
+    "camera-pan": {
+      "means": "The head turns, without end",
+      "is": [-180, 180],
+      "unit": "deg",
+      "known": { "class": "decided", "evidence": "As that head [12].", "made": "agent" }
+    },
+    "camera-height": {
+      "means": "The head above the ground, mast down and up",
+      "is": [1.35, 3],
+      "unit": "m",
+      "known": {
+        "class": "decided",
+        "evidence": "From 3.00 m it sees over a hedge of 1.80 m ten metres away. A bigger surveillance vehicle has a mast of 5 m [11].",
+        "made": "agent"
+      }
+    },
+    "mast-time": {
+      "means": "The mast goes up in",
+      "is": 22,
+      "unit": "s",
+      "known": {
+        "class": "assumed",
+        "evidence": "1.65 m at 75 mm/s, the speed of a lifting column for machines [10], seen in a search extract only; its page is gone. For a mast like this nothing is published.",
+        "made": "agent",
+        "range": 8
+      }
+    },
+    "tells-apart": {
+      "means": "At full zoom it notices, recognises, identifies a person at",
+      "is": [1900, 380, 190],
+      "unit": "m",
+      "known": {
+        "class": "computed",
+        "evidence": "A picture 1,920 points wide over 2.3 degrees, at 25, 125 and 250 points for a metre, the rule for watching cameras. Clear air, steady mast; half of it in rain, fog or over hot ground.",
+        "made": "agent"
+      }
+    },
+    "heat-view": {
+      "means": "The heat camera sees across, widest and narrowest",
+      "is": [30, 6.2],
+      "unit": "deg",
+      "known": { "class": "decided", "evidence": "640 points wide, a lens of 20 to 100 mm. It is the one that finds people at night.", "made": "agent" }
+    },
+    "drive-camera-view": {
+      "means": "Each of the four driving cameras sees across",
+      "is": 110,
+      "unit": "deg",
+      "known": { "class": "decided", "evidence": "In front, behind, left and right. No maker states an angle.", "made": "agent" }
+    },
+    "drive-camera-height": {
+      "means": "Front driving camera above the ground",
+      "is": 0.42,
+      "unit": "m",
+      "known": {
+        "class": "decided",
+        "evidence": "On the nose, looking 12 degrees down: the ground from 0.35 m ahead, both tips of the flippers and the horizon.",
+        "made": "agent"
+      }
+    },
+    "range-finder": {
+      "means": "Laser range finder, nearest and farthest",
+      "is": [0.02, 3],
+      "unit": "km",
+      "known": { "class": "assumed", "evidence": "Own choice. One press, one number.", "made": "agent" }
+    },
+    "scanner-range": {
+      "means": "The laser scanner sees a dark wall at",
+      "is": 90,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[13] One on the market, for a wall that throws back a tenth of the light. 45 degrees high.", "made": "agent" }
+    },
+    "does-not-see": {
+      "means": "What it does not see, and the operator has to",
+      "is": ["Holes and drops", "Water", "Glass", "Wire and thin branches", "Soft ground"],
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give 320 kg.",
+        "made": "agent"
+      }
+    },
+    "when-link-lost": {
+      "means": "By itself when the link is lost",
+      "is": "own-track",
+      "known": {
+        "class": "decided",
+        "evidence": "Our choice, after a robot maker's patent [5]: back along its recorded way to where the link last worked. That any product does it is not confirmed. That ours brakes at once, and lowers the mast before it drives, are our own rules.",
+        "made": "agent"
+      }
+    },
+    "link-wait": {
+      "means": "Waits that long first, braked",
+      "is": 60,
+      "unit": "s",
+      "known": {
+        "class": "decided",
+        "evidence": "The patent gives 60 seconds as an example [5]. What the robot does meanwhile is not written there: the brake is our own rule.",
+        "made": "agent"
+      }
+    },
+    "when-battery-low": {
+      "means": "By itself when the battery is low",
+      "is": "warn",
+      "known": { "class": "decided", "evidence": "It says what is left and offers the way home; the operator decides.", "made": "agent" }
+    },
+    "battery-low": { "means": "Battery is low at", "is": 30, "unit": "%", "known": { "class": "assumed", "evidence": "Own choice.", "made": "agent" } },
+    "when-battery-critical": {
+      "means": "By itself when the battery is nearly empty",
+      "is": "stop",
+      "known": { "class": "decided", "evidence": "It stops, brakes, lowers the mast and flashes, and keeps only the radio.", "made": "agent" }
+    },
+    "battery-critical": {
+      "means": "Battery is nearly empty at",
+      "is": 10,
+      "unit": "%",
+      "known": { "class": "assumed", "evidence": "Own choice, the same for both ground vehicles.", "made": "agent" }
+    },
+    "when-position-lost": {
+      "means": "By itself without satellites",
+      "is": "warn",
+      "known": {
+        "class": "decided",
+        "evidence": "Usual indoors. It goes on by scanner and by counting its tracks, shows how unsure it is, and stops when that is too much.",
+        "made": "agent"
+      }
+    },
+    "when-fence": { "means": "By itself at the fence", "is": "stop", "known": { "class": "decided", "evidence": "Own choice.", "made": "agent" } },
+    "flipper-range": {
+      "means": "The flippers swing, from below level to laid back",
+      "is": [-60, 180],
+      "unit": "deg",
+      "known": {
+        "class": "decided",
+        "evidence": "Own choice; both together, 0 is level forward. They have a lever of their own. In a study of 2025 experienced people crossed best by hand, with the most commands [9].",
+        "made": "agent"
+      }
+    },
+    "flipper-presets": {
+      "means": "Places the flippers go to by one press",
+      "is": ["Back", "Level", "Climb", "Down"],
+      "known": { "class": "decided", "evidence": "Own choice; the lever does what lies between.", "made": "agent" }
+    },
+    "cassettes": {
+      "means": "Cassettes to choose from, one at a time",
+      "is": ["Gas: oxygen, burnable gas, carbon monoxide, hydrogen sulphide", "Radiation", "Weather", "Radio relay"],
+      "known": { "class": "decided", "evidence": "A mine rescue robot reads burnable and poisonous gas on its way [7].", "made": "agent" }
+    },
+    "pack-change-time": {
+      "means": "One person changes both batteries in",
+      "is": 5,
+      "unit": "min",
+      "known": { "class": "assumed", "evidence": "Own estimate: 20 kg each.", "made": "agent", "range": 2 }
+    },
+    "lamps": {
+      "means": "Lamps",
+      "is": "White in front, red behind, one amber on top of the head that flashes when it is about to move by itself; a spot lamp beside the cameras",
+      "known": { "class": "decided", "evidence": "The same rule for both ground vehicles.", "made": "agent" }
+    },
+    "before-running": {
+      "means": "Before it drives off, in this order",
+      "is": [
+        "Batteries in, rear door latched",
+        "Flippers on their pins, belts whole and tight",
+        "Mast down",
+        "Both stop buttons out, tried once",
+        "Cameras clean, all pictures live",
+        "Cassette in, reads fresh air",
+        "Nobody within 2 metres"
+      ],
+      "known": { "class": "assumed", "evidence": "Own list; no maker's was read.", "made": "agent" }
+    },
+    "noise": { "means": "Noise", "sort": "number", "unit": "dB(A)" }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Unmanned scout" },
+    "flying": {
+      "means": "Who drives: hand (By hand), hold (Stands, braked), own-track (Back along its own track), point (On its way to a point), stop (Stopped for good), down (Tipped over).",
+      "sort": "text",
+      "one of": ["hand", "hold", "own-track", "point", "stop", "down"]
+    },
+    "load": { "means": "Load: none, case (Case on its rails).", "sort": "text", "one of": ["none", "case"] },
+    "lock": { "means": "Keep looking there: off, on.", "sort": "text", "one of": ["off", "on"] },
+    "picture": { "means": "Take a picture: off, on (Now).", "sort": "text", "one of": ["off", "on"] },
+    "link": { "means": "Radio link: on (There), lost.", "sort": "text", "one of": ["on", "lost"] },
+    "position": { "means": "Its position: known, lost.", "sort": "text", "one of": ["known", "lost"] },
+    "slow": { "means": "Slow gear, a tenth: off, on.", "sort": "text", "one of": ["off", "on"] },
+    "mast": { "means": "Mast: down, up.", "sort": "text", "one of": ["down", "up"] },
+    "flippers": { "means": "Flippers: back, level, climb, down, lever (By their lever).", "sort": "text", "one of": ["back", "level", "climb", "down", "lever"] },
+    "ground": { "means": "The ground is: road, gravel (Firm gravel), field, mud (Mud or sand).", "sort": "text", "one of": ["road", "gravel", "field", "mud"] }
+  },
+  "variables": {
+    "speed": { "means": "Speed", "sort": "number", "unit": "km/h" },
+    "battery": { "means": "Battery", "sort": "number", "unit": "%" },
+    "turn-back": { "means": "Must turn back in, if it goes on like this", "sort": "number", "unit": "min" },
+    "home": { "means": "Distance home", "sort": "number", "unit": "m" },
+    "carries": { "means": "Load", "sort": "number", "unit": "kg" },
+    "tips": { "means": "Of what tips it over", "sort": "number", "unit": "%" },
+    "farther": { "means": "Can go farther and still get home", "sort": "number", "unit": "km" },
+    "climb": { "means": "Nose up", "sort": "number", "unit": "deg" },
+    "lean": { "means": "Left side up", "sort": "number", "unit": "deg" },
+    "heading": { "means": "Heading, from north to the east", "sort": "number", "unit": "deg" },
+    "power": { "means": "Takes from the battery", "sort": "number", "unit": "kW" },
+    "mast-out": { "means": "Mast, out", "sort": "number", "unit": "m" },
+    "mast-tube": { "means": "First tube of the mast, out", "sort": "number", "unit": "m" },
+    "flipper-angle": { "means": "Flippers, up from level", "sort": "number", "unit": "deg" },
+    "side-left": { "means": "Left wheels, in turn", "sort": "number" },
+    "side-right": { "means": "Right wheels, in turn", "sort": "number" },
+    "acts-in": { "means": "Acts by itself in", "sort": "number", "unit": "s" },
+    "distance": { "means": "To what the camera looks at", "sort": "number", "unit": "m" },
+    "zoom now": { "means": "Zoom, times", "sort": "number", "unit": "1" },
+    "camera-tilt now": { "means": "Camera up", "sort": "number", "unit": "deg" },
+    "camera-pan now": { "means": "Camera to the left", "sort": "number", "unit": "deg" },
+    "ahead": { "means": "Back and ahead", "sort": "number", "unit": "1" },
+    "turn": { "means": "Turn", "sort": "number", "unit": "1" },
+    "flipper": { "means": "Flippers, down and up", "sort": "number", "unit": "1" },
+    "look-up": { "means": "Camera, down and up", "sort": "number", "unit": "1" },
+    "look-aside": { "means": "Camera, right and left", "sort": "number", "unit": "1" },
+    "look-near": { "means": "Zoom", "sort": "number", "unit": "1" }
+  },
+  "actions": {
+    "move the levers": {
+      "means": "Holds each lever that is named where it is said, until it is said again.",
+      "with": {
+        "ahead": { "means": "Back and ahead: -1 is Back, 1 is Ahead.", "sort": "number", "limits": [-1, 1] },
+        "turn": { "means": "Turn: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] },
+        "flipper": { "means": "Flippers, down and up: -1 is Down, 1 is Up and back.", "sort": "number", "limits": [-1, 1] },
+        "look-up": { "means": "Camera, down and up: -1 is Down, 1 is Up.", "sort": "number", "limits": [-1, 1] },
+        "look-aside": { "means": "Camera, right and left: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] },
+        "look-near": { "means": "Zoom: -1 is Wide, 1 is Near.", "sort": "number", "limits": [-1, 1] }
+      }
+    }
+  },
+  "contains": {
+    "hull": { "of": "drone/scout-ground-vehicle/hull" },
+    "rails": { "of": "drone/scout-ground-vehicle/rails" },
+    "battery-pack": { "of": "drone/scout-ground-vehicle/battery-pack" },
+    "drive-unit": { "of": "drone/scout-ground-vehicle/drive-unit" },
+    "track-belt": { "of": "drone/scout-ground-vehicle/track-belt" },
+    "side-frame": { "of": "drone/scout-ground-vehicle/side-frame" },
+    "flipper": { "of": "drone/scout-ground-vehicle/flipper" },
+    "mast": { "of": "drone/scout-ground-vehicle/mast" },
+    "camera-head": { "of": "drone/scout-ground-vehicle/camera-head" },
+    "laser-scanner": { "of": "drone/scout-ground-vehicle/laser-scanner" },
+    "driving-camera": { "of": "drone/scout-ground-vehicle/driving-camera" },
+    "aerials": { "of": "drone/scout-ground-vehicle/aerials" },
+    "loudspeaker": { "of": "drone/scout-ground-vehicle/loudspeaker" },
+    "cassette": { "of": "drone/scout-ground-vehicle/cassette" }
+  }
+}

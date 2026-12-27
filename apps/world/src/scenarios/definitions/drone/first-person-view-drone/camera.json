@@ -1,0 +1,53 @@
+{
+  "form": "definition/1",
+  "name": "drone/first-person-view-drone/camera",
+  "means": "The pilot's only eye. It sits between the cheeks at the very front and moves with the whole machine: to look down, the machine leans.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Plastic, glass lens",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a plate, a strap or a wire of such a machine weighs: these weights are our estimates, set so that all together fit the stated weights of frame, motors and battery.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 0.012,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a plate, a strap or a wire of such a machine weighs: these weights are our estimates, set so that all together fit the stated weights of frame, motors and battery.",
+        "made": "agent",
+        "range": 0.008
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1600,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "0.012 kg over the 0.01 l its closed shape holds as drawn.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a plate, a strap or a wire of such a machine weighs: these weights are our estimates, set so that all together fit the stated weights of frame, motors and battery.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Lens clean, its tilt as wanted, screw tight.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a plate, a strap or a wire of such a machine weighs: these weights are our estimates, set so that all together fit the stated weights of frame, motors and battery.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Pilot's camera" } }
+}

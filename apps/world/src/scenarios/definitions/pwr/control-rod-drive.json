@@ -1,0 +1,266 @@
+{
+  "form": "definition/1",
+  "name": "pwr/control-rod-drive",
+  "means": "Lifts, holds and lowers one cluster of 24 control rods in the core of a pressurized water reactor with four loops and 3,400 MW of heat. It climbs like a jack: two sets of latches hold a grooved steel rod in turn. Three coils move them by magnetism, through the closed steel wall. The front half of everything round the rod is left out here, so that the inside is seen. A real one is as tall as a giraffe, 4.75 m, and only 27 cm wide. Fictional, for understanding, not for work.",
+  "properties": {
+    "how-it-steps": {
+      "means": "How it makes a step",
+      "is": "One step out: the movable latches close. The stationary latches open. The lift coil pulls the movable latches up, and the rod with them. The stationary latches close again and hold the rod. The movable latches open, and drop back to the next groove. Between two steps only the stationary coil has current.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "how-it-falls": {
+      "means": "How it falls",
+      "is": "It needs current to hold the rod up. To shut the reactor down, two switches cut it for all drives at once: the trip breakers. The three coils lose it, the latches fall open, and the rod drops into the core by its own weight. Nothing has to start and nothing has to push.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "counter-warning": {
+      "means": "What the counter does not say",
+      "is": "The counter in the control room counts the steps that were ordered. It does not see the rod. If the latches do not hold, the counter climbs and the rod lies on the bottom. The position indicator is a separate row of coils round the upper tube. It feels where the end of the steel rod is. If the two differ by 12 steps or more, there is an alarm: believe the indicator, stop, and find out.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "full-height": {
+      "means": "Height of a real one above the reactor's head",
+      "is": 4.75,
+      "unit": "m",
+      "known": {
+        "class": "assumed",
+        "evidence": "Not published in what we read. It has to hold the travel of 3.62 m above its latches; the reactor vessel of this library says some 3 m more than the 1.75 it draws.",
+        "made": "agent",
+        "range": 0.4
+      }
+    },
+    "stack-width": { "means": "Coil stack, across its square", "is": 272, "unit": "mm", "known": { "class": "document", "evidence": "[1] 10.718 inches.", "made": "agent" } },
+    "stack-bore": {
+      "means": "Hole of a cold coil stack",
+      "is": 185.5,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[3] 7.303 inches.", "made": "agent", "range": 0.13 }
+    },
+    "housing-width": {
+      "means": "Latch housing, outside, at its widest and hottest",
+      "is": 185.5,
+      "unit": "mm",
+      "known": {
+        "class": "document",
+        "evidence": "[3] 7.302 inches, 185.47 mm: 0.025 mm less than the hole of the cold stack, which has 7.303 inches, 185.50 mm. Both are shown here to a tenth of a millimetre, so they look alike. So a cold stack does not go over a hot housing.",
+        "made": "agent"
+      }
+    },
+    "drive-pitch": {
+      "means": "From one drive to its nearest neighbour",
+      "is": 304,
+      "unit": "mm",
+      "known": {
+        "class": "computed",
+        "evidence": "The squares of the fuel are 215 mm wide, and the nearest clusters touch at the corners. Between two coil stacks 32 mm are left for the cooling air.",
+        "made": "agent"
+      }
+    },
+    "drives": {
+      "means": "Drives on the reactor",
+      "is": 53,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[3] One for each cluster; as in the reactor vessel of this library.", "made": "agent" }
+    },
+    "step": { "means": "One step", "is": 15.875, "unit": "mm", "known": { "class": "document", "evidence": "[1] and [2]: 5/8 inch.", "made": "agent" } },
+    "travel-steps": {
+      "means": "Steps from quite in to quite out",
+      "is": 228,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[3] The plant simulation counts the same.", "made": "agent" }
+    },
+    "travel": { "means": "The same way", "is": 3.62, "unit": "m", "known": { "class": "document", "evidence": "[3] 142.5 inches.", "made": "agent" } },
+    "step-time": {
+      "means": "Time one step takes, at any speed",
+      "is": 780,
+      "unit": "ms",
+      "known": { "class": "document", "evidence": "[2] and [3]: The speed is set by the pause between two steps.", "made": "agent" }
+    },
+    "step-interval": {
+      "means": "From one step to the next, moved by hand",
+      "is": 1.25,
+      "unit": "s",
+      "limits": [0.83, 10],
+      "known": { "class": "document", "evidence": "[2] 48 steps a minute. The fastest is 72 a minute.", "made": "agent" }
+    },
+    "lift-pull-current": {
+      "means": "Lift coil: current to pull up",
+      "is": 40,
+      "unit": "A",
+      "known": { "class": "document", "evidence": "[3] In the text on how a step works.", "made": "agent" }
+    },
+    "lift-hold-current": {
+      "means": "Lift coil: current to stay up",
+      "is": 16,
+      "unit": "A",
+      "known": { "class": "document", "evidence": "[3] Less is enough once the gap has closed, and it goes faster when it has to let go.", "made": "agent" }
+    },
+    "gripper-current": {
+      "means": "Both latch coils: current during a step",
+      "is": 7.5,
+      "unit": "A",
+      "known": { "class": "document", "evidence": "[3] In the text on how a step works.", "made": "agent" }
+    },
+    "holding-current": {
+      "means": "Stationary coil: current that holds the rod between steps",
+      "is": 4.3,
+      "unit": "A",
+      "known": {
+        "class": "document",
+        "evidence": "[3] 4.2 in one place, 4.4 in another. Less than during a step, so that the coil stays cooler.",
+        "made": "agent",
+        "range": 0.1
+      }
+    },
+    "coil-resistance": {
+      "means": "Resistance of a latch coil",
+      "is": 16,
+      "unit": "Ohm",
+      "known": { "class": "computed", "evidence": "From the 125 V that drive 7.5 A, and the 70 V that hold 4.4 A in repairs ([2], [3]).", "made": "agent", "range": 2 }
+    },
+    "coil-limit": { "means": "Hottest a coil may be for long", "is": 473, "unit": "K", "known": { "class": "document", "evidence": "[3] 200 °C.", "made": "agent" } },
+    "air-needed": {
+      "means": "Cooling air has to flow when the reactor's water is hotter than",
+      "is": 450,
+      "unit": "K",
+      "known": { "class": "document", "evidence": "[1] 350 °F, 177 °C.", "made": "agent" }
+    },
+    "design-pressure": {
+      "means": "Design pressure of the housing, gauge",
+      "is": 17.13,
+      "unit": "MPa(g)",
+      "known": { "class": "document", "evidence": "[1] 2,485 psi; as the reactor vessel's.", "made": "agent" }
+    },
+    "falling-mass": {
+      "means": "Rod cluster and drive rod together, dry",
+      "is": 128,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "68 kg for a cluster and 60 for its drive rod, from their weights in water ([9]). The vessel of this library has a cluster of 71 kg, of another plant.",
+        "made": "agent",
+        "range": 5
+      }
+    },
+    "weight-in-water": { "means": "Their weight in cold water", "is": 1.11, "unit": "kN", "known": { "class": "document", "evidence": "[9] 249 pounds.", "made": "agent" } },
+    "brake-steps": {
+      "means": "Last steps of the way in, where narrow tubes brake the rod",
+      "is": 30,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[7] The rod is braked after about 85 % of its way.", "made": "agent", "range": 6 }
+    },
+    "measured-fall": {
+      "means": "Measured: from the loss of the current to those last steps, one four-loop plant",
+      "is": 1.554,
+      "unit": "s",
+      "known": {
+        "class": "document",
+        "evidence": "[5] Mean of 53 rods, hot, all pumps running; 1.512 to 1.648. The run's resistance of the water is chosen so that it gives this.",
+        "made": "agent"
+      }
+    },
+    "second-fall": {
+      "means": "Measured: the same in a second four-loop plant",
+      "is": [1.44, 1.47],
+      "unit": "s",
+      "known": { "class": "document", "evidence": "[6] Averages. Nothing in the run was taken from them.", "made": "agent" }
+    },
+    "measured-braking": {
+      "means": "Measured: from there to the bottom, an older two-loop plant",
+      "is": 0.523,
+      "unit": "s",
+      "known": { "class": "document", "evidence": "[10] Mean at the start of a fuel cycle, 0.47 to 0.56. The scan is poor.", "made": "agent" }
+    },
+    "longest-fall": {
+      "means": "Longest time allowed from the loss of the current to those last steps",
+      "is": 2.7,
+      "unit": "s",
+      "limits": [2.2, 2.7],
+      "known": {
+        "class": "decided",
+        "evidence": "[5], [7]; the plant simulation lets its rods take this time for the whole way. 2.2 s was an older limit ([3]).",
+        "made": "agent"
+      }
+    },
+    "indicator-spacing": {
+      "means": "Coils of the position indicator, from one to the next",
+      "is": 95.25,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[3] and [8]: 3.75 inches, 6 steps.", "made": "agent" }
+    },
+    "indicator-error": {
+      "means": "Steps by which the indicator may be wrong",
+      "is": 4,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[8] With both of its groups of coils at work.", "made": "agent" }
+    },
+    "difference-alarm": {
+      "means": "Difference between counter and indicator that gives the alarm, in steps",
+      "is": 12,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[8] In the text on its alarms.", "made": "agent" }
+    },
+    "before-running": {
+      "means": "Before the drive gets current again, in this order",
+      "is": [
+        "New coil stack down on its ledge all round",
+        "Resistance of the three coils measured through the whole cable",
+        "Nobody on the platform over the drives or on the reactor's head"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "over-before-running": {
+      "means": "Must be over before it steps again, in this order",
+      "is": ["Fuses of this drive out", "Trip breakers open, locked and tagged"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-startup": {
+      "means": "Before the drive is handed back, in this order",
+      "is": ["Counter and indicator agree after ten steps", "Cold fall timed: under 2.7 s", "Fall, currents and resistances compared with last time"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-stepping": {
+      "means": "Before this rod is moved out",
+      "is": ["The reactor stays shut down with this rod all the way out, confirmed by the reactor engineer"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "order-times": { "means": "When each coil gets its order within the 780 ms", "sort": "text" },
+    "real-mass": { "means": "Weight of a real drive and of its coil stack", "sort": "number", "unit": "kg" }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Control rod drive" },
+    "command": { "means": "Rod: in, hold, out.", "sort": "text", "one of": ["in", "hold", "out"] },
+    "breakers": { "means": "Breakers: closed, open.", "sort": "text", "one of": ["closed", "open"] },
+    "fault": { "means": "Fault: none, latches (Latches fail), coil (Coil fails).", "sort": "text", "one of": ["none", "latches", "coil"] }
+  },
+  "variables": {
+    "counter": { "means": "Counter, steps", "sort": "number", "unit": "1" },
+    "indicator": { "means": "Indicator, steps", "sort": "number", "unit": "1" },
+    "rod": { "means": "The rod itself, steps", "sort": "number", "unit": "1" },
+    "lift": { "means": "Lift coil", "sort": "number", "unit": "A" },
+    "movable": { "means": "Movable coil", "sort": "number", "unit": "A" },
+    "stationary": { "means": "Stationary coil", "sort": "number", "unit": "A" },
+    "raised": { "means": "Movable latches raised", "sort": "number", "unit": "mm" },
+    "ring": { "means": "Ring of the movable latches", "sort": "number", "unit": "mm" },
+    "lower": { "means": "Ring of the stationary latches", "sort": "number", "unit": "mm" },
+    "groove": { "means": "Drive rod within one step", "sort": "number", "unit": "mm" },
+    "counter-up": { "means": "Pointer of the counter", "sort": "number", "unit": "mm" },
+    "indicator-up": { "means": "Pointer of the indicator", "sort": "number", "unit": "mm" },
+    "rod-up": { "means": "Rod in the small drive", "sort": "number", "unit": "mm" }
+  },
+  "contains": {
+    "cables": { "of": "pwr/control-rod-drive/cables" },
+    "indicator-stack": { "of": "pwr/control-rod-drive/indicator-stack" },
+    "coil-stack": { "of": "pwr/control-rod-drive/coil-stack" },
+    "latch-housing": { "of": "pwr/control-rod-drive/latch-housing" },
+    "upper-tube": { "of": "pwr/control-rod-drive/upper-tube" },
+    "magnet-poles": { "of": "pwr/control-rod-drive/magnet-poles" },
+    "movable-gripper": { "of": "pwr/control-rod-drive/movable-gripper" },
+    "stationary-gripper": { "of": "pwr/control-rod-drive/stationary-gripper" },
+    "drive-rod": { "of": "pwr/control-rod-drive/drive-rod" },
+    "small-drive": { "of": "pwr/control-rod-drive/small-drive" },
+    "small-rod": { "of": "pwr/control-rod-drive/small-rod" },
+    "counter-pointer": { "of": "pwr/control-rod-drive/counter-pointer" },
+    "indicator-pointer": { "of": "pwr/control-rod-drive/indicator-pointer" }
+  }
+}

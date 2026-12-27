@@ -1,0 +1,327 @@
+{
+  "form": "definition/1",
+  "name": "pwr/feedwater-control-valve",
+  "means": "Lets more or less water into one steam generator, so that the level in it stays where it should. Compressed air lifts the valve, a spring shuts it. With its actuator, the drive on top, it is about as tall as a grown man. This one is for a pressurized water reactor with four loops and 3,400 MW of heat, which has four of them.",
+  "properties": {
+    "how-it-moves": {
+      "means": "How it is moved",
+      "is": "The control system sends a demand: so much open. The positioner on the valve compares it with where the stem really stands, and lets air in under a rubber diaphragm, or out. More air lifts the diaphragm, the stem and the plug against a strong spring. Without air the spring shuts the valve.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "demand-warning": {
+      "means": "What the demand does not say",
+      "is": "The demand is an order, not the valve. If the air is lost, the level falls and the control system asks for more: the demand on the screen climbs to 100 % while the valve is shutting. In 2020 a crew at full power saw the same, there because the positioner had failed. By hand it asked for more, and got nothing. Two minutes after the alarm the reactor shut itself down. Look at the measured position, and at the water that flows.",
+      "known": { "class": "document", "evidence": "[4] pages 2 and 3.", "made": "agent" }
+    },
+    "torn-diaphragm": {
+      "means": "What a torn diaphragm did",
+      "is": "In 1992 the diaphragm of such a valve tore out of five of its bolt holes, at full power. For ten minutes the valve stood partly open, and somebody at the valve heard the air. Then it shut at once. The bolts had held the rubber too loosely, and somebody had smeared sealant on the joint.",
+      "known": { "class": "document", "evidence": "[3] pages 2 and 3.", "made": "agent" }
+    },
+    "pipe-size": {
+      "means": "Feedwater pipe, outside",
+      "is": 355.6,
+      "unit": "mm",
+      "known": {
+        "class": "document",
+        "evidence": "[1] and [2]: a 14 inch valve in a 14 inch line. That is 355.6 mm in the pipe standard. The valve that tore in 1992 has 16 inches ([3]).",
+        "made": "agent"
+      }
+    },
+    "length": {
+      "means": "Length of the body, end to end",
+      "is": 1029,
+      "unit": "mm",
+      "known": {
+        "class": "decided",
+        "evidence": "40.5 inches: the usual length in the standard for globe valves of this size and pressure class, as remembered; not looked up.",
+        "made": "agent",
+        "range": 30
+      }
+    },
+    "height": {
+      "means": "Top of the actuator above the middle of the pipe",
+      "is": 1.47,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Own: added up from bonnet, yoke, spring and casing.", "made": "agent", "range": 0.15 }
+    },
+    "pipe-above-floor": {
+      "means": "Middle of the pipe above the floor",
+      "is": 700,
+      "unit": "mm",
+      "limits": [600, 1000],
+      "known": { "class": "decided", "evidence": "Own. The bolts of the casing are then 2 m up, and a work platform is needed.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass of all that is shown",
+      "is": 1126,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "The parts listed here added up. A maker's valve of 16 inches with flanges and thicker walls is said to have about 2,680 kg without its actuator. Not read in the document itself; known only from a line of it in a search result.",
+        "made": "agent",
+        "range": 250
+      }
+    },
+    "rated-flow": {
+      "means": "Feedwater at full power",
+      "is": 475.5,
+      "unit": "kg/s",
+      "known": {
+        "class": "decided",
+        "evidence": "As the steam that leaves the steam generator of this library, and as the plant simulation.",
+        "made": "agent",
+        "range": 3
+      }
+    },
+    "water-temperature": {
+      "means": "Feedwater at full power, temperature",
+      "is": 500,
+      "unit": "K",
+      "known": { "class": "decided", "evidence": "227 °C, as the plant simulation and the steam generator of this library.", "made": "agent", "range": 1 }
+    },
+    "opening-at-power": {
+      "means": "How far open at full power",
+      "is": 75,
+      "unit": "%",
+      "limits": [25, 75],
+      "known": {
+        "class": "decided",
+        "evidence": "As the plant simulation. [1] page 11.1-4: the flow is linear with the travel, and the valve works best between 25 and 75 % open.",
+        "made": "agent"
+      }
+    },
+    "pressure-over-steam": {
+      "means": "Pressure of the feedwater above that of the steam, at full power",
+      "is": 1.34,
+      "unit": "MPa",
+      "limits": [0.31, 1.34],
+      "known": {
+        "class": "document",
+        "evidence": "[1] page 11.1-4: 195 psi at full power, 45 without load. The speed of the feedwater pumps holds it.",
+        "made": "agent"
+      }
+    },
+    "pressure-drop": {
+      "means": "Of that, lost in the valve",
+      "is": 0.7,
+      "unit": "MPa",
+      "limits": [0.4, 1.1],
+      "known": { "class": "assumed", "evidence": "Own: about half. The rest is lost in pipes and nozzle.", "made": "agent" }
+    },
+    "level": {
+      "means": "Level it holds in the steam generator",
+      "is": 55,
+      "unit": "%",
+      "limits": [44, 66],
+      "known": { "class": "decided", "evidence": "As the plant simulation and the steam generator of this library. [1] has 44 %.", "made": "agent" }
+    },
+    "level-trip": {
+      "means": "Level at which the reactor is shut down",
+      "is": 20,
+      "unit": "%",
+      "known": {
+        "class": "decided",
+        "evidence": "As the plant simulation and the steam generator of this library. [4] has 17 %, [1] 11.5 %.",
+        "made": "agent",
+        "range": 1
+      }
+    },
+    "level-high": {
+      "means": "Level at which this valve is shut and the turbine stopped",
+      "is": 82,
+      "unit": "%",
+      "known": { "class": "decided", "evidence": "As the plant simulation and the steam generator of this library. [1] has 69 %.", "made": "agent", "range": 1 }
+    },
+    "control-gain": {
+      "means": "Control: percent more open for each percent the level is too low",
+      "is": 3,
+      "unit": "1",
+      "known": {
+        "class": "decided",
+        "evidence": "As the plant simulation. Real controls also compare feedwater with steam, and correct a lasting error over some minutes ([1]).",
+        "made": "agent",
+        "range": 1
+      }
+    },
+    "control-deadband": {
+      "means": "Control: error of the level it lets pass",
+      "is": 0.5,
+      "unit": "%",
+      "known": { "class": "decided", "evidence": "As the plant simulation.", "made": "agent" }
+    },
+    "control-lag": {
+      "means": "Control: time its demand takes to follow",
+      "is": 6,
+      "unit": "s",
+      "known": { "class": "decided", "evidence": "As the plant simulation. It counts to 63 %.", "made": "agent", "range": 3 }
+    },
+    "control-least": {
+      "means": "Control: least opening it asks for",
+      "is": 5,
+      "unit": "%",
+      "known": { "class": "decided", "evidence": "As the plant simulation.", "made": "agent" }
+    },
+    "travel": {
+      "means": "Travel of the stem, from shut to fully open",
+      "is": 100,
+      "unit": "mm",
+      "known": { "class": "decided", "evidence": "Own; the windows of the cage are as high.", "made": "agent", "range": 10 }
+    },
+    "window-width": {
+      "means": "Width of each of the four windows in the cage",
+      "is": 72,
+      "unit": "mm",
+      "known": {
+        "class": "computed",
+        "evidence": "What lets the flow through at 75 % travel with the pressure lost above: 0.7 MPa drives water of 832 kg/m³ at 41 m/s; 475.5 kg/s are 0.571 m³/s and need 0.0139 m² at 75 % travel, 0.0186 m² at full travel. Four windows of 72 by 100 mm have 0.0288 m², of which 0.65 counts: usual for a globe valve.",
+        "made": "agent",
+        "range": 8
+      }
+    },
+    "diaphragm-area": {
+      "means": "Area on which the air pushes",
+      "is": 0.1761,
+      "unit": "m2",
+      "known": { "class": "document", "evidence": "[8] 273 square inches, the smaller of the two large sizes.", "made": "agent", "range": 0.002 }
+    },
+    "spring-shut": {
+      "means": "Push of the spring, valve shut",
+      "is": 16,
+      "unit": "kN",
+      "known": { "class": "decided", "evidence": "Own: enough against the water on the stem and the grip of the packing.", "made": "agent", "range": 3 }
+    },
+    "spring-open": {
+      "means": "Push of the spring, valve fully open",
+      "is": 34,
+      "unit": "kN",
+      "known": { "class": "decided", "evidence": "Own: a spring that fits the yoke.", "made": "agent", "range": 5 }
+    },
+    "air-shut": {
+      "means": "Air under the diaphragm when the valve begins to open, gauge",
+      "is": 0.091,
+      "unit": "MPa(g)",
+      "known": { "class": "computed", "evidence": "Spring over area.", "made": "agent", "range": 0.02 }
+    },
+    "air-open": {
+      "means": "Air under the diaphragm when it is fully open, gauge",
+      "is": 0.193,
+      "unit": "MPa(g)",
+      "known": { "class": "computed", "evidence": "Spring over area.", "made": "agent", "range": 0.03 }
+    },
+    "air-supply": {
+      "means": "Air from the plant, behind its regulator, gauge",
+      "is": 0.35,
+      "unit": "MPa(g)",
+      "limits": [0.25, 0.4],
+      "known": { "class": "assumed", "evidence": "Own choice: well above what full travel needs.", "made": "agent" }
+    },
+    "travel-time": {
+      "means": "Time from shut to open in normal control",
+      "is": 20,
+      "unit": "s",
+      "known": {
+        "class": "document",
+        "evidence": "[6] Section on the main feedwater control valves: 20 s opening or closing. A two-loop plant.",
+        "made": "agent",
+        "range": 10
+      }
+    },
+    "close-time": {
+      "means": "Longest time to shut when the air is let off",
+      "is": 7,
+      "unit": "s",
+      "limits": [5, 15],
+      "known": {
+        "class": "document",
+        "evidence": "[5] A limit, raised from 5 s because 5 were hard to meet. Another four-loop plant is said to have 15 s; that was not read in a document, only in a line of a search result.",
+        "made": "agent"
+      }
+    },
+    "casing-torque": {
+      "means": "Torque of the casing bolts, dry",
+      "is": 27,
+      "unit": "N.m",
+      "known": {
+        "class": "document",
+        "evidence": "[7] page 10, for somewhat smaller sizes: 20 pound-feet, in rounds, crosswise, never more. After its tear the maker had one 16 inch valve tightened to 40 ([3]).",
+        "made": "agent",
+        "range": 3
+      }
+    },
+    "measured-swing": {
+      "means": "Measured: how far the level swung up and down where such a valve stuck",
+      "is": 2.5,
+      "unit": "%",
+      "known": { "class": "document", "evidence": "[10] A larger plant at 90 % power. How much its valve stuck is not told.", "made": "agent" }
+    },
+    "published-fall": {
+      "means": "Published: from the loss of all feedwater at full power to a level of 20 %",
+      "is": 27,
+      "unit": "s",
+      "known": { "class": "document", "evidence": "[11] Table 8, computed; also used at the steam generator of this library.", "made": "agent" }
+    },
+    "before-running": {
+      "means": "Before it holds the level again, in this order",
+      "is": [
+        "Casing bolts tightened crosswise to their torque",
+        "Spring set back by the counted turns",
+        "No air leaks at the casing, shown with soap water",
+        "Stem follows the demand, compared at the valve at five places",
+        "Tools, tags and people gone from the valve"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "over-before-running": {
+      "means": "Must be over before it holds the level again, in this order",
+      "is": [
+        "Air shut off, vented, locked and tagged",
+        "Shut-off piece of the line drained, its drain left open and tagged",
+        "Feedwater pumps stopped, locked and tagged",
+        "Isolation valve of this line shut, locked and tagged"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "packing-friction": { "means": "Grip of the packing on the stem", "sort": "number", "unit": "kN" },
+    "seat-leakage": { "means": "Water it may let through when shut", "sort": "text" }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Feedwater control valve" },
+    "demand as set": { "means": "Demand: auto (Automatic), 100 (100 %), 50 (50 %).", "sort": "text", "one of": ["auto", "100", "50"] },
+    "valve": { "means": "Valve: works, leaks (Loses air), sticks.", "sort": "text", "one of": ["works", "leaks", "sticks"] }
+  },
+  "variables": {
+    "level now": { "means": "Water level", "sort": "number", "unit": "%" },
+    "demand": { "means": "Demand on the screen", "sort": "number", "unit": "%" },
+    "stem": { "means": "Stem, really open", "sort": "number", "unit": "%" },
+    "flow": { "means": "Water through the valve", "sort": "number", "unit": "kg/s" },
+    "air": { "means": "Air under the diaphragm, gauge", "sort": "number", "unit": "MPa(g)" },
+    "lift": { "means": "Stem", "sort": "number", "unit": "mm" },
+    "asked": { "means": "Arrow of the demand", "sort": "number", "unit": "mm" },
+    "stands": { "means": "Arrow of the level", "sort": "number", "unit": "mm" },
+    "arrows": { "means": "Arrows of water", "sort": "number", "unit": "mm" },
+    "flows": { "means": "Arrows of water, out of the wall", "sort": "number", "unit": "mm" },
+    "escapes": { "means": "Air out of the vent", "sort": "number", "unit": "mm" }
+  },
+  "contains": {
+    "valve-body": { "of": "pwr/feedwater-control-valve/valve-body" },
+    "feedwater-pipe": { "of": "pwr/feedwater-control-valve/feedwater-pipe" },
+    "seat-ring": { "of": "pwr/feedwater-control-valve/seat-ring" },
+    "cage": { "of": "pwr/feedwater-control-valve/cage" },
+    "plug": { "of": "pwr/feedwater-control-valve/plug" },
+    "bonnet": { "of": "pwr/feedwater-control-valve/bonnet" },
+    "packing": { "of": "pwr/feedwater-control-valve/packing" },
+    "bonnet-studs": { "of": "pwr/feedwater-control-valve/bonnet-studs" },
+    "yoke": { "of": "pwr/feedwater-control-valve/yoke" },
+    "actuator-spring": { "of": "pwr/feedwater-control-valve/actuator-spring" },
+    "actuator-rod": { "of": "pwr/feedwater-control-valve/actuator-rod" },
+    "stem-connector": { "of": "pwr/feedwater-control-valve/stem-connector" },
+    "lower-casing": { "of": "pwr/feedwater-control-valve/lower-casing" },
+    "diaphragm": { "of": "pwr/feedwater-control-valve/diaphragm" },
+    "diaphragm-plate": { "of": "pwr/feedwater-control-valve/diaphragm-plate" },
+    "upper-casing": { "of": "pwr/feedwater-control-valve/upper-casing" },
+    "casing-bolts": { "of": "pwr/feedwater-control-valve/casing-bolts" },
+    "positioner": { "of": "pwr/feedwater-control-valve/positioner" },
+    "air-line": { "of": "pwr/feedwater-control-valve/air-line" }
+  }
+}

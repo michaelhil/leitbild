@@ -1,0 +1,18 @@
+{
+  "form": "definition/1",
+  "name": "dispatch/supply-truck",
+  "means": "A truck that brings supplies.",
+  "of": "dispatch/unit",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Supply truck" },
+    "icon": { "means": "Map icon", "is": "truck", "known": { "class": "unsourced" } },
+    "tags": { "means": "Tags", "is": ["logistics"], "known": { "class": "unsourced" } },
+    "public": { "means": "Seen by every side", "is": false, "known": { "class": "unsourced" } },
+    "mobility-mode": { "means": "How it moves: road or direct", "is": "road", "known": { "class": "unsourced" } },
+    "speed-factor": { "means": "Speed on roads, as a share of the road's own speed", "is": 1, "unit": "1", "known": { "class": "unsourced" } },
+    "mobilize-time": { "means": "Time from alert to moving", "is": 0, "unit": "s", "known": { "class": "unsourced" } },
+    "provides": { "means": "Services it brings", "is": ["supply"], "known": { "class": "unsourced" } },
+    "on-scene-time": { "means": "Time spent at a task", "is": 180, "unit": "s", "known": { "class": "unsourced" } },
+    "return-after-idle": { "means": "Idle time before it returns to base", "is": 60, "unit": "s", "known": { "class": "unsourced" } }
+  }
+}

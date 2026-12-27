@@ -1,0 +1,27 @@
+{
+  "form": "definition/1",
+  "name": "harbour/reach-stacker/frame",
+  "means": "Carries everything. The heavy counterweight over the rear wheels keeps it from tipping forward under the load; two plates at the back hold the boom's pin.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Welded steel; the counterweight cast",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own words; whatever comes from a source names it. What single parts weigh is not published and not stated.",
+        "made": "agent"
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own words; whatever comes from a source names it. What single parts weigh is not published and not stated.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Frame with counterweight and boom towers" } }
+}

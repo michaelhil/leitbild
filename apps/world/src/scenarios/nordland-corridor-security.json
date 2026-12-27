@@ -1,0 +1,143 @@
+{
+  "form": "definition/1",
+  "name": "nordland-corridor-security",
+  "means": "A winter weekday peak: Nordland's 420 kV corridor (Salten – Svartisen – Rana – Nedre Røssåga) carries about 390 MW of northern hydropower south through Svartisen – Rana. The grid operator runs the 132 kV network under Svartisen as radials, with the tie into Sjona switching station open, so that a 420 kV outage pushes no transit through it; in this exercise that tie, Smibelg – Sjona 132 kV, has been left closed after switching, so the Helgeland 132 kV network runs in parallel with the corridor. A few 132 kV lines elsewhere in Norway already run above their ratings and hold overload alarms, but Helgeland's are lightly loaded. The grid is not N-1 secure there: an outage of Svartisen – Rana 420 kV would push its flow onto the parallel Helgeland 132 kV network, loading Smibelg – Sjona and its neighbours far beyond the 150 % at which their instantaneous protection trips them. Ten minutes in, Svartisen – Rana trips. Find the weakness with N-1 screening, test remedial actions on a private copy of the solved grid, apply the one that works and verify it before the trip. Without preparation, protection splits the 132 kV network between Svartisen and Sjona and load is lost. There are no weather-driven faults.",
+  "at": { "lon": 13.9, "lat": 66.45, "up": 0 },
+  "session": { "time": 0, "speed": 0, "date": "2026-01-12T07:00:00.000Z" },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Northern grid: one line trip, two futures" },
+    "objectives": {
+      "means": "What to reach in it.",
+      "is": [
+        "Screen every branch outage (contingency.screen, all-branches). The base case already holds a few overloaded 132 kV lines in other regions, so look for outages that push branches over their ratings; identify the one that hits the Helgeland 132 kV network hardest.",
+        "Evaluate candidate remedial actions with remedial-actions.evaluate (redispatch, load shedding, opening or closing branches) and choose one after which that outage no longer pushes any Helgeland branch over its rating, without islanding load or adding base-case overloads.",
+        "Apply the chosen action with its command and confirm with a fresh screening that the outage no longer overloads the Helgeland network.",
+        "When Svartisen – Rana trips at ten minutes, verify that no branch trips and that all load is still served."
+      ]
+    }
+  },
+  "contains": {
+    "desk": {
+      "of": "people/desk",
+      "parameters": { "opens": { "lon": 13.9, "lat": 66.45, "up": 160000 } },
+      "role": { "sees": ["exercise", "guide/card", "moments/card"], "requests": ["exercise", "guide/card", "moments/card"], "changes": ["exercise"] }
+    },
+    "instructor": {
+      "of": "people/desk",
+      "parameters": { "label": "Whoever leads the exercise", "opens": { "lon": 13.9, "lat": 66.45, "up": 160000 } },
+      "role": { "for": ["person"] }
+    },
+    "exercise": {
+      "of": "tools/scenario",
+      "contains": {
+        "norway": {
+          "of": "grid/norway",
+          "at": { "lon": 15.5, "lat": 64.7 },
+          "parameters": { "label": "Norway transmission grid", "start": "norway.winter-weekday-peak", "automation": "frequency.nordic-2025" }
+        }
+      }
+    },
+    "engine-desk": { "of": "tools/desk" },
+    "moments": {
+      "of": "tools/moments",
+      "parameters": { "role": "engine-desk" },
+      "contains": {
+        "sjona-tie-left-closed": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 0,
+            "label": "Sjona tie left closed after switching",
+            "component": "../exercise/norway",
+            "action": "close branch",
+            "with": { "branch": "branch:osm-0fb54dfbafcab6d8" }
+          }
+        },
+        "svartisen-rana-trip": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 600,
+            "label": "Svartisen – Rana 420 kV trips",
+            "component": "../exercise/norway",
+            "action": "open branch",
+            "with": { "branch": "branch:osm-ac345cb49df196e1" },
+            "say": "Inspect the contingency outcome. The scheduled Svartisen – Rana trip has been attempted. Compare actual topology, affected load, branch trips and observation times in the original and remedied sessions. The default model predicts a different cascade when Smibelg – Sjona is open; verify the result and any partial cue failure rather than assuming that prediction occurred.",
+            "show": ["../exercise/norway"]
+          }
+        },
+        "corridor-security-briefing": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 0,
+            "label": "Compare a contingency at +10 minutes",
+            "say": "A corridor contingency is scheduled at ten minutes. Use Guide to compare two futures. Copy this session and verify the distinct identity before changing it. In the copy, use the Grid operations panel to inspect a remedy such as opening Smibelg – Sjona. If you closed the panel, reopen it under Tools in the left sidebar (in a narrow window, press Menu first). Review and confirm the actual operation. Advance both sessions to the same exact simulation time for comparison.",
+            "show": ["../exercise/norway"]
+          }
+        }
+      }
+    },
+    "guide": {
+      "of": "tools/guide",
+      "parameters": { "role": "engine-desk", "leads": "desk" },
+      "contains": {
+        "weakness": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 1,
+            "label": "Read the starting corridor",
+            "say": "Open Grid operations and inspect the Nordland corridor, its flows and current alarms. The scripted contingency is at ten minutes. Do not treat an authored prediction as an observed cascade."
+          }
+        },
+        "copy": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 2,
+            "label": "Create an independent copy",
+            "say": "Use the session copy control, name the copy Remedied, and verify its distinct session identity and checkpoint time before changing it. Keep this original as Unremedied. Continue records acknowledgement; it does not certify that a copy exists."
+          }
+        },
+        "remedy": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 3,
+            "label": "Ask the Assistant",
+            "say": "In the remedied copy, ask the Assistant for an evidence-based proposal. Review the exact session and operation targets before authorising changes. A no-provider route is manual Grid inspection; Skip this optional answer task.",
+            "offers": "Inspect this session and evaluate a preventive remedy for the Nordland corridor contingency. Describe evidence and proposed actions before making changes."
+          }
+        },
+        "apply": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 4,
+            "label": "Apply only the reviewed remedy",
+            "say": "In the remedied session use supported grid controls after reviewing their effects. Read back the resulting topology and flow. Keep the original unchanged. The guide never applies a remedy from an acknowledgement."
+          }
+        },
+        "event-time": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 5,
+            "label": "Advance the original to ten minutes",
+            "say": "Advance this unremedied session to exactly ten minutes. Advance the remedied copy to the same exact target separately; do not use elapsed wall time to compare them.",
+            "time": 600
+          }
+        },
+        "two-futures": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 6,
+            "label": "Compare actual outcomes",
+            "say": "Compare affected load, branch trips, topology, frequency and timestamps in both sessions. Inspect the cue outcome if the scripted command failed or was uncertain. Record what actually differed and what remains unknown; Continue is an explanation checkpoint, not a claim that the remedy was successful."
+          }
+        },
+        "explore": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 7,
+            "label": "Continue exploring",
+            "say": "This guide is finished. The same session remains available. Pause or stop guidance whenever you wish; those controls do not pause the shared simulation. Copy the session before trying a different intervention. Acknowledgements record your choice to continue, not a qualification."
+          }
+        }
+      }
+    }
+  }
+}

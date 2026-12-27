@@ -1,0 +1,52 @@
+{
+  "form": "definition/1",
+  "name": "machine/wheel-loader/counterweight",
+  "means": "Balances the load in the bucket. It goes round both rear corners; the tail lamps are sunk into it and the towing pin sits in its middle.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Welded steel",
+      "known": { "class": "document", "evidence": "[1] p. 13: fabricated. Whether it is filled is not said.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 3600,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "Not published. What the stated weight and the three stated tipping loads [1] p. 10 ask for, every other part weighed where it is drawn: with 2,800 kg the machine would tip some 5 % before the stated loads. Drawn with walls of 40 mm it comes to 3,590 kg; solid it would be 8,250, so more than half of it is hollow. 880 kg on a bigger loader [7].",
+        "made": "agent",
+        "range": 700
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Tail lamps whole and clean.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Counterweight in slings before its bolts are out"],
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Counterweight" } }
+}

@@ -1,0 +1,22 @@
+{
+  "form": "definition/1",
+  "name": "pwr/service-water-pump-column/shaft-sleeve",
+  "means": "Shrunk onto the shaft where it runs in the rubber, so the shaft itself does not wear.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Stainless steel 1.4301", "known": { "class": "document", "evidence": "[1] p. 3-11.", "made": "agent" } },
+    "mass": { "means": "Mass", "is": 4, "unit": "kg", "known": { "class": "computed", "evidence": "90 mm outside, 200 mm long.", "made": "agent", "range": 1.5 } },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 7900,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Shaft sleeve" } }
+}

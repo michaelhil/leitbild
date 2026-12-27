@@ -1,0 +1,53 @@
+{
+  "form": "definition/1",
+  "name": "harbour/portal-slewing-crane/boom",
+  "means": "A lattice of four chords. It turns up and down about its foot and so moves the hook nearer or farther.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel tube",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 8500,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent",
+        "range": 2500
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 3020,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "8500 kg over the 2814 l its closed shapes hold: its tubes are drawn full; they are hollow.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent"
+      }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "No bent or cracked bar; ropes in their sheaves.",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Boom" } }
+}

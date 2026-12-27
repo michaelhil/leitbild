@@ -1,0 +1,19 @@
+{
+  "form": "definition/1",
+  "name": "sea/car-ferry",
+  "of": "sea/vessel",
+  "means": "A car ferry of 143 m that is the same at both ends and never turns round, with a thruster under each end. It is like real ferries and is none of them.",
+  "parameters": {
+    "length": {"is": 142.9, "unit": "m", "limits": [1, 500], "means": "its length over all", "known": {"class": "document", "evidence": "the shared component double-ended-car-ferry, which names its sources"}},
+    "width": {"is": 20.7, "unit": "m", "limits": [0.5, 100], "means": "the breadth of its hull", "known": {"class": "document", "evidence": "as its length"}},
+    "displacement": {"is": 4960000, "unit": "kg", "limits": [100, 1000000000], "means": "the weight of the water it pushes away at its draught", "known": {"class": "computed", "evidence": "own sum over the drawn hull", "range": 600000}},
+    "top-speed": {"is": 27.8, "unit": "km/h", "limits": [1, 111], "means": "the fastest it sails: 15 knots", "known": {"class": "decided", "evidence": "own choice among what is published of ferries like it", "range": 3}},
+    "service-speed": {"is": 25, "unit": "km/h", "limits": [1, 111], "means": "how fast it sails where its route says no speed: 13.5 knots", "known": {"class": "document", "evidence": "as its length"}},
+    "power": {"is": 4500, "unit": "kW", "limits": [1, 200000], "means": "what its two thrusters give together", "known": {"class": "computed", "evidence": "own sum: two of 2,250 kW"}},
+    "reversal-time": {"is": 15, "unit": "s", "limits": [0.1, 600], "means": "from full ahead to full astern", "known": {"class": "computed", "evidence": "own sum: a thruster turns half round at 2 turns a minute", "range": 4}},
+    "draught": {"is": 4.5, "unit": "m", "limits": [0.1, 40], "means": "how deep it lies in the water", "known": {"class": "document", "evidence": "as its length"}},
+    "thruster-pull": {"is": 250, "unit": "kN", "limits": [0.1, 5000], "means": "the pull of each of its two thrusters at rest, any way", "known": {"class": "computed", "evidence": "own sum from the power and the size of the propeller", "range": 50}},
+    "thruster-place": {"is": 60.6, "unit": "m", "limits": [0.1, 250], "means": "from its middle to the thruster ahead and to the one astern", "known": {"class": "assumed", "evidence": "scaled from a small drawing", "range": 1}}
+  },
+  "visuals": {"3d": {"code": "double-ended-car-ferry", "shows": {"heading": "heading", "speed": "speed", "astern": "astern"}}}
+}

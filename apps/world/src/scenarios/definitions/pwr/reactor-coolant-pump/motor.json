@@ -1,0 +1,19 @@
+{
+  "form": "definition/1",
+  "name": "pwr/reactor-coolant-pump/motor",
+  "means": "Turns the pump. It stands above the seals, with the flywheel on top, and is lifted off in one piece.",
+  "of": "pwr/coolant-pump-motor",
+  "properties": {
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["spool-piece"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Motor locked off", "Oil drained", "Power cables, cooling water and instruments off", "Bolts of its foot out"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Motor" } }
+}

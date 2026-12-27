@@ -1,0 +1,30 @@
+{
+  "form": "definition/1",
+  "name": "harbour/charging-tower/service-doors",
+  "means": "The way in to the controls at the tower's foot. Locked: only people trained for high voltage go in.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel sheet",
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named. No drawing of such a tower is published.", "made": "agent" }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 2,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named. No drawing of such a tower is published.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named. No drawing of such a tower is published.", "made": "agent" }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Locked.",
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named. No drawing of such a tower is published.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Service doors" } }
+}

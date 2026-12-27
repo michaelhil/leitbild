@@ -1,0 +1,44 @@
+{
+  "form": "definition/1",
+  "name": "harbour/mobile-harbour-crane/counterweight",
+  "means": "Balances boom and load behind the axis.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel and concrete",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 55000,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent",
+        "range": 12000
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 2350,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "55000 kg over the 23416 l its closed shapes hold: steel and concrete.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the crane's weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Counterweight" } }
+}

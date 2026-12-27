@@ -1,0 +1,66 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-plant-turbine-hall",
+  "means": "Turns the steam of three reactors into electricity: a turbine with its generator for each unit, with the condensers under them and the machines that send the water back. LFR-01 has two such halls.",
+  "properties": {
+    "how-it-works": {
+      "means": "How it works",
+      "is": "Steam comes in from the reactors in the north and drives the turbines on tables of concrete, 6.5 m over the ground. Under each table the condenser turns the used steam back into water with cold sea water, which comes in from the south. Pumps and heaters in the side bay send the water back.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "sharing": {
+      "means": "Why three units together",
+      "is": "Three units share one hall and one crane, but no machine. A fire or a broken steam pipe stops at most half of the station.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "shafts": {
+      "means": "Why the turbines stand across the hall",
+      "is": "The shafts point at the reactors. If a blade breaks off, it flies to the side, past them.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "tank": {
+      "means": "Why the feed tank is upstairs",
+      "is": "The feed tank stands high up, so that the pumps under it always get water with some pressure.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "limits": {
+      "means": "What was not worked out",
+      "is": "All sizes are our own choice, for a drawing that fits together. No wall, table or crane was calculated for strength.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "length": {
+      "means": "Length, west to east",
+      "is": 108,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Own: 36 m for each unit; the space between two sets is where parts are laid down.", "made": "agent", "range": 1 }
+    },
+    "width": {
+      "means": "Width, south to north",
+      "is": 36,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Own: 28 m for the turbines, 8 m for the side bay.", "made": "agent", "range": 1 }
+    },
+    "height": {
+      "means": "Height over the ground",
+      "is": 20,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "Turbine floor, machine, crane and roof added up.", "made": "agent", "range": 0.5 }
+    },
+    "floors": { "means": "Floors, the pits among them", "is": 4, "unit": "count", "known": { "class": "decided", "evidence": "Own.", "made": "agent" } },
+    "units": { "means": "Units in the hall", "is": 3, "unit": "count", "known": { "class": "decided", "evidence": "Own: two halls for six units.", "made": "agent" } },
+    "turbine-floor": {
+      "means": "Turbine floor over the ground",
+      "is": 6.5,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Own: the condenser has to fit under it.", "made": "agent", "range": 0.5 }
+    },
+    "crane-load": {
+      "means": "Load of the crane",
+      "is": 63,
+      "unit": "t",
+      "known": { "class": "decided", "evidence": "Own: for the heaviest part of a turbine; the generator comes in on jacks.", "made": "agent" }
+    },
+    "crane-span": { "means": "Span of the crane", "is": 25.8, "unit": "m", "known": { "class": "decided", "evidence": "Own: from rail to rail.", "made": "agent" } }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Turbine hall for three units" } }
+}

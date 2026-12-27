@@ -1,0 +1,25 @@
+{
+  "form": "definition/1",
+  "name": "pwr/reactor-pressure-vessel/vessel",
+  "means": "Holds the pressure. A thick round wall with a round bottom, four openings for water that comes in and four for water that leaves. No opening lies lower than these, but for the thin tubes in the bottom through which instruments go up into the fuel. In a real plant the openings are in another order; here the cut shows one of each kind.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Manganese-molybdenum steel, clad with stainless steel inside",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 283000,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, with nozzles and flange.", "made": "agent", "range": 22000 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Vessel" } }
+}

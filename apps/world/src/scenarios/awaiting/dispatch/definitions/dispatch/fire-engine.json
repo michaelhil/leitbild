@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "dispatch/fire-engine",
+  "means": "A fire engine.",
+  "of": "dispatch/unit",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Fire engine" },
+    "icon": { "means": "Map icon", "is": "fire-extinguisher", "known": { "class": "unsourced" } },
+    "tags": { "means": "Tags", "is": ["fire"], "known": { "class": "unsourced" } },
+    "public": { "means": "Seen by every side", "is": false, "known": { "class": "unsourced" } },
+    "mobility-mode": { "means": "How it moves: road or direct", "is": "road", "known": { "class": "unsourced" } },
+    "described-by": { "means": "Shared component that describes the real thing", "is": "emergency/emergency-fire-engine", "known": { "class": "decided" } }
+  }
+}

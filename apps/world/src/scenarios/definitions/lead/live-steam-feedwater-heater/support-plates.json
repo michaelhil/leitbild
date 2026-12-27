@@ -1,0 +1,27 @@
+{
+  "form": "definition/1",
+  "name": "lead/live-steam-feedwater-heater/support-plates",
+  "means": "Nine thin plates carry the tubes and keep them from shaking in the steam. In truth each has a hole for every tube.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 40,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "12 mm thick, less the holes, which the model leaves out where tubes are drawn as one body.", "made": "agent" }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 9,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Support plates" } }
+}

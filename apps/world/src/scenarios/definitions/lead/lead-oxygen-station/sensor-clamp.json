@@ -1,0 +1,21 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-oxygen-station/sensor-clamp",
+  "means": "Holds the sensor down, not up: a closed steel tube floats in lead, and without the clamp the sensor would rise by itself. Two halves; the back one is drawn.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } },
+    "mass": { "means": "Mass", "is": 0.7, "unit": "kg", "known": { "class": "computed", "evidence": "Both halves, twice what is drawn.", "made": "agent" } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Sleeve tight on the valve, tried at 2 bar for half an hour", "Air washed out of the sleeve with argon, less than 0.01 % of oxygen left"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Clamp that holds the sensor down" } }
+}

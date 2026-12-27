@@ -1,0 +1,76 @@
+{
+  "form": "definition/1",
+  "name": "grid/unit-connection",
+  "means": "Brings the power out of the turbine hall to the transformers and on to the switchyard. When the turbine has stopped, the grid feeds the house backwards the same way, as long as the breaker of the generator is open.",
+  "properties": {
+    "limits": {
+      "means": "Our own, no real plant",
+      "is": "A fictional connection. Its arrangement is our own choice, and it is no drawing of a real station.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "voltage-low": { "means": "Voltage of the bus", "is": 24, "unit": "kV", "known": { "class": "document", "evidence": "[2] states it.", "made": "agent" } },
+    "current-low": {
+      "means": "Current in each phase of the bus at full power",
+      "is": 33.1,
+      "unit": "kA",
+      "known": { "class": "computed", "evidence": "1,375 MVA at 24 kV.", "made": "agent" }
+    },
+    "current-winding": {
+      "means": "Current in each transformer's winding",
+      "is": 19.1,
+      "unit": "kA",
+      "known": { "class": "computed", "evidence": "The windings make a ring, so each carries the bus's current divided by 1.732.", "made": "agent" }
+    },
+    "voltage-high": {
+      "means": "Highest voltage of the wires",
+      "is": 420,
+      "unit": "kV",
+      "known": { "class": "decided", "evidence": "The voltage of the grid the plant feeds.", "made": "agent" }
+    },
+    "bus-diameter": {
+      "means": "Diameter of a phase of the bus, with its housing",
+      "is": 1.1,
+      "unit": "m",
+      "known": {
+        "class": "decided",
+        "evidence": "Extracts on isolated-phase bus give 1.3 to 1.5 m for this current with air standing still; ours is cooled by a fan.",
+        "made": "agent",
+        "range": 0.2
+      }
+    },
+    "bus-step": {
+      "means": "From one phase of the bus to the next",
+      "is": 2.1,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Between the 1.65 and 2.1 m that extracts on generator breakers give.", "made": "agent" }
+    },
+    "span": {
+      "means": "Length of the overhead span to the switchyard",
+      "is": 140,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Own: no tower needed, room for roads and cranes, and the yard is away from a transformer fire.", "made": "agent" }
+    },
+    "clearance-earth": {
+      "means": "Least distance in air from a live part to anything earthed",
+      "is": 3.4,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[3] for an impulse of 1,425 kV.", "made": "agent" }
+    },
+    "clearance-phases": {
+      "means": "Least distance in air between two phases",
+      "is": 4.2,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[3] for an impulse of 1,425 kV.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Connection of a unit to its switchyard, 24 and 420 kV" } },
+  "contains": {
+    "bus": { "of": "grid/unit-connection/bus" },
+    "taps": { "of": "grid/unit-connection/taps" },
+    "star-point": { "of": "grid/unit-connection/star-point" },
+    "arresters": { "of": "grid/unit-connection/arresters" },
+    "portal": { "of": "grid/unit-connection/portal" },
+    "wires": { "of": "grid/unit-connection/wires" },
+    "cells": { "of": "grid/unit-connection/cells" }
+  }
+}

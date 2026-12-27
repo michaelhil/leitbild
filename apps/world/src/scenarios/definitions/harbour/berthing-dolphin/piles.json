@@ -1,0 +1,25 @@
+{
+  "form": "definition/1",
+  "name": "harbour/berthing-dolphin/piles",
+  "means": "Six steel pipes driven or drilled into the ground. They bend a little when a ship pushes, and carry the cap.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel pipe, 1.2 m across",
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named.", "made": "agent" }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 6,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Piles" } }
+}

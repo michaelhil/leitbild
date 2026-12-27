@@ -1,0 +1,28 @@
+{
+  "form": "definition/1",
+  "name": "emergency/emergency-fire-engine/rear-axle",
+  "means": "Drives. On snow it spins early; most fire engines in Norway carry chains, some that swing in by themselves.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "mass": { "means": "Mass", "is": 1100, "unit": "kg", "known": { "class": "assumed", "evidence": "With springs and brakes.", "made": "agent", "range": 200 } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Rear axle" } }
+}

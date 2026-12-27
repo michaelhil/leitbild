@@ -1,0 +1,20 @@
+{
+  "form": "definition/1",
+  "name": "ports-emergency/queue-call",
+  "of": "dispatch/call",
+  "means": "The call \"queue\" of this exercise.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Call" },
+    "icon": { "means": "The symbol it is drawn with on the map and the desk, by name.", "is": "traffic-cone" },
+    "priority": { "means": "How urgent it is: one of the priorities the dispatch names. Not set: the least urgent.", "is": "p2" },
+    "extra-units": {
+      "means": "Whether units it does not need may be sent to it too: such a unit drives there and stays until the call is closed or the unit is ordered elsewhere, and never counts towards what the call needs.",
+      "is": true
+    },
+    "requires": {
+      "means": "What it needs, under \"list\": how many units (\"count\") of those that provide a service (\"provides\"), each meeting every comparison of its parameters (\"where\"), and what one and more of them are called (\"label\").",
+      "sort": "data",
+      "is": { "list": [{ "provides": "policing", "count": 1, "label": { "one": "patrol car", "other": "patrol cars" } }] }
+    }
+  }
+}

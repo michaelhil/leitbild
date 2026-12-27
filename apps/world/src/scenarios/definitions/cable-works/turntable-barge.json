@@ -1,0 +1,104 @@
+{
+  "form": "definition/1",
+  "name": "cable-works/turntable-barge",
+  "means": "Carries sea cable where no cable ship is needed: from the works to a store, or out to a ship. A tug tows it; at the quay it lies on lines.",
+  "properties": {
+    "make": {
+      "means": "Make",
+      "is": "Grovberg",
+      "known": { "class": "decided", "evidence": "A fictional make and model that stands in for the real ones.", "made": "agent" }
+    },
+    "model": {
+      "means": "Model",
+      "is": "LEKTER 91",
+      "known": {
+        "class": "decided",
+        "evidence": "Lekter is Norwegian for barge; 91 is its length in metres. A fictional make and model that stands in for the real ones.",
+        "made": "agent"
+      }
+    },
+    "not-drawn": {
+      "means": "Left out",
+      "is": ["Tow lines and moorings", "Hoses and cables on deck", "Load marks and signs"],
+      "known": { "class": "decided", "evidence": "It is seen from the shore and from passing boats.", "made": "agent" }
+    },
+    "length": { "means": "Length", "is": 91.44, "unit": "m", "known": { "class": "document", "evidence": "[1] 300 ft.", "made": "agent" } },
+    "width": { "means": "Beam", "is": 27.43, "unit": "m", "known": { "class": "document", "evidence": "[1] 90 ft.", "made": "agent" } },
+    "hull-depth": { "means": "Depth of the hull, bottom to deck", "is": 6.1, "unit": "m", "known": { "class": "document", "evidence": "[1] 20 ft.", "made": "agent" } },
+    "draught": {
+      "means": "Draught with table and cable as drawn",
+      "is": 3.1,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "What it weighs over what the drawn hull pushes aside.", "made": "agent", "range": 0.15 }
+    },
+    "draught-loaded": { "means": "Greatest draught", "is": 4.84, "unit": "m", "known": { "class": "document", "evidence": "[1] From the data sheet.", "made": "agent" } },
+    "air-draught": {
+      "means": "Height over the water, to the crane's top (our own drawing)",
+      "is": 15.8,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "The deck 3 m over the water, the table's tower and crane on it.", "made": "agent", "range": 1 }
+    },
+    "displacement": {
+      "means": "Displacement as drawn",
+      "is": 7160,
+      "unit": "t",
+      "known": { "class": "computed", "evidence": "Bare barge, table, power unit and winch, and the coil: see the top of this file.", "made": "agent", "range": 300 }
+    },
+    "bare-mass": { "means": "Weight of the bare barge", "is": 2457, "unit": "t", "known": { "class": "document", "evidence": "[1] From the data sheet.", "made": "agent" } },
+    "deadweight": { "means": "What it may carry", "is": 9019, "unit": "t", "known": { "class": "document", "evidence": "[1] From the data sheet.", "made": "agent" } },
+    "towing-speed": {
+      "means": "Speed under tow (our own estimate)",
+      "is": 13,
+      "unit": "km/h",
+      "known": { "class": "assumed", "evidence": "About 7 knots, usual for a tug with a flat barge.", "made": "agent", "range": 4 }
+    },
+    "table-diameter": {
+      "means": "Table, across",
+      "is": 23,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[2] A published size for 5,000 t.", "made": "agent", "range": 0.6 }
+    },
+    "cable-aboard": {
+      "means": "The coil as drawn",
+      "is": 4100,
+      "unit": "t",
+      "known": { "class": "computed", "evidence": "Its volume, 1,520 m3, at 2.7 t a cubic metre.", "made": "agent", "range": 900 }
+    },
+    "lights": {
+      "means": "Lights at night",
+      "is": "Red and green sidelights at the bow, a white sternlight.",
+      "known": { "class": "document", "evidence": "[3] Rule 24 e, a vessel that is towed.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Turntable barge" } },
+  "contains": {
+    "hull": { "of": "cable-works/turntable-barge/hull" },
+    "skegs": { "of": "cable-works/turntable-barge/skegs" },
+    "bollards": { "of": "cable-works/turntable-barge/bollards" },
+    "fenders": { "of": "cable-works/turntable-barge/fenders" },
+    "towing-brackets": { "of": "cable-works/turntable-barge/towing-brackets" },
+    "manholes": { "of": "cable-works/turntable-barge/manholes" },
+    "side-rails": { "of": "cable-works/turntable-barge/side-rails" },
+    "power-unit": { "of": "cable-works/turntable-barge/power-unit" },
+    "anchor-winch": { "of": "cable-works/turntable-barge/anchor-winch" },
+    "turntable": { "of": "cable-works/turntable-barge/turntable" },
+    "foundation": { "of": "cable-works/turntable-barge/foundation" },
+    "wheels": { "of": "cable-works/turntable-barge/wheels" },
+    "drives": { "of": "cable-works/turntable-barge/drives" },
+    "deck": { "of": "cable-works/turntable-barge/deck" },
+    "basket": { "of": "cable-works/turntable-barge/basket" },
+    "core": { "of": "cable-works/turntable-barge/core" },
+    "cable": { "of": "cable-works/turntable-barge/cable" },
+    "loading-tower": { "of": "cable-works/turntable-barge/loading-tower" },
+    "ladder": { "of": "cable-works/turntable-barge/ladder" },
+    "cabin": { "of": "cable-works/turntable-barge/cabin" },
+    "puller": { "of": "cable-works/turntable-barge/puller" },
+    "loading-arm": { "of": "cable-works/turntable-barge/loading-arm" },
+    "cable-run": { "of": "cable-works/turntable-barge/cable-run" },
+    "crane": { "of": "cable-works/turntable-barge/crane" },
+    "light-posts": { "of": "cable-works/turntable-barge/light-posts" },
+    "sidelight-port": { "of": "cable-works/turntable-barge/sidelight-port" },
+    "sidelight-starboard": { "of": "cable-works/turntable-barge/sidelight-starboard" },
+    "sternlight": { "of": "cable-works/turntable-barge/sternlight" }
+  }
+}

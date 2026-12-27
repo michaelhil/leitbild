@@ -1,0 +1,30 @@
+{
+  "form": "definition/1",
+  "name": "harbour/ferry-quay-barrier/stop-lamp",
+  "means": "A red lamp of 200 mm. The two flash in turn.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Light-emitting diodes behind a red lens",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 0.9, "unit": "kg", "known": { "class": "assumed", "evidence": "Ours.", "made": "agent", "range": 0.3 } },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 3600,
+      "unit": "kg/m3",
+      "known": {
+        "class": "computed",
+        "evidence": "0.9 kg over the 0.25 l its lens holds as drawn; the lamp unit behind the lens is drawn with the head.",
+        "made": "agent"
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Stop lamp" } }
+}

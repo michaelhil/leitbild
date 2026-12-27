@@ -1,0 +1,11 @@
+{
+  "form": "definition/1",
+  "name": "halden-border/red-recce",
+  "of": "dispatch/recce",
+  "means": "Recce, as this exercise has it.",
+  "parameters": {
+    "provides": { "means": "Services it brings", "is": ["scout"] },
+    "lexicon": { "means": "Its own words for what it does, by what they stand for.", "sort": "data", "is": { "on-task": "Scouting" } },
+    "crew": { "means": "Crew.", "limits": [0, 6], "is": 3 }
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "form": "definition/1",
+  "name": "cable-works/cable-reel",
+  "means": "Holds a length of sea cable or flexible pipe on its way from works to ship. It lies in a cradle; to wind it, it is lifted onto a stand that turns it.",
+  "properties": {
+    "make": {
+      "means": "Make",
+      "is": "Grovberg",
+      "known": { "class": "decided", "evidence": "A fictional make and model that stands in for the real ones.", "made": "agent" }
+    },
+    "model": {
+      "means": "Model",
+      "is": "TROMMEL 92",
+      "known": {
+        "class": "decided",
+        "evidence": "Trommel is Norwegian for drum; 92 is its flange in decimetres. A fictional make and model that stands in for the real ones.",
+        "made": "agent"
+      }
+    },
+    "not-drawn": {
+      "means": "Left out",
+      "is": ["The stand and the motors that turn it", "Lashings", "Lifting gear", "Signs"],
+      "known": { "class": "decided", "evidence": "It is drawn as it waits on a quay.", "made": "agent" }
+    },
+    "flange-diameter": {
+      "means": "Flange, across",
+      "is": 9.2,
+      "unit": "m",
+      "known": {
+        "class": "document",
+        "evidence": "[1] 9.1 m within 0.3 m on three photographs; 9.2 m is the nearest published size [2].",
+        "made": "agent",
+        "range": 0.3
+      }
+    },
+    "winding-width": {
+      "means": "Between the flanges",
+      "is": 4.6,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "The width over all less two flanges of 0.4 m.", "made": "agent", "range": 0.2 }
+    },
+    "width-over-all": {
+      "means": "Width over all",
+      "is": 5.4,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] Measured on the photographs.", "made": "agent", "range": 0.2 }
+    },
+    "barrel-diameter": {
+      "means": "Barrel, across",
+      "is": 4.2,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] 0.46 of the flange.", "made": "agent", "range": 0.25 }
+    },
+    "axis-height": {
+      "means": "Height of its axis on the cradle",
+      "is": 5,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] The flanges hang 0.4 m over the ground.", "made": "agent", "range": 0.2 }
+    },
+    "height": {
+      "means": "Height on its cradle",
+      "is": 9.6,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "The axis and half a flange.", "made": "agent", "range": 0.3 }
+    },
+    "spokes": {
+      "means": "Spokes in each flange",
+      "is": 18,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[1] Counted, one every 20 degrees.", "made": "agent" }
+    },
+    "empty-mass": { "means": "Weight, empty", "is": 50, "unit": "t", "known": { "class": "document", "evidence": "[2] From the article.", "made": "agent", "range": 10 } },
+    "load": {
+      "means": "Greatest load",
+      "is": 350,
+      "unit": "t",
+      "known": { "class": "document", "evidence": "[2] For reels at Halden about 300 t is said.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Cable reel, 9.2 m" } },
+  "contains": {
+    "flanges": { "of": "cable-works/cable-reel/flanges" },
+    "barrel": { "of": "cable-works/cable-reel/barrel" },
+    "cradle": { "of": "cable-works/cable-reel/cradle" }
+  }
+}

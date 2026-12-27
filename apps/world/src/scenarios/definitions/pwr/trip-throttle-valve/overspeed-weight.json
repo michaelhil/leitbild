@@ -1,0 +1,10 @@
+{
+  "form": "definition/1",
+  "name": "pwr/trip-throttle-valve/overspeed-weight",
+  "means": "Sits in a bore across a collar on the shaft. At a quarter over its speed it flies out against its spring and knocks the tappet up.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Overspeed weight" } }
+}

@@ -1,0 +1,28 @@
+{
+  "form": "definition/1",
+  "name": "machine/wheel-loader/frame-lock-bar",
+  "means": "A red bar that is pinned across the joint before anybody works there or the machine is lifted, so that it cannot bend. For driving it is stowed on the frame: left on, the machine does not steer.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Painted steel",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    },
+    "mass": { "means": "Mass", "is": 9, "unit": "kg", "known": { "class": "computed", "evidence": "Worked out from the drawn solid.", "made": "agent", "range": 3 } },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["steering-cylinder-left", "steering-cylinder-right", "drive-shafts"],
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Frame lock bar" } }
+}

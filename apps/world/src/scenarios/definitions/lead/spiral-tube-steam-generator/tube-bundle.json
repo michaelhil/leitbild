@@ -1,0 +1,25 @@
+{
+  "form": "definition/1",
+  "name": "lead/spiral-tube-steam-generator/tube-bundle",
+  "means": "80 flat spirals, one above the other. Of most of them only the outermost turn, the inner end and the cut are drawn. The uppermost and the lowest are drawn whole. The water enters at the outer end through a hole of 3.2 mm and leaves the inner end as steam. Two thirds of each tube only make the steam hotter.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Chromium steel that forms a thin skin of oxide (alumina) in lead: our choice",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 1570,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "80 tubes of 23.6 m, 16 mm outside and 11 inside. The model draws only a part of them.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Tube bundle" } }
+}

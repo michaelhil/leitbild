@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "pwr/control-rod-drive/small-rod",
+  "means": "Stands where the rod really is: at the bottom when the control rods are in the core, at the top when they are out.",
+  "of": "machine/machine-part",
+  "properties": {
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Upper end of the rod, in the small drive" } }
+}

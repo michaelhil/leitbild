@@ -1,0 +1,39 @@
+{
+  "form": "definition/1",
+  "name": "railway/electric-regional-train/short-car",
+  "means": "Three metres shorter than the other middle ones, with a toilet and the second current collector.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Aluminium, glass",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 22950,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "Own sum: body 21,200, two halves of gangways 500, 50 seats of 25.", "made": "agent", "range": 4000 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 661,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "22,950 kg over the 34.74 m³ its plain shapes hold: what is not drawn is weighed with them.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Short car" } }
+}

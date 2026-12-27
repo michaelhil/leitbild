@@ -1,0 +1,44 @@
+{
+  "form": "definition/1",
+  "name": "pwr/control-rod-drive/coil-stack",
+  "means": "Three ring coils in iron housings: on top the lift coil, in the middle the coil of the movable latches, below the coil of the stationary latches. It stands on a ledge and nothing holds it down, so it lifts off without opening the reactor's water. The lowest coil has current all the time: it is the one that fails most often ([3]).",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Copper windings in housings of ductile iron, zinc plated",
+      "known": { "class": "document", "evidence": "[3] In the text on how a step works.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 265,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "Twice what is drawn, because the front half is left out. Its height is our own choice, and so is this weight.",
+        "made": "agent"
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["indicator-stack"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Nobody under the load, nothing hooked on the housing"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-refitting": {
+      "means": "Before it goes back",
+      "is": ["Housing clean and dry, seen all round", "New stack tested: resistance, insulation, direction of the three coils"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Coil stack" } }
+}

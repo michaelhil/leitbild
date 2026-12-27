@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "halden-border/blue-fire-engine",
+  "of": "dispatch/fire-engine",
+  "means": "Fire engine, as this exercise has it.",
+  "parameters": {
+    "speed-factor": { "means": "Speed on roads, as a share of the road's own speed", "unit": "1", "is": 0.9 },
+    "mobilize-time": { "means": "Time from alert to moving", "unit": "s", "is": 90 },
+    "provides": { "means": "Services it brings", "is": ["firefighting"] },
+    "on-scene-time": { "means": "Time spent at a task", "unit": "s", "is": 300 },
+    "return-after-idle": { "means": "Idle time before it returns to base", "unit": "s", "is": 120 },
+    "lexicon": { "means": "Its own words for what it does, by what they stand for.", "sort": "data", "is": { "on-task": "Firefighting" } }
+  }
+}

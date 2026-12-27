@@ -1,0 +1,11 @@
+{
+  "form": "definition/1",
+  "name": "room/window",
+  "means": "A window. It stands in a wall, so many metres from the wall's first corner.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Window" },
+    "width": { "means": "Width", "sort": "number", "unit": "m" },
+    "height": { "means": "Height", "sort": "number", "unit": "m" },
+    "sill": { "means": "Height of the sill above the floor", "sort": "number", "unit": "m" }
+  }
+}

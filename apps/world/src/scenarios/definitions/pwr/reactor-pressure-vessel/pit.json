@@ -1,0 +1,21 @@
+{
+  "form": "definition/1",
+  "name": "pwr/reactor-pressure-vessel/pit",
+  "means": "Part of the building: the back half of the round wall in which the vessel hangs, held under its nozzles. It stops radiation. The room above it is filled with water before the fuel is reached.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Concrete", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 2400,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent", "range": 100 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Concrete round the vessel" } }
+}

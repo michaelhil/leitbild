@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "pwr/turbine-driven-feedwater-pump/steam-drain",
+  "means": "The trap lets water out and holds steam back. The pipe beside it goes round the trap, for a line with much water in it.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Carbon steel, trap of cast steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Drain with its steam trap" } }
+}

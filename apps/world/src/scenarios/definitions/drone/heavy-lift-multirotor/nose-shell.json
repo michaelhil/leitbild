@@ -1,0 +1,44 @@
+{
+  "form": "definition/1",
+  "name": "drone/heavy-lift-multirotor/nose-shell",
+  "means": "The front of the body, low and blunt. Behind one dark window across its whole width sit two pairs of small cameras and the radar that see what is in the way.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Moulded plastic, dark window",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the stated 42.5 kg without batteries.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 2.6,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the stated 42.5 kg without batteries.",
+        "made": "agent",
+        "range": 0.8
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1290,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "2.6 kg over the 2.0 l its closed shape holds as drawn.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the stated 42.5 kg without batteries.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Nose" } }
+}

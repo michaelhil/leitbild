@@ -1,0 +1,20 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-relief-system/first-pipe",
+  "means": "In truth some 14 m long. The wavy break stands for about 10 m that are left out, and for 2.4 m of height. It falls all the way to the tank, so that no water stands in it.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Stainless steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": { "means": "Mass", "is": 142, "unit": "kg", "known": { "class": "computed", "evidence": "Only the pieces that are drawn.", "made": "agent", "range": 14 } },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "First pipe to the tank" } }
+}

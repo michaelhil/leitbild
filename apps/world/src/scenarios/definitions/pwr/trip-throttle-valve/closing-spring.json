@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "pwr/trip-throttle-valve/closing-spring",
+  "means": "Throws nut, screw, stem and disc down when the latch lets go. Turning the wheel shut presses it again.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Spring steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Closing spring" } }
+}

@@ -1,0 +1,44 @@
+{
+  "form": "definition/1",
+  "name": "drone/inspection-quadcopter/camera-mount",
+  "means": "Hangs the camera head under the nose on four rubber balls, which keep the shaking of the rotors out of the picture. A ring with a button lets the head go.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Aluminium frame, rubber",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weight without batteries.",
+        "made": "agent"
+      }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 0.12,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weight without batteries.",
+        "made": "agent",
+        "range": 0.04
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 1850,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "0.12 kg over the 0.06 l its closed shape holds as drawn.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weight without batteries.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Camera mount" } }
+}

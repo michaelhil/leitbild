@@ -1,0 +1,44 @@
+{
+  "form": "definition/1",
+  "name": "grid/halden",
+  "means": "The Norwegian transmission grid with a station of four units at Halden joined to it, and the code that works out its power flow, its frequency and its automatic controls.",
+  "engine": { "code": "grid", "moves": ["grid/halden-four-unit-grid", "grid/balance", "grid/bay"] },
+  "actions": {
+    "trip generator": {
+      "means": "Take a generating unit off the grid at once.",
+      "with": { "generator": { "means": "The unit, by its name in the grid's own files.", "sort": "text" } }
+    },
+    "open branch": { "means": "Open a line or a transformer.", "with": { "branch": { "means": "The branch, by its name in the grid's own files.", "sort": "text" } } },
+    "close branch": { "means": "Close a line or a transformer.", "with": { "branch": { "means": "The branch, by its name in the grid's own files.", "sort": "text" } } }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Norway grid with a connection at Halden" },
+    "start": { "means": "The operating point it starts from, by its name in the grid's own files.", "sort": "text" },
+    "automation": { "means": "The automatic controls that act on it, by their name in the grid's own files.", "sort": "text" }
+  },
+  "contains": {
+    "network": { "of": "grid/halden-four-unit-grid" },
+    "balance": { "of": "grid/balance" },
+    "log": {
+      "of": "tools/log",
+      "parameters": {
+        "of": [
+          "balance.frequency",
+          "balance.lowest-frequency",
+          "balance.generation",
+          "balance.demand",
+          "balance.not-served",
+          "balance.reserve",
+          "balance.highest-loading",
+          "balance.islands",
+          "balance.alarms"
+        ],
+        "every": 2
+      }
+    },
+    "unit-1": { "of": "grid/bay" },
+    "unit-2": { "of": "grid/bay" },
+    "unit-3": { "of": "grid/bay" },
+    "unit-4": { "of": "grid/bay" }
+  }
+}

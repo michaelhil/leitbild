@@ -1,0 +1,48 @@
+{
+  "form": "definition/1",
+  "name": "pwr/main-steam-isolation-valve/dump-valve",
+  "means": "Lets the oil out from under the piston. A small valve with a coil opens it. This one or the other: each alone shuts the gate.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel block",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 90,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent", "range": 20 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "holds-pressure": {
+      "means": "Holds back pressure until that is let off",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": [
+        "Steam pipe without pressure, shown at an open drain",
+        "Valve shut, seen at the stem",
+        "Power of the oil pump off, locked and tagged",
+        "Power of both trains off, locked and tagged",
+        "Hose for the gas led outdoors, air at the valve measured",
+        "Gas let off, its vent open and tagged",
+        "Oil side without pressure, shown at its open drain"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-refitting": {
+      "means": "Before it goes back",
+      "is": ["Face and hole clean, new rings laid in, seen by a second person"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Dump valve of one train" } }
+}

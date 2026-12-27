@@ -1,0 +1,34 @@
+{
+  "form": "definition/1",
+  "name": "harbour/open-motor-boat/fuel-tank",
+  "means": "110 l of petrol, fixed under the sole ahead of the bench, filled through a cap on the gunwale. It is not taken out on site.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Plastic",
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    },
+    "mass": { "means": "Mass", "is": 12, "unit": "kg", "known": { "class": "assumed", "evidence": "Empty. Full, 82 kg of petrol more.", "made": "agent", "range": 4 } },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 107,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "12 kg over the 112 l its closed shapes hold: the empty tank is drawn as a full block.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": {
+        "class": "assumed",
+        "evidence": "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Fuel tank" } }
+}

@@ -1,0 +1,25 @@
+{
+  "form": "definition/1",
+  "name": "harbour/charging-tower/lamp-channels",
+  "means": "Dark channels in the walls that the strips of light lie in.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Aluminium",
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named. No drawing of such a tower is published.", "made": "agent" }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 4,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named. No drawing of such a tower is published.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named. No drawing of such a tower is published.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Lamp channels" } }
+}

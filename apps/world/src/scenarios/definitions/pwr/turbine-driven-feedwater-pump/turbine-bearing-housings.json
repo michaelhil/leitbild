@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "pwr/turbine-driven-feedwater-pump/turbine-bearing-housings",
+  "means": "One on each side of the wheel, each with its own small oil sump and a glass that shows the oil. Too much oil is as bad as too little.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Cast iron, bearing shells lined with white metal",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Bearing housings of the turbine" } }
+}

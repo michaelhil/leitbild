@@ -1,0 +1,12 @@
+{
+  "form": "definition/1",
+  "name": "plant/steam",
+  "means": "The steam and the turbine of a unit, as a whole.",
+  "variables": {
+    "pressure": { "means": "Pressure in the main steam line.", "sort": "number", "unit": "MPa" },
+    "lowest-level": { "means": "Level in the steam generator where it is lowest.", "sort": "number", "unit": "%" },
+    "feedwater": { "means": "Feedwater to all steam generators.", "sort": "number", "unit": "kg/s" },
+    "turbine-tripped": { "means": "Whether the turbine was stopped.", "sort": "true or false" },
+    "electrical-power": { "means": "What the generator gives.", "sort": "number", "unit": "MW" }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "form": "definition/1",
+  "name": "grid/switchyard-row/disconnectors",
+  "means": "Make a gap that can be seen, so that people can work on a dead breaker. They cannot switch a current off.",
+  "of": "machine/machine-part",
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Disconnectors" } }
+}

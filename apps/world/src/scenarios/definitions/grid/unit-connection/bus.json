@@ -1,0 +1,10 @@
+{
+  "form": "definition/1",
+  "name": "grid/unit-connection/bus",
+  "means": "One conductor for each phase, each in an earthed tube of its own, so that a fault between two phases cannot happen.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Aluminium", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Bus from the hall" } }
+}

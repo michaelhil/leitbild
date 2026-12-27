@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "fire-desk/part-time-fire-engine",
+  "of": "dispatch/fire-engine",
+  "means": "Fire engine, part-time, as this exercise has it.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Fire engine, part-time" },
+    "speed-factor": { "means": "Speed on roads, as a share of the road's own speed", "unit": "1", "is": 1 },
+    "mobilize-time": { "means": "Time from alert to moving", "unit": "s", "is": 300 },
+    "provides": { "means": "Services it brings", "is": ["fire-suppression"] },
+    "on-scene-time": { "means": "Time spent at a task", "unit": "s", "is": 86400 },
+    "return-after-idle": { "means": "Idle time before it returns to base", "unit": "s", "is": 60 }
+  }
+}

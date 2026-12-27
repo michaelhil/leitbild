@@ -1,0 +1,6 @@
+{
+  "form": "definition/1",
+  "name": "room/workstation",
+  "means": "Holds a desk and its seat, so that they are placed and moved as one.",
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Workstation" } }
+}

@@ -1,0 +1,15 @@
+{
+  "form": "definition/1",
+  "name": "cable-works/cable-turntable/cable-run",
+  "means": "The end between the works and the coil.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Cable with an outer jacket of plastic",
+      "known": { "class": "assumed", "evidence": "Own judgement, read from no source.", "made": "agent" }
+    },
+    "removable": { "means": "Can be taken out on site", "is": false, "known": { "class": "assumed", "evidence": "Own judgement, read from no source.", "made": "agent" } }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Cable on its way in" } }
+}

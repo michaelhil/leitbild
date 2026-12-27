@@ -1,0 +1,41 @@
+{
+  "form": "definition/1",
+  "name": "pwr/cooling-water-pump-rotor/free-seal",
+  "means": "Two flat rings, one turning and one still, pressed together by springs. A film of water between them keeps them cool; a few drops pass. One fingerprint on a face can make it leak.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Silicon carbide against silicon carbide, rubber rings, steel springs",
+      "known": { "class": "document", "evidence": "[1] p. 8.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 2,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "Worked out from its space: 90 mm inside, below 122 outside, about 75 long.", "made": "agent", "range": 0.8 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 5000,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["free-seal-housing"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-refitting": {
+      "means": "Before it goes back",
+      "is": ["Sleeve smooth, without scratches", "Seal faces unwrapped last, clean and dry"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Shaft seal, free end" } }
+}

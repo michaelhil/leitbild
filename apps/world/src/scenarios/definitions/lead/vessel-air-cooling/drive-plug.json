@@ -1,0 +1,30 @@
+{
+  "form": "definition/1",
+  "name": "lead/vessel-air-cooling/drive-plug",
+  "means": "Power for the motor, current for the clutch, and the line that tells how the leaf stands.",
+  "of": "machine/machine-part",
+  "properties": {
+    "mass": {
+      "means": "Mass",
+      "is": 1.5,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent", "range": 0.5 }
+    },
+    "material": {
+      "means": "Material",
+      "is": "Metal shell",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Breaker of the drive open, locked and tagged", "Cables of the drive measured dead"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Cable plug of the drive" } }
+}

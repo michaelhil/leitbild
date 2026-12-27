@@ -1,0 +1,47 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-relief-system/first-bolts",
+  "means": "Twelve long bolts go down through the flange of the pipe and both rings, and are screwed into the flange of the standpipe. They press the foil between the rings.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Heat-resistant steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 0.6,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent", "range": 0.15 }
+    },
+    "count": {
+      "means": "How many there are",
+      "is": 12,
+      "unit": "count",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "holds-pressure": {
+      "means": "Holds back pressure until that is let off",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": [
+        "All steam generators shut off and without pressure",
+        "Second foil whole, its wire read",
+        "Heating cable of the first holder dead and tagged, the holder cooled",
+        "Argon tent tight round the first holder",
+        "Tent and gas over the lead at the same pressure"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Bolt of the first holder" } }
+}

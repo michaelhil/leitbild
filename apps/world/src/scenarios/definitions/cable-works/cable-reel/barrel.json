@@ -1,0 +1,11 @@
+{
+  "form": "definition/1",
+  "name": "cable-works/cable-reel/barrel",
+  "means": "What the cable is wound on. Battens on it keep the first layer from sliding. The tube through its middle takes the shaft of the stand.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Painted steel", "known": { "class": "assumed", "evidence": "Own judgement, read from no source.", "made": "agent" } },
+    "removable": { "means": "Can be taken out on site", "is": false, "known": { "class": "assumed", "evidence": "Own judgement, read from no source.", "made": "agent" } }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Barrel" } }
+}

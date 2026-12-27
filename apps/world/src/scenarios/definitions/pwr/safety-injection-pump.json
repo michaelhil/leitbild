@@ -1,0 +1,325 @@
+{
+  "form": "definition/1",
+  "name": "pwr/safety-injection-pump",
+  "means": "Presses cold water with boron into the reactor when water is being lost and the pressure falls. It is for a pressurized water reactor with four loops and 3,400 MW of heat, which has two of them, A and B. The whole set is as long as a small car. In service it stands still and waits. A signal starts it.",
+  "properties": {
+    "how-it-works": {
+      "means": "How it builds up its pressure",
+      "is": "Eleven impellers sit one behind the other on one shaft. Each adds about 1 MPa to the water and passes it to the next. They stand in a thick steel barrel that stays in the pipes: for a repair the whole inside is drawn out of its end in one piece.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "running-warning": {
+      "means": "What the lamp does not say",
+      "is": "The pump reaches about 10.8 MPa. In service the reactor stands at 15.5. As long as the reactor's pressure is higher than the pump's, the check valve between them stays shut and nothing gets in, however well the pump runs. All its power then heats the little water inside it. A small return line leads some water back to the tank and carries this heat away. Shut that line, and the pump ruins itself within minutes, while the lamp says that it runs and its pressure looks right.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "gas-warning": {
+      "means": "Gas in the pump",
+      "is": "Gas in the pipe from the tank does harm too: with gas in its first impellers the pump runs and presses hardly at all. At one plant about 230 litres of gas were let out of the casing of such a pump. Its pressure and its current had been too low, and that is how one sees it. So the pump is vented every time after work.",
+      "known": { "class": "document", "evidence": "[7] about 8 cubic feet.", "made": "agent" }
+    },
+    "shaft-height": {
+      "means": "Shaft above the floor",
+      "is": 750,
+      "unit": "mm",
+      "known": { "class": "decided", "evidence": "Own: a good height to work at.", "made": "agent", "range": 50 }
+    },
+    "mass": {
+      "means": "Mass of all that is shown, without water",
+      "is": 3250,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "The parts listed here added up.", "made": "agent", "range": 400 }
+    },
+    "cartridge-mass": {
+      "means": "What is drawn out in one piece",
+      "is": 560,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "Outer cover, both halves of the inner casing, the rotor and the outer bearing.", "made": "agent", "range": 80 }
+    },
+    "stages": {
+      "means": "Impellers",
+      "is": 11,
+      "unit": "count",
+      "known": { "class": "decided", "evidence": "Own sum: what the pressure needs at this speed. Published for such pumps: ten and more ([8]).", "made": "agent" }
+    },
+    "impeller-diameter": {
+      "means": "Impellers across",
+      "is": 216,
+      "unit": "mm",
+      "known": {
+        "class": "computed",
+        "evidence": "Own sum from the pressure each impeller adds and the speed: 216 mm at 3,577 rpm are 40.5 m/s at the rim, and each of the eleven then adds 97 m without flow, 0.58 of what that speed could give.",
+        "made": "agent",
+        "range": 10
+      }
+    },
+    "shutoff-rise": {
+      "means": "Pressure it adds when nothing flows",
+      "is": 10.48,
+      "unit": "MPa",
+      "known": { "class": "document", "evidence": "[1] Table 5.2-6: 1,520 psi.", "made": "agent", "range": 0.1 }
+    },
+    "rated-flow": {
+      "means": "Rated flow",
+      "is": 26.7,
+      "unit": "kg/s",
+      "known": { "class": "document", "evidence": "[1] Table 5.2-6: 425 gallons a minute, 96.5 m³ an hour.", "made": "agent", "range": 0.2 }
+    },
+    "rated-rise": {
+      "means": "Pressure it adds at the rated flow",
+      "is": 7.92,
+      "unit": "MPa",
+      "known": { "class": "computed", "evidence": "On the curve through the two published points.", "made": "agent" }
+    },
+    "largest-flow": {
+      "means": "Largest flow",
+      "is": 40.9,
+      "unit": "kg/s",
+      "limits": [37, 43],
+      "known": {
+        "class": "decided",
+        "evidence": "Own: 650 gallons a minute. The source gives the pressure at the largest flow and not the flow. Another plant's pump of this kind has 680 ([3]).",
+        "made": "agent"
+      }
+    },
+    "rise-at-largest": {
+      "means": "Pressure it adds at the largest flow",
+      "is": 4.48,
+      "unit": "MPa",
+      "known": { "class": "document", "evidence": "[1] Table 5.2-6: 650 psi.", "made": "agent" }
+    },
+    "suction-pressure": {
+      "means": "Pressure in front of the pump",
+      "is": 0.3,
+      "unit": "MPa",
+      "limits": [0.15, 0.4],
+      "known": { "class": "decided", "evidence": "Own: air, and about 20 m of water above the pump in the tank.", "made": "agent" }
+    },
+    "reach": {
+      "means": "Highest pressure it reaches",
+      "is": 10.78,
+      "unit": "MPa",
+      "known": { "class": "computed", "evidence": "What it adds without flow, and the pressure in front of it.", "made": "agent" }
+    },
+    "design-pressure": {
+      "means": "Design pressure, gauge",
+      "is": 11.7,
+      "unit": "MPa(g)",
+      "known": { "class": "document", "evidence": "[1] Table 5.2-6: 1,700 psi.", "made": "agent" }
+    },
+    "speed": {
+      "means": "Speed",
+      "is": 3577,
+      "unit": "rpm",
+      "known": { "class": "document", "evidence": "[11] For a motor of this power in a grid of 60 Hz.", "made": "agent", "range": 25 }
+    },
+    "run-up-time": { "means": "Time to full speed", "is": 4, "unit": "s", "known": { "class": "document", "evidence": "[3] Table 6-3.", "made": "agent" } },
+    "motor-power": { "means": "Power of the motor", "is": 298, "unit": "kW", "known": { "class": "document", "evidence": "[3] and [11]: 400 horsepower.", "made": "agent" } },
+    "efficiency": {
+      "means": "Share of its power that the water gets, at the rated flow",
+      "is": 0.74,
+      "unit": "1",
+      "limits": [0.68, 0.8],
+      "known": { "class": "decided", "evidence": "Own: usual for a pump of this size with many stages.", "made": "agent" }
+    },
+    "power-without-flow": {
+      "means": "Power it takes when nothing flows",
+      "is": 186,
+      "unit": "kW",
+      "limits": [150, 220],
+      "known": { "class": "computed", "evidence": "Own: 0.65 of what it takes at the rated flow, a usual share for this shape.", "made": "agent" }
+    },
+    "return-flow": {
+      "means": "Flow in the return line",
+      "is": 1.89,
+      "unit": "kg/s",
+      "known": { "class": "document", "evidence": "[3] Table 6-3: 30 gallons a minute in service, 25 at least.", "made": "agent", "range": 0.05 }
+    },
+    "water-inside": {
+      "means": "Water in the pump",
+      "is": 65,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn: 57 litres round the impellers and an estimate of those in them.", "made": "agent", "range": 15 }
+    },
+    "steel-inside": {
+      "means": "Steel that this water touches on all sides",
+      "is": 335,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "From the sizes drawn: rotor and inner casing. The thick barrel warms much more slowly and is left out.",
+        "made": "agent",
+        "range": 50
+      }
+    },
+    "boils-at": {
+      "means": "Its water boils at",
+      "is": 406.7,
+      "unit": "K",
+      "known": {
+        "class": "computed",
+        "evidence": "Steam tables, IAPWS-IF97, for the pressure in front of the pump: there it boils first. 134 °C.",
+        "made": "agent",
+        "range": 0.5
+      }
+    },
+    "time-to-damage": {
+      "means": "Published: a pump that runs against a shut line is damaged",
+      "is": "Within a few minutes ([4]); for another pump of the emergency cooling as little as one minute ([5])",
+      "known": { "class": "document", "evidence": "[4] and [5]; neither gives a measured run.", "made": "agent" }
+    },
+    "tank-temperature": {
+      "means": "Water in the tank",
+      "is": 298.15,
+      "unit": "K",
+      "limits": [276, 305.4],
+      "known": { "class": "decided", "evidence": "25 °C, as the plant simulation's tank; published limits 37 to 90 °F ([1]).", "made": "agent" }
+    },
+    "tank-boron": {
+      "means": "Boron in the tank's water, parts in a million",
+      "is": 2200,
+      "unit": "1",
+      "limits": [2000, 2500],
+      "known": {
+        "class": "decided",
+        "evidence": "As the plant simulation's tank; published 2,000 to 2,500 ([1]). The boron keeps the reactor from starting again.",
+        "made": "agent"
+      }
+    },
+    "reactor-pressure": {
+      "means": "Pressure of the reactor in service",
+      "is": 15.5,
+      "unit": "MPa",
+      "known": { "class": "decided", "evidence": "As the plant simulation's; published 2,235 psi gauge.", "made": "agent" }
+    },
+    "start-pressure": {
+      "means": "The pump is started below",
+      "is": 12.7,
+      "unit": "MPa",
+      "known": { "class": "decided", "evidence": "As the plant simulation's protection.", "made": "agent" }
+    },
+    "table-pressures": {
+      "means": "Published table: pressure of the reactor, gauge",
+      "is": [0, 1.38, 2.76, 4.14, 5.52, 6.89, 8.27, 8.96, 9.65, 9.93],
+      "unit": "MPa(g)",
+      "known": { "class": "document", "evidence": "[2] 0, 200, 400, 600, 800, 1,000, 1,200, 1,300, 1,400 and 1,440 psi.", "made": "agent" }
+    },
+    "table-flows": {
+      "means": "Published table: flow of one pump into the pipes at these",
+      "is": [37.7, 35, 32.2, 29, 25.4, 21.2, 15.8, 12.1, 6.17, 0],
+      "unit": "kg/s",
+      "known": {
+        "class": "document",
+        "evidence": "[2] Water that arrives and water lost through the break added: 599.8 to 0 gallons a minute. No measurement: a pump made weaker on purpose, for a safety calculation.",
+        "made": "agent"
+      }
+    },
+    "bolt-torque": {
+      "means": "Torque of the cover bolts",
+      "is": 600,
+      "unit": "N.m",
+      "known": {
+        "class": "computed",
+        "evidence": "Own sum: sixteen bolts of 33 mm, greased, each stretched with 118 kN; at the design pressure the water pushes with 79 on each. No maker's number was found.",
+        "made": "agent",
+        "range": 100
+      }
+    },
+    "run-out": {
+      "means": "The shaft may be off the middle of its seal by",
+      "is": 0.05,
+      "unit": "mm",
+      "limits": [0, 0.13],
+      "known": { "class": "document", "evidence": "[9] 0.127 mm at most, and 0.05 mm can be reached.", "made": "agent" }
+    },
+    "test-time": {
+      "means": "Test run on the return line",
+      "is": 15,
+      "unit": "min",
+      "known": {
+        "class": "document",
+        "evidence": "[6] No instrument measures the return flow there. That the pump runs for 15 minutes without getting hot is the proof that water comes back.",
+        "made": "agent"
+      }
+    },
+    "before-power": {
+      "means": "Before the motor gets its power back, in this order",
+      "is": [
+        "Cover bolts tightened crosswise in three rounds",
+        "Shaft runs true, measured at both ends",
+        "Pump filled, and vented until no more gas comes",
+        "Return line open, seen at the valve itself",
+        "People and tools clear of the shaft"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "over-before-running": {
+      "means": "Must be over before it counts as ready again, in this order",
+      "is": [
+        "Valves to the tank and to the reactor shut, locked and tagged",
+        "Barrel empty, vent and drain open and dry",
+        "Breaker of the motor open, locked and tagged",
+        "Pump written out of service in the log"
+      ],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-running": {
+      "means": "Before it counts as ready again, in this order",
+      "is": ["Test run passed: the pump stays cool on its return line", "Pump on automatic, and all valves where a start needs them"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "measured-curve": { "means": "Measured curve of a real pump of this kind", "sort": "text" },
+    "time-shut-in": { "means": "Measured time until such a pump is ruined with its return line shut", "sort": "number", "unit": "min" },
+    "outside-sizes": { "means": "Outside sizes and weight of a real pump of this kind", "sort": "text" }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Safety injection pump" },
+    "pump": { "means": "Pump: runs, stopped (Off).", "sort": "text", "one of": ["runs", "stopped"] },
+    "back as set": { "means": "Return line: open, shut.", "sort": "text", "one of": ["open", "shut"] },
+    "reactor as set": { "means": "Reactor: high (Stays high), falls.", "sort": "text", "one of": ["high", "falls"] }
+  },
+  "variables": {
+    "outlet": { "means": "Pump's pressure", "sort": "number", "unit": "MPa" },
+    "reactor": { "means": "Reactor's pressure", "sort": "number", "unit": "MPa" },
+    "into": { "means": "Into the reactor", "sort": "number", "unit": "kg/s" },
+    "back": { "means": "Back to the tank", "sort": "number", "unit": "kg/s" },
+    "water": { "means": "Water in the pump", "sort": "number", "unit": "K" },
+    "power": { "means": "Power taken", "sort": "number", "unit": "kW" },
+    "speed now": { "means": "Speed", "sort": "number", "unit": "rpm" },
+    "lamp": { "means": "Light of the lamp, forward", "sort": "number", "unit": "mm" },
+    "needle": { "means": "Pointer: the pump", "sort": "number", "unit": "mm" },
+    "needle2": { "means": "Pointer: the reactor", "sort": "number", "unit": "mm" },
+    "door": { "means": "Door of the check valve", "sort": "number", "unit": "mm" },
+    "plug": { "means": "Plug of the return valve", "sort": "number", "unit": "mm" },
+    "beads-out": { "means": "Beads to the reactor", "sort": "number", "unit": "mm" },
+    "beads-back": { "means": "Beads in the return line", "sort": "number", "unit": "mm" },
+    "beads-in": { "means": "Beads from the tank", "sort": "number", "unit": "mm" }
+  },
+  "contains": {
+    "barrel": { "of": "pwr/safety-injection-pump/barrel" },
+    "cover-bolts": { "of": "pwr/safety-injection-pump/cover-bolts" },
+    "outlet-cover": { "of": "pwr/safety-injection-pump/outlet-cover" },
+    "cover-gasket": { "of": "pwr/safety-injection-pump/cover-gasket" },
+    "inner-casing-lower": { "of": "pwr/safety-injection-pump/inner-casing-lower" },
+    "inner-casing-upper": { "of": "pwr/safety-injection-pump/inner-casing-upper" },
+    "rotor": { "of": "pwr/safety-injection-pump/rotor" },
+    "bearing-drive-end": { "of": "pwr/safety-injection-pump/bearing-drive-end" },
+    "bearing-outer-end": { "of": "pwr/safety-injection-pump/bearing-outer-end" },
+    "water": { "of": "pwr/safety-injection-pump/water" },
+    "stage-water-upper": { "of": "pwr/safety-injection-pump/stage-water-upper" },
+    "stage-water-lower": { "of": "pwr/safety-injection-pump/stage-water-lower" },
+    "coupling-guard": { "of": "pwr/safety-injection-pump/coupling-guard" },
+    "coupling-spacer": { "of": "pwr/safety-injection-pump/coupling-spacer" },
+    "coupling-half": { "of": "pwr/safety-injection-pump/coupling-half" },
+    "motor": { "of": "pwr/safety-injection-pump/motor" },
+    "motor-rotor": { "of": "pwr/safety-injection-pump/motor-rotor" },
+    "base-frame": { "of": "pwr/safety-injection-pump/base-frame" },
+    "suction-pipe": { "of": "pwr/safety-injection-pump/suction-pipe" },
+    "outlet-pipe": { "of": "pwr/safety-injection-pump/outlet-pipe" },
+    "check-valve": { "of": "pwr/safety-injection-pump/check-valve" },
+    "check-door": { "of": "pwr/safety-injection-pump/check-door" },
+    "return-valve": { "of": "pwr/safety-injection-pump/return-valve" },
+    "return-plug": { "of": "pwr/safety-injection-pump/return-plug" },
+    "pipe-water": { "of": "pwr/safety-injection-pump/pipe-water" }
+  }
+}

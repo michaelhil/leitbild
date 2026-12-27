@@ -1,0 +1,20 @@
+{
+  "form": "definition/1",
+  "name": "ports-emergency/casualties-call",
+  "of": "dispatch/call",
+  "means": "The call \"casualties\" of this exercise.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Call" },
+    "icon": { "means": "The symbol it is drawn with on the map and the desk, by name.", "is": "heart-pulse" },
+    "priority": { "means": "How urgent it is: one of the priorities the dispatch names. Not set: the least urgent.", "is": "p1" },
+    "extra-units": {
+      "means": "Whether units it does not need may be sent to it too: such a unit drives there and stays until the call is closed or the unit is ordered elsewhere, and never counts towards what the call needs.",
+      "is": true
+    },
+    "questions": {
+      "means": "Questions that may be asked on it, each once, under \"list\": its \"id\", its \"text\", the \"answer\", and the seconds from the asking until the answer shows (\"delay\").",
+      "sort": "data",
+      "is": { "list": [{ "id": "can-they-walk", "text": "Can they walk?", "answer": "Two can. One is lying down.", "delay": 8 }] }
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "form": "definition/1",
+  "name": "grid/line-end-tower",
+  "means": "Ends an overhead line in front of a switchyard: it takes the full pull of the line on one side and hands the wires down to the yard's portal on the other. The two wires at the top are earthed and catch lightning.",
+  "properties": {
+    "limits": {
+      "means": "Our own, no real plant",
+      "is": "A fictional tower. Its main heights and distances follow published figures; everything else is our own choice. It is no drawing of a real one, and its strength was not calculated.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "height": {
+      "means": "Height",
+      "is": 30,
+      "unit": "m",
+      "known": {
+        "class": "decided",
+        "evidence": "Applications of Nordic grid owners for 420 kV lines, extracts: about 25 to 30 m up to the arm and 36 m in all for a tower along the line; the last one is lower, because the portal is only 20 m high.",
+        "made": "agent",
+        "range": 3
+      }
+    },
+    "arm-height": {
+      "means": "Height of the arm",
+      "is": 24,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "The lower end of the 25 to 30 m that applications of Nordic grid owners name, as above.", "made": "agent", "range": 2 }
+    },
+    "phase-step": {
+      "means": "From phase to phase at the tower",
+      "is": 7.5,
+      "unit": "m",
+      "known": {
+        "class": "decided",
+        "evidence": "Applications of Nordic grid owners for 420 kV lines, extracts: 9 to 10 m along the line; closer here, because the next circuit stands 21 m beside it.",
+        "made": "agent"
+      }
+    },
+    "span": {
+      "means": "From the tower to the portal",
+      "is": 100.5,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Own; about 330 m from tower to tower further out.", "made": "agent" }
+    },
+    "voltage": {
+      "means": "Highest voltage between two phases",
+      "is": 420,
+      "unit": "kV",
+      "known": { "class": "decided", "evidence": "The voltage of the grid the plant feeds.", "made": "agent" }
+    },
+    "clearance-earth": {
+      "means": "Least distance in air from a live part to anything earthed",
+      "is": 3.4,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] for an impulse of 1,425 kV.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Last tower of a 420 kV line" } },
+  "contains": { "tower": { "of": "grid/line-end-tower/tower" }, "wires": { "of": "grid/line-end-tower/wires" }, "earth-wires": { "of": "grid/line-end-tower/earth-wires" } }
+}

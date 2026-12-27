@@ -1,0 +1,143 @@
+{
+  "form": "definition/1",
+  "name": "grid/generator-step-up-transformer",
+  "means": "Lifts one phase of the generator's 24 kV to the 420 kV of the grid, so that the power can travel far with a small current. Three such units make one transformer for all three phases; a fourth stands ready and can take the place of any of them.",
+  "properties": {
+    "limits": {
+      "means": "Our own, no real plant",
+      "is": "A fictional transformer, sized between two published ones. It is no drawing of a real machine.",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "length": {
+      "means": "Length",
+      "is": 10.2,
+      "unit": "m",
+      "known": {
+        "class": "decided",
+        "evidence": "[1]: the two published units of 533 MVA; ours, 460 MVA, is drawn as large as they are.",
+        "made": "agent",
+        "range": 0.6
+      }
+    },
+    "width": { "means": "Width", "is": 5.9, "unit": "m", "known": { "class": "decided", "evidence": "[1], as the length.", "made": "agent", "range": 0.4 } },
+    "height": {
+      "means": "Height to the top of the high-voltage bushing",
+      "is": 9.8,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "Between 8.8 m at 347 kV and 11.2 m at 525 kV ([1]), by voltage.", "made": "agent", "range": 0.8 }
+    },
+    "mass": {
+      "means": "Mass, filled with oil",
+      "is": 338,
+      "unit": "t",
+      "known": {
+        "class": "decided",
+        "evidence": "[1]: 338.8 t and 337.8 t for the two published units. A similar one for 400 kV weighs 283 t without its oil ([2]).",
+        "made": "agent",
+        "range": 35
+      }
+    },
+    "transport-mass": {
+      "means": "Mass on the road, without bushings, coolers and oil",
+      "is": 298,
+      "unit": "t",
+      "known": { "class": "decided", "evidence": "[1].", "made": "agent", "range": 30 }
+    },
+    "transport-size": {
+      "means": "Length, width and height on the road",
+      "is": [9.5, 3.9, 4.8],
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "[1].", "made": "agent" }
+    },
+    "rated-power": {
+      "means": "Power it may carry all the time",
+      "is": 460,
+      "unit": "MVA",
+      "known": { "class": "decided", "evidence": "A third of 1,380 MVA, just above the generator's 1,375 MVA ([5] for the generator).", "made": "agent" }
+    },
+    "high-voltage": {
+      "means": "Highest voltage between two phases on the grid side",
+      "is": 420,
+      "unit": "kV",
+      "known": { "class": "decided", "evidence": "The voltage of the grid the plant feeds.", "made": "agent" }
+    },
+    "low-voltage": {
+      "means": "Voltage of the generator",
+      "is": 24,
+      "unit": "kV",
+      "known": { "class": "decided", "evidence": "The generator's voltage at plants of this type, from a search extract.", "made": "agent" }
+    },
+    "low-current": {
+      "means": "Current on the generator side",
+      "is": 19200,
+      "unit": "A",
+      "known": {
+        "class": "computed",
+        "evidence": "460 MVA over 24 kV: the low sides of the three units are joined in a triangle, so each winding sees the full 24 kV.",
+        "made": "agent"
+      }
+    },
+    "high-current": {
+      "means": "Current on the grid side",
+      "is": 1897,
+      "unit": "A",
+      "known": { "class": "computed", "evidence": "460 MVA over 420 / 1.732 kV: the high sides are joined in a star, its middle earthed.", "made": "agent" }
+    },
+    "units-in-service": {
+      "means": "Units that make one transformer",
+      "is": 3,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[5] three single-phase units and one spare that can replace any phase.", "made": "agent" }
+    },
+    "units-spare": { "means": "Spare units", "is": 1, "unit": "count", "known": { "class": "document", "evidence": "[5] states it.", "made": "agent" } },
+    "oil-volume": {
+      "means": "Oil",
+      "is": 62,
+      "unit": "m3",
+      "known": {
+        "class": "computed",
+        "evidence": "54 t of oil at 875 kg/m3; the mass from a search extract on a similar unit, its table not clear.",
+        "made": "agent",
+        "range": 6
+      }
+    },
+    "pit": {
+      "means": "Length and width of the stone-filled oil pit",
+      "is": [14.1, 9.9],
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "A fifth of the height beyond the transformer on every side ([4]).", "made": "agent" }
+    },
+    "wall-height": {
+      "means": "Height of the fire walls",
+      "is": 10.2,
+      "unit": "m",
+      "known": { "class": "computed", "evidence": "At least as high as the oil conservator ([3]).", "made": "agent" }
+    },
+    "spacing": {
+      "means": "From one unit to the next, wall between them",
+      "is": 12,
+      "unit": "m",
+      "known": { "class": "decided", "evidence": "Room for the pit and the wall. Without a wall 15.2 m would have to be free ([3]).", "made": "agent" }
+    },
+    "bushing-clearance": {
+      "means": "Least distance in air from the 420 kV terminal to anything earthed",
+      "is": 3.4,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[3] for an impulse of 1,425 kV, quoting IEC 61936-1; its sister page says the same.", "made": "agent" }
+    },
+    "noise": { "means": "Noise", "sort": "number", "unit": "dB(A)" },
+    "losses": { "means": "Heat it gives off at full power", "sort": "number", "unit": "MW" }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Generator step-up transformer" } },
+  "contains": {
+    "tank": { "of": "grid/generator-step-up-transformer/tank" },
+    "cover": { "of": "grid/generator-step-up-transformer/cover" },
+    "core-and-windings": { "of": "grid/generator-step-up-transformer/core-and-windings" },
+    "high-voltage-bushing": { "of": "grid/generator-step-up-transformer/high-voltage-bushing" },
+    "low-voltage-bushings": { "of": "grid/generator-step-up-transformer/low-voltage-bushings" },
+    "neutral-bushing": { "of": "grid/generator-step-up-transformer/neutral-bushing" },
+    "conservator": { "of": "grid/generator-step-up-transformer/conservator" },
+    "coolers-left": { "of": "grid/generator-step-up-transformer/coolers", "parameters": { "label": "Coolers with their fans, left side" } },
+    "coolers-right": { "of": "grid/generator-step-up-transformer/coolers", "parameters": { "label": "Coolers with their fans, right side" } }
+  }
+}

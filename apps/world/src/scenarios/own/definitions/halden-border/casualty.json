@@ -1,0 +1,11 @@
+{
+  "form": "definition/1",
+  "name": "halden-border/casualty",
+  "of": "dispatch/call",
+  "means": "Casualty, as this exercise has it.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Casualty" },
+    "icon": { "means": "The symbol it is drawn with on the map and the desk, by name.", "is": "heart-crack" },
+    "priority": { "means": "How urgent it is: one of the priorities the dispatch names. Not set: the least urgent.", "is": "P1" }
+  }
+}

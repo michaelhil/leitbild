@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-coolant-pump/outlet-lead",
+  "means": "Beads again. When they rise, the lead runs backwards.",
+  "of": "machine/machine-part",
+  "properties": {
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Lead that leaves the pump" } }
+}

@@ -1,0 +1,459 @@
+{
+  "form": "definition/1",
+  "name": "halden-emergency",
+  "means": "A fictional 30-minute emergency dispatch exercise in Halden. Calls keep coming: falls, chest pain and a cardiac arrest for four road ambulances and an air ambulance; crashes, a fight and a break-in for three patrol cars; kitchen, grass, shed and car fires for two fire engines, one of which carries too little water for a building fire. Three moments test the dispatcher: a twisted ankle and chest pain arrive together, the Torget fight needs two patrol cars while one is on its way to a fallen tree, and a car catches fire beside the kitchen fire Engine 1 is about to finish. A rain shower moves northeast past Tistedal, where you can inspect local weather. Places, calls, crews and timings are invented for the exercise and make no claim about real services. How to play: tap a waiting call, then Dispatch to send the suggested unit. Or tap a unit, then tap a highlighted target. If the unit already has a plan, choose Replace current target or Add to plan. To choose where an ambulance delivers, select a receiving site and add it to the plan.",
+  "at": { "lon": 11.3985, "lat": 59.1275, "up": 0 },
+  "session": { "time": 0, "speed": 0, "date": "2026-09-03T18:00:00.000Z" },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Halden dispatch: medical, police, fire" },
+    "objectives": {
+      "means": "What to reach in it.",
+      "is": [
+        "Get a unit on scene at every top-priority (P1) call within 8 minutes of the call.",
+        "Get a fire engine to the guest harbour car fire within 4 minutes of the call.",
+        "Get a unit on scene at every P2 call within 12 minutes of the call."
+      ]
+    }
+  },
+  "contains": {
+    "desk": {
+      "of": "people/desk",
+      "parameters": { "opens": { "lon": 11.3985, "lat": 59.1275, "up": 10000 } },
+      "role": { "sees": ["exercise", "guide/card", "moments/card"], "requests": ["exercise", "guide/card", "moments/card"], "changes": ["exercise"] }
+    },
+    "instructor": {
+      "of": "people/desk",
+      "parameters": { "label": "Whoever leads the exercise", "opens": { "lon": 11.3985, "lat": 59.1275, "up": 10000 } },
+      "role": { "for": ["person"] }
+    },
+    "exercise": {
+      "of": "tools/scenario",
+      "contains": {
+        "ambulance": {
+          "of": "dispatch/group",
+          "parameters": { "label": "Ambulances", "category": "Medical" },
+          "contains": {
+            "amb-1": { "of": "halden-emergency/halden-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "A1" } },
+            "amb-2": { "of": "halden-emergency/halden-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "A2" } },
+            "amb-3": { "of": "halden-emergency/halden-ambulance", "at": { "lon": 11.41, "lat": 59.14 }, "parameters": { "label": "A3" } },
+            "amb-4": { "of": "halden-emergency/halden-ambulance", "at": { "lon": 11.437, "lat": 59.128 }, "parameters": { "label": "A4" } }
+          }
+        },
+        "air-ambulance": {
+          "of": "dispatch/group",
+          "parameters": { "label": "Air ambulance", "category": "Medical" },
+          "contains": { "air-1": { "of": "dispatch/air-ambulance", "at": { "lon": 11.43, "lat": 59.108 }, "parameters": { "label": "H1" } } }
+        },
+        "police": {
+          "of": "dispatch/group",
+          "parameters": { "label": "Patrol cars", "category": "Police" },
+          "contains": {
+            "patrol-1": { "of": "halden-emergency/halden-patrol-car", "at": { "lon": 11.388, "lat": 59.124 }, "parameters": { "label": "Patrol 1" } },
+            "patrol-2": { "of": "halden-emergency/halden-patrol-car", "at": { "lon": 11.388, "lat": 59.124 }, "parameters": { "label": "Patrol 2" } },
+            "patrol-3": { "of": "halden-emergency/halden-patrol-car", "at": { "lon": 11.43, "lat": 59.131 }, "parameters": { "label": "Patrol 3" } }
+          }
+        },
+        "fire": {
+          "of": "dispatch/group",
+          "parameters": { "label": "Fire engines", "category": "Fire and rescue" },
+          "contains": {
+            "engine-1": { "of": "halden-emergency/halden-fire-engine", "at": { "lon": 11.395, "lat": 59.122 }, "parameters": { "label": "Engine 1" } },
+            "engine-2": { "of": "halden-emergency/halden-fire-engine", "at": { "lon": 11.365, "lat": 59.143 }, "parameters": { "label": "Engine 2", "water": 1500 } }
+          }
+        },
+        "halden-clinic": { "of": "dispatch/clinic", "at": { "lon": 11.384, "lat": 59.121 }, "parameters": { "label": "Halden emergency clinic — exercise" } },
+        "remmen-triage": { "of": "dispatch/triage-post", "at": { "lon": 11.41, "lat": 59.138 }, "parameters": { "label": "Remmen triage post — exercise" } },
+        "calls": {
+          "of": "dispatch/calls",
+          "contains": {
+            "tistedal-fall": {
+              "of": "halden-emergency/medical",
+              "at": { "lon": 11.442, "lat": 59.124 },
+              "parameters": { "label": "C-1 Tistedal fall", "loads": { "urgent": 1 } }
+            }
+          }
+        },
+        "halden-dispatch-shower": {
+          "of": "weather/area",
+          "at": { "lon": 11.423, "lat": 59.119 },
+          "parameters": {
+            "label": "Rain shower over Halden",
+            "half-length": 3500,
+            "half-width": 1900,
+            "rotation": 65,
+            "falloff": "linear",
+            "atmosphere": { "humidity": 0.95, "visibilityM": 4500, "cloudCover": 1, "precipitation": { "type": "rain", "intensityMmPerHour": 9 } },
+            "changes": {
+              "list": [
+                { "atSeconds": 600, "lon": 11.475, "lat": 59.142 },
+                { "atSeconds": 1200, "atmosphere": { "precipitation": { "type": "none", "intensityMmPerHour": 0 } }, "lon": 11.522, "lat": 59.163 }
+              ]
+            }
+          }
+        },
+        "tistedal": { "of": "weather/probe", "at": { "lon": 11.438, "lat": 59.121 }, "parameters": { "label": "Tistedal weather" } },
+        "dispatch": {
+          "of": "dispatch/dispatch",
+          "parameters": {
+            "priorities": {
+              "list": [
+                { "id": "p1", "label": "Emergency", "code": "P1", "responseTargetS": 480 },
+                { "id": "p2", "label": "Urgent", "code": "P2", "responseTargetS": 720 },
+                { "id": "p3", "label": "Non-urgent", "code": "P3" }
+              ]
+            },
+            "loads": {
+              "acute": { "label": "Acute", "code": "A", "noun": { "one": "patient", "other": "patients" } },
+              "urgent": { "label": "Urgent", "code": "U", "noun": { "one": "patient", "other": "patients" } },
+              "routine": { "label": "Non-urgent", "code": "N", "noun": { "one": "patient", "other": "patients" } }
+            },
+            "words": {
+              "calls": "Calls",
+              "units": "Units",
+              "noCalls": "No calls waiting",
+              "close": "Close call",
+              "send": "Dispatch",
+              "on-task": "On scene",
+              "at-site": "Handing over"
+            }
+          }
+        },
+        "roads": {
+          "of": "traffic/roads",
+          "parameters": { "level": "normal", "area": { "lon": 11.39, "lat": 59.125, "radius": 2000 } },
+          "contains": {
+            "taxi": {
+              "of": "traffic/trip",
+              "parameters": {
+                "label": "Taxi",
+                "leave": 20,
+                "from": { "lon": 11.41, "lat": 59.138 },
+                "to": { "lon": 11.384, "lat": 59.121 },
+                "via": { "list": [{ "lon": 11.392, "lat": 59.126, "waits": 40 }] }
+              }
+            },
+            "visitor": {
+              "of": "traffic/trip",
+              "parameters": { "label": "Visitor's car", "leave": 60, "from": { "lon": 11.384, "lat": 59.121 }, "to": { "lon": 11.41, "lat": 59.138 } }
+            }
+          }
+        },
+        "weather": { "of": "weather/weather", "parameters": { "grid-resolution": 7 } }
+      }
+    },
+    "engine-desk": { "of": "tools/desk" },
+    "moments": {
+      "of": "tools/moments",
+      "parameters": { "role": "engine-desk" },
+      "contains": {
+        "busterud-crash": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 40,
+            "label": "A car hits a cyclist at Busterud",
+            "component": "../exercise/calls",
+            "action": "take in",
+            "with": {
+              "name": "busterud-crash",
+              "of": "halden-emergency/road-accident",
+              "at": { "lon": 11.36, "lat": 59.133 },
+              "parameters": { "label": "C-2 Busterud crash", "loads": { "urgent": 1 } }
+            }
+          }
+        },
+        "guest-harbour-fire": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 150,
+            "label": "Kitchen fire at the guest harbour",
+            "component": "../exercise/calls",
+            "action": "take in",
+            "with": {
+              "name": "guest-harbour-fire",
+              "of": "halden-emergency/building-fire",
+              "at": { "lon": 11.389, "lat": 59.1205 },
+              "parameters": { "label": "C-3 Guest harbour kitchen fire" }
+            }
+          }
+        },
+        "rodsberg-ankle": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 300,
+            "label": "A hiker twists an ankle at Rødsberg",
+            "component": "../exercise/calls",
+            "action": "take in",
+            "with": {
+              "name": "rodsberg-ankle",
+              "of": "halden-emergency/medical",
+              "at": { "lon": 11.41, "lat": 59.113 },
+              "parameters": { "label": "C-4 Rødsberg ankle", "priority": "p3", "loads": { "routine": 1 } }
+            }
+          }
+        },
+        "fortress-chest-pain": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 300,
+            "label": "A visitor with chest pain at the fortress",
+            "component": "../exercise/calls",
+            "action": "take in",
+            "with": {
+              "name": "fortress-chest-pain",
+              "of": "halden-emergency/medical",
+              "at": { "lon": 11.398, "lat": 59.117 },
+              "parameters": { "label": "C-5 Fortress chest pain", "priority": "p1", "loads": { "acute": 1 } }
+            }
+          }
+        },
+        "tree-on-road": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 390,
+            "label": "A tree falls across the road near Busterud",
+            "component": "../exercise/calls",
+            "action": "take in",
+            "with": {
+              "name": "tree-on-road",
+              "of": "halden-emergency/road-hazard",
+              "at": { "lon": 11.355, "lat": 59.139 },
+              "parameters": { "label": "C-6 Tree on the road" }
+            }
+          }
+        },
+        "torget-fight": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 450,
+            "label": "A fight breaks out at Torget",
+            "component": "../exercise/calls",
+            "action": "take in",
+            "with": {
+              "name": "torget-fight",
+              "of": "halden-emergency/public-order",
+              "at": { "lon": 11.387, "lat": 59.124 },
+              "parameters": { "label": "C-7 Torget fight" }
+            }
+          }
+        },
+        "os-fall": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 540,
+            "label": "An elderly man falls at Os",
+            "component": "../exercise/calls",
+            "action": "take in",
+            "with": {
+              "name": "os-fall",
+              "of": "halden-emergency/medical",
+              "at": { "lon": 11.4, "lat": 59.112 },
+              "parameters": { "label": "C-8 Os fall", "priority": "p3", "loads": { "routine": 1 } }
+            }
+          }
+        },
+        "harbour-car-fire": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 600,
+            "label": "A car catches fire beside the harbour kitchen fire",
+            "component": "../exercise/calls",
+            "action": "take in",
+            "with": {
+              "name": "harbour-car-fire",
+              "of": "halden-emergency/outdoor-fire",
+              "at": { "lon": 11.387, "lat": 59.1195 },
+              "parameters": { "label": "C-9 Guest harbour car fire" }
+            }
+          }
+        },
+        "mall-shoplifter": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 750,
+            "label": "A shoplifter held at the mall",
+            "component": "../exercise/calls",
+            "action": "take in",
+            "with": {
+              "name": "mall-shoplifter",
+              "of": "halden-emergency/police-call",
+              "at": { "lon": 11.395, "lat": 59.13 },
+              "parameters": { "label": "C-10 Mall shoplifter" }
+            }
+          }
+        },
+        "tosterod-grass-fire": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 810,
+            "label": "A grass fire at Tosterød",
+            "component": "../exercise/calls",
+            "action": "take in",
+            "with": {
+              "name": "tosterod-grass-fire",
+              "of": "halden-emergency/outdoor-fire",
+              "at": { "lon": 11.358, "lat": 59.147 },
+              "parameters": { "label": "C-11 Tosterød grass fire" }
+            }
+          }
+        },
+        "sauoy-cut": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 840,
+            "label": "A cut hand at Sauøy",
+            "component": "../exercise/calls",
+            "action": "take in",
+            "with": {
+              "name": "sauoy-cut",
+              "of": "halden-emergency/medical",
+              "at": { "lon": 11.365, "lat": 59.115 },
+              "parameters": { "label": "C-12 Sauøy cut hand", "priority": "p3", "loads": { "routine": 1 } }
+            }
+          }
+        },
+        "tistedal-arrest": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 900,
+            "label": "Cardiac arrest in Tistedal",
+            "component": "../exercise/calls",
+            "action": "take in",
+            "with": {
+              "name": "tistedal-arrest",
+              "of": "halden-emergency/medical",
+              "at": { "lon": 11.435, "lat": 59.133 },
+              "parameters": { "label": "C-13 Tistedal cardiac arrest", "priority": "p1", "loads": { "acute": 1 } }
+            }
+          }
+        },
+        "tistedal-road-crash": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 1020,
+            "label": "Two cars collide on the Tistedal road",
+            "component": "../exercise/calls",
+            "action": "take in",
+            "with": {
+              "name": "tistedal-road-crash",
+              "of": "halden-emergency/road-accident",
+              "at": { "lon": 11.425, "lat": 59.138 },
+              "parameters": { "label": "C-14 Tistedal road collision", "loads": { "urgent": 1 } }
+            }
+          }
+        },
+        "gimle-fever": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 1140,
+            "label": "A child with a high fever at Gimle",
+            "component": "../exercise/calls",
+            "action": "take in",
+            "with": {
+              "name": "gimle-fever",
+              "of": "halden-emergency/medical",
+              "at": { "lon": 11.372, "lat": 59.13 },
+              "parameters": { "label": "C-15 Gimle fever", "loads": { "urgent": 1 } }
+            }
+          }
+        },
+        "loose-cows": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 1230,
+            "label": "Cows loose on the road at Torpum",
+            "component": "../exercise/calls",
+            "action": "take in",
+            "with": {
+              "name": "loose-cows",
+              "of": "halden-emergency/road-hazard",
+              "at": { "lon": 11.44, "lat": 59.115 },
+              "parameters": { "label": "C-16 Cows on the road" }
+            }
+          }
+        },
+        "kiosk-break-in": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 1320,
+            "label": "A break-in at a kiosk",
+            "component": "../exercise/calls",
+            "action": "take in",
+            "with": {
+              "name": "kiosk-break-in",
+              "of": "halden-emergency/police-call",
+              "at": { "lon": 11.405, "lat": 59.12 },
+              "parameters": { "label": "C-17 Kiosk break-in" }
+            }
+          }
+        },
+        "station-allergy": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 1410,
+            "label": "An allergic reaction at the railway station",
+            "component": "../exercise/calls",
+            "action": "take in",
+            "with": {
+              "name": "station-allergy",
+              "of": "halden-emergency/medical",
+              "at": { "lon": 11.388, "lat": 59.128 },
+              "parameters": { "label": "C-18 Station allergic reaction", "loads": { "urgent": 1 } }
+            }
+          }
+        },
+        "harbour-steps-fall": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 1530,
+            "label": "A fall on the harbour steps",
+            "component": "../exercise/calls",
+            "action": "take in",
+            "with": {
+              "name": "harbour-steps-fall",
+              "of": "halden-emergency/medical",
+              "at": { "lon": 11.386, "lat": 59.1215 },
+              "parameters": { "label": "C-19 Harbour steps fall", "priority": "p3", "loads": { "routine": 1 } }
+            }
+          }
+        },
+        "allotment-shed-fire": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 1650,
+            "label": "A shed burns at the allotments",
+            "component": "../exercise/calls",
+            "action": "take in",
+            "with": {
+              "name": "allotment-shed-fire",
+              "of": "halden-emergency/outdoor-fire",
+              "at": { "lon": 11.375, "lat": 59.136 },
+              "parameters": { "label": "C-20 Allotment shed fire" }
+            }
+          }
+        },
+        "exercise-end": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 1800,
+            "label": "Scheduled call sequence complete",
+            "say": "End of the exercise. The authored 30-minute call sequence has ended; existing work and the simulation may continue. Derive actual arrival times from history and compare with the authored objectives: P1 within 8 min, the guest harbour car fire within 4 min and P2 within 12 min. This card is not a completion score."
+          }
+        }
+      }
+    },
+    "guide": {
+      "of": "tools/guide",
+      "parameters": { "role": "engine-desk", "leads": "desk" },
+      "contains": {
+        "explore": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 1,
+            "label": "Judge the 30 minutes",
+            "say": "Calls keep coming for 30 minutes. At any stopping point, compare actual arrival times from history with the objectives: P1 within 8 min, the guest harbour car fire within 4 min and P2 within 12 min. Copy the session before trying a different approach. Acknowledging this card records your choice to continue, not a score."
+          }
+        }
+      }
+    }
+  }
+}

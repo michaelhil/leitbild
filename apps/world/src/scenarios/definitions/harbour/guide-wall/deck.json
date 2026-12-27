@@ -1,0 +1,24 @@
+{
+  "form": "definition/1",
+  "name": "harbour/guide-wall/deck",
+  "means": "A slab of concrete on the piles, with yellow kerbs along both edges. People walk on it to moor and to look after the fenders.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Reinforced concrete",
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named.", "made": "agent" }
+    },
+    "daily-check": {
+      "means": "Looked at every day",
+      "is": "Kerbs whole and yellow; no ice.",
+      "known": { "class": "assumed", "evidence": "Own judgement, where no document is named.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Deck" } }
+}

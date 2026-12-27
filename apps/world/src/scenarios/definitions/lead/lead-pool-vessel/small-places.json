@@ -1,0 +1,22 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-pool-vessel/small-places",
+  "means": "The two tall green pipes are the relief pipes: each opens if the gas presses too hard. Beside them two dosers for oxygen, argon in and out, a place that is free for samples. Oxygen keeps a thin skin on the steel, without which the lead would eat it.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel", "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" } },
+    "mass": { "means": "Mass", "is": 1250, "unit": "kg", "known": { "class": "computed", "evidence": "By estimate.", "made": "agent", "range": 310 } },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 3670,
+      "unit": "kg/m3",
+      "known": { "class": "assumed", "evidence": "Drawn as closed bodies: pipes and valves are hollow.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Relief pipes and the other small openings" } }
+}

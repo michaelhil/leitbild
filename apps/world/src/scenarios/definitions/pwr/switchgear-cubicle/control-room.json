@@ -1,0 +1,32 @@
+{
+  "form": "definition/1",
+  "name": "pwr/switchgear-cubicle/control-room",
+  "means": "Relay, switches, terminals, the switch for the winding motor and the lamps that show voltage on the cables. The only part one may open with everything live.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": { "means": "Material", "is": "Steel sheet, painted", "known": { "class": "document", "evidence": "[1] p. 1/4.", "made": "agent" } },
+    "mass": {
+      "means": "Mass",
+      "is": 60,
+      "unit": "kg",
+      "known": {
+        "class": "assumed",
+        "evidence": "With its door. Steel and plastic devices; relays and wiring are not in the published weight.",
+        "made": "agent",
+        "range": 20
+      }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 3400,
+      "unit": "kg/m3",
+      "known": { "class": "computed", "evidence": "Mean of sheet steel and hollow plastic devices.", "made": "agent" }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Control cabinet" } }
+}

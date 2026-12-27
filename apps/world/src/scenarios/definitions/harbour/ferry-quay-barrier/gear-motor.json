@@ -1,0 +1,45 @@
+{
+  "form": "definition/1",
+  "name": "harbour/ferry-quay-barrier/gear-motor",
+  "means": "A motor of 0.25 kW on a worm gear unit, with a pinion that meshes with the gear segment. The worm does not turn backwards in normal use, so the arm stays where the motor stops. It is no lock and no brake: vibration can make a worm creep.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Cast housings, steel gears, copper windings",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 28,
+      "unit": "kg",
+      "known": { "class": "assumed", "evidence": "Ours, for a worm gear unit of this torque with a small motor.", "made": "agent", "range": 9 }
+    },
+    "density": {
+      "means": "Density of what it is made of",
+      "is": 3150,
+      "unit": "kg/m3",
+      "known": {
+        "class": "computed",
+        "evidence": "28 kg over the 8.9 l its closed shapes hold as drawn; really a gear unit and a motor are housings with air and oil inside.",
+        "made": "agent"
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": true,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "off-first": {
+      "means": "Must be off first",
+      "is": ["cover", "arm"],
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "before-lifting": {
+      "means": "Before it is lifted",
+      "is": ["Plates and arm off first: the worm of this unit is all that holds them", "Motor's supply off and locked, cables marked and off"],
+      "known": { "class": "assumed", "evidence": "Ours, for looking at how it is built, not an order of work.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Gear motor" } }
+}

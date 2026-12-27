@@ -47,9 +47,12 @@ export type Use = {
   readonly contains?: Named<Use | null>; readonly written?: readonly Line[]
 }
 /** What a look gives as data: a component in the one form, whole, with what only a session knows. */
-export type Seen = Use & {
-  readonly name: string; readonly 'moved by'?: string; readonly where?: At
+export type Seen = SeenInside & { readonly name: string }
+/** A component told inside another: with `of`, `at` and `variables`; held open, whole (92). */
+export type SeenInside = Omit<Use, 'contains'> & {
+  readonly 'moved by'?: string | null; readonly where?: At | null
   readonly 'may be requested'?: readonly string[]; readonly 'may be changed'?: readonly string[]
+  readonly contains?: { readonly [name: string]: SeenInside | null }
 }
 export type Visual = Named<Data>
 export type Definition = {
@@ -69,7 +72,7 @@ export type Line = {
   /** Of a later refusal (100): the number of the line of the request that is refused. */
   readonly refuses?: number
 }
-export const BECAUSE = ['message', 'name', 'role', 'data', 'engine', 'limit', 'server'] as const
+export const BECAUSE = ['message', 'name', 'role', 'data', 'engine', 'limit', 'server', 'agent'] as const
 export type Because = (typeof BECAUSE)[number]
 export type AnswerFault = { readonly component: string; readonly why: string }
 type InEveryAnswer = { readonly told?: string; readonly n?: number; readonly time?: number; readonly faults?: readonly AnswerFault[] }
@@ -178,8 +181,10 @@ const useNames = (bySession: boolean, top: boolean): Named<Check<unknown>> => ({
 export const useAsSent = useNames(false, true)
 export const use = shape<Use>(useAsSent), useBySession = shape<Use>(useNames(true, true))
 const inside = shape<Use>(useNames(false, false)), insideBySession = shape<Use>(useNames(true, false))
-const seenOnly = { name: fullComponentName, 'moved by': fullComponentName, where: at, 'may be requested': listOf(part), 'may be changed': listOf(oneOf(...SESSION_ACTIONS)) }
-export const seen = shape<Seen>({ ...useNames(true, true), ...seenOnly }, ['name'])
+// What an open look tells of a component that is moved by nothing any more is `null` (92).
+const seenOnly = { name: fullComponentName, 'moved by': orNull(fullComponentName), where: orNull(at), 'may be requested': listOf(part), 'may be changed': listOf(oneOf(...SESSION_ACTIONS)) }
+const seenNames = { ...useNames(true, true), ...seenOnly, contains: byName(orNull(lazy(() => seenInside)), isPart, '/') }
+export const seen = shape<Seen>(seenNames, ['name']), seenInside: Check<SeenInside> = shape<SeenInside>(seenNames)
 
 /** For whom a definition under an agent's name is, beside that agent: names of agents, or all (70). */
 export const forAgents: Check<readonly string[] | 'all'> = either(x => typeof x === 'string', oneOf('all'), listOf(part))
@@ -193,6 +198,7 @@ const definitionBy = (kept: boolean): Shape<Definition> => shape<Definition>({
 }, ['form', 'name', 'means'], (read, here, faults) => {
   const used = new Set<string>(), first = readDefinitionName(read.name)?.name.split('/')[0] ?? ''
   for (const list of ['properties', 'parameters', 'variables', 'actions'] as const) for (const name of Object.keys(read[list] ?? {})) {
+    if (name === 'at') wrong(faults, under(here, `${list}.at`), '"at" says where a component is, and is no name of an author: where an engine has moved it to, the variable "at" says without the definition')
     if (used.has(name)) wrong(faults, under(here, `${list}.${name}`), `the name "${name}" is used twice: a name is used once across properties, parameters, variables and actions`)
     if (list === 'actions' && isSessionAction(name)) wrong(faults, under(here, `actions.${name}`), `"${name}" is an action every component offers: no action of a component's own has this name`)
     used.add(name)
@@ -211,8 +217,7 @@ const fault = shape<AnswerFault>({ component: fullComponentName, why: text }, ['
 const seenList = listOf<Named<Data>>((x, here, faults) => { const read = dataWithNames(x, here, faults); if (typeof read.name !== 'string') wrong(faults, here, 'says no "name"'); return read })
 const anySeen: Check<Seen | Definition | readonly Named<Data>[] | string> =
   either(x => typeof x === 'string', text, either(Array.isArray, seenList, either(x => isNamed(x) && 'form' in x, definition, seen)))
-// MODEL: forms 11 says that what "take out" answers under `was` is sent back as it is with "take in", which needs a name (98):
-// so `was` may say `name`, one part.
+// What "take out" answers under `was` is sent back as it is with "take in", which needs a name (98).
 const wasSo = shape<Use & { readonly name?: string }>({ ...useNames(true, true), name: part })
 export const answer: Shape<Answer> = shape<Answer>({
   done: oneOf(true, false), told: text, now: orNull(useBySession), was: orNull(wasSo), seen: anySeen, written: lines, tells: data, session: part,
@@ -239,5 +244,6 @@ export const checkDefinition = checked(definition)
 export const checkUse = checked(use)
 /** A component as a look gives it. */
 export const checkSeen = checked(seen)
+export const checkVariableAt = checked(at), checkAtSent = checked(atSent)
 export const checkLine = checked(line)
 export const checkAnswer = checked(answer)

@@ -1,0 +1,68 @@
+{
+  "form": "definition/1",
+  "name": "grid/norway-transmission-grid",
+  "means": "The Norwegian transmission grid of 132 kV and above as one thing: its buses, lines, generators and loads, at one hour of a winter weekday. For studies of power flow and frequency, not for operating the real grid.",
+  "properties": {
+    "nominal-frequency": {
+      "means": "Nominal frequency",
+      "is": 50,
+      "unit": "Hz",
+      "known": {
+        "class": "document",
+        "evidence": "The grid model the simulation reads: OpenStreetMap topology of 8 October 2026, the hydropower and wind registries of the water resources directorate, metered demand of 12 January 2026, 08:00 local time.",
+        "made": "agent"
+      }
+    },
+    "lowest-voltage": {
+      "means": "Lowest voltage the grid holds",
+      "is": 132,
+      "unit": "kV",
+      "known": {
+        "class": "document",
+        "evidence": "The grid model the simulation reads: OpenStreetMap topology of 8 October 2026, the hydropower and wind registries of the water resources directorate, metered demand of 12 January 2026, 08:00 local time.",
+        "made": "agent"
+      }
+    },
+    "buses": {
+      "means": "Buses",
+      "is": 999,
+      "unit": "count",
+      "known": {
+        "class": "document",
+        "evidence": "The grid model the simulation reads: OpenStreetMap topology of 8 October 2026, the hydropower and wind registries of the water resources directorate, metered demand of 12 January 2026, 08:00 local time.",
+        "made": "agent"
+      }
+    },
+    "branches": {
+      "means": "Lines and transformers",
+      "is": 1243,
+      "unit": "count",
+      "known": {
+        "class": "document",
+        "evidence": "The grid model the simulation reads: OpenStreetMap topology of 8 October 2026, the hydropower and wind registries of the water resources directorate, metered demand of 12 January 2026, 08:00 local time.",
+        "made": "agent"
+      }
+    },
+    "generators": {
+      "means": "Generators",
+      "is": 852,
+      "unit": "count",
+      "known": {
+        "class": "document",
+        "evidence": "The grid model the simulation reads: OpenStreetMap topology of 8 October 2026, the hydropower and wind registries of the water resources directorate, metered demand of 12 January 2026, 08:00 local time.",
+        "made": "agent"
+      }
+    },
+    "loads": {
+      "means": "Loads",
+      "is": 3121,
+      "unit": "count",
+      "known": {
+        "class": "document",
+        "evidence": "The grid model the simulation reads: OpenStreetMap topology of 8 October 2026, the hydropower and wind registries of the water resources directorate, metered demand of 12 January 2026, 08:00 local time.",
+        "made": "agent"
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Norway transmission grid" } }
+}

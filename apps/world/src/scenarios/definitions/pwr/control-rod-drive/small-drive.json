@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "pwr/control-rod-drive/small-drive",
+  "means": "Shows what does not fit into the picture: the whole way of the rod, 3.62 m. Every short line beside it stands for 38 steps. It is drawn wider than it is, and it is no part of a real drive.",
+  "of": "machine/machine-part",
+  "properties": {
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "The whole drive, one quarter as high" } }
+}

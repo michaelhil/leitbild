@@ -1,0 +1,54 @@
+{
+  "form": "definition/1",
+  "name": "dispatch/unit",
+  "means": "Something that can be sent to a call, or a site that receives what others carry.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Dispatch unit" },
+    "icon": { "means": "Map icon", "sort": "text" },
+    "tags": { "means": "Tags", "sort": ["text"] },
+    "public": { "means": "Seen by every side", "sort": "true or false" },
+    "mobility-mode": { "means": "How it moves: road or direct", "sort": "text" },
+    "speed-factor": { "means": "Speed on roads, as a share of the road's own speed", "sort": "number", "unit": "1" },
+    "speed": { "means": "Speed in a straight line", "sort": "number", "unit": "m/s" },
+    "mobilize-time": { "means": "Time from alert to moving", "sort": "number", "unit": "s" },
+    "provides": { "means": "Services it brings", "sort": ["text"] },
+    "on-scene-time": { "means": "Time spent at a task", "sort": "number", "unit": "s" },
+    "carry-capacity": { "means": "Loads it carries at once", "sort": "number", "unit": "count" },
+    "carry-classes": { "means": "Load classes it carries", "sort": ["text"] },
+    "accepts": { "means": "Load classes it receives", "sort": ["text"] },
+    "slots": { "means": "Loads it receives at once", "sort": "number", "unit": "count" },
+    "handover-time": { "means": "Time to hand over one load", "sort": "number", "unit": "s" },
+    "accepting": { "means": "Receives loads from the start", "sort": "true or false" },
+    "detect-range": { "means": "Detection range", "sort": "number", "unit": "m" },
+    "identify-range": { "means": "Identification range", "sort": "number", "unit": "m" },
+    "signature-factor": { "means": "How far it is seen, as a share of a sensor's range", "sort": "number", "unit": "1" },
+    "halted-factor": { "means": "Share of that while halted", "sort": "number", "unit": "1" },
+    "conceal-after": { "means": "Time standing still before it counts as halted", "sort": "number", "unit": "s" },
+    "fired-factor": { "means": "Multiple of that after firing", "sort": "number", "unit": "1" },
+    "weapon-range": { "means": "Weapon range", "sort": "number", "unit": "m" },
+    "fire-rate": { "means": "Fire it adds to its target, as a multiple of one fire-second per second engaged", "sort": "number", "unit": "1" },
+    "targets": { "means": "Tags it may fire on", "sort": ["text"] },
+    "step-fire-time": { "means": "Fire it takes before it is damaged", "sort": "number", "unit": "s" },
+    "deliver-rule": { "means": "Where it takes its loads", "sort": "text" },
+    "return-after-idle": { "means": "Idle time before it returns to base", "sort": "number", "unit": "s" },
+    "rules-of-engagement": { "means": "Rules of engagement", "sort": "text" },
+    "withdraw-when-damaged": { "means": "Withdraws when damaged", "sort": "true or false" },
+    "described-by": { "means": "The shared component that shows it, by the name of its definition.", "sort": "text" },
+    "lexicon": { "means": "Its own words for what it does, by what they stand for.", "sort": "data" },
+    "on-step-lost": { "means": "The call that comes in when it is hit: its definition (\"call\"), and how many of each kind of load wait there (\"loads\").", "sort": "data" },
+    "base": { "means": "Where it returns to (\"lon\", \"lat\"). Not set: where it was put.", "sort": "data" }
+  },
+  "variables": {
+    "does": {
+      "means": "What it does now.",
+      "sort": "text",
+      "one of": ["available", "mobilizing", "en-route", "on-task", "transporting", "at-site", "returning", "holding", "destroyed"]
+    }
+  },
+  "actions": {
+    "order": {
+      "means": "Give it a plan in place of the one it has.",
+      "with": { "stops": { "means": "Where it goes, under \"list\", in this order: each a point (\"lon\", \"lat\").", "sort": "data" } }
+    }
+  }
+}

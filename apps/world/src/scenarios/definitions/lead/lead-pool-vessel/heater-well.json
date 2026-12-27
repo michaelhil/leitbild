@@ -1,0 +1,25 @@
+{
+  "form": "definition/1",
+  "name": "lead/lead-pool-vessel/heater-well",
+  "means": "A steel tube closed at its lower end, 7 m long, standing in the cold lead. The heater stands dry in it. So a heater can be changed while the lead stays in the vessel and the argon over it. It wants to float: 1.8 t of lead press it up, and with its heater it weighs less than half of that.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel that resists lead",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 218,
+      "unit": "kg",
+      "known": { "class": "computed", "evidence": "From the sizes drawn, which are our own.", "made": "agent", "range": 22 }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Well of the lead heater" } }
+}

@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "pwr/trip-throttle-valve/platform",
+  "means": "Stands for the plant's own platform beside the valve, from which the wheel is turned: 0.8 m high, a grating on steel, with a rail on its far side, a toe board along its open edge towards the valve and steps at one end. Ours.",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Galvanised steel",
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Platform" } }
+}

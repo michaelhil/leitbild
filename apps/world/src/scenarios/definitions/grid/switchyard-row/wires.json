@@ -1,0 +1,7 @@
+{
+  "form": "definition/1",
+  "name": "grid/switchyard-row/wires",
+  "means": "Carry the current between the apparatus and over the busbars.",
+  "of": "machine/machine-part",
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Wires and their insulators" } }
+}

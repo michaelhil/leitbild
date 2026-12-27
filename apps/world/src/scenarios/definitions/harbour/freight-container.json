@@ -1,0 +1,93 @@
+{
+  "form": "definition/1",
+  "name": "harbour/freight-container",
+  "means": "What every steel box of 8 ft wide and 8 ft 6 in high has in common: cross-section, corner fittings, ribs, doors, stacking. The boxes themselves are freight-container-40 and freight-container-20, which build on this and add their length and weights. Whatever carries, stacks or draws such a box takes its size from there. Fictional in name only. The sizes are the standard's; the sheet metal is that of two makers' specifications.",
+  "properties": {
+    "make": { "means": "Make", "is": "Grovberg", "known": { "class": "decided", "evidence": "A fictional make that stands in for the real ones.", "made": "agent" } },
+    "model": { "means": "Model", "sort": "text" },
+    "not-drawn": {
+      "means": "Left out",
+      "is": ["Owner's code, number and weight panel", "Seals and gaskets", "Tunnel under the closed end of the forty-foot box", "Inside: lashing rings, lining"],
+      "known": { "class": "decided", "evidence": "It is seen from the outside, from fifty metres and more. No real owner's marks are shown.", "made": "agent" }
+    },
+    "length": { "means": "Length", "sort": "number", "unit": "m" },
+    "width": {
+      "means": "Width",
+      "is": 2.438,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] It may be up to 5 mm narrower, never wider.", "made": "agent" }
+    },
+    "height": {
+      "means": "Height (8 ft 6 in)",
+      "is": 2.591,
+      "unit": "m",
+      "known": { "class": "document", "evidence": "[1] It may be up to 5 mm lower, never higher.", "made": "agent" }
+    },
+    "inside-length": { "means": "Length inside", "sort": "number", "unit": "m" },
+    "inside-width": { "means": "Width inside", "is": 2.352, "unit": "m", "known": { "class": "document", "evidence": "[3] p. 5", "made": "agent" } },
+    "inside-height": { "means": "Height inside", "is": 2.393, "unit": "m", "known": { "class": "document", "evidence": "[3] p. 5", "made": "agent" } },
+    "door-width": { "means": "Door opening, wide", "is": 2.34, "unit": "m", "known": { "class": "document", "evidence": "[3] p. 5", "made": "agent" } },
+    "door-height": { "means": "Door opening, high", "is": 2.28, "unit": "m", "known": { "class": "document", "evidence": "[3] p. 5", "made": "agent" } },
+    "tare-mass": { "means": "Weight empty", "sort": "number", "unit": "kg" },
+    "gross-mass": { "means": "Weight fully loaded, at most", "sort": "number", "unit": "kg" },
+    "load-limit": { "means": "Greatest load", "sort": "number", "unit": "kg" },
+    "volume": { "means": "Room inside", "sort": "number", "unit": "m3" },
+    "teu": { "means": "Counts as so many twenty-foot boxes (TEU)", "sort": "number", "unit": "count" },
+    "fork-pockets": { "means": "Fork pockets", "sort": "text" },
+    "size-type-code": { "means": "Size and type code painted on it", "sort": "text" },
+    "stack-high": {
+      "means": "Boxes one on another in a ship's cell guides, each of 30,480 kg",
+      "is": 7,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[3] p. 4. In a yard fewer: a reach stacker sets the first row five high.", "made": "agent" }
+    },
+    "post-test-load": {
+      "means": "Load with which each corner post is tested",
+      "is": 86400,
+      "unit": "kg",
+      "known": { "class": "document", "evidence": "[3] p. 14. Newer boxes: 97,200 kg [2].", "made": "agent" }
+    },
+    "colours": {
+      "means": "Colours we give it: rust red, light blue, ochre, grey, white",
+      "is": ["#8a3f2c", "#6f9fc0", "#c07a2b", "#9aa0a3", "#dcdedc"],
+      "known": { "class": "decided", "evidence": "Own, no operator's livery. The same five as the boxes on the container feeder.", "made": "agent" }
+    },
+    "fitting-length": { "means": "Corner fitting, along the box", "is": 178, "unit": "mm", "known": { "class": "document", "evidence": "[7] p. 2", "made": "agent" } },
+    "fitting-width": { "means": "Corner fitting, across the box", "is": 162, "unit": "mm", "known": { "class": "document", "evidence": "[7] p. 2", "made": "agent" } },
+    "fitting-height": { "means": "Corner fitting, high", "is": 118, "unit": "mm", "known": { "class": "document", "evidence": "[7] p. 2", "made": "agent" } },
+    "fitting-to-side": {
+      "means": "Middle of a corner fitting's hole from the side of the box",
+      "is": 89,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[7] p. 6: 2,260 mm from middle to middle across the box.", "made": "agent" }
+    },
+    "fitting-above-roof": {
+      "means": "Corner fittings stand above the roof by",
+      "is": 6,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[3] p. 5; the standard asks for at least 6 mm [4].", "made": "agent" }
+    },
+    "rib-depth": { "means": "Side walls: how deep a rib is", "is": 36, "unit": "mm", "known": { "class": "document", "evidence": "[3] p. 10", "made": "agent" } },
+    "rib-pitch": { "means": "Side walls: from rib to rib", "is": 278, "unit": "mm", "known": { "class": "document", "evidence": "[3] p. 10", "made": "agent" } },
+    "rib-flat": { "means": "Side walls: outer flat of a rib", "is": 72, "unit": "mm", "known": { "class": "document", "evidence": "[3] p. 10", "made": "agent" } },
+    "rib-slope": {
+      "means": "Side walls: slope of a rib, measured along the wall",
+      "is": 68,
+      "unit": "mm",
+      "known": { "class": "document", "evidence": "[3] p. 10", "made": "agent" }
+    },
+    "locking-bars": {
+      "means": "Locking bars at the door end, two on each leaf",
+      "is": 4,
+      "unit": "count",
+      "known": { "class": "document", "evidence": "[3] p. 9", "made": "agent" }
+    },
+    "hinges": { "means": "Hinges, four on each leaf", "is": 8, "unit": "count", "known": { "class": "document", "evidence": "[3] p. 9", "made": "agent" } }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Freight container" } },
+  "contains": {
+    "body": { "of": "harbour/freight-container/body" },
+    "floor": { "of": "harbour/freight-container/floor" },
+    "doors": { "of": "harbour/freight-container/doors" }
+  }
+}

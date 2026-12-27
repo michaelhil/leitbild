@@ -1,0 +1,30 @@
+{
+  "form": "definition/1",
+  "name": "pwr/switchgear-cubicle/frame",
+  "means": "Four separate rooms of earthed steel: breaker, bus bars, cables, controls. An arc in one of them blows out through its own flap in the roof into the duct over the row (not drawn).",
+  "of": "machine/machine-part",
+  "properties": {
+    "material": {
+      "means": "Material",
+      "is": "Steel sheet, 2 mm, coated with aluminium and zinc",
+      "known": { "class": "document", "evidence": "[1] p. 1/3.", "made": "agent" }
+    },
+    "mass": {
+      "means": "Mass",
+      "is": 290,
+      "unit": "kg",
+      "known": {
+        "class": "computed",
+        "evidence": "[1] p. 1/3: 310 to 450 kg for all coated sheet of a cubicle of 550 to 1,000 mm; taken in the middle, 380, less control cabinet, shutters and about 25 for the flaps and the duct on the roof.",
+        "made": "agent",
+        "range": 70
+      }
+    },
+    "removable": {
+      "means": "Can be taken out on site",
+      "is": false,
+      "known": { "class": "assumed", "evidence": "Own engineering judgement; read from no source.", "made": "agent" }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Frame with its partitions" } }
+}
