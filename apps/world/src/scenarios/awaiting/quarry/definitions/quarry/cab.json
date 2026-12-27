@@ -1,0 +1,6 @@
+{
+  "form": "definition/1",
+  "name": "quarry/cab",
+  "means": "The cab of a machine. Whoever has taken it drives the machine.",
+  "role": { "for": ["person"], "sees": ["."], "requests": ["."], "when left": { "it": "let go", "after": 30 } }
+}

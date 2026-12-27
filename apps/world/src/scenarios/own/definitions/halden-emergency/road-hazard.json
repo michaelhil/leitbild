@@ -1,0 +1,16 @@
+{
+  "form": "definition/1",
+  "name": "halden-emergency/road-hazard",
+  "of": "dispatch/call",
+  "means": "Road hazard, as this exercise has it.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Road hazard" },
+    "icon": { "means": "The symbol it is drawn with on the map and the desk, by name.", "is": "traffic-cone" },
+    "priority": { "means": "How urgent it is: one of the priorities the dispatch names. Not set: the least urgent.", "is": "p3" },
+    "requires": {
+      "means": "What it needs, under \"list\": how many units (\"count\") of those that provide a service (\"provides\"), each meeting every comparison of its parameters (\"where\"), and what one and more of them are called (\"label\").",
+      "sort": "data",
+      "is": { "list": [{ "provides": "policing", "count": 1, "label": { "one": "patrol car", "other": "patrol cars" } }] }
+    }
+  }
+}

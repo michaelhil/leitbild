@@ -1,0 +1,16 @@
+{
+  "form": "definition/1",
+  "name": "halden-border/scout",
+  "of": "dispatch/call",
+  "means": "Scout, as this exercise has it.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Scout" },
+    "icon": { "means": "The symbol it is drawn with on the map and the desk, by name.", "is": "scan-eye" },
+    "priority": { "means": "How urgent it is: one of the priorities the dispatch names. Not set: the least urgent.", "is": "P2" },
+    "requires": {
+      "means": "What it needs, under \"list\": how many units (\"count\") of those that provide a service (\"provides\"), each meeting every comparison of its parameters (\"where\"), and what one and more of them are called (\"label\").",
+      "sort": "data",
+      "is": { "list": [{ "provides": "scout", "count": 1, "label": { "one": "recce", "other": "recces" } }] }
+    }
+  }
+}

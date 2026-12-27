@@ -1,0 +1,11 @@
+{
+  "form": "definition/1",
+  "name": "dispatch/side",
+  "means": "One of the sides of an exercise, with its units and its calls. Whoever commands for it sees what it sees, and of another side only what its units have found.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Side" },
+    "colour": { "means": "The colour it is drawn in.", "sort": "text" },
+    "hostile": { "means": "The sides it fights.", "sort": ["name"] }
+  },
+  "variables": { "tracks": { "means": "What its units have found of other sides.", "sort": "data" } }
+}

@@ -1,0 +1,21 @@
+{
+  "form": "definition/1",
+  "name": "dispatch/helicopter",
+  "means": "A helicopter that carries patients.",
+  "of": "dispatch/unit",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Air ambulance" },
+    "icon": { "means": "Map icon", "is": "helicopter", "known": { "class": "unsourced" } },
+    "tags": { "means": "Tags", "is": ["medical", "air"], "known": { "class": "unsourced" } },
+    "public": { "means": "Seen by every side", "is": false, "known": { "class": "unsourced" } },
+    "mobility-mode": { "means": "How it moves: road or direct", "is": "direct", "known": { "class": "unsourced" } },
+    "speed": { "means": "Speed in a straight line", "is": 60, "unit": "m/s", "known": { "class": "unsourced" } },
+    "mobilize-time": { "means": "Time from alert to moving", "is": 120, "unit": "s", "known": { "class": "unsourced" } },
+    "provides": { "means": "Services it brings", "is": ["medical"], "known": { "class": "unsourced" } },
+    "on-scene-time": { "means": "Time spent at a task", "is": 180, "unit": "s", "known": { "class": "unsourced" } },
+    "carry-capacity": { "means": "Loads it carries at once", "is": 2, "unit": "count", "known": { "class": "unsourced" } },
+    "carry-classes": { "means": "Load classes it carries", "is": ["P1", "P2", "P3"], "known": { "class": "unsourced" } },
+    "deliver-rule": { "means": "Where it takes its loads", "is": "nearest-accepting", "known": { "class": "unsourced" } },
+    "return-after-idle": { "means": "Idle time before it returns to base", "is": 120, "unit": "s", "known": { "class": "unsourced" } }
+  }
+}

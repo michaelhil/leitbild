@@ -1,0 +1,76 @@
+{
+  "form": "definition/1",
+  "name": "dispatch/delivery-truck",
+  "means": "A truck that delivers goods.",
+  "of": "dispatch/unit",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Delivery truck" },
+    "icon": {
+      "means": "Map icon",
+      "is": "truck",
+      "known": {
+        "evidence": "Carried over from a shipped exercise file, which names no source; a value it left to the dispatch schema's default is written out.",
+        "class": "unsourced"
+      }
+    },
+    "tags": {
+      "means": "Tags",
+      "is": ["logistics"],
+      "known": {
+        "evidence": "Carried over from a shipped exercise file, which names no source; a value it left to the dispatch schema's default is written out.",
+        "class": "unsourced"
+      }
+    },
+    "public": {
+      "means": "Seen by every side",
+      "is": false,
+      "known": {
+        "evidence": "Carried over from a shipped exercise file, which names no source; a value it left to the dispatch schema's default is written out.",
+        "class": "unsourced"
+      }
+    },
+    "mobility-mode": {
+      "means": "How it moves: road or direct",
+      "is": "road",
+      "known": {
+        "evidence": "Carried over from a shipped exercise file, which names no source; a value it left to the dispatch schema's default is written out.",
+        "class": "unsourced"
+      }
+    },
+    "speed-factor": {
+      "means": "Speed on roads, as a share of the road's own speed",
+      "is": 1,
+      "unit": "1",
+      "known": {
+        "evidence": "Carried over from a shipped exercise file, which names no source; a value it left to the dispatch schema's default is written out.",
+        "class": "unsourced"
+      }
+    },
+    "mobilize-time": {
+      "means": "Time from alert to moving",
+      "is": 0,
+      "unit": "s",
+      "known": {
+        "evidence": "Carried over from a shipped exercise file, which names no source; a value it left to the dispatch schema's default is written out.",
+        "class": "unsourced"
+      }
+    },
+    "provides": {
+      "means": "Services it brings",
+      "is": ["delivery"],
+      "known": {
+        "evidence": "Carried over from a shipped exercise file, which names no source; a value it left to the dispatch schema's default is written out.",
+        "class": "unsourced"
+      }
+    },
+    "on-scene-time": {
+      "means": "Time spent at a task",
+      "is": 600,
+      "unit": "s",
+      "known": {
+        "evidence": "Carried over from a shipped exercise file, which names no source; a value it left to the dispatch schema's default is written out.",
+        "class": "unsourced"
+      }
+    }
+  }
+}

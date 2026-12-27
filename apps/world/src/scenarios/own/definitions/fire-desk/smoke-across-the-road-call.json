@@ -1,0 +1,40 @@
+{
+  "form": "definition/1",
+  "name": "fire-desk/smoke-across-the-road-call",
+  "of": "dispatch/call",
+  "means": "The call \"smoke across the road\" of this exercise.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Call" },
+    "icon": { "means": "The symbol it is drawn with on the map and the desk, by name.", "is": "phone" },
+    "priority": { "means": "How urgent it is: one of the priorities the dispatch names. Not set: the least urgent.", "is": "p1" },
+    "extra-units": {
+      "means": "Whether units it does not need may be sent to it too: such a unit drives there and stays until the call is closed or the unit is ordered elsewhere, and never counts towards what the call needs.",
+      "is": true
+    },
+    "requires": {
+      "means": "What it needs, under \"list\": how many units (\"count\") of those that provide a service (\"provides\"), each meeting every comparison of its parameters (\"where\"), and what one and more of them are called (\"label\").",
+      "sort": "data",
+      "is": { "list": [{ "provides": "fire-suppression", "count": 2, "label": { "one": "fire engine", "other": "fire engines" } }] }
+    },
+    "questions": {
+      "means": "Questions that may be asked on it, each once, under \"list\": its \"id\", its \"text\", the \"answer\", and the seconds from the asking until the answer shows (\"delay\").",
+      "sort": "data",
+      "is": {
+        "list": [
+          { "id": "do-you-see-flames", "text": "Do you see flames?", "answer": "Yes, in a window on the ground floor.", "delay": 8 },
+          { "id": "is-anyone-inside", "text": "Is anyone inside?", "answer": "I don't know. Their car is there.", "delay": 8 },
+          { "id": "what-kind-of-building-is-it", "text": "What kind of building is it?", "answer": "A wooden house with two floors.", "delay": 6 }
+        ]
+      }
+    },
+    "advice": {
+      "means": "Scripted advice: its \"text\", the seconds after the call came in from which it shows (\"after\"), and what it proposes to send (\"units\"). A desk shows it where the dispatch says scripted-advice.",
+      "sort": "data",
+      "is": {
+        "text": "Building fire. Send two engines and the tanker.",
+        "after": 25,
+        "units": [{ "of": "fire-desk/staffed-fire-engine", "count": 2 }, { "of": "fire-desk/part-time-water-tanker", "count": 1 }]
+      }
+    }
+  }
+}

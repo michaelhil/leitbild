@@ -1,0 +1,63 @@
+{
+  "form": "definition/1",
+  "name": "halden-quarry",
+  "means": "Three people move stone in the Halden quarry, each at their own computer: one drives the wheel loader, one the truck, and a supervisor guides them from the map and the view from above. Together they bring 12 tonnes from the heap to the tipping place in 10 minutes. The machines and the stone are simulated in 3D; the quarry's shape is the real one's, the task is invented.",
+  "at": { "lon": 11.47445, "lat": 59.0045, "up": 0 },
+  "session": { "time": 0, "speed": 1, "date": "2026-06-15T09:00:00.000Z" },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Halden quarry" },
+    "objectives": {
+      "means": "What to reach in it.",
+      "is": [
+        "Bring 12 tonnes of stone from the heap to the tipping place within 10 minutes of the first driver sitting down.",
+        "Keep both machines working: the result shows how long each moved, stood still and had no driver.",
+        "Stone that is tipped or lost anywhere else does not count."
+      ]
+    }
+  },
+  "visuals": { "map": { "opens": { "lon": 11.47445, "lat": 59.0045, "zoom": 17 } } },
+  "contains": {
+    "desk": { "of": "people/desk" },
+    "loader": {
+      "of": "machine/wheel-loader",
+      "at": { "lon": 11.4741, "lat": 59.004243 },
+      "parameters": { "label": "Wheel loader" },
+      "contains": { "cab": { "of": "quarry/cab" } }
+    },
+    "truck": {
+      "of": "machine/tipper-truck",
+      "at": { "lon": 11.4741, "lat": 59.004243 },
+      "parameters": { "label": "Truck" },
+      "contains": { "cab": { "of": "quarry/cab" } }
+    },
+    "task": {
+      "of": "quarry/task",
+      "at": { "lon": 11.474726, "lat": 59.004665 },
+      "parameters": { "label": "Tipping place", "carrier": "truck", "stone": 12, "time": 10, "within": 12 }
+    },
+    "work": { "of": "quarry/work", "parameters": { "place": "halden-quarry" } },
+    "engine-desk": { "of": "tools/desk" },
+    "guide": {
+      "of": "tools/guide",
+      "parameters": { "role": "engine-desk", "leads": "desk" },
+      "contains": {
+        "drivers": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 1,
+            "label": "Get two drivers",
+            "say": "In the Shared place panel, open Drive it for the wheel loader on one computer and for the truck on another; copy the link to send it to somebody. The 10 minutes begin when the first of them sits down."
+          }
+        },
+        "explore": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 2,
+            "label": "Guide them to the tipping place",
+            "say": "The loader fills the truck from its side. The tipping place, the flag on the map, is north of the heap. In 3D a tall sign stands on it and shows how far it is; where the stone counts, it says Tip here. Once the truck is full, the loader backs away to the west, and the truck drives ahead and round to the left: stone that fell beside it keeps it from backing out. When all 12 tonnes are there, or the time is up, the panel shows the result."
+          }
+        }
+      }
+    }
+  }
+}

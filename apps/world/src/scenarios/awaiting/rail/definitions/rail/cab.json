@@ -1,0 +1,6 @@
+{
+  "form": "definition/1",
+  "name": "rail/cab",
+  "means": "The cab of a train. Whoever has taken it drives the train.",
+  "role": { "for": ["person"], "sees": ["."], "requests": ["."], "when left": { "it": "let go", "after": 30 } }
+}

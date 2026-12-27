@@ -1,0 +1,7 @@
+{
+  "form": "definition/1",
+  "name": "halden-border/blue-observation-post",
+  "of": "dispatch/observation-post",
+  "means": "Observation post, as this exercise has it.",
+  "parameters": { "lexicon": { "means": "Its own words for what it does, by what they stand for.", "sort": "data", "is": { "available": "Watching" } } }
+}

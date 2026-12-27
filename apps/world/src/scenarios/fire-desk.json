@@ -1,0 +1,271 @@
+{
+  "form": "definition/1",
+  "name": "fire-desk",
+  "means": "A fictional exercise for one person at a fire dispatch desk in Halden: six calls in under an hour for three fire engines and a water tanker, and fires that grow until enough water reaches them. Ask the caller, choose what kind of incident it is, and send what you think it needs; the desk does not say whether that is right, and the advice it shows is not always good. Two engines are staffed and leave after 90 seconds; the third engine and the tanker are part-time and leave after 5 minutes. A unit stays at a call until you close the call or send it elsewhere, and reports what it sees there. A fire that is held can flare up again if you take the water away too early. Places, calls, crews, timings and advice are invented, have not been checked by a fire service and make no claim about real ones.",
+  "at": { "lon": 11.402, "lat": 59.1235, "up": 0 },
+  "session": { "time": 0, "speed": 0, "date": "2026-09-03T18:00:00.000Z" },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Fire desk" },
+    "objectives": { "means": "What to reach in it.", "is": ["Send every call what it needs, and no more than that.", "Keep an engine free for the next call when you can."] }
+  },
+  "visuals": { "map": { "opens": { "lon": 11.402, "lat": 59.1235, "zoom": 12.4 } } },
+  "contains": {
+    "desk": { "of": "people/desk" },
+    "town": {
+      "of": "dispatch/group",
+      "parameters": { "label": "Town station, staffed", "category": "Fire and rescue" },
+      "contains": {
+        "engine-1": { "of": "fire-desk/staffed-fire-engine", "at": { "lon": 11.395, "lat": 59.122 }, "parameters": { "label": "Engine 1" } },
+        "engine-2": { "of": "fire-desk/staffed-fire-engine", "at": { "lon": 11.395, "lat": 59.122 }, "parameters": { "label": "Engine 2" } }
+      }
+    },
+    "village": {
+      "of": "dispatch/group",
+      "parameters": { "label": "Village station, part-time", "category": "Fire and rescue" },
+      "contains": {
+        "engine-3": { "of": "fire-desk/part-time-fire-engine", "at": { "lon": 11.437, "lat": 59.128 }, "parameters": { "label": "Engine 3" } },
+        "tanker-1": { "of": "fire-desk/part-time-water-tanker", "at": { "lon": 11.437, "lat": 59.128 }, "parameters": { "label": "Tanker 1" } }
+      }
+    },
+    "dispatch": {
+      "of": "dispatch/dispatch",
+      "parameters": {
+        "priorities": {
+          "list": [
+            { "id": "p1", "label": "Emergency", "code": "P1" },
+            { "id": "p2", "label": "Urgent", "code": "P2" },
+            { "id": "p3", "label": "Non-urgent", "code": "P3" }
+          ]
+        },
+        "words": { "calls": "Calls", "units": "Units", "noCalls": "No calls waiting", "close": "Close call", "send": "Dispatch", "on-task": "On scene" },
+        "needs-hidden": true,
+        "scripted-advice": true,
+        "incident-types": {
+          "list": [
+            {
+              "id": "building-fire",
+              "label": "Building fire",
+              "package": [{ "of": "fire-desk/staffed-fire-engine", "count": 2 }, { "of": "fire-desk/part-time-water-tanker", "count": 1 }]
+            },
+            { "id": "room-fire", "label": "Fire in one room, people out", "package": [{ "of": "fire-desk/staffed-fire-engine", "count": 1 }] },
+            { "id": "car-fire", "label": "Car fire", "package": [{ "of": "fire-desk/staffed-fire-engine", "count": 1 }] },
+            { "id": "small-outdoor-fire", "label": "Small fire outdoors", "package": [{ "of": "fire-desk/staffed-fire-engine", "count": 1 }] },
+            { "id": "automatic-alarm", "label": "Automatic fire alarm", "package": [{ "of": "fire-desk/staffed-fire-engine", "count": 1 }] }
+          ]
+        }
+      }
+    },
+    "calls": { "of": "dispatch/calls" },
+    "fires": { "of": "fire/fires" },
+    "engine-desk": { "of": "tools/desk" },
+    "moments": {
+      "of": "tools/moments",
+      "parameters": { "role": "engine-desk" },
+      "contains": {
+        "smoke-across-the-road": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 240,
+            "label": "C-1 Tistedal: a call comes in",
+            "component": "../calls",
+            "action": "take in",
+            "with": {
+              "name": "smoke-across-the-road",
+              "of": "fire-desk/smoke-across-the-road-call",
+              "at": { "lon": 11.442, "lat": 59.124 },
+              "parameters": { "label": "C-1 Tistedal: smoke from the house across the road" }
+            }
+          }
+        },
+        "smoke-across-the-road 2": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 240,
+            "label": "What burns there",
+            "component": "../fires",
+            "action": "take in",
+            "with": {
+              "name": "smoke-across-the-road",
+              "of": "fire/fire",
+              "at": { "lon": 11.442, "lat": 59.124 },
+              "parameters": { "call": "../calls/smoke-across-the-road", "burns": "house", "burning-for": 240 }
+            }
+          }
+        },
+        "car-at-the-main-road": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 540,
+            "label": "C-2 Busterud: a call comes in",
+            "component": "../calls",
+            "action": "take in",
+            "with": {
+              "name": "car-at-the-main-road",
+              "of": "fire-desk/car-at-the-main-road-call",
+              "at": { "lon": 11.36, "lat": 59.133 },
+              "parameters": { "label": "C-2 Busterud: a car is burning at the side of the main road" }
+            }
+          }
+        },
+        "car-at-the-main-road 2": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 540,
+            "label": "What burns there",
+            "component": "../fires",
+            "action": "take in",
+            "with": {
+              "name": "car-at-the-main-road",
+              "of": "fire/fire",
+              "at": { "lon": 11.36, "lat": 59.133 },
+              "parameters": { "call": "../calls/car-at-the-main-road", "burns": "car", "burning-for": 120 }
+            }
+          }
+        },
+        "care-home-alarm": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 780,
+            "label": "C-3 Care home: a call comes in",
+            "component": "../calls",
+            "action": "take in",
+            "with": {
+              "name": "care-home-alarm",
+              "of": "fire-desk/care-home-alarm-call",
+              "at": { "lon": 11.41, "lat": 59.113 },
+              "parameters": { "label": "C-3 Care home: automatic alarm, one detector in a corridor" }
+            }
+          }
+        },
+        "care-home-alarm 2": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 780,
+            "label": "What burns there",
+            "component": "../fires",
+            "action": "take in",
+            "with": {
+              "name": "care-home-alarm",
+              "of": "fire/fire",
+              "at": { "lon": 11.41, "lat": 59.113 },
+              "parameters": { "call": "../calls/care-home-alarm", "burns": "nothing" }
+            }
+          }
+        },
+        "bin-behind-the-shop": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 1260,
+            "label": "C-4 Torget: a call comes in",
+            "component": "../calls",
+            "action": "take in",
+            "with": {
+              "name": "bin-behind-the-shop",
+              "of": "fire-desk/bin-behind-the-shop-call",
+              "at": { "lon": 11.387, "lat": 59.124 },
+              "parameters": { "label": "C-4 Torget: a rubbish bin is burning behind the shop" }
+            }
+          }
+        },
+        "bin-behind-the-shop 2": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 1260,
+            "label": "What burns there",
+            "component": "../fires",
+            "action": "take in",
+            "with": {
+              "name": "bin-behind-the-shop",
+              "of": "fire/fire",
+              "at": { "lon": 11.387, "lat": 59.124 },
+              "parameters": { "call": "../calls/bin-behind-the-shop", "burns": "bin", "burning-for": 60, "hydrant": 1200 }
+            }
+          }
+        },
+        "flames-through-the-roof": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 1920,
+            "label": "C-5 Os: a call comes in",
+            "component": "../calls",
+            "action": "take in",
+            "with": {
+              "name": "flames-through-the-roof",
+              "of": "fire-desk/flames-through-the-roof-call",
+              "at": { "lon": 11.4, "lat": 59.112 },
+              "parameters": { "label": "C-5 Os: flames through the roof of a house, seen from a passing car" }
+            }
+          }
+        },
+        "flames-through-the-roof 2": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 1920,
+            "label": "What burns there",
+            "component": "../fires",
+            "action": "take in",
+            "with": {
+              "name": "flames-through-the-roof",
+              "of": "fire/fire",
+              "at": { "lon": 11.4, "lat": 59.112 },
+              "parameters": { "call": "../calls/flames-through-the-roof", "burns": "house", "burning-for": 1020, "hydrant": 1200 }
+            }
+          }
+        },
+        "kitchen-fire": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 2100,
+            "label": "C-6 Guest harbour: a call comes in",
+            "component": "../calls",
+            "action": "take in",
+            "with": {
+              "name": "kitchen-fire",
+              "of": "fire-desk/kitchen-fire-call",
+              "at": { "lon": 11.389, "lat": 59.1205 },
+              "parameters": { "label": "C-6 Guest harbour: “My kitchen is on fire, we are outside”" }
+            }
+          }
+        },
+        "kitchen-fire 2": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 2100,
+            "label": "What burns there",
+            "component": "../fires",
+            "action": "take in",
+            "with": {
+              "name": "kitchen-fire",
+              "of": "fire/fire",
+              "at": { "lon": 11.389, "lat": 59.1205 },
+              "parameters": { "call": "../calls/kitchen-fire", "burns": "room", "burning-for": 120, "hydrant": 1200 }
+            }
+          }
+        },
+        "exercise-end": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 3180,
+            "label": "The exercise ends",
+            "say": "End of the exercise. No more calls come. Pause the session here; its recording holds how each fire went."
+          }
+        }
+      }
+    },
+    "guide": {
+      "of": "tools/guide",
+      "parameters": { "role": "engine-desk", "leads": "desk" },
+      "contains": {
+        "explore": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 1,
+            "label": "Six calls in under an hour",
+            "say": "The first call comes in after four minutes. Click a call to ask the caller questions, to choose what kind of incident it is and to send units. Once a crew has seen a fire, a red flame stands on the map: click it to read what the crew reports. A unit stays at its call until you close the call or send the unit elsewhere."
+          }
+        }
+      }
+    },
+    "fires-log": { "of": "tools/log", "parameters": { "of": ["fires"], "every": 1 } }
+  }
+}

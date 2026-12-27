@@ -1,0 +1,22 @@
+{
+  "form": "definition/1",
+  "name": "plant/unit",
+  "means": "One unit of a pressurised water reactor plant with the code that works out its reactor, its loops, its turbine and its safety systems. Fictional: for understanding and planning, not for operating a plant.",
+  "engine": { "code": "plant", "moves": ["pwr/pwr"] },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Unit" },
+    "start": { "means": "The operating point it starts from, by its name in the plant's own files.", "sort": "text" },
+    "cooling-water": { "means": "Where its cooling water comes from.", "sort": "text" }
+  },
+  "variables": { "offsite-power": { "means": "Whether the grid gives it power.", "sort": "true or false" } },
+  "actions": {
+    "leak": {
+      "means": "Open a leak in a pipe.",
+      "with": {
+        "pipe": { "means": "The pipe, by its name in the plant's own files.", "sort": "text" },
+        "area": { "means": "How large the hole is, as a share of the pipe's own opening.", "sort": "number", "unit": "1", "limits": [0, 1] }
+      }
+    }
+  },
+  "contains": { "plant": { "of": "pwr/pwr" }, "bay": { "of": "grid/bay" } }
+}

@@ -1,0 +1,49 @@
+{
+  "form": "definition/1",
+  "name": "engineering-grid",
+  "means": "An open, paused Norway Grid research case with no future event script. Read actual demand, service and power balance; compare the Grid owner's remedial cases, then calculate explicitly assumed interval energy. Static screening is not a dynamic forecast.",
+  "at": { "lon": 8.2, "lat": 60.4, "up": 0 },
+  "session": { "time": 0, "speed": 0, "date": "2026-01-12T07:00:00.000Z" },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Engineering lab: Grid alternatives" },
+    "objectives": {
+      "means": "What to reach in it.",
+      "is": [
+        "Read owner-qualified power quantities with their original frame.",
+        "Compare Grid remedial alternatives and the energy consequences of assumed durations."
+      ]
+    }
+  },
+  "visuals": { "map": { "opens": { "lon": 8.2, "lat": 60.4, "zoom": 6 } } },
+  "contains": {
+    "desk": { "of": "people/desk" },
+    "engineering": {
+      "of": "grid/norway",
+      "at": { "lon": 15.5, "lat": 64.7 },
+      "parameters": { "label": "Norway engineering research Grid", "start": "norway.winter-weekday-peak", "automation": "frequency.nordic-2025" }
+    },
+    "engine-desk": { "of": "tools/desk" },
+    "guide": {
+      "of": "tools/guide",
+      "parameters": { "role": "engine-desk", "leads": "desk" },
+      "contains": {
+        "compare": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 1,
+            "label": "Keep power and energy distinct",
+            "say": "Read the engineering Grid basis. Use the owner's remedial-action evaluator for network alternatives. Supply an explicit duration to calculate energy; do not present a static screen as a future trajectory."
+          }
+        },
+        "explore": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 2,
+            "label": "Inspect the alternatives",
+            "say": "Compare the owner's screening results and inspect the assumptions behind interval energy. Preserve any refused or unchanged alternative in the explanation. This guide is finished. The session remains available for further research."
+          }
+        }
+      }
+    }
+  }
+}

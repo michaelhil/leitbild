@@ -1,0 +1,7 @@
+{
+  "form": "definition/1",
+  "name": "people/desk",
+  "means": "A desk of an agent that takes part. From it everything around it is seen, requested of and changed, unless the scenario says less.",
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Desk" } },
+  "role": { "for": ["person", "ai"], "sees": ["."], "requests": ["."], "changes": ["."] }
+}

@@ -1,0 +1,16 @@
+{
+  "form": "definition/1",
+  "name": "dispatch/hospital",
+  "means": "A hospital that receives patients.",
+  "of": "dispatch/unit",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Hospital" },
+    "icon": { "means": "Map icon", "is": "hospital", "known": { "class": "unsourced" } },
+    "tags": { "means": "Tags", "is": ["hospital"], "known": { "class": "unsourced" } },
+    "public": { "means": "Seen by every side", "is": true, "known": { "class": "unsourced" } },
+    "accepts": { "means": "Load classes it receives", "is": ["P1", "P2", "P3"], "known": { "class": "unsourced" } },
+    "slots": { "means": "Loads it receives at once", "is": 4, "unit": "count", "known": { "class": "unsourced" } },
+    "handover-time": { "means": "Time to hand over one load", "is": 60, "unit": "s", "known": { "class": "unsourced" } },
+    "accepting": { "means": "Receives loads from the start", "is": true, "known": { "class": "unsourced" } }
+  }
+}

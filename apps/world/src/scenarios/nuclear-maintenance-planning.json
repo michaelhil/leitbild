@@ -1,0 +1,50 @@
+{
+  "form": "definition/1",
+  "name": "nuclear-maintenance-planning",
+  "means": "Coordinate a planned A-train equipment outage at a fictional reference pressurised-water reactor. Sixteen tasks cover service water, component cooling, electrical work, independent verification, inspection and return-to-service testing. Compare existing crews with a qualified HX contractor against working shifts and a booked inspection window. Both B pumps are protected from planned work. Work scope, durations, qualifications, gates, costs and deadlines are authored exercise assumptions. World supplies the pre-maintenance plant readings.",
+  "at": { "lon": 11.47, "lat": 59.086, "up": 0 },
+  "session": { "time": 0, "speed": 0, "date": "2026-11-18T06:00:00.000Z" },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Nuclear maintenance and outage planning" },
+    "objectives": {
+      "means": "What to reach in it.",
+      "is": [
+        "Coordinate sixteen tasks across three A-train assets and qualified crews while protecting both B pumps from work.",
+        "Compare checked schedules, inspect crew contention and see which handoffs set the finish.",
+        "Ask the Assistant whether maintenance can finish by a chosen deadline and inspect its checked schedule or refusal.",
+        "Preview an estimate change and optionally calculate heat transport from current pump flow and explicit assumptions."
+      ]
+    }
+  },
+  "visuals": { "map": { "opens": { "lon": 11.47, "lat": 59.086, "zoom": 14 } } },
+  "contains": {
+    "desk": { "of": "people/desk" },
+    "maintenance": { "of": "plant/unit", "at": { "lon": 11.47, "lat": 59.086 }, "parameters": { "label": "Fictional reference PWR", "start": "pwr.full-power" } },
+    "engine-desk": { "of": "tools/desk" },
+    "schedule": { "of": "planning/schedule", "parameters": { "label": "Compare maintenance schedules", "plan": "nuclear-maintenance-planning" } },
+    "guide": {
+      "of": "tools/guide",
+      "parameters": { "role": "engine-desk", "leads": "desk" },
+      "contains": {
+        "compare": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 1,
+            "label": "Can the cooling train return by Wednesday evening?",
+            "say": "Choose Compare maintenance schedules to compare them in Planning, or ask the Assistant beside the plant. The suggested question is editable and is never sent automatically; send it yourself, then open a schedule from the answer to see it over the plant. Work starts Wednesday 18 November at 07:00, with a 21:00 return target. Compare the dated finishes and cost for existing crews or a qualified HX contractor. The plan reads this plant’s pre-maintenance state.",
+            "show": ["../maintenance"],
+            "offers": "Can we finish the cooling-train maintenance by 20:00 Wednesday? What about 19:00?"
+          }
+        },
+        "explore": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 2,
+            "label": "See the handoffs and test a deadline",
+            "say": "Select a task in Planning to see its crews, prerequisites and start explanation. Ask the Assistant whether work can finish by 20:00 Wednesday, then try 19:00."
+          }
+        }
+      }
+    }
+  }
+}

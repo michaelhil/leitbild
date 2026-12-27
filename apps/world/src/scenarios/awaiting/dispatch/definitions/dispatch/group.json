@@ -1,0 +1,9 @@
+{
+  "form": "definition/1",
+  "name": "dispatch/group",
+  "means": "Units that are listed together and commanded together: it contains them.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Group" },
+    "category": { "means": "Heading it is listed under, with related groups", "sort": "text" }
+  }
+}

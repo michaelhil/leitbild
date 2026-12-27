@@ -1,0 +1,20 @@
+{
+  "form": "definition/1",
+  "name": "halden-border/blue-patrol-car",
+  "of": "dispatch/patrol-car",
+  "means": "Patrol car, as this exercise has it.",
+  "parameters": {
+    "speed-factor": { "means": "Speed on roads, as a share of the road's own speed", "unit": "1", "is": 1.1 },
+    "mobilize-time": { "means": "Time from alert to moving", "unit": "s", "is": 30 },
+    "provides": { "means": "Services it brings", "is": ["police"] },
+    "on-scene-time": { "means": "Time spent at a task", "unit": "s", "is": 240 },
+    "detect-range": { "means": "Detection range", "unit": "m", "is": 1000 },
+    "identify-range": { "means": "Identification range", "unit": "m", "is": 0 },
+    "signature-factor": { "means": "How far it is seen, as a share of a sensor's range", "unit": "1", "is": 1 },
+    "halted-factor": { "means": "Share of that while halted", "unit": "1", "is": 0.5 },
+    "conceal-after": { "means": "Time standing still before it counts as halted", "unit": "s", "is": 30 },
+    "fired-factor": { "means": "Multiple of that after firing", "unit": "1", "is": 2 },
+    "return-after-idle": { "means": "Idle time before it returns to base", "unit": "s", "is": 120 },
+    "lexicon": { "means": "Its own words for what it does, by what they stand for.", "sort": "data", "is": { "on-task": "On scene" } }
+  }
+}

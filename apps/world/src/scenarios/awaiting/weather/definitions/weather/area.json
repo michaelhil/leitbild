@@ -1,0 +1,21 @@
+{
+  "form": "definition/1",
+  "name": "weather/area",
+  "means": "An ellipse on the map with weather of its own, which may move and change with time. Where it is put is its middle.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Weather area" },
+    "half-length": { "means": "Half its length along its long axis.", "sort": "number", "unit": "m" },
+    "half-width": { "means": "Half its width across its long axis.", "sort": "number", "unit": "m" },
+    "rotation": { "means": "Which way its long axis points, counter-clockwise from east.", "sort": "number", "unit": "deg", "limits": [0, 360] },
+    "falloff": {
+      "means": "How its weather fades: linear, from full at its middle to none at its edge; uniform, full everywhere inside it.",
+      "is": "linear",
+      "one of": ["linear", "uniform"]
+    },
+    "atmosphere": { "means": "The air inside it, written as the air of the weather is. What it leaves out is as outside it.", "sort": "data" },
+    "changes": {
+      "means": "How it moves and changes, under \"list\": each with the time (\"atSeconds\"), where its middle is then (\"lon\", \"lat\") and, if it changes, its \"atmosphere\".",
+      "sort": "data"
+    }
+  }
+}

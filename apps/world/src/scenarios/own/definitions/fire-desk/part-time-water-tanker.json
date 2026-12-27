@@ -1,0 +1,18 @@
+{
+  "form": "definition/1",
+  "name": "fire-desk/part-time-water-tanker",
+  "of": "dispatch/unit",
+  "means": "Water tanker, part-time, as this exercise has it.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Water tanker, part-time" },
+    "icon": { "means": "Map icon", "is": "truck" },
+    "tags": { "means": "Tags", "is": ["fire"] },
+    "public": { "means": "Seen by every side", "is": false },
+    "mobility-mode": { "means": "How it moves: road or direct", "is": "road" },
+    "speed-factor": { "means": "Speed on roads, as a share of the road's own speed", "unit": "1", "is": 1 },
+    "mobilize-time": { "means": "Time from alert to moving", "unit": "s", "is": 300 },
+    "provides": { "means": "Services it brings", "is": ["water-supply"] },
+    "on-scene-time": { "means": "Time spent at a task", "unit": "s", "is": 86400 },
+    "return-after-idle": { "means": "Idle time before it returns to base", "unit": "s", "is": 60 }
+  }
+}

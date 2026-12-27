@@ -1,0 +1,17 @@
+{
+  "form": "definition/1",
+  "name": "halden-border/blue-tank",
+  "of": "dispatch/tank",
+  "means": "Tank, as this exercise has it.",
+  "parameters": {
+    "provides": { "means": "Services it brings", "is": ["overwatch"] },
+    "on-scene-time": { "means": "Time spent at a task", "unit": "s", "is": 60 },
+    "lexicon": { "means": "Its own words for what it does, by what they stand for.", "sort": "data", "is": { "on-task": "Taking position" } },
+    "on-step-lost": {
+      "means": "The call that comes in when it is hit: its definition (\"call\"), and how many of each kind of load wait there (\"loads\").",
+      "sort": "data",
+      "is": { "call": "halden-border/casualty", "loads": { "P1": 1 } }
+    },
+    "crew": { "means": "Crew.", "limits": [0, 6], "is": 4 }
+  }
+}

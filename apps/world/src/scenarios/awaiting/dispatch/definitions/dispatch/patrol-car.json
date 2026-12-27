@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "dispatch/patrol-car",
+  "means": "A police patrol car.",
+  "of": "dispatch/unit",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Patrol car" },
+    "icon": { "means": "Map icon", "is": "car", "known": { "class": "unsourced" } },
+    "tags": { "means": "Tags", "is": ["police"], "known": { "class": "unsourced" } },
+    "public": { "means": "Seen by every side", "is": false, "known": { "class": "unsourced" } },
+    "mobility-mode": { "means": "How it moves: road or direct", "is": "road", "known": { "class": "unsourced" } },
+    "described-by": { "means": "Shared component that describes the real thing", "is": "emergency/police-patrol-car", "known": { "class": "decided" } }
+  }
+}

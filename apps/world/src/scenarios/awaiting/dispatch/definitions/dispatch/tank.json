@@ -1,0 +1,27 @@
+{
+  "form": "definition/1",
+  "name": "dispatch/tank",
+  "means": "A tank with a crew and a gun.",
+  "of": "dispatch/unit",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Tank" },
+    "icon": { "means": "Map icon", "is": "shield", "known": { "class": "unsourced" } },
+    "tags": { "means": "Tags", "is": ["armour", "military"], "known": { "class": "unsourced" } },
+    "public": { "means": "Seen by every side", "is": false, "known": { "class": "unsourced" } },
+    "mobility-mode": { "means": "How it moves: road or direct", "is": "road", "known": { "class": "unsourced" } },
+    "speed-factor": { "means": "Speed on roads, as a share of the road's own speed", "is": 0.6, "unit": "1", "known": { "class": "unsourced" } },
+    "mobilize-time": { "means": "Time from alert to moving", "is": 30, "unit": "s", "known": { "class": "unsourced" } },
+    "detect-range": { "means": "Detection range", "is": 1500, "unit": "m", "known": { "class": "unsourced" } },
+    "identify-range": { "means": "Identification range", "is": 1000, "unit": "m", "known": { "class": "unsourced" } },
+    "signature-factor": { "means": "How far it is seen, as a share of a sensor's range", "is": 1, "unit": "1", "known": { "class": "unsourced" } },
+    "halted-factor": { "means": "Share of that while halted", "is": 0.5, "unit": "1", "known": { "class": "unsourced" } },
+    "conceal-after": { "means": "Time standing still before it counts as halted", "is": 30, "unit": "s", "known": { "class": "unsourced" } },
+    "fired-factor": { "means": "Multiple of that after firing", "is": 2, "unit": "1", "known": { "class": "unsourced" } },
+    "weapon-range": { "means": "Weapon range", "is": 2000, "unit": "m", "known": { "class": "unsourced" } },
+    "fire-rate": { "means": "Fire it adds to its target, as a multiple of one fire-second per second engaged", "is": 1, "unit": "1", "known": { "class": "unsourced" } },
+    "targets": { "means": "Tags it may fire on", "is": ["armour", "recce"], "known": { "class": "unsourced" } },
+    "step-fire-time": { "means": "Fire it takes before it is damaged", "is": 90, "unit": "s", "known": { "class": "unsourced" } },
+    "rules-of-engagement": { "means": "Rules of engagement", "is": "free", "known": { "class": "unsourced" } },
+    "withdraw-when-damaged": { "means": "Withdraws when damaged", "is": true, "known": { "class": "unsourced" } }
+  }
+}

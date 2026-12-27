@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "monitor/feed",
+  "means": "A public source that is read again and again, and what it gave kept for a while.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Feed" },
+    "adapter": { "means": "What sort of source it is, by the name of the code that reads it.", "sort": "text" },
+    "dataset": { "means": "Which of the data of the source it reads.", "sort": "text" },
+    "url": { "means": "The address it is read from, where its sort of source needs one.", "sort": "text" },
+    "interval": { "means": "How often it is read, in real seconds.", "unit": "s", "is": 300, "limits": [60, 86400] },
+    "retention": { "means": "How long what it gave is kept, in real hours.", "unit": "h", "is": 24, "limits": [1, 168] },
+    "attribution": { "means": "Who its reports come from, as the source asks to be credited.", "sort": "text" }
+  }
+}

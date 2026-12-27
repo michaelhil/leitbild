@@ -1,0 +1,30 @@
+{
+  "form": "definition/1",
+  "name": "ports-emergency/fallen-container-call",
+  "of": "dispatch/call",
+  "means": "The call \"fallen container\" of this exercise.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Call" },
+    "icon": { "means": "The symbol it is drawn with on the map and the desk, by name.", "is": "container" },
+    "priority": { "means": "How urgent it is: one of the priorities the dispatch names. Not set: the least urgent.", "is": "p1" },
+    "extra-units": {
+      "means": "Whether units it does not need may be sent to it too: such a unit drives there and stays until the call is closed or the unit is ordered elsewhere, and never counts towards what the call needs.",
+      "is": true
+    },
+    "requires": {
+      "means": "What it needs, under \"list\": how many units (\"count\") of those that provide a service (\"provides\"), each meeting every comparison of its parameters (\"where\"), and what one and more of them are called (\"label\").",
+      "sort": "data",
+      "is": { "list": [{ "provides": "rescue", "count": 2, "label": { "one": "fire engine", "other": "fire engines" } }] }
+    },
+    "questions": {
+      "means": "Questions that may be asked on it, each once, under \"list\": its \"id\", its \"text\", the \"answer\", and the seconds from the asking until the answer shows (\"delay\").",
+      "sort": "data",
+      "is": {
+        "list": [
+          { "id": "is-there-a-placard", "text": "Is there a placard on the box?", "answer": "Yes, a red diamond with a flame. Send two engines.", "delay": 8 },
+          { "id": "does-anything-leak", "text": "Does anything leak?", "answer": "Not that I can see from here.", "delay": 8 }
+        ]
+      }
+    }
+  }
+}

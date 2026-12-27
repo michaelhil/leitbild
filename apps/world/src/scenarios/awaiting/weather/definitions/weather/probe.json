@@ -1,0 +1,6 @@
+{
+  "form": "definition/1",
+  "name": "weather/probe",
+  "means": "A point on the map where the weather is read out.",
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Weather probe" } }
+}

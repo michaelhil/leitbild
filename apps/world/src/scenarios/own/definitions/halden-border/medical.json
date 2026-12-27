@@ -1,0 +1,10 @@
+{
+  "form": "definition/1",
+  "name": "halden-border/medical",
+  "of": "dispatch/call",
+  "means": "Medical call, as this exercise has it.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Medical call" },
+    "icon": { "means": "The symbol it is drawn with on the map and the desk, by name.", "is": "heart-pulse" }
+  }
+}

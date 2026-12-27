@@ -1,0 +1,12 @@
+{
+  "form": "definition/1",
+  "name": "halden-border/red-tank",
+  "of": "dispatch/tank",
+  "means": "Tank, as this exercise has it.",
+  "parameters": {
+    "provides": { "means": "Services it brings", "is": ["assault", "scout"] },
+    "on-scene-time": { "means": "Time spent at a task", "unit": "s", "is": 120 },
+    "lexicon": { "means": "Its own words for what it does, by what they stand for.", "sort": "data", "is": { "on-task": "Assaulting" } },
+    "crew": { "means": "Crew.", "limits": [0, 6], "is": 4 }
+  }
+}
