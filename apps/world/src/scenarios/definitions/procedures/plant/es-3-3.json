@@ -1,0 +1,132 @@
+{
+  "form": "definition/1",
+  "name": "procedures/plant/es-3-3",
+  "of": "tools/procedure",
+  "means": "ES-3.3 Post-SGTR Cooldown Using Steam Dump, as a procedure of the plant of this site. Its limits are those of its source, whether the plant meets them or not.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "ES-3.3 Post-SGTR Cooldown Using Steam Dump" },
+    "applies": {
+      "means": "What it was written for, and what it is not for.",
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+    },
+    "source": {
+      "means": "Where its text comes from, and under what terms.",
+      "is": "Adapted from ES-3.3 of pwr-ops by its contributors, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, https://github.com/samsinn-wikis/pwr-ops. Changed: brought into steps, ways and checks, limits written in the units of this site, names of real plants and of papers on them left out. This does not imply that they endorse it."
+    },
+    "about": { "means": "The plant it is for.", "is": "../plant" }
+  },
+  "contains": {
+    "align-steam-dump": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 1,
+        "label": "Align steam dump",
+        "does": ["Select steam-dump pathway based on equipment availability and radiological constraints"],
+        "cautions": [
+          "Do NOT steam-dump from the ruptured SG to the condenser — that contaminates the main condenser and contaminates the secondary side broadly; ruptured-SG release must go via dedicated ARV path"
+        ],
+        "reads": {
+          "list": [
+            { "label": "STEAM-DUMP: Condenser steam dump availability (auto-permissive flag)" },
+            { "label": "AEJ-RAD: Condenser air-ejector radiation monitor" },
+            { "label": "ARV-A: SG-A atmospheric relief valve position" },
+            { "label": "ARV-B: SG-B atmospheric relief valve position" },
+            { "label": "ARV-C: SG-C atmospheric relief valve position" },
+            { "label": "ARV-D: SG-D atmospheric relief valve position" }
+          ]
+        }
+      },
+      "contains": {
+        "condenser-available-for-intact-sgs": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Condenser available for intact SGs", "because": "Lowest-release path", "to": "../cooldown-via-condenser" }
+        },
+        "only-atmospheric-available": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 2, "label": "Only atmospheric available", "because": "ARV is the only option", "to": "../cooldown-via-atmosphere" }
+        }
+      }
+    },
+    "cooldown-via-condenser": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 2,
+        "label": "Cooldown via condenser",
+        "does": ["Cool down intact SGs via condenser steam dump; ruptured SG cooled via slow heat-loss to surroundings (since it cannot dump to condenser)"],
+        "cautions": [
+          "Ruptured-SG pressure may rise slowly during cooldown (less heat removal than intact SGs); monitor SG-A-PR / SG-B-PR / SG-C-PR / SG-D-PR on ruptured SG — if exceeding safety setpoint, ARV release on that SG only"
+        ],
+        "reads": {
+          "list": [
+            { "label": "SG-A-PR: SG-A steam pressure", "variable": "sg-a.pressure", "unit": "MPa" },
+            { "label": "SG-B-PR: SG-B steam pressure", "variable": "sg-b.pressure", "unit": "MPa" },
+            { "label": "SG-C-PR: SG-C steam pressure", "variable": "sg-c.pressure", "unit": "MPa" },
+            { "label": "SG-D-PR: SG-D steam pressure", "variable": "sg-d.pressure", "unit": "MPa" }
+          ]
+        }
+      },
+      "contains": {
+        "condenser-cooldown-progressing": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Condenser cooldown progressing", "because": "Proceed to monitoring", "to": "../monitor" }
+        },
+        "condenser-lost-during-cooldown": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 2, "label": "Condenser lost during cooldown", "because": "Switch to atmospheric path", "to": "../cooldown-via-atmosphere" }
+        }
+      }
+    },
+    "cooldown-via-atmosphere": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 3,
+        "label": "Cooldown via atmosphere",
+        "does": ["Align ARVs ARV-A / ARV-B / ARV-C / ARV-D for cooldown; throttle release rate to minimize integrated dose"],
+        "cautions": [
+          "Time: Atmospheric cooldown is throttled — typical rate ≤30 °F/hr below 350 °F to limit radiological release magnitude per unit cooldown",
+          "Atmospheric release of ruptured-SG steam carries radioactive material; coordinate with offsite emergency response; verify EAL classification",
+          "ARVs vent at the main-steam-tunnel deflector — release plume direction depends on wind; rad-engineering / ERO must track exposure pathways"
+        ],
+        "reads": {
+          "list": [
+            { "label": "ARV-A: SG-A atmospheric relief valve position" },
+            { "label": "ARV-B: SG-B atmospheric relief valve position" },
+            { "label": "ARV-C: SG-C atmospheric relief valve position" },
+            { "label": "ARV-D: SG-D atmospheric relief valve position" }
+          ]
+        }
+      },
+      "contains": {
+        "atmospheric-cooldown-progressing": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "Atmospheric cooldown progressing", "because": "Proceed", "to": "../monitor" } },
+        "cannot-maintain-cooldown": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Cannot maintain cooldown",
+            "because": "Heat-sink RED-path response",
+            "goes on in": "FR-H.1 Response to Loss of Secondary Heat Sink"
+          }
+        }
+      }
+    },
+    "monitor": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 4,
+        "label": "Monitor",
+        "does": ["Cooldown trajectory; ruptured-SG conditions; total integrated release"],
+        "cautions": ["Time: Re-evaluate every 30 min during continued cooldown"]
+      },
+      "contains": {
+        "cooldown-complete-to-rhr-conditions": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Cooldown complete to RHR conditions", "because": "Post-SGTR cooldown via steam dump succeeded", "ends": true }
+        },
+        "cooldown-stalled": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 2, "label": "Cooldown stalled", "because": "Heat-sink response", "goes on in": "FR-H.1 Response to Loss of Secondary Heat Sink" }
+        }
+      }
+    }
+  }
+}

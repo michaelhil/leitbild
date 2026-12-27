@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "tools/procedure/checks",
+  "means": "Several checks that count as one: all of them are needed, or one of them is enough.",
+  "takes": ["tools/procedure/check", "tools/procedure/checks"],
+  "parameters": {
+    "label": { "is": "", "means": "what is checked together, in words" },
+    "one is enough": { "is": false, "means": "whether one that is met is enough; else all of them are needed" }
+  },
+  "variables": {
+    "met": { "is": "unknown", "one of": ["yes", "not yet", "no", "unknown"], "means": "whether they are met together" }
+  },
+  "visuals": { "text": { "shows": { "label": "label", "met": "met" } } }
+}

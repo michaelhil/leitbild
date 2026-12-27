@@ -1,0 +1,224 @@
+{
+  "form": "definition/1",
+  "name": "procedures/plant/fr-c-1",
+  "of": "tools/procedure",
+  "means": "FR-C.1 Response to Inadequate Core Cooling, as a procedure of the plant of this site. Its limits are those of its source, whether the plant meets them or not.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "FR-C.1 Response to Inadequate Core Cooling" },
+    "applies": {
+      "means": "What it was written for, and what it is not for.",
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+    },
+    "source": {
+      "means": "Where its text comes from, and under what terms.",
+      "is": "Adapted from FR-C.1 of pwr-ops by its contributors, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, https://github.com/samsinn-wikis/pwr-ops. Changed: brought into steps, ways and checks, limits written in the units of this site, names of real plants and of papers on them left out. This does not imply that they endorse it."
+    },
+    "about": { "means": "The plant it is for.", "is": "../plant" }
+  },
+  "contains": {
+    "verify-icc": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 1,
+        "label": "Verify icc",
+        "does": [
+          "Core-exit thermocouples CET-AVG reading saturated (CET ≥ T_sat at PT-455) OR superheated; reactor vessel level RVLS-DYN below the upper-head two-phase mixture level; subcooling margin SUB-MARGIN negative or zero"
+        ],
+        "cautions": [
+          "CETs reading high with normal pressurizer level may indicate a stuck-open PORV venting steam from the upper head — verify PORV-456A / PORV-456B status before declaring ICC",
+          "Operator must trust CET indications even when conflicting \"normal\" indicators are present"
+        ],
+        "reads": {
+          "list": [
+            {
+              "label": "CET-AVG: Core-exit thermocouple average (5+ representative locations across the core)",
+              "variable": "core.core-exit-temperature",
+              "unit": "K"
+            },
+            { "label": "PT-455: Pressurizer pressure (wide range)", "variable": "pressurizer.pressure", "unit": "MPa" },
+            {
+              "label": "RVLS-DYN: Reactor vessel level indication system, dynamic-pressure-compensated channel",
+              "variable": "vessel.collapsed-liquid-level",
+              "unit": "%"
+            },
+            { "label": "SUB-MARGIN: RCS subcooling margin (T_sat at PT-455 minus hot-leg temperature)", "variable": "vessel.subcooling-margin", "unit": "dK" },
+            { "label": "PORV-456A: Pressurizer PORV 456A position", "variable": "pressurizer.relief-valve-position", "unit": "1" },
+            { "label": "PORV-456B: Pressurizer PORV 456B position" }
+          ]
+        }
+      },
+      "contains": {
+        "inadequate-core-cooling-confirmed-cets-t": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Inadequate core cooling confirmed (CETs ≥ T_sat AND vessel level low AND no subcooling)",
+            "because": "RED-path response is non-discretionary; speed of escalation matters",
+            "to": "../maximize-si"
+          }
+        },
+        "indications-consistent-with-recovery-cets": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Indications consistent with recovery (CETs decreasing, vessel level recovering, subcooling returning)",
+            "because": "Return to LOCA flow; cooling has been re-established",
+            "goes on in": "E-1 Loss of Reactor or Secondary Coolant"
+          }
+        }
+      }
+    },
+    "maximize-si": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 2,
+        "label": "Maximize si",
+        "does": [
+          "Verify ALL high-head SI pumps SI-PUMP-A / SI-PUMP-B running; verify charging pumps CHG-PUMP-A / CHG-PUMP-B in SI alignment",
+          "Ensure accumulators armed (ACCUM-1 / ACCUM-2 / ACCUM-3 / ACCUM-4 discharge valves open, isolation valves open)",
+          "Depressurize RCS by opening pressurizer PORVs PORV-456A AND PORV-456B if RCS pressure exceeds high-head SI shutoff head (~1500 psig); this opens the injection window to accumulator (~600 psig) and low-head pumps (~200 psig)"
+        ],
+        "cautions": [
+          "Time: 2 minutes of ICC confirmation — clad-temperature rise in uncovered fuel can reach 100 °F/min at decay-heat power",
+          "Rapid depressurization can worsen voiding in the upper head and may collapse the steam bubble that was previously stabilizing vessel level — coordinate with the shift supervisor; pressure should drop in a controlled manner, not free-fall",
+          "The design-basis assumption is that all available SI pumps inject; manual alignment is the backup"
+        ],
+        "reads": {
+          "list": [
+            { "label": "SI-PUMP-A: High-head SI pump A status", "variable": "safety-injection-pump-a.ordered-running" },
+            { "label": "SI-PUMP-B: High-head SI pump B status", "variable": "safety-injection-pump-b.ordered-running" },
+            { "label": "CHG-PUMP-A: Charging pump A status", "variable": "charging-pump.ordered-running" },
+            { "label": "CHG-PUMP-B: Charging pump B status", "variable": "charging-pump-b.ordered-running" },
+            { "label": "ACCUM-1: Accumulator tank 1 (cold-leg loop 1) discharge isolation", "variable": "safety-accumulator-a.discharge-isolation-open" },
+            { "label": "ACCUM-2: Accumulator tank 2 (cold-leg loop 2) discharge isolation", "variable": "safety-accumulator-b.discharge-isolation-open" },
+            { "label": "ACCUM-3: Accumulator tank 3 (cold-leg loop 3) discharge isolation", "variable": "safety-accumulator-c.discharge-isolation-open" },
+            { "label": "ACCUM-4: Accumulator tank 4 (cold-leg loop 4) discharge isolation", "variable": "safety-accumulator-d.discharge-isolation-open" },
+            { "label": "PORV-456A: Pressurizer PORV 456A position", "variable": "pressurizer.relief-valve-position", "unit": "1" },
+            { "label": "PORV-456B: Pressurizer PORV 456B position" }
+          ]
+        }
+      },
+      "contains": {
+        "core-cooling-restored-cets-subcooled-vessel": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Core cooling restored (CETs subcooled, vessel level recovering, subcooling returning)",
+            "because": "Maximum-SI response succeeded; proceed to recovery verification",
+            "to": "../verify-recovery"
+          }
+        },
+        "maximum-si-not-restoring-cooling-within": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Maximum SI not restoring cooling within 5 minutes",
+            "because": "Feed-and-bleed is the last barrier before SAMG entry",
+            "to": "../emergency-bleed"
+          }
+        }
+      }
+    },
+    "emergency-bleed": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 3,
+        "label": "Emergency bleed",
+        "does": [
+          "Open BOTH PORVs PORV-456A AND PORV-456B fully (block valves BLOCK-456A / BLOCK-456B OPEN) and lock them open via control-room signal",
+          "Confirm full SI flow from RWST through all available paths into containment sump (feed phase via SI; bleed phase via PORVs venting to pressurizer relief tank, which ruptures its disc, delivering inventory to containment sump)",
+          "Verify containment sump CTMT-SUMP-LVL rising — confirms the bleed path is intact"
+        ],
+        "cautions": [
+          "Time: 1 minute of #maximize-si failure recognition",
+          "Feed-and-bleed at full SI + open PORVs consumes RWST inventory at ~3000 gpm; cold-leg recirculation transfer (ES-1.3) MUST be ready before RWST reaches low-low setpoint",
+          "This action is irreversible from a containment-cleanup standpoint — the entire RWST contents end up in containment sump; consequences are significant but inadequate core cooling consequences are worse",
+          "If conditions degrade toward core damage indicators (CET superheat > 1200 °F, rapid vessel level decrease, hydrogen indications) the response transitions out of the EOP set into the SAMG (Severe Accident Management Guidance) procedure set (not among these procedures)."
+        ],
+        "reads": {
+          "list": [
+            { "label": "PORV-456A: Pressurizer PORV 456A position", "variable": "pressurizer.relief-valve-position", "unit": "1" },
+            { "label": "PORV-456B: Pressurizer PORV 456B position" },
+            { "label": "BLOCK-456A: Pressurizer PORV 456A block valve position" },
+            { "label": "BLOCK-456B: Pressurizer PORV 456B block valve position" },
+            { "label": "CTMT-SUMP-LVL: Containment recirculation sump level", "variable": "containment.sump-level", "unit": "%" }
+          ]
+        }
+      },
+      "contains": {
+        "subcooling-and-vessel-level-recovering-during": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Subcooling and vessel level recovering during feed-and-bleed",
+            "because": "Feed-and-bleed succeeded; verify before declaring recovery",
+            "to": "../verify-recovery"
+          }
+        },
+        "subcooling-and-vessel-level-not-recovering": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Subcooling and vessel level NOT recovering after 10 minutes of feed-and-bleed",
+            "because": "Degraded-cooling response handles the slower-progression regime; if feed-and-bleed is partially effective the response may stabilize at ORANGE rather than RED",
+            "goes on in": "FR-C.2 Response to Degraded Core Cooling"
+          }
+        }
+      }
+    },
+    "verify-recovery": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 4,
+        "label": "Verify recovery",
+        "does": [
+          "Core-exit thermocouples CET-AVG subcooled (CET < T_sat - 30 °F); reactor vessel level RVLS-DYN recovering; subcooling margin SUB-MARGIN ≥ 30 °F and increasing"
+        ],
+        "cautions": ["Time: Hold this step for at least 5 minutes of stable, improving trends before exit — premature exit risks oscillation back to RED"],
+        "reads": {
+          "list": [
+            {
+              "label": "CET-AVG: Core-exit thermocouple average (5+ representative locations across the core)",
+              "variable": "core.core-exit-temperature",
+              "unit": "K"
+            },
+            {
+              "label": "RVLS-DYN: Reactor vessel level indication system, dynamic-pressure-compensated channel",
+              "variable": "vessel.collapsed-liquid-level",
+              "unit": "%"
+            },
+            { "label": "SUB-MARGIN: RCS subcooling margin (T_sat at PT-455 minus hot-leg temperature)", "variable": "vessel.subcooling-margin", "unit": "dK" }
+          ]
+        }
+      },
+      "contains": {
+        "all-three-indicators-recovered-and-stable": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "All three indicators recovered AND stable for ≥5 minutes",
+            "because": "CSF core cooling restored to GREEN; LOCA flow at E-1 resumes",
+            "goes on in": "E-1 Loss of Reactor or Secondary Coolant",
+            "to judge": ["The rest of what the step and this way say."]
+          },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RCS subcooling margin: at least 16.67 K (≥ 30 °F)", "variable": "subcooling-margin", "unit": "dK", "at least": 16.67, "for": 300 },
+              "connected": ["../../../../plant/vessel"]
+            }
+          }
+        },
+        "one-or-more-indicator-not-yet": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "One or more indicator not yet recovered",
+            "because": "Recovery incomplete; re-exercise maximum-SI before considering exit",
+            "to": "../maximize-si"
+          }
+        }
+      }
+    }
+  }
+}

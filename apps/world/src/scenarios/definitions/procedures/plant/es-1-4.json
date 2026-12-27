@@ -1,0 +1,135 @@
+{
+  "form": "definition/1",
+  "name": "procedures/plant/es-1-4",
+  "of": "tools/procedure",
+  "means": "ES-1.4 Transfer to Hot Leg Recirculation, as a procedure of the plant of this site. Its limits are those of its source, whether the plant meets them or not.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "ES-1.4 Transfer to Hot Leg Recirculation" },
+    "applies": {
+      "means": "What it was written for, and what it is not for.",
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+    },
+    "source": {
+      "means": "Where its text comes from, and under what terms.",
+      "is": "Adapted from ES-1.4 of pwr-ops by its contributors, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, https://github.com/samsinn-wikis/pwr-ops. Changed: brought into steps, ways and checks, limits written in the units of this site, names of real plants and of papers on them left out. This does not imply that they endorse it."
+    },
+    "about": { "means": "The plant it is for.", "is": "../plant" }
+  },
+  "contains": {
+    "verify-transfer-time": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 1,
+        "label": "Verify transfer time",
+        "does": [
+          "Time since LOCA exceeds 8 hours; boric-acid concentration in RCS sample (RCS-BORON) trending up (indicating precipitation accumulation in lower plenum); cold-leg recirculation flow still stable"
+        ],
+        "reads": { "list": [{ "label": "RCS-BORON: RCS boron concentration (sampled)", "variable": "vessel.boron-concentration", "unit": "parts in a million" }] }
+      },
+      "contains": {
+        "transfer-time-reached-8-hr-post": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Transfer time reached (≥8 hr post-LOCA, boric-acid trend confirms)",
+            "because": "Industry-recommended boric-acid washout window",
+            "to": "../align-hot-leg"
+          }
+        },
+        "not-yet-required-8-hr-or": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Not yet required (< 8 hr OR no boric-acid trend)",
+            "because": "Continue cold-leg recirculation until window arrives",
+            "goes on in": "ES-1.3 Source transfer and cold-leg recirculation — Current PWR model"
+          }
+        }
+      }
+    },
+    "align-hot-leg": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 2,
+        "label": "Align hot leg",
+        "does": [
+          "Align at least one ECCS train to hot-leg injection (HL-INJECT-A / HL-INJECT-B) while maintaining the OTHER train on cold-leg recirculation (do NOT transfer both trains simultaneously)",
+          "Verify hot-leg-injection flow HL-FLOW established before adjusting cold-leg-injection-train flow"
+        ],
+        "cautions": [
+          "Time: Hot-leg-recirc alignment is a slow, deliberate procedure — typical execution ~30 min",
+          "Maintain at least one cold-leg recirculation path during transfer — core cooling must not be interrupted; transferring both trains at once is a single-failure-vulnerable operation",
+          "Hot-leg injection rate is typically lower than cold-leg (different orifice path); coordinate with shift-supervisor; total ECCS flow may decrease briefly during alignment but core cooling persists due to natural circulation",
+          "The design-basis assumption is that ONE train does the boric-acid washout while the OTHER continues cold-leg injection"
+        ],
+        "reads": {
+          "list": [
+            { "label": "HL-INJECT-A: Hot-leg injection train A alignment" },
+            { "label": "HL-INJECT-B: Hot-leg injection train B alignment" },
+            { "label": "HL-FLOW: Hot-leg injection header flow" }
+          ]
+        }
+      },
+      "contains": {
+        "hot-leg-recirc-established-parallel-cold": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Hot-leg recirc established, parallel cold-leg flow maintained",
+            "because": "Transfer successful; verify",
+            "to": "../monitor-hot-leg-recirc"
+          }
+        },
+        "cannot-align-hot-leg-recirc-valve": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Cannot align hot-leg recirc (valve failure, no hot-leg flow path)",
+            "because": "ECCS recirculation failure response",
+            "goes on in": "ECA-1.1 Loss of Emergency Coolant Recirculation"
+          }
+        }
+      }
+    },
+    "monitor-hot-leg-recirc": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 3,
+        "label": "Monitor hot leg recirc",
+        "does": ["HL-FLOW stable; core temperatures CET-AVG responding; boric-acid concentration trending DOWN (washout indicator); subcooling SUB-MARGIN maintained"],
+        "cautions": ["Time: Re-evaluate every 1 hour during long-term hot-leg recirculation"],
+        "reads": {
+          "list": [
+            { "label": "HL-FLOW: Hot-leg injection header flow" },
+            {
+              "label": "CET-AVG: Core-exit thermocouple average (5+ representative locations across the core)",
+              "variable": "core.core-exit-temperature",
+              "unit": "K"
+            },
+            { "label": "SUB-MARGIN: RCS subcooling margin (T_sat at PT-455 minus hot-leg temperature)", "variable": "vessel.subcooling-margin", "unit": "dK" }
+          ]
+        }
+      },
+      "contains": {
+        "stable-long-term-cooling-boric-acid": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Stable long-term cooling, boric-acid concentration declining",
+            "because": "Long-term cooling established; transfer to plant cooldown / maintenance Operations procedures (outside EOP scope)",
+            "ends": true
+          }
+        },
+        "recirculation-lost": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Recirculation lost",
+            "because": "Extreme-conditions recirculation-failure response",
+            "goes on in": "ECA-1.1 Loss of Emergency Coolant Recirculation"
+          }
+        }
+      }
+    }
+  }
+}

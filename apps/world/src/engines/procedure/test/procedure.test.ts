@@ -18,7 +18,7 @@ const own: Definition[] = [
       again: { of: 'tools/procedure/way', parameters: { number: 2, label: 'Begin anew', to: '../fill' } } } },
     close: { of: 'tools/procedure/step', parameters: { number: 2, label: 'Close it' } } } },
   { form: 'definition/1', name: 'tools/try', means: 'A tank and how to fill it.', contains: { desk: { of: 'people/desk' }, tank: { of: 'tools/tank' }, procedure: { of: 'tools/filling' } } },
-  { form: 'definition/1', name: 'tools/unit with a procedure', means: 'A unit whose reactor trips.', contains: { desk: { of: 'people/desk' }, unit: { of: 'plant/unit', contains: { 'after-a-trip': { of: 'procedures/after-a-trip' } } } } },
+  { form: 'definition/1', name: 'tools/one unit', means: 'A unit whose reactor trips.', contains: { desk: { of: 'people/desk' }, unit: { of: 'plant/unit' } } },
 ]
 const data = await mkdtemp(join(tmpdir(), 'procedure-')), source = join(import.meta.dir, '../../..')
 afterAll(() => rm(data, { recursive: true, force: true }))
@@ -27,28 +27,33 @@ const more = new Map(own.map(one => [one.name, { ...one, name: `${one.name}#1` }
 const definitions = { ...onDisk, read: async (name: string) => more.get(name.split('#')[0]!) ?? await onDisk.read(name) }
 const code = { procedure, tank }
 
-test('after a trip: the procedure of the old plant is worked through to its end with the real plant', async () => {
-  const { act, at, pass, look } = await start(definitions, 'tools/unit with a procedure', 'try-1', '/desk', code), it = '/unit/after-a-trip'
-  expect(await look('/')).not.toHaveProperty('faults')
-  const step = async (): Promise<Data | undefined> => (await at(it)).step
-  await act('/unit/plant/manual-reactor-trip', 'press'); await pass(5)
-  expect(await act(it, 'begin')).toMatchObject({ done: true, told: expect.stringContaining('See that everything is steady') })
-  await pass(115)
-  expect(await at(`${it}/see-that-it-is-steady/steady/pressure`)).toMatchObject({ met: 'yes', reads: { is: expect.any(Number) } })
-  expect(await at(`${it}/see-that-it-is-steady/steady`)).toEqual({ met: 'yes' })
-  expect(await act(`${it}/see-that-it-is-steady`, 'confirm', { way: 'steady' })).toMatchObject({ done: true })
-  expect(await step()).toBe(`${it}/hold-it-hot`)
-  expect(await act(`${it}/hold-it-hot`, 'confirm', { way: 'held' })).toMatchObject({ done: false, because: 'engine', why: expect.stringContaining('not marked: Let the heaters') })
-  const lowest = async (): Promise<number> => (await at('/unit/steam'))['lowest-level'] as number
-  while (await lowest() < 45) await pass(20)
-  for (const loop of ['a', 'b', 'c', 'd']) expect(await act(`/unit/plant/aux-feedwater-valve-${loop}`, 'set position', { to: 0.3 })).toMatchObject({ done: true })
-  for (let i = 0; i < 60 && (await at(`${it}/hold-it-hot/held`)).met !== 'yes'; i++) await pass(20)
-  expect(await at(`${it}/hold-it-hot/held`)).toEqual({ met: 'yes' })
-  for (const line of [1, 2, 3]) expect(await act(`${it}/hold-it-hot`, 'mark', { line })).toMatchObject({ done: true })
-  expect(await act(`${it}/hold-it-hot`, 'confirm', { way: 'held' })).toMatchObject({ done: true })
-  expect(await act(`${it}/choose-how-it-goes-on`, 'confirm', { way: 'start-again' })).toMatchObject({ done: true, told: expect.stringContaining('at its end') })
+test('after a trip: the procedure of the old plant is worked through to its end with the real plant, by the limits of its source', async () => {
+  const { act, at, pass, look } = await start(definitions, 'tools/one unit', 'try-1', '/desk', code), it = '/unit/procedures/es-0-1'
+  expect(await act('/unit/procedures', 'take in', { name: 'es-0-1', of: 'procedures/plant/es-0-1' })).toMatchObject({ done: true })
+  await act('/unit/plant/manual-reactor-trip', 'press'); await pass(60)
+  expect(await act(it, 'begin')).toMatchObject({ done: true, told: expect.stringContaining('Check feed') })
+  await pass(5)
+  // Of the feed one of five is enough, and each says what it read.
+  expect(await at(`${it}/check-feed/feed-in-hand/checks-01`)).toEqual({ met: 'yes' })
+  expect(await at(`${it}/check-feed/feed-in-hand/checks-01/check-01`)).toMatchObject({ met: 'yes', reads: { is: expect.any(Number) } })
+  expect(await act(`${it}/check-feed`, 'confirm', { way: 'feed-in-hand' })).toMatchObject({ done: false, why: expect.stringContaining('not marked') })
+  const go = async (step: string, way: string) => {
+    for (const [i] of ((await look(`${it}/${step}`)).seen as unknown as { parameters: { does?: readonly string[] } }).parameters.does?.entries() ?? []) await act(`${it}/${step}`, 'mark', { line: i + 1 })
+    return act(`${it}/${step}`, 'confirm', { way })
+  }
+  expect(await go('check-feed', 'feed-in-hand')).toMatchObject({ done: true }); await pass(5)
+  expect(await go('check-steam-release', 'go-on')).toMatchObject({ done: true }); await pass(5)
+  expect(await go('check-faulted-sg', 'none')).toMatchObject({ done: true }); await pass(5)
+  // A way that is not so is taken only with a reason, and a way that no variable tells is judged by whoever confirms it.
+  expect(await go('check-reactor-coolant', 'not-in-hand')).toMatchObject({ done: false, why: expect.stringContaining('One of these') })
+  expect(await go('check-reactor-coolant', 'end-this-procedure')).toMatchObject({ done: true, told: expect.stringContaining('at its end') })
   expect(await at(it)).toMatchObject({ progress: 'at its end' })
-  expect(await at(`${it}/hold-it-hot`)).toMatchObject({ way: 'held', done: [1, 2, 3], open: [], why: '' })
+  // Its checks are met and its words ask for more: that stays with whoever confirms it.
+  const other = '/unit/procedures/e-1', way = `${other}/check-rcp-status/subcooling-margin-30-f`
+  await act('/unit/procedures', 'take in', { name: 'e-1', of: 'procedures/plant/e-1' })
+  expect(await act(other, 'begin', { at: 'no-such-step' })).toMatchObject({ done: false, why: expect.stringContaining('no step') })
+  await act(other, 'begin', { at: 'check-rcp-status' }); await pass(5)
+  expect([await at(`${way}/check-01`), await at(way)]).toMatchObject([{ met: 'yes' }, { met: 'not checked' }])
   expect(await look('/')).not.toHaveProperty('faults')
 }, 60_000)
 

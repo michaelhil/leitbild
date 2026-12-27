@@ -1,0 +1,157 @@
+{
+  "form": "definition/1",
+  "name": "procedures/plant/eca-1-1",
+  "of": "tools/procedure",
+  "means": "ECA-1.1 Loss of Emergency Coolant Recirculation, as a procedure of the plant of this site. Its limits are those of its source, whether the plant meets them or not.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "ECA-1.1 Loss of Emergency Coolant Recirculation" },
+    "applies": {
+      "means": "What it was written for, and what it is not for.",
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+    },
+    "source": {
+      "means": "Where its text comes from, and under what terms.",
+      "is": "Adapted from ECA-1.1 of pwr-ops by its contributors, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, https://github.com/samsinn-wikis/pwr-ops. Changed: brought into steps, ways and checks, limits written in the units of this site, names of real plants and of papers on them left out. This does not imply that they endorse it."
+    },
+    "about": { "means": "The plant it is for.", "is": "../plant" }
+  },
+  "contains": {
+    "verify-recirc-failure": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 1,
+        "label": "Verify recirc failure",
+        "does": [
+          "RWST level RWST-LVL at or below low-low setpoint AND cold-leg recirculation flow not established (LO-HEAD-FLOW low or zero); sump-strainer differential pressure SUMP-SCREEN-DP (high indicates blockage); RHR pump status RHR-PUMP-A / RHR-PUMP-B"
+        ],
+        "cautions": ["A momentary flow disturbance during transfer is NOT recirculation failure — confirm that the recirc path has been attempted AND failed"],
+        "reads": {
+          "list": [
+            { "label": "RWST-LVL: Refueling water storage tank level", "variable": "rwst.level", "unit": "%" },
+            { "label": "LO-HEAD-FLOW: Low-head SI / RHR header flow" },
+            { "label": "SUMP-SCREEN-DP: Containment sump strainer differential pressure" },
+            { "label": "RHR-PUMP-A: Residual heat removal pump A status", "variable": "rhr-pump-a.ordered-running" },
+            { "label": "RHR-PUMP-B: Residual heat removal pump B status", "variable": "rhr-pump-b.ordered-running" }
+          ]
+        }
+      },
+      "contains": {
+        "recirculation-failure-confirmed": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Recirculation failure confirmed", "because": "Extreme-conditions response engages", "to": "../attempt-restoration" }
+        },
+        "recirc-actually-established-transient-flow": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Recirc actually established (transient flow disturbance only)",
+            "because": "Return to normal recirculation procedure",
+            "goes on in": "ES-1.3 Source transfer and cold-leg recirculation — Current PWR model"
+          }
+        }
+      }
+    },
+    "attempt-restoration": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 2,
+        "label": "Attempt restoration",
+        "does": [
+          "Attempt alternate-suction recirculation — containment-spray pump CSPRAY-A / CSPRAY-B can serve as ECCS makeup via cross-tie if the spray-pump train is otherwise available",
+          "If sump strainer is the blockage cause, attempt strainer backflush (if procedure allows)",
+          "Align any remaining ECCS path (high-head SI from sump via piggyback if RHR train is partially recoverable)"
+        ],
+        "cautions": [
+          "Time: 5 minutes of failure confirmation — RWST depletion is the dominant clock",
+          "Cross-tie operations can defeat single-failure protection — coordinate with SS; train separation may be lost"
+        ],
+        "reads": {
+          "list": [
+            { "label": "CSPRAY-A: Containment spray pump A status", "variable": "containment-spray-pump-a.ordered-running" },
+            { "label": "CSPRAY-B: Containment spray pump B status", "variable": "containment-spray-pump-b.ordered-running" }
+          ]
+        }
+      },
+      "contains": {
+        "alternate-recirculation-path-established": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Alternate recirculation path established",
+            "because": "Return to normal cold-leg recirc procedure with the alternate path",
+            "goes on in": "ES-1.3 Source transfer and cold-leg recirculation — Current PWR model"
+          }
+        },
+        "all-restoration-attempts-failed": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "All restoration attempts failed",
+            "because": "No recirc available; fallback to direct core-cooling management",
+            "to": "../core-cooling-fallback"
+          }
+        }
+      }
+    },
+    "core-cooling-fallback": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 3,
+        "label": "Core cooling fallback",
+        "does": [
+          "Maximize remaining core-cooling resources — any working SI pump injecting from any source; isolate non-essential flow paths to conserve RWST",
+          "Manage RCS pressure PT-455 — lower pressure widens the SI injection window from accumulators and low-head pumps; balance against subcooling margin",
+          "Prepare for transition to SAMG-territory if RWST depletes without recirc — coordinate with SS/EC for EAL escalation"
+        ],
+        "cautions": [
+          "This step is a holding pattern — no good answers exist when recirc fails; the goal is to maintain cooling until either recirc is restored OR SAMG entry is required"
+        ],
+        "reads": { "list": [{ "label": "PT-455: Pressurizer pressure (wide range)", "variable": "pressurizer.pressure", "unit": "MPa" }] }
+      },
+      "contains": {
+        "adequate-cooling-maintained-subcooling-vessel": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Adequate cooling maintained (subcooling, vessel level, CETs all stable)",
+            "because": "Holding pattern; continue monitoring for recirc-restoration opportunity",
+            "to": "../monitor-recovery"
+          }
+        },
+        "cooling-inadequate": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Cooling inadequate",
+            "because": "Inadequate-core-cooling response — the final EOP path before SAMG",
+            "goes on in": "FR-C.1 Response to Inadequate Core Cooling"
+          }
+        }
+      }
+    },
+    "monitor-recovery": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 4,
+        "label": "Monitor recovery",
+        "does": ["Ongoing recirculation-restoration efforts; RWST level; ECCS flow status"],
+        "cautions": ["Time: Re-evaluate every 15 minutes"]
+      },
+      "contains": {
+        "recirculation-path-restored-by-any-means": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Recirculation path restored by any means",
+            "because": "Resume normal recirculation",
+            "goes on in": "ES-1.3 Source transfer and cold-leg recirculation — Current PWR model"
+          }
+        },
+        "recirc-not-restored": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 2, "label": "Recirc not restored", "because": "Continue holding pattern", "to": "../monitor-recovery" }
+        }
+      }
+    }
+  }
+}

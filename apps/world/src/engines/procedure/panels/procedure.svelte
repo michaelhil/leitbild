@@ -2,41 +2,68 @@
   import type { Data } from '@leitbild/scenario'
   import type { Held } from '../../../views/held.ts'
   import type { PanelGiven } from '../../../views/panel.ts'
-  import { namesFrom } from '../../../views/scenario/shown.ts'
+  import { inside as within, namesFrom, offersOf, takenInAt } from '../../../views/scenario/shown.ts'
   import { inWords, timeInWords } from '../../../views/visuals.ts'
 
   /** A procedure: the step it is in with its lines to mark, the ways on with what each checks now, and the steps that are over. */
-  const { held, follows, all, date, may, request }: PanelGiven = $props()
+  const { held, follows, all, definitions, date, may, request }: PanelGiven = $props()
   const MET: Readonly<Record<string, string>> = { yes: 'met', 'not yet': 'met, not for long enough', no: 'not met', unknown: 'not known', 'not checked': 'yours to judge' }
   const last = (name: string): string => name.slice(name.lastIndexOf('/') + 1)
   const said = (one: Held, name: string): string => String(one.parameters?.[name] ?? '')
-  const inside = (one: Held): readonly Held[] => one.contains.flatMap(name => all.get(name) ?? []).sort((a, b) => Number(a.parameters?.number ?? 0) - Number(b.parameters?.number ?? 0) || (a.name < b.name ? -1 : 1))
+  const inside = (one: Held): readonly Held[] => [...within(one, all)].sort((a, b) => Number(a.parameters?.number ?? 0) - Number(b.parameters?.number ?? 0) || (a.name < b.name ? -1 : 1))
   const readOf = (check: Held): string => inWords((check.variables?.reads as { readonly is?: Data } | null | undefined)?.is, said(check, 'unit') || undefined)
 
   const steps = $derived(inside(held)), now = $derived(all.get(namesFrom(held, follows.step)[0] ?? '')), lines = $derived((now?.parameters?.does ?? []) as readonly string[])
   const done = $derived((now?.variables?.done ?? []) as readonly number[]), ways = $derived(now === undefined ? [] : inside(now))
-  let why = $state('')
+  const otherwise = $derived((now?.parameters?.otherwise ?? []) as readonly string[]), always = $derived((follows.always ?? []) as readonly string[])
+  type Look = { readonly label: string; readonly variable?: string; readonly unit?: string }
+  const looks = $derived(((now?.parameters?.reads as { readonly list?: readonly Look[] } | undefined)?.list ?? [])), about = $derived(namesFrom(held, follows.about)[0])
+  const seen = ({ variable, unit }: Look): string => {
+    if (variable === undefined) return 'read nowhere here'
+    const dot = variable.lastIndexOf('.')
+    return inWords(all.get(`${about}/${variable.slice(0, dot)}`)?.variables?.[variable.slice(dot + 1)], unit)
+  }
+  /** Where it goes on: the shelf it stands in may offer that one, and the step to begin at stands behind its label. */
+  const shelf = $derived(takenInAt(held, all)), offers = $derived(offersOf(shelf, definitions))
+  const next = $derived.by(() => { const [label, at] = String(follows['goes on in'] ?? '').split(', at the step '); const offer = offers.find(one => one.label === label); return offer === undefined ? undefined : { ...offer, at } })
+  const goOn = async (): Promise<void> => {
+    if (shelf === undefined || next === undefined) return
+    const name = last(next.of), there = `${shelf.name}/${name}`
+    if (!all.has(there)) { const answer = await request(shelf.name, 'take in', { name, of: next.of }); if (!answer.done) return }
+    if (all.get(there)?.variables?.progress !== 'under way') await request(there, 'begin', next.at === undefined ? {} : { at: next.at })
+  }
+  let why = $state(''), first = $state('')
   const confirm = async (step: string, way?: string): Promise<void> => {
     const answer = await request(step, 'confirm', { ...(way === undefined ? {} : { way }), ...(why.trim() === '' ? {} : { why }) })
     if (answer.done) why = ''
   }
 </script>
 
-<h2>{follows.label}</h2>
+{#snippet checked(check: Held, deep: number)}
+  <tr><th scope="row" style:padding-left={`${deep * 12}px`}>{said(check, 'label')}</th><td>{check.contains.length > 0 ? '' : readOf(check)}</td><td>{MET[String(check.variables?.met)]}</td></tr>
+  {#each inside(check) as one (one.name)}{@render checked(one, deep + 1)}{/each}
+{/snippet}
+
+<header><h2>{follows.label}</h2>{#if may(held.name, 'take out')}<button type="button" onclick={() => request(held.name, 'take out')}>Close</button>{/if}</header>
 {#if now === undefined}
   <p>{follows.progress === 'at its end' ? `It is at its end.${follows['goes on in'] ? ` Go on in: ${String(follows['goes on in'])}.` : ''}` : follows.progress === 'stopped' ? `It was stopped. ${String(follows.why ?? '')}` : follows.applies}</p>
-  {#if may(held.name, 'begin')}<div><button type="button" onclick={() => request(held.name, 'begin')}>{follows.progress === 'not begun' ? 'Begin' : 'Begin again'}</button></div>{/if}
+  {#if follows.progress === 'at its end' && next !== undefined && shelf !== undefined && may(shelf.name, 'take in')}<div><button type="button" onclick={goOn}>Go on in {next.label}</button></div>{/if}
+  {#if may(held.name, 'begin')}<div><button type="button" onclick={() => request(held.name, 'begin', first === '' ? {} : { at: first })}>{follows.progress === 'not begun' ? 'Begin' : 'Begin again'}</button>
+    <label>at <select bind:value={first}><option value="">the first step</option>{#each steps.slice(1) as step (step.name)}<option value={last(step.name)}>{said(step, 'label')}</option>{/each}</select></label></div>{/if}
 {:else}
   <h3>Step {steps.findIndex(step => step.name === now.name) + 1} of {steps.length}: {said(now, 'label')}</h3>
   {#each (now.parameters?.cautions ?? []) as readonly string[] as caution (caution)}<p class="caution">{caution}</p>{/each}
   {#if lines.length > 0}
     <ol>{#each lines as line, i (i)}<li><label><input type="checkbox" checked={done.includes(i + 1)} disabled={!may(now.name, 'mark')} onchange={event => request(now.name, 'mark', { line: i + 1, done: event.currentTarget.checked })} /> {line}</label></li>{/each}</ol>
   {/if}
+  {#if otherwise.length > 0}<details><summary>If something is not so</summary><ul>{#each otherwise as line, i (i)}<li>{line}</li>{/each}</ul></details>{/if}
+  {#if looks.length > 0}<table><tbody>{#each looks as look, i (i)}<tr><th scope="row">{look.label}</th><td>{seen(look)}</td></tr>{/each}</tbody></table>{/if}
   {#each ways as way (way.name)}
     <section aria-label={said(way, 'label')}>
       <strong>{said(way, 'label')}</strong> <span class="quiet">{MET[String(way.variables?.met)]}</span>
       {#if said(way, 'because')}<p class="quiet">{said(way, 'because')}</p>{/if}
-      {#if way.contains.length > 0}<table><tbody>{#each inside(way) as check (check.name)}<tr><th scope="row">{said(check, 'label')}</th><td>{readOf(check)}</td><td>{MET[String(check.variables?.met)]}</td></tr>{/each}</tbody></table>{/if}
+      {#if way.contains.length > 0}<table><tbody>{#each inside(way) as check (check.name)}{@render checked(check, 0)}{/each}</tbody></table>{/if}
+      {#each (way.parameters?.['to judge'] ?? []) as readonly string[] as line, i (i)}<p>Yours to judge: {line}</p>{/each}
       {#if may(now.name, 'confirm')}<div><button type="button" onclick={() => confirm(now.name, last(way.name))}>Confirm and go this way</button></div>{/if}
     </section>
   {/each}
@@ -45,12 +72,14 @@
     {#if ways.length === 0}<div><button type="button" onclick={() => confirm(now.name)}>Confirm</button></div>{/if}
   {/if}
 {/if}
+{#if always.length > 0 && now !== undefined}<details><summary>In every step</summary><ul>{#each always as line, i (i)}<li>{line}</li>{/each}</ul></details>{/if}
 {#if steps.some(step => typeof step.variables?.['over at'] === 'number')}
   <ul class="quiet">{#each steps as step (step.name)}{#if typeof step.variables?.['over at'] === 'number'}<li>{timeInWords(step.variables['over at'], date)} {said(step, 'label')}{step.variables.why ? `: ${String(step.variables.why)}` : ''}</li>{/if}{/each}</ul>
 {/if}
 {#if follows.source}<p class="quiet">{follows.source}</p>{/if}
 
 <style>
+  header { display: flex; gap: 12px; align-items: center; justify-content: space-between; } select { max-width: 100%; }
   h2 { font-size: 16px; } h3 { font-size: 14px; margin: 0; } p { margin: 0; overflow-wrap: anywhere; } ol, ul { margin: 0; padding-left: 20px; }
   .caution { font-weight: 700; } section { display: grid; gap: 4px; padding: 6px 0; border-top: 1px solid currentColor; }
   table { border-collapse: collapse; font-variant-numeric: tabular-nums; } th, td { padding: 2px 8px 2px 0; text-align: left; font-weight: 400; vertical-align: top; }

@@ -1,0 +1,1715 @@
+{
+  "form": "definition/1",
+  "name": "procedures/plant/es-1-3",
+  "of": "tools/procedure",
+  "means": "ES-1.3 Source transfer and cold-leg recirculation — Current PWR model, as a procedure of the plant of this site. Its limits are those of its source, whether the plant meets them or not.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "ES-1.3 Source transfer and cold-leg recirculation — Current PWR model" },
+    "applies": {
+      "means": "What it was written for, and what it is not for.",
+      "is": "Written for the fictional plant of this site, to study and to practise. No licensed operator has reviewed it, and it is for no real plant."
+    },
+    "source": {
+      "means": "Where its text comes from, and under what terms.",
+      "is": "Adapted from ES-1.3 of pwr-ops by its contributors, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, https://github.com/samsinn-wikis/pwr-ops. Changed: brought into steps, ways and checks, limits written in the units of this site, names of real plants and of papers on them left out, and written anew for the plant of this site. This does not imply that they endorse it."
+    },
+    "about": { "means": "The plant it is for.", "is": "../plant" }
+  },
+  "contains": {
+    "verify-transfer-conditions": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 1,
+        "label": "Check the requested objective and finite sources",
+        "does": [
+          "Reactor trip breakers A and B TRIP-BKR-A-POS TRIP-BKR-B-POS — OPEN.",
+          "Rods on bottom ROD-BOTTOM — ON.",
+          "Power range NIS-PR-AVG — below 5%.",
+          "RWST and containment sump — each above 0 kg.",
+          "Ultimate heat sink and both component-cooling tanks — contain water."
+        ],
+        "cautions": ["Inventory alone does not establish strainer performance or pump suction adequacy."],
+        "otherwise": [
+          "Retain useful cooling. Record which shutdown indication or water source failed the check.",
+          "Where it is not known: Remain at this step. Obtain current shutdown or source inventory indications."
+        ],
+        "reads": {
+          "list": [
+            { "label": "TRIP-BKR-A-POS: Reactor trip breaker A position feedback, closed while true", "variable": "reactor-trip-breaker-a.closed" },
+            { "label": "TRIP-BKR-B-POS: Reactor trip breaker B position feedback, closed while true", "variable": "reactor-trip-breaker-b.closed" },
+            {
+              "label": "ROD-BOTTOM: Rod bottom indication: every rod at or below the rod bottom bistable, 20 steps withdrawn",
+              "variable": "core.rods-on-bottom"
+            },
+            {
+              "label": "NIS-PR-AVG: Power-range nuclear instrumentation average, neutron flux in percent of rated thermal power over its 0 to 120 % span",
+              "variable": "core.power-range",
+              "unit": "%"
+            }
+          ]
+        }
+      },
+      "contains": {
+        "shutdown-and-water-sources-verified": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Shutdown and water sources verified", "to": "../establish-receiving-circuits" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Reactor trip breaker A position feedback, closed while true: no", "variable": "closed", "is true": false },
+              "connected": ["../../../../plant/reactor-trip-breaker-a"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Reactor trip breaker B position feedback, closed while true: no", "variable": "closed", "is true": false },
+              "connected": ["../../../../plant/reactor-trip-breaker-b"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Rod bottom indication: every rod at or below the rod bottom bistable, 20 steps withdrawn: yes",
+                "variable": "rods-on-bottom",
+                "is true": true
+              },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-04": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Power-range nuclear instrumentation average, neutron flux in percent of rated thermal power over its 0 to 120 % span: below 5 %",
+                "variable": "power-range",
+                "unit": "%",
+                "below": 5
+              },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-05": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Containment sump inventory: above 0 kg", "variable": "sump-inventory", "unit": "kg", "above": 0 },
+              "connected": ["../../../../plant/containment"]
+            },
+            "check-06": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Tank inventory: above 0 kg", "variable": "inventory", "unit": "kg", "above": 0 },
+              "connected": ["../../../../plant/ultimate-heat-sink"]
+            },
+            "check-07": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Tank inventory: above 0 kg", "variable": "inventory", "unit": "kg", "above": 0 },
+              "connected": ["../../../../plant/rwst"]
+            },
+            "check-08": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Tank inventory: above 0 kg", "variable": "inventory", "unit": "kg", "above": 0 },
+              "connected": ["../../../../plant/component-cooling-tank-a"]
+            },
+            "check-09": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Tank inventory: above 0 kg", "variable": "inventory", "unit": "kg", "above": 0 },
+              "connected": ["../../../../plant/component-cooling-tank-b"]
+            }
+          }
+        },
+        "required-shutdown-or-source-condition-failed": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Required shutdown or source condition failed",
+            "to": "../handover",
+            "to judge": [
+              "A person judges the failed response after actual source, power, valve, pump, flow and cooling review, and directs the next remedy. An unmet objective during equipment travel alone is not irreversible failure. Retain useful cooling; do not silently accept a reduced objective."
+            ]
+          }
+        },
+        "evidence-unresolved": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 3,
+            "label": "Evidence unresolved",
+            "to": "../verify-transfer-conditions",
+            "to judge": [
+              "Required current evidence is unavailable or contradictory. Request input and resolve it; do not substitute a demand, old accepted proof or working half from another train."
+            ]
+          }
+        }
+      }
+    },
+    "establish-receiving-circuits": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 2,
+        "label": "Establish both receiving-water trains",
+        "does": [
+          "If service-water flow is absent, start available pumps.",
+          "If component-cooling flow is absent, start available pumps.",
+          "Service-water and component-cooling pumps on both trains — RUNNING.",
+          "Both RHR heat exchangers — positive cold-side flow.",
+          "Both component-cooling heat exchangers — positive flow on both sides.",
+          "Recheck shutdown, sump inventory and receiving-water inventories (Step 1)."
+        ],
+        "otherwise": [
+          "Check water sources, power, feeders and pump response.",
+          "Retain useful cooling. Record any train without circulation.",
+          "Where it is not known: Obtain current pump running and exchanger flow indications before proceeding."
+        ],
+        "reads": {
+          "list": [
+            { "label": "SW-PUMP-A: SW pump A run command; its feeder must also be energized", "variable": "service-water-pump-a.ordered-running" },
+            { "label": "SW-PUMP-B: SW pump B run command; its feeder must also be energized", "variable": "service-water-pump-b.ordered-running" },
+            { "label": "CCW-PUMP-A: CCW pump A run command; its feeder must also be energized", "variable": "component-cooling-water-pump-a.ordered-running" },
+            { "label": "CCW-PUMP-B: CCW pump B run command; its feeder must also be energized", "variable": "component-cooling-water-pump-b.ordered-running" },
+            { "label": "CCW-A-FLOW: CCW pump A delivered hydraulic flow", "variable": "component-cooling-water-pump-a.flow", "unit": "kg/s" },
+            { "label": "CCW-B-FLOW: CCW pump B delivered hydraulic flow", "variable": "component-cooling-water-pump-b.flow", "unit": "kg/s" },
+            { "label": "SW-A-FLOW: SW pump A delivered hydraulic flow", "variable": "service-water-pump-a.flow", "unit": "kg/s" },
+            { "label": "SW-B-FLOW: SW pump B delivered hydraulic flow", "variable": "service-water-pump-b.flow", "unit": "kg/s" }
+          ]
+        }
+      },
+      "contains": {
+        "both-complete-receiving-water-trains-established": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Both complete receiving-water trains established", "to": "../establish-sump-supply" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Reactor trip breaker A position feedback, closed while true: no", "variable": "closed", "is true": false },
+              "connected": ["../../../../plant/reactor-trip-breaker-a"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Reactor trip breaker B position feedback, closed while true: no", "variable": "closed", "is true": false },
+              "connected": ["../../../../plant/reactor-trip-breaker-b"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Rod bottom indication: every rod at or below the rod bottom bistable, 20 steps withdrawn: yes",
+                "variable": "rods-on-bottom",
+                "is true": true
+              },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-04": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Power-range nuclear instrumentation average, neutron flux in percent of rated thermal power over its 0 to 120 % span: below 5 %",
+                "variable": "power-range",
+                "unit": "%",
+                "below": 5
+              },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-05": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Containment sump inventory: above 0 kg", "variable": "sump-inventory", "unit": "kg", "above": 0 },
+              "connected": ["../../../../plant/containment"]
+            },
+            "check-06": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Tank inventory: above 0 kg", "variable": "inventory", "unit": "kg", "above": 0 },
+              "connected": ["../../../../plant/ultimate-heat-sink"]
+            },
+            "check-07": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Tank inventory: above 0 kg", "variable": "inventory", "unit": "kg", "above": 0 },
+              "connected": ["../../../../plant/component-cooling-tank-a"]
+            },
+            "check-08": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "CCW pump A actual running feedback: yes", "variable": "running", "is true": true },
+              "connected": ["../../../../plant/component-cooling-water-pump-a"]
+            },
+            "check-09": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SW pump A actual running feedback: yes", "variable": "running", "is true": true },
+              "connected": ["../../../../plant/service-water-pump-a"]
+            },
+            "check-10": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR heat exchanger A actual cold-side flow: above 0 kg/s", "variable": "cold-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/rhr-heat-exchanger-a"]
+            },
+            "check-11": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Component Cooling heat exchanger A actual hot-side flow: above 0 kg/s", "variable": "hot-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/component-cooling-heat-exchanger-a"]
+            },
+            "check-12": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Component Cooling heat exchanger A actual cold-side flow: above 0 kg/s", "variable": "cold-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/component-cooling-heat-exchanger-a"]
+            },
+            "check-13": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Tank inventory: above 0 kg", "variable": "inventory", "unit": "kg", "above": 0 },
+              "connected": ["../../../../plant/component-cooling-tank-b"]
+            },
+            "check-14": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "CCW pump B actual running feedback: yes", "variable": "running", "is true": true },
+              "connected": ["../../../../plant/component-cooling-water-pump-b"]
+            },
+            "check-15": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SW pump B actual running feedback: yes", "variable": "running", "is true": true },
+              "connected": ["../../../../plant/service-water-pump-b"]
+            },
+            "check-16": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR heat exchanger B actual cold-side flow: above 0 kg/s", "variable": "cold-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/rhr-heat-exchanger-b"]
+            },
+            "check-17": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Component Cooling heat exchanger B actual hot-side flow: above 0 kg/s", "variable": "hot-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/component-cooling-heat-exchanger-b"]
+            },
+            "check-18": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Component Cooling heat exchanger B actual cold-side flow: above 0 kg/s", "variable": "cold-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/component-cooling-heat-exchanger-b"]
+            }
+          }
+        },
+        "two-train-receiving-path-not-established": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Two-train receiving path not established",
+            "to": "../handover",
+            "to judge": [
+              "A person judges the failed response after actual source, power, valve, pump, flow and cooling review, and directs the next remedy. An unmet objective during equipment travel alone is not irreversible failure. Retain useful cooling; do not silently accept a reduced objective."
+            ]
+          }
+        },
+        "evidence-unresolved": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 3,
+            "label": "Evidence unresolved",
+            "to": "../establish-receiving-circuits",
+            "to judge": [
+              "Required current evidence is unavailable or contradictory. Request input and resolve it; do not substitute a demand, old accepted proof or working half from another train."
+            ]
+          }
+        }
+      }
+    },
+    "establish-sump-supply": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 3,
+        "label": "Establish sump supply before isolating low-head RWST suction",
+        "does": [
+          "Fully open both low-head injection valves.",
+          "Start the available RHR pumps.",
+          "Fully open both sump suction valves.",
+          "If pressure prevents direct injection, open that train's piggyback valve SI-PIGGYBACK-A or.",
+          "If the piggyback path requires its safety injection pump, start it SI-PUMP-A or SI-PUMP-B when available.",
+          "Both sump suction valves RHR-SUMP-A-POS RHR-SUMP-B-POS — FULLY OPEN.",
+          "Both low-head RWST suction valves RHR-RWST-A-POS RHR-RWST-B-POS — FULLY OPEN.",
+          "Both sump suction branches RHR-SUMP-A-FLOW RHR-SUMP-B-FLOW — positive flow.",
+          "Both RHR pumps — RUNNING.",
+          "Both RHR heat exchangers — positive hot-side flow.",
+          "On each train, verify direct cold-leg flow or use the piggyback checks below.",
+          "For piggyback, verify positive flow to the same train's running safety injection pump.",
+          "For piggyback, verify flow from the common safety injection header to the cold legs.",
+          "Recheck both receiving-water trains (Step 2).",
+          "Verify positive heat transfer at all four heat exchangers."
+        ],
+        "cautions": [
+          "Keep both low-head RWST suction valves RHR-RWST-A RHR-RWST-B open until both trains have sump supply and delivery.",
+          "Keep the corresponding high-head RWST suction valve open during early piggyback alignment."
+        ],
+        "otherwise": [
+          "Check valve positions, source flow and pump response.",
+          "Check cooling support and receiver pressure.",
+          "Keep RWST suction available. Record which trains have sump flow and delivery.",
+          "Where it is not known: Keep RWST suction available. Obtain current valve position and flow indications before proceeding."
+        ],
+        "reads": {
+          "list": [
+            { "label": "RHR-RWST-A: RHR A RWST Suction Isolation Valve position demand", "variable": "rhr-rwst-suction-valve-a.position", "unit": "1" },
+            { "label": "RHR-RWST-B: RHR B RWST Suction Isolation Valve position demand", "variable": "rhr-rwst-suction-valve-b.position", "unit": "1" },
+            { "label": "RHR-INJ-A: RHR A Cold-Leg Injection Isolation Valve position demand", "variable": "rhr-injection-valve-a.position", "unit": "1" },
+            { "label": "RHR-INJ-B: RHR B Cold-Leg Injection Isolation Valve position demand", "variable": "rhr-injection-valve-b.position", "unit": "1" },
+            { "label": "RHR-PUMP-A: Residual heat removal pump A run command", "variable": "rhr-pump-a.ordered-running" },
+            { "label": "RHR-PUMP-B: Residual heat removal pump B run command", "variable": "rhr-pump-b.ordered-running" },
+            { "label": "RHR-SUMP-A: RHR A Sump Suction Isolation Valve position demand", "variable": "rhr-sump-suction-valve-a.position", "unit": "1" },
+            { "label": "RHR-SUMP-B: RHR B Sump Suction Isolation Valve position demand", "variable": "rhr-sump-suction-valve-b.position", "unit": "1" },
+            { "label": "SI-PIGGYBACK-A: High-Head SI A RHR Suction Isolation Valve position demand", "variable": "si-piggyback-valve-a.position", "unit": "1" },
+            { "label": "SI-PIGGYBACK-B: High-Head SI B RHR Suction Isolation Valve position demand", "variable": "si-piggyback-valve-b.position", "unit": "1" },
+            { "label": "SI-PUMP-A: High-head safety injection pump A run command", "variable": "safety-injection-pump-a.ordered-running" },
+            { "label": "SI-PUMP-B: High-head safety injection pump B run command", "variable": "safety-injection-pump-b.ordered-running" },
+            { "label": "SI-RWST-A: High-Head SI A RWST Suction Isolation Valve position demand", "variable": "si-rwst-suction-valve-a.position", "unit": "1" },
+            { "label": "SI-RWST-B: High-Head SI B RWST Suction Isolation Valve position demand", "variable": "si-rwst-suction-valve-b.position", "unit": "1" },
+            {
+              "label": "RHR-SUMP-A-POS: RHR A Sump Suction Isolation Valve achieved position",
+              "variable": "rhr-sump-suction-valve-a.effective-position",
+              "unit": "1"
+            },
+            {
+              "label": "RHR-SUMP-B-POS: RHR B Sump Suction Isolation Valve achieved position",
+              "variable": "rhr-sump-suction-valve-b.effective-position",
+              "unit": "1"
+            },
+            {
+              "label": "RHR-RWST-A-POS: RHR A RWST Suction Isolation Valve achieved position",
+              "variable": "rhr-rwst-suction-valve-a.effective-position",
+              "unit": "1"
+            },
+            {
+              "label": "RHR-RWST-B-POS: RHR B RWST Suction Isolation Valve achieved position",
+              "variable": "rhr-rwst-suction-valve-b.effective-position",
+              "unit": "1"
+            },
+            { "label": "RHR-SUMP-A-FLOW: RHR A sump iso to RHR A suction actual flow", "variable": "rhr-sump-suction-valve-a.capacity-limited-flow" },
+            { "label": "RHR-SUMP-B-FLOW: RHR B sump iso to RHR B suction actual flow", "variable": "rhr-sump-suction-valve-b.capacity-limited-flow" }
+          ]
+        }
+      },
+      "contains": {
+        "both-sump-fed-rhr-supplies-established": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Both sump-fed RHR supplies established before RWST isolation",
+            "to": "../isolate-low-head-rwst",
+            "to judge": [
+              "RHR A injection iso to Cold leg A actual flow: above 0; or High-Head SI A RHR Suction Isolation Valve achieved position: 1; SI A RHR iso to SI A suction actual flow: above 0; High-head safety injection pump A run feedback: yes; Flow: above 0 kg/s; Safety injection pump A discharge flow: above 0; High-Head SI A RWST Suction Isolation Valve achieved position: 1; Safety injection to cold leg A flow: above 0; or Safety injection to cold leg B flow: above 0; or Safety injection to cold leg C flow: above 0; or Safety injection to cold leg D flow: above 0",
+              "RHR B injection iso to Cold leg B actual flow: above 0; or High-Head SI B RHR Suction Isolation Valve achieved position: 1; SI B RHR iso to SI B suction actual flow: above 0; High-head safety injection pump B run feedback: yes; Flow: above 0 kg/s; Safety injection pump B discharge flow: above 0; High-Head SI B RWST Suction Isolation Valve achieved position: 1; Safety injection to cold leg A flow: above 0; or Safety injection to cold leg B flow: above 0; or Safety injection to cold leg C flow: above 0; or Safety injection to cold leg D flow: above 0"
+            ]
+          },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Reactor trip breaker A position feedback, closed while true: no", "variable": "closed", "is true": false },
+              "connected": ["../../../../plant/reactor-trip-breaker-a"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Reactor trip breaker B position feedback, closed while true: no", "variable": "closed", "is true": false },
+              "connected": ["../../../../plant/reactor-trip-breaker-b"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Rod bottom indication: every rod at or below the rod bottom bistable, 20 steps withdrawn: yes",
+                "variable": "rods-on-bottom",
+                "is true": true
+              },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-04": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Power-range nuclear instrumentation average, neutron flux in percent of rated thermal power over its 0 to 120 % span: below 5 %",
+                "variable": "power-range",
+                "unit": "%",
+                "below": 5
+              },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-05": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Containment sump inventory: above 0 kg", "variable": "sump-inventory", "unit": "kg", "above": 0 },
+              "connected": ["../../../../plant/containment"]
+            },
+            "check-06": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Tank inventory: above 0 kg", "variable": "inventory", "unit": "kg", "above": 0 },
+              "connected": ["../../../../plant/ultimate-heat-sink"]
+            },
+            "check-07": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Tank inventory: above 0 kg", "variable": "inventory", "unit": "kg", "above": 0 },
+              "connected": ["../../../../plant/component-cooling-tank-a"]
+            },
+            "check-08": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "CCW pump A actual running feedback: yes", "variable": "running", "is true": true },
+              "connected": ["../../../../plant/component-cooling-water-pump-a"]
+            },
+            "check-09": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SW pump A actual running feedback: yes", "variable": "running", "is true": true },
+              "connected": ["../../../../plant/service-water-pump-a"]
+            },
+            "check-10": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR heat exchanger A actual cold-side flow: above 0 kg/s", "variable": "cold-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/rhr-heat-exchanger-a"]
+            },
+            "check-11": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Component Cooling heat exchanger A actual hot-side flow: above 0 kg/s", "variable": "hot-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/component-cooling-heat-exchanger-a"]
+            },
+            "check-12": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Component Cooling heat exchanger A actual cold-side flow: above 0 kg/s", "variable": "cold-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/component-cooling-heat-exchanger-a"]
+            },
+            "check-13": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR A Sump Suction Isolation Valve achieved position: 1", "variable": "effective-position", "unit": "1", "at least": 1, "at most": 1 },
+              "connected": ["../../../../plant/rhr-sump-suction-valve-a"]
+            },
+            "check-14": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "RHR A Cold-Leg Injection Isolation Valve achieved position: 1",
+                "variable": "effective-position",
+                "unit": "1",
+                "at least": 1,
+                "at most": 1
+              },
+              "connected": ["../../../../plant/rhr-injection-valve-a"]
+            },
+            "check-15": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR A sump iso to RHR A suction actual flow: above 0", "variable": "capacity-limited-flow", "above": 0 },
+              "connected": ["../../../../plant/rhr-sump-suction-valve-a"]
+            },
+            "check-16": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Residual heat removal pump A run feedback: yes", "variable": "running", "is true": true },
+              "connected": ["../../../../plant/rhr-pump-a"]
+            },
+            "check-17": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR heat exchanger A actual hot-side flow: above 0 kg/s", "variable": "hot-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/rhr-heat-exchanger-a"]
+            },
+            "check-18": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR heat exchanger A actual hot-to-cold heat transfer: above 0 MW", "variable": "heat-transfer", "unit": "MW", "above": 0 },
+              "connected": ["../../../../plant/rhr-heat-exchanger-a"]
+            },
+            "check-19": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Component Cooling heat exchanger A actual hot-to-cold heat transfer: above 0 MW",
+                "variable": "heat-transfer",
+                "unit": "MW",
+                "above": 0
+              },
+              "connected": ["../../../../plant/component-cooling-heat-exchanger-a"]
+            },
+            "check-20": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR A RWST Suction Isolation Valve achieved position: 1", "variable": "effective-position", "unit": "1", "at least": 1, "at most": 1 },
+              "connected": ["../../../../plant/rhr-rwst-suction-valve-a"]
+            },
+            "check-21": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Tank inventory: above 0 kg", "variable": "inventory", "unit": "kg", "above": 0 },
+              "connected": ["../../../../plant/component-cooling-tank-b"]
+            },
+            "check-22": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "CCW pump B actual running feedback: yes", "variable": "running", "is true": true },
+              "connected": ["../../../../plant/component-cooling-water-pump-b"]
+            },
+            "check-23": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SW pump B actual running feedback: yes", "variable": "running", "is true": true },
+              "connected": ["../../../../plant/service-water-pump-b"]
+            },
+            "check-24": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR heat exchanger B actual cold-side flow: above 0 kg/s", "variable": "cold-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/rhr-heat-exchanger-b"]
+            },
+            "check-25": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Component Cooling heat exchanger B actual hot-side flow: above 0 kg/s", "variable": "hot-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/component-cooling-heat-exchanger-b"]
+            },
+            "check-26": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Component Cooling heat exchanger B actual cold-side flow: above 0 kg/s", "variable": "cold-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/component-cooling-heat-exchanger-b"]
+            },
+            "check-27": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR B Sump Suction Isolation Valve achieved position: 1", "variable": "effective-position", "unit": "1", "at least": 1, "at most": 1 },
+              "connected": ["../../../../plant/rhr-sump-suction-valve-b"]
+            },
+            "check-28": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "RHR B Cold-Leg Injection Isolation Valve achieved position: 1",
+                "variable": "effective-position",
+                "unit": "1",
+                "at least": 1,
+                "at most": 1
+              },
+              "connected": ["../../../../plant/rhr-injection-valve-b"]
+            },
+            "check-29": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR B sump iso to RHR B suction actual flow: above 0", "variable": "capacity-limited-flow", "above": 0 },
+              "connected": ["../../../../plant/rhr-sump-suction-valve-b"]
+            },
+            "check-30": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Residual heat removal pump B run feedback: yes", "variable": "running", "is true": true },
+              "connected": ["../../../../plant/rhr-pump-b"]
+            },
+            "check-31": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR heat exchanger B actual hot-side flow: above 0 kg/s", "variable": "hot-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/rhr-heat-exchanger-b"]
+            },
+            "check-32": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR heat exchanger B actual hot-to-cold heat transfer: above 0 MW", "variable": "heat-transfer", "unit": "MW", "above": 0 },
+              "connected": ["../../../../plant/rhr-heat-exchanger-b"]
+            },
+            "check-33": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Component Cooling heat exchanger B actual hot-to-cold heat transfer: above 0 MW",
+                "variable": "heat-transfer",
+                "unit": "MW",
+                "above": 0
+              },
+              "connected": ["../../../../plant/component-cooling-heat-exchanger-b"]
+            },
+            "check-34": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR B RWST Suction Isolation Valve achieved position: 1", "variable": "effective-position", "unit": "1", "at least": 1, "at most": 1 },
+              "connected": ["../../../../plant/rhr-rwst-suction-valve-b"]
+            }
+          }
+        },
+        "two-train-sump-supply-or-pressure": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Two-train sump supply or pressure-available delivery not established",
+            "to": "../handover",
+            "to judge": [
+              "A person judges the failed response after actual source, power, valve, pump, flow and cooling review, and directs the next remedy. An unmet objective during equipment travel alone is not irreversible failure. Retain useful cooling; do not silently accept a reduced objective."
+            ]
+          }
+        },
+        "evidence-unresolved": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 3,
+            "label": "Evidence unresolved",
+            "to": "../establish-sump-supply",
+            "to judge": [
+              "Required current evidence is unavailable or contradictory. Request input and resolve it; do not substitute a demand, old accepted proof or working half from another train."
+            ]
+          }
+        }
+      }
+    },
+    "isolate-low-head-rwst": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 4,
+        "label": "Isolate the two low-head RWST source branches",
+        "does": [
+          "Before closing either valve, recheck measured sump supply and delivery on both trains (Step 3).",
+          "When both trains pass, close low-head RWST suction valves.",
+          "Both valves RHR-RWST-A-POS RHR-RWST-B-POS — FULLY CLOSED.",
+          "Both low-head RWST suction branches RHR-RWST-A-FLOW RHR-RWST-B-FLOW — zero flow.",
+          "Recheck sump flow and direct or piggyback delivery on each train (Step 3).",
+          "Recheck both receiving circuits (Step 2)."
+        ],
+        "otherwise": [
+          "Retain useful cooling. Record any branch that remains connected.",
+          "Retain useful cooling. Record the actual lineup and any loss of delivery.",
+          "Where it is not known: Obtain current valve position and flow for both trains before proceeding."
+        ],
+        "reads": {
+          "list": [
+            { "label": "RHR-RWST-A: RHR A RWST Suction Isolation Valve position demand", "variable": "rhr-rwst-suction-valve-a.position", "unit": "1" },
+            { "label": "RHR-RWST-B: RHR B RWST Suction Isolation Valve position demand", "variable": "rhr-rwst-suction-valve-b.position", "unit": "1" },
+            {
+              "label": "RHR-RWST-A-POS: RHR A RWST Suction Isolation Valve achieved position",
+              "variable": "rhr-rwst-suction-valve-a.effective-position",
+              "unit": "1"
+            },
+            {
+              "label": "RHR-RWST-B-POS: RHR B RWST Suction Isolation Valve achieved position",
+              "variable": "rhr-rwst-suction-valve-b.effective-position",
+              "unit": "1"
+            },
+            { "label": "RHR-RWST-A-FLOW: RHR A RWST iso to RHR A suction actual flow", "variable": "rhr-rwst-suction-valve-a.capacity-limited-flow" },
+            { "label": "RHR-RWST-B-FLOW: RHR B RWST iso to RHR B suction actual flow", "variable": "rhr-rwst-suction-valve-b.capacity-limited-flow" }
+          ]
+        }
+      },
+      "contains": {
+        "both-low-head-rwst-branches-isolated": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Both low-head RWST branches isolated with cooled delivery",
+            "to": "../establish-piggyback-supply",
+            "to judge": [
+              "RHR A injection iso to Cold leg A actual flow: above 0; or High-Head SI A RHR Suction Isolation Valve achieved position: 1; SI A RHR iso to SI A suction actual flow: above 0; High-head safety injection pump A run feedback: yes; Flow: above 0 kg/s; Safety injection pump A discharge flow: above 0; High-Head SI A RWST Suction Isolation Valve achieved position: 1; Safety injection to cold leg A flow: above 0; or Safety injection to cold leg B flow: above 0; or Safety injection to cold leg C flow: above 0; or Safety injection to cold leg D flow: above 0",
+              "RHR B injection iso to Cold leg B actual flow: above 0; or High-Head SI B RHR Suction Isolation Valve achieved position: 1; SI B RHR iso to SI B suction actual flow: above 0; High-head safety injection pump B run feedback: yes; Flow: above 0 kg/s; Safety injection pump B discharge flow: above 0; High-Head SI B RWST Suction Isolation Valve achieved position: 1; Safety injection to cold leg A flow: above 0; or Safety injection to cold leg B flow: above 0; or Safety injection to cold leg C flow: above 0; or Safety injection to cold leg D flow: above 0"
+            ]
+          },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Reactor trip breaker A position feedback, closed while true: no", "variable": "closed", "is true": false },
+              "connected": ["../../../../plant/reactor-trip-breaker-a"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Reactor trip breaker B position feedback, closed while true: no", "variable": "closed", "is true": false },
+              "connected": ["../../../../plant/reactor-trip-breaker-b"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Rod bottom indication: every rod at or below the rod bottom bistable, 20 steps withdrawn: yes",
+                "variable": "rods-on-bottom",
+                "is true": true
+              },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-04": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Power-range nuclear instrumentation average, neutron flux in percent of rated thermal power over its 0 to 120 % span: below 5 %",
+                "variable": "power-range",
+                "unit": "%",
+                "below": 5
+              },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-05": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Containment sump inventory: above 0 kg", "variable": "sump-inventory", "unit": "kg", "above": 0 },
+              "connected": ["../../../../plant/containment"]
+            },
+            "check-06": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Tank inventory: above 0 kg", "variable": "inventory", "unit": "kg", "above": 0 },
+              "connected": ["../../../../plant/ultimate-heat-sink"]
+            },
+            "check-07": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Tank inventory: above 0 kg", "variable": "inventory", "unit": "kg", "above": 0 },
+              "connected": ["../../../../plant/component-cooling-tank-a"]
+            },
+            "check-08": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "CCW pump A actual running feedback: yes", "variable": "running", "is true": true },
+              "connected": ["../../../../plant/component-cooling-water-pump-a"]
+            },
+            "check-09": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SW pump A actual running feedback: yes", "variable": "running", "is true": true },
+              "connected": ["../../../../plant/service-water-pump-a"]
+            },
+            "check-10": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR heat exchanger A actual cold-side flow: above 0 kg/s", "variable": "cold-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/rhr-heat-exchanger-a"]
+            },
+            "check-11": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Component Cooling heat exchanger A actual hot-side flow: above 0 kg/s", "variable": "hot-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/component-cooling-heat-exchanger-a"]
+            },
+            "check-12": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Component Cooling heat exchanger A actual cold-side flow: above 0 kg/s", "variable": "cold-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/component-cooling-heat-exchanger-a"]
+            },
+            "check-13": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR A Sump Suction Isolation Valve achieved position: 1", "variable": "effective-position", "unit": "1", "at least": 1, "at most": 1 },
+              "connected": ["../../../../plant/rhr-sump-suction-valve-a"]
+            },
+            "check-14": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "RHR A Cold-Leg Injection Isolation Valve achieved position: 1",
+                "variable": "effective-position",
+                "unit": "1",
+                "at least": 1,
+                "at most": 1
+              },
+              "connected": ["../../../../plant/rhr-injection-valve-a"]
+            },
+            "check-15": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR A sump iso to RHR A suction actual flow: above 0", "variable": "capacity-limited-flow", "above": 0 },
+              "connected": ["../../../../plant/rhr-sump-suction-valve-a"]
+            },
+            "check-16": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Residual heat removal pump A run feedback: yes", "variable": "running", "is true": true },
+              "connected": ["../../../../plant/rhr-pump-a"]
+            },
+            "check-17": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR heat exchanger A actual hot-side flow: above 0 kg/s", "variable": "hot-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/rhr-heat-exchanger-a"]
+            },
+            "check-18": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR heat exchanger A actual hot-to-cold heat transfer: above 0 MW", "variable": "heat-transfer", "unit": "MW", "above": 0 },
+              "connected": ["../../../../plant/rhr-heat-exchanger-a"]
+            },
+            "check-19": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Component Cooling heat exchanger A actual hot-to-cold heat transfer: above 0 MW",
+                "variable": "heat-transfer",
+                "unit": "MW",
+                "above": 0
+              },
+              "connected": ["../../../../plant/component-cooling-heat-exchanger-a"]
+            },
+            "check-20": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR A RWST Suction Isolation Valve achieved position: 0", "variable": "effective-position", "unit": "1", "at least": 0, "at most": 0 },
+              "connected": ["../../../../plant/rhr-rwst-suction-valve-a"]
+            },
+            "check-21": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR A RWST iso to RHR A suction actual flow: 0", "variable": "capacity-limited-flow", "at least": 0, "at most": 0 },
+              "connected": ["../../../../plant/rhr-rwst-suction-valve-a"]
+            },
+            "check-22": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Tank inventory: above 0 kg", "variable": "inventory", "unit": "kg", "above": 0 },
+              "connected": ["../../../../plant/component-cooling-tank-b"]
+            },
+            "check-23": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "CCW pump B actual running feedback: yes", "variable": "running", "is true": true },
+              "connected": ["../../../../plant/component-cooling-water-pump-b"]
+            },
+            "check-24": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SW pump B actual running feedback: yes", "variable": "running", "is true": true },
+              "connected": ["../../../../plant/service-water-pump-b"]
+            },
+            "check-25": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR heat exchanger B actual cold-side flow: above 0 kg/s", "variable": "cold-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/rhr-heat-exchanger-b"]
+            },
+            "check-26": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Component Cooling heat exchanger B actual hot-side flow: above 0 kg/s", "variable": "hot-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/component-cooling-heat-exchanger-b"]
+            },
+            "check-27": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Component Cooling heat exchanger B actual cold-side flow: above 0 kg/s", "variable": "cold-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/component-cooling-heat-exchanger-b"]
+            },
+            "check-28": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR B Sump Suction Isolation Valve achieved position: 1", "variable": "effective-position", "unit": "1", "at least": 1, "at most": 1 },
+              "connected": ["../../../../plant/rhr-sump-suction-valve-b"]
+            },
+            "check-29": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "RHR B Cold-Leg Injection Isolation Valve achieved position: 1",
+                "variable": "effective-position",
+                "unit": "1",
+                "at least": 1,
+                "at most": 1
+              },
+              "connected": ["../../../../plant/rhr-injection-valve-b"]
+            },
+            "check-30": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR B sump iso to RHR B suction actual flow: above 0", "variable": "capacity-limited-flow", "above": 0 },
+              "connected": ["../../../../plant/rhr-sump-suction-valve-b"]
+            },
+            "check-31": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Residual heat removal pump B run feedback: yes", "variable": "running", "is true": true },
+              "connected": ["../../../../plant/rhr-pump-b"]
+            },
+            "check-32": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR heat exchanger B actual hot-side flow: above 0 kg/s", "variable": "hot-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/rhr-heat-exchanger-b"]
+            },
+            "check-33": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR heat exchanger B actual hot-to-cold heat transfer: above 0 MW", "variable": "heat-transfer", "unit": "MW", "above": 0 },
+              "connected": ["../../../../plant/rhr-heat-exchanger-b"]
+            },
+            "check-34": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Component Cooling heat exchanger B actual hot-to-cold heat transfer: above 0 MW",
+                "variable": "heat-transfer",
+                "unit": "MW",
+                "above": 0
+              },
+              "connected": ["../../../../plant/component-cooling-heat-exchanger-b"]
+            },
+            "check-35": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR B RWST Suction Isolation Valve achieved position: 0", "variable": "effective-position", "unit": "1", "at least": 0, "at most": 0 },
+              "connected": ["../../../../plant/rhr-rwst-suction-valve-b"]
+            },
+            "check-36": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR B RWST iso to RHR B suction actual flow: 0", "variable": "capacity-limited-flow", "at least": 0, "at most": 0 },
+              "connected": ["../../../../plant/rhr-rwst-suction-valve-b"]
+            }
+          }
+        },
+        "low-head-transfer-incomplete-or-delivery": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Low-head transfer incomplete or delivery absent",
+            "to": "../handover",
+            "to judge": [
+              "A person judges the failed response after actual source, power, valve, pump, flow and cooling review, and directs the next remedy. An unmet objective during equipment travel alone is not irreversible failure. Retain useful cooling; do not silently accept a reduced objective."
+            ]
+          }
+        },
+        "evidence-unresolved": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 3,
+            "label": "Evidence unresolved",
+            "to": "../isolate-low-head-rwst",
+            "to judge": [
+              "Required current evidence is unavailable or contradictory. Request input and resolve it; do not substitute a demand, old accepted proof or working half from another train."
+            ]
+          }
+        }
+      }
+    },
+    "establish-piggyback-supply": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 5,
+        "label": "Establish same-train piggyback before isolating high-head RWST suction",
+        "does": [
+          "Fully open both safety injection piggyback valves.",
+          "Start any available stopped safety injection pump.",
+          "Both piggyback valves SI-PIGGYBACK-A-POS SI-PIGGYBACK-B-POS — FULLY OPEN.",
+          "Both high-head RWST suction valves SI-RWST-A-POS SI-RWST-B-POS — FULLY OPEN.",
+          "Both same-train piggyback branches SI-PIGGYBACK-A-FLOW SI-PIGGYBACK-B-FLOW — positive flow.",
+          "Both safety injection pumps — RUNNING with positive discharge flow.",
+          "Common safety injection header to the cold legs — positive flow.",
+          "Recheck both sump-fed RHR supplies and receiving circuits (Steps 2 and 3)."
+        ],
+        "cautions": ["Keep both high-head RWST suction valves SI-RWST-A SI-RWST-B open until both trains have piggyback supply and high-head delivery."],
+        "otherwise": [
+          "Check piggyback valve position and safety injection pump response.",
+          "Check RHR supply and receiver pressure.",
+          "Keep useful supply in service. Record which train lacks piggyback supply or delivery.",
+          "Where it is not known: Remain at this step. Keep high-head RWST suction available. Obtain flow and pump indications for the affected train."
+        ],
+        "reads": {
+          "list": [
+            { "label": "SI-RWST-A: High-Head SI A RWST Suction Isolation Valve position demand", "variable": "si-rwst-suction-valve-a.position", "unit": "1" },
+            { "label": "SI-RWST-B: High-Head SI B RWST Suction Isolation Valve position demand", "variable": "si-rwst-suction-valve-b.position", "unit": "1" },
+            { "label": "SI-PIGGYBACK-A: High-Head SI A RHR Suction Isolation Valve position demand", "variable": "si-piggyback-valve-a.position", "unit": "1" },
+            { "label": "SI-PIGGYBACK-B: High-Head SI B RHR Suction Isolation Valve position demand", "variable": "si-piggyback-valve-b.position", "unit": "1" },
+            { "label": "SI-PUMP-A: High-head safety injection pump A run command", "variable": "safety-injection-pump-a.ordered-running" },
+            { "label": "SI-PUMP-B: High-head safety injection pump B run command", "variable": "safety-injection-pump-b.ordered-running" },
+            {
+              "label": "SI-PIGGYBACK-A-POS: High-Head SI A RHR Suction Isolation Valve achieved position",
+              "variable": "si-piggyback-valve-a.effective-position",
+              "unit": "1"
+            },
+            {
+              "label": "SI-PIGGYBACK-B-POS: High-Head SI B RHR Suction Isolation Valve achieved position",
+              "variable": "si-piggyback-valve-b.effective-position",
+              "unit": "1"
+            },
+            {
+              "label": "SI-RWST-A-POS: High-Head SI A RWST Suction Isolation Valve achieved position",
+              "variable": "si-rwst-suction-valve-a.effective-position",
+              "unit": "1"
+            },
+            {
+              "label": "SI-RWST-B-POS: High-Head SI B RWST Suction Isolation Valve achieved position",
+              "variable": "si-rwst-suction-valve-b.effective-position",
+              "unit": "1"
+            },
+            { "label": "SI-PIGGYBACK-A-FLOW: SI A RHR iso to SI A suction actual flow", "variable": "si-piggyback-valve-a.capacity-limited-flow" },
+            { "label": "SI-PIGGYBACK-B-FLOW: SI B RHR iso to SI B suction actual flow", "variable": "si-piggyback-valve-b.capacity-limited-flow" }
+          ]
+        }
+      },
+      "contains": {
+        "both-same-train-piggyback-paths-established": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Both same-train piggyback paths established before RWST isolation",
+            "to": "../isolate-high-head-rwst",
+            "to judge": [
+              "Safety injection to cold leg A flow: above 0; or Safety injection to cold leg B flow: above 0; or Safety injection to cold leg C flow: above 0; or Safety injection to cold leg D flow: above 0"
+            ]
+          },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Reactor trip breaker A position feedback, closed while true: no", "variable": "closed", "is true": false },
+              "connected": ["../../../../plant/reactor-trip-breaker-a"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Reactor trip breaker B position feedback, closed while true: no", "variable": "closed", "is true": false },
+              "connected": ["../../../../plant/reactor-trip-breaker-b"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Rod bottom indication: every rod at or below the rod bottom bistable, 20 steps withdrawn: yes",
+                "variable": "rods-on-bottom",
+                "is true": true
+              },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-04": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Power-range nuclear instrumentation average, neutron flux in percent of rated thermal power over its 0 to 120 % span: below 5 %",
+                "variable": "power-range",
+                "unit": "%",
+                "below": 5
+              },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-05": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Containment sump inventory: above 0 kg", "variable": "sump-inventory", "unit": "kg", "above": 0 },
+              "connected": ["../../../../plant/containment"]
+            },
+            "check-06": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Tank inventory: above 0 kg", "variable": "inventory", "unit": "kg", "above": 0 },
+              "connected": ["../../../../plant/ultimate-heat-sink"]
+            },
+            "check-07": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Tank inventory: above 0 kg", "variable": "inventory", "unit": "kg", "above": 0 },
+              "connected": ["../../../../plant/component-cooling-tank-a"]
+            },
+            "check-08": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "CCW pump A actual running feedback: yes", "variable": "running", "is true": true },
+              "connected": ["../../../../plant/component-cooling-water-pump-a"]
+            },
+            "check-09": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SW pump A actual running feedback: yes", "variable": "running", "is true": true },
+              "connected": ["../../../../plant/service-water-pump-a"]
+            },
+            "check-10": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR heat exchanger A actual cold-side flow: above 0 kg/s", "variable": "cold-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/rhr-heat-exchanger-a"]
+            },
+            "check-11": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Component Cooling heat exchanger A actual hot-side flow: above 0 kg/s", "variable": "hot-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/component-cooling-heat-exchanger-a"]
+            },
+            "check-12": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Component Cooling heat exchanger A actual cold-side flow: above 0 kg/s", "variable": "cold-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/component-cooling-heat-exchanger-a"]
+            },
+            "check-13": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR A Sump Suction Isolation Valve achieved position: 1", "variable": "effective-position", "unit": "1", "at least": 1, "at most": 1 },
+              "connected": ["../../../../plant/rhr-sump-suction-valve-a"]
+            },
+            "check-14": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "RHR A Cold-Leg Injection Isolation Valve achieved position: 1",
+                "variable": "effective-position",
+                "unit": "1",
+                "at least": 1,
+                "at most": 1
+              },
+              "connected": ["../../../../plant/rhr-injection-valve-a"]
+            },
+            "check-15": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR A sump iso to RHR A suction actual flow: above 0", "variable": "capacity-limited-flow", "above": 0 },
+              "connected": ["../../../../plant/rhr-sump-suction-valve-a"]
+            },
+            "check-16": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Residual heat removal pump A run feedback: yes", "variable": "running", "is true": true },
+              "connected": ["../../../../plant/rhr-pump-a"]
+            },
+            "check-17": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR heat exchanger A actual hot-side flow: above 0 kg/s", "variable": "hot-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/rhr-heat-exchanger-a"]
+            },
+            "check-18": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR heat exchanger A actual hot-to-cold heat transfer: above 0 MW", "variable": "heat-transfer", "unit": "MW", "above": 0 },
+              "connected": ["../../../../plant/rhr-heat-exchanger-a"]
+            },
+            "check-19": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Component Cooling heat exchanger A actual hot-to-cold heat transfer: above 0 MW",
+                "variable": "heat-transfer",
+                "unit": "MW",
+                "above": 0
+              },
+              "connected": ["../../../../plant/component-cooling-heat-exchanger-a"]
+            },
+            "check-20": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR A RWST Suction Isolation Valve achieved position: 0", "variable": "effective-position", "unit": "1", "at least": 0, "at most": 0 },
+              "connected": ["../../../../plant/rhr-rwst-suction-valve-a"]
+            },
+            "check-21": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR A RWST iso to RHR A suction actual flow: 0", "variable": "capacity-limited-flow", "at least": 0, "at most": 0 },
+              "connected": ["../../../../plant/rhr-rwst-suction-valve-a"]
+            },
+            "check-22": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "High-Head SI A RHR Suction Isolation Valve achieved position: 1",
+                "variable": "effective-position",
+                "unit": "1",
+                "at least": 1,
+                "at most": 1
+              },
+              "connected": ["../../../../plant/si-piggyback-valve-a"]
+            },
+            "check-23": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SI A RHR iso to SI A suction actual flow: above 0", "variable": "capacity-limited-flow", "above": 0 },
+              "connected": ["../../../../plant/si-piggyback-valve-a"]
+            },
+            "check-24": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "High-head safety injection pump A run feedback: yes", "variable": "running", "is true": true },
+              "connected": ["../../../../plant/safety-injection-pump-a"]
+            },
+            "check-25": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/safety-injection-pump-a"]
+            },
+            "check-26": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Safety injection pump A discharge flow: above 0", "variable": "flow", "above": 0 },
+              "connected": ["../../../../plant/safety-injection-pump-a"]
+            },
+            "check-27": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "High-Head SI A RWST Suction Isolation Valve achieved position: 1",
+                "variable": "effective-position",
+                "unit": "1",
+                "at least": 1,
+                "at most": 1
+              },
+              "connected": ["../../../../plant/si-rwst-suction-valve-a"]
+            },
+            "check-28": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Tank inventory: above 0 kg", "variable": "inventory", "unit": "kg", "above": 0 },
+              "connected": ["../../../../plant/component-cooling-tank-b"]
+            },
+            "check-29": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "CCW pump B actual running feedback: yes", "variable": "running", "is true": true },
+              "connected": ["../../../../plant/component-cooling-water-pump-b"]
+            },
+            "check-30": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SW pump B actual running feedback: yes", "variable": "running", "is true": true },
+              "connected": ["../../../../plant/service-water-pump-b"]
+            },
+            "check-31": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR heat exchanger B actual cold-side flow: above 0 kg/s", "variable": "cold-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/rhr-heat-exchanger-b"]
+            },
+            "check-32": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Component Cooling heat exchanger B actual hot-side flow: above 0 kg/s", "variable": "hot-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/component-cooling-heat-exchanger-b"]
+            },
+            "check-33": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Component Cooling heat exchanger B actual cold-side flow: above 0 kg/s", "variable": "cold-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/component-cooling-heat-exchanger-b"]
+            },
+            "check-34": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR B Sump Suction Isolation Valve achieved position: 1", "variable": "effective-position", "unit": "1", "at least": 1, "at most": 1 },
+              "connected": ["../../../../plant/rhr-sump-suction-valve-b"]
+            },
+            "check-35": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "RHR B Cold-Leg Injection Isolation Valve achieved position: 1",
+                "variable": "effective-position",
+                "unit": "1",
+                "at least": 1,
+                "at most": 1
+              },
+              "connected": ["../../../../plant/rhr-injection-valve-b"]
+            },
+            "check-36": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR B sump iso to RHR B suction actual flow: above 0", "variable": "capacity-limited-flow", "above": 0 },
+              "connected": ["../../../../plant/rhr-sump-suction-valve-b"]
+            },
+            "check-37": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Residual heat removal pump B run feedback: yes", "variable": "running", "is true": true },
+              "connected": ["../../../../plant/rhr-pump-b"]
+            },
+            "check-38": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR heat exchanger B actual hot-side flow: above 0 kg/s", "variable": "hot-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/rhr-heat-exchanger-b"]
+            },
+            "check-39": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR heat exchanger B actual hot-to-cold heat transfer: above 0 MW", "variable": "heat-transfer", "unit": "MW", "above": 0 },
+              "connected": ["../../../../plant/rhr-heat-exchanger-b"]
+            },
+            "check-40": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Component Cooling heat exchanger B actual hot-to-cold heat transfer: above 0 MW",
+                "variable": "heat-transfer",
+                "unit": "MW",
+                "above": 0
+              },
+              "connected": ["../../../../plant/component-cooling-heat-exchanger-b"]
+            },
+            "check-41": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR B RWST Suction Isolation Valve achieved position: 0", "variable": "effective-position", "unit": "1", "at least": 0, "at most": 0 },
+              "connected": ["../../../../plant/rhr-rwst-suction-valve-b"]
+            },
+            "check-42": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR B RWST iso to RHR B suction actual flow: 0", "variable": "capacity-limited-flow", "at least": 0, "at most": 0 },
+              "connected": ["../../../../plant/rhr-rwst-suction-valve-b"]
+            },
+            "check-43": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "High-Head SI B RHR Suction Isolation Valve achieved position: 1",
+                "variable": "effective-position",
+                "unit": "1",
+                "at least": 1,
+                "at most": 1
+              },
+              "connected": ["../../../../plant/si-piggyback-valve-b"]
+            },
+            "check-44": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SI B RHR iso to SI B suction actual flow: above 0", "variable": "capacity-limited-flow", "above": 0 },
+              "connected": ["../../../../plant/si-piggyback-valve-b"]
+            },
+            "check-45": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "High-head safety injection pump B run feedback: yes", "variable": "running", "is true": true },
+              "connected": ["../../../../plant/safety-injection-pump-b"]
+            },
+            "check-46": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/safety-injection-pump-b"]
+            },
+            "check-47": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Safety injection pump B discharge flow: above 0", "variable": "flow", "above": 0 },
+              "connected": ["../../../../plant/safety-injection-pump-b"]
+            },
+            "check-48": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "High-Head SI B RWST Suction Isolation Valve achieved position: 1",
+                "variable": "effective-position",
+                "unit": "1",
+                "at least": 1,
+                "at most": 1
+              },
+              "connected": ["../../../../plant/si-rwst-suction-valve-b"]
+            }
+          }
+        },
+        "two-train-piggyback-supply-or-high": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Two-train piggyback supply or high-head delivery absent",
+            "to": "../handover",
+            "to judge": [
+              "A person judges the failed response after actual source, power, valve, pump, flow and cooling review, and directs the next remedy. An unmet objective during equipment travel alone is not irreversible failure. Retain useful cooling; do not silently accept a reduced objective."
+            ]
+          }
+        },
+        "evidence-unresolved": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 3,
+            "label": "Evidence unresolved",
+            "to": "../establish-piggyback-supply",
+            "to judge": [
+              "Required current evidence is unavailable or contradictory. Request input and resolve it; do not substitute a demand, old accepted proof or working half from another train."
+            ]
+          }
+        }
+      }
+    },
+    "isolate-high-head-rwst": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 6,
+        "label": "Isolate high-head RWST sources and verify the complete transferred paths",
+        "does": [
+          "Before closing either valve, recheck measured piggyback supplies and high-head delivery on both trains (Step 5).",
+          "When both trains pass, close high-head RWST suction valves.",
+          "Both valves SI-RWST-A-POS SI-RWST-B-POS — FULLY CLOSED.",
+          "Both high-head RWST suction branches SI-RWST-A-FLOW SI-RWST-B-FLOW — zero flow.",
+          "Recheck both sump-fed RHR supplies, piggyback paths, high-head delivery and receiving circuits (Steps 2, 3 and 5).",
+          "Both low-head injection valves — OPEN.",
+          "Report low-head injection flow, including zero flow if receiver pressure prevents delivery.",
+          "Read sump-water temperature CTMT-SUMP-TEMP and indications on both sides of each heat exchanger.",
+          "Read RWST and sump inventories, actual delivery, subcooling and current safety-function states.",
+          "Report the lineup, any other equipment still supplied from the RWST, unresolved conditions and time of the readings."
+        ],
+        "otherwise": [
+          "Retain useful cooling. Record incomplete isolation.",
+          "Retain useful cooling. Record any loss of supply.",
+          "Where it is not known: Obtain current isolation, supply and delivery indications for both trains before proceeding."
+        ],
+        "reads": {
+          "list": [
+            { "label": "SI-RWST-A: High-Head SI A RWST Suction Isolation Valve position demand", "variable": "si-rwst-suction-valve-a.position", "unit": "1" },
+            { "label": "SI-RWST-B: High-Head SI B RWST Suction Isolation Valve position demand", "variable": "si-rwst-suction-valve-b.position", "unit": "1" },
+            {
+              "label": "SI-RWST-A-POS: High-Head SI A RWST Suction Isolation Valve achieved position",
+              "variable": "si-rwst-suction-valve-a.effective-position",
+              "unit": "1"
+            },
+            {
+              "label": "SI-RWST-B-POS: High-Head SI B RWST Suction Isolation Valve achieved position",
+              "variable": "si-rwst-suction-valve-b.effective-position",
+              "unit": "1"
+            },
+            { "label": "SI-RWST-A-FLOW: SI A RWST iso to SI A suction actual flow", "variable": "si-rwst-suction-valve-a.capacity-limited-flow" },
+            { "label": "SI-RWST-B-FLOW: SI B RWST iso to SI B suction actual flow", "variable": "si-rwst-suction-valve-b.capacity-limited-flow" },
+            {
+              "label": "CTMT-SUMP-TEMP: Containment sump liquid mixed temperature; independent of containment atmosphere",
+              "variable": "containment.sump-temperature",
+              "unit": "K"
+            }
+          ]
+        }
+      },
+      "contains": {
+        "both-trains-transferred-to-sump-supply": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Both trains transferred to sump supply",
+            "to": "../handover",
+            "to judge": [
+              "Safety injection to cold leg A flow: above 0; or Safety injection to cold leg B flow: above 0; or Safety injection to cold leg C flow: above 0; or Safety injection to cold leg D flow: above 0"
+            ]
+          },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Reactor trip breaker A position feedback, closed while true: no", "variable": "closed", "is true": false },
+              "connected": ["../../../../plant/reactor-trip-breaker-a"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Reactor trip breaker B position feedback, closed while true: no", "variable": "closed", "is true": false },
+              "connected": ["../../../../plant/reactor-trip-breaker-b"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Rod bottom indication: every rod at or below the rod bottom bistable, 20 steps withdrawn: yes",
+                "variable": "rods-on-bottom",
+                "is true": true
+              },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-04": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Power-range nuclear instrumentation average, neutron flux in percent of rated thermal power over its 0 to 120 % span: below 5 %",
+                "variable": "power-range",
+                "unit": "%",
+                "below": 5
+              },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-05": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Containment sump inventory: above 0 kg", "variable": "sump-inventory", "unit": "kg", "above": 0 },
+              "connected": ["../../../../plant/containment"]
+            },
+            "check-06": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Tank inventory: above 0 kg", "variable": "inventory", "unit": "kg", "above": 0 },
+              "connected": ["../../../../plant/ultimate-heat-sink"]
+            },
+            "check-07": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Tank inventory: above 0 kg", "variable": "inventory", "unit": "kg", "above": 0 },
+              "connected": ["../../../../plant/component-cooling-tank-a"]
+            },
+            "check-08": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "CCW pump A actual running feedback: yes", "variable": "running", "is true": true },
+              "connected": ["../../../../plant/component-cooling-water-pump-a"]
+            },
+            "check-09": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SW pump A actual running feedback: yes", "variable": "running", "is true": true },
+              "connected": ["../../../../plant/service-water-pump-a"]
+            },
+            "check-10": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR heat exchanger A actual cold-side flow: above 0 kg/s", "variable": "cold-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/rhr-heat-exchanger-a"]
+            },
+            "check-11": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Component Cooling heat exchanger A actual hot-side flow: above 0 kg/s", "variable": "hot-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/component-cooling-heat-exchanger-a"]
+            },
+            "check-12": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Component Cooling heat exchanger A actual cold-side flow: above 0 kg/s", "variable": "cold-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/component-cooling-heat-exchanger-a"]
+            },
+            "check-13": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR A Sump Suction Isolation Valve achieved position: 1", "variable": "effective-position", "unit": "1", "at least": 1, "at most": 1 },
+              "connected": ["../../../../plant/rhr-sump-suction-valve-a"]
+            },
+            "check-14": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "RHR A Cold-Leg Injection Isolation Valve achieved position: 1",
+                "variable": "effective-position",
+                "unit": "1",
+                "at least": 1,
+                "at most": 1
+              },
+              "connected": ["../../../../plant/rhr-injection-valve-a"]
+            },
+            "check-15": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR A sump iso to RHR A suction actual flow: above 0", "variable": "capacity-limited-flow", "above": 0 },
+              "connected": ["../../../../plant/rhr-sump-suction-valve-a"]
+            },
+            "check-16": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Residual heat removal pump A run feedback: yes", "variable": "running", "is true": true },
+              "connected": ["../../../../plant/rhr-pump-a"]
+            },
+            "check-17": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR heat exchanger A actual hot-side flow: above 0 kg/s", "variable": "hot-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/rhr-heat-exchanger-a"]
+            },
+            "check-18": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR heat exchanger A actual hot-to-cold heat transfer: above 0 MW", "variable": "heat-transfer", "unit": "MW", "above": 0 },
+              "connected": ["../../../../plant/rhr-heat-exchanger-a"]
+            },
+            "check-19": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Component Cooling heat exchanger A actual hot-to-cold heat transfer: above 0 MW",
+                "variable": "heat-transfer",
+                "unit": "MW",
+                "above": 0
+              },
+              "connected": ["../../../../plant/component-cooling-heat-exchanger-a"]
+            },
+            "check-20": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR A RWST Suction Isolation Valve achieved position: 0", "variable": "effective-position", "unit": "1", "at least": 0, "at most": 0 },
+              "connected": ["../../../../plant/rhr-rwst-suction-valve-a"]
+            },
+            "check-21": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR A RWST iso to RHR A suction actual flow: 0", "variable": "capacity-limited-flow", "at least": 0, "at most": 0 },
+              "connected": ["../../../../plant/rhr-rwst-suction-valve-a"]
+            },
+            "check-22": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "High-Head SI A RHR Suction Isolation Valve achieved position: 1",
+                "variable": "effective-position",
+                "unit": "1",
+                "at least": 1,
+                "at most": 1
+              },
+              "connected": ["../../../../plant/si-piggyback-valve-a"]
+            },
+            "check-23": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SI A RHR iso to SI A suction actual flow: above 0", "variable": "capacity-limited-flow", "above": 0 },
+              "connected": ["../../../../plant/si-piggyback-valve-a"]
+            },
+            "check-24": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "High-head safety injection pump A run feedback: yes", "variable": "running", "is true": true },
+              "connected": ["../../../../plant/safety-injection-pump-a"]
+            },
+            "check-25": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/safety-injection-pump-a"]
+            },
+            "check-26": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Safety injection pump A discharge flow: above 0", "variable": "flow", "above": 0 },
+              "connected": ["../../../../plant/safety-injection-pump-a"]
+            },
+            "check-27": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "High-Head SI A RWST Suction Isolation Valve achieved position: 0",
+                "variable": "effective-position",
+                "unit": "1",
+                "at least": 0,
+                "at most": 0
+              },
+              "connected": ["../../../../plant/si-rwst-suction-valve-a"]
+            },
+            "check-28": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SI A RWST iso to SI A suction actual flow: 0", "variable": "capacity-limited-flow", "at least": 0, "at most": 0 },
+              "connected": ["../../../../plant/si-rwst-suction-valve-a"]
+            },
+            "check-29": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Tank inventory: above 0 kg", "variable": "inventory", "unit": "kg", "above": 0 },
+              "connected": ["../../../../plant/component-cooling-tank-b"]
+            },
+            "check-30": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "CCW pump B actual running feedback: yes", "variable": "running", "is true": true },
+              "connected": ["../../../../plant/component-cooling-water-pump-b"]
+            },
+            "check-31": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SW pump B actual running feedback: yes", "variable": "running", "is true": true },
+              "connected": ["../../../../plant/service-water-pump-b"]
+            },
+            "check-32": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR heat exchanger B actual cold-side flow: above 0 kg/s", "variable": "cold-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/rhr-heat-exchanger-b"]
+            },
+            "check-33": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Component Cooling heat exchanger B actual hot-side flow: above 0 kg/s", "variable": "hot-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/component-cooling-heat-exchanger-b"]
+            },
+            "check-34": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Component Cooling heat exchanger B actual cold-side flow: above 0 kg/s", "variable": "cold-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/component-cooling-heat-exchanger-b"]
+            },
+            "check-35": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR B Sump Suction Isolation Valve achieved position: 1", "variable": "effective-position", "unit": "1", "at least": 1, "at most": 1 },
+              "connected": ["../../../../plant/rhr-sump-suction-valve-b"]
+            },
+            "check-36": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "RHR B Cold-Leg Injection Isolation Valve achieved position: 1",
+                "variable": "effective-position",
+                "unit": "1",
+                "at least": 1,
+                "at most": 1
+              },
+              "connected": ["../../../../plant/rhr-injection-valve-b"]
+            },
+            "check-37": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR B sump iso to RHR B suction actual flow: above 0", "variable": "capacity-limited-flow", "above": 0 },
+              "connected": ["../../../../plant/rhr-sump-suction-valve-b"]
+            },
+            "check-38": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Residual heat removal pump B run feedback: yes", "variable": "running", "is true": true },
+              "connected": ["../../../../plant/rhr-pump-b"]
+            },
+            "check-39": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR heat exchanger B actual hot-side flow: above 0 kg/s", "variable": "hot-side-flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/rhr-heat-exchanger-b"]
+            },
+            "check-40": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR heat exchanger B actual hot-to-cold heat transfer: above 0 MW", "variable": "heat-transfer", "unit": "MW", "above": 0 },
+              "connected": ["../../../../plant/rhr-heat-exchanger-b"]
+            },
+            "check-41": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Component Cooling heat exchanger B actual hot-to-cold heat transfer: above 0 MW",
+                "variable": "heat-transfer",
+                "unit": "MW",
+                "above": 0
+              },
+              "connected": ["../../../../plant/component-cooling-heat-exchanger-b"]
+            },
+            "check-42": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR B RWST Suction Isolation Valve achieved position: 0", "variable": "effective-position", "unit": "1", "at least": 0, "at most": 0 },
+              "connected": ["../../../../plant/rhr-rwst-suction-valve-b"]
+            },
+            "check-43": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RHR B RWST iso to RHR B suction actual flow: 0", "variable": "capacity-limited-flow", "at least": 0, "at most": 0 },
+              "connected": ["../../../../plant/rhr-rwst-suction-valve-b"]
+            },
+            "check-44": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "High-Head SI B RHR Suction Isolation Valve achieved position: 1",
+                "variable": "effective-position",
+                "unit": "1",
+                "at least": 1,
+                "at most": 1
+              },
+              "connected": ["../../../../plant/si-piggyback-valve-b"]
+            },
+            "check-45": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SI B RHR iso to SI B suction actual flow: above 0", "variable": "capacity-limited-flow", "above": 0 },
+              "connected": ["../../../../plant/si-piggyback-valve-b"]
+            },
+            "check-46": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "High-head safety injection pump B run feedback: yes", "variable": "running", "is true": true },
+              "connected": ["../../../../plant/safety-injection-pump-b"]
+            },
+            "check-47": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Flow: above 0 kg/s", "variable": "flow", "unit": "kg/s", "above": 0 },
+              "connected": ["../../../../plant/safety-injection-pump-b"]
+            },
+            "check-48": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Safety injection pump B discharge flow: above 0", "variable": "flow", "above": 0 },
+              "connected": ["../../../../plant/safety-injection-pump-b"]
+            },
+            "check-49": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "High-Head SI B RWST Suction Isolation Valve achieved position: 0",
+                "variable": "effective-position",
+                "unit": "1",
+                "at least": 0,
+                "at most": 0
+              },
+              "connected": ["../../../../plant/si-rwst-suction-valve-b"]
+            },
+            "check-50": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SI B RWST iso to SI B suction actual flow: 0", "variable": "capacity-limited-flow", "at least": 0, "at most": 0 },
+              "connected": ["../../../../plant/si-rwst-suction-valve-b"]
+            }
+          }
+        },
+        "whole-unit-transfer-incomplete-or-a": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Whole-unit transfer incomplete or a required path lost",
+            "to": "../handover",
+            "to judge": [
+              "A person judges the failed response after actual source, power, valve, pump, flow and cooling review, and directs the next remedy. An unmet objective during equipment travel alone is not irreversible failure. Retain useful cooling; do not silently accept a reduced objective."
+            ]
+          }
+        },
+        "evidence-unresolved": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 3,
+            "label": "Evidence unresolved",
+            "to": "../isolate-high-head-rwst",
+            "to judge": [
+              "Required current evidence is unavailable or contradictory. Request input and resolve it; do not substitute a demand, old accepted proof or working half from another train."
+            ]
+          }
+        }
+      }
+    },
+    "handover": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 7,
+        "label": "Hand over continuing duties and select the next objective",
+        "does": [
+          "Record the lineup, source flows, delivery, heat transfer, inventories, unresolved conditions and time of the readings.",
+          "Name the operator who will continue source, cooling and safety-function checks.",
+          "Confirm the next task. Enter another procedure only when its entry conditions are met.",
+          "The continuing operator accepts the duty and agrees to the next recovery task."
+        ],
+        "otherwise": [
+          "Keep useful cooling and continue the checks until the duty is accepted.",
+          "Where it is not known: Remain at this step until the continuing operator and next recovery task are confirmed."
+        ]
+      },
+      "contains": {
+        "continuing-duties-accepted-and-next-task": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Continuing duties accepted and next task agreed",
+            "ends": true,
+            "to judge": [
+              "A named operator accepts continuing source, cooling-chain and safety-function review and states the next objective. This does not qualify reference recirculation, long-term adequacy or completed recovery."
+            ]
+          }
+        },
+        "responsibility-or-next-objective-unresolved": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Responsibility or next objective unresolved",
+            "to": "../handover",
+            "to judge": ["Operator acceptance or the next objective remains unresolved. Retain responsibility and request input."]
+          }
+        }
+      }
+    }
+  }
+}

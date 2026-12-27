@@ -1,0 +1,134 @@
+{
+  "form": "definition/1",
+  "name": "procedures/plant/fr-i-1",
+  "of": "tools/procedure",
+  "means": "FR-I.1 Response to High Pressurizer Level, as a procedure of the plant of this site. Its limits are those of its source, whether the plant meets them or not.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "FR-I.1 Response to High Pressurizer Level" },
+    "applies": {
+      "means": "What it was written for, and what it is not for.",
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+    },
+    "source": {
+      "means": "Where its text comes from, and under what terms.",
+      "is": "Adapted from FR-I.1 of pwr-ops by its contributors, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, https://github.com/samsinn-wikis/pwr-ops. Changed: brought into steps, ways and checks, limits written in the units of this site, names of real plants and of papers on them left out. This does not imply that they endorse it."
+    },
+    "about": { "means": "The plant it is for.", "is": "../plant" }
+  },
+  "contains": {
+    "verify-high-level": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 1,
+        "label": "Verify high level",
+        "does": ["Pressurizer level PZR-LVL trending up; charging flow CHG-FLOW vs letdown flow LET-FLOW imbalance; SI status (any SI flow remaining)"],
+        "cautions": [
+          "Pressurizer level instrumentation can read high momentarily during a depressurization transient as the steam bubble collapses — verify level trend persists for ≥ 2 min before action"
+        ],
+        "reads": {
+          "list": [
+            { "label": "PZR-LVL: Pressurizer level", "variable": "pressurizer.level", "unit": "%" },
+            { "label": "CHG-FLOW: Charging flow rate", "variable": "vessel.charging-flow", "unit": "kg/s" },
+            { "label": "LET-FLOW: Letdown flow rate", "variable": "vessel.letdown-flow", "unit": "kg/s" }
+          ]
+        }
+      },
+      "contains": {
+        "high-level-confirmed-level-85-indicated": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "High level confirmed (level >85% indicated AND rising)",
+            "because": "Solid pressurizer must be avoided; defensive action while margin remains",
+            "to": "../reduce-makeup",
+            "to judge": ["The rest of what the step and this way say."]
+          },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Pressurizer level: above 85 % (> 85 %)", "variable": "level", "unit": "%", "above": 85 },
+              "connected": ["../../../../plant/pressurizer"]
+            }
+          }
+        },
+        "false-alarm-or-transient": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 2, "label": "False alarm or transient", "because": "Return to diagnostic flow", "goes on in": "E-0 Reactor Trip or Safety Injection" }
+        }
+      }
+    },
+    "reduce-makeup": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 2,
+        "label": "Reduce makeup",
+        "does": [
+          "Throttle charging via CHG-PUMP-A / CHG-PUMP-B speed control or alignment; place charging on MANUAL low",
+          "Maximize letdown LET-FLOW if VCT is not full and letdown heat-exchanger is available",
+          "If SI is still injecting AND RCS conditions justify SI termination per termination criteria (subcooling, heat sink, pressure stable, level recoverable), proceed with SI termination per ES-1.1"
+        ],
+        "cautions": [
+          "Time: 5 minutes — solid pressurizer can occur within minutes if SI is running",
+          "Do NOT terminate SI just to reduce pressurizer level — SI termination is governed by the four termination criteria; high pressurizer level alone is not one of them"
+        ],
+        "reads": {
+          "list": [
+            { "label": "CHG-PUMP-A: Charging pump A status", "variable": "charging-pump.ordered-running" },
+            { "label": "CHG-PUMP-B: Charging pump B status", "variable": "charging-pump-b.ordered-running" },
+            { "label": "LET-FLOW: Letdown flow rate", "variable": "vessel.letdown-flow", "unit": "kg/s" }
+          ]
+        }
+      },
+      "contains": {
+        "level-controlled-stable-or-decreasing": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Level controlled (stable or decreasing)", "because": "ORANGE-path action succeeded", "to": "../monitor" }
+        },
+        "cannot-reduce-level-despite-throttling-all": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Cannot reduce level despite throttling all makeup",
+            "because": "Solid pressurizer + continued mass addition is the PTS precursor when cold-leg injection is the surge source",
+            "goes on in": "FR-P.1 Response to Imminent Pressurized Thermal Shock Condition"
+          }
+        }
+      }
+    },
+    "monitor": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 3,
+        "label": "Monitor",
+        "does": ["Pressurizer level PZR-LVL trend; RCS pressure PT-455 stability"],
+        "cautions": ["Time: Re-evaluate every 5 min while makeup is throttled"],
+        "reads": {
+          "list": [
+            { "label": "PZR-LVL: Pressurizer level", "variable": "pressurizer.level", "unit": "%" },
+            { "label": "PT-455: Pressurizer pressure (wide range)", "variable": "pressurizer.pressure", "unit": "MPa" }
+          ]
+        }
+      },
+      "contains": {
+        "pressurizer-level-stable-in-normal-band": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Pressurizer level stable in normal band (50-70%)",
+            "because": "Inventory CSF returned to GREEN",
+            "goes on in": "E-0 Reactor Trip or Safety Injection"
+          }
+        },
+        "solid-pressurizer-level-pegged-high-no": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Solid pressurizer (level pegged high, no steam space)",
+            "because": "PTS-trajectory risk on cold-leg cooldown with high RCS pressure",
+            "goes on in": "FR-P.1 Response to Imminent Pressurized Thermal Shock Condition"
+          }
+        }
+      }
+    }
+  }
+}

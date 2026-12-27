@@ -8,6 +8,8 @@
     "unit": { "is": "", "means": "the unit of that variable, for whoever reads" },
     "at least": { "sort": "number", "means": "the variable is this or more" },
     "at most": { "sort": "number", "means": "the variable is this or less" },
+    "above": { "sort": "number", "means": "the variable is more than this" },
+    "below": { "sort": "number", "means": "the variable is less than this" },
     "is true": { "sort": "true or false", "means": "the variable is true, or is false" },
     "is text": { "sort": "text", "means": "the variable is this text" },
     "for": { "is": 0, "unit": "s", "limits": [0, 86400], "means": "for how long on end it has to be so" }

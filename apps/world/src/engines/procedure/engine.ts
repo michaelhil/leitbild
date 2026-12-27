@@ -2,7 +2,7 @@
 // step, and the procedure goes on by the way that was chosen. It reads what its checks are connected with, and orders nothing there.
 // Everything it knows stands in variables, so after keep and after rest it goes on where it was.
 import type { CarriedOut, Data, EngineCode, Named, Read, Refusal, Requested } from '@leitbild/scenario'
-import { type Here, checkFault, checksOf, inside } from './checks.ts'
+import { type Here, allChecks, checkFault, checksOf, inside, openIn } from './checks.ts'
 
 type Gave = { [name: string]: Named<Data> }
 const refuse = (why: string, instead: string): Refusal => ({ done: false, why, instead })
@@ -19,7 +19,7 @@ const faultOf = (read: Read, step: Here, steps: readonly Here[]): string | undef
     const { to, ends, 'goes on in': other } = way.parameters
     if ([to !== undefined, ends === true, other !== ''].filter(Boolean).length > 1) return `the way ${last(way.name)} leads to more than one place`
     if (to !== undefined && !steps.some(one => one.name === to)) return `the way ${last(way.name)} leads to ${to as string}, which is no step of this procedure`
-    for (const check of inside(read, way.name)) { const why = checkFault(check); if (why !== undefined) return `the check ${last(check.name)} of ${last(way.name)}: ${why}` }
+    for (const check of allChecks(read, way.name)) { const why = checkFault(check); if (why !== undefined) return `the check ${last(check.name)} of ${last(way.name)}: ${why}` }
   }
   return undefined
 }
@@ -34,13 +34,13 @@ const goTo = (gave: Gave, read: Read, step: string | undefined, more: Named<Data
   Object.assign(gave, checksOf(read, step, time, true))
 }
 
-const begin = (read: Read): CarriedOut | Refusal => {
-  const steps = stepsOf(read), { progress } = read.component(read.engine)!.variables
+const begin = (read: Read, at: string): CarriedOut | Refusal => {
+  const steps = stepsOf(read), first = at === '' ? steps[0] : steps.find(step => last(step.name) === at), { progress } = read.component(read.engine)!.variables
   if (progress === 'under way') return refuse('it is under way', 'Go on with the step it is in, or stop it first.')
-  if (steps[0] === undefined) return refuse('it has no step', 'Take a step into it.')
+  if (first === undefined) return at === '' ? refuse('it has no step', 'Take a step into it.') : refuse(`it has no step "${at}"`, `Its steps are ${steps.map(step => last(step.name)).join(', ')}.`)
   const gave: Gave = Object.fromEntries(steps.map(step => [step.name, { ...FRESH, 'began at': null }]))
-  goTo(gave, read, steps[0].name, { 'began at': read.computedTo, 'over at': null, 'goes on in': '', why: '' })
-  return { done: true, told: `It is under way, in the step "${steps[0].parameters.label as string}".`, variables: gave }
+  goTo(gave, read, first.name, { 'began at': read.computedTo, 'over at': null, 'goes on in': '', why: '' })
+  return { done: true, told: `It is under way, in the step "${first.parameters.label as string}".`, variables: gave }
 }
 const mark = (step: Here, { line, done }: Named<Data>): CarriedOut | Refusal => {
   const lines = linesOf(step), was = step.variables.done as readonly number[]
@@ -54,7 +54,7 @@ const confirm = (read: Read, step: Here, sent: Named<Data>, from: string | undef
   if (way === undefined && sent.way) return refuse('the step has no ways to choose from', 'Confirm it without a way.')
   const done = step.variables.done as readonly number[], met = way?.variables.met, why = (sent.why as string | undefined ?? '').trim()
   const open = [...linesOf(step).flatMap((line, i) => (done.includes(i + 1) ? [] : [`not marked: ${line}`])),
-    ...(way === undefined || met === 'yes' || met === 'not checked' ? [] : inside(read, way.name).flatMap(check => (check.variables.met === 'yes' ? [] : [`${check.variables.met as string}: ${check.parameters.label as string}`])))]
+    ...(way === undefined || met === 'yes' || met === 'not checked' ? [] : openIn(read, way.name))]
   if (open.length > 0 && why === '') return refuse(`something is open: ${open.join('; ')}`, 'Do it, or say under "why" why the step is confirmed all the same.')
   const { to, ends, 'goes on in': other } = way?.parameters ?? {}, steps = stepsOf(read), time = read.computedTo
   const next = ends === true || (other !== undefined && other !== '') ? undefined : (to as string | undefined) ?? steps[steps.findIndex(one => one.name === step.name) + 1]?.name
@@ -77,7 +77,7 @@ export const engine: EngineCode = () => ({
     return step === undefined ? {} : { variables: checksOf(read, step, to) }
   },
   carryOut: ({ component, action, with: sent, from }: Requested, read) => {
-    if (action === 'begin') return begin(read)
+    if (action === 'begin') return begin(read, (sent.at as string | undefined) ?? '')
     const now = currentOf(read)
     if (now === undefined) return refuse('the procedure is not under way', `Request begin of ${read.engine}.`)
     if (action === 'stop') return { done: true, variables: { [read.engine]: { progress: 'stopped', step: null, 'over at': read.computedTo, why: (sent.why as string | undefined) ?? '' } } }

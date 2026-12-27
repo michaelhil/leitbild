@@ -1,0 +1,136 @@
+{
+  "form": "definition/1",
+  "name": "procedures/plant/fr-h-2",
+  "of": "tools/procedure",
+  "means": "FR-H.2 Response to Steam Generator Overpressure, as a procedure of the plant of this site. Its limits are those of its source, whether the plant meets them or not.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "FR-H.2 Response to Steam Generator Overpressure" },
+    "applies": {
+      "means": "What it was written for, and what it is not for.",
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+    },
+    "source": {
+      "means": "Where its text comes from, and under what terms.",
+      "is": "Adapted from FR-H.2 of pwr-ops by its contributors, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, https://github.com/samsinn-wikis/pwr-ops. Changed: brought into steps, ways and checks, limits written in the units of this site, names of real plants and of papers on them left out. This does not imply that they endorse it."
+    },
+    "about": { "means": "The plant it is for.", "is": "../plant" }
+  },
+  "contains": {
+    "verify-overpressure": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 1,
+        "label": "Verify overpressure",
+        "does": [
+          "Any SG pressure SG-A-PR / SG-B-PR / SG-C-PR / SG-D-PR approaching or above 1085 psig (lowest safety-valve setpoint); atmospheric relief ARV-A / ARV-B / ARV-C / ARV-D position; condenser steam dump availability"
+        ],
+        "cautions": ["A single SG above setpoint with relief operating normally is NOT FR-H.2 entry; criterion is overpressure WITHOUT relief"],
+        "reads": {
+          "list": [
+            { "label": "SG-A-PR: SG-A steam pressure", "variable": "sg-a.pressure", "unit": "MPa" },
+            { "label": "SG-B-PR: SG-B steam pressure", "variable": "sg-b.pressure", "unit": "MPa" },
+            { "label": "SG-C-PR: SG-C steam pressure", "variable": "sg-c.pressure", "unit": "MPa" },
+            { "label": "SG-D-PR: SG-D steam pressure", "variable": "sg-d.pressure", "unit": "MPa" },
+            { "label": "ARV-A: SG-A atmospheric relief valve position" },
+            { "label": "ARV-B: SG-B atmospheric relief valve position" },
+            { "label": "ARV-C: SG-C atmospheric relief valve position" },
+            { "label": "ARV-D: SG-D atmospheric relief valve position" }
+          ]
+        }
+      },
+      "contains": {
+        "overpressure-with-relief-failed": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Overpressure with relief failed",
+            "because": "ORANGE-path response required to prevent escalation toward SG/MSL failure",
+            "to": "../relieve-pressure"
+          }
+        },
+        "pressure-recovering-on-normal-relief-or": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Pressure recovering on normal relief, or false alarm",
+            "because": "Relief is functioning; return to diagnostic flow",
+            "goes on in": "E-0 Reactor Trip or Safety Injection"
+          }
+        }
+      }
+    },
+    "relieve-pressure": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 2,
+        "label": "Relieve pressure",
+        "does": [
+          "Attempt to open atmospheric relief valves ARV-A / ARV-B / ARV-C / ARV-D from the control room",
+          "If ARVs unresponsive, dispatch operators to open safety valves locally at the gag mechanism — operator action of last resort, requires PPE and prior authorization from the SS",
+          "If any condenser steam dump path is recoverable, restore it (turbine bypass, condenser vacuum if intact)"
+        ],
+        "cautions": [
+          "Time: 2 minutes of overpressure-without-relief confirmation — SG shell stress climbs nonlinearly past safety setpoint",
+          "Manually unseating a safety valve releases steam at significant flow rate; local operator must clear personnel from steam-release path before acting"
+        ],
+        "reads": {
+          "list": [
+            { "label": "ARV-A: SG-A atmospheric relief valve position" },
+            { "label": "ARV-B: SG-B atmospheric relief valve position" },
+            { "label": "ARV-C: SG-C atmospheric relief valve position" },
+            { "label": "ARV-D: SG-D atmospheric relief valve position" }
+          ]
+        }
+      },
+      "contains": {
+        "pressure-relieving-any-release-path-established": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Pressure relieving (any release path established)",
+            "because": "Relief restored; transition to monitoring",
+            "to": "../monitor"
+          }
+        },
+        "cannot-establish-any-relief-path": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Cannot establish any relief path",
+            "because": "SG/MSL failure imminent; containment-response procedure handles the resulting steam release into containment if it occurs there, or in the main-steam tunnel if external",
+            "goes on in": "FR-Z.1 Response to High Containment Pressure"
+          }
+        }
+      }
+    },
+    "monitor": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 3,
+        "label": "Monitor",
+        "does": ["SG pressures stable or declining; SG shell radiation monitors (indication of leak through tubes); main-steam-line integrity indicators"],
+        "cautions": ["Time: Re-evaluate every 5 minutes during active overpressure response"]
+      },
+      "contains": {
+        "all-sg-pressures-stable-below-safety": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "All SG pressures stable below safety setpoint AND no shell-failure indicators",
+            "because": "Overpressure resolved; return to diagnostic flow",
+            "goes on in": "E-0 Reactor Trip or Safety Injection"
+          }
+        },
+        "sg-shell-failure-indicators-present-steam": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "SG shell failure indicators present (steam-line radiation spike, abnormal radiation in steam-tunnel)",
+            "because": "Faulted-SG response handles the shell-failure path",
+            "goes on in": "E-2 Faulted Steam Generator Isolation"
+          }
+        }
+      }
+    }
+  }
+}

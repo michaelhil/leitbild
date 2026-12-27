@@ -1,0 +1,134 @@
+{
+  "form": "definition/1",
+  "name": "procedures/plant/eca-3-3",
+  "of": "tools/procedure",
+  "means": "ECA-3.3 SGTR Without Pressurizer Pressure Control, as a procedure of the plant of this site. Its limits are those of its source, whether the plant meets them or not.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "ECA-3.3 SGTR Without Pressurizer Pressure Control" },
+    "applies": {
+      "means": "What it was written for, and what it is not for.",
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+    },
+    "source": {
+      "means": "Where its text comes from, and under what terms.",
+      "is": "Adapted from ECA-3.3 of pwr-ops by its contributors, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, https://github.com/samsinn-wikis/pwr-ops. Changed: brought into steps, ways and checks, limits written in the units of this site, names of real plants and of papers on them left out. This does not imply that they endorse it."
+    },
+    "about": { "means": "The plant it is for.", "is": "../plant" }
+  },
+  "contains": {
+    "verify-pressure-control-loss": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 1,
+        "label": "Verify pressure control loss",
+        "does": [
+          "Pressurizer PORVs PORV-456A / PORV-456B status (stuck or unresponsive); pressurizer heaters PZR-HTR (failed or de-energized); normal/auxiliary spray valves (failed); RCS pressure PT-455 drifting uncontrollably (rising despite no SI, OR dropping despite normal makeup)"
+        ],
+        "cautions": [
+          "Differentiate pressure-control loss from inadequate-control — losing a single PORV is recoverable via block valves; ECA-3.3 entry is multi-channel pressure-control failure"
+        ],
+        "reads": {
+          "list": [
+            { "label": "PORV-456A: Pressurizer PORV 456A position", "variable": "pressurizer.relief-valve-position", "unit": "1" },
+            { "label": "PORV-456B: Pressurizer PORV 456B position" },
+            { "label": "PZR-HTR: Pressurizer heater bank energization status", "variable": "pressurizer.heater-power", "unit": "MW" },
+            { "label": "PT-455: Pressurizer pressure (wide range)", "variable": "pressurizer.pressure", "unit": "MPa" }
+          ]
+        }
+      },
+      "contains": {
+        "pressure-control-loss-confirmed": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Pressure control loss confirmed", "because": "Extreme-conditions response engages", "to": "../use-steam-dump" }
+        },
+        "pressure-control-restored-single-porv": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Pressure control restored (single PORV recoverable, spray restorable)",
+            "because": "Standard SGTR procedure can continue",
+            "goes on in": "E-3 Steam Generator Tube Rupture"
+          }
+        }
+      }
+    },
+    "use-steam-dump": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 2,
+        "label": "Use steam dump",
+        "does": [
+          "Control RCS pressure indirectly via SG steam dump — opening intact-SG ARVs ARV-A / ARV-B / ARV-C / ARV-D reduces secondary pressure, which by primary-secondary thermodynamic coupling lowers RCS pressure",
+          "Modulate SI SI-PUMP-A / SI-PUMP-B flow to balance mass addition against leak rate; lower SI rate reduces RCS-pressurization driver but threatens core cooling"
+        ],
+        "cautions": [
+          "Time: 5 minutes — uncontrolled RCS pressure with SGTR drives continuing release; corrective action immediate",
+          "Balance leak termination against RCS overcooling — aggressive cooldown drives PTS-trajectory; if TE-411-COLD rate of fall exceeds 100 °F/hr, branch to FR-P.1"
+        ],
+        "reads": {
+          "list": [
+            { "label": "ARV-A: SG-A atmospheric relief valve position" },
+            { "label": "ARV-B: SG-B atmospheric relief valve position" },
+            { "label": "ARV-C: SG-C atmospheric relief valve position" },
+            { "label": "ARV-D: SG-D atmospheric relief valve position" },
+            { "label": "SI-PUMP-A: High-head SI pump A status", "variable": "safety-injection-pump-a.ordered-running" },
+            { "label": "SI-PUMP-B: High-head SI pump B status", "variable": "safety-injection-pump-b.ordered-running" },
+            { "label": "TE-411-COLD: RCS loop 1 cold-leg temperature" }
+          ]
+        }
+      },
+      "contains": {
+        "pressure-controllable-via-steam-dump-path": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Pressure controllable via steam-dump path",
+            "because": "Pressure-control alternative established; proceed to cooldown",
+            "to": "../cooldown-via-steam-dump"
+          }
+        },
+        "cannot-control-pressure-even-with-steam": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Cannot control pressure even with steam dump",
+            "because": "PTS-trajectory response is the consequence of uncontrolled cooldown",
+            "goes on in": "FR-P.1 Response to Imminent Pressurized Thermal Shock Condition"
+          }
+        }
+      }
+    },
+    "cooldown-via-steam-dump": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 3,
+        "label": "Cooldown via steam dump",
+        "does": ["Cool down using intact-SG steam dump while managing ruptured-SG inventory (let it bleed down as RCS pressure decreases)"],
+        "cautions": [
+          "Time: Cooldown to RHR conditions typically takes 12-24 hr",
+          "Under this regime the ruptured SG will partially or fully drain as cooldown proceeds; that's an acceptable outcome since the leak is terminating by pressure equalization"
+        ]
+      },
+      "contains": {
+        "recovery-progressing": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Recovery progressing",
+            "because": "Post-SGTR steam-dump cooldown procedure handles ongoing recovery",
+            "goes on in": "ES-3.3 Post-SGTR Cooldown Using Steam Dump"
+          }
+        },
+        "conditions-degrading-toward-inadequate-core": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Conditions degrading toward inadequate core cooling",
+            "because": "RED-path response",
+            "goes on in": "FR-C.1 Response to Inadequate Core Cooling"
+          }
+        }
+      }
+    }
+  }
+}
