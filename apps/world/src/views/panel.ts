@@ -1,0 +1,41 @@
+// What the page gives a panel: a drawing for one component, in place of its plain card. A visual `panel` says it (109):
+//
+//   "panel": {"code": "helm", "action": "steer", "shows": {"course": "ordered course"}, "opens": "by itself", "wide": true}
+//
+//   code    the panel's file: engines/<any>/panels/<code>.svelte, found by its name (110). Left out: the page draws a plain one,
+//           what `shows` follows, and a form for `action` that begins with what is so now.
+//   action  its own action that the panel requests. The panel stands only while that may be requested, but for one that opens by itself.
+//   opens   "by itself": it stands beside the map without its component being chosen. The panel of a role stands so while the role is taken.
+//   wide    true: it stands under the map, across.
+//
+// Under `shows` the page itself reads one name: `points`, names of components that are pointed at on the map. What a component is
+// called on the page is the `label` under `shows` of its visual `map` or `text`. A panel is a Svelte component with the props below, and reaches the session through them and nothing else.
+
+import type { Answer, Data, Definition, Line, Named, Visual } from '@leitbild/scenario'
+import type { HeldRequest } from './client.ts'
+import type { Held } from './held.ts'
+
+/** What everything on the page has to do with the session: what the agent's roles see together, and what may be requested from them. */
+export type Reach = {
+  readonly all: ReadonlyMap<string, Held>
+  readonly definitions: ReadonlyMap<string, Definition>
+  /** What was written down, the newest first, as far as the roles are told. */
+  readonly lines: readonly Line[]
+  readonly time: number
+  /** The day the scenario says, for `timeInWords`. */
+  readonly date: string | undefined
+  /** Whether an action, its own or one every component offers, may be requested of a component now. */
+  may(component: string, action: string): boolean
+  request(component: string, action: string, sent?: Named<Data>): Promise<Answer>
+  /** A request that stays open while a hand is on something (105): what is sent changes as often as wished, and `close` ends it with the last. */
+  hold(component: string, action: string, sent: Named<Data>, told?: (answer: Answer) => void): HeldRequest
+  /** Shows the card of a component. */
+  choose(component: string): void
+}
+export type PanelGiven = Reach & {
+  readonly held: Held
+  readonly definition: Definition
+  readonly visual: Visual
+  /** Each name under `shows` with the data it follows now; what is not set is not there. */
+  readonly follows: Named<Data>
+}

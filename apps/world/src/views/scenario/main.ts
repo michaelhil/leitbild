@@ -1,10 +1,11 @@
-// The map page of the ferry. Its address says the session (?session=…); with none, the page lists yours and starts one.
+// The one page for any scenario. What it shows of a component is said in that component's definition, and code for it is found by name.
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { mount } from 'svelte'
 import { createClient } from '../client.ts'
 import { ofThisProgram, overTheNet } from '../over-the-net.ts'
-import './ferry.css'
-import FerryPage from './FerryPage.svelte'
+import { readAddress } from './address.ts'
+import './page.css'
+import ScenarioPage from './ScenarioPage.svelte'
 
 const target = document.getElementById('view'), { lettingIn, messages, map } = target?.dataset ?? {}
 if (target === null || lettingIn === undefined || messages === undefined || map === undefined) throw new Error('the page does not say where it is let in, where messages go, or which map it draws on')
@@ -12,4 +13,4 @@ if (target === null || lettingIn === undefined || messages === undefined || map 
 const letIn = await fetch(lettingIn, { method: 'POST' }).then(back => back.json(), () => undefined) as { readonly done?: boolean; readonly why?: string } | undefined
 if (letIn?.done !== true) { target.textContent = letIn?.why ?? 'Nobody here lets you in now. Load the page again later.'; throw new Error('not let in') }
 const client = createClient({ transport: overTheNet(new URL(messages, location.href).href), ...ofThisProgram })
-mount(FerryPage, { target, props: { client, map, session: new URLSearchParams(location.search).get('session') ?? undefined, scenario: new URLSearchParams(location.search).get('scenario') ?? '' } })
+mount(ScenarioPage, { target, props: { client, map, address: readAddress(location.search) } })

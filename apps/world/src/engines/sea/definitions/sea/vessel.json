@@ -54,7 +54,7 @@
   "visuals": {
     "map": {"symbol": "ship", "colour": "#1f6f8b", "shows": {"heading": "heading", "line": "route", "next point": "next point", "way": "way"}},
     "text": {"shows": {"does": "does", "berth": "berth", "speed": "speed", "heading": "heading", "there at": "there at"}},
-    "panel": {"code": "helm", "action": "steer", "shows": {"course": "ordered course", "speed": "ordered speed"}}
+    "panel": {"code": "helm", "action": "steer", "shows": {"course": "ordered course", "speed": "ordered speed", "fastest": "top-speed"}}
   },
   "contains": {"bridge": {"of": "sea/bridge"}}
 }

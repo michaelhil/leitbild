@@ -1,0 +1,50 @@
+// The map of the page. What a component gets on it is said in its visual `map` (109), as drawing.ts writes it.
+import { createBaseMap } from '@shared/map'
+import type { Drawing, DrawingCode, Ground, Shown } from '../drawing.ts'
+import type { LonLat } from '../visuals.ts'
+import { drawingOf } from './found.ts'
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
+
+/** How near the map is to be seen, for an eye so many metres `up`: the picture is as wide as that eye would see. */
+const zoomFrom = (up: number, lat: number, height: number): number => Math.log2((1.5 * height * 40_075_016 * Math.cos(lat * Math.PI / 180)) / (512 * up))
+
+export type ScenarioMap = {
+  /** Draws these components, and takes away those that are not among them. */
+  show(all: readonly Shown[], pointed: ReadonlySet<string>): void
+  /** Opens as the visual of a role says (111). */
+  opensAt(opens: LonLat & { readonly up?: number }): void
+  end(): void
+}
+export const createScenarioMap = (given: { readonly element: HTMLElement; readonly style: string; readonly chosen: (name: string) => void; readonly wrong: (why: string) => void }): ScenarioMap => {
+  const { map, destroy } = createBaseMap({ element: given.element, styleUrl: given.style, workerUrl: maplibreWorkerUrl, center: [10.6, 59.4], zoom: 8, flat: true })
+  const drawn = new Map<string, { readonly drawing: Drawing; readonly code: DrawingCode; readonly shown: Shown; readonly pointed: boolean }>(), waiting: (() => void)[] = []
+  let opened = false, isStyled = false
+  const ground: Ground = { map, styled: does => { if (isStyled) does(); else waiting.push(does) } }
+  map.once('style.load', () => { isStyled = true; for (const does of waiting) does() })
+  map.on('error', ({ error }) => given.wrong(`The map is not whole: ${error.message}`))
+  const opensAt: ScenarioMap['opensAt'] = ({ lon, lat, up }) => {
+    opened = true
+    map.jumpTo({ center: [lon, lat], ...(up === undefined ? {} : { zoom: zoomFrom(up, lat, given.element.clientHeight) }) })
+  }
+  return {
+    opensAt,
+    show: (all, pointed) => {
+      const now = new Set(all.map(({ name }) => name))
+      for (const [name, { drawing }] of drawn) if (!now.has(name)) drawing.takeAway(), drawn.delete(name)
+      for (const shown of all) {
+        const has = drawn.get(shown.name), is = pointed.has(shown.name)
+        // What is the same data is not drawn again.
+        if (has?.shown === shown && has.pointed === is) continue
+        const code = drawingOf(shown.visual), drawing = has?.code === code ? has?.drawing : code?.(ground, () => given.chosen(shown.name))
+        if (has !== undefined && has.drawing !== drawing) has.drawing.takeAway(), drawn.delete(shown.name)
+        if (drawing === undefined || code === undefined) continue
+        drawn.set(shown.name, { drawing, code, shown, pointed: is })
+        drawing.show(shown, is)
+      }
+      // No role says how the view opens: it opens where the first component is.
+      const at = opened ? undefined : all.find(shown => shown.at !== undefined)?.at
+      if (at !== undefined) opensAt({ ...at, up: 24_000 })
+    },
+    end: () => { for (const { drawing } of drawn.values()) drawing.takeAway(); destroy() },
+  }
+}

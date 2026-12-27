@@ -1,0 +1,10 @@
+{
+  "form": "definition/1",
+  "name": "talk/radio",
+  "of": "talk/net",
+  "means": "A radio channel: one speaks at a time, and for as long as the words take.",
+  "parameters": {
+    "label": { "sort": "text", "is": "Radio", "means": "what it is called where it is shown" },
+    "words a second": { "is": 2.5, "limits": [0, 10], "means": "how fast words are spoken: until they are over nobody else can speak on it. 0: words are there at once, and it is never busy" }
+  }
+}
