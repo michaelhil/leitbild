@@ -54,7 +54,7 @@ export const createPassOn = (given: { readonly to: string; readonly keys: ProofK
   const wentOn = (data: OfSocket): void => { if (data.to?.readyState === WebSocket.OPEN) data.to.send('') }
   const websocket: Bun.WebSocketHandler<OfSocket> = {
     data: {} as OfSocket, backpressureLimit: MAY_WAIT, closeOnBackpressureLimit: true,
-    // Each socket packs with what it sent before in mind: one answer of a look is much like the last.
+    // What goes out on a socket is packed with what it sent before in mind: one answer of a look is much like the last.
     perMessageDeflate: { compress: '16KB', decompress: 'shared' },
     open: socket => {
       const { data } = socket

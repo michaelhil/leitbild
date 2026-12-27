@@ -33,7 +33,7 @@ type OfSocket = { readonly who: Proven; readonly isPassedOn: boolean; isOnItsWay
 export const MESSAGES = '/messages'
 /** For how many real seconds an answer may take. Whoever passes messages on waits for 60. */
 const ANSWERS_WITHIN = 60
-/** Each socket packs with what it sent before in mind, as far back as this: one answer of a look is much like the last. */
+/** What goes out on a socket is packed with what it sent before in mind, as far back as this: one answer of a look is much like the last. */
 const PACKED = { compress: '16KB', decompress: 'shared' } as const
 
 export const serve = (given: ServerGiven): Bun.Server<OfSocket> => {

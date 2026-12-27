@@ -33,10 +33,10 @@ test('the ferry is started, taken over, watched and steered over sockets, kept i
     expect(await helm.next()).toMatchObject({ done: true, now: { variables: { 'ordered course': course } } })
   }
   for (const course of [80, 85]) { await steer(course); await running.pass(5) }
-  // What does not fit changes nothing, and another request needs another socket.
+  // What does not fit changes nothing, and a look needs another socket.
   helm.send({ do: 'request', session, from: BRIDGE, component: '/ferry', action: 'steer', with: { course: 400 }, once: 'helm', open: true })
   expect(await helm.next()).toMatchObject({ done: false, because: 'data' })
-  helm.send({ do: 'request', session, from: BRIDGE, component: '/ferry', action: 'steer', with: { course: 10 }, once: 'another', open: true })
+  helm.send({ do: 'look', session, from: BRIDGE, component: '/ferry', open: true })
   expect(await helm.next()).toMatchObject({ done: false, because: 'message' })
   await steer(90); await running.pass(5)
   // The look is told each order, and the heading as it comes round.
