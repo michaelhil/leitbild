@@ -4,7 +4,7 @@
 //   compute:   variables: { ...own, ...tellAlarms(read, to, { '/unit/alarms/pressure-low': pressure < 12.8 ? `${pressure} MPa` : undefined }) }
 //   carryOut:  return carryOutAlarm(request, read) ?? …the engine's own actions
 //
-// MODEL: tools/alarm says an action and no engine carries it out of itself: whichever engine moves the alarm does, by carryOutAlarm.
+// tools/alarm says an action and no engine carries it out of itself: whichever engine moves the alarm does, by carryOutAlarm.
 // When an alarm is raised is the engine's: it owns the cause. Nothing here knows a cause.
 import type { CarriedOut, Named, Data, Read, Refusal, Requested } from '@leitbild/scenario'
 

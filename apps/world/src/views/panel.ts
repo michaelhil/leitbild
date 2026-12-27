@@ -6,6 +6,7 @@
 //           what `shows` follows, and a form for `action` that begins with what is so now.
 //   action  its own action that the panel requests. The panel stands only while that may be requested, but for one that opens by itself.
 //   opens   "by itself": it stands beside the map without its component being chosen. The panel of a role stands so while the role is taken.
+//           "once": so too, and one panel stands for all components with that code: the alarms of four units are one list.
 //   wide    true: it stands under the map, across.
 //
 // Under `shows` the page itself reads one name: `points`, names of components that are pointed at on the map. What a component is
@@ -24,6 +25,8 @@ export type Reach = {
   readonly time: number
   /** The day the scenario says, for `timeInWords`. */
   readonly date: string | undefined
+  /** Why nothing is told now: what is held is what was told last. Not set while the looks are open. */
+  readonly broken: string | undefined
   /** Whether an action, its own or one every component offers, may be requested of a component now. */
   may(component: string, action: string): boolean
   request(component: string, action: string, sent?: Named<Data>): Promise<Answer>

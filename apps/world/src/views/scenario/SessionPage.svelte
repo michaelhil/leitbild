@@ -28,7 +28,7 @@
   const time = $derived((void told, Math.max(0, ...watches.map(watch => watch.time)))), top = $derived(all.get('/')?.session ?? about)
   const broken = $derived((void told, watches.find(watch => watch.is === 'broken'))), faults = $derived((void told, watches.flatMap(watch => watch.faults)))
   const card = $derived(all.get(chosen ?? '')), panel = $derived((void told, panelIn(card, all, definitions, watches))), may = $derived((void told, card === undefined ? [] : requestable(watches, card.name)))
-  const own = $derived((void told, standing(all, definitions, watches))), pointed = $derived(pointedAt(own)), stands = $derived(own.some(({ held }) => held.name === card?.name))
+  const own = $derived((void told, standing(all, definitions, watches))), pointed = $derived(pointedAt(own)), stands = $derived(own.some(({ held, visual }) => held.name === card?.name || (visual.opens === 'once' && visual.code === panel?.visual.code)))
   /** A look more for each panel whose lines the roles' own looks do not tell. As text, so that it is begun anew only when it is another. */
   const wanted = $derived((void told, JSON.stringify(unheard(own, watches))))
   const across = $derived([...own, ...(panel === undefined || stands ? [] : [panel])].filter(({ visual }) => visual.wide === true))
@@ -38,7 +38,7 @@
 
   /** `first`: the role whose panel it is given to; what is requested there is requested from that role where it may. */
   const reachFrom = (first?: string): Reach => ({
-    get all() { return all }, get definitions() { return definitions }, get lines() { return lines }, get time() { return time }, get date() { return top?.date },
+    get all() { return all }, get definitions() { return definitions }, get lines() { return lines }, get time() { return time }, get date() { return top?.date }, get broken() { return broken?.why },
     may: (component, action) => (void told, roleFor(watches, component, action) !== undefined),
     request: async (component, action, sent) => {
       const role = roleFor(watches, component, action, first)
