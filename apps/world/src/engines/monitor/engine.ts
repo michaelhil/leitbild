@@ -1,9 +1,9 @@
 // The monitor: the engine that follows the day outside. It reads each feed by the day and hour outside, and what a feed gave are
 // reports, components it takes into itself and out again. A reading is waited for by nobody: it is begun in one computing, and what
 // it gave is written in the first one after it came. So a kept monitor has lost nothing but a reading under way, and reads again.
-// MODEL: a session has one time, its own. The day outside is another one, and this engine alone goes by it: every hour in its
-// variables is a day and hour outside, and the time of the session says only when it may look. So the same session run twice
-// differs where the day outside does, and whoever goes on from what was kept has the reports of then until each feed is read again.
+// The time of the session and the day outside are two: every hour in the variables here is a day and hour outside, and the time of the
+// session says only when the engine may look. So the same session run twice differs where the day outside does, and whoever goes on from
+// what was kept has the reports of then until each feed is read again.
 
 import type { Computed, Data, EngineCode, Named, Read, Refusal, Use } from '@leitbild/scenario'
 import { type Gave, type Outside, overTheNet } from './outside.ts'
@@ -58,19 +58,24 @@ export const monitorOver = (outside: Outside): EngineCode => started => {
   }
   const first = now(started, true)
   if ('done' in first) return first
+  /** The reports that came from a feed, and those that were there when the engine began: only a reading adds to them. */
+  const isReport = (read: Read, name: string): boolean => read.component(name)!.ofs.includes('monitor/report')
+  let came = new Set(started.moves.filter(name => isReport(started, name)))
 
   const begin = (name: string, { source: { adapter }, address, least }: Feed, source: string): void => {
-    const reading: Reading = { source }, came = (gave: Gave): void => { reading.gave = gave }
+    const reading: Reading = { source }, gives = (gave: Gave): void => { reading.gave = gave }
     readings.set(name, reading)
     // One picture, film or sound is named and not read: a view fetches it when somebody looks at it.
-    if (adapter === 'media') came({ at: outside.now(), 'not before': outside.now(), text: '' })
-    else void outside.read(address, least).then(came)
+    if (adapter === 'media') gives({ at: outside.now(), 'not before': outside.now(), text: '' })
+    else void outside.read(address, least).then(gives)
   }
 
   return {
     compute: (to, read) => {
       const passes = to > read.computedTo, found = now(read, !passes)
       if ('done' in found) return found
+      const byHand = passes ? undefined : read.moves.find(name => isReport(read, name) && !came.has(name))
+      if (byHand !== undefined) return { done: false, why: `${byHand} came from no feed: a report is what a source said`, instead: 'Take in a feed that gives it, or a component of another definition.' }
       const { feeds, areas, reports } = found, time = outside.now(), made: Made = { variables: {}, takesIn: {}, takesOut: [] }
       const holds = new Map([...reports].map(([feed, names]) => [feed, names.length]))
 
@@ -86,7 +91,7 @@ export const monitorOver = (outside: Outside): EngineCode => started => {
         made.takesIn[part] = { of, parameters: { feed }, variables }
       }
       /** What a reading gave: the variables of the feed, and its reports, of which `has` are there already. */
-      const came = (name: string, feed: Feed, gave: Gave, has: readonly string[]): Named<Data> => {
+      const cameFrom = (name: string, feed: Feed, gave: Gave, has: readonly string[]): Named<Data> => {
         const when = { 'next at': iso(Math.max(gave['not before'], gave.at + feed.every * 1000)), 'not before': iso(gave['not before']) }
         const others = [...holds].reduce((sum, [each, count]) => sum + (each === name ? 0 : count), 0)
         try {
@@ -113,7 +118,7 @@ export const monitorOver = (outside: Outside): EngineCode => started => {
         const gave = readings.get(name)?.gave
         if (!on) own = { ...own, does: 'is off' }
         else if (!passes) own = { ...own, ...(other || variables.does === 'is off' ? { does: 'waits' } : {}) }
-        else if (gave !== undefined) readings.delete(name), own = { ...own, ...came(name, feed, gave, has) }
+        else if (gave !== undefined) readings.delete(name), own = { ...own, ...cameFrom(name, feed, gave, has) }
         else {
           if (!readings.has(name) && time >= (other ? 0 : msOf(variables['next at']))) begin(name, feed, source)
           if (readings.has(name)) own = { ...own, does: 'reads' }
@@ -121,6 +126,7 @@ export const monitorOver = (outside: Outside): EngineCode => started => {
         }
         made.variables[name] = { ...own, source, holds: holds.get(name) ?? 0 }
       }
+      came = new Set([...[...came].filter(name => read.component(name) !== undefined), ...Object.keys(made.takesIn).map(part => `${read.engine}/${part}`)])
       return made satisfies Computed
     },
     carryOut: (request, read) => {

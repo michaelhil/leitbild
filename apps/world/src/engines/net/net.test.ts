@@ -17,6 +17,7 @@ const contains = {
   channel: { of: 'talk/radio', parameters: { label: 'Channel 1' }, connected: ['control', 'truck', 'engine-desk'] },
   line: { of: 'talk/net', parameters: { label: 'Line to the harbour' }, connected: ['control', 'harbour', 'desk of the check'] },
   'engine-desk': { of: 'tools/desk' },
+  tent: { of: 'try/truck', contains: { bell: { of: 'talk/net', parameters: { label: 'The bell' }, connected: ['../control'] } } },
   moments: { of: 'tools/moments', parameters: { role: 'engine-desk' }, contains: { call: { of: 'tools/moment', parameters: { time: 60, component: '../channel', action: 'say', with: { words: 'All units, wind from the south.' } } } } },
 }
 const definitions = () => definitionsInMemory([...onDisk,
@@ -98,12 +99,14 @@ test('one speaks at a time on a radio channel, a telephone line is never busy, a
 test('a net follows who is connected and who is there', async () => {
   const { take, at, session } = await start()
   expect(await at('/line')).toMatchObject({ 'on it': ['Control', 'Harbour', 'desk of the check'], there: [] })
-  await take('person two', '/harbour')
+  await take('person two', '/harbour'); await take('person one', '/control')
   await session.pass(1)
-  expect((await at('/line')).there).toEqual(['Harbour'])
+  expect((await at('/line')).there).toEqual(['Control', 'Harbour'])
+  // One further in names who is connected from outside.
+  expect(await at('/tent/bell')).toMatchObject({ 'on it': ['Control'], there: ['Control'] })
   expect(await session.request('person one', { from: '/leader', component: '/line', action: 'set', with: { connected: ['control'] } })).toMatchObject({ done: true })
   await session.pass(1)
-  expect(await at('/line')).toMatchObject({ 'on it': ['Control'], there: [] })
+  expect(await at('/line')).toMatchObject({ 'on it': ['Control'], there: ['Control'] })
 })
 
 test('what was said is kept with the lines, and left out without them', async () => {

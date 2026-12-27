@@ -123,6 +123,14 @@ test('a machine is moved by its driver only, by one, by a request held open, and
   expect(await seen('/truck')).toMatchObject({ gear: -1 })
   const { written } = await session.look('person desk', { from: '/desk', component: '/truck' }) as unknown as { written: readonly { readonly action: string; readonly by: string }[] }
   expect(written.filter(line => line.action === 'move the levers' && line.by === 'person truck')).toHaveLength(0)
+  // The way to the server is lost while a lever is held: nobody holds it any more, and the machine stands.
+  const way = new AbortController()
+  await does('truck', 'move the levers', { go: 0, turn: 0 }); await pass(4)
+  await session.request('person truck', { from: '/truck/driver', component: '/truck', action: 'move the levers', with: { go: 1 }, open: true, once: 'lost' }, way.signal); await pass(3)
+  expect(await seen('/truck')).toMatchObject({ go: 1 })
+  way.abort(); await pass(8)
+  expect(await seen('/truck')).toMatchObject({ speed: 0, go: 0 })
+  await does('truck', 'move the levers', { go: 1 }); await pass(3)
   await session.request('person truck', { component: '/truck/driver', action: 'leave' })
   await pass(15)
   expect(await seen('/truck')).toMatchObject({ speed: 0, go: 0 })

@@ -91,6 +91,14 @@ const counted = (q: Quarry): Quarry => {
   }) }
 }
 
+/** A request that held the levers and has ended is told here (105), and no other: its hand is gone, or the way to it was lost. The levers
+ *  go to rest, if they still stand as it held them. */
+const letGo = (q: Quarry, read: Read): Quarry => read.requested.filter(({ action, done }) => action === 'move the levers' && done).reduce((now, { component, with: sent }) => {
+  const m = now.machines.get(component)
+  if (m === undefined || !LEVERS.every(lever => sent[lever] === undefined || m.levers[lever] === sent[lever])) return now
+  return { ...now, machines: new Map(now.machines).set(component, { ...m, levers: { ...m.levers, go: 0, turn: 0, brake: 0, horn: 0 } }) }
+}, q)
+
 const step = (before: Quarry, n: number): Quarry => {
   let q = before
   for (const name of before.machines.keys()) {
@@ -106,7 +114,7 @@ export const engine: EngineCode = started => {
   if ('done' in unfit) return unfit
   return {
     compute: (until, read) => orRefuse(() => {
-      let q = quarryOf(read)
+      let q = letGo(quarryOf(read), read)
       for (let n = stepsAt(read.computedTo) + 1; n <= stepsAt(until); n++) q = step(q, n)
       return { variables: {
         [read.engine]: { 'on the ground': q.ground },

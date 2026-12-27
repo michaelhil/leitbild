@@ -7,7 +7,7 @@
 
 import { type Data, type EngineCode, type Named, type Read, isIn } from '@leitbild/scenario'
 
-/** What a component is called on the net. One that may not be read here is called by its name, which whoever connected it knew. */
+/** What a component is called on the net. One with no label, or that is not there, is called by its name. */
 const called = (read: Read, name: string): string => {
   const label = read.component(name)?.parameters.label
   return typeof label === 'string' && label.trim() !== '' ? label : name.slice(name.lastIndexOf('/') + 1) || name

@@ -122,6 +122,8 @@ test('feeds and areas are taken in, set and taken out while the session runs, an
   await one.pass(3)
   const late = (await one.reports()).get('Ferry late')!
   expect(await one.look(late.name)).toMatchObject({ of: 'monitor/report#1', variables: { 'published at': hour(0) } }); expect(await one.variables(late.name)).not.toHaveProperty('at')
+  // A report is what a source said: nobody takes one in by hand.
+  expect(await one.act('/monitor', 'take in', { name: 'mine', of: 'monitor/report', parameters: { feed: '/news' }, variables: { label: 'I say so' } })).toMatchObject({ done: false, because: 'engine', why: expect.stringContaining('/monitor/mine') })
   // An area in the south: what lies elsewhere goes, and what says no place stays.
   expect(await one.act('/', 'take in', { name: 'south', of: 'monitor/area', parameters: { west: 4, south: 57, east: 8, north: 59 } })).toMatchObject({ done: true })
   await one.pass(3)
