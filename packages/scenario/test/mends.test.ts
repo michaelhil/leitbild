@@ -17,3 +17,33 @@ test('78: a session whose engine requests at every step rests all the same, once
   await session.pass(2)
   expect(session.is).toBe('resting')
 })
+
+const helm = (session: Awaited<ReturnType<typeof atDesk>>['session'], turns: number, open = true): Promise<Answer> =>
+  session.request(ONE, { from, component: PUMP, action: 'drive', with: { turns }, once: 'hand', ...(open ? { open: true } : {}) })
+test('105: what the engine refuses while a request is open is only answered: the line has the last that was carried out', async () => {
+  const { session, look, variables } = await atDesk()
+  done(await helm(session, 100))
+  const before = await variables(PUMP)
+  refused(await helm(session, 1400), 'engine', 'at most 1200')
+  expect([await variables(PUMP), (await look(PUMP)).written]).toEqual([before, []])
+  done(await helm(session, 200))
+  // The data it is closed with are refused: that is the answer, and the request ends all the same.
+  refused(await helm(session, 1500, false), 'engine', 'at most 1200')
+  expect((await look(PUMP)).written).toMatchObject([{ n: 2, action: 'drive', with: { turns: 200 }, once: 'hand', answer: { done: true } }])
+  refused(await helm(session, 300), 'message', 'belongs to another request')
+})
+test('105: where the first data are refused nothing is open, and it is written at once', async () => {
+  const { session, look } = await atDesk()
+  refused(await helm(session, 1400), 'engine', 'at most 1200')
+  expect((await look(PUMP)).written).toMatchObject([{ n: 2, with: { turns: 1400 }, answer: { done: false } }])
+})
+test('69, 105: a keep of "/" ends no open request, whoever requests it', async () => {
+  const { session, look } = await atDesk()
+  done(await helm(session, 100))
+  done(await session.request(TWO, { component: from, action: 'take' }))
+  done(await session.request(TWO, { from, component: '/', action: 'keep', with: { as: 'agent/two/now', means } }))
+  done(await helm(session, 200))
+  expect((await look(PUMP)).written).toEqual([])
+  done(await helm(session, 300, false))
+  expect((await look(PUMP)).written).toMatchObject([{ with: { turns: 300 } }])
+})

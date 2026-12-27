@@ -136,7 +136,7 @@ export const tellOpen = (on: Inside): void => {
 export const endLooks = (on: Inside, why: Answer): void => { for (const open of [...on.openLooks]) { on.openLooks.delete(open); open.told(why) } }
 
 export const keyOf = (agent: string, once: string): string => `${agent}\n${once}`
-/** A request that stayed open ends: it is written as one line, with the last that was sent and the last answer. */
+/** A request that stayed open ends: it is written as one line, with the last that was carried out and its answer. */
 export const endRequest = (on: Inside, key: string): Answer | undefined => {
   const open = on.openRequests.get(key)
   if (open === undefined) return undefined
@@ -146,7 +146,7 @@ export const endRequest = (on: Inside, key: string): Answer | undefined => {
   heardOf(on, line, { ...(carriedBy === undefined ? {} : { carriedBy }) })
   return { ...answer, n: line.n, time: answer.time ?? line.time }
 }
-/** Before the session keeps "/", rests or ends, all of them end; else only those whose role or component is gone. */
+/** Before the session rests or ends, all of them end; else only those whose role or component is gone. */
 export const endRequests = (on: Inside, which: 'all' | 'gone'): void => {
   for (const [key, open] of [...on.openRequests])
     if (which === 'all' || !hasTaken(open.who.agent, on.copy.get(open.from)) || !on.copy.has(open.component)) endRequest(on, key)

@@ -15,7 +15,7 @@ import { TELL, notSeen, roleFor } from './look.ts'
 import type { Keep, Leave, TakeIn } from './messages.ts'
 import { isIn, scenarioOf } from './names.ts'
 import { nearIn, through } from './near.ts'
-import { endRequest, endRequests, keyOf } from './open.ts'
+import { endRequest, keyOf } from './open.ts'
 import { type Rights, fullNames } from './rights.ts'
 import { fitting, namesWrong, setOne } from './set.ts'
 import { inWords } from './told.ts'
@@ -124,10 +124,7 @@ const changed = async (on: Inside, name: string, tried: boolean, rights: Rights,
 }
 const keep = async (on: Inside, who: Who, from: { readonly rights: Rights; readonly role: InCopy }, name: string, sent: Keep,
   tried: boolean): Promise<Answer> => {
-  if (!tried) {
-    if (name === '/') endRequests(on, 'all')
-    await round(on, on.time, 'once more')
-  }
+  if (!tried) await round(on, on.time, 'once more')
   // What engines carry beside their variables is written into what is kept, and not left in the session.
   const journal = on.copy.begin(), waits = on.later.length, engines = nearIn(on.copy).engines.filter(engine => isIn(engine, name))
   const not = (await carriesAll(on, engines))[0], made = not === undefined ? await kept(on, who, from, name, sent) : undefined
@@ -220,6 +217,12 @@ export const carryOpen = async (on: Inside, who: Who, sent: RequestSent, until: 
         answer: done.answer, once: sent.once, through: done.through }))
       heardOf(on, line, done)
       return { ...done.answer, n: line.n, time: done.answer.time ?? line.time }
+    }
+    // What is refused while it is open is only answered: what was carried out before holds, and is what the line has.
+    if (!done.answer.done) {
+      if (!sent.open) endRequest(on, key)
+      await requestsOfEngines(on)
+      return { ...done.answer, n: on.count, time: on.time }
     }
     on.openRequests.set(key, tidy({
       who, from: sent.from!, component: sent.component, action: sent.action, once: sent.once!, with: sent.with ?? {}, answer: done.answer,
