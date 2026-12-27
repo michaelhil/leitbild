@@ -22,5 +22,8 @@
     "trip": { "means": "Trip it, as its protection would." },
     "reset": { "means": "Reset its protection after a trip. It is then blocked." }
   },
-  "visuals": { "text": { "shows": { "label": "called", "is": "is", "ordered": "ordered", "flow": "flow", "why": "why" } } }
+  "visuals": {
+    "text": { "shows": { "label": "called", "is": "is", "ordered": "ordered", "flow": "flow", "why": "why" } },
+    "panel": { "action": "order", "shows": { "is": "is", "flow": "flow", "power": "ordered" } }
+  }
 }

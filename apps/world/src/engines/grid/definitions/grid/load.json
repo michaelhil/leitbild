@@ -20,5 +20,9 @@
     },
     "restore": { "means": "Serve it in full again." }
   },
-  "visuals": { "text": { "shows": { "label": "called", "demand": "demand", "served": "served", "why": "why" } } }
+  "visuals": {
+    "map": { "code": "grid-network" },
+    "text": { "shows": { "label": "called", "demand": "demand", "served": "served", "why": "why" } },
+    "panel": { "action": "shed", "shows": { "demand": "demand", "served": "served", "why": "why" } }
+  }
 }

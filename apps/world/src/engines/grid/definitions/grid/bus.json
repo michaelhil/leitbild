@@ -9,5 +9,8 @@
     "voltage": { "means": "Its voltage now. Not set where it has no power, or where the load flow of its island finds no answer.", "sort": "number", "unit": "kV" },
     "island": { "means": "The island it is in, by its name in islands.", "sort": "text" }
   },
-  "visuals": { "text": { "shows": { "label": "called", "voltage": "voltage", "powered": "powered", "island": "island" } } }
+  "visuals": {
+    "map": { "code": "grid-network" },
+    "text": { "shows": { "label": "called", "voltage": "voltage", "powered": "powered", "island": "island" } }
+  }
 }

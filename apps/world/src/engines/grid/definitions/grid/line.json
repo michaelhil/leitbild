@@ -19,5 +19,8 @@
     "clear derating": { "means": "Let it carry its full rating again." },
     "reset": { "means": "Reset its protection after a trip. It stays open until it is closed." }
   },
-  "visuals": { "text": { "shows": { "label": "called", "is": "is", "flow": "flow", "loading": "loading", "rating": "rating", "why": "why" } } }
+  "visuals": {
+    "map": { "code": "grid-network" },
+    "text": { "shows": { "label": "called", "is": "is", "flow": "flow", "loading": "loading", "rating": "rating", "why": "why" } }
+  }
 }
