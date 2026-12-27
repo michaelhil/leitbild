@@ -9,10 +9,10 @@
     "objectives": {
       "means": "What to reach in it.",
       "is": [
-        "Dispatcher: take the seat, read when 8104 expects to be ready, and choose Ingedal or Berg as the meeting place before 8101 reaches the points at Ingedal.",
+        "Dispatcher: take the desk of the line, read when 8104 expects to be ready, and choose Ingedal or Berg as the meeting place before 8101 reaches the points at Ingedal.",
         "Dispatcher: set the routes for the meeting, tell both trains where they meet, and let 8103 follow without closing the way for 8104.",
         "Driver of 8101: drive by the signals and the speed allowed, stop before every signal at stop, and tell the dispatcher when something is not as expected.",
-        "Afterwards, read the record: who decided what, when, and on which estimate."
+        "Afterwards, read what was written down: who decided what, when, and on which estimate."
       ]
     }
   },
@@ -52,16 +52,16 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 1,
-            "label": "Open the dispatcher's diagram",
-            "say": "Type your name and choose Direct the trains. The square signals show stop, the triangles go. To set a route, click the signal it begins at and then the one it ends at."
+            "label": "Direct the trains",
+            "say": "One of you takes the role /line/dispatcher: the diagram of the line opens. The square signals show stop, the triangles go. To set a route, click the signal it begins at and then the one it ends at. While nobody has the desk, the routes are set by themselves."
           }
         },
         "driver": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 2,
-            "label": "Open the driver's desk",
-            "say": "The other person opens Train driver, types a name and chooses Drive this train. Nothing moves until the dispatcher sets a route and the signal clears. Press Awake when the train asks for it."
+            "label": "Drive 8101",
+            "say": "The other takes the role /train-8101/cab: the driver's desk opens. The train waits for you, and nothing moves until a route is set and the signal clears. Press Awake when the train asks for it."
           }
         },
         "choose": {
@@ -77,7 +77,7 @@
           "parameters": {
             "number": 4,
             "label": "Look back",
-            "say": "When both trains have passed each other, ask the Assistant for the railway's record: who set which route, when, and what 8104 had said by then."
+            "say": "When both trains have passed each other, look at what was written down, or ask the Assistant: who set which route, when, and what 8104 had said by then."
           }
         }
       }

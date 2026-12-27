@@ -1,0 +1,67 @@
+{
+  "form": "definition/1",
+  "name": "rail/train",
+  "means": "An electric regional train of five cars, as one mass on a line. It is like real trains and is none of them. It drives itself by the signals, or is driven by hand while its cab is taken.",
+  "parameters": {
+    "label": {"means": "What it is called where it is shown.", "is": "Regional train"},
+    "length": {"means": "Length", "is": 105.5, "unit": "m", "known": {"evidence": "Public descriptions of the five-car regional trains south of Oslo.", "class": "document"}},
+    "mass": {"means": "Mass with passengers", "is": 230, "unit": "t", "known": {"evidence": "The 218 t it weighs empty, and 150 people of 80 kg.", "class": "computed"}},
+    "turning-parts": {"means": "How much heavier it feels when it speeds up, for its turning parts", "is": 1.05, "unit": "1", "known": {"class": "assumed"}},
+    "power": {"means": "Power at the wheels", "is": 4500, "unit": "kW", "known": {"evidence": "Public descriptions of the five-car regional trains south of Oslo.", "class": "document"}},
+    "pull": {"means": "Most it pulls from standing", "is": 240, "unit": "kN", "known": {"class": "assumed"}},
+    "top-speed": {"means": "Top speed", "is": 200, "unit": "km/h", "known": {"evidence": "Public descriptions of the five-car regional trains south of Oslo.", "class": "document"}},
+    "standing-drag": {"means": "Resistance at any speed", "is": 1.5, "unit": "kN", "known": {"class": "assumed"}},
+    "rolling-drag": {"means": "Resistance that grows with speed", "is": 0.013, "unit": "kN/(km/h)", "known": {"class": "assumed"}},
+    "air-drag": {"means": "Resistance that grows with the square of speed", "is": 0.00039, "unit": "kN/(km/h)2", "known": {"class": "assumed"}},
+    "service-brake": {"means": "Full service brake", "is": 0.9, "unit": "m/s2", "known": {"class": "assumed"}},
+    "emergency-brake": {"means": "Emergency brake", "is": 1.25, "unit": "m/s2", "known": {"class": "assumed"}},
+    "brake-build-up": {"means": "Time until the service brake holds in full", "is": 4.8, "unit": "s", "known": {"class": "assumed"}},
+    "emergency-build-up": {"means": "Time until the emergency brake holds in full", "is": 2.8, "unit": "s", "known": {"class": "assumed"}},
+    "described-by": {"means": "Which shared component shows it", "is": "railway/electric-regional-train", "known": {"class": "decided"}},
+    "direction": {"means": "down: away from the capital; up: towards it.", "sort": "text", "one of": ["down", "up"]},
+    "from": {"means": "The station track it begins on, standing before the signal at its end: the station and the number of the track, as skjeberg-1. Needed, or on-the-way.", "sort": "text"},
+    "on-the-way": {"means": "In place of from: it runs between two stations when the session starts, with its signals set. \"past\" is the station it passed last, \"km\" how far past it its front is, by the posts, and \"speed\" the fastest it runs then, in km/h; the last two may be left out.", "sort": "data"},
+    "comes": {"means": "When it comes onto the line, in the time of the session.", "unit": "s", "is": 0},
+    "driver": {"means": "automatic: it drives itself while its cab is empty. hand: it stands and waits until its cab is taken for the first time.", "is": "automatic", "one of": ["hand", "automatic"]},
+    "ready": {"means": "Earliest and latest time at which it is ready to leave: when exactly is drawn anew each time.", "is": [0, 0], "unit": "s"},
+    "timetable": {"means": "The stations on its way under \"list\", in order: the \"station\", when it is due there (\"at\", in seconds) and how many seconds it stands there (\"stands\").", "sort": "data"}
+  },
+  "variables": {
+    "does": {"is": "not here yet", "one of": ["not here yet", "stands", "runs", "stuck"], "means": "what it does: it is not on the line yet; it stands; it runs; or it has run into something and cannot go on"},
+    "ran into": {"sort": "text", "means": "what it has run into, where it is stuck"},
+    "by hand": {"is": false, "means": "whether it is driven by hand, or waits for somebody to do so"},
+    "heading": {"sort": "number", "unit": "deg", "means": "where its front points, from true north"},
+    "speed": {"sort": "number", "unit": "km/h", "means": "how fast it goes"},
+    "speed allowed": {"sort": "number", "unit": "km/h", "means": "the fastest it may go here"},
+    "next speed": {"sort": "data", "means": "the next change of the speed allowed: \"speed\" in km/h, and \"to go\", the metres to it"},
+    "handle": {"sort": "number", "means": "where the handle stands: 1 to 5 pull, 0 rolls, -1 to -5 brake, -6 is the emergency brake"},
+    "brake": {"sort": "number", "unit": "1", "limits": [0, 1], "means": "how far the brakes hold, 1 for all of the service brake"},
+    "kilometre": {"sort": "number", "means": "where its front is on the line, by the posts beside it, in kilometres"},
+    "station": {"sort": "text", "means": "the station it is in"},
+    "next station": {"sort": "data", "means": "the next \"station\" of its timetable, the metres \"to go\" by the posts, whether it \"stops\" there, whether it is the \"last\", and when it is \"due\" there in the time of the session"},
+    "main signal": {"sort": "data", "means": "the nearest main signal in sight: its \"label\", its \"kind\" (entry or exit), its \"aspect\" (stop, reduced or proceed) and its \"size\", as large as it looks, 1 beside it"},
+    "distant signal": {"sort": "data", "means": "the nearest distant signal in sight: the \"label\" of the signal it speaks of, and its \"aspect\" (dark, expect-stop, expect-reduced or expect-proceed)"},
+    "train stop": {"is": "quiet", "one of": ["quiet", "warns", "slows", "brakes"], "means": "what the train stop does, which knows only what the lamps have told it: nothing; it warns; it slows the train to the speed allowed; or it brakes by force"},
+    "held to": {"sort": "number", "unit": "km/h", "means": "what the train stop holds it to at the next signal; 0 where it expects a stop"},
+    "creeps at": {"sort": "number", "unit": "km/h", "means": "the fastest it may go up to a signal that the train stop takes for stop"},
+    "past a stop": {"is": false, "means": "whether it has passed a signal at stop"},
+    "vigilance": {"is": "quiet", "one of": ["quiet", "warns", "brakes"], "means": "what the device does that asks whether somebody drives: nothing; it warns, until press awake; or it brakes by force"},
+    "may turn": {"is": false, "means": "whether it stands where its way turns round, so that change ends may be requested"},
+    "turned at": {"sort": "number", "unit": "s", "means": "when its driver is at the other end, in the time of the session; set while the driver walks there"},
+    "messages": {"sort": "data", "means": "under \"list\", the last messages between its cab and the desk: \"time\", \"from\", \"to\" and \"text\""}
+  },
+  "actions": {
+    "set handle": {"means": "Put the handle where the train pulls, rolls or brakes. From its cab only.", "with": {"notch": {"sort": "number", "limits": [-6, 5], "one of": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5], "means": "5 full power, 0 rolling, -5 full brake, -6 the emergency brake"}}},
+    "press awake": {"means": "Show the train that somebody drives it, when it asks. From its cab only."},
+    "release brake": {"means": "Let the brake go that the train stop or the vigilance device put on, once the train stands and the handle does not pull. From its cab only."},
+    "change ends": {"means": "Go to the cab at the other end, where its way turns round: with the whole train standing in the station it goes on the other way from there. From its cab only."},
+    "say": {"means": "Say something to the dispatcher. From its cab only.", "with": {"text": {"sort": "text", "means": "1 to 200 signs"}}}
+  },
+  "visuals": {
+    "map": {"symbol": "train-front", "colour": "#1f5fae", "shows": {"label": "label", "heading": "heading"}},
+    "text": {"shows": {"label": "label", "does": "does", "speed": "speed", "speed allowed": "speed allowed", "station": "station", "by hand": "by hand"}}
+  },
+  "contains": {
+    "cab": {"of": "rail/cab"}
+  }
+}

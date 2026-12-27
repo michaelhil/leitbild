@@ -1,0 +1,7 @@
+{
+  "form": "definition/1",
+  "name": "rail/group",
+  "means": "The components of one sort that stand on a railway line.",
+  "parameters": {"label": {"is": "Group", "means": "what it is called where it is shown"}},
+  "visuals": {"text": {"shows": {"label": "label"}}}
+}

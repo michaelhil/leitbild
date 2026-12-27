@@ -1,0 +1,49 @@
+// What a railway line and its trains say of themselves, read into the words of the railway's law.
+import type { Data, Read } from '@leitbild/scenario'
+import type { Network } from '../../plugins/railway/engine/network.ts'
+import { networkOf } from '../../plugins/railway/line/lines.ts'
+import { LINES, trainSettingsSchema, type TrainSettings } from '../../plugins/railway/model.ts'
+import type { RunTrain } from '../../plugins/railway/run/run.ts'
+
+/** A train: the name of its component, the id the law calls it by, the roles in it, from which it is driven, and what it says of itself. */
+export type Train = RunTrain & { readonly name: string; readonly cabs: readonly string[]; readonly said: string }
+
+export const lineOf = (read: Read): Network => {
+  const said = read.component(read.engine)!.parameters.line, line = LINES.find(one => one === said)
+  if (line === undefined) throw new Error(`there is no line "${String(said)}" that is ready; there is ${LINES.join(', ')}`)
+  return networkOf(line)
+}
+
+export const rolesIn = (read: Read, name: string): readonly string[] =>
+  read.component(name)!.contains.filter(inner => read.component(inner)?.taken !== undefined)
+/** The roles that direct the trains: those in the line. */
+export const desksOf = (read: Read): readonly string[] => rolesIn(read, read.engine)
+export const isTaken = (read: Read, roles: readonly string[]): boolean => roles.some(role => read.component(role)?.taken === true)
+
+const NOT_OF_THE_LAW = new Set(['label', 'described-by', 'timetable'])
+/** What a train says, checked; every fault is told in words with the train's name. */
+const settingsOf = (name: string, parameters: { readonly [name: string]: Data }, net: Network): TrainSettings => {
+  const wrong = (why: string): never => { throw new Error(`${name}: ${why}`) }
+  const own = Object.fromEntries(Object.entries(parameters).filter(([one, is]) => !NOT_OF_THE_LAW.has(one) && is !== null))
+  const list = (parameters.timetable as { readonly list?: Data } | null | undefined)?.list
+  const read = trainSettingsSchema.safeParse({ ...own, ...(list === undefined ? {} : { timetable: list }) })
+  if (!read.success) return wrong(read.error.issues.map(({ path, message }) => `${path.join('.')}: ${message}`).join('; '))
+  const { timetable, ready, comes, driver, 'on-the-way': way } = read.data, stops = net.stops.map(stop => stop.id)
+  for (const { station } of timetable) if (!stops.includes(station)) wrong(`the line has no station ${station}; it has ${stops.join(', ')}`)
+  if (ready[1] < ready[0]) wrong('"ready" says the earliest time first')
+  if (way !== undefined && (comes > 0 || ready[1] > 0 || driver === 'hand'))
+    wrong('a train on its way runs from the beginning and drives itself: leave "comes", "ready" and "driver" out')
+  return read.data
+}
+/** The trains beside the line and in it, in the order of their names. `from`: the time of the session at which the run began. */
+export const trainsOf = (read: Read, net: Network, from: number): readonly Train[] =>
+  read.moves.filter(name => read.component(name)!.ofs.includes('rail/train')).sort().map((name, n) => {
+    const { parameters } = read.component(name)!, said = settingsOf(name, parameters, net)
+    // The law counts from when its run began; what a train says counts from the beginning of the session.
+    const later = (time: number): number => Math.max(0, time - from)
+    const settings: TrainSettings = {
+      ...said, comes: later(said.comes), ready: [later(said.ready[0]), later(said.ready[1])],
+      timetable: said.timetable.map(stop => (stop.at === undefined ? stop : { ...stop, at: stop.at - from })),
+    }
+    return { name, id: `train-${n + 1}`, label: String(parameters.label), settings, cabs: rolesIn(read, name), said: JSON.stringify(said) }
+  })

@@ -1,0 +1,11 @@
+{
+  "form": "definition/1",
+  "name": "rail/points",
+  "means": "Points of a railway line. They move and lock when a route over them is set.",
+  "parameters": {
+    "label": {"is": "Points", "means": "what it is called where it is shown"},
+    "station": {"sort": "text", "means": "the station it belongs to"}
+  },
+  "variables": {"lies": {"is": "main", "one of": ["main", "side", "moving"], "means": "straight on, to the side, or moving"}},
+  "visuals": {"text": {"shows": {"label": "label", "lies": "lies"}}}
+}
