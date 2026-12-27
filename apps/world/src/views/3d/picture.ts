@@ -1,0 +1,95 @@
+// The picture: the map as a ground seen slantwise, and the bodies on it. For each picture it asks `drawn` what is where now, and draws it.
+import { type MapLibreMap, createBaseMap } from '@shared/map'
+import { LngLat } from 'maplibre-gl'
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
+import { type LonLat, RADIUS, cornersOf, linesOnGround, onFrom } from './boxes.ts'
+import type { Drawn } from './shown.ts'
+import type { Eye } from './visual.ts'
+
+export type Picture = {
+  /** Stands over a place, as a map does; from there a person moves it by hand. */
+  opensAt(opens: LonLat & { readonly up?: number }): void
+  end(): void
+}
+type Given = {
+  readonly element: HTMLElement; readonly style: string; readonly wrong: (why: string) => void
+  /** What is where at this real second, and what the eye goes along with, if anything. */
+  readonly drawn: (now: number) => { readonly all: readonly Drawn[]; readonly along?: { readonly name: string; readonly eye: Eye } | undefined }
+}
+type Layer = Parameters<MapLibreMap['addLayer']>[0] & { readonly type: 'custom' }
+
+const CORNER = `#version 300 es
+in vec3 at; in vec3 paint; uniform mat4 seen; out vec3 colour;
+void main() { colour = paint; gl_Position = seen * vec4(at, 1.0); }`
+const DOT = `#version 300 es
+precision mediump float; in vec3 colour; out vec4 dot;
+void main() { dot = vec4(colour, 1.0); }`
+const mercator = ({ lon, lat }: LonLat): readonly [number, number] => [(lon + 180) / 360, 0.5 - Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) / (2 * Math.PI)]
+/** The map's own matrix, for metres from a point: worked out in full numbers, so that a car does not tremble at the size of the earth. */
+export const inMetresFrom = (matrix: ArrayLike<number>, from: LonLat): Float32Array => {
+  const [x, y] = mercator(from), scale = 1 / (2 * Math.PI * RADIUS * Math.cos(from.lat * Math.PI / 180)), out = new Float32Array(16)
+  for (let row = 0; row < 4; row += 1) {
+    const m = (column: number): number => matrix[column * 4 + row]!
+    out[row] = m(0) * scale, out[4 + row] = -m(1) * scale, out[8 + row] = m(2) * scale, out[12 + row] = m(0) * x + m(1) * y + m(3)
+  }
+  return out
+}
+
+export const createPicture = ({ element, style, wrong, drawn }: Given): Picture => {
+  const { map, destroy } = createBaseMap({ element, styleUrl: style, workerUrl: maplibreWorkerUrl, center: [10.6, 59.4], zoom: 14, pitch: 55, maxPitch: 85, maxZoom: 24 })
+  let corners = new Float32Array(), from: LonLat = { lon: 10.6, lat: 59.4 }, frame = 0, isPlain = false, opened = false
+  let paints: { readonly program: WebGLProgram; readonly held: WebGLBuffer; readonly array: WebGLVertexArrayObject; readonly seen: WebGLUniformLocation | null } | undefined
+  const layer: Layer = {
+    id: 'bodies', type: 'custom', renderingMode: '3d',
+    onAdd: (_map, gl) => {
+      const program = gl.createProgram()
+      for (const [sort, text] of [[gl.VERTEX_SHADER, CORNER], [gl.FRAGMENT_SHADER, DOT]] as const) {
+        const shader = gl.createShader(sort)!
+        gl.shaderSource(shader, text), gl.compileShader(shader), gl.attachShader(program, shader)
+      }
+      gl.linkProgram(program)
+      if (gl.getProgramParameter(program, gl.LINK_STATUS) !== true) return wrong(`The bodies cannot be drawn here: ${gl.getProgramInfoLog(program) ?? ''}`)
+      const array = gl.createVertexArray(), held = gl.createBuffer()
+      gl.bindVertexArray(array), gl.bindBuffer(gl.ARRAY_BUFFER, held)
+      for (const [name, offset] of [['at', 0], ['paint', 12]] as const) { const place = gl.getAttribLocation(program, name); gl.enableVertexAttribArray(place), gl.vertexAttribPointer(place, 3, gl.FLOAT, false, 24, offset) }
+      gl.bindVertexArray(null)
+      paints = { program, held, array, seen: gl.getUniformLocation(program, 'seen') }
+    },
+    render: (gl, { defaultProjectionData }) => {
+      if (paints === undefined || corners.length === 0) return
+      gl.useProgram(paints.program), gl.bindVertexArray(paints.array), gl.bindBuffer(gl.ARRAY_BUFFER, paints.held)
+      gl.bufferData(gl.ARRAY_BUFFER, corners, gl.STREAM_DRAW)
+      gl.uniformMatrix4fv(paints.seen, false, inMetresFrom(defaultProjectionData.mainMatrix, from))
+      gl.enable(gl.DEPTH_TEST), gl.depthMask(true), gl.disable(gl.CULL_FACE), gl.disable(gl.BLEND)
+      gl.drawArrays(gl.TRIANGLES, 0, corners.length / 6)
+      gl.bindVertexArray(null)
+    },
+  }
+  const opensAt: Picture['opensAt'] = ({ lon, lat, up = 600 }) => {
+    opened = true
+    // From the south, and as far to the south as up: the picture looks down at half a right angle.
+    map.jumpTo(map.calculateCameraOptionsFromTo(pointOf(onFrom({ lon, lat, turn: 180 }, up)), up, pointOf({ lon, lat }), 0))
+  }
+  const draw = (): void => {
+    frame = requestAnimationFrame(draw)
+    const { all, along } = drawn(performance.now() / 1000), with_ = along && all.find(({ name }) => name === along.name)
+    if (with_ !== undefined && along !== undefined) {
+      const { place } = with_, { back, up, ahead } = along.eye
+      map.jumpTo(map.calculateCameraOptionsFromTo(pointOf(onFrom(place, -back)), up, pointOf(onFrom(place, ahead)), 0))
+      opened = true
+      // For whoever measures how long it is from a key to the picture.
+      element.dataset.drawn = `${place.lon} ${place.lat} ${place.turn}`
+    } else if (!opened && all[0] !== undefined) opensAt({ ...all[0].place, up: 300 })
+    const { lng, lat } = map.getCenter()
+    from = { lon: lng, lat }
+    // Metres that a dot of the picture is wide in its middle: the map is 512 dots round the earth at zoom 0.
+    const dot = 2 * Math.PI * RADIUS * Math.cos(lat * Math.PI / 180) / (512 * 2 ** map.getZoom())
+    corners = new Float32Array(cornersOf(all, from, isPlain && dot < 5 ? linesOnGround(from, dot) : []))
+    map.triggerRepaint()
+  }
+  map.on('error', ({ error }) => wrong(`The map is not whole: ${error.message}`))
+  map.once('style.load', () => { isPlain = Object.keys(map.getStyle().sources).length === 0; map.addLayer(layer) })
+  frame = requestAnimationFrame(draw)
+  return { opensAt, end: () => { cancelAnimationFrame(frame); destroy() } }
+}
+const pointOf = ({ lon, lat }: LonLat): LngLat => new LngLat(lon, lat)

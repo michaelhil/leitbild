@@ -2,5 +2,6 @@
   "form": "definition/1",
   "name": "traffic/cab",
   "means": "The cab of a vehicle, for one at a time. While it is taken and something was requested from it, the vehicle is steered from here; until then it drives on by itself.",
-  "role": { "for": [ "person", "ai" ], "sees": [ "." ], "requests": [ "." ], "at most": 1, "when left": { "it": "let go", "after": 10 } }
+  "role": { "for": [ "person", "ai" ], "sees": [ "." ], "requests": [ "." ], "at most": 1, "when left": { "it": "let go", "after": 10 } },
+  "visuals": { "3d": { "eye": { "back": 11, "up": 4.2, "ahead": 14 } } }
 }

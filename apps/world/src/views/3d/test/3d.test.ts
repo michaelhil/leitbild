@@ -1,0 +1,152 @@
+// The 3D view on the real traffic in a session in memory: what it draws is what the looks told, and hands change nothing but what the
+// engine is asked. And the parts of it that need no session: the way between two places, the moment that is drawn, the hands.
+import { expect, test } from 'bun:test'
+import { type Answer, type Definition, type Message, type Named, type Session, definitionsInMemory, startSession } from '@leitbild/scenario'
+import desk from '../../../scenarios/shared/definitions/people/desk.json' with { type: 'json' }
+import { code, files, metres, written } from '../../../engines/traffic/test/definitions.ts'
+import { type Transport, type Watch, createClient } from '../../client.ts'
+import { cornersOf, metresFrom, onFrom } from '../boxes.ts'
+import { type Place, createMoment, createWay } from '../between.ts'
+import { type Order, createHands, orderOf } from '../hands.ts'
+import { createShown, notDrawn, toGoAlong } from '../shown.ts'
+import { eyeOf, visual3d } from '../visual.ts'
+import scenario from '../definitions/halden-drive.json' with { type: 'json' }
+
+const CAR = '/roads/blue car', CAB = `${CAR}/cab`, all = [...written, desk, scenario] as unknown as Definition[]
+/** A page of an agent, with no server between it and the session. What was sent is held for the test to read. */
+const pageOf = (session: Session, agent: `person ${string}`) => {
+  const sent: Message[] = [], cuts: (() => void)[] = []
+  const transport: Transport = {
+    send: message => { sent.push(message); return session.send(agent, message) },
+    open: (message, told, broken) => {
+      const gone = new AbortController(), tells = (answer: Answer): void => { if (!gone.signal.aborted) told(answer) }
+      const go = (one: Message): void => { sent.push(one); void session.send(agent, one, tells, gone.signal).then(tells) }
+      cuts.push(() => { gone.abort(); broken('the way to the server is lost') })
+      go(message)
+      return { send: go, close: () => gone.abort() }
+    },
+  }
+  let names = 0
+  const inSession = createClient({ transport, wait: () => new Promise(() => undefined), newName: () => `${agent.slice(7)}-${++names}` }).session(session.name)
+  return { sent, cut: () => cuts.at(-1)!(), session: inSession, take: async (role: string, told: () => void = () => undefined): Promise<Watch> => {
+    expect(await inSession.request(undefined, role, 'take')).toMatchObject({ done: true })
+    const watch = await inSession.watch(role, told)
+    if ('done' in watch) throw new Error(watch.why)
+    return watch
+  } }
+}
+const begin = async (): Promise<Session> => {
+  const { answer, session } = await startSession({ definitions: definitionsInMemory(all), code, files, name: 'try-1', by: 'person one', scenario: 'halden-drive' })
+  expect(answer).toMatchObject({ done: true }); expect(answer).not.toHaveProperty('faults')
+  return session!
+}
+const definitions = new Map(all.map(one => [`${one.name}#1`, one])), placeOf = (watch: Watch, name = CAR): Place => watch.components.get(name)!.variables!.at as unknown as Place
+const of = (watch: Watch, name: string): unknown => watch.components.get(CAR)!.variables![name]
+
+test('two views draw one car at one place: only where a look told it, or on the straight way between two such places', async () => {
+  const session = await begin(), driver = pageOf(session, 'person one'), other = pageOf(session, 'person two')
+  const cab = await driver.take(CAB), watch = await other.take('/desk'), views = [createShown(), createShown()], told: Place[] = []
+  const drawnBy = (k: number, now: number) => views[k]!.at(now).find(({ name }) => name === CAR)?.place
+  let now = 0, moved = 0, went: Place | undefined
+  const opens = (order: Order, hears: (answer: Answer) => void) => driver.session.hold(CAB, CAR, 'steer', order, hears), refused: Answer[] = [], hands = createHands(opens, answer => refused.push(answer))
+  await session.pass(3)
+  hands.take({ wheel: 0, go: 1 })
+  for (let k = 0; k < 60; k += 1) {
+    // Real seconds never pass quite evenly, and the time told lies between two steps of the engine.
+    const seconds = 0.1 + (k % 3 - 1) * 0.02
+    await session.pass(seconds)
+    now += seconds
+    views[0]!.hear(cab.components, definitions, cab.time, now), views[1]!.hear(watch.components, definitions, watch.time, now)
+    told.push(placeOf(cab))
+    for (const part of [0.02, 0.05]) {
+      const mine = drawnBy(0, now + part)
+      expect(mine).toEqual(drawnBy(1, now + part)!)
+      expect(told.some((one, i) => { const before = told[i - 1] ?? one; return metres(before, mine as never) + metres(mine as never, one as never) - metres(before, one as never) < 0.01 })).toBe(true)
+      moved += went === undefined ? 0 : metres(went as never, mine as never), went = mine
+    }
+  }
+  expect(moved).toBeGreaterThan(10)
+  // It is behind by the time it takes from one answer to the next, and no more.
+  expect(metres(went as never, placeOf(cab) as never)).toBeLessThan((of(cab, 'speed') as number) * 0.3)
+  expect([...cab.components.keys()].filter(name => name.includes('/car-')).length).toBeGreaterThan(5)
+  // When nothing is told any more, what is drawn stands at the last place told: it is not guessed on.
+  expect(drawnBy(0, now + 5)).toEqual(placeOf(cab))
+  // Of everything the view sent, nothing says a place.
+  hands.off()
+  await session.pass(0.1)
+  const requests = driver.sent.filter(one => one.do === 'request' && 'action' in one && one.action === 'steer') as { with?: Named<unknown> }[]
+  expect(requests.map(one => one.with)).toEqual([{ wheel: 0, go: 1 }, { wheel: 0, go: 0 }])
+  expect(refused).toEqual([])
+}, 30_000)
+
+test('hands off, or a way to the server that is lost: the car is steered at rest, and the next key takes it again', async () => {
+  const session = await begin(), driver = pageOf(session, 'person one'), watch = await driver.take(CAB), refused: Answer[] = []
+  const hands = createHands((order, told) => driver.session.hold(CAB, CAR, 'steer', order, told), answer => refused.push(answer))
+  const orders = async () => { await session.pass(0.2); return [of(watch, 'ordered wheel'), of(watch, 'ordered go')] }
+  await session.pass(1)
+  hands.take({ wheel: 1, go: 1 })
+  expect(await orders()).toEqual([1, 1])
+  driver.cut()
+  expect(refused).toMatchObject([{ done: false, because: 'server' }])
+  expect(await orders()).toEqual([0, 0])
+  await session.pass(8)
+  expect([of(watch, 'does'), of(watch, 'speed')]).toEqual(['steered', 0])
+  hands.take({ wheel: 0, go: -1 })
+  expect(await orders()).toEqual([0, -1])
+  hands.off()
+  expect(await orders()).toEqual([0, 0])
+}, 30_000)
+
+test('what a view may draw and go along with is said in visuals: a car has a body, a cab an eye', async () => {
+  const session = await begin(), watch = await pageOf(session, 'person one').take(CAB)
+  await session.pass(1)
+  expect(toGoAlong(watch.components, definitions)).toEqual([{ name: CAR, label: 'Blue car' }, { name: '/roads/other car', label: 'Other car' }])
+  expect(notDrawn(watch.components, definitions)).toEqual([])
+  const plain = new Map([...definitions].map(([name, one]) => [name, name === 'traffic/car#1' ? { ...one, visuals: { map: {} } } : one]))
+  expect(notDrawn(watch.components, plain)).toEqual([definitions.get('traffic/car#1')!.means])
+  expect(eyeOf(visual3d(definitions.get('traffic/cab#1')))).toEqual({ back: 11, up: 4.2, ahead: 14 })
+})
+
+test('between two places it turns the short way, and what was put elsewhere does not drive there', () => {
+  const way = createWay(), at = (lon: number, turn: number): Place => ({ lon, lat: 59, turn })
+  expect(way.at(0)).toBeUndefined()
+  way.hear(1, at(11, 350)), way.hear(2, at(11.0001, 10))
+  expect(way.at(0.5)).toEqual(at(11, 350))
+  expect(way.at(1.5)).toEqual({ lon: expect.closeTo(11.00005, 7), lat: 59, turn: 360 })
+  way.hear(2, at(11.0002, 20)), way.hear(3, at(11.1, 20))
+  expect([way.at(2)!.lon, way.at(2.9)!.lon, way.at(3)!.lon, way.at(9)!.lon]).toEqual([11.0002, 11.0002, 11.1, 11.1])
+  // An answer that came late, from another look, is passed over; the session that went back to what was kept is not.
+  way.hear(2.9, at(12, 0))
+  expect(way.at(9)).toEqual(at(11.1, 20))
+  way.hear(1, at(11, 0))
+  expect(way.at(9)).toEqual(at(11, 0))
+})
+
+test('the moment that is drawn runs as fast as the answers tell, late ones too, never past the last and never back', () => {
+  for (const speed of [1, 10]) {
+    const moment = createMoment(0.2)
+    let last = -Infinity
+    for (let k = 0; k < 50; k += 1) {
+      moment.hear(k * 0.1 * speed, 100 + k * 0.1 + (k % 5 === 0 ? 0.06 : 0))
+      const now = moment.at(100 + k * 0.1 + 0.07)!
+      expect(now).toBeGreaterThanOrEqual(last), expect(now).toBeLessThanOrEqual(k * 0.1 * speed)
+      // Real seconds behind the newest time there: about 0.2, whatever the speed, though every fifth answer is late.
+      const behind = k * 0.1 + 0.07 - now / speed
+      if (k > 10) expect(behind).toBeGreaterThan(0.1), expect(behind).toBeLessThan(0.3)
+      last = now
+    }
+    expect(moment.at(200)).toBe(49 * 0.1 * speed)
+    moment.hear(2, 201)
+    expect(moment.at(201.1)).toBeLessThanOrEqual(2)
+  }
+})
+
+test('keys are orders, two against each other are none; each corner of a body lies where the car is and points', () => {
+  expect(orderOf(['KeyW', 'KeyA', 'ArrowUp'])).toEqual({ wheel: 1, go: 1 })
+  expect(orderOf(['KeyA', 'KeyD', 'KeyS', 'KeyX'])).toEqual({ wheel: 0, go: -1 })
+  const from = { lon: 11.39, lat: 59.125 }, ahead = onFrom({ ...from, turn: 90 }, 10)
+  // Turned 90 degrees to the left from north, its front looks west.
+  expect(metresFrom(from, ahead).map(x => Math.round(x * 100) / 100 + 0)).toEqual([-10, 0])
+  const corners = cornersOf([{ name: 'a', body: { long: 4, wide: 2, high: 1.5, colour: '#ff0000' }, place: { ...from, turn: 90 } }], from), xs = corners.filter((_, i) => i % 6 === 0), ys = corners.filter((_, i) => i % 6 === 1)
+  expect([Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)].map(x => Math.round(x * 10) / 10)).toEqual([-2, 2, -1, 1])
+})

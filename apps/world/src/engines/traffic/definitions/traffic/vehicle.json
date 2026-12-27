@@ -28,7 +28,7 @@
   },
   "actions": {
     "steer": {
-      "means": "Steer it, from its cab: \"wheel\", \"go\" or both; what is left out stays as it is. With both 0 it rolls out and stands. Hold the request open and send it again with each change. As long as the wheel stays at 0 it keeps to its lane; once it was turned, nothing but you keeps it on the road.",
+      "means": "Steer it, from its cab: \"wheel\", \"go\" or both; what is left out stays as it is. With both 0 it rolls out and stands. Hold the request open and send it again with each change: when it ends, both go to 0. As long as the wheel stays at 0 it keeps to its lane; once it was turned, nothing but you keeps it on the road.",
       "with": {
         "wheel": { "sort": "number", "unit": "1", "limits": [ -1, 1 ], "means": "how far the wheel is turned: 1 all the way to the left, -1 to the right" },
         "go": {
@@ -42,6 +42,7 @@
   },
   "visuals": {
     "map": { "symbol": "car", "colour": "#1f6f8b", "shows": { "heading": "heading", "label": "label" } },
+    "3d": { "size": [ 4.5, 1.8, 1.5 ], "colour": "#1f6f8b", "steps": 0.1, "action": "steer", "shows": { "length": "length", "label": "label", "speed": "speed" } },
     "text": { "shows": { "does": "does", "why": "why", "speed": "speed", "heading": "heading" } },
     "panel": { "action": "steer", "shows": { "wheel": "ordered wheel", "go": "ordered go", "speed": "speed" } }
   },

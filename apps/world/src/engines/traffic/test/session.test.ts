@@ -1,8 +1,9 @@
 // The traffic in a session in memory: what comes and goes, what a person or an AI sees and requests, and what goes on after a keep.
 import { expect, test } from 'bun:test'
-import { checkEngine, type Data, type Named, type Use } from '@leitbild/scenario'
+import { checkEngine, type Data, type Message, type Named, type Use } from '@leitbild/scenario'
 import halden from '../../../scenarios/halden-emergency.json' with { type: 'json' }
 import ports from '../../../scenarios/ports-emergency.json' with { type: 'json' }
+import { pointOf } from '../roads.ts'
 import { AREA, code, definitions, files, metres, scenario, start, TAXI, VAN, whole } from './definitions.ts'
 
 test('cars come and go as components, and a look at the traffic tells how many there are', async () => {
@@ -73,6 +74,31 @@ test('an agent takes a vehicle and steers it by a request held open; it leaves, 
   expect(await faults()).toBeUndefined()
 }, 60_000)
 
+test('a hand on the wheel that is gone leaves the vehicle ordered nothing, also while the time stands; what was ordered since holds', async () => {
+  const { session, variables } = await start(definitions(scenario({ van: VAN }))), cab = '/traffic/van/cab'
+  await session.request('ai ada', { component: cab, action: 'take' })
+  const orders = async () => { const { 'ordered wheel': wheel, 'ordered go': go } = await variables('/traffic/van'); return [wheel, go] }
+  /** Holds "steer" open, and gives what ends it: the way to the server that is lost. */
+  const holds = async (once: string, sent: Named<Data>) => {
+    const way = new AbortController()
+    const answer = await session.send('ai ada', { do: 'request', session: session.name, from: cab, component: '/traffic/van', action: 'steer', with: sent, once, open: true } as Message, () => undefined, way.signal)
+    expect(answer).toMatchObject({ done: true })
+    return () => way.abort()
+  }
+  await session.pass(1)
+  const first = await holds('one', { wheel: 0.3, go: 0.5 })
+  await session.pass(2)
+  expect(await orders()).toEqual([0.3, 0.5])
+  // No time passes: what is kept has it at rest already.
+  first(); await session.write()
+  expect(await orders()).toEqual([0, 0])
+  const second = await holds('two', { wheel: 0.1, go: 0.5 })
+  await session.pass(1)
+  await session.request('ai ada', { from: cab, component: '/traffic/van', action: 'steer', with: { wheel: -0.2, go: 0.1 } })
+  second(); await session.pass(1)
+  expect(await orders()).toEqual([-0.2, 0.1])
+}, 60_000)
+
 test('whoever has the cab and is gone is let go after ten seconds, and the vehicle drives by itself', async () => {
   const { session, variables, look } = await start(definitions(scenario({ van: VAN })))
   await session.pass(5)
@@ -124,6 +150,26 @@ test('an area that no file of roads has: the engine stands and says so', async (
   const { faults } = await start(definitions(scenario({}, { area: { lon: 5, lat: 60, radius: 500 } })))
   expect(await faults()).toEqual([expect.objectContaining({ component: '/traffic', why: expect.stringContaining('none of its files of roads') })])
 })
+
+test('what it tells is rounded: a place to the centimetre, a heading to a tenth, a speed to a hundredth; what it computes on is not', async () => {
+  const from = definitions(scenario({ van: VAN })), { session, look } = await start(from), digits = (x: number): number => String(x).split('.')[1]?.length ?? 0
+  await session.pass(20)
+  const told = Object.entries((await look('/traffic'))!.contains!).flatMap(([name, inner]) => (inner?.variables?.at ? [{ name, ...inner.variables as unknown as { at: { lon: number; lat: number; turn: number }; heading: number; speed: number } }] : []))
+  await session.write()
+  const kept = (await from.read((await from.find(`session/${session.name}`))!))!.contains!.traffic!.variables!.drive as unknown as { readonly law: { readonly cars: readonly { readonly id: string; readonly x: number; readonly y: number; readonly h: number; readonly v: number }[] } }
+  expect(told.length).toBeGreaterThan(5); expect(kept.law.cars.length).toBe(told.length)
+  for (const { name, at, heading, speed } of told) {
+    // Seven places of a degree are 11 mm to the north, and less to the east.
+    expect([at.lon, at.lat].every(x => digits(x) <= 7) && [at.turn, heading].every(x => digits(x) <= 1) && digits(speed) <= 2).toBe(true)
+    const car = kept.law.cars.find(({ id }) => id === (name === 'van' ? ':van' : name.replace('-', '')))!, [east, north] = pointOf(at)!
+    expect(Math.hypot(east - car.x, north - car.y)).toBeLessThan(0.01); expect(Math.abs(speed - car.v)).toBeLessThan(0.0051)
+  }
+  // Of what drives, everything is held finer than it is told.
+  const drives = kept.law.cars.filter(({ v }) => v > 1)
+  expect(drives.length).toBeGreaterThan(3)
+  for (const { x, y } of drives) expect(Math.max(digits(x), digits(y))).toBeGreaterThan(4)
+  expect(drives.filter(({ v }) => digits(v) > 4).length).toBeGreaterThan(0)
+}, 60_000)
 
 test('kept and started from what was kept, every component and every variable equals a run never kept', async () => {
   // Kept while the taxi stands on its way.

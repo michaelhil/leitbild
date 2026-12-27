@@ -1,0 +1,151 @@
+<script lang="ts">
+  import { type Answer, type Definition, type RoleForm, type SessionForm, scenarioOf } from '@leitbild/scenario'
+  import { type Client, type InSession, type Watch, mineIn, saidBy, seenIn } from '../client.ts'
+  import { addressOf } from '../scenario/address.ts'
+  import Roles from '../scenario/Roles.svelte'
+  import { calledIn, definitionOf, roleFor, seenBy } from '../scenario/shown.ts'
+  import { followed, inWords, isLonLat, specOf, timeInWords } from '../visuals.ts'
+  import { KEYS, type Hands, createHands, orderOf } from './hands.ts'
+  import { type Picture, createPicture } from './picture.ts'
+  import { createShown, notDrawn, toGoAlong } from './shown.ts'
+  import { EYE, type Eye, eyeOf, visual3d } from './visual.ts'
+
+  /** One session of any scenario, seen from near by: what the roles see and has a body, and one of them that the eye goes along with. */
+  const { client, session, from: asked, map: style }: { readonly client: Client; readonly session: InSession; readonly from: readonly string[]; readonly map: string } = $props()
+  type Role = { readonly name: string; readonly of: string; readonly for: string; readonly most: number | undefined; readonly may: boolean }
+  type Along = { readonly name: string; readonly eye: Eye }
+  let roles = $state.raw<readonly Role[]>([]), watches = $state.raw<readonly Watch[]>([]), definitions = $state.raw<ReadonlyMap<string, Definition>>(new Map()), told = $state(0)
+  let said = $state.raw<Answer>(), wrong = $state<string>(), place = $state<HTMLElement>(), along = $state.raw<Along>(), about = $state.raw<SessionForm>(), down = $state.raw<ReadonlySet<string>>(new Set())
+  let picture: Picture | undefined
+  const shown = createShown()
+
+  const all = $derived((void told, seenBy(watches))), time = $derived((void told, Math.max(0, ...watches.map(watch => watch.time)))), broken = $derived((void told, watches.find(watch => watch.is === 'broken')))
+  const near = $derived(all.get(along?.name ?? '')), nearOf = $derived(definitionOf(near, definitions)), visual = $derived(visual3d(nearOf)), says = $derived(near === undefined || visual === undefined ? {} : followed(visual, near))
+  /** The role the hands request from: one inside what the eye goes along with, as a cab is. */
+  const handsFrom = $derived.by(() => { void told; const from = near === undefined || typeof visual?.action !== 'string' ? undefined : roleFor(watches, near.name, visual.action); return from !== undefined && near?.contains.includes(from) === true ? from : undefined })
+  const others = $derived(toGoAlong(all, definitions)), missing = $derived(notDrawn(all, definitions))
+
+  const learning = new Set<string>()
+  const learn = (of: string | undefined): void => {
+    if (of === undefined || learning.has(of)) return
+    learning.add(of)
+    void client.definition(of).then(definition => { if (definition === undefined) learning.delete(of); else definitions = new Map(definitions).set(of, definition) })
+  }
+  const hear = (watch: Watch): void => {
+    const seen = seenBy(watches)
+    for (const { of } of seen.values()) learn(of)
+    shown.hear(seen, definitions, watch.time, performance.now() / 1000)
+    told += 1
+  }
+  const readdress = (): void => history.replaceState(null, '', addressOf(session.name, watches.map(({ from }) => from)))
+  const watch = async (from: string, opens: boolean): Promise<void> => {
+    let one: Watch | undefined
+    const answer = await session.watch(from, () => {
+      if (one === undefined) return
+      // The role was let go or left, or the session has ended.
+      if (one.is === 'over') { const { why } = one; watches = watches.filter(each => each !== one); if (why !== undefined) said = { done: true, told: why }; readdress() }
+      hear(one)
+    })
+    if ('done' in answer) { said = answer; return }
+    one = answer
+    watches = [...watches.filter(each => each.from !== from), answer]
+    hear(answer), readdress()
+    about = seenIn(await session.look(from, { component: '/' }))?.session ?? about
+    if (opens) await opensFrom(from, answer)
+  }
+  /** The visual of a role says how this view opens from it (111). */
+  const opensFrom = async (from: string, { components }: Watch): Promise<void> => {
+    const role = components.get(from), definition = role?.of === undefined ? undefined : await client.definition(role.of), opened = visual3d(definition), eye = eyeOf(opened)
+    const around = scenarioOf(from), opens: unknown = role === undefined || opened === undefined ? undefined : followed(opened, role).opens
+    if (eye !== undefined && around !== undefined) along = { name: around, eye }
+    else if (isLonLat(opens)) along = undefined, picture?.opensAt(opens)
+  }
+  const take = async (role: string): Promise<void> => { said = await session.request(undefined, role, 'take'); if (said.done) await watch(role, true) }
+  const leave = async (role: string): Promise<void> => {
+    const answer = await session.request(undefined, role, 'leave')
+    if (answer.done) { watches.find(each => each.from === role)?.close(); watches = watches.filter(each => each.from !== role); readdress() }
+    said = answer
+  }
+  const begin = async (): Promise<void> => {
+    const answer = await session.roles()
+    if (!answer.done) { wrong = saidBy(answer); return }
+    const list = answer.seen as unknown as readonly { readonly name: string; readonly of: string; readonly role: RoleForm; readonly 'may be changed'?: readonly string[] }[]
+    roles = list.map(role => ({ name: role.name, of: role.of, for: (role.role.for ?? []).join(', '), most: role.role['at most'] ?? undefined, may: role['may be changed']?.includes('take') === true }))
+    for (const { of } of roles) learn(of)
+    const has = mineIn(await client.mine()).sessions.find(each => each.name === session.name)?.roles ?? [], first = asked[0] ?? has.at(-1)
+    for (const role of [...new Set([...has, ...asked])]) if (has.includes(role)) await watch(role, role === first); else { said = await session.request(undefined, role, 'take'); if (said.done) await watch(role, role === first) }
+  }
+
+  $effect(() => { void begin(); return () => { for (const each of watches) each.close() } })
+  $effect(() => {
+    if (place === undefined) return
+    const made = createPicture({ element: place, style, wrong: why => { wrong = why }, drawn: now => ({ all: shown.at(now), along }) })
+    picture = made
+    return () => { picture = undefined; made.end() }
+  })
+  // Names alone: what the component tells changes ten times a second, and must not take the hands off it.
+  const nearName = $derived(near?.name), steers = $derived(visual?.action)
+  let hands: Hands | undefined
+  $effect(() => {
+    const name = nearName, action = steers, from = handsFrom
+    if (name === undefined || typeof action !== 'string' || from === undefined) return
+    const now = createHands((order, hears) => session.hold(from, name, action, order, hears), answer => { said = answer })
+    hands = now
+    return () => { now.off(); hands = undefined }
+  })
+  const presses = (key: string, isDown: boolean): void => {
+    if (KEYS[key] === undefined || hands === undefined || down.has(key) === isDown) return
+    const now = new Set(down)
+    if (isDown) now.add(key); else now.delete(key)
+    down = now
+    hands.take(orderOf(now))
+  }
+  const off = (): void => { down = new Set(); hands?.off() }
+  const onKey = (press: KeyboardEvent): void => {
+    if (KEYS[press.code] === undefined || press.ctrlKey || press.metaKey || press.altKey || (press.target instanceof HTMLElement && press.target.closest('input, select, textarea') !== null)) return
+    if (hands !== undefined) press.preventDefault()
+    presses(press.code, press.type === 'keydown')
+  }
+  const PEDALS = [['KeyA', 'Left', '←'], ['KeyD', 'Right', '→'], ['KeyS', 'Brake, then back', '↓'], ['KeyW', 'Ahead', '↑']] as const
+</script>
+
+<svelte:window onkeydown={onKey} onkeyup={onKey} onblur={off} />
+<svelte:document onvisibilitychange={() => { if (document.hidden) off() }} />
+
+<div class="page">
+  <div class="ground" bind:this={place}></div>
+  <aside>
+    {#if watches.length > 0}<strong>{timeInWords(time, about?.date)}</strong>{/if}
+    {#if broken !== undefined}<p class="wrong" role="alert">Not told anything now: {broken.why}. What you see stands still. Trying again.</p>{/if}
+    {#if wrong !== undefined}<p class="wrong" role="alert">{wrong}</p>{/if}
+    {#if near !== undefined}
+      <section aria-label="With">
+        <h2>{calledIn(near, nearOf)}</h2>
+        <dl class="rows">{#each Object.keys(says).filter(name => name !== 'label' && name !== 'length') as name (name)}<div><dt>{name}</dt><dd>{inWords(says[name], specOf(nearOf, String((visual?.shows as Record<string, string> | undefined)?.[name] ?? name))?.unit)}</dd></div>{/each}</dl>
+        <button type="button" onclick={() => { along = undefined }}>Stand still</button>
+      </section>
+    {/if}
+    {#if others.some(({ name }) => name !== along?.name)}
+      <section aria-label="Go along with"><h2>Go along with</h2><div class="many">{#each others.filter(({ name }) => name !== along?.name) as one (one.name)}<button type="button" onclick={() => { along = { name: one.name, eye: EYE } }}>{one.label}</button>{/each}</div></section>
+    {/if}
+    {#if roles.length > 0}<details open={watches.length === 0}><summary>Roles</summary><Roles {roles} {definitions} has={role => watches.some(each => each.from === role)} {take} {leave} /></details>{/if}
+    {#if said !== undefined}<p role="status" class:wrong={!said.done}>{saidBy(said)}</p>{/if}
+    {#if missing.length > 0}<details><summary>Not drawn here</summary>{#each missing as means (means)}<p class="quiet">{means}</p>{/each}</details>{/if}
+  </aside>
+  {#if handsFrom !== undefined}
+    <div class="hands">
+      {#each PEDALS as [key, name, sign] (key)}
+        <button type="button" aria-label={name} title="{name} ({key.slice(3)})" class:down={down.has(key)} oncontextmenu={press => press.preventDefault()}
+          onpointerdown={press => { press.currentTarget.setPointerCapture(press.pointerId); presses(key, true) }} onpointerup={() => presses(key, false)} onpointercancel={() => presses(key, false)}>{sign}</button>
+      {/each}
+    </div>
+  {/if}
+</div>
+
+<style>
+  .page { position: relative; height: 100dvh; overflow: hidden; } .ground { position: absolute; inset: 0; background: #cfdfe8; }
+  aside { position: absolute; top: 12px; left: 12px; display: grid; gap: 14px; box-sizing: border-box; width: 260px; max-height: calc(100dvh - 24px); overflow: auto; padding: 12px 14px; border-radius: 8px; background: var(--panel); box-shadow: 0 1px 6px rgb(0 0 0 / .3); }
+  strong { font-size: 22px; font-variant-numeric: tabular-nums; } section { display: grid; gap: 8px; } h2 { font-size: 16px; } p { overflow-wrap: anywhere; } .many { display: flex; flex-wrap: wrap; gap: 6px; }
+  .hands { position: absolute; right: 60px; bottom: 34px; display: flex; gap: 8px; touch-action: none; user-select: none; } .hands button { width: 56px; height: 56px; font-size: 22px; box-shadow: 0 1px 6px rgb(0 0 0 / .3); } .hands .down { background: var(--accent); color: #fff; }
+  @media (max-width: 760px) { aside { width: 180px; max-height: 45dvh; } .hands { right: 12px; left: 12px; justify-content: space-between; } }
+</style>
