@@ -63,7 +63,7 @@ test('an AI in the bridge sleeps until it is spoken to, answers, steers when tol
         for (const wait of waits.filter(({ at }) => at <= now)) { waits = waits.filter(other => other !== wait); wait.does() }
         await ais.tick()
         // Until every AI here has done its turn, and its looks have told what they had to tell.
-        await until(() => ais.of('one').every(({ is }) => is !== 'thinking'))
+        await until(async () => (await ais.of({ name: 'one', way: wayTo(messages, '') })).every(({ is }) => is !== 'thinking'))
         await Bun.sleep(5)
       }
     }
