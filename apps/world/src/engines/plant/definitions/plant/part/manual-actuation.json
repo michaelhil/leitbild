@@ -1,11 +1,8 @@
 {
   "form": "definition/1",
   "name": "plant/part/manual-actuation",
+  "of": "plant/part",
   "means": "A part of the plant: manual actuation.",
-  "parameters": {
-    "part": { "means": "Which part it is, by its name in the plant's own model.", "sort": "text" },
-    "label": { "means": "What it is called where it is shown.", "sort": "text" }
-  },
   "variables": { "pushbutton": { "means": "Pushbutton.", "sort": "true or false" }, "demanded": { "means": "Actuation demanded.", "sort": "true or false" } },
   "actions": { "press": { "means": "Press the button." }, "release": { "means": "Let the button go." } }
 }

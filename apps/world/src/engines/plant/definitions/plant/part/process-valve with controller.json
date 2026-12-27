@@ -1,38 +1,13 @@
 {
   "form": "definition/1",
   "name": "plant/part/process-valve with controller",
+  "of": "plant/part/process-valve",
   "means": "A part of the plant: process valve, with a controller that sets its position while it is set to automatic.",
-  "parameters": {
-    "part": { "means": "Which part it is, by its name in the plant's own model.", "sort": "text" },
-    "label": { "means": "What it is called where it is shown.", "sort": "text" }
-  },
   "variables": {
-    "motor-power-available": { "means": "Process valve modeled actuator supply available.", "sort": "true or false" },
-    "position": { "means": "Process valve position demand.", "sort": "number", "unit": "1" },
-    "isolation-signal": { "means": "Process valve isolation signal.", "sort": "true or false" },
-    "demand-position": { "means": "Process valve target position.", "sort": "number", "unit": "1" },
-    "effective-position": { "means": "Process valve effective position.", "sort": "number", "unit": "1" },
-    "available-pressure-drop": { "means": "Process valve available pressure drop.", "sort": "number", "unit": "MPa" },
-    "capacity-limited-flow": { "means": "Process valve capacity limited flow.", "sort": "number", "unit": "kg/s" },
-    "reverse-flow": { "means": "Process valve reverse flow.", "sort": "number", "unit": "kg/s" },
-    "leakage-flow": { "means": "Process valve seat leakage flow.", "sort": "number", "unit": "kg/s" },
-    "auto-open-active": { "means": "Process valve automatic opening active.", "sort": "true or false" },
-    "inlet-flow": { "means": "Process valve inlet flow.", "sort": "number", "unit": "kg/s" },
-    "outlet-flow": { "means": "Process valve outlet flow.", "sort": "number", "unit": "kg/s" },
-    "flow-balance-residual": { "means": "Process valve flow balance residual.", "sort": "number", "unit": "kg/s" },
     "controller-automatic": { "means": "Controller automatic mode demand.", "sort": "true or false" },
     "controller-setpoint": { "means": "Controller setpoint.", "sort": "number", "unit": "%" }
   },
   "actions": {
-    "set position": {
-      "means": "Order how far open it is, 0 shut and 1 open.",
-      "with": {
-        "to": { "means": "Process valve position demand.", "sort": "number", "unit": "1", "limits": [0, 1] },
-        "over": { "means": "Within how many seconds it goes there, evenly. Not sent: at once.", "sort": "number", "unit": "s", "limits": [1, 86400] }
-      }
-    },
-    "isolate": { "means": "Order it shut, whatever else is ordered of it." },
-    "end isolation": { "means": "Take the order to isolate back." },
     "set automatic": { "means": "Let its controller set its position." },
     "set manual": { "means": "Take its position from its controller, to be set by hand." },
     "set target": {

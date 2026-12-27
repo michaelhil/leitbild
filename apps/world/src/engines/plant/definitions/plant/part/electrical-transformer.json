@@ -1,11 +1,8 @@
 {
   "form": "definition/1",
   "name": "plant/part/electrical-transformer",
+  "of": "plant/part",
   "means": "A part of the plant: electrical transformer.",
-  "parameters": {
-    "part": { "means": "Which part it is, by its name in the plant's own model.", "sort": "text" },
-    "label": { "means": "What it is called where it is shown.", "sort": "text" }
-  },
   "variables": {
     "energized": { "means": "Transformer secondary energized.", "sort": "true or false" },
     "available-power": { "means": "Transformer secondary available power.", "sort": "number", "unit": "MW" },

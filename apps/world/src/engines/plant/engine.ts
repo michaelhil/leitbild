@@ -12,7 +12,8 @@ import { compileProcessPlant } from '../../plugins/process-plant/plant-compiler.
 import { createPwrReferencePlantDefinition } from '../../plugins/process-plant/plant-definitions.ts'
 import { createProcessPlantRuntimeInstances } from '../../plugins/process-plant/sim/runtime-instance-factory.ts'
 import { processPlantRuntimeStateSchema, runtimeStateEntryFor, type ProcessPlantRuntimeState } from '../../plugins/process-plant/sim/runtime-state.ts'
-import { definitionOf, localOf, ordersOf, wordsOf } from './words.ts'
+import { bayOf } from './bay.ts'
+import { definitionOf, localOf, ordersOf, PART, wordsOf } from './words.ts'
 import { SUMMARY, summed } from './summary.ts'
 
 /** The plant is computed in whole seconds of the session's time, its rules after each, as it always was: a session's own step changes nothing. */
@@ -40,7 +41,7 @@ const begin = (loops: number, carried: Data | null | undefined) => {
 
 export const engine: EngineCode = started => orRefuse(() => {
   const said = saidOf(started), carried = started.component(started.engine)!.variables.carried
-  const { plant, runtime, ramps, protection } = begin(said.loops, carried), { graph } = plant, words = wordsOf(graph)
+  const unit = begin(said.loops, carried), { plant, runtime, ramps, protection } = unit, { graph } = plant, words = wordsOf(graph), bay = bayOf(unit, carried)
   const partOf = new Map(graph.components.map(part => [String(part.id), part])), orders = new Map(graph.components.map(part => [String(part.id), ordersOf(part)]))
 
   /** The component of each part of the plant. The plant's model fixes its parts: one that is missing, twice there or not known is refused. */
@@ -49,9 +50,9 @@ export const engine: EngineCode = started => orRefuse(() => {
     if (now.loops !== said.loops || now.start !== said.start) throw new Error('its loops and its operating point are read when the unit begins')
     for (const name of read.moves) {
       const here = read.component(name)!
-      if (!here.ofs.some(of => of.startsWith('plant/part/'))) continue
+      if (!here.ofs.includes(PART)) continue
       const id = String(here.parameters.part), part = partOf.get(id)
-      if (part === undefined || !here.ofs.some(of => of === definitionOf(part))) throw new Error(`${name} is "${id}", and the plant has no such part of this sort`)
+      if (part === undefined || here.ofs.find(of => of.startsWith(`${PART}/`)) !== definitionOf(part)) throw new Error(`${name} is "${id}", and the plant has no such part of this sort`)
       if (found.has(id)) throw new Error(`${name} and ${found.get(id)} are the same part "${id}"`)
       found.set(id, name)
     }
@@ -78,7 +79,7 @@ export const engine: EngineCode = started => orRefuse(() => {
       }))
     }
     for (const name of read.moves) { const sum = read.component(name)!.ofs.find(of => Object.hasOwn(SUMMARY, of)); if (sum !== undefined) out[name] = summed(sum, from) }
-    return out
+    return { ...out, ...bay.gives(read) }
   }
 
   const parts = partsIn(started)
@@ -91,13 +92,15 @@ export const engine: EngineCode = started => orRefuse(() => {
     for (const { path: said, to, over } of ordered) {
       const path = said as VariablePath
       ramps.cancel(path)
+      bay.ordered(said, to)
       if (over === undefined) runtime.writeCommand({ type: 'setVariable', path, value: to })
       else ramps.start({ id: said, path, target: to as number, durationMs: over * 1_000 })
     }
   }
-  const second = (ordered: readonly Ordered[]): void => {
+  const second = (ordered: readonly Ordered[], read: Read): void => {
     ramps.apply(runtime.elapsedMs() + 1_000)
     putIn(ordered)
+    bay.takesIn(read)
     runtime.tick(1_000)
     // What the rules tell besides is for the pages of today; what they do is in the plant, and what they hold goes along with what is kept.
     protection!.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: ID as never, sourceRuntimeId: ID })
@@ -134,11 +137,11 @@ export const engine: EngineCode = started => orRefuse(() => {
     compute: (to, read) => orRefuse(() => {
       const parts = partsIn(read), ordered = orderedIn(read), seconds = secondsAt(to) - secondsAt(read.computedTo)
       if (seconds <= 0) return { variables: variablesOf(read, parts, ordered) }
-      for (let i = 0; i < seconds; i++) second(i === 0 ? ordered : [])
+      for (let i = 0; i < seconds; i++) second(i === 0 ? ordered : [], read)
       // What was carried when it was last kept is of a time that is past.
       return { variables: { ...variablesOf(read, parts, []), [read.engine]: { ordered: null, carried: null } } }
     }, AGAIN),
     carryOut: (request, read) => orRefuse(() => carryOut(request, read), 'Look at the unit, and send what it names.'),
-    carries: read => ({ [read.engine]: { carried: runtimeStateEntryFor({ plant, runtime, ramps, protection: protection! } as never, new Map(), undefined) as unknown as Data } }),
+    carries: read => ({ [read.engine]: { carried: runtimeStateEntryFor({ plant, runtime, ramps, protection: protection! } as never, bay.cutOff(ID), undefined) as unknown as Data } }),
   }
 }, `${AGAIN} What was kept by another edition of the plant's model is not converted.`)

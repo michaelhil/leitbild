@@ -10,7 +10,7 @@ import { compileProcessPlant } from '../../../plugins/process-plant/plant-compil
 import { createPwrReferencePlantDefinition } from '../../../plugins/process-plant/plant-definitions.ts'
 import { unitFaults } from '../../../scenarios/tools/units.ts'
 import { writtenAsText } from '../../../scenarios/tools/written-as-text.ts'
-import { definitionOf, kebab, localOf, ordersOf, wordsOf, type Word } from '../words.ts'
+import { definitionOf, kebab, localOf, ordersOf, PART, wordsOf, type Word } from '../words.ts'
 
 const { graph } = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'unit' }))
 const words = wordsOf(graph), form = 'definition/1' as const
@@ -40,15 +40,25 @@ for (const part of graph.components) {
   if (locals(one) !== locals(part)) throw new Error(`${part.id} and ${one.id} are both ${name} and have not the same variables`)
   sorts.set(name, one)
 }
+/** What of a definition is not said already by the one it is of. */
+const more = <T extends object>(all: T | undefined, base: T | undefined): T => Object.fromEntries(Object.entries(all ?? {}).filter(([name]) => !Object.hasOwn(base ?? {}, name))) as T
 export const definitions: readonly Definition[] = [
-  ...[...sorts].map(([name, part]): Definition => ({
-    form, name, means: `A part of the plant: ${kebab(part.kind).replaceAll('-', ' ')}${name.endsWith('with controller') ? ', with a controller that sets its position while it is set to automatic' : ''}.`,
+  {
+    form, name: PART, means: 'A part of the plant, whatever its sort. The engine of a unit moves all that are of it.',
     parameters: {
       part: { means: 'Which part it is, by its name in the plant\'s own model.', sort: 'text' },
       label: { means: 'What it is called where it is shown.', sort: 'text' },
     },
-    ...some('variables', variablesOf(part)), ...some('actions', actionsOf(part)),
-  })),
+  },
+  ...[...sorts].map(([name, part]): Definition => {
+    // One with a controller is of the one without, and says what its controller adds.
+    const plain = name.replace(/ with controller$/, ''), base = plain === name ? undefined : sorts.get(plain)
+    if (plain !== name && base === undefined) throw new Error(`there is no ${plain} that ${name} can be of`)
+    return {
+      form, name, of: base === undefined ? PART : plain, means: `A part of the plant: ${kebab(part.kind).replaceAll('-', ' ')}${name.endsWith('with controller') ? ', with a controller that sets its position while it is set to automatic' : ''}.`,
+      ...some('variables', more(variablesOf(part), base && variablesOf(base))), ...some('actions', more(actionsOf(part), base && actionsOf(base))),
+    }
+  }),
   {
     form, name: 'plant/pwr', of: 'pwr/pwr',
     means: 'The plant of one unit with its parts, each a component of its own: pumps, valves, tanks, buses, breakers. Its engine computes all of them together. Fictional: for understanding and planning, not for operating a plant.',
@@ -70,8 +80,6 @@ export const definitions: readonly Definition[] = [
   },
 ]
 
-/** The names of the parts' definitions, which the unit's own says its engine moves. */
-export const PARTS: readonly string[] = definitions.map(one => one.name).filter(name => name.startsWith('plant/part/'))
 export const FOLDER = join(import.meta.dir, '../definitions')
 export const written = (one: Definition): string => `${writtenAsText(one)}\n`
 if (import.meta.main) {

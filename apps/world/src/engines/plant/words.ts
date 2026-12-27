@@ -88,6 +88,8 @@ export const ordersOf = (part: Pick<CompiledComponent, 'variables'>): ReadonlyMa
     return orders.map(order => [order.action, { ...order, local }] as const)
   }))
 
+/** What every part is of. */
+export const PART = 'plant/part'
 /** The definition of a part: one for each sort, and one more for those of the sort that have a controller. */
 export const definitionOf = (part: Pick<CompiledComponent, 'kind' | 'variables'>): string =>
-  `plant/part/${kebab(part.kind)}${part.variables.some(said => localOf(said.path) === 'controllerAutomatic') ? ' with controller' : ''}`
+  `${PART}/${kebab(part.kind)}${part.variables.some(said => localOf(said.path) === 'controllerAutomatic') ? ' with controller' : ''}`

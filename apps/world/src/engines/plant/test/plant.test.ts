@@ -1,23 +1,25 @@
 // The frozen plant behind the engine's face, in sessions in memory with the real plant.
 import { afterAll, expect, test } from 'bun:test'
 import { join } from 'node:path'
-import { checkDefinition, checkEngine } from '@leitbild/scenario'
+import { checkDefinition, checkEngine, type EngineCode } from '@leitbild/scenario'
 import { COMMON, read } from '@shared/components'
 import { compileProcessPlant } from '../../../plugins/process-plant/plant-compiler.ts'
 import { createPwrReferencePlantDefinition } from '../../../plugins/process-plant/plant-definitions.ts'
 import { createProcessPlantRuntimeInstances } from '../../../plugins/process-plant/sim/runtime-instance-factory.ts'
 import { unitFaults } from '../../../scenarios/tools/units.ts'
-import { definitions as parts, FOLDER, PARTS, written } from '../tools/write-parts.ts'
-import { alone, code, people, start, store } from './definitions.ts'
+import { definitions as parts, FOLDER, written } from '../tools/write-parts.ts'
+import { alone, code, joined, mast, people, start, store } from './definitions.ts'
 
-const { definitions, clear } = await store(alone)
+const { definitions, clear } = await store(alone, joined, mast)
 afterAll(clear)
 
 test('the definitions of the parts are those the tool writes from the plant, each with a meaning and units of the table', async () => {
   for (const one of parts) expect(await Bun.file(join(FOLDER, `${one.name}.json`)).text()).toBe(written(one))
   const own = [...people.values()].filter(one => one.name.startsWith('plant/')), { units } = read([COMMON]).words
   expect(own).toHaveLength(parts.length + 5)
-  expect(own.find(one => one.name === 'plant/unit')!.engine!.moves).toEqual(expect.arrayContaining([...PARTS]))
+  // All of them are of the one that the engine of a unit moves; one with a controller is of the one without.
+  expect(own.filter(one => one.name.startsWith('plant/part/') && !['plant/part', one.name.replace(' with controller', '')].includes(one.of!))).toEqual([])
+  expect(own.find(one => one.name === 'plant/unit')!.engine!.moves).toContain('plant/part')
   expect(own.flatMap(one => [...checkDefinition(one).faults ?? [], ...unitFaults(units, one)])).toEqual([])
 })
 
@@ -74,6 +76,26 @@ test('what the plant does not allow is refused in its own words, and orders that
   expect(half).toBeLessThan(first as number); expect(half).toBeGreaterThan(0.4)
   await pass(20)
   expect(await at(valve)).toMatchObject({ position: 0.4 })
+}, 30_000)
+
+test('a unit has the power of the grid it is joined to, gives it its own, and is cut off by a fault of its own until it is ordered back', async () => {
+  let powered = true
+  const grid: EngineCode = () => ({ compute: (_to, read) => ({ variables: { [read.moves[0]!]: powered ? { powered, voltage: 415, frequency: 49.9 } : { powered, voltage: null, frequency: null } } }) })
+  const { act, pass, at } = await start(definitions, joined.name, 'try-1', '/desk', { mast: grid }), supply = '/unit/plant/offsite-grid', bay = '/unit/bay'
+  expect(await at(bay)).toMatchObject({ joined: true, power: expect.any(Number) })
+  await pass(5)
+  expect((await at(bay)).power as number).toBeGreaterThan(900)
+  expect(await at(supply)).toMatchObject({ available: true, frequency: 49.9 }); expect((await at(supply)).voltage as number).toBeCloseTo(415 / 420, 4)
+  powered = false; await pass(5)
+  expect(await at(supply)).toMatchObject({ available: false, voltage: 0 }); expect(await at(bay)).toMatchObject({ joined: false, power: 0 })
+  powered = true; await pass(5)
+  expect(await at(bay)).toMatchObject({ joined: true })
+  expect(await act('/unit/faults', 'loss-offsite-power')).toMatchObject({ done: true })
+  await pass(5)
+  expect(await at(supply)).toMatchObject({ available: false }); expect(await at(bay)).toMatchObject({ joined: false })
+  expect(await act('/unit/faults', 'restore-offsite-power')).toMatchObject({ done: true })
+  await pass(5)
+  expect(await at(supply)).toMatchObject({ available: true })
 }, 30_000)
 
 test('a part cannot be taken out, nor the loops be changed, while the plant goes on; nothing is changed by the refusal', async () => {

@@ -1,11 +1,8 @@
 {
   "form": "definition/1",
   "name": "plant/part/battery",
+  "of": "plant/part",
   "means": "A part of the plant: battery.",
-  "parameters": {
-    "part": { "means": "Which part it is, by its name in the plant's own model.", "sort": "text" },
-    "label": { "means": "What it is called where it is shown.", "sort": "text" }
-  },
   "variables": {
     "state-of-charge": { "means": "Battery state of charge.", "sort": "number", "unit": "1" },
     "voltage-vdc": { "means": "DC supply rail voltage.", "sort": "number", "unit": "V" },

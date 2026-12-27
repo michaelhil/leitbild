@@ -1,11 +1,8 @@
 {
   "form": "definition/1",
   "name": "plant/part/turbine-load-sink",
+  "of": "plant/part",
   "means": "A part of the plant: turbine load sink.",
-  "parameters": {
-    "part": { "means": "Which part it is, by its name in the plant's own model.", "sort": "text" },
-    "label": { "means": "What it is called where it is shown.", "sort": "text" }
-  },
   "variables": {
     "electric": { "means": "Electrical output.", "sort": "number", "unit": "MW" },
     "output-breaker-closed": { "means": "Generator output breaker closed.", "sort": "true or false" },

@@ -1,11 +1,8 @@
 {
   "form": "definition/1",
   "name": "plant/part/containment-volume",
+  "of": "plant/part",
   "means": "A part of the plant: containment volume.",
-  "parameters": {
-    "part": { "means": "Which part it is, by its name in the plant's own model.", "sort": "text" },
-    "label": { "means": "What it is called where it is shown.", "sort": "text" }
-  },
   "variables": {
     "atmosphere-mass": { "means": "Containment atmosphere mass.", "sort": "number", "unit": "kg" },
     "air-mass": { "means": "Containment air mass.", "sort": "number", "unit": "kg" },

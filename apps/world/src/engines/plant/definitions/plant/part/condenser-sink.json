@@ -1,11 +1,8 @@
 {
   "form": "definition/1",
   "name": "plant/part/condenser-sink",
+  "of": "plant/part",
   "means": "A part of the plant: condenser sink.",
-  "parameters": {
-    "part": { "means": "Which part it is, by its name in the plant's own model.", "sort": "text" },
-    "label": { "means": "What it is called where it is shown.", "sort": "text" }
-  },
   "variables": {
     "steam-flow": { "means": "Condenser steam flow.", "sort": "number", "unit": "kg/s" },
     "condensate-production": { "means": "Condensate production.", "sort": "number", "unit": "kg/s" },

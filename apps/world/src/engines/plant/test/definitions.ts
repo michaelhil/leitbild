@@ -2,7 +2,7 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type Data, type Definition, type Named, startSession } from '@leitbild/scenario'
+import { type Data, type Definition, type EngineCode, type Named, startSession } from '@leitbild/scenario'
 import { definitionsOnDisk, writtenByPeople } from '../../../scenarios/store.ts'
 import { engine as guide } from '../../guide/engine.ts'
 import { engine as log } from '../../log/engine.ts'
@@ -10,8 +10,14 @@ import { engine as moment } from '../../moment/engine.ts'
 import { engine as plant } from '../engine.ts'
 
 const source = join(import.meta.dir, '../../..')
-const folders = [join(source, 'scenarios'), ...['guide', 'log', 'moment', 'plant'].map(name => join(source, 'engines', name, 'definitions'))]
+const folders = [join(source, 'scenarios'), ...['grid', 'guide', 'log', 'moment', 'plant'].map(name => join(source, 'engines', name, 'definitions'))]
 export const code = { guide, log, moment, plant }
+/** A bay of a grid that has power or has none, as the test wishes. */
+export const joined: Definition = {
+  form: 'definition/1', name: 'tools/joined unit', means: 'A unit and a grid it is joined to.',
+  contains: { desk: { of: 'people/desk' }, unit: { of: 'plant/unit', contains: { bay: { connected: ['../mast/bay'] } } }, mast: { of: 'tools/mast', contains: { bay: { of: 'grid/bay' } } } },
+}
+export const mast: Definition = { form: 'definition/1', name: 'tools/mast', means: 'A grid of one bay.', engine: { code: 'mast', moves: ['grid/bay'] } }
 export const people = await writtenByPeople(folders)
 
 /** One unit and a desk, and nothing else. */
@@ -27,8 +33,8 @@ export const store = async (...more: readonly Definition[]) => {
     clear: () => rm(data, { recursive: true, force: true }),
   }
 }
-export const start = async (definitions: Awaited<ReturnType<typeof store>>['definitions'], scenario = alone.name, name = 'try-1', desk = '/desk') => {
-  const { answer, session } = await startSession({ definitions, code, name, by: 'person one', scenario })
+export const start = async (definitions: Awaited<ReturnType<typeof store>>['definitions'], scenario = alone.name, name = 'try-1', desk = '/desk', more: Named<EngineCode> = {}) => {
+  const { answer, session } = await startSession({ definitions, code: { ...code, ...more }, name, by: 'person one', scenario })
   if (session === undefined) throw new Error(JSON.stringify(answer))
   const took = await session.request('person one', { component: desk, action: 'take' })
   if (!took.done) throw new Error(took.why)

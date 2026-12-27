@@ -1,11 +1,8 @@
 {
   "form": "definition/1",
   "name": "plant/part/delta-t-protection-channel",
+  "of": "plant/part",
   "means": "A part of the plant: delta t protection channel.",
-  "parameters": {
-    "part": { "means": "Which part it is, by its name in the plant's own model.", "sort": "text" },
-    "label": { "means": "What it is called where it is shown.", "sort": "text" }
-  },
   "variables": {
     "delta-t": { "means": "Loop delta-T.", "sort": "number", "unit": "dK" },
     "average-temperature": { "means": "Loop average temperature.", "sort": "number", "unit": "K" },

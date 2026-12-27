@@ -4,46 +4,7 @@
   "means": "One unit of a pressurised water reactor plant with the code that works out its reactor, its loops, its turbine and its safety systems. Fictional: for understanding and planning, not for operating a plant.",
   "engine": {
     "code": "plant",
-    "moves": [
-      "plant/pwr",
-      "plant/reactor",
-      "plant/steam",
-      "plant/power",
-      "plant/safety",
-      "plant/faults",
-      "plant/part/accumulator",
-      "plant/part/atmosphere-boundary",
-      "plant/part/battery",
-      "plant/part/centrifugal-pump",
-      "plant/part/condenser-sink",
-      "plant/part/containment-volume",
-      "plant/part/delta-t-protection-channel",
-      "plant/part/diesel-generator",
-      "plant/part/electrical-breaker",
-      "plant/part/electrical-bus",
-      "plant/part/electrical-grid-source",
-      "plant/part/electrical-load",
-      "plant/part/electrical-transformer",
-      "plant/part/heat-exchanger",
-      "plant/part/inverter",
-      "plant/part/load-sequencer",
-      "plant/part/manual-actuation",
-      "plant/part/pressurizer",
-      "plant/part/process-header",
-      "plant/part/process-tank",
-      "plant/part/process-valve",
-      "plant/part/process-valve with controller",
-      "plant/part/rcs-inventory-balance",
-      "plant/part/reactor-core",
-      "plant/part/reactor-vessel",
-      "plant/part/relief-tank",
-      "plant/part/safety-injection-block-logic",
-      "plant/part/steam-generator",
-      "plant/part/steam-header",
-      "plant/part/steam-valve",
-      "plant/part/steam-valve with controller",
-      "plant/part/turbine-load-sink"
-    ]
+    "moves": ["plant/pwr", "plant/part", "plant/reactor", "plant/steam", "plant/power", "plant/safety", "plant/faults", "grid/bay"]
   },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Unit" },
@@ -51,8 +12,8 @@
     "cooling-water": { "means": "Where its cooling water comes from, as a name to be read. Nothing is computed from it.", "sort": "text" }
   },
   "variables": {
-    "ordered": { "means": "What was ordered since time last passed; the plant takes it in when time next passes. Only its engine reads it.", "sort": "data" },
-    "carried": { "means": "All that the plant holds, written when the unit is kept or rests, and gone when time passes again. Only its engine reads it.", "sort": "data" }
+    "ordered": { "means": "What was ordered since time last passed; the plant takes it in when time next passes. Only its engine reads it.", "sort": "data", "for": ["engine"] },
+    "carried": { "means": "All that the plant holds, written when the unit is kept or rests, and gone when time passes again. Only its engine reads it.", "sort": "data", "for": ["engine"] }
   },
   "contains": {
     "plant": { "of": "plant/pwr" },
