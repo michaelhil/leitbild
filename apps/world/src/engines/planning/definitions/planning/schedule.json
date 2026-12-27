@@ -1,0 +1,59 @@
+{
+  "form": "definition/1",
+  "name": "planning/schedule",
+  "means": "A schedule of work: the engine that works out when each task of it is done and by whom, so that every rule in it is kept. Everything it moves lies in it, in scenarios of its own as whoever plans likes. What it works out are its options; the one that is shown stands in the tasks.",
+  "engine": {
+    "code": "planning",
+    "moves": [
+      "planning/item",
+      "planning/group",
+      "planning/shifts",
+      "planning/crew",
+      "planning/purchase",
+      "planning/choice",
+      "planning/way",
+      "planning/task",
+      "planning/need",
+      "planning/condition",
+      "planning/link",
+      "planning/rule",
+      "planning/goal",
+      "planning/option"
+    ]
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Schedule" },
+    "from": { "means": "From when work can be planned. A day and hour with its offset, such as \"2026-11-18T07:00+01:00\".", "sort": "text" },
+    "to": { "means": "Until when work can be planned. A day and hour with its offset, such as \"2026-11-18T07:00+01:00\".", "sort": "text" },
+    "time zone": { "means": "The time zone of whoever does the work.", "is": "Europe/Oslo" },
+    "step": { "means": "The step in which it is planned: every duration is rounded up to it.", "is": "30 min", "one of": ["30 min", "30 s"] },
+    "currency": { "means": "What costs are counted in.", "is": "NOK" },
+    "seconds": { "means": "How long it may look for the best options.", "is": 5, "unit": "s", "limits": [1, 7] }
+  },
+  "variables": {
+    "problems": { "means": "What stands in the way, and what whoever plans should know before the schedule is trusted.", "is": [], "sort": ["text"] },
+    "ready": { "means": "Whether it can be worked out as it is now.", "is": false },
+    "shown": { "means": "The option that is shown in the tasks.", "sort": "name" },
+    "best": { "means": "The option that is recommended.", "sort": "name" },
+    "worked out at": { "means": "The day and hour of the session at which the options were last worked out.", "sort": "text" }
+  },
+  "actions": {
+    "work out": {
+      "means": "Work out the options anew: every way through the tasks that keeps every rule, the best by the goals. The recommended one is then shown. With anything sent it tries one thing instead, and what it finds comes as one more option beside the others: no rule of the schedule is changed.",
+      "with": {
+        "label": { "means": "What the option is called that is tried.", "sort": "text" },
+        "buys": { "means": "Only these may be bought; an empty list: nothing.", "sort": ["name"] },
+        "ways": { "means": "Only in these ways.", "sort": ["name"] },
+        "task": { "means": "A task that must be finished by an hour: say \"by\" with it.", "sort": "name" },
+        "by": {
+          "means": "The hour by which that task must be finished. A day and hour with its offset, such as \"2026-11-18T07:00+01:00\".",
+          "sort": "text"
+        },
+        "group": { "means": "A group of items that may be out so many hours at most: say \"hours\" with it.", "sort": "name" },
+        "hours": { "means": "For how long that group may be out at most.", "sort": "number", "unit": "h", "limits": [0.5, 10000] },
+        "first": { "means": "What comes before every other goal: a goal of the schedule, or a group that is to be out as short as possible.", "sort": "name" }
+      }
+    }
+  },
+  "visuals": { "text": { "shows": { "ready": "ready", "problems": "problems", "best": "best", "shown": "shown", "worked out at": "worked out at" } } }
+}

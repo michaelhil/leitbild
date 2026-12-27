@@ -1,0 +1,17 @@
+{
+  "form": "definition/1",
+  "name": "planning/goal",
+  "means": "What makes one option better than another. The goals count one after the other, by their number.",
+  "parameters": {
+    "number": { "means": "Which goal it is: 1 counts first.", "sort": "number", "limits": [1, 6] },
+    "least": {
+      "means": "What there should be least of: hours behind what tasks aim at, cost beside the schedule, hours until the last task is finished, hours that items are out, or hours that a group is out past \"past\".",
+      "sort": "text",
+      "one of": ["late", "cost", "finish", "hours out", "longest out"]
+    },
+    "groups": { "means": "Only these groups count. None: all.", "sort": ["name"], "is": [] },
+    "tags": { "means": "Only tasks with one of these words count. None: all.", "is": [], "sort": ["text"] },
+    "past": { "means": "The hours out that are not counted.", "sort": "number", "unit": "h", "limits": [0, 10000] },
+    "near enough": { "means": "A difference that does not count: hours, or the currency of the schedule.", "is": 0, "limits": [0, 1000000000000.0] }
+  }
+}

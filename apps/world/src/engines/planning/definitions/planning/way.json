@@ -1,0 +1,11 @@
+{
+  "form": "definition/1",
+  "name": "planning/way",
+  "means": "One way to do a part of the work.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown. Not set: its name.", "sort": "text" },
+    "cost": { "means": "What it costs by itself.", "is": 0, "limits": [0, 1000000000000.0] },
+    "warns": { "means": "What speaks against it and is not counted.", "sort": "text" },
+    "note": { "means": "What whoever plans should know of it.", "sort": "text" }
+  }
+}

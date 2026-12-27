@@ -1,0 +1,18 @@
+{
+  "form": "definition/1",
+  "name": "planning/crew",
+  "means": "A crew that does tasks. One crew does one task at a time.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown. Not set: its name.", "sort": "text" },
+    "shifts": { "means": "When it is at work.", "sort": "name" },
+    "count": { "means": "How many such crews there are.", "is": 1, "limits": [1, 500] },
+    "persons": { "means": "How many persons are in one.", "sort": "number", "limits": [1, 50] },
+    "most tasks": { "means": "For how many tasks ahead it is planned at most.", "sort": "number", "limits": [1, 2000] },
+    "known": {
+      "means": "How its times are known: planned by whoever is responsible, assumed, or looked up in what the note names.",
+      "is": "assumed",
+      "one of": ["planned", "assumed", "looked up"]
+    },
+    "note": { "means": "What whoever plans should know of it.", "sort": "text" }
+  }
+}

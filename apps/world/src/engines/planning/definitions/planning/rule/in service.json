@@ -1,0 +1,12 @@
+{
+  "form": "definition/1",
+  "name": "planning/rule/in service",
+  "means": "So many of these are in service, or free, at any hour.",
+  "of": "planning/rule",
+  "parameters": {
+    "of": { "means": "Items, crews or tools.", "sort": ["name"], "is": [] },
+    "at least": { "means": "How many of them.", "is": 1, "limits": [1, 32] },
+    "from": { "means": "From when it holds. Not set: always. A day and hour with its offset, such as \"2026-11-18T07:00+01:00\".", "sort": "text" },
+    "to": { "means": "Until when it holds. A day and hour with its offset, such as \"2026-11-18T07:00+01:00\".", "sort": "text" }
+  }
+}

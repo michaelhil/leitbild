@@ -1,0 +1,73 @@
+{
+  "form": "definition/1",
+  "name": "planning/option",
+  "means": "One way through the schedule, worked out. Only its engine takes one in.",
+  "variables": {
+    "label": { "means": "What it is called.", "sort": "text" },
+    "is": {
+      "means": "Whether it keeps every rule; or it was shown that no schedule can; or none was found in the time, which shows nothing; or it could not be worked out as the schedule was.",
+      "sort": "text",
+      "one of": ["fits", "cannot be done", "not found", "not worked out"]
+    },
+    "recommended": { "means": "Whether it is the best of those worked out with it.", "is": false },
+    "still holds": { "means": "Whether the schedule is still as it was when this was worked out.", "is": true },
+    "says": { "means": "What was found, in words.", "sort": "text" },
+    "notes": { "means": "What to know before it is chosen.", "is": [], "sort": ["text"] },
+    "starts": { "means": "When its first task starts.", "sort": "text" },
+    "finishes": { "means": "When its last task is finished.", "sort": "text" },
+    "cost": { "means": "What it costs beside the schedule, in the currency of the schedule.", "sort": "number" },
+    "buys": { "means": "What is bought for it.", "is": [], "sort": ["name"] },
+    "held as": { "means": "The name under which it was agreed. Not set: it goes when the options are worked out anew.", "sort": "text" },
+    "held note": { "means": "What was said when it was agreed.", "sort": "text" },
+    "tasks": {
+      "means": "When each task starts and finishes and by whom: {\"list\": [{\"task\", \"starts\", \"finishes\", \"by\", \"spare\"}]}.",
+      "sort": "data"
+    },
+    "whole": { "means": "What the solver holds of it, and what it was worked out from. Only its engine reads it.", "sort": "data", "for": ["engine"] }
+  },
+  "actions": {
+    "show": { "means": "Show it in the tasks and the items." },
+    "explain": {
+      "means": "Tell why it is as it is.",
+      "with": {
+        "ask": { "means": "What is asked.", "is": "what sets the finish", "one of": ["why it starts then", "what sets the finish", "why it cannot be done"] },
+        "task": { "means": "The task that is asked about. Not sent: the whole option.", "sort": "name" }
+      },
+      "tells": { "means": "The answer: {\"list\"} of sentences.", "sort": "data" }
+    },
+    "compare": {
+      "means": "Tell how it differs from another option.",
+      "with": { "to": { "means": "The other option.", "sort": "name" } },
+      "tells": { "means": "Hours later and cost more than the other, and the tasks that are at another time.", "sort": "data" }
+    },
+    "try": {
+      "means": "Tell what becomes of it if a task takes longer or shorter: the same order and the same crews, and nothing is changed.",
+      "with": {
+        "task": { "means": "The task.", "sort": "name" },
+        "lasts": { "means": "How long it then takes.", "sort": "number", "unit": "h", "limits": [0, 10000] }
+      },
+      "tells": { "means": "What it then breaks, when it is finished, and the tasks that are at another time.", "sort": "data" }
+    },
+    "hold": {
+      "means": "Hold it as what was agreed: it stays, with the schedule as it was, when the options are worked out anew.",
+      "with": { "as": { "means": "The name it is held under.", "sort": "text" }, "note": { "means": "Why, or who agreed.", "sort": "text" } }
+    },
+    "let go": { "means": "Hold it no longer." }
+  },
+  "visuals": {
+    "text": {
+      "shows": {
+        "label": "label",
+        "is": "is",
+        "recommended": "recommended",
+        "still holds": "still holds",
+        "says": "says",
+        "notes": "notes",
+        "finishes": "finishes",
+        "cost": "cost",
+        "buys": "buys",
+        "held as": "held as"
+      }
+    }
+  }
+}

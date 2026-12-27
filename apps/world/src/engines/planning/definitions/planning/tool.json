@@ -1,0 +1,6 @@
+{
+  "form": "definition/1",
+  "name": "planning/tool",
+  "of": "planning/crew",
+  "means": "A tool that tasks need. It is counted as a crew is, and has no persons."
+}

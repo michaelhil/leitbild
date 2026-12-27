@@ -1,0 +1,20 @@
+{
+  "form": "definition/1",
+  "name": "planning/shifts",
+  "means": "The hours at which a crew is at work, or a tool can be had.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown. Not set: its name.", "sort": "text" },
+    "weekly": {
+      "means": "The hours of every week: {\"list\": [{\"days\": [\"mon\"], \"from\": \"07:00\", \"to\": \"15:00\"}]}, by the time zone of the schedule.",
+      "sort": "data"
+    },
+    "open": { "means": "Hours that are open besides. {\"list\": [{\"from\", \"to\"}]}, each a day and hour with its offset.", "sort": "data" },
+    "closed": { "means": "Hours that are closed all the same. {\"list\": [{\"from\", \"to\"}]}, each a day and hour with its offset.", "sort": "data" },
+    "known": {
+      "means": "How its times are known: planned by whoever is responsible, assumed, or looked up in what the note names.",
+      "is": "assumed",
+      "one of": ["planned", "assumed", "looked up"]
+    },
+    "note": { "means": "What whoever plans should know of it.", "sort": "text" }
+  }
+}

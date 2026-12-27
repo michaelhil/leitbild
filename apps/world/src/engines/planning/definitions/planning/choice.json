@@ -1,0 +1,6 @@
+{
+  "form": "definition/1",
+  "name": "planning/choice",
+  "means": "A choice between the ways it contains: one of them is taken.",
+  "parameters": { "label": { "means": "What it is called where it is shown. Not set: its name.", "sort": "text" } }
+}

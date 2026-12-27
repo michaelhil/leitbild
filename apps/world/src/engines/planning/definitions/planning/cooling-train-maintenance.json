@@ -1,0 +1,373 @@
+{
+  "form": "definition/1",
+  "name": "planning/cooling-train-maintenance",
+  "of": "planning/schedule",
+  "means": "Sixteen tasks on one cooling train of a fictional plant: service water, component cooling and its heat exchanger, with crews, independent hold points, a booked inspection and a contractor that can be bought. Work scope, durations, shifts, prices and deadlines are assumptions of an exercise.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "A cooling-train maintenance campaign" },
+    "from": { "means": "From when work can be planned.", "is": "2026-11-18T07:00+01:00" },
+    "to": { "means": "Until when work can be planned.", "is": "2026-11-19T19:00+01:00" }
+  },
+  "contains": {
+    "items": {
+      "of": "tools/scenario",
+      "contains": {
+        "service-water-pump-a": { "of": "planning/item", "parameters": { "label": "Service Water Pump A", "does": "service water" } },
+        "component-cooling-pump-a": {
+          "of": "planning/item",
+          "parameters": { "label": "Component Cooling Water Pump A", "fed by": ["service-water-pump-a"], "does": "component cooling" }
+        },
+        "component-cooling-exchanger-a": { "of": "planning/item", "parameters": { "label": "Component Cooling Heat Exchanger A", "fed by": ["service-water-pump-a"] } },
+        "service-water-pump-b": { "of": "planning/item", "parameters": { "label": "Service Water Pump B", "does": "service water" } },
+        "component-cooling-pump-b": { "of": "planning/item", "parameters": { "label": "Component Cooling Water Pump B", "does": "component cooling" } }
+      }
+    },
+    "shifts": {
+      "of": "tools/scenario",
+      "contains": {
+        "day": {
+          "of": "planning/shifts",
+          "parameters": {
+            "label": "Station crews: 07:00–19:00 each day",
+            "open": {
+              "list": [
+                { "from": "2026-11-18T07:00+01:00", "to": "2026-11-18T19:00+01:00" },
+                { "from": "2026-11-19T07:00+01:00", "to": "2026-11-19T19:00+01:00" }
+              ]
+            }
+          }
+        },
+        "duty": {
+          "of": "planning/shifts",
+          "parameters": { "label": "Operations and test duty coverage", "open": { "list": [{ "from": "2026-11-18T07:00+01:00", "to": "2026-11-19T19:00+01:00" }] } }
+        },
+        "qa-duty": {
+          "of": "planning/shifts",
+          "parameters": {
+            "label": "Independent QA: 07:00–21:00 each day",
+            "open": {
+              "list": [
+                { "from": "2026-11-18T07:00+01:00", "to": "2026-11-18T21:00+01:00" },
+                { "from": "2026-11-19T07:00+01:00", "to": "2026-11-19T21:00+01:00" }
+              ]
+            }
+          }
+        },
+        "nde-booking": {
+          "of": "planning/shifts",
+          "parameters": {
+            "label": "NDE team · Wed 13:00–15:00 and Thu 09:00–11:00",
+            "open": {
+              "list": [
+                { "from": "2026-11-18T13:00+01:00", "to": "2026-11-18T15:00+01:00" },
+                { "from": "2026-11-19T09:00+01:00", "to": "2026-11-19T11:00+01:00" }
+              ]
+            }
+          }
+        },
+        "unbooked": { "of": "planning/shifts", "parameters": { "label": "Unbooked contractor capacity", "open": { "list": [] } } }
+      }
+    },
+    "crews": {
+      "of": "tools/scenario",
+      "contains": {
+        "station-crew": {
+          "of": "planning/crew",
+          "parameters": {
+            "label": "Station mechanical crew",
+            "shifts": "../shifts/day",
+            "persons": 3,
+            "note": "One qualified station mechanical crew for pump seal work, HX opening and closure, tube cleaning and the SW strainer. One job at a time."
+          }
+        },
+        "electrical-crew": {
+          "of": "planning/crew",
+          "parameters": {
+            "label": "Station electrical crew",
+            "shifts": "../shifts/day",
+            "persons": 2,
+            "note": "One qualified electrical crew for the isolated motor tasks."
+          }
+        },
+        "extra-crew": {
+          "of": "planning/crew",
+          "parameters": {
+            "label": "Qualified HX contractor",
+            "shifts": "../shifts/unbooked",
+            "persons": 3,
+            "note": "Qualified in this exercise for HX tube cleaning and SW strainer service."
+          }
+        },
+        "work-control": {
+          "of": "planning/crew",
+          "parameters": {
+            "label": "Operations work-control duty team",
+            "shifts": "../shifts/duty",
+            "persons": 1,
+            "note": "Qualified operations shift teams provide one work-control activity at a time. Scheduled release and restoration tasks forecast their planned handoffs."
+          }
+        },
+        "isolation-verifier": {
+          "of": "planning/crew",
+          "parameters": {
+            "label": "Independent isolation verifier",
+            "shifts": "../shifts/duty",
+            "persons": 1,
+            "note": "A qualified operations verifier who is independent of the operator establishing the isolation."
+          }
+        },
+        "inspector": {
+          "of": "planning/crew",
+          "parameters": {
+            "label": "Independent QA duty inspector",
+            "shifts": "../shifts/qa-duty",
+            "persons": 1,
+            "note": "An inspector independent of the maintenance crews witnesses the seal hold point, accepts NDE results and reviews test readiness."
+          }
+        },
+        "nde-team": {
+          "of": "planning/crew",
+          "parameters": {
+            "label": "Qualified NDE contractor",
+            "shifts": "../shifts/nde-booking",
+            "persons": 2,
+            "note": "One specialist team performs the continuous two-hour inspection within an available appointment."
+          }
+        },
+        "test-team": {
+          "of": "planning/crew",
+          "parameters": {
+            "label": "Post-maintenance test team",
+            "shifts": "../shifts/duty",
+            "persons": 2,
+            "note": "Qualified test-team duty coverage works with the operations shift team. One continuous test is performed at a time under the authored scope and acceptance allowance."
+          }
+        }
+      }
+    },
+    "purchases": {
+      "of": "tools/scenario",
+      "contains": {
+        "extra-maintenance-crew": {
+          "of": "planning/purchase",
+          "parameters": {
+            "label": "Qualified HX contractor for Wednesday",
+            "for": "../crews/extra-crew",
+            "open": { "list": [{ "from": "2026-11-18T09:00+01:00", "to": "2026-11-18T17:00+01:00" }] },
+            "once": 24000
+          }
+        }
+      }
+    },
+    "tasks": {
+      "of": "tools/scenario",
+      "contains": {
+        "package-review": {
+          "of": "planning/task",
+          "parameters": {
+            "label": "Work-package and protected-train readiness review",
+            "lasts": 0.5,
+            "note": "Planned review of work scope, protected-train assumptions and prerequisites by operations and QA."
+          },
+          "contains": {
+            "operations": { "of": "planning/need", "parameters": { "any of": ["../../crews/work-control"] } },
+            "inspector": { "of": "planning/need", "parameters": { "any of": ["../../crews/inspector"] } }
+          }
+        },
+        "isolate": {
+          "of": "planning/task",
+          "parameters": {
+            "label": "Release and isolate the three A-train work sites",
+            "does": "takes out",
+            "on": ["../items/service-water-pump-a", "../items/component-cooling-pump-a", "../items/component-cooling-exchanger-a"],
+            "lasts": 1,
+            "after": ["package-review"]
+          },
+          "contains": { "operations": { "of": "planning/need", "parameters": { "any of": ["../../crews/work-control"] } } }
+        },
+        "verify-isolation": {
+          "of": "planning/task",
+          "parameters": {
+            "label": "Independent isolation verification and work release",
+            "lasts": 0.5,
+            "after": ["isolate"],
+            "tags": ["hold point"],
+            "note": "Forecast independent verification and work-release handoff by the designated verifier."
+          },
+          "contains": { "verifier": { "of": "planning/need", "parameters": { "any of": ["../../crews/isolation-verifier"] } } }
+        },
+        "motor-disconnect": {
+          "of": "planning/task",
+          "parameters": {
+            "label": "CCW A motor disconnection and electrical checks",
+            "on": ["../items/component-cooling-pump-a"],
+            "lasts": 1,
+            "after": ["verify-isolation"]
+          },
+          "contains": { "electricians": { "of": "planning/need", "parameters": { "any of": ["../../crews/electrical-crew"] } } }
+        },
+        "pump-work": {
+          "of": "planning/task",
+          "parameters": {
+            "label": "Service the CCW A pump seal",
+            "on": ["../items/component-cooling-pump-a"],
+            "lasts": 4,
+            "at least": 4,
+            "at most": 6,
+            "after": ["motor-disconnect"]
+          },
+          "contains": { "mechanics": { "of": "planning/need", "parameters": { "any of": ["../../crews/station-crew"] } } }
+        },
+        "inspect": {
+          "of": "planning/task",
+          "parameters": {
+            "label": "Independent seal-assembly inspection hold point",
+            "on": ["../items/component-cooling-pump-a"],
+            "lasts": 0.5,
+            "after": ["pump-work"],
+            "tags": ["hold point"]
+          },
+          "contains": { "inspector": { "of": "planning/need", "parameters": { "any of": ["../../crews/inspector"] } } }
+        },
+        "motor-reconnect": {
+          "of": "planning/task",
+          "parameters": {
+            "label": "Reconnect CCW A motor and complete electrical checks",
+            "on": ["../items/component-cooling-pump-a"],
+            "lasts": 1,
+            "after": ["inspect"]
+          },
+          "contains": { "electricians": { "of": "planning/need", "parameters": { "any of": ["../../crews/electrical-crew"] } } }
+        },
+        "hx-open": {
+          "of": "planning/task",
+          "parameters": { "label": "Open HX A channel heads", "on": ["../items/component-cooling-exchanger-a"], "lasts": 2, "after": ["verify-isolation"] },
+          "contains": { "mechanics": { "of": "planning/need", "parameters": { "any of": ["../../crews/station-crew"] } } }
+        },
+        "hx-work": {
+          "of": "planning/task",
+          "parameters": {
+            "label": "Clean HX A tubes",
+            "on": ["../items/component-cooling-exchanger-a"],
+            "lasts": 2,
+            "at least": 2,
+            "at most": 4,
+            "after": ["hx-open"]
+          },
+          "contains": { "mechanics": { "of": "planning/need", "parameters": { "any of": ["../../crews/station-crew", "../../crews/extra-crew"] } } }
+        },
+        "hx-nde": {
+          "of": "planning/task",
+          "parameters": {
+            "label": "HX A specialist inspection and QA acceptance",
+            "on": ["../items/component-cooling-exchanger-a"],
+            "lasts": 2,
+            "after": ["hx-work"],
+            "tags": ["hold point"]
+          },
+          "contains": {
+            "specialists": { "of": "planning/need", "parameters": { "any of": ["../../crews/nde-team"] } },
+            "inspector": { "of": "planning/need", "parameters": { "any of": ["../../crews/inspector"] } }
+          }
+        },
+        "hx-close": {
+          "of": "planning/task",
+          "parameters": { "label": "Close HX A after inspection release", "on": ["../items/component-cooling-exchanger-a"], "lasts": 2, "after": ["hx-nde"] },
+          "contains": { "mechanics": { "of": "planning/need", "parameters": { "any of": ["../../crews/station-crew"] } } }
+        },
+        "sw-strainer": {
+          "of": "planning/task",
+          "parameters": { "label": "Service the SW A discharge strainer", "on": ["../items/service-water-pump-a"], "lasts": 2, "after": ["verify-isolation"] },
+          "contains": { "mechanics": { "of": "planning/need", "parameters": { "any of": ["../../crews/station-crew", "../../crews/extra-crew"] } } }
+        },
+        "sw-electrical": {
+          "of": "planning/task",
+          "parameters": { "label": "Complete SW A motor electrical checks", "on": ["../items/service-water-pump-a"], "lasts": 1, "after": ["verify-isolation"] },
+          "contains": { "electricians": { "of": "planning/need", "parameters": { "any of": ["../../crews/electrical-crew"] } } }
+        },
+        "sw-restore": {
+          "of": "planning/task",
+          "parameters": {
+            "label": "Restore and test Service Water A",
+            "does": "tests and puts back",
+            "on": ["../items/service-water-pump-a"],
+            "lasts": 1,
+            "after": ["sw-strainer", "sw-electrical", "hx-close"]
+          },
+          "contains": {
+            "operations": { "of": "planning/need", "parameters": { "any of": ["../../crews/work-control"] } },
+            "testers": { "of": "planning/need", "parameters": { "any of": ["../../crews/test-team"] } }
+          }
+        },
+        "ready-to-test": {
+          "of": "planning/task",
+          "parameters": {
+            "label": "Review records and release the controlled test",
+            "lasts": 0.5,
+            "after": ["motor-reconnect", "hx-close", "sw-restore"],
+            "tags": ["hold point"],
+            "note": "Forecast review of mechanical, electrical and inspection completion records before controlled testing."
+          },
+          "contains": {
+            "inspector": { "of": "planning/need", "parameters": { "any of": ["../../crews/inspector"] } },
+            "operations": { "of": "planning/need", "parameters": { "any of": ["../../crews/work-control"] } }
+          }
+        },
+        "restore": {
+          "of": "planning/task",
+          "parameters": {
+            "label": "Restore, test and accept the A cooling train",
+            "does": "tests and puts back",
+            "on": ["../items/component-cooling-pump-a", "../items/component-cooling-exchanger-a"],
+            "lasts": 1.5,
+            "after": ["ready-to-test"],
+            "aims at": "2026-11-18T21:00+01:00",
+            "tags": ["return to service"],
+            "note": "The planner targets Wednesday 21:00. The hard coordination deadline is Thursday 15:00."
+          },
+          "contains": {
+            "operations": { "of": "planning/need", "parameters": { "any of": ["../../crews/work-control"] } },
+            "testers": { "of": "planning/need", "parameters": { "any of": ["../../crews/test-team"] } }
+          }
+        }
+      }
+    },
+    "rules": {
+      "of": "tools/scenario",
+      "contains": {
+        "both-b-pumps": {
+          "of": "planning/rule/protected",
+          "parameters": {
+            "items": ["../items/service-water-pump-b", "../items/component-cooling-pump-b"],
+            "say": "Both B pumps are protected: no isolation, maintenance or test may touch them in this schedule.",
+            "known": "planned"
+          }
+        },
+        "coordination-deadline": {
+          "of": "planning/rule/due",
+          "parameters": {
+            "task": "../tasks/restore",
+            "by": "2026-11-19T15:00+01:00",
+            "say": "Finish return-to-service work by Thursday 15:00, the authored coordination deadline."
+          }
+        },
+        "least-sw-restore": {
+          "of": "planning/rule/least test",
+          "parameters": { "task": "../tasks/sw-restore", "hours": 1, "say": "Test allowance for this exercise. Reducing it requires a person's review." }
+        },
+        "least-restore": {
+          "of": "planning/rule/least test",
+          "parameters": { "task": "../tasks/restore", "hours": 1.5, "say": "Test allowance for this exercise. Reducing it requires a person's review." }
+        }
+      }
+    },
+    "goals": {
+      "of": "tools/scenario",
+      "contains": {
+        "on-time": { "of": "planning/goal", "parameters": { "number": 1, "least": "late", "tags": ["return to service"] } },
+        "cost": { "of": "planning/goal", "parameters": { "number": 2, "least": "cost" } },
+        "finish": { "of": "planning/goal", "parameters": { "number": 3, "least": "finish" } }
+      }
+    }
+  }
+}

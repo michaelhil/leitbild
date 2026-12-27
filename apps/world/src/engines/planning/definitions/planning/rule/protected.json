@@ -1,0 +1,7 @@
+{
+  "form": "definition/1",
+  "name": "planning/rule/protected",
+  "means": "These items are left in service: no task may take them out, work on them or test them.",
+  "of": "planning/rule",
+  "parameters": { "items": { "means": "The items.", "sort": ["name"], "is": [] } }
+}
