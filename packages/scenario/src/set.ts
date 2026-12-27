@@ -2,20 +2,20 @@
 
 import { tooMuch } from './check.ts'
 import { type Did, type Doing, growing, refusedFor, wasTold } from './change.ts'
-import { type InCopy, type RoleInCopy, dropFrom, putIn } from './copy.ts'
+import { type InCopy, type RoleInCopy, dropFrom, putIn, takesNot } from './copy.ts'
 import { type Data, type Fault, type Named, same, saidOf, tidy } from './data.ts'
 import type { Refused, RoleForm, SessionForm, Use } from './form.ts'
 import { grow, variableFaults } from './grow.ts'
 import { useNow } from './keep.ts'
 import { limitsOf, no, tooFast } from './limits.ts'
-import { inScenario, nameFrom, plainName, scenarioOf } from './names.ts'
+import { inScenario, nameFrom, scenarioOf } from './names.ts'
 import { from, nearIn, through } from './near.ts'
 import { namesIn } from './rights.ts'
 import { type Spec, fits } from './spec.ts'
 import { takeIn, takeOut } from './take.ts'
 
 type Mutable = { -readonly [name in keyof Use]: Use[name] }
-export const NO_PLACE = { pos: [0, 0, 0], turn: 0 } as const
+const NO_PLACE = { pos: [0, 0, 0], turn: 0 } as const
 
 const FIT = 'Send data that fits: a look at the definition says what each may be.'
 /** Data against what a definition says of it, where it enters with a request (6). Null is "not set". */
@@ -174,9 +174,8 @@ const setOf = async (doing: Doing, here: InCopy, use: Use): Promise<Refused | Di
   const grown = await grow(growing(doing), name, { ...sent, ...(at === undefined ? {} : { at }) })
   if (grown.refused.length > 0) return refusedFor(rights.sees, grown.refused)
   putIn(copy, grown.here)
-  const takes = around?.definition.takes
-  if (takes !== undefined && !takes.some(taken => grown.here[0]!.ofs.includes(plainName(taken))))
-    return no('data', `${around!.name} takes only ${takes.join(', ')}.`, 'Set "of" to one of these.')
+  const takenNot = around && takesNot(around, grown.here[0]!.ofs)
+  if (takenNot !== undefined) return no('data', `${takenNot}.`, 'Set "of" to one of these.')
   const left: string[] = []
   for (const old of gone) {
     const now = copy.get(old.name), agents = old.role?.['taken by'] ?? []

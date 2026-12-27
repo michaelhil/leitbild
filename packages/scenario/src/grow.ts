@@ -1,10 +1,10 @@
 // From a use to components in a copy: its definition whole, what the use says differs, and everything it contains in turn (15 to 20).
 // Data is checked here, where it enters (6). What only the copy can tell is checked in check.ts.
 
-import type { InCopy, Wrong } from './copy.ts'
+import { type InCopy, type Wrong, takesNot } from './copy.ts'
 import { type Data, type Fault, type Named, saidOf, tidy } from './data.ts'
 import { type Definition, type Limits, type Line, type Use, checkVariableAt } from './form.ts'
-import { inScenario, plainName } from './names.ts'
+import { inScenario } from './names.ts'
 import { type Spec, fits } from './spec.ts'
 import { type Reader, type Who, type Whole, containsOver, laid } from './whole.ts'
 
@@ -105,8 +105,8 @@ export const grow = async (by: Growing, name: string, use: Use, root?: Whole): P
       const put = await place(full, innerUse, outer ? texts : [...texts, own], far + 1)
       if (put === undefined) continue
       contains.push(inner)
-      if (definition.takes !== undefined && !definition.takes.some(taken => put.ofs.includes(plainName(taken))))
-        refuse(full, `${name} takes only ${definition.takes.join(', ')}`)
+      const not = takesNot({ name, definition }, put.ofs)
+      if (not !== undefined) refuse(full, not)
     }
     const put = tidy<InCopy>({
       name, of: definition.name, said, definition, ofs, contains, connected: use.connected ?? [], link: use.link ?? undefined,

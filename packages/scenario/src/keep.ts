@@ -70,7 +70,6 @@ const useOf = async (w: Writing, name: string, above: Base): Promise<Use> => {
   let base = above, below = base.get(name)
   if (below === undefined || below.of !== of) base = await grown(w, name, of), below = base.get(name)!, use.of = of
   // What is kept says the numbers of the definitions it is of, also where the definition above names one with none (74).
-  // MODEL: forms 7 shows such a use with no `of`. With none, a definition written later under that name would change what was kept.
   else if (!below.said.includes('#') && name !== w.root) use.of = of
   if (here.at !== undefined && !same(here.at, below.at)) use.at = here.at
   if (!same(here.link, below.link)) use.link = here.link ?? null
@@ -163,5 +162,3 @@ export const atRest = async (on: Inside): Promise<Definition> => {
     session: { ...on.says, time: on.time, speed: on.speed, 'started by': on.startedBy, 'first line': on.firstLine },
   })
 }
-/** Whether a definition lies under a name. */
-export const liesUnder = (name: string, first: string): boolean => plainName(name).startsWith(`${first}/`)

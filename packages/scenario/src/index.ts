@@ -5,9 +5,9 @@
 export { type Check, type Checked, type Data, type Fault, type Named } from './data.ts'
 export { SESSION_ACTIONS, type SessionAction, type ComponentName, fullName, isIn, isPart, isSessionAction, readAgent, readComponentName,
   readDefinitionName, scenarioOf } from './names.ts'
-export { SORTS, type ActionSpec, type Sort, type SortOf, type Spec, checkData, sortOf } from './spec.ts'
+export { type ActionSpec, type Sort, type SortOf, type Spec, checkData, sortOf } from './spec.ts'
 export {
-  BECAUSE, type Answer, type AnswerFault, type At, type Because, type Definition, type Done, type EngineForm, type FileForm, type LetGo,
+  type Answer, type AnswerFault, type At, type Because, type Definition, type Done, type EngineForm, type FileForm, type LetGo,
     type Line, type Link, type Refused, type RoleForm,
   type Seen, type SeenInside, type SessionForm, type Stands, type Use, type Visual, type WhenLeft,
   LIMITS, type Limits, type Listed, checkAnswer, checkDefinition, checkLine, checkSeen, checkUse,
@@ -18,23 +18,9 @@ export { type CarriedOut, type Computed, type Engine, type EngineCode, type Engi
   type Refusal, type Requested, type Variables, isRefusal, readOf } from './engine.ts'
 export { type Definitions, definitionsInMemory } from './definitions.ts'
 export { type LogLines, logLinesInMemory } from './lines.ts'
-export { definitionOver, useOver } from './whole.ts'
+export { definitionOver, isFor, useOver } from './whole.ts'
+export { no } from './limits.ts'
 export { checkEngine, type EngineTried } from './check-engine.ts'
 export type { Agent, Given, RealTime, Session, Started, Told } from './given.ts'
 export { listedFrom, startSession } from './session.ts'
 export { type ProofKeys, type Proven, checkingKey, makeProof, proofKeys, readProof, whoIs } from './proof.ts'
-
-import { checked } from './data.ts'
-import { agent, componentName, definitionName, nameOrVariable } from './names.ts'
-import { action, spec } from './spec.ts'
-/** The name of a definition, with or without its number. */
-export const checkDefinitionName = checked(definitionName)
-/** The name of a component, full or read from where it is said: also a place in the lists of a role. */
-export const checkComponentName = checked(componentName)
-/** Data of the sort `name`: a component, or `name.variable`. */
-export const checkNameOrVariable = checked(nameOrVariable)
-/** Who an agent is, written: `person one`, `ai ada`, `engine /plant/unit`. */
-export const checkAgent = checked(agent)
-/** What a definition says of one property, parameter or variable, and of data sent with an action. */
-export const checkSpec = checked(spec)
-export const checkAction = checked(action)
