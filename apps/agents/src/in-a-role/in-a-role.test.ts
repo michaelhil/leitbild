@@ -1,5 +1,8 @@
 // What wakes an AI in a role, how often, and what it does at rest: in a session held here in memory, with a scripted mind and a clock
 // the test moves. The whole way, with the real servers, is `packages/integration-tests/tests/ai-in-a-role.test.ts`.
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { expect, test } from 'bun:test'
 import { type Answer, type Definition, type EngineCode, type Line, type Proven, definitionsInMemory, startSession } from '@leitbild/scenario'
 import { type LetIn, createAIs } from './all.ts'
@@ -8,6 +11,7 @@ import { LIMITS, type Limits } from './limits.ts'
 import type { MindGiven } from './mind.ts'
 import { createCauses, wakes } from './waking.ts'
 import type { Way } from './way.ts'
+import { type WrittenDown, writtenIn } from './written-down.ts'
 
 const definition = (name: string, more: object): Definition => ({ form: 'definition/1', name, means: 'For a test.', ...more })
 const hall = [
@@ -31,8 +35,9 @@ const asAgent = (who: Proven) => (who.sort === 'ai' ? { agent: `ai ${who.name}`,
 const settled = async (): Promise<void> => { for (let i = 0; i < 40; i += 1) await new Promise(done => setImmediate(done)) }
 
 type Turn = { readonly name: string; readonly from: string; readonly told: string }
+const nothing: WrittenDown = { before: [], put: async () => undefined, away: async () => undefined }
 /** `does`: what the script requests in a turn. */
-const begin = async (does: (turn: Turn, given: MindGiven) => Promise<unknown> = async () => undefined, limits: Partial<Limits> = {}) => {
+const begin = async (does: (turn: Turn, given: MindGiven) => Promise<unknown> = async () => undefined, limits: Partial<Limits> = {}, written = nothing) => {
   const started = await startSession({ name: 'hall-1', scenario: 'try/hall', by: asAgent(one), definitions: definitionsInMemory(hall), code: codes })
   if (started.session === undefined) throw new Error(JSON.stringify(started))
   const { session } = started, turns: Turn[] = [], openNow = { looks: 0 }
@@ -51,17 +56,19 @@ const begin = async (does: (turn: Turn, given: MindGiven) => Promise<unknown> = 
       return () => { if (!closes.signal.aborted) openNow.looks -= 1; closes.abort() }
     },
   })
-  const ais = createAIs({
-    clock: { now: () => now, after: (seconds, act) => { const wait = { at: now + seconds, does: act }; waits.push(wait); return () => { waits = waits.filter(other => other !== wait) } } },
+  /** The runner as a program has it that starts anew: it knows only what is written. */
+  const runner = (written: WrittenDown) => createAIs({
+    written, clock: { now: () => now, after: (seconds, act) => { const wait = { at: now + seconds, does: act }; waits.push(wait); return () => { waits = waits.filter(other => other !== wait) } } },
     limits: { ...LIMITS, ...limits }, tell: () => undefined,
     makeMind: given => ({ close: () => undefined, wake: async (from, told) => { const turn = { name: given.name, from, told }; turns.push(turn); await does(turn, given); return { said: 'Done.' } } }),
   })
+  const ais = runner(written)
   const person = { name: 'one', way: wayOf(one) }
   const letIn = async (name: string): Promise<LetIn> => { const who = { name: `${name} for one`, sort: 'ai', for: 'one' } as const; return { who, way: wayOf(who), until: now + 86_400 } }
   const request = (component: string, action: string, sent: object = {}, from: string | undefined = '/desk'): Promise<Answer> => session.request(asAgent(one), { component, action, from, with: sent } as never)
   expect(await session.request(asAgent(one), { component: '/desk', action: 'take' })).toMatchObject({ done: true })
   return {
-    session, ais, turns, openNow, person, letIn, request,
+    session, ais, runner, wayOf, turns, openNow, person, letIn, request,
     askIn: (name: string, role: string, task?: string) => ais.askIn(person, () => letIn(name), { session: 'hall-1', role, ...(task === undefined ? {} : { task }) }),
     /** Real seconds pass, for the session and for whoever runs the AIs. */
     pass: async (seconds: number, step = 1): Promise<void> => {
@@ -142,14 +149,49 @@ test('let go by somebody else, or with its session ended, it is out and stays ou
   await askIn('ada', '/clerk')
   expect(await request('/clerk', 'leave', { who: 'ai ada for one' })).toMatchObject({ done: true })
   await pass(LIMITS.looksAgain + 2)
-  expect(ais.of('one')).toMatchObject([{ is: 'out' }])
+  expect(ais.of('one')).toMatchObject([{ is: 'out', why: expect.stringContaining('sent out') }])
   expect(openNow.looks).toBe(0)
   expect(session.listed('ai ada for one')).toBeUndefined()
   // Asked in again it comes with a clean start, and goes with the session.
   expect(await askIn('ada', '/clerk')).toMatchObject({ is: 'listening' })
   await request('/', 'end')
   await pass(2)
-  expect(ais.of('one').map(({ is }) => is)).toEqual(['out', 'out'])
+  expect(ais.of('one').map(({ is }) => is)).toEqual(['out'])
+})
+
+test('sent out while all of them doze, one is out and the other stays', async () => {
+  const { askIn, session, pass, ais, request } = await begin()
+  await askIn('ada', '/clerk')
+  await askIn('bob', '/second')
+  await pass(LIMITS.quiet + 5, 5)
+  expect(ais.of('one').map(({ is }) => is)).toEqual(['dozing', 'dozing'])
+  await request('/clerk', 'leave', { who: 'ai ada for one' })
+  await pass(LIMITS.looksAgain + 45, 5)
+  expect(ais.of('one').map(({ name, is }) => [name, is])).toEqual([['bob for one', 'dozing'], ['ada for one', 'out']])
+  expect(session.listed('ai bob for one')).toMatchObject({ roles: ['/second'] })
+})
+
+test('after a hard end no role stays taken: what is written, with no proof, lets each AI in anew to leave', async () => {
+  const folder = await mkdtemp(join(tmpdir(), 'in-a-role-')), file = join(folder, 'ais.json')
+  try {
+    const { askIn, runner, letIn, session, person } = await begin(undefined, {}, await writtenIn(file))
+    await askIn('ada', '/clerk')
+    expect(JSON.parse(await readFile(file, 'utf8'))).toEqual([{ session: 'hall-1', role: '/clerk', name: 'ada for one', for: 'one' }])
+    // The first program is gone, and nothing it held was closed. The second knows what is written.
+    const again = runner(await writtenIn(file)), letsIn: string[] = []
+    const letAnew = (name: string): Promise<LetIn> => { letsIn.push(name); return letIn(name) }
+    await again.letsGoLeft('two', letAnew)
+    expect([letsIn, session.listed('ai ada for one')?.roles]).toEqual([[], ['/clerk']])
+    // While the Host does not answer it stays written; asked twice at once it is let go once.
+    await again.letsGoLeft('one', () => Promise.reject(new Error('no answer')))
+    expect(JSON.parse(await readFile(file, 'utf8'))).toHaveLength(1)
+    await Promise.all([again.letsGoLeft('one', letAnew), again.letsGoLeft('one', letAnew)])
+    expect([letsIn, session.listed('ai ada for one'), JSON.parse(await readFile(file, 'utf8'))]).toEqual([['ada'], undefined, []])
+    // Asked in and sent out, nothing stays written.
+    expect(await again.askIn(person, () => letIn('ada'), { session: 'hall-1', role: '/clerk' })).toMatchObject({ is: 'listening' })
+    await again.sendOut('one', 'hall-1', 'ada for one')
+    expect(JSON.parse(await readFile(file, 'utf8'))).toEqual([])
+  } finally { await rm(folder, { recursive: true, force: true }) }
 })
 
 test('a turn that sends without end is stopped, and what comes too often waits', async () => {
@@ -203,4 +245,34 @@ test('only a person asks an AI in, into a session in which they are, and sees an
   expect(await (await asks(two, 'GET'))!.json()).toEqual({ done: true, ais: [] })
   expect((await asks(two, 'DELETE', { session: 'hall-1', name: 'ada for one' }))!.status).toBe(409)
   expect(await (await asks(one, 'DELETE', { session: 'hall-1', name: 'ada for one' }))!.json()).toMatchObject({ ai: { is: 'out' } })
+})
+
+test('a person who is not in the session asks no AI into it, and takes a role first', async () => {
+  const { ais, wayOf, letIn, session } = await begin(), two: Proven = { name: 'two', sort: 'person' }, letsIn: string[] = []
+  const ask = async (): Promise<Response> => (await createAsking({
+    ais, whoIs: async () => two, letIn: name => { letsIn.push(name); return letIn(name) }, wayOf: () => wayOf(two),
+  })(new Request('http://here/ais', { method: 'POST', headers: { authorization: 'Bearer x' }, body: JSON.stringify({ session: 'hall-1', role: '/clerk', name: 'ada' }) })))!
+  const not = await ask()
+  expect([not.status, await not.json(), letsIn]).toMatchObject([409, { done: false, because: 'role' }, []])
+  expect(await session.request(asAgent(two), { component: '/second', action: 'take' })).toMatchObject({ done: true })
+  expect((await ask()).status).toBe(200)
+})
+
+test('of a role that lets go whoever is away, the list of roles says it: the AI does not doze there, and leaves after long quiet', async () => {
+  const { ais, wayOf, person, letIn, pass, session } = await begin(undefined, { quiet: 20, away: 100 })
+  // The list as the forms have it (11): `when left` where the role says it.
+  const says = async (name: string): Promise<LetIn> => {
+    const come = await letIn(name), way = wayOf(come.who)
+    return { ...come, way: { ...way, send: async message => {
+      const answer = await way.send(message), sent = message as { readonly do: string; readonly session?: string; readonly from?: string }
+      return sent.do === 'look' && sent.session !== undefined && sent.from === undefined && answer.done
+        ? { ...answer, seen: (answer.seen as readonly any[]).map(one => ({ ...one, role: { ...one.role, 'when left': { it: 'let go', after: 30 } } })) } as Answer : answer
+    } } }
+  }
+  await ais.askIn(person, () => says('ada'), { session: 'hall-1', role: '/clerk' })
+  await pass(90)
+  expect(ais.of('one')).toMatchObject([{ is: 'listening' }])
+  await pass(20)
+  expect(ais.of('one')).toMatchObject([{ is: 'out' }])
+  expect(session.listed('ai ada for one')).toBeUndefined()
 })

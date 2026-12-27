@@ -7,6 +7,7 @@ import { LIMITS } from './limits.ts'
 import type { MakeMind } from './mind.ts'
 import type { Clock } from './one.ts'
 import { wayTo } from './way.ts'
+import { writtenIn } from './written-down.ts'
 
 const real: Clock = {
   now: () => performance.now() / 1000,
@@ -18,11 +19,13 @@ export type HereGiven = {
   /** The key proofs are checked with, as the server of the sessions has it. */
   readonly checking: string
   readonly makeMind: MakeMind
+  /** The file in which is written which AI has which role. */
+  readonly file: string
   readonly tell: (words: string) => void
 }
 /** `answers` is to be asked for every request that comes; `stop` before the program ends, so that no role stays taken. */
-export const runAIs = async ({ host, messages, checking, makeMind, tell }: HereGiven): Promise<{ readonly answers: (request: Request) => Promise<Response | undefined>; stop(): Promise<void> }> => {
-  const key = await checkingKey(checking), ais: AIs = createAIs({ clock: real, limits: LIMITS, makeMind, tell }), ticks = setInterval(() => void ais.tick(), 1000)
+export const runAIs = async ({ host, messages, checking, makeMind, file, tell }: HereGiven): Promise<{ readonly answers: (request: Request) => Promise<Response | undefined>; stop(): Promise<void> }> => {
+  const key = await checkingKey(checking), ais: AIs = createAIs({ clock: real, limits: LIMITS, makeMind, written: await writtenIn(file), tell }), ticks = setInterval(() => void ais.tick(), 1000)
   return {
     answers: createAsking({ ais, whoIs: request => whoIs(request, key, Date.now()), letIn: lettingInAt(host, messages, real.now), wayOf: proof => wayTo(messages, proof) }),
     stop: async () => { clearInterval(ticks); await ais.stop() },

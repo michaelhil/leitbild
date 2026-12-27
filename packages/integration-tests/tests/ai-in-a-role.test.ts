@@ -1,5 +1,6 @@
 // Two persons and an AI on the ferry, with the real server of the sessions, the real assistant and a model that follows a script: the
 // AI is asked into the bridge, sleeps until it is spoken to, answers on the net, steers when it is told to, and is sent out.
+import { join } from 'node:path'
 import { expect, test } from 'bun:test'
 import { type Answer, type Proven, checkingKey, makeProof, whoIs } from '../../scenario/src/index.ts'
 import { type LetIn, createAIs } from '../../../apps/agents/src/in-a-role/all.ts'
@@ -7,6 +8,7 @@ import { createAsking, lettingInAt } from '../../../apps/agents/src/in-a-role/as
 import { LIMITS } from '../../../apps/agents/src/in-a-role/limits.ts'
 import { assistantMind } from '../../../apps/agents/src/in-a-role/mind.ts'
 import { wayTo } from '../../../apps/agents/src/in-a-role/way.ts'
+import { writtenIn } from '../../../apps/agents/src/in-a-role/written-down.ts'
 import type { ChatRequest, LLMProvider } from '../../../apps/agents/src/core/types/llm.ts'
 import { createLettingIn } from '../../../apps/leitbild/src/letting-in/letting-in.ts'
 import { spoken } from '../../../apps/world/src/engines/net/spoken.ts'
@@ -52,7 +54,7 @@ test('an AI in the bridge sleeps until it is spoken to, answers, steers when tol
     let now = 0, waits: { readonly at: number; readonly does: () => void }[] = []
     const ais = createAIs({
       clock: { now: () => now, after: (seconds, does) => { const wait = { at: now + seconds, does }; waits.push(wait); return () => { waits = waits.filter(other => other !== wait) } } },
-      limits: LIMITS, makeMind: assistantMind(llm, 'scripted'), tell: () => undefined,
+      limits: LIMITS, makeMind: assistantMind(llm, 'scripted'), written: await writtenIn(join(place.folder, 'ais.json')), tell: () => undefined,
     })
     const pass = async (seconds: number): Promise<void> => {
       for (let passed = 0; passed < seconds; passed += 1) {

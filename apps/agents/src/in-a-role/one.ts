@@ -26,6 +26,8 @@ export type OneGiven = {
   readonly lost: () => void
   /** It is out; called once. */
   readonly out: (why: string) => void
+  /** Told once it is out: whether its role is free, as far as is known here. */
+  readonly freed: (isFree: boolean) => Promise<void>
 }
 export type One = Pick<OneGiven, 'agent' | 'name' | 'for' | 'session' | 'role' | 'letsGo' | 'way'> & {
   readonly isThinking: boolean
@@ -37,11 +39,20 @@ export type One = Pick<OneGiven, 'agent' | 'name' | 'for' | 'session' | 'role' |
   dozes(): void
   /** Leaves its role, wherever it is with what it does. */
   leaves(why: string): Promise<void>
-  /** Ends it here, with nothing requested. */
-  ends(why: string): void
+  /** It was found to have its role no more, whoever did it: it counts as sent out, and never takes the role again by itself. */
+  isSentOut(): void
 }
 
-const failure = (x: unknown): string => (x instanceof Error ? x.message : String(x))
+const GONE = 'its role is its own no more: it was sent out or let go, or the session has ended'
+export const failure = (x: unknown): string => (x instanceof Error ? x.message : String(x))
+
+/** The AI whose way it is leaves the role. Whether it is free then: also where the AI had it no more. */
+export const letsGoOfRole = async (way: Way, session: string, role: string): Promise<boolean> => {
+  try {
+    const answer = await way.send({ do: 'request', session, component: role, action: 'leave' })
+    return answer.done || answer.because === 'role' || answer.because === 'name'
+  } catch { return false }
+}
 
 export const startOne = (given: OneGiven): One => {
   const { agent, name, session, role, way, clock, limits, together, letsGo } = given, over = new AbortController()
@@ -60,8 +71,11 @@ export const startOne = (given: OneGiven): One => {
     let not: Refused | undefined
     try { not = await listening.sync() } catch { return given.lost() }
     if (not === undefined || over.signal.aborted) return
-    if (not.because === 'role' || not.because === 'name' || not.because === 'agent') ends(not.why); else given.lost()
+    if (not.because === 'role' || not.because === 'name') isSentOut()
+    else if (not.because === 'agent') ends(not.why), void given.freed(false)
+    else given.lost()
   }
+  const isSentOut = (): void => { if (!over.signal.aborted) ends(GONE), void given.freed(true) }
   const listening: Listening = listen({
     way, session, from: role, since: given.since,
     heard: line => {
@@ -114,13 +128,13 @@ export const startOne = (given: OneGiven): One => {
   const one: One = {
     agent, name, for: given.for, session, role, letsGo, way,
     get isThinking() { return thinking }, get turns() { return turns }, get last() { return last },
-    listens, ends,
+    listens, isSentOut,
     dozes: () => listening.close(),
     leaves: async why => {
       if (over.signal.aborted) return
       ends(why)
-      // Where the way is lost the role stays taken: it is let go by whoever may change it, or taken anew by the same name.
-      try { await way.send({ do: 'request', session, component: role, action: 'leave' }) } catch { /* It is told as out all the same. */ }
+      // Where the way is lost the role stays taken, and stays written down as taken: it is let go later.
+      await given.freed(await letsGoOfRole(way, session, role))
     },
   }
   if (given.task !== undefined) void thinks(`person ${given.for}`, given.task)

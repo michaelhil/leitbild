@@ -4,12 +4,13 @@
 // yes of anybody. It is read so: whoever lets AIs in (83, 84) is asked, outside of any session, and the AI requests `take` by itself.
 // To send it out needs nothing new: `leave` with `who`, from a role that may change the role (53), or whoever it comes for asks here.
 
-import { type Definition, type Listed, type Proven, type Refused, type Seen, no } from '@leitbild/scenario'
+import { type Answer, type Listed, type Proven, type Refused, type Seen, no } from '@leitbild/scenario'
 import type { Limits } from './limits.ts'
 import type { MakeMind, Said } from './mind.ts'
-import { type Clock, type One, type Together, startOne } from './one.ts'
+import { type Clock, type One, type Together, failure, letsGoOfRole, startOne } from './one.ts'
 import { createCauses } from './waking.ts'
 import type { Way } from './way.ts'
+import { type Taken, type WrittenDown, isSame } from './written-down.ts'
 
 /** An AI that was let in: who it is, the way it has, and until when its proof holds, in seconds of the clock. */
 export type LetIn = { readonly who: Proven & { readonly sort: 'ai' }; readonly way: Way; readonly until: number }
@@ -17,6 +18,7 @@ export type Given = {
   readonly clock: Clock
   readonly limits: Limits
   readonly makeMind: MakeMind
+  readonly written: WrittenDown
   /** Told what whoever runs this program should read. */
   readonly tell: (words: string) => void
 }
@@ -29,8 +31,11 @@ export type Told = {
 export type AIs = {
   /** `person` has a way of their own: an AI is asked only into a session in which the person is. */
   askIn(person: { readonly name: string; readonly way: Way }, letIn: () => Promise<LetIn | Refused>, asked: Asked): Promise<Told | Refused>
+  /** Lets go the roles that AIs of this person still have from before this program was started, or from when no server answered.
+   *  Each AI is let in anew for it, which takes the proof of its person: so it is done whenever that person asks for anything. */
+  letsGoLeft(person: string, letIn: (name: string) => Promise<LetIn | Refused>): Promise<void>
   sendOut(person: string, session: string, name: string): Promise<Told | Refused>
-  /** Those that come for a person, and those that went out lately. */
+  /** Those that come for a person, and those that went out lately: in one session each name once, as it is now. */
   of(person: string): readonly Told[]
   /** Real time has gone on: to be called about every second. */
   tick(): Promise<void>
@@ -43,9 +48,11 @@ type Group = Together & { readonly session: string; readonly ones: Map<string, O
 /** How long before its proof ends an AI leaves, and how many that are out are still told. */
 const BEFORE = 300, OUTS = 200
 
-export const createAIs = ({ clock, limits, makeMind, tell }: Given): AIs => {
-  const groups = new Map<string, Group>(), outs: { readonly person: string; readonly told: Told }[] = [], coming = new Set<string>()
-  let stopping = false
+export const createAIs = ({ clock, limits, makeMind, written, tell }: Given): AIs => {
+  const groups = new Map<string, Group>(), outs: { readonly person: string; readonly told: Told }[] = [], coming = new Set<string>(), leaving = new Set<string>()
+  let stopping = false, left: readonly Taken[] = written.before
+  /** Those of `left` that are being let go now: whoever asks for the same waits for it. */
+  const letting = new Map<Taken, Promise<void>>()
   const all = (): One[] => [...groups.values()].flatMap(group => [...group.ones.values()])
   const toldOf = (one: One, why?: string): Told => ({
     name: one.name, session: one.session, role: one.role, turns: one.turns, ...(one.last === undefined ? {} : { last: one.last }), ...(why === undefined ? {} : { why }),
@@ -60,18 +67,16 @@ export const createAIs = ({ clock, limits, makeMind, tell }: Given): AIs => {
     return now.filter(one => one.session === session).length >= limits.inOneSession ? most('One session', limits.inOneSession) : undefined
   }
 
-  /** Whether a role lets go whoever is away: what the role says of itself where it sees itself, else its definition. */
+  /** Whether the role lets go whoever is away: the list of the session's roles says it (forms 11). */
   const letsGoOf = async (way: Way, session: string, role: string): Promise<boolean> => {
-    const itself = await way.send({ do: 'look', session, from: role, component: role })
-    if (itself.done) return ((itself.seen as Seen).role?.['when left'] ?? null) !== null
     const roles = await way.send({ do: 'look', session })
-    let name = roles.done ? (roles.seen as readonly Seen[]).find(one => one.name === role)?.of : undefined
-    while (name !== undefined) {
-      const answer = await way.send({ do: 'look at definitions', name }), said = answer.done ? answer.seen as Definition : undefined
-      if (said?.role?.['when left'] !== undefined) return said.role['when left'] !== null
-      name = said?.of
-    }
-    return false
+    return roles.done && ((roles.seen as readonly Seen[]).find(one => one.name === role)?.role?.['when left'] ?? null) !== null
+  }
+  /** An AI is out: its role is free and written down no more, or it is let go later. */
+  const freed = async (taken: Taken, isFree: boolean): Promise<void> => {
+    if (!isFree) { left = [...left.filter(one => !isSame(one, taken)), taken]; return }
+    left = left.filter(one => !isSame(one, taken))
+    try { await written.away(taken) } catch (x) { tell(`which AIs have roles could not be written down: ${failure(x)}`) }
   }
 
   const askIn: AIs['askIn'] = async (person, letIn, { session, role, task }) => {
@@ -87,20 +92,30 @@ export const createAIs = ({ clock, limits, makeMind, tell }: Given): AIs => {
       const come = await letIn()
       if ('done' in come) return come
       const { who, way, until } = come, agent = `ai ${who.name}`
-      if (groups.get(session)?.ones.has(who.name)) return no('name', `${agent} is in ${session} already.`, 'Send it out first, or ask one in with another name.')
-      const taken = await way.send({ do: 'request', session, component: role, action: 'take' })
-      if (!taken.done) return taken
+      const itself = `${session}\n${who.name}`
+      if (groups.get(session)?.ones.has(who.name) || leaving.has(itself)) return no('name', `${agent} is in ${session} already.`, 'Send it out first, or ask one in with another name.')
+      const place: Taken = { session, role, name: who.name, for: who.for }
+      leaving.add(itself)
+      let taken: Answer
+      try {
+        await written.put(place)
+        taken = await way.send({ do: 'request', session, component: role, action: 'take' })
+      } catch (x) { await freed(place, false); throw x } finally { leaving.delete(itself) }
+      if (!taken.done) { await freed(place, true); return taken }
+      left = left.filter(one => !isSame(one, place))
       const letsGo = await letsGoOf(way, session, role), root = await way.send({ do: 'look', session, from: role, component: '/' })
-      const left = root.done ? (root.seen as Seen).session?.['when left'] : undefined
+      const rests = root.done ? (root.seen as Seen).session?.['when left'] : undefined
       const group = groups.get(session) ?? {
-        session, ones: new Map(), causes: createCauses(), heardAt: clock.now(), restsAfter: left?.it === 'runs on' ? undefined : left?.after ?? 30, dozesUntil: undefined, lookedAt: clock.now(), busy: false,
+        session, ones: new Map(), causes: createCauses(), heardAt: clock.now(), restsAfter: rests?.it === 'runs on' ? undefined : rests?.after ?? 30, dozesUntil: undefined, lookedAt: clock.now(), busy: false,
       } satisfies Group
       groups.set(session, group)
       group.heardAt = clock.now()
       const one = startOne({
         agent, name: who.name, for: who.for, session, role, way, makeMind, clock, limits, letsGo, together: group, since: taken.n ?? 0, ...(task === undefined ? {} : { task }),
         lost: () => { group.dozesUntil ??= clock.now() + 5; for (const other of group.ones.values()) other.dozes() },
+        freed: async isFree => { await freed(place, isFree); leaving.delete(itself) },
         out: why => {
+          leaving.add(itself)
           outs.unshift({ person: who.for, told: toldOf(one, why) }), outs.splice(OUTS)
           group.ones.delete(who.name)
           if (group.ones.size === 0 && groups.get(session) === group) groups.delete(session)
@@ -119,13 +134,16 @@ export const createAIs = ({ clock, limits, makeMind, tell }: Given): AIs => {
   }
   /** With all looks closed: whether the session runs. A look that names no session lets none go on and keeps none from resting (87). */
   const looksUp = async (group: Group): Promise<void> => {
-    const [first] = group.ones.values()
     group.dozesUntil = clock.now() + limits.looksAgain
-    const answer = await first!.way.send({ do: 'look' })
-    if (!answer.done) { if (answer.because === 'agent') first!.ends(answer.why); return }
-    const found = (answer.seen as readonly Listed[]).find(one => one.name === group.session)
-    if (found === undefined) for (const one of [...group.ones.values()]) one.ends('the session has ended, or its role is gone')
-    else if (found.is === 'running') { group.heardAt = clock.now(); await wakeUp(group) }
+    // Each is asked for by itself: one may have been sent out while the others were not.
+    const are = await Promise.all([...group.ones.values()].map(async one => {
+      const answer = await one.way.send({ do: 'look' })
+      if (!answer.done) return 'unknown'
+      const found = (answer.seen as readonly Listed[]).find(each => each.name === group.session)
+      if (found?.roles.includes(one.role) !== true) one.isSentOut()
+      return found?.is
+    }))
+    if (are.includes('running') && group.ones.size > 0) { group.heardAt = clock.now(); await wakeUp(group) }
   }
   const passIn = async (group: Group): Promise<void> => {
     const now = clock.now(), ones = [...group.ones.values()], still = now - group.heardAt
@@ -134,27 +152,47 @@ export const createAIs = ({ clock, limits, makeMind, tell }: Given): AIs => {
     if (group.dozesUntil !== undefined) return now >= group.dozesUntil ? looksUp(group) : undefined
     if (ones.some(one => one.isThinking)) return
     if (still >= limits.away) await Promise.all(ones.filter(one => one.letsGo).map(one => one.leaves(`nobody said anything for ${limits.away} seconds`)))
-    const [...left] = group.ones.values()
-    if (still >= limits.quiet && group.restsAfter !== undefined && left.length > 0 && !left.some(one => one.letsGo)) {
-      for (const one of left) one.dozes()
+    const [...there] = group.ones.values()
+    if (still >= limits.quiet && group.restsAfter !== undefined && there.length > 0 && !there.some(one => one.letsGo)) {
+      for (const one of there) one.dozes()
       group.dozesUntil = now + group.restsAfter + 10
-    } else if (now - group.lookedAt >= limits.looksAgain) { group.lookedAt = now; await Promise.all(left.map(one => one.listens())) }
+    } else if (now - group.lookedAt >= limits.looksAgain) { group.lookedAt = now; await Promise.all(there.map(one => one.listens())) }
   }
 
   return {
     askIn,
+    letsGoLeft: async (person, letIn) => {
+      const mine = left.filter(one => one.for === person && !leaving.has(`${one.session}\n${one.name}`))
+      const lets = async (one: Taken): Promise<void> => {
+        try {
+          // Its name as the Host gives it holds the name of its person (84); the Host is asked for the part before that.
+          const come = await letIn(one.name.slice(0, -` for ${person}`.length))
+          if ('done' in come || come.who.name !== one.name) return
+          if (groups.get(one.session)?.ones.get(one.name)?.role === one.role) return
+          if (await letsGoOfRole(come.way, one.session, one.role)) await freed(one, true), tell(`ai ${one.name} let go ${one.role} in ${one.session}, which it had from before`)
+        } catch (x) { tell(`ai ${one.name} still has ${one.role} in ${one.session}: ${failure(x)}`) } finally { letting.delete(one) }
+      }
+      await Promise.all(mine.map(one => {
+        const under = letting.get(one) ?? lets(one)
+        letting.set(one, under)
+        return under
+      }))
+    },
     sendOut: async (person, session, name) => {
       const one = groups.get(session)?.ones.get(name)
       if (one === undefined || one.for !== person) return no('name', `No AI ${name} that comes for you is in ${session}.`, 'Look which are there.')
       await one.leaves(`person ${person} sent it out`)
       return outs.find(({ told }) => told.session === session && told.name === name)!.told
     },
-    of: person => [...all().filter(one => one.for === person).map(one => toldOf(one)), ...outs.filter(out => out.person === person).map(({ told }) => told)],
+    of: person => {
+      const told = [...all().filter(one => one.for === person).map(one => toldOf(one)), ...outs.filter(out => out.person === person).map(out => out.told)]
+      return told.filter((one, i) => told.findIndex(other => other.session === one.session && other.name === one.name) === i)
+    },
     tick: async () => {
       await Promise.all([...groups.values()].filter(group => !group.busy).map(async group => {
         group.busy = true
         // The server of the sessions may be away: what was not done now is done at a later tick.
-        try { await passIn(group) } catch (x) { tell(`the AIs of ${group.session} wait: ${x instanceof Error ? x.message : String(x)}`) }
+        try { await passIn(group) } catch (x) { tell(`the AIs of ${group.session} wait: ${failure(x)}`) }
         finally { group.busy = false }
       }))
     },
