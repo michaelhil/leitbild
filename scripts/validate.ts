@@ -3,6 +3,9 @@
 //   bun run validate               the whole check, of the commit, in a clean copy, with the wiki's clean commit. It alone leaves the
 //                                  receipt `bun run deploy` asks for, so the same files are never tested twice: when they have passed,
 //                                  here or on GitHub, it says so and stops (--again runs it all the same). The machine to itself.
+//                                  It leaves out the frozen plant's test files while nothing they stand on has changed since a whole
+//                                  check here ran them (frozen.ts), and says so, in the receipt too. --all runs them as well.
+//                                  --dry says what it would run and what it would leave out, and runs nothing.
 //   bun run check:short [file…]    for a commit on a branch, on the folder as it is: every type check and every test file but the slow
 //                                  ones and those that read the clock, and whatever files are named. A fixed rule: nothing is worked
 //                                  out from what changed. At its end it names the files it left out.
@@ -14,9 +17,10 @@ import { availableParallelism } from 'node:os'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { runJobs, type Done, type Job } from './jobs.ts'
 import { git } from './git.ts'
+import { changedBetween, frozenTest, receiptsIn, unchangedSince } from './frozen.ts'
 import { hasOwnCheck } from './own-check.ts'
 import { cleanRevision, knowledgeRepositoryPath, publicationIn, withCleanCopy } from './prepare-platform.ts'
-import { bunHere, passedOnGithub, readReceipt, receiptFile, receiptRefusal, type Receipt, type Run } from './receipt.ts'
+import { bunHere, passedOnGithub, readReceipt, receiptFile, receiptFolder, receiptRefusal, type Receipt, type Run, type Unchanged } from './receipt.ts'
 import slow from './slow-tests.json'
 
 const repository = resolve(import.meta.dir, '..')
@@ -86,8 +90,9 @@ const buildJobs = async (root: string): Promise<Job[]> => (await Promise.all(pac
   (await Bun.file(join(root, folder, 'package.json')).json()).scripts?.['build:ui'] === undefined ? [] : [scriptJob(root, folder, 'build:ui', 15)]))).flat()
 
 export interface Work { readonly name: string; readonly workers: number; readonly jobs: ReadonlyArray<Job> }
-export const wholeWork = async (root: string, workers: number): Promise<Work[]> => {
-  const files = testFiles(root).filter(runsHere).map(testJob(root))
+/** `leave`: the test files this run leaves out, because nothing they stand on has changed since a run that passed them (frozen.ts). */
+export const wholeWork = async (root: string, workers: number, leave: ReadonlyArray<string> = []): Promise<Work[]> => {
+  const files = testFiles(root).filter(runsHere).filter(file => !leave.includes(file)).map(testJob(root))
   return [
     { name: 'types and tests', workers, jobs: [...await typeJobs(root), ...files.filter(({ name }) => !readsTheClock(name))] },
     { name: 'page bundles', workers, jobs: await buildJobs(root) },
@@ -148,18 +153,27 @@ const passedAlready = async (knowledgeRoot: string): Promise<string | null> => {
   return github === null ? null : `on GitHub at ${github.at} (${github.url})`
 }
 
-const validateCommit = async (knowledgeRoot: string, workers: number, runOn: boolean): Promise<number> =>
+/** The frozen plant's test files that a whole check of `code` leaves out, with the files as they are in `root`, or why it runs them. */
+const frozenIn = async (root: string, code: string): Promise<{ readonly unchanged?: Unchanged; readonly said: string }> => {
+  const files = testFiles(root).filter(runsHere).filter(frozenTest)
+  const found = await unchangedSince(files, code, await receiptsIn(await receiptFolder(repository)), bunHere, changedBetween(repository))
+  return 'unchanged' in found ? { unchanged: found.unchanged, said: `Left out, ${files.length} test files: ${found.unchanged.why}. They are named in the receipt; --all runs them.` }
+    : { said: `The frozen plant's ${files.length} test files run: ${found.runs}.` }
+}
+
+const validateCommit = async (knowledgeRoot: string, workers: number, runOn: boolean, all: boolean): Promise<number> =>
   withCleanCopy({ codeRoot: repository, knowledgeRoot }, async (root, code, knowledge) => {
     const { path, tree } = await receiptFile(repository, code, knowledge.revision), at = new Date().toISOString()
-    const publication = await publicationIn(root)
-    const { exit, ...run } = await runWork(root, await wholeWork(root, workers), runOn)
+    const publication = await publicationIn(root), frozen = all ? null : await frozenIn(root, code), unchanged = frozen?.unchanged
+    if (frozen !== null) console.log(frozen.said)
+    const { exit, ...run } = await runWork(root, await wholeWork(root, workers, unchanged?.files), runOn, unchanged === undefined ? [] : [frozen!.said])
     // A test that writes into the code it tests would have the rest of the run check other files than the release ships.
     const written = [await git(root, 'status', '--porcelain', '--untracked-files=no'), await publicationIn(root) === publication ? '' : 'knowledge/snapshot.json'].filter(Boolean).join('\n')
     if (written) console.error(`FAILED: the run changed the files it checks:\n${written}`)
     const result = written ? 'failed' : run.result
     await mkdir(dirname(path), { recursive: true })
     // Read only now: another run on the same files may have ended meanwhile, and what it found stays in the receipt.
-    const runs: Run[] = [...(await readReceipt(path))?.runs ?? [], { ...run, result, code, at, bun: bunHere, workers }]
+    const runs: Run[] = [...(await readReceipt(path))?.runs ?? [], { ...run, result, code, at, bun: bunHere, workers, ...(unchanged === undefined ? {} : { unchanged }) }]
     await Bun.write(`${path}.${process.pid}`, `${JSON.stringify({ tree, knowledge: knowledge.revision, runs } satisfies Receipt, null, 1)}\n`)
     await rename(`${path}.${process.pid}`, path)
     console.log(`Receipt: ${path}`)
@@ -168,8 +182,8 @@ const validateCommit = async (knowledgeRoot: string, workers: number, runOn: boo
 
 if (import.meta.main) {
   const [mode, ...rest] = process.argv.slice(2), runOn = rest.includes('--run-on'), again = rest.includes('--again'), at = rest.indexOf('--workers')
-  const given = at < 0 ? undefined : Number(rest[at + 1])
-  const paths = rest.filter((word, index) => word !== '--run-on' && word !== '--again' && (at < 0 || index !== at && index !== at + 1))
+  const given = at < 0 ? undefined : Number(rest[at + 1]), whole = mode === 'whole', all = whole && rest.includes('--all'), dry = whole && rest.includes('--dry')
+  const paths = rest.filter((word, index) => word !== '--run-on' && word !== '--again' && !(whole && (word === '--all' || word === '--dry')) && (at < 0 || index !== at && index !== at + 1))
   const flag = paths.find(word => word.startsWith('-'))
   if (flag !== undefined || given !== undefined && !(Number.isInteger(given) && given > 0)) throw new Error(`${flag ?? '--workers'}: see the head of scripts/validate.ts. For Bun's own options use \`bun test\` with a file.`)
   // Two cores are left to the machine. The short check runs beside other sessions' work: on a third of the machine, and on three at least.
@@ -185,13 +199,19 @@ if (import.meta.main) {
     if (empty.length > 0) throw new Error(`Nothing to check under ${empty.join(', ')}`)
     return work.map(part => ({ ...part, jobs: part.jobs.filter(job => folders.some(path => within(path)(job))) }))
   }
+  if (dry) {
+    const frozen = all ? null : await frozenIn(repository, await cleanRevision(repository)), work = await wholeWork(repository, workers, frozen?.unchanged?.files)
+    for (const { name, jobs } of work) console.log(`${name}: ${jobs.length}`)
+    console.log(`${frozen === null ? 'Nothing is left out (--all).' : frozen.said}\nNothing was run: this is what a whole check of this commit would do (--dry).`)
+    process.exit(0)
+  }
   if (mode === 'whole') {
     const knowledgeRoot = paths[0] ? resolve(paths[0]) : knowledgeRepositoryPath(repository), passed = again ? null : await passedAlready(knowledgeRoot)
     if (passed !== null) { console.log(`Exactly these files passed the whole check ${passed}. Nothing was run; --again runs it all the same.`); process.exit(0) }
-    process.exit(await validateCommit(knowledgeRoot, workers, runOn))
+    process.exit(await validateCommit(knowledgeRoot, workers, runOn, all))
   }
   else if (mode === 'short') process.exit(await exitOf(await shortWork(repository, few, under), shortLeavesOut(repository, under)))
   else if (mode === 'types') process.exit(await exitOf(picked([{ name: 'types', workers, jobs: await typeJobs(repository) }], job => inRepository(job.cwd))))
   else if (mode === 'tests') process.exit(await exitOf(picked((await wholeWork(repository, workers)).map(part => ({ ...part, jobs: part.jobs.filter(job => job.tests) })), job => job.name)))
-  else throw new Error('Usage: bun scripts/validate.ts whole [wiki folder] | short [file…] | types [path…] | tests [path…]  [--run-on] [--again] [--workers <n>]')
+  else throw new Error('Usage: bun scripts/validate.ts whole [wiki folder] [--all] [--dry] | short [file…] | types [path…] | tests [path…]  [--run-on] [--again] [--workers <n>]')
 }
