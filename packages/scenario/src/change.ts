@@ -3,13 +3,15 @@
 
 import { leadsNowhere, wrongIn } from './check.ts'
 import type { InCopy, Wrong } from './copy.ts'
-import type { AnswerFault, Refused } from './form.ts'
+import type { AnswerFault, Refused, Use } from './form.ts'
 import { type Refusal, isRefusal } from './engine.ts'
 import { byName, carryLater, computeOnce, end, give, gone, running, started, startEngine } from './engines.ts'
+import type { Growing } from './grow.ts'
 import type { Inside } from './inside.ts'
 import { no } from './limits.ts'
 import { nearIn } from './near.ts'
-import { type Sees, toldTo } from './rights.ts'
+import { type Rights, type Sees, toldTo } from './rights.ts'
+import type { Who } from './whole.ts'
 
 /** What the change brought about beside what was requested (99). */
 export type Changed = { readonly moved: readonly (readonly [component: string, engine: string | undefined])[];
@@ -87,3 +89,10 @@ export const change = async (on: Inside, does: () => Promise<Refused | undefined
 const unchanged = (a: InCopy | undefined, b: InCopy | undefined): boolean => a !== undefined && b !== undefined && a.runs === b.runs
   && (['of', 'at', 'link', 'connected', 'contains', 'parameters', 'variables', 'role', 'definition'] as const).every(name => a[name] === b[name])
 
+
+/** Who requests a change, from a role with these rights. */
+export type Doing = { readonly on: Inside; readonly who: Who; readonly rights: Rights }
+export type Did = { readonly now: Use | null; readonly was: (Use & { readonly name?: string }) | null; readonly told?: string }
+/** How what the change brings grows into the copy. */
+export const growing = ({ on, who }: Pick<Doing, 'on' | 'who'>): Growing =>
+  ({ reader: on.reader, who, time: on.time, limits: on.limits, already: on.copy.size })

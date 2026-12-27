@@ -1,10 +1,12 @@
 // What is written down: the lines of a session in one count, and those of its logs (62 to 65, 67).
 
 import type { InCopy } from './copy.ts'
+import { saidOf, tidy } from './data.ts'
+import type { Requested } from './engine.ts'
 import type { Line } from './form.ts'
 import type { Inside } from './inside.ts'
-import { isIn } from './names.ts'
-import { type Sees, lineTold } from './rights.ts'
+import { isIn, scenarioOf } from './names.ts'
+import { type Sees, fullNames, lineTold } from './rights.ts'
 
 /** Where the lines of the logs of one session lie: a port, so that a server can hold them outside memory. Lines are only added at
  *  the end and cut from the front. */
@@ -88,3 +90,29 @@ export const toldOne = (on: Inside, line: Line, role: InCopy, sees: Sees): Line 
 /** How much of what was written a keep of "/" takes along (72). */
 export const chosen = (lines: readonly Line[], how: 'all' | 'none' | number, time: number): readonly Line[] =>
   how === 'all' ? lines : how === 'none' ? [] : lines.filter(line => line.time >= time - how)
+
+/** Writes one line of the session, with the next number. */
+export const addLine = (on: Inside, line: Omit<Line, 'n' | 'time'>, time = on.time): Line => {
+  const whole = tidy<Line>({ n: next(on), time, ...line } as Line)
+  on.lines.push(whole)
+  cutLogs(on)
+  return whole
+}
+/** What engines read of a line, with full names in what was sent. A request that a link passed on they read of both components. */
+export const heardOf = (on: Inside, line: Line, more: { readonly carriedBy?: string; readonly request?: Requested }): void => {
+  if (line.tried || line.action === undefined || line.answer === undefined) return
+  const here = on.copy.get(line.component), answer = line.answer, tells = answer.done ? answer.tells : undefined
+  const one = {
+    n: line.n, action: line.action, done: answer.done, component: line.component,
+    with: more.request?.component === line.component ? more.request.with : fullNames(saidOf(here?.definition.actions, line.action)?.with,
+      line.with ?? {}, scenarioOf(line.component) ?? '/'),
+    ...(line.from === undefined ? {} : { from: line.from }), ...(tells === undefined ? {} : { tells }),
+      ...(more.carriedBy === undefined ? {} : { carriedBy: more.carriedBy }),
+  }
+  on.heard.push(one)
+  const { request } = more
+  if (request !== undefined && request.component !== line.component)
+    on.heard.push({ ...one, component: request.component, action: request.action, with: request.with })
+  if (request !== undefined && answer.done && (answer.time ?? 0) > line.time)
+    on.carriedOut.push({ n: line.n, action: request.action, with: request.with })
+}

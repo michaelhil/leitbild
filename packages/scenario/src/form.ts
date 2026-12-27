@@ -3,7 +3,7 @@
 // the names an author gives, and no check here reads a name inside them.
 
 import { type Check, type Data, type Fault, type Named, type Shape, byName, checked, data, dataWithNames, either, isNamed, lazy, listOf,
-  notBelow0, number, oneOf, orNull, plain, refuse, shape, text, under, whole, wrong, yes } from './data.ts'
+  notBelow0, number, oneOf, orNull, refuse, shape, text, under, whole, wrong, yes } from './data.ts'
 import { SESSION_ACTIONS, agent, componentName, definitionName, fullComponentName, isPart, isSessionAction, part, readComponentName,
   readDefinitionName } from './names.ts'
 import { type ActionSpec, type Spec, action, spec } from './spec.ts'

@@ -1,6 +1,6 @@
 // The actions `take in` and `take out` (77), `take` and `leave` (41 to 53).
 
-import { refusedFor } from './change.ts'
+import { type Did, type Doing, growing, refusedFor } from './change.ts'
 import { tooMuch } from './check.ts'
 import { type InCopy, dropFrom, putIn, within } from './copy.ts'
 import { tidy } from './data.ts'
@@ -13,7 +13,6 @@ import { no } from './limits.ts'
 import type { TakeIn } from './messages.ts'
 import { fullName, inScenario, isIn, lastPart, nameFrom, plainName, readAgent, scenarioOf } from './names.ts'
 import { withNames } from './rights.ts'
-import { type Did, type Doing, growing } from './set.ts'
 
 const AROUND = 'Look at the scenario around it, and take the name from that look.'
 /** Whether a component can be taken into this one: a scenario is a component that contains components (15), and so is an engine that

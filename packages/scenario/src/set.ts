@@ -1,28 +1,21 @@
 // The action `set` (75, 76, 98): what is named changes, together or not at all. Everything here works on the copy inside one change.
 
 import { tooMuch } from './check.ts'
-import { refusedFor } from './change.ts'
+import { type Did, type Doing, growing, refusedFor } from './change.ts'
 import { type InCopy, type RoleInCopy, dropFrom, putIn } from './copy.ts'
 import { type Data, type Fault, type Named, same, saidOf, tidy } from './data.ts'
 import type { Refused, RoleForm, SessionForm, Use } from './form.ts'
-import { type Growing, grow, variableFaults } from './grow.ts'
-import type { Inside } from './inside.ts'
+import { grow, variableFaults } from './grow.ts'
 import { useNow } from './keep.ts'
 import { limitsOf, no, tooFast } from './limits.ts'
 import { inScenario, nameFrom, plainName, scenarioOf } from './names.ts'
 import { from, nearIn, through } from './near.ts'
-import { type Rights, namesIn } from './rights.ts'
+import { namesIn } from './rights.ts'
 import { type Spec, fits } from './spec.ts'
 import { takeIn, takeOut } from './take.ts'
-import type { Who } from './whole.ts'
 
-/** Who requests a change, from a role with these rights. */
-export type Doing = { readonly on: Inside; readonly who: Who; readonly rights: Rights }
-export type Did = { readonly now: Use | null; readonly was: (Use & { readonly name?: string }) | null; readonly told?: string }
 type Mutable = { -readonly [name in keyof Use]: Use[name] }
 export const NO_PLACE = { pos: [0, 0, 0], turn: 0 } as const
-export const growing = ({ on, who }: Pick<Doing, 'on' | 'who'>): Growing =>
-  ({ reader: on.reader, who, time: on.time, limits: on.limits, already: on.copy.size })
 
 const FIT = 'Send data that fits: a look at the definition says what each may be.'
 /** Data against what a definition says of it, where it enters with a request (6). Null is "not set". */

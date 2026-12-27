@@ -1,6 +1,6 @@
 // A request is carried out, whole or not at all, and written down with its answer as a line (59, 62, 94 to 106).
 
-import { type Changed, change, engineName, isRefused } from './change.ts'
+import { type Changed, type Did, type Doing, change, engineName, isRefused } from './change.ts'
 import type { InCopy } from './copy.ts'
 import { type Data, type Named, same, saidOf, tidy } from './data.ts'
 import { type Requested, isRefusal } from './engine.ts'
@@ -10,14 +10,14 @@ import type { RequestSent } from './given.ts'
 import { type Inside, comes } from './inside.ts'
 import { kept } from './keep.ts'
 import { no, sizeOf, tooMany, tooManyLines } from './limits.ts'
-import { cutLogs, lastLine, next } from './lines.ts'
+import { addLine, heardOf, lastLine } from './lines.ts'
 import { TELL, notSeen, roleFor } from './look.ts'
 import type { Keep, Leave, TakeIn } from './messages.ts'
 import { isIn, scenarioOf } from './names.ts'
 import { nearIn, through } from './near.ts'
 import { endRequest, endRequests, keyOf } from './open.ts'
 import { type Rights, fullNames } from './rights.ts'
-import { type Did, type Doing, fitting, namesWrong, setOne } from './set.ts'
+import { fitting, namesWrong, setOne } from './set.ts'
 import { inWords } from './told.ts'
 import { goneTo, leave, take, takeIn, takeOut } from './take.ts'
 import { pointFrom } from './where.ts'
@@ -25,31 +25,6 @@ import type { Who } from './whole.ts'
 
 /** What is needed of a request to carry it out. An engine's comes from no message. */
 export type Request = Omit<RequestSent, 'open'>
-
-export const addLine = (on: Inside, line: Omit<Line, 'n' | 'time'>, time = on.time): Line => {
-  const whole = tidy<Line>({ n: next(on), time, ...line } as Line)
-  on.lines.push(whole)
-  cutLogs(on)
-  return whole
-}
-/** What engines read of a line, with full names in what was sent. A request that a link passed on they read of both components. */
-export const heardOf = (on: Inside, line: Line, more: { readonly carriedBy?: string; readonly request?: Requested }): void => {
-  if (line.tried || line.action === undefined || line.answer === undefined) return
-  const here = on.copy.get(line.component), answer = line.answer, tells = answer.done ? answer.tells : undefined
-  const one = {
-    n: line.n, action: line.action, done: answer.done, component: line.component,
-    with: more.request?.component === line.component ? more.request.with : fullNames(saidOf(here?.definition.actions, line.action)?.with,
-      line.with ?? {}, scenarioOf(line.component) ?? '/'),
-    ...(line.from === undefined ? {} : { from: line.from }), ...(tells === undefined ? {} : { tells }),
-      ...(more.carriedBy === undefined ? {} : { carriedBy: more.carriedBy }),
-  }
-  on.heard.push(one)
-  const { request } = more
-  if (request !== undefined && request.component !== line.component)
-    on.heard.push({ ...one, component: request.component, action: request.action, with: request.with })
-  if (request !== undefined && answer.done && (answer.time ?? 0) > line.time)
-    on.carriedOut.push({ n: line.n, action: request.action, with: request.with })
-}
 
 /** What carrying out gives beside the answer: where a link passed it on to, and which engine did it. */
 type Carried = { readonly answer: Answer; readonly through?: string; readonly carriedBy?: string; readonly request?: Requested;
