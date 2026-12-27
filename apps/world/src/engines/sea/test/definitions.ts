@@ -49,16 +49,18 @@ export const alone = (parameters: Named<Data> = ferry, variables: Named<Data> = 
     if (runs === undefined) { const gave = await engine(now()); if (isRefusal(gave)) throw new Error(gave.why); runs = gave }
     return runs
   }
+  /** A copy: `toMatchObject` writes its matchers into what it is given. */
+  const told = (): Named<Data> => structuredClone(own)
   const compute = async (until: number): Promise<Named<Data>> => {
     const gave = await (await engineNow()).compute(until, now())
     if (isRefusal(gave)) throw new Error(gave.why)
     own = laid(own, gave.variables?.['/ferry']); time = until
-    return own
+    return told()
   }
   return {
-    compute, take: (is: boolean) => { taken = is }, get variables() { return own }, get time() { return time },
+    compute, take: (is: boolean) => { taken = is }, get variables() { return told() }, get time() { return time },
     carries: async () => { const running = await engineNow(); return running.carries?.(now()) },
-    pass: async (seconds: number, step = 1) => { for (const until = time + seconds; time < until - 1e-9;) await compute(Math.min(until, Math.round((time + step) * 1e6) / 1e6)); return own },
+    pass: async (seconds: number, step = 1) => { for (const until = time + seconds; time < until - 1e-9;) await compute(Math.min(until, Math.round((time + step) * 1e6) / 1e6)); return told() },
     request: async (action: string, sent: Named<Data> = {}, by = '/ferry/bridge') => {
       const request: Requested = { component: '/ferry', action, with: sent, from: by }, gave = await (await engineNow()).carryOut!(request, now())
       if (gave.done) own = laid(own, gave.variables?.['/ferry'])
