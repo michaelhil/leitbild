@@ -24,6 +24,17 @@ These rules apply across the repository. Module-local `AGENTS.md` files may add 
 - `bun run validate` is the whole check: every type check, bundle and test file, of the commit, in a clean copy, with the machine to itself. "Checking and releasing" below says when it is run. It leaves a receipt for exactly those files, on that machine, and a deploy ships only files that have one and tests nothing again. In place of that receipt a release may stand on GitHub's passed run on `main`: of the same code, when nothing has run on it here, and only with a wiki that has already passed a whole check here.
 - A test that holds the clock to a limit stands in `READS_THE_CLOCK` (`scripts/validate.ts`): everything else runs side by side.
 
+## The scenario model (while the move runs)
+
+The owner ordered on 27 December 2026 that the product be rebuilt on the scenario model. Its words are component, scenario, engine, session, agent and view, with action and role. The model, its data forms, the guide for AI agents and the steps of the move are in the wiki under `model/`. Read `model/index.md` before you change how the system is built.
+
+- Until the move has landed, the rules above describe the old code, and they hold for work on that code. They do not hold in the move's folders: `packages/scenario`, `apps/world/src/session-server`, `apps/world/src/engines`, `apps/world/src/scenarios`, `apps/world/src/views`, `apps/leitbild/src/letting-in` and the assistant's `session-tools`. There the model's statements and forms hold, and its words.
+- Add nothing to what the move replaces: no new plugin, Module, Capability, Resource type, Definition kind, Binding or field of the scene form. What an engine computes, components, assets and Synergon's pages go on as before.
+- The old code is not mended, renamed or bridged for the move. It runs untouched until the landing that removes it, with its tests. No backward compatibility: stored scenes and sessions of today are not brought over. No adapter is kept for a test, and old and new never answer the same request.
+- No old code imports the move's folders, and the move's folders import no old code except the laws an engine computes (`packages/sea`, `packages/street`, `packages/map`, a plant's solver) and pure drawing functions (`bun run check:boundaries`).
+- One session lands the move. Teams hand it checked commits. `scripts/check-boundaries.ts`, `scripts/old-words.test.ts`, `scripts/slow-tests.json` and the lists in `scripts/validate.ts` are its files while the move runs.
+- The sessions of the plants and of the railways move their own engines, by the recipe in the wiki's `model/transition.md`, when the engine's face in `packages/scenario` is fixed.
+
 ## Synergon (`apps/synergon`)
 
 - Synergon is a site of its own (synergon.mightwork.ai), not a Module of the Host. Its instructions, skills and agents are in `apps/synergon/CLAUDE.md` and `apps/synergon/.claude/`; start an agent that works on it in that folder.
