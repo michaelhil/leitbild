@@ -591,6 +591,12 @@
     if (filling.has(key) === fill) return
     filling = fill ? new Set([...filling, key]) : new Set([...filling].filter(candidate => candidate !== key))
   }
+  // Displays whose picture something they opened covers (a component's 3D model): the tools are told of the shown one.
+  let coveredDisplays = $state.raw<ReadonlySet<string>>(new Set())
+  const frameCovered = (key: string, covered: boolean): void => {
+    if (coveredDisplays.has(key) === covered) return
+    coveredDisplays = covered ? new Set([...coveredDisplays, key]) : new Set([...coveredDisplays].filter(candidate => candidate !== key))
+  }
 
   const frameProblem = (_key: string, problem: string): void => {
     notice = problem
@@ -1114,6 +1120,7 @@
             room={toolsRoom}
             menu={items => { toolsMenu = items }}
             {paused}
+            covered={current !== null && coveredDisplays.has(current.key)}
           />
         {/key}
       {/if}
@@ -1183,6 +1190,7 @@
           handles={maximised ? 0 : RESIZE_HANDLE_REACH}
           fill={filling.has(mounted.entry.key)}
           onFill={frameFill}
+          onCovered={frameCovered}
           onOpen={frameOpen}
           onBack={frameBack}
           onMap={bounds => focusMap({ kind: 'bounds', bounds })}

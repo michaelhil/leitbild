@@ -114,6 +114,13 @@ test('procedure interpretation receives the same exact evidence and current valu
     .toEqual(parseProcedureTagValue({ id: 'PT-455', units: 'psig' }, read(instance, input)))
 })
 
+test('a tag marked unavailable that has a number gives a procedure that number; without one it gives the plant\'s own reason', () => {
+  const instance = fixture(), answer = read(instance, { signals: [{ tagId: 'PT-455' }] }), row = answer.signals[0], quality = { status: 'unavailable', reason: 'the plant says why' }
+  expect(parseProcedureTagValue({ id: 'PT-455' }, { ...answer, signals: [{ ...row, quality }] })).toMatchObject({ value: row.variable.value, quality: 'unavailable' })
+  expect(() => parseProcedureTagValue({ id: 'PT-455' }, { ...answer, signals: [{ ...row, variable: { ...row.variable, value: null }, quality }] })).toThrow('the plant says why')
+  expect(() => parseProcedureTagValue({ id: 'PT-455' }, { ...answer, signals: [{ ...row, variable: { ...row.variable, value: null } }] })).toThrow('requires a finite number')
+})
+
 test('values cannot reveal injected faults or fault truth, repair invalid references, or bypass the acquisition-time requirement', () => {
   const instance = fixture()
   for (const path of ['pressurizer.reliefValveFailureActive', 'sgA.tubeLeakFraction', 'sgA.primaryToSecondaryLeakKgPerS']) {

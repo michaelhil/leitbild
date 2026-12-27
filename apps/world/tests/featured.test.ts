@@ -15,7 +15,7 @@ import { handleWorldFeaturedDefinitions, handleWorldModuleApi, worldModuleManife
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { preparedRevisionId } from '../src/core/scenes/prepared.ts'
-import { builtinScene, builtinScenes } from '../src/scenes/definitions.ts'
+import { builtinScene, builtinScenes, shippedScenes } from '../src/scenes/definitions.ts'
 import { featuredSceneDefinitionsFor, scenePreviewPath } from '../src/scenes/featured.ts'
 import { createWorldApplicationAssembly, worldPlugins } from '../src/app-assembly.ts'
 import { builtinWorldStartup } from '../src/builtin-startup.ts'
@@ -195,9 +195,10 @@ describe('World featured scenes', () => {
       'horten-moss-ferry',
       'ports-emergency',
       'halden-cold-leg-recirculation',
+      'lfr-01',
     ] as never)
     for (const listed of builtinFeaturedSceneDefinitions.listed) {
-      const { arranged: compiled } = builtinScene(listed.definition.id)
+      const { arranged: compiled } = shippedScenes.find(scene => scene.arranged.id === String(listed.definition.id))!
       expect(listed.definition).toEqual({ moduleId: 'world', type: 'world.prepared-scene', id: compiled.id } as never)
       expect(listed.title).toBe(compiled.label)
       expect(featuredIds.has(String(listed.definition.id))).toBe(false)

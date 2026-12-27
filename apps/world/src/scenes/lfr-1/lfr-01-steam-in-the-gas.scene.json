@@ -1,0 +1,198 @@
+{
+  "arranged": {
+    "format": "scene/1",
+    "id": "lfr-01-steam-in-the-gas",
+    "label": "LFR-01: steam in the gas?",
+    "about": "One LFR-01 unit, a small reactor cooled by liquid lead, at full power. Within two hours the alarm \"Moisture in the gas\" comes twice. Each time, find out why. Isolate a steam generator only if it leaks. This is a plant of our own, not a copy of any real or planned one. It is for understanding, not for operating a plant.",
+    "conditions": {
+      "date": "2026-06-05T08:00:00.000Z"
+    },
+    "parts": {
+      "lfr-unit": {
+        "is": "lfr-01",
+        "label": "LFR-01",
+        "at": {
+          "lon": 11.05,
+          "lat": 59.02
+        }
+      }
+    },
+    "events": {
+      "gas-changes": {
+        "at": 180,
+        "label": "Something changes in the gas over the lead",
+        "do": [
+          {
+            "tell": "moisture-meter-off",
+            "to": "lfr-unit"
+          }
+        ]
+      },
+      "message": {
+        "at": 2700,
+        "label": "A message from the plant",
+        "do": [
+          {
+            "tell": "moisture-meter-changed",
+            "to": "lfr-unit"
+          }
+        ]
+      },
+      "gas-changes-again": {
+        "at": 3600,
+        "label": "Something changes in the gas over the lead again",
+        "do": [
+          {
+            "tell": "tube-leaks",
+            "to": "lfr-unit"
+          }
+        ]
+      }
+    },
+    "opens": {
+      "lon": 11.05,
+      "lat": 59.02,
+      "zoom": 12
+    }
+  },
+  "told": {
+    "objectives": [
+      "The alarm \"Moisture in the gas\" comes twice within two hours. Each time, say what is behind it, and by which reading you know.",
+      "Isolate a steam generator only if a tube leaks. If one does, find it before the gas pressure trips the reactor.",
+      "Keep the plant running at full power as long as nothing is wrong with it."
+    ],
+    "says": [
+      {
+        "event": "message",
+        "at": 2700,
+        "label": "A message from the plant",
+        "guidance": {
+          "id": "message",
+          "title": "Message from the plant",
+          "message": "The moisture meter was off and has been changed. No steam got into the gas. If you isolated a steam generator, put it back on \"In service\"."
+        }
+      }
+    ],
+    "guide": {
+      "id": "guide:lfr-01-steam-in-the-gas",
+      "title": "Tell a leak from a false reading",
+      "description": "Eight steps, about half an hour: an alarm comes twice within two hours of the plant. Find out each time what is behind it, and act.",
+      "entry": {
+        "kind": "clock",
+        "beforeSeconds": 120
+      },
+      "steps": [
+        {
+          "id": "display",
+          "title": "Open the unit's display",
+          "instruction": "Your task: find out each time what is behind an alarm, and isolate a steam generator only if it leaks. Steam inside the tubes stands at 165 bar, and the lead around them at hardly any pressure. So a leaking tube blows steam into the reactor, and the gas over the lead shows it first.",
+          "effects": [
+            {
+              "id": "unit-display",
+              "target": {
+                "kind": "object",
+                "objectId": "lfr-unit"
+              },
+              "action": {
+                "kind": "reveal"
+              }
+            }
+          ],
+          "completion": {
+            "kind": "presentation",
+            "effectId": "unit-display"
+          }
+        },
+        {
+          "id": "first-alarm",
+          "title": "Wait for the alarm",
+          "instruction": "The unit is at full power. Press the card Heating and gas and read moisture, hydrogen and gas pressure as they usually are. Then let time go by until the alarm Moisture in the gas comes, within ten minutes. The clock at the top can run faster.",
+          "completion": {
+            "kind": "condition",
+            "condition": {
+              "kind": "observation",
+              "ref": "lfr-unit#VESSEL.moisture",
+              "operator": "gt",
+              "value": 100,
+              "quantity": "concentration",
+              "unit": "ppm",
+              "maxAgeSeconds": 5
+            }
+          }
+        },
+        {
+          "id": "procedure",
+          "title": "Open the procedure",
+          "instruction": "Press Procedure at the top of the display. It opens \"Steam in the gas?\". Work it step by step. It says when it is too early to tell: then let two minutes go by and look again.",
+          "completion": {
+            "kind": "acknowledge"
+          }
+        },
+        {
+          "id": "decide",
+          "title": "Decide what it is",
+          "instruction": "Is it steam, or something else? Decide by the readings, and act as the procedure says. Write down your answer and the time. Then press Continue. 45 minutes after the start a message says what was found on the spot.",
+          "completion": {
+            "kind": "acknowledge"
+          }
+        },
+        {
+          "id": "message",
+          "title": "Hear what was found",
+          "instruction": "Let time go by until the message comes, 45 minutes after the start. It stands at the foot of this box: press Scene update. Were you right? If you isolated a steam generator for nothing, what did it cost?",
+          "completion": {
+            "kind": "condition",
+            "condition": {
+              "kind": "observation",
+              "ref": "lfr-unit#VESSEL.moisture",
+              "operator": "lt",
+              "value": 100,
+              "quantity": "concentration",
+              "unit": "ppm",
+              "maxAgeSeconds": 5
+            }
+          }
+        },
+        {
+          "id": "second-alarm",
+          "title": "Wait for the next alarm",
+          "instruction": "See that all eight steam generators are on In service, and that the unit is back at full power. Then let time go by. The alarm comes again within half an hour.",
+          "completion": {
+            "kind": "condition",
+            "condition": {
+              "kind": "observation",
+              "ref": "lfr-unit#VESSEL.moisture",
+              "operator": "gt",
+              "value": 100,
+              "quantity": "concentration",
+              "unit": "ppm",
+              "maxAgeSeconds": 5
+            }
+          }
+        },
+        {
+          "id": "act",
+          "title": "Decide again, and act",
+          "instruction": "Work the procedure from its first step. Write down when the alarm Much moisture in the gas comes: from then on a leak leaves you about 24 minutes, and then the procedure has you trip the reactor. A search with three minutes for each steam generator goes well with the clock at a few times normal speed.",
+          "completion": {
+            "kind": "acknowledge"
+          }
+        },
+        {
+          "id": "look-back",
+          "title": "Look back",
+          "instruction": "The first time the moisture meter was off: hydrogen stayed at 5 ppm. The second time a tube leaked, and hydrogen went over 10 ppm. Which steam generator it is, only a search tells, and the next time it can be another one. Is the reactor still on? How many minutes were left? The Log lists what you did. This is a plant of our own, for understanding only.",
+          "completion": {
+            "kind": "acknowledge"
+          }
+        }
+      ]
+    },
+    "records": {
+      "lfr-1": {
+        "profileId": "operations"
+      }
+    },
+    "version": 0
+  }
+}

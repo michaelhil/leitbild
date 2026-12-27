@@ -3,7 +3,7 @@ import type { WorldPlugin } from './core/plugins/protocol.ts'
 import { refuseFaults } from './core/scenes/compile.ts'
 import { formGiven } from './core/scenes/components.ts'
 import type { StoredScene } from './core/scenes/stored.ts'
-import { builtinScenes } from './scenes/definitions.ts'
+import { shippedScenes } from './scenes/definitions.ts'
 import { builtinFeaturedSceneDefinitionsFor } from './scenes/featured.ts'
 import { liveSurfaceItems } from './scenes/live-surfaces.ts'
 import { assertLiveSurfacesBundled } from './scenes/live-surfaces-catalogue.ts'
@@ -20,10 +20,10 @@ export const builtinWorldStartup = (plugins: ReadonlyArray<WorldPlugin>): {
   readonly featuredDefinitions: ModuleFeaturedDefinitionCollection
 } => {
   const form = formGiven(plugins)
-  for (const scene of builtinScenes) refuseFaults(scene.arranged, form)
-  assertLiveSurfacesBundled(liveSurfaceItems, builtinScenes, form)
+  for (const scene of shippedScenes) refuseFaults(scene.arranged, form)
+  assertLiveSurfacesBundled(liveSurfaceItems, shippedScenes, form)
   return {
-    preparedScenes: builtinScenes,
-    featuredDefinitions: builtinFeaturedSceneDefinitionsFor(builtinScenes),
+    preparedScenes: shippedScenes,
+    featuredDefinitions: builtinFeaturedSceneDefinitionsFor(shippedScenes),
   }
 }

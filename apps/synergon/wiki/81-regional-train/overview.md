@@ -53,7 +53,7 @@ car and its neighbours are drawn in full.
 
 Leitbild's railway has the same figures, and a test there fails if they differ; only the weight is its own, 230 t with 150 people.
 
-The sound is made in the page (`worlds/norway/line-sound.ts`), not recorded: rolling, motors and gears, the brake's air, and a horn.
+The sound is made in the page (`worlds/norway/line-sound.ts`), not recorded: rolling, motors and gears, the brake's air, and a horn; a knock from each axle where rails meet at points, the echo of a tunnel's walls, and another train going by. A train under a hill is all but silent from outside.
 The tones follow from the wheel, the gear's ratio and teeth, the motor's poles and the switching of its current, all on the fact
 sheet, most of them *assumed*.
 
@@ -70,7 +70,8 @@ Real makers' and models' names stand only in the links of the sources; the check
 
 ## Open
 
-- The screens in the cab are dark here; on the Norway page those of the front cab show what the page round it says, and those of the rear cab stay dark. The air brake's lever and the buttons do not move.
+- The screens in the cab are dark here; on the Norway page those of the front cab show what the page round it says, and those of the rear cab stay dark. After a change of ends the driver sits in the car that now leads, and its screens are lit (looked at on a trip from Flåm past Myrdal). The air brake's lever and the buttons do not move.
 - The sleeves between the cars are plain shapes, not bellows. The ceiling is too dark.
-- No sound of points, tunnels or other trains.
+- At a platform the doors on its side open, and the people waiting there get on while some get off (`worlds/norway/waiting.ts`); how many is the page's own choice, Leitbild counts nobody. Inside, nobody is seen to walk to a seat.
+- Seen from outside, a car deep in a tunnel is not drawn, and the page says "The train is in a tunnel." No snow, and no seasons at all, on the whole Norway page.
 - The desk rests on one private page about a similar train; a driver has not looked at it.

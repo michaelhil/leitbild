@@ -19,6 +19,8 @@ export interface TrackView {
   /** Three-cornered boards: which way the corner points, and the figures, a large one and a small one after it; without any it is a plain marker. */
   readonly signs: ReadonlyArray<{ readonly track: string; readonly m: number; readonly faces: 1 | -1; readonly points: 'up' | 'down'; readonly says?: string; readonly small?: string }>
   readonly gates: ReadonlyArray<{ readonly id: string; readonly track: string; readonly m: number; readonly shutsS: number }>
+  /** Gaps in the rails that a wheel is heard to run over: at points, and where rails cross. */
+  readonly gaps: ReadonlyArray<readonly [track: string, m: number]>
   /** Platforms: the border of each, how high it is over the rails and how far its edge is from the middle of a track. */
   readonly floors: ReadonlyArray<{ readonly id: string; readonly up: number; readonly aside: number; readonly at: ReadonlyArray<number> }>
 }
@@ -47,8 +49,23 @@ export const trackView = (net: Network, shape: Shape, country: Country): TrackVi
       ...(kind === 'begins' ? {} : { says: String(Math.floor(kmh / 10)), ...(kmh % 10 >= 5 ? { small: '5' } : {}) }),
     })),
     gates: line.crossings.filter(c => !told.again(c.track, c.at)).map(c => { const { track, m } = told.place(c.track, c.at); return { id: c.id, track, m, shutsS } }),
+    gaps: [...line.points.map(p => [p.stem, p.opens === 'down' ? net.track(p.stem).lengthM : 0] as const), ...shape.meets ?? []].filter(([track, at]) => !told.again(track, at)).map(([track, at]) => { const on = told.place(track, at); return [on.track, on.m] as const }),
     floors: (shape.platforms ?? []).map(({ id, at }) => ({ id, up: platform.upM, aside: platform.asideM, at })),
   }
+}
+
+/** s before a train may go that its doors shut; m of a platform a train must lie along for them to open. */
+const SHUTS_S = 6, ALONG_M = 20
+/** Whether a train's doors are open: it stands along a platform, and is not about to go. An automatic train's open where it calls, until just before its time there is over; a person's while the handle does not pull. */
+export const doorsOpen = (r: Railway, id: string): boolean => {
+  const { net, state } = r, x = state.trains[id]!, { head, speed } = x.motion, track = net.track(head.track), long = r.kind(id).lengthM, down = x.direction === 'down'
+  if (x.stands !== 'here' || speed > 0 || x.stuck !== undefined) return false
+  const lies = [down ? head.at - long : head.at, down ? head.at : head.at + long] as const, along = (platform: readonly [number, number] | undefined): boolean => platform !== undefined && Math.min(platform[1], lies[1]) - Math.max(platform[0], lies[0]) >= ALONG_M
+  const halt = net.halts.find(h => h.track === track.id && along(h.platform))
+  if (!along(track.platform) && halt === undefined) return false
+  if (x.driver === 'hand') return x.notch <= 0
+  const call = x.calls?.[0], before = (t: number | undefined): boolean => t !== undefined && state.t < t - SHUTS_S * 1_000
+  return before(x.readyAt) || call !== undefined && (call.station === track.station || call.station === halt?.id) && (call.standsMs === null || before(x.leavesAt))
 }
 
 /** m: how far off lamps and barriers, and other trains, are told of at all. */
@@ -58,8 +75,8 @@ const ON = 150, BEHIND = 50
 export interface SightView {
   /** The moment of the run it is true for, ms, and how fast that clock runs: 0 while it is paused. */
   readonly when: number; readonly rate: number
-  /** Every train in reach. `way`: pieces of track in the order it runs over them; `front`: metres along them to its head; `run`: metres run in all; `pull`: what pulls or brakes it, whoever asked for it, from -1 to 1. */
-  readonly bodies: ReadonlyArray<{ readonly id: string; readonly way: ReadonlyArray<readonly [track: string, from: number, to: number]>; readonly front: number; readonly run: number; readonly speed: number; readonly gain: number; readonly pull: number; readonly long: number; readonly model?: string }>
+  /** Every train in reach. `way`: pieces of track in the order it runs over them; `front`: metres along them to its head; `run`: metres run in all; `pull`: what pulls or brakes it, whoever asked for it, from -1 to 1; `open`: its doors are. */
+  readonly bodies: ReadonlyArray<{ readonly id: string; readonly way: ReadonlyArray<readonly [track: string, from: number, to: number]>; readonly front: number; readonly run: number; readonly speed: number; readonly gain: number; readonly pull: number; readonly long: number; readonly model?: string; readonly open?: true }>
   /** Of every mast in reach, one letter a lamp from the top down: d dark, l lit, b blinks. */
   readonly lit: Readonly<Record<string, string>>
   /** Barriers in reach that are down or on their way down. */
@@ -80,7 +97,7 @@ export const sightView = (r: Railway, shape: Shape, train: string, paused: boole
     if (unread(net, s.direction, s.track, s.at) || !near(s.track, s.at, LAMPS_WITHIN)) continue
     const boards = letters(mainLamps(r.aspect(s.id), s.kind))
     if (!net.line.signals.some(o => o.distant !== undefined && 'mast' in o.distant && o.distant.mast === s.id)) { lit[s.id] = boards; continue }
-    // The mast of an entry signal tells what stands at the end of the track its route leads to, and nothing without one.
+    // A mast that carries both tells what stands where its route leads to, and nothing without one.
     const set = r.interlocking.routeFrom(s.id), next = set === undefined ? undefined : net.route(set.id).to
     lit[s.id] = boards + (next?.distant !== undefined && 'mast' in next.distant && next.distant.mast === s.id ? letters(distantLamps(r.distant(next.id))) : 'dd')
   }
@@ -104,7 +121,7 @@ export const sightView = (r: Railway, shape: Shape, train: string, paused: boole
         if (last !== undefined && last[0] === s.track && last[2] === from) last[2] = to
         else way.push([s.track, from, to])
       }
-      return { id: x.id, way: way.flatMap(([track, from, to]) => toldTracks(net).stretch(track, from, to)), front, run: m.run, speed: m.speed, gain: m.acceleration, pull: Math.max(-1, m.demand), long, ...(shows === undefined ? {} : { model: shows }) }
+      return { id: x.id, way: way.flatMap(([track, from, to]) => toldTracks(net).stretch(track, from, to)), front, run: m.run, speed: m.speed, gain: m.acceleration, pull: Math.max(-1, m.demand), long, ...(shows === undefined ? {} : { model: shows }), ...(doorsOpen(r, x.id) ? { open: true as const } : {}) }
     }),
     shut: net.line.crossings.filter(c => !toldTracks(net).again(c.track, c.at) && near(c.track, c.at, LAMPS_WITHIN) && ['closing', 'closed'].includes(state.interlocking.crossings[c.id]!.state)).map(c => c.id),
   }

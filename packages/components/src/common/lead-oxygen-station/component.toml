@@ -1,5 +1,5 @@
-# One of the two oxygen stations of LFR-01, a simulated lead-cooled plant: a doser and a sensor on one flange in the lid. The plant is fictional and our own, and so is this
-# station. For understanding and planning, not for carrying out work.
+# One of the two oxygen stations of LFR-01, the lead-cooled plant simulated in Leitbild: a doser and a sensor on one flange in the lid. The plant is fictional and our own, and so is this
+# station. For understanding and planning, not for carrying out work. What the plant's calculation states too stands in [carried.leitbild.lfr-1.values]; a test in Leitbild holds the two equal.
 #
 # Does the value set fit together? (own arithmetic; the test of the same name repeats it)
 #   the goal    one part in a hundred million of 1,330 t: 13.3 g.
@@ -93,6 +93,29 @@ mixing-time = { unit = "h", label = "Time until the still lead has mixed with th
 
 [carried.synergon]   # the heading it stands under
 group = "Lead-cooled power plant"
+
+[carried.leitbild.lfr-1]
+title = "LFR-01"
+name = "One of the two oxygen stations of LFR-01"
+plant = ["OX"]
+note = "Its part OX stands for both dosers, all four sensors and the hydrogen lance together."
+[carried.leitbild.lfr-1.values]
+goal-share = { plant = 0.000001, key = "oxygenGoalPercent" }
+low-share = { plant = 10, key = "oxygenLowPercent" }
+high-share = { plant = 500, key = "oxygenHighPercent" }
+steel-takes = { plant = 0.05, key = "steelOxygenGPerH" }
+doser-flow = { plant = 0.4, key = "doserLeadKgPerS" }
+dosers = { plant = 2, key = "doserCount" }
+doses = { plant = 0.4, key = "doserGPerH" }
+oxygen-stock = { plant = 3.9, key = "doserBedsKg" }
+hydrogen-takes = { plant = 6, key = "hydrogenRemovalGPerH" }
+lead-mass = { plant = 1330, key = "leadMassKg", times = 0.001 }
+still-mass = { plant = 471, key = "standingLeadKg", times = 0.001 }
+lead-flow = { plant = 7377, key = "leadFlowKgPerS" }
+still-temperature = { plant = 741.15, key = "standingLeadC", less = -273.15 }
+cold-temperature = { plant = 693.15, key = "coreInletC", less = -273.15 }
+cold-alarm = { plant = 653.15, key = "coldLeadAlarmC", less = -273.15 }
+gas-pressure = { plant = 0.105, key = "coverGasMpa" }
 
 [ports.heater-power]
 kind = "electricalAc"

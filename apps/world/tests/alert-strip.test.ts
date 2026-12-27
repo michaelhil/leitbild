@@ -3,11 +3,19 @@ import { alertStateSchema, type AlertState, type Priority } from '../src/core/mo
 import type { ObjectId, PluginId } from '../src/core/model/ids.ts'
 import type { IsoTimestamp } from '../src/core/model/time.ts'
 import { annunciatorTiles } from '../src/features/displays/alerts/annunciator.ts'
-import { alertRows, raisedWords, stateWords, type AlertObject } from '../src/features/displays/alerts/rows.ts'
+import { alarmCounts, alertRows, raisedWords, stateWords, type AlertObject } from '../src/features/displays/alerts/rows.ts'
 import { alertStrip, alertStripSpan, type AlertStrip } from '../src/features/displays/alerts/strip.ts'
 import { defaultRailWidth, maxRailWidth } from '../src/ui/rail-state.ts'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { plugin } from 'bun'
+import { compile, compileModule } from 'svelte/compiler'
+import { render } from 'svelte/server'
+
+plugin({ name: 'svelte', setup: build => {
+  build.onLoad({ filter: /\.svelte$/ }, async ({ path }) => ({ contents: compile(await Bun.file(path).text(), { filename: path, generate: 'server' }).js.code, loader: 'js' }))
+  build.onLoad({ filter: /\.svelte\.ts$/ }, async ({ path }) => ({ contents: compileModule(new Bun.Transpiler({ loader: 'ts' }).transformSync(await Bun.file(path).text()), { filename: path, generate: 'server' }).js.code, loader: 'js' }))
+} })
 
 // The alert read model and the strip's rules (plan v3.1 §2.7, architecture
 // A6, lead rulings R1, R11, R12, R21), on synthetic alert records with the
@@ -40,6 +48,26 @@ describe('alert rows', () => {
       ['plant-b|b1', 'active-unack'], ['plant-a|a1', 'active-unack'], ['plant-a|a2', 'returned-unack'],
     ])
     expect(rows[0]).toMatchObject({ objectLabel: 'Label of plant-b', pluginId: 'plant', categoryId: 'unit' })
+  })
+
+  test('an acknowledged alarm that is still there is counted beside the unacknowledged ones, however long it has stood; an advisory or a returned one is not', () => {
+    const countsOf = (alerts: ReadonlyArray<AlertState>) => alarmCounts(alertRows([object('plant-a', alerts)], present))
+    expect(countsOf([])).toEqual({ unacknowledged: 0, acknowledged: 0 })
+    expect(countsOf([alert('a', 'alarm'), alert('b', 'caution', { returned: true }), alert('c', null)])).toEqual({ unacknowledged: 3, acknowledged: 0 })
+    expect(countsOf([alert('a', 'alarm', { acknowledged: true }), alert('b', 'warning', { acknowledged: true, standing: true }), alert('c', 'warning')])).toEqual({ unacknowledged: 1, acknowledged: 2 })
+    expect(countsOf([alert('a', 'caution', { acknowledged: true, advisory: true }), alert('b', 'none', { acknowledged: true }), alert('c', 'alarm', { returned: true, acknowledged: true })])).toEqual({ unacknowledged: 0, acknowledged: 0 })
+  })
+
+  test('the bottom bar says how many acknowledged alarms still stand, in full for a screen reader, and nothing while none does', async () => {
+    const { default: SceneViewControls } = await import('../src/ui/SceneViewControls.svelte')
+    const button = (alarms: number, acknowledged: number): { readonly text: string; readonly label: string } => {
+      const { body } = render(SceneViewControls, { props: { alarms, acknowledged, alarmsVisible: false, showAlarms: () => {}, guidance: { available: false, visible: false, unread: false, instruction: null }, setGuidance: () => {}, onReadUpdate: () => {}, clear: { top: 0, left: 0, right: 0, bottom: 0 }, ready: true, raised: false, guideBadge: undefined } as never })
+      const [, opening, inside] = body.match(/<button id="scene-alarms-trigger"([^>]*)>([\s\S]*?)<\/button>/)!
+      return { text: inside!.replace(/<!--.*?-->|<[^>]*>/g, '').replace(/\s+/g, ' ').trim(), label: opening!.match(/aria-label="([^"]*)"/)![1]! }
+    }
+    expect(button(0, 0)).toEqual({ text: 'Alarms 0', label: 'Alarms · 0 unacknowledged' })
+    expect(button(0, 1)).toEqual({ text: 'Alarms 0· 1 stands', label: 'Alarms · 0 unacknowledged · 1 acknowledged and still stands' })
+    expect(button(3, 2)).toEqual({ text: 'Alarms 3· 2 stand', label: 'Alarms · 3 unacknowledged · 2 acknowledged and still stand' })
   })
 
   test('an alert without a priority keeps priority null ("priority not declared"); a critical one never protects a group', () => {

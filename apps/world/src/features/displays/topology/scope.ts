@@ -5,7 +5,7 @@
 // by one port and out by a port of the same circuit; groups narrow a drawing
 // to their own edges and the shared nodes on routes into and out of them. A
 // refusal is a code with what it found; the caller words it.
-import type { TopologyEdge, TopologyGraph, TopologyNode } from '../../../core/observation/topology.ts'
+import type { TopologyEdge, TopologyGraph, TopologyNode, TopologyPlaces } from '../../../core/observation/topology.ts'
 
 /** Edges a one-ended or around request follows unless it asks for fewer: a node's neighbours and theirs. */
 export const TOPOLOGY_REACH = 3
@@ -45,6 +45,8 @@ export interface ScopedTopology {
   /** The nodes the view is drawn around or from, in request order: a layout grows away from them. */
   readonly roots: ReadonlyArray<string>
   readonly anchors: ReadonlyArray<ReadonlyArray<string>>
+  /** An overview's places where its plugin gives them: it is drawn there instead of laid out. */
+  readonly places?: TopologyPlaces
 }
 
 export type ScopeRefusal =

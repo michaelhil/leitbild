@@ -1,0 +1,9 @@
+# LFR-01 as a scene places it: one unit cooled by liquid lead. Fictional: it stands for no real plant. For
+# understanding and planning, not for operating a plant.
+label = "LFR-01 reactor plant"
+roles = ["lfr-1-plant"]
+
+[origin]
+made = "agent"
+class = "decided"
+evidence = "What an LFR-01 unit is in a scene; its values are those of its own model, and none is stated here."

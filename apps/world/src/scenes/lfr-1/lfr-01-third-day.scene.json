@@ -1,0 +1,193 @@
+{
+  "arranged": {
+    "format": "scene/1",
+    "id": "lfr-01-third-day",
+    "label": "LFR-01: the third day without power",
+    "about": "One LFR-01 unit, a small reactor cooled by liquid lead, three days after it was tripped. The lead is held at about 400 °C. One minute after the start all power is lost, and it stays away for 48 hours. With the air dampers alone, keep the coldest lead above 380 °C and the hottest below 480 °C, the hot pool left out. This is a plant of our own, not a copy of any real or planned one. It is for understanding, not for operating a plant.",
+    "conditions": {
+      "date": "2026-06-04T08:00:00.000Z"
+    },
+    "parts": {
+      "lfr-unit": {
+        "is": "lfr-01",
+        "label": "LFR-01",
+        "at": {
+          "lon": 11.05,
+          "lat": 59.02
+        },
+        "set": {
+          "start": "third-day"
+        }
+      }
+    },
+    "events": {
+      "power-goes": {
+        "at": 60,
+        "label": "All power is lost",
+        "do": [
+          {
+            "tell": "all-power-lost",
+            "to": "lfr-unit"
+          }
+        ]
+      },
+      "power-comes": {
+        "at": 172860,
+        "label": "The grid is back, and the diesels can run again",
+        "do": [
+          {
+            "tell": "grid-back",
+            "to": "lfr-unit"
+          },
+          {
+            "tell": "diesels-back",
+            "to": "lfr-unit"
+          }
+        ]
+      }
+    },
+    "opens": {
+      "lon": 11.05,
+      "lat": 59.02,
+      "zoom": 12
+    }
+  },
+  "told": {
+    "objectives": [
+      "Without any power for 48 hours, keep the coldest lead above 380 °C and the hottest below 480 °C, the hot pool left out.",
+      "Watch the coldest and the hottest lead, the hours to the nearer limit and the position of the dampers. One setting can be enough: the task is to see in time when it is not.",
+      "Before each step, say which limit the lead would reach first if you did nothing, and why.",
+      "When the grid is back, see what the plant takes over by itself."
+    ],
+    "guide": {
+      "id": "guide:lfr-01-third-day",
+      "title": "Hold the lead without power",
+      "description": "Eight steps, about half an hour: see the lead held warm, lose all power, set the air dampers by hand for 48 hours, and take the grid back.",
+      "entry": {
+        "kind": "clock",
+        "beforeSeconds": 120
+      },
+      "steps": [
+        {
+          "id": "display",
+          "title": "Open the unit's display",
+          "instruction": "Your task: for 48 hours without any power, keep the coldest lead above 380 °C and the hottest below 480 °C, the hot pool left out. The reactor has been off for three days. Decay heat still warms the lead, and outside air cools the vessel. Lead freezes at 327 °C.",
+          "effects": [
+            {
+              "id": "unit-display",
+              "target": {
+                "kind": "object",
+                "objectId": "lfr-unit"
+              },
+              "action": {
+                "kind": "reveal"
+              }
+            }
+          ],
+          "completion": {
+            "kind": "presentation",
+            "effectId": "unit-display"
+          }
+        },
+        {
+          "id": "between",
+          "title": "See where the lead stands",
+          "instruction": "At the top of the display press Hot or frozen. It says which limit the lead reaches first if nothing is changed, and what heats and cools it. Below is a line for each hour since the trip.",
+          "completion": {
+            "kind": "acknowledge"
+          }
+        },
+        {
+          "id": "power",
+          "title": "See the power go",
+          "instruction": "One minute after the start the grid is lost, and neither diesel starts. The lead heaters and all pumps stop. The batteries can still move the air dampers, for four hours. The dampers stand open.",
+          "completion": {
+            "kind": "condition",
+            "condition": {
+              "kind": "observation",
+              "ref": "lfr-unit#BUSA.energized",
+              "operator": "eq",
+              "value": false,
+              "quantity": "state",
+              "unit": "",
+              "maxAgeSeconds": 5
+            }
+          }
+        },
+        {
+          "id": "batteries",
+          "title": "Let four hours go by",
+          "instruction": "Press Advance… at the top, write 240 minutes and press Start fast-forward. It takes about three minutes. Leave the dampers alone until then: when the batteries are empty, springs open them fully, whatever was asked for before.",
+          "completion": {
+            "kind": "condition",
+            "condition": {
+              "kind": "observation",
+              "ref": "lfr-unit#DMP.byHand",
+              "operator": "eq",
+              "value": true,
+              "quantity": "state",
+              "unit": "",
+              "maxAgeSeconds": 5
+            }
+          }
+        },
+        {
+          "id": "dampers",
+          "title": "Set the dampers by hand",
+          "instruction": "Press Air dampers on the display, open its Controls and ask for a position. On this third day about 74 % open lets out as much heat as the lead gets, on the fourth 46 %, on the fifth 32 %. A person on the spot winds them there, in up to ten minutes. Then look at Hot or frozen again: how many hours are left now?",
+          "completion": {
+            "kind": "condition",
+            "condition": {
+              "kind": "observation",
+              "ref": "lfr-unit#DMP.positionDemand",
+              "operator": "lt",
+              "value": 100,
+              "quantity": "fraction",
+              "unit": "%",
+              "maxAgeSeconds": 5
+            }
+          }
+        },
+        {
+          "id": "hold",
+          "title": "Hold the lead for 48 hours",
+          "instruction": "One setting can be enough for all 48 hours, so the work now is to watch. Advance by some hours at a time, never more than half of the hours that Hot or frozen gives you, and 8 hours at most. After each time look at three things: the coldest and the hottest lead, which limit comes first and in how many hours, and how far the dampers stand open. Change the dampers when a limit is less than 16 hours away. The procedure LFR01-NOPOWER, behind the button Procedure, has it step by step. The grid comes back 48 hours after it was lost.",
+          "completion": {
+            "kind": "condition",
+            "condition": {
+              "kind": "observation",
+              "ref": "lfr-unit#GRID.energized",
+              "operator": "eq",
+              "value": true,
+              "quantity": "state",
+              "unit": "",
+              "maxAgeSeconds": 5
+            }
+          }
+        },
+        {
+          "id": "back",
+          "title": "See what comes back by itself",
+          "instruction": "Both buses have power again, and the lead pumps run. Press Hot or frozen once more: on automatic, feedwater and heaters hold the lead now. For a minute the empty steam generators fill and take some 3 MW, which passes. The dampers stay where you left them. Ask for 0 %, so that no heater has to warm the air outside.",
+          "completion": {
+            "kind": "acknowledge"
+          }
+        },
+        {
+          "id": "look-back",
+          "title": "Look back",
+          "instruction": "Hot or frozen names the coldest and the hottest lead of the last 48 hours: how close did you come to 380 and 480 °C? Below it is a line for each hour. This is a plant of our own, for understanding only.",
+          "completion": {
+            "kind": "acknowledge"
+          }
+        }
+      ]
+    },
+    "records": {
+      "lfr-1": {
+        "profileId": "operations"
+      }
+    },
+    "version": 0
+  }
+}

@@ -47,6 +47,7 @@
     /** Absent where this screen may not delete: a role scene's operator-class role sets. */
     readonly deleteObject?: ((object: OperationalObject) => Promise<void>) | undefined
     readonly openProcessDisplay?: (object: OperationalObject) => void
+    readonly opensDisplay?: (object: OperationalObject) => boolean
     readonly openProcedureSystem?: (object: OperationalObject) => void
     readonly openProcedureSystemAt?: (object: OperationalObject, summary?: ProcedureRunSummary) => void
     readonly procedureSummariesForObject?: (object: OperationalObject) => ProcedureRunSummaryGroup
@@ -87,6 +88,7 @@
     selectObject,
     deleteObject,
     openProcessDisplay,
+    opensDisplay,
     openProcedureSystem,
     openProcedureSystemAt,
     procedureSummariesForObject = () => emptyProcedureRunSummaries,
@@ -206,6 +208,7 @@
       {deleteObject}
       {detailPresentationFor}
       {openProcessDisplay}
+      {opensDisplay}
       {openProcedureSystem}
       {openProcedureSystemAt}
       {procedureSummariesForObject}

@@ -1,5 +1,5 @@
-# The relief system of LFR-01, a simulated lead-cooled plant. That plant is fictional and our own; so are these foils, pipes and this tank.
-# For understanding and planning, not for carrying out work.
+# The relief system of LFR-01, the lead-cooled plant simulated in Leitbild. That plant is fictional and our own; so are these foils, pipes and this tank.
+# For understanding and planning, not for carrying out work. What the plant's calculation states too stands in [carried.leitbild.lfr-1.values]; a test in Leitbild holds the two equal.
 #
 # Does the value set fit together? (own arithmetic; steel 7,850 kg/m3, water 1,000)
 #   tank        2.00 m inside, 2.07 of straight wall, ends half as high as wide: 6.50 + 2 x 1.05 = 8.60 m3. 5 m3 of water stand 1.76 m deep.
@@ -95,6 +95,30 @@ over-before-running = { value = ["Stopper tight in the standpipe", "Tent and gas
 
 [carried.synergon]   # the heading it stands under
 group = "Lead-cooled power plant"
+
+[carried.leitbild.lfr-1]
+title = "LFR-01"
+plant = ["RT"]
+name = "Relief tank of LFR-01, with both foils and their pipes"
+[carried.leitbild.lfr-1.values]
+gas-pressure = { plant = 0.105, key = "coverGasMpa" }
+gas-room = { plant = 31, key = "coverGasM3" }
+lid-below = { plant = 753.15, key = "lidUndersideC", less = -273.15 }
+argon-supply = { plant = 0.01, key = "argonSupplyGPerS", times = 0.001 }
+argon-vent = { plant = 0.01, key = "argonVentGPerS", times = 0.001 }
+low-alarm = { plant = 0.102, key = "coverGasLowMpa" }
+high-alarm = { plant = 0.115, key = "coverGasHighMpa" }
+trip-pressure = { plant = 0.13, key = "coverGasTripMpa" }
+foil-one = { plant = 0.151, key = "discOneMpa" }
+foil-two = { plant = 0.171, key = "discTwoMpa" }
+pipe-bore = { plant = 260, key = "ventPipeM", times = 1000 }
+tank-volume = { plant = 8.6, key = "reliefTankM3" }
+tank-water = { plant = 5, key = "reliefWaterM3" }
+hot-alarm = { plant = 313.15, key = "reliefTankHotC", less = -273.15 }
+hot-limit = { plant = 353.15, key = "reliefTankLimitC", less = -273.15 }
+vent-bore = { plant = 250, key = "tankVentM", times = 1000 }
+blowdown-flow = { plant = 9.5, key = "unitBlowdownKgPerS" }
+work-lead = { plant = 673.15, key = "standbyLeadC", less = -273.15 }
 
 [ports.gas-in]
 kind = "gas"

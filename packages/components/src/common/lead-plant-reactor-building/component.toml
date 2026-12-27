@@ -204,3 +204,9 @@ stair-glass-front = { is = "./stair-glass" }
 group = "Lead-cooled power plant"
 scene = "1f0c5a52-7c1e-4b7a-9d53-0a6e2b9c4d01"
 
+[carried.leitbild.lfr-1]   # what of LFR-01's drawing stands in it: "Open in 3D" there leads here
+title = "LFR-01"
+plant = ["BUSA", "BUSB", "BATA", "BATB"]
+name = "The reactor building of LFR-01, whose air cools the vessel"
+[carried.leitbild.lfr-1.values]
+heat-by-air = { plant = 0.65, key = "airCoolingMwAt420C" }

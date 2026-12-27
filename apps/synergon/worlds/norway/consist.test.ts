@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test"; import { marks, raised, shown } from "./consist.ts";
+import { expect, test } from "bun:test"; import { marks, raised, shown, swung } from "./consist.ts";
 
 const mark = (id: string, x: number) => ({ id, origin: [x, 0, 0] }), turns = (id: string, parent: string, x: number, axis = [0, 0, 1]) => ({ id, type: "revolute", parent, axis, origin: [x, 0, 0] });
 const datums = [mark("D_floor", 0), mark("D_car_1_bogie_front", 47), mark("D_car_1_bogie_rear", 31), mark("D_car_2_bogie_front", 31), mark("D_car_2_bogie_rear", 13)];
@@ -15,4 +15,7 @@ test("the driver's handle and needle stand where the train is told they are, on 
 });
 test("a current collector goes up to the wire, and no farther than it can", () => {
   const top = (at: number) => 4.2 + 2.55 * Math.sin(at); expect(top(raised({ lower: 0, upper: .9 }, 5.6, top))).toBeCloseTo(5.6, 2); expect(raised({ lower: 0, upper: .3 }, 5.6, top)).toBe(.3);
+});
+test("the doors of one side open together, in every car, and nothing else moves with them", () => {
+  const door = (id: string) => ({ id, lower: 0, upper: .66 }); expect(swung([door("J_car_1_doors_left"), door("J_car_1_doors_right"), door("J_car_5_doors_left"), door("J_car_1_doors_left_backward"), door("J_cab_front_handle")], [.5, 0])).toEqual({ J_car_1_doors_left: .33, J_car_1_doors_right: 0, J_car_5_doors_left: .33 });
 });

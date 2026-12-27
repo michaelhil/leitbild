@@ -1621,8 +1621,8 @@ export const createSceneRuntime = async (config: {
           currentMs = nextMs
           await control.onProgress?.(nextTime)
         })
-        // Admit network requests before scheduling the next simulation slice.
-        if (currentMs < targetMs) await new Promise<void>(resolve => setTimeout(resolve, 0))
+        // Admit network requests before scheduling the next simulation slice. A timer of zero would take 1 to 2 ms each time.
+        if (currentMs < targetMs) await new Promise<void>(resolve => { setImmediate(resolve) })
       }
       await enqueueOperation(async () => {
         // Slices move the scene clock without a clock event each. Commit the clock

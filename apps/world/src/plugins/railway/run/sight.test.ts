@@ -24,6 +24,10 @@ test('a page is told every mast with its lamps, and every barrier', () => {
   expect(t.gates).toHaveLength(net.line.crossings.length)
   for (const m of t.masts) expect(m.m, m.id).toBeWithin(0, t.tracks[m.track]!.long)
 })
+test('a page is told where wheels run over a gap: at every one of the points', () => {
+  const { gaps, tracks } = trackView(net, shape, norway); expect(gaps).toHaveLength(net.line.points.length)
+  for (const p of net.line.points) expect(gaps).toContainEqual([p.stem, p.opens === 'down' ? tracks[p.stem]!.long : 0])
+})
 test('a page is told the speed boards by their form and figures: tens, and a small five', () => {
   const { signs } = trackView(net, shape, norway)
   expect(signs.some(s => s.points === 'up' && s.says === '12' && s.small === '5')).toBe(true)

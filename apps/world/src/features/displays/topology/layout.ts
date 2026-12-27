@@ -15,6 +15,8 @@ export interface TopologyLayout {
    */
   readonly nodes: ReadonlyArray<Box & {
     readonly id: string; readonly ports: Readonly<Record<string, { readonly x: number; readonly y: number; readonly face: Face }>>
+    /** A mover whose flow leaves to the left, in a drawing with given places: its symbol, which leads right, is drawn mirrored. */
+    readonly mirrored?: true
     readonly members?: ReadonlyArray<string>; readonly text?: Box & { readonly lines: number; readonly side: Face }
   }>
   readonly edges: ReadonlyArray<RoutedEdge>

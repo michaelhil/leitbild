@@ -27,6 +27,9 @@ export const discoverScenes = (directory: string): ReadonlyArray<StoredScene> =>
 /** The prepared scenes World ships (src/scenes), as stored. */
 export const builtinScenes = discoverScenes(sceneDir)
 
+/** Every scene World ships: those, and LFR-01's, which lie in a folder of their own. The lists of scenes and of views name any of them. */
+export const shippedScenes = [...builtinScenes, ...discoverScenes(join(sceneDir, 'lfr-1'))]
+
 /** One prepared scene by its id, as a copy of its own. */
 export const builtinScene = (id: string): StoredScene => {
   const found = builtinScenes.find(scene => scene.arranged.id === id)

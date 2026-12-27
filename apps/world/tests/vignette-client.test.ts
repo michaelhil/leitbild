@@ -75,6 +75,8 @@ const harness = (presence: (at: string) => ScenePresence | null, readHistory = t
     wall: () => wall, answerIn: (ms: number) => { latencyMs = ms }, answerBy: (answer: (wall: number) => number) => { answering = answer }, readsAs: (next: typeof quality) => { quality = next },
     /** The scene is reset: its time goes back by this much, and runs on from there. */
     goBack: (ms: number) => { runMs -= ms },
+    /** The scene is moved forward by this much at once. */
+    goOn: (ms: number) => { runMs += ms },
   }
 }
 
@@ -165,6 +167,26 @@ describe('vignette session', () => {
       expect(run.last().series.size).toBe(readHistory ? 1 : 0)
       run.session.close()
     }
+  })
+
+  test('after a fast-forward the records are read anew, once, and at most every five seconds: a rate is not read across time that was skipped', async () => {
+    const run = harness(loaded)
+    run.session.start(); await run.settle()
+    await run.advance(20 * SAMPLE_INTERVAL_MS)
+    const histories = (): number => run.calls.filter(call => call.startsWith('history')).length
+    expect(histories()).toBe(1)
+    run.goOn(120_000)
+    await run.advance(2 * SAMPLE_INTERVAL_MS)
+    // The value from before the jump is not kept as if it had held through it: what stands is the record as served.
+    expect(histories()).toBe(2); expect(run.last().recordsDue).toBeUndefined()
+    const served = run.last().series.get('unit-1#level')!.points
+    expect(served[0]!.v).toBe(30); expect(served.length).toBeLessThan(6)
+    // Moved on again at once: the display goes on, and its records follow once five seconds have passed.
+    run.goOn(120_000)
+    await run.advance(2 * SAMPLE_INTERVAL_MS); expect(histories()).toBe(2); expect(run.last().recordsDue).toBeUndefined()
+    await run.advance(4 * SAMPLE_INTERVAL_MS); expect(histories()).toBe(3)
+    await run.advance(30 * SAMPLE_INTERVAL_MS); expect(histories()).toBe(3)
+    run.session.close()
   })
 
   test('a view that draws no record reads no history: one sample, then a sample a second', async () => {

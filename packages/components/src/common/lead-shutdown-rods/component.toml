@@ -1,5 +1,6 @@
-# Two of the twelve shutdown rods of LFR-01, a simulated lead-cooled plant: a heavy one that sinks and a light one that is pushed, each with its drive on the lid.
-# The plant is fictional and our own, and so are these rods. For understanding and planning, not for carrying out work.
+# Two of the twelve shutdown rods of LFR-01, the lead-cooled plant simulated in Leitbild: a heavy one that sinks and a light one that is pushed, each with its drive on the lid.
+# The plant is fictional and our own, and so are these rods. For understanding and planning, not for carrying out work. What the plant's calculation states too stands in
+# [carried.leitbild.lfr-1.values]; a test in Leitbild holds the two equal.
 #
 # Does the value set fit together? (own arithmetic; the test of the same name repeats it. Lead of 550 °C weighs 10,388 kg/m3)
 #   heavy rod   139 kg of absorber in 13 l and 70 kg of tungsten alloy in 4 l: 209 kg in 17 l. The lead it pushes aside weighs 177 kg. Left: 32 kg = 318 N.
@@ -83,6 +84,26 @@ measured-fall = { unit = "s", label = "Measured fall of a heavy rod from above i
 
 [carried.synergon]   # the heading it stands under
 group = "Lead-cooled power plant"
+
+[carried.leitbild.lfr-1]
+title = "LFR-01"
+plant = ["RODS"]
+name = "Two of the twelve shutdown rods of LFR-01, one of each kind"
+note = "All six of one kind move as one rod there. It has no stuck rod and no broken spring yet."
+[carried.leitbild.lfr-1.values]
+stroke = { plant = 1.4, key = "rodStrokeM" }
+delay = { plant = 0.5, key = "shutdownRodDelayS" }
+limit = { plant = 3, key = "shutdownRodFallS" }
+heavy-mass = { plant = 209, key = "gravityRodKg" }
+heavy-volume = { plant = 17, key = "gravityRodLitres" }
+light-mass = { plant = 45.5, key = "springRodKg" }
+light-volume = { plant = 13, key = "springRodLitres" }
+spring-force = { plant = 2000, key = "springRodForceN" }
+bank-effect = { plant = 2, key = "shutdownBankPcm", times = 0.001 }
+best-rod-effect = { plant = 0.45, key = "heaviestRodPcm", times = 0.001 }
+core-loss = { plant = 80, key = "coreLossPa", times = 0.001 }
+gas-pressure = { plant = 0.105, key = "coverGasMpa" }
+hot-temperature = { plant = 823.15, key = "coreOutletC", less = -273.15 }
 
 [ports.magnet-power]
 kind = "electricalDc"

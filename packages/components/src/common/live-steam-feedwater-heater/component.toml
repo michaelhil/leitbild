@@ -1,5 +1,5 @@
-# The last feedwater heater of LFR-01, a simulated lead-cooled plant. That plant is fictional and our own; so is this heater.
-# For understanding and planning, not for carrying out work.
+# The last feedwater heater of LFR-01, the lead-cooled plant simulated in Leitbild. That plant is fictional and our own; so is this heater.
+# For understanding and planning, not for carrying out work. What the plant's calculation states too stands in [carried.leitbild.lfr-1.values]; a test in Leitbild holds the two equal.
 #
 # Does the value set fit together? (own arithmetic; water of 165 to 182 bar; steel 7,850 kg/m3)
 #   heat        77.5 kg/s x (1,579 - 1,267 kJ/kg) = 24.2 MW. Each kilogram of steam gives 3,378 - 1,634 = 1,744 kJ: 13.9 kg/s.
@@ -102,6 +102,31 @@ before-plugging = { value = ["Leaking tube named twice, by two people"], label =
 
 [carried.synergon]   # the heading it stands under
 group = "Lead-cooled power plant"
+
+[carried.leitbild.lfr-1]
+title = "LFR-01"
+plant = ["TOP"]
+name = "Top heater of LFR-01"
+note = "In it this heater has no plugged tubes: how one is taken out of service is shown only here."
+[carried.leitbild.lfr-1.values]
+feed-flow = { plant = 77.5, key = "steamFlowKgPerS" }
+water-in-temperature = { plant = 560.15, key = "topHeaterInletC", less = -273.15 }
+water-out-temperature = { plant = 613.15, key = "feedwaterC", less = -273.15 }
+steam-flow = { plant = 14, key = "topHeaterSteamKgPerS" }
+steam-pressure = { plant = 16.5, key = "steamPressureMpa" }
+steam-temperature = { plant = 803.15, key = "steamTemperatureC", less = -273.15 }
+water-pressure = { plant = 19, key = "feedPumpOutletMpa" }
+valve-flow = { plant = 22, key = "topHeaterValveKgPerS" }
+area = { plant = 400, key = "topHeaterAreaM2" }
+coefficient = { plant = 2900, key = "topHeaterCoefficient" }
+pipe-water = { plant = 1100, key = "feedPipeWaterKg" }
+freezes-at = { plant = 600.6, key = "leadFreezingC", less = -273.15 }
+cold-notice = { plant = 608.15, key = "coldFeedwaterAlarmC", less = -273.15 }
+cold-urgent = { plant = 600.15, key = "coldFeedwaterUrgentC", less = -273.15 }
+least-pressure = { plant = 15.5, key = "headerLowMpa" }
+water-without-heaters = { plant = 443.15, key = "highPressureHeaterInletC", less = -273.15 }
+most-feed = { plant = 55, key = "feedWithoutBleedPercent" }
+safety-pressure = { plant = 18.5, key = "safetyValveMpa" }
 
 [ports.feedwater-in]
 kind = "hydraulicThermal"

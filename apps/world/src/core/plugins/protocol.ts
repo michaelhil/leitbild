@@ -779,6 +779,8 @@ export interface PluginWindowToolsProps {
   readonly menu: (items: Snippet<[done: () => void]> | null) => void
   /** The page is out of sight (an external screen at rate 0): the tools ask the scene nothing until it is false again. */
   readonly paused: boolean
+  /** Something the display opened covers its picture (a component's 3D model): what the tools lay over the picture gives way until it is false again. */
+  readonly covered: boolean
 }
 
 /** Whether somebody rides along in a vehicle or sits down to drive it. */

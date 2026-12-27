@@ -28,6 +28,9 @@ export interface WindowPlant {
   readonly label: string
 }
 
+/** What the operations log shows of one operation. */
+export type LogRow = Omit<OperationsLogRow, 'elapsedMs'>
+
 /** Where a pending proposal is reviewed: its item's World default on the Plant (`<objectId>#<item>`), whose pop-over carries its card. */
 export const reviewSubject = (objectId: string, entry: Pick<ProposalListEntry, 'item'>): string => `${objectId}#${entry.item}`
 

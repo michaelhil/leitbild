@@ -50,6 +50,8 @@
     readonly fill: boolean
     /** The display says whether it asks for the body's whole height (a standing faceplate, an alerts-only display). */
     readonly onFill: (key: string, fill: boolean) => void
+    /** The display says whether something it opened covers its picture; a page that loads again covers nothing. */
+    readonly onCovered: (key: string, covered: boolean) => void
     /** The frame's page listens (or loaded): it can be shown without leaving a blank. */
     readonly onUp: (key: string) => void
     readonly onSelected?: (key: string, requestId: string, applied: boolean) => void
@@ -70,7 +72,7 @@
     readonly paused?: boolean
   }
 
-  let { entryKey, envelope, title, shown, zoom, kind, extent, back, focus, select, handles, fill, onFill, onUp, onSelected = () => {}, onDown, onExtent, onZoomRequest, onProblem, onOpen, onBack, onMap, onEscape = () => {}, paused = false }: Props = $props()
+  let { entryKey, envelope, title, shown, zoom, kind, extent, back, focus, select, handles, fill, onFill, onCovered, onUp, onSelected = () => {}, onDown, onExtent, onZoomRequest, onProblem, onOpen, onBack, onMap, onEscape = () => {}, paused = false }: Props = $props()
 
   // A frame's page is fixed for its life; a new envelope is a new entry. It takes the theme this page's address names.
   const source = untrack(() => `${embeddedViewPath(envelope)}${themeQuery(location.search)}${embeddedViewFragment(envelope)}`)
@@ -178,6 +180,7 @@
         // A first ready is answered by the effect below; a page that starts listening again is answered here.
         if (ready) present()
         else ready = true
+        onCovered(key, false)
         onUp(key)
         return
       }
@@ -205,6 +208,10 @@
         onFill(key, message.fill)
         return
       }
+      if (message.type === 'world:display-covered') {
+        onCovered(key, message.covered)
+        return
+      }
       onZoomRequest(key, message)
     }
     // The content box: an advice layer that starts to scroll loses its scrollbar's width.
@@ -223,6 +230,7 @@
       cancelAnimationFrame(scrolled)
       window.removeEventListener('message', receive)
       onFill(key, false)
+      onCovered(key, false)
       onDown(key)
     }
   })
