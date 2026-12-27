@@ -1,0 +1,24 @@
+{
+  "form": "definition/1",
+  "name": "rail/train at the desk",
+  "means": "A train as it is known at the dispatcher's desk: by its section, by what its timetable and the line say of when it comes, and by what it says itself; never exactly where it is or how fast.",
+  "parameters": {
+    "label": {"is": "Train", "means": "what it is called where it is shown"},
+    "direction": {"is": "down", "one of": ["down", "up"], "means": "which way it begins: down, away from the capital; up, towards it"},
+    "train": {"sort": "name", "means": "the train itself"}
+  },
+  "variables": {
+    "section": {"sort": "name", "means": "the section its front is in; not set until it is on the line"},
+    "driven": {"is": "by itself", "one of": ["by itself", "by hand", "waits for a driver"], "means": "who drives it: itself; somebody in its cab; or nobody, until its cab is taken"},
+    "waits": {"is": false, "means": "whether it is told to wait, though its signal may be clear"},
+    "trouble": {"sort": "text", "means": "why it cannot go on, where it cannot"},
+    "expected": {"sort": "data", "means": "under \"list\", the stations ahead of it in order: when it is \"expected\" at the \"station\" and when it is \"due\" there, in the time of the session"},
+    "messages": {"sort": "data", "means": "under \"list\", the last 30 messages between it and the desk: \"time\", \"from\", \"to\" and \"text\". Its station's word on when it is ready to leave comes here too, and may be wrong at first"}
+  },
+  "actions": {
+    "depart": {"means": "Tell a train that drives itself that it may leave when it is ready and its signal clears. Only the signal gives leave to go."},
+    "hold": {"means": "Tell a train that drives itself to stand where it is, or to stop, though its signal may be clear."},
+    "say": {"means": "Say something to its driver. It gives no leave to pass a signal.", "with": {"text": {"sort": "text", "means": "1 to 200 signs"}}}
+  },
+  "visuals": {"text": {"shows": {"label": "label", "section": "section", "driven": "driven", "waits": "waits", "trouble": "trouble"}}}
+}

@@ -1,0 +1,11 @@
+{
+  "form": "definition/1",
+  "name": "rail/crossing",
+  "means": "A level crossing of a road over a railway line. Its barriers go down before a signal clears for a route over it, and up behind the train.",
+  "parameters": {"label": {"is": "Level crossing", "means": "what it is called where it is shown"}},
+  "variables": {"barriers": {"is": "open", "one of": ["open", "closing", "closed", "opening"], "means": "how its barriers are: up, going down, down, or going up"}},
+  "visuals": {
+    "map": {"code": "lamp", "colours": {"open": "#8a94a3", "closing": "#e8b100", "closed": "#d92d20", "opening": "#e8b100"}, "shows": {"says": "barriers", "label": "label"}},
+    "text": {"shows": {"label": "label", "barriers": "barriers"}}
+  }
+}

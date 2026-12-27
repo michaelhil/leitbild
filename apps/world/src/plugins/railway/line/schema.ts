@@ -47,7 +47,7 @@ export const signalSchema = z.object({
   /** `end`: not a signal that ever clears but the end of the line as we have it. */
   kind: z.enum(['entry', 'exit', 'end']),
   direction: directionSchema, track: id, at: metres,
-  /** Where its distant signal stands: at a place of its own, or on the mast of the entry signal before it. */
+  /** Where its distant signal stands: at a place of its own, or on the mast of the main signal before it. */
   distant: z.union([z.object({ track: id, at: metres }).strict(), z.object({ mast: id }).strict()]).optional(),
 }).strict()
 

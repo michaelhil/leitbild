@@ -14,7 +14,7 @@ export type Span = [track: string, from: number, to: number, kind: "bridge" | "t
 /** As it is told, and given on to the builders. `at`: longitude, latitude, metres above the sea in turn, evenly from the track's one end to its other. */
 /** A raised floor beside a track: its border, longitude and latitude in turn; how high over where the wheels run, and how far from the middle of a track its edge is, m. */
 export interface Floor { id: string; up: number; aside: number; at: number[] }
-export interface CourseWord { tracks: Record<string, { long: number; at: number[] }>; spans: Span[]; masts: Mast[]; gates: Gate[]; floors?: Floor[]; signs?: Sign[] }
+export interface CourseWord { tracks: Record<string, { long: number; at: number[] }>; spans: Span[]; masts: Mast[]; gates: Gate[]; floors?: Floor[]; signs?: Sign[]; /** Where a wheel is heard to run over a gap in the rails, track and metres. */ gaps?: [track: string, m: number][] }
 /** A track on the national grid: east, north, height in turn. */
 export interface Track { id: string; long: number; count: number; step: number; at: Float64Array }
 /** A place of it: where, how high, which way it goes there (a unit vector, east and north) and its climb. */
@@ -44,7 +44,8 @@ export function courseIn(data: unknown): CourseWord | undefined {
   if (d.floors !== undefined && !(list(d.floors, 5000) && (d.floors as Partial<Floor>[]).every((f) => f && name(f.id) && num(f.up) && num(f.aside) && list(f.at, 20_000) && f.at.length >= 6 && f.at.length % 2 === 0 && f.at.every(num)))) return undefined;
   const figures = (v: unknown, most: number) => v === undefined || typeof v === "string" && /^\d+$/.test(v) && v.length <= most;
   if (d.signs !== undefined && !(list(d.signs, 5000) && (d.signs as Partial<Sign>[]).every((s) => s && has(s.track) && num(s.m) && (s.faces === 1 || s.faces === -1) && (s.points === "up" || s.points === "down") && figures(s.says, 2) && figures(s.small, 1)))) return undefined;
-  return { tracks: Object.fromEntries(all.map(([id, t]) => [id, { long: t.long as number, at: t.at as number[] }])), spans: d.spans as Span[], masts: d.masts as Mast[], gates: d.gates as Gate[], ...(d.floors === undefined ? {} : { floors: d.floors as Floor[] }), ...(d.signs === undefined ? {} : { signs: d.signs as Sign[] }) };
+  if (d.gaps !== undefined && !(list(d.gaps, 20_000) && d.gaps.every((g) => list(g, 2) && has(g[0]) && num(g[1])))) return undefined;
+  return { tracks: Object.fromEntries(all.map(([id, t]) => [id, { long: t.long as number, at: t.at as number[] }])), spans: d.spans as Span[], masts: d.masts as Mast[], gates: d.gates as Gate[], ...(d.floors === undefined ? {} : { floors: d.floors as Floor[] }), ...(d.signs === undefined ? {} : { signs: d.signs as Sign[] }), ...(d.gaps === undefined ? {} : { gaps: d.gaps as [string, number][] }) };
 }
 const CELL = 50, WIDTH = 100_000, WEST = 50_000, cell = (i: number, j: number) => j * WIDTH + i + WEST;   // the national grid begins west of nought
 interface Near { track: Track; m: number; off: number; h: number }
@@ -62,6 +63,7 @@ export class Course {
   constructor(readonly word: CourseWord) {
     for (const [id, { long, at }] of Object.entries(word.tracks)) { const count = at.length / 3, a = new Float64Array(at.length); for (let k = 0; k < count; k++) { const [e, n] = national(at[k * 3]!, at[k * 3 + 1]!); a[k * 3] = e; a[k * 3 + 1] = n; a[k * 3 + 2] = at[k * 3 + 2]!; } this.tracks.set(id, { id, long, count, step: long / (count - 1), at: a }); }
     for (const t of this.tracks.values()) for (let k = 1; k < t.count; k++) { const q = k * 3, a = t.at; for (let i = Math.floor(Math.min(a[q - 3]!, a[q]!) / CELL); i <= Math.floor(Math.max(a[q - 3]!, a[q]!) / CELL); i++) for (let j = Math.floor(Math.min(a[q - 2]!, a[q + 1]!) / CELL); j <= Math.floor(Math.max(a[q - 2]!, a[q + 1]!) / CELL); j++) { const key = cell(i, j), had = this.cells.get(key); if (had) had.push([t, k]); else this.cells.set(key, [[t, k]]); } }
+    for (const [id, m] of word.gaps ?? []) { const had = this.cracks.get(id); if (had) had.push(m); else this.cracks.set(id, [m]); }
     this.floors = (word.floors ?? []).flatMap((f) => this.laid(f) ?? []);
   }
   /** Where `m` metres along a track is; on past an end it goes straight. The way it goes turns evenly from one place to the next, so nothing that runs on it jerks. */
@@ -71,6 +73,7 @@ export class Course {
   }
   /** What a track is carried by at a place: a bridge, a tunnel, or the ground. */
   carried(id: string, m: number): Span | undefined { return this.word.spans.find((s) => s[0] === id && m >= s[1] && m <= s[2]); }
+  /** The gaps in a track's rails, m along it. */ gaps(id: string): readonly number[] { return this.cracks.get(id) ?? []; } private readonly cracks = new Map<string, number[]>();
   /** The track nearest to a place of the national grid, at most `most` (under CELL) metres off. */
   near(e: number, n: number, most: number): Near | undefined {
     let best: Near | undefined; for (let i = Math.floor((e - most) / CELL); i <= Math.floor((e + most) / CELL); i++) for (let j = Math.floor((n - most) / CELL); j <= Math.floor((n + most) / CELL); j++) for (const [t, k] of this.cells.get(cell(i, j)) ?? []) {

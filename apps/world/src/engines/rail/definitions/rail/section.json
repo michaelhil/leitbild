@@ -1,0 +1,20 @@
+{
+  "form": "definition/1",
+  "name": "rail/section",
+  "means": "A section of a railway line: the track on which there is one train at most, and by which it is known where a train is.",
+  "parameters": {
+    "label": {"is": "Section", "means": "what it is called where it is shown"},
+    "lies": {"is": "line", "one of": ["line", "approach", "points", "track"], "means": "where it lies: between two stations; between a station's entry signal and its points; over points; or on a track of a station"}
+  },
+  "variables": {
+    "use": {"is": "free", "one of": ["free", "set", "safety", "taken", "closed"], "means": "free; held for a route; held as the safety stretch behind the end of one; taken by a train; or closed"},
+    "trains": {"is": [], "sort": ["text"], "means": "the trains that are in it, by their labels"},
+    "held by": {"sort": "text", "means": "who set the route that holds it, or who closed it"},
+    "why": {"sort": "text", "means": "why it is closed, as whoever closed it said"}
+  },
+  "actions": {
+    "close": {"means": "Close it to trains: no route is set over it until it is reopened.", "with": {"why": {"is": "", "means": "why it is closed"}}},
+    "reopen": {"means": "Open it to trains again."}
+  },
+  "visuals": {"text": {"shows": {"label": "label", "use": "use", "trains": "trains", "held by": "held by", "why": "why"}}}
+}

@@ -1,0 +1,22 @@
+{
+  "form": "definition/1",
+  "name": "rail/line",
+  "means": "A railway line with its signals, sections, points and level crossings, and the trains that run on it by its signals: those in the same scenario. The tracks are real; the signals stand where our rule puts them, not where they stand in reality. It runs with the trains it began with.",
+  "engine": {"code": "rail", "moves": ["rail/train", "rail/group", "rail/signal", "rail/section", "rail/points", "rail/crossing", "rail/train at the desk"]},
+  "parameters": {
+    "label": {"is": "Railway line", "means": "what it is called where it is shown"},
+    "line": {"sort": "text", "means": "which of the lines that are ready it is: sarpsborg-halden; needed"}
+  },
+  "variables": {
+    "layout": {"sort": "data", "means": "how the line is built, for a diagram: its stations, halts, tracks, points, sections, signals and level crossings, and every route from a signal to the next. The last part of the name of a component in \"signals\", \"sections\", \"points\" and \"crossings\" is its id here. It never changes"},
+    "routes": {"sort": "data", "means": "under \"list\", every route that is set: the signals it leads \"from\" and \"to\", by their ids, and what it \"is\": setting, while points move and barriers go down; set; passed, with a train on it; or leaving, taken back and locked \"until\" that time of the session"},
+    "alarms": {"sort": "data", "means": "under \"list\", what is wrong now: \"text\", \"severity\" (warning or critical) and \"since\" when, in the time of the session"},
+    "incidents": {"sort": "number", "means": "how many times a train passed a signal at stop, was braked by force or ran into something"},
+    "last incident": {"sort": "text", "means": "what the last of them was"},
+    "run": {"sort": "data", "means": "all that the engine needs to go on from here, given when the session is kept or rests; only the engine reads it"}
+  },
+  "visuals": {
+    "text": {"shows": {"label": "label", "incidents": "incidents", "last incident": "last incident"}}
+  },
+  "contains": {"dispatcher": {"of": "rail/dispatcher"}}
+}

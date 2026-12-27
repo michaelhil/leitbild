@@ -15,7 +15,7 @@ h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
 .quiet { color: var(--quiet); }
 .wrong { color: var(--wrong); }
 /* What the drawings put on the map. */
-.mark { --mark: #475467; position: relative; display: grid; place-items: center; width: 34px; height: 34px; min-height: 0; padding: 0; border: 2px solid #fff; border-radius: 50%; background: var(--mark); color: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / .4); }
+.mark { --mark: #475467; position: absolute; display: grid; place-items: center; width: 34px; height: 34px; min-height: 0; padding: 0; border: 2px solid #fff; border-radius: 50%; background: var(--mark); color: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / .4); }
 .mark svg { width: 20px; height: 20px; }
 .mark span, .place { font-size: 12px; font-weight: 600; color: #17202a; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; white-space: nowrap; }
 .mark span { position: absolute; bottom: 36px; }
