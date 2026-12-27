@@ -1,0 +1,213 @@
+{
+  "form": "definition/1",
+  "name": "displays/plant/turbine-stop-valve",
+  "of": "tools/display",
+  "means": "Turbine Stop Valve: what is read of it, and what it is joined to.",
+  "properties": {
+    "drawing": {
+      "means": "The drawing, written by the tool views/display/tools/write-displays.ts.",
+      "is": {
+        "rows": 11,
+        "layout": {
+          "family": "flow",
+          "unit": "grid",
+          "width": 15,
+          "height": 10,
+          "nodes": [
+            {
+              "id": "mainSteamHeader",
+              "x": 0.5,
+              "y": 6.875,
+              "width": 9,
+              "height": 0.25,
+              "ports": { "inletA": { "x": 5, "y": 7, "face": "bottom" }, "outletA": { "x": 5, "y": 7, "face": "top" }, "outletC": { "x": 5, "y": 7, "face": "top" } },
+              "text": { "x": 9.75, "y": 6.333333333333333, "width": 3.6666666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+            },
+            {
+              "id": "turbineStopValve",
+              "x": 0,
+              "y": 3,
+              "width": 2,
+              "height": 2,
+              "ports": { "inlet": { "x": 1, "y": 5, "face": "bottom" }, "outlet": { "x": 1, "y": 3, "face": "top" } },
+              "text": { "x": 2, "y": 3, "width": 5.041666666666667, "height": 2, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "turbine",
+              "x": 0,
+              "y": 0,
+              "width": 2,
+              "height": 2,
+              "ports": { "steamInlet": { "x": 1, "y": 2, "face": "bottom" } },
+              "text": { "x": 2, "y": 0, "width": 3.125, "height": 2, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "s0",
+              "x": 4,
+              "y": 9,
+              "width": 2,
+              "height": 1,
+              "ports": { "end": { "x": 5, "y": 9, "face": "top" } },
+              "text": { "x": 6, "y": 9.166666666666666, "width": 3.5, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+            },
+            {
+              "id": "s1",
+              "x": 8,
+              "y": 3,
+              "width": 2,
+              "height": 1,
+              "ports": { "end": { "x": 9, "y": 4, "face": "bottom" } },
+              "text": { "x": 10, "y": 3.1666666666666665, "width": 4.625, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+            }
+          ],
+          "edges": [
+            { "id": "main-steam-header-to-turbine-stop-valve.0", "points": [[1, 7], [1, 5]], "gaps": [] },
+            { "id": "s1.edge", "points": [[9, 7], [9, 4]], "gaps": [] },
+            { "id": "turbine-stop-valve-to-turbine.0", "points": [[1, 3], [1, 2]], "gaps": [] },
+            { "id": "s0.edge", "points": [[5, 9], [5, 7]], "gaps": [] }
+          ],
+          "crossings": 0,
+          "hash": "ddbf30880ff9cb1ca6d1f641c0adcf0dba18d1793b2cb714ab7e1a2905968f27"
+        },
+        "nodes": [
+          {
+            "id": "mainSteamHeader",
+            "class": "junction",
+            "label": "Main Steam Header",
+            "bindings": [{ "role": "flow", "ref": "main-steam-header.outlet-flow", "quantity": "flow", "unit": "kg/s" }],
+            "shortLabel": "Steam header",
+            "element": "main-steam-header"
+          },
+          {
+            "id": "turbineStopValve",
+            "class": "switch",
+            "label": "Turbine Stop Valve",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "turbine-stop-valve.effective-position",
+                "quantity": "state",
+                "unit": "",
+                "states": [
+                  { "value": "on", "label": "OPEN", "active": true },
+                  { "value": "off", "label": "SHUT" },
+                  { "value": "between", "label": "part open", "active": true }
+                ],
+                "turns": { "off to": 0.05, "on from": 0.95 },
+                "ordered": { "ref": "turbine-stop-valve.position", "turns": { "off to": 0.05, "on from": 0.95 }, "within": { "on": 2.1, "off": 2.1 } },
+                "commanded": true
+              },
+              { "role": "position", "ref": "turbine-stop-valve.effective-position", "quantity": "fraction", "unit": "1" }
+            ],
+            "shortLabel": "Turbine stop valves",
+            "element": "turbine-stop-valve"
+          },
+          {
+            "id": "turbine",
+            "class": "sink",
+            "label": "Turbine Generator",
+            "bindings": [
+              {
+                "role": "running",
+                "ref": "turbine.output-breaker-closed",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "ON LINE", "active": true }, { "value": "off", "label": "OFF LINE" }],
+                "turns": {}
+              },
+              { "role": "value", "ref": "turbine.electric", "quantity": "electric-power", "unit": "MW" }
+            ],
+            "shortLabel": "Turbine",
+            "element": "turbine"
+          },
+          {
+            "id": "s0",
+            "class": "stop",
+            "label": "from MSIV ×4",
+            "bindings": [],
+            "stop": {
+              "direction": "in",
+              "lines": ["from MSIV ×4"],
+              "far": [
+                { "id": "mainSteamIsolationValveA", "label": "MSIV A", "element": "main-steam-isolation-valve-a", "bindings": [] },
+                { "id": "mainSteamIsolationValveB", "label": "MSIV B", "element": "main-steam-isolation-valve-b", "bindings": [] },
+                { "id": "mainSteamIsolationValveC", "label": "MSIV C", "element": "main-steam-isolation-valve-c", "bindings": [] },
+                { "id": "mainSteamIsolationValveD", "label": "MSIV D", "element": "main-steam-isolation-valve-d", "bindings": [] }
+              ]
+            }
+          },
+          {
+            "id": "s1",
+            "class": "stop",
+            "label": "to Turbine bypass",
+            "bindings": [],
+            "stop": {
+              "direction": "out",
+              "lines": ["to Turbine bypass"],
+              "far": [{ "id": "turbineBypassValve", "label": "Turbine bypass", "element": "turbine-bypass-valve", "bindings": [] }]
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "main-steam-header-to-turbine-stop-valve",
+            "mediumKind": "steam",
+            "bindings": [{ "role": "flow", "ref": "turbine-stop-valve.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }]
+          },
+          {
+            "id": "turbine-stop-valve-to-turbine",
+            "mediumKind": "steam",
+            "bindings": [{ "role": "flow", "ref": "turbine-stop-valve.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }]
+          },
+          {
+            "id": "s0.edge",
+            "mediumKind": "steam",
+            "bindings": [
+              { "role": "flow", "ref": "main-steam-isolation-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
+              { "role": "flow", "ref": "main-steam-isolation-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
+              { "role": "flow", "ref": "main-steam-isolation-valve-c.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
+              { "role": "flow", "ref": "main-steam-isolation-valve-d.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }
+            ]
+          },
+          {
+            "id": "s1.edge",
+            "mediumKind": "steam",
+            "bindings": [{ "role": "flow", "ref": "turbine-bypass-valve.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }]
+          }
+        ]
+      }
+    },
+    "values": {
+      "means": "The values it writes, written by the same tool.",
+      "is": { "list": [
+        {
+          "label": "Steam valve effective position · Turbine stop valves",
+          "quantity": "fraction",
+          "unit": "1",
+          "ref": "turbine-stop-valve.effective-position",
+          "traced": true,
+          "limits": [{ "at": 0.05, "says": "trip low" }]
+        },
+        { "label": "Steam valve inlet flow · Turbine stop valves", "quantity": "flow", "unit": "kg/s", "ref": "turbine-stop-valve.inlet-flow" },
+        { "label": "Steam valve outlet flow · Turbine stop valves", "quantity": "flow", "unit": "kg/s", "ref": "turbine-stop-valve.outlet-flow" },
+        {
+          "label": "State · Turbine stop valves",
+          "quantity": "state",
+          "unit": "",
+          "ref": "turbine-stop-valve.effective-position",
+          "turns": { "off to": 0.05, "on from": 0.95 },
+          "ordered": { "ref": "turbine-stop-valve.position", "turns": { "off to": 0.05, "on from": 0.95 }, "within": { "on": 2.1, "off": 2.1 } },
+          "states": [
+            { "value": "on", "label": "OPEN", "active": true },
+            { "value": "off", "label": "SHUT" },
+            { "value": "between", "label": "part open", "active": true }
+          ]
+        }
+      ] }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Turbine Stop Valve" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}

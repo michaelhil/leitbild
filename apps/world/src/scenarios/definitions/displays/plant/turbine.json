@@ -1,0 +1,648 @@
+{
+  "form": "definition/1",
+  "name": "displays/plant/turbine",
+  "of": "tools/display",
+  "means": "Turbine Generator: what is read of it, and what it is joined to.",
+  "properties": {
+    "drawing": {
+      "means": "The drawing, written by the tool views/display/tools/write-displays.ts.",
+      "is": {
+        "rows": 24,
+        "layout": {
+          "family": "flow",
+          "unit": "grid",
+          "width": 27,
+          "height": 23,
+          "nodes": [
+            {
+              "id": "unitAuxTransformer",
+              "x": 6.5,
+              "y": 10.875,
+              "width": 8,
+              "height": 0.25,
+              "ports": { "primary": { "x": 10.5, "y": 11, "face": "bottom" }, "secondary": { "x": 10.5, "y": 11, "face": "top" } },
+              "text": { "x": 14.75, "y": 10.333333333333334, "width": 1.75, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+            },
+            {
+              "id": "mainSteamHeader",
+              "x": 0.5,
+              "y": 19.875,
+              "width": 8,
+              "height": 0.25,
+              "ports": {
+                "inletA": { "x": 4.5, "y": 20, "face": "bottom" },
+                "outletA": { "x": 4.5, "y": 20, "face": "top" },
+                "outletC": { "x": 4.5, "y": 20, "face": "top" }
+              },
+              "text": { "x": 8.75, "y": 19.333333333333332, "width": 3.6666666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+            },
+            {
+              "id": "condenser",
+              "x": 1,
+              "y": 7,
+              "width": 2,
+              "height": 2,
+              "ports": { "steamInlet": { "x": 2, "y": 9, "face": "bottom" } },
+              "text": { "x": 3, "y": 6.833333333333333, "width": 4.125, "height": 2.3333333333333335, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "offsiteBreakerA",
+              "x": 0,
+              "y": 3,
+              "width": 2,
+              "height": 2,
+              "ports": { "inlet": { "x": 1, "y": 5, "face": "bottom" }, "outlet": { "x": 1, "y": 3, "face": "top" } },
+              "text": { "x": 2, "y": 3, "width": 3.9583333333333335, "height": 2, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "offsiteBreakerB",
+              "x": 7,
+              "y": 3,
+              "width": 2,
+              "height": 2,
+              "ports": { "inlet": { "x": 8, "y": 5, "face": "bottom" }, "outlet": { "x": 8, "y": 3, "face": "top" } },
+              "text": { "x": 9, "y": 3, "width": 3.9583333333333335, "height": 2, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "unitBusBreakerA",
+              "x": 14,
+              "y": 3,
+              "width": 2,
+              "height": 2,
+              "ports": { "inlet": { "x": 15, "y": 5, "face": "bottom" }, "outlet": { "x": 15, "y": 3, "face": "top" } },
+              "text": { "x": 16, "y": 3, "width": 3.9583333333333335, "height": 2, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "unitBusBreakerB",
+              "x": 21,
+              "y": 3,
+              "width": 2,
+              "height": 2,
+              "ports": { "inlet": { "x": 22, "y": 5, "face": "bottom" }, "outlet": { "x": 22, "y": 3, "face": "top" } },
+              "text": { "x": 23, "y": 3, "width": 3.9583333333333335, "height": 2, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "turbineStopValve",
+              "x": 7,
+              "y": 16,
+              "width": 2,
+              "height": 2,
+              "ports": { "inlet": { "x": 8, "y": 18, "face": "bottom" }, "outlet": { "x": 8, "y": 16, "face": "top" } },
+              "text": { "x": 9, "y": 16, "width": 5.041666666666667, "height": 2, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "turbineBypassValve",
+              "x": 0,
+              "y": 16,
+              "width": 2,
+              "height": 2,
+              "ports": { "inlet": { "x": 1, "y": 18, "face": "bottom" }, "outlet": { "x": 1, "y": 16, "face": "top" } },
+              "text": { "x": 2, "y": 16, "width": 3.9583333333333335, "height": 2, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "turbine",
+              "x": 5,
+              "y": 13,
+              "width": 3,
+              "height": 2,
+              "ports": {
+                "exhaustSteamOutlet": { "x": 6, "y": 13, "face": "top" },
+                "generatorOutput": { "x": 7, "y": 13, "face": "top" },
+                "steamInlet": { "x": 7, "y": 15, "face": "bottom" }
+              },
+              "text": { "x": 8, "y": 13, "width": 3.125, "height": 2, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "s1",
+              "x": 12,
+              "y": 13,
+              "width": 2,
+              "height": 1,
+              "ports": { "end": { "x": 13, "y": 13, "face": "top" } },
+              "text": { "x": 14, "y": 12.833333333333334, "width": 2.7916666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+            },
+            {
+              "id": "s0",
+              "x": 4,
+              "y": 22,
+              "width": 2,
+              "height": 1,
+              "ports": { "end": { "x": 5, "y": 22, "face": "top" } },
+              "text": { "x": 6, "y": 22.166666666666668, "width": 3.5, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+            },
+            {
+              "id": "s2",
+              "x": 0,
+              "y": 1,
+              "width": 2,
+              "height": 1,
+              "ports": { "end": { "x": 1, "y": 2, "face": "bottom" } },
+              "text": { "x": 2, "y": 0.8333333333333334, "width": 2.7916666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+            },
+            {
+              "id": "s3",
+              "x": 7,
+              "y": 1,
+              "width": 2,
+              "height": 1,
+              "ports": { "end": { "x": 8, "y": 2, "face": "bottom" } },
+              "text": { "x": 9, "y": 0.8333333333333334, "width": 2.7916666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+            },
+            {
+              "id": "s4",
+              "x": 14,
+              "y": 1,
+              "width": 2,
+              "height": 1,
+              "ports": { "end": { "x": 15, "y": 2, "face": "bottom" } },
+              "text": { "x": 16, "y": 0.8333333333333334, "width": 3.4583333333333335, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+            },
+            {
+              "id": "s5",
+              "x": 21,
+              "y": 1,
+              "width": 2,
+              "height": 1,
+              "ports": { "end": { "x": 22, "y": 2, "face": "bottom" } },
+              "text": { "x": 23, "y": 0.8333333333333334, "width": 3.4166666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+            }
+          ],
+          "edges": [
+            { "id": "unit-aux-transformer-to-offsite-breaker-a.0", "points": [[8, 11], [8, 6.5], [1, 6.5], [1, 5]], "gaps": [] },
+            { "id": "unit-aux-transformer-to-offsite-breaker-b.0", "points": [[9, 11], [9, 6], [8, 6], [8, 5]], "gaps": [] },
+            { "id": "unit-aux-transformer-to-unit-bus-breaker-a.0", "points": [[13, 11], [13, 6], [15, 6], [15, 5]], "gaps": [] },
+            { "id": "unit-aux-transformer-to-unit-bus-breaker-b.0", "points": [[14, 11], [14, 6.5], [22, 6.5], [22, 5]], "gaps": [] },
+            { "id": "main-steam-header-to-turbine-stop-valve.0", "points": [[8, 20], [8, 18]], "gaps": [] },
+            { "id": "main-steam-header-to-turbine-bypass-valve.0", "points": [[1, 20], [1, 18]], "gaps": [] },
+            { "id": "s2.edge", "points": [[1, 3], [1, 2]], "gaps": [] },
+            { "id": "s3.edge", "points": [[8, 3], [8, 2]], "gaps": [] },
+            { "id": "s4.edge", "points": [[15, 3], [15, 2]], "gaps": [] },
+            { "id": "s5.edge", "points": [[22, 3], [22, 2]], "gaps": [] },
+            { "id": "turbine-stop-valve-to-turbine.0", "points": [[8, 16], [8, 15.5], [7, 15.5], [7, 15]], "gaps": [] },
+            { "id": "turbine-bypass-valve-to-condenser.0", "points": [[1, 16], [1, 10], [2, 10], [2, 9]], "gaps": [] },
+            { "id": "turbine-exhaust-to-condenser.0", "points": [[6, 13], [6, 10], [2, 10], [2, 9]], "gaps": [] },
+            { "id": "turbine-generator-to-unit-aux-transformer.0", "points": [[7, 13], [7, 11]], "gaps": [] },
+            { "id": "s1.edge", "points": [[13, 13], [13, 11]], "gaps": [] },
+            { "id": "s0.edge", "points": [[5, 22], [5, 20]], "gaps": [] }
+          ],
+          "crossings": 0,
+          "hash": "a1a7e7804e28f9c7a63f971206fecf83509b62f464291bd20cc19b49dd1a4671"
+        },
+        "nodes": [
+          {
+            "id": "mainSteamHeader",
+            "class": "junction",
+            "label": "Main Steam Header",
+            "bindings": [{ "role": "flow", "ref": "main-steam-header.outlet-flow", "quantity": "flow", "unit": "kg/s" }],
+            "shortLabel": "Steam header",
+            "element": "main-steam-header"
+          },
+          {
+            "id": "turbineStopValve",
+            "class": "switch",
+            "label": "Turbine Stop Valve",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "turbine-stop-valve.effective-position",
+                "quantity": "state",
+                "unit": "",
+                "states": [
+                  { "value": "on", "label": "OPEN", "active": true },
+                  { "value": "off", "label": "SHUT" },
+                  { "value": "between", "label": "part open", "active": true }
+                ],
+                "turns": { "off to": 0.05, "on from": 0.95 },
+                "ordered": { "ref": "turbine-stop-valve.position", "turns": { "off to": 0.05, "on from": 0.95 }, "within": { "on": 2.1, "off": 2.1 } },
+                "commanded": true
+              },
+              { "role": "position", "ref": "turbine-stop-valve.effective-position", "quantity": "fraction", "unit": "1" }
+            ],
+            "shortLabel": "Turbine stop valves",
+            "element": "turbine-stop-valve"
+          },
+          {
+            "id": "turbineBypassValve",
+            "class": "switch",
+            "label": "Turbine Bypass Valve",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "turbine-bypass-valve.effective-position",
+                "quantity": "state",
+                "unit": "",
+                "states": [
+                  { "value": "on", "label": "OPEN", "active": true },
+                  { "value": "off", "label": "SHUT" },
+                  { "value": "between", "label": "part open", "active": true }
+                ],
+                "turns": { "off to": 0.05, "on from": 0.95 },
+                "ordered": {
+                  "ref": "turbine-bypass-valve.position",
+                  "turns": { "off to": 0.05, "on from": 0.95 },
+                  "within": { "on": 14.978661367769956, "off": 29.95732273553991 }
+                },
+                "commanded": true
+              },
+              { "role": "position", "ref": "turbine-bypass-valve.effective-position", "quantity": "fraction", "unit": "1" }
+            ],
+            "shortLabel": "Turbine bypass",
+            "element": "turbine-bypass-valve"
+          },
+          {
+            "id": "turbine",
+            "class": "sink",
+            "label": "Turbine Generator",
+            "bindings": [
+              {
+                "role": "running",
+                "ref": "turbine.output-breaker-closed",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "ON LINE", "active": true }, { "value": "off", "label": "OFF LINE" }],
+                "turns": {}
+              },
+              { "role": "value", "ref": "turbine.electric", "quantity": "electric-power", "unit": "MW" }
+            ],
+            "shortLabel": "Turbine",
+            "element": "turbine"
+          },
+          {
+            "id": "condenser",
+            "class": "transfer",
+            "label": "Main Condenser",
+            "bindings": [
+              { "role": "value", "ref": "condenser.condensate-level", "word": "LVL", "quantity": "level", "unit": "%" },
+              { "role": "value", "ref": "condenser.back-pressure", "quantity": "pressure", "unit": "Pa" },
+              { "role": "level", "ref": "condenser.condensate-level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+            ],
+            "shortLabel": "Condenser",
+            "element": "condenser"
+          },
+          {
+            "id": "unitAuxTransformer",
+            "class": "bus",
+            "label": "Unit Auxiliary Transformer",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "unit-aux-transformer.energized",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+                "turns": {}
+              }
+            ],
+            "shortLabel": "UAT",
+            "element": "unit-aux-transformer"
+          },
+          {
+            "id": "offsiteBreakerA",
+            "class": "switch",
+            "label": "Offsite Breaker A",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "offsite-breaker-a.closed",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+                "turns": {},
+                "ordered": { "ref": "offsite-breaker-a.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              }
+            ],
+            "shortLabel": "Offsite BKR A",
+            "element": "offsite-breaker-a"
+          },
+          {
+            "id": "offsiteBreakerB",
+            "class": "switch",
+            "label": "Offsite Breaker B",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "offsite-breaker-b.closed",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+                "turns": {},
+                "ordered": { "ref": "offsite-breaker-b.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              }
+            ],
+            "shortLabel": "Offsite BKR B",
+            "element": "offsite-breaker-b"
+          },
+          {
+            "id": "unitBusBreakerA",
+            "class": "switch",
+            "label": "Unit Bus Supply Breaker A",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "unit-bus-breaker-a.closed",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+                "turns": {},
+                "ordered": { "ref": "unit-bus-breaker-a.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              }
+            ],
+            "shortLabel": "Unit BKR A",
+            "element": "unit-bus-breaker-a"
+          },
+          {
+            "id": "unitBusBreakerB",
+            "class": "switch",
+            "label": "Unit Bus Supply Breaker B",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "unit-bus-breaker-b.closed",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+                "turns": {},
+                "ordered": { "ref": "unit-bus-breaker-b.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              }
+            ],
+            "shortLabel": "Unit BKR B",
+            "element": "unit-bus-breaker-b"
+          },
+          {
+            "id": "s0",
+            "class": "stop",
+            "label": "from MSIV ×4",
+            "bindings": [],
+            "stop": {
+              "direction": "in",
+              "lines": ["from MSIV ×4"],
+              "far": [
+                { "id": "mainSteamIsolationValveA", "label": "MSIV A", "element": "main-steam-isolation-valve-a", "bindings": [] },
+                { "id": "mainSteamIsolationValveB", "label": "MSIV B", "element": "main-steam-isolation-valve-b", "bindings": [] },
+                { "id": "mainSteamIsolationValveC", "label": "MSIV C", "element": "main-steam-isolation-valve-c", "bindings": [] },
+                { "id": "mainSteamIsolationValveD", "label": "MSIV D", "element": "main-steam-isolation-valve-d", "bindings": [] }
+              ]
+            }
+          },
+          {
+            "id": "s1",
+            "class": "stop",
+            "label": "from Grid",
+            "bindings": [],
+            "stop": {
+              "direction": "in",
+              "lines": ["from Grid"],
+              "far": [
+                {
+                  "id": "offsiteGrid",
+                  "label": "Grid",
+                  "element": "offsite-grid",
+                  "bindings": [
+                    {
+                      "role": "conducting",
+                      "ref": "offsite-grid.energized",
+                      "quantity": "state",
+                      "unit": "",
+                      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+                      "turns": {}
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "s2",
+            "class": "stop",
+            "label": "to Bus A",
+            "bindings": [],
+            "stop": {
+              "direction": "out",
+              "lines": ["to Bus A"],
+              "far": [
+                {
+                  "id": "safetyBusA",
+                  "label": "Bus A",
+                  "element": "safety-bus-a",
+                  "bindings": [
+                    {
+                      "role": "conducting",
+                      "ref": "safety-bus-a.energized",
+                      "quantity": "state",
+                      "unit": "",
+                      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+                      "turns": {}
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "s3",
+            "class": "stop",
+            "label": "to Bus B",
+            "bindings": [],
+            "stop": {
+              "direction": "out",
+              "lines": ["to Bus B"],
+              "far": [
+                {
+                  "id": "safetyBusB",
+                  "label": "Bus B",
+                  "element": "safety-bus-b",
+                  "bindings": [
+                    {
+                      "role": "conducting",
+                      "ref": "safety-bus-b.energized",
+                      "quantity": "state",
+                      "unit": "",
+                      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+                      "turns": {}
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "s4",
+            "class": "stop",
+            "label": "to Unit Bus A",
+            "bindings": [],
+            "stop": {
+              "direction": "out",
+              "lines": ["to Unit Bus A"],
+              "far": [
+                {
+                  "id": "unitBusA",
+                  "label": "Unit Bus A",
+                  "element": "unit-bus-a",
+                  "bindings": [
+                    {
+                      "role": "conducting",
+                      "ref": "unit-bus-a.energized",
+                      "quantity": "state",
+                      "unit": "",
+                      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+                      "turns": {}
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "s5",
+            "class": "stop",
+            "label": "to Unit Bus B",
+            "bindings": [],
+            "stop": {
+              "direction": "out",
+              "lines": ["to Unit Bus B"],
+              "far": [
+                {
+                  "id": "unitBusB",
+                  "label": "Unit Bus B",
+                  "element": "unit-bus-b",
+                  "bindings": [
+                    {
+                      "role": "conducting",
+                      "ref": "unit-bus-b.energized",
+                      "quantity": "state",
+                      "unit": "",
+                      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+                      "turns": {}
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "main-steam-header-to-turbine-stop-valve",
+            "mediumKind": "steam",
+            "bindings": [{ "role": "flow", "ref": "turbine-stop-valve.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }]
+          },
+          {
+            "id": "main-steam-header-to-turbine-bypass-valve",
+            "mediumKind": "steam",
+            "bindings": [{ "role": "flow", "ref": "turbine-bypass-valve.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }]
+          },
+          {
+            "id": "turbine-bypass-valve-to-condenser",
+            "mediumKind": "steam",
+            "bindings": [{ "role": "flow", "ref": "turbine-bypass-valve.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }]
+          },
+          {
+            "id": "turbine-stop-valve-to-turbine",
+            "mediumKind": "steam",
+            "bindings": [{ "role": "flow", "ref": "turbine-stop-valve.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }]
+          },
+          { "id": "turbine-exhaust-to-condenser", "mediumKind": "steam", "bindings": [] },
+          {
+            "id": "turbine-generator-to-unit-aux-transformer",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "turbine.output-breaker-closed", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          {
+            "id": "unit-aux-transformer-to-offsite-breaker-a",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "unit-aux-transformer.energized", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          {
+            "id": "unit-aux-transformer-to-offsite-breaker-b",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "unit-aux-transformer.energized", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          {
+            "id": "unit-aux-transformer-to-unit-bus-breaker-a",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "unit-aux-transformer.energized", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          {
+            "id": "unit-aux-transformer-to-unit-bus-breaker-b",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "unit-aux-transformer.energized", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          {
+            "id": "s0.edge",
+            "mediumKind": "steam",
+            "bindings": [
+              { "role": "flow", "ref": "main-steam-isolation-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
+              { "role": "flow", "ref": "main-steam-isolation-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
+              { "role": "flow", "ref": "main-steam-isolation-valve-c.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
+              { "role": "flow", "ref": "main-steam-isolation-valve-d.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }
+            ]
+          },
+          { "id": "s1.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+          { "id": "s2.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+          { "id": "s3.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+          { "id": "s4.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+          { "id": "s5.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true }
+        ]
+      }
+    },
+    "values": {
+      "means": "The values it writes, written by the same tool.",
+      "is": { "list": [
+        {
+          "label": "Electrical output · Turbine",
+          "quantity": "electric-power",
+          "unit": "MW",
+          "ref": "turbine.electric",
+          "traced": true,
+          "limits": [{ "at": 450, "says": "alarm low" }]
+        },
+        {
+          "label": "Turbine load (impulse pressure, from steam flow) · Turbine",
+          "quantity": "thermal-fraction",
+          "unit": "%",
+          "ref": "turbine.impulse-load",
+          "traced": true
+        },
+        { "label": "Turbine-generator speed (synchronous) · Turbine", "quantity": "rotational-speed", "unit": "rpm", "ref": "turbine.speed", "traced": true },
+        {
+          "label": "Generator output breaker closed · Turbine",
+          "quantity": "state",
+          "unit": "",
+          "ref": "turbine.output-breaker-closed",
+          "turns": {},
+          "states": [{ "value": "on", "label": "ON LINE", "active": true }, { "value": "off", "label": "OFF LINE" }],
+          "traced": true
+        },
+        { "label": "Turbine steam availability · Turbine", "quantity": "fraction", "unit": "1", "ref": "turbine.steam-availability" },
+        {
+          "label": "State · Turbine",
+          "quantity": "state",
+          "unit": "",
+          "ref": "turbine.output-breaker-closed",
+          "turns": {},
+          "states": [{ "value": "on", "label": "ON LINE", "active": true }, { "value": "off", "label": "OFF LINE" }]
+        },
+        {
+          "label": "Steam valve effective position · Turbine stop valves",
+          "quantity": "fraction",
+          "unit": "1",
+          "ref": "turbine-stop-valve.effective-position",
+          "limits": [{ "at": 0.05, "says": "trip low" }]
+        }
+      ] }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Turbine Generator" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}

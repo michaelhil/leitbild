@@ -1,0 +1,524 @@
+{
+  "form": "definition/1",
+  "name": "displays/plant/feedwater-tank",
+  "of": "tools/display",
+  "means": "Feedwater Tank: what is read of it, and what it is joined to.",
+  "properties": {
+    "drawing": {
+      "means": "The drawing, written by the tool views/display/tools/write-displays.ts.",
+      "is": {
+        "rows": 25,
+        "layout": {
+          "family": "flow",
+          "unit": "grid",
+          "width": 28,
+          "height": 24,
+          "nodes": [
+            {
+              "id": "feedwaterHeader",
+              "x": 0.5,
+              "y": 7.875,
+              "width": 22,
+              "height": 0.25,
+              "ports": {
+                "inletA": { "x": 11.5, "y": 8, "face": "bottom" },
+                "outletA": { "x": 11.5, "y": 8, "face": "top" },
+                "outletB": { "x": 11.5, "y": 8, "face": "top" },
+                "outletC": { "x": 11.5, "y": 8, "face": "top" },
+                "outletD": { "x": 11.5, "y": 8, "face": "top" }
+              },
+              "text": { "x": 22.75, "y": 7.333333333333333, "width": 3.2916666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+            },
+            {
+              "id": "mainFeedwaterPumpA",
+              "x": 7,
+              "y": 10,
+              "width": 2,
+              "height": 2,
+              "ports": { "inlet": { "x": 8, "y": 12, "face": "bottom" }, "outlet": { "x": 8, "y": 10, "face": "top" } },
+              "members": ["mainFeedwaterPumpA", "mainFeedwaterPumpB"],
+              "text": { "x": 9, "y": 10, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "condensatePumpA",
+              "x": 1,
+              "y": 18,
+              "width": 2,
+              "height": 2,
+              "ports": { "inlet": { "x": 2, "y": 20, "face": "bottom" }, "outlet": { "x": 2, "y": 18, "face": "top" } },
+              "members": ["condensatePumpA", "condensatePumpB"],
+              "text": { "x": 3, "y": 18, "width": 4.041666666666667, "height": 2, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "condenser",
+              "x": 5,
+              "y": 21,
+              "width": 2,
+              "height": 2,
+              "ports": { "condensateOutlet": { "x": 6, "y": 21, "face": "top" } },
+              "text": { "x": 7, "y": 20.833333333333332, "width": 4.125, "height": 2.3333333333333335, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "feedwaterTank",
+              "x": 4,
+              "y": 13,
+              "width": 2,
+              "height": 4,
+              "ports": { "inlet": { "x": 5, "y": 17, "face": "bottom" }, "outlet": { "x": 5, "y": 13, "face": "top" } },
+              "text": { "x": 6, "y": 13.75, "width": 4.125, "height": 2.5, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "s0",
+              "x": 8,
+              "y": 18,
+              "width": 2,
+              "height": 1,
+              "ports": { "end": { "x": 9, "y": 19, "face": "bottom" } },
+              "text": { "x": 10, "y": 18.166666666666668, "width": 4.375, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+            },
+            {
+              "id": "feedwaterControlValveA",
+              "x": 0,
+              "y": 4,
+              "width": 2,
+              "height": 2,
+              "ports": { "inlet": { "x": 1, "y": 6, "face": "bottom" }, "outlet": { "x": 1, "y": 4, "face": "top" } },
+              "text": { "x": 2, "y": 4, "width": 3.375, "height": 2, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "sgA",
+              "x": 0,
+              "y": 1,
+              "width": 2,
+              "height": 2,
+              "ports": { "feedwaterInlet": { "x": 1, "y": 3, "face": "bottom" } },
+              "text": { "x": 2, "y": 0.8333333333333334, "width": 4.125, "height": 2.3333333333333335, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "feedwaterControlValveB",
+              "x": 7,
+              "y": 4,
+              "width": 2,
+              "height": 2,
+              "ports": { "inlet": { "x": 8, "y": 6, "face": "bottom" }, "outlet": { "x": 8, "y": 4, "face": "top" } },
+              "text": { "x": 9, "y": 4, "width": 3.375, "height": 2, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "sgB",
+              "x": 7,
+              "y": 1,
+              "width": 2,
+              "height": 2,
+              "ports": { "feedwaterInlet": { "x": 8, "y": 3, "face": "bottom" } },
+              "text": { "x": 9, "y": 0.8333333333333334, "width": 4.125, "height": 2.3333333333333335, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "feedwaterControlValveC",
+              "x": 14,
+              "y": 4,
+              "width": 2,
+              "height": 2,
+              "ports": { "inlet": { "x": 15, "y": 6, "face": "bottom" }, "outlet": { "x": 15, "y": 4, "face": "top" } },
+              "text": { "x": 16, "y": 4, "width": 3.375, "height": 2, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "sgC",
+              "x": 14,
+              "y": 1,
+              "width": 2,
+              "height": 2,
+              "ports": { "feedwaterInlet": { "x": 15, "y": 3, "face": "bottom" } },
+              "text": { "x": 16, "y": 0.8333333333333334, "width": 4.125, "height": 2.3333333333333335, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "feedwaterControlValveD",
+              "x": 21,
+              "y": 4,
+              "width": 2,
+              "height": 2,
+              "ports": { "inlet": { "x": 22, "y": 6, "face": "bottom" }, "outlet": { "x": 22, "y": 4, "face": "top" } },
+              "text": { "x": 23, "y": 4, "width": 3.375, "height": 2, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "sgD",
+              "x": 21,
+              "y": 1,
+              "width": 2,
+              "height": 2,
+              "ports": { "feedwaterInlet": { "x": 22, "y": 3, "face": "bottom" } },
+              "text": { "x": 23, "y": 0.8333333333333334, "width": 4.125, "height": 2.3333333333333335, "lines": 3, "side": "right" }
+            }
+          ],
+          "edges": [
+            { "id": "feedwater-header-to-control-valve-a.0", "points": [[1, 8], [1, 6]], "gaps": [] },
+            { "id": "feedwater-header-to-control-valve-b.0", "points": [[8, 8], [8, 6]], "gaps": [] },
+            { "id": "feedwater-header-to-control-valve-c.0", "points": [[15, 8], [15, 6]], "gaps": [] },
+            { "id": "feedwater-header-to-control-valve-d.0", "points": [[22, 8], [22, 6]], "gaps": [] },
+            { "id": "main-feedwater-pump-a-to-header.0", "points": [[8, 10], [8, 8]], "gaps": [] },
+            { "id": "condensate-pump-a-to-feedwater-tank.0", "points": [[2, 18], [2, 17.5], [5, 17.5], [5, 17]], "gaps": [] },
+            { "id": "condenser-to-condensate-pump-a.0", "points": [[6, 21], [6, 20.5], [2, 20.5], [2, 20]], "gaps": [] },
+            { "id": "s0.edge", "points": [[6, 21], [6, 20.5], [9, 20.5], [9, 19]], "gaps": [] },
+            { "id": "feedwater-tank-to-main-feedwater-pump-a.0", "points": [[5, 13], [5, 12.5], [8, 12.5], [8, 12]], "gaps": [] },
+            { "id": "feedwater-control-valve-a-to-sg-a.0", "points": [[1, 4], [1, 3]], "gaps": [] },
+            { "id": "feedwater-control-valve-b-to-sg-b.0", "points": [[8, 4], [8, 3]], "gaps": [] },
+            { "id": "feedwater-control-valve-c-to-sg-c.0", "points": [[15, 4], [15, 3]], "gaps": [] },
+            { "id": "feedwater-control-valve-d-to-sg-d.0", "points": [[22, 4], [22, 3]], "gaps": [] }
+          ],
+          "crossings": 0,
+          "hash": "c42835bf76edc86d12301e2261e38f07b8a285f5c283887e39b12c6117f7d085"
+        },
+        "nodes": [
+          {
+            "id": "sgA",
+            "class": "transfer",
+            "label": "Steam Generator A",
+            "bindings": [
+              { "role": "value", "ref": "sg-a.level", "word": "LVL", "quantity": "level", "unit": "%" },
+              { "role": "value", "ref": "sg-a.pressure", "quantity": "pressure", "unit": "MPa" },
+              { "role": "level", "ref": "sg-a.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+            ],
+            "shortLabel": "SG A",
+            "element": "sg-a"
+          },
+          {
+            "id": "sgB",
+            "class": "transfer",
+            "label": "Steam Generator B",
+            "bindings": [
+              { "role": "value", "ref": "sg-b.level", "word": "LVL", "quantity": "level", "unit": "%" },
+              { "role": "value", "ref": "sg-b.pressure", "quantity": "pressure", "unit": "MPa" },
+              { "role": "level", "ref": "sg-b.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+            ],
+            "shortLabel": "SG B",
+            "element": "sg-b"
+          },
+          {
+            "id": "sgC",
+            "class": "transfer",
+            "label": "Steam Generator C",
+            "bindings": [
+              { "role": "value", "ref": "sg-c.level", "word": "LVL", "quantity": "level", "unit": "%" },
+              { "role": "value", "ref": "sg-c.pressure", "quantity": "pressure", "unit": "MPa" },
+              { "role": "level", "ref": "sg-c.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+            ],
+            "shortLabel": "SG C",
+            "element": "sg-c"
+          },
+          {
+            "id": "sgD",
+            "class": "transfer",
+            "label": "Steam Generator D",
+            "bindings": [
+              { "role": "value", "ref": "sg-d.level", "word": "LVL", "quantity": "level", "unit": "%" },
+              { "role": "value", "ref": "sg-d.pressure", "quantity": "pressure", "unit": "MPa" },
+              { "role": "level", "ref": "sg-d.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+            ],
+            "shortLabel": "SG D",
+            "element": "sg-d"
+          },
+          {
+            "id": "mainFeedwaterPumpA",
+            "class": "mover",
+            "label": "Main Feedwater Pump A",
+            "bindings": [
+              {
+                "role": "running",
+                "ref": "main-feedwater-pump-a.running",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+                "turns": {},
+                "ordered": { "ref": "main-feedwater-pump-a.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              }
+            ],
+            "shortLabel": "MFW A",
+            "element": "main-feedwater-pump-a"
+          },
+          {
+            "id": "mainFeedwaterPumpB",
+            "class": "mover",
+            "label": "Main Feedwater Pump B",
+            "bindings": [
+              {
+                "role": "running",
+                "ref": "main-feedwater-pump-b.running",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+                "turns": {},
+                "ordered": { "ref": "main-feedwater-pump-b.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              }
+            ],
+            "shortLabel": "MFW B",
+            "element": "main-feedwater-pump-b"
+          },
+          {
+            "id": "feedwaterTank",
+            "class": "store",
+            "label": "Feedwater Tank",
+            "bindings": [
+              { "role": "value", "ref": "feedwater-tank.level", "word": "LVL", "quantity": "level", "unit": "%" },
+              { "role": "level", "ref": "feedwater-tank.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+            ],
+            "shortLabel": "FW tank",
+            "element": "feedwater-tank"
+          },
+          {
+            "id": "feedwaterHeader",
+            "class": "junction",
+            "label": "Main Feedwater Header",
+            "bindings": [{ "role": "flow", "ref": "feedwater-header.outlet-flow", "quantity": "flow", "unit": "kg/s" }],
+            "shortLabel": "MFW header",
+            "element": "feedwater-header"
+          },
+          {
+            "id": "feedwaterControlValveA",
+            "class": "switch",
+            "label": "Feedwater Control Valve A",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "feedwater-control-valve-a.effective-position",
+                "quantity": "state",
+                "unit": "",
+                "states": [
+                  { "value": "on", "label": "OPEN", "active": true },
+                  { "value": "off", "label": "SHUT" },
+                  { "value": "between", "label": "part open", "active": true }
+                ],
+                "turns": { "off to": 0.05, "on from": 0.95 },
+                "ordered": {
+                  "ref": "feedwater-control-valve-a.position",
+                  "turns": { "off to": 0.05, "on from": 0.95 },
+                  "within": { "on": 2.299573227355399, "off": 2.299573227355399 }
+                },
+                "commanded": true
+              },
+              { "role": "position", "ref": "feedwater-control-valve-a.effective-position", "quantity": "fraction", "unit": "1" }
+            ],
+            "shortLabel": "FCV A",
+            "element": "feedwater-control-valve-a"
+          },
+          {
+            "id": "feedwaterControlValveB",
+            "class": "switch",
+            "label": "Feedwater Control Valve B",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "feedwater-control-valve-b.effective-position",
+                "quantity": "state",
+                "unit": "",
+                "states": [
+                  { "value": "on", "label": "OPEN", "active": true },
+                  { "value": "off", "label": "SHUT" },
+                  { "value": "between", "label": "part open", "active": true }
+                ],
+                "turns": { "off to": 0.05, "on from": 0.95 },
+                "ordered": {
+                  "ref": "feedwater-control-valve-b.position",
+                  "turns": { "off to": 0.05, "on from": 0.95 },
+                  "within": { "on": 2.299573227355399, "off": 2.299573227355399 }
+                },
+                "commanded": true
+              },
+              { "role": "position", "ref": "feedwater-control-valve-b.effective-position", "quantity": "fraction", "unit": "1" }
+            ],
+            "shortLabel": "FCV B",
+            "element": "feedwater-control-valve-b"
+          },
+          {
+            "id": "feedwaterControlValveC",
+            "class": "switch",
+            "label": "Feedwater Control Valve C",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "feedwater-control-valve-c.effective-position",
+                "quantity": "state",
+                "unit": "",
+                "states": [
+                  { "value": "on", "label": "OPEN", "active": true },
+                  { "value": "off", "label": "SHUT" },
+                  { "value": "between", "label": "part open", "active": true }
+                ],
+                "turns": { "off to": 0.05, "on from": 0.95 },
+                "ordered": {
+                  "ref": "feedwater-control-valve-c.position",
+                  "turns": { "off to": 0.05, "on from": 0.95 },
+                  "within": { "on": 2.299573227355399, "off": 2.299573227355399 }
+                },
+                "commanded": true
+              },
+              { "role": "position", "ref": "feedwater-control-valve-c.effective-position", "quantity": "fraction", "unit": "1" }
+            ],
+            "shortLabel": "FCV C",
+            "element": "feedwater-control-valve-c"
+          },
+          {
+            "id": "feedwaterControlValveD",
+            "class": "switch",
+            "label": "Feedwater Control Valve D",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "feedwater-control-valve-d.effective-position",
+                "quantity": "state",
+                "unit": "",
+                "states": [
+                  { "value": "on", "label": "OPEN", "active": true },
+                  { "value": "off", "label": "SHUT" },
+                  { "value": "between", "label": "part open", "active": true }
+                ],
+                "turns": { "off to": 0.05, "on from": 0.95 },
+                "ordered": {
+                  "ref": "feedwater-control-valve-d.position",
+                  "turns": { "off to": 0.05, "on from": 0.95 },
+                  "within": { "on": 2.299573227355399, "off": 2.299573227355399 }
+                },
+                "commanded": true
+              },
+              { "role": "position", "ref": "feedwater-control-valve-d.effective-position", "quantity": "fraction", "unit": "1" }
+            ],
+            "shortLabel": "FCV D",
+            "element": "feedwater-control-valve-d"
+          },
+          {
+            "id": "condenser",
+            "class": "transfer",
+            "label": "Main Condenser",
+            "bindings": [
+              { "role": "value", "ref": "condenser.condensate-level", "word": "LVL", "quantity": "level", "unit": "%" },
+              { "role": "value", "ref": "condenser.back-pressure", "quantity": "pressure", "unit": "Pa" },
+              { "role": "level", "ref": "condenser.condensate-level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+            ],
+            "shortLabel": "Condenser",
+            "element": "condenser"
+          },
+          {
+            "id": "condensatePumpA",
+            "class": "mover",
+            "label": "Condensate Pump A",
+            "bindings": [
+              {
+                "role": "running",
+                "ref": "condensate-pump-a.running",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+                "turns": {},
+                "ordered": { "ref": "condensate-pump-a.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              }
+            ],
+            "shortLabel": "Cond pump A",
+            "element": "condensate-pump-a"
+          },
+          {
+            "id": "condensatePumpB",
+            "class": "mover",
+            "label": "Condensate Pump B",
+            "bindings": [
+              {
+                "role": "running",
+                "ref": "condensate-pump-b.running",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+                "turns": {},
+                "ordered": { "ref": "condensate-pump-b.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              }
+            ],
+            "shortLabel": "Cond pump B",
+            "element": "condensate-pump-b"
+          },
+          {
+            "id": "s0",
+            "class": "stop",
+            "label": "to Hotwell reject",
+            "bindings": [],
+            "stop": {
+              "direction": "out",
+              "lines": ["to Hotwell reject"],
+              "far": [{ "id": "hotwellRejectValve", "label": "Hotwell reject", "element": "hotwell-reject-valve", "bindings": [] }]
+            }
+          }
+        ],
+        "edges": [
+          { "id": "feedwater-tank-to-main-feedwater-pump-a", "mediumKind": "fluid", "bindings": [] },
+          { "id": "feedwater-tank-to-main-feedwater-pump-b", "mediumKind": "fluid", "bindings": [] },
+          { "id": "main-feedwater-pump-a-to-header", "mediumKind": "fluid", "bindings": [] },
+          { "id": "main-feedwater-pump-b-to-header", "mediumKind": "fluid", "bindings": [] },
+          {
+            "id": "feedwater-header-to-control-valve-a",
+            "mediumKind": "fluid",
+            "bindings": [{ "role": "flow", "ref": "feedwater-control-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }]
+          },
+          {
+            "id": "feedwater-control-valve-a-to-sg-a",
+            "mediumKind": "fluid",
+            "bindings": [{ "role": "flow", "ref": "feedwater-control-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }]
+          },
+          {
+            "id": "feedwater-header-to-control-valve-b",
+            "mediumKind": "fluid",
+            "bindings": [{ "role": "flow", "ref": "feedwater-control-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }]
+          },
+          {
+            "id": "feedwater-control-valve-b-to-sg-b",
+            "mediumKind": "fluid",
+            "bindings": [{ "role": "flow", "ref": "feedwater-control-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }]
+          },
+          {
+            "id": "feedwater-header-to-control-valve-c",
+            "mediumKind": "fluid",
+            "bindings": [{ "role": "flow", "ref": "feedwater-control-valve-c.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }]
+          },
+          {
+            "id": "feedwater-control-valve-c-to-sg-c",
+            "mediumKind": "fluid",
+            "bindings": [{ "role": "flow", "ref": "feedwater-control-valve-c.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }]
+          },
+          {
+            "id": "feedwater-header-to-control-valve-d",
+            "mediumKind": "fluid",
+            "bindings": [{ "role": "flow", "ref": "feedwater-control-valve-d.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }]
+          },
+          {
+            "id": "feedwater-control-valve-d-to-sg-d",
+            "mediumKind": "fluid",
+            "bindings": [{ "role": "flow", "ref": "feedwater-control-valve-d.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }]
+          },
+          { "id": "condenser-to-condensate-pump-a", "mediumKind": "fluid", "bindings": [] },
+          { "id": "condensate-pump-a-to-feedwater-tank", "mediumKind": "fluid", "bindings": [] },
+          { "id": "condenser-to-condensate-pump-b", "mediumKind": "fluid", "bindings": [] },
+          { "id": "condensate-pump-b-to-feedwater-tank", "mediumKind": "fluid", "bindings": [] },
+          {
+            "id": "s0.edge",
+            "mediumKind": "fluid",
+            "bindings": [{ "role": "flow", "ref": "hotwell-reject-valve.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
+            "auxiliary": true
+          }
+        ]
+      }
+    },
+    "values": {
+      "means": "The values it writes, written by the same tool.",
+      "is": { "list": [
+        { "label": "Tank level · FW tank", "quantity": "level", "unit": "%", "ref": "feedwater-tank.level", "traced": true },
+        { "label": "Inlet level control valve position · FW tank", "quantity": "fraction", "unit": "1", "ref": "feedwater-tank.inlet-control", "traced": true },
+        { "label": "Tank inventory · FW tank", "quantity": "mass", "unit": "kg", "ref": "feedwater-tank.inventory", "traced": true },
+        { "label": "Tank temperature · FW tank", "quantity": "temperature", "unit": "degC", "ref": "feedwater-tank.temperature" },
+        { "label": "Tank makeup flow · FW tank", "quantity": "flow", "unit": "kg/s", "ref": "feedwater-tank.makeup-flow" },
+        { "label": "Available outlet flow · FW tank", "quantity": "flow", "unit": "kg/s", "ref": "feedwater-tank.available-outlet-flow" }
+      ] }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Feedwater Tank" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}

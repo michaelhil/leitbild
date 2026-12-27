@@ -1,0 +1,463 @@
+{
+  "form": "definition/1",
+  "name": "displays/plant/offsite-grid",
+  "of": "tools/display",
+  "means": "420 kV Grid Interface: what is read of it, and what it is joined to.",
+  "properties": {
+    "drawing": {
+      "means": "The drawing, written by the tool views/display/tools/write-displays.ts.",
+      "is": {
+        "rows": 12,
+        "layout": {
+          "family": "flow",
+          "unit": "grid",
+          "width": 27,
+          "height": 11,
+          "nodes": [
+            {
+              "id": "unitAuxTransformer",
+              "x": 0.5,
+              "y": 6.875,
+              "width": 22,
+              "height": 0.25,
+              "ports": { "primary": { "x": 11.5, "y": 7, "face": "bottom" }, "secondary": { "x": 11.5, "y": 7, "face": "top" } },
+              "text": { "x": 22.75, "y": 6.333333333333333, "width": 1.75, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+            },
+            {
+              "id": "offsiteBreakerA",
+              "x": 0,
+              "y": 3,
+              "width": 2,
+              "height": 2,
+              "ports": { "inlet": { "x": 1, "y": 5, "face": "bottom" }, "outlet": { "x": 1, "y": 3, "face": "top" } },
+              "text": { "x": 2, "y": 3, "width": 3.9583333333333335, "height": 2, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "offsiteBreakerB",
+              "x": 7,
+              "y": 3,
+              "width": 2,
+              "height": 2,
+              "ports": { "inlet": { "x": 8, "y": 5, "face": "bottom" }, "outlet": { "x": 8, "y": 3, "face": "top" } },
+              "text": { "x": 9, "y": 3, "width": 3.9583333333333335, "height": 2, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "unitBusBreakerA",
+              "x": 14,
+              "y": 3,
+              "width": 2,
+              "height": 2,
+              "ports": { "inlet": { "x": 15, "y": 5, "face": "bottom" }, "outlet": { "x": 15, "y": 3, "face": "top" } },
+              "text": { "x": 16, "y": 3, "width": 3.9583333333333335, "height": 2, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "unitBusBreakerB",
+              "x": 21,
+              "y": 3,
+              "width": 2,
+              "height": 2,
+              "ports": { "inlet": { "x": 22, "y": 5, "face": "bottom" }, "outlet": { "x": 22, "y": 3, "face": "top" } },
+              "text": { "x": 23, "y": 3, "width": 3.9583333333333335, "height": 2, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "offsiteGrid",
+              "x": 8,
+              "y": 9,
+              "width": 2,
+              "height": 2,
+              "ports": { "outlet": { "x": 9, "y": 9, "face": "top" } },
+              "text": { "x": 10, "y": 9.333333333333334, "width": 1.75, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+            },
+            {
+              "id": "s0",
+              "x": 13,
+              "y": 9,
+              "width": 2,
+              "height": 1,
+              "ports": { "end": { "x": 14, "y": 9, "face": "top" } },
+              "text": { "x": 15, "y": 8.833333333333334, "width": 3.7083333333333335, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+            },
+            {
+              "id": "s1",
+              "x": 0,
+              "y": 1,
+              "width": 2,
+              "height": 1,
+              "ports": { "end": { "x": 1, "y": 2, "face": "bottom" } },
+              "text": { "x": 2, "y": 0.8333333333333334, "width": 2.7916666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+            },
+            {
+              "id": "s2",
+              "x": 7,
+              "y": 1,
+              "width": 2,
+              "height": 1,
+              "ports": { "end": { "x": 8, "y": 2, "face": "bottom" } },
+              "text": { "x": 9, "y": 0.8333333333333334, "width": 2.7916666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+            },
+            {
+              "id": "s3",
+              "x": 14,
+              "y": 1,
+              "width": 2,
+              "height": 1,
+              "ports": { "end": { "x": 15, "y": 2, "face": "bottom" } },
+              "text": { "x": 16, "y": 0.8333333333333334, "width": 3.4583333333333335, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+            },
+            {
+              "id": "s4",
+              "x": 21,
+              "y": 1,
+              "width": 2,
+              "height": 1,
+              "ports": { "end": { "x": 22, "y": 2, "face": "bottom" } },
+              "text": { "x": 23, "y": 0.8333333333333334, "width": 3.4166666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+            }
+          ],
+          "edges": [
+            { "id": "unit-aux-transformer-to-offsite-breaker-a.0", "points": [[1, 7], [1, 5]], "gaps": [] },
+            { "id": "unit-aux-transformer-to-offsite-breaker-b.0", "points": [[8, 7], [8, 5]], "gaps": [] },
+            { "id": "unit-aux-transformer-to-unit-bus-breaker-a.0", "points": [[15, 7], [15, 5]], "gaps": [] },
+            { "id": "unit-aux-transformer-to-unit-bus-breaker-b.0", "points": [[22, 7], [22, 5]], "gaps": [] },
+            { "id": "s1.edge", "points": [[1, 3], [1, 2]], "gaps": [] },
+            { "id": "s2.edge", "points": [[8, 3], [8, 2]], "gaps": [] },
+            { "id": "s3.edge", "points": [[15, 3], [15, 2]], "gaps": [] },
+            { "id": "s4.edge", "points": [[22, 3], [22, 2]], "gaps": [] },
+            { "id": "offsite-grid-to-unit-aux-transformer.0", "points": [[9, 9], [9, 7]], "gaps": [] },
+            { "id": "s0.edge", "points": [[14, 9], [14, 7]], "gaps": [] }
+          ],
+          "crossings": 0,
+          "hash": "59cb05765ee6591af9f0aad19074ccb349840934751ff3e4fb3945c7334e25bd"
+        },
+        "nodes": [
+          {
+            "id": "offsiteGrid",
+            "class": "bus",
+            "label": "420 kV Grid Interface",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "offsite-grid.energized",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+                "turns": {}
+              }
+            ],
+            "shortLabel": "Grid",
+            "element": "offsite-grid"
+          },
+          {
+            "id": "unitAuxTransformer",
+            "class": "bus",
+            "label": "Unit Auxiliary Transformer",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "unit-aux-transformer.energized",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+                "turns": {}
+              }
+            ],
+            "shortLabel": "UAT",
+            "element": "unit-aux-transformer"
+          },
+          {
+            "id": "offsiteBreakerA",
+            "class": "switch",
+            "label": "Offsite Breaker A",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "offsite-breaker-a.closed",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+                "turns": {},
+                "ordered": { "ref": "offsite-breaker-a.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              }
+            ],
+            "shortLabel": "Offsite BKR A",
+            "element": "offsite-breaker-a"
+          },
+          {
+            "id": "offsiteBreakerB",
+            "class": "switch",
+            "label": "Offsite Breaker B",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "offsite-breaker-b.closed",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+                "turns": {},
+                "ordered": { "ref": "offsite-breaker-b.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              }
+            ],
+            "shortLabel": "Offsite BKR B",
+            "element": "offsite-breaker-b"
+          },
+          {
+            "id": "unitBusBreakerA",
+            "class": "switch",
+            "label": "Unit Bus Supply Breaker A",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "unit-bus-breaker-a.closed",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+                "turns": {},
+                "ordered": { "ref": "unit-bus-breaker-a.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              }
+            ],
+            "shortLabel": "Unit BKR A",
+            "element": "unit-bus-breaker-a"
+          },
+          {
+            "id": "unitBusBreakerB",
+            "class": "switch",
+            "label": "Unit Bus Supply Breaker B",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "unit-bus-breaker-b.closed",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+                "turns": {},
+                "ordered": { "ref": "unit-bus-breaker-b.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              }
+            ],
+            "shortLabel": "Unit BKR B",
+            "element": "unit-bus-breaker-b"
+          },
+          {
+            "id": "s0",
+            "class": "stop",
+            "label": "from Turbine",
+            "bindings": [],
+            "stop": {
+              "direction": "in",
+              "lines": ["from Turbine"],
+              "far": [
+                {
+                  "id": "turbine",
+                  "label": "Turbine",
+                  "element": "turbine",
+                  "bindings": [
+                    {
+                      "role": "running",
+                      "ref": "turbine.output-breaker-closed",
+                      "quantity": "state",
+                      "unit": "",
+                      "states": [{ "value": "on", "label": "ON LINE", "active": true }, { "value": "off", "label": "OFF LINE" }],
+                      "turns": {}
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "s1",
+            "class": "stop",
+            "label": "to Bus A",
+            "bindings": [],
+            "stop": {
+              "direction": "out",
+              "lines": ["to Bus A"],
+              "far": [
+                {
+                  "id": "safetyBusA",
+                  "label": "Bus A",
+                  "element": "safety-bus-a",
+                  "bindings": [
+                    {
+                      "role": "conducting",
+                      "ref": "safety-bus-a.energized",
+                      "quantity": "state",
+                      "unit": "",
+                      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+                      "turns": {}
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "s2",
+            "class": "stop",
+            "label": "to Bus B",
+            "bindings": [],
+            "stop": {
+              "direction": "out",
+              "lines": ["to Bus B"],
+              "far": [
+                {
+                  "id": "safetyBusB",
+                  "label": "Bus B",
+                  "element": "safety-bus-b",
+                  "bindings": [
+                    {
+                      "role": "conducting",
+                      "ref": "safety-bus-b.energized",
+                      "quantity": "state",
+                      "unit": "",
+                      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+                      "turns": {}
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "s3",
+            "class": "stop",
+            "label": "to Unit Bus A",
+            "bindings": [],
+            "stop": {
+              "direction": "out",
+              "lines": ["to Unit Bus A"],
+              "far": [
+                {
+                  "id": "unitBusA",
+                  "label": "Unit Bus A",
+                  "element": "unit-bus-a",
+                  "bindings": [
+                    {
+                      "role": "conducting",
+                      "ref": "unit-bus-a.energized",
+                      "quantity": "state",
+                      "unit": "",
+                      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+                      "turns": {}
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "s4",
+            "class": "stop",
+            "label": "to Unit Bus B",
+            "bindings": [],
+            "stop": {
+              "direction": "out",
+              "lines": ["to Unit Bus B"],
+              "far": [
+                {
+                  "id": "unitBusB",
+                  "label": "Unit Bus B",
+                  "element": "unit-bus-b",
+                  "bindings": [
+                    {
+                      "role": "conducting",
+                      "ref": "unit-bus-b.energized",
+                      "quantity": "state",
+                      "unit": "",
+                      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+                      "turns": {}
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "offsite-grid-to-unit-aux-transformer",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "offsite-grid.available", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          {
+            "id": "unit-aux-transformer-to-offsite-breaker-a",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "unit-aux-transformer.energized", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          {
+            "id": "unit-aux-transformer-to-offsite-breaker-b",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "unit-aux-transformer.energized", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          {
+            "id": "unit-aux-transformer-to-unit-bus-breaker-a",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "unit-aux-transformer.energized", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          {
+            "id": "unit-aux-transformer-to-unit-bus-breaker-b",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "unit-aux-transformer.energized", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          { "id": "s0.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+          { "id": "s1.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+          { "id": "s2.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+          { "id": "s3.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+          { "id": "s4.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true }
+        ]
+      }
+    },
+    "values": {
+      "means": "The values it writes, written by the same tool.",
+      "is": { "list": [
+        {
+          "label": "Grid source available · Grid",
+          "quantity": "state",
+          "unit": "",
+          "ref": "offsite-grid.available",
+          "turns": {},
+          "states": [{ "value": "on", "label": "Grid available", "active": true }, { "value": "off", "label": "Grid lost" }],
+          "traced": true
+        },
+        {
+          "label": "Grid frequency · Grid",
+          "quantity": "frequency",
+          "unit": "Hz",
+          "ref": "offsite-grid.frequency",
+          "traced": true,
+          "limits": [{ "at": 47.5, "says": "trip low" }, { "at": 49, "says": "trip low" }, { "at": 51, "says": "trip high" }, { "at": 51.5, "says": "trip high" }]
+        },
+        {
+          "label": "Offsite supply voltage · Grid",
+          "quantity": "fraction",
+          "unit": "1",
+          "ref": "offsite-grid.supply-voltage",
+          "traced": true,
+          "limits": [{ "at": 0.7, "says": "alarm low" }, { "at": 0.9, "says": "alarm low" }]
+        },
+        { "label": "Grid source energized · Grid", "quantity": "state", "unit": "", "ref": "offsite-grid.energized", "turns": {} },
+        { "label": "Grid source voltage · Grid", "quantity": "fraction", "unit": "1", "ref": "offsite-grid.voltage", "traced": true },
+        {
+          "label": "State · Grid",
+          "quantity": "state",
+          "unit": "",
+          "ref": "offsite-grid.energized",
+          "turns": {},
+          "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }]
+        }
+      ] }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "420 kV Grid Interface" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}

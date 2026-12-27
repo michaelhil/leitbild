@@ -1,0 +1,140 @@
+{
+  "form": "definition/1",
+  "name": "displays/plant/letdown-valve",
+  "of": "tools/display",
+  "means": "Letdown Valve: what is read of it, and what it is joined to.",
+  "properties": {
+    "drawing": {
+      "means": "The drawing, written by the tool views/display/tools/write-displays.ts.",
+      "is": {
+        "rows": 9,
+        "layout": {
+          "family": "flow",
+          "unit": "grid",
+          "width": 17,
+          "height": 8,
+          "nodes": [
+            {
+              "id": "volumeControlTank",
+              "x": 13,
+              "y": 0,
+              "width": 2,
+              "height": 4,
+              "ports": { "inlet": { "x": 13, "y": 2, "face": "left" } },
+              "text": { "x": 15, "y": 1.6666666666666667, "width": 1.125, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+            },
+            {
+              "id": "letdownValve",
+              "x": 9,
+              "y": 1,
+              "width": 2,
+              "height": 2,
+              "ports": { "inlet": { "x": 9, "y": 2, "face": "left" }, "outlet": { "x": 11, "y": 2, "face": "right" } },
+              "text": { "x": 8.3125, "y": 3, "width": 3.375, "height": 2, "lines": 3, "side": "bottom" }
+            },
+            {
+              "id": "vessel",
+              "x": 3,
+              "y": 0,
+              "width": 2,
+              "height": 4,
+              "ports": { "letdownOutlet": { "x": 5, "y": 2, "face": "right" } },
+              "text": { "x": 0.6666666666666666, "y": 4, "width": 6.666666666666667, "height": 3.3333333333333335, "lines": 4, "side": "bottom" }
+            }
+          ],
+          "edges": [{ "id": "letdown-to-vct.0", "points": [[11, 2], [13, 2]], "gaps": [] }, { "id": "rcs-letdown.0", "points": [[5, 2], [9, 2]], "gaps": [] }],
+          "crossings": 0,
+          "hash": "76180645711fa6c00efab644ee7fffff05433b6087b1cc2fb2ab870c5c5d596f"
+        },
+        "nodes": [
+          {
+            "id": "vessel",
+            "class": "store",
+            "label": "Reactor Vessel",
+            "bindings": [
+              { "role": "value", "ref": "vessel.subcooling-margin", "quantity": "temperature-difference", "unit": "degC", "shortLabel": "Subcooling" },
+              { "role": "value", "ref": "vessel.collapsed-liquid-level", "word": "LVL", "quantity": "level", "unit": "%" },
+              { "role": "level", "ref": "vessel.collapsed-liquid-level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+            ],
+            "shortLabel": "RV",
+            "element": "vessel"
+          },
+          { "id": "volumeControlTank", "class": "store", "label": "Volume Control Tank", "bindings": [], "shortLabel": "VCT", "element": "volume-control-tank" },
+          {
+            "id": "letdownValve",
+            "class": "switch",
+            "label": "Letdown Valve",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "letdown-valve.effective-position",
+                "quantity": "state",
+                "unit": "",
+                "states": [
+                  { "value": "on", "label": "OPEN", "active": true },
+                  { "value": "off", "label": "SHUT" },
+                  { "value": "between", "label": "part open", "active": true }
+                ],
+                "turns": { "off to": 0.05, "on from": 0.95 },
+                "ordered": {
+                  "ref": "letdown-valve.position",
+                  "turns": { "off to": 0.05, "on from": 0.95 },
+                  "within": { "on": 2.299573227355399, "off": 2.299573227355399 }
+                },
+                "commanded": true
+              },
+              { "role": "position", "ref": "letdown-valve.effective-position", "quantity": "fraction", "unit": "1" }
+            ],
+            "shortLabel": "Letdown",
+            "element": "letdown-valve"
+          }
+        ],
+        "edges": [
+          {
+            "id": "rcs-letdown",
+            "mediumKind": "fluid",
+            "bindings": [{ "role": "flow", "ref": "vessel.letdown-flow", "quantity": "flow", "unit": "kg/s" }],
+            "auxiliary": true
+          },
+          {
+            "id": "letdown-to-vct",
+            "mediumKind": "fluid",
+            "bindings": [{ "role": "flow", "ref": "letdown-valve.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
+            "auxiliary": true
+          }
+        ]
+      }
+    },
+    "values": {
+      "means": "The values it writes, written by the same tool.",
+      "is": { "list": [
+        {
+          "label": "Process valve effective position · Letdown",
+          "quantity": "fraction",
+          "unit": "1",
+          "ref": "letdown-valve.effective-position",
+          "traced": true
+        },
+        { "label": "Process valve inlet flow · Letdown", "quantity": "flow", "unit": "kg/s", "ref": "letdown-valve.inlet-flow" },
+        { "label": "Process valve outlet flow · Letdown", "quantity": "flow", "unit": "kg/s", "ref": "letdown-valve.outlet-flow" },
+        {
+          "label": "State · Letdown",
+          "quantity": "state",
+          "unit": "",
+          "ref": "letdown-valve.effective-position",
+          "turns": { "off to": 0.05, "on from": 0.95 },
+          "ordered": { "ref": "letdown-valve.position", "turns": { "off to": 0.05, "on from": 0.95 }, "within": { "on": 2.299573227355399, "off": 2.299573227355399 } },
+          "states": [
+            { "value": "on", "label": "OPEN", "active": true },
+            { "value": "off", "label": "SHUT" },
+            { "value": "between", "label": "part open", "active": true }
+          ]
+        }
+      ] }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Letdown Valve" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}

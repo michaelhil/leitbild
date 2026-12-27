@@ -4,7 +4,9 @@ import type { VignetteSection } from '../../features/displays/compose/model.ts'
 import type { Observation } from '../../core/observation/model.ts'
 import type { Drawn } from './readings.ts'
 
-export type ToDrawing = { readonly draw?: Drawn; readonly readings?: readonly Observation[] }
+/** How what is traced ran, by its name, and the time it is now: seconds of the session. */
+export type Ran = { readonly now: number; readonly points: { readonly [ref: string]: readonly { readonly t: number; readonly v: number }[] } }
+export type ToDrawing = { readonly draw?: Drawn; readonly readings?: readonly Observation[]; readonly ran?: Ran }
 /** `pressed`: a part of what is shown, by its name in it. */
 export type FromDrawing = { readonly ready: true } | { readonly height: number } | { readonly pressed: string }
 

@@ -1,0 +1,494 @@
+{
+  "form": "definition/1",
+  "name": "displays/plant/condenser",
+  "of": "tools/display",
+  "means": "Main Condenser: what is read of it, and what it is joined to.",
+  "properties": {
+    "drawing": {
+      "means": "The drawing, written by the tool views/display/tools/write-displays.ts.",
+      "is": {
+        "rows": 18,
+        "layout": {
+          "family": "flow",
+          "unit": "grid",
+          "width": 45,
+          "height": 17,
+          "nodes": [
+            {
+              "id": "mainSteamHeader",
+              "x": 7.875,
+              "y": 2.5,
+              "width": 0.25,
+              "height": 3,
+              "ports": { "inletA": { "x": 8, "y": 4, "face": "left" }, "outletA": { "x": 8, "y": 4, "face": "right" }, "outletC": { "x": 8, "y": 4, "face": "right" } },
+              "text": { "x": 6.166666666666667, "y": 5.75, "width": 3.6666666666666665, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+            },
+            {
+              "id": "circulatingWaterPump",
+              "x": 12,
+              "y": 9,
+              "width": 2,
+              "height": 2,
+              "ports": { "inlet": { "x": 12, "y": 10, "face": "left" }, "outlet": { "x": 14, "y": 10, "face": "right" } },
+              "text": { "x": 11.416666666666666, "y": 11, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "bottom" }
+            },
+            {
+              "id": "condensatePumpA",
+              "x": 32,
+              "y": 8,
+              "width": 2,
+              "height": 2,
+              "ports": { "inlet": { "x": 32, "y": 9, "face": "left" }, "outlet": { "x": 34, "y": 9, "face": "right" } },
+              "members": ["condensatePumpA", "condensatePumpB"],
+              "text": { "x": 30.979166666666668, "y": 10, "width": 4.041666666666667, "height": 2, "lines": 3, "side": "bottom" }
+            },
+            {
+              "id": "condenser",
+              "x": 27,
+              "y": 7,
+              "width": 2,
+              "height": 3,
+              "ports": {
+                "condensateOutlet": { "x": 29, "y": 9, "face": "right" },
+                "coolingWater": { "x": 27, "y": 9, "face": "left" },
+                "coolingWaterOutlet": { "x": 29, "y": 8, "face": "right" },
+                "steamInlet": { "x": 27, "y": 8, "face": "left" }
+              },
+              "text": { "x": 25.9375, "y": 10, "width": 4.125, "height": 2.3333333333333335, "lines": 3, "side": "bottom" }
+            },
+            {
+              "id": "auxFeedwaterTank",
+              "x": 38,
+              "y": 12,
+              "width": 2,
+              "height": 4,
+              "ports": { "inlet": { "x": 38, "y": 14, "face": "left" } },
+              "text": { "x": 40, "y": 12.75, "width": 4.125, "height": 2.5, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "coolingWaterDischarge",
+              "x": 32,
+              "y": 3,
+              "width": 2,
+              "height": 4,
+              "ports": { "inlet": { "x": 32, "y": 6, "face": "left" } },
+              "text": { "x": 34, "y": 4.666666666666667, "width": 3.5833333333333335, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+            },
+            {
+              "id": "feedwaterTank",
+              "x": 38,
+              "y": 7,
+              "width": 2,
+              "height": 4,
+              "ports": { "inlet": { "x": 38, "y": 9, "face": "left" } },
+              "text": { "x": 40, "y": 7.75, "width": 4.125, "height": 2.5, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "ultimateHeatSink",
+              "x": 2,
+              "y": 7,
+              "width": 2,
+              "height": 4,
+              "ports": { "outlet": { "x": 4, "y": 9, "face": "right" } },
+              "text": { "x": 0.9375, "y": 11, "width": 4.125, "height": 2.5, "lines": 3, "side": "bottom" }
+            },
+            {
+              "id": "hotwellRejectValve",
+              "x": 32,
+              "y": 13,
+              "width": 2,
+              "height": 2,
+              "ports": { "inlet": { "x": 32, "y": 14, "face": "left" }, "outlet": { "x": 34, "y": 14, "face": "right" } },
+              "text": { "x": 31.145833333333332, "y": 15, "width": 3.7083333333333335, "height": 2, "lines": 3, "side": "bottom" }
+            },
+            {
+              "id": "turbineStopValve",
+              "x": 17,
+              "y": 0,
+              "width": 2,
+              "height": 2,
+              "ports": { "inlet": { "x": 17, "y": 1, "face": "left" }, "outlet": { "x": 19, "y": 1, "face": "right" } },
+              "text": { "x": 15.479166666666666, "y": 2, "width": 5.041666666666667, "height": 2, "lines": 3, "side": "bottom" }
+            },
+            {
+              "id": "turbineBypassValve",
+              "x": 17,
+              "y": 5,
+              "width": 2,
+              "height": 2,
+              "ports": { "inlet": { "x": 17, "y": 6, "face": "left" }, "outlet": { "x": 19, "y": 6, "face": "right" } },
+              "text": { "x": 16.020833333333332, "y": 7, "width": 3.9583333333333335, "height": 2, "lines": 3, "side": "bottom" }
+            },
+            {
+              "id": "turbine",
+              "x": 22,
+              "y": 1,
+              "width": 2,
+              "height": 2,
+              "ports": { "exhaustSteamOutlet": { "x": 24, "y": 2, "face": "right" }, "steamInlet": { "x": 22, "y": 2, "face": "left" } },
+              "text": { "x": 21.4375, "y": 3, "width": 3.125, "height": 2, "lines": 3, "side": "bottom" }
+            },
+            {
+              "id": "s0",
+              "x": 3,
+              "y": 3,
+              "width": 1,
+              "height": 2,
+              "ports": { "end": { "x": 4, "y": 4, "face": "right" } },
+              "text": { "x": 1.75, "y": 5, "width": 3.5, "height": 0.6666666666666666, "lines": 1, "side": "bottom" }
+            }
+          ],
+          "edges": [
+            { "id": "main-steam-header-to-turbine-stop-valve.0", "points": [[8, 3], [15, 3], [15, 1], [17, 1]], "gaps": [] },
+            { "id": "main-steam-header-to-turbine-bypass-valve.0", "points": [[8, 5], [15, 5], [15, 6], [17, 6]], "gaps": [] },
+            { "id": "circulating-water-pump-to-condenser.0", "points": [[14, 10], [25, 10], [25, 9], [27, 9]], "gaps": [] },
+            { "id": "condensate-pump-a-to-feedwater-tank.0", "points": [[34, 9], [38, 9]], "gaps": [] },
+            { "id": "condenser-to-condensate-pump-a.0", "points": [[29, 9], [32, 9]], "gaps": [] },
+            { "id": "condenser-to-hotwell-reject-valve.0", "points": [[29, 9], [30.5, 9], [30.5, 14], [32, 14]], "gaps": [] },
+            { "id": "condenser-to-cooling-water-discharge.0", "points": [[29, 8], [30.5, 8], [30.5, 6], [32, 6]], "gaps": [] },
+            { "id": "ultimate-heat-sink-to-circulating-water-pump.0", "points": [[4, 9], [10.5, 9], [10.5, 10], [12, 10]], "gaps": [] },
+            { "id": "hotwell-reject.0", "points": [[34, 14], [38, 14]], "gaps": [] },
+            { "id": "turbine-stop-valve-to-turbine.0", "points": [[19, 1], [21, 1], [21, 2], [22, 2]], "gaps": [] },
+            { "id": "turbine-bypass-valve-to-condenser.0", "points": [[19, 6], [25, 6], [25, 8], [27, 8]], "gaps": [] },
+            { "id": "turbine-exhaust-to-condenser.0", "points": [[24, 2], [25, 2], [25, 8], [27, 8]], "gaps": [] },
+            { "id": "s0.edge", "points": [[4, 4], [8, 4]], "gaps": [] }
+          ],
+          "crossings": 0,
+          "hash": "c4ce1668ea916cf2f7a8efe00b3b7e1b6121e00b41296f86756f76d37bb917b6"
+        },
+        "nodes": [
+          {
+            "id": "feedwaterTank",
+            "class": "store",
+            "label": "Feedwater Tank",
+            "bindings": [
+              { "role": "value", "ref": "feedwater-tank.level", "word": "LVL", "quantity": "level", "unit": "%" },
+              { "role": "level", "ref": "feedwater-tank.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+            ],
+            "shortLabel": "FW tank",
+            "element": "feedwater-tank"
+          },
+          {
+            "id": "auxFeedwaterTank",
+            "class": "store",
+            "label": "Condensate Storage Tank",
+            "bindings": [
+              { "role": "value", "ref": "aux-feedwater-tank.level", "word": "LVL", "quantity": "level", "unit": "%" },
+              { "role": "level", "ref": "aux-feedwater-tank.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+            ],
+            "shortLabel": "CST",
+            "element": "aux-feedwater-tank"
+          },
+          {
+            "id": "mainSteamHeader",
+            "class": "junction",
+            "label": "Main Steam Header",
+            "bindings": [{ "role": "flow", "ref": "main-steam-header.outlet-flow", "quantity": "flow", "unit": "kg/s" }],
+            "shortLabel": "Steam header",
+            "element": "main-steam-header"
+          },
+          {
+            "id": "turbineStopValve",
+            "class": "switch",
+            "label": "Turbine Stop Valve",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "turbine-stop-valve.effective-position",
+                "quantity": "state",
+                "unit": "",
+                "states": [
+                  { "value": "on", "label": "OPEN", "active": true },
+                  { "value": "off", "label": "SHUT" },
+                  { "value": "between", "label": "part open", "active": true }
+                ],
+                "turns": { "off to": 0.05, "on from": 0.95 },
+                "ordered": { "ref": "turbine-stop-valve.position", "turns": { "off to": 0.05, "on from": 0.95 }, "within": { "on": 2.1, "off": 2.1 } },
+                "commanded": true
+              },
+              { "role": "position", "ref": "turbine-stop-valve.effective-position", "quantity": "fraction", "unit": "1" }
+            ],
+            "shortLabel": "Turbine stop valves",
+            "element": "turbine-stop-valve"
+          },
+          {
+            "id": "turbineBypassValve",
+            "class": "switch",
+            "label": "Turbine Bypass Valve",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "turbine-bypass-valve.effective-position",
+                "quantity": "state",
+                "unit": "",
+                "states": [
+                  { "value": "on", "label": "OPEN", "active": true },
+                  { "value": "off", "label": "SHUT" },
+                  { "value": "between", "label": "part open", "active": true }
+                ],
+                "turns": { "off to": 0.05, "on from": 0.95 },
+                "ordered": {
+                  "ref": "turbine-bypass-valve.position",
+                  "turns": { "off to": 0.05, "on from": 0.95 },
+                  "within": { "on": 14.978661367769956, "off": 29.95732273553991 }
+                },
+                "commanded": true
+              },
+              { "role": "position", "ref": "turbine-bypass-valve.effective-position", "quantity": "fraction", "unit": "1" }
+            ],
+            "shortLabel": "Turbine bypass",
+            "element": "turbine-bypass-valve"
+          },
+          {
+            "id": "turbine",
+            "class": "sink",
+            "label": "Turbine Generator",
+            "bindings": [
+              {
+                "role": "running",
+                "ref": "turbine.output-breaker-closed",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "ON LINE", "active": true }, { "value": "off", "label": "OFF LINE" }],
+                "turns": {}
+              },
+              { "role": "value", "ref": "turbine.electric", "quantity": "electric-power", "unit": "MW" }
+            ],
+            "shortLabel": "Turbine",
+            "element": "turbine"
+          },
+          {
+            "id": "condenser",
+            "class": "transfer",
+            "label": "Main Condenser",
+            "bindings": [
+              { "role": "value", "ref": "condenser.condensate-level", "word": "LVL", "quantity": "level", "unit": "%" },
+              { "role": "value", "ref": "condenser.back-pressure", "quantity": "pressure", "unit": "Pa" },
+              { "role": "level", "ref": "condenser.condensate-level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+            ],
+            "shortLabel": "Condenser",
+            "element": "condenser"
+          },
+          {
+            "id": "ultimateHeatSink",
+            "class": "store",
+            "label": "Ultimate Heat Sink",
+            "bindings": [
+              { "role": "value", "ref": "ultimate-heat-sink.level", "word": "LVL", "quantity": "level", "unit": "%" },
+              { "role": "level", "ref": "ultimate-heat-sink.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+            ],
+            "shortLabel": "UHS",
+            "element": "ultimate-heat-sink"
+          },
+          {
+            "id": "circulatingWaterPump",
+            "class": "mover",
+            "label": "Circulating Water Pump",
+            "bindings": [
+              {
+                "role": "running",
+                "ref": "circulating-water-pump.running",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+                "turns": {},
+                "ordered": { "ref": "circulating-water-pump.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              }
+            ],
+            "shortLabel": "CW pump",
+            "element": "circulating-water-pump"
+          },
+          {
+            "id": "coolingWaterDischarge",
+            "class": "store",
+            "label": "Cooling Water Discharge",
+            "bindings": [],
+            "shortLabel": "CW discharge",
+            "element": "cooling-water-discharge"
+          },
+          {
+            "id": "condensatePumpA",
+            "class": "mover",
+            "label": "Condensate Pump A",
+            "bindings": [
+              {
+                "role": "running",
+                "ref": "condensate-pump-a.running",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+                "turns": {},
+                "ordered": { "ref": "condensate-pump-a.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              }
+            ],
+            "shortLabel": "Cond pump A",
+            "element": "condensate-pump-a"
+          },
+          {
+            "id": "condensatePumpB",
+            "class": "mover",
+            "label": "Condensate Pump B",
+            "bindings": [
+              {
+                "role": "running",
+                "ref": "condensate-pump-b.running",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+                "turns": {},
+                "ordered": { "ref": "condensate-pump-b.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              }
+            ],
+            "shortLabel": "Cond pump B",
+            "element": "condensate-pump-b"
+          },
+          {
+            "id": "hotwellRejectValve",
+            "class": "switch",
+            "label": "Hotwell Reject Valve",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "hotwell-reject-valve.effective-position",
+                "quantity": "state",
+                "unit": "",
+                "states": [
+                  { "value": "on", "label": "OPEN", "active": true },
+                  { "value": "off", "label": "SHUT" },
+                  { "value": "between", "label": "part open", "active": true }
+                ],
+                "turns": { "off to": 0.05, "on from": 0.95 },
+                "ordered": {
+                  "ref": "hotwell-reject-valve.position",
+                  "turns": { "off to": 0.05, "on from": 0.95 },
+                  "within": { "on": 2.299573227355399, "off": 2.299573227355399 }
+                },
+                "commanded": true
+              },
+              { "role": "position", "ref": "hotwell-reject-valve.effective-position", "quantity": "fraction", "unit": "1" }
+            ],
+            "shortLabel": "Hotwell reject",
+            "element": "hotwell-reject-valve"
+          },
+          {
+            "id": "s0",
+            "class": "stop",
+            "label": "from MSIV ×4",
+            "bindings": [],
+            "stop": {
+              "direction": "in",
+              "lines": ["from MSIV ×4"],
+              "far": [
+                { "id": "mainSteamIsolationValveA", "label": "MSIV A", "element": "main-steam-isolation-valve-a", "bindings": [] },
+                { "id": "mainSteamIsolationValveB", "label": "MSIV B", "element": "main-steam-isolation-valve-b", "bindings": [] },
+                { "id": "mainSteamIsolationValveC", "label": "MSIV C", "element": "main-steam-isolation-valve-c", "bindings": [] },
+                { "id": "mainSteamIsolationValveD", "label": "MSIV D", "element": "main-steam-isolation-valve-d", "bindings": [] }
+              ]
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "main-steam-header-to-turbine-stop-valve",
+            "mediumKind": "steam",
+            "bindings": [{ "role": "flow", "ref": "turbine-stop-valve.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }]
+          },
+          {
+            "id": "main-steam-header-to-turbine-bypass-valve",
+            "mediumKind": "steam",
+            "bindings": [{ "role": "flow", "ref": "turbine-bypass-valve.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }]
+          },
+          {
+            "id": "turbine-bypass-valve-to-condenser",
+            "mediumKind": "steam",
+            "bindings": [{ "role": "flow", "ref": "turbine-bypass-valve.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }]
+          },
+          {
+            "id": "turbine-stop-valve-to-turbine",
+            "mediumKind": "steam",
+            "bindings": [{ "role": "flow", "ref": "turbine-stop-valve.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }]
+          },
+          { "id": "turbine-exhaust-to-condenser", "mediumKind": "steam", "bindings": [] },
+          { "id": "condenser-to-condensate-pump-a", "mediumKind": "fluid", "bindings": [] },
+          { "id": "condensate-pump-a-to-feedwater-tank", "mediumKind": "fluid", "bindings": [] },
+          { "id": "condenser-to-condensate-pump-b", "mediumKind": "fluid", "bindings": [] },
+          { "id": "condensate-pump-b-to-feedwater-tank", "mediumKind": "fluid", "bindings": [] },
+          {
+            "id": "condenser-to-hotwell-reject-valve",
+            "mediumKind": "fluid",
+            "bindings": [{ "role": "flow", "ref": "hotwell-reject-valve.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
+            "auxiliary": true
+          },
+          {
+            "id": "hotwell-reject",
+            "mediumKind": "fluid",
+            "bindings": [{ "role": "flow", "ref": "hotwell-reject-valve.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
+            "auxiliary": true
+          },
+          {
+            "id": "ultimate-heat-sink-to-circulating-water-pump",
+            "mediumKind": "fluid",
+            "bindings": [{ "role": "flow", "ref": "circulating-water-pump.flow", "quantity": "flow", "unit": "kg/s" }],
+            "auxiliary": true
+          },
+          {
+            "id": "circulating-water-pump-to-condenser",
+            "mediumKind": "fluid",
+            "bindings": [{ "role": "flow", "ref": "circulating-water-pump.flow", "quantity": "flow", "unit": "kg/s" }],
+            "auxiliary": true
+          },
+          { "id": "condenser-to-cooling-water-discharge", "mediumKind": "fluid", "bindings": [], "auxiliary": true },
+          {
+            "id": "s0.edge",
+            "mediumKind": "steam",
+            "bindings": [
+              { "role": "flow", "ref": "main-steam-isolation-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
+              { "role": "flow", "ref": "main-steam-isolation-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
+              { "role": "flow", "ref": "main-steam-isolation-valve-c.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
+              { "role": "flow", "ref": "main-steam-isolation-valve-d.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }
+            ]
+          }
+        ]
+      }
+    },
+    "values": {
+      "means": "The values it writes, written by the same tool.",
+      "is": { "list": [
+        {
+          "label": "Condenser back pressure · Condenser",
+          "quantity": "pressure",
+          "unit": "Pa",
+          "ref": "condenser.back-pressure",
+          "traced": true,
+          "limits": [{ "at": 35000, "says": "alarm high" }]
+        },
+        {
+          "label": "Condensate level · Condenser",
+          "quantity": "level",
+          "unit": "%",
+          "ref": "condenser.condensate-level",
+          "traced": true,
+          "limits": [{ "at": 35, "says": "alarm low" }]
+        },
+        { "label": "Condensate production · Condenser", "quantity": "flow", "unit": "kg/s", "ref": "condenser.condensate-production" },
+        { "label": "Condensate inventory · Condenser", "quantity": "mass", "unit": "kg", "ref": "condenser.condensate-inventory", "traced": true },
+        { "label": "Available condensate outlet flow · Condenser", "quantity": "flow", "unit": "kg/s", "ref": "condenser.available-condensate-outlet-flow" },
+        { "label": "Condensate temperature · Condenser", "quantity": "temperature", "unit": "degC", "ref": "condenser.condensate-temperature" },
+        { "label": "Condenser cooling-water flow · Condenser", "quantity": "flow", "unit": "kg/s", "ref": "condenser.cooling-water-flow" },
+        {
+          "label": "Condenser cooling-water inlet temperature · Condenser",
+          "quantity": "temperature",
+          "unit": "degC",
+          "ref": "condenser.cooling-water-inlet-temperature"
+        }
+      ] }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Main Condenser" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}

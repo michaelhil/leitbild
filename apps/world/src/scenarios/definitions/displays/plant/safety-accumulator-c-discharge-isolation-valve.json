@@ -1,0 +1,245 @@
+{
+  "form": "definition/1",
+  "name": "displays/plant/safety-accumulator-c-discharge-isolation-valve",
+  "of": "tools/display",
+  "means": "ACC C discharge isolation valve: what is read of it, and what it is joined to.",
+  "properties": {
+    "drawing": {
+      "means": "The drawing, written by the tool views/display/tools/write-displays.ts.",
+      "is": {
+        "rows": 15,
+        "layout": {
+          "family": "flow",
+          "unit": "grid",
+          "width": 10,
+          "height": 14,
+          "nodes": [
+            {
+              "id": "core",
+              "x": 0,
+              "y": 2,
+              "width": 2,
+              "height": 2,
+              "ports": { "coldLegC": { "x": 1, "y": 4, "face": "bottom" } },
+              "text": { "x": 2, "y": 0.6666666666666666, "width": 5.25, "height": 4.666666666666667, "lines": 6, "side": "right" }
+            },
+            {
+              "id": "safetyAccumulatorC.checkValve",
+              "x": 0,
+              "y": 6,
+              "width": 2,
+              "height": 2,
+              "ports": { "in": { "x": 1, "y": 8, "face": "bottom" }, "out": { "x": 1, "y": 6, "face": "top" } },
+              "text": { "x": 2, "y": 6.333333333333333, "width": 4.625, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+            },
+            {
+              "id": "safetyAccumulatorC.dischargeIsolationValve",
+              "x": 0,
+              "y": 9,
+              "width": 2,
+              "height": 2,
+              "ports": { "in": { "x": 1, "y": 11, "face": "bottom" }, "out": { "x": 1, "y": 9, "face": "top" } },
+              "text": { "x": 2, "y": 9, "width": 7.958333333333333, "height": 2, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "safetyAccumulatorC",
+              "x": 0,
+              "y": 12,
+              "width": 2,
+              "height": 2,
+              "ports": { "outlet": { "x": 1, "y": 12, "face": "top" } },
+              "text": { "x": 2, "y": 12, "width": 3.25, "height": 2, "lines": 3, "side": "right" }
+            }
+          ],
+          "edges": [
+            { "id": "safety-accumulator-c-to-cold-leg-c.0", "points": [[1, 6], [1, 4]], "gaps": [] },
+            { "id": "safetyAccumulatorC.dischargeIsolationValve>safetyAccumulatorC.checkValve:primaryInjection.0", "points": [[1, 9], [1, 8]], "gaps": [] },
+            { "id": "safetyAccumulatorC>safetyAccumulatorC.dischargeIsolationValve:primaryInjection.0", "points": [[1, 12], [1, 11]], "gaps": [] }
+          ],
+          "crossings": 0,
+          "hash": "632eca16ba52c3f7b6488267dd5e6b8acc2a8124f00612bfbf61503d84862957"
+        },
+        "nodes": [
+          {
+            "id": "core",
+            "class": "source",
+            "label": "Reactor Core",
+            "bindings": [
+              {
+                "role": "stopped",
+                "ref": "core.rods-on-bottom",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "Rods on bottom", "active": true }, { "value": "off", "label": "Rods off bottom" }],
+                "turns": {},
+                "should be on after": [
+                  [
+                    { "ref": "reactor-trip-breaker-a.ordered-closed", "is": false },
+                    { "ref": "reactor-trip-breaker-b.ordered-closed", "is": false },
+                    { "ref": "core.rod-insertion", "is": 1 }
+                  ]
+                ]
+              },
+              { "role": "value", "ref": "core.source-range-count-rate", "quantity": "count-rate", "unit": "cps" },
+              { "role": "value", "ref": "core.intermediate-range-current", "quantity": "current", "unit": "A", "decades": true, "while": "core.above-p6" },
+              { "role": "value", "ref": "core.power-range", "word": "PWR", "quantity": "thermal-fraction", "unit": "%", "while": "core.above-p10" },
+              { "role": "value", "ref": "core.core-exit-temperature", "trace": true, "quantity": "temperature", "unit": "degC" },
+              { "role": "level", "ref": "vessel.collapsed-liquid-level", "word": "LVL", "quantity": "level", "unit": "%" },
+              {
+                "role": "position",
+                "ref": "core.shutdown-bank-a-steps-withdrawn",
+                "group": "1",
+                "quantity": "fraction",
+                "unit": "1",
+                "share": { "none at": 228, "all at": 0 }
+              },
+              {
+                "role": "position",
+                "ref": "core.shutdown-bank-b-steps-withdrawn",
+                "group": "1",
+                "quantity": "fraction",
+                "unit": "1",
+                "share": { "none at": 228, "all at": 0 }
+              },
+              {
+                "role": "position",
+                "ref": "core.shutdown-bank-c-steps-withdrawn",
+                "group": "1",
+                "quantity": "fraction",
+                "unit": "1",
+                "share": { "none at": 228, "all at": 0 }
+              },
+              {
+                "role": "position",
+                "ref": "core.shutdown-bank-d-steps-withdrawn",
+                "group": "1",
+                "quantity": "fraction",
+                "unit": "1",
+                "share": { "none at": 228, "all at": 0 }
+              },
+              {
+                "role": "position",
+                "ref": "core.control-bank-a-steps-withdrawn",
+                "group": "2",
+                "quantity": "fraction",
+                "unit": "1",
+                "share": { "none at": 228, "all at": 0 }
+              },
+              {
+                "role": "position",
+                "ref": "core.control-bank-b-steps-withdrawn",
+                "group": "2",
+                "quantity": "fraction",
+                "unit": "1",
+                "share": { "none at": 228, "all at": 0 }
+              },
+              {
+                "role": "position",
+                "ref": "core.control-bank-c-steps-withdrawn",
+                "group": "2",
+                "quantity": "fraction",
+                "unit": "1",
+                "share": { "none at": 228, "all at": 0 }
+              },
+              {
+                "role": "position",
+                "ref": "core.control-bank-d-steps-withdrawn",
+                "group": "2",
+                "quantity": "fraction",
+                "unit": "1",
+                "share": { "none at": 228, "all at": 0 }
+              }
+            ],
+            "shortLabel": "Core",
+            "element": "core"
+          },
+          {
+            "id": "safetyAccumulatorC",
+            "class": "junction",
+            "label": "Safety Injection Accumulator C",
+            "bindings": [
+              { "role": "value", "ref": "safety-accumulator-c.gas-pressure", "quantity": "pressure", "unit": "MPa" },
+              { "role": "flow", "ref": "safety-accumulator-c.outlet-flow", "quantity": "flow", "unit": "kg/s" }
+            ],
+            "shortLabel": "ACC C",
+            "element": "safety-accumulator-c"
+          },
+          {
+            "id": "safetyAccumulatorC.dischargeIsolationValve",
+            "class": "switch",
+            "label": "ACC C discharge isolation valve",
+            "bindings": [{ "role": "flow", "ref": "safety-accumulator-c.outlet-flow", "quantity": "flow", "unit": "kg/s" }],
+            "element": "safety-accumulator-c"
+          },
+          {
+            "id": "safetyAccumulatorC.checkValve",
+            "class": "switch",
+            "label": "ACC C check valve",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "safety-accumulator-c.check-valve-open",
+                "quantity": "state",
+                "unit": "",
+                "states": [
+                  { "value": "on", "label": "OPEN", "active": true },
+                  { "value": "off", "label": "SHUT" },
+                  { "value": "between", "label": "part open", "active": true }
+                ],
+                "turns": { "off to": 0.05, "on from": 0.95 }
+              }
+            ],
+            "shortLabel": "ACC C check valve",
+            "element": "safety-accumulator-c"
+          }
+        ],
+        "edges": [
+          {
+            "id": "safety-accumulator-c-to-cold-leg-c",
+            "mediumKind": "fluid",
+            "bindings": [{ "role": "flow", "ref": "safety-accumulator-c.outlet-flow", "quantity": "flow", "unit": "kg/s" }],
+            "auxiliary": true
+          },
+          { "id": "safetyAccumulatorC>safetyAccumulatorC.dischargeIsolationValve:primaryInjection", "mediumKind": "fluid", "bindings": [], "auxiliary": true },
+          {
+            "id": "safetyAccumulatorC.dischargeIsolationValve>safetyAccumulatorC.checkValve:primaryInjection",
+            "mediumKind": "fluid",
+            "bindings": [],
+            "auxiliary": true
+          }
+        ]
+      }
+    },
+    "values": {
+      "means": "The values it writes, written by the same tool.",
+      "is": { "list": [
+        {
+          "label": "Accumulator outlet flow · ACC C",
+          "quantity": "flow",
+          "unit": "kg/s",
+          "ref": "safety-accumulator-c.outlet-flow",
+          "limits": [{ "at": 1, "says": "alarm high" }]
+        },
+        {
+          "label": "Accumulator depleted fraction · ACC C",
+          "quantity": "fraction",
+          "unit": "1",
+          "ref": "safety-accumulator-c.depleted",
+          "limits": [{ "at": 0.9, "says": "alarm high" }]
+        },
+        { "label": "Accumulator gas pressure · ACC C", "quantity": "pressure", "unit": "MPa", "ref": "safety-accumulator-c.gas-pressure", "traced": true },
+        { "label": "Accumulator liquid inventory · ACC C", "quantity": "mass", "unit": "kg", "ref": "safety-accumulator-c.liquid-inventory", "traced": true },
+        {
+          "label": "Accumulator available injection head · ACC C",
+          "quantity": "pressure-difference",
+          "unit": "MPa",
+          "ref": "safety-accumulator-c.available-injection-head"
+        }
+      ] }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "ACC C discharge isolation valve" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}

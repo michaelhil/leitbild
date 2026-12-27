@@ -1,0 +1,243 @@
+{
+  "form": "definition/1",
+  "name": "displays/plant/pressurizer-safety-valves",
+  "of": "tools/display",
+  "means": "Safety valves: what is read of it, and what it is joined to.",
+  "properties": {
+    "drawing": {
+      "means": "The drawing, written by the tool views/display/tools/write-displays.ts.",
+      "is": {
+        "rows": 13,
+        "layout": {
+          "family": "flow",
+          "unit": "grid",
+          "width": 25,
+          "height": 12,
+          "nodes": [
+            {
+              "id": "pressurizer",
+              "x": 2,
+              "y": 4,
+              "width": 2,
+              "height": 4,
+              "ports": { "reliefOutlet": { "x": 4, "y": 7, "face": "right" }, "safetyOutlet": { "x": 4, "y": 5, "face": "right" } },
+              "text": { "x": 0.9375, "y": 8, "width": 4.125, "height": 3.3333333333333335, "lines": 4, "side": "bottom" }
+            },
+            {
+              "id": "pressurizer.safetyValves",
+              "x": 7,
+              "y": 0,
+              "width": 2,
+              "height": 2,
+              "ports": { "in": { "x": 7, "y": 1, "face": "left" }, "out": { "x": 9, "y": 1, "face": "right" } },
+              "text": { "x": 6.270833333333333, "y": 2, "width": 3.4583333333333335, "height": 2, "lines": 3, "side": "bottom" }
+            },
+            {
+              "id": "pressurizerReliefHeader",
+              "x": 14,
+              "y": 4,
+              "width": 2,
+              "height": 2,
+              "ports": { "inletA": { "x": 14, "y": 5, "face": "left" }, "outletA": { "x": 16, "y": 5, "face": "right" } },
+              "text": { "x": 13.25, "y": 6, "width": 3.5, "height": 0.6666666666666666, "lines": 1, "side": "bottom" }
+            },
+            {
+              "id": "pressurizerReliefTank",
+              "x": 18,
+              "y": 3,
+              "width": 2,
+              "height": 4,
+              "ports": { "inlet": { "x": 18, "y": 5, "face": "left" } },
+              "text": { "x": 20, "y": 3.3333333333333335, "width": 4.125, "height": 3.3333333333333335, "lines": 4, "side": "right" }
+            },
+            {
+              "id": "s0",
+              "x": 8,
+              "y": 9,
+              "width": 1,
+              "height": 2,
+              "ports": { "end": { "x": 8, "y": 10, "face": "left" } },
+              "text": { "x": 9, "y": 9.666666666666666, "width": 3.6666666666666665, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+            },
+            {
+              "id": "s1",
+              "x": 8,
+              "y": 5,
+              "width": 1,
+              "height": 2,
+              "ports": { "end": { "x": 9, "y": 6, "face": "right" } },
+              "text": { "x": 7.041666666666667, "y": 7, "width": 2.9166666666666665, "height": 0.6666666666666666, "lines": 1, "side": "bottom" }
+            }
+          ],
+          "edges": [
+            { "id": "s0.edge", "points": [[4, 7], [5.5, 7], [5.5, 10], [8, 10]], "gaps": [] },
+            { "id": "pressurizer>pressurizer.safetyValves:primaryRelief.0", "points": [[4, 5], [5.5, 5], [5.5, 1], [7, 1]], "gaps": [] },
+            { "id": "pressurizer-safety-valves-to-tank.0", "points": [[9, 1], [13, 1], [13, 5], [14, 5]], "gaps": [] },
+            { "id": "pressurizer-relief-header-to-tank.0", "points": [[16, 5], [18, 5]], "gaps": [] },
+            { "id": "s1.edge", "points": [[9, 6], [13, 6], [13, 5], [14, 5]], "gaps": [] }
+          ],
+          "crossings": 0,
+          "hash": "3210503c20c3d1e33cade2d9c60ccf412ddcd9d87b6fa2b51e4715237be20ee7"
+        },
+        "nodes": [
+          {
+            "id": "pressurizer",
+            "class": "store",
+            "label": "Pressurizer",
+            "bindings": [
+              { "role": "value", "ref": "pressurizer.pressure", "quantity": "pressure", "unit": "MPa" },
+              { "role": "value", "ref": "pressurizer.level", "word": "LVL", "quantity": "level", "unit": "%" },
+              { "role": "level", "ref": "pressurizer.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" },
+              { "role": "program", "ref": "pressurizer.level-program", "quantity": "level", "unit": "%" }
+            ],
+            "shortLabel": "PZR",
+            "element": "pressurizer"
+          },
+          {
+            "id": "pressurizerReliefTank",
+            "class": "store",
+            "label": "Pressurizer Relief Tank",
+            "bindings": [
+              { "role": "value", "ref": "pressurizer-relief-tank.pressure", "quantity": "pressure", "unit": "MPa" },
+              { "role": "value", "ref": "pressurizer-relief-tank.level", "word": "LVL", "quantity": "level", "unit": "%" },
+              { "role": "level", "ref": "pressurizer-relief-tank.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+            ],
+            "shortLabel": "PRT",
+            "element": "pressurizer-relief-tank"
+          },
+          {
+            "id": "pressurizerReliefHeader",
+            "class": "junction",
+            "label": "Pressurizer Relief Header",
+            "bindings": [],
+            "shortLabel": "Relief header",
+            "element": "pressurizer-relief-header"
+          },
+          {
+            "id": "pressurizer.safetyValves",
+            "class": "switch",
+            "label": "Safety valves",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "pressurizer.safety-valves-lift",
+                "quantity": "state",
+                "unit": "",
+                "states": [
+                  { "value": "on", "label": "OPEN", "active": true },
+                  { "value": "off", "label": "SHUT" },
+                  { "value": "between", "label": "part open", "active": true }
+                ],
+                "turns": { "off to": 0.05, "on from": 0.95 }
+              },
+              { "role": "flow", "ref": "pressurizer.safety-valve-flow", "quantity": "flow", "unit": "kg/s" },
+              { "role": "position", "ref": "pressurizer.safety-valves-lift", "quantity": "fraction", "unit": "1" }
+            ],
+            "shortLabel": "Safety valves",
+            "element": "pressurizer"
+          },
+          {
+            "id": "s0",
+            "class": "stop",
+            "label": "to PORV block",
+            "bindings": [],
+            "stop": {
+              "direction": "out",
+              "lines": ["to PORV block"],
+              "far": [{ "id": "pressurizer.blockValve", "label": "PORV block", "element": "pressurizer", "bindings": [] }]
+            }
+          },
+          {
+            "id": "s1",
+            "class": "stop",
+            "label": "from PORV",
+            "bindings": [],
+            "stop": {
+              "direction": "in",
+              "lines": ["from PORV"],
+              "far": [{ "id": "pressurizer.reliefValve", "label": "PORV", "element": "pressurizer", "bindings": [] }]
+            }
+          }
+        ],
+        "edges": [
+          { "id": "pressurizer-safety-valves-to-tank", "mediumKind": "steam", "bindings": [], "auxiliary": true },
+          { "id": "pressurizer-relief-header-to-tank", "mediumKind": "steam", "bindings": [], "auxiliary": true },
+          { "id": "pressurizer>pressurizer.safetyValves:primaryRelief", "mediumKind": "steam", "bindings": [], "auxiliary": true },
+          { "id": "s0.edge", "mediumKind": "steam", "bindings": [], "auxiliary": true },
+          { "id": "s1.edge", "mediumKind": "steam", "bindings": [], "auxiliary": true }
+        ]
+      }
+    },
+    "values": {
+      "means": "The values it writes, written by the same tool.",
+      "is": { "list": [
+        {
+          "label": "Pressurizer code safety valves open",
+          "quantity": "state",
+          "unit": "",
+          "ref": "pressurizer.safety-valves-open",
+          "turns": {},
+          "states": [{ "value": "on", "label": "Safety valves open", "active": true }, { "value": "off", "label": "Safety valves shut" }]
+        },
+        { "label": "Pressurizer code safety valve lift", "quantity": "fraction", "unit": "1", "ref": "pressurizer.safety-valves-lift", "traced": true },
+        {
+          "label": "State · Safety valves",
+          "quantity": "state",
+          "unit": "",
+          "ref": "pressurizer.safety-valves-lift",
+          "turns": { "off to": 0.05, "on from": 0.95 },
+          "states": [
+            { "value": "on", "label": "OPEN", "active": true },
+            { "value": "off", "label": "SHUT" },
+            { "value": "between", "label": "part open", "active": true }
+          ]
+        },
+        {
+          "label": "Pressurizer pressure",
+          "quantity": "pressure",
+          "unit": "MPa",
+          "ref": "pressurizer.pressure",
+          "traced": true,
+          "limits": [
+            { "at": 3.0315968495964, "says": "control low" },
+            { "at": 12.7, "says": "trip low" },
+            { "at": 13.8, "says": "trip low" },
+            { "at": 14.8, "says": "alarm low" },
+            { "at": 15.35, "says": "control low" },
+            { "at": 15.65, "says": "control high" },
+            { "at": 15.85, "says": "control low" },
+            { "at": 16, "says": "alarm high" },
+            { "at": 16.18, "says": "control high" },
+            { "at": 16.55, "says": "trip high" }
+          ]
+        },
+        {
+          "label": "Pressurizer PORV acoustic flow monitor",
+          "quantity": "state",
+          "unit": "",
+          "ref": "pressurizer.relief-valve-flowing",
+          "turns": {},
+          "states": [{ "value": "on", "label": "PORV flow", "active": true }, { "value": "off", "label": "PORV no flow" }]
+        },
+        {
+          "label": "Pressurizer level deviation from program",
+          "quantity": "level",
+          "unit": "%",
+          "ref": "pressurizer.level-deviation",
+          "limits": [{ "at": -5, "says": "alarm low" }]
+        },
+        {
+          "label": "Pressurizer level",
+          "quantity": "level",
+          "unit": "%",
+          "ref": "pressurizer.level",
+          "limits": [{ "at": 17, "says": "alarm low" }, { "at": 17, "says": "control low" }, { "at": 75, "says": "alarm high" }]
+        }
+      ] }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Safety valves" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}

@@ -1,0 +1,812 @@
+{
+  "form": "definition/1",
+  "name": "displays/plant/diesel-generator-a",
+  "of": "tools/display",
+  "means": "Emergency Diesel Generator A: what is read of it, and what it is joined to.",
+  "properties": {
+    "drawing": {
+      "means": "The drawing, written by the tool views/display/tools/write-displays.ts.",
+      "is": {
+        "rows": 30,
+        "layout": {
+          "family": "flow",
+          "unit": "grid",
+          "width": 62,
+          "height": 29,
+          "nodes": [
+            {
+              "id": "safetyBusA",
+              "x": 0.5,
+              "y": 16.875,
+              "width": 55,
+              "height": 0.25,
+              "ports": { "inlet": { "x": 28, "y": 17, "face": "bottom" }, "outlet": { "x": 28, "y": 17, "face": "top" } },
+              "text": { "x": 55.75, "y": 16, "width": 2.7083333333333335, "height": 2, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "vitalBatteryA",
+              "x": 2,
+              "y": 11,
+              "width": 2,
+              "height": 2,
+              "ports": { "chargerPower": { "x": 2, "y": 12, "face": "left" }, "outlet": { "x": 3, "y": 11, "face": "top" } },
+              "text": { "x": 1.4375, "y": 13, "width": 3.125, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+            },
+            {
+              "id": "componentCoolingWaterPumpA",
+              "x": 11,
+              "y": 1,
+              "width": 2,
+              "height": 2,
+              "ports": { "power": { "x": 11, "y": 2, "face": "left" } },
+              "text": { "x": 10.416666666666666, "y": 3, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "bottom" }
+            },
+            {
+              "id": "chargingPump",
+              "x": 6,
+              "y": 11,
+              "width": 2,
+              "height": 2,
+              "ports": { "power": { "x": 6, "y": 12, "face": "left" } },
+              "text": { "x": 5.416666666666667, "y": 13, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "bottom" }
+            },
+            {
+              "id": "containmentSprayPumpA",
+              "x": 16,
+              "y": 11,
+              "width": 2,
+              "height": 2,
+              "ports": { "power": { "x": 16, "y": 12, "face": "left" } },
+              "text": { "x": 15.416666666666666, "y": 13, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "bottom" }
+            },
+            {
+              "id": "safetyInjectionPumpA",
+              "x": 26,
+              "y": 11,
+              "width": 2,
+              "height": 2,
+              "ports": { "power": { "x": 26, "y": 12, "face": "left" } },
+              "text": { "x": 25.416666666666668, "y": 13, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "bottom" }
+            },
+            {
+              "id": "auxFeedwaterPumpMotor",
+              "x": 40,
+              "y": 11,
+              "width": 2,
+              "height": 2,
+              "ports": { "power": { "x": 40, "y": 12, "face": "left" } },
+              "text": { "x": 39.416666666666664, "y": 13, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "bottom" }
+            },
+            {
+              "id": "rhrPumpA",
+              "x": 44,
+              "y": 11,
+              "width": 2,
+              "height": 2,
+              "ports": { "power": { "x": 44, "y": 12, "face": "left" } },
+              "text": { "x": 43.416666666666664, "y": 13, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "bottom" }
+            },
+            {
+              "id": "serviceWaterPumpA",
+              "x": 21,
+              "y": 1,
+              "width": 2,
+              "height": 2,
+              "ports": { "power": { "x": 21, "y": 2, "face": "left" } },
+              "text": { "x": 20.416666666666668, "y": 3, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "bottom" }
+            },
+            {
+              "id": "dieselGeneratorA",
+              "x": 28,
+              "y": 24,
+              "width": 2,
+              "height": 2,
+              "ports": { "outlet": { "x": 29, "y": 24, "face": "top" } },
+              "text": { "x": 27.416666666666668, "y": 26, "width": 3.1666666666666665, "height": 2.6666666666666665, "lines": 4, "side": "bottom" }
+            },
+            {
+              "id": "componentCoolingWaterPumpBreakerA",
+              "x": 11,
+              "y": 11,
+              "width": 2,
+              "height": 2,
+              "ports": { "inlet": { "x": 11, "y": 12, "face": "left" }, "outlet": { "x": 12, "y": 11, "face": "top" } },
+              "text": { "x": 10.020833333333334, "y": 13, "width": 3.9583333333333335, "height": 2, "lines": 3, "side": "bottom" }
+            },
+            {
+              "id": "dieselBreakerA",
+              "x": 28,
+              "y": 19,
+              "width": 2,
+              "height": 2,
+              "ports": { "inlet": { "x": 28, "y": 20, "face": "left" }, "outlet": { "x": 29, "y": 19, "face": "top" } },
+              "text": { "x": 27.020833333333332, "y": 21, "width": 3.9583333333333335, "height": 2, "lines": 3, "side": "bottom" }
+            },
+            {
+              "id": "pressurizerBackupHeaterBreakerA",
+              "x": 31,
+              "y": 11,
+              "width": 2,
+              "height": 2,
+              "ports": { "inlet": { "x": 31, "y": 12, "face": "left" }, "outlet": { "x": 32, "y": 11, "face": "top" } },
+              "text": { "x": 30.020833333333332, "y": 13, "width": 3.9583333333333335, "height": 2, "lines": 3, "side": "bottom" }
+            },
+            {
+              "id": "serviceWaterPumpBreakerA",
+              "x": 21,
+              "y": 11,
+              "width": 2,
+              "height": 2,
+              "ports": { "inlet": { "x": 21, "y": 12, "face": "left" }, "outlet": { "x": 22, "y": 11, "face": "top" } },
+              "text": { "x": 20.020833333333332, "y": 13, "width": 3.9583333333333335, "height": 2, "lines": 3, "side": "bottom" }
+            },
+            {
+              "id": "containmentFanCoolersA",
+              "x": 48,
+              "y": 11,
+              "width": 2,
+              "height": 2,
+              "ports": { "power": { "x": 48, "y": 12, "face": "left" } },
+              "text": { "x": 48.208333333333336, "y": 13, "width": 1.5833333333333333, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+            },
+            {
+              "id": "loadCentresA",
+              "x": 52,
+              "y": 11,
+              "width": 2,
+              "height": 2,
+              "ports": { "power": { "x": 52, "y": 12, "face": "left" } },
+              "text": { "x": 52.375, "y": 13, "width": 1.25, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+            },
+            {
+              "id": "pressurizer",
+              "x": 35,
+              "y": 0,
+              "width": 2,
+              "height": 4,
+              "ports": {
+                "backupHeaterPower": { "x": 35, "y": 3, "face": "left" },
+                "blockValvePower": { "x": 35, "y": 2, "face": "left" },
+                "heaterPower": { "x": 35, "y": 1, "face": "left" }
+              },
+              "text": { "x": 33.9375, "y": 4, "width": 4.125, "height": 3.3333333333333335, "lines": 4, "side": "bottom" }
+            },
+            {
+              "id": "rhrShutdownSuctionValveA1",
+              "x": 58,
+              "y": 11,
+              "width": 2,
+              "height": 2,
+              "ports": { "motorPower": { "x": 58, "y": 12, "face": "left" } },
+              "members": ["rhrShutdownSuctionValveA1", "rhrShutdownSuctionValveA2"],
+              "text": { "x": 56.104166666666664, "y": 13, "width": 5.791666666666667, "height": 2, "lines": 3, "side": "bottom" }
+            },
+            {
+              "id": "s1",
+              "x": 33,
+              "y": 19,
+              "width": 2,
+              "height": 1,
+              "ports": { "end": { "x": 34, "y": 19, "face": "top" } },
+              "text": { "x": 32.25, "y": 20, "width": 3.5, "height": 2, "lines": 3, "side": "bottom" }
+            },
+            {
+              "id": "s2",
+              "x": 2,
+              "y": 1,
+              "width": 2,
+              "height": 1,
+              "ports": { "end": { "x": 3, "y": 2, "face": "bottom" } },
+              "text": { "x": 4, "y": 0.5, "width": 2.7916666666666665, "height": 2, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "s0",
+              "x": 35,
+              "y": 11,
+              "width": 2,
+              "height": 1,
+              "ports": { "end": { "x": 36, "y": 11, "face": "top" } },
+              "text": { "x": 34.604166666666664, "y": 12, "width": 2.7916666666666665, "height": 2, "lines": 3, "side": "bottom" }
+            }
+          ],
+          "edges": [
+            { "id": "safety-bus-a-to-integrated-charger-a.0", "points": [[1, 17], [1, 12], [2, 12]], "gaps": [] },
+            { "id": "safety-bus-a-to-chargingPump.0", "points": [[5, 17], [5, 12], [6, 12]], "gaps": [] },
+            { "id": "safety-bus-a-to-containmentSprayPumpA.0", "points": [[15, 17], [15, 12], [16, 12]], "gaps": [] },
+            { "id": "safety-bus-a-to-safetyInjectionPumpA.0", "points": [[25, 17], [25, 12], [26, 12]], "gaps": [] },
+            { "id": "safety-bus-a-to-auxFeedwaterPumpMotor.0", "points": [[39, 17], [39, 12], [40, 12]], "gaps": [] },
+            { "id": "safety-bus-a-to-rhrPumpA.0", "points": [[43, 17], [43, 12], [44, 12]], "gaps": [] },
+            { "id": "safety-bus-a-to-ccw-pump-a.0", "points": [[9, 17], [9, 12], [11, 12]], "gaps": [] },
+            { "id": "safety-bus-a-to-pressurizer-backup-heater-breaker-a.0", "points": [[29, 17], [29, 12], [31, 12]], "gaps": [] },
+            { "id": "safety-bus-a-to-sw-pump-a.0", "points": [[19, 17], [19, 12], [21, 12]], "gaps": [] },
+            { "id": "safety-bus-a-to-fan-coolers-a.0", "points": [[47, 17], [47, 12], [48, 12]], "gaps": [] },
+            { "id": "safety-bus-a-to-load-centres-a.0", "points": [[51, 17], [51, 12], [52, 12]], "gaps": [] },
+            { "id": "safety-bus-a-to-pressurizer-porv-block-valve.0", "points": [[38, 17], [38, 8], [32, 8], [32, 2], [35, 2]], "gaps": [] },
+            { "id": "safety-bus-a-to-rhr-shutdown-suction-a1.0", "points": [[55, 17], [55, 12], [58, 12]], "gaps": [] },
+            { "id": "s2.edge", "points": [[3, 11], [3, 2]], "gaps": [] },
+            { "id": "diesel-generator-a-to-breaker-a.0", "points": [[29, 24], [29, 23.5], [26, 23.5], [26, 20], [28, 20]], "gaps": [] },
+            { "id": "ccw-pump-a-feeder-to-motor.0", "points": [[12, 11], [12, 10], [10, 10], [10, 2], [11, 2]], "gaps": [] },
+            { "id": "diesel-breaker-a-to-safety-bus-a.0", "points": [[29, 19], [29, 17]], "gaps": [] },
+            {
+              "id": "pressurizer-backup-heater-breaker-a-to-pressurizer.0",
+              "points": [[32, 11], [32, 9], [33, 9], [33, 3], [35, 3]],
+              "gaps": [[32, 10], [33, 8]]
+            },
+            { "id": "sw-pump-a-feeder-to-motor.0", "points": [[22, 11], [22, 10], [20, 10], [20, 2], [21, 2]], "gaps": [] },
+            { "id": "s1.edge", "points": [[34, 19], [34, 17]], "gaps": [] },
+            { "id": "s0.edge", "points": [[36, 11], [36, 10], [31, 10], [31, 1], [35, 1]], "gaps": [] }
+          ],
+          "crossings": 2,
+          "hash": "d71f409ed7827a92dc5c7acb93f575f727447f6c2eac79802fc240eb73dd2cf5"
+        },
+        "nodes": [
+          {
+            "id": "pressurizer",
+            "class": "store",
+            "label": "Pressurizer",
+            "bindings": [
+              { "role": "value", "ref": "pressurizer.pressure", "quantity": "pressure", "unit": "MPa" },
+              { "role": "value", "ref": "pressurizer.level", "word": "LVL", "quantity": "level", "unit": "%" },
+              { "role": "level", "ref": "pressurizer.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" },
+              { "role": "program", "ref": "pressurizer.level-program", "quantity": "level", "unit": "%" }
+            ],
+            "shortLabel": "PZR",
+            "element": "pressurizer"
+          },
+          {
+            "id": "auxFeedwaterPumpMotor",
+            "class": "mover",
+            "label": "Motor-Driven Auxiliary Feedwater Pump",
+            "bindings": [
+              {
+                "role": "running",
+                "ref": "aux-feedwater-pump-motor.running",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+                "turns": {},
+                "ordered": { "ref": "aux-feedwater-pump-motor.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              }
+            ],
+            "shortLabel": "MD AFW A",
+            "element": "aux-feedwater-pump-motor"
+          },
+          {
+            "id": "chargingPump",
+            "class": "mover",
+            "label": "Charging Pump",
+            "bindings": [
+              {
+                "role": "running",
+                "ref": "charging-pump.running",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+                "turns": {},
+                "ordered": { "ref": "charging-pump.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              }
+            ],
+            "shortLabel": "CHG A",
+            "element": "charging-pump"
+          },
+          {
+            "id": "safetyInjectionPumpA",
+            "class": "mover",
+            "label": "High-Head Safety Injection Pump A",
+            "bindings": [
+              {
+                "role": "running",
+                "ref": "safety-injection-pump-a.running",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+                "turns": {},
+                "ordered": { "ref": "safety-injection-pump-a.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              }
+            ],
+            "shortLabel": "HHSI A",
+            "element": "safety-injection-pump-a"
+          },
+          {
+            "id": "containmentSprayPumpA",
+            "class": "mover",
+            "label": "Containment Spray Pump A",
+            "bindings": [
+              {
+                "role": "running",
+                "ref": "containment-spray-pump-a.running",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+                "turns": {},
+                "ordered": { "ref": "containment-spray-pump-a.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              }
+            ],
+            "shortLabel": "CS A",
+            "element": "containment-spray-pump-a"
+          },
+          {
+            "id": "rhrShutdownSuctionValveA1",
+            "class": "switch",
+            "label": "RHR A RCS Suction Inner Isolation",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "rhr-shutdown-suction-valve-a1.effective-position",
+                "quantity": "state",
+                "unit": "",
+                "states": [
+                  { "value": "on", "label": "OPEN", "active": true },
+                  { "value": "off", "label": "SHUT" },
+                  { "value": "between", "label": "part open", "active": true }
+                ],
+                "turns": { "off to": 0.05, "on from": 0.95 },
+                "ordered": { "ref": "rhr-shutdown-suction-valve-a1.position", "turns": { "off to": 0.05, "on from": 0.95 }, "within": { "on": 10, "off": 10 } },
+                "commanded": true
+              },
+              { "role": "position", "ref": "rhr-shutdown-suction-valve-a1.effective-position", "quantity": "fraction", "unit": "1" }
+            ],
+            "shortLabel": "RHR A RCS inner",
+            "element": "rhr-shutdown-suction-valve-a1"
+          },
+          {
+            "id": "rhrShutdownSuctionValveA2",
+            "class": "switch",
+            "label": "RHR A RCS Suction Outer Isolation",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "rhr-shutdown-suction-valve-a2.effective-position",
+                "quantity": "state",
+                "unit": "",
+                "states": [
+                  { "value": "on", "label": "OPEN", "active": true },
+                  { "value": "off", "label": "SHUT" },
+                  { "value": "between", "label": "part open", "active": true }
+                ],
+                "turns": { "off to": 0.05, "on from": 0.95 },
+                "ordered": { "ref": "rhr-shutdown-suction-valve-a2.position", "turns": { "off to": 0.05, "on from": 0.95 }, "within": { "on": 10, "off": 10 } },
+                "commanded": true
+              },
+              { "role": "position", "ref": "rhr-shutdown-suction-valve-a2.effective-position", "quantity": "fraction", "unit": "1" }
+            ],
+            "shortLabel": "RHR A RCS outer",
+            "element": "rhr-shutdown-suction-valve-a2"
+          },
+          {
+            "id": "rhrPumpA",
+            "class": "mover",
+            "label": "Residual Heat Removal Pump A",
+            "bindings": [
+              {
+                "role": "running",
+                "ref": "rhr-pump-a.running",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+                "turns": {},
+                "ordered": { "ref": "rhr-pump-a.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              }
+            ],
+            "shortLabel": "RHR A",
+            "element": "rhr-pump-a"
+          },
+          {
+            "id": "safetyBusA",
+            "class": "bus",
+            "label": "Safety Bus A",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "safety-bus-a.energized",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+                "turns": {}
+              },
+              { "role": "value", "ref": "safety-bus-a.voltage-kv", "quantity": "voltage", "unit": "kV" }
+            ],
+            "shortLabel": "Bus A",
+            "element": "safety-bus-a"
+          },
+          {
+            "id": "pressurizerBackupHeaterBreakerA",
+            "class": "switch",
+            "label": "Pressurizer Backup Heater Breaker A",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "pressurizer-backup-heater-breaker-a.closed",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+                "turns": {},
+                "ordered": { "ref": "pressurizer-backup-heater-breaker-a.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              }
+            ],
+            "shortLabel": "PZR HTR BKR A",
+            "element": "pressurizer-backup-heater-breaker-a"
+          },
+          {
+            "id": "dieselGeneratorA",
+            "class": "mover",
+            "label": "Emergency Diesel Generator A",
+            "bindings": [
+              {
+                "role": "running",
+                "ref": "diesel-generator-a.running",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+                "turns": {},
+                "ordered": { "ref": "diesel-generator-a.ordered-start", "turns": {}, "within": { "on": 12.5, "off": 2 } },
+                "commanded": true
+              },
+              { "role": "value", "ref": "diesel-generator-a.output", "quantity": "electric-power", "unit": "kW" }
+            ],
+            "shortLabel": "EDG A",
+            "element": "diesel-generator-a"
+          },
+          {
+            "id": "dieselBreakerA",
+            "class": "switch",
+            "label": "Diesel Breaker A",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "diesel-breaker-a.closed",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+                "turns": {},
+                "ordered": { "ref": "diesel-breaker-a.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              }
+            ],
+            "shortLabel": "EDG BKR A",
+            "element": "diesel-breaker-a"
+          },
+          {
+            "id": "vitalBatteryA",
+            "class": "bus",
+            "label": "Vital DC Supply A — Battery and Charger",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "vital-battery-a.energized",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+                "turns": {}
+              }
+            ],
+            "shortLabel": "DC supply A",
+            "element": "vital-battery-a"
+          },
+          {
+            "id": "loadCentresA",
+            "class": "bus",
+            "label": "Safety Train A Residual Low-Voltage Auxiliaries",
+            "bindings": [{ "role": "conducting", "ref": "load-centres-a.energized", "quantity": "state", "unit": "" }],
+            "shortLabel": "LC A",
+            "element": "load-centres-a"
+          },
+          {
+            "id": "componentCoolingWaterPumpA",
+            "class": "mover",
+            "label": "Component Cooling Water Pump A",
+            "bindings": [
+              {
+                "role": "running",
+                "ref": "component-cooling-water-pump-a.running",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+                "turns": {},
+                "ordered": { "ref": "component-cooling-water-pump-a.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              }
+            ],
+            "shortLabel": "CCW A",
+            "element": "component-cooling-water-pump-a"
+          },
+          {
+            "id": "serviceWaterPumpA",
+            "class": "mover",
+            "label": "Service Water Pump A",
+            "bindings": [
+              {
+                "role": "running",
+                "ref": "service-water-pump-a.running",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+                "turns": {},
+                "ordered": { "ref": "service-water-pump-a.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              }
+            ],
+            "shortLabel": "SW A",
+            "element": "service-water-pump-a"
+          },
+          {
+            "id": "containmentFanCoolersA",
+            "class": "bus",
+            "label": "Containment Fan Coolers A",
+            "bindings": [{ "role": "conducting", "ref": "containment-fan-coolers-a.energized", "quantity": "state", "unit": "" }],
+            "shortLabel": "CFC A",
+            "element": "containment-fan-coolers-a"
+          },
+          {
+            "id": "componentCoolingWaterPumpBreakerA",
+            "class": "switch",
+            "label": "CCW Pump A Feeder Breaker",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "component-cooling-water-pump-breaker-a.closed",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+                "turns": {},
+                "ordered": { "ref": "component-cooling-water-pump-breaker-a.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              }
+            ],
+            "shortLabel": "CCW A feeder",
+            "element": "component-cooling-water-pump-breaker-a"
+          },
+          {
+            "id": "serviceWaterPumpBreakerA",
+            "class": "switch",
+            "label": "SW Pump A Feeder Breaker",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "service-water-pump-breaker-a.closed",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+                "turns": {},
+                "ordered": { "ref": "service-water-pump-breaker-a.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              }
+            ],
+            "shortLabel": "SW A feeder",
+            "element": "service-water-pump-breaker-a"
+          },
+          {
+            "id": "s0",
+            "class": "stop",
+            "label": "from Unit Bus A",
+            "bindings": [],
+            "stop": {
+              "direction": "in",
+              "lines": ["from", "Unit Bus A"],
+              "far": [
+                {
+                  "id": "unitBusA",
+                  "label": "Unit Bus A",
+                  "element": "unit-bus-a",
+                  "bindings": [
+                    {
+                      "role": "conducting",
+                      "ref": "unit-bus-a.energized",
+                      "quantity": "state",
+                      "unit": "",
+                      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+                      "turns": {}
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "s1",
+            "class": "stop",
+            "label": "from Offsite BKR A",
+            "bindings": [],
+            "stop": {
+              "direction": "in",
+              "lines": ["from", "Offsite BKR A"],
+              "far": [
+                {
+                  "id": "offsiteBreakerA",
+                  "label": "Offsite BKR A",
+                  "element": "offsite-breaker-a",
+                  "bindings": [
+                    {
+                      "role": "conducting",
+                      "ref": "offsite-breaker-a.closed",
+                      "quantity": "state",
+                      "unit": "",
+                      "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+                      "turns": {},
+                      "ordered": { "ref": "offsite-breaker-a.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+                      "commanded": true
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "s2",
+            "class": "stop",
+            "label": "to Inverter A",
+            "bindings": [],
+            "stop": {
+              "direction": "out",
+              "lines": ["to", "Inverter A"],
+              "far": [
+                {
+                  "id": "dcInverterA",
+                  "label": "Inverter A",
+                  "element": "dc-inverter-a",
+                  "bindings": [
+                    {
+                      "role": "conducting",
+                      "ref": "dc-inverter-a.energized",
+                      "quantity": "state",
+                      "unit": "",
+                      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+                      "turns": {}
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "safety-bus-a-to-rhr-shutdown-suction-a1",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "safety-bus-a.energized", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          {
+            "id": "safety-bus-a-to-rhr-shutdown-suction-a2",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "safety-bus-a.energized", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          {
+            "id": "safety-bus-a-to-integrated-charger-a",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "safety-bus-a.energized", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          {
+            "id": "diesel-generator-a-to-breaker-a",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "diesel-generator-a.running", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          {
+            "id": "diesel-breaker-a-to-safety-bus-a",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "diesel-breaker-a.ordered-closed", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          {
+            "id": "safety-bus-a-to-auxFeedwaterPumpMotor",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "safety-bus-a.energized", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          {
+            "id": "safety-bus-a-to-chargingPump",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "safety-bus-a.energized", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          {
+            "id": "safety-bus-a-to-safetyInjectionPumpA",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "safety-bus-a.energized", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          {
+            "id": "safety-bus-a-to-containmentSprayPumpA",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "safety-bus-a.energized", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          {
+            "id": "safety-bus-a-to-rhrPumpA",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "safety-bus-a.energized", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          {
+            "id": "safety-bus-a-to-pressurizer-porv-block-valve",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "safety-bus-a.energized", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          {
+            "id": "safety-bus-a-to-pressurizer-backup-heater-breaker-a",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "safety-bus-a.energized", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          {
+            "id": "pressurizer-backup-heater-breaker-a-to-pressurizer",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "pressurizer-backup-heater-breaker-a.energized", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          {
+            "id": "safety-bus-a-to-load-centres-a",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "safety-bus-a.energized", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          {
+            "id": "safety-bus-a-to-ccw-pump-a",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "safety-bus-a.energized", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          {
+            "id": "safety-bus-a-to-sw-pump-a",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "safety-bus-a.energized", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          {
+            "id": "safety-bus-a-to-fan-coolers-a",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "safety-bus-a.energized", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          {
+            "id": "ccw-pump-a-feeder-to-motor",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "component-cooling-water-pump-breaker-a.energized", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          {
+            "id": "sw-pump-a-feeder-to-motor",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "service-water-pump-breaker-a.energized", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          { "id": "s0.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+          { "id": "s1.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+          { "id": "s2.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true }
+        ]
+      }
+    },
+    "values": {
+      "means": "The values it writes, written by the same tool.",
+      "is": { "list": [
+        { "label": "Diesel generator load · EDG A", "quantity": "electric-power", "unit": "kW", "ref": "diesel-generator-a.output", "traced": true },
+        { "label": "Diesel running · EDG A", "quantity": "state", "unit": "", "ref": "diesel-generator-a.running", "turns": {}, "traced": true },
+        { "label": "Diesel generator voltage · EDG A", "quantity": "voltage", "unit": "kV", "ref": "diesel-generator-a.terminal-voltage", "traced": true },
+        { "label": "Diesel generator frequency · EDG A", "quantity": "frequency", "unit": "Hz", "ref": "diesel-generator-a.frequency", "traced": true },
+        {
+          "label": "State · EDG A",
+          "quantity": "state",
+          "unit": "",
+          "ref": "diesel-generator-a.running",
+          "turns": {},
+          "ordered": { "ref": "diesel-generator-a.ordered-start", "turns": {}, "within": { "on": 12.5, "off": 2 } },
+          "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }]
+        }
+      ] }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Emergency Diesel Generator A" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}

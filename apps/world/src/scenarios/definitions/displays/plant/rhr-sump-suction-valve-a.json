@@ -1,0 +1,298 @@
+{
+  "form": "definition/1",
+  "name": "displays/plant/rhr-sump-suction-valve-a",
+  "of": "tools/display",
+  "means": "RHR A Sump Suction Isolation Valve: what is read of it, and what it is joined to.",
+  "properties": {
+    "drawing": {
+      "means": "The drawing, written by the tool views/display/tools/write-displays.ts.",
+      "is": {
+        "rows": 19,
+        "layout": {
+          "family": "flow",
+          "unit": "grid",
+          "width": 25,
+          "height": 18,
+          "nodes": [
+            {
+              "id": "rhrSuctionHeaderA",
+              "x": 0.5,
+              "y": 8.875,
+              "width": 8,
+              "height": 0.25,
+              "ports": {
+                "inletA": { "x": 4.5, "y": 9, "face": "bottom" },
+                "inletB": { "x": 4.5, "y": 9, "face": "bottom" },
+                "outletA": { "x": 4.5, "y": 9, "face": "top" }
+              },
+              "text": { "x": 8.75, "y": 8.333333333333334, "width": 3.6666666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+            },
+            {
+              "id": "rhrPumpA",
+              "x": 7,
+              "y": 5,
+              "width": 2,
+              "height": 2,
+              "ports": { "inlet": { "x": 8, "y": 7, "face": "bottom" }, "outlet": { "x": 8, "y": 5, "face": "top" } },
+              "text": { "x": 9, "y": 5, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "containment",
+              "x": 9,
+              "y": 14,
+              "width": 2,
+              "height": 4,
+              "ports": { "sumpOut": { "x": 10, "y": 14, "face": "top" } },
+              "text": { "x": 11, "y": 14.333333333333334, "width": 4.125, "height": 3.3333333333333335, "lines": 4, "side": "right" }
+            },
+            {
+              "id": "rhrHeatExchangerA",
+              "x": 7,
+              "y": 2,
+              "width": 2,
+              "height": 2,
+              "ports": { "hotIn": { "x": 8, "y": 4, "face": "bottom" }, "hotOut": { "x": 8, "y": 2, "face": "top" } },
+              "text": { "x": 9, "y": 1.8333333333333333, "width": 3.5, "height": 2.3333333333333335, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "rhrSumpSuctionValveA",
+              "x": 0,
+              "y": 11,
+              "width": 2,
+              "height": 2,
+              "ports": { "inlet": { "x": 1, "y": 13, "face": "bottom" }, "outlet": { "x": 1, "y": 11, "face": "top" } },
+              "text": { "x": 2, "y": 11, "width": 4.041666666666667, "height": 2, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "s0",
+              "x": 7,
+              "y": 11,
+              "width": 2,
+              "height": 1,
+              "ports": { "end": { "x": 8, "y": 11, "face": "top" } },
+              "text": { "x": 9, "y": 11.166666666666666, "width": 7.791666666666667, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+            },
+            {
+              "id": "s1",
+              "x": 18,
+              "y": 11,
+              "width": 2,
+              "height": 1,
+              "ports": { "end": { "x": 19, "y": 12, "face": "bottom" } },
+              "text": { "x": 20, "y": 11.166666666666666, "width": 4.708333333333333, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+            },
+            {
+              "id": "s2",
+              "x": 7,
+              "y": 0,
+              "width": 2,
+              "height": 1,
+              "ports": { "end": { "x": 8, "y": 1, "face": "bottom" } },
+              "text": { "x": 9, "y": 0.16666666666666666, "width": 4.916666666666667, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+            }
+          ],
+          "edges": [
+            { "id": "rhr-suction-header-a-to-pump.0", "points": [[8, 9], [8, 7]], "gaps": [] },
+            { "id": "rhr-pump-a-to-heat-exchanger.0", "points": [[8, 5], [8, 4]], "gaps": [] },
+            { "id": "containment-sump-to-rhr-sump-suction-valve-a.0", "points": [[10, 14], [10, 13.5], [1, 13.5], [1, 13]], "gaps": [] },
+            { "id": "s1.edge", "points": [[10, 14], [10, 13.5], [19, 13.5], [19, 12]], "gaps": [] },
+            { "id": "s2.edge", "points": [[8, 2], [8, 1]], "gaps": [] },
+            { "id": "rhr-sump-suction-valve-a-to-suction-header.0", "points": [[1, 11], [1, 9]], "gaps": [] },
+            { "id": "s0.edge", "points": [[8, 11], [8, 9]], "gaps": [] }
+          ],
+          "crossings": 0,
+          "hash": "d7f7e4965c95cf02341c0d569cb41e8a8c3e86e9676c612d1d7dea1f2d15a14d"
+        },
+        "nodes": [
+          {
+            "id": "rhrPumpA",
+            "class": "mover",
+            "label": "Residual Heat Removal Pump A",
+            "bindings": [
+              {
+                "role": "running",
+                "ref": "rhr-pump-a.running",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+                "turns": {},
+                "ordered": { "ref": "rhr-pump-a.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              }
+            ],
+            "shortLabel": "RHR A",
+            "element": "rhr-pump-a"
+          },
+          {
+            "id": "rhrSumpSuctionValveA",
+            "class": "switch",
+            "label": "RHR A Sump Suction Isolation Valve",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "rhr-sump-suction-valve-a.effective-position",
+                "quantity": "state",
+                "unit": "",
+                "states": [
+                  { "value": "on", "label": "OPEN", "active": true },
+                  { "value": "off", "label": "SHUT" },
+                  { "value": "between", "label": "part open", "active": true }
+                ],
+                "turns": { "off to": 0.05, "on from": 0.95 },
+                "ordered": { "ref": "rhr-sump-suction-valve-a.position", "turns": { "off to": 0.05, "on from": 0.95 }, "within": { "on": 10, "off": 10 } },
+                "commanded": true
+              },
+              { "role": "position", "ref": "rhr-sump-suction-valve-a.effective-position", "quantity": "fraction", "unit": "1" }
+            ],
+            "shortLabel": "RHR A sump iso",
+            "element": "rhr-sump-suction-valve-a"
+          },
+          {
+            "id": "rhrSuctionHeaderA",
+            "class": "junction",
+            "label": "RHR A Suction Header",
+            "bindings": [{ "role": "flow", "ref": "rhr-suction-header-a.outlet-flow", "quantity": "flow", "unit": "kg/s" }],
+            "shortLabel": "RHR A suction",
+            "element": "rhr-suction-header-a"
+          },
+          {
+            "id": "containment",
+            "class": "store",
+            "label": "Containment",
+            "bindings": [
+              { "role": "value", "ref": "containment.pressure", "quantity": "pressure", "unit": "MPa" },
+              { "role": "value", "ref": "containment.sump-level", "word": "LVL", "quantity": "level", "unit": "%" },
+              { "role": "level", "ref": "containment.sump-level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+            ],
+            "shortLabel": "CTMT",
+            "element": "containment"
+          },
+          {
+            "id": "rhrHeatExchangerA",
+            "class": "transfer",
+            "label": "RHR Heat Exchanger A",
+            "bindings": [
+              { "role": "value", "ref": "rhr-heat-exchanger-a.heat-transfer", "quantity": "thermal-power", "unit": "MW" },
+              { "role": "value", "ref": "rhr-heat-exchanger-a.hot-outlet-temperature", "quantity": "temperature", "unit": "degC" },
+              { "role": "value", "ref": "rhr-heat-exchanger-a.cold-outlet-temperature", "quantity": "temperature", "unit": "degC" }
+            ],
+            "shortLabel": "RHR-HX A",
+            "element": "rhr-heat-exchanger-a"
+          },
+          {
+            "id": "s0",
+            "class": "stop",
+            "label": "from RHR A RCS outer +1 more",
+            "bindings": [],
+            "stop": {
+              "direction": "in",
+              "lines": ["from RHR A RCS outer +1 more"],
+              "far": [
+                { "id": "rhrShutdownSuctionValveA2", "label": "RHR A RCS outer", "element": "rhr-shutdown-suction-valve-a2", "bindings": [] },
+                { "id": "rhrRwstSuctionValveA", "label": "RHR A RWST iso", "element": "rhr-rwst-suction-valve-a", "bindings": [] }
+              ]
+            }
+          },
+          {
+            "id": "s1",
+            "class": "stop",
+            "label": "to RHR B sump iso",
+            "bindings": [],
+            "stop": {
+              "direction": "out",
+              "lines": ["to RHR B sump iso"],
+              "far": [{ "id": "rhrSumpSuctionValveB", "label": "RHR B sump iso", "element": "rhr-sump-suction-valve-b", "bindings": [] }]
+            }
+          },
+          {
+            "id": "s2",
+            "class": "stop",
+            "label": "to RHR A discharge",
+            "bindings": [],
+            "stop": {
+              "direction": "out",
+              "lines": ["to RHR A discharge"],
+              "far": [{ "id": "rhrDischargeHeaderA", "label": "RHR A discharge", "element": "rhr-discharge-header-a", "bindings": [] }]
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "rhr-pump-a-to-heat-exchanger",
+            "mediumKind": "fluid",
+            "bindings": [{ "role": "flow", "ref": "rhr-pump-a.flow", "quantity": "flow", "unit": "kg/s" }],
+            "auxiliary": true
+          },
+          {
+            "id": "containment-sump-to-rhr-sump-suction-valve-a",
+            "mediumKind": "fluid",
+            "bindings": [{ "role": "flow", "ref": "rhr-sump-suction-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
+            "auxiliary": true
+          },
+          {
+            "id": "rhr-sump-suction-valve-a-to-suction-header",
+            "mediumKind": "fluid",
+            "bindings": [{ "role": "flow", "ref": "rhr-sump-suction-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
+            "auxiliary": true
+          },
+          {
+            "id": "rhr-suction-header-a-to-pump",
+            "mediumKind": "fluid",
+            "bindings": [{ "role": "flow", "ref": "rhr-suction-header-a.inlet-flow", "quantity": "flow", "unit": "kg/s" }],
+            "auxiliary": true
+          },
+          {
+            "id": "s0.edge",
+            "mediumKind": "fluid",
+            "bindings": [
+              { "role": "flow", "ref": "rhr-shutdown-suction-valve-a2.inlet-flow", "quantity": "flow", "unit": "kg/s" },
+              { "role": "flow", "ref": "rhr-rwst-suction-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }
+            ],
+            "auxiliary": true
+          },
+          {
+            "id": "s1.edge",
+            "mediumKind": "fluid",
+            "bindings": [{ "role": "flow", "ref": "rhr-sump-suction-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
+            "auxiliary": true
+          },
+          {
+            "id": "s2.edge",
+            "mediumKind": "fluid",
+            "bindings": [{ "role": "flow", "ref": "rhr-heat-exchanger-a.hot-side-flow", "quantity": "flow", "unit": "kg/s" }],
+            "auxiliary": true
+          }
+        ]
+      }
+    },
+    "values": {
+      "means": "The values it writes, written by the same tool.",
+      "is": { "list": [
+        {
+          "label": "Process valve effective position · RHR A sump iso",
+          "quantity": "fraction",
+          "unit": "1",
+          "ref": "rhr-sump-suction-valve-a.effective-position",
+          "traced": true
+        },
+        {
+          "label": "State · RHR A sump iso",
+          "quantity": "state",
+          "unit": "",
+          "ref": "rhr-sump-suction-valve-a.effective-position",
+          "turns": { "off to": 0.05, "on from": 0.95 },
+          "ordered": { "ref": "rhr-sump-suction-valve-a.position", "turns": { "off to": 0.05, "on from": 0.95 }, "within": { "on": 10, "off": 10 } },
+          "states": [
+            { "value": "on", "label": "OPEN", "active": true },
+            { "value": "off", "label": "SHUT" },
+            { "value": "between", "label": "part open", "active": true }
+          ]
+        }
+      ] }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "RHR A Sump Suction Isolation Valve" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}

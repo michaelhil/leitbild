@@ -1,0 +1,470 @@
+{
+  "form": "definition/1",
+  "name": "displays/plant/service-water-pump-breaker-a",
+  "of": "tools/display",
+  "means": "SW Pump A Feeder Breaker: what is read of it, and what it is joined to.",
+  "properties": {
+    "drawing": {
+      "means": "The drawing, written by the tool views/display/tools/write-displays.ts.",
+      "is": {
+        "rows": 22,
+        "layout": {
+          "family": "flow",
+          "unit": "grid",
+          "width": 26,
+          "height": 21,
+          "nodes": [
+            {
+              "id": "safetyBusA",
+              "x": 8.5,
+              "y": 6.875,
+              "width": 9,
+              "height": 0.25,
+              "ports": { "inlet": { "x": 13, "y": 7, "face": "bottom" }, "outlet": { "x": 13, "y": 7, "face": "top" } },
+              "text": { "x": 17.75, "y": 6, "width": 2.7083333333333335, "height": 2, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "unitAuxTransformer",
+              "x": 2.5,
+              "y": 15.875,
+              "width": 6,
+              "height": 0.25,
+              "ports": { "primary": { "x": 5.5, "y": 16, "face": "bottom" }, "secondary": { "x": 5.5, "y": 16, "face": "top" } },
+              "text": { "x": 8.75, "y": 15.333333333333334, "width": 1.75, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+            },
+            {
+              "id": "serviceWaterPumpA",
+              "x": 8,
+              "y": 0,
+              "width": 2,
+              "height": 2,
+              "ports": { "power": { "x": 9, "y": 2, "face": "bottom" } },
+              "text": { "x": 10, "y": 0, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "dieselGeneratorA",
+              "x": 13,
+              "y": 18,
+              "width": 2,
+              "height": 2,
+              "ports": { "outlet": { "x": 14, "y": 18, "face": "top" } },
+              "text": { "x": 15, "y": 17.666666666666668, "width": 3.1666666666666665, "height": 2.6666666666666665, "lines": 4, "side": "right" }
+            },
+            {
+              "id": "offsiteBreakerA",
+              "x": 10,
+              "y": 9,
+              "width": 2,
+              "height": 2,
+              "ports": { "inlet": { "x": 11, "y": 11, "face": "bottom" }, "outlet": { "x": 11, "y": 9, "face": "top" } },
+              "text": { "x": 12, "y": 9, "width": 3.9583333333333335, "height": 2, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "dieselBreakerA",
+              "x": 15,
+              "y": 12,
+              "width": 2,
+              "height": 2,
+              "ports": { "inlet": { "x": 16, "y": 14, "face": "bottom" }, "outlet": { "x": 16, "y": 12, "face": "top" } },
+              "text": { "x": 17, "y": 12, "width": 3.9583333333333335, "height": 2, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "serviceWaterPumpBreakerA",
+              "x": 8,
+              "y": 3,
+              "width": 2,
+              "height": 2,
+              "ports": { "inlet": { "x": 9, "y": 5, "face": "bottom" }, "outlet": { "x": 9, "y": 3, "face": "top" } },
+              "text": { "x": 10, "y": 3, "width": 3.9583333333333335, "height": 2, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "offsiteGrid",
+              "x": 2,
+              "y": 18,
+              "width": 2,
+              "height": 2,
+              "ports": { "outlet": { "x": 3, "y": 18, "face": "top" } },
+              "text": { "x": 4, "y": 18.333333333333332, "width": 1.75, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+            },
+            {
+              "id": "turbine",
+              "x": 7,
+              "y": 18,
+              "width": 2,
+              "height": 2,
+              "ports": { "generatorOutput": { "x": 8, "y": 18, "face": "top" } },
+              "text": { "x": 9, "y": 18, "width": 3.125, "height": 2, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "s1",
+              "x": 15,
+              "y": 3,
+              "width": 2,
+              "height": 1,
+              "ports": { "end": { "x": 16, "y": 4, "face": "bottom" } },
+              "text": { "x": 17, "y": 3.1666666666666665, "width": 8.291666666666666, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+            },
+            {
+              "id": "s0",
+              "x": 0,
+              "y": 9,
+              "width": 2,
+              "height": 1,
+              "ports": { "end": { "x": 1, "y": 10, "face": "bottom" } },
+              "text": { "x": 2, "y": 8.833333333333334, "width": 7.333333333333333, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+            }
+          ],
+          "edges": [
+            { "id": "safety-bus-a-to-sw-pump-a.0", "points": [[9, 7], [9, 5]], "gaps": [] },
+            { "id": "s1.edge", "points": [[16, 7], [16, 4]], "gaps": [] },
+            { "id": "unit-aux-transformer-to-offsite-breaker-a.0", "points": [[8, 16], [8, 11.5], [11, 11.5], [11, 11]], "gaps": [] },
+            { "id": "s0.edge", "points": [[3, 16], [3, 11.5], [1, 11.5], [1, 10]], "gaps": [] },
+            { "id": "diesel-generator-a-to-breaker-a.0", "points": [[14, 18], [14, 15], [16, 15], [16, 14]], "gaps": [] },
+            { "id": "offsite-breaker-a-to-safety-bus-a.0", "points": [[11, 9], [11, 7]], "gaps": [] },
+            { "id": "diesel-breaker-a-to-safety-bus-a.0", "points": [[16, 12], [16, 11.5], [17, 11.5], [17, 7]], "gaps": [] },
+            { "id": "sw-pump-a-feeder-to-motor.0", "points": [[9, 3], [9, 2]], "gaps": [] },
+            { "id": "offsite-grid-to-unit-aux-transformer.0", "points": [[3, 18], [3, 16]], "gaps": [] },
+            { "id": "turbine-generator-to-unit-aux-transformer.0", "points": [[8, 18], [8, 16]], "gaps": [] }
+          ],
+          "crossings": 0,
+          "hash": "244aa808aa2f0be96f1ef116e7829e758d48ebdc70bb2637fa246087c1878fcd"
+        },
+        "nodes": [
+          {
+            "id": "turbine",
+            "class": "sink",
+            "label": "Turbine Generator",
+            "bindings": [
+              {
+                "role": "running",
+                "ref": "turbine.output-breaker-closed",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "ON LINE", "active": true }, { "value": "off", "label": "OFF LINE" }],
+                "turns": {}
+              },
+              { "role": "value", "ref": "turbine.electric", "quantity": "electric-power", "unit": "MW" }
+            ],
+            "shortLabel": "Turbine",
+            "element": "turbine"
+          },
+          {
+            "id": "offsiteGrid",
+            "class": "bus",
+            "label": "420 kV Grid Interface",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "offsite-grid.energized",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+                "turns": {}
+              }
+            ],
+            "shortLabel": "Grid",
+            "element": "offsite-grid"
+          },
+          {
+            "id": "unitAuxTransformer",
+            "class": "bus",
+            "label": "Unit Auxiliary Transformer",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "unit-aux-transformer.energized",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+                "turns": {}
+              }
+            ],
+            "shortLabel": "UAT",
+            "element": "unit-aux-transformer"
+          },
+          {
+            "id": "safetyBusA",
+            "class": "bus",
+            "label": "Safety Bus A",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "safety-bus-a.energized",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+                "turns": {}
+              },
+              { "role": "value", "ref": "safety-bus-a.voltage-kv", "quantity": "voltage", "unit": "kV" }
+            ],
+            "shortLabel": "Bus A",
+            "element": "safety-bus-a"
+          },
+          {
+            "id": "offsiteBreakerA",
+            "class": "switch",
+            "label": "Offsite Breaker A",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "offsite-breaker-a.closed",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+                "turns": {},
+                "ordered": { "ref": "offsite-breaker-a.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              }
+            ],
+            "shortLabel": "Offsite BKR A",
+            "element": "offsite-breaker-a"
+          },
+          {
+            "id": "dieselGeneratorA",
+            "class": "mover",
+            "label": "Emergency Diesel Generator A",
+            "bindings": [
+              {
+                "role": "running",
+                "ref": "diesel-generator-a.running",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+                "turns": {},
+                "ordered": { "ref": "diesel-generator-a.ordered-start", "turns": {}, "within": { "on": 12.5, "off": 2 } },
+                "commanded": true
+              },
+              { "role": "value", "ref": "diesel-generator-a.output", "quantity": "electric-power", "unit": "kW" }
+            ],
+            "shortLabel": "EDG A",
+            "element": "diesel-generator-a"
+          },
+          {
+            "id": "dieselBreakerA",
+            "class": "switch",
+            "label": "Diesel Breaker A",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "diesel-breaker-a.closed",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+                "turns": {},
+                "ordered": { "ref": "diesel-breaker-a.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              }
+            ],
+            "shortLabel": "EDG BKR A",
+            "element": "diesel-breaker-a"
+          },
+          {
+            "id": "serviceWaterPumpA",
+            "class": "mover",
+            "label": "Service Water Pump A",
+            "bindings": [
+              {
+                "role": "running",
+                "ref": "service-water-pump-a.running",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+                "turns": {},
+                "ordered": { "ref": "service-water-pump-a.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              }
+            ],
+            "shortLabel": "SW A",
+            "element": "service-water-pump-a"
+          },
+          {
+            "id": "serviceWaterPumpBreakerA",
+            "class": "switch",
+            "label": "SW Pump A Feeder Breaker",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "service-water-pump-breaker-a.closed",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+                "turns": {},
+                "ordered": { "ref": "service-water-pump-breaker-a.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              }
+            ],
+            "shortLabel": "SW A feeder",
+            "element": "service-water-pump-breaker-a"
+          },
+          {
+            "id": "s0",
+            "class": "stop",
+            "label": "to Offsite BKR B, Unit BKR ×2",
+            "bindings": [],
+            "stop": {
+              "direction": "out",
+              "lines": ["to Offsite BKR B, Unit BKR ×2"],
+              "far": [
+                {
+                  "id": "offsiteBreakerB",
+                  "label": "Offsite BKR B",
+                  "element": "offsite-breaker-b",
+                  "bindings": [
+                    {
+                      "role": "conducting",
+                      "ref": "offsite-breaker-b.closed",
+                      "quantity": "state",
+                      "unit": "",
+                      "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+                      "turns": {},
+                      "ordered": { "ref": "offsite-breaker-b.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+                      "commanded": true
+                    }
+                  ]
+                },
+                {
+                  "id": "unitBusBreakerA",
+                  "label": "Unit BKR A",
+                  "element": "unit-bus-breaker-a",
+                  "bindings": [
+                    {
+                      "role": "conducting",
+                      "ref": "unit-bus-breaker-a.closed",
+                      "quantity": "state",
+                      "unit": "",
+                      "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+                      "turns": {},
+                      "ordered": { "ref": "unit-bus-breaker-a.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+                      "commanded": true
+                    }
+                  ]
+                },
+                {
+                  "id": "unitBusBreakerB",
+                  "label": "Unit BKR B",
+                  "element": "unit-bus-breaker-b",
+                  "bindings": [
+                    {
+                      "role": "conducting",
+                      "ref": "unit-bus-breaker-b.closed",
+                      "quantity": "state",
+                      "unit": "",
+                      "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+                      "turns": {},
+                      "ordered": { "ref": "unit-bus-breaker-b.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+                      "commanded": true
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "s1",
+            "class": "stop",
+            "label": "to CCW A feeder, CFC A +11 more",
+            "bindings": [],
+            "stop": {
+              "direction": "out",
+              "lines": ["to CCW A feeder, CFC A +11 more"],
+              "far": [
+                { "id": "componentCoolingWaterPumpBreakerA", "label": "CCW A feeder", "element": "component-cooling-water-pump-breaker-a", "bindings": [] },
+                { "id": "containmentFanCoolersA", "label": "CFC A", "element": "containment-fan-coolers-a", "bindings": [] },
+                { "id": "chargingPump", "label": "CHG A", "element": "charging-pump", "bindings": [] },
+                { "id": "containmentSprayPumpA", "label": "CS A", "element": "containment-spray-pump-a", "bindings": [] },
+                { "id": "vitalBatteryA", "label": "DC supply A", "element": "vital-battery-a", "bindings": [] },
+                { "id": "safetyInjectionPumpA", "label": "HHSI A", "element": "safety-injection-pump-a", "bindings": [] },
+                { "id": "loadCentresA", "label": "LC A", "element": "load-centres-a", "bindings": [] },
+                { "id": "auxFeedwaterPumpMotor", "label": "MD AFW A", "element": "aux-feedwater-pump-motor", "bindings": [] },
+                { "id": "pressurizer", "label": "PZR", "element": "pressurizer", "bindings": [] },
+                { "id": "pressurizerBackupHeaterBreakerA", "label": "PZR HTR BKR A", "element": "pressurizer-backup-heater-breaker-a", "bindings": [] },
+                { "id": "rhrPumpA", "label": "RHR A", "element": "rhr-pump-a", "bindings": [] },
+                { "id": "rhrShutdownSuctionValveA1", "label": "RHR A RCS inner", "element": "rhr-shutdown-suction-valve-a1", "bindings": [] },
+                { "id": "rhrShutdownSuctionValveA2", "label": "RHR A RCS outer", "element": "rhr-shutdown-suction-valve-a2", "bindings": [] }
+              ]
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "turbine-generator-to-unit-aux-transformer",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "turbine.output-breaker-closed", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          {
+            "id": "offsite-grid-to-unit-aux-transformer",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "offsite-grid.available", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          {
+            "id": "unit-aux-transformer-to-offsite-breaker-a",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "unit-aux-transformer.energized", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          {
+            "id": "offsite-breaker-a-to-safety-bus-a",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "offsite-breaker-a.ordered-closed", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          {
+            "id": "diesel-generator-a-to-breaker-a",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "diesel-generator-a.running", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          {
+            "id": "diesel-breaker-a-to-safety-bus-a",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "diesel-breaker-a.ordered-closed", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          {
+            "id": "safety-bus-a-to-sw-pump-a",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "safety-bus-a.energized", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          {
+            "id": "sw-pump-a-feeder-to-motor",
+            "mediumKind": "electric-ac",
+            "bindings": [{ "role": "conducting", "ref": "service-water-pump-breaker-a.energized", "quantity": "state", "unit": "" }],
+            "auxiliary": true
+          },
+          { "id": "s0.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+          { "id": "s1.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true }
+        ]
+      }
+    },
+    "values": {
+      "means": "The values it writes, written by the same tool.",
+      "is": { "list": [
+        { "label": "Breaker closed · SW A feeder", "quantity": "state", "unit": "", "ref": "service-water-pump-breaker-a.closed", "turns": {}, "traced": true },
+        {
+          "label": "Breaker outlet energized · SW A feeder",
+          "quantity": "state",
+          "unit": "",
+          "ref": "service-water-pump-breaker-a.energized",
+          "turns": {},
+          "traced": true
+        },
+        {
+          "label": "State · SW A feeder",
+          "quantity": "state",
+          "unit": "",
+          "ref": "service-water-pump-breaker-a.closed",
+          "turns": {},
+          "ordered": { "ref": "service-water-pump-breaker-a.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+          "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }]
+        }
+      ] }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "SW Pump A Feeder Breaker" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}

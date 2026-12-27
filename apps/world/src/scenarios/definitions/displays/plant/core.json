@@ -1,0 +1,539 @@
+{
+  "form": "definition/1",
+  "name": "displays/plant/core",
+  "of": "tools/display",
+  "means": "Reactor Core: what is read of it, and what it is joined to.",
+  "properties": {
+    "drawing": {
+      "means": "The drawing, written by the tool views/display/tools/write-displays.ts.",
+      "is": {
+        "rows": 17,
+        "layout": {
+          "family": "flow",
+          "unit": "grid",
+          "width": 45,
+          "height": 16,
+          "nodes": [
+            {
+              "id": "pressurizer",
+              "x": 0,
+              "y": 4,
+              "width": 2,
+              "height": 4,
+              "ports": { "surgeLine": { "x": 1, "y": 8, "face": "bottom" } },
+              "text": { "x": 2, "y": 4.333333333333333, "width": 4.125, "height": 3.3333333333333335, "lines": 4, "side": "right" }
+            },
+            {
+              "id": "core",
+              "x": 41,
+              "y": 7,
+              "width": 2,
+              "height": 7,
+              "ports": {
+                "coldLegA": { "x": 41, "y": 13, "face": "left" },
+                "coldLegB": { "x": 41, "y": 11, "face": "left" },
+                "coldLegC": { "x": 41, "y": 10, "face": "left" },
+                "coldLegD": { "x": 41, "y": 9, "face": "left" },
+                "hotLegA": { "x": 41, "y": 12, "face": "left" },
+                "hotLegB": { "x": 41, "y": 11.5, "face": "left" },
+                "hotLegC": { "x": 41, "y": 10.5, "face": "left" },
+                "hotLegD": { "x": 41, "y": 9.5, "face": "left" }
+              },
+              "text": { "x": 39.375, "y": 2.3333333333333335, "width": 5.25, "height": 4.666666666666667, "lines": 6, "side": "top" }
+            },
+            {
+              "id": "s0",
+              "x": 0,
+              "y": 15,
+              "width": 2,
+              "height": 1,
+              "ports": { "end": { "x": 1, "y": 15, "face": "top" } },
+              "text": { "x": 2, "y": 15.166666666666666, "width": 8.416666666666666, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+            },
+            {
+              "id": "rcpA",
+              "x": 7,
+              "y": 1,
+              "width": 2,
+              "height": 2,
+              "ports": { "inlet": { "x": 8, "y": 3, "face": "bottom" }, "outlet": { "x": 8, "y": 1, "face": "top" } },
+              "text": { "x": 9, "y": 1, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "sgA",
+              "x": 7,
+              "y": 5,
+              "width": 2,
+              "height": 2,
+              "ports": { "primaryInlet": { "x": 8, "y": 7, "face": "bottom" }, "primaryOutlet": { "x": 8, "y": 5, "face": "top" } },
+              "text": { "x": 9, "y": 4.833333333333333, "width": 4.125, "height": 2.3333333333333335, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "rcpB",
+              "x": 15,
+              "y": 1,
+              "width": 2,
+              "height": 2,
+              "ports": { "inlet": { "x": 16, "y": 3, "face": "bottom" }, "outlet": { "x": 16, "y": 1, "face": "top" } },
+              "text": { "x": 17, "y": 1, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "sgB",
+              "x": 15,
+              "y": 5,
+              "width": 2,
+              "height": 2,
+              "ports": { "primaryInlet": { "x": 16, "y": 7, "face": "bottom" }, "primaryOutlet": { "x": 16, "y": 5, "face": "top" } },
+              "text": { "x": 17, "y": 4.833333333333333, "width": 4.125, "height": 2.3333333333333335, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "rcpC",
+              "x": 23,
+              "y": 1,
+              "width": 2,
+              "height": 2,
+              "ports": { "inlet": { "x": 24, "y": 3, "face": "bottom" }, "outlet": { "x": 24, "y": 1, "face": "top" } },
+              "text": { "x": 25, "y": 1, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "sgC",
+              "x": 23,
+              "y": 5,
+              "width": 2,
+              "height": 2,
+              "ports": { "primaryInlet": { "x": 24, "y": 7, "face": "bottom" }, "primaryOutlet": { "x": 24, "y": 5, "face": "top" } },
+              "text": { "x": 25, "y": 4.833333333333333, "width": 4.125, "height": 2.3333333333333335, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "rcpD",
+              "x": 31,
+              "y": 1,
+              "width": 2,
+              "height": 2,
+              "ports": { "inlet": { "x": 32, "y": 3, "face": "bottom" }, "outlet": { "x": 32, "y": 1, "face": "top" } },
+              "text": { "x": 33, "y": 1, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "sgD",
+              "x": 31,
+              "y": 5,
+              "width": 2,
+              "height": 2,
+              "ports": { "primaryInlet": { "x": 32, "y": 7, "face": "bottom" }, "primaryOutlet": { "x": 32, "y": 5, "face": "top" } },
+              "text": { "x": 33, "y": 4.833333333333333, "width": 4.125, "height": 2.3333333333333335, "lines": 3, "side": "right" }
+            }
+          ],
+          "edges": [
+            { "id": "pressurizer-surge-line.0", "points": [[41, 12], [1, 12], [1, 8]], "gaps": [] },
+            { "id": "rcs-hot-leg-a.0", "points": [[41, 12], [8, 12], [8, 7]], "gaps": [] },
+            { "id": "rcs-hot-leg-b.0", "points": [[41, 11.5], [16, 11.5], [16, 7]], "gaps": [] },
+            { "id": "rcs-hot-leg-c.0", "points": [[41, 10.5], [24, 10.5], [24, 7]], "gaps": [] },
+            { "id": "rcs-hot-leg-d.0", "points": [[41, 9.5], [32, 9.5], [32, 7]], "gaps": [] },
+            { "id": "s0.edge", "points": [[1, 15], [1, 13], [41, 13]], "gaps": [] },
+            { "id": "rcp-a-to-core.0", "points": [[8, 1], [8, 0.5], [14, 0.5], [14, 13], [41, 13]], "gaps": [[14, 12]] },
+            { "id": "rcs-cold-leg-a.0", "points": [[8, 5], [8, 3]], "gaps": [] },
+            { "id": "rcp-b-to-core.0", "points": [[16, 1], [16, 0.5], [22, 0.5], [22, 11], [41, 11]], "gaps": [] },
+            { "id": "rcs-cold-leg-b.0", "points": [[16, 5], [16, 3]], "gaps": [] },
+            { "id": "rcp-c-to-core.0", "points": [[24, 1], [24, 0.5], [30, 0.5], [30, 10], [41, 10]], "gaps": [] },
+            { "id": "rcs-cold-leg-c.0", "points": [[24, 5], [24, 3]], "gaps": [] },
+            { "id": "rcp-d-to-core.0", "points": [[32, 1], [32, 0.5], [38, 0.5], [38, 9], [41, 9]], "gaps": [] },
+            { "id": "rcs-cold-leg-d.0", "points": [[32, 5], [32, 3]], "gaps": [] }
+          ],
+          "crossings": 1,
+          "hash": "ca895472e15c74d9b6235893e0dc23a0543a2c3c80a962d65f7b557b98ee414d"
+        },
+        "nodes": [
+          {
+            "id": "core",
+            "class": "source",
+            "label": "Reactor Core",
+            "bindings": [
+              {
+                "role": "stopped",
+                "ref": "core.rods-on-bottom",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "Rods on bottom", "active": true }, { "value": "off", "label": "Rods off bottom" }],
+                "turns": {},
+                "should be on after": [
+                  [
+                    { "ref": "reactor-trip-breaker-a.ordered-closed", "is": false },
+                    { "ref": "reactor-trip-breaker-b.ordered-closed", "is": false },
+                    { "ref": "core.rod-insertion", "is": 1 }
+                  ]
+                ]
+              },
+              { "role": "value", "ref": "core.source-range-count-rate", "quantity": "count-rate", "unit": "cps" },
+              { "role": "value", "ref": "core.intermediate-range-current", "quantity": "current", "unit": "A", "decades": true, "while": "core.above-p6" },
+              { "role": "value", "ref": "core.power-range", "word": "PWR", "quantity": "thermal-fraction", "unit": "%", "while": "core.above-p10" },
+              { "role": "value", "ref": "core.core-exit-temperature", "trace": true, "quantity": "temperature", "unit": "degC" },
+              { "role": "level", "ref": "vessel.collapsed-liquid-level", "word": "LVL", "quantity": "level", "unit": "%" },
+              {
+                "role": "position",
+                "ref": "core.shutdown-bank-a-steps-withdrawn",
+                "group": "1",
+                "quantity": "fraction",
+                "unit": "1",
+                "share": { "none at": 228, "all at": 0 }
+              },
+              {
+                "role": "position",
+                "ref": "core.shutdown-bank-b-steps-withdrawn",
+                "group": "1",
+                "quantity": "fraction",
+                "unit": "1",
+                "share": { "none at": 228, "all at": 0 }
+              },
+              {
+                "role": "position",
+                "ref": "core.shutdown-bank-c-steps-withdrawn",
+                "group": "1",
+                "quantity": "fraction",
+                "unit": "1",
+                "share": { "none at": 228, "all at": 0 }
+              },
+              {
+                "role": "position",
+                "ref": "core.shutdown-bank-d-steps-withdrawn",
+                "group": "1",
+                "quantity": "fraction",
+                "unit": "1",
+                "share": { "none at": 228, "all at": 0 }
+              },
+              {
+                "role": "position",
+                "ref": "core.control-bank-a-steps-withdrawn",
+                "group": "2",
+                "quantity": "fraction",
+                "unit": "1",
+                "share": { "none at": 228, "all at": 0 }
+              },
+              {
+                "role": "position",
+                "ref": "core.control-bank-b-steps-withdrawn",
+                "group": "2",
+                "quantity": "fraction",
+                "unit": "1",
+                "share": { "none at": 228, "all at": 0 }
+              },
+              {
+                "role": "position",
+                "ref": "core.control-bank-c-steps-withdrawn",
+                "group": "2",
+                "quantity": "fraction",
+                "unit": "1",
+                "share": { "none at": 228, "all at": 0 }
+              },
+              {
+                "role": "position",
+                "ref": "core.control-bank-d-steps-withdrawn",
+                "group": "2",
+                "quantity": "fraction",
+                "unit": "1",
+                "share": { "none at": 228, "all at": 0 }
+              }
+            ],
+            "shortLabel": "Core",
+            "element": "core"
+          },
+          {
+            "id": "pressurizer",
+            "class": "store",
+            "label": "Pressurizer",
+            "bindings": [
+              { "role": "value", "ref": "pressurizer.pressure", "quantity": "pressure", "unit": "MPa" },
+              { "role": "value", "ref": "pressurizer.level", "word": "LVL", "quantity": "level", "unit": "%" },
+              { "role": "level", "ref": "pressurizer.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" },
+              { "role": "program", "ref": "pressurizer.level-program", "quantity": "level", "unit": "%" }
+            ],
+            "shortLabel": "PZR",
+            "element": "pressurizer"
+          },
+          {
+            "id": "sgA",
+            "class": "transfer",
+            "label": "Steam Generator A",
+            "bindings": [
+              { "role": "value", "ref": "sg-a.level", "word": "LVL", "quantity": "level", "unit": "%" },
+              { "role": "value", "ref": "sg-a.pressure", "quantity": "pressure", "unit": "MPa" },
+              { "role": "level", "ref": "sg-a.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+            ],
+            "shortLabel": "SG A",
+            "element": "sg-a"
+          },
+          {
+            "id": "sgB",
+            "class": "transfer",
+            "label": "Steam Generator B",
+            "bindings": [
+              { "role": "value", "ref": "sg-b.level", "word": "LVL", "quantity": "level", "unit": "%" },
+              { "role": "value", "ref": "sg-b.pressure", "quantity": "pressure", "unit": "MPa" },
+              { "role": "level", "ref": "sg-b.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+            ],
+            "shortLabel": "SG B",
+            "element": "sg-b"
+          },
+          {
+            "id": "sgC",
+            "class": "transfer",
+            "label": "Steam Generator C",
+            "bindings": [
+              { "role": "value", "ref": "sg-c.level", "word": "LVL", "quantity": "level", "unit": "%" },
+              { "role": "value", "ref": "sg-c.pressure", "quantity": "pressure", "unit": "MPa" },
+              { "role": "level", "ref": "sg-c.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+            ],
+            "shortLabel": "SG C",
+            "element": "sg-c"
+          },
+          {
+            "id": "sgD",
+            "class": "transfer",
+            "label": "Steam Generator D",
+            "bindings": [
+              { "role": "value", "ref": "sg-d.level", "word": "LVL", "quantity": "level", "unit": "%" },
+              { "role": "value", "ref": "sg-d.pressure", "quantity": "pressure", "unit": "MPa" },
+              { "role": "level", "ref": "sg-d.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+            ],
+            "shortLabel": "SG D",
+            "element": "sg-d"
+          },
+          {
+            "id": "rcpA",
+            "class": "mover",
+            "label": "Reactor Coolant Pump A",
+            "bindings": [
+              {
+                "role": "running",
+                "ref": "rcp-a.running",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+                "turns": {},
+                "ordered": { "ref": "rcp-a.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              }
+            ],
+            "shortLabel": "RCP A",
+            "element": "rcp-a"
+          },
+          {
+            "id": "rcpB",
+            "class": "mover",
+            "label": "Reactor Coolant Pump B",
+            "bindings": [
+              {
+                "role": "running",
+                "ref": "rcp-b.running",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+                "turns": {},
+                "ordered": { "ref": "rcp-b.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              }
+            ],
+            "shortLabel": "RCP B",
+            "element": "rcp-b"
+          },
+          {
+            "id": "rcpC",
+            "class": "mover",
+            "label": "Reactor Coolant Pump C",
+            "bindings": [
+              {
+                "role": "running",
+                "ref": "rcp-c.running",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+                "turns": {},
+                "ordered": { "ref": "rcp-c.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              }
+            ],
+            "shortLabel": "RCP C",
+            "element": "rcp-c"
+          },
+          {
+            "id": "rcpD",
+            "class": "mover",
+            "label": "Reactor Coolant Pump D",
+            "bindings": [
+              {
+                "role": "running",
+                "ref": "rcp-d.running",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+                "turns": {},
+                "ordered": { "ref": "rcp-d.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              }
+            ],
+            "shortLabel": "RCP D",
+            "element": "rcp-d"
+          },
+          {
+            "id": "s0",
+            "class": "stop",
+            "label": "from ACC check valve ×4 +5 more",
+            "bindings": [],
+            "stop": {
+              "direction": "in",
+              "lines": ["from ACC check valve ×4 +5 more"],
+              "far": [
+                { "id": "safetyAccumulatorA.checkValve", "label": "ACC A check valve", "element": "safety-accumulator-a", "bindings": [] },
+                { "id": "safetyAccumulatorB.checkValve", "label": "ACC B check valve", "element": "safety-accumulator-b", "bindings": [] },
+                { "id": "safetyAccumulatorC.checkValve", "label": "ACC C check valve", "element": "safety-accumulator-c", "bindings": [] },
+                { "id": "safetyAccumulatorD.checkValve", "label": "ACC D check valve", "element": "safety-accumulator-d", "bindings": [] },
+                { "id": "chargingPump", "label": "CHG A", "element": "charging-pump", "bindings": [] },
+                { "id": "chargingPumpB", "label": "CHG B", "element": "charging-pump-b", "bindings": [] },
+                { "id": "rhrInjectionValveA", "label": "RHR A injection iso", "element": "rhr-injection-valve-a", "bindings": [] },
+                { "id": "rhrInjectionValveB", "label": "RHR B injection iso", "element": "rhr-injection-valve-b", "bindings": [] },
+                { "id": "safetyInjectionHeader", "label": "SI header", "element": "safety-injection-header", "bindings": [] }
+              ]
+            }
+          }
+        ],
+        "edges": [
+          { "id": "pressurizer-surge-line", "mediumKind": "fluid", "bindings": [] },
+          { "id": "rcs-hot-leg-a", "mediumKind": "fluid", "bindings": [] },
+          { "id": "rcs-cold-leg-a", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcp-a.flow", "quantity": "flow", "unit": "kg/s" }] },
+          { "id": "rcp-a-to-core", "mediumKind": "fluid", "bindings": [] },
+          { "id": "rcs-hot-leg-b", "mediumKind": "fluid", "bindings": [] },
+          { "id": "rcs-cold-leg-b", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcp-b.flow", "quantity": "flow", "unit": "kg/s" }] },
+          { "id": "rcp-b-to-core", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcp-b.flow", "quantity": "flow", "unit": "kg/s" }] },
+          { "id": "rcs-hot-leg-c", "mediumKind": "fluid", "bindings": [] },
+          { "id": "rcs-cold-leg-c", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcp-c.flow", "quantity": "flow", "unit": "kg/s" }] },
+          { "id": "rcp-c-to-core", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcp-c.flow", "quantity": "flow", "unit": "kg/s" }] },
+          { "id": "rcs-hot-leg-d", "mediumKind": "fluid", "bindings": [] },
+          { "id": "rcs-cold-leg-d", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcp-d.flow", "quantity": "flow", "unit": "kg/s" }] },
+          { "id": "rcp-d-to-core", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcp-d.flow", "quantity": "flow", "unit": "kg/s" }] },
+          {
+            "id": "s0.edge",
+            "mediumKind": "fluid",
+            "bindings": [
+              { "role": "flow", "ref": "charging-pump.flow", "quantity": "flow", "unit": "kg/s" },
+              { "role": "flow", "ref": "charging-pump-b.flow", "quantity": "flow", "unit": "kg/s" },
+              { "role": "flow", "ref": "safety-accumulator-a.outlet-flow", "quantity": "flow", "unit": "kg/s" },
+              { "role": "flow", "ref": "safety-accumulator-b.outlet-flow", "quantity": "flow", "unit": "kg/s" },
+              { "role": "flow", "ref": "safety-accumulator-c.outlet-flow", "quantity": "flow", "unit": "kg/s" },
+              { "role": "flow", "ref": "safety-accumulator-d.outlet-flow", "quantity": "flow", "unit": "kg/s" },
+              { "role": "flow", "ref": "rhr-injection-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
+              { "role": "flow", "ref": "rhr-injection-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }
+            ],
+            "auxiliary": true
+          }
+        ]
+      }
+    },
+    "values": {
+      "means": "The values it writes, written by the same tool.",
+      "is": { "list": [
+        {
+          "label": "Power-range neutron flux (reactor power) · Core",
+          "quantity": "thermal-fraction",
+          "unit": "%",
+          "ref": "core.power-range",
+          "traced": true,
+          "limits": [{ "at": 105.9, "says": "alarm high" }, { "at": 110.3, "says": "trip high" }]
+        },
+        {
+          "label": "Average coolant temperature deviation from reference · Core",
+          "quantity": "temperature-difference",
+          "unit": "degC",
+          "ref": "core.average-temperature-deviation",
+          "traced": true,
+          "limits": [{ "at": -1.7, "says": "alarm low" }, { "at": 1.7, "says": "alarm high" }]
+        },
+        {
+          "label": "RCS subcooling margin · RV",
+          "quantity": "temperature-difference",
+          "unit": "degC",
+          "ref": "vessel.subcooling-margin",
+          "limits": [{ "at": 0, "says": "alarm low" }, { "at": 16.7, "says": "alarm low" }]
+        },
+        {
+          "label": "RCS leak rate · RCS leak rate",
+          "quantity": "flow",
+          "unit": "kg/s",
+          "ref": "rcs-inventory-balance.leak-rate",
+          "limits": [
+            { "at": 0.063, "says": "alarm high" },
+            { "at": 0.063, "says": "alarm high" },
+            { "at": 0.063, "says": "alarm high" },
+            { "at": 0.063, "says": "alarm high" },
+            { "at": 0.063, "says": "alarm high" }
+          ]
+        },
+        { "label": "Core-exit temperature (CET) · Core", "quantity": "temperature", "unit": "degC", "ref": "core.core-exit-temperature" },
+        {
+          "label": "Source-range detector high voltage on · Core",
+          "quantity": "state",
+          "unit": "",
+          "ref": "core.source-range-energized",
+          "turns": {},
+          "states": [{ "value": "on", "label": "Source-range HV on", "active": true }, { "value": "off", "label": "Source-range HV off" }]
+        },
+        {
+          "label": "Intermediate-range neutron current · Core",
+          "quantity": "current",
+          "unit": "A",
+          "ref": "core.intermediate-range-current",
+          "decades": true,
+          "traced": true
+        },
+        { "label": "Intermediate-range startup rate · Core", "quantity": "log-rate", "unit": "DPM", "ref": "core.intermediate-range-startup-rate" },
+        { "label": "Core fission power · Core", "quantity": "thermal-power", "unit": "MW", "ref": "core.power" },
+        { "label": "Core thermal power · Core", "quantity": "thermal-power", "unit": "MW", "ref": "core.total-thermal-power" },
+        { "label": "Loop delta-T · dT channel A", "quantity": "temperature-difference", "unit": "degC", "ref": "delta-t-channel-a.delta-t" },
+        {
+          "label": "Primary loop flow · RCP A",
+          "quantity": "flow",
+          "unit": "kg/s",
+          "ref": "rcp-a.loop-flow",
+          "limits": [{ "at": 2500, "says": "alarm low" }, { "at": 3000, "says": "trip low" }]
+        },
+        { "label": "Loop delta-T · dT channel B", "quantity": "temperature-difference", "unit": "degC", "ref": "delta-t-channel-b.delta-t" },
+        {
+          "label": "Primary loop flow · RCP B",
+          "quantity": "flow",
+          "unit": "kg/s",
+          "ref": "rcp-b.loop-flow",
+          "limits": [{ "at": 2500, "says": "alarm low" }, { "at": 3000, "says": "trip low" }]
+        },
+        { "label": "Loop delta-T · dT channel C", "quantity": "temperature-difference", "unit": "degC", "ref": "delta-t-channel-c.delta-t" },
+        {
+          "label": "Primary loop flow · RCP C",
+          "quantity": "flow",
+          "unit": "kg/s",
+          "ref": "rcp-c.loop-flow",
+          "limits": [{ "at": 2500, "says": "alarm low" }, { "at": 3000, "says": "trip low" }]
+        },
+        { "label": "Loop delta-T · dT channel D", "quantity": "temperature-difference", "unit": "degC", "ref": "delta-t-channel-d.delta-t" },
+        {
+          "label": "Primary loop flow · RCP D",
+          "quantity": "flow",
+          "unit": "kg/s",
+          "ref": "rcp-d.loop-flow",
+          "limits": [{ "at": 2500, "says": "alarm low" }, { "at": 3000, "says": "trip low" }]
+        },
+        {
+          "label": "Rods on bottom · Core",
+          "quantity": "state",
+          "unit": "",
+          "ref": "core.rods-on-bottom",
+          "turns": {},
+          "states": [{ "value": "on", "label": "Rods on bottom", "active": true }, { "value": "off", "label": "Rods off bottom" }]
+        },
+        { "label": "Breaker closed · RTB A", "quantity": "state", "unit": "", "ref": "reactor-trip-breaker-a.closed", "turns": {} },
+        { "label": "Breaker closed · RTB B", "quantity": "state", "unit": "", "ref": "reactor-trip-breaker-b.closed", "turns": {} },
+        { "label": "Rod position, steps withdrawn · Core", "quantity": "count", "unit": "1", "ref": "core.rod-steps-withdrawn" }
+      ] }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Reactor Core" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}

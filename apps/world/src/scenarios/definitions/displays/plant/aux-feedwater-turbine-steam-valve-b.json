@@ -1,0 +1,370 @@
+{
+  "form": "definition/1",
+  "name": "displays/plant/aux-feedwater-turbine-steam-valve-b",
+  "of": "tools/display",
+  "means": "TD AFW Pump Steam Supply Valve B: what is read of it, and what it is joined to.",
+  "properties": {
+    "drawing": {
+      "means": "The drawing, written by the tool views/display/tools/write-displays.ts.",
+      "is": {
+        "rows": 20,
+        "layout": {
+          "family": "flow",
+          "unit": "grid",
+          "width": 34,
+          "height": 19,
+          "nodes": [
+            {
+              "id": "dcInverterB",
+              "x": 8.875,
+              "y": 0.5,
+              "width": 0.25,
+              "height": 13,
+              "ports": { "acOutlet": { "x": 9, "y": 7, "face": "right" }, "dcInlet": { "x": 9, "y": 7, "face": "left" } },
+              "text": { "x": 7.645833333333333, "y": 13.75, "width": 2.7083333333333335, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+            },
+            {
+              "id": "vitalBatteryB",
+              "x": 4,
+              "y": 0,
+              "width": 2,
+              "height": 2,
+              "ports": { "chargerPower": { "x": 4, "y": 1, "face": "left" }, "outlet": { "x": 6, "y": 1, "face": "right" } },
+              "text": { "x": 3.4375, "y": 2, "width": 3.125, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+            },
+            {
+              "id": "auxFeedwaterPumpTurbine",
+              "x": 28,
+              "y": 7,
+              "width": 2,
+              "height": 2,
+              "ports": { "driveSteamInlet": { "x": 28, "y": 8, "face": "left" } },
+              "text": { "x": 30, "y": 7, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "right" }
+            },
+            {
+              "id": "auxFeedwaterTurbineSteamValveB",
+              "x": 17,
+              "y": 0,
+              "width": 2,
+              "height": 3,
+              "ports": {
+                "inlet": { "x": 17, "y": 2, "face": "left" },
+                "motorPower": { "x": 17, "y": 1, "face": "left" },
+                "outlet": { "x": 19, "y": 2, "face": "right" }
+              },
+              "text": { "x": 15.875, "y": 3, "width": 4.25, "height": 2, "lines": 3, "side": "bottom" }
+            },
+            {
+              "id": "s4",
+              "x": 18,
+              "y": 17,
+              "width": 1,
+              "height": 2,
+              "ports": { "end": { "x": 18, "y": 18, "face": "left" } },
+              "text": { "x": 19, "y": 17.666666666666668, "width": 8.208333333333334, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+            },
+            {
+              "id": "s3",
+              "x": 1,
+              "y": 0,
+              "width": 1,
+              "height": 2,
+              "ports": { "end": { "x": 2, "y": 1, "face": "right" } },
+              "text": { "x": 0.041666666666666664, "y": 2, "width": 2.9166666666666665, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+            },
+            {
+              "id": "s2",
+              "x": 18,
+              "y": 13,
+              "width": 1,
+              "height": 2,
+              "ports": { "end": { "x": 19, "y": 14, "face": "right" } },
+              "text": { "x": 15.708333333333334, "y": 15, "width": 5.583333333333333, "height": 0.6666666666666666, "lines": 1, "side": "bottom" }
+            },
+            {
+              "id": "sgB",
+              "x": 12,
+              "y": 6,
+              "width": 2,
+              "height": 4,
+              "ports": {
+                "driveSteamOutlet": { "x": 14, "y": 7, "face": "right" },
+                "steamOutlet": { "x": 14, "y": 8, "face": "right" },
+                "steamReliefOutlet": { "x": 14, "y": 9, "face": "right" }
+              },
+              "text": { "x": 10.9375, "y": 10, "width": 4.125, "height": 2.3333333333333335, "lines": 3, "side": "bottom" }
+            },
+            {
+              "id": "s0",
+              "x": 18,
+              "y": 7,
+              "width": 1,
+              "height": 2,
+              "ports": { "end": { "x": 18, "y": 8, "face": "left" } },
+              "text": { "x": 19, "y": 7.666666666666667, "width": 2.5833333333333335, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+            },
+            {
+              "id": "s1",
+              "x": 18,
+              "y": 10,
+              "width": 1,
+              "height": 2,
+              "ports": { "end": { "x": 18, "y": 11, "face": "left" } },
+              "text": { "x": 19, "y": 10.666666666666666, "width": 4.416666666666667, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+            }
+          ],
+          "edges": [
+            { "id": "inverter-b-to-auxFeedwaterTurbineSteamValveB-motor.0", "points": [[9, 1], [17, 1]], "gaps": [] },
+            { "id": "s4.edge", "points": [[9, 13], [15.5, 13], [15.5, 18], [18, 18]], "gaps": [] },
+            { "id": "battery-b-to-inverter-b.0", "points": [[6, 1], [9, 1]], "gaps": [] },
+            { "id": "turbine-afw-steam-valve-b-to-pump-turbine.0", "points": [[19, 2], [27.5, 2], [27.5, 8], [28, 8]], "gaps": [] },
+            { "id": "s3.edge", "points": [[2, 1], [4, 1]], "gaps": [] },
+            { "id": "s2.edge", "points": [[19, 14], [27.5, 14], [27.5, 8], [28, 8]], "gaps": [] },
+            { "id": "sg-b-steam-to-turbine-afw-steam-valve-b.0", "points": [[14, 7], [15.5, 7], [15.5, 2], [17, 2]], "gaps": [] },
+            { "id": "s0.edge", "points": [[14, 8], [18, 8]], "gaps": [] },
+            { "id": "s1.edge", "points": [[14, 9], [15.5, 9], [15.5, 11], [18, 11]], "gaps": [] }
+          ],
+          "crossings": 0,
+          "hash": "87218f0d73a37559bb946aee0a6d0222e696444f8ec79fee674c555551929981"
+        },
+        "nodes": [
+          {
+            "id": "sgB",
+            "class": "transfer",
+            "label": "Steam Generator B",
+            "bindings": [
+              { "role": "value", "ref": "sg-b.level", "word": "LVL", "quantity": "level", "unit": "%" },
+              { "role": "value", "ref": "sg-b.pressure", "quantity": "pressure", "unit": "MPa" },
+              { "role": "level", "ref": "sg-b.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+            ],
+            "shortLabel": "SG B",
+            "element": "sg-b"
+          },
+          {
+            "id": "auxFeedwaterPumpTurbine",
+            "class": "mover",
+            "label": "Turbine-Driven Auxiliary Feedwater Pump",
+            "bindings": [
+              {
+                "role": "running",
+                "ref": "aux-feedwater-pump-turbine.running",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+                "turns": {},
+                "ordered": { "ref": "aux-feedwater-pump-turbine.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              }
+            ],
+            "shortLabel": "TD AFW",
+            "element": "aux-feedwater-pump-turbine"
+          },
+          {
+            "id": "vitalBatteryB",
+            "class": "bus",
+            "label": "Vital DC Supply B — Battery and Charger",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "vital-battery-b.energized",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+                "turns": {}
+              }
+            ],
+            "shortLabel": "DC supply B",
+            "element": "vital-battery-b"
+          },
+          {
+            "id": "dcInverterB",
+            "class": "bus",
+            "label": "DC Inverter B",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "dc-inverter-b.energized",
+                "quantity": "state",
+                "unit": "",
+                "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+                "turns": {}
+              }
+            ],
+            "shortLabel": "Inverter B",
+            "element": "dc-inverter-b"
+          },
+          {
+            "id": "auxFeedwaterTurbineSteamValveB",
+            "class": "switch",
+            "label": "TD AFW Pump Steam Supply Valve B",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "aux-feedwater-turbine-steam-valve-b.effective-position",
+                "quantity": "state",
+                "unit": "",
+                "states": [
+                  { "value": "on", "label": "OPEN", "active": true },
+                  { "value": "off", "label": "SHUT" },
+                  { "value": "between", "label": "part open", "active": true }
+                ],
+                "turns": { "off to": 0.05, "on from": 0.95 },
+                "ordered": { "ref": "aux-feedwater-turbine-steam-valve-b.position", "turns": { "off to": 0.05, "on from": 0.95 }, "within": { "on": 5, "off": 5 } },
+                "commanded": true
+              },
+              { "role": "position", "ref": "aux-feedwater-turbine-steam-valve-b.effective-position", "quantity": "fraction", "unit": "1" }
+            ],
+            "shortLabel": "TD AFW steam B",
+            "element": "aux-feedwater-turbine-steam-valve-b"
+          },
+          {
+            "id": "s0",
+            "class": "stop",
+            "label": "to MSIV B",
+            "bindings": [],
+            "stop": {
+              "direction": "out",
+              "lines": ["to MSIV B"],
+              "far": [{ "id": "mainSteamIsolationValveB", "label": "MSIV B", "element": "main-steam-isolation-valve-b", "bindings": [] }]
+            }
+          },
+          {
+            "id": "s1",
+            "class": "stop",
+            "label": "to ARV B, MSSV B",
+            "bindings": [],
+            "stop": {
+              "direction": "out",
+              "lines": ["to ARV B, MSSV B"],
+              "far": [
+                { "id": "steamGeneratorReliefValveB", "label": "ARV B", "element": "steam-generator-relief-valve-b", "bindings": [] },
+                { "id": "mainSteamSafetyValveB", "label": "MSSV B", "element": "main-steam-safety-valve-b", "bindings": [] }
+              ]
+            }
+          },
+          {
+            "id": "s2",
+            "class": "stop",
+            "label": "from TD AFW steam C",
+            "bindings": [],
+            "stop": {
+              "direction": "in",
+              "lines": ["from TD AFW steam C"],
+              "far": [{ "id": "auxFeedwaterTurbineSteamValveC", "label": "TD AFW steam C", "element": "aux-feedwater-turbine-steam-valve-c", "bindings": [] }]
+            }
+          },
+          {
+            "id": "s3",
+            "class": "stop",
+            "label": "from Bus B",
+            "bindings": [],
+            "stop": {
+              "direction": "in",
+              "lines": ["from Bus B"],
+              "far": [
+                {
+                  "id": "safetyBusB",
+                  "label": "Bus B",
+                  "element": "safety-bus-b",
+                  "bindings": [
+                    {
+                      "role": "conducting",
+                      "ref": "safety-bus-b.energized",
+                      "quantity": "state",
+                      "unit": "",
+                      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+                      "turns": {}
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "s4",
+            "class": "stop",
+            "label": "to AFW valve ×2, ARV ×2 +4 more",
+            "bindings": [],
+            "stop": {
+              "direction": "out",
+              "lines": ["to AFW valve ×2, ARV ×2 +4 more"],
+              "far": [
+                { "id": "auxFeedwaterValveB", "label": "AFW valve B", "element": "aux-feedwater-valve-b", "bindings": [] },
+                { "id": "auxFeedwaterValveD", "label": "AFW valve D", "element": "aux-feedwater-valve-d", "bindings": [] },
+                { "id": "steamGeneratorReliefValveB", "label": "ARV B", "element": "steam-generator-relief-valve-b", "bindings": [] },
+                { "id": "steamGeneratorReliefValveD", "label": "ARV D", "element": "steam-generator-relief-valve-d", "bindings": [] },
+                { "id": "plantControlsLoadB", "label": "Controls B", "element": "plant-controls-load-b", "bindings": [] },
+                { "id": "deltaTChannelB", "label": "dT channel B", "element": "delta-t-channel-b", "bindings": [] },
+                { "id": "deltaTChannelD", "label": "dT channel D", "element": "delta-t-channel-d", "bindings": [] },
+                { "id": "dcNonessentialLoadB", "label": "UPS discretionary B", "element": "dc-nonessential-load-b", "bindings": [] }
+              ]
+            }
+          }
+        ],
+        "edges": [
+          { "id": "inverter-b-to-auxFeedwaterTurbineSteamValveB-motor", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+          { "id": "battery-b-to-inverter-b", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+          {
+            "id": "sg-b-steam-to-turbine-afw-steam-valve-b",
+            "mediumKind": "steam",
+            "bindings": [{ "role": "flow", "ref": "aux-feedwater-turbine-steam-valve-b.inlet-flow", "quantity": "flow", "unit": "kg/s" }],
+            "auxiliary": true
+          },
+          {
+            "id": "turbine-afw-steam-valve-b-to-pump-turbine",
+            "mediumKind": "steam",
+            "bindings": [{ "role": "flow", "ref": "aux-feedwater-turbine-steam-valve-b.inlet-flow", "quantity": "flow", "unit": "kg/s" }],
+            "auxiliary": true
+          },
+          { "id": "s0.edge", "mediumKind": "steam", "bindings": [{ "role": "flow", "ref": "sg-b.steam-outflow", "quantity": "flow", "unit": "kg/s" }] },
+          {
+            "id": "s1.edge",
+            "mediumKind": "steam",
+            "bindings": [
+              { "role": "flow", "ref": "steam-generator-relief-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
+              { "role": "flow", "ref": "main-steam-safety-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }
+            ],
+            "auxiliary": true
+          },
+          {
+            "id": "s2.edge",
+            "mediumKind": "steam",
+            "bindings": [{ "role": "flow", "ref": "aux-feedwater-turbine-steam-valve-c.inlet-flow", "quantity": "flow", "unit": "kg/s" }],
+            "auxiliary": true
+          },
+          { "id": "s3.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+          { "id": "s4.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true }
+        ]
+      }
+    },
+    "values": {
+      "means": "The values it writes, written by the same tool.",
+      "is": { "list": [
+        {
+          "label": "Steam valve effective position · TD AFW steam B",
+          "quantity": "fraction",
+          "unit": "1",
+          "ref": "aux-feedwater-turbine-steam-valve-b.effective-position",
+          "traced": true
+        },
+        {
+          "label": "State · TD AFW steam B",
+          "quantity": "state",
+          "unit": "",
+          "ref": "aux-feedwater-turbine-steam-valve-b.effective-position",
+          "turns": { "off to": 0.05, "on from": 0.95 },
+          "ordered": { "ref": "aux-feedwater-turbine-steam-valve-b.position", "turns": { "off to": 0.05, "on from": 0.95 }, "within": { "on": 5, "off": 5 } },
+          "states": [
+            { "value": "on", "label": "OPEN", "active": true },
+            { "value": "off", "label": "SHUT" },
+            { "value": "between", "label": "part open", "active": true }
+          ]
+        }
+      ] }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "TD AFW Pump Steam Supply Valve B" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}

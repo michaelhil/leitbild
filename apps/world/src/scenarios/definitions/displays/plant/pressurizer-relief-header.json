@@ -1,0 +1,205 @@
+{
+  "form": "definition/1",
+  "name": "displays/plant/pressurizer-relief-header",
+  "of": "tools/display",
+  "means": "Pressurizer Relief Header: what is read of it, and what it is joined to.",
+  "properties": {
+    "drawing": {
+      "means": "The drawing, written by the tool views/display/tools/write-displays.ts.",
+      "is": {
+        "rows": 12,
+        "layout": {
+          "family": "flow",
+          "unit": "grid",
+          "width": 26,
+          "height": 11,
+          "nodes": [
+            {
+              "id": "pressurizer.blockValve",
+              "x": 7,
+              "y": 1,
+              "width": 2,
+              "height": 2,
+              "ports": { "in": { "x": 7, "y": 2, "face": "left" }, "out": { "x": 9, "y": 2, "face": "right" } },
+              "text": { "x": 6.3125, "y": 3, "width": 3.375, "height": 2, "lines": 3, "side": "bottom" }
+            },
+            {
+              "id": "pressurizer",
+              "x": 2,
+              "y": 3,
+              "width": 2,
+              "height": 4,
+              "ports": { "reliefOutlet": { "x": 4, "y": 4, "face": "right" }, "safetyOutlet": { "x": 4, "y": 6, "face": "right" } },
+              "text": { "x": 0.9375, "y": 7, "width": 4.125, "height": 3.3333333333333335, "lines": 4, "side": "bottom" }
+            },
+            {
+              "id": "pressurizer.reliefValve",
+              "x": 11,
+              "y": 1,
+              "width": 2,
+              "height": 2,
+              "ports": { "in": { "x": 11, "y": 2, "face": "left" }, "out": { "x": 13, "y": 2, "face": "right" } },
+              "text": { "x": 10.3125, "y": 3, "width": 3.375, "height": 2.6666666666666665, "lines": 4, "side": "bottom" }
+            },
+            {
+              "id": "pressurizer.safetyValves",
+              "x": 7,
+              "y": 6,
+              "width": 2,
+              "height": 2,
+              "ports": { "in": { "x": 7, "y": 7, "face": "left" }, "out": { "x": 9, "y": 7, "face": "right" } },
+              "text": { "x": 6.270833333333333, "y": 8, "width": 3.4583333333333335, "height": 2, "lines": 3, "side": "bottom" }
+            },
+            {
+              "id": "pressurizerReliefHeader",
+              "x": 15,
+              "y": 1,
+              "width": 2,
+              "height": 2,
+              "ports": { "inletA": { "x": 15, "y": 2, "face": "left" }, "outletA": { "x": 17, "y": 2, "face": "right" } },
+              "text": { "x": 14.25, "y": 3, "width": 3.5, "height": 0.6666666666666666, "lines": 1, "side": "bottom" }
+            },
+            {
+              "id": "pressurizerReliefTank",
+              "x": 19,
+              "y": 0,
+              "width": 2,
+              "height": 4,
+              "ports": { "inlet": { "x": 19, "y": 2, "face": "left" } },
+              "text": { "x": 21, "y": 0.3333333333333333, "width": 4.125, "height": 3.3333333333333335, "lines": 4, "side": "right" }
+            }
+          ],
+          "edges": [
+            { "id": "pressurizer.blockValve>pressurizer.reliefValve:primaryRelief.0", "points": [[9, 2], [11, 2]], "gaps": [] },
+            { "id": "pressurizer>pressurizer.blockValve:primaryRelief.0", "points": [[4, 4], [5.5, 4], [5.5, 2], [7, 2]], "gaps": [] },
+            { "id": "pressurizer>pressurizer.safetyValves:primaryRelief.0", "points": [[4, 6], [5.5, 6], [5.5, 7], [7, 7]], "gaps": [] },
+            { "id": "pressurizer-relief-to-tank.0", "points": [[13, 2], [15, 2]], "gaps": [] },
+            { "id": "pressurizer-safety-valves-to-tank.0", "points": [[9, 7], [14, 7], [14, 2], [15, 2]], "gaps": [] },
+            { "id": "pressurizer-relief-header-to-tank.0", "points": [[17, 2], [19, 2]], "gaps": [] }
+          ],
+          "crossings": 0,
+          "hash": "20d85a14bca725d5fd1d7330abd57f99e4d49bdf9fa23ad81720a0da6fce975c"
+        },
+        "nodes": [
+          {
+            "id": "pressurizer",
+            "class": "store",
+            "label": "Pressurizer",
+            "bindings": [
+              { "role": "value", "ref": "pressurizer.pressure", "quantity": "pressure", "unit": "MPa" },
+              { "role": "value", "ref": "pressurizer.level", "word": "LVL", "quantity": "level", "unit": "%" },
+              { "role": "level", "ref": "pressurizer.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" },
+              { "role": "program", "ref": "pressurizer.level-program", "quantity": "level", "unit": "%" }
+            ],
+            "shortLabel": "PZR",
+            "element": "pressurizer"
+          },
+          {
+            "id": "pressurizerReliefTank",
+            "class": "store",
+            "label": "Pressurizer Relief Tank",
+            "bindings": [
+              { "role": "value", "ref": "pressurizer-relief-tank.pressure", "quantity": "pressure", "unit": "MPa" },
+              { "role": "value", "ref": "pressurizer-relief-tank.level", "word": "LVL", "quantity": "level", "unit": "%" },
+              { "role": "level", "ref": "pressurizer-relief-tank.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+            ],
+            "shortLabel": "PRT",
+            "element": "pressurizer-relief-tank"
+          },
+          {
+            "id": "pressurizerReliefHeader",
+            "class": "junction",
+            "label": "Pressurizer Relief Header",
+            "bindings": [],
+            "shortLabel": "Relief header",
+            "element": "pressurizer-relief-header"
+          },
+          {
+            "id": "pressurizer.blockValve",
+            "class": "switch",
+            "label": "PORV block",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "pressurizer.block-valve-effective-position",
+                "quantity": "state",
+                "unit": "",
+                "states": [
+                  { "value": "on", "label": "OPEN", "active": true },
+                  { "value": "off", "label": "SHUT" },
+                  { "value": "between", "label": "part open", "active": true }
+                ],
+                "turns": { "off to": 0.05, "on from": 0.95 },
+                "ordered": { "ref": "pressurizer.block-valve-position", "turns": { "off to": 0.05, "on from": 0.95 }, "within": { "on": 12.5, "off": 12.5 } },
+                "commanded": true
+              },
+              { "role": "position", "ref": "pressurizer.block-valve-effective-position", "quantity": "fraction", "unit": "1" }
+            ],
+            "shortLabel": "PORV block",
+            "element": "pressurizer"
+          },
+          {
+            "id": "pressurizer.reliefValve",
+            "class": "switch",
+            "label": "PORV",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "pressurizer.relief-valve-effective-position",
+                "quantity": "state",
+                "unit": "",
+                "states": [
+                  { "value": "on", "label": "OPEN", "active": true },
+                  { "value": "off", "label": "SHUT" },
+                  { "value": "between", "label": "part open", "active": true }
+                ],
+                "turns": { "off to": 0.05, "on from": 0.95 },
+                "ordered": { "ref": "pressurizer.relief-valve-position", "turns": { "off to": 0.05, "on from": 0.95 }, "within": { "on": 2, "off": 2 } },
+                "commanded": true
+              },
+              { "role": "flow", "ref": "pressurizer.relief-flow", "quantity": "flow", "unit": "kg/s" },
+              { "role": "position", "ref": "pressurizer.relief-valve-effective-position", "quantity": "fraction", "unit": "1" }
+            ],
+            "shortLabel": "PORV",
+            "element": "pressurizer"
+          },
+          {
+            "id": "pressurizer.safetyValves",
+            "class": "switch",
+            "label": "Safety valves",
+            "bindings": [
+              {
+                "role": "conducting",
+                "ref": "pressurizer.safety-valves-lift",
+                "quantity": "state",
+                "unit": "",
+                "states": [
+                  { "value": "on", "label": "OPEN", "active": true },
+                  { "value": "off", "label": "SHUT" },
+                  { "value": "between", "label": "part open", "active": true }
+                ],
+                "turns": { "off to": 0.05, "on from": 0.95 }
+              },
+              { "role": "flow", "ref": "pressurizer.safety-valve-flow", "quantity": "flow", "unit": "kg/s" },
+              { "role": "position", "ref": "pressurizer.safety-valves-lift", "quantity": "fraction", "unit": "1" }
+            ],
+            "shortLabel": "Safety valves",
+            "element": "pressurizer"
+          }
+        ],
+        "edges": [
+          { "id": "pressurizer-relief-to-tank", "mediumKind": "steam", "bindings": [], "auxiliary": true },
+          { "id": "pressurizer-safety-valves-to-tank", "mediumKind": "steam", "bindings": [], "auxiliary": true },
+          { "id": "pressurizer-relief-header-to-tank", "mediumKind": "steam", "bindings": [], "auxiliary": true },
+          { "id": "pressurizer>pressurizer.blockValve:primaryRelief", "mediumKind": "steam", "bindings": [], "auxiliary": true },
+          { "id": "pressurizer.blockValve>pressurizer.reliefValve:primaryRelief", "mediumKind": "steam", "bindings": [], "auxiliary": true },
+          { "id": "pressurizer>pressurizer.safetyValves:primaryRelief", "mediumKind": "steam", "bindings": [], "auxiliary": true }
+        ]
+      }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Pressurizer Relief Header" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}
