@@ -16,6 +16,7 @@
         "@leitbild/contracts": "workspace:*",
         "@leitbild/knowledge": "workspace:*",
         "@leitbild/module-runtime": "workspace:*",
+        "@leitbild/scenario": "workspace:*",
         "@modelcontextprotocol/sdk": "^1.32.1",
         "dompurify": "^3.4.16",
         "marked": "^18.0.11",
