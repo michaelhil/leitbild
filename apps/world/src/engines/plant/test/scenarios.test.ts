@@ -17,10 +17,10 @@ const tried: readonly [string, Pick<EngineTried, 'kept at' | 'further' | 'reques
   ['halden-normal-operation', { 'kept at': 6, further: 6, requests: [{ time: 2, component: '/halden-3/plant/rcp-a', action: 'stop' }] }],
   // All six circuits open as in its moments, only sooner.
   ['halden-offsite-power-restoration', { 'kept at': 12, further: 10, requests: ['hasle-1', 'hasle-2', 'hasle-3', 'tegneby-1', 'tegneby-2', 'tegneby-3'].map(line => ({ time: 3, component: `${halden}${line}`, action: 'open' })) }],
-  ['nuclear-maintenance-planning', { 'kept at': 5, further: 5 }],
+  ['nuclear-maintenance-planning', { 'kept at': 5, further: 5, requests: [{ time: 2, component: '/schedule', action: 'work out' }] }],
 ]
-/** What is no fault of a unit: a log names the lines of its own session, and the work schedule has an engine and a test of its own. */
-const others = [/\/[^/ ]*log\.whole from is /, /^\/schedule /]
+/** What is no fault of a unit: a log names the lines of its own session. */
+const others = [/\/[^/ ]*log\.whole from is /]
 /** The grid's fault, to go from here with it: started from what was kept it works out one state without its stations, and so begins to
  *  count anew for the alarms that were about to come. In the other scenarios the grid goes on equal. */
 const GRID = { 'halden-normal-operation': /^\/halden-four-unit\// } as { readonly [scenario: string]: RegExp }
