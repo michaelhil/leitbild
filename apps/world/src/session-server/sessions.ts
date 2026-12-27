@@ -23,15 +23,14 @@ export type SessionsGiven = {
   readonly now: () => number
   /** Calls `does` after so many real seconds, unless what it gives is called before. */
   readonly after: RealTime['after']
-  /** What day it is, in milliseconds since 1970, as the disk says when a file was written. */
-  readonly today: () => number
+  /** The bytes of memory in use. */
+  readonly memory: () => number
   /** Told what whoever runs the server should read. */
   readonly tell: (words: string) => void
 }
 export type Sessions = {
-  /** One of the four messages, from an agent that was let in. `told` is given each later answer of what stays open, until `until`.
-   *  `from`: the address it came from; undefined where it came from this machine, and then nothing is counted by address. */
-  send(who: Proven, message: unknown, told?: (answer: Answer) => void, until?: AbortSignal, from?: string): Promise<Answer>
+  /** One of the four messages, from an agent that was let in. `told` is given each later answer of what stays open, until `until`. */
+  send(who: Proven, message: unknown, told?: (answer: Answer) => void, until?: AbortSignal): Promise<Answer>
   /** Real time has gone on: every session that runs is told how far. None waits for another, and one that is still busy with the last time is left out.
    *  Of those that were not written for as long as the server says, one is written: so never do many stand still for it at once. */
   tick(): Promise<void>
@@ -48,10 +47,6 @@ type Known = {
   readonly by: string
   /** Of one that rests: its definition as it was written, with nothing but who started it and who has which role. */
   rested?: Definition
-  /** Of one that rests: whether only one person was ever in it. */
-  isOfOne?: boolean
-  /** While it runs: the address that started it or woke it. */
-  from?: string | undefined
   /** The session where it is held in memory; none where it rests on disk. */
   held?: Promise<Session> | undefined
   /** How many messages it has not answered yet, and what is open: each until its signal says that the agent is gone. */
@@ -84,14 +79,6 @@ const rolesOf = <T extends Definition | Use>(use: T): Pick<T, 'role' | 'contains
 const restedAs = ({ form, name, means, of, session, ...more }: Definition): Definition =>
   ({ form, name, means, ...(of === undefined ? {} : { of }), session: { 'started by': session?.['started by'] ?? '' }, ...rolesOf(more as Definition) })
 
-/** Who had a role in it or requested in it, by what was written. An AI counts as the person it comes for, whose name its own ends with. Whoever
- *  only looked is not written, and does not count. */
-const wasOfOne = ({ session, written: lines = [], ...more }: Definition): boolean => {
-  const inRoles = (use: Pick<Use, 'role' | 'contains'>): readonly string[] => [...(use.role?.['taken by'] ?? []), ...Object.values(use.contains ?? {}).flatMap(inner => (inner ? inRoles(inner) : []))]
-  const all = [session?.['started by'], ...inRoles(rolesOf(more as Definition)), ...lines.map(({ by }) => by)]
-  return new Set(all.flatMap(by => (by === undefined || !/^(person|ai) /.test(by) ? [] : [/^ai .* for (.+)$/.exec(by)?.[1] ?? by.replace(/^\w+ /, '')]))).size <= 1
-}
-
 export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   const { definitions, limits, now, tell } = given, known = new Map<string, Known>()
   let stopping = false
@@ -105,8 +92,8 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     if (name.length !== 2) continue
     // One that cannot be read holds up no other, and no server: it stays where it is for as long as any that rests.
     try {
-      const written = (await definitions.read(full))!, rested = restedAs(written), one = know(name[1]!, rested.session!['started by']!)
-      one.rested = rested, one.isOfOne = wasOfOne(written)
+      const rested = restedAs((await definitions.read(full))!)
+      know(name[1]!, rested.session!['started by']!).rested = rested
     } catch (failure) { tell(`the session ${name[1]} cannot be read, and does not go on: ${String(failure)}`) }
   }
 
@@ -124,7 +111,17 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
       return name
     },
   })
-  const begin = async (one: Known, who: Proven, scenario: string): ReturnType<typeof startSession> => {
+  const tooMany = (one: Known): Refused | undefined =>
+    [...known.values()].filter(other => other !== one && other.held !== undefined).length < limits.running && given.memory() < limits.memory ? undefined
+      : no('limit', 'Too many sessions are running on this server just now.', `One that nobody looks at rests after ${Math.round(limits.runsOnAlone / 60)} minutes at the latest: try again then, or open one that is running.`)
+  /** One begins after the other: only then does the memory say whether there is room for the next. */
+  let lastBegan: Promise<unknown> = Promise.resolve()
+  const begin = (one: Known, who: Proven, scenario: string): ReturnType<typeof startSession> => {
+    const began = lastBegan.then(() => { const full = tooMany(one); return full === undefined ? beginNow(one, who, scenario) : { answer: full } })
+    lastBegan = began.catch(() => undefined)
+    return began
+  }
+  const beginNow = async (one: Known, who: Proven, scenario: string): ReturnType<typeof startSession> => {
     const { name } = one, logs = given.logs(name)
     one.last = undefined
     const started = await startSession({
@@ -135,11 +132,6 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     return started
   }
 
-  const running = (): number => [...known.values()].filter(one => one.held !== undefined).length
-  const tooMany = (from: string | undefined): Refused | undefined =>
-    from !== undefined && [...known.values()].filter(one => one.held !== undefined && one.from === from).length >= limits.runningOfAddress
-      ? no('limit', `From one address at most ${limits.runningOfAddress} sessions run at once. Others who come from yours count too.`, 'End one you do not need, or leave it: it rests soon after nobody looks at it.')
-      : running() < limits.running ? undefined : no('limit', `This server runs at most ${limits.running} sessions at once.`, 'Send it again later, when another session rests or has ended.')
   const forget = async (one: Known): Promise<void> => { known.delete(one.name); await definitions.takeAway(`session/${one.name}`) }
   /** After anything was done in a session: one that ended is gone with all it kept for itself, one that rests is let go of once it is on disk. */
   const settle = async (one: Known, session: Session): Promise<void> => {
@@ -147,7 +139,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     if (session.is === 'ended') return forget(one)
     if (session.is !== 'resting') return
     const rested = await definitions.read(`session/${one.name}`)
-    if (rested !== undefined && one.busy === 0 && session.is === 'resting') one.rested = restedAs(rested), one.isOfOne = wasOfOne(rested), one.held = undefined, one.from = undefined
+    if (rested !== undefined && one.busy === 0 && session.is === 'resting') one.rested = restedAs(rested), one.held = undefined
   }
 
   /** Of each agent: how many looks it sent since when. Requests a session counts itself. */
@@ -158,25 +150,15 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     return (one.many += 1) <= limits.looksOfOne ? undefined
       : no('limit', `An agent looks at most ${limits.looksOfOne} times in ${limits.looksIn} seconds.`, 'Wait a little, or hold a look open: it is told what changes, and counts as one.')
   }
-  /** Of each address: how many sessions it started since when. */
-  const starts = new Map<string, { since: number; many: number }>()
-  const tooManyStarts = (from: string): Refused | undefined => {
-    const last = starts.get(from), one = last !== undefined && now() - last.since < limits.startsIn ? last : { since: now(), many: 0 }
-    if (one.many >= limits.startsOfAddress) return no('limit', `From one address at most ${limits.startsOfAddress} sessions are started in ${limits.startsIn / 3600} hours. Others who come from yours count too.`, 'Go on with one you have: look with no "session" to find yours.')
-    one.many += 1, starts.set(from, one)
-    return undefined
-  }
-  const start = async (who: Proven, scenario: string, from: string | undefined): Promise<Answer> => {
+  const start = async (who: Proven, scenario: string): Promise<Answer> => {
     const by = written(who), found = definitions.find(scenario), definition = found === undefined ? undefined : await definitions.read(found)
     if (definition === undefined || !isFor(definition, keeperOf(who))) return noDefinition(scenario)
     if ([...known.values()].filter(one => one.by === by).length >= limits.sessionsOfOne)
       return no('limit', `One agent has at most ${limits.sessionsOfOne} sessions, running and resting.`, 'Look with no "session" to find yours, and end those you do not need.')
-    if (known.size >= limits.sessions) return no('limit', `This server holds at most ${limits.sessions} sessions.`, 'Tell whoever runs the server.')
-    const full = tooMany(from) ?? (from === undefined ? undefined : tooManyStarts(from))
-    if (full !== undefined) return full
+    if (known.size >= limits.sessions) return no('limit', `This server holds no more sessions: ${limits.sessions} run or rest.`, 'Go on with one you have, end those you do not need, or tell whoever runs the server.')
     const name = newName(), one = know(name, by), started = begin(one, who, found!)
     // No time passes in it until it is there, and nobody knows its name before.
-    one.passing = true, one.from = from
+    one.passing = true
     one.held = started.then(({ session }) => session!)
     const { answer, session } = await started.catch(failure => { known.delete(name); throw failure })
     if (session === undefined) known.delete(name)
@@ -185,24 +167,22 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   }
 
   /** The session in memory. One that rests goes on from what was written: the same name, and whoever started it (78). */
-  const heldOf = (one: Known, who: Proven, from: string | undefined): Promise<Session> => one.held ??= (async () => {
-    one.from = from
+  const heldOf = (one: Known, who: Proven): Promise<Session> => one.held ??= (async () => {
     const { answer, session } = await begin(one, who, `session/${one.name}`)
     if (session === undefined) { one.held = undefined; throw new CannotGoOn(answer) }
     return session
-  })().catch(failure => { one.held = undefined, one.from = undefined; throw failure })
+  })().catch(failure => { one.held = undefined; throw failure })
 
-  const toSession = async (who: Proven, sent: (LookMessage | RequestMessage) & { readonly session: string }, told: ((answer: Answer) => void) | undefined, until: AbortSignal | undefined, from: string | undefined): Promise<Answer> => {
+  const toSession = async (who: Proven, sent: (LookMessage | RequestMessage) & { readonly session: string }, told?: (answer: Answer) => void, until?: AbortSignal): Promise<Answer> => {
     const one = known.get(sent.session)
     if (one === undefined) return no('name', `There is no session ${sent.session}.`, 'Look with no "session" to find your sessions.')
-    if (one.held === undefined) { const full = tooMany(from); if (full !== undefined) return full }
     one.busy += 1, one.came = now()
     try {
       if (sent.open === true && until !== undefined && !until.aborted && !one.open.has(until)) {
         one.open.add(until)
         until.addEventListener('abort', () => { one.open.delete(until), one.came = now() }, { once: true })
       }
-      return await (await heldOf(one, who, from)).send(toPackage(who), sent, told, until)
+      return await (await heldOf(one, who)).send(toPackage(who), sent, told, until)
     } catch (failure) {
       if (failure instanceof CannotGoOn) return failure.answer
       throw failure
@@ -234,7 +214,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     return { done: true, told: `The definition ${found} is taken away. It is not brought back.` }
   }
 
-  const send: Sessions['send'] = async (who, message, told, until, from) => {
+  const send: Sessions['send'] = async (who, message, told, until) => {
     if (stopping) return no('server', 'This server is stopping, and every session rests.', 'Send it again when the server is there again.')
     const { data: sent, faults } = checkMessage(message)
     if (sent === undefined) return no('message', `The message is not understood: ${faults!.map(fault => `${fault.in}: ${fault.why}`).join('; ')}.`, 'Send one of the four messages, as the guide writes them.')
@@ -242,9 +222,9 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     const over = sent.do === 'request' ? undefined : tooManyLooks(who)
     if (over !== undefined) return over
     if (sent.do === 'look at definitions') return lookAtDefinitions(definitions, keeperOf(who), sent, limits.listed)
-    if (sent.do === 'start') return start(who, sent.scenario, from)
+    if (sent.do === 'start') return start(who, sent.scenario)
     if (!('session' in sent)) return 'action' in sent ? takeAway(who, sent.name) : own(who)
-    return sent.session === undefined ? own(who) : toSession(who, { ...sent, session: sent.session }, told, until, from)
+    return sent.session === undefined ? own(who) : toSession(who, { ...sent, session: sent.session }, told, until)
   }
 
   /** The session that is to be written now: the one that was not for longest, if that is long enough. */
@@ -284,15 +264,13 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     },
     sweep: async () => {
       for (const [by, { since }] of looks) if (now() - since >= limits.looksIn) looks.delete(by)
-      for (const [from, { since }] of starts) if (now() - since >= limits.startsIn) starts.delete(from)
       const last = new Map<string, number>()
       for (const full of definitions.names('session', true)) {
         const name = full.split('/')[1]!.split('#')[0]!
         last.set(name, Math.max(last.get(name) ?? 0, await definitions.writtenAt(full)))
       }
       for (const [name, at] of last) {
-        const one = known.get(name)
-        if (one?.held !== undefined || given.today() - at <= (one?.isOfOne ? limits.restsForOne : limits.restsFor) * 1000) continue
+        if (known.get(name)?.held !== undefined || Date.now() - at <= limits.restsFor * 1000) continue
         known.delete(name)
         await definitions.takeAway(`session/${name}`)
       }

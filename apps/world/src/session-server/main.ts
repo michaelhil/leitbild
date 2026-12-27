@@ -36,11 +36,11 @@ await rm(lines, { recursive: true, force: true })
 const definitions = await definitionsOnDisk(resolve(said.data), [...definitionsBeside(source, code), ...said.definitions.map(folder => resolve(folder))])
 const sessions = await holdSessions({
   definitions, code, files: filesIn([engines, ...said.files.map(folder => resolve(folder))]), sessionLimits: SESSION_LIMITS, limits: SERVER_LIMITS, tell, logs: session => logLinesOnDisk(join(lines, session), tell),
-  now: () => Math.round(performance.now()) / 1000, today: Date.now, after: (seconds, does) => { const waits = setTimeout(does, seconds * 1000); return () => clearTimeout(waits) },
+  now: () => Math.round(performance.now()) / 1000, memory: () => process.memoryUsage().rss, after: (seconds, does) => { const waits = setTimeout(does, seconds * 1000); return () => clearTimeout(waits) },
 })
 await sessions.sweep()
 const proofs = await checkingKey(key)
-const server = serve({ sessions, whoIs: request => whoIs(request, proofs, Date.now()), host: said.host, port, request: SESSION_LIMITS.request, answer: SESSION_LIMITS.answer, behind: SERVER_LIMITS.behind, sockets: SERVER_LIMITS.socketsOfOne, socketsOfAddress: SERVER_LIMITS.socketsOfAddress, tell, map: mapFilesIn(mapRootFromEnv()) })
+const server = serve({ sessions, whoIs: request => whoIs(request, proofs, Date.now()), host: said.host, port, request: SESSION_LIMITS.request, answer: SESSION_LIMITS.answer, behind: SERVER_LIMITS.behind, sockets: SERVER_LIMITS.socketsOfOne, tell, map: mapFilesIn(mapRootFromEnv()) })
 const ticks = setInterval(() => void sessions.tick(), 100), sweeps = setInterval(() => void sessions.sweep().catch(failure => tell(`the sweep failed: ${String(failure)}`)), 3_600_000)
 tell(`sessions at http://${said.host}:${server.port}${MESSAGES}; ${definitions.names('').length} definitions; code of engines: ${Object.keys(code).join(', ') || 'none'}`)
 // Code of an engine that fails beside what it was called for, such as in a timer of its own, is told and ends no session.

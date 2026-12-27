@@ -168,7 +168,7 @@ export const createClient = ({ transport, wait, newName }: Given): Client => {
         place.is = 'open'
         const broken = (why: string): void => {
           if (held.closed || place.is !== 'open') return
-          place.is = 'broken', place.why = why
+          place.is = 'broken', place.why = why.replace(/\.$/, '')
           tell([])
           opened()
           void wait(Math.min(LONGEST, 2 ** tries)).then(() => { if (!held.closed) open(place, tries + 1, opened) })

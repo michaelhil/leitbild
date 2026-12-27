@@ -1,0 +1,71 @@
+// What protects the memory of this server: totals over all of it. Nobody is counted by address, as a class of thirty sits behind one. Real
+// time and the memory in use are numbers the test sets.
+import { afterEach, beforeEach, expect, test } from 'bun:test'
+import type { Answer, Done } from '@leitbild/scenario'
+import { SERVER_LIMITS } from '../limits.ts'
+import { type Running, one, start, temporary } from './room.ts'
+
+let running: Running, place: Awaited<ReturnType<typeof temporary>>, used = 0
+const begin = async (limits: Parameters<typeof start>[1] = {}): Promise<void> => { used = 0; running = await start(place.folder, limits, undefined, false, () => used) }
+beforeEach(async () => { place = await temporary() })
+afterEach(async () => { await running.close(); await place.clean() })
+const person = (name: string): typeof one => ({ name, sort: 'person' })
+const starts = (name: string, scenario = 'try/room'): Promise<Answer> => running.send(person(name), { do: 'start', scenario })
+const FULL = { done: false, because: 'limit', why: 'Too many sessions are running on this server just now.', instead: 'One that nobody looks at rests after 10 minutes at the latest: try again then, or open one that is running.' }
+
+test('thirty people at one address each start a session in two tabs, and none is refused', async () => {
+  await begin()
+  const all = await Promise.all(Array.from({ length: 60 }, (_, i) => starts(`person ${i % 30}`)))
+  expect(all.filter(answer => !answer.done)).toEqual([])
+})
+
+test('so many sessions run at once in all; then the refusal says what to do, and what it says is so', async () => {
+  await begin({ running: 2 })
+  const session = (await starts('a') as Done).session!
+  // Sent at once, one of the two has the last place.
+  const both = await Promise.all([starts('b'), starts('c')])
+  expect(both[0]!.done).toBe(true)
+  expect(both[1]).toEqual(FULL as Answer)
+  // One that runs is open to everybody all the while.
+  expect((await running.send(person('c'), { do: 'look', session })).done).toBe(true)
+  await running.pass(4)
+  for (const name of ['c', 'd']) expect((await starts(name)).done).toBe(true)
+  expect(await running.send(person('a'), { do: 'look', session })).toEqual(FULL as Answer)
+})
+
+test('where the memory is used up no session starts or wakes, those that run go on, and there is room again when it is free', async () => {
+  await begin()
+  const rests = (await starts('a') as Done).session!
+  await running.pass(4)
+  const runs = (await starts('a') as Done).session!
+  used = SERVER_LIMITS.memory
+  expect(await starts('b')).toEqual(FULL as Answer)
+  expect(await running.send(person('a'), { do: 'look', session: rests })).toEqual(FULL as Answer)
+  expect((await running.send(person('a'), { do: 'look', session: runs })).done).toBe(true)
+  used = SERVER_LIMITS.memory - 1
+  expect((await starts('b')).done).toBe(true)
+  expect((await running.send(person('a'), { do: 'look', session: rests })).done).toBe(true)
+})
+
+test('a session whose scenario says that it runs on rests once nobody was in it for ten minutes, and goes on where it was', async () => {
+  expect(SERVER_LIMITS.runsOnAlone).toBe(600)
+  await place.write('said/try/long.json', JSON.stringify({ form: 'definition/1', name: 'try/long', means: 'It runs on.', of: 'try/room', session: { 'when left': { it: 'runs on' } } }))
+  await begin({ runsOnAlone: 60 })
+  const session = (await starts('one', 'try/long') as Done).session!
+  const is = async (): Promise<unknown> => ((await running.send(one, { do: 'look' })) as unknown as { seen: { is: string }[] }).seen[0]!.is
+  await running.pass(55)
+  expect(await is()).toBe('running')
+  await running.send(one, { do: 'request', session, component: '/desk', action: 'take' })
+  const socket = await running.socket(one)
+  socket.send({ do: 'look', session, from: '/desk', component: '/lamp', open: true })
+  expect(await socket.next()).toMatchObject({ done: true })
+  await running.pass(70)
+  expect(await is()).toBe('running')
+  await socket.close()
+  await running.pass(62)
+  expect(await is()).toBe('resting')
+  const back = await running.send(one, { do: 'look', session })
+  expect(back.done).toBe(true)
+  // The 55 and 70 seconds, and the 60 alone.
+  expect(back.time).toBeCloseTo(185, 0)
+})
