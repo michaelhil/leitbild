@@ -2,14 +2,17 @@
 //   --host <host>           where it listens; left out: 127.0.0.1
 //   --definitions <folder>  one more folder of definitions that people wrote; may be said again
 //   --files <folder>        one more folder of files that engines read; may be said again
+// Told to stop (SIGTERM, or Ctrl+C on its console), it lets every session rest and ends with 0; a second time, it ends at once.
 // LETTING_IN_CHECKING_KEY is the key that proofs of who an agent is are checked with. It signs none, and is never in the repository.
 
+import { rm } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { checkingKey, whoIs } from '@leitbild/scenario'
 import { definitionsOnDisk } from '../scenarios/store.ts'
 import { definitionsBeside, engineCodeIn, filesIn } from './engine-code.ts'
 import { SERVER_LIMITS, SESSION_LIMITS } from './limits.ts'
+import { logLinesOnDisk } from './log-lines.ts'
 import { MESSAGES, serve } from './server.ts'
 import { holdSessions } from './sessions.ts'
 
@@ -24,10 +27,12 @@ if (said.data === undefined || !Number.isInteger(port)) throw new Error('say --d
 if (key === undefined) throw new Error('LETTING_IN_CHECKING_KEY is not set: with no key no proof can be checked')
 
 const source = resolve(import.meta.dir, '..'), engines = join(source, 'engines'), tell = (words: string): void => console.log(`${new Date().toISOString()} ${words}`)
-const code = await engineCodeIn(engines)
+const code = await engineCodeIn(engines, tell), lines = join(resolve(said.data), 'lines')
+// Lines of a server that ended hard: every session was written with its own.
+await rm(lines, { recursive: true, force: true })
 const definitions = await definitionsOnDisk(resolve(said.data), [...definitionsBeside(source, code), ...said.definitions.map(folder => resolve(folder))])
 const sessions = await holdSessions({
-  definitions, code, files: filesIn([engines, ...said.files.map(folder => resolve(folder))]), sessionLimits: SESSION_LIMITS, limits: SERVER_LIMITS, tell,
+  definitions, code, files: filesIn([engines, ...said.files.map(folder => resolve(folder))]), sessionLimits: SESSION_LIMITS, limits: SERVER_LIMITS, tell, logs: session => logLinesOnDisk(join(lines, session), tell),
   now: () => Math.round(performance.now()) / 1000, after: (seconds, does) => { const waits = setTimeout(does, seconds * 1000); return () => clearTimeout(waits) },
 })
 await sessions.sweep()
@@ -35,6 +40,8 @@ const proofs = await checkingKey(key)
 const server = serve({ sessions, whoIs: request => whoIs(request, proofs, Date.now()), host: said.host, port, request: SESSION_LIMITS.request, behind: SERVER_LIMITS.behind, tell })
 const ticks = setInterval(() => void sessions.tick(), 100), sweeps = setInterval(() => void sessions.sweep().catch(failure => tell(`the sweep failed: ${String(failure)}`)), 3_600_000)
 tell(`sessions at http://${said.host}:${server.port}${MESSAGES}; ${definitions.names('').length} definitions; code of engines: ${Object.keys(code).join(', ') || 'none'}`)
+// Code of an engine that fails beside what it was called for, such as in a timer of its own, is told and ends no session.
+for (const failed of ['uncaughtException', 'unhandledRejection']) process.on(failed, failure => tell(`something failed that nothing waited for: ${failure instanceof Error ? failure.stack : String(failure)}`))
 
 const stop = async (): Promise<void> => {
   clearInterval(ticks), clearInterval(sweeps)

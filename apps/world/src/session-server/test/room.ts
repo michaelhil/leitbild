@@ -8,6 +8,7 @@ import { type Answer, type Data, type Definition, type Named, type Proven, makeP
 import { definitionsOnDisk } from '../../scenarios/store.ts'
 import { definitionsBeside, engineCodeIn, filesIn } from '../engine-code.ts'
 import { SERVER_LIMITS, SESSION_LIMITS, type ServerLimits } from '../limits.ts'
+import { logLinesOnDisk } from '../log-lines.ts'
 import { MESSAGES, serve } from '../server.ts'
 import { holdSessions } from '../sessions.ts'
 
@@ -21,10 +22,17 @@ export const room: readonly Definition[] = [
   }),
   definition('try/count', 'It counts the time.', { engine: { code: 'count', moves: [] }, variables: { counted: { is: 0, means: 'the time it has computed to' } } }),
   definition('try/engine room', 'A room with an engine whose code counts.', { contains: { count: { of: 'try/count' }, desk: { of: 'try/desk' } } }),
+  definition('try/slow', 'It takes so many real seconds each time it computes.', {
+    engine: { code: 'slow', moves: [] }, variables: { counted: { is: 0, means: 'the time it has computed to' } },
+    parameters: { seconds: { is: 0, means: 'how long it takes' }, holds: { is: false, means: 'whether it works all that time and lets nothing else run, or waits' } },
+  }),
+  definition('try/slow room', 'A room with a slow engine and a fast one.', { contains: { slow: { of: 'try/slow' }, count: { of: 'try/count' }, desk: { of: 'try/desk' } } }),
 ]
 export const one: Proven = { name: 'one', sort: 'person' }, two: Proven = { name: 'two', sort: 'person' }, ada: Proven = { name: 'ada', sort: 'ai', for: 'one' }
 
 const pair = await crypto.subtle.generateKey('Ed25519', true, ['sign', 'verify']) as CryptoKeyPair
+/** The key proofs are checked with, as the program is given it. */
+export const checkingText: Promise<string> = crypto.subtle.exportKey('jwk', pair.publicKey).then(({ x }) => x!)
 /** A proof of the agent, as whoever lets agents in makes it and sends it on. */
 export const proofOf = async (agent: Proven, until = Date.now() + 60_000): Promise<string> => `Bearer ${await makeProof(agent, until, pair.privateKey)}`
 
@@ -33,24 +41,31 @@ export const temporary = async (): Promise<{ readonly folder: string; readonly w
   return { folder, write: (path, text) => Bun.write(join(folder, path), text), clean: () => rm(folder, { recursive: true, force: true }) }
 }
 const count = 'export const engine = () => ({ compute: (to, read) => ({ variables: { [read.engine]: { counted: to } } }) })'
+const slow = `export const engine = () => ({ compute: async (to, read) => {
+  const { seconds, holds } = read.component(read.engine).parameters, until = performance.now() + seconds * 1000
+  if (holds) { while (performance.now() < until) { /* it works */ } } else await Bun.sleep(seconds * 1000)
+  return { variables: { [read.engine]: { counted: to } } }
+} })`
 
 /** The folder in which the engines and the scenarios of this app lie. */
 export const REAL = join(import.meta.dir, '../..')
-/** A server on `folder`, with the room, or with what lies in `source`. Started again on the same folder it finds what the one before it wrote. The port is the one LEITBILD_TEST_PORT says, or any that is free. */
-export const start = async (folder: string, limits: Partial<ServerLimits> = {}, source?: string) => {
+/** `clock`: real time runs by itself, as in the program. A server on `folder`, with the room, or with what lies in `source`. Started again on the same folder it finds what the one before it wrote. The port is the one LEITBILD_TEST_PORT says, or any that is free. */
+export const start = async (folder: string, limits: Partial<ServerLimits> = {}, source?: string, clock = false) => {
   let real = 0
   const said = join(folder, 'said'), engines = join(source ?? folder, 'engines'), told: string[] = [], tell = (words: string): void => void told.push(words)
   if (source === undefined) {
     await Promise.all(room.map(each => Bun.write(join(said, `${each.name}.json`), JSON.stringify(each))))
     await Bun.write(join(engines, 'count', 'engine.ts'), count)
+    await Bun.write(join(engines, 'slow', 'engine.ts'), slow)
   }
   await mkdir(join(folder, 'data'), { recursive: true })
-  const code = await engineCodeIn(engines), definitions = await definitionsOnDisk(join(folder, 'data'), source === undefined ? [said] : definitionsBeside(source, code))
+  const code = await engineCodeIn(engines, tell), definitions = await definitionsOnDisk(join(folder, 'data'), source === undefined ? [said] : definitionsBeside(source, code))
   const sessions = await holdSessions({
-    definitions, code, files: filesIn([engines]), sessionLimits: SESSION_LIMITS, limits: { ...SERVER_LIMITS, ...limits }, now: () => real, tell,
+    definitions, code, files: filesIn([engines]), logs: name => logLinesOnDisk(join(folder, 'lines', name), tell), sessionLimits: SESSION_LIMITS, limits: { ...SERVER_LIMITS, ...limits }, now: () => (clock ? performance.now() / 1000 : real), tell,
     after: (seconds, does) => { const waits = setTimeout(does, seconds * 1000); return () => clearTimeout(waits) },
   })
   const server = serve({ sessions, whoIs: request => whoIs(request, pair.publicKey, Date.now()), host: '127.0.0.1', port: Number(process.env.LEITBILD_TEST_PORT ?? 0), request: 20_000, behind: 1_000_000, tell })
+  const ticks = clock ? setInterval(() => void sessions.tick(), 100) : undefined
   const at = `127.0.0.1:${server.port}${MESSAGES}`
   return {
     definitions, sessions, told, at,
@@ -76,7 +91,7 @@ export const start = async (folder: string, limits: Partial<ServerLimits> = {}, 
     },
     /** Real seconds pass, in ticks as the program's. */
     pass: async (seconds: number): Promise<void> => { for (let i = 0; i < Math.round(seconds * 10); i += 1) { real += 0.1; await sessions.tick() } },
-    close: async (): Promise<void> => { await sessions.stop(); await server.stop(true) },
+    close: async (): Promise<void> => { clearInterval(ticks); await sessions.stop(); await server.stop(true) },
   }
 }
 export type Running = Awaited<ReturnType<typeof start>>

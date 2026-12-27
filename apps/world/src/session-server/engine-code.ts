@@ -6,18 +6,38 @@ import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { type EngineCode, type FileForm, type Named, isPart } from '@leitbild/scenario'
+import { type Engine, type EngineCode, type FileForm, type Named, isPart, isRefusal } from '@leitbild/scenario'
+
+/** From how many real seconds on, and how often at most, it is told that an engine worked and let nothing else run. */
+const HELD = 0.25, TOLD_EVERY = 60
+/** All sessions are computed by one processor. An engine that waits for its work, done by another program, holds up only its own session.
+ *  One that does it here holds up every session and every look, and nothing can stop it meanwhile: whoever runs the server is told. */
+const watched = (name: string, tell: (words: string) => void): ((engine: Engine) => Engine) => {
+  let told = -Infinity
+  return engine => ({
+    ...engine,
+    compute: (to, read) => {
+      const began = performance.now()
+      try { return engine.compute(to, read) } finally {
+        const now = performance.now(), took = (now - began) / 1000
+        if (took >= HELD && now - told >= TOLD_EVERY * 1000) told = now, tell(`the engine ${read.engine} with the code "${name}" worked for ${took.toFixed(1)} seconds without a pause, and held up every session`)
+      }
+    },
+  })
+}
 
 /** The code by its name. It is loaded when a session first starts an engine with it; code that cannot be loaded has failed, and that engine stands (37). */
-export const engineCodeIn = async (folder: string): Promise<Named<EngineCode>> => {
+export const engineCodeIn = async (folder: string, tell: (words: string) => void): Promise<Named<EngineCode>> => {
   const found: { [name: string]: EngineCode } = {}
   for await (const path of new Bun.Glob('*/engine.ts').scan({ cwd: folder })) {
     const name = path.split(/[\\/]/)[0]!
     if (!isPart(name)) throw new Error(`the folder ${name} in ${folder} is no name of code: small letters, digits, and inside it single spaces and hyphens`)
+    const watches = watched(name, tell)
     found[name] = async read => {
       const { engine } = await import(pathToFileURL(resolve(folder, path)).href) as { readonly engine?: EngineCode }
       if (engine === undefined) throw new Error(`${name}/engine.ts exports no "engine"`)
-      return engine(read)
+      const started = await engine(read)
+      return isRefusal(started) ? started : watches(started)
     }
   }
   return found
