@@ -11,7 +11,7 @@ export const askedAs = (name: string, me: string | undefined): string | undefine
   return its !== undefined && name.endsWith(its) ? name.slice(0, -its.length) : undefined
 }
 export type AIs = {
-  /** Those of this person in a session; undefined: nobody here asks AIs in. */
+  /** Those of this person in a session, and those of others that do not run and still have a role; undefined: nobody answers. */
   in(session: string): Promise<readonly AskedIn[] | undefined>
   askIn(asked: { readonly session: string; readonly role: string; readonly name: string; readonly task?: string }): Promise<{ readonly done: true } | Refused>
   sendOut(session: string, name: string): Promise<{ readonly done: true } | Refused>

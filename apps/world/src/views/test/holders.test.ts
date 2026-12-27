@@ -1,4 +1,4 @@
-// Who holds a role and who may send whom out, on a session in memory: a desk that leads, one that only sees, and the seat of a boat.
+// Who holds a role and who may send whom out, on a session in memory: a desk that leads, one that only sees, and the bridge of a boat.
 import { expect, test } from 'bun:test'
 import { type Definition, type LookMessage, type RequestMessage, type Session, definitionsInMemory, startSession } from '@leitbild/scenario'
 import { type Transport, type Watch, createClient, mineIn } from '../client.ts'

@@ -3,9 +3,10 @@
 
   /** Asking an AI into a role that is for AIs, those that are there, and sending one out. It stands only where somebody here asks AIs in. */
   const { ais, session, roles, me }: { readonly ais: AIs; readonly session: string; readonly roles: readonly string[]; readonly me: string | undefined } = $props()
-  let there = $state.raw<readonly AskedIn[]>(), role = $state(''), name = $state(''), task = $state(''), asked = $state(false), said = $state('')
+  let there = $state.raw<readonly AskedIn[]>(), role = $state(''), name = $state(''), task = $state(''), asked = $state(false), said = $state(''), silent = $state(false)
   const chosen = $derived(roles.includes(role) ? role : roles[0] ?? '')
-  const look = async (): Promise<void> => { there = await ais.in(session) }
+  /** Once somebody has answered here it goes on asking: the program that runs the AIs may end and be started anew. */
+  const look = async (): Promise<void> => { const now = await ais.in(session); silent = now === undefined && there !== undefined, there = now ?? there }
   const go = async (does: ReturnType<AIs['askIn']>, then: string): Promise<void> => {
     asked = true, said = ''
     try { const answer = await does; said = answer.done ? then : `${answer.why} ${answer.instead}`; if (answer.done) name = '', task = ''; await look() } finally { asked = false }
@@ -30,6 +31,7 @@
         </form>
       </details>
     {/if}
+    {#if silent}<p role="status">Nobody answers just now who runs the AIs: the list is as it was.</p>{/if}
     {#if said !== ''}<p role="status">{said}</p>{/if}
   </section>
 {/if}
