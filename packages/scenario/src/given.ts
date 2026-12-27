@@ -53,7 +53,7 @@ export type Session = {
   readonly is: 'running' | 'resting' | 'ended'
   /** A message from an agent the server has let in: a look or a request that names this session. It is checked, and refused
    *  whole where it is not understood (106). Messages are carried out in the order they arrive (61);
-   *  only a look that is not held open waits for no engine that computes, but for what its agent requested before (92).
+   *  only a look that is not held open waits for no engine that computes or carries out an action, but for what its agent requested before (92).
    *  `told` is given each later answer of a look that stays open (92). `until` ends what stays open: whoever let the agent in
    *  aborts it when the agent is gone. A look that stays open with no `until` holds the session: it never rests. */
   send(agent: Agent, message: unknown, told?: Told, until?: AbortSignal): Promise<Answer>

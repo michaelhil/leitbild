@@ -38,6 +38,9 @@ const sortOfData = (x: Data | undefined): SortOf | undefined => {
 }
 /** The sort a spec says; where it says none, the sort of its `is`. */
 export const sortOf = (spec: Spec): SortOf | undefined => spec.sort ?? sortOfData(spec.is)
+/** What was said, and for each name that was not, what its spec says it is. */
+export const withIs = (specs: Named<Spec> = {}, said: Named<Data> = {}): { [name: string]: Data } =>
+  ({ ...Object.fromEntries(Object.entries(specs).flatMap(([name, { is }]) => (is === undefined ? [] : [[name, is]]))), ...said })
 
 const show = (x: unknown): string => JSON.stringify(x) ?? 'nothing'
 /** Writes every fault of data that does not fit its spec: its sort, its limits, `one of`. Null fits no sort. */
