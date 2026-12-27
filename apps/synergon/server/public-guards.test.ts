@@ -14,8 +14,9 @@ import { cleanName, isId, NameError } from "./names.ts";
 const root = realpathSync(mkdtempSync(join(tmpdir(), "synergon-guards-"))), running: Bun.Subprocess[] = [];
 afterAll(async () => { for (const p of running) p.kill("SIGKILL"); await Promise.all(running.map(p => p.exited)); rmSync(root, { recursive: true, force: true }); });
 let made = 0;
-/** A release folder without assets whose server has other limits: the real server, started by a file that changes them first. */
-function release(limits: Partial<Limits> = {}, folder = join(root, "release-" + ++made)) {
+/** A release folder without assets whose server has other limits: the real server, started by a file that changes them first. `held`: its clock
+ *  stands still and goes on only when it is told to (`pass`), so that what counts by the second does not depend on how full the machine is. */
+function release(limits: Partial<Limits> = {}, folder = join(root, "release-" + ++made), held = false) {
   mkdirSync(join(folder, "server", "library"), { recursive: true });
   writeFileSync(join(folder, "server", "room-catalog.json"), "[]");
   writeFileSync(join(folder, "server", "room-roles.json"), "{}");
@@ -23,12 +24,14 @@ function release(limits: Partial<Limits> = {}, folder = join(root, "release-" + 
   writeFileSync(join(folder, "version.json"), JSON.stringify({ revision: folder.split("/").at(-1) }));
   writeFileSync(join(folder, "server", "server.js"), `import { LIMITS } from ${JSON.stringify(join(import.meta.dir, "limits.ts"))};
 Object.assign(LIMITS, ${JSON.stringify({ diskMinFreeBytes: 0, diskMinFreeFraction: 0, ...limits })});
+${held ? "let now = Date.now(); Date.now = () => now; process.on('message', (ms) => { now += ms; process.send(ms); });" : ""}
 await import(${JSON.stringify(join(import.meta.dir, "room-public.ts"))});\n`);
   return folder;
 }
-async function start(limits: Partial<Limits> = {}, o: { script?: string; mode?: "local" | "deployed"; data?: string } = {}) {
-  const script = o.script ?? join(release(limits), "server", "server.js"), data = o.data ?? join(root, "data-" + ++made);
-  const p = Bun.spawn([process.execPath, script, "--mode", o.mode ?? "local", "--port", "0", "--data", data], { env: process.env, stdout: "pipe", stderr: "inherit" });
+async function start(limits: Partial<Limits> = {}, o: { script?: string; mode?: "local" | "deployed"; data?: string; held?: boolean } = {}) {
+  const script = o.script ?? join(release(limits, undefined, o.held), "server", "server.js"), data = o.data ?? join(root, "data-" + ++made);
+  const p = Bun.spawn([process.execPath, script, "--mode", o.mode ?? "local", "--port", "0", "--data", data], { env: process.env, stdout: "pipe", stderr: "inherit", ...(o.held ? { ipc: () => passed() } : {}) });
+  let passed = () => {};
   running.push(p);
   let said = "", port = 0; const reader = p.stdout.getReader();
   const hear = async () => { const { value, done } = await reader.read(); if (!done) said += new TextDecoder().decode(value); return !done; };
@@ -42,7 +45,8 @@ async function start(limits: Partial<Limits> = {}, o: { script?: string; mode?: 
     const { examples } = await (await fetch(base + "/api/health")).json() as { examples: string };
     return (await (await send("/api/scenes/" + examples + "/sessions", {}, "192.0.2.200")).json()).session as string;
   };
-  return { p, port, base, send, status, scene, rest: async () => { while (await hear()); return said; }, stop: async () => { p.kill(); await p.exited; } };
+  const pass = (ms: number) => new Promise<void>(resolve => { passed = resolve; p.send(ms); });
+  return { p, port, base, send, status, scene, pass, rest: async () => { while (await hear()); return said; }, stop: async () => { p.kill(); await p.exited; } };
 }
 type Server = Awaited<ReturnType<typeof start>>;
 const edit = (s: Server, scene: string, ip: string, n = 0) => s.status(s.send("/api/scenes/" + scene + "/command", { id: "lighting.set", args: { ceiling: { intensity: 1 + n / 100 } } }, ip));
@@ -131,21 +135,21 @@ describe("how much one sender may do", () => {
     expect([neighbour.status, crowded.status]).toEqual([200, 429]);
     const others = [await open("198.51.100.1"), await open("198.51.101.1")], late = await open("198.51.102.1");
     expect([...others.map(x => x.status), late.status, late.code]).toEqual([200, 200, 503, "too_many_streams"]);
-    own[0]!.close(); await Bun.sleep(100);
-    const again = await open("198.51.102.1");
+    own[0]!.close();                                                                                                       // the server hears of it a moment later
+    let again = await open("198.51.102.1"); for (const t0 = Date.now(); again.status !== 200 && Date.now() - t0 < 10_000; again = await open("198.51.102.1")) await Bun.sleep(20);
     expect(again.status).toBe(200);
     for (const x of [...own, neighbour, ...others, again]) x.close();
     await s.stop();
   });
   test("edits: per visitor, per network block and in all; reads go on", async () => {
-    const s = await start({ editsPerMinutePerVisitor: 3, editsPerSecondPerBlock: 4, editsPerSecondTotal: 6 }), scene = await s.scene();
-    await Bun.sleep(1100);                                                                                                 // the scene's own creation is out of the second
+    const s = await start({ editsPerMinutePerVisitor: 3, editsPerSecondPerBlock: 4, editsPerSecondTotal: 6 }, { held: true }), scene = await s.scene();
+    await s.pass(1100);                                                                                                    // the scene's own creation is out of the second
     const answers: unknown[] = []; for (let n = 1; n < 5; n++) answers.push((await edit(s, scene, "203.0.113.7", n))[0]);
     expect(answers).toEqual([200, 200, 200, 429]);
     expect(await edit(s, scene, "203.0.113.7", 9)).toEqual([429, "rate_limited"]);
     expect(await s.status(s.send("/api/scenes/" + scene + "/command", { id: "state", args: {} }, "203.0.113.7"))).toEqual([200, undefined]);
     expect((await edit(s, scene, "203.0.113.8", 5))[0]).toBe(200); expect((await edit(s, scene, "203.0.113.10", 6))[0]).toBe(429);   // the block's four
-    await Bun.sleep(1100);
+    await s.pass(1100);
     const all: unknown[] = []; for (let n = 0; n < 7; n++) all.push((await edit(s, scene, "198.51." + (100 + n) + ".1", 10 + n))[0]);
     expect(all).toEqual([200, 200, 200, 200, 200, 200, 429]);
     await s.stop();
